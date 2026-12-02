@@ -43,7 +43,7 @@
 - [HEX_TERRAIN_MASTER.md](maps/terrain/HEX_TERRAIN_MASTER.md) — 複数ステージで再利用する地形ヘックス・オブジェクト素材の分類、画風／透過／寸法基準、制作手順（制作案・未完）。
 
 ## ステージMAP（迷わず参照するための直接パス）
-- **第1章「ローデンの亡霊」MAP設計（確認用・未確定テスト案）：** `stages/stage-01-night-forest-ambush/map.md`
+- **第1章「ローデンの亡霊」マップ設計案（初期構想・未確定）：** `stages/stage-01-night-forest-ambush/map.md` — 22×16候補の地形骨格・配置・迂回包囲構想を記録した重要な設計資料。テスト専用データではなく、正式マップ制作の基礎資料として保管する。
 - **ステージ設定：** `stages/stage-01-night-forest-ambush/settings.md`
 - **SVGプレビュー：** `stages/stage-01-night-forest-ambush/map_preview.svg`
 - **ステージ一覧：** `stages/README.md`
