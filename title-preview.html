@@ -138,19 +138,17 @@ seToggle.addEventListener('click',()=>{
 });
 bgmToggle.addEventListener('click',async()=>{
  const openingAudio=document.getElementById('openingMvAudio');
+ const mvTrackActive=openingMvActive&&activeBgmTrack===openingAudio;
  if(!bgmOn){
   try{
    bgmOn=true;
-   if(activeBgmTrack){
-    if(activeBgmTrack===openingAudio&&openingMvActive){
-     if(Number.isFinite(openingMvResumeTime)){
-      try{openingAudio.currentTime=openingMvResumeTime;}catch(e){}
-     }
-     openingAudio.muted=false;
-     openingAudio.volume=.82;
-    }else{
-     activeBgmTrack.volume=.62;
-    }
+   if(mvTrackActive){
+    // MV中は音源をpauseしない。ミュート解除だけで同じ再生位置から聴こえるようにする。
+    openingAudio.muted=false;
+    openingAudio.volume=.82;
+    if(openingAudio.paused)await openingAudio.play();
+   }else if(activeBgmTrack){
+    activeBgmTrack.volume=.62;
     await activeBgmTrack.play();
    }
    bgmToggle.textContent='♫ BGM：ON';bgmToggle.classList.remove('is-off');bgmToggle.classList.add('is-on');
@@ -159,11 +157,14 @@ bgmToggle.addEventListener('click',async()=>{
   }
  }else{
   bgmOn=false;
-  if(openingAudio&&activeBgmTrack===openingAudio&&openingMvActive){
-   openingMvResumeTime=openingAudio.currentTime;
+  if(mvTrackActive){
+   // MV中は再生を走らせたまま無音化し、再開時の先頭戻りを防ぐ。
+   openingAudio.muted=true;
+   openingAudio.volume=0;
+  }else{
+   [titleBgm,storyBgm,intermissionBgm].forEach(track=>{if(track)track.pause();});
+   if(openingAudio)openingAudio.pause();
   }
-  [titleBgm,storyBgm,intermissionBgm,openingAudio].forEach(track=>{if(track)track.pause();});
-  if(openingAudio)openingAudio.muted=true;
   bgmToggle.textContent='♫ BGM：OFF';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');
  }
 });
