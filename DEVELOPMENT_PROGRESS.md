@@ -1851,3 +1851,12 @@ undefined
 - 保存コミット：preview `eb1c0f9fccfdfcfd815430cd5327cf72e9684d3a`、SCENE_PROGRESS `270f67fb8063bc2d5fa8bb299c4e194937dcef7c`、README `964ba2e2b5078d73cbd5fea04d3afd325f35d357`。
 - GitHubから再取得し、previewの固定中心scale(1.65)、3,600ms保持、6,200msズームアウト、および関連README／SCENE_PROGRESSへの記録を確認。
 - 未確認：GitHub Pages反映、ブラウザ／iPhone実機での中央兵士の収まり、フレーム切替時のズーム位置の連続性。
+
+
+## 2026-12-03 MV③弓兵の一斉射撃：ズームを強化し2枚目に待機を追加
+- ユーザー指示：1枚目のズームをさらに強くする。2枚目は1枚目と同じ拡大率で始まり、2秒待機後、さらにゆっくり全景へ戻す。
+- `opening-mv/03_archer_volley/preview.html` を更新。1枚目は3,600ms保持後、画面中央固定で `scale(1.9)` まで3,200msでズームイン（前回1.65倍から強化）。
+- 2枚目は同じ `scale(1.9)` で開始し、2,000ms保持。その後9,000msかけて `scale(1)` へズームアウト。
+- パンなし。SE・BGMなし。全景後の火の粉レイヤー維持。原画PNG4枚と3・4枚目は変更なし。
+- プレビュー更新コミット：`8d6e80a9ddeb653b78efbc768c4a2005025e4bcf`。
+- 未確認：GitHub Pages反映、ブラウザ／iPhone実機での拡大率・待機・ズームアウト速度。
