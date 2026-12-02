@@ -51,3 +51,10 @@
 - Frame 3・4を各3秒表示に変更。
 - Frame 4の3秒間に、弱い短いフラッシュを3回入れる。白飛びしない浅い強さにする。
 - 元画像・Frame 1・2の演出は変更なし。実機での見え方は未確認。
+
+
+## テストゲーム本編への実装
+- MV③は title-preview.html のオープニング本編でMV②の直後に再生する。
+- 単独試写URL：title-preview.html?test=archerVolley。
+- 再生処理：player.js。シーン設定：scenes.js。
+- 元画像PNGは変更せず、SEなし。MV③終了後はワールド説明へ接続。
