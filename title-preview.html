@@ -503,9 +503,8 @@ function startOpeningMv(){
    try{await openingMvAudioPrimePromise;}catch(err){console.warn('[Opening MV] 事前再生の許可取得に失敗:',err);}
   }
   if(finished||!bgmOn)return;
-  try{audio.currentTime=0;}catch(e){}
-  // タップ時に確保した再生を止めず、進軍GIF開始時に先頭へ戻して音量を上げる。
-  // 事前再生が停止していた場合だけ再生を再要求する。
+  // 序文タップ時に開始した無音の事前再生をそのまま継続する。
+  // ここでcurrentTimeを0に戻さない。進軍GIF開始時に音量だけを上げる。
   audio.muted=false;
   audio.volume=.82;
   if(audio.paused){
