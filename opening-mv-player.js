@@ -59,6 +59,10 @@
     await wait(Math.max(0,(options.finalHoldMs||0)-flashDelay));
    }else{
     await wait(i===order.length-1?options.finalHoldMs:options.holdMs);
+    if(i===options.extraHoldAfterIndex&&options.extraHoldMs){
+     await wait(options.extraHoldMs);
+     if(isCancelled())return null;
+    }
    }
   }
   return active;
