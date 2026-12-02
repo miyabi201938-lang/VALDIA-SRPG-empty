@@ -467,11 +467,11 @@ function startOpeningMv(){
       loadCut(frameUrls[0],()=>{
        // 黒画面のうちに左兵士の顔へカメラを合わせ、全景を表示せずに開始する。
        img.style.transition='none';
-       img.style.transform=cameraTransform(33.8,26.0,3.7);
+       img.style.transform=cameraTransform(swordScene.faceZoom.left.x,swordScene.faceZoom.left.y,swordScene.faceZoom.scale);
        mv.classList.remove('fadeBlack');
        playSwordClashIntro();
       });
-     },900);
+     },scenes.marching.fadeMs);
     },scenes.marching.animationToNextMs);
    });
   },scenes.marching.footHoldMs);
