@@ -438,6 +438,10 @@ function startOpeningMv(){
  blackCurtain.style.clipPath='inset(100% 0 0 0)';
  pageEdge.style.animation='none';pageEdge.style.top='100%';pageEdge.style.opacity='0';
  mv.classList.remove('fadeBlack','pageLift');mv.classList.add('show');
+ // 進軍GIFを足元静止中に先読みし、切替時の画像取得待ちでBGMが遅れないようにする。
+ const marchingPreload=new Image();
+ marchingPreload.decoding='async';
+ marchingPreload.src=marchingUrl;
  // ①足元を500ms静止→進軍GIFを一度だけ再生。最終部で0.9秒フェードして②へ。
  loadCut(footHoldUrl,()=>{
   // MV映像が始まった時点でミュートを解除。ただし足元静止中は音量0を保つ。
