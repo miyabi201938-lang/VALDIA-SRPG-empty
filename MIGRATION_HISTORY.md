@@ -43,3 +43,11 @@ GitHub Actionsによるソースブランチのアーカイブ取得を使用。
 - 旧 `mira-srpg-test` と本番 `mira-srpg-public` は移行元／保全対象であり、書き込みを行わない。
 - `baseline/test` は移行時点の保全用スナップショットとして保持する。
 - GitHub Pagesは新リポジトリの `main` から公開する。Actions成功・公開URL応答・実機動作はそれぞれ別に確認し、未確認事項を完了扱いにしない。
+
+
+## 2026-12-02 自己完結化の実施記録
+- `game.js`、`title-preview.html`、`style.css` の旧test／本番repoへのraw素材参照を新repo `VALDIA-SRPG-empty/main` に統一。
+- 新repoのGitツリーで参照先素材（音源、地形背景、人物ポートレート、MV GIF、剣の攻防PNG等）の存在を確認。剣の攻防PNGは動的に組み立てる01〜04の4ファイルを確認。
+- 変更後にGitHubから3ファイルを再取得し、旧repo raw URLが残っていないことを確認。
+- `.github/workflows/deploy.yml` を追加し、main push時のGitHub Pages自動デプロイを設定。Actions run #1 は記録時点で実行中で、成功は未確認。
+- 実機ブラウザでの動作確認は未実施。デプロイ成功と実機動作を混同しない。
