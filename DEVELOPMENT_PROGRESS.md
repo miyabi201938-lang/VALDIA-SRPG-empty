@@ -1891,3 +1891,5 @@ undefined
 - 2枚目は1枚目の最終状態と同じ `translateY(-4%) scale(2.1)` から開始。2秒待機後、9秒かけて `translateY(0%) scale(1)` へ戻し、画像中央を画面中央へ復帰。
 - MV共通の固定16:9表示枠は変更なし。元PNG4枚、火の粉、SEなし、3・4枚目は変更なし。
 - 保存後にGitHubから再取得して検証する。iPhone実機での構図確認は未実施。
+
+- 最終修正コミット：`7fee17237250f173a732d21c5a3a480d5ae17188`。`preview.html` をGitHubから再取得し、1枚目終端と2枚目開始が同じ `translateY(-4%) scale(2.1)`、ズームアウト終端が `translateY(0%) scale(1)`、固定16:9枠維持を確認。iPhone実機の見え方とPages反映は未確認。
