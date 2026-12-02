@@ -467,6 +467,10 @@ function startOpeningMv(){
  const marchingPreload=new Image();
  marchingPreload.decoding='async';
  marchingPreload.src=marchingUrl;
+ // MV1の再生中にMV2の顔アップ画像も先読みし、暗転中の通信待ちをなくす。
+ const faceDuelPreload=new Image();
+ faceDuelPreload.decoding='async';
+ faceDuelPreload.src=new URL(swordScene.faceDuelImage,document.baseURI).href;
  // ①足元を500ms静止→進軍GIFを一度だけ再生。最終部で0.9秒フェードして②へ。
  loadCut(footHoldUrl,()=>{
   // MV映像が始まった時点でミュートを解除。ただし足元静止中は音量0を保つ。
