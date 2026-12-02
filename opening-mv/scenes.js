@@ -16,7 +16,7 @@ window.ValdiaOpeningScenes=Object.freeze({
   order:[1,2,3,1,2,3,1,2,3,4],
   holdMs:600,transitionMs:100,finalHoldMs:500,
   faceZoom:Object.freeze({
-   revealMs:850,betweenMs:300,settleMs:550,returnMs:450
+   displayMs:1500
   })
  })
 });
