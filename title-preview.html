@@ -115,14 +115,19 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 
 <div id="openingMv" aria-hidden="true"><div id="openingMvFaceReveal"><img id="openingMvImage" alt="" src=""></div><img id="openingMvImageNext" alt="" src=""><div id="openingMvBlackCurtain"></div><div id="openingMvPageEdge"></div></div>
 <audio id="openingMvAudio" preload="auto" src="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/music/%E9%89%84%E3%81%A8%E7%81%B0%20-%20Chant%20Take%202.mp3"></audio>
+<script src="audio-manager.js"></script>
 <script>
 let audioCtx;
 let menuTransitionBusy=false;
 const titleBgm=document.getElementById('titleBgm');
 const bgmToggle=document.getElementById('bgmToggle');
-let bgmOn=false;
-let seOn=true;
+let bgmOn=window.ValdiaAudio.getBgmEnabled(false);
+let seOn=window.ValdiaAudio.getSeEnabled(true);
 let activeBgmTrack=titleBgm;
+window.ValdiaAudio.registerMany([titleBgm,storyBgm,intermissionBgm,document.getElementById("openingMvAudio")],"bgm");
+window.ValdiaAudio.setBgmEnabled(bgmOn,false);
+window.ValdiaAudio.registerAudio(document.getElementById("prologuePencilAudio"),"se");
+window.ValdiaAudio.setSeEnabled(seOn,false);
 function stopAllPreviewBgm(){[titleBgm,storyBgm,intermissionBgm].forEach(track=>{track.pause();try{track.currentTime=0;}catch(e){}});}
 function playPreviewTrack(track){stopAllPreviewBgm();activeBgmTrack=track;if(bgmOn&&track){track.volume=.62;track.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));}}
 function setPreviewScene(track){activeBgmTrack=track;stopAllPreviewBgm();if(bgmOn&&track){track.volume=.62;track.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));}}
@@ -131,42 +136,25 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAllPrev
 const seToggle=document.getElementById('seToggle');
 seToggle.addEventListener('click',()=>{
  seOn=!seOn;
+ window.ValdiaAudio.setSeEnabled(seOn);
  seToggle.textContent=seOn?'♪ SE：ON':'♪ SE：OFF';
  seToggle.classList.toggle('is-on',seOn);seToggle.classList.toggle('is-off',!seOn);
  // SE OFFなら序文の鉛筆音を停止。ONに戻したら序文中のみ再開。
  if(story&&story.classList.contains('prologueLine')&&!prologueReady){if(seOn)startProloguePencil();else stopProloguePencil(true);}
 });
-bgmToggle.addEventListener('click',async()=>{
+bgmToggle.addEventListener('click',()=>{
+ bgmOn=!bgmOn;
+ window.ValdiaAudio.setBgmEnabled(bgmOn);
  const openingAudio=document.getElementById('openingMvAudio');
- const mvTrackActive=openingMvActive&&activeBgmTrack===openingAudio;
- if(!bgmOn){
-  try{
-   bgmOn=true;
-   if(mvTrackActive){
-    // MV中は音源をpauseしない。ミュート解除だけで同じ再生位置から聴こえるようにする。
-    openingAudio.muted=false;
-    openingAudio.volume=.82;
-    if(openingAudio.paused)await openingAudio.play();
-   }else if(activeBgmTrack){
-    activeBgmTrack.volume=.62;
-    await activeBgmTrack.play();
-   }
-   bgmToggle.textContent='♫ BGM：ON';bgmToggle.classList.remove('is-off');bgmToggle.classList.add('is-on');
-  }catch(err){
-   bgmOn=false;bgmToggle.textContent='♫ BGM：再生失敗';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');console.error('BGM playback failed',err);
-  }
- }else{
-  bgmOn=false;
-  if(mvTrackActive){
-   // MV中は再生を走らせたまま無音化し、再開時の先頭戻りを防ぐ。
-   openingAudio.muted=true;
-   openingAudio.volume=0;
-  }else{
-   [titleBgm,storyBgm,intermissionBgm].forEach(track=>{if(track)track.pause();});
-   if(openingAudio)openingAudio.pause();
-  }
-  bgmToggle.textContent='♫ BGM：OFF';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');
+ if(openingMvActive&&activeBgmTrack===openingAudio){
+  // MV演出中もpause/seekせず、共通ミュートゲートだけを切り替える。
+  openingAudio.volume=bgmOn?.82:0;
  }
+ if(bgmOn&&activeBgmTrack&&activeBgmTrack.paused){
+  activeBgmTrack.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));
+ }
+ bgmToggle.textContent=bgmOn?'♫ BGM：ON':'♫ BGM：OFF';
+ bgmToggle.classList.toggle('is-on',bgmOn);bgmToggle.classList.toggle('is-off',!bgmOn);
 });
 titleBgm.addEventListener('error',()=>{bgmToggle.textContent='♫ BGM：読み込み失敗';});
 function chime(){
