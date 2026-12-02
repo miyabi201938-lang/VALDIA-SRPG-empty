@@ -128,6 +128,18 @@ window.ValdiaAudio.registerMany([titleBgm,storyBgm,intermissionBgm,document.getE
 window.ValdiaAudio.setBgmEnabled(bgmOn,false);
 window.ValdiaAudio.registerAudio(document.getElementById("prologuePencilAudio"),"se");
 window.ValdiaAudio.setSeEnabled(seOn,false);
+window.addEventListener("valdiaaudiochange",event=>{
+ if(event.detail?.kind==="bgm"){
+  bgmOn=event.detail.enabled;
+  bgmToggle.textContent=bgmOn?'♫ BGM：ON':'♫ BGM：OFF';
+  bgmToggle.classList.toggle('is-on',bgmOn);bgmToggle.classList.toggle('is-off',!bgmOn);
+ }
+ if(event.detail?.kind==="se"){
+  seOn=event.detail.enabled;
+  seToggle.textContent=seOn?'♪ SE：ON':'♪ SE：OFF';
+  seToggle.classList.toggle('is-on',seOn);seToggle.classList.toggle('is-off',!seOn);
+ }
+});
 function stopAllPreviewBgm(){[titleBgm,storyBgm,intermissionBgm].forEach(track=>{track.pause();try{track.currentTime=0;}catch(e){}});}
 function playPreviewTrack(track){stopAllPreviewBgm();activeBgmTrack=track;if(bgmOn&&track){track.volume=.62;track.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));}}
 function setPreviewScene(track){activeBgmTrack=track;stopAllPreviewBgm();if(bgmOn&&track){track.volume=.62;track.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));}}
