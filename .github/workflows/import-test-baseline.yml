@@ -1,0 +1,24 @@
+name: Import latest test baseline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out destination repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Import source test branch with full history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git remote add source https://github.com/miyabi201938-lang/mira-srpg-test.git
+          git fetch --no-tags source refs/heads/test
+          git push origin FETCH_HEAD:refs/heads/baseline/test
