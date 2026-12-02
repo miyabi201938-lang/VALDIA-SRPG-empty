@@ -301,8 +301,9 @@ function fadeOutPrologueAndOpenStory(){
  if(openingAudio){
   openingAudio.pause();
   try{openingAudio.currentTime=0;}catch(e){}
-  // iPhone Safariの再生許可だけを確保する。序文中はmutedで完全無音にする。
-  openingAudio.muted=true;
+  // iPhone Safari対策：ユーザーのタップ中に「ミュートなし・音量0」で再生許可を確保する。
+  // muted=trueのまま先行再生すると、後からミュート解除しても無音状態が残る端末がある。
+  openingAudio.muted=false;
   openingAudio.volume=0;
   if(bgmOn){
    try{
@@ -464,9 +465,10 @@ function startOpeningMv(){
     try{await openingMvAudioPrimePromise;}catch(err){console.warn('[Opening MV] 事前再生の許可取得に失敗:',err);}
    }
    if(finished||!bgmOn)return;
+   // 事前再生をミュートなし・音量0で維持し、足元静止中は無音のまま待機。
    audio.muted=false;
    audio.volume=0;
-   console.info('[Opening MV] 映像開始時にミュート解除（音量0で待機）');
+   console.info('[Opening MV] 映像開始時に音量0で再生許可を維持');
   };
   prepareMvAudioAtVisualStart();
   cutTimer=setTimeout(()=>{
@@ -502,14 +504,14 @@ function startOpeningMv(){
   }
   if(finished||!bgmOn)return;
   try{audio.currentTime=0;}catch(e){}
-  // iPhoneで「再生中だが音量0のまま」残る状態を避けるため、
-  // 足元カットが表示された時点でミュート解除と音量設定を同時に確定する。
+  // タップ時に確保した再生を止めず、進軍GIF開始時に先頭へ戻して音量を上げる。
+  // 事前再生が停止していた場合だけ再生を再要求する。
   audio.muted=false;
   audio.volume=.82;
   if(audio.paused){
    try{await audio.play();}catch(err){console.warn('[Opening MV] 足元表示時の音声再生失敗:',err);}
   }
-  console.info('[Opening MV] 足元カットでBGM開始状態を設定', {paused:audio.paused, muted:audio.muted, volume:audio.volume, currentTime:audio.currentTime});
+  console.info('[Opening MV] 足元カットでBGM開始状態を設定', {paused:audio.paused, muted:audio.muted, volume:audio.volume, currentTime:audio.currentTime, primed:openingMvAudioPrimed});
  };
 }
 function openWorldStory(){
