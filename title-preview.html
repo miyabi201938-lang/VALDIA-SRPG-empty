@@ -148,7 +148,7 @@ bgmToggle.addEventListener('click',()=>{
  const openingAudio=document.getElementById('openingMvAudio');
  if(openingMvActive&&activeBgmTrack===openingAudio){
   // MV演出中もpause/seekせず、共通ミュートゲートだけを切り替える。
-  openingAudio.volume=bgmOn?.82:0;
+  openingAudio.volume=bgmOn ? 0.82 : 0;
  }
  if(bgmOn&&activeBgmTrack&&activeBgmTrack.paused){
   activeBgmTrack.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));
