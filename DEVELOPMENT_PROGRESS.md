@@ -1539,3 +1539,12 @@ undefined
 - 保存先：`miyabi201938-lang/VALDIA-SRPG-empty` の `main`。
 - PROJECT_INDEX更新コミット：593b40f3b658eb53f06ce87646ac2ba8418859b2
 - 次：両ファイルをGitHubから再取得し、リンク・追記内容を検証する。
+
+
+## 地図資料READMEの実態合わせ（2026-12-02）
+- `maps/README.md` の国別地図一覧が古いファイル名・保存場所を記載していたため、現行フォルダ構成に合わせて更新。
+- 領土レイヤーは `maps/territory_layers/`、国旗は `maps/reference_assets/flags/` と明確に区分。
+- アルメリアは `almeria_green.png`、東方連合は `eastern_coalition_yellow.png` が領土レイヤー。ユーザーが画像を確認し、色名付きファイルはレイヤー、旗画像は国旗であることを確認済み。
+- ミルディアの領土レイヤーは未制作であり、現時点では欠落・移行漏れとして扱わない。
+- 画像本体の移動・改名・編集は行っていない。
+- 更新後の `maps/README.md` と本進捗ファイルをGitHubから再取得して保存内容を検証する。
