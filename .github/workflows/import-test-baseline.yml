@@ -5,7 +5,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 
 jobs:
   import-test:
@@ -16,10 +15,24 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Import source test branch with full history
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Download source snapshot
         run: |
-          git remote add source https://github.com/miyabi201938-lang/mira-srpg-test.git
-          git fetch --no-tags source refs/heads/test
-          git push origin FETCH_HEAD:refs/heads/baseline/test
+          mkdir source
+          curl -L --fail --retry 3 \
+            https://github.com/miyabi201938-lang/mira-srpg-test/archive/refs/heads/test.tar.gz \
+            -o /tmp/source.tar.gz
+          tar -xzf /tmp/source.tar.gz -C source --strip-components=1
+
+      - name: Create baseline snapshot without workflow files
+        run: |
+          git switch -c baseline/test
+          git rm -r --quiet .
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github/workflows/' \
+            source/ ./
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Import test branch baseline snapshot"
+          git push origin baseline/test
