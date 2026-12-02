@@ -19,4 +19,17 @@ window.ValdiaOpeningScenes=Object.freeze({
    peelMs:1100,betweenPeelMs:300,displayMs:1500
   })
  })
+ ,
+ archerVolley:Object.freeze({
+  frames:[
+   "opening-mv/03_archer_volley/03_0001_master.png",
+   "opening-mv/03_archer_volley/03_0002.png",
+   "opening-mv/03_archer_volley/03_0003.png",
+   "opening-mv/03_archer_volley/03_0004.png"
+  ],
+  firstHoldMs:2000,zoomInMs:3200,zoomHoldMs:3000,zoomOutHoldMs:2000,zoomOutMs:6000,
+  zoomTransform:"translateY(-55%) scale(3)",
+  frame2HoldMs:4200,frame3HoldMs:3000,frame4HoldMs:3000,
+  frame4EmberDelayMs:1300,frame2EmberCount:380,frame4EmberCount:70
+ })
 });
