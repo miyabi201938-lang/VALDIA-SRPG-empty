@@ -512,6 +512,14 @@ function startOpeningMv(){
  const faceDuelPreload=new Image();
  faceDuelPreload.decoding='async';
  faceDuelPreload.src=new URL(swordScene.faceDuelImage,document.baseURI).href;
+ // swordClashテストURLでは序文・進軍カットを飛ばし、MV2の顔アップから直接確認する。
+ if(new URLSearchParams(window.location.search).get('test')==='swordClash'){
+  mv.classList.add('show');
+  loadCut(frameUrls[0],()=>{
+   img.style.transition='none';img.style.transform='none';
+   playSwordClashIntro();
+  });
+ }else{
  // ①足元を500ms静止→進軍GIFを一度だけ再生。最終部で0.9秒フェードして②へ。
  loadCut(footHoldUrl,()=>{
   // MV映像が始まった時点でミュートを解除。ただし足元静止中は音量0を保つ。
@@ -550,6 +558,7 @@ function startOpeningMv(){
    });
   },scenes.marching.footHoldMs);
  });
+ }
  openingMvFinish=finish;
  openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();audio.muted=true;audio.volume=0;try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';mv.querySelectorAll('.faceDuelLayer').forEach(node=>node.remove());img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
  // 音声は最初の映像フレームが実際に読み込まれた後に開始する。
@@ -620,6 +629,10 @@ next.addEventListener('click',()=>{
 back.addEventListener('click',()=>{stopProloguePencil(true);const mvAudio=document.getElementById('openingMvAudio');if(mvAudio){mvAudio.pause();mvAudio.muted=true;mvAudio.volume=0;try{mvAudio.currentTime=0;}catch(e){}}if(openingMvActive){if(openingMvAbort)openingMvAbort();return;}document.getElementById('intermissionMock').style.display='none';document.getElementById('conditionMock').style.display='none';story.style.display='';overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');skipIntro.classList.remove('show');clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}const intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm){intermissionBgm.pause();intermissionBgm.currentTime=0;}document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;
  activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false})});
 document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
+// MV2専用テスト入口。通常URLでは何もせず、指定URLのみ直接再生。
+if(new URLSearchParams(window.location.search).get('test')==='swordClash'){
+ window.addEventListener('load',()=>startOpeningMv(),{once:true});
+}
 </script>
 <iframe id="battleFrame" title="戦闘マップ" src="index.html?battlePreview=1&battlePreviewBgm=0&preload=1"></iframe>
 </body>
