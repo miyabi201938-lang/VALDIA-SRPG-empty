@@ -492,12 +492,13 @@ function startOpeningMv(){
  const startMvAudio=async()=>{
   if(!bgmOn){audio.muted=true;audio.pause();return;}
   if(finished||!bgmOn)return;
-  // 音声は足が動き出す瞬間に、必ず曲の先頭から開始する。
-  audio.pause();
+  // NEW GAMEタップ時にミュートで再生許可を取得した音源を止めず、足の動き出しで先頭へシークして音量を上げる。
   try{audio.currentTime=0;}catch(e){}
   audio.muted=false;
   audio.volume=.82;
-  try{await audio.play();}catch(err){console.warn('[Opening MV] 進軍開始時の音声再生失敗:',err);}
+  if(audio.paused){
+   try{await audio.play();}catch(err){console.warn('[Opening MV] 進軍開始時の音声再生失敗:',err);}
+  }
   console.info('[Opening MV] 足元カットでBGM開始状態を設定', {paused:audio.paused, muted:audio.muted, volume:audio.volume, currentTime:audio.currentTime, primed:openingMvAudioPrimed});
  };
 }
