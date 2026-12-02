@@ -51,7 +51,15 @@
    }else if(!active.getAttribute("src")){
     await loadInto(active,urls[frameNumber-1]);
    }
-   await wait(i===order.length-1?options.finalHoldMs:options.holdMs);
+   if(i===order.length-1&&typeof options.onFinalFrame==="function"){
+    const flashDelay=Math.max(0,Math.min(options.finalHoldMs||0,options.finalFlashDelayMs||0));
+    if(flashDelay)await wait(flashDelay);
+    if(isCancelled())return null;
+    options.onFinalFrame();
+    await wait(Math.max(0,(options.finalHoldMs||0)-flashDelay));
+   }else{
+    await wait(i===order.length-1?options.finalHoldMs:options.holdMs);
+   }
   }
   return active;
  }
