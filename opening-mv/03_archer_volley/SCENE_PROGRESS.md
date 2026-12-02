@@ -62,3 +62,10 @@
 - PNG原画4枚、3・4枚目の演出、他シーンは変更しない。
 - GitHub保存コミット：`8a312eec0d28c5a2dfdfe505a2f702dec06d2665`。preview.htmlは再取得し、枠固定・画像のみズーム・旧camera transformなしを確認。
 - 未確認：GitHub Pagesの公開反映、iPhone Safari実機で枠の寸法が一定に見えること、拡大時の切り取り位置。
+
+## 2026-12-03 本編共通16:9表示枠へ統一
+- `preview.html` を本編 `title-preview.html` の `#openingMv` と同一の中央固定16:9表示枠へ統一。
+- 共通寸法：`width:min(100vw,177.7778dvh)`、`height:min(56.25vw,100dvh)`、`aspect-ratio:16/9`。枠外黒背景、枠内クリップ。
+- ズームは画像レイヤーだけに適用し、枠の寸法・位置を固定。既存の1.9倍ズーム／2秒待機／9秒引きは維持。
+- GitHub保存コミット：`6efa3839859a92843039353d79ad64356e6cddde`。preview.htmlを再取得し、共通寸法・中央配置・16:9・クリップ・画像のみズームを確認。
+- 未確認：GitHub Pages公開反映、iPhone Safari実機で本編と単独試写の表示枠が一致すること。
