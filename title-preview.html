@@ -116,6 +116,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 <div id="openingMv" aria-hidden="true"><div id="openingMvFaceReveal"><img id="openingMvImage" alt="" src=""></div><img id="openingMvImageNext" alt="" src=""><div id="openingMvBlackCurtain"></div><div id="openingMvPageEdge"></div></div>
 <audio id="openingMvAudio" preload="auto" src="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/music/%E9%89%84%E3%81%A8%E7%81%B0%20-%20Chant%20Take%202.mp3"></audio>
 <script src="audio-manager.js"></script>
+<script src="opening-mv/scenes.js"></script>
+<script src="opening-mv-player.js"></script>
 <script>
 let audioCtx;
 let menuTransitionBusy=false;
@@ -356,9 +358,12 @@ function startOpeningMv(){
  const mv=document.getElementById('openingMv'),img=document.getElementById('openingMvImage'),imgNext=document.getElementById('openingMvImageNext'),audio=document.getElementById('openingMvAudio'),faceReveal=document.getElementById('openingMvFaceReveal'),blackCurtain=document.getElementById('openingMvBlackCurtain'),pageEdge=document.getElementById('openingMvPageEdge');
  activeBgmTrack=audio;
  if(!mv||!img||!imgNext||!audio||!faceReveal||!blackCurtain||!pageEdge){console.error('[Opening MV] 必須要素が見つかりません',{mv:!!mv,img:!!img,imgNext:!!imgNext,audio:!!audio,faceReveal:!!faceReveal,blackCurtain:!!blackCurtain,pageEdge:!!pageEdge});return;}
- const marchingUrl="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/opening-mv/01_marching/valdia_march_pan_test.gif";
- const footHoldUrl="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/opening-mv/01_marching/valdia_march_foot_hold.gif";
- const frameUrls=[1,2,3,4].map(n=>"https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/opening-mv/02_sword_clash/valdia_sword_clash_frame_"+String(n).padStart(2,'0')+".png");
+ const scenes=window.ValdiaOpeningScenes;
+ if(!scenes){console.error('[Opening MV] シーン設定が読み込まれていません');openingMvActive=false;return;}
+ const marchingUrl=new URL(scenes.marching.animation,document.baseURI).href;
+ const footHoldUrl=new URL(scenes.marching.footHold,document.baseURI).href;
+ const swordScene=scenes.swordClash;
+ const frameUrls=swordScene.frames.map(path=>new URL(path,document.baseURI).href);
  let cutTimer=null,mvTimer=null,fadeTimer=null,finished=false;
  let currentImage=img;
  const finish=()=>{
@@ -386,76 +391,41 @@ function startOpeningMv(){
   img.src=src;
   if(img.complete&&img.naturalWidth>0){queueMicrotask(()=>{if(img.onload)img.onload();});}
  };
- const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- const preload=url=>new Promise((resolve,reject)=>{
-  const image=new Image();
-  image.onload=()=>resolve(url);
-  image.onerror=()=>reject(new Error('画像読み込み失敗: '+url));
-  image.src=url;
- });
- const loadInto=(target,src)=>new Promise((resolve,reject)=>{
-  target.onload=()=>{target.onload=null;target.onerror=null;resolve();};
-  target.onerror=()=>{target.onload=null;target.onerror=null;reject(new Error('画像読み込み失敗: '+src));};
-  target.src=src;
-  if(target.complete&&target.naturalWidth>0){target.onload=null;target.onerror=null;resolve();}
- });
- const cameraTransform=(xPercent,yPercent,scale)=>`translate(${50-xPercent*scale}%,${50-yPercent*scale}%) scale(${scale})`;
+ const wait=ms=>window.ValdiaMvPlayer.wait(ms);
+ const cameraTransform=window.ValdiaMvPlayer.cameraTransform;
  const playSwordClashIntro=async()=>{
   try{
-   await Promise.all(frameUrls.map(preload));
-   if(finished)return;
-   const zoom=3.7;
-   img.style.transition='none';img.style.transform=cameraTransform(33.8,26.0,zoom);img.style.opacity='1';
+   const zoom=swordScene.faceZoom.scale;
+   img.style.transition='none';img.style.transform=cameraTransform(swordScene.faceZoom.left.x,swordScene.faceZoom.left.y,zoom);img.style.opacity='1';
    imgNext.style.transition='none';imgNext.style.transform='none';imgNext.style.opacity='0';
-   currentImage=img;
-   // 左兵士の顔アップを下端から紙がめくれるように見せる。
    faceReveal.style.clipPath='inset(0)';blackCurtain.style.clipPath='inset(0)';
    mv.classList.remove('pageLift');
    void mv.offsetWidth;
    mv.classList.add('pageLift');
-   // 1回目：左兵士の顔を下端からめくって見せる。
-   await wait(1300);if(finished)return;
+   await wait(swordScene.faceZoom.revealMs);if(finished)return;
    mv.classList.remove('pageLift');
-   // いったん黒幕を全面に戻し、隠れた状態で右兵士へカメラを移動する。
    blackCurtain.style.clipPath='inset(0)';
    pageEdge.style.top='100%';pageEdge.style.opacity='0';
-   img.style.transition='transform 950ms cubic-bezier(.22,.61,.36,1)';
-   requestAnimationFrame(()=>{if(!finished)img.style.transform=cameraTransform(71.3,28.6,zoom);});
-   await wait(950);if(finished)return;
-   // 2回目：右兵士の顔も、同じ黒幕が下からめくれて現れる。
+   img.style.transition='transform '+swordScene.faceZoom.panMs+'ms cubic-bezier(.22,.61,.36,1)';
+   requestAnimationFrame(()=>{if(!finished)img.style.transform=cameraTransform(swordScene.faceZoom.right.x,swordScene.faceZoom.right.y,zoom);});
+   await wait(swordScene.faceZoom.panMs);if(finished)return;
    void mv.offsetWidth;
    mv.classList.add('pageLift');
-   await wait(1300);if(finished)return;
+   await wait(swordScene.faceZoom.revealMs);if(finished)return;
    mv.classList.remove('pageLift');
    blackCurtain.style.clipPath='inset(100% 0 0 0)';
    pageEdge.style.top='-10%';pageEdge.style.opacity='0';
-   await wait(450);if(finished)return;
-   // にらみ合いを終え、全景へ戻して攻防に入る。
-   img.style.transition='transform 450ms ease-in-out';
+   await wait(swordScene.faceZoom.settleMs);if(finished)return;
+   img.style.transition='transform '+swordScene.faceZoom.returnMs+'ms ease-in-out';
    requestAnimationFrame(()=>{if(!finished)img.style.transform='none';});
-   await wait(450);if(finished)return;
-
-   // 原画4枚を01→02→03、01→02→03、01→02→03→04で再生。
-   // 各カット600ms、切替100ms。最後の04だけ500ms保持して終了。
-   const order=[1,2,3,1,2,3,1,2,3,4];
-   for(let i=0;i<order.length;i++){
-    if(i>0){
-     const outgoing=currentImage;
-     const incoming=outgoing===img?imgNext:img;
-     incoming.style.transition='none';incoming.style.transform='none';incoming.style.opacity='0';
-     await loadInto(incoming,frameUrls[order[i]-1]);
-     if(finished)return;
-     incoming.style.transition='opacity 100ms linear';
-     outgoing.style.transition='opacity 100ms linear';
-     requestAnimationFrame(()=>{if(!finished){incoming.style.opacity='1';outgoing.style.opacity='0';}});
-     await wait(100);if(finished)return;
-     outgoing.removeAttribute('src');outgoing.style.transition='none';outgoing.style.transform='none';
-     currentImage=incoming;
-    }
-    await wait(i===order.length-1?500:600);
-    if(finished)return;
-   }
-   finish();
+   await wait(swordScene.faceZoom.returnMs);if(finished)return;
+   await window.ValdiaMvPlayer.playFrameSequence({
+    images:[img,imgNext],urls:frameUrls,order:swordScene.order,
+    holdMs:swordScene.holdMs,finalHoldMs:swordScene.finalHoldMs,
+    transitionMs:swordScene.transitionMs,isCancelled:()=>finished,
+    onActiveImage:image=>{currentImage=image;}
+   });
+   if(!finished)finish();
   }catch(error){console.error('[Opening MV] 剣の攻防シーン準備失敗:',error);if(!finished)finish();}
  };
  audio.onended=()=>{console.info('[Opening MV] 音源終了。映像は設定尺終了まで継続。');};
