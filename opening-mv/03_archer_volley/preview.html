@@ -28,14 +28,15 @@ h1,#count{display:none}
   100%{transform:translate3d(var(--sway7),112vh,0)}
 }
 /* Frame 4専用：画面下から短い距離をゆっくり上昇し、空中で舞う */
-#embers .ember.rising{top:var(--top);bottom:auto;animation:emberRise var(--duration) ease-out both,emberFlickerRise var(--duration) ease-in-out both}
+#embers .ember.rising{top:var(--top);bottom:auto;animation:emberRise var(--duration) ease-in-out both,emberFlickerRise var(--duration) ease-in-out both}
 @keyframes emberRise{
   0%{transform:translate3d(0,0,0)}
-  20%{transform:translate3d(var(--sway1),-14vh,0)}
-  42%{transform:translate3d(var(--sway2),-30vh,0)}
-  63%{transform:translate3d(var(--sway3),-45vh,0)}
-  82%{transform:translate3d(var(--sway4),-59vh,0)}
-  100%{transform:translate3d(var(--sway5),-70vh,0)}
+  16%{transform:translate3d(var(--sway1),-11vh,0)}
+  32%{transform:translate3d(var(--sway2),-23vh,0)}
+  48%{transform:translate3d(var(--sway3),-36vh,0)}
+  64%{transform:translate3d(var(--sway4),-49vh,0)}
+  80%{transform:translate3d(var(--sway5),-62vh,0)}
+  100%{transform:translate3d(var(--sway6),-75vh,0)}
 }
 @keyframes emberFlicker{0%,100%{filter:brightness(1.15)}32%{filter:brightness(2.1)}58%{filter:brightness(1.35)}76%{filter:brightness(2.4)}}
 @keyframes emberFlickerRise{0%{opacity:.2}18%{opacity:.78}38%{opacity:.42}61%{opacity:.9}82%{opacity:.5}100%{opacity:.68}}
@@ -85,8 +86,9 @@ function scheduleEmberLife(ember){
     },520);
   },liveFor);
 }
-function scheduleRisingEmberLife(ember,riseDurationMs){
-  const life=riseDurationMs+1500;
+function scheduleRisingEmberLife(ember){
+  // 粒ごとに0.5〜6秒の寿命。短命な火の粉も混ぜる。
+  const life=500+Math.random()*5500;
   setTimeout(()=>{
     if(!ember.isConnected) return;
     ember.style.opacity="0";
@@ -99,7 +101,7 @@ function createEmbers(amount=380,direction="fall"){
   for(let i=0;i<amount;i++){
     const ember=document.createElement("i");
     ember.className=direction==="rise"?"ember rising":"ember";
-    const sway=()=>((Math.random()*2-1)*(direction==="rise"?8:34)).toFixed(1)+"px";
+    const sway=()=>((Math.random()*2-1)*(direction==="rise"?14:34)).toFixed(1)+"px";
     const color=colors[Math.floor(Math.random()*colors.length)];
     const size=(0.2+Math.random()*0.25).toFixed(2)+"px";
     // Frame 4の火の粉は、画面下端ではなく燃えている天幕・建物の軒先付近から発生させる。
@@ -118,17 +120,17 @@ function createEmbers(amount=380,direction="fall"){
     ember.style.setProperty("--glow",color);
     ember.style.color=color;
     ember.style.setProperty("--alpha",(0.72+Math.random()*0.28).toFixed(2));
-    const riseDuration=direction==="rise"?6.5+Math.random()*2.0:0;
+    const riseDuration=direction==="rise"?5.5+Math.random()*0.5:0;
     ember.style.setProperty("--duration",(direction==="rise"?riseDuration:9+Math.random()*8).toFixed(2)+"s");
     ember.style.setProperty("--delay",direction==="rise"?"0s":(-Math.random()*12).toFixed(2)+"s");
     ember.style.setProperty("--flicker",(0.55+Math.random()*1.25).toFixed(2)+"s");
     ember.style.setProperty("--flicker-delay",(-Math.random()*2).toFixed(2)+"s");
-    for(let n=1;n<=(direction==="rise"?5:7);n++) ember.style.setProperty("--sway"+n,sway());
+    for(let n=1;n<=7;n++) ember.style.setProperty("--sway"+n,sway());
     if(direction==="rise"){
       // 一斉表示せず、少しずつ追加。各粒は一度だけ揺れて、寿命が来たら消える。
       setTimeout(()=>{
         embers.appendChild(ember);
-        scheduleRisingEmberLife(ember,riseDuration*1000);
+        scheduleRisingEmberLife(ember);
       },i*25);
     }else{
       fragment.appendChild(ember);
