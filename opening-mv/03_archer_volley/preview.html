@@ -141,8 +141,16 @@ function createEmbers(amount=380,direction="fall"){
   if(direction!=="rise") embers.replaceChildren(fragment);
 }
 async function play(){
-  const preload=[master,second,third,fourth].map(src=>{const img=new Image();img.src=src;return img.decode().catch(()=>{});});
-  await Promise.all(preload);
+  // 最初のマスター画像が表示できたら再生を開始し、残りは裏で先読みする。
+  // 4枚すべての読み込み完了を待って画面が止まって見える問題を避ける。
+  await image.decode().catch(()=>{});
+  const preload=[second,third,fourth].map(src=>new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>resolve(true);
+    img.onerror=()=>resolve(false);
+    img.src=src;
+    if(img.complete) resolve(img.naturalWidth>0);
+  }));
   // 4フレームを一度だけ再生し、Frame 4で終了する。
     image.getAnimations().forEach(a=>a.cancel());
     image.style.transform="translateY(0%) scale(1)";
@@ -164,6 +172,7 @@ async function play(){
 
     // Frame 2 begins at the exact final framing and magnification of Frame 1.
     createEmbers(380,"fall");
+    await preload[0];
     image.src=second;
     image.alt="弓兵の一斉射撃・火矢";
     count.textContent="2 / 4 — 同じ構図で2秒待機";
@@ -187,11 +196,13 @@ async function play(){
     embers.replaceChildren();
     image.getAnimations().forEach(a=>a.cancel());
     image.style.transform="translateY(0%) scale(1)";
+    await preload[1];
     image.src=third;
     image.alt="弓兵の一斉射撃・夜の野営地";
     count.textContent="3 / 4 — 夜の野営地";
     await wait(3000);
 
+    await preload[2];
     image.src=fourth;
     image.alt="弓兵の一斉射撃・火矢が降り注ぐ野営地";
     count.textContent="4 / 4 — 火矢の着弾";
