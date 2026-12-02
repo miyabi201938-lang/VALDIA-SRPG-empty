@@ -124,7 +124,7 @@ const bgmToggle=document.getElementById('bgmToggle');
 let bgmOn=window.ValdiaAudio.getBgmEnabled(false);
 let seOn=window.ValdiaAudio.getSeEnabled(true);
 let activeBgmTrack=titleBgm;
-window.ValdiaAudio.registerMany([titleBgm,storyBgm,intermissionBgm,document.getElementById("openingMvAudio")],"bgm");
+window.ValdiaAudio.registerMany([titleBgm,document.getElementById("storyBgm"),document.getElementById("intermissionBgm"),document.getElementById("openingMvAudio")],"bgm");
 window.ValdiaAudio.setBgmEnabled(bgmOn,false);
 window.ValdiaAudio.registerAudio(document.getElementById("prologuePencilAudio"),"se");
 window.ValdiaAudio.setSeEnabled(seOn,false);
