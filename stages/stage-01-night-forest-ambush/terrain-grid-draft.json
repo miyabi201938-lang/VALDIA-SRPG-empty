@@ -1,0 +1,49 @@
+{
+  "stage": "stage-01-night-forest-ambush",
+  "status": "draft_visual_classification_not_gameplay_final",
+  "grid": {
+    "columns": 22,
+    "rows": 16,
+    "cellCount": 352,
+    "coordinateSystem": "1-based row/column",
+    "geometry": "flat-top hex; center x=63+63*(col-1), y=33+66*(row-1)+33*((col-1)%2) on 1470x1070 scene"
+  },
+  "legend": {
+    "F": "forest_unclassified_density",
+    "W": "river_candidate",
+    "R": "rocky_ground_candidate",
+    "C": "camp_clearing_candidate",
+    "B": "bridge_footprint_candidate",
+    "D": "deep_forest_pending",
+    "P": "animal_trail_pending",
+    "S": "shallow_water_pending"
+  },
+  "rows": [
+    "FFFFFFFFFFFFFFFFFFFFFW",
+    "FFFFFFFFFFFFFFFRFRFFWF",
+    "FFFFFFFFFFFFFFFRRRWWFF",
+    "FFFFFFFFFFFFFFFWRRRWFF",
+    "FFFFFFFFFFFFFFFRWRWWFF",
+    "FFFCCCCCCCFFFRFRFWFFFF",
+    "FFFCCCCCCCFFRWWWWFFFFF",
+    "FFFCCCCCCCFFWRWWFFFFFF",
+    "FFFCCCCCCCFFRFRFFFFFFF",
+    "FFFFFFFCCCBWWFFFFFFFFF",
+    "FFFFFFFFFFBWFFFFFFFFFF",
+    "FFFFFFFRWWFFFFWFFFFFFF",
+    "FFFFWFFWRRWFFFFFWWFFFF",
+    "FFFFFFFRRRFFFFFFFFWFFF",
+    "FFFFFWFRRRFWFFFFFFFFWF",
+    "FFFFFFFFFFFFFFFFFFFFFF"
+  ],
+  "rules": {
+    "note": "Visual first pass only. Do not use as gameplay data until alignment and full-cell terrain review are complete.",
+    "river": "Reclassify adjacent cells into continuous river corridor; bridge and shallow-water crossing must connect.",
+    "camp": "C is a clearing zone, not automatic passability; camp objects use separate footprints.",
+    "forest": "Split F into normal forest and deep forest after density review.",
+    "gameplay": "Terrain effects are stored separately from visual labels."
+  },
+  "notes": [
+    "2026-12-02 center-marker transcription synchronized from the 352-record CSV extraction; still a visual draft, not gameplay-final. Full-hex and river/bridge connectivity review remains pending."
+  ]
+}
