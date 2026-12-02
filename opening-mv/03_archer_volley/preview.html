@@ -16,7 +16,7 @@ h1,#count{display:none}
 #frame{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1);transform-origin:50% 50%;will-change:transform}
 #embers{position:absolute;inset:0;pointer-events:none;opacity:0;overflow:hidden;transition:opacity 1.2s ease}
 #embers.active{opacity:1}
-#embers .ember{position:absolute;top:-3vh;left:var(--left);width:var(--size);height:var(--size);border-radius:50%;background:var(--glow);box-shadow:0 0 1.4px 0.25px currentColor;opacity:var(--alpha);will-change:transform,opacity;animation:emberFloat var(--duration) linear var(--delay) infinite,emberFlicker var(--flicker) ease-in-out var(--flicker-delay) infinite}
+#embers .ember{position:absolute;top:-3vh;left:var(--left);width:var(--size);height:var(--size);border-radius:50%;background:var(--glow);box-shadow:0 0 3px 1px currentColor,0 0 7px 1.5px currentColor,0 0 12px 2px currentColor;filter:brightness(1.8);opacity:var(--alpha);will-change:transform,opacity;animation:emberFloat var(--duration) linear var(--delay) infinite,emberFlicker var(--flicker) ease-in-out var(--flicker-delay) infinite}
 @keyframes emberFloat{
   0%{transform:translate3d(0,-5vh,0)}
   12%{transform:translate3d(var(--sway1),8vh,0)}
@@ -59,7 +59,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 // 火の粉を個別生成。粒ごとに落下速度・左右の揺れ・明滅周期をランダム化する。
 function createEmbers(){
-  const colors=["#ffbd58","#ff9a3c","#ffd17a","#ff7624","#ffe0a0"];
+  const colors=["#ffd27a","#ffad45","#ffe19a","#ff8a35","#fff0bd"];
   const fragment=document.createDocumentFragment();
   for(let i=0;i<380;i++){
     const ember=document.createElement("i");
@@ -71,7 +71,7 @@ function createEmbers(){
     ember.style.setProperty("--size",size);
     ember.style.setProperty("--glow",color);
     ember.style.color=color;
-    ember.style.setProperty("--alpha",(0.45+Math.random()*0.55).toFixed(2));
+    ember.style.setProperty("--alpha",(0.72+Math.random()*0.28).toFixed(2));
     ember.style.setProperty("--duration",(7+Math.random()*7).toFixed(2)+"s");
     ember.style.setProperty("--delay",(-Math.random()*12).toFixed(2)+"s");
     ember.style.setProperty("--flicker",(0.55+Math.random()*1.25).toFixed(2)+"s");
@@ -85,7 +85,7 @@ createEmbers();
 async function play(){
   const preload=[master,second,third,fourth].map(src=>{const img=new Image();img.src=src;return img.decode().catch(()=>{});});
   await Promise.all(preload);
-  while(true){
+  // 4フレームを一度だけ再生し、Frame 4で終了する。
     image.getAnimations().forEach(a=>a.cancel());
     image.style.transform="translateY(0%) scale(1)";
     image.src=master;
@@ -107,7 +107,7 @@ async function play(){
     // Frame 2 begins at the exact final framing and magnification of Frame 1.
     image.src=second;
     image.alt="弓兵の一斉射撃・火矢";
-    count.textContent="2 / 2 — 同じ構図で2秒待機";
+    count.textContent="2 / 4 — 同じ構図で2秒待機";
     await wait(2000);
     // 火の粉は全景へ戻り始める瞬間から、ズームアウトと同時に降らせる。
     embers.classList.add("active");
@@ -137,7 +137,6 @@ async function play(){
     impactFlash.classList.add("active");
     await wait(3000);
     impactFlash.classList.remove("active");
-  }
 }
 play();
 </script>
