@@ -15,6 +15,16 @@ titleBgm.loop=true;storyBgm.loop=true;intermissionBgm.loop=true;battleBgm.loop=t
 const battlePreviewBgmParam=new URLSearchParams(window.location.search).get("battlePreviewBgm");let musicEnabled=window.ValdiaAudio.getBgmEnabled(battlePreviewBgmParam===null?true:battlePreviewBgmParam==="1");let musicScene="title";let musicPausedByLifecycle=false;
 window.ValdiaAudio.registerMany([titleBgm,storyBgm,intermissionBgm,battleBgm,mvBgm],"bgm");
 window.ValdiaAudio.setBgmEnabled(musicEnabled,false);
+window.addEventListener("valdiaaudiochange",event=>{
+ if(event.detail?.kind==="bgm"){
+  musicEnabled=event.detail.enabled;
+  document.querySelectorAll(".music-toggle").forEach(button=>{
+   button.title=musicEnabled?"BGM ON":"BGM OFF";
+   button.setAttribute("aria-label",button.title);
+   button.style.opacity=musicEnabled?"1":"0.55";
+  });
+ }
+});
 function stopTitleBgm(){titleBgm.pause();titleBgm.currentTime=0;}
 function stopStoryBgm(){storyBgm.pause();storyBgm.currentTime=0;}
 function stopIntermissionBgm(){intermissionBgm.pause();intermissionBgm.currentTime=0;}
