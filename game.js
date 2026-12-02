@@ -6,11 +6,11 @@ window.addEventListener("load", function () {
 
 
 /* BGM管理 */
-const titleBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E5%B8%9D%E5%9B%BD%E3%81%AE%E9%BB%84%E6%98%8F.mp3");
-const storyBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E8%88%88%E4%BA%A1%E3%81%AE%E3%83%AC%E3%82%AF%E3%82%A4%E3%82%A8%E3%83%A0.mp3");
-const intermissionBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3.mp3");
-const battleBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/Iron%20%26%20Dust%20-%20Instrumental%20Take%202.mp3");
-const mvBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/music/%E9%89%84%E3%81%A8%E7%81%B0%20-%20Chant%20Take%202.mp3");
+const titleBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/%E5%B8%9D%E5%9B%BD%E3%81%AE%E9%BB%84%E6%98%8F.mp3");
+const storyBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/%E8%88%88%E4%BA%A1%E3%81%AE%E3%83%AC%E3%82%AF%E3%82%A4%E3%82%A8%E3%83%A0.mp3");
+const intermissionBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3.mp3");
+const battleBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/Iron%20%26%20Dust%20-%20Instrumental%20Take%202.mp3");
+const mvBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/music/%E9%89%84%E3%81%A8%E7%81%B0%20-%20Chant%20Take%202.mp3");
 titleBgm.loop=true;storyBgm.loop=true;intermissionBgm.loop=true;battleBgm.loop=true;titleBgm.volume=0.55;storyBgm.volume=0.5;intermissionBgm.volume=0.5;battleBgm.volume=0.5;
 const battlePreviewBgmParam=new URLSearchParams(window.location.search).get("battlePreviewBgm");let musicEnabled=battlePreviewBgmParam===null?true:battlePreviewBgmParam==="1";let musicScene="title";let musicPausedByLifecycle=false;
 function stopTitleBgm(){titleBgm.pause();titleBgm.currentTime=0;}
@@ -109,7 +109,7 @@ style.textContent=`
 
 #map{position:absolute;left:0;top:0;margin:0;overflow:visible;transform-origin:0 0;will-change:transform;touch-action:manipulation;}
 
-#terrainBackground{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;background-color:#477b39;background-image:url("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/refs/heads/main/a_high_resolution_top_down_oblique_pixel_art_rpg.png");background-size:150% 100%;background-position:left center;background-repeat:no-repeat;}
+#terrainBackground{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;background-color:#477b39;background-image:url("https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/a_high_resolution_top_down_oblique_pixel_art_rpg.png");background-size:150% 100%;background-position:left center;background-repeat:no-repeat;}
 
 #actionButtons{display:flex;justify-content:center;align-items:center;gap:3px;width:94%;max-width:420px;margin:3px auto;}
 
@@ -269,7 +269,7 @@ style.textContent=`
 /* タイトル画面：背景全面＋画像の上に実操作メニューを配置 */
 #titleScreen{position:fixed;inset:0;z-index:20000;background:#05070b;overflow:hidden;display:block;}
 .title-art{position:absolute;inset:0;width:100%;height:100dvh;min-height:100%;max-height:none;display:block;background:#05070b;overflow:hidden;}
-.title-art::before{content:"";position:absolute;inset:-5%;background-image:url("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB1.PNG");background-size:cover;background-position:center 35%;filter:blur(18px) brightness(.28);transform:scale(1.06);}
+.title-art::before{content:"";position:absolute;inset:-5%;background-image:url("https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB1.PNG");background-size:cover;background-position:center 35%;filter:blur(18px) brightness(.28);transform:scale(1.06);}
 .title-background{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;object-position:center top;background:transparent;}
 @media(max-width:699px){.title-background{object-fit:contain;object-position:center top;}}
 @media(min-width:700px){.title-background{object-fit:cover;object-position:center center;}.title-menu{width:min(42vw,520px);bottom:8vh;gap:14px;}.title-menu button{min-height:60px;padding:14px 18px;font-size:20px;letter-spacing:.16em;}}
@@ -878,9 +878,9 @@ if(show){const shield=document.createElement("div");shield.className="defense-ma
 }
 
 const MIRA_PORTRAIT_URLS={
-healthy:"https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/mira_portrait_healthy.webp",
-mild:"https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/mira_portrait_mild.webp",
-severe:"https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/mira_portrait_severe.webp"
+healthy:"https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/mira_portrait_healthy.webp",
+mild:"https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/mira_portrait_mild.webp",
+severe:"https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/mira_portrait_severe.webp"
 };
 function getMiraPortraitState(unit){
 const damage=Math.max(0,unit.maxHp-unit.hp),ratio=unit.maxHp>0?damage/unit.maxHp:0;
@@ -1280,8 +1280,8 @@ function showOpeningPrologue(){
  overlay.addEventListener("touchstart",proceed,{once:true,passive:true});
 }
 function startOpeningMV(){
- const marchGif="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_pan_test.gif";
- const clashGif="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/02_sword_clash/valdia_sword_clash_test_fade.gif";
+ const marchGif="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/opening-mv/01_marching/valdia_march_pan_test.gif";
+ const clashGif="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/opening-mv/02_sword_clash/valdia_sword_clash_test_fade.gif";
  const overlay=document.createElement("div");overlay.id="openingMV";overlay.style.cssText="position:fixed;inset:0;z-index:22000;background:#000;overflow:hidden;opacity:1;transition:opacity 1.2s ease;";
  const img=document.createElement("img");img.alt="戦争MV映像";img.style.cssText="width:100%;height:100%;object-fit:contain;display:block;transition:opacity .35s ease;";
  overlay.appendChild(img);game.appendChild(overlay);
@@ -1293,8 +1293,8 @@ function startOpeningMV(){
 }
 
 /* オープニング：勢力図2枚を切り替えながら歴史を紹介 */
-const MAP_PRE_EMPIRE="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E5%B8%9D%E5%9B%BD%E6%88%90%E7%AB%8B%E5%89%8D.PNG";
-const MAP_EARLY_EMPIRE="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E5%B8%9D%E5%9B%BD%E5%88%9D%E6%9C%9F.PNG";
+const MAP_PRE_EMPIRE="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/%E5%B8%9D%E5%9B%BD%E6%88%90%E7%AB%8B%E5%89%8D.PNG";
+const MAP_EARLY_EMPIRE="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/%E5%B8%9D%E5%9B%BD%E5%88%9D%E6%9C%9F.PNG";
 const openingPages=[
 {map:MAP_PRE_EMPIRE,text:"大陸中央に位置するミルディア評議国。議会は派閥争いに明け暮れ、地方では反乱や衝突が続いていた。国境の脅威に対処する力も、民の暮らしを立て直す力も失われつつあった。"},
 {map:MAP_PRE_EMPIRE,text:"税と食料は不足し、街道は荒れ、各地の領主や軍は中央の命令に従わなくなった。評議会は決断できず、国民の不満と不安は膨らんでいく。政治の行き詰まりを打開しようとする声が、各地で高まり始めた。"},
@@ -1413,7 +1413,7 @@ panel.appendChild(list);panel.appendChild(back);overlay.appendChild(panel);game.
 }
 
 /* タイトル画面：背景全面、ボタンは画像に焼き込まずHTMLで実装 */
-const TITLE_IMAGE_URL="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB1.PNG";
+const TITLE_IMAGE_URL="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB1.PNG";
 function playTitleDecisionSE(){
 try{
 const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
