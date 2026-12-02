@@ -28,13 +28,21 @@ h1,#count{display:none}
   100%{transform:translate3d(var(--sway7),112vh,0)}
 }
 @keyframes emberFlicker{0%,100%{opacity:.25}32%{opacity:.8}58%{opacity:.4}76%{opacity:1}}
+#impactFlash{position:absolute;inset:0;z-index:4;pointer-events:none;background:rgba(255,244,220,.22);opacity:0}
+#impactFlash.active{animation:impactFlash 3s linear both}
+@keyframes impactFlash{
+  0%,11%,15%,42%,46%,73%,77%,100%{opacity:0}
+  12%,13%{opacity:.22}
+  43%,44%{opacity:.16}
+  74%,75%{opacity:.2}
+}
 #count{font-size:13px;color:#bbb;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
 <div id="screen">
 <h1>MV03 — 弓兵の一斉射撃</h1>
-<div id="openingMv" class="show"><div id="camera"><img id="frame" src="03_0001_master.png" alt="弓兵の一斉射撃・フレーム1"></div><div id="embers" aria-hidden="true"></div></div>
+<div id="openingMv" class="show"><div id="camera"><img id="frame" src="03_0001_master.png" alt="弓兵の一斉射撃・フレーム1"></div><div id="embers" aria-hidden="true"></div><div id="impactFlash" aria-hidden="true"></div></div>
 <div id="count">1 / 2 演出確認</div>
 </div>
 <script>
@@ -45,6 +53,7 @@ const fourth="03_0004.png";
 const image=document.getElementById("frame");
 const camera=document.getElementById("camera");
 const embers=document.getElementById("embers");
+const impactFlash=document.getElementById("impactFlash");
 const count=document.getElementById("count");
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
@@ -116,12 +125,16 @@ async function play(){
     image.src=third;
     image.alt="弓兵の一斉射撃・夜の野営地";
     count.textContent="3 / 4 — 夜の野営地";
-    await wait(1000);
+    await wait(3000);
 
     image.src=fourth;
     image.alt="弓兵の一斉射撃・火矢が降り注ぐ野営地";
     count.textContent="4 / 4 — 火矢の着弾";
-    await wait(1000);
+    impactFlash.classList.remove("active");
+    void impactFlash.offsetWidth;
+    impactFlash.classList.add("active");
+    await wait(3000);
+    impactFlash.classList.remove("active");
   }
 }
 play();
