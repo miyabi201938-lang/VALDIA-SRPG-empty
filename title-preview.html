@@ -413,7 +413,6 @@ function startOpeningMv(){
     panel.className='faceDuelPanel '+side;
     const face=document.createElement('img');
     face.alt='';
-    face.src=faceDuelUrl;
     const curtain=document.createElement('div');
     curtain.className='faceDuelCurtain';
     panel.append(face,curtain);
@@ -423,8 +422,21 @@ function startOpeningMv(){
    duelLayer.className='faceDuelLayer';
    const leftPanel=makePanel('left');
    const rightPanel=makePanel('right');
-   const waitImageReady=image=>image.complete&&image.naturalWidth>0?Promise.resolve():new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;});
-   await Promise.all([waitImageReady(leftPanel.querySelector('img')),waitImageReady(rightPanel.querySelector('img'))]);
+   // 読み込みイベントをsrc設定より先に登録する。キャッシュ済み/即時エラーでも待ち続けない。
+   const waitImageReady=(image,url)=>new Promise((resolve,reject)=>{
+    let settled=false;
+    const cleanup=()=>{image.removeEventListener('load',onLoad);image.removeEventListener('error',onError);};
+    const onLoad=()=>{if(settled)return;settled=true;cleanup();if(image.naturalWidth>0)resolve();else reject(new Error('顔アップ画像の幅が0です: '+url));};
+    const onError=()=>{if(settled)return;settled=true;cleanup();reject(new Error('顔アップ画像を読み込めません: '+url));};
+    image.addEventListener('load',onLoad);
+    image.addEventListener('error',onError);
+    image.src=url;
+    if(image.complete){if(image.naturalWidth>0)onLoad();else onError();}
+   });
+   await Promise.all([
+    waitImageReady(leftPanel.querySelector('img'),faceDuelUrl),
+    waitImageReady(rightPanel.querySelector('img'),faceDuelUrl)
+   ]);
    if(finished)return;
    duelLayer.append(leftPanel,rightPanel);
    mv.appendChild(duelLayer);
