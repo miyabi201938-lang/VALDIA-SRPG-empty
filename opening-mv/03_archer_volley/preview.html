@@ -28,7 +28,7 @@ h1,#count{display:none}
   100%{transform:translate3d(var(--sway7),112vh,0)}
 }
 /* Frame 4専用：画面下から短い距離をゆっくり上昇し、空中で舞う */
-#embers .ember.rising{top:auto;bottom:-1vh;animation:emberRise var(--duration) ease-out var(--delay) infinite,emberFlicker var(--flicker) ease-in-out var(--flicker-delay) infinite}
+#embers .ember.rising{top:var(--top);bottom:auto;animation:emberRise var(--duration) ease-out var(--delay) infinite,emberFlicker var(--flicker) ease-in-out var(--flicker-delay) infinite}
 @keyframes emberRise{
   0%{transform:translate3d(0,0,0)}
   25%{transform:translate3d(var(--sway1),-2vh,0)}
@@ -76,7 +76,15 @@ function createEmbers(amount=380,direction="fall"){
     const sway=()=>((Math.random()*2-1)*(direction==="rise"?8:34)).toFixed(1)+"px";
     const color=colors[Math.floor(Math.random()*colors.length)];
     const size=(0.2+Math.random()*0.25).toFixed(2)+"px";
-    ember.style.setProperty("--left",(Math.random()*100).toFixed(2)+"%");
+    // Frame 4の火の粉は、画面下端ではなく燃えている天幕・建物の軒先付近から発生させる。
+    const riseZones=[
+      {x:17,y:56},{x:27,y:64},{x:39,y:67},
+      {x:51,y:67},{x:64,y:65},{x:77,y:62},{x:91,y:59}
+    ];
+    const zone=direction==="rise"?riseZones[Math.floor(Math.random()*riseZones.length)]:null;
+    const left=zone?Math.max(0,Math.min(100,zone.x+(Math.random()*8-4))):Math.random()*100;
+    ember.style.setProperty("--left",left.toFixed(2)+"%");
+    if(zone) ember.style.setProperty("--top",Math.max(0,Math.min(100,zone.y+(Math.random()*4.4-2.2))).toFixed(2)+"%");
     ember.style.setProperty("--size",size);
     ember.style.setProperty("--glow",color);
     ember.style.color=color;
