@@ -28,13 +28,13 @@ h1,#count{display:none}
   100%{transform:translate3d(var(--sway7),112vh,0)}
 }
 @keyframes emberFlicker{0%,100%{opacity:.25}32%{opacity:.8}58%{opacity:.4}76%{opacity:1}}
-#impactFlash{position:absolute;inset:0;z-index:4;pointer-events:none;background:rgba(255,244,220,.22);opacity:0}
+#impactFlash{position:absolute;inset:0;z-index:4;pointer-events:none;background:rgba(255,232,190,.42);opacity:0}
 #impactFlash.active{animation:impactFlash 3s linear both}
 @keyframes impactFlash{
-  0%,11%,15%,42%,46%,73%,77%,100%{opacity:0}
-  12%,13%{opacity:.22}
-  43%,44%{opacity:.16}
-  74%,75%{opacity:.2}
+  0%,11%,16%,42%,47%,73%,78%,100%{opacity:0}
+  12%,14%{opacity:.72}
+  43%,45%{opacity:.58}
+  74%,76%{opacity:.66}
 }
 #count{font-size:13px;color:#bbb;font-variant-numeric:tabular-nums}
 </style>
@@ -91,16 +91,18 @@ async function play(){
     image.src=master;
     image.alt="弓兵の一斉射撃・マスター";
     embers.classList.remove("active");
-    count.textContent="1 / 2 — 構え";
-    await wait(3600);
+    count.textContent="1 / 4 — 構え";
+    await wait(2000);
 
-    // Frame 1: zoom in while shifting the image upward, framing the archers lower in the picture.
+    // Frame 1: begin the close-up after a 2-second hold.
     const zoomIn=image.animate([
       {transform:"translateY(0%) scale(1)"},
       {transform:"translateY(-55%) scale(3)"}
     ],{duration:3200,easing:"ease-in-out",fill:"forwards"});
     await zoomIn.finished;
     image.style.transform="translateY(-55%) scale(3)";
+    count.textContent="1 / 4 — 拡大後ウェイト";
+    await wait(3000);
 
     // Frame 2 begins at the exact final framing and magnification of Frame 1.
     image.src=second;
