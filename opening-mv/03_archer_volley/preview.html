@@ -14,7 +14,7 @@ h1,#count{display:none}
 #openingMv.show{display:flex}
 #camera{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #frame{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1);transform-origin:50% 50%;will-change:transform}
-#embers{position:absolute;inset:0;pointer-events:none;opacity:0;overflow:hidden}
+#embers{position:absolute;inset:0;pointer-events:none;opacity:0;overflow:hidden;transition:opacity 1.2s ease}
 #embers.active{opacity:1}
 #embers .rain{position:absolute;left:0;top:-100%;width:100%;height:200%;display:block;will-change:transform;background-repeat:no-repeat;animation:emberRain linear infinite}
 #embers{position:absolute;inset:0;pointer-events:none;opacity:0;overflow:hidden}
@@ -97,13 +97,14 @@ async function play(){
     image.alt="弓兵の一斉射撃・火矢";
     count.textContent="2 / 2 — 同じ構図で2秒待機";
     await wait(2000);
+    // 火の粉は全景へ戻り始める瞬間から、ズームアウトと同時に降らせる。
+    embers.classList.add("active");
     const zoomOut=image.animate([
       {transform:"translateY(-40%) scale(2.7)"},
       {transform:"translateY(0%) scale(1)"}
     ],{duration:6000,easing:"ease-in",fill:"forwards"});
     await zoomOut.finished;
     image.style.transform="translateY(0%) scale(1)";
-    embers.classList.add("active");
     count.textContent="2 / 2 — 全景・火の粉";
     await wait(4200);
   }
