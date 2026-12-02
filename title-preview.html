@@ -76,22 +76,26 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #openingMv img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;transform-origin:0 0;opacity:0;transition:opacity 100ms linear;filter:sepia(.72) saturate(.7) contrast(1.06);}
 #openingMvImageNext{z-index:2}
 #openingMvBlackCurtain{position:absolute;inset:0;z-index:4;background:#000;pointer-events:none;clip-path:inset(0)}
-/* 顔アップ：元画像の白い斜線を境界に、左右の紙幕を斜めの共通軸でめくる */
-.faceDuelLayer{position:absolute;inset:0;z-index:8;display:block;overflow:hidden;pointer-events:none;perspective:1400px;perspective-origin:50% 50%}
+/* 顔アップ：斜めヒンジを維持し、裏面・折れ目・丸まる縁で紙のしなりを表現 */
+.faceDuelLayer{position:absolute;inset:0;z-index:8;display:block;overflow:hidden;pointer-events:none;perspective:1100px;perspective-origin:50% 50%}
 .faceDuelPanel{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000}
 .faceDuelPanel.left{clip-path:polygon(0 0,59.5% 0,41.5% 100%,0 100%)}
 .faceDuelPanel.right{clip-path:polygon(59.5% 0,100% 0,100% 100%,41.5% 100%)}
 #openingMv .faceDuelPanel img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;opacity:1;filter:none}
-/* 黒幕も画像と同じ斜め境界で切り、全画面サイズのまま斜線そのものを回転軸にする */
-.faceDuelCurtain{position:absolute;inset:0;width:100%;height:100%;z-index:3;background:linear-gradient(135deg,rgba(255,255,255,.035) 0%,#080706 4%,#000 48%,#080706 96%,rgba(255,255,255,.035) 100%);box-shadow:inset 0 0 18px rgba(80,65,48,.12);transform:rotate3d(-.32,1,0,0deg);transform-style:preserve-3d;backface-visibility:hidden;transform-origin:50.5% 50%}
+/* 幕の表面。折れ目の影がヒンジから外側へ走る */
+.faceDuelCurtain{position:absolute;inset:0;width:100%;height:100%;z-index:3;background:linear-gradient(118deg,#050403 0%,#090705 38%,#000 72%,#080604 100%);box-shadow:inset 0 0 22px rgba(80,65,48,.16);transform:rotate3d(-.32,1,0,0deg);transform-style:preserve-3d;backface-visibility:visible;transform-origin:50.5% 50%;will-change:transform,filter}
 .faceDuelCurtain.left{clip-path:polygon(0 0,59.5% 0,41.5% 100%,0 100%)}
 .faceDuelCurtain.right{clip-path:polygon(59.5% 0,100% 0,100% 100%,41.5% 100%)}
-/* 斜めの内側境界だけを残し、外周には縁取りを作らない */
-.faceDuelCurtain::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.08),transparent 18%,transparent 82%,rgba(0,0,0,.16));backface-visibility:hidden}
+/* 裏面は少し暖色の紙肌。表面が返る瞬間にだけ見える */
+.faceDuelCurtain::before{content:"";position:absolute;inset:0;transform:rotateY(180deg) translateZ(1px);backface-visibility:hidden;background:repeating-linear-gradient(0deg,rgba(70,48,28,.035) 0 1px,transparent 1px 4px),linear-gradient(110deg,#6b5944 0%,#b09a78 22%,#d1bd99 48%,#8c775b 74%,#4e4030 100%);box-shadow:inset 0 0 24px rgba(25,15,8,.38)}
+/* 折れ目の帯と細い縁の反射。背景位置を動かして丸まりが進むように見せる */
+.faceDuelCurtain::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 0%,rgba(0,0,0,.08) 35%,rgba(0,0,0,.58) 47%,rgba(255,231,190,.42) 49.2%,rgba(255,245,220,.72) 50%,rgba(90,65,42,.5) 51.2%,rgba(0,0,0,.12) 56%,transparent 68%);background-size:260% 100%;background-position:0% 50%;backface-visibility:hidden;opacity:.9}
 .faceDuelCurtain.left.open{animation:faceCurtainPeelLeft var(--peel-duration,1100ms) cubic-bezier(.22,.68,.2,1) forwards}
 .faceDuelCurtain.right.open{animation:faceCurtainPeelRight var(--peel-duration,1100ms) cubic-bezier(.22,.68,.2,1) forwards}
-@keyframes faceCurtainPeelLeft{to{transform:rotate3d(-.32,1,0,-105deg)}}
-@keyframes faceCurtainPeelRight{to{transform:rotate3d(-.32,1,0,105deg)}}
+.faceDuelCurtain.left.open::after,.faceDuelCurtain.right.open::after{animation:faceCurlFold var(--peel-duration,1100ms) ease-in-out forwards}
+@keyframes faceCurlFold{0%{background-position:0% 50%;opacity:.35}35%{background-position:38% 50%;opacity:1}72%{background-position:78% 50%;opacity:.9}100%{background-position:100% 50%;opacity:0}}
+@keyframes faceCurtainPeelLeft{0%{transform:rotate3d(-.32,1,0,0deg) scale(1);filter:drop-shadow(0 0 0 rgba(0,0,0,0))}22%{transform:rotate3d(-.32,1,0,-24deg) scale(.995);filter:drop-shadow(3px 3px 5px rgba(0,0,0,.24))}48%{transform:rotate3d(-.32,1,0,-62deg) scale(.975) skewY(-1deg);filter:drop-shadow(8px 5px 10px rgba(0,0,0,.42))}72%{transform:rotate3d(-.32,1,0,-91deg) scale(.94) skewY(-1.8deg);filter:drop-shadow(10px 6px 12px rgba(0,0,0,.5))}100%{transform:rotate3d(-.32,1,0,-105deg) scale(.92);filter:drop-shadow(7px 5px 9px rgba(0,0,0,.34))}}
+@keyframes faceCurtainPeelRight{0%{transform:rotate3d(-.32,1,0,0deg) scale(1);filter:drop-shadow(0 0 0 rgba(0,0,0,0))}22%{transform:rotate3d(-.32,1,0,24deg) scale(.995);filter:drop-shadow(-3px 3px 5px rgba(0,0,0,.24))}48%{transform:rotate3d(-.32,1,0,62deg) scale(.975) skewY(1deg);filter:drop-shadow(-8px 5px 10px rgba(0,0,0,.42))}72%{transform:rotate3d(-.32,1,0,91deg) scale(.94) skewY(1.8deg);filter:drop-shadow(-10px 6px 12px rgba(0,0,0,.5))}100%{transform:rotate3d(-.32,1,0,105deg) scale(.92);filter:drop-shadow(-7px 5px 9px rgba(0,0,0,.34))}}
 #swordImpactFlash{position:absolute;inset:0;z-index:20;background:#fff;opacity:0;pointer-events:none}
 @keyframes swordImpactFlash{0%{opacity:0}22%{opacity:.88}100%{opacity:0}}
 
