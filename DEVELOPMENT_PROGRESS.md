@@ -1876,3 +1876,11 @@ undefined
 - 共通ルールを `OPENING_MV_PLAN.md` と `opening-mv/README.md` に記録。MV③のREADME／SCENE_PROGRESSにも反映。
 - preview更新コミット：`6efa3839859a92843039353d79ad64356e6cddde`。保存後のGitHub再取得で共通寸法・中央配置・16:9・クリップ・画像のみズームを検証。
 - 未確認：GitHub Pages公開反映、iPhone Safari実機で本編と単独試写の表示枠が一致すること。
+
+
+## 2026-12-03 MV③単独試写の枠を本編コンテナと完全統一
+- ユーザーから「テスト動画は枠が大きくなっている」と実機指摘。前回は枠寸法のCSS値を合わせたものの、単独試写側が `main/#stage`、本編側が `#screen/#openingMv` と構造・配置方式が異なっていた。
+- `opening-mv/03_archer_volley/preview.html` を修正し、本編と同じ `#screen` 親要素、`#openingMv` 固定コンテナ、`.show` 表示方式へ統一。`position:fixed`、同一16:9寸法、中央配置、黒背景、クリップ、`viewport-fit=cover` を採用。
+- ズームは画像 `#frame` のみに適用。1.9倍、3.2秒ズームイン、2秒待機、9秒ズームアウト、火の粉、SEなし、原画PNG未変更を維持。
+- preview保存コミット：`8472f2ade381880b1d9965b35f579ed9119c81b3`。
+- 未確認：GitHub Pages反映とiPhone Safariでの再テスト。本編と同じ表示サイズになったか、ユーザー確認が必要。
