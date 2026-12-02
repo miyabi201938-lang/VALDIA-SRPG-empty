@@ -14,19 +14,20 @@ h1,#count{display:none}
 #openingMv.show{display:flex}
 #camera{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #frame{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1);transform-origin:50% 50%;will-change:transform}
-#embers{position:absolute;inset:0;pointer-events:none;opacity:0;overflow:hidden;background:radial-gradient(circle at 12% 78%,#ffb34a 0 1px,transparent 2px),radial-gradient(circle at 28% 62%,#ff7b24 0 1.5px,transparent 2.5px),radial-gradient(circle at 43% 88%,#ffd17a 0 1px,transparent 2px),radial-gradient(circle at 61% 70%,#ff8a2b 0 1.5px,transparent 2.5px),radial-gradient(circle at 78% 83%,#ffbd58 0 1px,transparent 2px),radial-gradient(circle at 91% 58%,#ff7024 0 1px,transparent 2px)}
-#embers.active{opacity:.85;animation:emberFlicker 1.8s ease-in-out infinite alternate}
-#embers:before,#embers:after{content:"";position:absolute;inset:-12%;background:radial-gradient(circle at 18% 75%,#ffb34a 0 1px,transparent 2px),radial-gradient(circle at 37% 92%,#ff7624 0 1px,transparent 2px),radial-gradient(circle at 54% 68%,#ffd17a 0 1px,transparent 2px),radial-gradient(circle at 72% 86%,#ff8a2b 0 1px,transparent 2px),radial-gradient(circle at 87% 72%,#ffbd58 0 1px,transparent 2px);animation:emberDrift 5s linear infinite}
-#embers:after{transform:translateY(18px);animation-duration:7s;opacity:.65}
-@keyframes emberFlicker{from{opacity:.35}to{opacity:.9}}
-@keyframes emberDrift{from{transform:translate3d(0,18px,0)}to{transform:translate3d(-10px,-30px,0)}}
+#embers{position:absolute;inset:0;pointer-events:none;opacity:0;overflow:hidden}
+#embers.active{opacity:1}
+#embers .rain{position:absolute;left:0;top:-100%;width:100%;height:200%;display:block;will-change:transform;background-repeat:no-repeat;animation:emberRain linear infinite}
+#embers .rain-a{background-image:radial-gradient(circle at 3% 4%,#ffbd58 0 .65px,transparent 1.15px),radial-gradient(circle at 12% 13%,#ff8a2b 0 .7px,transparent 1.2px),radial-gradient(circle at 21% 7%,#ffd17a 0 .6px,transparent 1.1px),radial-gradient(circle at 29% 19%,#ff7624 0 .7px,transparent 1.2px),radial-gradient(circle at 38% 3%,#ffb34a 0 .65px,transparent 1.15px),radial-gradient(circle at 47% 16%,#ffd17a 0 .7px,transparent 1.2px),radial-gradient(circle at 56% 8%,#ff8a2b 0 .6px,transparent 1.1px),radial-gradient(circle at 65% 22%,#ffbd58 0 .7px,transparent 1.2px),radial-gradient(circle at 74% 5%,#ff7624 0 .65px,transparent 1.15px),radial-gradient(circle at 83% 17%,#ffd17a 0 .7px,transparent 1.2px),radial-gradient(circle at 92% 9%,#ffb34a 0 .6px,transparent 1.1px),radial-gradient(circle at 98% 24%,#ff8a2b 0 .7px,transparent 1.2px);animation-duration:3.8s}
+#embers .rain-b{background-image:radial-gradient(circle at 7% 31%,#ff8a2b 0 .6px,transparent 1.1px),radial-gradient(circle at 16% 43%,#ffd17a 0 .65px,transparent 1.15px),radial-gradient(circle at 25% 28%,#ffbd58 0 .7px,transparent 1.2px),radial-gradient(circle at 34% 48%,#ff7624 0 .6px,transparent 1.1px),radial-gradient(circle at 43% 35%,#ffb34a 0 .65px,transparent 1.15px),radial-gradient(circle at 52% 51%,#ffd17a 0 .7px,transparent 1.2px),radial-gradient(circle at 61% 29%,#ff8a2b 0 .6px,transparent 1.1px),radial-gradient(circle at 70% 46%,#ffbd58 0 .65px,transparent 1.15px),radial-gradient(circle at 79% 33%,#ff7624 0 .7px,transparent 1.2px),radial-gradient(circle at 88% 50%,#ffd17a 0 .6px,transparent 1.1px),radial-gradient(circle at 97% 37%,#ffb34a 0 .65px,transparent 1.15px);animation-duration:5.1s;animation-delay:-2.3s;opacity:.8}
+#embers .rain-c{background-image:radial-gradient(circle at 2% 62%,#ffd17a 0 .65px,transparent 1.15px),radial-gradient(circle at 11% 77%,#ff7624 0 .6px,transparent 1.1px),radial-gradient(circle at 20% 65%,#ffbd58 0 .7px,transparent 1.2px),radial-gradient(circle at 30% 84%,#ff8a2b 0 .6px,transparent 1.1px),radial-gradient(circle at 40% 69%,#ffd17a 0 .65px,transparent 1.15px),radial-gradient(circle at 50% 88%,#ffb34a 0 .7px,transparent 1.2px),radial-gradient(circle at 60% 64%,#ff7624 0 .6px,transparent 1.1px),radial-gradient(circle at 70% 82%,#ffd17a 0 .65px,transparent 1.15px),radial-gradient(circle at 80% 67%,#ff8a2b 0 .7px,transparent 1.2px),radial-gradient(circle at 90% 86%,#ffbd58 0 .6px,transparent 1.1px),radial-gradient(circle at 99% 70%,#ffd17a 0 .65px,transparent 1.15px);animation-duration:6.4s;animation-delay:-4s;opacity:.65}
+@keyframes emberRain{from{transform:translateY(0)}to{transform:translateY(100%)}}
 #count{font-size:13px;color:#bbb;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
 <div id="screen">
 <h1>MV03 — 弓兵の一斉射撃</h1>
-<div id="openingMv" class="show"><div id="camera"><img id="frame" src="03_0001_master.png" alt="弓兵の一斉射撃・フレーム1"></div><div id="embers"></div></div>
+<div id="openingMv" class="show"><div id="camera"><img id="frame" src="03_0001_master.png" alt="弓兵の一斉射撃・フレーム1"></div><div id="embers"><i class="rain rain-a"></i><i class="rain rain-b"></i><i class="rain rain-c"></i></div></div>
 <div id="count">1 / 2 演出確認</div>
 </div>
 <script>
