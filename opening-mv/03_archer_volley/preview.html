@@ -40,24 +40,32 @@ async function play(){
   await Promise.all(preload);
   while(true){
     camera.getAnimations().forEach(a=>a.cancel());
-    camera.style.transform="none";
+    camera.style.transform="scale(1)";
     image.src=master;
     image.alt="弓兵の一斉射撃・マスター";
     embers.classList.remove("active");
     count.textContent="1 / 2 — 構え";
     await wait(3600);
+
+    // Frame 1: zoom straight toward the fixed center of the image.
+    const zoomIn=camera.animate([
+      {transform:"scale(1)"},
+      {transform:"scale(1.65)"}
+    ],{duration:3200,easing:"ease-in-out",fill:"forwards"});
+    await zoomIn.finished;
+    camera.style.transform="scale(1.65)";
+
+    // Frame 2 begins at exactly the same center and magnification.
     image.src=second;
     image.alt="弓兵の一斉射撃・火矢";
-    count.textContent="2 / 2 — 弓兵から火矢へ";
-    camera.style.transform="scale(1.65) translate(12%, 12%)";
+    count.textContent="2 / 2 — 拡大から全景へ";
     await wait(80);
-    const motion=camera.animate([
-      {transform:"scale(1.65) translate(12%, 12%)"},
-      {transform:"scale(1.65) translate(-12%, -8%)",offset:0.58},
-      {transform:"scale(1) translate(0, 0)"}
-    ],{duration:5200,easing:"ease-in-out",fill:"forwards"});
-    await motion.finished;
-    camera.style.transform="scale(1) translate(0,0)";
+    const zoomOut=camera.animate([
+      {transform:"scale(1.65)"},
+      {transform:"scale(1)"}
+    ],{duration:6200,easing:"ease-in-out",fill:"forwards"});
+    await zoomOut.finished;
+    camera.style.transform="scale(1)";
     embers.classList.add("active");
     count.textContent="2 / 2 — 全景・火の粉";
     await wait(4200);
