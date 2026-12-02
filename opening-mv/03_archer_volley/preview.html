@@ -73,7 +73,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 // 火の粉を個別生成。粒ごとに落下速度・左右の揺れ・明滅周期をランダム化する。
 // Frame 2では粒ごとに寿命を持たせ、消えた後に別の位置へ自然に再出現させる。
 function scheduleEmberLife(ember){
-  const liveFor=2200+Math.random()*5200;
+  const liveFor=1000+Math.random()*6400;
   setTimeout(()=>{
     if(!ember.isConnected) return;
     ember.style.opacity="0";
