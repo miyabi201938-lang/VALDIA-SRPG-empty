@@ -1972,3 +1972,11 @@ undefined
 - Frame 4には3秒間で浅い短時間フラッシュを3回追加。強い白飛びではなく、着弾を軽く強調する演出。
 - Frame 1・2の既存演出、元PNG4枚、固定16:9枠、SEなしは維持。
 - GitHub保存後に再取得検証。Pages反映・iPhone実機表示は未確認。
+
+## 2026-12-03 MV03 Frame 1待機タイミング・Frame 4着弾フラッシュ更新
+- 対象：opening-mv/03_archer_volley/preview.html。
+- Frame 1は開始後2秒静止してから3.2秒でズームインし、拡大完了後に3秒ウェイトを追加。ズーム終端は translateY(-55%) scale(3) を維持。
+- Frame 4の暖色フラッシュは3回のまま強化。背景色 rgba(255,232,190,.42)、パルスopacity .72／.58／.66、各点灯幅約60ms。
+- Frame 2以降、火の粉、Frame 3・4の3秒表示、固定16:9枠、原画4枚、SEなしは維持。
+- 保存先は現行repo miyabi201938-lang/VALDIA-SRPG-empty の main。プレビュー変更コミット：82dfee417a87e18270183fc58d66f66c046a0ec7。
+- GitHub Pages反映およびiPhone Safari実機での見え方は未確認。次回は試写でFrame 1の間とフラッシュ強度を確認する。
