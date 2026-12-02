@@ -58,10 +58,10 @@ const count=document.getElementById("count");
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 // 火の粉を個別生成。粒ごとに落下速度・左右の揺れ・明滅周期をランダム化する。
-function createEmbers(){
+function createEmbers(amount=380){
   const colors=["#ffd27a","#ffad45","#ffe19a","#ff8a35","#fff0bd"];
   const fragment=document.createDocumentFragment();
-  for(let i=0;i<380;i++){
+  for(let i=0;i<amount;i++){
     const ember=document.createElement("i");
     ember.className="ember";
     const sway=()=>((Math.random()*2-1)*34).toFixed(1)+"px";
@@ -136,6 +136,11 @@ async function play(){
     image.src=fourth;
     image.alt="弓兵の一斉射撃・火矢が降り注ぐ野営地";
     count.textContent="4 / 4 — 火矢の着弾";
+    // Frame 4だけ空中に漂う火の粉を再生成。Frame 3には表示しない。
+    createEmbers(180);
+    embers.style.transition="opacity .7s ease";
+    embers.style.opacity="";
+    embers.classList.add("active");
     impactFlash.classList.remove("active");
     void impactFlash.offsetWidth;
     impactFlash.classList.add("active");
