@@ -1487,3 +1487,10 @@ undefined
 - `actions/configure-pages@v5` に `enablement: true` を追加し、Pages有効化もworkflowで行う設定に変更。
 - 修正コミット：`7504ff5c028a2bd688566189725cf385b5b5a9ce`。
 - この修正を含むPages workflow run ID `46826394414` は記録時点でpending。デプロイ成功・公開URL応答はまだ未確認。
+
+
+### GitHub Pages初回デプロイ成功（2026-12-02）
+- `.github/workflows/deploy.yml` から `actions/configure-pages` を除去し、`upload-pages-artifact` → `deploy-pages` の構成に変更。
+- Actions run ID `46827496837` が **success**。Checkout、Upload static site、Deployの全工程成功。
+- 公開URL：`https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/title-preview.html`
+- GitHub Pagesのデプロイ成功は確認済み。外部からのページ本文取得はこの確認環境ではできず、iPhone Safariでの表示・ゲーム動作はユーザー実機確認待ち。
