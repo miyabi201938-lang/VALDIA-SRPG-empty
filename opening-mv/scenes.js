@@ -6,6 +6,7 @@ window.ValdiaOpeningScenes=Object.freeze({
   footHoldMs:500,fadeLeadMs:500,fadeMs:900,animationToNextMs:6140
  }),
  swordClash:Object.freeze({
+  faceDuelImage:"opening-mv/02_sword_clash/a_close_up_dramatic_sepia_toned_illustration_in_t.png",
   frames:[
    "opening-mv/02_sword_clash/valdia_sword_clash_frame_01.png",
    "opening-mv/02_sword_clash/valdia_sword_clash_frame_02.png",
