@@ -1748,3 +1748,16 @@ undefined
 - 剣戟3ループ目の3フレーム目（再生順index 8）の通常600ms保持後に450ms追加ウェイトを挿入し、最後の04決着を強調。
 - 既存の4フレーム順、最終フラッシュ、原画素材は維持。
 - 実機確認待ち。
+
+
+
+## 2026-12-02 剣戟前の顔アップ：中央縦軸ヒンジの左右紙めくりへ変更
+- 作業前に新リポジトリ `VALDIA-SRPG-empty` の `DEVELOPMENT_PROGRESS.md`、`PROJECT_INDEX.md`、`WORKSPACE_RULES.md`、`OPENING_MV_PLAN.md`、MV素材README、音楽README、`title-preview.html`、`audio-manager.js`、`opening-mv-player.js`、`opening-mv/scenes.js`、関連シーン素材READMEを再取得して確認。
+- `title-preview.html` の顔アップ用黒幕を、従来の下から上へ移動する方式から、画面中央の縦境界をヒンジとして左右外側へ回転する3D紙めくり方式へ変更。
+- 左幕は右端（中央線）を軸に左方向へ、右幕は左端（中央線）を軸に右方向へ回転。パース、裏面の陰影、縁のハイライト、影を追加。
+- CSSの固定780ms指定を廃止し、`scenes.js` の `faceZoom.peelMs`（1100ms）を左右の幕へCSS変数で渡すよう修正。見た目のアニメーション時間とJavaScriptの待機時間を一致させた。
+- 左のめくり1100ms → 左右間300ms → 右のめくり1100ms → 両者表示1500msの待機値は変更なし。
+- 剣戟本編の順番（01→02→03を3回後に04）、通常保持600ms、切替100ms、index 8後の追加450ms、最終04保持1000ms、フラッシュ遅延180msは変更なし。音源・音量管理・画像素材・シーン定義も変更なし。
+- 対象コード：`title-preview.html` のみ。コミット：`b2a508435b92e3654c899b7ab87ac74987b5665b`。
+- GitHub再取得検証：blob SHA `8eb3c1edea0fd96f3d57cc631257962e7f4f4e6f`。中央ヒンジ左右回転、左右逆方向の回転、シーン設定1100msの受け渡し、旧780ms指定の除去、剣戟シーケンス呼び出し維持を確認。
+- 未確認：新コミットのGitHub Pages Actions完了、ブラウザ上の実際の紙めくりの見え方、iPhone Safari／PC実機でのタイミング・影・回転方向。Actions完了後にテストURLで実機確認する。
