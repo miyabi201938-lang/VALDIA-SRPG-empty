@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MV03 弓兵の一斉射撃 - シンプル試写</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#111;color:#eee;font-family:system-ui,sans-serif}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+h1{font-size:16px;font-weight:500;margin:0}
+#stage{width:min(100%,1100px);display:flex;align-items:center;justify-content:center;background:#000;min-height:45vh}
+#frame{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain}
+#count{font-size:13px;color:#bbb;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+<h1>MV03 — 弓兵の一斉射撃</h1>
+<div id="stage"><img id="frame" src="03_0001_master.png" alt="弓兵の一斉射撃・フレーム1"></div>
+<div id="count">1 / 4</div>
+</main>
+<script>
+const frames=["03_0001_master.png","03_0002.png","03_0003.png","03_0004.png"];
+const image=document.getElementById("frame");
+const count=document.getElementById("count");
+let index=0;
+const loaded=frames.map(src=>{const img=new Image();img.src=src;return img.decode().catch(()=>{});});
+Promise.all(loaded).then(()=>{
+  window.setInterval(()=>{
+    index=(index+1)%frames.length;
+    image.src=frames[index];
+    image.alt="弓兵の一斉射撃・フレーム"+(index+1);
+    count.textContent=(index+1)+" / 4";
+  },1000);
+});
+</script>
+</body>
+</html>
