@@ -1807,3 +1807,10 @@ undefined
 - 斜め境界の初期位置・左右順序・左→300ms→右・各1,100ms・顔表示1,500ms・めくり完了後のDOM除去は維持。剣戟フレーム・BGM／SE・素材は変更なし。
 - 対象：`title-preview.html` の顔アップCSSのみ。コミット：`47e2f55fa4b23372ccdefcf48d271e7839906774`。blob SHA：`93fb4a2a4854921fd967e2c184b16f9dbac6f91f`。
 - 未確認：iPhone Safariで斜め境界から外周へ自然にめくれるか、clip-path補間が滑らかか、紙の縁が残らないか。
+
+## 2026-12-02 MV2顔アップの直接テスト入口を追加
+- ユーザー指摘：「毎回確認するのに序文を見なきゃいけない」。
+- `title-preview.html` にクエリ `?test=swordClash` の専用テスト入口を追加。指定URLで開くとタイトルメニュー・序文・MV1進軍カットを飛ばし、MV2の顔アップから直接開始する。
+- テスト入口ではMV2の顔アップ演出後、既存の剣戟フレームシーケンスへ続く。通常URLでは従来どおりタイトル→序文→MV1→MV2の流れを維持。
+- 既存の素材、紙めくりCSS、左右順序・時間、BGM/SE設定は変更なし。対象：`title-preview.html` のみ。コミット：`9be6f9343616677b4742c55e976ced599772bbaf`。blob SHA：`dbfc315cdd96a85a582ece0e6c7b765ecc0c260f`。
+- 未確認：Pages反映、iPhone Safariでの直接起動、MV2終了後の遷移。
