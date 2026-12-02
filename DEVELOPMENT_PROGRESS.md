@@ -1667,3 +1667,4 @@ undefined
 - GitHubコミット：580d289（Audio Manager追加）、b24eef5／57bd643／5bf6ebe／ea024e8／76223fd／e895e2e／b62d902 ほか段階接続。
 - 現時点の注意：これは共通化の第1段階。HTMLAudioElementのミュート切替と設定同期を統一した段階であり、Web Audio APIで直接生成するチャイム／確認音のAudioContext・GainNode統合、SE音量管理、ページ復帰時の各画面ライフサイクル、音源の事前読み込み・iOSでの即時再生許可は次段階で確認・改善する。MVの演出開始時に個別コードが muted を直接変更する箇所も残るため、全経路が完全統一したとはまだ扱わない。
 - 未確認：JavaScript実行時のエラー、GitHub Pagesの最新デプロイ成功、iPhone SafariでのBGM／SE ON/OFF、場面切替、MV同期、遅延の実機検証。Actionsと実機テストを次に行う。
+- 実装後の静的確認で、タイトル側のBGM登録時に未定義の変数名を参照しないようDOM要素取得へ修正。修正コミット：2c44198。
