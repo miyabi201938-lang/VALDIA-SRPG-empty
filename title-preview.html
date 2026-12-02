@@ -456,10 +456,11 @@ function startOpeningMv(){
  mv.classList.remove('fadeBlack','pageLift');mv.classList.add('show');
  // ①足元を500ms静止→進軍GIFを一度だけ再生。最終部で0.9秒フェードして②へ。
  loadCut(footHoldUrl,()=>{
-  // 足元の静止画が表示できたことを確認してからBGMを始める。
-  startMvAudio();
+  // 足元の静止画を500ms見せてから進軍GIFへ切り替える。
   cutTimer=setTimeout(()=>{
    loadCut(marchingUrl,()=>{
+    // 足が動き出す進軍GIFの最初のフレームが読み込まれた瞬間にBGMを開始する。
+    startMvAudio();
     cutTimer=setTimeout(()=>{
      if(finished)return;
      mv.classList.add('fadeBlack');
