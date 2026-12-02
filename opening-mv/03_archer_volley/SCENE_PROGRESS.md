@@ -69,3 +69,10 @@
 - ズームは画像レイヤーだけに適用し、枠の寸法・位置を固定。既存の1.9倍ズーム／2秒待機／9秒引きは維持。
 - GitHub保存コミット：`6efa3839859a92843039353d79ad64356e6cddde`。preview.htmlを再取得し、共通寸法・中央配置・16:9・クリップ・画像のみズームを確認。
 - 未確認：GitHub Pages公開反映、iPhone Safari実機で本編と単独試写の表示枠が一致すること。
+
+
+## 2026-12-03 単独試写の表示枠を本編DOMと完全統一
+- ユーザー実機確認：「テスト動画は枠が大きくなっている」。前回の寸法値だけの一致では不十分だったため、単独試写の外側コンテナを本編 `title-preview.html` の `#openingMv` と同じ構造・配置方式へ変更。
+- `preview.html` の `main/#stage` を `#screen/#openingMv.show` に変更。`#openingMv` は本編と同じ `position:fixed`、中央固定、同一16:9寸法、黒背景、`overflow:hidden`。viewport metaにも `viewport-fit=cover` を追加。
+- ズーム演出は引き続き `#frame` 画像だけに適用。ズーム倍率・時間・中心固定・火の粉・SEなし、元PNGは変更なし。
+- 保存コミット：`8472f2ade381880b1d9965b35f579ed9119c81b3`。GitHub再取得で検証予定。iPhone Safariで本編と実際に同じ大きさに見えるかは再テスト待ち。
