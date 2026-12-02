@@ -1868,3 +1868,11 @@ undefined
 - preview保存コミット：`8a312eec0d28c5a2dfdfe505a2f702dec06d2665`。GitHubから再取得し、ステージ枠固定・ズーム対象が画像要素・旧カメラ要素のtransform削除を確認。
 - README／SCENE_PROGRESS／DEVELOPMENT_PROGRESSへ修正内容を記録し、各ファイルを再取得検証。
 - 未確認：GitHub Pages公開反映、iPhone Safari実機での表示枠固定と拡大時の切り取り位置。
+
+## 2026-12-03 MV共通表示枠ルールを全シーンに適用
+- ユーザー指示：「ほかのMV同様の表示枠にして。MVのルールとしてGitHubにも記録」。本編 `title-preview.html` の `#openingMv` を実原本で確認し、共通枠は中央固定の16:9、縦画面では画面内に収まる寸法であることを確認。
+- 共通寸法：`width:min(100vw,177.7778dvh)`、`height:min(56.25vw,100dvh)`、`aspect-ratio:16/9`、中央配置。枠外は黒背景、枠内はクリップ。
+- MV③ `opening-mv/03_archer_volley/preview.html` を本編と同じ表示枠に修正。ズームは画像レイヤーだけに適用し、枠自体の寸法・位置を変えない。既存のズーム倍率・待機・引きの時間は維持。
+- 共通ルールを `OPENING_MV_PLAN.md` と `opening-mv/README.md` に記録。MV③のREADME／SCENE_PROGRESSにも反映。
+- preview更新コミット：`6efa3839859a92843039353d79ad64356e6cddde`。保存後のGitHub再取得で共通寸法・中央配置・16:9・クリップ・画像のみズームを検証。
+- 未確認：GitHub Pages公開反映、iPhone Safari実機で本編と単独試写の表示枠が一致すること。
