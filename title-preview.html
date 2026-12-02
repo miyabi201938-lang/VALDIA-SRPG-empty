@@ -145,8 +145,12 @@ window.addEventListener("valdiaaudiochange",event=>{
 function stopAllPreviewBgm(){[titleBgm,storyBgm,intermissionBgm].forEach(track=>{track.pause();try{track.currentTime=0;}catch(e){}});}
 function playPreviewTrack(track){stopAllPreviewBgm();activeBgmTrack=track;if(bgmOn&&track){track.volume=.62;track.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));}}
 function setPreviewScene(track){activeBgmTrack=track;stopAllPreviewBgm();if(bgmOn&&track){track.volume=.62;track.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));}}
-document.addEventListener('pagehide',stopAllPreviewBgm);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAllPreviewBgm();});
+let titleAudioWasPlaying=false;
+function suspendTitleAudio(){titleAudioWasPlaying=!!(activeBgmTrack&&!activeBgmTrack.paused);[titleBgm,storyBgm,intermissionBgm,document.getElementById("openingMvAudio")].forEach(track=>{if(track&&!track.paused)track.pause();});}
+function resumeTitleAudio(){if(titleAudioWasPlaying&&bgmOn&&activeBgmTrack){activeBgmTrack.play().catch(err=>console.warn("[Preview BGM] 復帰再生失敗",err));}titleAudioWasPlaying=false;}
+document.addEventListener("pagehide",suspendTitleAudio);
+document.addEventListener("pageshow",()=>{if(!document.hidden)resumeTitleAudio();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)suspendTitleAudio();else resumeTitleAudio();});
 const seToggle=document.getElementById('seToggle');
 seToggle.addEventListener('click',()=>{
  seOn=!seOn;
