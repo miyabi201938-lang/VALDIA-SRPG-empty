@@ -25,12 +25,14 @@ jobs:
 
       - name: Create baseline snapshot without workflow files
         run: |
-          git switch -c baseline/test
-          git rm -r --quiet .
-          rsync -a --delete \
+          mkdir /tmp/vald-baseline
+          rsync -a \
             --exclude='.git' \
             --exclude='.github/workflows/' \
-            source/ ./
+            source/ /tmp/vald-baseline/
+          git switch -c baseline/test
+          git rm -r --quiet .
+          rsync -a /tmp/vald-baseline/ ./
           git add -A
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
