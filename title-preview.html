@@ -514,8 +514,16 @@ function startOpeningMv(){
  const faceDuelPreload=new Image();
  faceDuelPreload.decoding='async';
  faceDuelPreload.src=new URL(swordScene.faceDuelImage,document.baseURI).href;
- // swordClashテストURLでは序文・進軍カットを飛ばし、MV2の顔アップから直接確認する。
- if(new URLSearchParams(window.location.search).get('test')==='swordClash'){
+ // 単独演出テストURLでは序文・進軍カットを飛ばし、対象MVから直接確認する。
+ const openingTest=new URLSearchParams(window.location.search).get('test');
+ if(openingTest==='archerVolley'){
+  mv.classList.add('show');
+  loadCut(new URL('opening-mv/03_archer_volley/03_0001_master.png',document.baseURI).href,async()=>{
+   img.style.transition='none';img.style.transform='none';
+   try{await window.ValdiaArcherVolley.play({image:img,imageNext:imgNext,mv,basePath:'opening-mv/03_archer_volley/',isCancelled:()=>finished});if(!finished)finish();}
+   catch(error){console.error('[Opening MV] MV03テスト再生失敗:',error);if(!finished)finish();}
+  });
+ }else if(openingTest==='swordClash'){
   mv.classList.add('show');
   loadCut(frameUrls[0],()=>{
    img.style.transition='none';img.style.transform='none';
