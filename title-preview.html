@@ -472,9 +472,9 @@ function startOpeningMv(){
        playSwordClashIntro();
       });
      },900);
-    },6140);
+    },scenes.marching.animationToNextMs);
    });
-  },500);
+  },scenes.marching.footHoldMs);
  });
  openingMvFinish=finish;
  openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();audio.muted=true;audio.volume=0;try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
