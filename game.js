@@ -1439,6 +1439,7 @@ panel.appendChild(list);panel.appendChild(back);overlay.appendChild(panel);game.
 /* タイトル画面：背景全面、ボタンは画像に焼き込まずHTMLで実装 */
 const TITLE_IMAGE_URL="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB1.PNG";
 function playTitleDecisionSE(){
+if(!window.ValdiaAudio.getSeEnabled(true))return;
 try{
 const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
 const ctx=new AudioContextClass();const osc=ctx.createOscillator(),gain=ctx.createGain();
