@@ -1480,3 +1480,10 @@ undefined
 - `.github/workflows/deploy.yml` を追加。mainへのpushと手動実行でGitHub Pagesへ公開する設定。
 - 初回Pages workflow run #1（ID `46826255353`）を確認。記録時点では実行中。後続のソース修正コミットで再実行されるため、最終成功・公開URL応答は引き続き確認が必要。
 - **未確認：** GitHub Pagesの最終デプロイ成功、公開ページ表示、iPhone Safariでのゲーム／MV／BGM実機動作。
+
+
+### Pagesデプロイ設定の追加調整（同日）
+- 初回Actionsは `configure-pages` が「Pages site not found」で失敗。ログで、リポジトリのPagesサイトが未有効だったことを確認。
+- `actions/configure-pages@v5` に `enablement: true` を追加し、Pages有効化もworkflowで行う設定に変更。
+- 修正コミット：`7504ff5c028a2bd688566189725cf385b5b5a9ce`。
+- この修正を含むPages workflow run ID `46826394414` は記録時点でpending。デプロイ成功・公開URL応答はまだ未確認。
