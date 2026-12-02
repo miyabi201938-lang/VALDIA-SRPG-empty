@@ -1906,3 +1906,10 @@ undefined
 - 固定16:9表示枠、元PNG、火の粉、SEなしを維持。3・4枚目は未変更。
 - preview保存コミット：`6ee92292a090ed7b8c7ee3824c21176cc0e8c4a4`。
 - GitHub再取得検証と進捗記録の更新後、試写URLを案内する。Pages反映・iPhone実機表示は未確認。
+
+
+## 2026-12-03 MV③ 弓兵ズーム2.5倍・下寄せ25%／戻りを加速
+- `opening-mv/03_archer_volley/preview.html` を更新。1枚目のズーム終端と2枚目の開始を `translateY(-25%) scale(2.5)` に統一。
+- 2枚目は2秒待機後、9秒で等倍・中央へ戻す。ズームアウトは `ease-in` とし、最初はゆっくり、後半ほど速くなる。
+- 1枚目のズームイン3.2秒・`ease-in-out`、固定16:9枠、元PNG、火の粉、SEなし、3・4枚目未変更。
+- previewコミット：`d841c4629206ed86fcf4516e17a45ab95969d41a`。GitHub再取得後に検証する。Pages反映・iPhone実機は未確認。
