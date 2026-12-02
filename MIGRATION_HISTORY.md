@@ -51,3 +51,9 @@ GitHub Actionsによるソースブランチのアーカイブ取得を使用。
 - 変更後にGitHubから3ファイルを再取得し、旧repo raw URLが残っていないことを確認。
 - `.github/workflows/deploy.yml` を追加し、main push時のGitHub Pages自動デプロイを設定。Actions run #1 は記録時点で実行中で、成功は未確認。
 - 実機ブラウザでの動作確認は未実施。デプロイ成功と実機動作を混同しない。
+
+
+### Pagesデプロイ設定の調整
+- 初回ActionsでPagesサイト未有効による失敗をログ確認。workflowの `configure-pages` に `enablement: true` を追加し、自動有効化を設定。
+- 修正コミット：`7504ff5c028a2bd688566189725cf385b5b5a9ce`。
+- 新しいActions run ID `46826394414` はpending。成功・公開URL応答・実機表示は未確認。
