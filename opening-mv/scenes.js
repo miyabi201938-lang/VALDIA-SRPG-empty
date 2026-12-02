@@ -1,0 +1,22 @@
+/* MV scene manifest: assets and per-scene timing are separate from the playback engine. */
+window.ValdiaOpeningScenes=Object.freeze({
+ marching:Object.freeze({
+  footHold:"opening-mv/01_marching/valdia_march_foot_hold.gif",
+  animation:"opening-mv/01_marching/valdia_march_pan_test.gif",
+  footHoldMs:500,fadeLeadMs:500,fadeMs:900,animationToNextMs:6140
+ }),
+ swordClash:Object.freeze({
+  frames:[
+   "opening-mv/02_sword_clash/valdia_sword_clash_frame_01.png",
+   "opening-mv/02_sword_clash/valdia_sword_clash_frame_02.png",
+   "opening-mv/02_sword_clash/valdia_sword_clash_frame_03.png",
+   "opening-mv/02_sword_clash/valdia_sword_clash_frame_04.png"
+  ],
+  order:[1,2,3,1,2,3,1,2,3,4],
+  holdMs:600,transitionMs:100,finalHoldMs:500,
+  faceZoom:Object.freeze({
+   scale:3.7,left:Object.freeze({x:33.8,y:26.0}),right:Object.freeze({x:71.3,y:28.6}),
+   revealMs:1300,panMs:950,settleMs:450,returnMs:450
+  })
+ })
+});
