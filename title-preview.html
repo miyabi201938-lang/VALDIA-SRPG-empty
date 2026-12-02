@@ -76,6 +76,17 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #openingMv img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;transform-origin:0 0;opacity:0;transition:opacity 100ms linear;filter:sepia(.72) saturate(.7) contrast(1.06);}
 #openingMvImageNext{z-index:2}
 #openingMvBlackCurtain{position:absolute;inset:0;z-index:4;background:#000;pointer-events:none;clip-path:inset(0)}
+/* 左右の顔アップ：左右独立の窓と黒幕 */
+.faceDuelLayer{position:absolute;inset:0;z-index:6;display:flex;pointer-events:none}
+.faceDuelPanel{position:relative;width:50%;height:100%;overflow:hidden;background:#000}
+.faceDuelPanel img{position:absolute;left:0;top:0;width:200%;height:100%;max-width:none;object-fit:fill;opacity:1;filter:sepia(.72) saturate(.7) contrast(1.06)}
+.faceDuelPanel.right img{left:auto;right:0}
+.faceDuelCurtain{position:absolute;inset:0;background:linear-gradient(90deg,#000 0%,#050403 88%,#241c15 96%,#000 100%);z-index:2}
+.faceDuelPanel.right .faceDuelCurtain{background:linear-gradient(270deg,#000 0%,#050403 88%,#241c15 96%,#000 100%)}
+.faceDuelPanel.open-left .faceDuelCurtain{animation:faceCurtainLeft 850ms cubic-bezier(.2,.7,.2,1) forwards}
+.faceDuelPanel.open-right .faceDuelCurtain{animation:faceCurtainRight 850ms cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes faceCurtainLeft{to{transform:translateX(-102%)}}
+@keyframes faceCurtainRight{to{transform:translateX(102%)}}
 #openingMvPageEdge{position:absolute;z-index:5;left:-2%;top:100%;width:104%;height:10%;pointer-events:none;opacity:0;border-radius:50% 50% 0 0 / 35% 35% 0 0;background:linear-gradient(180deg,rgba(0,0,0,1) 0%,rgba(8,7,6,.98) 35%,rgba(18,14,11,.78) 58%,rgba(0,0,0,0) 100%);border-top:1px solid rgba(90,78,66,.55);filter:drop-shadow(0 -8px 12px rgba(0,0,0,.9))}
 #openingMv.pageLift #openingMvBlackCurtain{animation:openingBlackUnfold 1250ms cubic-bezier(.22,.61,.36,1) both}
 #openingMv.pageLift #openingMvPageEdge{animation:openingBlackEdge 1250ms cubic-bezier(.22,.61,.36,1) both}
@@ -371,7 +382,7 @@ function startOpeningMv(){
   if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);
   audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}
   mv.classList.add('fadeBlack');
-  setTimeout(()=>{mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';blackCurtain.style.clipPath='inset(0)';pageEdge.style.opacity='0';img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';story.textContent='';story.style.display='';overlay.classList.add('show');openingMvActive=false;back.classList.add('show');openWorldStory();},900);
+  setTimeout(()=>{mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';blackCurtain.style.clipPath='inset(0)';pageEdge.style.opacity='0';mv.querySelectorAll('.faceDuelLayer').forEach(node=>node.remove());img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';story.textContent='';story.style.display='';overlay.classList.add('show');openingMvActive=false;back.classList.add('show');openWorldStory();},900);
  };
  const loadCut=(src,onReady)=>{
   let settled=false;
@@ -394,31 +405,43 @@ function startOpeningMv(){
  const wait=ms=>window.ValdiaMvPlayer.wait(ms);
  const cameraTransform=window.ValdiaMvPlayer.cameraTransform;
  const playSwordClashIntro=async()=>{
+  let duelLayer=null;
   try{
    const zoom=swordScene.faceZoom.scale;
-   img.style.transition='none';img.style.transform=cameraTransform(swordScene.faceZoom.left.x,swordScene.faceZoom.left.y,zoom);img.style.opacity='1';
-   imgNext.style.transition='none';imgNext.style.transform='none';imgNext.style.opacity='0';
-   faceReveal.style.clipPath='inset(0)';blackCurtain.style.clipPath='inset(0)';
-   mv.classList.remove('pageLift');
-   void mv.offsetWidth;
-   mv.classList.add('pageLift');
-   await wait(swordScene.faceZoom.revealMs);if(finished)return;
-   mv.classList.remove('pageLift');
-   blackCurtain.style.clipPath='inset(0)';
-   pageEdge.style.top='100%';pageEdge.style.opacity='0';
-   img.style.transition='transform '+swordScene.faceZoom.panMs+'ms cubic-bezier(.22,.61,.36,1)';
-   requestAnimationFrame(()=>{if(!finished)img.style.transform=cameraTransform(swordScene.faceZoom.right.x,swordScene.faceZoom.right.y,zoom);});
-   await wait(swordScene.faceZoom.panMs);if(finished)return;
-   void mv.offsetWidth;
-   mv.classList.add('pageLift');
-   await wait(swordScene.faceZoom.revealMs);if(finished)return;
-   mv.classList.remove('pageLift');
+   const makePanel=(side,focus)=>{
+    const panel=document.createElement('div');
+    panel.className='faceDuelPanel '+side;
+    const face=document.createElement('img');
+    face.src=frameUrls[0];
+    face.alt='';
+    face.style.transform=cameraTransform(focus.x,focus.y,zoom);
+    const curtain=document.createElement('div');
+    curtain.className='faceDuelCurtain';
+    panel.append(face,curtain);
+    return panel;
+   };
+   duelLayer=document.createElement('div');
+   duelLayer.className='faceDuelLayer';
+   const leftPanel=makePanel('left',swordScene.faceZoom.left);
+   const rightPanel=makePanel('right',swordScene.faceZoom.right);
+   duelLayer.append(leftPanel,rightPanel);
+   mv.appendChild(duelLayer);
+   img.style.opacity='0';
+   imgNext.style.opacity='0';
    blackCurtain.style.clipPath='inset(100% 0 0 0)';
-   pageEdge.style.top='-10%';pageEdge.style.opacity='0';
+   pageEdge.style.opacity='0';
+   await wait(120);if(finished)return;
+   leftPanel.classList.add('open-left');
+   await wait(swordScene.faceZoom.revealMs);if(finished)return;
+   await wait(swordScene.faceZoom.betweenMs);if(finished)return;
+   rightPanel.classList.add('open-right');
+   await wait(swordScene.faceZoom.revealMs);if(finished)return;
    await wait(swordScene.faceZoom.settleMs);if(finished)return;
-   img.style.transition='transform '+swordScene.faceZoom.returnMs+'ms ease-in-out';
-   requestAnimationFrame(()=>{if(!finished)img.style.transform='none';});
+   duelLayer.style.transition='opacity '+swordScene.faceZoom.returnMs+'ms ease';
+   duelLayer.style.opacity='0';
    await wait(swordScene.faceZoom.returnMs);if(finished)return;
+   duelLayer.remove();duelLayer=null;
+   img.style.transition='none';img.style.transform='none';img.style.opacity='1';
    await window.ValdiaMvPlayer.playFrameSequence({
     images:[img,imgNext],urls:frameUrls,order:swordScene.order,
     holdMs:swordScene.holdMs,finalHoldMs:swordScene.finalHoldMs,
@@ -426,7 +449,11 @@ function startOpeningMv(){
     onActiveImage:image=>{currentImage=image;}
    });
    if(!finished)finish();
-  }catch(error){console.error('[Opening MV] 剣の攻防シーン準備失敗:',error);if(!finished)finish();}
+  }catch(error){
+   if(duelLayer)duelLayer.remove();
+   console.error('[Opening MV] 剣の攻防シーン準備失敗:',error);
+   if(!finished)finish();
+  }
  };
  audio.onended=()=>{console.info('[Opening MV] 音源終了。映像は設定尺終了まで継続。');};
  audio.onerror=()=>console.warn('[Opening MV] 音源読み込み失敗。映像のみ続行。');
@@ -481,7 +508,7 @@ function startOpeningMv(){
   },scenes.marching.footHoldMs);
  });
  openingMvFinish=finish;
- openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();audio.muted=true;audio.volume=0;try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
+ openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();audio.muted=true;audio.volume=0;try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';mv.querySelectorAll('.faceDuelLayer').forEach(node=>node.remove());img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
  // 音声は最初の映像フレームが実際に読み込まれた後に開始する。
  const startMvAudio=async()=>{
   if(!bgmOn){audio.muted=true;audio.pause();return;}
