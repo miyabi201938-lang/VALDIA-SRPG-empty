@@ -405,57 +405,42 @@ function startOpeningMv(){
  const wait=ms=>window.ValdiaMvPlayer.wait(ms);
  const cameraTransform=window.ValdiaMvPlayer.cameraTransform;
  const playSwordClashIntro=async()=>{
-  let duelLayer=null;
+  let faceImage=null;
   try{
    const faceDuelUrl=new URL(swordScene.faceDuelImage,document.baseURI).href;
-   const makePanel=side=>{
-    const panel=document.createElement('div');
-    panel.className='faceDuelPanel '+side;
-    const face=document.createElement('img');
-    face.alt='';
-    const curtain=document.createElement('div');
-    curtain.className='faceDuelCurtain';
-    panel.append(face,curtain);
-    return panel;
-   };
-   duelLayer=document.createElement('div');
-   duelLayer.className='faceDuelLayer';
-   const leftPanel=makePanel('left');
-   const rightPanel=makePanel('right');
-   // 読み込みイベントをsrc設定より先に登録する。キャッシュ済み/即時エラーでも待ち続けない。
-   const waitImageReady=(image,url)=>new Promise((resolve,reject)=>{
+   faceImage=document.createElement('img');
+   faceImage.alt='';
+   faceImage.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;opacity:1;z-index:8;';
+   await new Promise((resolve,reject)=>{
     let settled=false;
-    const cleanup=()=>{image.removeEventListener('load',onLoad);image.removeEventListener('error',onError);};
-    const onLoad=()=>{if(settled)return;settled=true;cleanup();if(image.naturalWidth>0)resolve();else reject(new Error('顔アップ画像の幅が0です: '+url));};
-    const onError=()=>{if(settled)return;settled=true;cleanup();reject(new Error('顔アップ画像を読み込めません: '+url));};
-    image.addEventListener('load',onLoad);
-    image.addEventListener('error',onError);
-    image.src=url;
-    if(image.complete){if(image.naturalWidth>0)onLoad();else onError();}
+    const timer=setTimeout(()=>{if(settled)return;settled=true;cleanup();reject(new Error('顔アップ画像の読み込みタイムアウト'));},10000);
+    const cleanup=()=>{clearTimeout(timer);faceImage.removeEventListener('load',onLoad);faceImage.removeEventListener('error',onError);};
+    const onLoad=()=>{if(settled)return;settled=true;cleanup();if(faceImage.naturalWidth>0)resolve();else reject(new Error('顔アップ画像の幅が0です'));};
+    const onError=()=>{if(settled)return;settled=true;cleanup();reject(new Error('顔アップ画像を読み込めません'));};
+    faceImage.addEventListener('load',onLoad);
+    faceImage.addEventListener('error',onError);
+    faceImage.src=faceDuelUrl;
+    if(faceImage.complete){if(faceImage.naturalWidth>0)onLoad();else onError();}
    });
-   await Promise.all([
-    waitImageReady(leftPanel.querySelector('img'),faceDuelUrl),
-    waitImageReady(rightPanel.querySelector('img'),faceDuelUrl)
-   ]);
    if(finished)return;
-   duelLayer.append(leftPanel,rightPanel);
-   mv.appendChild(duelLayer);
    img.style.opacity='0';
    imgNext.style.opacity='0';
-   blackCurtain.style.clipPath='inset(100% 0 0 0)';
-   pageEdge.style.opacity='0';
-   await wait(120);if(finished)return;
-   leftPanel.classList.add('open-left');
-   await wait(swordScene.faceZoom.revealMs);if(finished)return;
-   await wait(swordScene.faceZoom.betweenMs);if(finished)return;
-   rightPanel.classList.add('open-right');
-   await wait(swordScene.faceZoom.revealMs);if(finished)return;
-   await wait(swordScene.faceZoom.settleMs);if(finished)return;
-   duelLayer.style.transition='opacity '+swordScene.faceZoom.returnMs+'ms ease';
-   duelLayer.style.opacity='0';
-   await wait(swordScene.faceZoom.returnMs);if(finished)return;
-   duelLayer.remove();duelLayer=null;
-   img.style.transition='none';img.style.transform='none';img.style.opacity='1';
+   mv.appendChild(faceImage);
+   await wait(swordScene.faceZoom.displayMs);
+   if(finished)return;
+  }catch(error){
+   console.warn('[Opening MV] 顔アップ静止表示をスキップして剣戟へ進みます:',error);
+  }finally{
+   if(faceImage)faceImage.remove();
+  }
+  if(finished)return;
+  img.style.transition='none';
+  img.style.transform='none';
+  img.style.opacity='1';
+  imgNext.style.transition='none';
+  imgNext.style.transform='none';
+  imgNext.style.opacity='0';
+  try{
    await window.ValdiaMvPlayer.playFrameSequence({
     images:[img,imgNext],urls:frameUrls,order:swordScene.order,
     holdMs:swordScene.holdMs,finalHoldMs:swordScene.finalHoldMs,
@@ -463,29 +448,9 @@ function startOpeningMv(){
     onActiveImage:image=>{currentImage=image;}
    });
    if(!finished)finish();
-  }catch(error){
-   if(duelLayer)duelLayer.remove();
-   console.warn('[Opening MV] 顔アップ演出をスキップし、剣の攻防へ続行します:',error);
-   if(finished)return;
-   // 顔アップ専用素材の取得に失敗しても、既存の剣戟本編は必ず再生する。
-   img.style.transition='none';
-   img.style.transform='none';
-   img.style.opacity='1';
-   imgNext.style.transition='none';
-   imgNext.style.transform='none';
-   imgNext.style.opacity='0';
-   try{
-    await window.ValdiaMvPlayer.playFrameSequence({
-     images:[img,imgNext],urls:frameUrls,order:swordScene.order,
-     holdMs:swordScene.holdMs,finalHoldMs:swordScene.finalHoldMs,
-     transitionMs:swordScene.transitionMs,isCancelled:()=>finished,
-     onActiveImage:image=>{currentImage=image;}
-    });
-    if(!finished)finish();
-   }catch(sequenceError){
-    console.error('[Opening MV] 剣の攻防フレーム再生失敗:',sequenceError);
-    if(!finished)finish();
-   }
+  }catch(sequenceError){
+   console.error('[Opening MV] 剣の攻防フレーム再生失敗:',sequenceError);
+   if(!finished)finish();
   }
  };
  audio.onended=()=>{console.info('[Opening MV] 音源終了。映像は設定尺終了まで継続。');};
@@ -529,9 +494,9 @@ function startOpeningMv(){
       if(finished)return;
       // 黒画面を維持したまま②の原画01を読み込み、完了後ににらみ合いを開始。
       loadCut(frameUrls[0],()=>{
-       // 黒画面のうちに左兵士の顔へカメラを合わせ、全景を表示せずに開始する。
+       // 原画01は全景のまま保持し、専用の顔アップ静止画像を先に表示する。
        img.style.transition='none';
-       img.style.transform=cameraTransform(swordScene.faceZoom.left.x,swordScene.faceZoom.left.y,swordScene.faceZoom.scale);
+       img.style.transform='none';
        mv.classList.remove('fadeBlack');
        playSwordClashIntro();
       });
