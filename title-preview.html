@@ -174,8 +174,9 @@ titleBgm.addEventListener('error',()=>{bgmToggle.textContent='♫ BGM：読み�
 function chime(){
  if(!seOn)return;
  try{
-  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==="suspended")audioCtx.resume();
+  audioCtx=window.ValdiaAudio.getAudioContext();
+  if(!audioCtx)return;
+  window.ValdiaAudio.resumeFromGesture();
   const t=audioCtx.currentTime;
   // 長めのシンバル風ジャーン：高域ノイズと金属倍音の余韻を約1.7秒
   const length=Math.floor(audioCtx.sampleRate*1.75),buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);
@@ -183,14 +184,14 @@ function chime(){
   const noise=audioCtx.createBufferSource();noise.buffer=buffer;
   const hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.setValueAtTime(3200,t);
   const ng=audioCtx.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.32,t+.018);ng.gain.exponentialRampToValueAtTime(.0001,t+1.65);
-  noise.connect(hp);hp.connect(ng);ng.connect(audioCtx.destination);noise.start(t);noise.stop(t+1.7);
+  noise.connect(hp);hp.connect(ng);ng.connect(window.ValdiaAudio.getSeDestination(audioCtx));noise.start(t);noise.stop(t+1.7);
   [290,431,667,947,1297,1733].forEach((freq,i)=>{
    const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
    o.type="triangle";o.frequency.setValueAtTime(freq,t);
    f.type="highpass";f.frequency.setValueAtTime(220,t);
    const peak=.06/(i+1);
    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+1.1+i*.08);
-   o.connect(f);f.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+1.2+i*.08);
+   o.connect(f);f.connect(g);g.connect(window.ValdiaAudio.getSeDestination(audioCtx));o.start(t);o.stop(t+1.2+i*.08);
   });
  }catch(e){}
 }
