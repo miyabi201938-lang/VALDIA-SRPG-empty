@@ -84,8 +84,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #openingMv .faceDuelPanel img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;opacity:1;filter:none}
 /* 紙の質感・回転・折れ目は使わず、黒い領域だけを水平移動 */
 .faceDuelCurtain{position:absolute;inset:0;width:100%;height:100%;z-index:3;background:#000;box-shadow:none;transform:translateX(0);will-change:transform}
-.faceDuelCurtain.left{clip-path:polygon(0 0,59.5% 0,41.5% 100%,0 100%)}
-.faceDuelCurtain.right{clip-path:polygon(59.5% 0,100% 0,100% 100%,41.5% 100%)}
+/* 斜め境界のアンチエイリアスで下地が細く見えないよう、幕同士を境界の両側へ少し重ねる */
+.faceDuelCurtain.left{clip-path:polygon(0 0,60.2% 0,42.2% 100%,0 100%)}
+.faceDuelCurtain.right{clip-path:polygon(58.8% 0,100% 0,100% 100%,40.8% 100%)}
 .faceDuelCurtain::before,.faceDuelCurtain::after{display:none;content:none}
 .faceDuelCurtain.left.open{animation:faceCurtainSlideLeft var(--peel-duration,1100ms) cubic-bezier(.35,0,.2,1) forwards}
 .faceDuelCurtain.right.open{animation:faceCurtainSlideRight var(--peel-duration,1100ms) cubic-bezier(.35,0,.2,1) forwards}
