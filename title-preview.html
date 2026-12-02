@@ -451,11 +451,15 @@ function startOpeningMv(){
    leftCurtain.classList.add('open');
    await wait(swordScene.faceZoom.peelMs);
    if(finished)return;
+   // めくり完了後は左の紙幕をDOMから取り除き、顔の上に残さない。
+   leftCurtain.remove();
    await wait(swordScene.faceZoom.betweenPeelMs);
    if(finished)return;
    rightCurtain.classList.add('open');
    await wait(swordScene.faceZoom.peelMs);
    if(finished)return;
+   // めくり完了後は右の紙幕もDOMから取り除く。
+   rightCurtain.remove();
    // 両者の顔が見えた状態で間を取る。
    await wait(swordScene.faceZoom.displayMs);
    if(finished)return;
