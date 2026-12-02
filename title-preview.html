@@ -432,9 +432,7 @@ function startOpeningMv(){
    const rightCurtain=document.createElement('div');rightCurtain.className='faceDuelCurtain';
    left.append(leftImage,leftCurtain);right.append(rightImage,rightCurtain);
    duelLayer.append(left,right);mv.appendChild(duelLayer);
-   // 左側の幕を下から上へめくり、続いて右側をめくる。
-   await wait(swordScene.faceZoom.peelMs);
-   if(finished)return;
+   // 左側の幕をすぐに下から上へめくり、続いて右側をめくる。
    left.classList.add('open');
    await wait(swordScene.faceZoom.peelMs);
    if(finished)return;
