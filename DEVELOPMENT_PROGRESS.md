@@ -1669,3 +1669,12 @@ undefined
 - 未確認：JavaScript実行時のエラー、GitHub Pagesの最新デプロイ成功、iPhone SafariでのBGM／SE ON/OFF、場面切替、MV同期、遅延の実機検証。Actionsと実機テストを次に行う。
 - 実装後の静的確認で、タイトル側のBGM登録時に未定義の変数名を参照しないようDOM要素取得へ修正。修正コミット：2c44198。
 - 追加の静的確認で、タイトル側の通常BGM停止関数が参照するstoryBgm／intermissionBgmをスクリプトスコープで明示。修正コミット：795add6。
+
+## 2026-12-02 共通Audio Manager第2段階：Web Audio・事前読み込み・復帰処理
+- audio-manager.js にドキュメント単位で共有するAudioContextとSE用GainNodeバスを追加。タイトル側チャイムと戦闘側の決定SEを同じ管理経路へ接続し、SE OFF時はGainNodeで即時ミュート、ON時は短い時定数で復帰する。
+- 戦闘側の決定SEでクリックごとにAudioContextを生成・closeしていた処理を廃止し、共有AudioContextを再利用。iOS等で停止中のAudioContextはユーザー操作時にresumeを要求する。
+- 共通管理へ登録したHTMLAudioElementは preload=auto と load() で事前準備を開始。戦闘側の5曲も初期化時に事前読み込みを要求する。ブラウザや通信状況によって準備完了時刻は変わるため、即時再生を実機保証したものではない。
+- タイトル画面のページ非表示・復帰処理を、BGMのpauseのみ（currentTimeを変更しない）に変更。復帰時は直前に再生中だった現在曲を再開する。
+- 対象ファイル：audio-manager.js、title-preview.html、game.js。
+- 変更コミット：7a50046、c874a58、0cadd6d、acaca5d、e7fb9fe、19f8fd8。
+- 次の確認事項：GitHub Actionsの最新Pagesデプロイ成功、実機でタイトルSE／戦闘SEのON/OFF、音量復帰、画面復帰後の曲位置、iOSの再生許可・事前読み込み挙動を検証する。SEの鉛筆音はHTMLAudioElementの共通ミュート管理、Web Audio SEは共通GainNode管理となり、異なる再生方式を同じ設定で制御する段階まで進めた。
