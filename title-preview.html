@@ -76,24 +76,22 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #openingMv img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;transform-origin:0 0;opacity:0;transition:opacity 100ms linear;filter:sepia(.72) saturate(.7) contrast(1.06);}
 #openingMvImageNext{z-index:2}
 #openingMvBlackCurtain{position:absolute;inset:0;z-index:4;background:#000;pointer-events:none;clip-path:inset(0)}
-/* 顔アップ：左右の画像窓と黒い紙幕を分離。左右の幕は中央の同じ縦軸を共有する */
+/* 顔アップ：元画像の白い斜線を境界に、左右の紙幕を斜めの共通軸でめくる */
 .faceDuelLayer{position:absolute;inset:0;z-index:8;display:block;overflow:hidden;pointer-events:none;perspective:1400px;perspective-origin:50% 50%}
-.faceDuelPanel{position:absolute;top:0;width:50%;height:100%;overflow:hidden;background:#000}
-.faceDuelPanel.left{left:0}
-.faceDuelPanel.right{left:50%}
-#openingMv .faceDuelPanel img{position:absolute;left:0;top:0;width:200%;height:100%;max-width:none;object-fit:fill;opacity:1;filter:none}
-/* 左右の画像窓だけで画像をクリップ。右窓は画像の右半分を表示 */
-#openingMv .faceDuelPanel.right img{left:auto;right:0}
-/* 紙幕は画像窓の子にせず、共通レイヤー上に配置して回転時の端切れを防ぐ */
-.faceDuelCurtain{position:absolute;top:0;bottom:0;width:50%;z-index:3;background:linear-gradient(90deg,rgba(255,255,255,.035) 0%,#080706 4%,#000 48%,#080706 96%,rgba(255,255,255,.035) 100%);box-shadow:inset 0 0 18px rgba(80,65,48,.12);transform:rotateY(0deg);transform-style:preserve-3d;backface-visibility:hidden}
-.faceDuelCurtain.left{left:0;transform-origin:100% 50%}
-.faceDuelCurtain.right{left:50%;transform-origin:0% 50%}
-/* 中央の継ぎ目は左右の幕の境界にのみ置き、外周の縁取りは作らない */
-.faceDuelCurtain::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.08),transparent 18%,transparent 82%,rgba(0,0,0,.16));backface-visibility:hidden}
+.faceDuelPanel{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000}
+.faceDuelPanel.left{clip-path:polygon(0 0,59.5% 0,41.5% 100%,0 100%)}
+.faceDuelPanel.right{clip-path:polygon(59.5% 0,100% 0,100% 100%,41.5% 100%)}
+#openingMv .faceDuelPanel img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;opacity:1;filter:none}
+/* 黒幕も画像と同じ斜め境界で切り、全画面サイズのまま斜線そのものを回転軸にする */
+.faceDuelCurtain{position:absolute;inset:0;width:100%;height:100%;z-index:3;background:linear-gradient(135deg,rgba(255,255,255,.035) 0%,#080706 4%,#000 48%,#080706 96%,rgba(255,255,255,.035) 100%);box-shadow:inset 0 0 18px rgba(80,65,48,.12);transform:rotate3d(-.32,1,0,0deg);transform-style:preserve-3d;backface-visibility:hidden;transform-origin:50.5% 50%}
+.faceDuelCurtain.left{clip-path:polygon(0 0,59.5% 0,41.5% 100%,0 100%)}
+.faceDuelCurtain.right{clip-path:polygon(59.5% 0,100% 0,100% 100%,41.5% 100%)}
+/* 斜めの内側境界だけを残し、外周には縁取りを作らない */
+.faceDuelCurtain::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.08),transparent 18%,transparent 82%,rgba(0,0,0,.16));backface-visibility:hidden}
 .faceDuelCurtain.left.open{animation:faceCurtainPeelLeft var(--peel-duration,1100ms) cubic-bezier(.22,.68,.2,1) forwards}
 .faceDuelCurtain.right.open{animation:faceCurtainPeelRight var(--peel-duration,1100ms) cubic-bezier(.22,.68,.2,1) forwards}
-@keyframes faceCurtainPeelLeft{to{transform:rotateY(-105deg)}}
-@keyframes faceCurtainPeelRight{to{transform:rotateY(105deg)}}
+@keyframes faceCurtainPeelLeft{to{transform:rotate3d(-.32,1,0,-105deg)}}
+@keyframes faceCurtainPeelRight{to{transform:rotate3d(-.32,1,0,105deg)}}
 #swordImpactFlash{position:absolute;inset:0;z-index:20;background:#fff;opacity:0;pointer-events:none}
 @keyframes swordImpactFlash{0%{opacity:0}22%{opacity:.88}100%{opacity:0}}
 
@@ -445,7 +443,7 @@ function startOpeningMv(){
    rightCurtain.style.setProperty('--peel-duration',peelDuration+'ms');
    left.append(leftImage);right.append(rightImage);
    duelLayer.append(left,right,leftCurtain,rightCurtain);mv.appendChild(duelLayer);
-   // 左右の紙幕は同じ中央境界をヒンジにし、左→間→右の順にめくる。
+   // 左右の紙幕は元画像の斜め境界を共通ヒンジにし、左→間→右の順にめくる。
    leftCurtain.classList.add('open');
    await wait(swordScene.faceZoom.peelMs);
    if(finished)return;
