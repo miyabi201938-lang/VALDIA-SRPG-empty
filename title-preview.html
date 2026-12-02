@@ -143,9 +143,11 @@ bgmToggle.addEventListener('click',async()=>{
    bgmOn=true;
    if(activeBgmTrack){
     if(activeBgmTrack===openingAudio&&openingMvActive){
-     // MV中の一時停止から戻すときは、保存した再生位置を復元して続きから再開。
-     if(Number.isFinite(openingMvResumeTime))openingAudio.currentTime=openingMvResumeTime;
-     openingAudio.muted=false;openingAudio.volume=.82;
+     if(Number.isFinite(openingMvResumeTime)){
+      try{openingAudio.currentTime=openingMvResumeTime;}catch(e){}
+     }
+     openingAudio.muted=false;
+     openingAudio.volume=.82;
     }else{
      activeBgmTrack.volume=.62;
     }
@@ -157,7 +159,9 @@ bgmToggle.addEventListener('click',async()=>{
   }
  }else{
   bgmOn=false;
-  if(openingAudio&&activeBgmTrack===openingAudio&&openingMvActive)openingMvResumeTime=openingAudio.currentTime;
+  if(openingAudio&&activeBgmTrack===openingAudio&&openingMvActive){
+   openingMvResumeTime=openingAudio.currentTime;
+  }
   [titleBgm,storyBgm,intermissionBgm,openingAudio].forEach(track=>{if(track)track.pause();});
   if(openingAudio)openingAudio.muted=true;
   bgmToggle.textContent='♫ BGM：OFF';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');
@@ -499,21 +503,14 @@ function startOpeningMv(){
  const startMvAudio=async()=>{
   if(!bgmOn){audio.muted=true;audio.pause();return;}
   if(finished||!bgmOn)return;
-  // 先頭へのシーク中は完全ミュート。seeked後に短く音量を立ち上げ、クリック音を防ぐ。
-  audio.muted=true;audio.volume=0;
-  await new Promise(resolve=>{
-   let settled=false;
-   const finishSeek=()=>{if(settled)return;settled=true;clearTimeout(fallback);audio.removeEventListener('seeked',finishSeek);resolve();};
-   const fallback=setTimeout(finishSeek,300);
-   audio.addEventListener('seeked',finishSeek,{once:true});
-   try{audio.currentTime=0;if(audio.currentTime===0)finishSeek();}catch(e){finishSeek();}
-  });
-  if(finished||!bgmOn)return;
+  // NEW GAME操作中に再生許可を取得した同じ音源を継続し、ここでは先頭へシークしない。
+  // 足元静止中は音量0。進軍GIF開始時にミュート解除して滑らかに音量を上げる。
   if(audio.paused){
    try{await audio.play();}catch(err){console.warn('[Opening MV] 進軍開始時の音声再生失敗:',err);return;}
   }
+  if(finished||!bgmOn)return;
   audio.muted=false;
-  const rampStart=performance.now(),rampDuration=180;
+  const rampStart=performance.now(),rampDuration=220;
   const rampVolume=now=>{
    if(finished||!bgmOn)return;
    const progress=Math.min(1,(now-rampStart)/rampDuration);
@@ -522,7 +519,7 @@ function startOpeningMv(){
   };
   requestAnimationFrame(rampVolume);
   openingMvResumeTime=null;
-  console.info('[Opening MV] 足元カットでBGM開始状態を設定', {paused:audio.paused, muted:audio.muted, volume:audio.volume, currentTime:audio.currentTime, primed:openingMvAudioPrimed});
+  console.info('[Opening MV] 事前再生を継続してBGM開始', {paused:audio.paused, muted:audio.muted, volume:audio.volume, currentTime:audio.currentTime});
  };}
 function openWorldStory(){
  worldStoryActive=true;
