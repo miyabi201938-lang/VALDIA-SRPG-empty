@@ -1530,3 +1530,12 @@ undefined
 - 保存先：新リポジトリ `VALDIA-SRPG-empty` の `main`。コミット：`239a33206dbfa2e2129895d0945bb3f948b5f06b`。
 - GitHubからの再取得検証は次の作業手順で実施。旧repo・本番repoは変更していない。
 - 次回：`WORKSPACE_RULES.md` と `DEVELOPMENT_PROGRESS.md` の保存内容を再取得して照合し、索引 `PROJECT_INDEX.md` に作業ルールへの案内が必要か確認する。
+
+
+## 2026-12-02：PROJECT_INDEX.md に作業ルールの案内を追加
+- 作業前に `DEVELOPMENT_PROGRESS.md` → `PROJECT_INDEX.md` → `WORKSPACE_RULES.md` を新リポジトリ `main` から再取得して確認。
+- `PROJECT_INDEX.md` の「開発進捗・引き継ぎ」直前に「作業ルール・保全」節を追加し、`WORKSPACE_RULES.md` への直接リンクと、現行ルール／旧履歴の見分け方を案内。
+- 既存の索引項目は削除・移動せず保持。
+- 保存先：`miyabi201938-lang/VALDIA-SRPG-empty` の `main`。
+- PROJECT_INDEX更新コミット：593b40f3b658eb53f06ce87646ac2ba8418859b2
+- 次：両ファイルをGitHubから再取得し、リンク・追記内容を検証する。
