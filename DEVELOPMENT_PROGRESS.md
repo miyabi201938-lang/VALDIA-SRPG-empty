@@ -1860,3 +1860,11 @@ undefined
 - パンなし。SE・BGMなし。全景後の火の粉レイヤー維持。原画PNG4枚と3・4枚目は変更なし。
 - プレビュー更新コミット：`8d6e80a9ddeb653b78efbc768c4a2005025e4bcf`。
 - 未確認：GitHub Pages反映、ブラウザ／iPhone実機での拡大率・待機・ズームアウト速度。
+
+## 2026-12-03 MV③：表示枠固定・画像のみズーム
+- ユーザー指示：「拡大は全体の枠のサイズを変えない」。ズーム中も映像表示枠の幅・高さ・位置を固定し、枠内の画像だけを拡大する。
+- 対象：`opening-mv/03_archer_volley/preview.html`。`#stage`／`#camera` を固定領域に保ち、`#frame` 画像自身に `scale()` を適用。`overflow:hidden` により枠外をクリップする。
+- 既存の1枚目3,600ms保持→1.9倍まで3,200msでズーム、2枚目同倍率で2,000ms待機→9,000msで等倍へ戻す流れ、中心固定、火の粉、SEなしを維持。PNG原画や3・4枚目は変更なし。
+- preview保存コミット：`8a312eec0d28c5a2dfdfe505a2f702dec06d2665`。GitHubから再取得し、ステージ枠固定・ズーム対象が画像要素・旧カメラ要素のtransform削除を確認。
+- README／SCENE_PROGRESS／DEVELOPMENT_PROGRESSへ修正内容を記録し、各ファイルを再取得検証。
+- 未確認：GitHub Pages公開反映、iPhone Safari実機での表示枠固定と拡大時の切り取り位置。
