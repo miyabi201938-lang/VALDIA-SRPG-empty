@@ -120,11 +120,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 let audioCtx;
 let menuTransitionBusy=false;
 const titleBgm=document.getElementById('titleBgm');
+const storyBgm=document.getElementById('storyBgm');
+const intermissionBgm=document.getElementById('intermissionBgm');
 const bgmToggle=document.getElementById('bgmToggle');
 let bgmOn=window.ValdiaAudio.getBgmEnabled(false);
 let seOn=window.ValdiaAudio.getSeEnabled(true);
 let activeBgmTrack=titleBgm;
-window.ValdiaAudio.registerMany([titleBgm,document.getElementById("storyBgm"),document.getElementById("intermissionBgm"),document.getElementById("openingMvAudio")],"bgm");
+window.ValdiaAudio.registerMany([titleBgm,storyBgm,intermissionBgm,document.getElementById("openingMvAudio")],"bgm");
 window.ValdiaAudio.setBgmEnabled(bgmOn,false);
 window.ValdiaAudio.registerAudio(document.getElementById("prologuePencilAudio"),"se");
 window.ValdiaAudio.setSeEnabled(seOn,false);
