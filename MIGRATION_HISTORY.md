@@ -57,3 +57,10 @@ GitHub Actionsによるソースブランチのアーカイブ取得を使用。
 - 初回ActionsでPagesサイト未有効による失敗をログ確認。workflowの `configure-pages` に `enablement: true` を追加し、自動有効化を設定。
 - 修正コミット：`7504ff5c028a2bd688566189725cf385b5b5a9ce`。
 - 新しいActions run ID `46826394414` はpending。成功・公開URL応答・実機表示は未確認。
+
+
+### GitHub Pages初回デプロイ成功（2026-12-02）
+- configure-pagesによるPages API作成がGitHub App権限で拒否されたため、configure-pagesを外し、upload-pages-artifactとdeploy-pagesを直接実行する方式へ変更。
+- Actions run ID `46827496837`：success。Deploy stepを含む全工程成功。
+- 公開URL：`https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/title-preview.html`
+- 公開処理の成功は確認。実ブラウザ・iPhone実機での表示と動作は未確認。
