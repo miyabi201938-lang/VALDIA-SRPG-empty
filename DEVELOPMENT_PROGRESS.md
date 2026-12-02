@@ -1648,3 +1648,12 @@ undefined
 - 次の実装方針：共通のAudio Managerを設け、全場面のBGM・SEを同じON/OFF状態・音量制御・再生準備・ライフサイクル処理で管理する。BGMの曲切り替え（場面遷移）と、ユーザーによるミュート切り替えは明確に分離する。ON/OFF操作では再生位置を巻き戻さず、可能な限り再生中の音源を止めずに即時ミュート／解除する。SEも同じく即時にミュート／解除し、OFF→ON時にSEを途中から遅れて鳴らすような再発火はしない。
 - タイトル画面と戦闘iframeは別ドキュメントなので、共通スクリプトを両方に読み込ませたうえで、親子間の状態同期・再生許可の受け渡しを設計する。現行の個別処理を一括置換せず、まず全再生箇所・音源・SE・遷移・iOS制約を棚卸しし、段階的に統合する。
 - この記録時点では音声コードの変更は行っていない。次工程で実装設計と回帰確認を行う。
+## 2026-12-02 音声再生箇所の追加棚卸し
+- title-preview.html：BGM 3系統（titleBgm/storyBgm/intermissionBgm）＋openingMvAudio。通常BGMはpreload="none"。playPreviewTrack/setPreviewSceneが旧トラックをpauseしてcurrentTime=0へ戻す。BGMトグルはMV中だけmute解除/設定、他場面はpause/resumeで挙動が不統一。
+- title-preview.html：SEはWeb Audioで生成するchime()、別HTMLAudioElementの鉛筆音prologuePencilAudio。SE OFF→ON時は序文中の鉛筆音をstartProloguePencil()で再始動する独自処理。メニュー確定音は別のWeb Audio AudioContextを毎回生成する。
+- title-preview.html：MV音源はNEW GAME操作時にミュート事前再生し、進軍GIF開始時に音量をランプアップする特殊同期。MV終了・中断・戻る操作に個別pause/currentTimeリセットがある。これは演出同期として維持し、ユーザーのON/OFF処理とは分離する必要あり。
+- game.js：戦闘iframe側に独立したAudio要素5個（title/story/intermission/battle/MV）と独自musicEnabled/musicScene/トグル。OFF時stopAllBgm()が全曲pause＋currentTime=0にするため、ONで再生位置が失われる。ページ復帰時はpause位置から再開する別経路。
+- game.js：確認できたSEはWeb Audioで生成するplayTitleDecisionSE()。BGMの実装とは別。
+- リポジトリ内のSE音源はse/pencil-writing.mp3を確認。BGM音源はmusic/配下とルート直下に重複配置がある。title-preview.htmlは一部ルート直下、一部music/配下を参照しており、参照先統一も必要。
+- 重要な設計判断：Audio ManagerはBGM/SE共通のON/OFF状態、音量、再生準備、ページ休止/復帰を担当する。シーン変更時の曲切替・MV映像との同期・SEループ区間など個別の演出ロジックは呼び出し側に残し、音量ゲートと再生状態のみ共通管理する。iframeは別documentのため、同一モジュールを両側に読み込ませ、親子の設定同期を行う。
+- 棚卸し段階では実行コードは未変更。次工程でaudio-manager.jsを追加し、まずタイトル側、次にiframe側を段階移行。各段階でiOS実機確認する。
