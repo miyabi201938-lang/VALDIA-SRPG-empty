@@ -111,7 +111,7 @@ function createEmbers(amount=380,direction="fall"){
     ember.style.setProperty("--glow",color);
     ember.style.color=color;
     ember.style.setProperty("--alpha",(0.72+Math.random()*0.28).toFixed(2));
-    ember.style.setProperty("--duration",(direction==="rise"?5.5+Math.random()*2.5:7+Math.random()*7).toFixed(2)+"s");
+    ember.style.setProperty("--duration",(direction==="rise"?5.5+Math.random()*2.5:9+Math.random()*8).toFixed(2)+"s");
     ember.style.setProperty("--delay",(direction==="rise"?Math.random()*1.1:-Math.random()*12).toFixed(2)+"s");
     ember.style.setProperty("--flicker",(0.55+Math.random()*1.25).toFixed(2)+"s");
     ember.style.setProperty("--flicker-delay",(-Math.random()*2).toFixed(2)+"s");
