@@ -50,20 +50,20 @@ async function play(){
     // Frame 1: zoom straight toward the fixed center of the image.
     const zoomIn=camera.animate([
       {transform:"scale(1)"},
-      {transform:"scale(1.65)"}
+      {transform:"scale(1.9)"}
     ],{duration:3200,easing:"ease-in-out",fill:"forwards"});
     await zoomIn.finished;
-    camera.style.transform="scale(1.65)";
+    camera.style.transform="scale(1.9)";
 
     // Frame 2 begins at exactly the same center and magnification.
     image.src=second;
     image.alt="弓兵の一斉射撃・火矢";
-    count.textContent="2 / 2 — 拡大から全景へ";
-    await wait(80);
+    count.textContent="2 / 2 — 拡大状態で2秒待機";
+    await wait(2000);
     const zoomOut=camera.animate([
-      {transform:"scale(1.65)"},
+      {transform:"scale(1.9)"},
       {transform:"scale(1)"}
-    ],{duration:6200,easing:"ease-in-out",fill:"forwards"});
+    ],{duration:9000,easing:"ease-in-out",fill:"forwards"});
     await zoomOut.finished;
     camera.style.transform="scale(1)";
     embers.classList.add("active");
