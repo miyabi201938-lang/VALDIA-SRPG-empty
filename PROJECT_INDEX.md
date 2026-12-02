@@ -43,11 +43,11 @@
 - [HEX_TERRAIN_MASTER.md](maps/terrain/HEX_TERRAIN_MASTER.md) — 複数ステージで再利用する地形ヘックス・オブジェクト素材の分類、画風／透過／寸法基準、制作手順（制作案・未完）。
 
 ## ステージMAP（迷わず参照するための直接パス）
-- **第1章「ローデンの亡霊」MAP設計：** `stages/stage-01-night-forest-ambush/map.md`
+- **第1章「ローデンの亡霊」MAP設計（確認用・未確定テスト案）：** `stages/stage-01-night-forest-ambush/map.md`
 - **ステージ設定：** `stages/stage-01-night-forest-ambush/settings.md`
 - **SVGプレビュー：** `stages/stage-01-night-forest-ambush/map_preview.svg`
 - **ステージ一覧：** `stages/README.md`
-- GitHub MAP直リンク：https://github.com/miyabi201938-lang/mira-srpg-test/blob/main/stages/stage-01-night-forest-ambush/map.md
+- GitHub MAP直リンク：https://github.com/miyabi201938-lang/VALDIA-SRPG-empty/blob/main/stages/stage-01-night-forest-ambush/map.md
 
 ## リポジトリ全体の資料入口（main・2026-11-29棚卸し）
 - `DEVELOPMENT_PROGRESS.md`：開発全体の進捗・作業開始ルール
