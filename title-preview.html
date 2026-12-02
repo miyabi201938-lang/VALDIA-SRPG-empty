@@ -246,24 +246,33 @@ function monitorPencilLoop(){
   }
  }catch(e){}
 }
+function primeIntroAudioFromGesture(){
+ try{
+  prologuePencilAudio.muted=true;prologuePencilAudio.volume=0;prologuePencilAudio.currentTime=PENCIL_LOOP_START;
+  prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 事前準備失敗',err));
+ }catch(e){console.warn('[Pencil SE] 事前準備失敗',e);}
+ const mvAudio=document.getElementById('openingMvAudio');
+ if(bgmOn&&mvAudio){
+  mvAudio.pause();try{mvAudio.currentTime=0;}catch(e){}
+  mvAudio.muted=true;mvAudio.volume=0;
+  mvAudio.play().catch(err=>console.warn('[Opening MV] 事前準備失敗',err));
+ }
+}
 function startProloguePencil(){
  if(!seOn)return;
  try{
-  pencilLoopFallbackActive=true;
-  prologuePencilAudio.loop=false;
-  prologuePencilAudio.pause();
-  prologuePencilAudio.currentTime=PENCIL_LOOP_START;
-  prologuePencilAudio.volume=.9;
-  prologuePencilAudio.playbackRate=.6;
+  pencilLoopFallbackActive=true;prologuePencilAudio.loop=false;
+  prologuePencilAudio.currentTime=PENCIL_LOOP_START;prologuePencilAudio.muted=false;
+  prologuePencilAudio.volume=.9;prologuePencilAudio.playbackRate=.6;
   if(pencilLoopMonitor)clearInterval(pencilLoopMonitor);
   pencilLoopMonitor=setInterval(monitorPencilLoop,50);
-  prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 再生失敗',err));
+  if(prologuePencilAudio.paused)prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 再生失敗',err));
  }catch(e){console.warn('[Pencil SE] 初期化失敗',e);}
 }
 function stopProloguePencil(reset=true){
  pencilLoopFallbackActive=false;
  if(pencilLoopMonitor){clearInterval(pencilLoopMonitor);pencilLoopMonitor=null;}
- try{prologuePencilAudio.pause();if(reset)prologuePencilAudio.currentTime=0;}catch(e){}
+ try{prologuePencilAudio.pause();prologuePencilAudio.muted=true;prologuePencilAudio.volume=0;if(reset)prologuePencilAudio.currentTime=0;}catch(e){}
 }
 
 function openPrologueLine(){
@@ -292,16 +301,11 @@ function fadeOutPrologueAndOpenStory(){
  clearIntroTimers();
  prologueReady=false;
  stopProloguePencil();
- // 序文タップではMV音源を再生しない。音声は進軍GIFの開始時だけ再生する。
+ // NEW GAMEタップ時にミュートで取得した再生許可を保持する。
  const openingAudio=document.getElementById('openingMvAudio');
- openingMvAudioPrimed=false;
- openingMvAudioPrimePromise=null;
- if(openingAudio){
-  openingAudio.pause();
-  openingAudio.muted=true;
-  openingAudio.volume=0;
-  try{openingAudio.currentTime=0;}catch(e){}
- }
+ openingMvAudioPrimed=!!(openingAudio&&!openingAudio.paused);
+ openingMvAudioPrimePromise=openingMvAudioPrimed?Promise.resolve():null;
+ if(openingAudio){openingAudio.muted=true;openingAudio.volume=0;}
  const storyBgm=document.getElementById('storyBgm');
  if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}
  next.classList.remove('show');
@@ -519,7 +523,7 @@ function openStory(){
  function type(){if(li>=lines.length){next.classList.add('show');return}if(ci<lines[li].length){story.textContent+=lines[li][ci++];setTimeout(type,65)}else{story.textContent+='\n\n';li++;ci=0;setTimeout(type,850)}}
  type();
 }
-document.getElementById('new').addEventListener('click',e=>{startMenuTransition(e.currentTarget,openPrologueLine);});
+document.getElementById('new').addEventListener('click',e=>{primeIntroAudioFromGesture();startMenuTransition(e.currentTarget,openPrologueLine);});
 document.getElementById('load').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent=`LOAD GAME
 
 セーブデータ読み込み画面（テスト用）`;next.classList.remove('show')}));
