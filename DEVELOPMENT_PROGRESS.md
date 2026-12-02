@@ -1630,3 +1630,12 @@ undefined
 - 対象：`title-preview.html` のみ。MV映像・音源ファイル・演出時間は変更なし。
 - コミット：`948c9fadaa4c1b5a05f243d5d5f6d577897f4e0c`。
 - 未確認：GitHub Pages反映後のiPhone Safari実機で、MV開始時の音声とON/OFF時の再生位置が安定するか。
+
+
+## 2026-12-02 MV中のBGM OFFを一時停止からミュート方式へ変更
+- ユーザー実機報告：タイトル画面ではBGM ON/OFF後も曲位置が維持されるが、MV中だけONに戻すと曲が先頭へ戻る。
+- 原因対策：MV中のOFF操作で `openingMvAudio.pause()` を呼ばず、同じ音源の再生を継続したまま `muted=true / volume=0` にする。ON操作では `muted=false / volume=.82` に戻す。MV中は再生位置の保存・シーク・再生し直しを行わない。
+- タイトル／ストーリー／インターミッションのBGM制御は従来どおり一時停止方式。MV中だけ無音継続方式に限定。
+- 対象：`title-preview.html` のみ。映像・音源・演出尺は変更なし。
+- コミット：`3e88e5b0c9788a545ac8af4ce0aa0f22322058b8`。
+- 未確認：Pages反映後のiPhone Safari実機で、MV中のOFF→ON時に再生位置が維持されるか。なお、OFF中も音源自体は無音で再生し続ける仕様。
