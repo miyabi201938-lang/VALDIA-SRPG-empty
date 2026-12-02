@@ -52,10 +52,10 @@ async function play(){
     // Frame 1: zoom in while shifting the image upward, framing the archers lower in the picture.
     const zoomIn=image.animate([
       {transform:"translateY(0%) scale(1)"},
-      {transform:"translateY(-18%) scale(2.3)"}
+      {transform:"translateY(-25%) scale(2.5)"}
     ],{duration:3200,easing:"ease-in-out",fill:"forwards"});
     await zoomIn.finished;
-    image.style.transform="translateY(-18%) scale(2.3)";
+    image.style.transform="translateY(-25%) scale(2.5)";
 
     // Frame 2 begins at the exact final framing and magnification of Frame 1.
     image.src=second;
@@ -63,9 +63,9 @@ async function play(){
     count.textContent="2 / 2 — 同じ構図で2秒待機";
     await wait(2000);
     const zoomOut=image.animate([
-      {transform:"translateY(-18%) scale(2.3)"},
+      {transform:"translateY(-25%) scale(2.5)"},
       {transform:"translateY(0%) scale(1)"}
-    ],{duration:9000,easing:"ease-in-out",fill:"forwards"});
+    ],{duration:9000,easing:"ease-in",fill:"forwards"});
     await zoomOut.finished;
     image.style.transform="translateY(0%) scale(1)";
     embers.classList.add("active");
