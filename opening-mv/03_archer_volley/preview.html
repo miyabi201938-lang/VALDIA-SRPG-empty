@@ -86,11 +86,11 @@ function scheduleEmberLife(ember){
   },liveFor);
 }
 function scheduleRisingEmberLife(ember){
-  const life=4200+Math.random()*4800;
+  const life=2000+Math.random()*2000;
   setTimeout(()=>{
     if(!ember.isConnected) return;
     ember.style.opacity="0";
-    setTimeout(()=>ember.remove(),850);
+    setTimeout(()=>ember.remove(),500);
   },life);
 }
 function createEmbers(amount=380,direction="fall"){
@@ -118,7 +118,7 @@ function createEmbers(amount=380,direction="fall"){
     ember.style.setProperty("--glow",color);
     ember.style.color=color;
     ember.style.setProperty("--alpha",(0.72+Math.random()*0.28).toFixed(2));
-    const riseDuration=direction==="rise"?4.2+Math.random()*4.8:0;
+    const riseDuration=direction==="rise"?2.0+Math.random()*1.5:0;
     ember.style.setProperty("--duration",(direction==="rise"?riseDuration:9+Math.random()*8).toFixed(2)+"s");
     ember.style.setProperty("--delay",direction==="rise"?"0s":(-Math.random()*12).toFixed(2)+"s");
     ember.style.setProperty("--flicker",(0.55+Math.random()*1.25).toFixed(2)+"s");
@@ -129,7 +129,7 @@ function createEmbers(amount=380,direction="fall"){
       setTimeout(()=>{
         embers.appendChild(ember);
         scheduleRisingEmberLife(ember);
-      },i*75);
+      },i*25);
     }else{
       fragment.appendChild(ember);
       scheduleEmberLife(ember);
@@ -201,7 +201,7 @@ async function play(){
     embers.style.transition="opacity .65s ease";
     embers.style.opacity="";
     embers.classList.add("active");
-    await wait(1700);
+    await wait(2500);
     impactFlash.classList.remove("active");
 }
 play();
