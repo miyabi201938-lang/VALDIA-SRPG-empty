@@ -16,13 +16,14 @@
   if(enabled!==null)audio.muted=!enabled;
   return audio;
  }
+ function notify(kind,enabled){window.dispatchEvent(new CustomEvent("valdiaaudiochange",{detail:{kind,enabled}}));}
  function setBgmEnabled(value,persist=true){
-  bgmEnabled=!!value;apply(tracks.bgm,bgmEnabled);
+  bgmEnabled=!!value;apply(tracks.bgm,bgmEnabled);notify("bgm",bgmEnabled);
   if(persist)write(KEY_BGM,bgmEnabled);
   return bgmEnabled;
  }
  function setSeEnabled(value,persist=true){
-  seEnabled=!!value;apply(tracks.se,seEnabled);
+  seEnabled=!!value;apply(tracks.se,seEnabled);notify("se",seEnabled);
   if(persist)write(KEY_SE,seEnabled);
   return seEnabled;
  }
