@@ -107,14 +107,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 <button id="back">← タイトルに戻る</button>
 <button id="bgmToggle" class="is-off" type="button" aria-label="BGM切り替え">♫ BGM：OFF</button>
 <button id="seToggle" class="is-on" type="button" aria-label="SE切り替え">♪ SE：ON</button>
-<audio id="titleBgm" src="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/main/%E5%B8%9D%E5%9B%BD%E3%81%AE%E9%BB%84%E6%98%8F.mp3" loop preload="none"></audio>
-<audio id="storyBgm" src="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/main/music/Storm%20Before%20the%20Battle.mp3" loop preload="none"></audio>
- <audio id="intermissionBgm" src="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3.mp3" loop preload="none"></audio>
+<audio id="titleBgm" src="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/%E5%B8%9D%E5%9B%BD%E3%81%AE%E9%BB%84%E6%98%8F.mp3" loop preload="none"></audio>
+<audio id="storyBgm" src="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/music/Storm%20Before%20the%20Battle.mp3" loop preload="none"></audio>
+ <audio id="intermissionBgm" src="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3.mp3" loop preload="none"></audio>
 <div id="toast">タイトル画面操作テスト（画像素材はGitHubマスターを使用）</div>
 </div>
 
 <div id="openingMv" aria-hidden="true"><div id="openingMvFaceReveal"><img id="openingMvImage" alt="" src=""></div><img id="openingMvImageNext" alt="" src=""><div id="openingMvBlackCurtain"></div><div id="openingMvPageEdge"></div></div>
-<audio id="openingMvAudio" preload="auto" src="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/music/%E9%89%84%E3%81%A8%E7%81%B0%20-%20Chant%20Take%202.mp3"></audio>
+<audio id="openingMvAudio" preload="auto" src="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/music/%E9%89%84%E3%81%A8%E7%81%B0%20-%20Chant%20Take%202.mp3"></audio>
 <script>
 let audioCtx;
 let menuTransitionBusy=false;
@@ -220,7 +220,7 @@ function startMenuTransition(btn,callback){
  },320);
 }
 // 鉛筆SE：音源全体を使い、終端まで再生したら全体を自然にループ。
-const pencilSampleSrc="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/se/pencil-writing.mp3";
+const pencilSampleSrc="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/se/pencil-writing.mp3";
 let prologuePencilAudio=new Audio(pencilSampleSrc);
 prologuePencilAudio.preload="auto";
 prologuePencilAudio.loop=true;
@@ -342,9 +342,9 @@ function startOpeningMv(){
  const mv=document.getElementById('openingMv'),img=document.getElementById('openingMvImage'),imgNext=document.getElementById('openingMvImageNext'),audio=document.getElementById('openingMvAudio'),faceReveal=document.getElementById('openingMvFaceReveal'),blackCurtain=document.getElementById('openingMvBlackCurtain'),pageEdge=document.getElementById('openingMvPageEdge');
  activeBgmTrack=audio;
  if(!mv||!img||!imgNext||!audio||!faceReveal||!blackCurtain||!pageEdge){console.error('[Opening MV] 必須要素が見つかりません',{mv:!!mv,img:!!img,imgNext:!!imgNext,audio:!!audio,faceReveal:!!faceReveal,blackCurtain:!!blackCurtain,pageEdge:!!pageEdge});return;}
- const marchingUrl="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_pan_test.gif";
- const footHoldUrl="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_foot_hold.gif";
- const frameUrls=[1,2,3,4].map(n=>"https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/02_sword_clash/valdia_sword_clash_frame_"+String(n).padStart(2,'0')+".png");
+ const marchingUrl="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/opening-mv/01_marching/valdia_march_pan_test.gif";
+ const footHoldUrl="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/opening-mv/01_marching/valdia_march_foot_hold.gif";
+ const frameUrls=[1,2,3,4].map(n=>"https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/opening-mv/02_sword_clash/valdia_sword_clash_frame_"+String(n).padStart(2,'0')+".png");
  let cutTimer=null,mvTimer=null,fadeTimer=null,finished=false;
  let currentImage=img;
  const finish=()=>{
