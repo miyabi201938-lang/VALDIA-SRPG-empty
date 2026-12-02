@@ -76,28 +76,21 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #openingMv img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;transform-origin:0 0;opacity:0;transition:opacity 100ms linear;filter:sepia(.72) saturate(.7) contrast(1.06);}
 #openingMvImageNext{z-index:2}
 #openingMvBlackCurtain{position:absolute;inset:0;z-index:4;background:#000;pointer-events:none;clip-path:inset(0)}
-/* 顔アップ：斜め中央の境界から左右の外周へ、紙がほどけるようにめくる */
-.faceDuelLayer{position:absolute;inset:0;z-index:8;display:block;overflow:hidden;pointer-events:none;perspective:1100px;perspective-origin:50% 50%}
+/* 顔アップ：斜め境界で分けた黒い幕を、中央から左右の外へスライドして顔を見せる */
+.faceDuelLayer{position:absolute;inset:0;z-index:8;display:block;overflow:hidden;pointer-events:none}
 .faceDuelPanel{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000}
 .faceDuelPanel.left{clip-path:polygon(0 0,59.5% 0,41.5% 100%,0 100%)}
 .faceDuelPanel.right{clip-path:polygon(59.5% 0,100% 0,100% 100%,41.5% 100%)}
 #openingMv .faceDuelPanel img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;opacity:1;filter:none}
-/* 紙の面。板のような一括回転はやめ、斜め境界から外へ向かって見える面積を減らす */
-.faceDuelCurtain{position:absolute;inset:0;width:100%;height:100%;z-index:3;background:linear-gradient(118deg,#050403 0%,#090705 38%,#000 72%,#080604 100%);box-shadow:inset 0 0 22px rgba(80,65,48,.16);transform:none;will-change:clip-path,filter}
+/* 紙の質感・回転・折れ目は使わず、黒い領域だけを水平移動 */
+.faceDuelCurtain{position:absolute;inset:0;width:100%;height:100%;z-index:3;background:#000;box-shadow:none;transform:translateX(0);will-change:transform}
 .faceDuelCurtain.left{clip-path:polygon(0 0,59.5% 0,41.5% 100%,0 100%)}
 .faceDuelCurtain.right{clip-path:polygon(59.5% 0,100% 0,100% 100%,41.5% 100%)}
-/* 紙の裏側の色味 */
-.faceDuelCurtain::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(70,48,28,.035) 0 1px,transparent 1px 4px),linear-gradient(110deg,#6b5944 0%,#b09a78 22%,#d1bd99 48%,#8c775b 74%,#4e4030 100%);opacity:.16;pointer-events:none}
-/* 斜めの折れ目の影と光。折れ目が中央から外周へ移動する */
-.faceDuelCurtain::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 0%,rgba(0,0,0,.08) 35%,rgba(0,0,0,.62) 47%,rgba(255,231,190,.52) 49.2%,rgba(255,245,220,.82) 50%,rgba(90,65,42,.55) 51.2%,rgba(0,0,0,.12) 56%,transparent 68%);background-size:260% 100%;background-position:50% 50%;backface-visibility:hidden;opacity:.95}
-.faceDuelCurtain.left.open{animation:faceCurtainPeelLeft var(--peel-duration,1100ms) cubic-bezier(.16,.72,.18,1) forwards}
-.faceDuelCurtain.right.open{animation:faceCurtainPeelRight var(--peel-duration,1100ms) cubic-bezier(.16,.72,.18,1) forwards}
-.faceDuelCurtain.left.open::after{animation:faceCurlFoldLeft var(--peel-duration,1100ms) ease-in-out forwards}
-.faceDuelCurtain.right.open::after{animation:faceCurlFoldRight var(--peel-duration,1100ms) ease-in-out forwards}
-@keyframes faceCurlFoldLeft{0%{background-position:50% 50%;opacity:.95}55%{background-position:24% 50%;opacity:1}88%{background-position:4% 50%;opacity:.75}100%{background-position:0% 50%;opacity:0}}
-@keyframes faceCurlFoldRight{0%{background-position:50% 50%;opacity:.95}55%{background-position:76% 50%;opacity:1}88%{background-position:96% 50%;opacity:.75}100%{background-position:100% 50%;opacity:0}}
-@keyframes faceCurtainPeelLeft{0%{clip-path:polygon(0 0,59.5% 0,41.5% 100%,0 100%);filter:drop-shadow(0 0 0 rgba(0,0,0,0))}20%{clip-path:polygon(0 0,47.6% 0,33.2% 100%,0 100%);filter:drop-shadow(2px 2px 4px rgba(0,0,0,.22))}45%{clip-path:polygon(0 0,32.7% 0,22.8% 100%,0 100%);filter:drop-shadow(4px 3px 7px rgba(0,0,0,.3))}70%{clip-path:polygon(0 0,17.85% 0,12.45% 100%,0 100%);filter:drop-shadow(5px 4px 8px rgba(0,0,0,.32))}90%{clip-path:polygon(0 0,5.95% 0,4.15% 100%,0 100%);filter:drop-shadow(3px 3px 5px rgba(0,0,0,.2))}100%{clip-path:polygon(0 0,0 0,0 100%,0 100%);filter:drop-shadow(0 0 0 rgba(0,0,0,0))}}
-@keyframes faceCurtainPeelRight{0%{clip-path:polygon(59.5% 0,100% 0,100% 100%,41.5% 100%);filter:drop-shadow(0 0 0 rgba(0,0,0,0))}20%{clip-path:polygon(67.6% 0,100% 0,100% 100%,53.2% 100%);filter:drop-shadow(-2px 2px 4px rgba(0,0,0,.22))}45%{clip-path:polygon(74.8% 0,100% 0,100% 100%,63.2% 100%);filter:drop-shadow(-4px 3px 7px rgba(0,0,0,.3))}70%{clip-path:polygon(88.3% 0,100% 0,100% 100%,80.7% 100%);filter:drop-shadow(-5px 4px 8px rgba(0,0,0,.32))}90%{clip-path:polygon(97.9% 0,100% 0,100% 100%,95.9% 100%);filter:drop-shadow(-3px 3px 5px rgba(0,0,0,.2))}100%{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%);filter:drop-shadow(0 0 0 rgba(0,0,0,0))}}
+.faceDuelCurtain::before,.faceDuelCurtain::after{display:none;content:none}
+.faceDuelCurtain.left.open{animation:faceCurtainSlideLeft var(--peel-duration,1100ms) cubic-bezier(.35,0,.2,1) forwards}
+.faceDuelCurtain.right.open{animation:faceCurtainSlideRight var(--peel-duration,1100ms) cubic-bezier(.35,0,.2,1) forwards}
+@keyframes faceCurtainSlideLeft{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes faceCurtainSlideRight{from{transform:translateX(0)}to{transform:translateX(100%)}}
 #swordImpactFlash{position:absolute;inset:0;z-index:20;background:#fff;opacity:0;pointer-events:none}
 @keyframes swordImpactFlash{0%{opacity:0}22%{opacity:.88}100%{opacity:0}}
 
