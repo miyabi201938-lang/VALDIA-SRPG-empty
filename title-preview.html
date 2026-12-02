@@ -234,6 +234,7 @@ function startMenuTransition(btn,callback){
 // 鉛筆SE：音源全体を使い、終端まで再生したら全体を自然にループ。
 const pencilSampleSrc="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/se/pencil-writing.mp3";
 let prologuePencilAudio=new Audio(pencilSampleSrc);
+window.ValdiaAudio.registerAudio(prologuePencilAudio,"se");
 prologuePencilAudio.preload="auto";
 prologuePencilAudio.loop=true;
 prologuePencilAudio.volume=.9;
