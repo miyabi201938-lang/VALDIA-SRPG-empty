@@ -1447,3 +1447,26 @@ undefined
 - 映像・素材・カット尺は変更なし。
 - GitHubコミット：`99438d368e5d8e9ae1dbc3ef96ee11c5e0b777b6`
 - iPhone実機での再生確認は未実施。
+
+
+---
+
+# 2026-12-02 新リポジトリ移行後：自己完結化・公開準備
+
+## 現在の作業先と再開方法
+- 唯一の開発先：`miyabi201938-lang/VALDIA-SRPG-empty` の `main`。
+- 「ゲーム開発の続き」「SRPG続き」「SRPG作業再開」と言われたら本プロジェクトの再開として扱う。
+- 再開時は新リポジトリの `DEVELOPMENT_PROGRESS.md`、`PROJECT_INDEX.md`、`WORKSPACE_RULES.md`、関連ファイルをGitHubから再取得してから作業する。
+- `baseline/test` は保全用。旧 `mira-srpg-test` と本番 `mira-srpg-public` は変更しない。
+
+## 移行後のソース参照監査（作業前確認）
+- `index.html` は同一ディレクトリの `style.css`、`images.js`、`game.js` を読み込む。
+- `title-preview.html` と `game.js` に旧test／本番repoへのraw.githubusercontent.com参照が残っていることを確認。
+- 必要な音声・画像・MV素材は新リポジトリ内に存在することをツリーで確認済み。
+- 新リポジトリにはPagesデプロイ用workflowがまだない状態を確認。
+- ここから下に記録する修正は新リポジトリ `main` のみを対象とする。
+
+## 未完了
+- ソース内の外部repo参照を新リポジトリ内の素材参照へ変更し、参照先を再監査する。
+- GitHub Pages deploy workflowを新リポジトリ向けに用意し、Actionsの成功と公開URLを確認する。
+- title-previewとゲーム本体を実ブラウザ／iPhoneで確認する。コード移行やPagesデプロイ成功だけで実機動作完了とはしない。
