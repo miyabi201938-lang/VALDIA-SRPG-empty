@@ -16,7 +16,7 @@ h1,#count{display:none}
 #frame{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1);transform-origin:50% 50%;will-change:transform}
 #embers{position:absolute;inset:0;pointer-events:none;opacity:0;overflow:hidden;transition:opacity 1.2s ease}
 #embers.active{opacity:1}
-#embers .ember{position:absolute;top:-3vh;left:var(--left);width:var(--size);height:var(--size);border-radius:50%;background:var(--glow);box-shadow:0 0 2px .7px currentColor,0 0 5px 1px currentColor,0 0 9px 1.4px currentColor;filter:brightness(1.8);opacity:var(--alpha);will-change:transform,opacity;animation:emberFloat var(--duration) linear var(--delay) infinite,emberFlicker var(--flicker) ease-in-out var(--flicker-delay) infinite}
+#embers .ember{position:absolute;top:-3vh;left:var(--left);width:var(--size);height:var(--size);border-radius:50%;background:var(--glow);box-shadow:0 0 1.5px .5px currentColor,0 0 3.5px .8px currentColor,0 0 6px 1px currentColor;filter:brightness(1.8);opacity:var(--alpha);will-change:transform,opacity;animation:emberFloat var(--duration) linear var(--delay) infinite,emberFlicker var(--flicker) ease-in-out var(--flicker-delay) infinite}
 @keyframes emberFloat{
   0%{transform:translate3d(0,-5vh,0)}
   12%{transform:translate3d(var(--sway1),8vh,0)}
@@ -66,7 +66,7 @@ function createEmbers(){
     ember.className="ember";
     const sway=()=>((Math.random()*2-1)*34).toFixed(1)+"px";
     const color=colors[Math.floor(Math.random()*colors.length)];
-    const size=(0.3+Math.random()*0.35).toFixed(2)+"px";
+    const size=(0.2+Math.random()*0.25).toFixed(2)+"px";
     ember.style.setProperty("--left",(Math.random()*100).toFixed(2)+"%");
     ember.style.setProperty("--size",size);
     ember.style.setProperty("--glow",color);
@@ -121,7 +121,11 @@ async function play(){
     await wait(4200);
 
     // Frame 3: quiet nighttime camp, then Frame 4: the camp under the fire-arrow attack.
+    // Frame 3へ切り替える瞬間に火の粉を即時消去（フェード残り・粒子DOMも残さない）。
     embers.classList.remove("active");
+    embers.style.transition="none";
+    embers.style.opacity="0";
+    embers.replaceChildren();
     image.getAnimations().forEach(a=>a.cancel());
     image.style.transform="translateY(0%) scale(1)";
     image.src=third;
