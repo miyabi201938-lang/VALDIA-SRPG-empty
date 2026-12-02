@@ -42,7 +42,7 @@ async function play(){
   await Promise.all(preload);
   while(true){
     image.getAnimations().forEach(a=>a.cancel());
-    image.style.transform="scale(1)";
+    image.style.transform="translateY(0%) scale(1)";
     image.src=master;
     image.alt="弓兵の一斉射撃・マスター";
     embers.classList.remove("active");
@@ -51,11 +51,11 @@ async function play(){
 
     // Frame 1: zoom straight toward the fixed center of the image.
     const zoomIn=image.animate([
-      {transform:"scale(1)"},
-      {transform:"scale(1.9)"}
+      {transform:"translateY(0%) scale(1)"},
+      {transform:"translateY(-4%) scale(2.1)"}
     ],{duration:3200,easing:"ease-in-out",fill:"forwards"});
     await zoomIn.finished;
-    image.style.transform="scale(1.9)";
+    image.style.transform="translateY(-4%) scale(2.1)";
 
     // Frame 2 begins at exactly the same center and magnification.
     image.src=second;
@@ -64,7 +64,7 @@ async function play(){
     await wait(2000);
     const zoomOut=image.animate([
       {transform:"scale(1.9)"},
-      {transform:"scale(1)"}
+      {transform:"translateY(0%) scale(1)"}
     ],{duration:9000,easing:"ease-in-out",fill:"forwards"});
     await zoomOut.finished;
     image.style.transform="scale(1)";
