@@ -1657,3 +1657,13 @@ undefined
 - リポジトリ内のSE音源はse/pencil-writing.mp3を確認。BGM音源はmusic/配下とルート直下に重複配置がある。title-preview.htmlは一部ルート直下、一部music/配下を参照しており、参照先統一も必要。
 - 重要な設計判断：Audio ManagerはBGM/SE共通のON/OFF状態、音量、再生準備、ページ休止/復帰を担当する。シーン変更時の曲切替・MV映像との同期・SEループ区間など個別の演出ロジックは呼び出し側に残し、音量ゲートと再生状態のみ共通管理する。iframeは別documentのため、同一モジュールを両側に読み込ませ、親子の設定同期を行う。
 - 棚卸し段階では実行コードは未変更。次工程でaudio-manager.jsを追加し、まずタイトル側、次にiframe側を段階移行。各段階でiOS実機確認する。
+## 2026-12-02 共通Audio Manager第1段階を実装
+- 新規 audio-manager.js を追加。BGM／SEの有効状態を共通管理し、同一オリジンのタイトル画面と戦闘iframe間でlocalStorageのstorageイベントを使って設定を同期する。
+- BGM／SEのON/OFFは登録済みAudio要素の muted を切り替える方式。共通管理モジュール自体は pause() や currentTime の変更を行わず、ユーザーのON/OFFで再生位置を巻き戻さない。
+- title-preview.html：タイトル／ストーリー／インターミッション／MVのBGMと序文の鉛筆SEを登録。BGM・SEトグルを共通管理へ接続。MV中のON/OFFも共通ミュートゲートを利用。
+- index.html：game.js より前に共通モジュールを読み込むよう変更。
+- game.js：タイトル／ストーリー／インターミッション／戦闘／MVのBGMを登録。戦闘側BGMトグルをpause・巻き戻し方式から共通ミュート方式へ変更。タイトル側と設定状態を同期。確認SEは共通SE設定がOFFなら再生しない。
+- 重要な区別：シーン切替時の旧曲停止・新曲開始、MV開始時の演出同期、序文鉛筆音のループ区間は既存呼び出し側に残している。今回の共通化で演出タイミングやシーン遷移の曲頭処理を全面変更していない。
+- GitHubコミット：580d289（Audio Manager追加）、b24eef5／57bd643／5bf6ebe／ea024e8／76223fd／e895e2e／b62d902 ほか段階接続。
+- 現時点の注意：これは共通化の第1段階。HTMLAudioElementのミュート切替と設定同期を統一した段階であり、Web Audio APIで直接生成するチャイム／確認音のAudioContext・GainNode統合、SE音量管理、ページ復帰時の各画面ライフサイクル、音源の事前読み込み・iOSでの即時再生許可は次段階で確認・改善する。MVの演出開始時に個別コードが muted を直接変更する箇所も残るため、全経路が完全統一したとはまだ扱わない。
+- 未確認：JavaScript実行時のエラー、GitHub Pagesの最新デプロイ成功、iPhone SafariでのBGM／SE ON/OFF、場面切替、MV同期、遅延の実機検証。Actionsと実機テストを次に行う。
