@@ -1621,3 +1621,12 @@ undefined
 - 対象：`title-preview.html` のみ。映像・カット尺・音源ファイルは変更なし。
 - コミット：`ba0e8bac0111786d4786b0f143258ef5fa98c621`。
 - 未確認：GitHub Pagesのデプロイ成功、およびiPhone Safari実機でクリック音が解消したか・MV中のON/OFFで再生位置が維持されるか。
+
+
+## 2026-12-02 MV BGMの再生不安定・ON/OFF時の先頭戻りを再修正
+- ユーザー実機報告：MV開始時にBGMが再び鳴らなくなり、BGM ON/OFFを操作すると鳴るが曲が先頭へ戻る。
+- `title-preview.html` のMV開始処理から `currentTime=0` へのシークと `seeked` 待機を撤去。NEW GAME操作中に再生許可を取得した同じ音源を停止・巻き戻しせず継続し、進軍GIF開始時にミュート解除・約220msの音量フェードを行う。
+- MV中のBGM OFF時は再生位置を保存して一時停止し、ON時に保存位置へ戻して再開する処理を維持。
+- 対象：`title-preview.html` のみ。MV映像・音源ファイル・演出時間は変更なし。
+- コミット：`948c9fadaa4c1b5a05f243d5d5f6d577897f4e0c`。
+- 未確認：GitHub Pages反映後のiPhone Safari実機で、MV開始時の音声とON/OFF時の再生位置が安定するか。
