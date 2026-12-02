@@ -12,7 +12,9 @@ const intermissionBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-
 const battleBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/Iron%20%26%20Dust%20-%20Instrumental%20Take%202.mp3");
 const mvBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/music/%E9%89%84%E3%81%A8%E7%81%B0%20-%20Chant%20Take%202.mp3");
 titleBgm.loop=true;storyBgm.loop=true;intermissionBgm.loop=true;battleBgm.loop=true;titleBgm.volume=0.55;storyBgm.volume=0.5;intermissionBgm.volume=0.5;battleBgm.volume=0.5;
-const battlePreviewBgmParam=new URLSearchParams(window.location.search).get("battlePreviewBgm");let musicEnabled=battlePreviewBgmParam===null?true:battlePreviewBgmParam==="1";let musicScene="title";let musicPausedByLifecycle=false;
+const battlePreviewBgmParam=new URLSearchParams(window.location.search).get("battlePreviewBgm");let musicEnabled=window.ValdiaAudio.getBgmEnabled(battlePreviewBgmParam===null?true:battlePreviewBgmParam==="1");let musicScene="title";let musicPausedByLifecycle=false;
+window.ValdiaAudio.registerMany([titleBgm,storyBgm,intermissionBgm,battleBgm,mvBgm],"bgm");
+window.ValdiaAudio.setBgmEnabled(musicEnabled,false);
 function stopTitleBgm(){titleBgm.pause();titleBgm.currentTime=0;}
 function stopStoryBgm(){storyBgm.pause();storyBgm.currentTime=0;}
 function stopIntermissionBgm(){intermissionBgm.pause();intermissionBgm.currentTime=0;}
@@ -31,7 +33,19 @@ window.startBattleBgmFromTitleGesture=startBattleBgmFromGesture;
 window.startBattleStageFromTitle=function(){if(!battlePreviewMode)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{setTimeout(()=>{if(!battlePreviewMode||cameraBusy)return;startStage().catch(err=>console.error('[Battle] title gesture stage start failed',err));},180);}));};
 document.addEventListener("pointerdown",startBattleBgmFromGesture,{capture:true,once:true});
 document.addEventListener("touchstart",startBattleBgmFromGesture,{capture:true,once:true,passive:true});
-function makeMusicButton(){const b=document.createElement("button");b.className="music-toggle";b.type="button";function update(){b.textContent="♫";b.title=musicEnabled?"BGM ON":"BGM OFF";b.setAttribute("aria-label",b.title);b.style.opacity=musicEnabled?"1":"0.55";}update();b.onclick=()=>{musicEnabled=!musicEnabled;if(musicEnabled&&!musicPausedByLifecycle)tryPlaySceneBgm("music-toggle-on");else if(!musicEnabled)stopAllBgm();update();};return b;}
+function makeMusicButton(){
+ const b=document.createElement("button");b.className="music-toggle";b.type="button";
+ function update(){b.textContent="♫";b.title=musicEnabled?"BGM ON":"BGM OFF";b.setAttribute("aria-label",b.title);b.style.opacity=musicEnabled?"1":"0.55";}
+ update();
+ b.onclick=()=>{
+  musicEnabled=!musicEnabled;
+  window.ValdiaAudio.setBgmEnabled(musicEnabled);
+  // ONに戻したときだけ、現在の曲が停止中なら同じ再生位置から再開する。
+  if(musicEnabled&&!musicPausedByLifecycle)tryPlaySceneBgm("music-toggle-on");
+  update();
+ };
+ return b;
+}
 /* アプリがバックグラウンドへ移動したら停止し、戻ったら現在画面の曲を再開 */
 function suspendMusicForLifecycle(){if(musicPausedByLifecycle)return;musicPausedByLifecycle=true;pauseAllBgmPreservePosition();}
 function resumeMusicForLifecycle(){if(!musicPausedByLifecycle)return;musicPausedByLifecycle=false;tryPlaySceneBgm("resume-after-background");}
