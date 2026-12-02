@@ -79,7 +79,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 /* 左右の顔アップ：左右独立の窓と黒幕 */
 .faceDuelLayer{position:absolute;inset:0;z-index:6;display:flex;pointer-events:none}
 .faceDuelPanel{position:relative;width:50%;height:100%;overflow:hidden;background:#000}
-.faceDuelPanel img{position:absolute;left:0;top:0;width:200%;height:100%;max-width:none;object-fit:fill;opacity:1;filter:none}
+#openingMv .faceDuelPanel img{position:absolute;left:0;top:0;width:200%;height:100%;max-width:none;object-fit:fill;opacity:1;filter:none}
 .faceDuelPanel.right img{left:auto;right:0}
 .faceDuelCurtain{position:absolute;inset:0;background:linear-gradient(90deg,#000 0%,#050403 88%,#241c15 96%,#000 100%);z-index:2}
 .faceDuelPanel.right .faceDuelCurtain{background:linear-gradient(270deg,#000 0%,#050403 88%,#241c15 96%,#000 100%)}
@@ -453,8 +453,27 @@ function startOpeningMv(){
    if(!finished)finish();
   }catch(error){
    if(duelLayer)duelLayer.remove();
-   console.error('[Opening MV] 剣の攻防シーン準備失敗:',error);
-   if(!finished)finish();
+   console.warn('[Opening MV] 顔アップ演出をスキップし、剣の攻防へ続行します:',error);
+   if(finished)return;
+   // 顔アップ専用素材の取得に失敗しても、既存の剣戟本編は必ず再生する。
+   img.style.transition='none';
+   img.style.transform='none';
+   img.style.opacity='1';
+   imgNext.style.transition='none';
+   imgNext.style.transform='none';
+   imgNext.style.opacity='0';
+   try{
+    await window.ValdiaMvPlayer.playFrameSequence({
+     images:[img,imgNext],urls:frameUrls,order:swordScene.order,
+     holdMs:swordScene.holdMs,finalHoldMs:swordScene.finalHoldMs,
+     transitionMs:swordScene.transitionMs,isCancelled:()=>finished,
+     onActiveImage:image=>{currentImage=image;}
+    });
+    if(!finished)finish();
+   }catch(sequenceError){
+    console.error('[Opening MV] 剣の攻防フレーム再生失敗:',sequenceError);
+    if(!finished)finish();
+   }
   }
  };
  audio.onended=()=>{console.info('[Opening MV] 音源終了。映像は設定尺終了まで継続。');};
