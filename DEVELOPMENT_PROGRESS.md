@@ -1470,3 +1470,13 @@ undefined
 - ソース内の外部repo参照を新リポジトリ内の素材参照へ変更し、参照先を再監査する。
 - GitHub Pages deploy workflowを新リポジトリ向けに用意し、Actionsの成功と公開URLを確認する。
 - title-previewとゲーム本体を実ブラウザ／iPhoneで確認する。コード移行やPagesデプロイ成功だけで実機動作完了とはしない。
+
+
+## 2026-12-02 新リポジトリ自己完結化：ソース参照修正・Pages公開設定
+- 作業先：`VALDIA-SRPG-empty` / `main` のみ。
+- `game.js`、`title-preview.html`、`style.css` 内の旧 `mira-srpg-test`／本番 `mira-srpg-public` へのraw素材参照を、新リポジトリ `VALDIA-SRPG-empty/main` のraw URLへ変更。
+- GitHubのmainツリー（再帰取得・非truncated）と照合し、参照対象の音声・画像・MV GIFを新リポジトリ内に確認。剣の攻防PNGはJavaScriptで01〜04のファイル名を組み立てるため、4枚すべてが存在することをツリーで確認。
+- 変更後の3ファイルをGitHubから再取得し、旧repo raw URLが0件であることを確認。新repo内素材URLの参照を確認。
+- `.github/workflows/deploy.yml` を追加。mainへのpushと手動実行でGitHub Pagesへ公開する設定。
+- 初回Pages workflow run #1（ID `46826255353`）を確認。記録時点では実行中。後続のソース修正コミットで再実行されるため、最終成功・公開URL応答は引き続き確認が必要。
+- **未確認：** GitHub Pagesの最終デプロイ成功、公開ページ表示、iPhone Safariでのゲーム／MV／BGM実機動作。
