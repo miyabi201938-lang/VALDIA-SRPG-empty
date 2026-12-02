@@ -1,0 +1,68 @@
+{
+  "map": "Roden Forest Stage 1",
+  "grid": {
+    "columns": 22,
+    "rows": 16,
+    "coordinateSystem": "0-based",
+    "geometry": "flat-top hex; 56x44 SVG hex; centers x=28+42*c, y=22+44*r+22*(c%2)"
+  },
+  "status": "placement draft, grid alignment generated from original hex master",
+  "objects": [
+    {
+      "id": "tent",
+      "name": "テント",
+      "cells": [
+        [
+          10,
+          7
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          11,
+          7
+        ]
+      ]
+    },
+    {
+      "id": "supplies",
+      "name": "物資",
+      "cells": [
+        [
+          12,
+          7
+        ],
+        [
+          12,
+          8
+        ]
+      ]
+    },
+    {
+      "id": "horse_tether",
+      "name": "馬つなぎ場",
+      "cells": [
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    {
+      "id": "fire",
+      "name": "焚き火",
+      "cells": [
+        [
+          12,
+          9
+        ]
+      ]
+    }
+  ]
+}
