@@ -292,26 +292,15 @@ function fadeOutPrologueAndOpenStory(){
  clearIntroTimers();
  prologueReady=false;
  stopProloguePencil();
- // iOS Safari対策：このタップのユーザー操作中にMV音源の再生を許可しておく。
- // 音量0で先に再生を開始し、MV開始時に先頭へ戻して自然にフェードインする。
+ // 序文タップではMV音源を再生しない。音声は進軍GIFの開始時だけ再生する。
  const openingAudio=document.getElementById('openingMvAudio');
  openingMvAudioPrimed=false;
-  openingMvAudioPrimePromise=null;
- if(openingAudio)activeBgmTrack=openingAudio;
+ openingMvAudioPrimePromise=null;
  if(openingAudio){
   openingAudio.pause();
-  try{openingAudio.currentTime=0;}catch(e){}
-  // iPhone Safari対策：ユーザーのタップ中に「ミュートなし・音量0」で再生許可を確保する。
-  // muted=trueのまま先行再生すると、後からミュート解除しても無音状態が残る端末がある。
-  openingAudio.muted=false;
+  openingAudio.muted=true;
   openingAudio.volume=0;
-  if(bgmOn){
-   try{
-    const primePromise=openingAudio.play();
-    openingMvAudioPrimePromise=primePromise&&typeof primePromise.then==='function'?primePromise:Promise.resolve();
-    openingMvAudioPrimePromise.then(()=>{openingMvAudioPrimed=true;console.info('[Opening MV] ユーザー操作中に音声を準備完了');}).catch(err=>{openingMvAudioPrimed=false;console.warn('[Opening MV] 音声の事前再生に失敗:',err);});
-   }catch(err){console.warn('[Opening MV] 音声の事前再生に失敗:',err);}
-  }
+  try{openingAudio.currentTime=0;}catch(e){}
  }
  const storyBgm=document.getElementById('storyBgm');
  if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}
@@ -494,22 +483,17 @@ function startOpeningMv(){
   },500);
  });
  openingMvFinish=finish;
- openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
+ openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();audio.muted=true;audio.volume=0;try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
  // 音声は最初の映像フレームが実際に読み込まれた後に開始する。
  const startMvAudio=async()=>{
   if(!bgmOn){audio.muted=true;audio.pause();return;}
-  // 足元画像が先に読み込まれても、タップ時に開始した再生許可のPromise完了を待つ。
-  if(openingMvAudioPrimePromise){
-   try{await openingMvAudioPrimePromise;}catch(err){console.warn('[Opening MV] 事前再生の許可取得に失敗:',err);}
-  }
   if(finished||!bgmOn)return;
-  // 序文タップ時に開始した無音の事前再生をそのまま継続する。
-  // ここでcurrentTimeを0に戻さない。進軍GIF開始時に音量だけを上げる。
+  // 音声は足が動き出す瞬間に、必ず曲の先頭から開始する。
+  audio.pause();
+  try{audio.currentTime=0;}catch(e){}
   audio.muted=false;
   audio.volume=.82;
-  if(audio.paused){
-   try{await audio.play();}catch(err){console.warn('[Opening MV] 足元表示時の音声再生失敗:',err);}
-  }
+  try{await audio.play();}catch(err){console.warn('[Opening MV] 進軍開始時の音声再生失敗:',err);}
   console.info('[Opening MV] 足元カットでBGM開始状態を設定', {paused:audio.paused, muted:audio.muted, volume:audio.volume, currentTime:audio.currentTime, primed:openingMvAudioPrimed});
  };
 }
@@ -556,7 +540,7 @@ next.addEventListener('click',()=>{
   setTimeout(()=>{story.classList.remove('fadeOut');showIntermissionMock();},2400);
  }else{chime();showIntermissionMock();}
 });
-back.addEventListener('click',()=>{stopProloguePencil(true);if(openingMvActive){if(openingMvAbort)openingMvAbort();return;}document.getElementById('intermissionMock').style.display='none';document.getElementById('conditionMock').style.display='none';story.style.display='';overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');skipIntro.classList.remove('show');clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}const intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm){intermissionBgm.pause();intermissionBgm.currentTime=0;}document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;
+back.addEventListener('click',()=>{stopProloguePencil(true);const mvAudio=document.getElementById('openingMvAudio');if(mvAudio){mvAudio.pause();mvAudio.muted=true;mvAudio.volume=0;try{mvAudio.currentTime=0;}catch(e){}}if(openingMvActive){if(openingMvAbort)openingMvAbort();return;}document.getElementById('intermissionMock').style.display='none';document.getElementById('conditionMock').style.display='none';story.style.display='';overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');skipIntro.classList.remove('show');clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}const intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm){intermissionBgm.pause();intermissionBgm.currentTime=0;}document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;
  activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false})});
 document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
 </script>
