@@ -79,7 +79,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 /* 左右の顔アップ：左右独立の窓と黒幕 */
 .faceDuelLayer{position:absolute;inset:0;z-index:6;display:flex;pointer-events:none}
 .faceDuelPanel{position:relative;width:50%;height:100%;overflow:hidden;background:#000}
-.faceDuelPanel img{position:absolute;left:0;top:0;width:200%;height:100%;max-width:none;object-fit:fill;opacity:1;filter:sepia(.72) saturate(.7) contrast(1.06)}
+.faceDuelPanel img{position:absolute;left:0;top:0;width:200%;height:100%;max-width:none;object-fit:fill;opacity:1;filter:none}
 .faceDuelPanel.right img{left:auto;right:0}
 .faceDuelCurtain{position:absolute;inset:0;background:linear-gradient(90deg,#000 0%,#050403 88%,#241c15 96%,#000 100%);z-index:2}
 .faceDuelPanel.right .faceDuelCurtain{background:linear-gradient(270deg,#000 0%,#050403 88%,#241c15 96%,#000 100%)}
@@ -87,8 +87,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 @keyframes faceCurtainRight{to{transform:translateX(102%)}}
 .faceDuelPanel.open-left .faceDuelCurtain{animation:faceCurtainLeft 850ms cubic-bezier(.2,.7,.2,1) forwards}
 .faceDuelPanel.open-right .faceDuelCurtain{animation:faceCurtainRight 850ms cubic-bezier(.2,.7,.2,1) forwards}
-@keyframes faceCurtainLeft{to{transform:translateX(-102%)}}
-@keyframes faceCurtainRight{to{transform:translateX(102%)}}
 #openingMvPageEdge{position:absolute;z-index:5;left:-2%;top:100%;width:104%;height:10%;pointer-events:none;opacity:0;border-radius:50% 50% 0 0 / 35% 35% 0 0;background:linear-gradient(180deg,rgba(0,0,0,1) 0%,rgba(8,7,6,.98) 35%,rgba(18,14,11,.78) 58%,rgba(0,0,0,0) 100%);border-top:1px solid rgba(90,78,66,.55);filter:drop-shadow(0 -8px 12px rgba(0,0,0,.9))}
 #openingMv.pageLift #openingMvBlackCurtain{animation:openingBlackUnfold 1250ms cubic-bezier(.22,.61,.36,1) both}
 #openingMv.pageLift #openingMvPageEdge{animation:openingBlackEdge 1250ms cubic-bezier(.22,.61,.36,1) both}
@@ -409,14 +407,13 @@ function startOpeningMv(){
  const playSwordClashIntro=async()=>{
   let duelLayer=null;
   try{
-   const zoom=swordScene.faceZoom.scale;
-   const makePanel=(side,focus)=>{
+   const faceDuelUrl=new URL(swordScene.faceDuelImage,document.baseURI).href;
+   const makePanel=side=>{
     const panel=document.createElement('div');
     panel.className='faceDuelPanel '+side;
     const face=document.createElement('img');
-    face.src=frameUrls[0];
     face.alt='';
-    face.style.transform=cameraTransform(focus.x,focus.y,zoom);
+    face.src=faceDuelUrl;
     const curtain=document.createElement('div');
     curtain.className='faceDuelCurtain';
     panel.append(face,curtain);
@@ -424,8 +421,11 @@ function startOpeningMv(){
    };
    duelLayer=document.createElement('div');
    duelLayer.className='faceDuelLayer';
-   const leftPanel=makePanel('left',swordScene.faceZoom.left);
-   const rightPanel=makePanel('right',swordScene.faceZoom.right);
+   const leftPanel=makePanel('left');
+   const rightPanel=makePanel('right');
+   const waitImageReady=image=>image.complete&&image.naturalWidth>0?Promise.resolve():new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;});
+   await Promise.all([waitImageReady(leftPanel.querySelector('img')),waitImageReady(rightPanel.querySelector('img'))]);
+   if(finished)return;
    duelLayer.append(leftPanel,rightPanel);
    mv.appendChild(duelLayer);
    img.style.opacity='0';
