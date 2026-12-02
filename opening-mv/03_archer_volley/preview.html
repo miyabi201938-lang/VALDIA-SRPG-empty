@@ -28,15 +28,16 @@ h1,#count{display:none}
   100%{transform:translate3d(var(--sway7),112vh,0)}
 }
 /* Frame 4専用：画面下から短い距離をゆっくり上昇し、空中で舞う */
-#embers .ember.rising{top:var(--top);bottom:auto;animation:emberRise var(--duration) ease-in-out both,emberFlickerRise var(--duration) ease-in-out both}
+#embers .ember.rising{top:var(--top);bottom:auto;animation:emberRise var(--duration) linear both,emberFlickerRise var(--duration) ease-in-out both}
 @keyframes emberRise{
   0%{transform:translate3d(0,0,0)}
-  16%{transform:translate3d(var(--sway1),-11vh,0)}
-  32%{transform:translate3d(var(--sway2),-23vh,0)}
-  48%{transform:translate3d(var(--sway3),-36vh,0)}
-  64%{transform:translate3d(var(--sway4),-49vh,0)}
-  80%{transform:translate3d(var(--sway5),-62vh,0)}
-  100%{transform:translate3d(var(--sway6),-75vh,0)}
+  12%{transform:translate3d(var(--sway1),-8vh,0)}
+  25%{transform:translate3d(var(--sway2),-18vh,0)}
+  39%{transform:translate3d(var(--sway3),-30vh,0)}
+  53%{transform:translate3d(var(--sway4),-43vh,0)}
+  67%{transform:translate3d(var(--sway5),-56vh,0)}
+  82%{transform:translate3d(var(--sway6),-68vh,0)}
+  100%{transform:translate3d(var(--sway7),-80vh,0)}
 }
 @keyframes emberFlicker{0%,100%{filter:brightness(1.15)}32%{filter:brightness(2.1)}58%{filter:brightness(1.35)}76%{filter:brightness(2.4)}}
 @keyframes emberFlickerRise{0%{opacity:.2}18%{opacity:.78}38%{opacity:.42}61%{opacity:.9}82%{opacity:.5}100%{opacity:.68}}
@@ -101,7 +102,7 @@ function createEmbers(amount=380,direction="fall"){
   for(let i=0;i<amount;i++){
     const ember=document.createElement("i");
     ember.className=direction==="rise"?"ember rising":"ember";
-    const sway=()=>((Math.random()*2-1)*(direction==="rise"?14:34)).toFixed(1)+"px";
+    const sway=()=>((Math.random()*2-1)*34).toFixed(1)+"px";
     const color=colors[Math.floor(Math.random()*colors.length)];
     const size=(0.2+Math.random()*0.25).toFixed(2)+"px";
     // Frame 4の火の粉は、画面下端ではなく燃えている天幕・建物の軒先付近から発生させる。
