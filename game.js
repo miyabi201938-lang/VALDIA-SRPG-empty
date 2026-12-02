@@ -1441,11 +1441,12 @@ const TITLE_IMAGE_URL="https://raw.githubusercontent.com/miyabi201938-lang/VALDI
 function playTitleDecisionSE(){
 if(!window.ValdiaAudio.getSeEnabled(true))return;
 try{
-const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
-const ctx=new AudioContextClass();const osc=ctx.createOscillator(),gain=ctx.createGain();
+const ctx=window.ValdiaAudio.getAudioContext();if(!ctx)return;
+window.ValdiaAudio.resumeFromGesture();
+const osc=ctx.createOscillator(),gain=ctx.createGain();
 osc.type="sine";osc.frequency.setValueAtTime(780,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(1180,ctx.currentTime+.13);
 gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.13,ctx.currentTime+.018);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.2);
-osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.21);osc.onended=()=>ctx.close();
+osc.connect(gain);gain.connect(window.ValdiaAudio.getSeDestination(ctx));osc.start();osc.stop(ctx.currentTime+.21);
 }catch(e){}
 }
 function bindTitleDecision(button,action){
