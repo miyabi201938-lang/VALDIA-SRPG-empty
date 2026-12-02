@@ -111,7 +111,7 @@ function createEmbers(amount=380,direction="fall"){
     ];
     const zone=direction==="rise"?riseZones[Math.floor(Math.random()*riseZones.length)]:null;
     // 発生範囲を炎のすぐ近くに絞り、地面や通路から出ているように見せない。
-    const left=zone?Math.max(0,Math.min(100,zone.x+(Math.random()*5.6-2.8))):Math.random()*100;
+    const left=zone?Math.max(0,Math.min(100,zone.x+(Math.random()*11-5.5))):Math.random()*100;
     ember.style.setProperty("--left",left.toFixed(2)+"%");
     if(zone) ember.style.setProperty("--top",Math.max(0,Math.min(100,zone.y+(Math.random()*2.4-1.2))).toFixed(2)+"%");
     ember.style.setProperty("--size",size);
@@ -197,7 +197,7 @@ async function play(){
     void impactFlash.offsetWidth;
     impactFlash.classList.add("active");
     await wait(1300);
-    createEmbers(140,"rise");
+    createEmbers(70,"rise");
     embers.style.transition="opacity .65s ease";
     embers.style.opacity="";
     embers.classList.add("active");
