@@ -1980,3 +1980,10 @@ undefined
 - Frame 2以降、火の粉、Frame 3・4の3秒表示、固定16:9枠、原画4枚、SEなしは維持。
 - 保存先は現行repo miyabi201938-lang/VALDIA-SRPG-empty の main。プレビュー変更コミット：82dfee417a87e18270183fc58d66f66c046a0ec7。
 - GitHub Pages反映およびiPhone Safari実機での見え方は未確認。次回は試写でFrame 1の間とフラッシュ強度を確認する。
+## 2026-12-03 MV03火の粉増光・Frame 4で一度だけ再生
+- 対象：opening-mv/03_archer_volley/preview.html。
+- Frame 2の火の粉380個は数・微粒子サイズ・浮遊軌道を維持し、色を明るい黄橙〜淡金色へ変更。opacityを0.72〜1.0、brightness 1.8倍、複数段階の発光グローを追加。
+- 全体を繰り返す while(true) を削除。Frame 1→2→3→4を一度だけ再生し、Frame 4の表示とフラッシュが終わったところで停止。
+- Frame 1の2秒待機→3.2秒ズーム→3秒ウェイト、Frame 4の強化済みフラッシュ、固定16:9枠、原画4枚、SEなしを維持。
+- プレビュー変更コミット：a512e48e0a17bc03fa5b3dbbd907f1f386161afa。
+- GitHub Pages反映とiPhone Safari実機の見え方・停止確認は未確認。
