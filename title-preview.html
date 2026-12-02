@@ -456,7 +456,19 @@ function startOpeningMv(){
  mv.classList.remove('fadeBlack','pageLift');mv.classList.add('show');
  // ①足元を500ms静止→進軍GIFを一度だけ再生。最終部で0.9秒フェードして②へ。
  loadCut(footHoldUrl,()=>{
-  // 足元の静止画を500ms見せてから進軍GIFへ切り替える。
+  // MV映像が始まった時点でミュートを解除。ただし足元静止中は音量0を保つ。
+  // 曲の再生位置と可聴音量は、足が動き出す進軍GIFの開始時に合わせる。
+  const prepareMvAudioAtVisualStart=async()=>{
+   if(!bgmOn){audio.muted=true;return;}
+   if(openingMvAudioPrimePromise){
+    try{await openingMvAudioPrimePromise;}catch(err){console.warn('[Opening MV] 事前再生の許可取得に失敗:',err);}
+   }
+   if(finished||!bgmOn)return;
+   audio.muted=false;
+   audio.volume=0;
+   console.info('[Opening MV] 映像開始時にミュート解除（音量0で待機）');
+  };
+  prepareMvAudioAtVisualStart();
   cutTimer=setTimeout(()=>{
    loadCut(marchingUrl,()=>{
     // 足が動き出す進軍GIFの最初のフレームが読み込まれた瞬間にBGMを開始する。
