@@ -3,7 +3,7 @@ window.ValdiaOpeningScenes=Object.freeze({
  marching:Object.freeze({
   footHold:"opening-mv/01_marching/valdia_march_foot_hold.gif",
   animation:"opening-mv/01_marching/valdia_march_pan_test.gif",
-  footHoldMs:500,fadeLeadMs:500,fadeMs:900,animationToNextMs:6140
+  footHoldMs:500,fadeLeadMs:500,fadeMs:350,animationToNextMs:6140
  }),
  swordClash:Object.freeze({
   faceDuelImage:"opening-mv/02_sword_clash/a_close_up_dramatic_sepia_toned_illustration_in_t.png",
