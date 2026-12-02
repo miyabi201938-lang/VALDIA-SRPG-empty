@@ -76,6 +76,17 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #openingMv img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;transform-origin:0 0;opacity:0;transition:opacity 100ms linear;filter:sepia(.72) saturate(.7) contrast(1.06);}
 #openingMvImageNext{z-index:2}
 #openingMvBlackCurtain{position:absolute;inset:0;z-index:4;background:#000;pointer-events:none;clip-path:inset(0)}
+/* 顔アップ：左右それぞれ黒い幕が下から上へめくれる */
+.faceDuelLayer{position:absolute;inset:0;z-index:8;display:flex;pointer-events:none}
+.faceDuelPanel{position:relative;width:50%;height:100%;overflow:hidden;background:#000}
+#openingMv .faceDuelPanel img{position:absolute;left:0;top:0;width:200%;height:100%;max-width:none;object-fit:fill;opacity:1;filter:none}
+.faceDuelPanel.right img{left:auto;right:0}
+.faceDuelCurtain{position:absolute;inset:0;z-index:2;background:linear-gradient(0deg,#000 0%,#000 91%,#17120e 96%,rgba(0,0,0,.25) 100%);transform:translateY(0)}
+.faceDuelPanel.open .faceDuelCurtain{animation:faceCurtainLift 780ms cubic-bezier(.22,.68,.2,1) forwards}
+@keyframes faceCurtainLift{to{transform:translateY(-102%)}}
+#swordImpactFlash{position:absolute;inset:0;z-index:20;background:#fff;opacity:0;pointer-events:none}
+@keyframes swordImpactFlash{0%{opacity:0}22%{opacity:.88}100%{opacity:0}}
+
 /* 左右の顔アップ：左右独立の窓と黒幕 */
 .faceDuelLayer{position:absolute;inset:0;z-index:6;display:flex;pointer-events:none}
 .faceDuelPanel{position:relative;width:50%;height:100%;overflow:hidden;background:#000}
@@ -124,7 +135,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 <div id="toast">タイトル画面操作テスト（画像素材はGitHubマスターを使用）</div>
 </div>
 
-<div id="openingMv" aria-hidden="true"><div id="openingMvFaceReveal"><img id="openingMvImage" alt="" src=""></div><img id="openingMvImageNext" alt="" src=""><div id="openingMvBlackCurtain"></div><div id="openingMvPageEdge"></div></div>
+<div id="openingMv" aria-hidden="true"><div id="openingMvFaceReveal"><img id="openingMvImage" alt="" src=""></div><img id="openingMvImageNext" alt="" src=""><div id="openingMvBlackCurtain"></div><div id="openingMvPageEdge"></div><div id="swordImpactFlash"></div></div>
 <audio id="openingMvAudio" preload="auto" src="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/music/%E9%89%84%E3%81%A8%E7%81%B0%20-%20Chant%20Take%202.mp3"></audio>
 <script src="audio-manager.js"></script>
 <script src="opening-mv/scenes.js"></script>
@@ -405,45 +416,64 @@ function startOpeningMv(){
  const wait=ms=>window.ValdiaMvPlayer.wait(ms);
  const cameraTransform=window.ValdiaMvPlayer.cameraTransform;
  const playSwordClashIntro=async()=>{
-  let faceImage=null;
+  let faceImage=null,duelLayer=null;
   try{
    const faceDuelUrl=new URL(swordScene.faceDuelImage,document.baseURI).href;
    faceImage=document.createElement('img');
    faceImage.alt='';
-   faceImage.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;opacity:1;z-index:8;';
    await new Promise((resolve,reject)=>{
     let settled=false;
     const timer=setTimeout(()=>{if(settled)return;settled=true;cleanup();reject(new Error('顔アップ画像の読み込みタイムアウト'));},10000);
     const cleanup=()=>{clearTimeout(timer);faceImage.removeEventListener('load',onLoad);faceImage.removeEventListener('error',onError);};
     const onLoad=()=>{if(settled)return;settled=true;cleanup();if(faceImage.naturalWidth>0)resolve();else reject(new Error('顔アップ画像の幅が0です'));};
     const onError=()=>{if(settled)return;settled=true;cleanup();reject(new Error('顔アップ画像を読み込めません'));};
-    faceImage.addEventListener('load',onLoad);
-    faceImage.addEventListener('error',onError);
+    faceImage.addEventListener('load',onLoad);faceImage.addEventListener('error',onError);
     faceImage.src=faceDuelUrl;
     if(faceImage.complete){if(faceImage.naturalWidth>0)onLoad();else onError();}
    });
    if(finished)return;
-   img.style.opacity='0';
-   imgNext.style.opacity='0';
-   mv.appendChild(faceImage);
+   img.style.opacity='0';imgNext.style.opacity='0';
+   duelLayer=document.createElement('div');duelLayer.className='faceDuelLayer';
+   const left=document.createElement('div');left.className='faceDuelPanel left';
+   const right=document.createElement('div');right.className='faceDuelPanel right';
+   const leftImage=faceImage.cloneNode(false);leftImage.src=faceImage.src;
+   const rightImage=faceImage.cloneNode(false);rightImage.src=faceImage.src;
+   const leftCurtain=document.createElement('div');leftCurtain.className='faceDuelCurtain';
+   const rightCurtain=document.createElement('div');rightCurtain.className='faceDuelCurtain';
+   left.append(leftImage,leftCurtain);right.append(rightImage,rightCurtain);
+   duelLayer.append(left,right);mv.appendChild(duelLayer);
+   // 左側の幕を下から上へめくり、続いて右側をめくる。
+   await wait(swordScene.faceZoom.peelMs);
+   if(finished)return;
+   left.classList.add('open');
+   await wait(swordScene.faceZoom.peelMs);
+   if(finished)return;
+   right.classList.add('open');
+   await wait(swordScene.faceZoom.peelMs);
+   if(finished)return;
+   // 両者の顔が見えた状態で間を取る。
    await wait(swordScene.faceZoom.displayMs);
    if(finished)return;
   }catch(error){
-   console.warn('[Opening MV] 顔アップ静止表示をスキップして剣戟へ進みます:',error);
+   console.warn('[Opening MV] 顔アップ演出をスキップして剣戟へ進みます:',error);
   }finally{
-   if(faceImage)faceImage.remove();
+   if(duelLayer)duelLayer.remove();
   }
   if(finished)return;
-  img.style.transition='none';
-  img.style.transform='none';
-  img.style.opacity='1';
-  imgNext.style.transition='none';
-  imgNext.style.transform='none';
-  imgNext.style.opacity='0';
+  img.style.transition='none';img.style.transform='none';img.style.opacity='1';
+  imgNext.style.transition='none';imgNext.style.transform='none';imgNext.style.opacity='0';
   try{
+   const flash=document.getElementById('swordImpactFlash');
    await window.ValdiaMvPlayer.playFrameSequence({
     images:[img,imgNext],urls:frameUrls,order:swordScene.order,
     holdMs:swordScene.holdMs,finalHoldMs:swordScene.finalHoldMs,
+    finalFlashDelayMs:swordScene.finalFlashDelayMs,
+    onFinalFrame:()=>{
+     if(!flash)return;
+     flash.style.animation='none';
+     void flash.offsetWidth;
+     flash.style.animation='swordImpactFlash 130ms ease-out';
+    },
     transitionMs:swordScene.transitionMs,isCancelled:()=>finished,
     onActiveImage:image=>{currentImage=image;}
    });
