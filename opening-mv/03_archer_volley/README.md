@@ -40,3 +40,8 @@
 - `preview.html` の表示コンテナは、本編 `title-preview.html` の `#openingMv` と同じ `#screen/#openingMv.show` 構造・固定16:9 CSSを使用する。
 - 寸法値だけを似せるのではなく、`position:fixed`、中央配置、`viewport-fit=cover`、黒背景、`overflow:hidden` まで本編に合わせる。
 - ズームは枠内の画像要素だけに適用し、外側コンテナは変形させない。
+
+
+## 2026-12-03 4枚連続試写
+- `preview.html` は4枚すべてを順番に再生する。1・2枚目のズーム／火の粉演出の後、3・4枚目を各1秒の仮表示で接続。
+- 元PNGは変更せず、SEなし。3・4枚目の正式なカメラ演出・保持時間は試写後に決める。
