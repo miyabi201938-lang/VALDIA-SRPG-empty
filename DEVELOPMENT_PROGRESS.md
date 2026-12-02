@@ -1575,3 +1575,12 @@ undefined
 - 対象：新リポジトリ `VALDIA-SRPG-empty/main/title-preview.html` のみ。映像素材・カット時間は変更なし。
 - コミット：`f8dff719ea2f12e9f10f7c2b749693aa3b212c93`。
 - 未確認：GitHub PagesデプロイとiPhone Safari実機での音声許可・同期。実機確認待ち。
+
+## 2026-12-02 オープニングMV音声のiOS再生許可修正
+- 対象: `title-preview.html`
+- 序文からMVへ移るユーザー操作中の音声事前再生を、`muted=true` ではなく `muted=false / volume=0` で行う方式に変更。
+- iOS Safariでミュート状態のまま先行再生した音源が、後からミュート解除しても無音のまま残る可能性に対応。
+- 足元静止カット中は音量0を維持し、進軍GIF開始時に先頭へ戻して音量を0.82へ上げる構成は維持。
+- BGM OFF時は従来どおり再生しない。
+- コミット: `3f5c0c702f91126168a0a39fc1f7104364d7b82f`
+- iPhone Safari実機での再テスト待ち。
