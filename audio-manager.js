@@ -23,6 +23,7 @@
   if(!audio)return audio;
   const group=kind==="se"?tracks.se:tracks.bgm;
   group.add(audio);
+  try{audio.preload="auto";if(audio.readyState===0)audio.load();}catch(e){}
   const enabled=kind==="se"?seEnabled:bgmEnabled;
   if(enabled!==null)audio.muted=!enabled;
   return audio;
