@@ -1494,3 +1494,23 @@ undefined
 - Actions run ID `46827496837` が **success**。Checkout、Upload static site、Deployの全工程成功。
 - 公開URL：`https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/title-preview.html`
 - GitHub Pagesのデプロイ成功は確認済み。外部からのページ本文取得はこの確認環境ではできず、iPhone Safariでの表示・ゲーム動作はユーザー実機確認待ち。
+
+
+## 2026-12-02 旧main固有ファイルの統合（第1段階）
+移行元 `mira-srpg-test` の旧 `main` と旧 `test` をGitツリーで再比較。旧mainだけに存在する7ファイルを確認し、新repoの `main` に追加した。既存の `game.js`、`title-preview.html`、`style.css` など現行ファイルは旧版で上書きしていない。
+
+追加した7ファイル：
+- `archive/old-test-entrances/animation-test.html`
+- `archive/old-test-entrances/title-preview.html`
+- `backups/game-before-camera-skip-bgm-fix-20261201.js`（履歴バックアップ。現行コードとして使用しない）
+- `characters/mira/personality_reference/MIRA_SURPRISED_TRANSPARENCY_PROGRESS_2026-12-01.md`
+- `maps/terrain/HEX_DRAWING_WORKFLOW.md`
+- `stages/stage-01-night-forest-ambush/terrain-grid-draft.json`（視覚分類の草案。ゲーム実装データとして未確定）
+- `stages/stage-01-night-forest-ambush/terrain-grid-qa-2026-12-02.md`（QA不合格項目と次作業を含む）
+
+注意：
+- 地形QA資料では、セル記号の行幅・同期は修正済みだが、川・橋の接続や全面分類は未合格。ゲーム実装に使わない。
+- 驚き顔の透過修正は未完了。白フリンジ除去などの残作業を維持。
+- バックアップJSは過去版であり、現行 `game.js` に戻したり上書きしたりしない。
+- 旧main/旧testで共通パスだがblob内容が異なる22ファイルは、まだ個別統合していない。特に `game.js` と `title-preview.html` は現行新repo版を維持し、差分を調査して必要な仕様・変更だけを慎重に取り込む。
+- 旧testリポジトリのアーカイブ（凍結）は、旧main固有ファイルと共通パス差分の統合・確認が終わるまで実施しない。
