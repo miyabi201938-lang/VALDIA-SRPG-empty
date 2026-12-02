@@ -1678,3 +1678,12 @@ undefined
 - 対象ファイル：audio-manager.js、title-preview.html、game.js。
 - 変更コミット：7a50046、c874a58、0cadd6d、acaca5d、e7fb9fe、19f8fd8。
 - 次の確認事項：GitHub Actionsの最新Pagesデプロイ成功、実機でタイトルSE／戦闘SEのON/OFF、音量復帰、画面復帰後の曲位置、iOSの再生許可・事前読み込み挙動を検証する。SEの鉛筆音はHTMLAudioElementの共通ミュート管理、Web Audio SEは共通GainNode管理となり、異なる再生方式を同じ設定で制御する段階まで進めた。
+
+## 2026-12-02 MV再生エンジン分離・第1段階
+- 作業前に新リポジトリの DEVELOPMENT_PROGRESS.md、PROJECT_INDEX.md、WORKSPACE_RULES.md、OPENING_MV_PLAN.md、MV素材README、title-preview.htmlをGitHubから再取得して確認。
+- 新規 opening-mv-player.js を追加。共通の待機・画像事前読み込み・2画像レイヤーのフレーム切替／クロスフェード・カメラ変形関数を分離。
+- 新規 opening-mv/scenes.js を追加。進軍GIF／足元静止GIF、剣の攻防4枚の素材パス、攻防順、保持時間、切替時間、顔ズーム演出値を定義。
+- title-preview.html は外部のシーン定義と再生エンジンを読み込み、剣の攻防フレーム再生を共通エンジンへ委譲。序文・世界情勢への遷移、MV BGM同期、進軍GIF終端タイミング、黒幕めくり等の場面固有演出は既存コードに保持。
+- 既存素材（進軍GIF、足元静止GIF、剣の攻防PNG4枚）および音源は変更・削除・移動していない。既存の再生順01→02→03を3回後に04で決着、600ms保持・100ms切替・最終500ms保持をシーン定義へ移した。
+- 追加資料：OPENING_MV_PLAN.md と opening-mv/README.md に分離構成・役割・今後の追加手順を記録。
+- 未確認：GitHub PagesのActions、ブラウザでの構文・再生、iPhone Safari実機。デプロイ成功後、既存MVの進軍→顔ズーム→剣の攻防→世界情勢導入が維持されているか確認する。
