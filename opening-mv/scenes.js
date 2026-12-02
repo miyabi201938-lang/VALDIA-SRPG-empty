@@ -14,9 +14,9 @@ window.ValdiaOpeningScenes=Object.freeze({
    "opening-mv/02_sword_clash/valdia_sword_clash_frame_04.png"
   ],
   order:[1,2,3,1,2,3,1,2,3,4],
-  holdMs:600,transitionMs:100,finalHoldMs:1000,finalFlashDelayMs:180,
+  holdMs:600,transitionMs:100,extraHoldAfterIndex:8,extraHoldMs:450,finalHoldMs:1000,finalFlashDelayMs:180,
   faceZoom:Object.freeze({
-   peelMs:780,displayMs:1500
+   peelMs:1100,betweenPeelMs:300,displayMs:1500
   })
  })
 });
