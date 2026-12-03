@@ -51,7 +51,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 </aside>
 <main>
 <div class="toolbar"><button id="exportPng">PNGプレビュー出力</button><button id="exportLibrary">マスター一覧JSON出力</button><button id="importLibraryBtn">マスター一覧読込</button><input id="importLibraryFile" type="file" accept=".json,application/json" hidden><span class="spacer"></span><span class="note">ドラッグで連続配置／セルをタップで配置</span></div>
-<div class="board-wrap" id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ヘックスマップ編集盤面"></svg></div>
+<div class="row" style="margin:8px 0;align-items:center"><button id="zoomOut" aria-label="縮小">－</button><input id="zoomSlider" type="range" min="10" max="200" step="5" value="100" style="flex:1;min-width:90px"><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomReset">100%</button><button id="fit">全体表示</button><span id="zoomLabel" class="note">100%</span></div><div class="board-wrap" id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ヘックスマップ編集盤面"></svg></div>
 <div class="status"><span>選択マスター：<b id="selectedTileLabel">なし</b></span><span>盤面：<b id="mapSizeLabel">12×8</b></span><span id="saveStatus">未保存の変更なし</span></div>
 <p class="note warning">この初期版はマップ配置・マスター登録の土台。画像の描画編集機能、GitHubへの直接アップロード、ゲーム本体への取り込みはまだ未実装。</p>
 </main>
@@ -68,7 +68,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 "use strict";
 const BASE={w:560,h:440,dx:420,dy:440,odd:220,points:"140,0 420,0 560,220 420,440 140,440 0,220"};
 const $=id=>document.getElementById(id);
-const state={cols:12,rows:8,cells:{},objects:[],tiles:[],selected:null,activePalette:"ground",sortDesc:false,mode:"paint",outline:true,history:[],future:[],dirty:false,selectedCell:null};
+const state={cols:12,rows:8,cells:{},objects:[],tiles:[],selected:null,zoom:1,activePalette:"ground",sortDesc:false,mode:"paint",outline:true,history:[],future:[],dirty:false,selectedCell:null};
 let db, pendingImage=null, pendingFileName="",pendingKind="ground";
 const DB_NAME="valdia-hex-editor-v1", STORE="tiles";
 function toast(s){const t=$("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
@@ -109,7 +109,10 @@ $("erase").onclick=()=>{state.mode="erase";state.selected=null;renderPalette();u
 $("fill").onclick=()=>{if(!state.selected){toast("先にマスターを選んでね");return}pushHistory();const t=state.tiles.find(x=>x.id===state.selected);if(t?.kind==="object"){state.objects=[];for(let c=0;c<state.cols;c++)for(let r=0;r<state.rows;r++)state.objects.push({id:t.id,c,r,offsetX:0,offsetY:0})}else for(let c=0;c<state.cols;c++)for(let r=0;r<state.rows;r++)state.cells[key(c,r)]=state.selected;renderBoard();toast("盤面全体に配置したよ")};
 $("toggleOutline").onclick=()=>{state.outline=!state.outline;$("toggleOutline").textContent="ヘックス線 "+(state.outline?"ON":"OFF");$("toggleOutline").classList.toggle("active",state.outline);renderBoard()};
 $("resize").onclick=()=>{const nc=Math.max(1,Math.min(80,parseInt($("cols").value)||1)),nr=Math.max(1,Math.min(80,parseInt($("rows").value)||1));pushHistory();const next={};Object.entries(state.cells).forEach(([k,v])=>{const [c,r]=k.split(",").map(Number);if(c<nc&&r<nr)next[k]=v});state.cells=next;state.objects=state.objects.filter(o=>o.c<nc&&o.r<nr);state.cols=nc;state.rows=nr;$("cols").value=nc;$("rows").value=nr;renderBoard();updateStatus()};
-$("fit").onclick=()=>{const b=$("boardWrap"),s=Math.min((b.clientWidth-24)/((state.cols-1)*BASE.dx+BASE.w),(b.clientHeight-24)/((state.rows-1)*BASE.dy+BASE.h+BASE.odd));$("board").style.width=Math.max(260,((state.cols-1)*BASE.dx+BASE.w)*s)+"px";$("board").style.height="auto"};
+function boardDimensions(){return {w:state.cols===1?BASE.w:(state.cols-1)*BASE.dx+BASE.w,h:(state.rows-1)*BASE.dy+BASE.h+(state.cols>1?BASE.odd:0)}}
+function setZoom(z){state.zoom=Math.max(.1,Math.min(2,z));const d=boardDimensions();$("board").style.width=(d.w*state.zoom)+"px";$("board").style.height="auto";$("zoomSlider").value=Math.round(state.zoom*100);$("zoomLabel").textContent=Math.round(state.zoom*100)+"%"}
+function fitBoard(){const b=$("boardWrap"),d=boardDimensions(),scale=Math.min((b.clientWidth-20)/d.w,(b.clientHeight-20)/d.h);setZoom(Math.max(.1,Math.min(2,scale)))}
+$("zoomOut").onclick=()=>setZoom(state.zoom-.1);$("zoomIn").onclick=()=>setZoom(state.zoom+.1);$("zoomSlider").oninput=e=>setZoom(+e.target.value/100);$("zoomReset").onclick=()=>setZoom(1);$("fit").onclick=fitBoard;
 $("undo").onclick=()=>{if(!state.history.length)return;state.future.push(JSON.stringify({cells:state.cells,objects:state.objects,cols:state.cols,rows:state.rows}));const p=JSON.parse(state.history.pop());Object.assign(state,p);$("cols").value=state.cols;$("rows").value=state.rows;renderBoard();updateStatus()};
 $("redo").onclick=()=>{if(!state.future.length)return;state.history.push(JSON.stringify({cells:state.cells,objects:state.objects,cols:state.cols,rows:state.rows}));const p=JSON.parse(state.future.pop());Object.assign(state,p);$("cols").value=state.cols;$("rows").value=state.rows;renderBoard();updateStatus()};
 function mapData(){return {format:"valdia-hex-map",version:2,geometry:{cellWidth:BASE.w,cellHeight:BASE.h,horizontalPitch:BASE.dx,verticalPitch:BASE.dy,oddColumnOffsetY:BASE.odd,vertices:[[140,0],[420,0],[560,220],[420,440],[140,440],[0,220]]},cols:state.cols,rows:state.rows,cells:clone(state.cells),objects:clone(state.objects),createdWith:"Valdia Hex Map Editor MVP"}}
@@ -128,7 +131,7 @@ $("exportLibrary").onclick=()=>{const data={format:"valdia-hex-tile-library",ver
 $("importLibraryBtn").onclick=()=>$("importLibraryFile").click();
 $("importLibraryFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=="valdia-hex-tile-library"||!Array.isArray(d.tiles))throw Error("形式違い");for(const t of d.tiles){if(!t.id||!t.name||!t.dataUrl)continue;await dbPut(t)}state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));renderPalette();renderBoard();updateStatus();toast("マスター一覧を読み込んだよ")}catch(err){toast("マスター一覧を読み込めなかった")}e.target.value=""};
 $("exportPng").onclick=async()=>{const svg=$("board").cloneNode(true);svg.setAttribute("xmlns","http://www.w3.org/2000/svg");const xml=new XMLSerializer().serializeToString(svg),url=URL.createObjectURL(new Blob([xml],{type:"image/svg+xml"}));const img=new Image();img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext("2d");ctx.fillStyle="#101820";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);canvas.toBlob(b=>download("valdia-map-preview.png",b),"image/png");URL.revokeObjectURL(url)};img.onerror=()=>{URL.revokeObjectURL(url);toast("PNG出力に失敗したよ")};img.src=url};
-async function init(){db=await openDB();state.tiles=await dbAll();renderPalette();renderBoard();updateStatus();$("cols").value=state.cols;$("rows").value=state.rows}
+async function init(){db=await openDB();state.tiles=await dbAll();renderPalette();renderBoard();updateStatus();$("cols").value=state.cols;$("rows").value=state.rows;fitBoard()}
 init().catch(e=>{console.error(e);toast("ブラウザ内保存を初期化できなかった")});
 })();
 </script>
