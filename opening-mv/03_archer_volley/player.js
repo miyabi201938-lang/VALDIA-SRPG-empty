@@ -62,7 +62,7 @@
   const layer=makeEffects(mv);
   const show=async(src,alt)=>{
    if(cancelled(o))return;
-   image.style.transition="none";image.style.opacity="1";image.style.transform="none";image.style.transformOrigin="50% 50%";image.style.filter="sepia(.72) saturate(.7) contrast(1.06)";
+   image.style.transition="none";image.style.opacity="1";image.style.transform="none";image.style.transformOrigin="50% 50%";image.style.filter="none";imgNext.style.filter="none";
    imgNext.style.opacity="0";image.src=src;image.alt=alt;
    await new Promise(resolve=>{if(image.complete&&image.naturalWidth){resolve();return;}image.onload=()=>resolve();});
   };
