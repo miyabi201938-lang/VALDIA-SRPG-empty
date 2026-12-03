@@ -2058,3 +2058,8 @@ undefined
 5. GitHubへ正式保存するマスター画像のファイル配置と登録手順を確立する。
 
 未確認：実機ブラウザ動作、Pages反映、タッチ操作、PNG出力の画像品質、ゲーム本体へのデータ取り込み。
+
+## 2026-12-03 ヘックスエディタMVPの保存後検証
+- GitHub main から `tools/hex-map-editor/index.html` を再取得。HTML 19,406文字、script 12,537文字。JavaScript構文検査（Functionコンパイル）でエラーなし。
+- マップJSONのformat文字列、ファイル名、マスター一覧JSONの読み込みUI、IndexedDB初期化処理を再取得内容で確認。
+- GitHub Pagesの公開URLはこの確認環境からアクセスできず、公開反映・ブラウザ表示は未確認。GitHub上のソース保存は確認済み。
