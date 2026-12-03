@@ -96,3 +96,9 @@
 - 1枚目をマスターとしてキャンバス・画角・兵士中心座標・頭胴腰・足元・サイズを固定。
 - 2〜4枚目は全体位置を動かさず、脚／腕／手／マントの差分だけで歩行を表現。
 - 4枚をまとめて作らず、1枚ずつ作成→マスターとの座標／外見チェック→次へ。4枚完成後にGIF化して対象フォルダへ保存。
+
+
+## ヘックスマップエディタ
+- `tools/hex-map-editor/index.html` — 独立ブラウザ版ヘックスマップエディタMVP。
+- `tools/hex-map-editor/README.md` — 起動方法、機能、保存方式、未実装範囲。
+- 公開予定URL： https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
