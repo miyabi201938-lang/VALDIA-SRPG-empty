@@ -57,7 +57,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 </section>
 </aside>
 <main>
-<div class="toolbar"><button id="exportPng">PNGプレビュー出力</button><button id="exportLibrary">マスター一覧JSON出力</button><button id="importLibraryBtn">マスター一覧読込</button><input id="importLibraryFile" type="file" accept=".json,application/json" hidden><span class="spacer"></span><span class="note">ドラッグで連続配置／セルをタップで配置</span></div>
+<div class="toolbar"><button id="exportPng">PNGプレビュー出力</button><button id="exportLibrary">マスター一覧JSON出力</button><button id="importLibraryBtn">マスター一覧読込</button><input id="importLibraryFile" type="file" accept=".json,application/json" hidden><span class="spacer"></span><span class="note">地面：ドラッグ配置／木など：ダブルタップ・ダブルクリックで配置</span></div>
 <div class="row" style="margin:8px 0;align-items:center"><button id="zoomOut" aria-label="縮小">－</button><input id="zoomSlider" type="range" min="10" max="200" step="5" value="100" style="flex:1;min-width:90px"><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomReset">100%</button><button id="fit">全体表示</button><span id="zoomLabel" class="note">100%</span></div><div class="board-wrap" id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ヘックスマップ編集盤面"></svg></div>
 <div class="status"><span>選択マスター：<b id="selectedTileLabel">なし</b></span><span>盤面：<b id="mapSizeLabel">12×8</b></span><span id="saveStatus">未保存の変更なし</span></div>
 <p class="note warning">この初期版はマップ配置・マスター登録の土台。画像の描画編集機能、GitHubへの直接アップロード、ゲーム本体への取り込みはまだ未実装。</p>
@@ -124,10 +124,15 @@ $("objectScale").oninput=e=>{const c=state.selectedCell;if(!c)return;const [col,
 $("objectScale").onchange=e=>{const c=state.selectedCell;if(c)showCell(...c.split(",").map(Number))};
 $("objectSmaller").onclick=()=>changeSelectedObjectScale(Math.max(50,Number($("objectScale").value)-5));
 $("objectLarger").onclick=()=>changeSelectedObjectScale(Math.min(200,Number($("objectScale").value)+5));
-let painting=false,lastPaint="";
-$("board").addEventListener("pointerdown",e=>{const g=e.target.closest(".cell");if(!g)return;painting=true;pushHistory();const c=+g.dataset.c,r=+g.dataset.r;applyCell(c,r);lastPaint=key(c,r);$("board").setPointerCapture?.(e.pointerId)});
+let painting=false,lastPaint="",pendingObjectTap=null,lastObjectTap=null;
+$("board").addEventListener("pointerdown",e=>{const g=e.target.closest(".cell");if(!g)return;const c=+g.dataset.c,r=+g.dataset.r;
+if(state.mode==="object"){pendingObjectTap={c,r,x:e.clientX,y:e.clientY,moved:false};e.preventDefault();return}
+painting=true;pushHistory();applyCell(c,r);lastPaint=key(c,r);$("board").setPointerCapture?.(e.pointerId)});
+window.addEventListener("pointermove",e=>{if(pendingObjectTap){if(Math.hypot(e.clientX-pendingObjectTap.x,e.clientY-pendingObjectTap.y)>10){pendingObjectTap.moved=true;lastObjectTap=null}}});
 $("board").addEventListener("pointermove",e=>{if(!painting)return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest?.(".cell");if(!el)return;const c=+el.dataset.c,r=+el.dataset.r,k=key(c,r);if(k!==lastPaint){applyCell(c,r);lastPaint=k}});
-window.addEventListener("pointerup",()=>{if(painting){painting=false;lastPaint="";updateStatus()}});
+window.addEventListener("pointerup",e=>{if(pendingObjectTap){const p=pendingObjectTap;pendingObjectTap=null;if(!p.moved){const k=key(p.c,p.r),now=Date.now();if(lastObjectTap&&lastObjectTap.k===k&&now-lastObjectTap.time<=420){pushHistory();applyCell(p.c,p.r);lastObjectTap=null}else{state.selectedCell=k;showCell(p.c,p.r);lastObjectTap={k,time:now}}}else lastObjectTap=null}
+if(painting){painting=false;lastPaint="";updateStatus()}});
+window.addEventListener("pointercancel",()=>{pendingObjectTap=null;lastObjectTap=null;if(painting){painting=false;lastPaint="";updateStatus()}});
 $("erase").onclick=()=>{state.mode="erase";state.selected=null;renderPalette();updateStatus();toast("消去モード")};
 $("fill").onclick=()=>{if(!state.selected){toast("先にマスターを選んでね");return}pushHistory();const t=state.tiles.find(x=>x.id===state.selected);if(t?.kind==="object"){state.objects=[];for(let c=0;c<state.cols;c++)for(let r=0;r<state.rows;r++)state.objects.push({id:t.id,c,r,offsetX:0,offsetY:0})}else for(let c=0;c<state.cols;c++)for(let r=0;r<state.rows;r++)state.cells[key(c,r)]=state.selected;renderBoard();toast("盤面全体に配置したよ")};
 $("toggleOutline").onclick=()=>{state.outline=!state.outline;$("toggleOutline").textContent="ヘックス線 "+(state.outline?"ON":"OFF");$("toggleOutline").classList.toggle("active",state.outline);renderBoard()};
