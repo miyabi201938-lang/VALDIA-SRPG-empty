@@ -1,0 +1,23 @@
+{
+  "terrainId": "plain-grass",
+  "displayName": "平地",
+  "category": "plain",
+  "status": "candidate",
+  "image": "plain-grass-560x440.png",
+  "format": "PNG",
+  "colorMode": "RGB",
+  "dimensions": { "width": 560, "height": 440 },
+  "alpha": "none; all pixels opaque",
+  "geometry": {
+    "vertices": [[140,0],[420,0],[560,220],[420,440],[140,440],[0,220]],
+    "horizontalPitch": 420,
+    "verticalPitch": 440,
+    "oddColumnOffsetY": 220
+  },
+  "outline": "not baked into image; separate UI layer",
+  "notes": [
+    "Terrain texture fills the full rectangular image canvas; the game hex clip-path defines the visible cell.",
+    "Grass tufts, flowers and stones are placed inside the visible hex boundary.",
+    "5x5 preview was generated using the confirmed placement geometry. Repeated-tile visual repetition remains expected and should be reviewed in map context."
+  ]
+}
