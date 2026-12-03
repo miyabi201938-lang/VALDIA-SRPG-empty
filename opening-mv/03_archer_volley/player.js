@@ -25,22 +25,30 @@
   }
  }
  function addRise(layer,count){
-  const zones=[{x:24,y:58},{x:30,y:63},{x:45,y:60},{x:57,y:62},{x:75,y:59},{x:86,y:58},{x:94,y:61}];
+  const zones=[
+   {x:12,y:60},{x:22,y:58},{x:32,y:63},
+   {x:42,y:60},{x:52,y:62},{x:62,y:60},
+   {x:72,y:62},{x:82,y:59},{x:92,y:61}
+  ];
   const colors=["#ffd27a","#ffad45","#ffe19a","#ff8a35","#fff0bd"];
   for(let i=0;i<count;i++){
    const p=document.createElement("i"),z=zones[Math.floor(Math.random()*zones.length)];
    const color=colors[Math.floor(Math.random()*colors.length)],life=500+Math.random()*5500;
-   Object.assign(p.style,{position:"absolute",left:(z.x+(Math.random()*3.6-1.8))+"%",top:(z.y+(Math.random()*2.4-1.2))+"%",width:(.2+Math.random()*.25)+"px",height:(.2+Math.random()*.25)+"px",borderRadius:"50%",background:color,color,opacity:".75",filter:"brightness(1.8)",boxShadow:"0 0 1.5px .5px currentColor,0 0 3.5px .8px currentColor",animation:"avEmberRise "+(16.5+Math.random()*1.5)+"s linear both,avEmberFlicker "+(.7+Math.random())+"s ease-in-out infinite"});
-   for(let n=1;n<=7;n++)p.style.setProperty("--sway"+n,((Math.random()*2-1)*8)+"px");
-   layer.appendChild(p);
-   setTimeout(()=>{if(p.isConnected){p.style.transition="opacity .7s";p.style.opacity="0";setTimeout(()=>p.remove(),720);}},life);
+   Object.assign(p.style,{position:"absolute",left:(z.x+(Math.random()*11-5.5))+"%",top:(z.y+(Math.random()*2.4-1.2))+"%",width:(.2+Math.random()*.25)+"px",height:(.2+Math.random()*.25)+"px",borderRadius:"50%",background:color,color,opacity:".75",filter:"brightness(1.8)",boxShadow:"0 0 1.5px .5px currentColor,0 0 3.5px .8px currentColor",animation:"avEmberRise "+(16.5+Math.random()*1.5)+"s linear both,avEmberFlickerRise "+(16.5+Math.random()*1.5)+"s ease-in-out both"});
+   for(let n=1;n<=7;n++)p.style.setProperty("--sway"+n,((Math.random()*2-1)*34)+"px");
+   setTimeout(()=>{
+    if(!p.isConnected)return;
+    layer.appendChild(p);
+    setTimeout(()=>{if(p.isConnected){p.style.transition="opacity .7s";p.style.opacity="0";setTimeout(()=>p.remove(),720);}},life);
+   },i*25);
   }
  }
  function addStyles(){
   if(document.getElementById("archerVolleyStyle"))return;
   const st=document.createElement("style");st.id="archerVolleyStyle";st.textContent=`
   @keyframes avEmberFloat{0%{transform:translate3d(0,-5vh,0)}12%{transform:translate3d(var(--sway1),8vh,0)}25%{transform:translate3d(var(--sway2),22vh,0)}39%{transform:translate3d(var(--sway3),38vh,0)}53%{transform:translate3d(var(--sway4),54vh,0)}67%{transform:translate3d(var(--sway5),70vh,0)}82%{transform:translate3d(var(--sway6),88vh,0)}100%{transform:translate3d(var(--sway7),112vh,0)}}
-  @keyframes avEmberRise{0%{transform:translate3d(0,0,0)}12%{transform:translate3d(var(--sway1),-1vh,0)}25%{transform:translate3d(var(--sway2),-2.25vh,0)}39%{transform:translate3d(var(--sway3),-3.75vh,0)}53%{transform:translate3d(var(--sway4),-5.4vh,0)}67%{transform:translate3d(var(--sway5),-7vh,0)}82%{transform:translate3d(var(--sway6),-8.5vh,0)}100%{transform:translate3d(var(--sway7),-10vh,0)}}
+  @keyframes avEmberRise{0%{transform:translate3d(0,0,0)}12%{transform:translate3d(var(--sway1),-8vh,0)}25%{transform:translate3d(var(--sway2),-18vh,0)}39%{transform:translate3d(var(--sway3),-30vh,0)}53%{transform:translate3d(var(--sway4),-43vh,0)}67%{transform:translate3d(var(--sway5),-56vh,0)}82%{transform:translate3d(var(--sway6),-68vh,0)}100%{transform:translate3d(var(--sway7),-80vh,0)}}
+  @keyframes avEmberFlickerRise{0%{opacity:.2}18%{opacity:.78}38%{opacity:.42}61%{opacity:.9}82%{opacity:.5}100%{opacity:.68}}
   @keyframes avEmberFlicker{0%,100%{filter:brightness(1.15)}32%{filter:brightness(2.1)}58%{filter:brightness(1.35)}76%{filter:brightness(2.4)}}
   @keyframes avImpact{0%,11%,16%,42%,47%,73%,78%,100%{opacity:0}12%,14%{opacity:.72}43%,45%{opacity:.58}74%,76%{opacity:.66}}
   `;document.head.appendChild(st);
@@ -54,7 +62,7 @@
   const layer=makeEffects(mv);
   const show=async(src,alt)=>{
    if(cancelled(o))return;
-   image.style.transition="none";image.style.opacity="1";image.style.transform="none";image.style.filter="sepia(.72) saturate(.7) contrast(1.06)";
+   image.style.transition="none";image.style.opacity="1";image.style.transform="none";image.style.transformOrigin="50% 50%";image.style.filter="sepia(.72) saturate(.7) contrast(1.06)";
    imgNext.style.opacity="0";image.src=src;image.alt=alt;
    await new Promise(resolve=>{if(image.complete&&image.naturalWidth){resolve();return;}image.onload=()=>resolve();});
   };
@@ -78,9 +86,10 @@
   const flash=document.createElement("div");Object.assign(flash.style,{position:"absolute",inset:"0",zIndex:"2",background:"rgba(255,232,190,.42)",opacity:"0",pointerEvents:"none",animation:"avImpact 3s linear both"});layer.replaceChildren(flash);layer.style.opacity="1";
   await wait(1300);if(cancelled(o))return;
   addRise(layer,70);
-  await wait(1700);if(cancelled(o))return;
-  layer.style.opacity="0";layer.replaceChildren();
-  image.style.transform="none";imgNext.style.opacity="0";
+  layer.style.transition="opacity .65s ease";
+  layer.style.opacity="1";
+  await wait(2500);if(cancelled(o))return;
+  image.style.transform="none";image.style.transformOrigin="0 0";imgNext.style.opacity="0";
  }
  global.ValdiaArcherVolley=Object.freeze({play});
 })(window);
