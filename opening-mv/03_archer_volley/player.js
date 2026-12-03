@@ -33,8 +33,8 @@
   const colors=["#ffd27a","#ffad45","#ffe19a","#ff8a35","#fff0bd"];
   for(let i=0;i<count;i++){
    const p=document.createElement("i"),z=zones[Math.floor(Math.random()*zones.length)];
-   const color=colors[Math.floor(Math.random()*colors.length)],life=500+Math.random()*5500;
-   Object.assign(p.style,{position:"absolute",left:(z.x+(Math.random()*11-5.5))+"%",top:(z.y+(Math.random()*2.4-1.2))+"%",width:(.2+Math.random()*.25)+"px",height:(.2+Math.random()*.25)+"px",borderRadius:"50%",background:color,color,opacity:".75",filter:"brightness(1.8)",boxShadow:"0 0 1.5px .5px currentColor,0 0 3.5px .8px currentColor",animation:"avEmberRise "+(16.5+Math.random()*1.5)+"s linear both,avEmberFlickerRise "+(16.5+Math.random()*1.5)+"s ease-in-out both"});
+   const color=colors[Math.floor(Math.random()*colors.length)],life=500+Math.random()*5500,duration=16.5+Math.random()*1.5;
+   Object.assign(p.style,{position:"absolute",left:(z.x+(Math.random()*11-5.5))+"%",top:(z.y+(Math.random()*2.4-1.2))+"%",width:(.2+Math.random()*.25)+"px",height:(.2+Math.random()*.25)+"px",borderRadius:"50%",background:color,color,opacity:".75",filter:"brightness(1.8)",boxShadow:"0 0 1.5px .5px currentColor,0 0 3.5px .8px currentColor",animation:"avEmberRise "+duration+"s linear both,avEmberFlickerRise "+duration+"s ease-in-out both"});
    for(let n=1;n<=7;n++)p.style.setProperty("--sway"+n,((Math.random()*2-1)*34)+"px");
    setTimeout(()=>{
     if(!p.isConnected)return;
@@ -83,12 +83,13 @@
   await show(urls[2],"弓兵の一斉射撃・夜の野営地");
   await wait(3000);if(cancelled(o))return;
   await show(urls[3],"弓兵の一斉射撃・火矢が降り注ぐ野営地");
-  const flash=document.createElement("div");Object.assign(flash.style,{position:"absolute",inset:"0",zIndex:"2",background:"rgba(255,232,190,.42)",opacity:"0",pointerEvents:"none",animation:"avImpact 3s linear both"});layer.replaceChildren(flash);layer.style.opacity="1";
+  const flash=document.createElement("div");Object.assign(flash.style,{position:"absolute",inset:"0",zIndex:"16",background:"rgba(255,232,190,.42)",opacity:"0",pointerEvents:"none",animation:"avImpact 3s linear both"});mv.appendChild(flash);
+  layer.replaceChildren();layer.style.transition="opacity .65s ease";layer.style.opacity="0";
   await wait(1300);if(cancelled(o))return;
   addRise(layer,70);
-  layer.style.transition="opacity .65s ease";
   layer.style.opacity="1";
   await wait(2500);if(cancelled(o))return;
+  flash.remove();
   image.style.transform="none";image.style.transformOrigin="0 0";imgNext.style.opacity="0";
  }
  global.ValdiaArcherVolley=Object.freeze({play});
