@@ -245,7 +245,7 @@ let openingMvAudioPrimePromise=null;
 let openingMvResumeTime=null;
 function clearIntroTimers(){introTimers.forEach(clearTimeout);introTimers=[];}
 // iOS対策：世界情勢ストーリー開始後、最初の操作でBGMを再試行（文字の表示途中でも有効）
-function startStoryBgmFromGesture(){if(!worldStoryActive||!bgmOn||activeBgmTrack!==storyBgm)return;storyBgm.play().catch(err=>console.warn('[Story BGM] 再生失敗',err));}
+function startStoryBgmFromGesture(){if(!worldStoryActive||!bgmOn||activeBgmTrack!==storyBgm)return;window.ValdiaAudio.playBgm("story",{volume:.62}).catch(err=>console.warn('[Story BGM] 再生失敗',err));}
 document.addEventListener('click',e=>{if(openingMvActive){if(e.target.closest('#back,#skipIntro,#bgmToggle,#seToggle'))return;e.preventDefault();e.stopImmediatePropagation();return;}startStoryBgmFromGesture();},{capture:true});
 document.addEventListener('click',e=>{if(openingMvActive||e.target.closest('#back,#skipIntro,#bgmToggle,#seToggle'))return;if(prologueReady&&story.classList.contains('prologueLine')&&!story.classList.contains('fadeOut'))fadeOutPrologueAndOpenStory();},{capture:true});
 document.addEventListener('touchend',startStoryBgmFromGesture,{capture:true,passive:true});
@@ -646,7 +646,7 @@ next.addEventListener('click',()=>{
  }else{chime();showIntermissionMock();}
 });
 back.addEventListener('click',()=>{stopProloguePencil(true);const mvAudio=document.getElementById('openingMvAudio');if(mvAudio){mvAudio.pause();mvAudio.muted=true;mvAudio.volume=0;try{mvAudio.currentTime=0;}catch(e){}}if(openingMvActive){if(openingMvAbort)openingMvAbort();return;}document.getElementById('intermissionMock').style.display='none';document.getElementById('conditionMock').style.display='none';story.style.display='';overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');skipIntro.classList.remove('show');clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}const intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm){intermissionBgm.pause();intermissionBgm.currentTime=0;}document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;
- activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false})});
+ activeBgmTrack=titleBgm;if(bgmOn){window.ValdiaAudio.playBgm("title",{volume:.65}).catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false})});
 document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
 // MV2専用テスト入口。通常URLでは何もせず、指定URLのみ直接再生。
 if(new URLSearchParams(window.location.search).get('test')==='swordClash'){
