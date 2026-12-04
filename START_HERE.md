@@ -9,11 +9,13 @@
 - 日常の保存先：`main`
 - `baseline/test`、旧リポジトリ、本番公開リポジトリは保全対象。明示許可なしに変更しない。
 
-## 次に読むファイル（この順番）
-1. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) — 短い全体状況・管理整備の残作業・次の一手
-2. [docs/DEVELOPMENT_MANAGEMENT.md](docs/DEVELOPMENT_MANAGEMENT.md) — 全開発共通の作業手順・必要ファイルだけ読む方式
-3. [docs/PROJECT_REGISTRY.md](docs/PROJECT_REGISTRY.md) — リポジトリ区分と開発分野の一覧
-4. 作業対象の資料だけを [PROJECT_INDEX.md](PROJECT_INDEX.md) から選んで読む
+## 次に読むファイル（最小限）
+1. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) — 現在地と次の一手。毎回読むのはここまで。
+2. 作業対象が決まったら [PROJECT_INDEX.md](PROJECT_INDEX.md) から該当資料だけ読む。
+3. [docs/DEVELOPMENT_MANAGEMENT.md](docs/DEVELOPMENT_MANAGEMENT.md) は手順の確認・変更時だけ読む。
+4. [docs/PROJECT_REGISTRY.md](docs/PROJECT_REGISTRY.md) は新しい分野の着手時、リポジトリ区分の確認時だけ読む。
+
+**通常セッションの基本読込は `START_HERE.md` と `DEVELOPMENT_STATUS.md` の2ファイル。** 索引・台帳・詳細履歴を毎回まとめて読み込まない。
 
 ## 読み込み禁止ではなく「必要時だけ読む」もの
 - `DEVELOPMENT_PROGRESS.md`：大きな詳細履歴。毎回全文を読まない。対象作業の履歴確認が必要な場合だけ、該当見出し・範囲を読む。
