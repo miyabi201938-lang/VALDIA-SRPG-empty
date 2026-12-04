@@ -149,7 +149,10 @@ const bgmToggle=document.getElementById('bgmToggle');
 let bgmOn=window.ValdiaAudio.getBgmEnabled(false);
 let seOn=window.ValdiaAudio.getSeEnabled(true);
 let activeBgmTrack=titleBgm;
-window.ValdiaAudio.registerMany([titleBgm,storyBgm,intermissionBgm,document.getElementById("openingMvAudio")],"bgm");
+window.ValdiaAudio.registerBgm("title",titleBgm,{volume:.62,loop:true});
+window.ValdiaAudio.registerBgm("story",storyBgm,{volume:.62,loop:true});
+window.ValdiaAudio.registerBgm("intermission",intermissionBgm,{volume:.62,loop:true});
+window.ValdiaAudio.registerBgm("opening-mv",document.getElementById("openingMvAudio"),{loop:false});
 window.ValdiaAudio.setBgmEnabled(bgmOn,false);
 window.ValdiaAudio.registerAudio(document.getElementById("prologuePencilAudio"),"se");
 window.ValdiaAudio.setSeEnabled(seOn,false);
@@ -165,12 +168,13 @@ window.addEventListener("valdiaaudiochange",event=>{
   seToggle.classList.toggle('is-on',seOn);seToggle.classList.toggle('is-off',!seOn);
  }
 });
-function stopAllPreviewBgm(){[titleBgm,storyBgm,intermissionBgm].forEach(track=>{track.pause();try{track.currentTime=0;}catch(e){}});}
-function playPreviewTrack(track){stopAllPreviewBgm();activeBgmTrack=track;if(bgmOn&&track){track.volume=.62;track.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));}}
-function setPreviewScene(track){activeBgmTrack=track;stopAllPreviewBgm();if(bgmOn&&track){track.volume=.62;track.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));}}
+function getPreviewBgmId(track){return track===titleBgm?"title":track===storyBgm?"story":track===intermissionBgm?"intermission":track===document.getElementById("openingMvAudio")?"opening-mv":null;}
+function stopAllPreviewBgm(){["title","story","intermission"].forEach(id=>window.ValdiaAudio.stopBgm(id));}
+function playPreviewTrack(track){stopAllPreviewBgm();activeBgmTrack=track;const id=getPreviewBgmId(track);if(bgmOn&&id)window.ValdiaAudio.playBgm(id,{volume:.62}).catch(err=>console.warn('[Preview BGM] 再生失敗',err));}
+function setPreviewScene(track){activeBgmTrack=track;stopAllPreviewBgm();const id=getPreviewBgmId(track);if(bgmOn&&id)window.ValdiaAudio.playBgm(id,{volume:.62}).catch(err=>console.warn('[Preview BGM] 再生失敗',err));}
 let titleAudioWasPlaying=false;
-function suspendTitleAudio(){titleAudioWasPlaying=!!(activeBgmTrack&&!activeBgmTrack.paused);[titleBgm,storyBgm,intermissionBgm,document.getElementById("openingMvAudio")].forEach(track=>{if(track&&!track.paused)track.pause();});}
-function resumeTitleAudio(){if(titleAudioWasPlaying&&bgmOn&&activeBgmTrack){activeBgmTrack.play().catch(err=>console.warn("[Preview BGM] 復帰再生失敗",err));}titleAudioWasPlaying=false;}
+function suspendTitleAudio(){titleAudioWasPlaying=!!(activeBgmTrack&&!activeBgmTrack.paused);window.ValdiaAudio.pauseBgm();}
+function resumeTitleAudio(){if(titleAudioWasPlaying&&bgmOn)window.ValdiaAudio.resumeBgm().catch(err=>console.warn("[Preview BGM] 復帰再生失敗",err));titleAudioWasPlaying=false;}
 document.addEventListener("pagehide",suspendTitleAudio);
 document.addEventListener("pageshow",()=>{if(!document.hidden)resumeTitleAudio();});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)suspendTitleAudio();else resumeTitleAudio();});
@@ -192,7 +196,8 @@ bgmToggle.addEventListener('click',()=>{
   openingAudio.volume=bgmOn ? 0.82 : 0;
  }
  if(bgmOn&&activeBgmTrack&&activeBgmTrack.paused){
-  activeBgmTrack.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));
+  const id=getPreviewBgmId(activeBgmTrack);
+  if(id)window.ValdiaAudio.playBgm(id).catch(err=>console.warn('[Preview BGM] 再生失敗',err));
  }
  bgmToggle.textContent=bgmOn?'♫ BGM：ON':'♫ BGM：OFF';
  bgmToggle.classList.toggle('is-on',bgmOn);bgmToggle.classList.toggle('is-off',!bgmOn);
@@ -572,7 +577,7 @@ function startOpeningMv(){
  });
  }
  openingMvFinish=finish;
- openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();audio.muted=true;audio.volume=0;try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';mv.querySelectorAll('.faceDuelLayer').forEach(node=>node.remove());img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
+ openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();audio.muted=true;audio.volume=0;try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';mv.querySelectorAll('.faceDuelLayer').forEach(node=>node.remove());img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){window.ValdiaAudio.playBgm("title",{volume:.65}).catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
  // 音声は最初の映像フレームが実際に読み込まれた後に開始する。
  const startMvAudio=async()=>{
   // BGMの最終状態は共通管理を正とし、MV側でミュートを解除しない。
@@ -582,7 +587,7 @@ function startOpeningMv(){
   // NEW GAME操作中に再生許可を取得した同じ音源を継続し、ここでは先頭へシークしない。
   // 足元静止中は音量0。進軍GIF開始時にミュート解除して滑らかに音量を上げる。
   if(audio.paused){
-   try{await audio.play();}catch(err){console.warn('[Opening MV] 進軍開始時の音声再生失敗:',err);return;}
+   try{await window.ValdiaAudio.playBgm("opening-mv");}catch(err){console.warn('[Opening MV] 進軍開始時の音声再生失敗:',err);return;}
   }
   if(finished||!window.ValdiaAudio.getBgmEnabled(false))return;
   // audio.muted は ValdiaAudio の管理に任せる。ここでは音量だけを調整する。
@@ -605,7 +610,7 @@ function openWorldStory(){
  if(storyBgm){
   // NEW GAMEタップ時に開始した無音再生を継続し、ナレーション開始時に音量を上げる
   activeBgmTrack=storyBgm;storyBgm.volume=.62;
-  if(storyBgm.paused)storyBgm.play().catch(err=>console.warn('[Story BGM] 再生失敗',err));
+  if(storyBgm.paused)window.ValdiaAudio.playBgm("story",{volume:.62}).catch(err=>console.warn('[Story BGM] 再生失敗',err));
  }
  next.textContent='インターミッションへ';next.classList.remove('show');skipIntro.classList.add('show');
  let pi=0,ci=0;
