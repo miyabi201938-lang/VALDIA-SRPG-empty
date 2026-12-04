@@ -1,3 +1,14 @@
+# 開発管理の入口（2026-12-04追加）
+
+- [START_HERE.md](START_HERE.md) — 全開発共通の最初に読むファイル
+- [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) — 短い全体状況と管理整備タスク
+- [docs/DEVELOPMENT_MANAGEMENT.md](docs/DEVELOPMENT_MANAGEMENT.md) — 作業開始・必要資料の選択・保存・検証・引き継ぎ
+- [docs/PROJECT_REGISTRY.md](docs/PROJECT_REGISTRY.md) — リポジトリ区分と分野別資料の入口
+
+通常開発は管理方式の統一完了まで停止。各作業では上記入口から対象資料だけを追加取得し、巨大な進捗記録やマスターJSONを毎回全文読み込みしない。
+
+---
+
 # 『興亡のヴァルディア』資料案内
 
 このファイルをプロジェクトの資料入口とする。既存ファイルは整理のために移動・削除せず、まず分類と参照先を明記する。
