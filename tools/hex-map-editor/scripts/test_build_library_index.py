@@ -1,0 +1,134 @@
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+
+SOURCE_SCRIPT = Path(__file__).with_name("build_library_index.py")
+
+
+class HexMasterPipelineTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.temp.name)
+        self.script = self.repo / "tools" / "hex-map-editor" / "scripts" / "build_library_index.py"
+        self.script.parent.mkdir(parents=True)
+        shutil.copy2(SOURCE_SCRIPT, self.script)
+
+        self.masters = self.repo / "maps" / "terrain" / "masters"
+        (self.masters / "incoming" / "ground").mkdir(parents=True)
+        (self.masters / "incoming" / "objects").mkdir(parents=True)
+        (self.masters / "ground").mkdir()
+        (self.masters / "objects").mkdir()
+        self.index = self.masters / "library-index.json"
+        self.index.write_text(json.dumps({
+            "format": "valdia-hex-tile-library",
+            "version": 3,
+            "imageStorage": "external-png",
+            "tiles": []
+        }), encoding="utf-8")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def add_metadata(self, folder, stem, data):
+        (self.masters / "incoming" / folder / f"{stem}.json").write_text(
+            json.dumps(data), encoding="utf-8"
+        )
+
+    def run_pipeline(self, expected=0):
+        result = subprocess.run(
+            [sys.executable, str(self.script)],
+            cwd=self.repo,
+            text=True,
+            capture_output=True
+        )
+        if expected == 0:
+            self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        else:
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+        return result
+
+    def test_ground_and_transparent_object_register_losslessly_and_idempotently(self):
+        ground_path = self.masters / "incoming" / "ground" / "plain-test.png"
+        ground = Image.new("RGB", (560, 440), (73, 112, 61))
+        draw = ImageDraw.Draw(ground)
+        for x in range(0, 560, 28):
+            draw.line((x, 0, x, 439), fill=(82, 124, 66), width=2)
+        ground.save(ground_path)
+        self.add_metadata("ground", "plain-test", {
+            "id": "plain-test-master",
+            "name": "plain_test",
+            "type": "plain",
+            "size": "medium",
+            "kind": "ground",
+            "color": "#66765e"
+        })
+
+        object_path = self.masters / "incoming" / "objects" / "tree-test.png"
+        obj = Image.new("RGBA", (72, 96), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(obj)
+        draw.ellipse((8, 4, 64, 60), fill=(48, 105, 42, 255))
+        draw.rectangle((32, 52, 40, 95), fill=(103, 67, 37, 255))
+        obj.save(object_path)
+        self.add_metadata("objects", "tree-test", {
+            "id": "obj-tree-test",
+            "name": "tree_test",
+            "type": "tree",
+            "size": "small",
+            "kind": "object",
+            "color": "#66765e"
+        })
+
+        original_ground = Image.open(ground_path).tobytes()
+        original_object = Image.open(object_path).tobytes()
+        original_sources = (ground_path.read_bytes(), object_path.read_bytes())
+
+        result = self.run_pipeline()
+        index = json.loads(self.index.read_text(encoding="utf-8"))
+        self.assertEqual(len(index["tiles"]), 2)
+        self.assertEqual(index["version"], 3)
+        self.assertEqual(index["imageStorage"], "external-png")
+
+        for relative, original_pixels, mode, size in (
+            ("ground/plain-test-master.png", original_ground, "RGB", (560, 440)),
+            ("objects/obj-tree-test.png", original_object, "RGBA", (72, 96)),
+        ):
+            output = Image.open(self.masters / relative)
+            self.assertEqual(output.mode, mode)
+            self.assertEqual(output.size, size)
+            self.assertEqual(output.tobytes(), original_pixels)
+
+        self.assertEqual((ground_path.read_bytes(), object_path.read_bytes()), original_sources)
+        self.assertIn("New masters registered: **2**", result.stdout)
+
+        before_index = self.index.read_bytes()
+        self.run_pipeline()
+        self.assertEqual(self.index.read_bytes(), before_index)
+        self.assertEqual((ground_path.read_bytes(), object_path.read_bytes()), original_sources)
+
+    def test_rejects_ground_alpha_and_keeps_index_unchanged(self):
+        source = self.masters / "incoming" / "ground" / "invalid.png"
+        Image.new("RGBA", (560, 440), (30, 80, 40, 255)).save(source)
+        self.add_metadata("ground", "invalid", {
+            "id": "invalid-ground",
+            "name": "invalid_ground",
+            "type": "plain",
+            "size": "medium",
+            "kind": "ground",
+            "color": "#66765e"
+        })
+        before = self.index.read_bytes()
+        result = self.run_pipeline(expected=1)
+        self.assertIn("must be RGB", result.stderr)
+        self.assertEqual(self.index.read_bytes(), before)
+        self.assertFalse((self.masters / "ground" / "invalid-ground.png").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
