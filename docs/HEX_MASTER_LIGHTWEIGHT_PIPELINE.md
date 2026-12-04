@@ -75,3 +75,11 @@
 - metadataだけが存在してPNGがない場合もエラーにする。Actionsの同時実行はconcurrency groupで直列化する。
 
 - 追加テストで、地面PNGの後に不正なオブジェクトPNGがある場合も、先行する正常画像の出力を残さないことを確認した。
+
+
+## 2026-12-04 初回実マスター登録結果（焚き火）
+- ID：`obj-campfire-a`、type：`campfire`、kind：`object`、size：`small`。
+- 入力：180×191 RGBA PNG、10,470 B。出力：10,470 B（削減0.0%）。可逆最適化後のサイズが小さくならなかったため元PNGを採用。
+- GitHub Actions run #10（47288338765）success。回帰テスト3件、実画像検査、index更新、botコミットまで成功。
+- `library-index.json` は5件から6件になり、画像パスは `objects/obj-campfire-a.png`。
+- 既存5マスターと旧7.5MB JSONは変更なし。Pages反映、パレット表示、盤面配置、5×5 QAは未確認。
