@@ -79,7 +79,11 @@
       "sourceName": "campfire-a.png",
       "addedAt": "2026-12-04T00:00:00Z",
       "color": "#d46a2f",
-      "image": "objects/obj-campfire-a.png"
+      "image": "objects/obj-campfire-a.png",
+      "lightSource": true,
+      "glowColor": "#ff9a3c",
+      "glowRadius": 1.35,
+      "glowIntensity": 0.72
     }
   ]
 }
