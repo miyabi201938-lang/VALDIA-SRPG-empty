@@ -31,7 +31,7 @@
 </div><div><div class="actions"><button data-bg="checker">市松</button><button data-bg="dark">暗背景</button><button data-bg="light">明背景</button></div><div class="preview checker" id="preview"><span class="muted">画像プレビュー</span></div><div id="imageInfo" class="hint">画像情報：未選択</div><div id="processInfo" class="hint"></div></div></div></section>
 <section class="panel"><h2>② 候補の確認・採用</h2><p class="hint">採用すると素材一覧へ登録。却下した候補は削除できる。元ファイルは加工で上書きしないよ。</p><div id="candidateActions" class="actions"><span class="muted">画像を読み込んで処理してね</span></div></section>
 <section class="panel"><div class="actions" style="justify-content:space-between"><h2 id="listTitle">採用済み素材</h2><span class="muted" id="count"></span></div><div class="field"><label for="assetSearch">素材名・ファイル名・メモで検索</label><input id="assetSearch" type="search" placeholder="例：正面、歩兵、マスター"></div><div id="assets"></div></section>
-<section class="panel" id="githubLibrary"><div class="actions" style="justify-content:space-between"><h2>GitHub共通画像庫（読み込み専用）</h2><span class="status good">読み込み専用</span></div><p class="hint">GitHubに保存済みの画像をiPhoneから直接参照する一覧だよ。ここから元画像を書き換えたり削除したりしないよ。</p><div class="field"><label for="githubLibrarySearch">共通画像庫を検索</label><input id="githubLibrarySearch" type="search" placeholder="例：ミラ、正面、戦闘"></div><div id="githubLibraryStatus" class="hint">GitHubの画像一覧を読み込み中…</div><div id="githubLibraryAssets" class="assetlist"></div></section>
+<section class="panel" id="githubLibrary"><div class="actions" style="justify-content:space-between"><h2>GitHub共通画像庫（読み込み専用）</h2><span class="status good">読み込み専用</span></div><p class="hint">GitHubに保存済みの画像をiPhoneから直接参照する一覧だよ。ここから元画像を書き換えたり削除したりしないよ。</p><div class="field"><label for="githubLibrarySearch">共通画像庫を検索</label><input id="githubLibrarySearch" type="search" placeholder="例：ミラ、正面、戦闘"></div><div class="actions" style="margin:8px 0"><button id="hashAuditButton">画像の重複チェック（SHA-256）</button></div><div id="hashAuditStatus" class="hint">画像の指紋チェックはまだ実行していないよ。</div><div id="githubLibraryStatus" class="hint">GitHubの画像一覧を読み込み中…</div><div id="githubLibraryAssets" class="assetlist"></div></section>
 <section class="panel"><h2>保存と安全ルール</h2><p class="hint">元画像と処理後画像は別候補として扱う。透過情報を保持し、画素比較に失敗した場合は軽量化版を採用しない。削除はこの端末内の登録だけに作用する。</p><p class="hint">現在は端末内保存。上部の「画像込みバックアップ」で画像本体と素材情報を一括保存し、別端末で「バックアップを復元」できるよ。復元時に同じ素材IDが既にある場合は上書きせず、その素材をスキップする。GitHubへの画像アップロード、PC・iPhone間の自動共有、ゲームへの自動反映はまだ未接続だよ。</p></section>
 </main></div>
 <script>
@@ -83,6 +83,29 @@ $("githubLibraryAssets").innerHTML=items.length?items.map(x=>{
 const url="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/"+x.path.split("/").map(encodeURIComponent).join("/");
 return '<article class="asset"><div class="thumb checker"><img loading="lazy" src="'+url+'" alt="'+esc(x.name)+'"></div><strong>'+esc(x.name)+'</strong><small>'+esc(x.characterName)+' ・ '+esc(x.categoryLabel)+' ・ '+esc(x.angle)+'</small><small>'+esc(x.status)+'</small><div class="actions"><a href="'+url+'" target="_blank" rel="noopener" style="color:var(--accent)">原寸画像を開く</a></div></article>'
 }).join(""):'<div class="empty">一致する画像はないよ</div>';
+}
+async function runGitHubHashAudit(){
+const status=$("hashAuditStatus"),button=$("hashAuditButton");
+if(!githubLibraryItems.length){status.textContent="先に共通画像庫の一覧を読み込んでね。";return}
+if(!crypto?.subtle){status.textContent="このブラウザでは安全なSHA-256機能を利用できないよ。";return}
+button.disabled=true;const results=[];const hashes=new Map();
+try{
+for(let i=0;i<githubLibraryItems.length;i++){
+const x=githubLibraryItems[i];status.textContent="画像を確認中… "+(i+1)+"/"+githubLibraryItems.length;
+const url="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/"+x.path.split("/").map(encodeURIComponent).join("/");
+const response=await fetch(url,{mode:"cors",cache:"no-store"});if(!response.ok)throw Error(x.name+" の取得に失敗（HTTP "+response.status+"）");
+const buffer=await response.arrayBuffer();const digest=await crypto.subtle.digest("SHA-256",buffer);
+const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+const duplicate=hashes.get(hash);if(!duplicate)hashes.set(hash,x.name);
+results.push({name:x.name,path:x.path,bytes:buffer.byteLength,sha256:hash,duplicateOf:duplicate||null});
+}
+const duplicates=results.filter(x=>x.duplicateOf);
+status.textContent="チェック完了："+results.length+"件。重複候補："+duplicates.length+"件。ハッシュ値はこの端末内で表示するだけで、GitHubへ書き込んでいないよ。";
+const report=results.map(x=>x.name+"\nSHA-256: "+x.sha256+"\nサイズ: "+x.bytes+" bytes"+(x.duplicateOf?"\n重複候補: "+x.duplicateOf:"")).join("\n\n");
+const old=$("hashAuditReport");if(old)old.remove();
+const pre=document.createElement("pre");pre.id="hashAuditReport";pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;background:#101720;padding:10px;border-radius:8px;font-size:11px";pre.textContent=report;status.after(pre);
+}catch(e){status.textContent="チェックを中断したよ："+e.message+"。画像や一覧は変更していないよ。"}
+finally{button.disabled=false}
 }
 async function loadGitHubLibrary(){
 try{
@@ -141,6 +164,7 @@ $("backupFile").onchange=async()=>{const file=$("backupFile").files[0];if(!file)
 $("character").onchange=()=>{selected=$("character").value;renderNav();renderAssets()};
 $("assetSearch").oninput=()=>renderAssets();
 $("githubLibrarySearch").oninput=renderGitHubLibrary;
+$("hashAuditButton").onclick=runGitHubHashAudit;
 $("addCharacter").onclick=()=>{const name=$("newCharacterName").value.trim();if(!name){alert("キャラクター名を入力してね");return}const id="custom-"+Date.now().toString(36);chars.push({id,name,type:$("newCharacterType").value});saveCharacters();selected=id;$("newCharacterName").value="";renderNav();$("character").value=id;renderAssets()};
 openDB().then(()=>{renderNav();$("category").onchange();renderAssets();loadGitHubLibrary()}).catch(e=>{$("assets").innerHTML='<div class="empty">このブラウザでは画像保存機能を開始できなかったよ: '+esc(e.message)+'</div>'});
 })();
