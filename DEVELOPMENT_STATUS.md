@@ -76,4 +76,4 @@
 - 全体入口・共通管理手順・リポジトリ台帳・分野別読込一覧・PC／iPhone運用手順を整理。ユーザーが管理整備と実装継続を承認。
 - 新規作成：tools/hex-map-editor/scripts/build_library_index.py（PNG検査・可逆最適化・index生成）、.github/workflows/hex-master-pipeline.yml（Actions自動実行）、maps/terrain/masters/incoming/README.md（登録方法）。
 - 既存5枚のPNG、旧7.5MB library.json、現在のlibrary-index.jsonは自動処理対象として再圧縮・変更していない。
-- Actions回帰テスト2件は成功。既存5件の画像・indexは変更なし。実際の新規PNG登録と容量削減測定、PC／iPhone Pages実機確認は未完了。次回は新規マスターを1件登録して実処理を確認する。
+- Actions回帰テスト3件は成功。既存5件の画像・indexは変更なし。実際の新規PNG登録と容量削減測定、PC／iPhone Pages実機確認は未完了。次回は新規マスターを1件登録して実処理を確認する。
