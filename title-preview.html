@@ -146,15 +146,15 @@ const titleBgm=document.getElementById('titleBgm');
 const storyBgm=document.getElementById('storyBgm');
 const intermissionBgm=document.getElementById('intermissionBgm');
 const bgmToggle=document.getElementById('bgmToggle');
-let bgmOn=window.ValdiaAudio.getBgmEnabled(false);
+// タイトル起動時はBGMを必ずOFFに初期化する。
+let bgmOn=false;
+window.ValdiaAudio.setBgmEnabled(false,true);
 let seOn=window.ValdiaAudio.getSeEnabled(true);
 let activeBgmTrack=titleBgm;
 window.ValdiaAudio.registerBgm("title",titleBgm,{volume:.62,loop:true});
 window.ValdiaAudio.registerBgm("story",storyBgm,{volume:.62,loop:true});
 window.ValdiaAudio.registerBgm("intermission",intermissionBgm,{volume:.62,loop:true});
 window.ValdiaAudio.registerBgm("opening-mv",document.getElementById("openingMvAudio"),{loop:false});
-window.ValdiaAudio.setBgmEnabled(bgmOn,false);
-window.ValdiaAudio.registerAudio(document.getElementById("prologuePencilAudio"),"se");
 window.ValdiaAudio.setSeEnabled(seOn,false);
 window.addEventListener("valdiaaudiochange",event=>{
  if(event.detail?.kind==="bgm"){
@@ -258,19 +258,31 @@ function showIntermissionMock(){clearIntroTimers();const storyBgm=document.getEl
 document.getElementById('conditionBack').onclick=()=>{chime();document.getElementById('conditionMock').style.display='none';document.getElementById('intermissionMock').style.display='flex';};
 document.getElementById('conditionBattleStart').onclick=async()=>{chime();stopAllPreviewBgm();const battleFrame=document.getElementById('battleFrame');battleFrame.style.display='block';battleFrame.style.visibility='hidden';let battleBgmSynced=false;const syncBattleBgm=()=>{if(battleBgmSynced)return true;try{if(battleFrame.contentWindow&&typeof battleFrame.contentWindow.startBattleBgmFromTitleGesture==='function'){battleFrame.contentWindow.startBattleBgmFromTitleGesture(bgmOn,seOn);battleBgmSynced=true;return true;}}catch(err){console.warn('[Battle] BGM bridge sync failed',err);}return false;};if(!syncBattleBgm())console.info('[Battle] BGM bridge waiting for iframe load');const deadline=Date.now()+5000;while(Date.now()<deadline){try{if(battleFrame.contentWindow&&typeof battleFrame.contentWindow.startBattleStageFromTitle==='function'){if(!syncBattleBgm()){await new Promise(resolve=>setTimeout(resolve,100));continue;}battleFrame.contentWindow.startBattleStageFromTitle();return;}}catch(err){console.warn('[Battle] stage bridge wait',err);}await new Promise(resolve=>setTimeout(resolve,100));}battleFrame.style.visibility='visible';console.error('[Battle] stage bridge timeout: iframe/game.js not ready');};
 function startMenuTransition(btn,callback){
- if(menuTransitionBusy)return;
- menuTransitionBusy=true;
- document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected');b.disabled=true});
- flashMenuButton(btn);
- setTimeout(()=>{
-  chime();
-  // ジャーンの立ち上がりを聴かせてからタイトルをフェード
-  setTimeout(()=>{
-   document.getElementById('stage').classList.add('titleFade');
-   setTimeout(callback,1200);
-  },650);
- },320);
-}
+  if(menuTransitionBusy)return;
+  menuTransitionBusy=true;
+  try{
+   document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected');b.disabled=true});
+   flashMenuButton(btn);
+   setTimeout(()=>{
+    try{chime();}catch(err){console.warn('[Title] 決定SEをスキップ',err);}
+    setTimeout(()=>{
+     const stage=document.getElementById('stage');
+     if(stage)stage.classList.add('titleFade');
+     setTimeout(()=>{
+      try{callback();}catch(err){
+       console.error('[Title] メニュー遷移に失敗',err);
+       menuTransitionBusy=false;
+       document.querySelectorAll('.menuBtn').forEach(b=>b.disabled=false);
+      }
+     },1200);
+    },650);
+   },320);
+  }catch(err){
+   console.error('[Title] メニュー開始に失敗',err);
+   menuTransitionBusy=false;
+   document.querySelectorAll('.menuBtn').forEach(b=>b.disabled=false);
+  }
+ }
 // 鉛筆SE：音源全体を使い、終端まで再生したら全体を自然にループ。
 const pencilSampleSrc="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/se/pencil-writing.mp3";
 let prologuePencilAudio=new Audio(pencilSampleSrc);
@@ -629,7 +641,10 @@ function openStory(){
  function type(){if(li>=lines.length){next.classList.add('show');return}if(ci<lines[li].length){story.textContent+=lines[li][ci++];setTimeout(type,65)}else{story.textContent+='\n\n';li++;ci=0;setTimeout(type,850)}}
  type();
 }
-document.getElementById('new').addEventListener('click',e=>{primeIntroAudioFromGesture();startMenuTransition(e.currentTarget,openPrologueLine);});
+document.getElementById('new').addEventListener('click',e=>{
+ try{primeIntroAudioFromGesture();}catch(err){console.warn('[Title] 音声事前準備をスキップ',err);}
+ startMenuTransition(e.currentTarget,openPrologueLine);
+});
 document.getElementById('load').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent=`LOAD GAME
 
 セーブデータ読み込み画面（テスト用）`;next.classList.remove('show')}));
