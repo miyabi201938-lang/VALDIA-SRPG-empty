@@ -168,7 +168,6 @@ def main() -> int:
 
     if additions:
         index["tiles"].extend(additions)
-        index["tiles"].sort(key=lambda item: item["id"])
         INDEX.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     lines = [
