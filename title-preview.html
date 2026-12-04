@@ -147,6 +147,7 @@ const titleBgm=document.getElementById('titleBgm');
 const storyBgm=document.getElementById('storyBgm');
 const intermissionBgm=document.getElementById('intermissionBgm');
 const bgmToggle=document.getElementById('bgmToggle');
+const seToggle=document.getElementById('seToggle');
 // タイトル起動時はBGMを必ずOFFに初期化する。
 let bgmOn=false;
 window.ValdiaAudio.setBgmEnabled(false,true);
@@ -184,7 +185,6 @@ function resumeTitleAudio(){if(titleAudioWasPlaying&&bgmOn)window.ValdiaAudio.re
 document.addEventListener("pagehide",suspendTitleAudio);
 document.addEventListener("pageshow",()=>{if(!document.hidden)resumeTitleAudio();});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)suspendTitleAudio();else resumeTitleAudio();});
-const seToggle=document.getElementById('seToggle');
 seToggle.addEventListener('click',()=>{
  seOn=!seOn;
  window.ValdiaAudio.setSeEnabled(seOn);
