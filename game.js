@@ -1348,11 +1348,11 @@ function startOpeningMV(){
  const overlay=document.createElement("div");overlay.id="openingMV";overlay.style.cssText="position:fixed;inset:0;z-index:22000;background:#000;overflow:hidden;opacity:1;transition:opacity 1.2s ease;";
  const img=document.createElement("img");img.alt="戦争MV映像";img.style.cssText="width:100%;height:100%;object-fit:contain;display:block;transition:opacity .35s ease;";
  overlay.appendChild(img);game.appendChild(overlay);
- setMusicScene("mv");mvBgm.loop=false;mvBgm.currentTime=0;
+ musicScene="mv";window.ValdiaAudio.stopBgm();mvBgm.loop=false;mvBgm.currentTime=0;
  let cut=0;const clips=[marchGif,clashGif];img.src=clips[cut];
  const cycle=setInterval(()=>{cut=(cut+1)%clips.length;img.style.opacity="0";setTimeout(()=>{img.src=clips[cut];img.style.opacity="1";},350);},8000);
  mvBgm.onended=()=>{clearInterval(cycle);mvBgm.onended=null;overlay.style.opacity="0";setTimeout(()=>{overlay.remove();showOpeningStory();},1200);};
- mvBgm.play().catch(err=>{console.warn("[MV] 鉄と灰の再生に失敗",err);clearInterval(cycle);overlay.remove();showOpeningStory();});
+ window.ValdiaAudio.playBgm("mv",{from:0,loop:false}).catch(err=>{console.warn("[MV] 鉄と灰の再生に失敗",err);clearInterval(cycle);overlay.remove();showOpeningStory();});
 }
 
 /* オープニング：勢力図2枚を切り替えながら歴史を紹介 */
