@@ -135,3 +135,7 @@
 - `maps/terrain/HEX_TERRAIN_MASTER.md` — 地形画像・分類の制作基準。
 - `maps/terrain/HEX_MAP_EDITOR_PLAN.md` — 地形属性レイヤーとエディタ拡張計画。
 - `stages/stage-01-night-forest-ambush/settings.md` — 第1章固有の移動力・地形コスト仮案。
+
+
+## game.js 地形効果接続前監査
+- `docs/GAME_JS_TERRAIN_INTEGRATION_AUDIT_2026-12-04.md` — 現行game.jsの盤面・移動探索・敵AI・攻撃／戦闘式・ZOC・セーブ構造と地形効果仕様の差分、実装順、未決事項。
