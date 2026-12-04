@@ -106,6 +106,9 @@ def main() -> int:
         intake = INCOMING / folder
         if not intake.exists():
             continue
+        for sidecar in sorted(intake.glob("*.json")):
+            if not sidecar.with_suffix(".png").is_file():
+                fail(f"{sidecar}: metadata has no matching PNG")
         for source in sorted(intake.glob("*.png")):
             sidecar = source.with_suffix(".json")
             if not sidecar.is_file():
