@@ -1,45 +1,36 @@
 # Chat Handoff — 2026-12-04
 
-## Purpose
-棚卸しを継続し、新しいチャットで大量の会話・ファイルを再読込せず再開するための短い入口。
-
 ## Current operating mode
-- 開発管理方式の統一と資産棚卸しを継続する。
-- 棚卸し完了・管理方式の確認までは通常のゲーム／ヘックスマップエディタ開発を再開しない。
-- 原本・素材の削除、移動、改名、上書きは禁止。参照関係を確認してユーザー承認を得てから判断する。
-- 巨大な `DEVELOPMENT_PROGRESS.md` と `maps/terrain/masters/library.json` は毎回全文を読まない。
+- GitHub棚卸し・管理方式統一を継続。通常ゲーム／Hex Map Editor開発は棚卸し完了まで保留。
+- 原本・素材の削除、移動、改名、上書きは禁止。整理案は調査完了後に提示して承認を得る。
+- 巨大な進捗ログやtile library JSONを毎回全文取得しない。
 
-## Confirmed source of truth
-- Repository: `miyabi201938-lang/VALDIA-SRPG-empty`
-- Branch: `main`
-- Session entry: `START_HERE.md`
-- Current state: `DEVELOPMENT_STATUS.md`
-- Registry: `docs/PROJECT_REGISTRY.md`（ルート直下ではない）
-- Asset inventory: `docs/ASSET_INVENTORY.md`
-- Management procedure: `docs/DEVELOPMENT_MANAGEMENT.md`
-- Latest additional audit: `docs/ASSET_REFERENCE_AUDIT_2026-12-04.md`
+## Repository / branch
+- `miyabi201938-lang/VALDIA-SRPG-empty` / `main`
+- 公開用 `mira-srpg-public` は変更禁止。
+- `START_HERE.md` が入口。進捗：`DEVELOPMENT_STATUS.md`。台帳：`docs/PROJECT_REGISTRY.md`。資産一覧：`docs/ASSET_INVENTORY.md`。管理手順：`docs/DEVELOPMENT_MANAGEMENT.md`。
+- 最新監査：`docs/ASSET_REFERENCE_AUDIT_2026-12-04.md`
 
-## Completed / verified so far
-- 240 tree entries (directories included; truncated=false) were inventoried.
-- All 84 Markdown files were reviewed for Markdown relative links; 41 extracted relative links resolved in the tree. This does not validate runtime URLs or JavaScript-generated paths.
-- Main entry areas and the first-pass directories for maps, terrain, stages, characters, MV, music/SE were reviewed.
-- Old territory-map workflow is not present in current main; README history was marked as unverified legacy. Do not present it as runnable.
-- Terrain master image choice was confirmed by user on 2026-12-03: RGB, fully opaque tile image; clipping and outline are handled separately. Old RGBA notes are history, not current direction.
-- Hex editor README says public master library can be loaded by each device, but IndexedDB edits are local per browser; no automatic cross-device sync or direct GitHub upload feature is verified.
-- Latest extra audit checked `audio-manager.js`, music/SE READMEs, map and flag READMEs. Audio manager provides shared BGM/SE registration and mute controls; actual audio asset call sites and duplicate MP3 usage remain unverified.
+## Completed inventory facts
+- Repository tree: 242 entries (directories included; truncated=false).
+- 84 Markdown files reviewed for relative links; 41 extracted relative links resolved. Runtime paths not covered by that audit.
+- Legacy territory-map workflow absent from current main; historical README notes are not runnable instructions.
+- Hex editor IndexedDB data is browser-local; JSON export/import is the transfer method. Cross-device sync is not verified.
+- Terrain master direction confirmed: RGB, fully opaque tile image; clipping and outlines handled separately.
+- Audio audit:
+  - `index.html` loads `audio-manager.js` before `game.js`.
+  - `game.js` uses root MP3s for title, story, intermission and battle; `music/鉄と灰 - Chant Take 2.mp3` for MV.
+  - `title-preview.html` uses `music/Storm Before the Battle.mp3` as its story BGM and `se/pencil-writing.mp3` as prologue SE (0.6x, loop-range logic).
+  - Pencil SE exists and is referenced by title-preview; no game.js reference confirmed.
+  - Four root/music pairs are identical Git blobs: Iron & Dust, 帝国の黄昏, インターミッション, 興亡のレクイエム. Do not delete: root paths are actively referenced. Music-side copies remain under review.
+  - Main game story track (興亡のレクイエム) and title-preview story track (Storm Before the Battle) are intentionally distinct in code; don't conflate them.
 
-## Important unresolved work
-1. Inspect HTML/JS references to `audio-manager.js`, BGM files, and pencil SE; determine which same-named root/music MP3 is actually used. Do not delete either.
-2. Verify whether `se/pencil-writing.mp3` exists and where it is loaded/played.
-3. Trace duplicate master map image references and usage before classifying copies.
-4. Continue code-to-asset reference checks for other domains; distinguish present files from adopted/implemented assets.
-5. Complete PC and iPhone Safari verification instructions and mark actual tests as unverified until performed.
-6. Finish inventory, then present a cleanup/standardization proposal for user approval.
+## Next actions
+1. Audit `images.js` image paths and classify root image files vs folders; do not dump base64 data or large embedded image payloads.
+2. Identify repeated image blob SHAs across master maps, flags, terrain, MV, character art; record usage before proposing cleanup.
+3. Continue code-to-asset trace for MV/character/stage assets.
+4. Finish PC and iPhone Safari verification checklist; do not claim tests were performed unless actually done.
+5. Once inventory is complete, prepare a cleanup/standardization plan for user approval.
 
 ## Next chat startup
-Read only:
-1. `START_HERE.md`
-2. `DEVELOPMENT_STATUS.md`
-3. `docs/ASSET_REFERENCE_AUDIT_2026-12-04.md`
-
-Then continue item 1 above. Read `docs/PROJECT_REGISTRY.md` only if additional paths are needed. Do not re-run the completed 240-entry or 84-Markdown audit, and do not ask the user to repeat known decisions.
+Read only `START_HERE.md`, `DEVELOPMENT_STATUS.md`, and `docs/ASSET_REFERENCE_AUDIT_2026-12-04.md`. Continue at item 1 above. Do not repeat completed tree/Markdown/audio audits or ask the user to repeat known decisions.
