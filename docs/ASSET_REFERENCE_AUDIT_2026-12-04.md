@@ -169,3 +169,30 @@ Git blob SHAが一致する同一画像は1組（3パス）を確認：
 - 戦闘時の状態別立ち絵は別系統で、`game.js` の `MIRA_PORTRAIT_URLS` がルート直下の `mira_portrait_healthy.webp`、`mira_portrait_mild.webp`、`mira_portrait_severe.webp` を参照する。
 - 以上から、現行ゲーム表示の確認できた経路は「フィールド用Base64スプライト＝game.js内CSS」「状態別立ち絵＝ルートWebP3点」。`images.js` は重複アトラス4点と用途未確認の小型スプライト1点を保持するが、現時点で削除・統合の判断はしない。
 - 画像の視覚的な内容・世代・原画との同一性までは、文字列一致だけでは確定できない。画像・コードは変更していない。
+
+
+### 追加調査：MV01〜03の本編接続・再生設定照合（2026-12-04）
+- `index.html` ではなくタイトルプレビュー本編 `title-preview.html` が、`audio-manager.js` → `opening-mv/scenes.js` → `opening-mv-player.js` → `opening-mv/03_archer_volley/player.js` の順に読み込む。シーン定義・共通フレーム再生・MV03専用再生が分離されている。
+- MV01：本編は `valdia_march_foot_hold.gif`（500ms）→ `valdia_march_pan_test.gif` → MV02へ接続。README記録では進軍GIFは640×360・47フレーム・合計8,640ms、最終フレーム保持3,000ms、ループなし。設定の `animationToNextMs=6140` はGIF開始から6.14秒後に暗転を開始する値として使われる。
+- MV01の要確認不整合：CSSの `#openingMv.fadeBlack` は900msアニメーションだが、暗転開始後に次画像を読み込むタイマーは `scenes.marching.fadeMs=350` ms。読み込みが速い場合、900ms暗転が終わる前に暗転クラスを解除する可能性がある。READMEの「0.9秒フェード」と実装の350ms待機が一致しない。
+- MV01の `fadeLeadMs=500` は `title-preview.html` 内で使用箇所を確認できない。進軍GIFの500ms足元静止と混同しない。
+- MV02：本編でMV01の後に顔アップ専用画像 `a_close_up_dramatic_sepia_toned_illustration_in_t.png` を左右の黒幕めくりで見せ、原画4枚へ接続。フレーム順は1→2→3→1→2→3→1→2→3→4。manifestの600ms保持・100ms切替・最終1000ms保持・180ms後のフラッシュ設定は再生関数へ渡されている。
+- MV02の要確認不整合：manifestには `extraHoldAfterIndex=8`／`extraHoldMs=450` があるが、`title-preview.html` から `playFrameSequence` へ渡すoptionsにこの2項目が含まれない。共通再生関数はこの項目を参照するため、3ループ目Frame03後の450ms追加ウェイトは本編で実行されない。READMEの一部に最終04を500msとする旧記述が残る一方、現在のmanifest・本編コードは1000ms。履歴差として扱う。
+- MV03：本編はMV02のフレームシーケンス終了後に `ValdiaArcherVolley.play()` を呼び、4枚を一度だけ再生してワールド説明へ進む。単独確認は `title-preview.html?test=archerVolley`。画像4点、専用 `player.js`、単独 `preview.html` がmainに存在。
+- MV03の現在の演出値：Frame1 2秒静止→3.2秒で `translateY(-55%) scale(3)` へズーム→3秒保持。Frame2は同構図2秒→6秒で全景へ戻り、火の粉380個を表示して4.2秒保持。Frame3は火の粉を消して3秒。Frame4は暖色フラッシュ、1.3秒後に天幕付近から火の粉70個を上昇させる。
+- MV03の要確認不整合①：`scenes.js` の `archerVolley` に素材パス・各時間・粒子数が定義されるが、`player.js` はこれを受け取らず、画像名・時間・粒子数を直接ハードコードしている。現状値は大半が一致するが、manifestが実際の制御元ではなく二重管理。
+- MV03の要確認不整合②：単独 `preview.html` のFrame2火の粉には粒ごとの1〜7.4秒寿命・位置再配置があるが、本編 `player.js` の `addRain()` はCSSアニメーションを無限ループさせ、同じ寿命・再配置処理がない。Frame2の火の粉の見え方・消え方は本編と単独試写で一致しない可能性が高い。
+- MV03の要確認不整合③：manifestの `frame4HoldMs=3000` に対し、playerはFrame4表示後に1,300ms待って粒子を出し、さらに2,500ms待つため、次シーンへ進むまで合計約3,800ms。Frame4のフラッシュ自体は3秒。
+- これらはコード上の接続・設定差分であり、Pages公開反映やPC／iPhone実機での再生成功を保証するものではない。原画・コードは変更していない。
+
+### 今回の暫定分類
+| シーン | 本編接続 | 素材・再生 | 要確認 |
+|---|---|---|---|
+| MV01 | MV02へ接続 | GIF2点 | 900ms暗転と350ms切替タイマーの差、fadeLeadMs未使用 |
+| MV02 | MV01後、MV03前 | 顔画像＋PNG4点 | 3ループ目後450msウェイトが本編へ渡されていない |
+| MV03 | MV02後、世界説明前 | PNG4点＋player／preview | manifest二重管理、Frame2粒子寿命差、Frame4実尺差 |
+
+### 次の作業
+1. 世界地図・国旗・領土レイヤーのREADMEと実体を照合し、同一blob画像3パスの用途を分類する。
+2. 棚卸しの残項目を一覧化し、完了・未確認・矛盾・ユーザー判断待ちに分ける。
+3. MVの上記差分は現時点で修正しない。棚卸し完了後に修正案を提示し、承認後に実装する。
