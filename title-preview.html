@@ -652,7 +652,23 @@ function openStory(){
 }
 document.getElementById('new').addEventListener('click',e=>{
  try{primeIntroAudioFromGesture();}catch(err){console.warn('[Title] 音声事前準備をスキップ',err);}
- startMenuTransition(e.currentTarget,openPrologueLine);
+ startMenuTransition(e.currentTarget,()=>{
+  const overlayEl=document.getElementById('overlay');
+  const storyEl=document.getElementById('story');
+  try{
+   openPrologueLine();
+  }catch(err){
+   console.error('[Title] 序文初期化エラー',err);
+   // 序文演出の一部が失敗しても、NEW GAME自体は必ず表示へ進める。
+   if(storyEl){storyEl.className='prologueLine';storyEl.textContent='誇りと信念に生きた者達への、鎮魂のために。';storyEl.style.display='block';storyEl.style.visibility='visible';}
+   const nextEl=document.getElementById('next');if(nextEl)nextEl.classList.remove('show');
+   const backEl=document.getElementById('back');if(backEl)backEl.classList.add('show');
+  }finally{
+   // iOS SafariでCSSや演出初期化に左右されず、序文レイヤーを必ず前面表示。
+   if(overlayEl){overlayEl.classList.add('show');overlayEl.style.display='flex';overlayEl.style.visibility='visible';overlayEl.style.zIndex='1000';}
+   const stageEl=document.getElementById('stage');if(stageEl){stageEl.classList.add('titleFade');stageEl.style.opacity='0';}
+  }
+ });
 });
 document.getElementById('load').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent=`LOAD GAME
 
