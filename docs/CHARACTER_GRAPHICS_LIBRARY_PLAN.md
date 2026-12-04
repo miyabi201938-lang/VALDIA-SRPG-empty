@@ -68,3 +68,18 @@ characters/
 
 ## 現在の状態
 設計のみ。共通GitHub同期、端末間共有、Blobバックアップ／復元は未実装。現行IndexedDB内の画像を保全対象として扱う。
+
+
+## 2026-12-05 iPhone向けGitHub共通画像庫・読み込み専用第1段階
+
+### 実装
+- `assets/character-library/index.json` を作成し、GitHubリポジトリ内に既に存在する画像9件の参照情報を登録。
+- キャラクター工房に「GitHub共通画像庫（読み込み専用）」を追加。JSONインデックスをraw.githubusercontent.comから取得し、画像サムネイル・名称・カテゴリ・向き・状態を表示。検索可能。
+- 画像本体は既存の `characters/mira/personality_reference/` と `characters/mira/reference/` を直接参照。画像ファイルのコピー・移動・再圧縮・削除は行っていない。
+- 正面バストアップのGitHub画像は、人物参考資料README上で「正面バストアップ：採用」と記録されている一方、マスター保存済みとは扱わない。共通一覧でも「参考画像（採用済み素材とは別管理）」と明示。
+
+### 制約・安全
+- 今回は読み込み専用。端末内IndexedDB素材のGitHubアップロード、GitHubへの書き込み、PC/iPhoneの双方向同期は未実装。
+- リポジトリがPublicのため、一覧に含めた画像は公開状態。新規の個人画像や未公開画像を追加する前に公開可否を確認する。
+- 実機での通信・画像表示確認は未実施。GitHub Pages公開後にiPhoneで確認する。
+- GitHub側の既存画像と端末内IndexedDBの画像は別データとして維持する。自動統合・重複削除はしない。
