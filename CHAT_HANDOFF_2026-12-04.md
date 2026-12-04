@@ -155,3 +155,12 @@ MV01〜03について `title-preview.html`、`opening-mv/scenes.js`、各player�
 - したがって次は変更せず、インターミッション以降の音源が共通管理対象と同一か、bgmOn と ValdiaAudio.getBgmEnabled() の状態がずれていないか、別Audio要素／別ドキュメント／WebAudio経由の再生がないかを調査する。
 - 調査対象：title-preview.html 全体の <audio、new Audio、.play()、.src、AudioContext、createMediaElementSource、setBgmEnabled、bgmOn、valdiaaudiochange。必要に応じてインターミッション／戦闘シーン側の音声処理も確認。
 - まだ追加のコード変更・コミットなし。調査後に原因と最小修正案を提示し、承認を得てから実装する。
+
+
+## 2026-12-04 BGM OFF残存原因の追加調査（コード静的確認）
+- title-preview.html の戦闘開始処理は、iframe内の startBattleBgmFromTitleGesture が未定義の場合に警告を出すだけで、その後の待機ループでは startBattleStageFromTitle のみを待ち、BGMブリッジを再試行しない。
+- iframeの game.js は battlePreviewBgm=0 を getBgmEnabled のfallback値として渡すだけ。localStorageに既存値があればfallbackは採用されない。
+- そのため、iframe読込前にBGMブリッジが呼ばれた場合、親側OFF状態が子側へ渡らず、子側の保存済みON状態で戦闘BGMが始まる可能性がある。現時点ではコード上の有力原因であり、実機ログによる確定は未実施。
+- インターミッション曲は親ページのaudio要素で、共通管理へ登録済み。戦闘BGMはiframe内の別audio要素で、別インスタンスのaudio-manager.jsに登録される。
+- 最小修正案：iframeのstartBattleStageFromTitleが利用可能になるまで待つ間に、BGM/SEブリッジも必ず呼び出す（または準備完了後に一度だけ同期）。親の最新ON/OFF値を渡し、iframe側の初期設定・初期値は変更しない。実装前にユーザー承認を得る。
+- コード変更・実機テストはまだ行っていない。
