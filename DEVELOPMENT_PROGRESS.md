@@ -2172,3 +2172,11 @@ undefined
 - PROJECT_INDEX.md に上記調査記録を登録。
 - 次回は調査記録と進捗末尾を起点にし、作業対象の原本だけを取得して実作業へ進む。ユーザーに過去の説明を繰り返させない。
 - 未確認：ChatGPTストレージ使用量の実数、会話上限発生時の正確な表示文、空の新規チャットで短文を送った際の再現性、ゲストPC固有の環境要因。
+
+## 2026-12-04 ヘックスマップエディタ再開時の現物確認
+- ファイルライブラリ整理後、現行リポジトリ miyabi201938-lang/VALDIA-SRPG-empty の main を再取得して再開確認。
+- tools/hex-map-editor/index.html の現行コードを確認。起動時に ../../maps/terrain/masters/library.json を fetch し、各マスターをIndexedDBへ登録・更新してからパレットを描画する。GitHub取得に失敗した場合はブラウザ内IndexedDBを利用する。
+- maps/terrain/masters/library.json をJSONとして解析し、現時点でマスター5件を確認：樹木オブジェクト4件、平地マスター1件（560×440）。PC／スマホが同じGitHub公開マスター一覧を読むための共通読み込み元は存在する。
+- READMEに記載されたとおり、IndexedDBは各ブラウザ内のローカル保存。エディタから新規マスター画像をGitHubへ自動アップロードする機能は未実装。PCで行った編集内容がスマホへ自動同期する仕組みも未実装。GitHub上の共通マスター読み込みと、端末間の編集同期／自動アップロードを混同しない。
+- 現行エディタURL：https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/。この確認環境からPages URLを開けず、公開反映・画面操作・IndexedDB保存・iPhone Safari動作は未確認。
+- 次の作業：ユーザー側のPCで現行URLを開き、GitHubマスター5件がパレットに読み込まれるか確認。続けてiPhone Safariでも同じ5件が表示されるか確認。その後、新規マスターのGitHub登録（自動アップロードまたは安全な登録手順）とPC／スマホ間の編集同期を別々の機能として実装計画・検証する。
