@@ -14,7 +14,11 @@ const mvBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/VALDI
 titleBgm.loop=true;storyBgm.loop=true;intermissionBgm.loop=true;battleBgm.loop=true;
 [titleBgm,storyBgm,intermissionBgm,battleBgm,mvBgm].forEach(track=>{track.preload="auto";try{track.load();}catch(e){}});titleBgm.volume=0.55;storyBgm.volume=0.5;intermissionBgm.volume=0.5;battleBgm.volume=0.5;
 const battlePreviewBgmParam=new URLSearchParams(window.location.search).get("battlePreviewBgm");let musicEnabled=window.ValdiaAudio.getBgmEnabled(battlePreviewBgmParam===null?true:battlePreviewBgmParam==="1");let musicScene="title";let musicPausedByLifecycle=false;
-window.ValdiaAudio.registerMany([titleBgm,storyBgm,intermissionBgm,battleBgm,mvBgm],"bgm");
+window.ValdiaAudio.registerBgm("title",titleBgm,{volume:.55,loop:true});
+window.ValdiaAudio.registerBgm("story",storyBgm,{volume:.5,loop:true});
+window.ValdiaAudio.registerBgm("intermission",intermissionBgm,{volume:.5,loop:true});
+window.ValdiaAudio.registerBgm("battle",battleBgm,{volume:.5,loop:true});
+window.ValdiaAudio.registerBgm("mv",mvBgm,{volume:.5,loop:false});
 window.ValdiaAudio.setBgmEnabled(musicEnabled,false);
 window.addEventListener("valdiaaudiochange",event=>{
  if(event.detail?.kind==="bgm"){
@@ -26,20 +30,39 @@ window.addEventListener("valdiaaudiochange",event=>{
   });
  }
 });
-function stopTitleBgm(){titleBgm.pause();titleBgm.currentTime=0;}
-function stopStoryBgm(){storyBgm.pause();storyBgm.currentTime=0;}
-function stopIntermissionBgm(){intermissionBgm.pause();intermissionBgm.currentTime=0;}
-function stopBattleBgm(){battleBgm.pause();battleBgm.currentTime=0;}
-function stopMvBgm(){mvBgm.pause();mvBgm.currentTime=0;}
-function getSceneTrack(){return musicScene==="silent"?null:musicScene==="title"?titleBgm:musicScene==="intermission"?intermissionBgm:musicScene==="battle"?battleBgm:musicScene==="mv"?mvBgm:storyBgm;}
-function stopAllBgm(){stopTitleBgm();stopStoryBgm();stopIntermissionBgm();stopBattleBgm();stopMvBgm();}
-function pauseAllBgmPreservePosition(){titleBgm.pause();storyBgm.pause();intermissionBgm.pause();battleBgm.pause();mvBgm.pause();}
-function tryPlaySceneBgm(reason){if(!musicEnabled||musicPausedByLifecycle)return;const track=getSceneTrack();if(!track)return;track.play().then(()=>{console.info("[BGM] 再生開始",musicScene,reason);}).catch(err=>{console.warn("[BGM] 再生失敗",musicScene,reason,err);});}
-function setMusicScene(scene){if(scene===musicScene){tryPlaySceneBgm("scene-refresh");return;}musicScene=scene;stopAllBgm();tryPlaySceneBgm("scene-change");}
+function stopTitleBgm(){window.ValdiaAudio.stopBgm("title");}
+function stopStoryBgm(){window.ValdiaAudio.stopBgm("story");}
+function stopIntermissionBgm(){window.ValdiaAudio.stopBgm("intermission");}
+function stopBattleBgm(){window.ValdiaAudio.stopBgm("battle");}
+function stopMvBgm(){window.ValdiaAudio.stopBgm("mv");}
+function getSceneTrack(){return musicScene==="silent"?null:window.ValdiaAudio.getBgm(musicScene);}
+function stopAllBgm(){window.ValdiaAudio.stopBgm();}
+function pauseAllBgmPreservePosition(){window.ValdiaAudio.pauseBgm();}
+function tryPlaySceneBgm(reason){
+ if(!musicEnabled||musicPausedByLifecycle||musicScene==="silent")return;
+ window.ValdiaAudio.playBgm(musicScene).then(started=>{
+  if(started)console.info("[BGM] 再生開始",musicScene,reason);
+ }).catch(err=>console.warn("[BGM] 再生失敗",musicScene,reason,err));
+}
+function setMusicScene(scene){
+ if(scene===musicScene){tryPlaySceneBgm("scene-refresh");return;}
+ musicScene=scene;
+ window.ValdiaAudio.setBgmScene(scene==="silent"?null:scene).then(started=>{
+  if(started)console.info("[BGM] シーン切替",scene);
+ }).catch(err=>console.warn("[BGM] シーン切替失敗",scene,err));
+}
 [titleBgm,storyBgm,intermissionBgm,battleBgm,mvBgm].forEach((track)=>{track.addEventListener("error",()=>console.error("[BGM] 音源読み込み失敗",track.src,track.error));track.addEventListener("canplay",()=>console.info("[BGM] 音源準備完了",track.src));});
 // プレビュー戦闘BGM：スマホの自動再生制限を回避し、最初の操作で戦闘曲を再生
 const battlePreviewMode=new URLSearchParams(window.location.search).get("battlePreview")==="1";
-function startBattleBgmFromGesture(bgmOn,seOn){if(!battlePreviewMode||musicPausedByLifecycle)return;if(typeof bgmOn==="boolean"){musicEnabled=bgmOn;window.ValdiaAudio.setBgmEnabled(bgmOn,false);}if(typeof seOn==="boolean")window.ValdiaAudio.setSeEnabled(seOn,false);musicScene="battle";stopAllBgm();if(musicEnabled){battleBgm.volume=.5;battleBgm.play().then(()=>console.info("[BGM] title click gesture battle start")).catch(err=>console.warn("[BGM] gesture bridge playback failed",err));}else console.info("[BGM] disabled by title preview toggle");}
+function startBattleBgmFromGesture(bgmOn,seOn){
+ if(!battlePreviewMode||musicPausedByLifecycle)return;
+ if(typeof bgmOn==="boolean"){musicEnabled=bgmOn;window.ValdiaAudio.setBgmEnabled(bgmOn,false);}
+ if(typeof seOn==="boolean")window.ValdiaAudio.setSeEnabled(seOn,false);
+ musicScene="battle";
+ window.ValdiaAudio.setBgmScene("battle",{restart:true,from:0,volume:.5,loop:true})
+  .then(started=>{if(started)console.info("[BGM] title click gesture battle start");else console.info("[BGM] disabled by title preview toggle");})
+  .catch(err=>console.warn("[BGM] gesture bridge playback failed",err));
+}
 window.startBattleBgmFromTitleGesture=startBattleBgmFromGesture;
 window.startBattleStageFromTitle=function(){if(!battlePreviewMode)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{setTimeout(()=>{if(!battlePreviewMode||cameraBusy)return;startStage().catch(err=>console.error('[Battle] title gesture stage start failed',err));},180);}));};
 document.addEventListener("pointerdown",startBattleBgmFromGesture,{capture:true,once:true});
@@ -67,7 +90,7 @@ function makeSeButton(){
 }
 /* アプリがバックグラウンドへ移動したら停止し、戻ったら現在画面の曲を再開 */
 function suspendMusicForLifecycle(){if(musicPausedByLifecycle)return;musicPausedByLifecycle=true;pauseAllBgmPreservePosition();}
-function resumeMusicForLifecycle(){if(!musicPausedByLifecycle)return;musicPausedByLifecycle=false;tryPlaySceneBgm("resume-after-background");}
+function resumeMusicForLifecycle(){if(!musicPausedByLifecycle)return;musicPausedByLifecycle=false;window.ValdiaAudio.resumeBgm().then(started=>{if(started)console.info("[BGM] resume-after-background");}).catch(err=>console.warn("[BGM] 復帰再生失敗",err));}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)suspendMusicForLifecycle();else resumeMusicForLifecycle();});
 window.addEventListener("pagehide",suspendMusicForLifecycle);
 window.addEventListener("pageshow",()=>{if(!document.hidden)resumeMusicForLifecycle();});
