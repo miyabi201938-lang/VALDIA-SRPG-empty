@@ -196,3 +196,40 @@ Git blob SHAが一致する同一画像は1組（3パス）を確認：
 1. 世界地図・国旗・領土レイヤーのREADMEと実体を照合し、同一blob画像3パスの用途を分類する。
 2. 棚卸しの残項目を一覧化し、完了・未確認・矛盾・ユーザー判断待ちに分ける。
 3. MVの上記差分は現時点で修正しない。棚卸し完了後に修正案を提示し、承認後に実装する。
+
+
+## 2026-12-04 世界地図・国旗・領土レイヤー照合
+
+### 地図画像3パス
+Git treeで以下3ファイルのblob SHAがすべて一致（b3500a9b366fb77722dd212baf39eb54d59f8144、各4,128,995 bytes）。
+- continent_master.png
+- maps/reference_assets/master_map.png
+- maps/territory_layers/master_map.png
+
+README上の用途はそれぞれルート直下の移行原本、参考資産フォルダの編集基準地図、領土レイヤー合成の基準地図。画像データは完全同一だが、保管パスの役割は異なる。3つを重複ファイルとして削除・統合しない。今回、バイナリ画像の視覚確認・寸法・アルファ情報の取得はできていないため、画像内容の詳細評価は未実施。
+
+### 国旗
+現行treeの国旗PNGは6枚：almeria_flag.png、valdia_flag.png、eastern_coalition_flag.png、southern_lords_flag.png、nordland_flag.png、mirdia_flag.png。
+
+maps/reference_assets/flags/README.md は上記のうち5枚のみ列挙し、mirdia_flag.png を記載していない。world.mdにはミルディア評議国が帝国成立前の中央国家として記載されているため、旗の存在自体は設定と矛盾しないが、READMEの一覧漏れとして記録。国旗画像の視覚的な正式採用状態・紋章の一致は未確認。
+
+### 領土レイヤー
+現行treeには5か国の透明PNGレイヤー（アルメリア、ヴァルディア、東方連合、南部諸侯、ノルトラント）、国境線、基準地図、合成プレビューが存在。READMEはミルディアの領土レイヤー未制作と明記。world.mdの統一前／帝国成立初期の歴史地図は別の時代状態を扱うため、ミルディア旗があることとミルディア領土レイヤーがないことは直ちに不整合ではない。
+- territory_map_preview.png は基準地図とは別blob（3,422,534 bytes）。合成済みプレビューとしてREADMEに記載されるが、画像そのものの視覚確認・各レイヤーとのピクセル一致は未確認。
+- 各レイヤーの画像寸法・透明度・位置合わせはバイナリ未検査。README記載の「同じサイズ・位置」は文書上のルールであり、実データ検証済みとは扱わない。
+
+### 参照・Workflowの現状
+- maps/README.md、maps/reference_assets/README.md、maps/reference_assets/flags/README.md、maps/territory_layers/README.md、world.md を照合。
+- 現行mainのWorkflow一覧にはPages公開用 .github/workflows/deploy.yml のみ。過去READMEにある composite-territory-map.yml は現行treeに存在しない。国旗合成・領土レイヤー合成の自動処理を現行mainで再実行できるとは案内しない。
+- 今回の確認では、ゲーム本編コードからこれらの地図・国旗・領土レイヤー画像を参照する実装は確認していない。世界設定資料・基準資産・過去の合成資料として分類し、実行時利用は未確認とする。
+
+### 暫定分類と保留
+| 資産 | 分類 | 状態 |
+|---|---|---|
+| 地図3パス | 同一blobの基準地図／用途別保管 | 原本保全、統合しない |
+| 国旗6枚 | 国家旗の参考・原本候補 | READMEの5枚記載と実体6枚に差。視覚確認未了 |
+| 領土レイヤー5枚＋国境線 | 合成用素材 | 寸法・透明度・位置合わせ未検証 |
+| territory_map_preview.png | 合成プレビュー | 画像内容・生成元との一致未検証 |
+| 旧合成Workflow | 過去の作業記録 | 現行mainには存在しない |
+
+原本・README・コードは変更していない。今後の整理は棚卸し完了後に提案し、ユーザー承認を得てから行う。
