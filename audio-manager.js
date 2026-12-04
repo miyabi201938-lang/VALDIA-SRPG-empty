@@ -88,10 +88,13 @@
   return Promise.resolve(audio.play()).then(()=>true);
  }
  function stopBgm(id,options={}){
-  const audio=id===undefined||id===null?null:getBgm(id);
-  const targets=audio?[audio]:Array.from(bgmTracks.values());
+  const all=id===undefined||id===null;
+  const audio=all?null:getBgm(id);
+  if(!all&&!audio)return false;
+  const targets=all?Array.from(bgmTracks.values()):[audio];
   targets.forEach(track=>{try{track.pause();if(options.reset!==false)track.currentTime=0;}catch(e){}});
-  if(!audio||activeBgmId===String(id))activeBgmId=null;
+  if(all||activeBgmId===String(id))activeBgmId=null;
+  return true;
  }
  function pauseBgm(){
   lifecyclePaused=true;
