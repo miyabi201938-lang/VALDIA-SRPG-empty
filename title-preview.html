@@ -573,18 +573,20 @@ function startOpeningMv(){
  openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();audio.muted=true;audio.volume=0;try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';mv.querySelectorAll('.faceDuelLayer').forEach(node=>node.remove());img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
  // 音声は最初の映像フレームが実際に読み込まれた後に開始する。
  const startMvAudio=async()=>{
-  if(!bgmOn){audio.muted=true;audio.pause();return;}
-  if(finished||!bgmOn)return;
+  // BGMの最終状態は共通管理を正とし、MV側でミュートを解除しない。
+  bgmOn=window.ValdiaAudio.getBgmEnabled(false);
+  if(!bgmOn){audio.pause();return;}
+  if(finished||!window.ValdiaAudio.getBgmEnabled(false))return;
   // NEW GAME操作中に再生許可を取得した同じ音源を継続し、ここでは先頭へシークしない。
   // 足元静止中は音量0。進軍GIF開始時にミュート解除して滑らかに音量を上げる。
   if(audio.paused){
    try{await audio.play();}catch(err){console.warn('[Opening MV] 進軍開始時の音声再生失敗:',err);return;}
   }
-  if(finished||!bgmOn)return;
-  audio.muted=false;
+  if(finished||!window.ValdiaAudio.getBgmEnabled(false))return;
+  // audio.muted は ValdiaAudio の管理に任せる。ここでは音量だけを調整する。
   const rampStart=performance.now(),rampDuration=220;
   const rampVolume=now=>{
-   if(finished||!bgmOn)return;
+   if(finished||!window.ValdiaAudio.getBgmEnabled(false))return;
    const progress=Math.min(1,(now-rampStart)/rampDuration);
    audio.volume=.82*progress;
    if(progress<1)requestAnimationFrame(rampVolume);
