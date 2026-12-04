@@ -52,3 +52,13 @@ Read only `START_HERE.md`, `DEVELOPMENT_STATUS.md`, and `docs/ASSET_REFERENCE_AU
 - 第1章22×16のSVG・JSONは設計草案であり、QAは未合格。森林背景候補は作業環境内との記録があるがGitHub未登録。
 - MV01はGIF2点＋PNG1点、MV02は顔画像・フレーム4点・GIF、MV03はフレーム4点＋player／preview、MV04はフレーム4点のみ。MV03進捗記録に現物と矛盾する旧記述あり。
 - 画像は変更していない。次は game.js と images.js のBase64画像の由来・参照を比較し、ミラの実装画像体系を整理する。
+
+
+## 2026-12-04 追加調査：ミラ画像データ
+- `images.js` の4アトラス（SELECTED／RUN／MILD／SEVERE）は `game.js` CSS内Base64と完全一致。フィールド用スプライトはgame.jsに直接埋め込まれている。
+- `MIRA_HEX_SPRITE` はgame.jsの画像Data URIと一致せず、定数名の利用箇所も確認できない。
+- 状態別立ち絵は `MIRA_PORTRAIT_URLS` からルートWebP3点を参照。images.jsはindex.htmlで読み込まれるが、定数利用未確認。削除・統合は保留。
+- 視覚的な世代・原画との同一性は未確認。原本・コード変更なし。
+
+## 次の作業
+MV01〜03について `title-preview.html`、`opening-mv/scenes.js`、各player／previewと画像ファイルの接続を照合する。進捗記録と実装の不一致を整理し、変更はせず監査記録へ追記する。
