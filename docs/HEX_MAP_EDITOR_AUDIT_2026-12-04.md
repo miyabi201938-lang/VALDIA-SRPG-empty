@@ -76,3 +76,15 @@ READMEは「初期パレットは空」と記載するが、実装は起動時�
 特に、Pages公開状態、マスター読み込み、実機操作、JSON往復、PNG出力、端末間移行を確認する必要がある。地面画像のRGB color type検査とJSON schema検証は、実機QA後に優先度を決める。
 
 今回、コード・README・画像・マスターJSONは変更していない。次はPC／iPhone実機QAを進め、再現した問題だけ修正する。
+
+
+## 6. 2026-12-04 画像読み込み軽量化の実装
+
+- 旧 `maps/terrain/masters/library.json` は約7.5MBで、5件の画像Base64を内包。起動時に毎回全件取得・JSON解析・IndexedDB登録していた。
+- 既存PNG 5件とJSON内dataURLをBase64文字列で比較し、5件すべて完全一致を確認。
+- 画像本体は既存PNGを維持し、メタデータのみの `maps/terrain/masters/library-index.json`（約2KB、5件）を追加。画像パスは `ground/` または `objects/` 以下の個別PNG。
+- エディタは起動時に軽量indexのみ取得。PNGはパレット／盤面で参照された時に個別ロード。初期表示は地面タブのPNGのみで、オブジェクトPNGはタブを開くまで読み込まない。
+- IndexedDBの既存リモートマスターは同一IDでメタデータ＋PNG参照に置換し、埋め込みdataURLを除去する。ユーザーがローカル登録したdataURL画像は引き続き利用可能。
+- マスター一覧JSONの手動エクスポートは従来どおり画像を含む形式を維持するため、リモートPNGを取得してdataURL化してから出力する。
+- 旧 `library.json` と5枚のPNGは削除・上書きしていない。
+- JavaScript構文チェック成功。GitHub Pagesデプロイ・ブラウザ実動作・iPhone／PC実機QAは未確認。
