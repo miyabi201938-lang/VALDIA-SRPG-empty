@@ -87,3 +87,10 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 - 焚き火 `obj-campfire-a` は橙色の光源として設定済み。
 
 - 2026-12-04：夜間光源対応。焚き火は夜間のみ周囲に暖色グローとゆるやかな明滅を表示。光源属性の後付け登録テストを含む自動テスト4件成功。
+
+
+## 2026-12-04 描画軽量化
+- `renderBoard()` の盤面DOMを `DocumentFragment` に組み立て、最後に一括で `replaceChildren()` する方式へ変更。
+- 地形・オブジェクトのID検索を描画ごとの `Map` 索引に置き換え、セル数・配置数に応じた繰り返し検索を削減。
+- 旧 `library.json`（約7.5MB）は起動時に取得しない。軽量 `library-index.json` と個別PNG参照が現行方式。
+- コード変更は保存済み。PC／iPhone実機での体感速度・操作回帰確認は未実施。
