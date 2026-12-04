@@ -100,3 +100,13 @@
 - MV02：10カットの再生順と基本保持・切替設定は接続済み。ただし3ループ目Frame03後の450ms追加ウェイト設定が呼び出しoptionsへ渡されず未反映。
 - MV03：4枚を一度だけ再生する本編接続あり。manifestの設定値をplayer.jsが利用せず二重管理。Frame2火の粉の粒ごとの寿命・再配置は単独previewにあるが本編playerにはなく、表示差の可能性。Frame4はmanifest3000msに対して実コードの表示尺が約3800ms。
 - 原画・コードは変更なし。Pages反映・実機再生は未確認。差分修正は棚卸し完了後、ユーザー承認を得て行う。
+
+
+## 2026-12-04 世界地図・国旗・領土レイヤー照合
+- 地図3パス（ルート continent_master.png、maps/reference_assets/master_map.png、maps/territory_layers/master_map.png）は同一blob SHA。用途別に保管されているため統合・削除しない。
+- 国旗PNGは6枚あるが、flags READMEの列挙は5枚で mirdia_flag.png が漏れている。ミルディア旗の存在は確認、画像の正式採用状態・視覚内容は未確認。
+- 領土レイヤーは5か国分＋国境線。READMEはミルディア領土レイヤー未制作と記載。world.mdの時代設定と直ちに矛盾しない。
+- 合成プレビューPNGは存在するが、画像の視覚確認・ピクセル検証は未実施。レイヤー寸法・透明度・位置合わせも未検証。
+- 現行mainのWorkflowはPages公開用deploy.ymlのみ。過去のterritory-map合成Workflowは存在せず、再実行可能とは扱わない。
+- 地図・旗・領土レイヤーの本編コード参照は今回確認できず。資料／基準資産／合成素材として分類し、実行時利用は未確認。
+- 原本・コード変更なし。詳細は docs/ASSET_REFERENCE_AUDIT_2026-12-04.md。
