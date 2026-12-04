@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Automatically hash newly added/modified character images from the current push."""
+"""Automatically hash newly added/modified character images from the current push.
+
+Requires full git history so the push base can be compared reliably.
+"""
 from __future__ import annotations
 import hashlib
 import json
