@@ -113,3 +113,15 @@
 - MV資料は共通の `opening-mv/scenes.js`／`opening-mv-player.js` と、シーン固有の `player.js`／`SCENE_PROGRESS.md` を区別した。MV3には `SCENE_PROGRESS.md` があるが、MV4には確認できない。全シーンに同名ファイルがある前提で案内しない。
 - `field-map-masters/forest/progress.md` 等の相対的な短縮表記は、親フォルダを含めた実パスで確認する必要がある。ルート直下の同名ファイルと誤認しない。
 - 今回の照合は主要入口と索引上の候補に限定。全素材・全個別進捗の正本判定は未完了であり、存在確認できていない資料を補完・推測で追加しない。
+
+
+## 12. 分野別ディレクトリ一次棚卸し（2026-12-04・main）
+
+- 地図：`maps/README.md`、参考地図、国旗、領土レイヤーの各READMEを確認。ミルディア領土レイヤーは未制作として記録。`maps/map_effect_assets/` はREADMEのみで、記載カテゴリの実素材は未確認。
+- 領土レイヤー：国旗READMEにも旧Workflow参照が残っていたため、現行mainでWorkflowが確認できない旨を追記。原本PNGは変更していない。
+- 地形：`field-map-masters/forest/README.md` と `progress.md` にRGBA・外側透過、旧 `mira-srpg-test/test` 向けの履歴が残る。現行地形ワークフローのRGB・全画素不透明と仕様衝突があるため、どちらかを勝手に正本化せず未解決として扱う。
+- ステージ：第1章の `map.md`／`settings.md` は案・未確定の記述が中心。SVG・JSON・QAファイルが存在しても正式マップ・ゲーム実装データとは扱わない。
+- キャラクター：戦闘・フィールド・人物参考資料の役割を確認。ミラ戦闘用の参照原画像はREADME上、チャット添付のみでGitHub画像本体は未登録と記載。
+- MV：シーン01〜09のフォルダは存在するが、素材の有無は不均一。05〜09は現行treeでREADME以外の画像を確認できず。MV03は画像・player・previewの存在と、SCENE_PROGRESS上の正式採用／実機確認未完了を区別。MV04は4枚の画像とREADMEがあるが専用player・preview・進捗ファイルは未確認。
+- 音楽／SE：`music/README.md` がルート直下の同名音源との重複を記載。参照先確認前に削除しない。`se/` はREADMEと鉛筆音源を確認したが、採用状態はREADMEだけでは確定しない。
+- 今回はREADMEと主要進捗を中心とする一次棚卸し。全画像・音声の内容、全コードからの参照、各素材の採用・不採用判定は未完了。
