@@ -4,11 +4,25 @@
  const KEY_BGM="valdia_audio_bgm_enabled_v1";
  const KEY_SE="valdia_audio_se_enabled_v1";
  const tracks={bgm:new Set(),se:new Set()};
+ const guardedBgmAudio=new WeakSet();
  let bgmEnabled=null,seEnabled=null;
  let sharedContext=null,seBus=null;
  function read(key,fallback){try{const v=localStorage.getItem(key);return v===null?fallback:v==="1";}catch(e){return fallback;}}
  function write(key,value){try{localStorage.setItem(key,value?"1":"0");}catch(e){}}
  function apply(set,enabled){set.forEach(audio=>{try{audio.muted=!enabled;}catch(e){}});}
+ // Legacy code may still call audio.play() directly. Registered BGM must never
+ // start while the shared BGM setting is OFF, even if an old caller bypasses the manager.
+ function guardBgmPlayback(audio){
+  if(guardedBgmAudio.has(audio))return;
+  try{
+   const nativePlay=audio.play.bind(audio);
+   audio.play=function(...args){
+    if(!getBgmEnabled(true)){try{audio.muted=true;}catch(e){}return Promise.resolve();}
+    return nativePlay(...args);
+   };
+   guardedBgmAudio.add(audio);
+  }catch(e){console.warn("[ValdiaAudio] BGM再生ガードを設定できませんでした",e);}
+ }
  function getAudioContext(){
   if(!sharedContext){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;sharedContext=new C();}
   return sharedContext;
@@ -23,9 +37,10 @@
   if(!audio)return audio;
   const group=kind==="se"?tracks.se:tracks.bgm;
   group.add(audio);
+  if(kind!=="se")guardBgmPlayback(audio);
   try{audio.preload="auto";if(audio.readyState===0)audio.load();}catch(e){}
-  const enabled=kind==="se"?seEnabled:bgmEnabled;
-  if(enabled!==null)audio.muted=!enabled;
+  const enabled=kind==="se"?getSeEnabled(true):getBgmEnabled(true);
+  audio.muted=!enabled;
   return audio;
  }
  function notify(kind,enabled){window.dispatchEvent(new CustomEvent("valdiaaudiochange",{detail:{kind,enabled}}));}
