@@ -75,3 +75,5 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 - 詳細：[ヘックスマスター軽量化・登録パイプライン方針](../../docs/HEX_MASTER_LIGHTWEIGHT_PIPELINE.md)
 
 - GitHub Actionsの初回回帰テスト（地面RGB、透過オブジェクト、画素完全一致、原本保持、冪等性、不正な地面RGBAの拒否）は2件とも成功。実際のマスター画像の登録はまだ行っていない。
+
+- バッチ内に不正素材が1点でもあれば、先行する正常素材も公開出力へ残さない。metadata単独の置き忘れも検出し、Actions実行を失敗させる。
