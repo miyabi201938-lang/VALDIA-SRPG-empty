@@ -124,3 +124,18 @@
 - `library-index.json`：エディタが起動時に読む軽量一覧。
 - エディタIndexedDB：端末内キャッシュ／ローカル登録。GitHubの正本ではない。
 - PCとiPhoneは同じGitHub Pages上のエディタと共通index・PNGを利用する。
+
+
+### 画像バイナリの直接登録方法（必須手順）
+
+GitHub Contents APIのUTF-8テキスト更新機能ではPNGをそのまま扱わない。PNGはGit Data APIのBlobとして `encoding: "base64"` を指定して登録する。
+
+1. ローカルでPNGを検査し、元画像のRGBA/alphaを保持したままBase64化する。Base64文字列をUTF-8テキストとして再エンコードしたり、PNGデータを文字列変換して破損させたりしない。
+2. GitHub Git Data API `create_blob` にBase64本文と `encoding: "base64"` を渡し、PNG blob SHAを得る。
+3. 同じくJSONを `encoding: "utf-8"` のblobとして作成する。
+4. 現在のmain HEADのtreeを基点に `create_tree` でincoming内のPNG/JSONの2エントリを追加する。
+5. `create_commit` で現HEADを親にしたコミットを作り、`update_ref` は取得済みHEAD SHAをexpected_shaに指定してmainを更新する。競合時は最新HEADを読み直してやり直し、force pushしない。
+6. コミット後、GitHub上のPNGをbase64で再取得し、SHA256・寸法・RGBA/alphaを元画像と照合する。
+7. Actions成功と正式PNG/index更新を確認してから完了とする。
+
+**重要：** Base64をGitHub APIへ渡せることと、実行環境から元PNGのバイト列をAPI呼び出しに渡せることは別問題。後者を確認できない場合は登録したと報告せず、JSONだけを追加しない。PNG/JSONの同一コミットを守る。
