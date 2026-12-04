@@ -45,6 +45,13 @@ def main() -> int:
     assets = audit.setdefault("assets", [])
     by_path = {x.get("path"): x for x in assets}
     by_hash = {x.get("sha256"): x for x in assets}
+    incoming = ROOT / "assets" / "character-library" / "incoming"
+    manifest_by_path = {}
+    if incoming.exists():
+        for manifest_path in incoming.glob("*.json"):
+            meta = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if isinstance(meta.get("path"), str):
+                manifest_by_path[meta["path"]] = meta
     added = 0
     for rel in changed_images():
         path = ROOT / rel
@@ -61,7 +68,10 @@ def main() -> int:
         old_hash = by_hash.get(digest)
         if old_hash:
             fail(f"Duplicate image content already registered at {old_hash.get('path')}; nothing was changed")
-        asset_id = "auto-" + digest[:16]
+        meta = manifest_by_path.get(rel, {})
+        if meta and (meta.get("sha256") != digest or meta.get("bytes") != len(data)):
+            fail(f"Manifest does not match image bytes: {rel}")
+        asset_id = meta.get("id") or ("auto-" + digest[:16])
         assets.append({
             "id": asset_id,
             "path": rel,
