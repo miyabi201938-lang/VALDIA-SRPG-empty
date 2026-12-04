@@ -27,7 +27,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verify image hashes and update audit index
+      - name: Automatically detect and register newly added character images
+        run: python tools/asset-duplicate-audit/scripts/register_changed_character_images.py
+      - name: Verify packaged image manifests and update audit index
         run: python tools/asset-duplicate-audit/scripts/register_character_assets.py
       - name: Commit verified audit index
         run: |
