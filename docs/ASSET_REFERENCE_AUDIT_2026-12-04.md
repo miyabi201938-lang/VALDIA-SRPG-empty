@@ -159,3 +159,13 @@ Git blob SHAが一致する同一画像は1組（3パス）を確認：
 2. title-preview.html のMV01〜03接続と scenes.js の定義を照合し、資料上の進捗と本編実装の差をまとめる。
 3. 世界地図・国旗・領土レイヤーのREADMEと実体を整理し、同一画像3パスの用途を確認する。
 4. 原本整理は棚卸し完了後、案を提示して承認を得てから行う。
+
+
+### 追加調査：ミラの埋め込み画像と images.js の照合（2026-12-04）
+- `index.html` は `images.js` を `game.js` より前に読み込む。ただし読み込み順だけでは、定数が実際に使われている証拠にならない。
+- `images.js` の5定数のうち、`MIRA_ATLAS_SELECTED`、`MIRA_ATLAS_RUN`、`MIRA_ATLAS_MILD`、`MIRA_ATLAS_SEVERE` の4画像は、`game.js` 内CSSに埋め込まれたBase64画像と完全一致（Base64文字列一致）。
+- `game.js` 内の画像Data URIは6箇所。先頭2箇所は同一データ（各141,224文字）で、残る4箇所が上記4アトラスに対応する。フィールド用ミラ画像は現状、`game.js` のCSSへ直接埋め込まれている。
+- `MIRA_HEX_SPRITE`（27,288文字）は、今回抽出した `game.js` の6つの画像Data URIとは一致しない。5定数名はいずれも `game.js`／`style.css` に現れず、GitHubコード検索でも追加の利用箇所は確認できなかった。したがって「`images.js` は読み込まれるが、定数の利用は確認できない」という分類を維持する。
+- 戦闘時の状態別立ち絵は別系統で、`game.js` の `MIRA_PORTRAIT_URLS` がルート直下の `mira_portrait_healthy.webp`、`mira_portrait_mild.webp`、`mira_portrait_severe.webp` を参照する。
+- 以上から、現行ゲーム表示の確認できた経路は「フィールド用Base64スプライト＝game.js内CSS」「状態別立ち絵＝ルートWebP3点」。`images.js` は重複アトラス4点と用途未確認の小型スプライト1点を保持するが、現時点で削除・統合の判断はしない。
+- 画像の視覚的な内容・世代・原画との同一性までは、文字列一致だけでは確定できない。画像・コードは変更していない。
