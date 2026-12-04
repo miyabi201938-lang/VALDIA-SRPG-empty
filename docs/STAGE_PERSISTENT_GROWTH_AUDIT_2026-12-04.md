@@ -85,3 +85,14 @@
 - 現時点では保存領域が分離していると断定しない。実際の起動方式、オリジン、localStorageの読み書き先、セーブキー、iframeの構成を確認する必要がある。
 - 次の調査：`title-preview.html` → iframe → `index.html` → `game.js` の起動経路と、`mira_srpg_save_slots_v1` の参照箇所を確認。Safari／ホーム画面双方で、既存データを消さずに保存・読込先を比較する。
 - 保全方針：既存セーブの削除・初期化・移行上書きは行わない。原因特定前に保存方式を変更しない。
+
+
+### コード確認結果：セーブ経路（2026-12-04）
+
+- `title-preview.html` の末尾に `<iframe id="battleFrame" ... src="index.html?battlePreview=1&battlePreviewBgm=0&preload=1">` がある。
+- タイトル画面側には `localStorage` / `sessionStorage` / 独自SAVE_KEYを使うセーブ処理は見つからなかった。
+- `index.html` は `campaign-state.js` の後に `game.js` を読み込む。
+- `game.js` は `SAVE_KEY="mira_srpg_save_slots_v1"` を定義し、`readSaveSlots()` で `localStorage.getItem(SAVE_KEY)`、`writeSaveSlots()` で `localStorage.setItem(SAVE_KEY, ...)` を実行する。
+- したがって、ソースコード上はSafari用／ホーム画面用に保存先を分けていない。タイトル画面とiframeの間でも別の保存処理は確認できない。
+- 同一オリジンのiframeは通常、親ページと同じオリジンのストレージ領域を使う。一方、iOSのホーム画面Webアプリ起動とSafariタブ間でWebKitの保存コンテキストが異なる可能性は残る。これはコードだけでは確定できず、実機での比較が必要。
+- 次の安全な確認：Safariとホーム画面のそれぞれで、空きセーブ枠を使い、保存後に同じ起動経路で読み戻せるか確認する。可能なら各環境で別々の空き枠を使い、相互に見えるかを比較する。既存枠の削除・初期化はしない。
