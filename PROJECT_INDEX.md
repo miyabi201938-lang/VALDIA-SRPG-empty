@@ -129,3 +129,9 @@
 - 実行：.github/workflows/hex-master-pipeline.yml。
 - 検査・index生成：tools/hex-map-editor/scripts/build_library_index.py。
 - 正本PNGはincoming内に保持し、公開用PNGとlibrary-index.jsonを生成する。
+
+## 共通地形効果・兵種別拡張
+- `maps/terrain/TERRAIN_RULES_SPEC.md` — 共通地形効果、兵種別移動クラス、第1章の仮数値、未決事項、今後の実装順を統合した仕様案。
+- `maps/terrain/HEX_TERRAIN_MASTER.md` — 地形画像・分類の制作基準。
+- `maps/terrain/HEX_MAP_EDITOR_PLAN.md` — 地形属性レイヤーとエディタ拡張計画。
+- `stages/stage-01-night-forest-ambush/settings.md` — 第1章固有の移動力・地形コスト仮案。
