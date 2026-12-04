@@ -1,7 +1,7 @@
 # 開発進捗メモ（2026-12-04）
 
 ## GitHub Pages 公開基盤
-<badge>復旧確認済み</badge>
+**状態：復旧確認済み**
 
 - 対象リポジトリ：`miyabi201938-lang/VALDIA-SRPG-empty`
 - 対象ブランチ：`main`
