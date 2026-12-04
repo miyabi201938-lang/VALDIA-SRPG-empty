@@ -83,3 +83,10 @@
 - GitHub Actions run #10（47288338765）success。回帰テスト3件、実画像検査、index更新、botコミットまで成功。
 - `library-index.json` は5件から6件になり、画像パスは `objects/obj-campfire-a.png`。
 - 既存5マスターと旧7.5MB JSONは変更なし。Pages反映、パレット表示、盤面配置、5×5 QAは未確認。
+
+
+## 夜間光源マスター（2026-12-04）
+- オブジェクトmetadataに `lightSource: true`、`glowColor`、`glowRadius`、`glowIntensity` を任意指定できるようにした。
+- 軽量化パイプラインはPNG画素を変更せず、光源属性だけをlibrary-indexへ引き継ぐ。
+- エディタは夜間表示時のみ、対象オブジェクトの背面にぼかした暖色ハローを描画し、低速の明滅を付ける。光源PNGには夜間色フィルターをかけず炎色を保つ。
+- 焚き火：`lightSource=true`、`glowColor=#ff9a3c`、`glowRadius=1.35`、`glowIntensity=0.72`。
