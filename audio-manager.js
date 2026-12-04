@@ -63,8 +63,59 @@
   if(event.key===KEY_BGM&&event.newValue!==null)setBgmEnabled(event.newValue==="1",false);
   if(event.key===KEY_SE&&event.newValue!==null)setSeEnabled(event.newValue==="1",false);
  });
+ // Central BGM registry. Screen code selects a logical track; this manager
+ // owns playback permission and the active track reference.
+ const bgmTracks=new Map();
+ let activeBgmId=null;
+ let lifecyclePaused=false;
+ function registerBgm(id,audio,options={}){
+  if(!id||!audio)throw new TypeError("[ValdiaAudio] registerBgm requires an id and audio element");
+  registerAudio(audio,"bgm");
+  if(options.loop!==undefined)audio.loop=!!options.loop;
+  if(options.volume!==undefined)audio.volume=Math.max(0,Math.min(1,Number(options.volume)||0));
+  bgmTracks.set(String(id),audio);
+  return audio;
+ }
+ function getBgm(id){return bgmTracks.get(String(id))||null;}
+ function playBgm(id,options={}){
+  const audio=getBgm(id);
+  if(!audio)return Promise.reject(new Error("[ValdiaAudio] Unknown BGM: "+id));
+  if(!getBgmEnabled(true)||lifecyclePaused){try{audio.muted=true;}catch(e){}return Promise.resolve(false);}
+  if(options.from!==undefined){try{audio.currentTime=Math.max(0,Number(options.from)||0);}catch(e){}}
+  if(options.volume!==undefined)audio.volume=Math.max(0,Math.min(1,Number(options.volume)||0));
+  if(options.loop!==undefined)audio.loop=!!options.loop;
+  activeBgmId=String(id);
+  return Promise.resolve(audio.play()).then(()=>true);
+ }
+ function stopBgm(id,options={}){
+  const audio=id===undefined||id===null?null:getBgm(id);
+  const targets=audio?[audio]:Array.from(bgmTracks.values());
+  targets.forEach(track=>{try{track.pause();if(options.reset!==false)track.currentTime=0;}catch(e){}});
+  if(!audio||activeBgmId===String(id))activeBgmId=null;
+ }
+ function pauseBgm(){
+  lifecyclePaused=true;
+  const audio=getBgm(activeBgmId);
+  if(audio)try{audio.pause();}catch(e){}
+ }
+ function resumeBgm(){
+  lifecyclePaused=false;
+  if(!getBgmEnabled(true)||!activeBgmId)return Promise.resolve(false);
+  return playBgm(activeBgmId);
+ }
+ function setBgmScene(id,options={}){
+  const key=id===null||id==="silent"?null:String(id);
+  if(key===activeBgmId&&key!==null){
+   if(options.restart)return playBgm(key,{from:options.from??0,volume:options.volume,loop:options.loop});
+   return Promise.resolve(true);
+  }
+  stopBgm(undefined,{reset:options.resetPrevious!==false});
+  activeBgmId=key;
+  return key===null?Promise.resolve(false):playBgm(key,options);
+ }
  window.ValdiaAudio={
   registerAudio,registerMany,setBgmEnabled,setSeEnabled,getBgmEnabled,getSeEnabled,getAudioContext,getSeDestination,resumeFromGesture,
+  registerBgm,getBgm,playBgm,stopBgm,pauseBgm,resumeBgm,setBgmScene,
   isBgmEnabled:()=>getBgmEnabled(true),isSeEnabled:()=>getSeEnabled(true),
   keys:{bgm:KEY_BGM,se:KEY_SE}
  };
