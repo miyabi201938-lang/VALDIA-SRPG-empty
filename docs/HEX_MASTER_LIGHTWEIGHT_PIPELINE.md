@@ -71,3 +71,5 @@
 - Workflow run #5（commit 4596fc25af8f8826de6e701fdb796d3f92c2ea2c）はsuccess。
 - Pillow 13.0.0の導入、テスト2件成功、空のincomingを使ったindex生成処理、変更なし時の安全終了を確認。
 - 既存index／既存PNGは変更なし。実際の新規マスターを登録するテストはまだ実施していない。
+
+- metadataだけが存在してPNGがない場合もエラーにする。Actionsの同時実行はconcurrency groupで直列化する。
