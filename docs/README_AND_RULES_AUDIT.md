@@ -15,7 +15,9 @@
 - `README (1).md` と `README (2).md` は各156／174 bytesの短い内容で、リポジトリ全体の説明ではない。
 - `maps/reference_assets/README.md` は「国旗・マスター地図保管場所」を案内し、マスター地図 `master_map.png` を記載。
 - `maps/territory_layers/README.md` は各国の透明PNG領土レイヤーと合成手順を説明。
-- このためREADME (1) は `maps/reference_assets/`、README (2) は `maps/territory_layers/` に関連する可能性が高い。ただし、説明文の「大陸地図の編集用レイヤー」と「各国領土の透明PNGレイヤー」は完全一致と断定できない。移動・統合はせず、画像・参照コード・履歴を追加確認してから判断する。
+- 追加確認（2026-12-04）：`maps/reference_assets/master_map.png` と `maps/territory_layers/master_map.png` は同一Git blob（SHA `b3500a9b366fb77722dd212baf39eb54d59f8144`、4,128,995 bytes）。`continent_master.png` も同一blobで、マスター画像の複製が複数パスに存在する。README (1) はマスター画像を置く `maps/reference_assets/` の説明と整合する。README (2) は編集用レイヤーの説明なので `maps/territory_layers/` が最も近い候補だが、同フォルダの実体は国別領土レイヤーであり「アルセリア大陸地図」との名称差が残る。両メモは移動・削除せず保全し、正式な統合先の確定は保留する。
+
+重要な不整合：`maps/territory_layers/README.md` は `.github/workflows/composite-territory-map.yml` とActionsによる合成を案内しているが、2026-12-04のmainブランチGit treeで確認できたworkflowは `.github/workflows/deploy.yml` のみ。記載された合成workflowが現行mainに存在することは確認できない。過去の実行記録（Run ID等）はREADMEに残るが、現在の再実行可能性は未確認。READMEの記述を実装済みと扱わず、workflow履歴・旧ブランチ・Actions実行履歴を別途照合する。
 
 ## 2. 現行ルール文書の優先順位
 
@@ -41,12 +43,15 @@
 ## 4. PROJECT_INDEX.mdで確認した矛盾
 
 - 先頭に2026-12-04の新しい管理入口が追加されている。
-- 本文には「次回はDEVELOPMENT_PROGRESS.mdを確認」「作業前に進捗・索引・ルールを読む」という旧来の説明が残る。
-- これらは2026-12-04の軽量読込方式と矛盾するため、今後本文を更新する際に「詳細履歴は必要な範囲のみ」と明記し、古い開始手順を現行指示と誤読しないようにする。
+- 本文に残っていた「次回はDEVELOPMENT_PROGRESS.mdを確認」という案内と、索引・進捗を毎回読むように見える開始案内は、2026-12-04に軽量読込方式へ修正済み。詳細履歴は必要な範囲だけ参照する。
 - 既存の分野別資料リンクは重要な索引なので、重複・存在確認をせず一括削除しない。
 
 ## 5. 次に行う管理整備
-1. PROJECT_INDEX.mdの古い開始指示を現行の軽量読込方式へ修正する（履歴情報は残す）。
-2. README (1)/(2)の説明対象を実画像・フォルダ内容・コード参照から特定する。
-3. README内の現行・旧リンクと全リンク先の存在を検証する。
+1. [x] PROJECT_INDEX.mdの開始案内を軽量読込方式へ修正（索引・履歴リンクは保持）。
+2. [x] README (1)/(2)の関連フォルダ候補を照合。正式統合は名称差があるため保留。
+3. README内の現行・旧リンクと全リンク先の存在を検証する（継続中）。
 4. WORKSPACE_RULES.mdからBGM・画面遷移・画像確認などの共通規則を分野別仕様へ移す候補を整理する。元の記録は保持する。
+
+## 6. 追加で見つかった要確認事項
+- `maps/territory_layers/README.md` が案内する `.github/workflows/composite-territory-map.yml` は、2026-12-04のmainブランチGit treeに存在しない。READMEと実装の不一致として調査する。
+- `continent_master.png`、`maps/reference_assets/master_map.png`、`maps/territory_layers/master_map.png` は同じblob SHA。複製の用途・参照先を確認するまで削除しない。
