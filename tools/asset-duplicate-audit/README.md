@@ -32,6 +32,19 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/asset-duplicate-audi
 - GitHub Pages公開反映とPC／iPhone実機QAは、デプロイ後に別途確認する。
 
 
+## 今後のキャラクター画像登録（自動重複検査）
+
+今後は、mainブランチの `characters/` 以下にPNG/JPG/JPEG/WebP画像を追加すると、GitHub Actionsが自動で次を実行する。
+
+1. 追加・変更された画像のSHA-256とファイルサイズを実測する。
+2. `assets/character-library/hash-audit.json` と照合し、同じ画像内容・同じ保存先の衝突を検査する。
+3. 問題がなければ監査台帳へ自動登録する。
+4. 既存画像と内容が重複する場合、または既存パスの画像を別内容で置き換えた場合は処理を失敗させ、台帳を変更しない。
+
+登録manifestを画像と同じコミットに含めた場合は、そのIDも引き継ぐ。manifestがない画像も自動IDで監査台帳へ登録される。したがって、通常の新規画像追加では登録用JSONを手作業で作る必要はない。
+
+※対象はキャラクター画像（`characters/**`）のみ。地形・オブジェクト画像は専用の地形マスター登録手順を使う。近似画像（色違い・リサイズ等）はSHA-256では検出しない。
+ 
 ## キャラクター画像の登録パッケージ
 1. 端末内画像を選び、重複チェックを実行する。
 2. 「未登録画像の登録準備」で保存先を指定する（初期値は `characters/mira/personality_reference/`）。
