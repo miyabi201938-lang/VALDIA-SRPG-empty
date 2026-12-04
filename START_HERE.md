@@ -4,7 +4,7 @@
 
 ## 現在の作業方針
 - 全開発共通の管理方式は2026-12-04に整備完了・ユーザー確認済み。通常開発を再開してよい。
-- 現在の優先作業はヘックスマスター軽量化の登録自動化と、エディタの実機QA。
+- 現在の優先作業はキャラクタービルドエディタMVPの実機確認、ヘックスマップエディタの軽量化後QA、残る重さの計測・改善。
 - 未確認の素材・実機動作は完成扱いにせず、対象分野の進捗へ記録する。
 - 唯一の現行リポジトリ：`miyabi201938-lang/VALDIA-SRPG-empty`
 - 日常の保存先：`main`
@@ -34,6 +34,7 @@
 
 
 ## 現在の優先作業（2026-12-04）
+- キャラクタービルドエディタ：`tools/character-build-editor/`。クラス・スキル・装備・5人のビルドを編集し、JSONで保存／読込。
 - 軽量マスター登録：`maps/terrain/masters/incoming/README.md`、`tools/hex-map-editor/scripts/build_library_index.py`、`.github/workflows/hex-master-pipeline.yml`。
 - 軽量化の設計：`docs/HEX_MASTER_LIGHTWEIGHT_PIPELINE.md`。
 - エディタ実機QA：`tools/hex-map-editor/README.md` と `docs/HEX_MAP_EDITOR_AUDIT_2026-12-04.md`。
