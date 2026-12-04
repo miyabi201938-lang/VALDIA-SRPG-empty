@@ -62,3 +62,13 @@ iPhoneとPCのキャラクター工房が、同じGitHub画像庫と素材メタ
   https://docs.github.com/en/rest/repos/contents
 - GitHub Docs: Generating an installation access token
   https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app
+
+
+## 2026-12-05 SHA-256ローカル照合機能
+
+- キャラクター工房のGitHub共通画像庫に「画像の重複チェック（SHA-256）」ボタンを追加。
+- 実行時にGitHub上の画像9件を順番に取得し、ブラウザのWeb Crypto APIでSHA-256を計算する設計。
+- 同一ハッシュがあれば重複候補として表示。結果は端末画面内だけに表示し、GitHubのmanifest・監査ファイルへ自動書き込みしない。
+- 取得失敗時は中断し、元画像・manifest・端末内IndexedDBに変更を加えない。
+- 実際のハッシュ計算はユーザーが公開ページでボタンを押した後に行われる。今回のGitHub更新作業では画像バイナリを取得・計算していないため、9件の実測ハッシュは未確定。
+- 自動削除・自動統合・GitHub書き込み同期は未実装。
