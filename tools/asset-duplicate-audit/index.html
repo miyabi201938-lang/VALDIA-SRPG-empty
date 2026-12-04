@@ -107,6 +107,46 @@ function render(){
   return '<div class="result"><div><span class="tag '+cls+'">'+title+'</span><b>'+esc(x.name)+'</b></div><div class="muted">'+x.bytes+' bytes</div><div class="hash">'+x.sha256+'</div>'+(matches?'<p>一致したGitHub画像：</p><ul>'+matches+'</ul>':"")+(dif?'<p>同名だが内容が異なるGitHub画像：</p><ul>'+dif+'</ul>':"")+(x.localDuplicates.length?'<p>端末内の同一画像：'+x.localDuplicates.map(esc).join("、")+'</p>':"")+'</div>';
  }).join("")+(reportData.duplicateGroups.length?'<div class="result"><b>端末内で重複した画像グループ</b>'+reportData.duplicateGroups.map(g=>'<div class="hash">'+esc(g.sha256)+'</div><ul>'+g.names.map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul>').join("")+'</div>':"");
 }
+
+function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0}
+function zipStore(entries){
+ const enc=new TextEncoder(),locals=[],centrals=[];let offset=0;
+ const now=new Date(),time=(now.getHours()<<11)|(now.getMinutes()<<5)|(Math.floor(now.getSeconds()/2)),date=((Math.max(1980,now.getFullYear())-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+ for(const e of entries){
+  const name=enc.encode(e.name),data=e.data instanceof Uint8Array?e.data:enc.encode(e.data),crc=crc32(data);
+  const h=new Uint8Array(30+name.length),v=new DataView(h.buffer);
+  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x0800,true);v.setUint16(8,0,true);v.setUint16(10,time,true);v.setUint16(12,date,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,name.length,true);v.setUint16(28,0,true);h.set(name,30);locals.push(h,data);
+  const d=new Uint8Array(46+name.length),w=new DataView(d.buffer);
+  w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x0800,true);w.setUint16(10,0,true);w.setUint16(12,time,true);w.setUint16(14,date,true);w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,name.length,true);w.setUint16(30,0,true);w.setUint16(32,0,true);w.setUint16(34,0,true);w.setUint16(36,0,true);w.setUint32(38,0,true);w.setUint32(42,offset,true);d.set(name,46);centrals.push(d);offset+=h.length+data.length;
+ }
+ const centralSize=centrals.reduce((n,x)=>n+x.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);
+ return new Blob([...locals,...centrals,end],{type:"application/zip"});
+}
+function safePart(s){return s.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"image"}
+$("package").addEventListener("click",async()=>{
+ try{
+  if(!reportData)throw new Error("先に重複チェックを実行してね。");
+  const dir=$("targetDir").value.trim();
+  if(!dir.startsWith("characters/")||!dir.endsWith("/")||dir.includes("..")||dir.includes("\\\\"))throw new Error("保存先は characters/ から始まる安全なフォルダにしてね。");
+  const candidates=reportData.results.filter(x=>x.status==="unregistered");
+  if(!candidates.length)throw new Error("未登録画像がないため、登録パッケージは不要だよ。");
+  const entries=[];
+  for(const item of candidates){
+   const file=selected.find(f=>f.name===item.name&&f.size===item.bytes);
+   if(!file)throw new Error("元画像を再取得できません："+item.name);
+   if(library.some(x=>x.path.toLowerCase()===(dir+item.name).toLowerCase()))throw new Error("保存先に同名ファイルがあります："+dir+item.name);
+   const base=safePart(item.name.replace(/\.[^.]+$/,"")).toLowerCase();
+   const id="import-"+base+"-"+item.sha256.slice(0,8),path=dir+item.name;
+   const meta={id,path,sha256:item.sha256,bytes:item.bytes,algorithm:"SHA-256",createdAt:new Date().toISOString()};
+   entries.push({name:path,data:new Uint8Array(await file.arrayBuffer())});
+   entries.push({name:"assets/character-library/incoming/"+id+".json",data:JSON.stringify(meta,null,2)+"\n"});
+  }
+  const readme="VALDIA character asset registration package\n\n1. ZIPを解凍し、フォルダ構成を保ったままリポジトリのmainへ追加してください。\n2. characters/ 以下の画像と assets/character-library/incoming/ 以下のJSONを同じコミットに含めてください。\n3. GitHub Actionsが画像のSHA-256・サイズ・既存重複・保存先を検証し、問題がなければhash-audit.jsonへ登録します。\n4. Actions成功後に画像監査ページを再読み込みしてください。\n\n既存画像の上書き・削除は行わないでください。ZIP作成だけではGitHubへアップロードされません。\n";
+  entries.push({name:"README-REGISTER.txt",data:readme});
+  const blob=zipStore(entries),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="valdia-character-registration.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  $("packageStatus").innerHTML='<span class="good">登録用ZIPを作成したよ。</span> '+candidates.length+'件。解凍したファイルをGitHubへ追加すると登録処理が始まるよ。';
+ }catch(e){$("packageStatus").innerHTML='<span class="bad">'+esc(e.message||e)+'</span>'}
+});
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("export").addEventListener("click",()=>{
  if(!reportData)return;
