@@ -1,7 +1,7 @@
 # 全開発資料・資産棚卸し（初回）
 
 更新日：2026-12-04
-対象：`main` ブランチのGit tree（recursive、183 files、truncated=false）
+対象：`main` ブランチのGit tree（recursive、240 entries（ディレクトリを含む。truncated=false））
 
 ## 1. リポジトリ全体の構成
 
@@ -42,6 +42,8 @@
 7. `README (1).md` と `README (2).md` は内容未確認。重複と決めつけず、次の棚卸しで比較する。
 
 ## 4. この棚卸しで確認できたこと／未確認のこと
+
+追加確認（2026-12-04）：最新mainのrecursive Git treeは240エントリ（ディレクトリを含む、truncated=false）。初回記録の183ファイルという数値は更新が必要なため、ファイル数（blobのみ）とディレクトリエントリ数を分けて管理する。
 
 確認できたこと：
 - GitHub mainのツリーを再帰取得し、183ファイルを確認。API応答はtruncated=false。
