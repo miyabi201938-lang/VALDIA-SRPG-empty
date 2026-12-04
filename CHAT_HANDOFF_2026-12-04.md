@@ -145,3 +145,13 @@ MV01〜03について `title-preview.html`、`opening-mv/scenes.js`、各player�
 - 短いタップは選択、新規配置は既存のダブルタップ。地面の操作とパレットからの配置操作は変更なし。
 - Undo履歴とIndexedDB自動仮保存に対応。盤面外へのドロップ／pointercancelは元位置へ戻す。
 - 実機確認は未実施。iPhone Safariでの長押し・スクロール干渉・重なり選択・Undo/Redo・復元を次に確認する。
+
+
+## 2026-12-04 BGM OFF制御の実機確認・次回調査
+- 共通管理の修正後、ユーザー実機確認で「MVは無音になった」ことを確認。MV側の修正は有効なので戻さない。
+- ただし「インターミッション以降はBGMが流れる」問題が残る。
+- 初期タイトル画面のBGM OFF設定は現状維持。初期値・初期表示・既存の音量演出を変更しない。
+- 現在の audio-manager.js はBGM音源の play() をガードする。title-preview.html は title/story/intermission/MV音源を registerMany(..., "bgm") に登録している。
+- したがって次は変更せず、インターミッション以降の音源が共通管理対象と同一か、bgmOn と ValdiaAudio.getBgmEnabled() の状態がずれていないか、別Audio要素／別ドキュメント／WebAudio経由の再生がないかを調査する。
+- 調査対象：title-preview.html 全体の <audio、new Audio、.play()、.src、AudioContext、createMediaElementSource、setBgmEnabled、bgmOn、valdiaaudiochange。必要に応じてインターミッション／戦闘シーン側の音声処理も確認。
+- まだ追加のコード変更・コミットなし。調査後に原因と最小修正案を提示し、承認を得てから実装する。
