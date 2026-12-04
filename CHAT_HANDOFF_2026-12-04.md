@@ -34,3 +34,14 @@
 
 ## Next chat startup
 Read only `START_HERE.md`, `DEVELOPMENT_STATUS.md`, and `docs/ASSET_REFERENCE_AUDIT_2026-12-04.md`. Continue at item 1 above. Do not repeat completed tree/Markdown/audio audits or ask the user to repeat known decisions.
+
+
+## 2026-12-04 追加調査：画像資産
+- 最新監査記録に画像形式68ファイル、主要コード参照、重複blob、images.jsの参照状況を追記。
+- `images.js` は5つのBase64定数を保持しindex.htmlから読み込まれるが、定数名のgame.js/style.css参照は確認できない。削除しない。
+- 同一blob画像は `continent_master.png`、`maps/reference_assets/master_map.png`、`maps/territory_layers/master_map.png` の3パス。用途が異なる可能性があるため保留。
+- MV04、国旗・領土レイヤー、キャラクター参考画像、ステージ画像は、実行時参照未確認を未使用判定と混同しない。
+- 原本・素材は変更していない。
+
+## 次の作業
+キャラクター・ステージ・MVのREADME／進捗資料と実画像を照合し、各画像を正本・参考・履歴・未確定に分類する。`images.js` と `game.js` 内Base64の一致・由来も追加調査する。引き続き削除・移動・改名は行わない。
