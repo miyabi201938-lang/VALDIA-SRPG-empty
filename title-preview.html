@@ -543,8 +543,7 @@ function startOpeningMv(){
    }
    bgmOn=window.ValdiaAudio.getBgmEnabled(false);
    if(finished||!bgmOn){audio.pause();return;}
-   // BGM ONのときだけ、進軍開始まで音量0で再生許可を維持する。
-   audio.muted=false;
+   // ミュート状態は共通管理に任せる。ここでは開始前の音量だけを0にする。
    audio.volume=0;
    console.info('[Opening MV] 映像開始時に音量0で再生許可を維持');
   };
