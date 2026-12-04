@@ -108,6 +108,6 @@ READMEは「初期パレットは空」と記載するが、実装は起動時�
 - テスト：tools/hex-map-editor/scripts/test_build_library_index.py。地面RGB 560×440、透過オブジェクト、画素完全一致、原本保持、再実行の冪等性、地面RGBA拒否を確認する。
 - 出力：ground/<id>.png または objects/<id>.png と library-index.json。incomingの原本とmetadataは削除・上書きしない。
 - 最適化はPillowのPNG可逆再エンコードを試し、ファイルが小さくならない場合は元バイト列を使う。出力のmode・寸法・全画素バイト列を原本と比較し、一致しなければ失敗する。
-- 初回のActions実行では、テスト導入前の空入力処理が成功した。回帰テストを組み込んだ後の実行結果は確認待ち。実マスター登録による容量削減量も未測定。
+- 回帰テスト組み込み後のActions run #5はsuccess。2テスト（地面RGB・透過オブジェクトの登録／画素完全一致・原本保持・冪等性、不正な地面RGBAの拒否）が成功。空入力時のindex生成・変更なし終了も成功。実マスター登録による容量削減量は未測定。
 - 既存5件のPNG、旧7.5MB library.json、既存library-index.jsonはこの処理で再圧縮・変更していない。
 - Pages反映・PC／iPhone実機表示・実際の新規画像登録は未確認。
