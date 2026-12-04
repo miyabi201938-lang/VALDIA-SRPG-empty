@@ -39,7 +39,7 @@ function setMusicScene(scene){if(scene===musicScene){tryPlaySceneBgm("scene-refr
 [titleBgm,storyBgm,intermissionBgm,battleBgm,mvBgm].forEach((track)=>{track.addEventListener("error",()=>console.error("[BGM] 音源読み込み失敗",track.src,track.error));track.addEventListener("canplay",()=>console.info("[BGM] 音源準備完了",track.src));});
 // プレビュー戦闘BGM：スマホの自動再生制限を回避し、最初の操作で戦闘曲を再生
 const battlePreviewMode=new URLSearchParams(window.location.search).get("battlePreview")==="1";
-function startBattleBgmFromGesture(){if(!battlePreviewMode||musicPausedByLifecycle)return;musicEnabled=!!arguments[0];musicScene="battle";stopAllBgm();if(musicEnabled){battleBgm.volume=.5;battleBgm.play().then(()=>console.info("[BGM] title click gesture battle start")).catch(err=>console.warn("[BGM] gesture bridge playback failed",err));}else console.info("[BGM] disabled by title preview toggle");}
+function startBattleBgmFromGesture(bgmOn,seOn){if(!battlePreviewMode||musicPausedByLifecycle)return;if(typeof bgmOn==="boolean"){musicEnabled=bgmOn;window.ValdiaAudio.setBgmEnabled(bgmOn,false);}if(typeof seOn==="boolean")window.ValdiaAudio.setSeEnabled(seOn,false);musicScene="battle";stopAllBgm();if(musicEnabled){battleBgm.volume=.5;battleBgm.play().then(()=>console.info("[BGM] title click gesture battle start")).catch(err=>console.warn("[BGM] gesture bridge playback failed",err));}else console.info("[BGM] disabled by title preview toggle");}
 window.startBattleBgmFromTitleGesture=startBattleBgmFromGesture;
 window.startBattleStageFromTitle=function(){if(!battlePreviewMode)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{setTimeout(()=>{if(!battlePreviewMode||cameraBusy)return;startStage().catch(err=>console.error('[Battle] title gesture stage start failed',err));},180);}));};
 document.addEventListener("pointerdown",startBattleBgmFromGesture,{capture:true,once:true});
@@ -55,6 +55,14 @@ function makeMusicButton(){
   if(musicEnabled&&!musicPausedByLifecycle)tryPlaySceneBgm("music-toggle-on");
   update();
  };
+ return b;
+}
+function makeSeButton(){
+ const b=document.createElement("button");b.className="se-toggle";b.type="button";
+ function update(){const enabled=window.ValdiaAudio.getSeEnabled(true);b.textContent=enabled?"♪ SE":"♪ SE×";b.title=enabled?"SE ON":"SE OFF";b.setAttribute("aria-label",b.title);b.style.opacity=enabled?"1":"0.55";}
+ update();
+ b.onclick=()=>{window.ValdiaAudio.setSeEnabled(!window.ValdiaAudio.getSeEnabled(true));update();};
+ window.addEventListener("valdiaaudiochange",event=>{if(event.detail?.kind==="se")update();});
  return b;
 }
 /* アプリがバックグラウンドへ移動したら停止し、戻ったら現在画面の曲を再開 */
@@ -116,6 +124,8 @@ const pendingAttackButton=document.querySelector("#pendingAttack");
 const pendingWaitButton=document.querySelector("#pendingWait");
 
 const systemButton=document.querySelector("#systemButton");
+document.querySelector("#turnControlsRow").appendChild(makeMusicButton());
+document.querySelector("#turnControlsRow").appendChild(makeSeButton());
 
 const style=document.createElement("style");
 
@@ -124,6 +134,7 @@ style.textContent=`
 #game{position:relative;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.02em;}
 
 #turnControlsRow{display:flex;align-items:center;justify-content:space-between;gap:8px;width:94%;max-width:420px;margin:0 auto 2px;}
+#turnControlsRow .music-toggle,#turnControlsRow .se-toggle{flex:0 0 34px;width:34px;height:32px;padding:0;border:1px solid #b99b59;border-radius:6px;background:linear-gradient(180deg,#f3e6c7,#d8c18b);color:#28344a;font-size:14px;font-weight:bold;}
 #turn{margin:0;flex:1;font-size:13px;font-weight:bold;}
 #mapMoveControls{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin:0;width:auto;max-width:none;flex:0 0 auto;}
 #mapMoveControls button{width:38px;height:36px;font-size:24px;line-height:1;padding:0;border:0;border-radius:7px;background:#e9e9ed;color:#1686d9;touch-action:manipulation;-webkit-user-select:none;user-select:none;}
