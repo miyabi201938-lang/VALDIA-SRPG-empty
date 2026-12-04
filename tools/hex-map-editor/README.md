@@ -71,5 +71,7 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 - 旧 `library.json`（画像Base64を含む約7.5MB）は保全用。通常起動では使用しない。
 - 今後の新規マスターも、地面560×440 RGB不透明／オブジェクト透過PNGの検査、可逆PNG最適化、index生成、容量レポートを自動化する方針。
 - 画質・寸法・透明度を変える圧縮や自動縮小は行わない。WebP等は派生形式として検証後に別途判断し、正本PNGは保持する。
-- 自動登録スクリプト／GitHub Actionsは初版実装済み。incomingへPNG＋metadataを追加するとActionsが検査・可逆最適化・index更新を行う。自動テストと実マスター登録検証は継続中。
+- 自動登録スクリプト／GitHub Actionsは初版実装済み。incomingへPNG＋metadataを追加するとActionsが検査・可逆最適化・index更新を行う。自動テスト2件はGitHub Actionsで成功。実マスター登録による容量削減測定とPC／iPhone実機確認は継続中。
 - 詳細：[ヘックスマスター軽量化・登録パイプライン方針](../../docs/HEX_MASTER_LIGHTWEIGHT_PIPELINE.md)
+
+- GitHub Actionsの初回回帰テスト（地面RGB、透過オブジェクト、画素完全一致、原本保持、冪等性、不正な地面RGBAの拒否）は2件とも成功。実際のマスター画像の登録はまだ行っていない。
