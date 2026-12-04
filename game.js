@@ -379,6 +379,8 @@ const units=[
 
 const initialUnitStates=units.map(u=>({...u,resistances:{...u.resistances},skills:[...u.skills]}));
 
+let campaignState=window.ValdiaCampaign?window.ValdiaCampaign.create(units):null;
+
 const cols=12,rows=8,w=56,h=44,dx=42,dy=44;
 
 let selected=null,selectedEnemy=null,currentTurn="ally",turn=1;
@@ -1263,6 +1265,8 @@ Object.assign(unit,{...initial,resistances:{...initial.resistances},skills:[...i
 
 });
 
+if(window.ValdiaCampaign){campaignState=window.ValdiaCampaign.create(units,campaignState);window.ValdiaCampaign.applyToUnits(units,campaignState);}
+
 selected=null;selectedEnemy=null;currentTurn="ally";turn=1;pendingMove=null;moveMode=false;attackMode=false;menuOpen=false;reaction=false;combatAnimating=false;battleEnded=false;enemyQueue=[];enemyQueueIndex=0;enemyAIActive=false;lastTapUnitId=null;battleVisual=null;systemMenuOpen=false;
 
 map.querySelectorAll(".combat-number,.combat-miss").forEach(el=>el.remove());
@@ -1654,7 +1658,7 @@ if(!enemyCaptain||enemyCaptain.hp<=0){
 
 battleEnded=true;combatAnimating=false;battleVisual=null;
 
-showStory("勝利","敵隊長を撃破した。\n戦いは味方の勝利に終わった。","次へ",()=>{stageNumber++;resetBattle();showIntermission();});refresh();return true;
+showStory("勝利","敵隊長を撃破した。\n戦いは味方の勝利に終わった。","次へ",()=>{if(window.ValdiaCampaign)campaignState=window.ValdiaCampaign.snapshot(units,campaignState);stageNumber++;if(campaignState){campaignState.currentStageId="stage-"+stageNumber;}resetBattle();showIntermission();});refresh();return true;
 
 }
 
@@ -1900,7 +1904,9 @@ catch(e){console.error("セーブに失敗しました",e);alert("保存でき�
 
 function makeSaveData(){
 
-return{version:1,savedAt:new Date().toISOString(),turn,currentTurn,stageNumber,units:units.map(u=>({id:u.id,x:u.x,y:u.y,hp:u.hp,maxHp:u.maxHp,moved:u.moved,acted:u.acted,waited:u.waited,defending:Boolean(u.defending)}))};
+if(window.ValdiaCampaign)campaignState=window.ValdiaCampaign.snapshot(units,campaignState);
+
+return{version:2,savedAt:new Date().toISOString(),turn,currentTurn,stageNumber,campaign:campaignState?JSON.parse(JSON.stringify(campaignState)):null,units:units.map(u=>({id:u.id,x:u.x,y:u.y,hp:u.hp,maxHp:u.maxHp,moved:u.moved,acted:u.acted,waited:u.waited,defending:Boolean(u.defending)}))};
 
 }
 
@@ -1925,6 +1931,8 @@ const slots=readSaveSlots(),data=slots[index];if(!data)return;
 if(!confirm(`セーブ枠${index+1}をロードしますか？\n現在の進行状況は置き換わります。`))return;
 
 if(!Array.isArray(data.units)||data.units.length!==units.length){alert("このセーブデータは読み込めません。");return;}
+
+if(window.ValdiaCampaign){const migrated=window.ValdiaCampaign.migrateSave(data,units);campaignState=migrated.campaign;window.ValdiaCampaign.applyToUnits(units,campaignState);}
 
 data.units.forEach(saved=>{
 
