@@ -118,4 +118,4 @@ READMEは「初期パレットは空」と記載するが、実装は起動時�
 - テスト3件に加えて実PNGを検査し、`objects/obj-campfire-a.png` とlibrary-indexへの登録をbotが自動コミット。
 - 公開PNGは180×191 RGBA、10,470 B。最適化候補が小さくならず、原本バイト列をそのまま採用（削減0%）。画素完全一致・透明度保持。
 - indexは6件。既存5件と旧7.5MB JSONは未変更。
-- GitHub Pages deploy workflow run #10 は実行中。Pages反映後にPC／iPhoneのオブジェクトパレット表示、ダブルタップ配置、Undo/Redo、5×5 QAを確認する。
+- 焚き火追加コミット（369a8e4）のGitHub Pages deployはsuccess。公開反映済みと判断できる。PC／iPhoneでのオブジェクトパレット表示、ダブルタップ配置、Undo/Redo、5×5 QAはユーザー端末で未確認。後続の文書更新に伴うPages再デプロイは別途実行中。
