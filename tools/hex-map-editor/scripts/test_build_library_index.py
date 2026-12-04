@@ -82,7 +82,11 @@ class HexMasterPipelineTests(unittest.TestCase):
             "type": "tree",
             "size": "small",
             "kind": "object",
-            "color": "#66765e"
+            "color": "#66765e",
+            "lightSource": True,
+            "glowColor": "#ff9a3c",
+            "glowRadius": 1.4,
+            "glowIntensity": 0.75
         })
 
         original_ground = Image.open(ground_path).tobytes()
@@ -94,6 +98,11 @@ class HexMasterPipelineTests(unittest.TestCase):
         self.assertEqual(len(index["tiles"]), 2)
         self.assertEqual(index["version"], 3)
         self.assertEqual(index["imageStorage"], "external-png")
+        light = next(tile for tile in index["tiles"] if tile["id"] == "obj-tree-test")
+        self.assertTrue(light["lightSource"])
+        self.assertEqual(light["glowColor"], "#ff9a3c")
+        self.assertEqual(light["glowRadius"], 1.4)
+        self.assertEqual(light["glowIntensity"], 0.75)
 
         for relative, original_pixels, mode, size in (
             ("ground/plain-test-master.png", original_ground, "RGB", (560, 440)),
