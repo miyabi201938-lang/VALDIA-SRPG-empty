@@ -88,7 +88,7 @@ Git treeのblob SHAが同一であるため、次のルート直下／music配�
 - `title-preview.html`：`assets/title-screen/` 内の背景・ロゴ・NEW/LOAD/OPTIONS画像5点を参照。
 - MV共通定義 `opening-mv/scenes.js`：MV01のGIF2点、MV02の顔画像とフレーム4点、MV03のフレーム4点を登録。MV03専用player／previewも同じ4フレームを読み込む。
 - MV04の画像4点はGit treeに存在するが、今回確認した共通シーン定義・本編再生コードからの参照は確認できず。README等での手動利用可能性は残るため「未使用」と断定しない。
-- Hex Map EditorはユーザーがPNGを登録し、公開 `maps/terrain/masters/library.json` を取得して表示する方式。固定の画像ファイルを直接参照するのではなく、JSON内のdataUrlを利用する。
+- Hex Map Editorは軽量な `maps/terrain/masters/library-index.json` を起動時に取得し、個別PNGを必要時に参照する方式へ2026-12-04に変更済み。旧 `library.json`（画像Base64入り約7.5MB）は保全用に残し、通常起動では取得しない。新規マスターは `incoming/` とGitHub Actionsの登録パイプラインで公開用PNG・indexを生成する。
 - 国旗PNG、領土レイヤーPNG、マスター地図は今回確認したゲーム本編の画像参照コードには現れない。資料・プレビュー用途と実行時用途を分けて管理する。
 
 ### 完全一致画像
