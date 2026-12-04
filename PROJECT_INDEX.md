@@ -154,3 +154,10 @@
 - [画像重複監査ツール](https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/asset-duplicate-audit/) — 端末内で選択した画像とGitHub登録済み共通画像をSHA-256で照合する読み取り専用ツール。
 - `tools/asset-duplicate-audit/README.md` — 照合範囲、判定ルール、安全性、制限。
 - 照合対象：`maps/terrain/masters/library-index.json` と `assets/character-library/hash-audit.json`。リポジトリ全画像の網羅照合ではない。
+
+
+## キャラクター画像の登録準備・重複監査
+- `tools/asset-duplicate-audit/` — SHA-256重複監査、未登録画像の登録ZIP作成。
+- `tools/asset-duplicate-audit/scripts/register_character_assets.py` — 登録manifestと画像本体の実測SHA-256／サイズ／ID／保存先を検証し、キャラクター画像監査へ追記。
+- `.github/workflows/character-asset-registration.yml` — キャラクター画像とmanifestのpush後に検証・監査登録。
+- ZIP作成だけではGitHubへアップロードされない。解凍した画像とmanifestを同一コミットでmainへ追加する。
