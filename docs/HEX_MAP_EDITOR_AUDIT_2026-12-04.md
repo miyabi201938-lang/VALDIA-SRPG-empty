@@ -111,3 +111,11 @@ READMEは「初期パレットは空」と記載するが、実装は起動時�
 - 回帰テスト組み込み後のActions run #5はsuccess。3テスト（地面RGB・透過オブジェクトの登録／画素完全一致・原本保持・冪等性、不正な地面RGBAの拒否、バッチ途中失敗時に部分出力を残さないこと）が成功。空入力時のindex生成・変更なし終了も成功。実マスター登録による容量削減量は未測定。
 - 既存5件のPNG、旧7.5MB library.json、既存library-index.jsonはこの処理で再圧縮・変更していない。
 - Pages反映・PC／iPhone実機表示・実際の新規画像登録は未確認。
+
+
+## 9. 2026-12-04 焚き火マスターの初回実登録テスト
+- `incoming/objects/campfire-a.png` と同名JSONを追加。Actions run #10（47288338765）がsuccess。
+- テスト3件に加えて実PNGを検査し、`objects/obj-campfire-a.png` とlibrary-indexへの登録をbotが自動コミット。
+- 公開PNGは180×191 RGBA、10,470 B。最適化候補が小さくならず、原本バイト列をそのまま採用（削減0%）。画素完全一致・透明度保持。
+- indexは6件。既存5件と旧7.5MB JSONは未変更。
+- GitHub Pages deploy workflow run #10 は実行中。Pages反映後にPC／iPhoneのオブジェクトパレット表示、ダブルタップ配置、Undo/Redo、5×5 QAを確認する。
