@@ -65,7 +65,9 @@
 - **ステージ一覧：** `stages/README.md`
 - GitHub MAP直リンク：https://github.com/miyabi201938-lang/VALDIA-SRPG-empty/blob/main/stages/stage-01-night-forest-ambush/map.md
 
-## リポジトリ全体の資料入口（main・2026-11-29棚卸し）
+## 旧棚卸し由来の補助索引（main・2026-11-29時点）
+
+以下は資料の所在を探すための旧一覧を保全したもの。**セッション開始手順ではなく、毎回読む必要もない。** 上部の「開発管理の入口」と `START_HERE.md`／`DEVELOPMENT_STATUS.md` を優先する。`progress.md`、`settings.md`、`map.md` などの短縮表記は、箇条書きで示した親フォルダ内のファイルを指す。
 - `DEVELOPMENT_PROGRESS.md`：開発全体の進捗・作業開始ルール
 - `PROJECT_INDEX.md`：資料入口／索引
 - `world.md`：世界設定本文
