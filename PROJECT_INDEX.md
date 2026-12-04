@@ -38,7 +38,7 @@
 - [WORKSPACE_RULES.md](WORKSPACE_RULES.md) — 現行の作業先・ブランチ・リポジトリ保全ルール、作業開始／保存後の必須確認手順、BGM制御・画面遷移・画像確認などの共通ルール。旧リポジトリ指定は履歴として区別し、冒頭および「2026-12-02 新リポジトリ移行後の作業ルール」を現行基準とする。
 
 ## 開発進捗・引き継ぎ
-- [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) — 開発全体の最新状況と次回作業開始手順。次回はまずこのファイルを確認する。
+- [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) — 開発全体の詳細履歴。通常の開始時には全文を読まず、必要な作業履歴の範囲だけ参照する。現在の状況は [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) を確認する。
 
 - [MIRA_FIELD_UNIT_GUIDELINES.md](MIRA_FIELD_UNIT_GUIDELINES.md) — ミラのフィールド状態、移動、選択、レベルアップ演出の新規確定指針。
 
@@ -87,7 +87,7 @@
 - ゲーム本体：`index.html`／`game.js`／`images.js`／`style.css`
 - ルート／フォルダ内の画像・音声：各地図、国旗、キャラクター参考画像、BGM等（バイナリ。文字資料として全文読めないものは画像・音声として別途目視／再生確認が必要）
 
-**検索時の約束：** 「ステージMAP」「第1章MAP」と言われたら、まず上記の直接パス `stages/stage-01-night-forest-ambush/map.md` を開く。名前の推測検索から始めない。作業前にこの索引と進捗を読み、関係する原本を開く。
+**検索時の約束：** 「ステージMAP」「第1章MAP」と言われたら、まず上記の直接パス `stages/stage-01-night-forest-ambush/map.md` を開く。名前の推測検索から始めない。セッション開始時は `START_HERE.md` → `DEVELOPMENT_STATUS.md` の順に確認し、この索引は対象分野の資料を探すときに使う。`DEVELOPMENT_PROGRESS.md` は必要な範囲だけ参照する。
 
 
 ## オープニングMV・世界情勢導入
