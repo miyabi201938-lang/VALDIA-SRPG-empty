@@ -58,3 +58,12 @@
 - 保存JSONの正式スキーマとゲーム本体への受け渡し方法
 
 未確定の数値やスキルをエディタ側で勝手に確定しない。まず設定編集・比較に使えるMVPを作り、ゲーム本体への接続は別途検証する。
+
+
+## 2026-12-04 MVP実装
+- `tools/character-build-editor/index.html` に独立ブラウザ版MVPを追加。
+- 初期5人の切り替え、プロフィール・能力値編集、クラス／兵科の登録・編集・削除、クラス割り当て、クラス切替、スキル・装備の登録・編集・削除と割り当てを実装。
+- localStorage自動保存、JSON書き出し・読み込みを実装。
+- 未確定の能力値・成長率・条件・スキル効果・装備補正は空欄で開始。
+- 公開URL： https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/character-build-editor/
+- iPhone Safari／PC実機QAと、ゲーム本体へのデータ接続は未実施。
