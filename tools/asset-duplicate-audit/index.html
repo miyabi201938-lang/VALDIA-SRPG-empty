@@ -134,9 +134,10 @@ $("package").addEventListener("click",async()=>{
   if(!candidates.length)throw new Error("未登録画像がないため、登録パッケージは不要だよ。");
   const entries=[];
   for(const item of candidates){
-   const file=selected.find(f=>f.name===item.name&&f.size===item.bytes);
+   const file=selected[reportData.results.indexOf(item)];
    if(!file)throw new Error("元画像を再取得できません："+item.name);
    if(library.some(x=>x.path.toLowerCase()===(dir+item.name).toLowerCase()))throw new Error("保存先に同名ファイルがあります："+dir+item.name);
+   if(library.some(x=>x.name.toLowerCase()===item.name.toLowerCase()&&x.sha256!==item.sha256))throw new Error("GitHubに同名・内容違いの画像があります："+item.name+"。別名にしてから登録してね。");
    const base=safePart(item.name.replace(/\.[^.]+$/,"")).toLowerCase();
    const id="import-"+base+"-"+item.sha256.slice(0,8),path=dir+item.name;
    const meta={id,path,sha256:item.sha256,bytes:item.bytes,algorithm:"SHA-256",createdAt:new Date().toISOString()};
