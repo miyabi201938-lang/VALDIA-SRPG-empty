@@ -117,14 +117,42 @@
 - `field-map-masters/forest/progress.md` は `field-map-masters/forest/` 内のファイル。`progress.md` というルート直下ファイルを意味しない。同様に `settings.md`／`map.md` は対象ステージフォルダ内のファイルを指す。
 - 台帳は入口候補の一覧であり、分野内の全素材・全進捗ファイルの完全な棚卸しは未完了。
 
-## 8. 棚卸しで見つかった要注意事項（未解決）
+## 8. 分野別ディレクトリ棚卸しメモ（2026-12-04・main）
+
+### 地図・領土レイヤー
+- `maps/README.md` は世界地図・国旗・領土レイヤーの案内。ミルディア領土レイヤーが未制作であることを明記しており、ファイル不在は現時点で欠落扱いしない。
+- `maps/reference_assets/` はマスター地図と国旗を保管。`maps/territory_layers/` は各国PNGレイヤーとプレビューを保管。
+- `maps/reference_assets/flags/README.md` と `maps/territory_layers/README.md` は、存在未確認の `.github/workflows/composite-territory-map.yml` とArtifactを現行機能のように書いた旧記述を含む。territory_layers側READMEには2026-12-04の未確認注記があるが、flags側READMEにも同様の注記が必要。素材は変更しない。
+- `maps/map_effect_assets/README.md` は `cities/` 等のカテゴリ構成を案内するが、現行treeではREADMEのみでカテゴリ内ファイルは確認できない。将来の保管構想として扱い、実装済み素材庫と誤認しない。
+
+### フィールド地形・ステージ
+- `field-map-masters/forest/README.md` と `progress.md` は560×440px・RGBA・ヘックス外完全透過を指定。`maps/terrain/HEX_DRAWING_WORKFLOW.md` のRGB・全画素不透明方式と衝突する。旧testブランチ由来の履歴記述も残るため、正本を決めるまでは制作を再開せず、仕様差として保留する。
+- 森林進捗には旧リポジトリ `mira-srpg-test/test` を作業先とする記述が複数残る。これは現行 `VALDIA-SRPG-empty/main` の作業指示として使わない。履歴として保全する。
+- `stages/README.md` は第1章を初期構想・未確定と説明。`map.md` と `settings.md` に複数の案・更新履歴があり、22×16、敵配置、地形効果等は未確定。SVG・JSON・QA資料も存在するが、正式マップ・実装データとして確定扱いしない。
+
+### キャラクター
+- `characters/README.md` は正式設定の参照元を `character-settings.txt` とし、戦闘用とフィールド用を別管理。
+- ミラの各READMEはデザイン・素材の扱いを説明する。`characters/mira/battle/README.md` は参照用PNG原画像がチャット添付のみで、GitHub本体アップロード未完了と明記。READMEの記述だけで画像本体が存在すると判断しない。
+- `personality_reference/` は人物表現の参考画像・制作ルールで、戦闘・フィールド用マスターそのものとは区別する。
+
+### オープニングMV
+- `opening-mv/README.md` は9シーンの構成と共通再生系を説明。現行treeにはシーン01〜09の各フォルダが存在するが、画像や進捗ファイルの充実度はシーンごとに異なる。
+- シーン01・02・03・04はREADMEやフレーム素材が存在。シーン05〜09は現行treeではREADMEのみで、完成画像素材は確認できない。シーン05は構図再検討・制作未着手とREADMEに記録。
+- MV03のREADMEには試写演出の調整履歴がある一方、`SCENE_PROGRESS.md` 冒頭には正式Frame1〜4とGIFが未作成と記載。画像ファイル4点・player.js・preview.htmlの存在と、正式採用・本編実機確認を分けて扱う。
+- MV04はREADMEと4枚の画像が存在するが、専用player.js／preview.html／SCENE_PROGRESS.mdは現行treeで確認できない。画像の存在だけで演出・再生完成とは判断しない。
+
+### 音楽・効果音
+- `music/README.md` は `music/` 内の音源を案内し、ルート直下にも同名の `Iron & Dust - Instrumental Take 2.mp3` があると記載。両方保持し、ゲーム・MV側の参照を調べるまで重複整理しない。
+- `se/` はREADMEと `pencil-writing.mp3` を確認。READMEは保存場所の案内に留まり、再生箇所や採用状態を確定するものではない。
+
+## 9. 棚卸しで見つかった要注意事項（未解決）
 - ヘックス画像方式：`maps/terrain/HEX_DRAWING_WORKFLOW.md` はRGB・全画素不透明を現行方式として強く指定。一方、`field-map-masters/hex-master.md`、`maps/terrain/HEX_TERRAIN_MASTER.md` 等にRGBA透過の旧記述が残る。Phase 0監査も文書不一致を記録している。管理整備中に正本・旧記録の区分を明確化し、勝手に仕様を変更しない。
 - エディタ保存：READMEではGitHubの公開マスター一覧を起動時に読み込み、各ブラウザのIndexedDBへ反映すると説明。一方、エディタからGitHubへ直接アップロードする機能は未実装。したがってPCとスマホで同じ公開マスターを読み込めることと、両端末の編集内容が自動同期することは別であり、後者は未実装／未確認として扱う。
 - MV3：`opening-mv/03_archer_volley/SCENE_PROGRESS.md` にはFrame 1〜4とアニメGIFが未作成と記載される一方、プレビュー演出の調整履歴もある。進捗文章と実ファイルの存在を別々に照合する。
 - 音楽：`music/README.md` はルート直下にも同名音源があると記載。参照箇所を調査するまで重複ファイルを削除・移動しない。
 - 第1章ステージ：`stages/stage-01-night-forest-ambush/` に設定・マップ・地形分類・配置・QA草案が複数存在。正式確定済みと草案を分けて読む。
 
-## 9. 棚卸しの完了基準
+## 10. 棚卸しの完了基準
 - すべての開発分野について、正本・補助資料・履歴・素材の所在が明確。
 - 存在しないリンクや古い参照先が、現行の作業開始案内に残っていない。
 - 仕様の矛盾は削除で隠さず、正本・旧記録・未解決の区分を明記。
