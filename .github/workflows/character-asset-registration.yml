@@ -7,6 +7,7 @@ on:
       - "characters/**"
       - "assets/character-library/incoming/**"
       - "tools/asset-duplicate-audit/scripts/register_character_assets.py"
+      - "tools/asset-duplicate-audit/scripts/register_changed_character_images.py"
 
 permissions:
   contents: write
