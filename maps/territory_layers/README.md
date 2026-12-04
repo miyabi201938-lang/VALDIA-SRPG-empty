@@ -13,9 +13,9 @@
 
 各PNGはマスター地図と同じサイズ・位置で保存する。
 
-## 完成PNGの自動合成・取得方法（2026-11-30確認済み）
+## 合成手順の記録（2026-11-30の過去記録・現行未確認）
 
-**成功した手順：GitHub Actionsで元PNGを合成し、ZIP成果物として取得する。** 画像をこちらへ個別アップロードする必要はない。
+**注意：以下は過去に成功したと記録された手順であり、現在の `main` で再実行できることは確認できていない。** 2026-12-04にmainのGit treeとworkflow履歴を調べたが、`.github/workflows/composite-territory-map.yml` は存在せず、そのファイルのコミット履歴も確認できなかった。現行mainで確認できるworkflowはPages公開用の `.github/workflows/deploy.yml` のみ。過去のRun ID・Artifact IDも現行Actions履歴から再確認できていない。したがって、以下を現行の実行手順として案内しない。
 
 ### 合成の順番
 1. `master_map.png`（マスター）
@@ -26,8 +26,8 @@
 6. `nordland_blue.png`
 7. `borders.png`（最前面）
 
-### 自動実行と手動実行
-- ワークフロー：`.github/workflows/composite-territory-map.yml`
+### 過去に記録された自動実行と手動実行
+- 過去の記録上のワークフロー：`.github/workflows/composite-territory-map.yml`（現行mainには未存在）
 - `workflow_dispatch` で手動実行できる。
 - 領土レイヤーPNGまたはワークフロー設定の変更時にも自動実行する。
 - 合成結果は `territory-map-composite` というActions artifact（ZIP）として出力する。保存期限は1日。
@@ -40,14 +40,13 @@
 - 取得した完成PNG：`territory_map_composite.png`
 - サイズ：4096級の画像
 
-### 次回の作業手順
-1. GitHub Actionsの `Composite Territory Map` を実行（またはレイヤー変更で自動起動）。
-2. `territory-map-composite` artifactを取得し、ZIPを展開。
-3. PNGを表示して確認し、必要ならゲーム用素材として利用。
-4. 成果物が期限切れになる前に取得する（1日）。
+### 今後の扱い
+- 既存のPNG原本とこの過去記録は保全する。
+- 合成が必要になった場合は、先に現行mainの実装と過去のworkflow実体を確認する。
+- 現行の再現可能な合成方法が確定するまで、Actions合成機能が利用可能とは案内しない。
 
 
-## 国旗を重ねたテスト合成（2026-11-30）
+## 国旗を重ねたテスト合成（2026-11-30の過去記録・現行未確認）
 - ワークフローは `maps/reference_assets/flags/` 内の国旗PNG5枚を使って、領土合成地図へ配置するテスト出力も生成する。
 - Artifact名：`territory-map-with-flags`（1日間）。
 - 2ファイルを出力：`territory_map_composite.png`（原版）と `territory_map_with_flags.png`（国旗配置版）。
