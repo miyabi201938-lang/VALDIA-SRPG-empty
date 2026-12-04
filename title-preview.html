@@ -260,27 +260,36 @@ document.getElementById('conditionBattleStart').onclick=async()=>{chime();stopAl
 function startMenuTransition(btn,callback){
   if(menuTransitionBusy)return;
   menuTransitionBusy=true;
+  const buttons=()=>document.querySelectorAll('.menuBtn');
   try{
-   document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected');b.disabled=true});
+   buttons().forEach(b=>{b.classList.remove('selected');b.disabled=true});
    flashMenuButton(btn);
+   // 長い入れ子タイマーを廃止。短い演出後に必ず画面遷移コールバックを実行する。
    setTimeout(()=>{
     try{chime();}catch(err){console.warn('[Title] 決定SEをスキップ',err);}
+    const stage=document.getElementById('stage');
+    const overlay=document.getElementById('overlay');
+    if(stage)stage.classList.add('titleFade');
+    // iOS Safariでタイトル画面のスタックに隠れないよう、オーバーレイを前面へ。
+    if(overlay){overlay.style.zIndex='10';}
     setTimeout(()=>{
-     const stage=document.getElementById('stage');
-     if(stage)stage.classList.add('titleFade');
-     setTimeout(()=>{
-      try{callback();}catch(err){
-       console.error('[Title] メニュー遷移に失敗',err);
-       menuTransitionBusy=false;
-       document.querySelectorAll('.menuBtn').forEach(b=>b.disabled=false);
-      }
-     },1200);
-    },650);
+     try{
+      if(typeof callback!=='function')throw new Error('画面遷移コールバックがありません');
+      callback();
+     }catch(err){
+      console.error('[Title] メニュー遷移に失敗',err);
+      menuTransitionBusy=false;
+      if(stage)stage.classList.remove('titleFade');
+      buttons().forEach(b=>b.disabled=false);
+      const toast=document.getElementById('toast');
+      if(toast)toast.textContent='画面遷移に失敗しました。もう一度お試しください。';
+     }
+    },220);
    },320);
   }catch(err){
    console.error('[Title] メニュー開始に失敗',err);
    menuTransitionBusy=false;
-   document.querySelectorAll('.menuBtn').forEach(b=>b.disabled=false);
+   buttons().forEach(b=>b.disabled=false);
   }
  }
 // 鉛筆SE：音源全体を使い、終端まで再生したら全体を自然にループ。
