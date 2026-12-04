@@ -86,3 +86,13 @@ MV01〜03について `title-preview.html`、`opening-mv/scenes.js`、各player�
 
 ## 次の作業
 棚卸し全体を一覧化し、確認済み／未確認／文書と実体の矛盾／ユーザー判断待ちに分類する。全体棚卸しが完了するまでHex Map Editorやゲーム本編の修正には戻らない。
+
+
+## 2026-12-04 棚卸し総まとめ・次回再開
+- 総まとめ：docs/ASSET_INVENTORY_2026-12-04_SUMMARY.md。詳細監査：docs/ASSET_REFERENCE_AUDIT_2026-12-04.md。
+- main tree 242 entries（blob 187、tree 55）。84 Markdownレビュー、41相対リンクはtree上で解決。
+- 主要分野の所在・主要コード参照・既知の文書差分を総括済み。ただし全画像／音源の目視・再生、全実行時参照、PC／iPhone実機QA、素材採用判定は未完了。
+- 確定事項：地形PNGは560×440 RGB不透明、clip-pathと輪郭線は別。エディタIndexedDBは端末内保存、端末間はJSON export/import。第1章22×16草案は河川・橋・地形分類QA不合格。
+- 保留：ミラ画像原画と実装の対応、MV01〜03再生差分、MV04以降の実装、music側重複、国旗READMEのmirdia_flag記載漏れ、領土画像の寸法／透過／位置合わせ、archive/backups由来。
+- 原本・素材・コードの削除／移動／改名／上書きなし。mira-srpg-public変更なし。
+- 次はHex Map EditorのMVP現状を必要範囲だけ確認し、PC／iPhone Safari実機QAを進める。いきなり機能追加せず、まず現行実装とREADMEの差分を確認する。
