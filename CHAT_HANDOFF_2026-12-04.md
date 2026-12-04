@@ -96,3 +96,13 @@ MV01〜03について `title-preview.html`、`opening-mv/scenes.js`、各player�
 - 保留：ミラ画像原画と実装の対応、MV01〜03再生差分、MV04以降の実装、music側重複、国旗READMEのmirdia_flag記載漏れ、領土画像の寸法／透過／位置合わせ、archive/backups由来。
 - 原本・素材・コードの削除／移動／改名／上書きなし。mira-srpg-public変更なし。
 - 次はHex Map EditorのMVP現状を必要範囲だけ確認し、PC／iPhone Safari実機QAを進める。いきなり機能追加せず、まず現行実装とREADMEの差分を確認する。
+
+
+## 2026-12-04 Hex Map Editor再開ポイント
+- 現行コード静的監査：`docs/HEX_MAP_EDITOR_AUDIT_2026-12-04.md`。
+- 現行index.htmlは地面・オブジェクト別管理、透過PNG、カテゴリ／ソート、ダブルタップ配置、複数オブジェクト、個別scale／flipX、独立レイヤー、盤面外周クリップ、夜間フィルター、Undo/Redo、マップJSON／マスターJSON、PNG出力、IndexedDB、GitHub library取得まで実装。
+- README機能一覧はコードより古い。オブジェクト・夜間・ズーム等の追記が必要だが、まだREADMEを編集していない。
+- 注意点：地面PNGの検査は寸法＋alpha=255であり、PNG元データがRGB color typeかは未検証。JSON import schema検証は限定的。
+- 次はPC／iPhone実機QA。順序はGitHubマスター読み込み→地面配置→輪郭線→オブジェクト配置／編集→Undo/Redo→マップJSON往復→マスターJSON移行→PNG出力→Safari再起動後の保持。
+- 既にiPhoneで盤面固定・外周クリップを確認した履歴あり。今回のQAでは必要なら再確認する。
+- コード・README・素材は今回未変更。問題が再現した項目だけ修正する。
