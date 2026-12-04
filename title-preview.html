@@ -168,6 +168,11 @@ window.addEventListener("valdiaaudiochange",event=>{
   seToggle.classList.toggle('is-on',seOn);seToggle.classList.toggle('is-off',!seOn);
  }
 });
+ // 起動時にも保存済み設定を表示へ反映する（HTMLの初期表示と状態の食い違いを防ぐ）。
+ bgmToggle.textContent=bgmOn?'♫ BGM：ON':'♫ BGM：OFF';
+ bgmToggle.classList.toggle('is-on',bgmOn);bgmToggle.classList.toggle('is-off',!bgmOn);
+ seToggle.textContent=seOn?'♪ SE：ON':'♪ SE：OFF';
+ seToggle.classList.toggle('is-on',seOn);seToggle.classList.toggle('is-off',!seOn);
 function getPreviewBgmId(track){return track===titleBgm?"title":track===storyBgm?"story":track===intermissionBgm?"intermission":track===document.getElementById("openingMvAudio")?"opening-mv":null;}
 function stopAllPreviewBgm(){["title","story","intermission"].forEach(id=>window.ValdiaAudio.stopBgm(id));}
 function playPreviewTrack(track){stopAllPreviewBgm();activeBgmTrack=track;const id=getPreviewBgmId(track);if(bgmOn&&id)window.ValdiaAudio.playBgm(id,{volume:.62}).catch(err=>console.warn('[Preview BGM] 再生失敗',err));}
@@ -300,7 +305,7 @@ function primeIntroAudioFromGesture(){
   prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 事前準備失敗',err));
  }catch(e){console.warn('[Pencil SE] 事前準備失敗',e);}
  const mvAudio=document.getElementById('openingMvAudio');
- if(bgmOn&&mvAudio){
+ if(window.ValdiaAudio.getBgmEnabled(false)&&mvAudio){
   mvAudio.pause();try{mvAudio.currentTime=0;}catch(e){}
   mvAudio.muted=true;mvAudio.volume=0;
   mvAudio.play().catch(err=>console.warn('[Opening MV] 事前準備失敗',err));
@@ -542,7 +547,7 @@ function startOpeningMv(){
   const prepareMvAudioAtVisualStart=async()=>{
    // 最新の共通設定を確認。OFFならMV音源を停止し、準備処理でも解除しない。
    bgmOn=window.ValdiaAudio.getBgmEnabled(false);
-   if(!bgmOn){audio.pause();return;}
+   if(!window.ValdiaAudio.getBgmEnabled(false)){audio.pause();return;}
    if(openingMvAudioPrimePromise){
     try{await openingMvAudioPrimePromise;}catch(err){console.warn('[Opening MV] 事前再生の許可取得に失敗:',err);}
    }
