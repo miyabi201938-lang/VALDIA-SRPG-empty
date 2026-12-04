@@ -148,3 +148,9 @@
 
 ## game.js 地形効果接続前監査
 - `docs/GAME_JS_TERRAIN_INTEGRATION_AUDIT_2026-12-04.md` — 現行game.jsの盤面・移動探索・敵AI・攻撃／戦闘式・ZOC・セーブ構造と地形効果仕様の差分、実装順、未決事項。
+
+
+## 端末画像・GitHub共通画像庫の重複監査
+- [画像重複監査ツール](https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/asset-duplicate-audit/) — 端末内で選択した画像とGitHub登録済み共通画像をSHA-256で照合する読み取り専用ツール。
+- `tools/asset-duplicate-audit/README.md` — 照合範囲、判定ルール、安全性、制限。
+- 照合対象：`maps/terrain/masters/library-index.json` と `assets/character-library/hash-audit.json`。リポジトリ全画像の網羅照合ではない。
