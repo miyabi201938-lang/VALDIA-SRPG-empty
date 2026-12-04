@@ -122,3 +122,12 @@ MV01〜03について `title-preview.html`、`opening-mv/scenes.js`、各player�
 - 次の実装対象：地面配置をオブジェクトと同じ420ms以内の同一セルダブルタップ方式に変更（10px超移動でキャンセル、ドラッグ塗りなし）、IndexedDBに別ストアの作業中マップ自動仮保存を追加し、起動時復元。
 - 新規マップ時は仮保存の破棄／保持を確認。保存対象は盤面内容・サイズ・夜間表示。PC/iPhone間同期ではない。
 - 変更対象は `tools/hex-map-editor/index.html` と関連ドキュメントのみ。マスター素材・ゲーム本体・公開用リポジトリは変更しない。
+
+
+## 2026-12-04 Hex Map Editor保存機能実装
+- 保存先 `maps/battlefields/` を確定し、READMEを作成。
+- `tools/hex-map-editor/index.html` 更新：地面／オブジェクト共通のダブルタップ配置（420ms・移動10px超でキャンセル）、通常ドラッグ塗り廃止。
+- IndexedDB version 2で既存tilesストアを維持しつつdraftsストアを追加。作業中マップの自動仮保存、起動時復元、pagehide時の保存試行、新規マップ切替確認を実装。
+- 名前付きJSONダウンロードを実装。本保存先への登録はユーザーがGitHub上で行う（トークン埋め込みなし）。
+- 実装記録：docs/HEX_MAP_EDITOR_SAVE_DESIGN_2026-12-04.md。
+- 未実施：GitHub Pages反映確認、PC／iPhone実機QA、Safari再起動後の仮保存復元テスト、JSONの実際のbattlefields登録テスト。未確認を完了扱いしない。
