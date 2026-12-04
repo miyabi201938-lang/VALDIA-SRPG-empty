@@ -676,10 +676,11 @@ document.getElementById('new').addEventListener('click',e=>{
   primeIntroAudioFromGesture();
   const stage=document.getElementById('stage');
   const overlay=document.getElementById('overlay');
-  if(stage)stage.classList.add('titleFade');
+  if(stage)stage.classList.remove('titleFade');
   if(overlay)overlay.style.zIndex='10';
+  showTitleDiagnostic('序文関数を呼び出す直前');
   openPrologueLine();
-  showTitleDiagnostic('序文を直接起動');
+  showTitleDiagnostic('序文関数から正常に戻った');
  }catch(err){
   showTitleDiagnostic('序文起動エラー：'+(err&&err.message?err.message:String(err)));
   console.error('[Title diagnostic]',err);
