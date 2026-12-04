@@ -92,3 +92,35 @@
 - 焚き火：`lightSource=true`、`glowColor=#ff9a3c`、`glowRadius=1.35`、`glowIntensity=0.72`。
 
 - 既存IDのマスターにもmetadata属性だけを追加できるようにし、PNGの再生成・画素変更なしで光源設定を反映可能にした。既存マスターへの属性追加テストを含む4テスト成功。
+
+
+## 2026-12-05 標準登録手順（アシスタント直接登録方式）
+
+### 採用方針
+- 新規マスターは、ユーザーにZIP展開やGitHub画面での手動配置を依頼せず、作業を担当するアシスタントがGitHub API経由でincomingへ直接登録する。
+- 登録先は地面が `maps/terrain/masters/incoming/ground/`、オブジェクトが `maps/terrain/masters/incoming/objects/`。
+- PNGと同名JSONを同じコミットに含める。既存ファイル・既存IDは上書きしない。
+- GitHub Actionsが検査・画素を変えない可逆最適化・正式PNG生成・`library-index.json` 更新を行う。
+- Actions成功とbotコミットを確認してから、Pages上のエディタで読み込みを確認する。
+
+### アシスタントの作業手順
+1. 既存の `library-index.json` とincomingフォルダを確認し、ID・ファイル名の重複がないことを確認する。
+2. 元画像を検査する。オブジェクトはPNG/RGBまたはRGBAで、透明度を保持する。地面は560×440px・RGB・全画素不透明。
+3. 必須metadata（`id`、`name`、`type`、`size`、`kind`、`color`）を作成する。オブジェクトは `kind: "object"`。
+4. GitHub APIでPNGのバイナリblobとJSON blobを作り、同一コミットでincomingの所定フォルダへ追加する。既存ファイルを更新・削除しない。
+5. push後に `Hex Master Library Pipeline` のActions runを確認する。失敗時は正式ライブラリに追加されたと扱わず、ログを調べる。
+6. 成功時はbotコミット、正式PNG、indexの追加内容を確認する。
+7. GitHub Pages反映後、エディタを再読み込みし、パレット表示・盤面配置を確認する。実機確認前に表示完了とは報告しない。
+8. 5×5接続QAが必要な地面・地形素材は別途実施する。オブジェクトも輪郭・接地点・重なりを確認する。
+
+### ユーザーに依頼しないこと
+- ZIPのダウンロード・展開・incomingへの手動コピー。
+- iPhoneの「ファイル」アプリからの手動アップロード。
+- エディタ内の「木・オブジェクト登録」ボタンをGitHub登録機能として案内すること。これは現状ブラウザ内IndexedDBへのローカル登録であり、GitHubへの直接アップロードではない。
+
+### 役割の区別
+- GitHub incoming：正式登録パイプラインへの受付場所。
+- GitHub `ground/`・`objects/`：正式な共通マスター画像。
+- `library-index.json`：エディタが起動時に読む軽量一覧。
+- エディタIndexedDB：端末内キャッシュ／ローカル登録。GitHubの正本ではない。
+- PCとiPhoneは同じGitHub Pages上のエディタと共通index・PNGを利用する。
