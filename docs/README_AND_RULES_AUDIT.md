@@ -55,3 +55,23 @@
 ## 6. 追加で見つかった要確認事項
 - `maps/territory_layers/README.md` が案内する `.github/workflows/composite-territory-map.yml` は、2026-12-04のmainブランチGit treeに存在しない。READMEと実装の不一致として調査する。
 - `continent_master.png`、`maps/reference_assets/master_map.png`、`maps/territory_layers/master_map.png` は同じblob SHA。複製の用途・参照先を確認するまで削除しない。
+
+
+## 7. 追加検証（2026-12-04・main）
+
+### 地図合成workflowの実在性
+- mainのGit treeに存在するworkflowは .github/workflows/deploy.yml のみ。
+- baseline/test のGit treeにも .github/workflows/ は存在しない。
+- GitHubのファイル履歴検索でも .github/workflows/composite-territory-map.yml のコミットは確認できなかった。
+- READMEに記録されたRun ID 46327811205 とArtifact ID 15336392832 は、現行Actions履歴・Artifacts一覧から再確認できなかった。
+- 現在のActions履歴にはPages公開用workflowの実行が多数あり、直近の管理文書更新コミットもPages公開workflowで成功している。これは地図合成workflowの存在を意味しない。
+- 結論：地図合成workflowは「現行mainで利用可能」と扱わず、READMEを過去の未検証記録へ変更した。画像レイヤー原本は変更していない。
+
+### README (1)/(2)の所在判断
+- README (1)：「大陸地図のマスター画像を保存するフォルダ」「原本を直接加工せず複製して使用」。maps/reference_assets/ の用途に最も近いが、READMEメモ自体はルートに残す。
+- README (2)：「アルセリア大陸地図の編集用レイヤー」「地形マスターを変更せず各レイヤーを独立管理」。maps/territory_layers/ と関連する可能性はあるが、同フォルダは国別領土レイヤーであり「アルセリア大陸地図」と同一用途とは断定できない。移動・削除・統合は保留。
+- continent_master.png、maps/reference_assets/master_map.png、maps/territory_layers/master_map.png は同じblob SHA b3500a9b366fb77722dd212baf39eb54d59f8144（4,128,995 bytes）。複製の用途を参照コードと画像の目視で確認するまで保持する。
+
+### リンク検査の範囲
+- ルートの開始案内、管理手順、台帳、索引、地図READMEを優先して確認中。
+- 全84件のMarkdownを対象とする機械的な相対リンク検査は未完了。未検査のリンクを「正常」とは扱わない。
