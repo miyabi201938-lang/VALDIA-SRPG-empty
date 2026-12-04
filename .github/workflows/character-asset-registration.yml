@@ -1,0 +1,42 @@
+name: Character Asset Registration Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "characters/**"
+      - "assets/character-library/incoming/**"
+      - "tools/asset-duplicate-audit/scripts/register_character_assets.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: character-asset-audit-main
+  cancel-in-progress: false
+
+jobs:
+  verify-and-register:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify image hashes and update audit index
+        run: python tools/asset-duplicate-audit/scripts/register_character_assets.py
+      - name: Commit verified audit index
+        run: |
+          if git diff --quiet -- assets/character-library/hash-audit.json; then
+            echo "No new character audit entries."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/character-library/hash-audit.json
+          git commit -m "chore: register verified character image hashes"
+          git push origin HEAD:main
