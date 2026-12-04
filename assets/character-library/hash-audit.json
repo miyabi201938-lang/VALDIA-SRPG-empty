@@ -1,0 +1,54 @@
+{
+  "schema": "valdia-character-library-hash-audit",
+  "version": 1,
+  "algorithm": "SHA-256",
+  "status": "planned",
+  "note": "ハッシュ値は同一画像候補の検出用。自動削除・自動統合・原本変更には使用しない。ブラウザ側で既存画像を読み込んで計算し、照合する。",
+  "assets": [
+    {
+      "id": "mira-ref-3q-hairhalo",
+      "path": "characters/mira/personality_reference/mira_3quarter_hairhalo_refined_transparent.png",
+      "hashStatus": "pending"
+    },
+    {
+      "id": "mira-ref-3q-opposite",
+      "path": "characters/mira/personality_reference/mira_3quarter_opposite_mirrored_transparent.png",
+      "hashStatus": "pending"
+    },
+    {
+      "id": "mira-ref-deployment-shout",
+      "path": "characters/mira/personality_reference/mira_deployment_pose_shout_transparent_master.png",
+      "hashStatus": "pending"
+    },
+    {
+      "id": "mira-ref-front-bust",
+      "path": "characters/mira/personality_reference/mira_front_bust_short_ponytail.png",
+      "hashStatus": "pending"
+    },
+    {
+      "id": "mira-ref-front-deploy",
+      "path": "characters/mira/personality_reference/mira_front_deployment_hair_outline_soft_transparent.png",
+      "hashStatus": "pending"
+    },
+    {
+      "id": "mira-ref-left-profile",
+      "path": "characters/mira/personality_reference/mira_left_profile_short_ponytail.png",
+      "hashStatus": "pending"
+    },
+    {
+      "id": "mira-ref-right-profile",
+      "path": "characters/mira/personality_reference/mira_right_profile_scale_matched_transparent.png",
+      "hashStatus": "pending"
+    },
+    {
+      "id": "mira-ref-battle-design",
+      "path": "characters/mira/reference/mira_battle_design_reference.PNG",
+      "hashStatus": "pending"
+    },
+    {
+      "id": "mira-ref-field-animation",
+      "path": "characters/mira/reference/mira_field_animation_reference_rev5.PNG",
+      "hashStatus": "pending"
+    }
+  ]
+}
