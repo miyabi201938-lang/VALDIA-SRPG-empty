@@ -80,7 +80,7 @@
 ## 2026-12-04 初回実マスター登録結果（焚き火）
 - ID：`obj-campfire-a`、type：`campfire`、kind：`object`、size：`small`。
 - 入力：180×191 RGBA PNG、10,470 B。出力：10,470 B（削減0.0%）。可逆最適化後のサイズが小さくならなかったため元PNGを採用。
-- GitHub Actions run #10（47288338765）success。回帰テスト3件、実画像検査、index更新、botコミットまで成功。
+- GitHub Actions run #10（47288338765）success。回帰テスト4件、実画像検査、index更新、botコミットまで成功。
 - `library-index.json` は5件から6件になり、画像パスは `objects/obj-campfire-a.png`。
 - 既存5マスターと旧7.5MB JSONは変更なし。Pages反映、パレット表示、盤面配置、5×5 QAは未確認。
 
@@ -90,3 +90,5 @@
 - 軽量化パイプラインはPNG画素を変更せず、光源属性だけをlibrary-indexへ引き継ぐ。
 - エディタは夜間表示時のみ、対象オブジェクトの背面にぼかした暖色ハローを描画し、低速の明滅を付ける。光源PNGには夜間色フィルターをかけず炎色を保つ。
 - 焚き火：`lightSource=true`、`glowColor=#ff9a3c`、`glowRadius=1.35`、`glowIntensity=0.72`。
+
+- 既存IDのマスターにもmetadata属性だけを追加できるようにし、PNGの再生成・画素変更なしで光源設定を反映可能にした。既存マスターへの属性追加テストを含む4テスト成功。
