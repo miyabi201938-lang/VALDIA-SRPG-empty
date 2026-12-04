@@ -98,3 +98,16 @@ READMEは「初期パレットは空」と記載するが、実装は起動時�
 - 既存5件のPNGと旧JSON内Base64は完全一致を確認済み。画像本体は圧縮・変換・上書きしていない。
 - 起動時の全件取得を軽量indexに置き換えた実装と、画像を必要時に読み込む方式はコード上反映済み。Pages／PC／iPhoneでの実動作は引き続き未確認。
 - 今後の新規マスターにも同じ方式を適用するための登録自動化方針を `docs/HEX_MASTER_LIGHTWEIGHT_PIPELINE.md` に記録した。登録検査・可逆最適化・index自動生成のスクリプト／Actionsはまだ未実装。
+
+
+## 8. 2026-12-04 新規マスター登録自動化の初版実装
+
+- 登録入口：maps/terrain/masters/incoming/ground/ および incoming/objects/。PNGと同名metadata JSONを置く。
+- GitHub Actions：.github/workflows/hex-master-pipeline.yml。mainへのincoming変更で起動し、Pillowを導入して検査・最適化・index更新を実行する。
+- スクリプト：tools/hex-map-editor/scripts/build_library_index.py。
+- テスト：tools/hex-map-editor/scripts/test_build_library_index.py。地面RGB 560×440、透過オブジェクト、画素完全一致、原本保持、再実行の冪等性、地面RGBA拒否を確認する。
+- 出力：ground/<id>.png または objects/<id>.png と library-index.json。incomingの原本とmetadataは削除・上書きしない。
+- 最適化はPillowのPNG可逆再エンコードを試し、ファイルが小さくならない場合は元バイト列を使う。出力のmode・寸法・全画素バイト列を原本と比較し、一致しなければ失敗する。
+- 初回のActions実行では、テスト導入前の空入力処理が成功した。回帰テストを組み込んだ後の実行結果は確認待ち。実マスター登録による容量削減量も未測定。
+- 既存5件のPNG、旧7.5MB library.json、既存library-index.jsonはこの処理で再圧縮・変更していない。
+- Pages反映・PC／iPhone実機表示・実際の新規画像登録は未確認。
