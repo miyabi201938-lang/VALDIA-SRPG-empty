@@ -71,7 +71,7 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 - 旧 `library.json`（画像Base64を含む約7.5MB）は保全用。通常起動では使用しない。
 - 今後の新規マスターも、地面560×440 RGB不透明／オブジェクト透過PNGの検査、可逆PNG最適化、index生成、容量レポートを自動化する方針。
 - 画質・寸法・透明度を変える圧縮や自動縮小は行わない。WebP等は派生形式として検証後に別途判断し、正本PNGは保持する。
-- 自動登録スクリプト／GitHub Actionsは初版実装済み。incomingへPNG＋metadataを追加するとActionsが検査・可逆最適化・index更新を行う。自動テスト3件はGitHub Actionsで成功。実マスター登録による容量削減測定とPC／iPhone実機確認は継続中。
+- 自動登録スクリプト／GitHub Actionsは初版実装済み。incomingへPNG＋metadataを追加するとActionsが検査・可逆最適化・index更新を行う。自動テスト4件はGitHub Actionsで成功。実マスター登録による容量削減測定とPC／iPhone実機確認は継続中。
 - 詳細：[ヘックスマスター軽量化・登録パイプライン方針](../../docs/HEX_MASTER_LIGHTWEIGHT_PIPELINE.md)
 
 - GitHub Actionsの初回回帰テスト（地面RGB、透過オブジェクト、画素完全一致、原本保持、冪等性、不正な地面RGBAの拒否、バッチ途中失敗時の部分出力防止）は3件とも成功。実際のマスター画像の登録はまだ行っていない。
@@ -85,3 +85,5 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 - オブジェクトのmetadataに `lightSource: true` を指定すると、公開indexへ光源属性を引き継ぐ。
 - 任意項目：`glowColor`（色）、`glowRadius`（広がり倍率）、`glowIntensity`（強さ）。PNGは変更せず、夜間表示時だけエディタが光を描画する。
 - 焚き火 `obj-campfire-a` は橙色の光源として設定済み。
+
+- 2026-12-04：夜間光源対応。焚き火は夜間のみ周囲に暖色グローとゆるやかな明滅を表示。光源属性の後付け登録テストを含む自動テスト4件成功。
