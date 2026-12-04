@@ -4,6 +4,8 @@
 - [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) — 短い全体状況と管理整備タスク
 - [docs/DEVELOPMENT_MANAGEMENT.md](docs/DEVELOPMENT_MANAGEMENT.md) — 作業開始・必要資料の選択・保存・検証・引き継ぎ
 - [docs/PROJECT_REGISTRY.md](docs/PROJECT_REGISTRY.md) — リポジトリ区分と分野別資料の入口
+- [docs/HEX_MASTER_LIGHTWEIGHT_PIPELINE.md](docs/HEX_MASTER_LIGHTWEIGHT_PIPELINE.md) — 新規ヘックスマスターの検査・可逆最適化・index自動生成
+- [maps/terrain/masters/incoming/README.md](maps/terrain/masters/incoming/README.md) — PNG＋metadataの自動登録手順
 - [docs/ASSET_INVENTORY.md](docs/ASSET_INVENTORY.md) — 全183ファイルの初回棚卸し・重複候補・未確認事項
 - [docs/README_AND_RULES_AUDIT.md](docs/README_AND_RULES_AUDIT.md) — README分類と現行ルール優先順位の監査結果
 
@@ -120,3 +122,10 @@
 
 ## ChatGPTの会話継続・保存容量の調査
 - [docs/CHATGPT_CONTINUITY_AND_STORAGE_DIAGNOSIS.md](docs/CHATGPT_CONTINUITY_AND_STORAGE_DIAGNOSIS.md) — 2026-12-04調査。ファイルライブラリ容量と会話コンテキスト上限の違い、スクリーンショットで確認できた事実、再開時の省容量手順、未確認事項。
+
+
+## ヘックスマスター軽量登録自動化
+- 登録先：maps/terrain/masters/incoming/ground/ と incoming/objects/。
+- 実行：.github/workflows/hex-master-pipeline.yml。
+- 検査・index生成：tools/hex-map-editor/scripts/build_library_index.py。
+- 正本PNGはincoming内に保持し、公開用PNGとlibrary-index.jsonを生成する。
