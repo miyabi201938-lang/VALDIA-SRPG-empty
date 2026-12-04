@@ -168,6 +168,35 @@ class HexMasterPipelineTests(unittest.TestCase):
         self.assertEqual(self.index.read_bytes(), before)
         self.assertFalse((self.masters / "ground" / "invalid-ground.png").exists())
 
+    def test_existing_master_can_gain_light_source_metadata(self):
+        source = self.masters / "incoming" / "objects" / "campfire.png"
+        Image.new("RGBA", (32, 40), (255, 120, 30, 255)).save(source)
+        published = self.masters / "objects" / "obj-campfire-a.png"
+        Image.open(source).save(published)
+        self.index.write_text(json.dumps({
+            "format": "valdia-hex-tile-library",
+            "version": 3,
+            "imageStorage": "external-png",
+            "tiles": [{
+                "id": "obj-campfire-a", "name": "campfire_a", "type": "campfire",
+                "size": "small", "kind": "object", "width": 32, "height": 40,
+                "sourceName": "campfire.png", "addedAt": "2026-12-04T00:00:00Z",
+                "color": "#d46a2f", "image": "objects/obj-campfire-a.png"
+            }]
+        }), encoding="utf-8")
+        self.add_metadata("objects", "campfire", {
+            "id": "obj-campfire-a", "name": "campfire_a", "type": "campfire",
+            "size": "small", "kind": "object", "color": "#d46a2f",
+            "lightSource": True, "glowColor": "#ff9a3c",
+            "glowRadius": 1.35, "glowIntensity": 0.72
+        })
+        self.run_pipeline()
+        entry = json.loads(self.index.read_text(encoding="utf-8"))["tiles"][0]
+        self.assertTrue(entry["lightSource"])
+        self.assertEqual(entry["glowColor"], "#ff9a3c")
+        self.assertEqual(entry["glowRadius"], 1.35)
+        self.assertEqual(entry["glowIntensity"], 0.72)
+
 
 if __name__ == "__main__":
     unittest.main()
