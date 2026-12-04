@@ -15,7 +15,7 @@ input,select,textarea{width:100%;min-width:0;background:#101720;color:var(--text
 @media(max-width:700px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.nav{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}header{align-items:flex-start}}
 </style></head>
 <body>
-<header><div><h1>興亡のヴァルディア｜キャラクターグラフィックエディタ</h1><small>画像素材の登録・分類・確認／ビルド設定とは独立</small></div><div class="actions"><button id="export">素材一覧JSONを書き出す</button><button id="importBtn">一覧JSONを読み込む</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></header>
+<header><div><h1>興亡のヴァルディア｜キャラクターグラフィックエディタ</h1><small>画像素材の登録・分類・確認／ビルド設定とは独立</small></div><div class="actions"><button id="export">素材一覧JSONを書き出す</button><button id="importBtn">一覧JSONを確認</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></header>
 <div class="layout"><aside><h2>キャラクター</h2><div class="nav" id="characters"></div><hr><h2>素材カテゴリ</h2><div class="nav" id="categories"></div><p class="hint">画像本体はこの端末のブラウザ内に保存。GitHubへの画像アップロードは別工程だよ。</p></aside>
 <main>
 <section class="panel"><h2>画像素材を登録</h2><div class="grid">
