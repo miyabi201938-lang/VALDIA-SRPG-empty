@@ -49,3 +49,17 @@ JSONの必須項目：
 - Actions実行時は、登録処理の前に地面RGB・オブジェクトRGBA・原本保持・再実行の冪等性・不正地面画像の拒否を自動テストする。
 
 - PNGとJSONの両方を同じコミットで追加する。JSONだけを置いた場合は自動処理がエラーで止まる。
+
+
+## 標準運用：アシスタントがGitHubへ直接登録
+
+通常の素材追加では、ユーザーにZIP展開や手動アップロードを依頼せず、作業担当アシスタントがGitHub APIでPNGと同名JSONをincomingへ直接追加する。
+
+- オブジェクト：`maps/terrain/masters/incoming/objects/<任意の名前>.png` と同名 `.json`
+- 地面：`maps/terrain/masters/incoming/ground/<任意の名前>.png` と同名 `.json`
+- PNGとJSONは同じコミットで追加する。既存ファイル・IDを上書きしない。
+- 追加後、GitHub Actions「Hex Master Library Pipeline」の成功、botコミット、正式PNGと `library-index.json` の更新を確認する。
+- その後GitHub Pagesのエディタを再読み込みし、パレット表示と盤面配置を確認する。
+- ユーザーにZIP展開・手動コピーを案内しない。エディタの登録ボタンはIndexedDBへのローカル登録であり、GitHub登録ではない。
+
+詳細な確認順序は `docs/HEX_MASTER_LIGHTWEIGHT_PIPELINE.md` の「2026-12-05 標準登録手順」を参照。
