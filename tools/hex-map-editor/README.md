@@ -79,3 +79,9 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 - バッチ内に不正素材が1点でもあれば、先行する正常素材も公開出力へ残さない。metadata単独の置き忘れも検出し、Actions実行を失敗させる。
 
 - 2026-12-04：初回の実マスター登録テストとして焚き火（`obj-campfire-a`、180×191 RGBA）を追加。GitHub Actions成功、index 6件。PC／iPhoneでの表示・配置QAは未完了。
+
+
+### 光源オブジェクト
+- オブジェクトのmetadataに `lightSource: true` を指定すると、公開indexへ光源属性を引き継ぐ。
+- 任意項目：`glowColor`（色）、`glowRadius`（広がり倍率）、`glowIntensity`（強さ）。PNGは変更せず、夜間表示時だけエディタが光を描画する。
+- 焚き火 `obj-campfire-a` は橙色の光源として設定済み。
