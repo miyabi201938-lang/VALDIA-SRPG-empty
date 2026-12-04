@@ -45,6 +45,10 @@
 - [MIRA_FIELD_UNIT_GUIDELINES.md](MIRA_FIELD_UNIT_GUIDELINES.md) — ミラのフィールド状態、移動、選択、レベルアップ演出の新規確定指針。
 
 
+## キャラクター育成・ビルド編集
+
+- [CHARACTER_BUILD_EDITOR_PLAN.md](docs/CHARACTER_BUILD_EDITOR_PLAN.md) — 5人部隊の能力成長、兵科、クラスチェンジ、スキル、装備を管理するエディタの設計計画。既存の育成・兵科・クラス・スキル・装備システム指針を基準とする。
+
 ## ミラ人物参考資料
 - `characters/mira/personality_reference/` — 戦闘・フィールド用に限定しない、日常・表情・髪型・服装・所作など人物像を固める参考画像。採用画像はユーザーがアップロード。
 
