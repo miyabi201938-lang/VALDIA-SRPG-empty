@@ -88,3 +88,13 @@ READMEは「初期パレットは空」と記載するが、実装は起動時�
 - マスター一覧JSONの手動エクスポートは従来どおり画像を含む形式を維持するため、リモートPNGを取得してdataURL化してから出力する。
 - 旧 `library.json` と5枚のPNGは削除・上書きしていない。
 - JavaScript構文チェック成功。GitHub Pagesデプロイ・ブラウザ実動作・iPhone／PC実機QAは未確認。
+
+
+## 7. 2026-12-04 軽量index方式の反映・訂正
+
+- セクション1〜3の一部には、軽量化実装前の旧 `library.json` 取得方式の記述が残っている。これは監査時点の旧実装記録であり、現在の起動方式ではない。
+- 現在の起動時取得先は `maps/terrain/masters/library-index.json`（メタデータのみ、約2KB）。画像本体は `maps/terrain/masters/ground/` と `objects/` の個別PNGを参照する。
+- 旧 `maps/terrain/masters/library.json`（約7.5MB）は保全され、通常起動時には取得しない。
+- 既存5件のPNGと旧JSON内Base64は完全一致を確認済み。画像本体は圧縮・変換・上書きしていない。
+- 起動時の全件取得を軽量indexに置き換えた実装と、画像を必要時に読み込む方式はコード上反映済み。Pages／PC／iPhoneでの実動作は引き続き未確認。
+- 今後の新規マスターにも同じ方式を適用するための登録自動化方針を `docs/HEX_MASTER_LIGHTWEIGHT_PIPELINE.md` に記録した。登録検査・可逆最適化・index自動生成のスクリプト／Actionsはまだ未実装。
