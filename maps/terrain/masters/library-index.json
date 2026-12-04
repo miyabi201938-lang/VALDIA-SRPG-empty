@@ -1,0 +1,72 @@
+{
+  "format": "valdia-hex-tile-library",
+  "version": 3,
+  "imageStorage": "external-png",
+  "tiles": [
+    {
+      "id": "obj-dense-tree-cluster-a",
+      "name": "dense_tree_cluster_a",
+      "type": "tree",
+      "size": "medium",
+      "kind": "object",
+      "width": 1433,
+      "height": 1098,
+      "sourceName": "dense_tree_cluster_a.png",
+      "addedAt": "2026-12-04T00:41:35.972Z",
+      "color": "#66765e",
+      "image": "objects/dense_tree_cluster_a.png"
+    },
+    {
+      "id": "obj-shrub-a-transparent-fixed2",
+      "name": "shrub_a_transparent_fixed2",
+      "type": "tree",
+      "size": "medium",
+      "kind": "object",
+      "width": 809,
+      "height": 522,
+      "sourceName": "shrub_a_transparent_fixed2.png",
+      "addedAt": "2026-12-03T23:11:01.799Z",
+      "color": "#66765e",
+      "image": "objects/shrub_a_transparent_fixed2.png"
+    },
+    {
+      "id": "obj-tree-large-a",
+      "name": "tree_large_a",
+      "type": "tree",
+      "size": "medium",
+      "kind": "object",
+      "width": 1285,
+      "height": 1185,
+      "sourceName": "tree_large_a.png",
+      "addedAt": "2026-12-03T23:13:50.003Z",
+      "color": "#66765e",
+      "image": "objects/tree_large_a.png"
+    },
+    {
+      "id": "obj-tree-small-a-transparent-fixed",
+      "name": "tree_small_a_transparent_fixed",
+      "type": "tree",
+      "size": "medium",
+      "kind": "object",
+      "width": 635,
+      "height": 556,
+      "sourceName": "tree_small_a_transparent_fixed.png",
+      "addedAt": "2026-12-03T23:13:56.509Z",
+      "color": "#66765e",
+      "image": "objects/tree_small_a_transparent_fixed.png"
+    },
+    {
+      "id": "plain-grass-day-master-no-tufts-560x440",
+      "name": "plain-grass-day-master-no-tufts-560x440",
+      "type": "plain",
+      "size": "medium",
+      "kind": "ground",
+      "width": 560,
+      "height": 440,
+      "sourceName": "plain-grass-day-master-no-tufts-560x440.png",
+      "addedAt": "2026-12-03T23:13:43.573Z",
+      "color": "#66765e",
+      "image": "ground/plain-grass-day-master-no-tufts-560x440.png"
+    }
+  ]
+}
