@@ -284,7 +284,7 @@ function startMenuTransition(btn,callback){
     try{chime();}catch(err){console.warn('[Title] 決定SEをスキップ',err);}
     const stage=document.getElementById('stage');
     const overlay=document.getElementById('overlay');
-    if(stage)stage.classList.add('titleFade');
+    if(stage)stage.classList.remove('titleFade'); // 序文overlayはstage内なので、親を透明化しない
     showTitleDiagnostic('タイトル画面の切り替え中');
     // iOS Safariでタイトル画面のスタックに隠れないよう、オーバーレイを前面へ。
     if(overlay){overlay.style.zIndex='10';}
