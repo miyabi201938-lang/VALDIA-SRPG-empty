@@ -100,6 +100,7 @@ def main() -> int:
     seen_ids: set[str] = set()
     report = []
     additions = []
+    pending_outputs = []
 
     for folder, kind in (("ground", "ground"), ("objects", "object")):
         intake = INCOMING / folder
@@ -140,11 +141,11 @@ def main() -> int:
                     fail(f"{output_path}: destination exists with different pixels")
                 fail(f"{output_path}: image exists but index entry is missing; inspect manually")
 
-            output_path.write_bytes(optimized_bytes)
-            optimized_image = read_png(output_path, kind)
+            optimized_image = Image.open(io.BytesIO(optimized_bytes))
+            optimized_image.load()
             if not same_pixels(original_image, optimized_image):
-                output_path.unlink(missing_ok=True)
                 fail(f"{tile_id}: lossless optimization changed image pixels")
+            pending_outputs.append((output_path, optimized_bytes))
 
             entry = {
                 "id": tile_id,
@@ -166,9 +167,25 @@ def main() -> int:
             pct = (saved / before * 100) if before else 0
             report.append((tile_id, before, after, f"added; saved {saved} bytes ({pct:.1f}%)"))
 
-    if additions:
-        index["tiles"].extend(additions)
-        INDEX.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    written_outputs = []
+    try:
+        for output_path, output_bytes in pending_outputs:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_bytes(output_bytes)
+            written_outputs.append(output_path)
+
+        if additions:
+            index["tiles"].extend(additions)
+            temporary_index = INDEX.with_suffix(".json.tmp")
+            temporary_index.write_text(
+                json.dumps(index, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8"
+            )
+            temporary_index.replace(INDEX)
+    except Exception:
+        for output_path in written_outputs:
+            output_path.unlink(missing_ok=True)
+        raise
 
     lines = [
         "## Hex master PNG pipeline",
