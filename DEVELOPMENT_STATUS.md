@@ -164,3 +164,13 @@
 - game.js／title-preview.htmlの静的検索では、BGMの直接 `.play()` は0件。鉛筆SEの直接再生はSE移行工程で扱う。
 - **ブラウザ／iPhone実機QAは未実施。** 静的な接続確認のみ。BGM OFF時の無音、ON復帰、MV音量演出、ページ復帰、iframe同期を実機で確認する必要がある。
 - 次工程：実機QA後、SEのHTMLAudio／WebAudio経路を共通管理へ移行する。
+
+
+## 2026-12-04 BGM OFF表示と内部設定の不一致修正
+- 実機報告：「BGM OFF表示のままNEW GAMEを押すとタイトルBGMが鳴る」。
+- 原因候補をコードで確認：HTML初期表示はOFF固定だが、保存済み設定を読み込んだ後にトグル表示へ同期していなかった。保存値がONなら表示OFF／内部ONの食い違いが発生する。
+- `title-preview.html` 起動時に保存済みBGM／SE状態をトグル表示へ同期する処理を追加。
+- NEW GAME時のMV音声事前準備とMV開始時のOFF判定を、画面ローカル変数ではなく `ValdiaAudio.getBgmEnabled(false)` で確認するよう変更。
+- コミット：`f6d5c993d122faa08b8d6d2084f1fff997e79c58`。
+- 静的確認：起動時表示同期、MV事前準備時の共通設定確認、MV開始時の共通設定確認を確認済み。
+- **未確認：iPhone実機でOFFのままNEW GAMEを押した際に無音になるか。** 次回テストで確認する。
