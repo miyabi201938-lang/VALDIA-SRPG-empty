@@ -45,6 +45,11 @@
 - [MIRA_FIELD_UNIT_GUIDELINES.md](MIRA_FIELD_UNIT_GUIDELINES.md) — ミラのフィールド状態、移動、選択、レベルアップ演出の新規確定指針。
 
 
+## キャラクタービルドエディタ
+- [起動する](https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/character-build-editor/) — 5人の能力・クラス・スキル・装備を編集する独立ツール。
+- [README](tools/character-build-editor/README.md) — 機能、保存方式、未実装範囲。
+- [設計計画](docs/CHARACTER_BUILD_EDITOR_PLAN.md)
+
 ## キャラクター育成・ビルド編集
 
 - [CHARACTER_BUILD_EDITOR_PLAN.md](docs/CHARACTER_BUILD_EDITOR_PLAN.md) — 5人部隊の能力成長、兵科、クラスチェンジ、スキル、装備を管理するエディタの設計計画。既存の育成・兵科・クラス・スキル・装備システム指針を基準とする。
