@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VALDIA｜画像重複監査</title>
+<style>
+:root{color-scheme:dark;--bg:#10151c;--panel:#1b2430;--line:#39485a;--text:#edf2f7;--muted:#aab6c4;--gold:#d8b66d;--green:#83c69b;--red:#e59a8e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+header{padding:20px;max-width:980px;margin:auto}h1{font-size:22px;color:var(--gold);margin:0 0 4px}main{max-width:980px;margin:auto;padding:0 16px 40px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}.muted{color:var(--muted)}button,.filepick{display:inline-block;background:#29384a;border:1px solid #52657b;color:var(--text);padding:11px 15px;border-radius:9px;font:inherit;cursor:pointer}.filepick input{display:none}button:disabled{opacity:.5}.status{padding:10px 12px;border-radius:8px;background:#111a24;margin:10px 0}.good{color:var(--green)}.warn{color:var(--gold)}.bad{color:var(--red)}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.stat{background:#111a24;border-radius:8px;padding:10px}.stat b{display:block;font-size:23px}.result{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.result:first-child{border-top:0}.tag{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:2px 8px;margin-right:6px}.hash{font:11px/1.4 ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}h2{font-size:17px;margin:0 0 10px}ul{padding-left:20px}.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>VALDIA｜画像重複監査</h1><div class="muted">端末内の画像とGitHub共通画像庫をSHA-256で照合する読み取り専用ツール</div></header>
+<main>
+<section class="panel">
+<h2>1. 画像庫の読み込み</h2>
+<div id="libraryStatus" class="status">GitHubの画像一覧を読み込んでいます…</div>
+<p class="muted">照合対象：地形・オブジェクト共通マスター、およびキャラクター画像監査に登録された画像。画像そのものは変更しません。</p>
+</section>
+<section class="panel">
+<h2>2. 端末内の画像を選択</h2>
+<p class="muted">iPhoneなら「ファイル」などから画像を複数選択できるよ。選択した画像はこのページ内で読み取るだけで、GitHubへアップロードされません。</p>
+<label class="filepick">画像を選択（複数可）<input id="files" type="file" accept="image/*" multiple></label>
+<button id="run" disabled>重複チェック</button>
+<div id="localStatus" class="status">まだ端末内画像は選択されていません。</div>
+</section>
+<section id="report" class="panel hidden">
+<h2>3. 照合結果</h2>
+<div id="summary" class="summary"></div>
+<div id="results"></div>
+<div class="actions"><button id="export">監査結果JSONを保存</button><button id="clear">選択画像をクリア</button></div>
+</section>
+<section class="panel">
+<h2>判定ルール</h2>
+<ul>
+<li><b class="good">完全一致</b>：SHA-256が一致。ファイル名が違っても検出。</li>
+<li><b class="warn">同名・内容違い</b>：名前は同じでもSHA-256が異なる。</li>
+<li><b>未登録</b>：現在のGitHub照合対象に一致する画像がない。</li>
+<li>端末内で選んだ画像同士の完全重複もまとめて表示。</li>
+</ul>
+<p class="muted">注意：未登録は「GitHub全リポジトリに存在しない」という意味ではなく、このツールに登録された共通画像庫の照合範囲で未一致という意味です。近似画像・色違い・リサイズ画像は別画像として扱います。</p>
+</section>
+</main>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);
+const ROOT="../../";
+let library=[],selected=[],reportData=null;
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");
+async function digest(blob){return hex(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer()))}
+async function fetchJson(path){const r=await fetch(ROOT+path,{cache:"no-store"});if(!r.ok)throw new Error(path+" ("+r.status+")");return r.json()}
+async function loadLibrary(){
+ try{
+  const [idx,audit]=await Promise.all([fetchJson("maps/terrain/masters/library-index.json"),fetchJson("assets/character-library/hash-audit.json")]);
+  const items=[];
+  for(const t of (idx.tiles||[])){
+   if(!t.image)continue;
+   const url=ROOT+"maps/terrain/masters/"+t.image;
+   const r=await fetch(url);if(!r.ok)throw new Error("画像取得失敗: "+t.image);
+   const blob=await r.blob();
+   items.push({id:t.id,name:t.name||t.sourceName||t.id,path:"maps/terrain/masters/"+t.image,bytes:blob.size,sha256:await digest(blob),source:"terrain-library"});
+  }
+  for(const a of (audit.assets||[])){
+   if(!a.path||!a.sha256)continue;
+   items.push({id:a.id,name:a.path.split("/").pop(),path:a.path,bytes:a.bytes,sha256:a.sha256,source:"character-audit"});
+  }
+  library=items;
+  $("libraryStatus").innerHTML='<span class="good">読み込み完了</span>：'+items.length+'件（地形・オブジェクト '+(idx.tiles||[]).length+'件、キャラクター監査 '+(audit.assets||[]).length+'件）';
+  $("run").disabled=!selected.length;
+ }catch(e){$("libraryStatus").innerHTML='<span class="bad">読み込み失敗</span>：'+String(e.message||e)+'。ページを再読み込みしてね。'}
+}
+$("files").addEventListener("change",()=>{
+ selected=Array.from($("files").files||[]);
+ $("localStatus").textContent=selected.length?selected.length+"件を選択中。まだファイルは送信されていません。":"まだ端末内画像は選択されていません。";
+ $("run").disabled=!selected.length||!library.length;
+});
+$("run").addEventListener("click",async()=>{
+ $("run").disabled=true;$("localStatus").textContent="画像を計算中…";
+ try{
+  const locals=[];
+  for(const f of selected)locals.push({name:f.name,bytes:f.size,type:f.type,sha256:await digest(f)});
+  const results=locals.map(f=>{
+   const exact=library.filter(x=>x.sha256===f.sha256);
+   const sameName=library.filter(x=>x.name.toLowerCase()===f.name.toLowerCase()&&x.sha256!==f.sha256);
+   const localDup=locals.filter(x=>x.sha256===f.sha256&&x.name!==f.name).map(x=>x.name);
+   return {...f,status:exact.length?"exact-match":sameName.length?"same-name-different-content":"unregistered",matches:exact,sameNameDifferent:sameName,localDuplicates:localDup};
+  });
+  const groups=new Map();for(const f of locals){if(!groups.has(f.sha256))groups.set(f.sha256,[]);groups.get(f.sha256).push(f.name)}
+  const duplicateGroups=[...groups.entries()].filter(([,v])=>v.length>1).map(([sha256,names])=>({sha256,names}));
+  reportData={format:"valdia-image-duplicate-audit",version:1,createdAt:new Date().toISOString(),scope:"registered terrain/object library and character hash audit only",libraryAssetCount:library.length,selectedFileCount:locals.length,duplicateGroups,results};
+  render();$("localStatus").innerHTML='<span class="good">計算完了</span>：'+locals.length+'件を照合したよ。';
+ }catch(e){$("localStatus").textContent="計算できませんでした："+String(e.message||e)}
+ $("run").disabled=!selected.length;
+});
+function render(){
+ $("report").classList.remove("hidden");
+ const exact=reportData.results.filter(x=>x.status==="exact-match").length;
+ const same=reportData.results.filter(x=>x.status==="same-name-different-content").length;
+ const fresh=reportData.results.filter(x=>x.status==="unregistered").length;
+ $("summary").innerHTML=[["完全一致",exact],["同名・内容違い",same],["未登録",fresh],["端末内重複グループ",reportData.duplicateGroups.length]].map(([k,v])=>'<div class="stat"><span class="muted">'+k+'</span><b>'+v+'</b></div>').join("");
+ $("results").innerHTML=reportData.results.map(x=>{
+  const title=x.status==="exact-match"?"完全一致":x.status==="same-name-different-content"?"同名・内容違い":"未登録";
+  const cls=x.status==="exact-match"?"good":x.status==="same-name-different-content"?"warn":"";
+  const matches=x.matches.map(m=>'<li>'+esc(m.name)+' — '+esc(m.path)+' <span class="muted">('+m.bytes+' bytes)</span></li>').join("");
+  const dif=x.sameNameDifferent.map(m=>'<li>'+esc(m.path)+' <span class="muted">('+m.bytes+' bytes)</span></li>').join("");
+  return '<div class="result"><div><span class="tag '+cls+'">'+title+'</span><b>'+esc(x.name)+'</b></div><div class="muted">'+x.bytes+' bytes</div><div class="hash">'+x.sha256+'</div>'+(matches?'<p>一致したGitHub画像：</p><ul>'+matches+'</ul>':"")+(dif?'<p>同名だが内容が異なるGitHub画像：</p><ul>'+dif+'</ul>':"")+(x.localDuplicates.length?'<p>端末内の同一画像：'+x.localDuplicates.map(esc).join("、")+'</p>':"")+'</div>';
+ }).join("");
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("export").addEventListener("click",()=>{
+ if(!reportData)return;
+ const blob=new Blob([JSON.stringify(reportData,null,2)],{type:"application/json"});
+ const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download="valdia-image-duplicate-audit.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+});
+$("clear").addEventListener("click",()=>{$("files").value="";selected=[];reportData=null;$("report").classList.add("hidden");$("run").disabled=true;$("localStatus").textContent="まだ端末内画像は選択されていません。"});
+loadLibrary();
+})();
+</script>
+</body>
+</html>
