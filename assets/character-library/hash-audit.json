@@ -67,7 +67,28 @@
       "hashStatus": "verified",
       "sha256": "cd06586f974215c8e62135cedb729d4716fcb757f6dbfcf59620f3e75a57d94e",
       "bytes": 2140228
+    },
+    {
+      "id": "import-mira_darkbrown_edge_feather_rgba-bc043224",
+      "path": "characters/mira/personality_reference/mira_darkbrown_edge_feather_rgba.png",
+      "hashStatus": "verified",
+      "sha256": "bc043224db151175b81e2ad515d955b80c44a5bed5e1ee205f64406509a4a156",
+      "bytes": 2012886
+    },
+    {
+      "id": "import-mira_outline_edge_white_matte_corrected-bfc8ce13",
+      "path": "characters/mira/personality_reference/mira_outline_edge_white_matte_corrected.png",
+      "hashStatus": "verified",
+      "sha256": "bfc8ce134e4f2f7c9c85ceb9cc737eeb452aec105ac0f0ce783bc510a2407fd3",
+      "bytes": 2003271
+    },
+    {
+      "id": "import-mira_surprised_transparent_fixed_neck-b887930b",
+      "path": "characters/mira/personality_reference/mira_surprised_transparent_fixed_neck.png",
+      "hashStatus": "verified",
+      "sha256": "b887930b94c9b934868cca8c497a8410f26ab859d997bf9307126967a736f76f",
+      "bytes": 2032833
     }
   ],
-  "verifiedAt": "2026-12-05"
+  "verifiedAt": "2026-12-04"
 }
