@@ -7,6 +7,18 @@
 </style></head><body>
 <header><div><h1>興亡のヴァルディア｜キャラクターグラフィック工房</h1><small>生成画像の確認・透過チェック・採用管理・素材登録</small></div><div class="actions"><button id="export">素材一覧JSONを書き出す</button><button id="importBtn">一覧JSONを確認</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></header>
 <div class="layout"><aside><h2>キャラクター</h2><div class="nav" id="characters"></div><div class="field" style="margin-top:10px"><label>追加するキャラクター</label><input id="newCharacterName" placeholder="例：帝国兵A"></div><div class="field"><label>所属区分</label><select id="newCharacterType"><option value="ally">味方</option><option value="mob">モブ敵</option><option value="boss">ボス敵</option></select></div><button id="addCharacter" class="primary">キャラクターを追加</button><hr><h2>素材カテゴリ</h2><div class="nav" id="categories"></div><p class="hint">この端末内に一時保存。共通GitHub保存は次工程で接続するよ。</p></aside><main>
+<section class="panel">
+<h2>AI画像生成サポート（第1段階）</h2>
+<p class="hint">キャラクター工房の情報から生成用プロンプトを作る機能だよ。ここではまだ画像そのものは生成しないよ。作成した文章をChatGPTの画像生成に渡して、完成画像は下の「画像ファイル」から取り込めるよ。</p>
+<div class="grid">
+<div class="field"><label>構図・ポーズ</label><textarea id="aiComposition" placeholder="例：胸から上の正面向き、落ち着いた表情、肩から上を大きく"></textarea></div>
+<div class="field"><label>外見・衣装・表情</label><textarea id="aiAppearance" placeholder="例：黒に近いダークブラウンの短いポニーテール、黒いマント、赤い裏地"></textarea></div>
+<div class="field"><label>背景・演出</label><input id="aiBackground" placeholder="例：透過背景、装飾なし"></div>
+<div class="field"><label>追加指定・避けたい要素</label><input id="aiAvoid" placeholder="例：文字、ロゴ、余計な装飾を入れない"></div>
+</div>
+<div class="actions"><button id="makePrompt" class="primary">生成用プロンプトを作成</button><button id="copyPrompt">プロンプトをコピー</button></div>
+<div class="field" style="margin-top:10px"><label>生成用プロンプト</label><textarea id="generatedPrompt" rows="8" placeholder="ここに生成用プロンプトが表示されるよ" readonly></textarea></div>
+</section>
 <section class="panel"><h2>① 画像候補を読み込む</h2><div class="grid"><div>
 <div class="field"><label>対象キャラクター</label><select id="character"></select></div>
 <div class="field"><label>素材カテゴリ</label><select id="category"><option value="bustup">バストアップ</option><option value="face">顔グラフィック（能力画面用）</option><option value="portrait">全身立ち絵</option><option value="battle">戦闘スプライト</option><option value="field">フィールド用ミニキャラ</option><option value="animation">アニメーション・連番</option><option value="reference">デザイン参考</option></select></div>
@@ -49,6 +61,31 @@ $("process").onclick=async()=>{if(!chosen){alert("先に画像ファイルを選
 async function approve(){if(!candidate||!candidate.pixelExact){alert("画素一致が確認できないため採用できないよ");return}const owner=chars.find(c=>c.id===$("character").value);const rec={id:crypto.randomUUID(),character:$("character").value,characterType:owner?.type||"ally",category:$("category").value,angle:[$("category").value].some(x=>x==="bustup"||x==="face")?$("angle").value:"",name:$("name").value.trim()||candidate.sourceName,fileName:candidate.sourceName,mime:"image/png",notes:$("notes").value,addedAt:new Date().toISOString(),width:candidate.width,height:candidate.height,hasAlpha:candidate.hasAlpha,bytes:candidate.bytes,originalBytes:candidate.originalBytes,pixelExact:true,blob:candidate.blob};await put(rec);selected=rec.character;filter="all";candidate=null;chosen=null;$("file").value="";showCandidate();renderNav();await renderAssets();$("processInfo").textContent="採用して登録したよ。元画像は上書きしていないよ。"}
 $("clear").onclick=()=>{$("file").value="";$("name").value="";$("notes").value="";chosen=null;candidate=null;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;$("preview").innerHTML='<span class="muted">画像プレビュー</span>';$("imageInfo").textContent="画像情報：未選択";$("processInfo").textContent="";showCandidate()};
 document.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{bg=b.dataset.bg;$("preview").className="preview "+(bg==="checker"?"checker":bg==="dark"?"darkbg":"lightbg")});
+function buildAIPrompt(){
+const owner=chars.find(c=>c.id===$("character").value);
+const cat=cats.find(c=>c[0]===$("category").value)?.[1]||$("category").value;
+const angle=($("category").value==="bustup"||$("category").value==="face")?($("angle").selectedOptions[0]?.textContent||""):"";
+const lines=[
+"『興亡のヴァルディア』のキャラクター素材を制作する。",
+"対象キャラクター："+(owner?.name||"未指定"),
+"素材カテゴリ："+cat,
+angle?"向き・角度："+angle:"",
+"構図・ポーズ："+$("aiComposition").value.trim(),
+"外見・衣装・表情："+$("aiAppearance").value.trim(),
+"背景・演出："+$("aiBackground").value.trim(),
+"追加指定・避けたい要素："+$("aiAvoid").value.trim(),
+"ゲーム用素材として、指定したキャラクターの外見・比率・衣装の一貫性を保つ。指定されていない装飾や文字を追加しない。"
+].filter(Boolean);
+$("generatedPrompt").value=lines.join("\\n");
+}
+$("makePrompt").onclick=buildAIPrompt;
+$("copyPrompt").onclick=async()=>{
+const value=$("generatedPrompt").value;
+if(!value){buildAIPrompt()}
+const textToCopy=$("generatedPrompt").value;
+try{await navigator.clipboard.writeText(textToCopy);$("copyPrompt").textContent="コピーしたよ";setTimeout(()=>$("copyPrompt").textContent="プロンプトをコピー",1400)}
+catch{ $("generatedPrompt").focus();$("generatedPrompt").select();document.execCommand("copy");$("copyPrompt").textContent="選択したよ。コピーしてね"; }
+};
 $("category").onchange=()=>{const category=$("category").value;const usesAngle=category==="bustup"||category==="face";$("angleField").style.display=usesAngle?"flex":"none";$("angleLabel").textContent=category==="face"?"向き・角度（能力画面用の顔グラフィック）":"向き・角度（バストアップ用）";$("name").placeholder=category==="face"?"例：ミラ 正面顔グラフィック":category==="bustup"?"例：ミラ 正面バストアップ":"素材名"};
 $("export").onclick=async()=>{const list=await all();const manifest={schema:"valdia-character-graphics-manifest",version:3,characters:chars,assets:list.map(({blob,...meta})=>({...meta,githubPath:""}))};download("valdia-character-graphics-manifest.json",JSON.stringify(manifest,null,2))};
 $("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async()=>{const f=$("importFile").files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.schema!=="valdia-character-graphics-manifest"||!Array.isArray(j.assets))throw Error("形式が違うよ");alert("一覧情報を確認したよ。画像本体は含まれていないよ。")}catch(e){alert("JSONを読み込めなかったよ: "+e.message)}$("importFile").value=""};
