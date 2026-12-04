@@ -102,3 +102,6 @@
 - `tools/hex-map-editor/index.html` — 独立ブラウザ版ヘックスマップエディタMVP。
 - `tools/hex-map-editor/README.md` — 起動方法、機能、保存方式、未実装範囲。
 - 公開予定URL： https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
+
+## ChatGPTの会話継続・保存容量の調査
+- [docs/CHATGPT_CONTINUITY_AND_STORAGE_DIAGNOSIS.md](docs/CHATGPT_CONTINUITY_AND_STORAGE_DIAGNOSIS.md) — 2026-12-04調査。ファイルライブラリ容量と会話コンテキスト上限の違い、スクリーンショットで確認できた事実、再開時の省容量手順、未確認事項。
