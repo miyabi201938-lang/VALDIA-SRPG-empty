@@ -163,6 +163,12 @@ def main() -> int:
                 "color": meta["color"],
                 "image": relative_image,
             }
+            # Optional rendering behavior is metadata, not baked into the PNG.
+            if meta.get("lightSource") is True:
+                entry["lightSource"] = True
+                entry["glowColor"] = meta.get("glowColor", "#ff9a3c")
+                entry["glowRadius"] = meta.get("glowRadius", 1.35)
+                entry["glowIntensity"] = meta.get("glowIntensity", 0.72)
             additions.append(entry)
             before = len(original_bytes)
             after = len(optimized_bytes)
