@@ -10,3 +10,7 @@
 
 ## 移行記録
 移行元、検証結果、除外したファイルの扱いは [MIGRATION_HISTORY.md](MIGRATION_HISTORY.md) を参照。
+
+## 開発再開
+
+最初に [START_HERE.md](START_HERE.md) を読み、そこから全体状況と必要な作業資料を確認してください。
