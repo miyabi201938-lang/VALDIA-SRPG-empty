@@ -168,7 +168,28 @@ $("exportLibrary").onclick=()=>{const data={format:"valdia-hex-tile-library",ver
 $("importLibraryBtn").onclick=()=>$("importLibraryFile").click();
 $("importLibraryFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=="valdia-hex-tile-library"||!Array.isArray(d.tiles))throw Error("形式違い");for(const t of d.tiles){if(!t.id||!t.name||!t.dataUrl)continue;await dbPut(t)}state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));renderPalette();renderBoard();updateStatus();toast("マスター一覧を読み込んだよ")}catch(err){toast("マスター一覧を読み込めなかった")}e.target.value=""};
 $("exportPng").onclick=async()=>{const svg=$("board").cloneNode(true);svg.setAttribute("xmlns","http://www.w3.org/2000/svg");const xml=new XMLSerializer().serializeToString(svg),url=URL.createObjectURL(new Blob([xml],{type:"image/svg+xml"}));const img=new Image();img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext("2d");ctx.fillStyle="#101820";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);canvas.toBlob(b=>download("valdia-map-preview.png",b),"image/png");URL.revokeObjectURL(url)};img.onerror=()=>{URL.revokeObjectURL(url);toast("PNG出力に失敗したよ")};img.src=url};
-async function init(){db=await openDB();state.tiles=await dbAll();renderPalette();renderBoard();updateStatus();$("cols").value=state.cols;$("rows").value=state.rows;fitBoard()}
+async function loadRemoteLibrary(){
+  const response=await fetch("../../maps/terrain/masters/library.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("GitHub master library HTTP "+response.status);
+  const data=await response.json();
+  if(data.format!=="valdia-hex-tile-library"||!Array.isArray(data.tiles))throw new Error("マスター一覧JSONの形式が違う");
+  for(const tile of data.tiles){
+    if(!tile.id||!tile.name||!tile.dataUrl)continue;
+    await dbPut({...tile,kind:tile.kind||"ground",size:tile.size||"medium"});
+  }
+  return data.tiles.length;
+}
+async function init(){
+  db=await openDB();
+  let remoteCount=null;
+  try{remoteCount=await loadRemoteLibrary()}
+  catch(e){console.warn("GitHubのマスター一覧を読み込めなかった。ブラウザ内保存を使用するよ。",e)}
+  state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));
+  renderPalette();renderBoard();updateStatus();
+  $("cols").value=state.cols;$("rows").value=state.rows;fitBoard();
+  if(remoteCount!==null)toast("GitHubからマスター"+remoteCount+"件を読み込んだよ");
+  else if(state.tiles.length)toast("ブラウザ内のマスターを読み込んだよ");
+}
 init().catch(e=>{console.error(e);toast("ブラウザ内保存を初期化できなかった")});
 })();
 </script>
