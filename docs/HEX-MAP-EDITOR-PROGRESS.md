@@ -1,48 +1,48 @@
-# ヘックスマップエディタ進捗（2026-12-04）
+# ヘックスマップエディタ進捗（2026-12-04 更新）
 
 ## 現在の対象
 - Repository: `miyabi201938-lang/VALDIA-SRPG-empty`
-- Branch: `main`（このリポジトリは main を使う運用）
+- Branch: `main` のみ
 - Editor: `tools/hex-map-editor/index.html`
-- Master index: `maps/terrain/masters/library.json`
+- 軽量マスター一覧: `maps/terrain/masters/library-index.json`
+- 旧画像埋め込み一覧: `maps/terrain/masters/library.json`（約7.5MB、保全用。起動時に取得しない）
 
-## 確認できた現状
-- 直近コミットでオブジェクト配置・PCドラッグ関連の修正と、不要なダブルタップ状態参照の整理が行われている。
-- エディタは IndexedDB（`valdia-hex-editor-v1`）にマスター画像データを保存し、起動時に GitHub の `maps/terrain/masters/library.json` を取得している。
-- 現在の `library.json` は各マスターの `dataUrl`（PNGのBase64本体）を内包する形式。ファイルが約7.5MBという前提で、起動時に大きなJSONと画像データをまとめて取得・解析する構造が負荷要因になっている。
-- エディタのコードにも `loadRemoteLibrary()` が一覧JSONを取得し、各 `dataUrl` をIndexedDBへ保存する実装がある。
-- 画像の既存データは削除しない。移行中も現行ライブラリをバックアップとして保持する。
+## 現行の読み込み方式（コード確認済み）
+- 起動時に `library-index.json`（約2.5KB）を取得する。
+- 一覧はID・表示名・分類・寸法・個別PNGパス等のメタデータで構成される。
+- 画像本体は `ground/`・`objects/` の個別PNGを参照する。
+- 旧 `library.json` を起動時に読む処理は現行 `index.html` に存在しない。
+- IndexedDBへマスター情報を保存し、前回の作業中マップも復元する。
+- 旧7.5MBファイルと正本PNGは、今回の軽量化で削除・変更していない。
 
-## 合意した改善方針
-1. PNG画像本体はPNGファイルとしてリポジトリに保存する。
-2. 一覧JSONにはID・表示名・分類・サイズ・画像パス・寸法などのメタデータのみを保存し、Base64画像本体を含めない。
-3. 起動時は軽量な一覧JSONだけを読み込む。
-4. パレット表示や盤面配置で必要になった画像だけを遅延読み込みする。
-5. 既存のマスター画像5種類（地面1種類＋オブジェクト4種類）を維持し、参照先を移行する。元画像を消したり再圧縮したりしない。
-6. IndexedDBの既存データとの互換性・復元手順を確認してから切り替える。
+## 2026-12-04 描画軽量化
+`renderBoard()` を以下の方式へ変更した。
+1. 描画対象DOMを `DocumentFragment` に組み立てる。
+2. 地形・オブジェクトIDを描画ごとに `Map` 索引化し、セル・オブジェクトごとの配列検索を避ける。
+3. 最後に `replaceChildren(fragment)` で盤面DOMを一括更新する。
+
+目的は盤面再描画時のDOM操作とID検索を減らすこと。実機での速度改善量はまだ測定していない。
+
+## 既存の操作仕様
+- 地面：盤面を1回タップ／クリックして配置。
+- オブジェクト：パレットから選択して盤面へ配置。スマホで盤面上から直接ドラッグしない。
+- PC：オブジェクトをドラッグして移動できる仕様。
+- スマホ：対象を選択して移動モードを使い、移動先をタップする操作を基本とする。
+- Undo／Redo、JSON保存・読込、PNGプレビュー、夜間表示、輪郭線表示を備える。
+
+## QA状況
+- GitHub上のコード変更・再取得確認：完了。
+- PCでの体感速度・オブジェクトドラッグ：未確認。
+- iPhone Safariでの起動・地面配置・オブジェクト配置・Undo/Redo・JSON往復：未確認。
+- 軽量化前後の起動時間・描画時間の実測：未実施。
 
 ## 次の作業
-- 現在のJSONをプログラム的に解析し、全マスターのID・ファイル名・種別・寸法を一覧化する（Base64本文は出力しない）。
-- PNG本体がすでに保存されている場所を調査し、存在する画像を再利用する。未配置の画像だけを既存のBase64からPNGファイルとして抽出する。
-- 新しい軽量JSONとPNGの保存先を用意し、全5種類の参照が解決することを確認する。
-- `index.html` を軽量JSON＋遅延画像読み込み方式へ段階的に変更する。
-- PCでのオブジェクト移動確認はPC利用可能時に実施する。スマホではドラッグ移動を使わない操作へ整理する。
+1. iPhone Safariで起動し、パレット表示と配置の体感速度を確認。
+2. 盤面の地面配置・オブジェクト配置・Undo/Redo・JSON保存／読込を確認。
+3. 重さが残る場合は、操作ごとの全盤面再描画（特にオブジェクト拡大スライダー）を次の計測対象にする。
+4. PC利用可能時にオブジェクトのドラッグ移動を確認する。
 
-## 未完了・注意点
-- PCでのオブジェクト移動は未確認。
-- マスター画像の分離・遅延読み込みは未実装。
-- 現時点では画像本体を含む旧 `library.json` を変更・削除しない。
-
-## 追加調査（2026-12-04）
-現行JSONを直接解析した結果：
-- 実ファイルサイズ相当：7,537,249文字
-- 登録数：5件
-- 画像メタデータ：
-  - `obj-dense-tree-cluster-a` / 1433×1098 / object / `dense_tree_cluster_a.png`
-  - `obj-shrub-a-transparent-fixed2` / 809×522 / object / `shrub_a_transparent_fixed2.png`
-  - `obj-tree-large-a` / 1285×1185 / object / `tree_large_a.png`
-  - `obj-tree-small-a-transparent-fixed` / 635×556 / object / `tree_small_a_transparent_fixed.png`
-  - `plain-grass-day-master-no-tufts-560x440` / 560×440 / ground / `plain-grass-day-master-no-tufts-560x440.png`
-- 画像本体は現行JSON内のBase64に存在する。
-- `maps/terrain/masters/<filename>` 直下には上記PNGが存在しない（GitHub Contents APIで404）。実際の保存先はまだ特定できていない。
-- 旧JSONは現状維持。画像を抽出・再配置する前に、保存先とエディタの互換性を確定する。
+## 保全ルール
+- 旧 `library.json`、個別PNG、IndexedDB内の既存作業データを、軽量化の名目で削除しない。
+- 正本PNGの画質・寸法・透明度を変える圧縮はしない。
+- 変更は `main` のみ。既存ファイル更新前に最新SHAを取得し、更新後は再取得して内容を確認する。
