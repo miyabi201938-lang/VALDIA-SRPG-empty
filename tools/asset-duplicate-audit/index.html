@@ -105,7 +105,7 @@ function render(){
   const matches=x.matches.map(m=>'<li>'+esc(m.name)+' — '+esc(m.path)+' <span class="muted">('+m.bytes+' bytes)</span></li>').join("");
   const dif=x.sameNameDifferent.map(m=>'<li>'+esc(m.path)+' <span class="muted">('+m.bytes+' bytes)</span></li>').join("");
   return '<div class="result"><div><span class="tag '+cls+'">'+title+'</span><b>'+esc(x.name)+'</b></div><div class="muted">'+x.bytes+' bytes</div><div class="hash">'+x.sha256+'</div>'+(matches?'<p>一致したGitHub画像：</p><ul>'+matches+'</ul>':"")+(dif?'<p>同名だが内容が異なるGitHub画像：</p><ul>'+dif+'</ul>':"")+(x.localDuplicates.length?'<p>端末内の同一画像：'+x.localDuplicates.map(esc).join("、")+'</p>':"")+'</div>';
- }).join("");
+ }).join("")+(reportData.duplicateGroups.length?'<div class="result"><b>端末内で重複した画像グループ</b>'+reportData.duplicateGroups.map(g=>'<div class="hash">'+esc(g.sha256)+'</div><ul>'+g.names.map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul>').join("")+'</div>':"");
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("export").addEventListener("click",()=>{
