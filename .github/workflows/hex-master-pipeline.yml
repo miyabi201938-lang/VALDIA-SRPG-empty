@@ -9,6 +9,10 @@ on:
       - ".github/workflows/hex-master-pipeline.yml"
   workflow_dispatch:
 
+concurrency:
+  group: hex-master-library-main
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
