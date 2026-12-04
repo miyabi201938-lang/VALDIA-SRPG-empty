@@ -87,8 +87,9 @@
 1. `OPENING_MV_PLAN.md`
 2. `opening-mv/README.md`
 3. 対象シーンの `README.md` と存在する場合は `SCENE_PROGRESS.md`
-4. 対象シーンの実画像・プレビュー・`scenes.js`・`opening-mv-player.js`
-5. BGM／SEを変更する場合だけ対象音源と再生制御コード
+4. 共通シーン定義 `opening-mv/scenes.js`、共通再生制御 `opening-mv-player.js`、対象シーンの実画像・プレビュー・README
+5. シーン固有の `player.js`／`SCENE_PROGRESS.md` が存在する場合はそれも読む（例：`opening-mv/03_archer_volley/`）。全シーンに同名ファイルがあるとは限らない
+6. BGM／SEを変更する場合だけ対象音源と再生制御コード
 
 ### 音楽・効果音
 1. `music/README.md` または `se/README.md`
@@ -102,14 +103,20 @@
 3. 対象テーマに関連する既存の年表・国家・地理等の原本
 4. 設定矛盾は勝手に修正せず、差異と未決事項を提示する
 
-## 6. 棚卸しで見つかった要注意事項（未解決）
+## 6. 実ファイル照合メモ（2026-12-04・main）
+- 台帳の分野別入口として列挙した主要パスは、最新mainのGit treeで実在を確認した（ゲーム本体、ヘックスマップエディタ、地形マスター、ステージ、キャラクター、MV、音楽・SE、世界設定、トラブルシューティング）。
+- `opening-mv/scenes.js` と `opening-mv-player.js` は共通ファイルとして存在。`opening-mv/03_archer_volley/SCENE_PROGRESS.md` と同シーンの `player.js` も存在する。一方、MV4フォルダには `README.md` はあるが `SCENE_PROGRESS.md` は確認できない。シーンごとに資料構成が異なるため、存在を確認してから読む。
+- `field-map-masters/forest/progress.md` は `field-map-masters/forest/` 内のファイル。`progress.md` というルート直下ファイルを意味しない。同様に `settings.md`／`map.md` は対象ステージフォルダ内のファイルを指す。
+- 台帳は入口候補の一覧であり、分野内の全素材・全進捗ファイルの完全な棚卸しは未完了。
+
+## 7. 棚卸しで見つかった要注意事項（未解決）
 - ヘックス画像方式：`maps/terrain/HEX_DRAWING_WORKFLOW.md` はRGB・全画素不透明を現行方式として強く指定。一方、`field-map-masters/hex-master.md`、`maps/terrain/HEX_TERRAIN_MASTER.md` 等にRGBA透過の旧記述が残る。Phase 0監査も文書不一致を記録している。管理整備中に正本・旧記録の区分を明確化し、勝手に仕様を変更しない。
 - エディタ保存：READMEではGitHubの公開マスター一覧を起動時に読み込み、各ブラウザのIndexedDBへ反映すると説明。一方、エディタからGitHubへ直接アップロードする機能は未実装。したがってPCとスマホで同じ公開マスターを読み込めることと、両端末の編集内容が自動同期することは別であり、後者は未実装／未確認として扱う。
 - MV3：`opening-mv/03_archer_volley/SCENE_PROGRESS.md` にはFrame 1〜4とアニメGIFが未作成と記載される一方、プレビュー演出の調整履歴もある。進捗文章と実ファイルの存在を別々に照合する。
 - 音楽：`music/README.md` はルート直下にも同名音源があると記載。参照箇所を調査するまで重複ファイルを削除・移動しない。
 - 第1章ステージ：`stages/stage-01-night-forest-ambush/` に設定・マップ・地形分類・配置・QA草案が複数存在。正式確定済みと草案を分けて読む。
 
-## 7. 棚卸しの完了基準
+## 8. 棚卸しの完了基準
 - すべての開発分野について、正本・補助資料・履歴・素材の所在が明確。
 - 存在しないリンクや古い参照先が、現行の作業開始案内に残っていない。
 - 仕様の矛盾は削除で隠さず、正本・旧記録・未解決の区分を明記。
