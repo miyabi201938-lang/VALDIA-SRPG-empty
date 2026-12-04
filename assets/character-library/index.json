@@ -1,0 +1,107 @@
+{
+  "schema": "valdia-github-character-library",
+  "version": 1,
+  "mode": "read-only",
+  "description": "GitHubに既に保存されている画像の参照一覧。画像の追加・更新・削除はこの一覧から行わない。",
+  "assets": [
+    {
+      "id": "mira-ref-3q-hairhalo",
+      "character": "mira",
+      "characterName": "ミラ",
+      "category": "personality_reference",
+      "categoryLabel": "人物参考画像",
+      "name": "mira_3quarter_hairhalo_refined_transparent.png",
+      "path": "characters/mira/personality_reference/mira_3quarter_hairhalo_refined_transparent.png",
+      "angle": "斜め",
+      "status": "参考画像"
+    },
+    {
+      "id": "mira-ref-3q-opposite",
+      "character": "mira",
+      "characterName": "ミラ",
+      "category": "personality_reference",
+      "categoryLabel": "人物参考画像",
+      "name": "mira_3quarter_opposite_mirrored_transparent.png",
+      "path": "characters/mira/personality_reference/mira_3quarter_opposite_mirrored_transparent.png",
+      "angle": "反対側の斜め",
+      "status": "参考画像"
+    },
+    {
+      "id": "mira-ref-deployment-shout",
+      "character": "mira",
+      "characterName": "ミラ",
+      "category": "personality_reference",
+      "categoryLabel": "人物参考画像",
+      "name": "mira_deployment_pose_shout_transparent_master.png",
+      "path": "characters/mira/personality_reference/mira_deployment_pose_shout_transparent_master.png",
+      "angle": "ポーズ参考",
+      "status": "参考画像"
+    },
+    {
+      "id": "mira-ref-front-bust",
+      "character": "mira",
+      "characterName": "ミラ",
+      "category": "personality_reference",
+      "categoryLabel": "人物参考画像",
+      "name": "mira_front_bust_short_ponytail.png",
+      "path": "characters/mira/personality_reference/mira_front_bust_short_ponytail.png",
+      "angle": "正面",
+      "status": "参考画像（採用済み素材とは別管理）"
+    },
+    {
+      "id": "mira-ref-front-deploy",
+      "character": "mira",
+      "characterName": "ミラ",
+      "category": "personality_reference",
+      "categoryLabel": "人物参考画像",
+      "name": "mira_front_deployment_hair_outline_soft_transparent.png",
+      "path": "characters/mira/personality_reference/mira_front_deployment_hair_outline_soft_transparent.png",
+      "angle": "正面・配置ポーズ",
+      "status": "参考画像"
+    },
+    {
+      "id": "mira-ref-left-profile",
+      "character": "mira",
+      "characterName": "ミラ",
+      "category": "personality_reference",
+      "categoryLabel": "人物参考画像",
+      "name": "mira_left_profile_short_ponytail.png",
+      "path": "characters/mira/personality_reference/mira_left_profile_short_ponytail.png",
+      "angle": "左横顔",
+      "status": "参考画像"
+    },
+    {
+      "id": "mira-ref-right-profile",
+      "character": "mira",
+      "characterName": "ミラ",
+      "category": "personality_reference",
+      "categoryLabel": "人物参考画像",
+      "name": "mira_right_profile_scale_matched_transparent.png",
+      "path": "characters/mira/personality_reference/mira_right_profile_scale_matched_transparent.png",
+      "angle": "右横顔",
+      "status": "参考画像"
+    },
+    {
+      "id": "mira-ref-battle-design",
+      "character": "mira",
+      "characterName": "ミラ",
+      "category": "reference",
+      "categoryLabel": "デザイン参考",
+      "name": "mira_battle_design_reference.PNG",
+      "path": "characters/mira/reference/mira_battle_design_reference.PNG",
+      "angle": "戦闘デザイン",
+      "status": "参考画像"
+    },
+    {
+      "id": "mira-ref-field-animation",
+      "character": "mira",
+      "characterName": "ミラ",
+      "category": "reference",
+      "categoryLabel": "デザイン参考",
+      "name": "mira_field_animation_reference_rev5.PNG",
+      "path": "characters/mira/reference/mira_field_animation_reference_rev5.PNG",
+      "angle": "フィールドアニメーション",
+      "status": "参考画像"
+    }
+  ]
+}
