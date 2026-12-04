@@ -67,6 +67,19 @@
       "addedAt": "2026-12-03T23:13:43.573Z",
       "color": "#66765e",
       "image": "ground/plain-grass-day-master-no-tufts-560x440.png"
+    },
+    {
+      "id": "obj-campfire-a",
+      "name": "campfire_a",
+      "type": "campfire",
+      "size": "small",
+      "kind": "object",
+      "width": 180,
+      "height": 191,
+      "sourceName": "campfire-a.png",
+      "addedAt": "2026-12-04T00:00:00Z",
+      "color": "#d46a2f",
+      "image": "objects/obj-campfire-a.png"
     }
   ]
 }
