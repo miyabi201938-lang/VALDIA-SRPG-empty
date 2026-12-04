@@ -535,12 +535,15 @@ function startOpeningMv(){
   // MV映像が始まった時点でミュートを解除。ただし足元静止中は音量0を保つ。
   // 曲の再生位置と可聴音量は、足が動き出す進軍GIFの開始時に合わせる。
   const prepareMvAudioAtVisualStart=async()=>{
-   if(!bgmOn){audio.muted=true;return;}
+   // 最新の共通設定を確認。OFFならMV音源を停止し、準備処理でも解除しない。
+   bgmOn=window.ValdiaAudio.getBgmEnabled(false);
+   if(!bgmOn){audio.pause();return;}
    if(openingMvAudioPrimePromise){
     try{await openingMvAudioPrimePromise;}catch(err){console.warn('[Opening MV] 事前再生の許可取得に失敗:',err);}
    }
-   if(finished||!bgmOn)return;
-   // 事前再生をミュートなし・音量0で維持し、足元静止中は無音のまま待機。
+   bgmOn=window.ValdiaAudio.getBgmEnabled(false);
+   if(finished||!bgmOn){audio.pause();return;}
+   // BGM ONのときだけ、進軍開始まで音量0で再生許可を維持する。
    audio.muted=false;
    audio.volume=0;
    console.info('[Opening MV] 映像開始時に音量0で再生許可を維持');
