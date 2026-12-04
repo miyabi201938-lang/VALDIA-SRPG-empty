@@ -99,6 +99,7 @@ function render(){
  const exact=reportData.results.filter(x=>x.status==="exact-match").length;
  const same=reportData.results.filter(x=>x.status==="same-name-different-content").length;
  const fresh=reportData.results.filter(x=>x.status==="unregistered").length;
+ $("registration").classList.toggle("hidden",fresh===0);
  $("summary").innerHTML=[["完全一致",exact],["同名・内容違い",same],["未登録",fresh],["端末内重複グループ",reportData.duplicateGroups.length]].map(([k,v])=>'<div class="stat"><span class="muted">'+k+'</span><b>'+v+'</b></div>').join("");
  $("results").innerHTML=reportData.results.map(x=>{
   const title=x.status==="exact-match"?"完全一致":x.status==="same-name-different-content"?"同名・内容違い":"未登録";
