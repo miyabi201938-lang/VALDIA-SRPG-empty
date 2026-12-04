@@ -67,7 +67,7 @@
 - `docs/ASSET_REFERENCE_AUDIT_2026-12-04.md` に音源参照コード照合を追記。通常ゲームとタイトルプレビューのBGM参照、鉛筆SEの実体・使用箇所、4組の同一blob音源ペアを確認。参照されるルート直下音源を含め、削除・移動は未実施。
 
 ## 次に行うこと
-1. 新しいマスター画像を1件incomingへ登録し、Actionsが公開PNGとindexを自動生成すること、実容量削減量、Pages反映を確認する。
+1. 焚き火マスターのPages反映後、PC／iPhoneでパレット表示と盤面配置を確認する。
 2. PC／iPhone Safariで共通マスター読み込み、編集、保存・再読込を確認する。
 3. エディタのタップ配置・Undo/Redo・JSON往復・PNG出力の実機QAを行う。
 4. QA後、次のマスター制作・登録へ進む。
@@ -77,3 +77,11 @@
 - 新規作成：tools/hex-map-editor/scripts/build_library_index.py（PNG検査・可逆最適化・index生成）、.github/workflows/hex-master-pipeline.yml（Actions自動実行）、maps/terrain/masters/incoming/README.md（登録方法）。
 - 既存5枚のPNG、旧7.5MB library.json、現在のlibrary-index.jsonは自動処理対象として再圧縮・変更していない。
 - Actions回帰テスト3件は成功。既存5件の画像・indexは変更なし。実際の新規PNG登録と容量削減測定、PC／iPhone Pages実機確認は未完了。次回は新規マスターを1件登録して実処理を確認する。
+
+
+## 2026-12-04 焚き火マスター登録テスト
+- `obj-campfire-a` を新規オブジェクトマスターとしてincomingへPNG＋metadataで登録。
+- GitHub Actions run #10（47288338765）はsuccess。自動テスト3件、PNG検査、index生成、botによる公開PNG・index更新まで成功。
+- 公開画像：`maps/terrain/masters/objects/obj-campfire-a.png`（180×191 RGBA）。library-indexは5件から6件へ。
+- 入力10,470 B、公開10,470 B、削減0%。既に圧縮済みのPNGで、画素完全一致を維持。
+- 既存5マスターは未変更。GitHub Pages反映とPC／iPhoneでのパレット表示、盤面配置、5×5 QAは確認待ち。
