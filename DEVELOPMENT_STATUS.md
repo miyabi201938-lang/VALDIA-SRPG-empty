@@ -110,3 +110,12 @@
 - 現行mainのWorkflowはPages公開用deploy.ymlのみ。過去のterritory-map合成Workflowは存在せず、再実行可能とは扱わない。
 - 地図・旗・領土レイヤーの本編コード参照は今回確認できず。資料／基準資産／合成素材として分類し、実行時利用は未確認。
 - 原本・コード変更なし。詳細は docs/ASSET_REFERENCE_AUDIT_2026-12-04.md。
+
+
+## 2026-12-04 棚卸し総まとめ
+- 最新main treeは242 entries（blob 187、tree 55、truncated=false）。旧初回資産一覧の240は更新前の値。
+- 分野別の静的な所在・README・主要コード参照照合を総括し、docs/ASSET_INVENTORY_2026-12-04_SUMMARY.md を作成。詳細根拠は docs/ASSET_REFERENCE_AUDIT_2026-12-04.md。
+- 棚卸しの結論：主要分野の所在・既知の差分は整理済み。ただし全バイナリの目視検査、PC／iPhone実機確認、全画面の実行時参照確認、素材採用判定は未完。未確認を完成扱いしない。
+- 重要保留：エディタ実機QA／端末間データ移行、地形PNGと5×5接続QA、第1章の川・橋・地形分類、キャラクター原画と実装素材の対応、MV01〜03の設定差、MV04以降の再生実装、音源music側重複、地図／国旗／領土レイヤーの実画素検査、archive/backups由来確認。
+- 原本・コード・画像・音源は変更なし。公開用mira-srpg-publicも未変更。
+- 次の作業：棚卸し総まとめを起点に、Hex Map EditorのMVP実装差分を必要範囲だけ確認して再開準備する。最初は機能追加ではなく現状確認とPC／iPhone実機QA項目の確定。
