@@ -1474,7 +1474,7 @@ screen.innerHTML=`<div class="title-art"><img class="title-background" src="${TI
 game.appendChild(screen);
 setMusicScene("title");
 screen.appendChild(makeMusicButton());
-const startNew=()=>{stopTitleBgm();screen.remove();resetBattle();stageNumber=1;showOpeningPrologue();};
+const startNew=()=>{stopTitleBgm();screen.remove();campaignState=null;stageNumber=1;resetBattle();showOpeningPrologue();};
 bindTitleDecision(screen.querySelector("#titleNew"),startNew);
 bindTitleDecision(screen.querySelector("#titleLoad"),()=>{screen.remove();showTitleLoadMenu();});
 bindTitleDecision(screen.querySelector("#titleOptions"),()=>{showStory("設定","現在、設定項目はありません。","戻る",()=>showTitleScreen());});
