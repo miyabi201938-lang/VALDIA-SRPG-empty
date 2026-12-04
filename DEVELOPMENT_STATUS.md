@@ -119,3 +119,12 @@
 - 重要保留：エディタ実機QA／端末間データ移行、地形PNGと5×5接続QA、第1章の川・橋・地形分類、キャラクター原画と実装素材の対応、MV01〜03の設定差、MV04以降の再生実装、音源music側重複、地図／国旗／領土レイヤーの実画素検査、archive/backups由来確認。
 - 原本・コード・画像・音源は変更なし。公開用mira-srpg-publicも未変更。
 - 次の作業：棚卸し総まとめを起点に、Hex Map EditorのMVP実装差分を必要範囲だけ確認して再開準備する。最初は機能追加ではなく現状確認とPC／iPhone実機QA項目の確定。
+
+
+## 2026-12-04 Hex Map Editor 現状監査
+- 現行 `tools/hex-map-editor/index.html`（32,974 bytes）の静的照合を実施。現行コードには地面登録・配置、オブジェクト専用パレット／透過PNG／分類・ソート、ダブルタップ配置、個別サイズ・左右反転、夜間フィルター、独立描画レイヤー、Undo/Redo、JSON往復、PNG出力、IndexedDB、GitHub library.json取得が実装されている。
+- READMEの機能一覧は古く、オブジェクト編集・夜間フィルター・ズーム等の記載が不足。「初期パレットは空」もGitHub library取得時の挙動と一致しない。
+- 注意：地面PNG検査は寸法とalpha=255を確認するがPNG元color typeがRGBかは未確認。JSON読み込みのschema検証も限定的。
+- 未確認：Pages最新公開反映、PC／iPhone実機QA、JSON往復、PNG出力、端末間マスター移行。GitHub libraryは約7.5MBで全文を通常時に展開しない。
+- 未実装：ピクセル描画、オブジェクト直接ドラッグ移動・接地点調整、密集配置補助、地形属性編集、ゲーム本体向け出力、GitHub直接アップロード。
+- 詳細とQA順序：`docs/HEX_MAP_EDITOR_AUDIT_2026-12-04.md`。今回コード・README・素材は未変更。
