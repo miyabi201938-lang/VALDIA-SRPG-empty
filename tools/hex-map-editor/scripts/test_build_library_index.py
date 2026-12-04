@@ -112,6 +112,36 @@ class HexMasterPipelineTests(unittest.TestCase):
         self.assertEqual(self.index.read_bytes(), before_index)
         self.assertEqual((ground_path.read_bytes(), object_path.read_bytes()), original_sources)
 
+    def test_validation_failure_does_not_leave_partial_outputs(self):
+        valid_ground = self.masters / "incoming" / "ground" / "valid.png"
+        Image.new("RGB", (560, 440), (70, 110, 60)).save(valid_ground)
+        self.add_metadata("ground", "valid", {
+            "id": "plain-valid",
+            "name": "plain_valid",
+            "type": "plain",
+            "size": "medium",
+            "kind": "ground",
+            "color": "#66765e"
+        })
+
+        invalid_object = self.masters / "incoming" / "objects" / "invalid.png"
+        Image.new("P", (32, 32)).save(invalid_object)
+        self.add_metadata("objects", "invalid", {
+            "id": "obj-invalid",
+            "name": "invalid_object",
+            "type": "tree",
+            "size": "small",
+            "kind": "object",
+            "color": "#66765e"
+        })
+
+        before = self.index.read_bytes()
+        result = self.run_pipeline(expected=1)
+        self.assertIn("must be RGB or RGBA", result.stderr)
+        self.assertEqual(self.index.read_bytes(), before)
+        self.assertFalse((self.masters / "ground" / "plain-valid.png").exists())
+        self.assertFalse((self.masters / "objects" / "obj-invalid.png").exists())
+
     def test_rejects_ground_alpha_and_keeps_index_unchanged(self):
         source = self.masters / "incoming" / "ground" / "invalid.png"
         Image.new("RGBA", (560, 440), (30, 80, 40, 255)).save(source)
