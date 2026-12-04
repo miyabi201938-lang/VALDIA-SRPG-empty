@@ -122,23 +122,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 <button class="menuBtn" id="options" aria-label="OPTIONS"><img src="assets/title-screen/Valdia_Menu_OPTIONS_Master.png" alt="OPTIONS"></button>
 </div>
 </div>
-<script>
-/* 最優先タップ診断：後続スクリプトのエラーに影響されずNEW GAMEの反応を確認 */
-(function(){
- const button=document.getElementById('new');
- if(!button)return;
- button.addEventListener('click',function(){
-  const toast=document.getElementById('toast');
-  if(toast)toast.textContent='NEW GAME：タップを検知しました';
-  const overlay=document.getElementById('overlay');
-  const story=document.getElementById('story');
-  const stage=document.getElementById('stage');
-  if(overlay){overlay.classList.add('show');overlay.style.cssText+=';display:flex!important;visibility:visible!important;opacity:1!important;z-index:100000!important;position:fixed!important;inset:0!important;';}
-  if(stage){stage.style.opacity='0';stage.style.pointerEvents='none';}
-  if(story){story.style.cssText+=';display:block!important;visibility:visible!important;opacity:1!important;';story.textContent='タップ検知OK：序文表示テスト';}
- },{capture:true});
-})();
-</script>
 <div id="overlay"><div><div id="story"></div><button id="next">インターミッションへ</button><div id="intermissionMock"><h3>インターミッション</h3><p>部隊の準備を整え、次の戦いに備えよう。</p><div class="intermission-main"><button data-prep="装備変更">装備変更</button><button data-prep="能力強化">能力強化</button><button data-prep="アイテム管理">アイテム管理</button><button data-prep="能力確認">能力確認</button><button data-prep="ジョブチェンジ">ジョブチェンジ</button><button id="intermissionSystem">システムメニュー</button></div><p id="intermissionMessage">準備項目を選択してください。</p><button class="intermission-start" id="intermissionStart">戦いへ</button></div><div id="conditionMock"><h3>現在の状況</h3><p>第1戦</p><p>敵部隊が進軍している。味方部隊は隊長を守りながら、敵の指揮官を撃破しなければならない。</p><div class="conditionDetails"><p><strong>【作戦目標】</strong><br>敵部隊を撃破し、戦場を制圧する。</p><p><strong>【勝利条件】</strong><br>敵隊長を撃破する。</p><p><strong>【敗北条件】</strong><br>ミラ・ローゼンが撃破される。</p></div><button class="intermission-start" id="conditionBattleStart">戦闘開始</button><button id="conditionBack">準備に戻る</button></div></div></div>
 <button id="skipIntro">▶ オープニングスキップ</button>
 <button id="back">← タイトルに戻る</button>
@@ -668,31 +651,10 @@ function openStory(){
  type();
 }
 document.getElementById('new').addEventListener('click',e=>{
- // 診断用：遷移タイマー・決定SE・音声準備を通さず、タップ直後に序文レイヤーを表示する。
- const overlayEl=document.getElementById('overlay');
- const storyEl=document.getElementById('story');
- const stageEl=document.getElementById('stage');
- const nextEl=document.getElementById('next');
- const backEl=document.getElementById('back');
- const skipEl=document.getElementById('skipIntro');
- if(overlayEl){overlayEl.classList.add('show');overlayEl.style.cssText+=';display:flex!important;visibility:visible!important;opacity:1!important;z-index:100000!important;position:fixed!important;inset:0!important;';}
- if(stageEl){stageEl.classList.add('titleFade');stageEl.style.opacity='0';stageEl.style.pointerEvents='none';}
- if(storyEl){storyEl.className='prologueLine';storyEl.style.cssText+=';display:block!important;visibility:visible!important;opacity:1!important;';storyEl.textContent='誇りと信念に生きた者達への、鎮魂のために。';}
- if(nextEl)nextEl.classList.remove('show');
- if(backEl)backEl.classList.add('show');
- if(skipEl)skipEl.classList.add('show');
- menuTransitionBusy=true;
- try{
-  // 画面が直接表示できることを優先し、既存の序文演出を次に呼ぶ。
-  if(storyEl)storyEl.textContent='';
+ startMenuTransition(e.currentTarget,()=>{
+  primeIntroAudioFromGesture();
   openPrologueLine();
- }catch(err){
-  console.error('[Title] 序文演出エラー。簡易表示を維持します。',err);
-  if(storyEl)storyEl.textContent='誇りと信念に生きた者達への、鎮魂のために。';
- }finally{
-  if(overlayEl){overlayEl.classList.add('show');overlayEl.style.display='flex';overlayEl.style.visibility='visible';overlayEl.style.zIndex='100000';}
-  if(stageEl){stageEl.style.opacity='0';stageEl.style.pointerEvents='none';}
- }
+ });
 });
 document.getElementById('load').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent=`LOAD GAME
 
