@@ -4,6 +4,7 @@
 - [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) — 短い全体状況と管理整備タスク
 - [docs/DEVELOPMENT_MANAGEMENT.md](docs/DEVELOPMENT_MANAGEMENT.md) — 作業開始・必要資料の選択・保存・検証・引き継ぎ
 - [docs/PROJECT_REGISTRY.md](docs/PROJECT_REGISTRY.md) — リポジトリ区分と分野別資料の入口
+- [docs/ASSET_INVENTORY.md](docs/ASSET_INVENTORY.md) — 全183ファイルの初回棚卸し・重複候補・未確認事項
 
 通常開発は管理方式の統一完了まで停止。各作業では上記入口から対象資料だけを追加取得し、巨大な進捗記録やマスターJSONを毎回全文読み込みしない。
 
