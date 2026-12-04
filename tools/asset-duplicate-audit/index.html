@@ -29,6 +29,7 @@ header{padding:20px;max-width:980px;margin:auto}h1{font-size:22px;color:var(--go
 <h2>3. 照合結果</h2>
 <div id="summary" class="summary"></div>
 <div id="results"></div>
+<div id="registration" class="result hidden"><h2>4. 未登録画像の登録準備</h2><p class="muted">完全一致していない画像だけを、原本のまま登録用ZIPにまとめるよ。ZIPは端末に保存され、GitHubへ自動送信されません。</p><label for="targetDir">保存先フォルダ（キャラクター素材）</label><input id="targetDir" value="characters/mira/personality_reference/" style="display:block;width:100%;margin:6px 0 12px;padding:11px;background:#111a24;color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit"><button id="package">登録用ZIPを作成</button><div id="packageStatus" class="status">重複チェック後、未登録画像がある場合に作成できます。</div></div>
 <div class="actions"><button id="export">監査結果JSONを保存</button><button id="clear">選択画像をクリア</button></div>
 </section>
 <section class="panel">
