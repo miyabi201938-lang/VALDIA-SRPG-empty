@@ -129,12 +129,14 @@ $("package").addEventListener("click",async()=>{
  try{
   if(!reportData)throw new Error("先に重複チェックを実行してね。");
   const dir=$("targetDir").value.trim();
-  if(!dir.startsWith("characters/")||!dir.endsWith("/")||dir.includes("..")||dir.includes("\\\\"))throw new Error("保存先は characters/ から始まる安全なフォルダにしてね。");
-  const candidates=reportData.results.filter(x=>x.status==="unregistered");
+  if(!dir.startsWith("characters/")||!dir.endsWith("/")||dir.includes("..")||dir.includes(String.fromCharCode(92)))throw new Error("保存先は characters/ から始まる安全なフォルダにしてね。");
+  const seenHashes=new Set();
+  const candidates=reportData.results.filter(x=>{if(x.status!=="unregistered"||seenHashes.has(x.sha256))return false;seenHashes.add(x.sha256);return true;});
   if(!candidates.length)throw new Error("未登録画像がないため、登録パッケージは不要だよ。");
   const entries=[];
   for(const item of candidates){
    const file=selected[reportData.results.indexOf(item)];
+   if(!/\.(png|jpe?g|webp)$/i.test(item.name))throw new Error("登録できる形式はPNG/JPG/JPEG/WEBPです："+item.name);
    if(!file)throw new Error("元画像を再取得できません："+item.name);
    if(library.some(x=>x.path.toLowerCase()===(dir+item.name).toLowerCase()))throw new Error("保存先に同名ファイルがあります："+dir+item.name);
    if(library.some(x=>x.name.toLowerCase()===item.name.toLowerCase()&&x.sha256!==item.sha256))throw new Error("GitHubに同名・内容違いの画像があります："+item.name+"。別名にしてから登録してね。");
