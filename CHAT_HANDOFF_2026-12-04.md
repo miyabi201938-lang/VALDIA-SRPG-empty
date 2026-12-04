@@ -45,3 +45,10 @@ Read only `START_HERE.md`, `DEVELOPMENT_STATUS.md`, and `docs/ASSET_REFERENCE_AU
 
 ## 次の作業
 キャラクター・ステージ・MVのREADME／進捗資料と実画像を照合し、各画像を正本・参考・履歴・未確定に分類する。`images.js` と `game.js` 内Base64の一致・由来も追加調査する。引き続き削除・移動・改名は行わない。
+
+
+## 2026-12-04 キャラクター・ステージ・MV照合
+- ミラの戦闘デザイン参考PNG・フィールド動作参考PNGは characters/mira/reference/ に存在。人物参考画像7点も存在する。battle READMEの添付原画とGitHub参考PNGの同一性は未確認。専用battle／fieldフォルダはREADMEのみ。
+- 第1章22×16のSVG・JSONは設計草案であり、QAは未合格。森林背景候補は作業環境内との記録があるがGitHub未登録。
+- MV01はGIF2点＋PNG1点、MV02は顔画像・フレーム4点・GIF、MV03はフレーム4点＋player／preview、MV04はフレーム4点のみ。MV03進捗記録に現物と矛盾する旧記述あり。
+- 画像は変更していない。次は game.js と images.js のBase64画像の由来・参照を比較し、ミラの実装画像体系を整理する。
