@@ -62,3 +62,14 @@ Read only `START_HERE.md`, `DEVELOPMENT_STATUS.md`, and `docs/ASSET_REFERENCE_AU
 
 ## 次の作業
 MV01〜03について `title-preview.html`、`opening-mv/scenes.js`、各player／previewと画像ファイルの接続を照合する。進捗記録と実装の不一致を整理し、変更はせず監査記録へ追記する。
+
+
+## 2026-12-04 追加調査：MV01〜03接続照合
+- title-preview本編の順序はMV01→MV02→MV03→ワールド説明。MV03はMV02後に専用player.jsで実行。単独試写 `?test=archerVolley` あり。
+- MV01：foot-hold 500ms→進軍GIF（README記録：47フレーム／8,640ms／非ループ）。CSS暗転900msと次画像ロード開始タイマー350msの差を発見。fadeLeadMs未使用。
+- MV02：フレーム順1,2,3を3回→4。manifestの追加450msウェイトはtitle-previewから再生関数へ渡されていない。現manifestの最終保持は1000ms（READMEに500msの旧記述あり）。
+- MV03：本編接続あり。manifestの演出設定をplayer.jsが利用せずハードコードと二重管理。Frame2火の粉の粒ごとの寿命処理は単独previewにのみあり、本編との差分。Frame4の実表示は約3800msでmanifestの3000msと不一致。
+- すべてコード上の確認であり、Pages／実機確認ではない。原本・コードは未変更。差分修正は棚卸し後に承認を得て実施。
+
+## 次の作業
+世界地図・国旗・領土レイヤーのREADMEと実画像を照合する。同一blobの地図画像3パスの用途を調べ、正本・参考・履歴を分類する。その後、棚卸し全体の未確認・矛盾・ユーザー判断待ちを一覧化する。
