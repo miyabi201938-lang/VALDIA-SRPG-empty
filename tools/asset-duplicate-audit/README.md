@@ -30,3 +30,18 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/asset-duplicate-audi
 - 照合対象は上記2つの登録済み一覧。リポジトリ内の全画像ファイルを網羅するものではない。
 - iPhoneでは「ファイル」等から比較したい画像をユーザーが選択する必要がある。写真ライブラリ全体を自動走査する機能はない。
 - GitHub Pages公開反映とPC／iPhone実機QAは、デプロイ後に別途確認する。
+
+
+## キャラクター画像の登録パッケージ
+1. 端末内画像を選び、重複チェックを実行する。
+2. 「未登録画像の登録準備」で保存先を指定する（初期値は `characters/mira/personality_reference/`）。
+3. 「登録用ZIPを作成」で、画像本体とSHA-256／サイズを含む登録manifestをZIPにまとめる。
+4. ZIPを端末またはPCで解凍し、フォルダ構成を維持して画像ファイルと `assets/character-library/incoming/*.json` を同じコミットでmainへ追加する。
+5. `.github/workflows/character-asset-registration.yml` が起動し、画像本体のSHA-256・サイズ、ID／保存先の衝突、既存ハッシュ重複を再検証する。
+6. 検証成功時だけ `assets/character-library/hash-audit.json` に実測値を追記する。画像原本は変更・移動・削除しない。
+
+### GitHubへの反映について
+- 現在の接続機能はUTF-8テキストの作成・更新のみで、画像バイナリをGitHubへ直接送る機能は提供されていない。
+- そのためZIP作成は端末内で行い、解凍後の画像とmanifestをGitHubへ追加する操作はユーザーが行う。ZIP生成だけではGitHubへアップロードされない。
+- 既存ファイルを上書きしない。登録後にActionsが失敗した場合は、エラーを確認し、hash-audit.jsonを手動で編集しない。
+- この登録パッケージはキャラクター画像用。地形・オブジェクトは既存の `maps/terrain/masters/incoming/` と専用パイプラインを使う。
