@@ -101,6 +101,7 @@ def main() -> int:
     report = []
     additions = []
     pending_outputs = []
+    index_changed = False
 
     for folder, kind in (("ground", "ground"), ("objects", "object")):
         intake = INCOMING / folder
@@ -135,6 +136,17 @@ def main() -> int:
                 existing_image = read_png(output_path, kind)
                 if not same_pixels(original_image, existing_image):
                     fail(f"{tile_id}: ID already exists with different image pixels; use a new ID")
+                optional_light_fields = {
+                    "lightSource": meta.get("lightSource") is True,
+                    "glowColor": meta.get("glowColor", "#ff9a3c"),
+                    "glowRadius": meta.get("glowRadius", 1.35),
+                    "glowIntensity": meta.get("glowIntensity", 0.72),
+                }
+                if optional_light_fields["lightSource"]:
+                    for field, value in optional_light_fields.items():
+                        if existing.get(field) != value:
+                            existing[field] = value
+                            index_changed = True
                 report.append((tile_id, len(original_bytes), output_path.stat().st_size, "already registered"))
                 continue
 
@@ -185,6 +197,8 @@ def main() -> int:
 
         if additions:
             index["tiles"].extend(additions)
+            index_changed = True
+        if index_changed:
             temporary_index = INDEX.with_suffix(".json.tmp")
             temporary_index.write_text(
                 json.dumps(index, ensure_ascii=False, indent=2) + "\n",
