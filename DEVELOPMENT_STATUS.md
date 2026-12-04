@@ -193,3 +193,12 @@
 - コミット：`377c5fe3075e3108ebc496ddb9fee5e2059244ff`（ツール）、`bd01ae7358e2ac4b21331de5a3e1e640af3d034c`（説明）。
 - 未確認：GitHub Pages公開反映、PC／iPhone Safari実機でのファイル選択・照合・JSON保存。実機確認後に結果と必要な修正を記録する。
 - 次の作業：Pages上のツールを開き、端末内の画像を少数選択して照合テストする。
+
+
+## 2026-12-05 キャラクター画像の安全な登録パッケージ
+- 画像重複監査ツールに、未登録キャラクター画像を原本のままZIPへまとめる登録準備機能を追加。
+- ZIPには指定先（初期値 `characters/mira/personality_reference/`）の画像本体と、SHA-256／ファイルサイズ／ID／保存先を記録したmanifestを格納する。
+- 同名・内容違い、既存保存先の同名ファイル、既存監査リストとのハッシュ重複をパッケージ作成時にブロック。
+- `tools/asset-duplicate-audit/scripts/register_character_assets.py` と `.github/workflows/character-asset-registration.yml` を追加。ユーザーが画像とmanifestを同一コミットでmainへ追加すると、Actionsが画像バイナリを再計測し、ID／パス衝突・重複ハッシュ・サイズ不一致を検証。成功時のみhash-audit.jsonへ実測値を追記する。原本画像は変更・移動・削除しない。
+- GitHub接続には画像バイナリを直接送る機能がないため、ZIP作成後の解凍・GitHubへの追加はユーザー操作が必要。ZIP生成だけでアップロードは行われない。
+- README更新済み。未確認：ZIP実生成・解凍後の構成、Actionsの実行、実画像1件の登録完了。初回登録はテスト素材で検証してから本番画像を登録する。
