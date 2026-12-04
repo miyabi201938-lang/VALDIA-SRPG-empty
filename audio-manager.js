@@ -18,6 +18,7 @@
    const nativePlay=audio.play.bind(audio);
    audio.play=function(...args){
     if(!getBgmEnabled(true)){try{audio.muted=true;}catch(e){}return Promise.resolve();}
+    try{audio.muted=false;}catch(e){}
     return nativePlay(...args);
    };
    guardedBgmAudio.add(audio);
