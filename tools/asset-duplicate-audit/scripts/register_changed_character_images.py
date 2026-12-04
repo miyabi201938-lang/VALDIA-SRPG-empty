@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 AUDIT = ROOT / "assets" / "character-library" / "hash-audit.json"
-IMAGE_RE = re.compile(r"^characters/.+\\.(png|jpe?g|webp)$", re.IGNORECASE)
+IMAGE_RE = re.compile(r"^characters/.+\.(png|jpe?g|webp)$", re.IGNORECASE)
 ZERO = "0" * 40
 
 def fail(message: str) -> None:
@@ -88,7 +88,7 @@ def main() -> int:
     if added:
         audit["status"] = "verified"
         audit["verifiedAt"] = datetime.now(timezone.utc).date().isoformat()
-        AUDIT.write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        AUDIT.write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Automatically audited character images: {added}")
     return 0
 
