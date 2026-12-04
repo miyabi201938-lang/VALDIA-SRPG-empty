@@ -15,7 +15,8 @@
 - 資料索引：[PROJECT_INDEX.md](PROJECT_INDEX.md)
 - 作業ルール：[WORKSPACE_RULES.md](WORKSPACE_RULES.md)
 - ヘックスマップエディタ：[tools/hex-map-editor/README.md](tools/hex-map-editor/README.md)
-- 共通マスター一覧：[maps/terrain/masters/library.json](maps/terrain/masters/library.json)（約7.5MB。通常時は読み込まない）
+- 共通マスター一覧：[maps/terrain/masters/library-index.json](maps/terrain/masters/library-index.json)（メタデータ約2KB。起動時に取得）
+- 旧画像埋め込み一覧：[maps/terrain/masters/library.json](maps/terrain/masters/library.json)（約7.5MB。保全用に保持し、起動時には取得しない）
 - 地形制作基準：[maps/terrain/HEX_TERRAIN_MASTER.md](maps/terrain/HEX_TERRAIN_MASTER.md)
 - 会話継続・容量調査：[docs/CHATGPT_CONTINUITY_AND_STORAGE_DIAGNOSIS.md](docs/CHATGPT_CONTINUITY_AND_STORAGE_DIAGNOSIS.md)
 
@@ -128,3 +129,11 @@
 - 未確認：Pages最新公開反映、PC／iPhone実機QA、JSON往復、PNG出力、端末間マスター移行。GitHub libraryは約7.5MBで全文を通常時に展開しない。
 - 未実装：ピクセル描画、オブジェクト直接ドラッグ移動・接地点調整、密集配置補助、地形属性編集、ゲーム本体向け出力、GitHub直接アップロード。
 - 詳細とQA順序：`docs/HEX_MAP_EDITOR_AUDIT_2026-12-04.md`。今回コード・README・素材は未変更。
+
+
+## 2026-12-04 ヘックスマップエディタ画像読み込み軽量化
+- ユーザー依頼により、5件のマスターPNGと旧 `library.json` 内のBase64画像データを照合し、5件すべて完全一致を確認。
+- 画像本体は既存の個別PNG（ground 1件、objects 4件）をそのまま使用。旧 `library.json` は変更・削除せず保全。
+- 画像データを含まない `maps/terrain/masters/library-index.json`（約2KB、5件）を追加し、エディタ起動時の取得先を切り替え。
+- `tools/hex-map-editor/index.html` はPNGを相対パス参照する方式に変更。IndexedDBの既存同一IDレコードはメタデータ＋PNG参照で置き換え、旧Base64を保持しない。画像データURLのローカル登録・マスター一覧JSONのインポート／エクスポート互換性は維持。
+- JavaScript構文チェック成功。Pages／PC／iPhoneでの実動作は未確認。次はデプロイ成功確認後、iPhoneで初期起動・地面表示・オブジェクト表示・オフラインfallbackを確認。
