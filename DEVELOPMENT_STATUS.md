@@ -1,7 +1,7 @@
 # 開発管理・全体状況
 
 最終更新：2026-12-04
-状態：**管理方式の統一完了・ユーザー確認済み。通常開発再開。ヘックスマスター登録自動化を実装中。**
+状態：**キャラクタービルドエディタMVPを追加。ヘックスマップエディタの描画軽量化を実施。実機QA継続中。**
 
 ## 現在の基準
 - リポジトリ：`miyabi201938-lang/VALDIA-SRPG-empty`
@@ -9,6 +9,11 @@
 - 開発再開の入口：[START_HERE.md](START_HERE.md)
 - 共通手順：[docs/DEVELOPMENT_MANAGEMENT.md](docs/DEVELOPMENT_MANAGEMENT.md)
 - リポジトリ一覧：[docs/PROJECT_REGISTRY.md](docs/PROJECT_REGISTRY.md)
+
+## 今回の優先作業
+1. キャラクタービルドエディタのPC／iPhone実機確認と操作改善。
+2. ヘックスマップエディタの軽量化後QA（表示・配置・Undo/Redo・JSON往復）。
+3. 5人の正式能力値、成長率、クラス分岐、スキル、装備設定を確定資料に基づいて入力。
 
 ## 既存資産として確認できたもの
 - 詳細進捗：[DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md)（約269KB。詳細履歴として保持）
