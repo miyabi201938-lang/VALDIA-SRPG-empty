@@ -27,7 +27,7 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 - PNGプレビュー出力
 
 ## 保存の仕組みと注意
-- 起動時にGitHubの `maps/terrain/masters/library.json` を自動取得し、登録済みマスターをブラウザのIndexedDBへ反映する。スマホとPCは同じGitHub公開マスターを読み込める。
+- 起動時は軽量な `maps/terrain/masters/library-index.json`（画像を含まないメタデータ約2KB）だけを取得し、マスター定義をブラウザのIndexedDBへ反映する。画像本体は個別PNGを参照し、パレット表示・盤面配置など必要になった時にブラウザが読み込む。初期表示では地面タブの画像だけを読み込み、オブジェクト画像はオブジェクトタブを開くまで読み込まない。スマホとPCは同じGitHub公開マスターを読み込める。
 - GitHubのマスター一覧を取得できない場合は、そのブラウザに保存済みのIndexedDBマスターで起動する。
 - GitHubから取得したマスターは同じIDのローカル登録を更新し、GitHubにないローカル登録は残す。
 - 登録したタイル画像はブラウザのIndexedDBにも保存する。これは現在使用しているブラウザ内の保存であり、エディタからGitHubへ自動アップロードする機能ではない。
