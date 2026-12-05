@@ -84,6 +84,19 @@
       "glowColor": "#ff9a3c",
       "glowRadius": 1.35,
       "glowIntensity": 0.72
+    },
+    {
+      "id": "obj-tent-a",
+      "name": "tent_a",
+      "type": "tent",
+      "size": "medium",
+      "kind": "object",
+      "width": 1467,
+      "height": 1072,
+      "sourceName": "tent_a.png",
+      "addedAt": "2026-12-05T00:00:00Z",
+      "color": "#8b7654",
+      "image": "objects/tent_a.png"
     }
   ]
 }
