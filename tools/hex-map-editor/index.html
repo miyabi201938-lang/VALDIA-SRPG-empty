@@ -234,6 +234,8 @@ function finishObjectDrag(e,cancelled=false){
  dragTarget=null;updateDragTargetHighlight(null);
 }
 board.addEventListener("pointerdown",e=>{
+ // スポイト中は既存オブジェクトのドラッグ選択より先にセルタップを確保する。
+ if(eyedropperMode){const cell=cellAtPoint(e.clientX,e.clientY);if(cell){e.preventDefault();pendingObjectDrag=null;pendingCellTap={c:+cell.dataset.c,r:+cell.dataset.r,x:e.clientX,y:e.clientY,moved:false}}return}
  if(selectingPlacementCell){const cell=cellAtPoint(e.clientX,e.clientY);if(cell)pendingCellTap={c:+cell.dataset.c,r:+cell.dataset.r,x:e.clientX,y:e.clientY,moved:false};return}
  // 新しいマスターを配置中は、既存オブジェクトのヒット領域より配置操作を優先する。
  if(state.selected&&(selectedMasterIsObject()||selectedMasterIsDecoration())&&state.mode!=="erase"){const cell=cellAtPoint(e.clientX,e.clientY);if(cell)pendingCellTap={c:+cell.dataset.c,r:+cell.dataset.r,x:e.clientX,y:e.clientY,moved:false};return}
