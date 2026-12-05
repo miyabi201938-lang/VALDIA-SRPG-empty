@@ -81,6 +81,53 @@
       "color": "#66765e",
       "image": "objects/obj-valdia-campfire-extinguished-matched.png",
       "lightSource": false
+    },
+    {
+      "id": "obj-a-high-detail-pixel-art-sprite-on-a-transparent-ba",
+      "name": "a_high_detail_pixel_art_sprite_on_a_transparent_ba",
+      "type": "structure",
+      "size": "medium",
+      "kind": "object",
+      "width": 1536,
+      "height": 1024,
+      "sourceName": "a_high_detail_pixel_art_sprite_on_a_transparent_ba.png",
+      "addedAt": "2026-12-05T12:37:02.343Z",
+      "color": "#66765e",
+      "image": "objects/obj-a-high-detail-pixel-art-sprite-on-a-transparent-ba.png"
+    },
+    {
+      "id": "obj-bonfire-large-alpha",
+      "name": "bonfire_large_alpha",
+      "type": "light",
+      "size": "medium",
+      "kind": "object",
+      "width": 1278,
+      "height": 1230,
+      "sourceName": "bonfire_large_alpha.png",
+      "addedAt": "2026-12-05T12:37:36.742Z",
+      "color": "#66765e",
+      "image": "objects/obj-bonfire-large-alpha.png",
+      "lightSource": true,
+      "glowColor": "#ff9a3c",
+      "glowRadius": 1.35,
+      "glowIntensity": 0.72
+    },
+    {
+      "id": "obj-a-clean-crisp-pixel-art-sprite-on-transparent-bac",
+      "name": "a_clean_crisp_pixel_art_sprite_on_transparent_bac",
+      "type": "light",
+      "size": "medium",
+      "kind": "object",
+      "width": 1247,
+      "height": 1261,
+      "sourceName": "a_clean_crisp_pixel_art_sprite_on_transparent_bac.png",
+      "addedAt": "2026-12-05T12:36:42.994Z",
+      "color": "#66765e",
+      "image": "objects/obj-a-clean-crisp-pixel-art-sprite-on-transparent-bac.png",
+      "lightSource": true,
+      "glowColor": "#ff9a3c",
+      "glowRadius": 1.35,
+      "glowIntensity": 0.72
     }
   ]
 }
