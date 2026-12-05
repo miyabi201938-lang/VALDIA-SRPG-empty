@@ -97,6 +97,23 @@
       "addedAt": "2026-12-05T00:00:00Z",
       "color": "#8b7654",
       "image": "objects/tent_a.png"
+    },
+    {
+      "id": "obj-campfire-large-a",
+      "name": "campfire_large_a",
+      "type": "light",
+      "size": "medium",
+      "kind": "object",
+      "width": 128,
+      "height": 127,
+      "sourceName": "campfire-large-128.png",
+      "addedAt": "2026-12-05T03:30:00Z",
+      "color": "#d46a2f",
+      "image": "objects/obj-campfire-large-a.png",
+      "lightSource": true,
+      "glowColor": "#ff9a3c",
+      "glowRadius": 1.35,
+      "glowIntensity": 0.72
     }
   ]
 }
