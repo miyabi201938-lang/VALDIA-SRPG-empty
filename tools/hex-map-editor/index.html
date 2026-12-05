@@ -148,6 +148,8 @@ $("objectLarger").onclick=()=>changeSelectedObjectScale(Math.min(200,Number($("o
 let pendingCellTap=null,pendingObjectDrag=null,dragGhost=null,dragTarget=null;
 const board=$("board"),boardWrap=board.parentElement;
 let mapPan=null;
+// マウスホイール回転で倍率変更。中央ボタンの押し込み操作は割り当てない。
+boardWrap.addEventListener("wheel",e=>{e.preventDefault();const direction=e.deltaY<0?1:-1;setZoom(state.zoom+direction*Math.max(0.005,Math.min(0.04,Math.abs(e.deltaY)*0.0005)))},{passive:false});
 boardWrap.addEventListener("pointerdown",e=>{if(e.button!==2)return;e.preventDefault();e.stopPropagation();mapPan={x:e.clientX,y:e.clientY,left:boardWrap.scrollLeft,top:boardWrap.scrollTop,pointerId:e.pointerId};boardWrap.classList.add("panning");try{boardWrap.setPointerCapture(e.pointerId)}catch(_){}},{capture:true});
 boardWrap.addEventListener("pointermove",e=>{if(!mapPan||e.pointerId!==mapPan.pointerId)return;e.preventDefault();boardWrap.scrollLeft=mapPan.left-(e.clientX-mapPan.x);boardWrap.scrollTop=mapPan.top-(e.clientY-mapPan.y)});
 function endMapPan(e){if(!mapPan||e.pointerId!==mapPan.pointerId)return;mapPan=null;boardWrap.classList.remove("panning")}
