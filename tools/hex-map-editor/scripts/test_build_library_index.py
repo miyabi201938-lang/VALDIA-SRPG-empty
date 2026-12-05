@@ -168,6 +168,49 @@ class HexMasterPipelineTests(unittest.TestCase):
         self.assertEqual(self.index.read_bytes(), before)
         self.assertFalse((self.masters / "ground" / "invalid-ground.png").exists())
 
+    def test_rejects_identical_pixels_under_a_different_id(self):
+        published = self.masters / "objects" / "obj-tree-original.png"
+        Image.new("RGBA", (48, 64), (0, 0, 0, 0)).save(published)
+        self.index.write_text(json.dumps({
+            "format": "valdia-hex-tile-library",
+            "version": 3,
+            "imageStorage": "external-png",
+            "tiles": [{
+                "id": "obj-tree-original", "name": "tree_original", "type": "tree",
+                "size": "small", "kind": "object", "width": 48, "height": 64,
+                "sourceName": "original.png", "addedAt": "2026-12-05T00:00:00Z",
+                "color": "#66765e", "image": "objects/obj-tree-original.png"
+            }]
+        }), encoding="utf-8")
+        incoming = self.masters / "incoming" / "objects" / "tree-copy.png"
+        Image.new("RGBA", (48, 64), (0, 0, 0, 0)).save(incoming)
+        self.add_metadata("objects", "tree-copy", {
+            "id": "obj-tree-copy", "name": "tree_copy", "type": "tree",
+            "size": "small", "kind": "object", "color": "#66765e"
+        })
+        before = self.index.read_bytes()
+        result = self.run_pipeline(expected=1)
+        self.assertIn("identical to existing master 'obj-tree-original'", result.stderr)
+        self.assertEqual(self.index.read_bytes(), before)
+        self.assertFalse((self.masters / "objects" / "obj-tree-copy.png").exists())
+
+    def test_rejects_duplicate_pixels_between_incoming_files(self):
+        first = self.masters / "incoming" / "objects" / "tree-one.png"
+        second = self.masters / "incoming" / "objects" / "tree-two.png"
+        artwork = Image.new("RGBA", (40, 52), (0, 0, 0, 0))
+        ImageDraw.Draw(artwork).rectangle((8, 8, 30, 40), fill=(40, 120, 50, 255))
+        artwork.save(first)
+        artwork.save(second)
+        for stem in ("tree-one", "tree-two"):
+            self.add_metadata("objects", stem, {
+                "id": "obj-" + stem, "name": stem, "type": "tree",
+                "size": "small", "kind": "object", "color": "#66765e"
+            })
+        result = self.run_pipeline(expected=1)
+        self.assertIn("image pixels are identical to existing master", result.stderr)
+        self.assertFalse((self.masters / "objects" / "obj-tree-one.png").exists())
+        self.assertFalse((self.masters / "objects" / "obj-tree-two.png").exists())
+
     def test_existing_master_can_gain_light_source_metadata(self):
         source = self.masters / "incoming" / "objects" / "campfire.png"
         Image.new("RGBA", (32, 40), (255, 120, 30, 255)).save(source)
