@@ -42,7 +42,13 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 </div><div class="row" style="margin-top:8px"><button id="resize">サイズ適用</button><button id="fitSidebar">全体表示</button></div>
 <p class="note" style="margin-top:8px">座標：画像枠560×440／横ピッチ420／縦ピッチ440／奇数列220下</p>
 </section>
-<section class="panel"><h2>マスターパレット</h2><div class="row" style="margin-bottom:8px"><button id="groundTab" class="active">地面</button><button id="objectTab">オブジェクト</button><button id="clearMasterSelection" type="button">選択解除</button></div><div class="row" style="margin-bottom:8px"><button id="addTile">地面PNG登録</button><button id="addObject">木・オブジェクト登録</button><input id="tileFile" type="file" accept="image/png" hidden><input id="objectFile" type="file" accept="image/png" hidden></div><div class="row" style="margin-bottom:8px"><div class="field"><label for="paletteCategory">分類</label><select id="paletteCategory"><option value="all">すべて</option></select></div><div class="field"><label for="paletteSort">並び順</label><select id="paletteSort"><option value="added">登録順</option><option value="name">名前</option><option value="size">サイズ</option><option value="id">ID</option></select></div><button id="sortDirection">昇順 ↑</button></div><div id="palette" class="palette"></div><p id="paletteHelp" class="note" style="margin-top:9px">地面は560×440px・全画素不透明のPNG。</p><p id="githubStatus" class="note">オブジェクトはこの端末に仮登録されるよ。共有保管庫への登録は別途反映するね。</p></section>
+<section class="panel"><h2>マスターパレット</h2><div class="row" style="margin-bottom:8px"><button id="groundTab" class="active">地面</button><button id="objectTab">オブジェクト</button><button id="clearMasterSelection" type="button">選択解除</button></div><div class="row" style="margin-bottom:8px"><button id="addTile">地面PNG登録</button><button id="addObject">木・オブジェクト登録</button><input id="tileFile" type="file" accept="image/png" hidden><input id="objectFile" type="file" accept="image/png" hidden></div><div class="row" style="margin-bottom:8px"><div class="field"><label for="paletteCategory">分類</label><select id="paletteCategory"><option value="all">すべて</option></select></div><div class="field"><label for="paletteSort">並び順</label><select id="paletteSort"><option value="added">登録順</option><option value="name">名前</option><option value="size">サイズ</option><option value="id">ID</option></select></div><button id="sortDirection">昇順 ↑</button></div><div id="palette" class="palette"></div>
+<div class="row" style="margin-top:10px;flex-wrap:wrap">
+<button id="deleteMasterLocal" type="button">選択マスターを削除</button>
+<button id="restoreMasterRemote" type="button">保管庫から取り寄せ</button>
+<button id="saveMasterRemote" type="button" disabled title="安全な共有保存経路を準備中">保管庫に保存（準備中）</button>
+</div>
+<p id="masterActionStatus" class="note">削除はこの端末だけ。共通保管庫の原本には触れないよ。</p><p id="paletteHelp" class="note" style="margin-top:9px">地面は560×440px・全画素不透明のPNG。</p><p id="githubStatus" class="note">オブジェクトはこの端末に仮登録されるよ。共有保管庫への登録は別途反映するね。</p></section>
 
 <section class="panel">
 <h2>選択中のセル</h2><div id="cellInfo" class="note">セルを選択してね</div>
@@ -257,7 +263,35 @@ $("saveMap").onclick=()=>{const entered=prompt("戦闘マップの名前を入�
 $("loadMapBtn").onclick=()=>$("loadMapFile").click();
 $("loadMapFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.cols||!d.rows||!d.cells)throw Error("形式が違うよ");pushHistory();state.cols=Math.max(1,Math.min(80,d.cols));state.rows=Math.max(1,Math.min(80,d.rows));state.cells=d.cells;state.objects=Array.isArray(d.objects)?d.objects:[];state.night=!!d.view?.night;state.mapName=String(d.name||"");updateNightButton();state.dirty=false;$("cols").value=state.cols;$("rows").value=state.rows;renderBoard();requestAnimationFrame(fitBoard);updateStatus();scheduleDraftSave();toast("マップを読み込んだよ")}catch(err){toast("JSONを読み込めなかった")}e.target.value=""};
 $("newMap").onclick=async()=>{if(!confirm("現在の作業中マップを新しいマップに切り替える？現在の仮保存は新しいマップで置き換わるよ。必要なら先にJSON保存してね。"))return;clearTimeout(draftTimer);state.cells={};state.objects=[];state.cols=12;state.rows=8;state.mapName="";state.history=[];state.future=[];state.dirty=true;$("cols").value=12;$("rows").value=8;renderBoard();updateStatus();scheduleDraftSave()};
-$("groundTab").onclick=()=>{state.activePalette="ground";state.selected=null;pendingCellTap=null;renderPalette();updateStatus()};$("objectTab").onclick=()=>{state.activePalette="object";state.selected=null;pendingCellTap=null;renderPalette();updateStatus()};$("clearMasterSelection").onclick=()=>{state.selected=null;state.mode="paint";pendingCellTap=null;lastObjectPlacementTap=null;renderPalette();updateStatus();toast("マスター選択を解除したよ")};$("paletteCategory").onchange=renderPalette;$("paletteSort").onchange=renderPalette;$("sortDirection").onclick=()=>{state.sortDesc=!state.sortDesc;renderPalette()};$("addTile").onclick=()=>{pendingKind="ground";$("tileFile").click()};$("addObject").onclick=()=>{pendingKind="object";$("objectFile").click()};
+$("groundTab").onclick=()=>{state.activePalette="ground";state.selected=null;pendingCellTap=null;renderPalette();updateStatus()};$("objectTab").onclick=()=>{state.activePalette="object";state.selected=null;pendingCellTap=null;renderPalette();updateStatus()};$("clearMasterSelection").onclick=()=>{state.selected=null;state.mode="paint";pendingCellTap=null;lastObjectPlacementTap=null;renderPalette();updateStatus();toast("マスター選択を解除したよ")};$("deleteMasterLocal").onclick=async()=>{
+ const id=state.selected;
+ if(!id){toast("先に削除するマスターを選んでね");return}
+ const tile=state.tiles.find(t=>t.id===id);
+ if(!tile){toast("選択したマスターが見つからないよ");return}
+ if(!confirm("「"+tile.name+"」をこの端末から削除する？\\n共通保管庫の原本は削除されないよ。"))return;
+ const affected=state.objects.filter(o=>o.tileId===id||o.id===id||o.masterId===id).length;
+ try{
+  await dbDelete(id);
+  state.tiles=state.tiles.filter(t=>t.id!==id);
+  if(affected){pushHistory();state.objects=state.objects.filter(o=>o.tileId!==id&&o.id!==id&&o.masterId!==id)}
+  state.selected=null;state.mode="paint";renderPalette();renderBoard();updateStatus();scheduleDraftSave();
+  $("masterActionStatus").textContent="削除したよ。共通保管庫の原本は残っているよ。";
+  toast("この端末からマスターを削除したよ");
+ }catch(e){toast("削除できなかった："+e.message)}
+};
+$("restoreMasterRemote").onclick=async()=>{
+ const b=$("restoreMasterRemote");b.disabled=true;b.textContent="取り寄せ中…";
+ try{
+  const count=await loadRemoteLibrary();
+  state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));
+  renderPalette();renderBoard();updateStatus();
+  $("masterActionStatus").textContent="共通保管庫から"+count+"件を読み込んだよ。";
+  toast("共通保管庫から取り寄せたよ");
+ }catch(e){$("masterActionStatus").textContent="取り寄せ失敗："+e.message;toast("保管庫から取り寄せできなかった")}
+ finally{b.disabled=false;b.textContent="保管庫から取り寄せ"}
+};
+$("saveMasterRemote").onclick=()=>toast("共有保存は安全なサーバー接続を用意してから有効にするね");
+$("paletteCategory").onchange=renderPalette;$("paletteSort").onchange=renderPalette;$("sortDirection").onclick=()=>{state.sortDesc=!state.sortDesc;renderPalette()};$("addTile").onclick=()=>{pendingKind="ground";$("tileFile").click()};$("addObject").onclick=()=>{pendingKind="object";$("objectFile").click()};
 async function handleMasterFile(file,kind){if(!file)return;if(file.type!=="image/png"){toast("PNG画像を選んでね");return}const dataUrl=await fileData(file),im=new Image();im.onload=()=>{pendingImage=dataUrl;pendingFileName=file.name;pendingKind=kind;const w=im.naturalWidth,h=im.naturalHeight;let opaque=false;if(w===560&&h===440){const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(im,0,0);const px=cx.getImageData(0,0,w,h).data;opaque=true;for(let i=3;i<px.length;i+=4)if(px[i]!==255){opaque=false;break}}const ok=kind==="object"||(w===560&&h===440&&opaque);$("tileValidation").textContent="画像："+w+"×"+h+"px。"+(kind==="object"?"オブジェクトPNGとして登録可能。透過と実寸を保持。":w!==560||h!==440?"地面は560×440pxが必要。":opaque?"全画素不透明を確認。":"透明画素があるため地面登録不可。");$("tileValidation").className="note "+(ok?"good":"warning");$("confirmTile").disabled=!ok;$("tileId").value=(kind==="object"?"obj-":"")+file.name.replace(/\.png$/i,"").toLowerCase().replace(/[^a-z0-9-]+/g,"-");$("tileName").value=file.name.replace(/\.png$/i,"");$("tileType").value=kind==="object"?"tree":"plain";$("tileSize").value="medium";$("tileDialog").showModal()};im.src=dataUrl}
 $("tileFile").onchange=async e=>{await handleMasterFile(e.target.files[0],"ground");e.target.value=""};$("objectFile").onchange=async e=>{await handleMasterFile(e.target.files[0],"object");e.target.value=""};
 function fileData(f){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)})}
