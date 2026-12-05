@@ -71,7 +71,7 @@
     {
       "id": "obj-campfire-a",
       "name": "campfire_a",
-      "type": "campfire",
+      "type": "light",
       "size": "small",
       "kind": "object",
       "width": 180,
