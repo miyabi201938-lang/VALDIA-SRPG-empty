@@ -46,9 +46,9 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <div class="row" style="margin-top:10px;flex-wrap:wrap">
 <button id="deleteMasterLocal" type="button">選択マスターを削除</button>
 <button id="restoreMasterRemote" type="button">保管庫から取り寄せ</button>
-<button id="saveMasterRemote" type="button" disabled title="安全な共有保存経路を準備中">保管庫に保存（準備中）</button>
+<button id="saveMasterRemote" type="button">保管庫に保存</button>
 </div>
-<p id="masterActionStatus" class="note">削除はこの端末だけ。共通保管庫の原本には触れないよ。</p><p id="paletteHelp" class="note" style="margin-top:9px">地面は560×440px・全画素不透明のPNG。</p><p id="githubStatus" class="note">オブジェクトはこの端末に仮登録されるよ。共有保管庫への登録は別途反映するね。</p></section>
+<p id="masterActionStatus" class="note">削除はこの端末だけ。選択中のマスターを保存用データにして、私が共通保管庫へ登録するよ。</p><p id="paletteHelp" class="note" style="margin-top:9px">地面は560×440px・全画素不透明のPNG。</p><p id="githubStatus" class="note">オブジェクトはこの端末に仮登録されるよ。共有保管庫への登録は別途反映するね。</p></section>
 
 <section class="panel">
 <h2>選択中のセル</h2><div id="cellInfo" class="note">セルを選択してね</div>
@@ -290,7 +290,23 @@ $("restoreMasterRemote").onclick=async()=>{
  }catch(e){$("masterActionStatus").textContent="取り寄せ失敗："+e.message;toast("保管庫から取り寄せできなかった")}
  finally{b.disabled=false;b.textContent="保管庫から取り寄せ"}
 };
-$("saveMasterRemote").onclick=()=>toast("共有保存は安全なサーバー接続を用意してから有効にするね");
+$("saveMasterRemote").onclick=async()=>{
+ const id=state.selected,tile=state.tiles.find(t=>t.id===id);
+ if(!tile){toast("先に保存したいオブジェクトを選んでね");return}
+ if((tile.kind||"ground")!=="object"){toast("今はオブジェクトだけ保存できるよ");return}
+ const b=$("saveMasterRemote");b.disabled=true;b.textContent="保存データ作成中…";
+ try{
+  let dataUrl=tile.dataUrl||"";
+  if(!dataUrl&&tile.src){const response=await fetch(tile.src);if(!response.ok)throw new Error("画像を読み込めないよ");dataUrl=await fileData(await response.blob())}
+  if(!dataUrl.startsWith("data:image/png;base64,"))throw new Error("透過PNGのデータが見つからないよ");
+  const payload={format:"valdia-master-object-transfer",version:1,object:{id:tile.id,name:tile.name,type:tile.type||"other",size:tile.size||"medium",kind:"object",width:tile.width,height:tile.height,addedAt:tile.addedAt||new Date().toISOString(),lightSource:!!tile.lightSource,...(tile.lightSource?{glowColor:tile.glowColor||"#ff9a3c",glowRadius:tile.glowRadius||1.35,glowIntensity:tile.glowIntensity||0.72}:{})},imageDataUrl:dataUrl};
+  const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
+  download("valdia-master-"+tile.id+".json",blob);
+  $("masterActionStatus").textContent="保存用データを書き出したよ。このJSONをこのチャットに添付してね。受け取ったら私が共通保管庫へ登録して、一覧にも反映するよ。";
+  toast("保存用データを書き出したよ");
+ }catch(e){$("masterActionStatus").textContent="書き出し失敗："+e.message;toast("保存用データを作れなかった")}
+ finally{b.disabled=false;b.textContent="保管庫に保存"}
+};
 $("paletteCategory").onchange=renderPalette;$("paletteSort").onchange=renderPalette;$("sortDirection").onclick=()=>{state.sortDesc=!state.sortDesc;renderPalette()};$("addTile").onclick=()=>{pendingKind="ground";$("tileFile").click()};$("addObject").onclick=()=>{pendingKind="object";$("objectFile").click()};
 async function handleMasterFile(file,kind){if(!file)return;if(file.type!=="image/png"){toast("PNG画像を選んでね");return}const dataUrl=await fileData(file),im=new Image();im.onload=()=>{pendingImage=dataUrl;pendingFileName=file.name;pendingKind=kind;const w=im.naturalWidth,h=im.naturalHeight;let opaque=false;if(w===560&&h===440){const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(im,0,0);const px=cx.getImageData(0,0,w,h).data;opaque=true;for(let i=3;i<px.length;i+=4)if(px[i]!==255){opaque=false;break}}const ok=kind==="object"||(w===560&&h===440&&opaque);$("tileValidation").textContent="画像："+w+"×"+h+"px。"+(kind==="object"?"オブジェクトPNGとして登録可能。透過と実寸を保持。":w!==560||h!==440?"地面は560×440pxが必要。":opaque?"全画素不透明を確認。":"透明画素があるため地面登録不可。");$("tileValidation").className="note "+(ok?"good":"warning");$("confirmTile").disabled=!ok;$("tileId").value=(kind==="object"?"obj-":"")+file.name.replace(/\.png$/i,"").toLowerCase().replace(/[^a-z0-9-]+/g,"-");$("tileName").value=file.name.replace(/\.png$/i,"");$("tileType").value=kind==="object"?"tree":"plain";$("tileSize").value="medium";$("tileDialog").showModal()};im.src=dataUrl}
 $("tileFile").onchange=async e=>{await handleMasterFile(e.target.files[0],"ground");e.target.value=""};$("objectFile").onchange=async e=>{await handleMasterFile(e.target.files[0],"object");e.target.value=""};
