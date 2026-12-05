@@ -23,6 +23,7 @@ main{padding:14px;min-width:0;min-height:0;height:auto;box-sizing:border-box;dis
 .board-wrap{flex:1 1 0;min-height:0;min-width:0;width:100%;background:#0b1016;border:1px solid var(--line);border-radius:12px;overflow:auto;position:relative;display:flex;align-items:flex-start;justify-content:flex-start}.board-wrap{cursor:grab}.board-wrap.panning{cursor:grabbing;user-select:none}
 #board{display:block;flex:0 0 auto;margin:auto;max-width:none;max-height:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}#board *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}#board .cell{touch-action:manipulation;pointer-events:all}#board .object-layer{pointer-events:none}#board .object-hit{touch-action:manipulation;pointer-events:all;-webkit-user-select:none;user-select:none}
 #board .cell{cursor:crosshair}#board .cell:focus{outline:none}#board .outline{pointer-events:none}
+@keyframes dragHexPulse{0%,100%{stroke-opacity:1;fill-opacity:.24}50%{stroke-opacity:.62;fill-opacity:.42}}#board .drag-target-highlight{pointer-events:none}#board .drag-target-fill{fill:#ffd34e;fill-opacity:.3;stroke:#fff2b0;stroke-width:25;stroke-linejoin:round;vector-effect:non-scaling-stroke;animation:dragHexPulse .8s ease-in-out infinite}#board .drag-target-edge{fill:none;stroke:#ffb000;stroke-width:12;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
 .status{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px}.status b{color:var(--text)}
 .note{color:var(--muted);font-size:12px;margin:0}.warning{color:#e6c17a}.good{color:#8bd0a8}
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;max-width:480px;width:calc(100% - 28px);padding:18px}dialog::backdrop{background:#000b}dialog h2{font-size:16px}
@@ -163,6 +164,15 @@ board.addEventListener("dragstart",e=>e.preventDefault());
 board.addEventListener("selectstart",e=>e.preventDefault());
 boardWrap.addEventListener("contextmenu",e=>e.preventDefault());
 function cellAtPoint(x,y){return document.elementsFromPoint(x,y).map(el=>el.closest?.(".cell")).find(Boolean)||null}
+function updateDragTargetHighlight(cell){
+ const old=board.querySelector(".drag-target-highlight");if(old)old.remove();
+ if(!cell)return;
+ const c=Number(cell.dataset.c),r=Number(cell.dataset.r);if(!Number.isInteger(c)||!Number.isInteger(r)||c<0||r<0||c>=state.cols||r>=state.rows)return;
+ const p=pos(c,r),group=document.createElementNS("http://www.w3.org/2000/svg","g");group.setAttribute("class","drag-target-highlight");group.setAttribute("pointer-events","none");
+ const fill=document.createElementNS(group.namespaceURI,"polygon");fill.setAttribute("class","drag-target-fill");fill.setAttribute("points",BASE.points);fill.setAttribute("transform","translate("+p.x+" "+p.y+")");
+ const edge=document.createElementNS(group.namespaceURI,"polygon");edge.setAttribute("class","drag-target-edge");edge.setAttribute("points",BASE.points);edge.setAttribute("transform","translate("+p.x+" "+p.y+")");
+ group.append(fill,edge);board.append(group);
+}
 function makeDragGhost(index,x,y){
  const o=state.objects[index],t=o&&state.tiles.find(v=>v.id===o.id);if(!o||!imageSource(t))return;
  const size=objectSize(o,t),displayW=size.w*state.zoom,displayH=size.h*state.zoom,g=document.createElement("div");
@@ -186,7 +196,7 @@ function finishObjectDrag(e,cancelled=false){
   const list=state.objects.map((o,i)=>({o,i})).filter(v=>v.o.c===p.originC&&v.o.r===p.originR);
   selectedObjectIndex=Math.max(0,list.findIndex(v=>v.i===p.index));showCell(p.originC,p.originR);renderBoard();
  }
- dragTarget=null;
+ dragTarget=null;updateDragTargetHighlight(null);
 }
 board.addEventListener("pointerdown",e=>{
  const hit=e.target.closest(".object-hit");
@@ -197,7 +207,7 @@ window.addEventListener("pointermove",e=>{
  if(pendingObjectDrag){const p=pendingObjectDrag,dist=Math.hypot(e.clientX-p.x,e.clientY-p.y);
   if(!p.tapOnly&&dist>6){if(!p.dragging){p.dragging=true;makeDragGhost(p.index,e.clientX,e.clientY)}
    if(dragGhost){dragGhost.style.left=e.clientX+"px";dragGhost.style.top=e.clientY+"px"}
-   const cell=cellAtPoint(e.clientX,e.clientY);if(cell){dragTarget={c:+cell.dataset.c,r:+cell.dataset.r}}
+   const cell=cellAtPoint(e.clientX,e.clientY);if(cell){const next={c:+cell.dataset.c,r:+cell.dataset.r};if(!dragTarget||next.c!==dragTarget.c||next.r!==dragTarget.r){dragTarget=next;updateDragTargetHighlight(cell)}}else{dragTarget=null;updateDragTargetHighlight(null)}
   }return;
  }
  if(pasteMode){const cell=cellAtPoint(e.clientX,e.clientY),next=cell?{c:+cell.dataset.c,r:+cell.dataset.r}:null;if((next?.c??-1)!==(pasteTarget?.c??-1)||(next?.r??-1)!==(pasteTarget?.r??-1)){pasteTarget=next;renderBoard()}return;}
