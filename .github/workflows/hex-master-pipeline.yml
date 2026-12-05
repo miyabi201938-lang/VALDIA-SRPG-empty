@@ -6,6 +6,7 @@ on:
     paths:
       - "maps/terrain/masters/incoming/**"
       - "tools/hex-map-editor/scripts/build_library_index.py"
+      - "tools/hex-map-editor/scripts/test_build_library_index.py"
       - ".github/workflows/hex-master-pipeline.yml"
   workflow_dispatch:
 
