@@ -18,7 +18,7 @@ h2{font-size:14px;margin:0 0 10px;color:var(--gold)}
 .row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:90px}.field label{font-size:12px;color:var(--muted)}
 .palette{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tile{display:flex;flex-direction:column;gap:5px;align-items:stretch;text-align:left;padding:7px;min-width:0}.tile.selected{outline:2px solid var(--gold);border-color:var(--gold)}.tile img{width:100%;aspect-ratio:56/44;object-fit:contain;background:#0d1117;border-radius:5px}.swatch{height:56px;border-radius:5px;border:1px solid #687382}.tile strong{font-size:12px;overflow-wrap:anywhere}.tile small{color:var(--muted);font-size:10px}
 main{padding:14px;min-width:0;min-height:0;height:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow:hidden}.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.toolbar .spacer{flex:1}
-.zoom-controls{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;margin:0 0 2px;min-width:0;flex:0 0 auto}.zoom-controls input[type=range]{display:block;flex:1 1 auto;width:100%;min-width:110px;height:28px;cursor:pointer}.zoom-controls button{flex:0 0 auto;white-space:nowrap}
+.zoom-controls{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;margin:0 0 2px;min-width:0;flex:0 0 auto}.zoom-title{font-size:12px;color:var(--gold);font-weight:600;white-space:nowrap}.zoom-controls input[type=range]{display:block;flex:1 1 auto;width:100%;min-width:110px;height:28px;cursor:pointer}.zoom-controls button{flex:0 0 auto;white-space:nowrap}
 .compact-object-editor{padding:7px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:0 0 auto}.compact-object-editor h2{font-size:12px;margin:0;white-space:nowrap}.compact-object-editor label{font-size:11px;color:var(--muted);white-space:nowrap}.compact-object-editor select{flex:0 1 220px;min-width:120px;width:auto!important;margin:0!important;padding:6px}.compact-object-editor .row{flex:1 1 220px;min-width:180px;gap:5px;margin:0!important}.compact-object-editor input[type=range]{flex:1;min-width:60px}.compact-object-editor button{padding:5px 9px}.compact-object-editor b{font-size:12px;min-width:38px}
 .board-wrap{flex:1 1 0;min-height:0;min-width:0;width:100%;background:#0b1016;border:1px solid var(--line);border-radius:12px;overflow:auto;position:relative;display:flex;align-items:center;justify-content:center}
 #board{display:block;max-width:100%;max-height:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}#board *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}#board .cell{touch-action:manipulation;pointer-events:all}#board .object-layer{pointer-events:none}#board .object-hit{touch-action:manipulation;pointer-events:all;-webkit-user-select:none;user-select:none}
@@ -56,7 +56,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 </aside>
 <main>
 <div class="toolbar"><button id="exportPng">PNGプレビュー出力</button><button id="exportLibrary">マスター一覧JSON出力</button><button id="importLibraryBtn">マスター一覧読込</button><input id="importLibraryFile" type="file" accept=".json,application/json" hidden><span class="spacer"></span><span class="note">PC・スマホ：1回クリック／タップで配置。PCのみドラッグでオブジェクト移動。</span></div>
-<div class="row zoom-controls"><button id="zoomOut" aria-label="縮小">－</button><input id="zoomSlider" type="range" min="10" max="200" step="5" value="100" aria-label="マップ全体の拡大縮小"><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomReset">100%</button><button id="fit">全体表示</button><button id="flipObject" disabled>左右反転</button><span id="zoomLabel" class="note">100%</span></div>
+<div class="row zoom-controls"><span class="zoom-title">マップ倍率</span><button id="zoomOut" aria-label="縮小">－</button><input id="zoomSlider" type="range" min="10" max="200" step="5" value="100" aria-label="マップ全体の拡大縮小"><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomReset">100%</button><button id="fit">全体表示</button><button id="flipObject" disabled>左右反転</button><span id="zoomLabel" class="note">100%</span></div>
 <div id="objectEditor" class="panel compact-object-editor" style="display:none">
 <h2>サイズ調整</h2>
 <label for="objectChoice">対象</label>
@@ -154,7 +154,7 @@ function cellAtPoint(x,y){return document.elementsFromPoint(x,y).map(el=>el.clos
 function makeDragGhost(index,x,y){
  const o=state.objects[index],t=o&&state.tiles.find(v=>v.id===o.id);if(!o||!imageSource(t))return;
  const size=objectSize(o,t),g=document.createElement("div");
- g.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;width:"+Math.min(150,size.w)+"px;height:"+Math.min(150,size.h)+"px;background:url('"+imageSource(t)+"') center/contain no-repeat;transform:translate(-50%,-50%);opacity:.78;pointer-events:none;z-index:9999;filter:drop-shadow(0 4px 8px #000b)";
+ g.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;width:"+Math.min(150,size.w)+"px;height:"+Math.min(150,size.h)+"px;background:url('"+imageSource(t)+"') center/contain no-repeat;transform:translate(-50%,-50%)"+(o.flipX?" scaleX(-1)":"")+";opacity:.78;pointer-events:none;z-index:9999;filter:drop-shadow(0 4px 8px #000b)";
  document.body.append(g);dragGhost=g;
 }
 function finishObjectDrag(e,cancelled=false){
