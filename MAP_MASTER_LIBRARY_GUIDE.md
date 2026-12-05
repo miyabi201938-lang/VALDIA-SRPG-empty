@@ -9,9 +9,15 @@
 ## 保存先
 
 - 一覧: `maps/terrain/masters/library-index.json`
-- 画像: `maps/terrain/masters/objects/<マスターID>.png`（オブジェクトの場合）
-- 追加時の受け渡し用: `maps/terrain/masters/incoming/objects/`
+- 画像: `maps/terrain/masters/ground/<マスターID>.png`（地面）、`maps/terrain/masters/decals/<マスターID>.png`（地面装飾）、`maps/terrain/masters/objects/<マスターID>.png`（通常オブジェクト）
+- 追加時の受け渡し用: `maps/terrain/masters/incoming/ground/`、`maps/terrain/masters/incoming/decals/`、`maps/terrain/masters/incoming/objects/`
 - 読み込み側: `tools/hex-map-editor/index.html`
+
+## 新しい地面装飾・オブジェクトを登録する手順
+
+- 地面装飾は `kind: "decal"`、`type: "groundDecor"` を使う。画像は背景透過PNGを基本とし、サイズは元画像のピクセル寸法を維持する。
+- 地面装飾の画像は `maps/terrain/masters/decals/`、受け渡し用ファイルは `maps/terrain/masters/incoming/decals/` に置く。
+- エディタでは「地面 → 地面装飾 → オブジェクト」の順に表示し、盤面上も地面装飾を地面と通常オブジェクトの間に描画する。
 
 ## 新しいオブジェクトを登録する手順
 
