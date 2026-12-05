@@ -6,18 +6,18 @@
 <title>興亡のヴァルディア｜ヘックスマップエディタ</title>
 <style>
 :root{color-scheme:dark;--bg:#11151b;--panel:#1b222c;--panel2:#242e3b;--line:#3a4655;--gold:#d7b56d;--text:#edf0f4;--muted:#aab4c0;--accent:#83b8a1}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
-header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#151b23}
+*{box-sizing:border-box}html,body{width:100%;height:100%;min-height:0}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{flex:0 0 auto;padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#151b23}
 h1{font-size:18px;margin:0;color:var(--gold)}header small{color:var(--muted)}
 button,input,select{font:inherit}button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 11px;cursor:pointer}button:hover{border-color:var(--gold)}button.active{background:#455b55;border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}
 input,select{background:#111820;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px;min-width:0}
-.layout{display:grid;grid-template-columns:270px minmax(0,1fr);height:calc(100vh - 62px);min-height:0;overflow:hidden}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1 1 0;height:auto;min-height:0;overflow:hidden}
 aside{padding:14px;border-right:1px solid var(--line);background:#171e27;display:flex;flex-direction:column;gap:14px;min-height:0;overflow-y:auto}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
 h2{font-size:14px;margin:0 0 10px;color:var(--gold)}
 .row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:90px}.field label{font-size:12px;color:var(--muted)}
 .palette{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tile{display:flex;flex-direction:column;gap:5px;align-items:stretch;text-align:left;padding:7px;min-width:0}.tile.selected{outline:2px solid var(--gold);border-color:var(--gold)}.tile img{width:100%;aspect-ratio:56/44;object-fit:contain;background:#0d1117;border-radius:5px}.swatch{height:56px;border-radius:5px;border:1px solid #687382}.tile strong{font-size:12px;overflow-wrap:anywhere}.tile small{color:var(--muted);font-size:10px}
-main{padding:14px;min-width:0;min-height:0;height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;overflow:hidden}.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.toolbar .spacer{flex:1}
+main{padding:14px;min-width:0;min-height:0;height:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;overflow:hidden}.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.toolbar .spacer{flex:1}
 .board-wrap{flex:1 1 0;min-height:0;min-width:0;width:100%;background:#0b1016;border:1px solid var(--line);border-radius:12px;overflow:auto;position:relative;display:flex;align-items:center;justify-content:center}
 #board{display:block;max-width:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}#board *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}#board .cell{touch-action:manipulation;pointer-events:all}#board .object-layer{pointer-events:none}#board .object-hit{touch-action:manipulation;pointer-events:all;-webkit-user-select:none;user-select:none}
 #board .cell{cursor:crosshair}#board .cell:focus{outline:none}#board .outline{pointer-events:none}
@@ -25,7 +25,7 @@ main{padding:14px;min-width:0;min-height:0;height:100%;box-sizing:border-box;dis
 .note{color:var(--muted);font-size:12px;margin:0}.warning{color:#e6c17a}.good{color:#8bd0a8}
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;max-width:480px;width:calc(100% - 28px);padding:18px}dialog::backdrop{background:#000b}dialog h2{font-size:16px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2c3c36;border:1px solid #638a78;border-radius:9px;padding:9px 14px;display:none;z-index:5}
-@media(max-width:760px){.layout{grid-template-columns:1fr;height:auto;min-height:calc(100vh - 62px);overflow:visible}aside{border-right:0;border-bottom:1px solid var(--line);max-height:42vh}.palette{grid-template-columns:repeat(3,minmax(0,1fr))}main{height:auto;min-height:70vh;overflow:visible}.board-wrap{flex:none;height:55vh;min-height:320px}header{align-items:flex-start}}
+@media(max-width:760px){html,body{height:auto;min-height:100%;overflow:auto}body{display:block}.layout{display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;flex:none;height:auto;min-height:calc(100vh - 62px);overflow:visible}aside{border-right:0;border-bottom:1px solid var(--line);max-height:42vh}.palette{grid-template-columns:repeat(3,minmax(0,1fr))}main{height:auto;min-height:70vh;overflow:visible}.board-wrap{flex:none;height:55vh;min-height:320px}header{align-items:flex-start}}
 </style>
 </head>
 <body>
