@@ -53,7 +53,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <p id="masterActionStatus" class="note">共通保管庫の変更は、確認用JSONをこのチャットに添付して反映する方式だよ。</p><p id="paletteHelp" class="note" style="margin-top:9px">地面は560×440px・全画素不透明のPNG。</p><p id="githubStatus" class="note">オブジェクトはこの端末に仮登録されるよ。共有保管庫への登録は別途反映するね。</p></section>
 
 <section class="panel">
-<h2>選択中のセル</h2><div id="cellInfo" class="note">セルを選択してね</div><div class="row" style="margin-top:8px"><button id="placeOnSelectedCell" type="button">選択中のヘックスに配置</button></div>
+<h2>選択中のセル</h2><div id="cellInfo" class="note">セルを選択してね</div><div class="row" style="margin-top:8px"><button id="selectPlacementCell" type="button">配置先ヘックスを選ぶ</button><button id="placeOnSelectedCell" type="button">選択中のヘックスに配置</button></div><p id="placementModeHelp" class="note">配置先を選ぶボタンを押してから、盤面のヘックスをタップしてね。</p>
 
 <div class="row" style="margin-top:8px"><button id="erase">消去モード</button><button id="fill">全体塗り</button></div>
 </section>
@@ -165,6 +165,8 @@ function objectsInActiveLayer(c,r){return state.objects.filter(o=>o.c===c&&o.r==
 function selectedMasterIsObject(){const t=state.tiles.find(x=>x.id===state.selected);return !!t&&(t.kind==="object"||state.activePalette==="object"||state.mode==="object")}function selectedMasterIsDecoration(){const t=state.tiles.find(x=>x.id===state.selected);return !!t&&(t.kind==="decal"||state.activePalette==="decal"||state.mode==="decal")}
 function applyCell(c,r){if(c<0||r<0||c>=state.cols||r>=state.rows)return;const k=key(c,r);if(pasteMode&&cutObjectBuffer){const duplicate=state.objects.some(o=>o.id===cutObjectBuffer.id&&o.c===c&&o.r===r&&(o.layer==="decoration")===(cutObjectBuffer.layer==="decoration"));if(duplicate){toast("このヘックスには同じ画像が配置済みだよ");return}pushHistory();const placed=clone(cutObjectBuffer);placed.c=c;placed.r=r;state.objects.push(placed);state.selectedCell=k;selectedObjectIndex=Math.max(0,objectsInActiveLayer(c,r).length-1);pasteMode=false;pasteTarget=null;cutObjectBuffer=null;renderBoard();showCell(c,r);updateStatus();scheduleDraftSave();toast("オブジェクトを貼り付けたよ");return}state.selectedCell=k;if(state.mode==="erase"){if(state.activePalette==="object")state.objects=state.objects.filter(o=>o.c!==c||o.r!==r||o.layer==="decoration");else if(state.activePalette==="decal")state.objects=state.objects.filter(o=>o.c!==c||o.r!==r||o.layer!=="decoration");else delete state.cells[k]}else if(state.selected){const t=state.tiles.find(x=>x.id===state.selected);if(selectedMasterIsObject()){if(!state.objects.some(o=>o.id===state.selected&&o.c===c&&o.r===r))state.objects.push({id:state.selected,c,r,offsetX:0,offsetY:0,scale:100,flipX:false,flipY:false})}else if(selectedMasterIsDecoration()){if(!state.objects.some(o=>o.id===state.selected&&o.c===c&&o.r===r&&o.layer==="decoration"))state.objects.push({id:state.selected,c,r,offsetX:0,offsetY:0,scale:100,flipX:false,flipY:false,layer:"decoration"})}else if(t)state.cells[k]=state.selected}selectedObjectIndex=Math.max(0,objectsInActiveLayer(c,r).length-1);renderBoard();showCell(c,r);updateStatus();scheduleDraftSave()}
 let selectedObjectIndex=0;
+let selectingPlacementCell=false;
+$("selectPlacementCell").onclick=()=>{selectingPlacementCell=!selectingPlacementCell;$("selectPlacementCell").classList.toggle("active",selectingPlacementCell);$("placementModeHelp").textContent=selectingPlacementCell?"配置先選択中：木などの画像の上でも、目的のヘックスをタップしてね。":"配置先選択モードを終了したよ。";toast(selectingPlacementCell?"配置先ヘックスをタップしてね":"配置先選択を終了したよ")};
 $("placeOnSelectedCell").onclick=()=>{if(!state.selectedCell){toast("先に盤面のヘックスを選択してね");return}if(!state.selected){toast("先にマスターパレットから画像を選んでね");return}const t=state.tiles.find(x=>x.id===state.selected);if(!t){toast("選択したマスターが見つからないよ");return}const [c,r]=state.selectedCell.split(",").map(Number);if(selectedMasterIsObject()){const duplicate=state.objects.some(o=>o.id===state.selected&&o.c===c&&o.r===r&&o.layer!=="decoration");if(duplicate){toast("このヘックスには同じオブジェクトが配置済みだよ");return}pushHistory();state.objects.push({id:state.selected,c,r,offsetX:0,offsetY:0,scale:100,flipX:false,flipY:false});selectedObjectIndex=Math.max(0,objectsInActiveLayer(c,r).length-1)}else if(selectedMasterIsDecoration()){const duplicate=state.objects.some(o=>o.id===state.selected&&o.c===c&&o.r===r&&o.layer==="decoration");if(duplicate){toast("このヘックスには同じ画像が配置済みだよ");return}pushHistory();state.objects.push({id:state.selected,c,r,offsetX:0,offsetY:0,scale:100,flipX:false,flipY:false,layer:"decoration"});selectedObjectIndex=Math.max(0,objectsInActiveLayer(c,r).length-1)}else{toast("オブジェクトまたは中間レイヤーの画像を選んでね");return}renderBoard();showCell(c,r);updateStatus();scheduleDraftSave();toast("選択中のヘックスに配置したよ")};
 
 let cutObjectBuffer=null,pasteMode=false,pasteTarget=null;
@@ -233,6 +235,7 @@ function finishObjectDrag(e,cancelled=false){
  dragTarget=null;updateDragTargetHighlight(null);
 }
 board.addEventListener("pointerdown",e=>{
+ if(selectingPlacementCell){const cell=cellAtPoint(e.clientX,e.clientY);if(cell)pendingCellTap={c:+cell.dataset.c,r:+cell.dataset.r,x:e.clientX,y:e.clientY,moved:false};return}
  const hit=e.target.closest(".object-hit");
  if(hit){const index=Number(hit.dataset.objectIndex),o=state.objects[index];if(!o)return;const activeLayer=state.activePalette==="decal"?o.layer==="decoration":state.activePalette==="object"?o.layer!=="decoration":false;if(!activeLayer){const cell=cellAtPoint(e.clientX,e.clientY);if(cell)pendingCellTap={c:+cell.dataset.c,r:+cell.dataset.r,x:e.clientX,y:e.clientY,moved:false};return}pendingObjectDrag={index,x:e.clientX,y:e.clientY,originC:o.c,originR:o.r,dragging:false,tapOnly:e.pointerType!=="mouse"};dragTarget=null;try{board.setPointerCapture(e.pointerId)}catch(_){}return}
  const g=e.target.closest(".cell");if(g)pendingCellTap={c:+g.dataset.c,r:+g.dataset.r,x:e.clientX,y:e.clientY,moved:false};
@@ -250,6 +253,7 @@ window.addEventListener("pointermove",e=>{
 window.addEventListener("pointerup",e=>{
  if(pendingObjectDrag){finishObjectDrag(e);return}
  if(!pendingCellTap)return;const p=pendingCellTap;pendingCellTap=null;if(p.moved)return;
+ if(selectingPlacementCell){state.selectedCell=key(p.c,p.r);showCell(p.c,p.r);renderBoard();toast("配置先ヘックスを選択したよ");return}
  if(state.selected&&selectedMasterIsObject()&&state.mode!=="erase"){
   state.selectedCell=key(p.c,p.r);
   // PCのマウス操作だけダブルクリック。スマホ・タッチはシングルタップで配置する。
