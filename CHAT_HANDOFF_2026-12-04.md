@@ -206,3 +206,6 @@ MV01〜03について `title-preview.html`、`opening-mv/scenes.js`、各player�
 - 2026-12-05 オブジェクトサイズ調整パネルをコンパクト化。選択対象と倍率スライダーを横並びにし、重複説明文・過去の壊れた移動モード残骸HTMLを削除。操作ID（対象選択、スライダー、±ボタン、倍率表示）は維持。mainの縦gapも12pxから8pxへ縮小。SVG盤面にmax-width:100%; max-height:100%を設定し、boardWrapの内側に収まる上限を追加。スマホは対象選択とスライダーを折り返す。
 - コミット：`7dc0c26665a0ddae15ca4680f07b0040eaf5376b`。GitHubから再取得し、パネルDOM、操作ID、旧壊れたHTML除去、PC/スマホCSS、SVG制約を静的確認。
 - 未確認：Pages上での実表示・盤面操作。ユーザーにCtrl+F5後、オブジェクト選択時もマップ全体が表示枠に収まるか確認してもらう。
+
+- 2026-12-05 マップ全体ズームバーの見た目を復旧・改善。元のHTML/JS機能（zoomSlider、zoomOut、zoomIn、zoomReset、fit、zoomLabel）は残っていたが、共通.rowのflex-wrap:wrapでスライダーが狭くなり見失いやすかった。専用.zoom-controlsを追加しPCでは横一列・スライダー可変幅110px以上、スマホではボタンとスライダーを折り返す。ズーム機能ロジックは変更なし。
+- コミット：`41a827c0a9fe03c915179e798a837decc8ce1500`。再取得してズームUI要素とPC/スマホCSSを静的確認。
