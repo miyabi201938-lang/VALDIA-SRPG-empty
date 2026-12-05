@@ -58,7 +58,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <div class="row" style="margin-top:8px"><button id="erase">消去モード</button><button id="fill">全体塗り</button></div>
 </section>
 <section class="panel">
-<h2>表示・履歴</h2><div class="row"><button id="toggleOutline" class="active">ヘックス線 ON</button><button id="toggleNight">夜間フィルター OFF</button><button id="undo">元に戻す</button><button id="redo">やり直す</button></div>
+<h2>表示・履歴</h2><div class="row"><button id="toggleOutline" class="active">ヘックス線 ON</button><button id="toggleNight">夜間フィルター OFF</button></div>
 <p class="note" style="margin-top:8px">夜間フィルターは地面と通常オブジェクトを夜色にする。光源マスターは色を保ち、周囲を暖色で照らす。マスター画像自体は変更しない。</p>
 <p class="note">輪郭線は地形画像とは別レイヤー。OFFでもセル位置・画像寸法は変わらない。</p>
 </section>
@@ -74,7 +74,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <div class="row"><button id="objectSmaller" type="button" aria-label="小さくする">−</button><input id="objectScale" type="range" min="25" max="225" step="1" value="100"><button id="objectLarger" type="button" aria-label="大きくする">＋</button><b id="objectScaleLabel">100%</b></div>
 </div>
 
-<div class="board-wrap" id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ヘックスマップ編集盤面"></svg></div>
+<div class="board-wrap" id="boardWrap"><div id="historyControls" class="history-controls" aria-label="操作履歴"><button id="undo" type="button">↶ 元に戻す</button><button id="redo" type="button">↷ やり直す</button></div><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ヘックスマップ編集盤面"></svg></div>
 <div class="status"><span>選択マスター：<b id="selectedTileLabel">なし</b></span><span>盤面：<b id="mapSizeLabel">12×8</b></span><span id="saveStatus">未保存の変更なし</span></div>
 <p class="note warning">この初期版はマップ配置・マスター登録の土台。画像の描画編集機能、地面はブラウザ内保存。オブジェクトはGitHub接続後に共有ライブラリへ直接保存。ゲーム本体への取り込みはまだ未実装。</p>
 </main>
