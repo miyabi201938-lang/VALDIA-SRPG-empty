@@ -162,8 +162,8 @@ boardWrap.addEventListener("contextmenu",e=>e.preventDefault());
 function cellAtPoint(x,y){return document.elementsFromPoint(x,y).map(el=>el.closest?.(".cell")).find(Boolean)||null}
 function makeDragGhost(index,x,y){
  const o=state.objects[index],t=o&&state.tiles.find(v=>v.id===o.id);if(!o||!imageSource(t))return;
- const size=objectSize(o,t),g=document.createElement("div");
- g.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;width:"+Math.min(150,size.w)+"px;height:"+Math.min(150,size.h)+"px;background:url('"+imageSource(t)+"') center/contain no-repeat;transform:translate(-50%,-50%)"+(o.flipX?" scaleX(-1)":"")+";opacity:.78;pointer-events:none;z-index:9999;filter:drop-shadow(0 4px 8px #000b)";
+ const size=objectSize(o,t),displayW=size.w*state.zoom,displayH=size.h*state.zoom,g=document.createElement("div");
+ g.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;width:"+displayW+"px;height:"+displayH+"px;background:url('"+imageSource(t)+"') center/contain no-repeat;transform:translate(-50%,-50%)"+(o.flipX?" scaleX(-1)":"")+";opacity:.78;pointer-events:none;z-index:9999;filter:drop-shadow(0 4px 8px #000b)";
  document.body.append(g);dragGhost=g;
 }
 function finishObjectDrag(e,cancelled=false){
