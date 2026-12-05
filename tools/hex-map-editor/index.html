@@ -147,7 +147,7 @@ const board=$("board");
 board.addEventListener("dragstart",e=>e.preventDefault());
 board.addEventListener("selectstart",e=>e.preventDefault());
 board.addEventListener("contextmenu",e=>e.preventDefault());
-function cellAtPoint(x,y){return document.elementsFromPoint(x,y).find(el=>el.classList?.contains("cell"))||null}
+function cellAtPoint(x,y){return document.elementsFromPoint(x,y).map(el=>el.closest?.(".cell")).find(Boolean)||null}
 function makeDragGhost(index,x,y){
  const o=state.objects[index],t=o&&state.tiles.find(v=>v.id===o.id);if(!o||!imageSource(t))return;
  const size=objectSize(o,t),g=document.createElement("div");
@@ -157,9 +157,14 @@ function makeDragGhost(index,x,y){
 function finishObjectDrag(e,cancelled=false){
  const p=pendingObjectDrag;if(!p)return;pendingObjectDrag=null;if(dragGhost){dragGhost.remove();dragGhost=null}
  if(p.dragging){
-  const target=!cancelled?cellAtPoint(e.clientX,e.clientY):null,o=state.objects[p.index];
-  if(o&&target){o.c=Number(target.dataset.c);o.r=Number(target.dataset.r);state.selectedCell=key(o.c,o.r);selectedObjectIndex=0;toast("オブジェクトを移動したよ")}
-  else if(o){o.c=p.originC;o.r=p.originR;state.selectedCell=key(p.originC,p.originR)}
+  const o=state.objects[p.index],hit=!cancelled?cellAtPoint(e.clientX,e.clientY):null,rect=board.getBoundingClientRect();
+  const inside=!cancelled&&e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom;
+  const target=hit||(inside&&dragTarget?{dataset:{c:String(dragTarget.c),r:String(dragTarget.r)}}:null);
+  if(o&&target){
+   const nextC=Number(target.dataset.c),nextR=Number(target.dataset.r);
+   if(nextC!==p.originC||nextR!==p.originR){pushHistory();o.c=nextC;o.r=nextR;toast("オブジェクトを移動したよ")}
+   state.selectedCell=key(nextC,nextR);selectedObjectIndex=0;
+  }else if(o){state.selectedCell=key(p.originC,p.originR)}
   renderBoard();showCell(...state.selectedCell.split(",").map(Number));updateStatus();scheduleDraftSave();
  }else if(!cancelled){
   state.selectedCell=key(p.originC,p.originR);
@@ -170,14 +175,14 @@ function finishObjectDrag(e,cancelled=false){
 }
 board.addEventListener("pointerdown",e=>{
  const hit=e.target.closest(".object-hit");
- if(hit){const index=Number(hit.dataset.objectIndex),o=state.objects[index];if(!o)return;pendingObjectDrag={index,x:e.clientX,y:e.clientY,originC:o.c,originR:o.r,dragging:false,tapOnly:e.pointerType!=="mouse"};return}
+ if(hit){const index=Number(hit.dataset.objectIndex),o=state.objects[index];if(!o)return;pendingObjectDrag={index,x:e.clientX,y:e.clientY,originC:o.c,originR:o.r,dragging:false,tapOnly:e.pointerType!=="mouse"};dragTarget=null;try{board.setPointerCapture(e.pointerId)}catch(_){}return}
  const g=e.target.closest(".cell");if(g)pendingCellTap={c:+g.dataset.c,r:+g.dataset.r,x:e.clientX,y:e.clientY,moved:false};
 });
 window.addEventListener("pointermove",e=>{
  if(pendingObjectDrag){const p=pendingObjectDrag,dist=Math.hypot(e.clientX-p.x,e.clientY-p.y);
-  if(!p.tapOnly&&dist>6){if(!p.dragging){p.dragging=true;pushHistory();makeDragGhost(p.index,e.clientX,e.clientY)}
+  if(!p.tapOnly&&dist>6){if(!p.dragging){p.dragging=true;makeDragGhost(p.index,e.clientX,e.clientY)}
    if(dragGhost){dragGhost.style.left=e.clientX+"px";dragGhost.style.top=e.clientY+"px"}
-   const cell=cellAtPoint(e.clientX,e.clientY);if(cell){const c=+cell.dataset.c,r=+cell.dataset.r;if(!dragTarget||dragTarget.c!==c||dragTarget.r!==r){dragTarget={c,r};state.selectedCell=key(c,r);renderBoard()}}
+   const cell=cellAtPoint(e.clientX,e.clientY);if(cell){dragTarget={c:+cell.dataset.c,r:+cell.dataset.r}}
   }return;
  }
  if(pendingCellTap&&Math.hypot(e.clientX-pendingCellTap.x,e.clientY-pendingCellTap.y)>10)pendingCellTap.moved=true;
