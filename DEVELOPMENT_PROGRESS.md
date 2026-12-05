@@ -2234,3 +2234,8 @@ undefined
 - `.github/workflows/hex-master-pipeline.yml` のpush対象にテストファイルを追加し、テスト変更でもActionsが実行されるようにした。
 - `MAP_MASTER_LIBRARY_GUIDE.md` に検出方式と対象外（見た目が似ているだけの画像）を記録。
 - GitHub Actions run #21（47507275405）は確認時点で実行中。成功判定はまだ未確認。
+
+### 重複防止テスト実行結果・修正追記（2026-12-05）
+- GitHub Actions run #21（47507275405）：重複防止を含むユニットテスト6件はすべて成功。
+- その後のライブラリ再構築ステップで、過去に削除した焚き火の孤立PNG（incoming内にJSON sidecarなし）が残っていたため失敗。これは重複検査の失敗ではない。
+- 不要な `campfire-a.json/png` と `campfire-large-128.png` をincomingから削除。次のパイプラインrun #22（47507372098）は再実行中。最終成功確認は未完了。
