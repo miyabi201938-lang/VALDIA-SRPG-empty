@@ -236,6 +236,8 @@ function finishObjectDrag(e,cancelled=false){
 }
 board.addEventListener("pointerdown",e=>{
  if(selectingPlacementCell){const cell=cellAtPoint(e.clientX,e.clientY);if(cell)pendingCellTap={c:+cell.dataset.c,r:+cell.dataset.r,x:e.clientX,y:e.clientY,moved:false};return}
+ // 新しいマスターを配置中は、既存オブジェクトのヒット領域より配置操作を優先する。
+ if(state.selected&&(selectedMasterIsObject()||selectedMasterIsDecoration())&&state.mode!=="erase"){const cell=cellAtPoint(e.clientX,e.clientY);if(cell)pendingCellTap={c:+cell.dataset.c,r:+cell.dataset.r,x:e.clientX,y:e.clientY,moved:false};return}
  const hit=e.target.closest(".object-hit");
  if(hit){const index=Number(hit.dataset.objectIndex),o=state.objects[index];if(!o)return;const activeLayer=state.activePalette==="decal"?o.layer==="decoration":state.activePalette==="object"?o.layer!=="decoration":false;if(!activeLayer){const cell=cellAtPoint(e.clientX,e.clientY);if(cell)pendingCellTap={c:+cell.dataset.c,r:+cell.dataset.r,x:e.clientX,y:e.clientY,moved:false};return}pendingObjectDrag={index,x:e.clientX,y:e.clientY,originC:o.c,originR:o.r,dragging:false,tapOnly:e.pointerType!=="mouse"};dragTarget=null;try{board.setPointerCapture(e.pointerId)}catch(_){}return}
  const g=e.target.closest(".cell");if(g)pendingCellTap={c:+g.dataset.c,r:+g.dataset.r,x:e.clientX,y:e.clientY,moved:false};
