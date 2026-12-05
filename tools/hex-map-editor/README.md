@@ -16,7 +16,10 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 
 ## MVPでできること
 - 列数・行数を指定した盤面生成
-- PNGマスター登録（560×440pxを検査）
+- PNGマスター登録（地面は560×440px・不透明、地面装飾／オブジェクトは透過PNG対応）
+- マスターパレットを「地面／地面装飾／オブジェクト」の3タブに分離
+- 地面装飾は地面と通常オブジェクトの間に描画し、テントなどの下へ重ねられる
+- 配置画像の左右反転・上下反転
 - マスターID・表示名・地形分類の登録
 - パレットからのセル配置、ドラッグ連続配置、消去、全体塗り
 - 選択セルの座標・地形ID表示
@@ -69,7 +72,7 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 
 - 起動時は `maps/terrain/masters/library-index.json` の軽量メタデータだけを取得する。画像本体は `ground/`・`objects/` の個別PNGで、必要になった時に読み込む。
 - 旧 `library.json`（画像Base64を含む約7.5MB）は保全用。通常起動では使用しない。
-- 今後の新規マスターも、地面560×440 RGB不透明／オブジェクト透過PNGの検査、可逆PNG最適化、index生成、容量レポートを自動化する方針。
+- 今後の新規マスターも、地面560×440 RGB不透明／地面装飾・オブジェクト透過PNGの検査、可逆PNG最適化、index生成、容量レポートを自動化する方針。
 - 画質・寸法・透明度を変える圧縮や自動縮小は行わない。WebP等は派生形式として検証後に別途判断し、正本PNGは保持する。
 - 自動登録スクリプト／GitHub Actionsは初版実装済み。incomingへPNG＋metadataを追加するとActionsが検査・可逆最適化・index更新を行う。自動テスト4件はGitHub Actionsで成功。実マスター登録による容量削減測定とPC／iPhone実機確認は継続中。
 - 詳細：[ヘックスマスター軽量化・登録パイプライン方針](../../docs/HEX_MASTER_LIGHTWEIGHT_PIPELINE.md)
