@@ -4,6 +4,7 @@
 Input layout:
   maps/terrain/masters/incoming/ground/<file>.png + <file>.json
   maps/terrain/masters/incoming/objects/<file>.png + <file>.json
+  maps/terrain/masters/incoming/decals/<file>.png + <file>.json
 
 Metadata JSON required fields: id, name, type, size, kind, color.
 The original files in incoming/ are never modified or deleted.
@@ -80,7 +81,7 @@ def read_png(path: Path, kind: str) -> Image.Image:
         if image.mode != "RGB":
             fail(f"{path}: ground image must be RGB with no alpha channel (got {image.mode})")
     elif image.mode not in ("RGB", "RGBA"):
-        fail(f"{path}: object image must be RGB or RGBA (got {image.mode})")
+        fail(f"{path}: object/decal image must be RGB or RGBA (got {image.mode})")
     return image
 
 
@@ -124,7 +125,7 @@ def main() -> int:
     pending_outputs = []
     index_changed = False
 
-    for folder, kind in (("ground", "ground"), ("objects", "object")):
+    for folder, kind in (("ground", "ground"), ("decals", "decal"), ("objects", "object")):
         intake = INCOMING / folder
         if not intake.exists():
             continue
