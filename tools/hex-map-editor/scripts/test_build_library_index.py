@@ -23,8 +23,10 @@ class HexMasterPipelineTests(unittest.TestCase):
         self.masters = self.repo / "maps" / "terrain" / "masters"
         (self.masters / "incoming" / "ground").mkdir(parents=True)
         (self.masters / "incoming" / "objects").mkdir(parents=True)
+        (self.masters / "incoming" / "decals").mkdir(parents=True)
         (self.masters / "ground").mkdir()
         (self.masters / "objects").mkdir()
+        (self.masters / "decals").mkdir()
         self.index = self.masters / "library-index.json"
         self.index.write_text(json.dumps({
             "format": "valdia-hex-tile-library",
@@ -120,6 +122,32 @@ class HexMasterPipelineTests(unittest.TestCase):
         self.run_pipeline()
         self.assertEqual(self.index.read_bytes(), before_index)
         self.assertEqual((ground_path.read_bytes(), object_path.read_bytes()), original_sources)
+
+    def test_transparent_ground_decal_registers_in_its_own_layer(self):
+        source = self.masters / "incoming" / "decals" / "dirt-patch.png"
+        decal = Image.new("RGBA", (84, 66), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(decal)
+        draw.ellipse((8, 8, 76, 58), fill=(112, 77, 43, 255))
+        draw.line((18, 18, 62, 45), fill=(75, 52, 32, 180), width=3)
+        decal.save(source)
+        original_pixels = Image.open(source).tobytes()
+        self.add_metadata("decals", "dirt-patch", {
+            "id": "decal-dirt-patch-small",
+            "name": "dirt_patch_small",
+            "type": "groundDecor",
+            "size": "small",
+            "kind": "decal",
+            "color": "#66765e"
+        })
+        self.run_pipeline()
+        index = json.loads(self.index.read_text(encoding="utf-8"))
+        entry = next(tile for tile in index["tiles"] if tile["id"] == "decal-dirt-patch-small")
+        self.assertEqual(entry["kind"], "decal")
+        self.assertEqual(entry["image"], "decals/decal-dirt-patch-small.png")
+        output = Image.open(self.masters / entry["image"])
+        self.assertEqual(output.mode, "RGBA")
+        self.assertEqual(output.size, (84, 66))
+        self.assertEqual(output.tobytes(), original_pixels)
 
     def test_validation_failure_does_not_leave_partial_outputs(self):
         valid_ground = self.masters / "incoming" / "ground" / "valid.png"
