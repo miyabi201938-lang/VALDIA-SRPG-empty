@@ -249,7 +249,7 @@ async function init(){
   $("cols").value=state.cols;$("rows").value=state.rows;requestAnimationFrame(fitBoard);
   let restored=false;try{const draft=await dbLoadDraft();if(draft?.data?.map){const d=draft.data.map;state.cols=Math.max(1,Math.min(80,Number(d.cols)||12));state.rows=Math.max(1,Math.min(80,Number(d.rows)||8));state.cells=d.cells&&typeof d.cells==="object"?d.cells:{};state.objects=Array.isArray(d.objects)?d.objects:[];state.night=!!d.view?.night;state.mapName=String(draft.data.mapName||d.name||"");state.draftSaved=true;state.dirty=false;restored=true;updateNightButton();$("cols").value=state.cols;$("rows").value=state.rows;renderBoard();updateStatus()}}catch(e){console.warn("作業中マップを復元できなかった",e)}
   if(!restored){state.draftSaved=false;scheduleDraftSave()}
-  if(restored){requestAnimationFrame(fitBoard);toast("前回の作業中マップを復元したよ")};
+  if(restored){requestAnimationFrame(fitBoard);toast("前回の作業中マップを復元したよ")}
   else if(remoteCount!==null)toast("GitHubからマスター"+remoteCount+"件を読み込んだよ");
   else if(state.tiles.length)toast("ブラウザ内のマスターを読み込んだよ");
 }
