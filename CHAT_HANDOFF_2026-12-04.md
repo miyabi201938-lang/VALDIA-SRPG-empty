@@ -198,3 +198,7 @@ MV01〜03について `title-preview.html`、`opening-mv/scenes.js`、各player�
 - コミット：`5a6784b75d13176ba434a9c3bd2e33894e32ed9b`。
 - GitHubから再取得し、PCビューポート制約、盤面残余領域利用、中央配置、スマホCSS、リサイズ時fitなど7項目の静的確認済み。
 - 未確認：GitHub Pages反映後のPC実画面。赤枠内に収まるか、ズーム操作とスクロールが自然かをユーザー確認する。
+
+- 2026-12-05 PCマップ枠が画面下へ押し出される問題を追加修正。原因はbodyが通常の文書フローのままで、.layoutの高さ指定とgridの行サイズが安定せず、main内のflexが残り高さを受け取れていなかった可能性。bodyをビューポート高の縦flexコンテナにし、headerを固定自然高、.layoutをflex残余領域＋grid-template-rows:minmax(0,1fr)に変更。mainはheight:auto/min-height:0で縮小可能に。スマホは従来の文書スクロールへ明示的に戻す。
+- コミット：`d66ba731c4058b11b012ce002e3c456eb9899c6d`。GitHub再取得後、PC flex/grid構造、main縮小、盤面flex、スマホ復帰、fitBoard維持を静的確認。
+- 未確認：GitHub Pages上のPC実機表示。ユーザーにCtrl+F5後、マップが操作欄の下の枠内に現れるか確認してもらう。
