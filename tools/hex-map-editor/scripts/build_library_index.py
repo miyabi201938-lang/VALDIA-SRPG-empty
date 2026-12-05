@@ -10,6 +10,7 @@ The original files in incoming/ are never modified or deleted.
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -94,10 +95,30 @@ def same_pixels(a: Image.Image, b: Image.Image) -> bool:
     return a.mode == b.mode and a.size == b.size and a.tobytes() == b.tobytes()
 
 
+def pixel_fingerprint(image: Image.Image) -> str:
+    """Stable identity for exact decoded pixels, independent of PNG compression."""
+    digest = hashlib.sha256()
+    digest.update(image.mode.encode("ascii"))
+    digest.update(b"\\0")
+    digest.update(f"{image.width}x{image.height}".encode("ascii"))
+    digest.update(b"\\0")
+    digest.update(image.tobytes())
+    return digest.hexdigest()
+
+
 def main() -> int:
     index = load_index()
     by_id = {tile["id"]: tile for tile in index["tiles"]}
     seen_ids: set[str] = set()
+    # Detect identical decoded artwork even when PNG compression or filenames differ.
+    known_pixels: dict[str, str] = {}
+    for existing in index["tiles"]:
+        existing_path = ROOT / existing.get("image", "")
+        if not existing_path.is_file():
+            continue
+        existing_kind = existing.get("kind", "object")
+        existing_image = read_png(existing_path, existing_kind)
+        known_pixels[pixel_fingerprint(existing_image)] = existing["id"]
     report = []
     additions = []
     pending_outputs = []
@@ -122,6 +143,13 @@ def main() -> int:
             seen_ids.add(tile_id)
 
             original_image = read_png(source, kind)
+            fingerprint = pixel_fingerprint(original_image)
+            duplicate_id = known_pixels.get(fingerprint)
+            if duplicate_id and duplicate_id != tile_id:
+                fail(
+                    f"{tile_id}: image pixels are identical to existing master "
+                    f"'{duplicate_id}'; reuse that ID instead of registering a duplicate"
+                )
             original_bytes = source.read_bytes()
             optimized_bytes = encode_lossless(original_image, original_bytes)
             output_dir = ROOT / folder
@@ -148,6 +176,7 @@ def main() -> int:
                             existing[field] = value
                             index_changed = True
                 report.append((tile_id, len(original_bytes), output_path.stat().st_size, "already registered"))
+                known_pixels[fingerprint] = tile_id
                 continue
 
             if output_path.exists():
@@ -182,6 +211,7 @@ def main() -> int:
                 entry["glowRadius"] = meta.get("glowRadius", 1.35)
                 entry["glowIntensity"] = meta.get("glowIntensity", 0.72)
             additions.append(entry)
+            known_pixels[fingerprint] = tile_id
             before = len(original_bytes)
             after = len(optimized_bytes)
             saved = max(0, before - after)
