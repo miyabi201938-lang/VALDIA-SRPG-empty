@@ -202,3 +202,10 @@
 - `tools/asset-duplicate-audit/scripts/register_character_assets.py` と `.github/workflows/character-asset-registration.yml` を追加。ユーザーが画像とmanifestを同一コミットでmainへ追加すると、Actionsが画像バイナリを再計測し、ID／パス衝突・重複ハッシュ・サイズ不一致を検証。成功時のみhash-audit.jsonへ実測値を追記する。原本画像は変更・移動・削除しない。
 - GitHub接続には画像バイナリを直接送る機能がないため、ZIP作成後の解凍・GitHubへの追加はユーザー操作が必要。ZIP生成だけでアップロードは行われない。
 - README更新済み。未確認：ZIP実生成・解凍後の構成、Actionsの実行、実画像1件の登録完了。初回登録はテスト素材で検証してから本番画像を登録する。
+
+
+## 2026-12-05 ヘックスマップエディタ：ドラッグ先ハイライト表示
+- オブジェクト移動先の黄色いヘックスハイライトを、オブジェクトレイヤーより前面に表示するよう修正。
+- ヘックス内クリップ、黄色・金色の配色、点滅アニメーションは維持。
+- コミット：`18f2a16a87609c1940e756efcb6625bf91717044`（実装）。進捗詳細は [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) を参照。
+- 実機確認待ち：PCでCtrl+F5更新後、オブジェクトをドラッグして移動先表示を確認。
