@@ -174,7 +174,7 @@ function updateDragTargetHighlight(cell){
  const clipShape=document.createElementNS(ns,"polygon");clipShape.setAttribute("points",BASE.points);clipShape.setAttribute("transform","translate("+p.x+" "+p.y+")");clip.append(clipShape);defs.append(clip);group.append(defs);group.setAttribute("clip-path","url(#"+clipId+")");
  const fill=document.createElementNS(ns,"polygon");fill.setAttribute("class","drag-target-fill");fill.setAttribute("points",BASE.points);fill.setAttribute("transform","translate("+p.x+" "+p.y+")");
  const edge=document.createElementNS(ns,"polygon");edge.setAttribute("class","drag-target-edge");edge.setAttribute("points",BASE.points);edge.setAttribute("transform","translate("+p.x+" "+p.y+")");
- group.append(fill,edge);board.append(group);
+ group.append(fill,edge);const objectLayer=board.querySelector(".object-layer");(objectLayer||board).append(group);
 }
 function makeDragGhost(index,x,y){
  const o=state.objects[index],t=o&&state.tiles.find(v=>v.id===o.id);if(!o||!imageSource(t))return;
