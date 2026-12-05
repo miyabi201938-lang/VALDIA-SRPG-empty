@@ -168,9 +168,12 @@ function updateDragTargetHighlight(cell){
  const old=board.querySelector(".drag-target-highlight");if(old)old.remove();
  if(!cell)return;
  const c=Number(cell.dataset.c),r=Number(cell.dataset.r);if(!Number.isInteger(c)||!Number.isInteger(r)||c<0||r<0||c>=state.cols||r>=state.rows)return;
- const p=pos(c,r),group=document.createElementNS("http://www.w3.org/2000/svg","g");group.setAttribute("class","drag-target-highlight");group.setAttribute("pointer-events","none");
- const fill=document.createElementNS(group.namespaceURI,"polygon");fill.setAttribute("class","drag-target-fill");fill.setAttribute("points",BASE.points);fill.setAttribute("transform","translate("+p.x+" "+p.y+")");
- const edge=document.createElementNS(group.namespaceURI,"polygon");edge.setAttribute("class","drag-target-edge");edge.setAttribute("points",BASE.points);edge.setAttribute("transform","translate("+p.x+" "+p.y+")");
+ const p=pos(c,r),ns="http://www.w3.org/2000/svg",group=document.createElementNS(ns,"g");group.setAttribute("class","drag-target-highlight");group.setAttribute("pointer-events","none");
+ // 輪郭線や発光が隣のヘックスへはみ出さないよう、対象ヘックス形状でクリップする
+ const defs=document.createElementNS(ns,"defs"),clip=document.createElementNS(ns,"clipPath"),clipId="dragHexClip";clip.setAttribute("id",clipId);clip.setAttribute("clipPathUnits","userSpaceOnUse");
+ const clipShape=document.createElementNS(ns,"polygon");clipShape.setAttribute("points",BASE.points);clipShape.setAttribute("transform","translate("+p.x+" "+p.y+")");clip.append(clipShape);defs.append(clip);group.append(defs);group.setAttribute("clip-path","url(#"+clipId+")");
+ const fill=document.createElementNS(ns,"polygon");fill.setAttribute("class","drag-target-fill");fill.setAttribute("points",BASE.points);fill.setAttribute("transform","translate("+p.x+" "+p.y+")");
+ const edge=document.createElementNS(ns,"polygon");edge.setAttribute("class","drag-target-edge");edge.setAttribute("points",BASE.points);edge.setAttribute("transform","translate("+p.x+" "+p.y+")");
  group.append(fill,edge);board.append(group);
 }
 function makeDragGhost(index,x,y){
