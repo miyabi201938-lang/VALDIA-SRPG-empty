@@ -1,0 +1,16 @@
+{
+  "id": "obj-tent-a",
+  "name": "tent_a",
+  "type": "tent",
+  "size": "medium",
+  "kind": "object",
+  "width": 1467,
+  "height": 1072,
+  "sourceName": "tent_a.png",
+  "addedAt": "2026-12-05T00:00:00Z",
+  "color": "#8b7654",
+  "image": "objects/tent_a.png",
+  "archivedAt": "2026-12-05T12:28:00Z",
+  "archiveReason": "User-requested archive via valdia-master-archive-request-obj-tent-a.json",
+  "originalImagePath": "objects/tent_a.png"
+}

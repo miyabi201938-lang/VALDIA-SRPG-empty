@@ -69,19 +69,6 @@
       "image": "ground/plain-grass-day-master-no-tufts-560x440.png"
     },
     {
-      "id": "obj-tent-a",
-      "name": "tent_a",
-      "type": "tent",
-      "size": "medium",
-      "kind": "object",
-      "width": 1467,
-      "height": 1072,
-      "sourceName": "tent_a.png",
-      "addedAt": "2026-12-05T00:00:00Z",
-      "color": "#8b7654",
-      "image": "objects/tent_a.png"
-    },
-    {
       "id": "obj-valdia-campfire-extinguished-matched",
       "name": "campfire_extinguished",
       "type": "prop",
