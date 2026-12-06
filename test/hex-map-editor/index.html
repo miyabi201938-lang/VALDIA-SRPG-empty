@@ -132,7 +132,8 @@ list.forEach(t=>{const el=document.createElement("button");el.className="tile"+(
 }
 
 function pos(c,r){return {x:c*BASE.dx+(r%2)*BASE.odd,y:r*BASE.dy}}
-function objectSize(o,t){const k=(Number(o.scale)||100)/100;return {w:(t.width||240)*k,h:(t.height||240)*k}}\nfunction objectTransform(o,x,y,w,h){const angle=((Number(o.rotation)||0)%360+360)%360, sx=o.flipX?-1:1, sy=o.flipY?-1:1;if(!angle&&sx===1&&sy===1)return null;return "translate("+(x+w/2)+" "+(y+h/2)+") rotate("+angle+") scale("+sx+" "+sy+") translate("+(-x-w/2)+" "+(-y-h/2)+")"}
+function objectSize(o,t){const k=(Number(o.scale)||100)/100;return {w:(t.width||240)*k,h:(t.height||240)*k}}
+function objectTransform(o,x,y,w,h){const angle=((Number(o.rotation)||0)%360+360)%360, sx=o.flipX?-1:1, sy=o.flipY?-1:1;if(!angle&&sx===1&&sy===1)return null;return "translate("+(x+w/2)+" "+(y+h/2)+") rotate("+angle+") scale("+sx+" "+sy+") translate("+(-x-w/2)+" "+(-y-h/2)+")"}
 function boardBounds(){const maxX=(state.cols-1)*BASE.dx+BASE.w+(state.rows>1?BASE.odd:0),maxY=(state.rows-1)*BASE.dy+BASE.h;return {minX:0,minY:0,w:maxX,h:maxY}}
 function renderBoard(){
 const bounds=boardBounds(),w=bounds.w,h=bounds.h,fragment=document.createDocumentFragment(),tileById=new Map(state.tiles.map(t=>[t.id,t]));
