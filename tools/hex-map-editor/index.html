@@ -326,19 +326,23 @@ $("restoreMasterRemote").onclick=async()=>{
  finally{b.disabled=false;b.textContent="保管庫から取り寄せ"}
 };
 $("saveMasterRemote").onclick=async()=>{
- $("masterActionHelp").textContent="【保管庫に保存】選択中のオブジェクト画像と情報をJSONに書き出すよ。まだGitHubには登録されないので、ダウンロードしたJSONをこのチャットに添付してね。";
  const id=state.selected,tile=state.tiles.find(t=>t.id===id);
- if(!tile){toast("先に保存したいオブジェクトを選んでね");return}
- if((tile.kind||"ground")!=="object"){toast("今はオブジェクトだけ保存できるよ");return}
+ if(!tile){$("masterActionHelp").textContent="【保管庫に保存】先に保存したいマスターを選んでね。";toast("先に保存したいマスターを選んでね");return}
+ const kind=tile.kind||"ground";
+ if(kind!=="object"&&kind!=="decal"){ $("masterActionHelp").textContent="地面マスターではなく、地面装飾または通常オブジェクトを選んでね。";toast("地面装飾かオブジェクトを選んでね");return}
+ const isDecal=kind==="decal";
+ $("masterActionHelp").textContent="【保管庫に保存】選択中の"+(isDecal?"地面装飾":"オブジェクト")+"画像と情報をJSONに書き出すよ。まだGitHubには登録されないので、ダウンロードしたJSONをこのチャットに添付してね。";
  const b=$("saveMasterRemote");b.disabled=true;b.textContent="保存データ作成中…";
  try{
   let dataUrl=tile.dataUrl||"";
   if(!dataUrl&&tile.src){const response=await fetch(tile.src);if(!response.ok)throw new Error("画像を読み込めないよ");dataUrl=await fileData(await response.blob())}
-  if(!dataUrl.startsWith("data:image/png;base64,"))throw new Error("透過PNGのデータが見つからないよ");
-  const payload={format:"valdia-master-object-transfer",version:1,object:{id:tile.id,name:tile.name,type:tile.type||"other",size:tile.size||"medium",kind:"object",width:tile.width,height:tile.height,addedAt:tile.addedAt||new Date().toISOString(),lightSource:!!tile.lightSource,...(tile.lightSource?{glowColor:tile.glowColor||"#ff9a3c",glowRadius:tile.glowRadius||1.35,glowIntensity:tile.glowIntensity||0.72}:{})},imageDataUrl:dataUrl};
+  if(!dataUrl.startsWith("data:image/png;base64,"))throw new Error("PNG画像のデータが見つからないよ");
+  const record={id:tile.id,name:tile.name,type:tile.type||"other",size:tile.size||"medium",kind,width:tile.width,height:tile.height,addedAt:tile.addedAt||new Date().toISOString()};
+  if(!isDecal&&tile.lightSource)Object.assign(record,{lightSource:true,glowColor:tile.glowColor||"#ff9a3c",glowRadius:tile.glowRadius||1.35,glowIntensity:tile.glowIntensity||0.72});
+  const payload={format:isDecal?"valdia-master-decal-transfer":"valdia-master-object-transfer",version:1,[isDecal?"decal":"object"]:record,imageDataUrl:dataUrl};
   const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
-  download("valdia-master-"+tile.id+".json",blob);
-  $("masterActionStatus").textContent="保存用データを書き出したよ。このJSONをこのチャットに添付してね。受け取ったら私が共通保管庫へ登録して、一覧にも反映するよ。";
+  download("valdia-master-"+(isDecal?"decal-":"object-")+tile.id+".json",blob);
+  $("masterActionStatus").textContent="保存用データを書き出したよ。このJSONをこのチャットに添付してね。受け取ったら共通保管庫へ登録して、一覧にも反映するよ。";
   toast("保存用データを書き出したよ");
  }catch(e){$("masterActionStatus").textContent="書き出し失敗："+e.message;toast("保存用データを作れなかった")}
  finally{b.disabled=false;b.textContent="保管庫に保存"}
