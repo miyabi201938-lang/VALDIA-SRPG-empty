@@ -1,0 +1,43 @@
+"use strict";
+const fs=require("node:fs");
+const path=require("node:path");
+const E=require("../hex-terrain-connection-engine.js");
+const g=E.createGeometry({
+  width:513.4,height:592.777,pitchX:513.4,pitchY:444.583,oddRowOffsetX:256.7,orientation:"odd-r",
+  vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]
+});
+const cases=[
+  {name:"直線3セル",cells:[
+    {col:0,row:0,entryDirection:"left",exitDirection:"right"},
+    {col:1,row:0,entryDirection:"left",exitDirection:"right"},
+    {col:2,row:0,entryDirection:"left",exitDirection:"right"}]},
+  {name:"折れ曲がり3セル",cells:[
+    {col:0,row:0,entryDirection:"left",exitDirection:"right"},
+    {col:1,row:0,entryDirection:"left",exitDirection:"lowerRight"},
+    {col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"}]}
+];
+const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">',
+'<rect width="100%" height="100%" fill="#f4f0e7"/>',
+'<style>text{font-family:Arial,sans-serif;fill:#29251f}.hex{fill:#e8e0d0;stroke:#8a806e;stroke-width:2}.road{fill:#b38a57;stroke:#634b31;stroke-width:2;stroke-linejoin:round}.center{fill:none;stroke:#8b1e16;stroke-width:2;stroke-dasharray:7 5}.join{fill:#fff;stroke:#b3261e;stroke-width:3}</style>'];
+cases.forEach((item,index)=>{
+  const ox=70,oy=80+index*285,scale=.34;
+  const route=E.buildRouteCenterline(g,item.cells,{samples:48});
+  const band=E.buildRibbon(route,42);
+  const map=p=>({x:ox+p.x*scale,y:oy+p.y*scale});
+  item.cells.forEach(cell=>{
+    const pts=g.polygon(cell.col,cell.row).map(map).map(p=>p.x+","+p.y).join(" ");
+    parts.push('<polygon class="hex" points="'+pts+'"/>');
+  });
+  const outline=band.outline.map(map);
+  parts.push('<path class="road" d="'+E.toSvgPath(outline,true)+'"/>');
+  parts.push('<path class="center" d="'+E.toSvgPath(route.samples.map(map),false)+'"/>');
+  route.joins.forEach(j=>{const p=map(j.point);parts.push('<circle class="join" cx="'+p.x+'" cy="'+p.y+'" r="6"/>');});
+  const angles=route.joins.map(j=>j.tangentAngleDegrees.toFixed(1)+"°").join(" / ");
+  parts.push('<text x="650" y="'+(oy+40)+'" font-size="25">'+item.name+'</text>');
+  parts.push('<text x="650" y="'+(oy+80)+'" font-size="18">接続角度差: '+(angles||"なし")+'</text>');
+  parts.push('<text x="650" y="'+(oy+115)+'" font-size="18">帯幅: 42px / サンプル: '+route.samples.length+'</text>');
+});
+parts.push("</svg>");
+const out=path.join(__dirname,"multi-route-continuity.svg");
+fs.writeFileSync(out,parts.join("\n"),"utf8");
+process.stdout.write(out+"\n");
