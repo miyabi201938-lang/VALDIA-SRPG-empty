@@ -343,6 +343,7 @@
     const rng=createSeededRandom(seed),details=[];
     const make=(kind,material,spacing,offsetRange,sizeRange,opacityRange,limit)=>{
       if(!Number.isFinite(spacing)||spacing<=0)throw new Error("河川ディテール間隔が不正です");
+      if(!Number.isFinite(limit)||limit<0||limit>1)throw new Error("河川ディテール密度は0〜1で指定してください");
       const base=buildTexturePlacements(pts,spacing,{startOffset:Math.min(spacing/2,1),endOffset:Math.min(spacing/2,1)});
       base.placements.forEach((sample,index)=>{
         if(rng()>limit)return;
