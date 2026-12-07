@@ -25,6 +25,8 @@ jobs:
           node-version: 20
       - name: Run geometry tests
         run: node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
+      - name: Verify regular hexagon geometry
+        run: node workbench/hex-engine/tests/regular-hex-geometry.test.js
       - name: Generate all edge-pair preview
         run: node workbench/hex-engine/qa/generate-connection-matrix.js
       - name: Generate multi-route continuity preview
