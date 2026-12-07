@@ -344,7 +344,9 @@
     const make=(kind,material,spacing,offsetRange,sizeRange,opacityRange,limit,fixedSide)=>{
       if(!Number.isFinite(spacing)||spacing<=0)throw new Error("河川ディテール間隔が不正です");
       if(!Number.isFinite(limit)||limit<0||limit>1)throw new Error("河川ディテール密度は0〜1で指定してください");
-      const base=buildTexturePlacements(pts,spacing,{startOffset:Math.min(spacing/2,1),endOffset:Math.min(spacing/2,1)});
+      const routeLength=pts.slice(1).reduce((sum,p,i)=>sum+length(sub(p,pts[i])),0);
+      const endMargin=Math.min(spacing/2,routeLength/2);
+      const base=buildTexturePlacements(pts,spacing,{startOffset:endMargin,endOffset:endMargin});
       base.placements.forEach((sample,index)=>{
         if(rng()>limit)return;
         const side=fixedSide===undefined?(rng()<0.5?-1:1):fixedSide;
