@@ -369,9 +369,9 @@ assert.throws(()=>E.buildRiverJunctionNetwork(g,{col:2,row:2},networkBranches,
 
 
 
-const curvedShore=Array.from({length:64},(_,i)=>({x:520+250*Math.cos(i*Math.PI*2/64),y:300+210*Math.sin(i*Math.PI*2/64)}));
+const curvedShore=Array.from({length:64},(_,i)=>({x:1100+250*Math.cos(i*Math.PI*2/64),y:296+210*Math.sin(i*Math.PI*2/64)}));
 const clippedSample=E.clipPolygonToConvexPolygon(
- [{x:400,y:250},{x:700,y:250},{x:700,y:350},{x:400,y:350}],curvedShore);
+ [{x:900,y:250},{x:1300,y:250},{x:1300,y:350},{x:900,y:350}],curvedShore);
 assert.ok(clippedSample.length>=3,"polygon should intersect curved waterbody");
 const shoreCross=(a,b,p)=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
 const shoreSign=Math.sign(shoreCross(curvedShore[0],curvedShore[1],curvedShore[2]));
