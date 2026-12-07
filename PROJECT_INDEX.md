@@ -127,6 +127,7 @@
 ## ヘックスマップエディタ
 - `tools/hex-map-editor/index.html` — 独立ブラウザ版ヘックスマップエディタMVP。
 - `tools/hex-map-editor/README.md` — 起動方法、機能、保存方式、未実装範囲。
+- [道路・河川共通接続エンジン計画](docs/HEX_TERRAIN_CONNECTION_ENGINE.md) — ヘックスマップエディタに統合する6方向ポート、中心線、固定幅、質感マッピング、道路→河川の実装手順とQA基準。
 - 公開予定URL： https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 
 ## ChatGPTの会話継続・保存容量の調査
