@@ -111,6 +111,24 @@
     }
     return {left,right,outline:left.concat(right.slice().reverse()),width:half*2};
   }
+  function findSelfIntersections(points,closed){
+    if(!Array.isArray(points)||points.length<4)return [];
+    const edges=[];
+    const count=closed?points.length:points.length-1;
+    for(let i=0;i<count;i++)edges.push([points[i],points[(i+1)%points.length],i]);
+    const cross=(a,b,c)=>((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x));
+    const hits=[];
+    for(let i=0;i<edges.length;i++){
+      for(let j=i+1;j<edges.length;j++){
+        if(j===i+1||(closed&&i===0&&j===edges.length-1))continue;
+        const [a,b]=edges[i],[c,d]=edges[j];
+        const o1=cross(a,b,c),o2=cross(a,b,d),o3=cross(c,d,a),o4=cross(c,d,b);
+        if(o1*o2 < -1e-8 && o3*o4 < -1e-8)hits.push({edgeA:i,edgeB:j});
+      }
+    }
+    return hits;
+  }
+
   function toSvgPath(points,close){
     if(!points||!points.length)return "";
     const path="M"+points.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" L");
@@ -120,5 +138,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildRibbon,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildRibbon,findSelfIntersections,toSvgPath,validateConnection});
 });
