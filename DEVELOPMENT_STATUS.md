@@ -455,3 +455,11 @@
 - QAスクリプトの結果受け渡しをdocument.titleのBase64マーカー方式へ修正し、GitHubから再取得して確認済み。
 - 次にActionsを再実行し、Chromium検査の実結果を確認する。成功まではピクセルQA未完了扱い。
 
+
+
+## 2026-12-08 Chromium QAのブラウザ内変数定義修正
+- Actions run 47933999129は失敗。ログでChromiumページ内の `ReferenceError: W is not defined` を確認。
+- 原因：Node.js側で定義した六角形寸法 `W`／`H` を、別プロセスのChromiumページ内JavaScriptから参照していた。ブラウザ側に寸法定数を明示する修正を `run-chromium-pixel-qa.js` に追加。
+- 修正commit `27d10b12e98a88206986538e631076db6063f437`。GitHub mainから再取得し、ブラウザ側の定義を確認済み。
+- この失敗は診断QAの実行環境スコープの問題で、接続エンジン幾何テストは全て成功。ChromiumピクセルQAは次のActions実行で再確認する。
+- 実素材のピクセル検査・正式エディタ統合は引き続き未実施。
