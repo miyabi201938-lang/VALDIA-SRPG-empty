@@ -391,4 +391,20 @@ const oneBankMouth=E.buildRiverMouthTransition(riverLine,noLeftBank,{waterBody:"
 assert.deepEqual(oneBankMouth.leftBankPolygon,[]);
 assert.equal(oneBankMouth.rightBankPolygon.length,4);
 
+
+const deltaSea=E.buildRiverDeltaTransition(riverLine,riverProfile,{waterBody:"sea",mouthLength:220,spread:180,distributaries:3});
+const deltaLake=E.buildRiverDeltaTransition(riverLine,riverProfile,{waterBody:"lake",mouthLength:180,spread:140,distributaries:2});
+assert.equal(deltaSea.waterBody,"sea");
+assert.equal(deltaLake.waterBody,"lake");
+assert.equal(deltaSea.distributaries.length,3);
+assert.equal(deltaSea.sandbars.length,2);
+assert.equal(deltaSea.shallowZones.length,3);
+assert.ok(deltaSea.distributaries.every(c=>c.outline.length===66&&c.startWidth>c.endWidth));
+assert.ok(deltaSea.distributaries[0].offset<0&&deltaSea.distributaries[2].offset>0,
+ "distributaries should fan to both sides of the main flow");
+assert.ok(deltaSea.sandbars.every(poly=>poly.length===4));
+assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{distributaries:1}),/分流数/);
+assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{spread:10}),/三角州の広がり/);
+assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{waterBody:"pond"}),/sea または lake/);
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
