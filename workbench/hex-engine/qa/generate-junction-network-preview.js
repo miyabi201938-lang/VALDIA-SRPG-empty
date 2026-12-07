@@ -16,7 +16,7 @@ const cases=[
 const W=1500,H=1000,cols=3,cardW=470,cardH=310;
 const parts=[`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`,
 '<rect width="100%" height="100%" fill="#f3efe6"/>',
-'<style>text{font-family:Arial,sans-serif;fill:#29251f}.hex{fill:#e8e0d0;stroke:#8a806e;stroke-width:2}.arm{fill:none;stroke:#b58a58;stroke-width:52;stroke-linecap:round;stroke-linejoin:round}.node{fill:#b58a58;stroke:#765633;stroke-width:2}.port{fill:#5b4630}</style>',
+'<style>text{font-family:Arial,sans-serif;fill:#29251f}.hex{fill:#e8e0d0;stroke:#8a806e;stroke-width:2}.arm{fill:none;stroke:#b58a58;stroke-width:52;stroke-linecap:round;stroke-linejoin:round}.node{fill:#b58a58;stroke:none}.port{fill:#5b4630}</style>',
 '<text x="30" y="32" font-size="24" font-weight="bold">Shared-node junction prototype · diagnostic geometry · width 140px</text>'];
 cases.forEach((item,index)=>{
  const col=index%cols,row=Math.floor(index/cols),x=25+col*cardW,y=55+row*cardH;
