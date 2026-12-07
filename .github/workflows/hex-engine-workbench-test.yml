@@ -1,0 +1,27 @@
+name: Hex Engine Workbench Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "workbench/hex-engine/**"
+      - ".github/workflows/hex-engine-workbench-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  geometry-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run geometry tests
+        run: node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
