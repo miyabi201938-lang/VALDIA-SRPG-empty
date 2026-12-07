@@ -70,7 +70,7 @@
       const tangent=normalize(sub(after,before)),normal=point(-tangent.y,tangent.x);
       left.push(add(pts[i],mul(normal,half)));right.push(add(pts[i],mul(normal,-half)));
     }
-    return {left,right,outline:left.concat(right.reverse()),width:half*2};
+    return {left,right,outline:left.concat(right.slice().reverse()),width:half*2};
   }
   function toSvgPath(points,close){
     if(!points||!points.length)return "";
