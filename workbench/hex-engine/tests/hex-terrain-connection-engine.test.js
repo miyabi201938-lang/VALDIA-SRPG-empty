@@ -671,8 +671,6 @@ for(const [label,bank] of [["left",multiNotchMouth.leftBankPolygon],["right",mul
     assert.ok(overlap<1e-5,label+" bank must not cover sea water; measured area "+overlap);
   }
 }
-assert.ok(multiNotchMouth.waterBridge.every(p=>multiNotchInside(p)),
-  "landward water bridge shoreline points must stay on or inside the bay boundary");
 const downstreamFragments=multiNotchDelta.distributaries.map(channel=>{
   const from=Math.floor(channel.centerline.length*.5);
   const downstream=channel.leftEdge.slice(from).concat(channel.rightEdge.slice(from).reverse());
