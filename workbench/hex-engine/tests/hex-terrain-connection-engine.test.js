@@ -463,4 +463,28 @@ assert.ok(Math.abs(bayPieces.reduce((sum,poly)=>sum+polygonArea(poly),0)-10)<1e-
  "concave clipping fragments must preserve the exact intersected area");
 assert.throws(()=>E.clipPolygonToPolygon(acrossBay,[{x:0,y:0},{x:10,y:10},{x:0,y:10},{x:10,y:0}]),/自己交差/);
 
+// Integrate the concave bay with the river-mouth and delta generators.
+const concaveRiverLine=[{x:6,y:5},{x:4,y:5}];
+const concaveMouth=E.buildRiverMouthTransition(concaveRiverLine,
+ {editorLayer:"middle",connectionGroup:"river",waterWidth:8,leftBankWidth:2,rightBankWidth:2,totalWidth:12},
+ {waterBody:"sea",mouthLength:8,expansion:1.8,waterbodyPolygon:concaveBay});
+assert.equal(concaveMouth.clippedToWaterbody,true);
+assert.equal(concaveMouth.shorelineReached,true,"concave shoreline crossing must stop the river banks");
+assert.ok(Math.abs(concaveMouth.bankLength-1)<1e-5,"mouth banks must stop at the concave inlet shoreline");
+assert.ok(concaveMouth.waterPolygons.length>=1,"concave mouth must expose all clipped water fragments");
+assert.ok(concaveMouth.waterPolygons.flat().every(bayInside),"all concave mouth water fragments must stay inside the bay");
+assert.ok(concaveMouth.shallowZones.flat().every(bayInside),"all concave mouth shallow fragments must stay inside the bay");
+
+const concaveDelta=E.buildRiverDeltaTransition(concaveRiverLine,
+ {editorLayer:"middle",connectionGroup:"river",waterWidth:8,leftBankWidth:2,rightBankWidth:2,totalWidth:12},
+ {waterBody:"sea",mouthLength:8,spread:8,distributaries:3,waterbodyPolygon:concaveBay});
+assert.equal(concaveDelta.clippedToWaterbody,true);
+assert.ok(concaveDelta.rootTransitions.length>=1,"concave delta root must retain all clipped fragments");
+assert.ok(concaveDelta.rootTransitions.flat().every(bayInside),"concave delta root fragments must stay inside the bay");
+assert.ok(concaveDelta.distributaries.every(ch=>ch.outlines.length>=1),"each surviving distributary must expose all clipped fragments");
+assert.ok(concaveDelta.distributaries.flatMap(ch=>ch.outlines).flat().every(bayInside),"concave distributary fragments must stay inside the bay");
+assert.ok(concaveDelta.sandbars.flat().every(bayInside),"concave sandbar fragments must stay inside the bay");
+assert.ok(concaveDelta.shallowZones.flat().every(bayInside),"concave delta shallow fragments must stay inside the bay");
+
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
