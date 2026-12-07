@@ -37,6 +37,8 @@ jobs:
         run: node workbench/hex-engine/qa/generate-junction-network-preview.js
       - name: Generate multi-hex junction network preview
         run: node workbench/hex-engine/qa/generate-multi-hex-junction-network.js
+      - name: Generate river profile preview
+        run: node workbench/hex-engine/qa/generate-river-profile-preview.js
       - name: Upload QA previews
         uses: actions/upload-artifact@v4
         with:
@@ -48,3 +50,4 @@ jobs:
             workbench/hex-engine/qa/broad-curve-width-preview.svg
             workbench/hex-engine/qa/junction-network-preview.svg
             workbench/hex-engine/qa/multi-hex-junction-network.svg
+            workbench/hex-engine/qa/river-profile-preview.svg
