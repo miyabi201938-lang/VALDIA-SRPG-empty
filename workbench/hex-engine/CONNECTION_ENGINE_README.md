@@ -283,3 +283,5 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - QAプレビュー生成スクリプトとActions成果物登録を追加。海・湖の2ケースを並べて可視化する。
 - 制限：海・湖本体の地面ポリゴンとのブーリアンunion、海岸線形状へのクリッピング、潮だまり・干潟・デルタの地形生成は未実装。現段階は河口の診断用遷移帯。
 - 正式エディタ・ゲーム本体・マスターPNGは未変更。
+
+- Actionsワークフローに河口プレビュー生成・artifact収録ステップを登録。次回のworkbench更新で全QAと合わせて実行する。
