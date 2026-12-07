@@ -303,6 +303,18 @@ assert.deepEqual(variedRiverA.bands,variedRiverB.bands,"same seed must produce i
 assert.notDeepEqual(variedRiverA.bands[0].outline,variedRiverOtherSeed.bands[0].outline,"different seeds should vary bank contours");
 assert.deepEqual(variedRiverA.bands[1].outline,riverBands.bands[1].outline,"bank variation must not move water boundaries");
 assert.deepEqual(variedRiverA.bands[1].outline,riverBands.bands[1].outline,"water geometry remains unchanged");
+const riverDetails=E.buildRiverDetailPlacements(riverLine,riverProfile,{seed:123,shallowSpacing:25,sandbarSpacing:35,stoneSpacing:20});
+const riverDetailsAgain=E.buildRiverDetailPlacements(riverLine,riverProfile,{seed:123,shallowSpacing:25,sandbarSpacing:35,stoneSpacing:20});
+assert.deepEqual(riverDetails,riverDetailsAgain,"river detail placement must be reproducible");
+assert.ok(riverDetails.some(d=>d.kind==="shallow"));
+assert.ok(riverDetails.some(d=>d.kind==="sandbar"));
+assert.ok(riverDetails.some(d=>d.material==="river-stone-left"&&d.lateralOffset>0));
+assert.ok(riverDetails.some(d=>d.material==="river-stone-right"&&d.lateralOffset<0));
+assert.ok(riverDetails.filter(d=>d.kind==="shallow").every(d=>Math.abs(d.lateralOffset)<=riverProfile.waterWidth/2-8));
+assert.ok(riverDetails.filter(d=>d.kind==="sandbar").every(d=>Math.abs(d.lateralOffset)<=riverProfile.waterWidth*.12));
+assert.deepEqual(E.buildRiverDetailPlacements(riverLine,riverProfile,{shallowDensity:0,sandbarDensity:0,stoneDensity:0}),[]);
+assert.throws(()=>E.buildRiverDetailPlacements(riverLine,riverProfile,{shallowDensity:1.2}),/密度/);
+
 assert.throws(()=>E.buildRiverBands(riverLine,riverProfile,{bankVariation:{amplitude:31,wavelength:90}}),/岸の凹凸幅/);
 assert.throws(()=>E.buildRiverBands(riverLine,riverProfile,{bankVariation:{amplitude:5,wavelength:0}}),/岸の凹凸間隔/);
 
