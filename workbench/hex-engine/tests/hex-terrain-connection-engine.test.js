@@ -116,4 +116,19 @@ assert.ok(shortFade.samples.every(s=>Number.isFinite(s.opacity)&&s.opacity>=0&&s
 assert.throws(()=>E.buildEndpointFade([{x:0,y:0}],20),/2点以上/);
 assert.throws(()=>E.buildEndpointFade([{x:0,y:0},{x:1,y:0}],-1),/0以上/);
 
+
+const textureLayout=E.buildTexturePlacements(turningRoute,60,{fadeLength:150});
+assert.ok(textureLayout.placements.length>2);
+assert.ok(textureLayout.placements.every((p,i,a)=>i===0||Math.abs((p.distance-a[i-1].distance)-60)<1e-8),
+  "texture stamps must follow fixed arc-length spacing");
+assert.ok(textureLayout.placements.every(p=>Number.isFinite(p.point.x)&&Number.isFinite(p.angleDegrees)&&p.opacity>=0&&p.opacity<=1));
+assert.equal(textureLayout.placements[0].opacity,0);
+assert.equal(textureLayout.placements.at(-1).opacity,0);
+const straightTextures=E.buildTexturePlacements(straightRoute,50,{startOffset:10,endOffset:10});
+assert.ok(straightTextures.placements.every(p=>Math.abs(p.angleDegrees)<1e-8),
+  "straight road texture orientation must follow its tangent");
+assert.ok(straightTextures.placements.every((p,i,a)=>i===0||Math.abs(p.distance-a[i-1].distance-50)<1e-8));
+assert.throws(()=>E.buildTexturePlacements(straightRoute,0),/正の数値/);
+assert.throws(()=>E.buildTexturePlacements(straightRoute,20,{startOffset:100000}),/端点オフセット/);
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
