@@ -15,14 +15,14 @@ const js="(async()=>{"+
 "const canvas=document.createElement('canvas');canvas.width=boardW;canvas.height=boardH;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#ff00ff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);"+
 "const pixel=(x,y)=>Array.from(ctx.getImageData(Math.round(x*S),Math.round(y*S),1,1).data),badCenters=[],badEdges=[];for(const a of cells){const p=pixel(a.x+W/2,a.y+H/2);if(p[3]!==255||p[0]>220&&p[2]>220||p[0]<65||p[1]<85||p[2]<50)badCenters.push(a.c+','+a.r+'='+p.join(','));}"+
 "let edges=0;for(let i=0;i<cells.length;i++)for(let j=i+1;j<cells.length;j++){const a=cells[i],b=cells[j],ax=a.x+W/2,ay=a.y+H/2,bx=b.x+W/2,by=b.y+H/2;if(Math.abs(Math.hypot(ax-bx,ay-by)-H*.8660254038)>.8)continue;edges++;const p=pixel((ax+bx)/2,(ay+by)/2);if(p[3]!==255||p[0]>220&&p[2]>220||p[0]<65||p[1]<85||p[2]<50)badEdges.push([a.c+','+a.r,b.c+','+b.r,p.join(',')]);}"+
-"const result={renderer:'actual SVG DOM image+clipPath serialized and rasterized in Chromium',clipPathUnits:'userSpaceOnUse default (SVG default)',imagePreserveAspectRatio:'none',bleed:B,cells:cells.length,centerFailures:badCenters,sharedEdgeSamples:edges,edgeFailures:badEdges,svgImageLoaded:true};document.title='SVG_QA_RESULT:'+btoa(JSON.stringify(result));"+
-"})().catch(e=>document.title='SVG_QA_ERROR:'+btoa(String(e.stack)));";
-const page='<!doctype html><meta charset="utf-8"><title>PENDING</title><script>'+js+'<\/script>';
+"const result={renderer:'actual SVG DOM image+clipPath serialized and rasterized in Chromium',clipPathUnits:'userSpaceOnUse default (SVG default)',imagePreserveAspectRatio:'none',bleed:B,cells:cells.length,centerFailures:badCenters,sharedEdgeSamples:edges,edgeFailures:badEdges,svgImageLoaded:true};document.getElementById('out').textContent='SVG_QA_RESULT:'+btoa(JSON.stringify(result));"+
+"})().catch(e=>document.getElementById('out').textContent='SVG_QA_ERROR:'+btoa(String(e.stack)));";
+const page='<!doctype html><meta charset="utf-8"><pre id="out">PENDING</pre><script>'+js+'<\/script>';
 const tmp=path.join(os.tmpdir(),"valdia-svg-dom-qa.html");fs.writeFileSync(tmp,page);
 const bin=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chrome"].find(p=>fs.existsSync(p));if(!bin)throw new Error("Chromium executable not found");
 const run=spawnSync(bin,["--headless","--no-sandbox","--disable-gpu","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:60000});
 if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||run.stdout).slice(-3000));
-const match=run.stdout.match(/<title>SVG_QA_RESULT:([^<]+)<\/title>/);if(!match)throw new Error("SVG DOM result missing: "+run.stdout.slice(-3000));
+const match=run.stdout.match(/SVG_QA_RESULT:([^<\s]+)/);if(!match)throw new Error("SVG DOM result missing: "+run.stdout.slice(-3000));
 const result=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
 if(result.centerFailures.length||result.edgeFailures.length||!result.sharedEdgeSamples)throw new Error("SVG DOM pixel QA failed: "+JSON.stringify(result));
 const report=["# Direct SVG DOM renderer QA","",
