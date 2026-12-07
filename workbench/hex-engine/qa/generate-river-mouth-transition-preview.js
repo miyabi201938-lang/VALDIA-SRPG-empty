@@ -27,6 +27,9 @@ panels.forEach(panel=>{
  if(mouth.leftBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(mouth.leftBankPolygon)+'"/>');
  if(mouth.rightBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(mouth.rightBankPolygon)+'"/>');
  parts.push('<polygon class="river" points="'+poly(mouth.waterPolygon)+'"/>');
+ delta.sandbars.forEach(z=>parts.push('<polygon class="bank" points="'+poly(z)+'"/>'));
+ delta.distributaries.forEach(ch=>parts.push('<polygon class="river" points="'+poly(ch.outline)+'"/>'));
+ delta.shallowZones.forEach(z=>parts.push('<polygon class="shallow" points="'+poly(z)+'"/>'));
  mouth.shallowZones.forEach(z=>parts.push('<polygon class="shallow" points="'+poly(z)+'"/>'));
  parts.push('<text x="'+(baseX+24)+'" y="642" font-size="16">Diagnostic delta: 3 distributaries · sandbars · shallows</text>');
 });
