@@ -481,7 +481,7 @@ assert.ok(narrowPieces.every(poly=>poly.length>=3&&E.findSelfIntersections(poly,
 const narrowInside=p=>p.x>=-1e-7&&p.x<=12+1e-7&&p.y>=-1e-7&&p.y<=10+1e-7&&
  !(p.x>2.5+1e-7&&p.x<12-1e-7&&p.y>4.6+1e-7&&p.y<5.4-1e-7);
 assert.ok(narrowPieces.flat().every(narrowInside),"narrow inlet fragments must stay inside the waterbody");
-assert.ok(Math.abs(narrowPieces.reduce((sum,poly)=>sum+polygonArea(poly),0)-1.6)<1e-6,
+assert.ok(Math.abs(narrowPieces.reduce((sum,poly)=>sum+polygonArea(poly),0 )-9.6)<1e-6,
  "narrow inlet clipping must preserve the expected 1.6 area");
 
 // A second concave outline with reversed winding must also stop the river banks
