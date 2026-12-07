@@ -53,6 +53,8 @@ jobs:
         run: node workbench/hex-engine/qa/generate-multi-inlet-preview.js
       - name: Audit ground composite readiness
         run: node workbench/hex-engine/qa/check-ground-composite-readiness.js
+      - name: Generate 2x raster and 5x5 QA samples
+        run: node workbench/hex-engine/qa/generate-raster-scale-qa.js
       - name: Upload QA previews
         uses: actions/upload-artifact@v4
         with:
@@ -72,3 +74,7 @@ jobs:
             workbench/hex-engine/qa/concave-inlet-preview.svg
             workbench/hex-engine/qa/multi-inlet-preview.svg
             workbench/hex-engine/qa/ground-composite-readiness.txt
+            workbench/hex-engine/qa/raster-2x-ground-sample.png
+            workbench/hex-engine/qa/raster-2x-road-sample.png
+            workbench/hex-engine/qa/raster-2x-5x5-preview.svg
+            workbench/hex-engine/qa/raster-scale-qa.txt
