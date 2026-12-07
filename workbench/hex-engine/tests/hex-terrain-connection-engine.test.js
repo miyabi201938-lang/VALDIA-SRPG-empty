@@ -231,7 +231,7 @@ for(const width of [140,220]){
  const network=E.buildJunctionNetwork(g,{col:2,row:2},networkBranches,width,{samples:48});
  assert.equal(network.branches.length,3);
  assert.equal(network.width,width);
- assert.equal(network.junction.nodeDiameter,width);
+ assert.ok(Math.abs(network.junction.nodeDiameter-width*Math.SQRT2)<1e-8);
  assert.ok(network.branches.every(branch=>branch.segments.length===3));
  assert.ok(network.branches.every(branch=>branch.samples.length===145));
  assert.ok(network.branches.every(branch=>branch.ribbon.width===width));
