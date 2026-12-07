@@ -27,8 +27,12 @@ jobs:
         run: node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
       - name: Generate all edge-pair preview
         run: node workbench/hex-engine/qa/generate-connection-matrix.js
-      - name: Upload QA preview
+      - name: Generate multi-route continuity preview
+        run: node workbench/hex-engine/qa/generate-multi-route-preview.js
+      - name: Upload QA previews
         uses: actions/upload-artifact@v4
         with:
-          name: hex-engine-connection-matrix
-          path: workbench/hex-engine/qa/connection-matrix.svg
+          name: hex-engine-route-continuity-previews
+          path: |
+            workbench/hex-engine/qa/connection-matrix.svg
+            workbench/hex-engine/qa/multi-route-continuity.svg
