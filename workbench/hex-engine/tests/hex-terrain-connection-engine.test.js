@@ -472,7 +472,10 @@ assert.equal(concaveMouth.clippedToWaterbody,true);
 assert.equal(concaveMouth.shorelineReached,true,"concave shoreline crossing must stop the river banks");
 assert.ok(Math.abs(concaveMouth.bankLength-1)<1e-5,"mouth banks must stop at the concave inlet shoreline");
 assert.ok(concaveMouth.waterPolygons.length>=1,"concave mouth must expose all clipped water fragments");
-assert.ok(concaveMouth.waterPolygons.flat().every(bayInside),"all concave mouth water fragments must stay inside the bay");
+assert.ok(concaveMouth.waterBodyPolygons.flat().every(bayInside),"all clipped concave mouth water fragments must stay inside the bay");
+assert.equal(concaveMouth.waterBridge.length,4,"river-mouth water must bridge the river end to the shoreline");
+assert.ok(Math.hypot(concaveMouth.waterBridge[0].x-concaveMouth.riverEnd.x,concaveMouth.waterBridge[0].y-concaveMouth.riverEnd.y)>0,
+ "the mouth bridge must include a landward connection to the river");
 assert.ok(concaveMouth.shallowZones.flat().every(bayInside),"all concave mouth shallow fragments must stay inside the bay");
 
 const concaveDelta=E.buildRiverDeltaTransition(concaveRiverLine,
@@ -481,6 +484,7 @@ const concaveDelta=E.buildRiverDeltaTransition(concaveRiverLine,
 assert.equal(concaveDelta.clippedToWaterbody,true);
 assert.ok(concaveDelta.rootTransitions.length>=1,"concave delta root must retain all clipped fragments");
 assert.ok(concaveDelta.rootTransitions.flat().every(bayInside),"concave delta root fragments must stay inside the bay");
+assert.equal(concaveDelta.rootConnection.length,4,"delta root must bridge the incoming river to the shoreline");
 assert.ok(concaveDelta.distributaries.every(ch=>ch.outlines.length>=1),"each surviving distributary must expose all clipped fragments");
 assert.ok(concaveDelta.distributaries.flatMap(ch=>ch.outlines).flat().every(bayInside),"concave distributary fragments must stay inside the bay");
 assert.ok(concaveDelta.sandbars.flat().every(bayInside),"concave sandbar fragments must stay inside the bay");
