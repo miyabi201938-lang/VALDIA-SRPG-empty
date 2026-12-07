@@ -19,6 +19,7 @@ const parts=[`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"
 const drawFragments=(polys,cls)=>polys.forEach(p=>{if(p.length>=3)parts.push('<polygon class="'+cls+'" points="'+poly(p)+'"/>');});
 mainBands.forEach(b=>drawFragments([b.outline],b.kind==="water"?"river":"bank"));
 drawFragments(delta.rootTransitions,"river");
+drawFragments(delta.rootConnection.length?[delta.rootConnection]:[],"river");
 drawFragments(delta.distributaries.flatMap(ch=>ch.outlines),"river");
 drawFragments(delta.sandbars,"bank");
 drawFragments(delta.shallowZones,"shallow");
