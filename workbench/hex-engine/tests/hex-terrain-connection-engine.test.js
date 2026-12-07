@@ -486,7 +486,7 @@ assert.ok(Math.abs(narrowPieces.reduce((sum,poly)=>sum+polygonArea(poly),0 )-9.6
 
 // A second concave outline with reversed winding must also stop the river banks
 // at the first actual shoreline crossing and preserve the landward water bridge.
-const reversedMouth=E.buildRiverMouthTransition(concaveRiverLine,
+const reversedMouth=E.buildRiverMouthTransition([{x:6,y:5},{x:4,y:5}],
  {editorLayer:"middle",connectionGroup:"river",waterWidth:8,leftBankWidth:2,rightBankWidth:2,totalWidth:12},
  {waterBody:"sea",mouthLength:8,expansion:1.8,waterbodyPolygon:reversedBay});
 assert.equal(reversedMouth.shorelineReached,true,"reversed shoreline winding must still detect the shore");
