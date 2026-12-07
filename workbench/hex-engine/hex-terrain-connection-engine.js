@@ -346,6 +346,32 @@
     return pieces;
   }
 
+  function isPointInPolygon(p,polygon){
+    let inside=false;
+    for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+      const a=polygon[i],b=polygon[j];
+      const crosses=(a.y>p.y)!==(b.y>p.y);
+      if(crosses&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;
+    }
+    return inside;
+  }
+  function clipToWaterbody(subject,waterbody){
+    if(!Array.isArray(waterbody)||waterbody.length<3)throw new Error("水域ポリゴンに3点以上必要です");
+    let orientation=0,convex=true;
+    for(let i=0;i<waterbody.length;i++){
+      const a=waterbody[i],b=waterbody[(i+1)%waterbody.length],c=waterbody[(i+2)%waterbody.length];
+      const z=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);
+      if(Math.abs(z)<1e-9)continue;
+      const sign=Math.sign(z);
+      if(orientation&&sign!==orientation)convex=false;
+      orientation=orientation||sign;
+    }
+    const polygons=convex
+      ? (()=>{const clipped=clipPolygonToConvexPolygon(subject,waterbody);return clipped.length>=3?[clipped]:[];})()
+      : clipPolygonToPolygon(subject,waterbody);
+    return {polygons,primary:polygons[0]||[]};
+  }
+
   function createRiverProfile(config){
     const c=config||{},waterWidth=Number(c.waterWidth),leftBankWidth=Number(c.leftBankWidth),rightBankWidth=Number(c.rightBankWidth);
     if(![waterWidth,leftBankWidth,rightBankWidth].every(Number.isFinite)||waterWidth<=0||leftBankWidth<0||rightBankWidth<0)
@@ -482,18 +508,8 @@
     // the convex waterbody, then end both banks on that cross-section.
     let bankEnd=mouthEnd,shorelineReached=false;
     if(opts.waterbodyPolygon!==undefined){
-      const insideWater=p=>{
-        let sign=0;
-        for(let i=0;i<opts.waterbodyPolygon.length;i++){
-          const a=opts.waterbodyPolygon[i],b=opts.waterbodyPolygon[(i+1)%opts.waterbodyPolygon.length];
-          const cross=(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
-          if(Math.abs(cross)<1e-7)continue;
-          const next=Math.sign(cross);
-          if(sign&&next!==sign)return false;
-          sign=next;
-        }
-        return true;
-      };
+      if(!Array.isArray(opts.waterbodyPolygon)||opts.waterbodyPolygon.length<3)throw new Error("水域ポリゴンに3点以上必要です");
+      const insideWater=p=>isPointInPolygon(p,opts.waterbodyPolygon);
       const steps=96;
       let previous=0,found=null;
       for(let i=1;i<=steps;i++){
@@ -518,13 +534,14 @@
     const shallowDepth=Math.min(16,water*.16);
     const shallowLeft=[nearLeft,farLeft,add(farLeft,mul(normal,-shallowDepth)),add(nearLeft,mul(normal,-shallowDepth))];
     const shallowRight=[nearRight,add(nearRight,mul(normal,shallowDepth)),add(farRight,mul(normal,shallowDepth)),farRight];
-    let waterPolygon=[nearLeft,farLeft,farRight,nearRight],shallowZones=[shallowLeft,shallowRight];
+    let waterPolygons=[waterPolygon],shallowZones=[shallowLeft,shallowRight];
     if(opts.waterbodyPolygon!==undefined){
-      waterPolygon=clipPolygonToConvexPolygon(waterPolygon,opts.waterbodyPolygon);
-      shallowZones=shallowZones.map(poly=>clipPolygonToConvexPolygon(poly,opts.waterbodyPolygon)).filter(poly=>poly.length>=3);
+      waterPolygons=clipToWaterbody(waterPolygon,opts.waterbodyPolygon).polygons;
+      shallowZones=shallowZones.flatMap(poly=>clipToWaterbody(poly,opts.waterbodyPolygon).polygons);
     }
+    waterPolygon=waterPolygons[0]||[];
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,expansion,
-      riverEnd:end,mouthEnd,waterPolygon,
+      riverEnd:end,mouthEnd,waterPolygon,waterPolygons,
       leftBankPolygon:left>0&&length(sub(bankEnd,end))>1e-6?[leftBankStart,bankFarLeft,add(bankEnd,mul(normal,half)),nearLeft]:[],
       rightBankPolygon:right>0&&length(sub(bankEnd,end))>1e-6?[nearRight,add(bankEnd,mul(normal,-half)),bankFarRight,rightBankStart]:[],
       bankEnd,bankLength:length(sub(bankEnd,end)),shorelineReached,
@@ -607,16 +624,24 @@
         add(pt,mul(n,-(half+Math.min(18,water*.16)))),add(pt,mul(n,-half))];
     });
     const shoreline=opts.waterbodyPolygon;
+    let rootTransitions=[rootTransition];
     if(shoreline!==undefined){
-      rootTransition=clipPolygonToConvexPolygon(rootTransition,shoreline);
-      if(!Array.isArray(shoreline)||shoreline.length<3)throw new Error("水域ポリゴンに3点以上必要です");
-      channels.forEach(channel=>{channel.outline=clipPolygonToConvexPolygon(channel.outline,shoreline);});
-      for(let i=channels.length-1;i>=0;i--)if(channels[i].outline.length<3)channels.splice(i,1);
-      for(let i=sandbars.length-1;i>=0;i--){sandbars[i]=clipPolygonToConvexPolygon(sandbars[i],shoreline);if(sandbars[i].length<3)sandbars.splice(i,1);}
-      for(let i=shallowZones.length-1;i>=0;i--){shallowZones[i]=clipPolygonToConvexPolygon(shallowZones[i],shoreline);if(shallowZones[i].length<3)shallowZones.splice(i,1);}
+      rootTransitions=clipToWaterbody(rootTransition,shoreline).polygons;
+      rootTransition=rootTransitions[0]||[];
+      channels.forEach(channel=>{
+        channel.outlines=clipToWaterbody(channel.outline,shoreline).polygons;
+        channel.outline=channel.outlines[0]||[];
+      });
+      for(let i=channels.length-1;i>=0;i--)if(!channels[i].outlines.length)channels.splice(i,1);
+      const clippedSandbars=sandbars.flatMap(poly=>clipToWaterbody(poly,shoreline).polygons);
+      sandbars.splice(0,sandbars.length,...clippedSandbars);
+      const clippedShallows=shallowZones.flatMap(poly=>clipToWaterbody(poly,shoreline).polygons);
+      shallowZones.splice(0,shallowZones.length,...clippedShallows);
+    }else{
+      channels.forEach(channel=>{channel.outlines=[channel.outline];});
     }
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,spread,
-      rootTransition,distributaries:channels,sandbars,shallowZones,clippedToWaterbody:shoreline!==undefined,
+      rootTransition,rootTransitions,distributaries:channels,sandbars,shallowZones,clippedToWaterbody:shoreline!==undefined,
       drawOrder:["bank","delta-sandbar","water","shallow"],
       note:shoreline?"分流・砂州・浅瀬を指定された凸水域ポリゴン内へクリッピングした試作形状":"複数分流と砂州の診断用三角州形状"};
   }
