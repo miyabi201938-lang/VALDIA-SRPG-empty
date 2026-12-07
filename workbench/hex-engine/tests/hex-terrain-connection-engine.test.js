@@ -296,6 +296,15 @@ assert.equal(riverBands.bands.length,3);
 assert.deepEqual(riverBands.bands.map(b=>b.kind),["bank","water","bank"]);
 assert.deepEqual(riverBands.bands.map(b=>b.width),[60,100,60]);
 assert.equal(riverBands.totalWidth,220);
+
+const n=riverLine.samples.length;
+const leftInner=riverBands.bands[0].outline.slice(n).reverse();
+const waterLeft=riverBands.bands[1].outline.slice(0,n);
+assert.ok(leftInner.every((point,index)=>Math.hypot(point.x-waterLeft[index].x,point.y-waterLeft[index].y)<1e-8));
+const rightInner=riverBands.bands[2].outline.slice(0,n);
+const waterRight=riverBands.bands[1].outline.slice(n).reverse();
+assert.ok(rightInner.every((point,index)=>Math.hypot(point.x-waterRight[index].x,point.y-waterRight[index].y)<1e-8));
+
 const asymmetricRiver=E.createRiverProfile({waterWidth:100,leftBankWidth:80,rightBankWidth:40});
 const asymmetricBands=E.buildRiverBands(riverLine,asymmetricRiver);
 assert.equal(asymmetricBands.totalWidth,220);
