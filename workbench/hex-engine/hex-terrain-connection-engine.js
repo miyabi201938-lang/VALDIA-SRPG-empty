@@ -604,9 +604,14 @@
     }
     for(let i=0;i<count-1;i++){
       const a=channels[i],b=channels[i+1],from=Math.floor(a.centerline.length*.62),to=Math.floor(a.centerline.length*.94);
-      // Keep sandbars away from the shared root so the distributaries read as
-      // one continuous river mouth before separating into individual channels.
-      sandbars.push(a.rightEdge.slice(from,to+1).concat(b.leftEdge.slice(from,to+1).reverse()));
+      // Keep sandbars away from the shared root and inset both shores slightly.
+      // The inset prevents curved offset edges from making the sandbar spill
+      // into either distributary when neighboring channel tangents diverge.
+      const edgeA=a.rightEdge.slice(from,to+1),edgeB=b.leftEdge.slice(from,to+1);
+      const inset=.12;
+      const innerA=edgeA.map((p,k)=>point(p.x+(edgeB[k].x-p.x)*inset,p.y+(edgeB[k].y-p.y)*inset));
+      const innerB=edgeB.map((p,k)=>point(p.x+(edgeA[k].x-p.x)*inset,p.y+(edgeA[k].y-p.y)*inset));
+      sandbars.push(innerA.concat(innerB.reverse()));
     }
     // A single smooth water fan joins the main river to all distributary roots.
     // It is drawn beneath the individual channels, eliminating the angular gap
