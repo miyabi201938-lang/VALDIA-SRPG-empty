@@ -14,7 +14,7 @@ const svgW=margin*2+panelW*2+panelGap,svgH=margin*2+cardH*3+34;
 const parts=[`<svg xmlns="http://www.w3.org/2000/svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">`,
 '<rect width="100%" height="100%" fill="#f3efe6"/>',
 '<style>text{font-family:Arial,sans-serif;fill:#29251f}.hex{fill:#e8e0d0;stroke:#8a806e;stroke-width:1.5}.road{fill:#b58a58;stroke:#765633;stroke-width:1}</style>',
-'<text x="28" y="24" font-size="20" font-weight="bold">Broad curve QA — 140px vs 220px · all 15 edge pairs · diagnostic only</text>'];
+'<text x="28" y="24" font-size="20" font-weight="bold">Broad curve stress test — 140px vs 220px · all 15 edge pairs · not asset dimensions</text>'];
 widths.forEach((w,wi)=>{
  const panelX=margin+wi*(panelW+panelGap);
  parts.push('<text x="'+panelX+'" y="54" font-size="18" font-weight="bold">'+w+'px road band</text>');
