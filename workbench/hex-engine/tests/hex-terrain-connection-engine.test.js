@@ -134,7 +134,7 @@ assert.throws(()=>E.buildTexturePlacements(straightRoute,0),/正の数値/);
 assert.throws(()=>E.buildTexturePlacements(straightRoute,20,{startOffset:100000}),/端点オフセット/);
 
 
-const roadProfile={fadeLength:150,layers:[
+const roadProfile={editorLayer:"middle",connectionGroup:"road",fadeLength:150,layers:[
   {material:"土",spacing:26,lateralOffset:[-5,5],size:[4,7],rotationJitter:12,opacity:[0.48,0.78],seed:101},
   {material:"草",spacing:38,lateralOffset:[-17,17],size:[2,4],rotationJitter:35,opacity:[0.35,0.68],seed:202},
   {material:"砂",spacing:52,lateralOffset:[-12,12],size:[2,3],rotationJitter:20,opacity:[0.3,0.58],seed:303}
@@ -145,6 +145,13 @@ assert.deepEqual(materialA,materialB,"same seeds must reproduce identical placem
 const changedSeed=E.buildMaterialPlacements(turningRoute,42,{...roadProfile,layers:roadProfile.layers.map(l=>({...l,seed:l.seed+1}))});
 assert.notDeepEqual(materialA,changedSeed,"different seeds should change placement");
 assert.deepEqual([...new Set(materialA.map(p=>p.material))],["土","草","砂"]);
+assert.ok(materialA.every(p=>p.editorLayer==="middle"&&p.connectionGroup==="road"));
+assert.equal(E.canConnectMaterialGroups({editorLayer:"middle",connectionGroup:"road"},{editorLayer:"middle",connectionGroup:"road"}),true);
+assert.equal(E.canConnectMaterialGroups({editorLayer:"middle",connectionGroup:"river"},{editorLayer:"middle",connectionGroup:"river"}),true);
+assert.equal(E.canConnectMaterialGroups({editorLayer:"middle",connectionGroup:"road"},{editorLayer:"middle",connectionGroup:"river"}),false);
+assert.equal(E.canConnectMaterialGroups({editorLayer:"ground",connectionGroup:"road"},{editorLayer:"middle",connectionGroup:"road"}),false);
+assert.equal(E.canConnectMaterialGroups({editorLayer:"object",connectionGroup:"road"},{editorLayer:"middle",connectionGroup:"road"}),false);
+assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{editorLayer:"ground",connectionGroup:"road",layers:[{material:"道",spacing:10}]}),/中間レイヤー/);
 assert.ok(materialA.every(p=>Math.abs(p.lateralOffset)+p.size/2<=21+1e-9),"stamps stay inside 42px band");
 assert.ok(materialA.every(p=>Number.isFinite(p.angleDegrees)&&p.opacity>=0&&p.opacity<=1&&p.size>0));
 assert.ok(materialA.some(p=>p.opacity===0),"endpoint fade applies to materials");
