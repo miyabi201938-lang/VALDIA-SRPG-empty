@@ -3,7 +3,7 @@
 # 道路・河川共通接続エンジン（試作コア）
 
 状態：**幾何コアを独立モジュールとして追加。エディタ統合・実機QA前。**  
-作業ブランチ：`hex-geometry-game-audit-engine`
+保存先：`main/workbench/hex-engine/`（未採用の作業領域）
 
 ## ファイル
 
@@ -35,7 +35,8 @@ const path = ValdiaHexTerrain.toSvgPath(ribbon.outline, true);
 ```
 
 - `createGeometry`：エディタと同じ頂点・ピッチ・奇数行オフセットを受け取る。
-- `origin / center / polygon / neighbors / port`：セル位置、中心、頂点、隣接、辺中点を共通化。
+- `origin / center / polygon / neighbors / neighbor / port`：セル位置、中心、頂点、6方向の隣接、辺中点を共通化。
+- 方向順は `upperRight, right, lowerRight, lowerLeft, left, upperLeft`。隣接セルの反対側ポートは必ず同一座標になる。
 - `buildCenterline`：選んだ2辺の中点を結ぶベジェ中心線を生成。
 - `buildRibbon`：中心線の法線から左右輪郭を作り、一定幅の帯を生成。
 - `validateConnection`：隣接ポート座標の誤差を検査。
@@ -51,7 +52,7 @@ const path = ValdiaHexTerrain.toSvgPath(ribbon.outline, true);
 
 ## 次の実装順
 
-1. Nodeで基礎テストを実行し、幾何・隣接・幅を確認。
+1. Nodeで基礎テストを実行し、幾何・6方向隣接・ポート連続性・幅を確認。
 2. 6方向すべてのポート対を可視化するQA SVGを生成。
 3. 急カーブの輪郭自己交差検出・角処理を追加。
 4. 承認済み道路マスターを使った弧長方向テクスチャ配置を実装。
@@ -64,5 +65,5 @@ const path = ValdiaHexTerrain.toSvgPath(ribbon.outline, true);
 リポジトリルートから：
 
 ```sh
-node tools/hex-map-editor/tests/hex-terrain-connection-engine.test.js
+node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 ```
