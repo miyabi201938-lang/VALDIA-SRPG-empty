@@ -174,4 +174,13 @@ assert.ok(particlesA.every(p=>p.sizeX>0&&p.sizeY>0&&p.sizeX<=p.size+1e-9&&p.size
 assert.ok(particlesA.every(p=>Math.abs(p.lateralOffset)+p.size/2<=21+1e-9),"rotated particle bounding diameter stays within road band");
 assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{editorLayer:"middle",connectionGroup:"road",layers:[{material:"soil",spacing:10,density:0}]}),/素材密度/);
 
+
+for(const width of [42,56,70]){
+ const wider=E.buildRibbon(turningRoute,width);
+ assert.equal(wider.width,width,"ribbon should preserve each requested comparison width");
+ for(let j=0;j<wider.left.length;j++){
+  const actual=Math.hypot(wider.left[j].x-wider.right[j].x,wider.left[j].y-wider.right[j].y);
+  assert.ok(Math.abs(actual-width)<1e-7,"each comparison ribbon must keep constant width");
+ }
+}
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
