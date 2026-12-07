@@ -535,14 +535,19 @@
     const shallowLeft=[nearLeft,farLeft,add(farLeft,mul(normal,-shallowDepth)),add(nearLeft,mul(normal,-shallowDepth))];
     const shallowRight=[nearRight,add(nearRight,mul(normal,shallowDepth)),add(farRight,mul(normal,shallowDepth)),farRight];
     let waterPolygon=[nearLeft,farLeft,farRight,nearRight];
-    let waterPolygons=[waterPolygon],shallowZones=[shallowLeft,shallowRight];
+    let waterBridge=[],waterPolygons=[waterPolygon],shallowZones=[shallowLeft,shallowRight];
     if(opts.waterbodyPolygon!==undefined){
-      waterPolygons=clipToWaterbody(waterPolygon,opts.waterbodyPolygon).polygons;
+      const clipped=clipToWaterbody(waterPolygon,opts.waterbodyPolygon).polygons;
+      if(shorelineReached){
+        const shoreLeft=add(bankEnd,mul(normal,half)),shoreRight=add(bankEnd,mul(normal,-half));
+        waterBridge=[nearLeft,shoreLeft,shoreRight,nearRight];
+      }
+      waterPolygons=waterBridge.length?[waterBridge,...clipped]:clipped;
+      waterPolygon=clipped[0]||[];
       shallowZones=shallowZones.flatMap(poly=>clipToWaterbody(poly,opts.waterbodyPolygon).polygons);
     }
-    waterPolygon=waterPolygons[0]||[];
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,expansion,
-      riverEnd:end,mouthEnd,waterPolygon,waterPolygons,
+      riverEnd:end,mouthEnd,waterPolygon,waterPolygons,waterBridge,
       leftBankPolygon:left>0&&length(sub(bankEnd,end))>1e-6?[leftBankStart,bankFarLeft,add(bankEnd,mul(normal,half)),nearLeft]:[],
       rightBankPolygon:right>0&&length(sub(bankEnd,end))>1e-6?[nearRight,add(bankEnd,mul(normal,-half)),bankFarRight,rightBankStart]:[],
       bankEnd,bankLength:length(sub(bankEnd,end)),shorelineReached,
@@ -625,8 +630,22 @@
         add(pt,mul(n,-(half+Math.min(18,water*.16)))),add(pt,mul(n,-half))];
     });
     const shoreline=opts.waterbodyPolygon;
-    let rootTransitions=[rootTransition];
+    let rootTransitions=[rootTransition],rootConnection=[];
     if(shoreline!==undefined){
+      if(!Array.isArray(shoreline)||shoreline.length<3)throw new Error("水域ポリゴンに3点以上必要です");
+      let previous=0,entry=null;
+      for(let i=1;i<=96;i++){
+        const d=rootDistance*i/96,p=add(end,mul(tangent,d));
+        if(isPointInPolygon(p,shoreline)){entry=[previous,d];break;}
+        previous=d;
+      }
+      if(entry){
+        let lo=entry[0],hi=entry[1];
+        for(let i=0;i<32;i++){const mid=(lo+hi)/2;if(isPointInPolygon(add(end,mul(tangent,mid)),shoreline))hi=mid;else lo=mid;}
+        const shoreCenter=add(end,mul(tangent,lo));
+        rootConnection=[add(end,mul(normal,water/2)),add(shoreCenter,mul(normal,water/2)),
+          add(shoreCenter,mul(normal,-water/2)),add(end,mul(normal,-water/2))];
+      }
       rootTransitions=clipToWaterbody(rootTransition,shoreline).polygons;
       rootTransition=rootTransitions[0]||[];
       channels.forEach(channel=>{
@@ -642,7 +661,7 @@
       channels.forEach(channel=>{channel.outlines=[channel.outline];});
     }
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,spread,
-      rootTransition,rootTransitions,distributaries:channels,sandbars,shallowZones,clippedToWaterbody:shoreline!==undefined,
+      rootTransition,rootTransitions,rootConnection,distributaries:channels,sandbars,shallowZones,clippedToWaterbody:shoreline!==undefined,
       drawOrder:["bank","delta-sandbar","water","shallow"],
       note:shoreline?"分流・砂州・浅瀬を指定された凸水域ポリゴン内へクリッピングした試作形状":"複数分流と砂州の診断用三角州形状"};
   }
