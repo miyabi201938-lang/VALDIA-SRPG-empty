@@ -18,7 +18,7 @@ const cases=[
 ];
 const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">',
 '<rect width="100%" height="100%" fill="#f4f0e7"/>',
-'<style>text{font-family:Arial,sans-serif;fill:#29251f}.hex{fill:#e8e0d0;stroke:#8a806e;stroke-width:2}.road{fill:#b38a57;stroke:#634b31;stroke-width:2;stroke-linejoin:round}.center{fill:none;stroke:#8b1e16;stroke-width:2;stroke-dasharray:7 5}.join{fill:#fff;stroke:#b3261e;stroke-width:3}</style>'];
+'<style>text{font-family:Arial,sans-serif;fill:#29251f}.hex{fill:#e8e0d0;stroke:#8a806e;stroke-width:2}.road{fill:#b38a57;stroke:#634b31;stroke-width:2;stroke-linejoin:round}.center{fill:none;stroke:#8b1e16;stroke-width:1.4;stroke-dasharray:7 5;opacity:.38}.join{fill:#fff;stroke:#b3261e;stroke-width:3}</style>'];
 cases.forEach((item,index)=>{
   const ox=70,oy=80+index*360,scale=.34;
   const route=E.buildRouteCenterline(g,item.cells,{samples:48});
