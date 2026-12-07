@@ -22,7 +22,7 @@ const W=1400,H=760,parts=[
  `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`,
  '<rect width="100%" height="100%" fill="#eee9dc"/>',
  '<style>text{font-family:Arial,sans-serif;fill:#29251f}.hex{fill:#e8e0d0;stroke:#8a806e;stroke-width:2}.bank{fill:#b7a078}.water{fill:#548fae}</style>',
- '<text x="28" y="34" font-size="24" font-weight="bold">River profile · total 220px = 60px bank + 100px water + 60px bank</text>'
+ '<text x="28" y="34" font-size="24" font-weight="bold">River profile QA · provisional test widths (not final asset standard)</text>'
 ];
 routes.forEach((route,index)=>{
  const line=E.buildRouteCenterline(g,route.cells,{samples:48});
@@ -37,7 +37,7 @@ routes.forEach((route,index)=>{
  result.bands.forEach(band=>{
   parts.push('<polygon class="'+(band.kind==="water"?"water":"bank")+'" points="'+band.outline.map(p=>(cx+(p.x-g.center(1,0).x)*scale).toFixed(2)+","+(cy+(p.y-g.center(1,0).y)*scale).toFixed(2)).join(" ")+'"/>');
  });
- parts.push('<text x="'+ox+'" y="650" font-size="15">Water 100px · left/right banks 60px · total 220px</text>');
+ parts.push('<text x="'+ox+'" y="650" font-size="15">QA fixture: water 100px · banks 60px each (provisional)</text>');
 });
 parts.push("</svg>");
 const out=path.join(__dirname,"river-profile-preview.svg");
