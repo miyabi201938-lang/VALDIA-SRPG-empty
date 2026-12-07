@@ -589,3 +589,15 @@
 - 2x／3x両方の5×5 SVGプレビューとPNGをActions artifactへ含めるよう更新。
 - 現時点のActions run `47948204035` は実行中。地面v2の既存5×5 QAと直接SVG DOM QAは、直近の実行で成功。対照色bleed QAの最終修正結果はまだ未確認。
 - 次工程：run `47948204035` の全stepとartifactを確認。対照色QAでclip越境と厳密clipのアンチエイリアスを測定し、結果を見て隔離fixtureだけを調整する。2x／3xは実際の素材画質・実機負荷を確認するまで選定しない。
+
+
+## 2026-12-08 地面bleed境界検証と次段階QA
+
+- Chromium Actions run `47948322662` がsuccess。全step成功、Artifact ID `16117541463` をダウンロードしてレポート実物を確認。
+- 赤／青の隣接ヘックス対照テストでは、現行の「画像＋clip polygon両方を拡張」方式で左セル内側サンプルが青になり、隣セルの色が越境することを合成条件下で再現。
+- 同じ画像bleedを維持し、clip polygonだけを正六角形に戻したstrict clipでは左右のセル内側色が正しく保持された。よって次の隔離検証はstrict clip＋画像bleedを軸に進める。
+- これは合成SVG・単一境界の結果であり、実素材／実マップで見た目の不具合を断定しない。現行fixtureの描画方式を即変更せず、ズーム別の境界・アンチエイリアスを追加確認する。
+- 2x／3xラスタ比較レポートと透過道路・河川メタデータ契約QAもArtifactで確認。8ケース全てPASS。ただしこれは登録仕様の検査で、実素材の登録・接続品質の合格ではない。
+- 追加QA `qa/test-ground-bleed-multizoom.js` を作成。ズーム0.5x／1x／2xでstrict hex clip＋zoom依存画像bleedをChromium検査し、左右セルの色所有と境界近傍RGBAサンプルを保存する。
+- Workflowへmulti-zoom QAとArtifactレポートを追加。Actions run `47949192141` が実行待ち（2026-12-08時点）。成功確認後にレポートと境界サンプルを検査する。
+- 引き続き `workbench/hex-engine/` 内の隔離試験のみ。正式エディタ、ゲーム本体、既存PNG、共通マスター、既存マップは変更していない。
