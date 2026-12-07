@@ -669,10 +669,11 @@ for(let i=0;i<downstreamFragments.length;i++){
 // tolerated at shared boundaries, but broad overlap or crossing is rejected.
 for(let i=0;i<multiNotchDelta.sandbars.length;i++){
   const sandbar=multiNotchDelta.sandbars[i];
+  assert.ok(E.findSelfIntersections(sandbar,true).length===0,"sandbar "+i+" must remain a simple polygon");
   for(const channel of multiNotchDelta.distributaries){
     for(const outline of channel.outlines){
       const overlap=intersectionArea(sandbar,outline);
-      assert.ok(overlap<0.05,"sandbar "+i+" overlaps distributary "+channel.index+" by area "+overlap);
+      assert.ok(overlap<1e-5,"sandbar "+i+" overlaps distributary "+channel.index+" by area "+overlap);
     }
   }
   for(let j=i+1;j<multiNotchDelta.sandbars.length;j++){
