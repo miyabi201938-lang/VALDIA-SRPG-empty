@@ -69,10 +69,9 @@
       if(i>0){
         const prev=cells[i-1],direction=cell.entryDirection;
         if(direction===undefined||direction===null)throw new Error("各セルに進入方向が必要です");
-        const opposite=(typeof direction==="number"?direction:DIRECTIONS.indexOf(direction))+3;
         const entryIndex=(typeof direction==="number"?direction:DIRECTIONS.indexOf(direction));
         if(entryIndex<0||entryIndex>5)throw new Error("進入方向が不正です");
-        const back=geometry.neighbor(cell.col,cell.row,(entryIndex+3)%6);
+        const back=geometry.neighbor(cell.col,cell.row,entryIndex);
         if(back.col!==prev.col||back.row!==prev.row)throw new Error("ルートの隣接セルと進入方向が一致しません");
         if(i>1&&cells[i-1].exitDirection!==((entryIndex+3)%6)&&cells[i-1].exitDirection!==DIRECTIONS[(entryIndex+3)%6]){
           throw new Error("前セルの退出方向と次セルの進入方向が一致しません");
