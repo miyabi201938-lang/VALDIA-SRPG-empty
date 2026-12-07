@@ -296,6 +296,16 @@ assert.equal(riverBands.bands.length,3);
 assert.deepEqual(riverBands.bands.map(b=>b.kind),["bank","water","bank"]);
 assert.deepEqual(riverBands.bands.map(b=>b.width),[60,100,60]);
 assert.equal(riverBands.totalWidth,220);
+const variedRiverA=E.buildRiverBands(riverLine,riverProfile,{bankVariation:{amplitude:8,wavelength:90,seed:42}});
+const variedRiverB=E.buildRiverBands(riverLine,riverProfile,{bankVariation:{amplitude:8,wavelength:90,seed:42}});
+const variedRiverOtherSeed=E.buildRiverBands(riverLine,riverProfile,{bankVariation:{amplitude:8,wavelength:90,seed:43}});
+assert.deepEqual(variedRiverA.bands,variedRiverB.bands,"same seed must produce identical natural bank contours");
+assert.notDeepEqual(variedRiverA.bands[0].outline,variedRiverOtherSeed.bands[0].outline,"different seeds should vary bank contours");
+assert.deepEqual(variedRiverA.bands[1].outline,riverBands.bands[1].outline,"bank variation must not move water boundaries");
+assert.deepEqual(variedRiverA.bands[1].outline,riverBands.bands[1].outline,"water geometry remains unchanged");
+assert.throws(()=>E.buildRiverBands(riverLine,riverProfile,{bankVariation:{amplitude:31,wavelength:90}}),/岸の凹凸幅/);
+assert.throws(()=>E.buildRiverBands(riverLine,riverProfile,{bankVariation:{amplitude:5,wavelength:0}}),/岸の凹凸間隔/);
+
 
 const n=riverLine.samples.length;
 const leftInner=riverBands.bands[0].outline.slice(n).reverse();
