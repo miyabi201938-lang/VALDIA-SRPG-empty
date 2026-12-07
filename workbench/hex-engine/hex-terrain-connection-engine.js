@@ -265,6 +265,48 @@
   }
 
 
+  // Clip a subject polygon to a convex waterbody polygon (Sutherland-Hodgman).
+  // The clip polygon may be clockwise or counter-clockwise; concave clips are rejected.
+  function clipPolygonToConvexPolygon(subjectPolygon,clipPolygon){
+    if(!Array.isArray(subjectPolygon)||subjectPolygon.length<3)throw new Error("切り取るポリゴンに3点以上必要です");
+    if(!Array.isArray(clipPolygon)||clipPolygon.length<3)throw new Error("水域ポリゴンに3点以上必要です");
+    const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    let orientation=0;
+    for(let i=0;i<clipPolygon.length;i++){
+      const z=cross(clipPolygon[i],clipPolygon[(i+1)%clipPolygon.length],clipPolygon[(i+2)%clipPolygon.length]);
+      if(Math.abs(z)<1e-9)continue;
+      const sign=Math.sign(z);
+      if(orientation&&sign!==orientation)throw new Error("水域ポリゴンは凸形状にしてください");
+      orientation=sign;
+    }
+    if(!orientation)throw new Error("水域ポリゴンの面積が不足しています");
+    let output=subjectPolygon.map(p=>point(Number(p.x),Number(p.y)));
+    if(output.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))throw new Error("切り取るポリゴン座標が不正です");
+    const inside=(p,a,b)=>orientation*cross(a,b,p)>=-1e-8;
+    const intersection=(s,e,a,b)=>{
+      const dx=e.x-s.x,dy=e.y-s.y,ex=b.x-a.x,ey=b.y-a.y;
+      const den=dx*ey-dy*ex;
+      if(Math.abs(den)<1e-12)return point((s.x+e.x)/2,(s.y+e.y)/2);
+      const t=((a.x-s.x)*ey-(a.y-s.y)*ex)/den;
+      return point(s.x+t*dx,s.y+t*dy);
+    };
+    for(let i=0;i<clipPolygon.length&&output.length;i++){
+      const a=clipPolygon[i],b=clipPolygon[(i+1)%clipPolygon.length],input=output;
+      output=[];
+      let s=input[input.length-1],sInside=inside(s,a,b);
+      for(const e of input){
+        const eInside=inside(e,a,b);
+        if(eInside){if(!sInside)output.push(intersection(s,e,a,b));output.push(e);}
+        else if(sInside)output.push(intersection(s,e,a,b));
+        s=e;sInside=eInside;
+      }
+    }
+    const clean=[];
+    output.forEach(p=>{if(!clean.length||length(sub(p,clean[clean.length-1]))>1e-7)clean.push(p);});
+    if(clean.length>2&&length(sub(clean[0],clean[clean.length-1]))<=1e-7)clean.pop();
+    return clean.length>=3?clean:[];
+  }
+
   function createRiverProfile(config){
     const c=config||{},waterWidth=Number(c.waterWidth),leftBankWidth=Number(c.leftBankWidth),rightBankWidth=Number(c.rightBankWidth);
     if(![waterWidth,leftBankWidth,rightBankWidth].every(Number.isFinite)||waterWidth<=0||leftBankWidth<0||rightBankWidth<0)
@@ -464,9 +506,18 @@
       return [add(pt,mul(n,half)),add(pt,mul(n,half+Math.min(18,water*.16))),
         add(pt,mul(n,-(half+Math.min(18,water*.16)))),add(pt,mul(n,-half))];
     });
+    const shoreline=opts.waterbodyPolygon;
+    if(shoreline!==undefined){
+      if(!Array.isArray(shoreline)||shoreline.length<3)throw new Error("水域ポリゴンに3点以上必要です");
+      channels.forEach(channel=>{channel.outline=clipPolygonToConvexPolygon(channel.outline,shoreline);});
+      for(let i=channels.length-1;i>=0;i--)if(channels[i].outline.length<3)channels.splice(i,1);
+      for(let i=sandbars.length-1;i>=0;i--){sandbars[i]=clipPolygonToConvexPolygon(sandbars[i],shoreline);if(sandbars[i].length<3)sandbars.splice(i,1);}
+      for(let i=shallowZones.length-1;i>=0;i--){shallowZones[i]=clipPolygonToConvexPolygon(shallowZones[i],shoreline);if(shallowZones[i].length<3)shallowZones.splice(i,1);}
+    }
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,spread,
-      distributaries:channels,sandbars,shallowZones,drawOrder:["bank","delta-sandbar","water","shallow"],
-      note:"複数分流と砂州の診断用三角州形状。海岸線とのunion・クリッピングは別工程"};
+      distributaries:channels,sandbars,shallowZones,clippedToWaterbody:shoreline!==undefined,
+      drawOrder:["bank","delta-sandbar","water","shallow"],
+      note:shoreline?"分流・砂州・浅瀬を指定された凸水域ポリゴン内へクリッピングした試作形状":"複数分流と砂州の診断用三角州形状"};
   }
 
   function buildRiverJunctionNetwork(geometry,junction,branches,profile,options){
@@ -649,5 +700,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,buildRiverJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,clipPolygonToConvexPolygon,buildRiverJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
