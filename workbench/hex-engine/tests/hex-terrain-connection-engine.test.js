@@ -202,4 +202,21 @@ for(const width of [140,220]){
  }
 }
 
+
+
+// Shared-node junction geometry: T/Y, cross, and six-way branch prototypes.
+for(const directions of [["upperRight","lowerRight","left"],["upperRight","right","lowerLeft","left"],[0,1,2,3,4,5]]){
+ const junction=E.buildJunction(g,2,2,directions,140,{samples:40});
+ assert.equal(junction.arms.length,directions.length);
+ assert.equal(junction.width,140);
+ assert.equal(junction.nodeDiameter,140);
+ assert.ok(junction.arms.every(arm=>arm.samples.length===41));
+ assert.ok(junction.arms.every(arm=>Math.hypot(arm.start.x-junction.center.x,arm.start.y-junction.center.y)===junction.nodeRadius));
+ assert.ok(junction.arms.every(arm=>Math.hypot(arm.end.x-g.port(2,2,arm.directionIndex).x,arm.end.y-g.port(2,2,arm.directionIndex).y)<1e-9));
+}
+assert.throws(()=>E.buildJunction(g,0,0,["left","left","right"],140),/重複/);
+assert.throws(()=>E.buildJunction(g,0,0,["left","right"],140),/3〜6方向/);
+assert.throws(()=>E.buildJunction(g,0,0,["left","right","north"],140),/方向が不正/);
+assert.throws(()=>E.buildJunction(g,0,0,["left","right","upperLeft"],0),/正の数値/);
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
