@@ -219,4 +219,28 @@ assert.throws(()=>E.buildJunction(g,0,0,["left","right"],140),/3〜6方向/);
 assert.throws(()=>E.buildJunction(g,0,0,["left","right","north"],140),/方向が不正/);
 assert.throws(()=>E.buildJunction(g,0,0,["left","right","upperLeft"],0),/正の数値/);
 
+
+
+// Multi-hex shared-node network: each branch continues through two adjacent hexes.
+const networkDirections=["upperRight","lowerRight","left"];
+const networkBranches=networkDirections.map(direction=>{
+ const d=E.DIRECTIONS.indexOf(direction),first=g.neighbor(2,2,d),second=g.neighbor(first.col,first.row,d);
+ return {direction,cells:[{...first,exitDirection:direction},{...second,exitDirection:direction}]};
+});
+for(const width of [140,220]){
+ const network=E.buildJunctionNetwork(g,{col:2,row:2},networkBranches,width,{samples:48});
+ assert.equal(network.branches.length,3);
+ assert.equal(network.width,width);
+ assert.equal(network.junction.nodeDiameter,width);
+ assert.ok(network.branches.every(branch=>branch.segments.length===3));
+ assert.ok(network.branches.every(branch=>branch.samples.length===145));
+ assert.ok(network.branches.every(branch=>branch.ribbon.width===width));
+ assert.ok(network.branches.every(branch=>branch.joins.every(join=>join.error<1e-8)));
+ assert.ok(network.branches.every(branch=>branch.samples.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))));
+}
+assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},networkBranches.slice(0,2),140),/3〜6本/);
+assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},[...networkBranches,{...networkBranches[0]}],140),/重複/);
+assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},[{direction:"upperLeft",cells:networkBranches[0].cells}],140),/隣接していません/);
+assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},[{direction:"upperRight",cells:[{col:3,row:2,exitDirection:"upperRight"}]}],140),/隣接していません/);
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
