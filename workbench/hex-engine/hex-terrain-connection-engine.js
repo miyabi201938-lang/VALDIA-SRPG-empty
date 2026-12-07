@@ -189,8 +189,79 @@
         joins:segments.slice(1).map((segment,index)=>({point:segment.samples[0],segmentIndex:index+1,
           error:length(sub(segments[index].samples.at(-1),segment.samples[0]))}))});
     });
+    const hub=Array.from({length:96},(_,i)=>point(center.x+Math.cos(i*Math.PI*2/96)*radius,center.y+Math.sin(i*Math.PI*2/96)*radius));
+    const unionLoops=polygonUnionBoundary(built.map(branch=>branch.ribbon).concat([hub]));
     return {junction:{col:junction.col,row:junction.row,center,nodeRadius:radius,nodeDiameter:radius*2},
-      width:bandWidth,branches:built};
+      width:bandWidth,branches:built,hub,unionLoops,unionConnected:unionLoops.length===1};
+  }
+
+
+  function polygonUnionBoundary(polygons,tolerance){
+    if(!Array.isArray(polygons)||polygons.length<1)throw new Error("結合するポリゴンが必要です");
+    const eps=Number(tolerance)||1e-6;
+    const rings=polygons.map(poly=>{
+      const pts=Array.isArray(poly)?poly:poly&&poly.outline;
+      if(!Array.isArray(pts)||pts.length<3)throw new Error("各ポリゴンに3点以上必要です");
+      const clean=pts.filter((p,i)=>i===0||length(sub(p,pts[i-1]))>eps);
+      if(clean.length>2&&length(sub(clean[0],clean[clean.length-1]))<=eps)clean.pop();
+      if(clean.length<3)throw new Error("ポリゴンの頂点が不足しています");
+      let area=0;for(let i=0;i<clean.length;i++){const a=clean[i],b=clean[(i+1)%clean.length];area+=a.x*b.y-b.x*a.y;}
+      return area<0?clean.slice().reverse():clean;
+    });
+    const cross=(a,b)=>a.x*b.y-a.y*b.x;
+    const inside=(p,ring)=>{
+      let hit=false;
+      for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+        const a=ring[i],b=ring[j];
+        if(((a.y>p.y)!==(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))hit=!hit;
+      }
+      return hit;
+    };
+    const segments=[];
+    rings.forEach((ring,ri)=>{
+      for(let i=0;i<ring.length;i++){
+        const a=ring[i],b=ring[(i+1)%ring.length],v=sub(b,a),cuts=[0,1];
+        rings.forEach((other,oi)=>{
+          for(let j=0;j<other.length;j++){
+            if(ri===oi&& (j===i||j===(i+1)%ring.length||i===(j+1)%ring.length))continue;
+            const c=other[j],d=other[(j+1)%other.length],w=sub(d,c),den=cross(v,w);
+            if(Math.abs(den)<1e-10)continue;
+            const delta=sub(c,a),t=cross(delta,w)/den,u=cross(delta,v)/den;
+            if(t>eps&&t<1-eps&&u>=-eps&&u<=1+eps)cuts.push(t);
+          }
+        });
+        cuts.sort((x,y)=>x-y);
+        const unique=cuts.filter((t,k)=>k===0||Math.abs(t-cuts[k-1])>eps);
+        for(let k=0;k<unique.length-1;k++){
+          const t0=unique[k],t1=unique[k+1];if(t1-t0<eps)continue;
+          const p0=add(a,mul(v,t0)),p1=add(a,mul(v,t1)),mid=midpoint(p0,p1);
+          if(rings.some((other,oi)=>oi!==ri&&inside(mid,other)))continue;
+          segments.push({a:p0,b:p1,used:false});
+        }
+      }
+    });
+    const loops=[];
+    while(segments.some(s=>!s.used)){
+      const first=segments.find(s=>!s.used);first.used=true;
+      const loop=[first.a,first.b];let current=first.b,guard=0;
+      while(length(sub(current,loop[0]))>eps&&guard++<segments.length+4){
+        const candidates=segments.filter(s=>!s.used&&length(sub(s.a,current))<=eps);
+        if(!candidates.length)break;
+        let chosen=candidates[0];
+        if(candidates.length>1){
+          const prev=normalize(sub(loop[loop.length-1],loop[loop.length-2]));
+          chosen=candidates.sort((x,y)=>{
+            const vx=normalize(sub(x.b,x.a)),vy=normalize(sub(y.b,y.a));
+            const ax=Math.atan2(cross(prev,vx),prev.x*vx.x+prev.y*vx.y);
+            const ay=Math.atan2(cross(prev,vy),prev.x*vy.x+prev.y*vy.y);
+            return ay-ax;
+          })[0];
+        }
+        chosen.used=true;current=chosen.b;loop.push(current);
+      }
+      if(length(sub(current,loop[0]))<=eps&&loop.length>=4){loop.pop();loops.push(loop);}
+    }
+    return loops;
   }
 
   function buildRibbon(centerline,width){
@@ -344,5 +415,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
