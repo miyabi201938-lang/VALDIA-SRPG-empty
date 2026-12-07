@@ -20,7 +20,7 @@ const js="(async()=>{"+
 const page='<!doctype html><meta charset="utf-8"><pre id="out">PENDING</pre><script>'+js+'<\/script>';
 const tmp=path.join(os.tmpdir(),"valdia-svg-dom-qa.html");fs.writeFileSync(tmp,page);
 const bin=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chrome"].find(p=>fs.existsSync(p));if(!bin)throw new Error("Chromium executable not found");
-const run=spawnSync(bin,["--headless","--no-sandbox","--disable-gpu","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:60000});
+const run=spawnSync(bin,["--headless","--no-sandbox","--virtual-time-budget=10000","--disable-gpu","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:60000});
 if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||run.stdout).slice(-3000));
 const match=run.stdout.match(/SVG_QA_RESULT:([^<\s]+)/);if(!match)throw new Error("SVG DOM result missing: "+run.stdout.slice(-3000));
 const result=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
