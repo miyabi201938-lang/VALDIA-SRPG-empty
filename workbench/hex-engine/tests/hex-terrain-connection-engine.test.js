@@ -407,4 +407,21 @@ assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{distributa
 assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{spread:10}),/三角州の広がり/);
 assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{waterBody:"pond"}),/sea または lake/);
 
+const curvedShore=Array.from({length:64},(_,i)=>({x:520+250*Math.cos(i*Math.PI*2/64),y:300+210*Math.sin(i*Math.PI*2/64)}));
+const clippedSample=E.clipPolygonToConvexPolygon(
+ [{x:400,y:250},{x:700,y:250},{x:700,y:350},{x:400,y:350}],curvedShore);
+assert.ok(clippedSample.length>=3,"polygon should intersect curved waterbody");
+const shoreCross=(a,b,p)=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
+const shoreSign=Math.sign(shoreCross(curvedShore[0],curvedShore[1],curvedShore[2]));
+assert.ok(clippedSample.every(p=>curvedShore.every((a,i)=>shoreSign*shoreCross(a,curvedShore[(i+1)%curvedShore.length],p)>=-1e-6)),
+ "all clipped vertices must remain inside the curved waterbody");
+const clippedDelta=E.buildRiverDeltaTransition(riverLine,riverProfile,
+ {waterBody:"sea",mouthLength:220,spread:180,distributaries:3,waterbodyPolygon:curvedShore});
+assert.equal(clippedDelta.clippedToWaterbody,true);
+assert.ok(clippedDelta.distributaries.every(ch=>ch.outline.length===0||ch.outline.every(p=>
+ curvedShore.every((a,i)=>shoreSign*shoreCross(a,curvedShore[(i+1)%curvedShore.length],p)>=-1e-6))));
+assert.throws(()=>E.clipPolygonToConvexPolygon([{x:0,y:0},{x:1,y:0},{x:0,y:1}],
+ [{x:0,y:0},{x:2,y:0},{x:1,y:1},{x:2,y:2},{x:0,y:2}]),/凸形状/);
+
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
