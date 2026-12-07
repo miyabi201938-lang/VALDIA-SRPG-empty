@@ -16,7 +16,7 @@ const cases=[
   {col:1,row:0,entryDirection:"left",exitDirection:"lowerRight"},
   {col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"}]}
 ];
-const widths=[42,56,70];
+const widths=[84,140,220];
 const baseLayers=[
  {material:"soil",spacing:29,lateralOffset:[-1,1],size:[18,25],rotationJitter:18,opacity:[.58,.88],seed:101,density:.86,color:"#8b5e34"},
  {material:"grass",spacing:25,lateralOffset:[-1,1],size:[7,12],rotationJitter:45,opacity:[.42,.76],seed:202,density:.72,color:"#547747"},
@@ -28,11 +28,11 @@ const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" 
 '<text x="35" y="38" font-size="25" class="head">Road width comparison — same texture recipe, wider edge distribution</text>'];
 const scale=.245, colX=[25,550,1075], rowY=[65,520];
 widths.forEach((width,col)=>{
- const factor=width/42;
+ const factor=width/70;
  const profile={editorLayer:"middle",connectionGroup:"road",fadeLength:150,layers:baseLayers.map((layer,i)=>({
   ...layer,
   lateralOffset:i===0?[-width*.22,width*.22]:i===1?[-width*.47,width*.47]:[-width*.34,width*.34],
-  size:i===0?[18,25]:i===1?[7,12]:[6,10],
+  size:i===0?[18*Math.sqrt(factor),25*Math.sqrt(factor)]:i===1?[7*Math.sqrt(factor),12*Math.sqrt(factor)]:[6*Math.sqrt(factor),10*Math.sqrt(factor)],
   spacing:i===0?29: i===1?25:32,
   seed:layer.seed
  }))};
