@@ -314,11 +314,19 @@ assert.ok(samePath(leftBankInner,leftWaterEdge),
 assert.ok(samePath(rightBankInner,rightWaterEdge),
   "right bank must share every water boundary sample across the hex join");
 for(const join of riverLine.joins){
-  const index=join.index;
-  assert.ok(samePoint(leftWaterEdge[index],leftWaterEdge[index]),
-    "left water seam must remain defined at each shared hex edge");
-  assert.ok(samePoint(rightWaterEdge[index],rightWaterEdge[index]),
-    "right water seam must remain defined at each shared hex edge");
+  const index=join.index,center=riverLine.samples[index];
+  assert.ok(Number.isInteger(index)&&index>=0&&index<riverLine.samples.length,
+    "each hex join must map to a valid shared centerline sample");
+  assert.ok(samePoint(center,join.point),
+    "each join sample must coincide with the shared hex-edge point");
+  assert.ok(Math.abs(Math.hypot(leftWaterEdge[index].x-center.x,leftWaterEdge[index].y-center.y)-riverProfile.waterWidth/2)<1e-6,
+    "left water edge must preserve half-width at each hex join");
+  assert.ok(Math.abs(Math.hypot(rightWaterEdge[index].x-center.x,rightWaterEdge[index].y-center.y)-riverProfile.waterWidth/2)<1e-6,
+    "right water edge must preserve half-width at each hex join");
+  assert.ok(samePoint(leftBankInner[index],leftWaterEdge[index]),
+    "left bank must meet water exactly at each hex join");
+  assert.ok(samePoint(rightBankInner[index],rightWaterEdge[index]),
+    "right bank must meet water exactly at each hex join");
 }
 const variedRiverA=E.buildRiverBands(riverLine,riverProfile,{bankVariation:{amplitude:8,wavelength:90,seed:42}});
 const variedRiverB=E.buildRiverBands(riverLine,riverProfile,{bankVariation:{amplitude:8,wavelength:90,seed:42}});
