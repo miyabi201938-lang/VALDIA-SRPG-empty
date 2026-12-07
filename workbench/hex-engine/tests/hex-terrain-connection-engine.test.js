@@ -704,4 +704,40 @@ for(let i=0;i<multiNotchDelta.sandbars.length;i++){
 
 
 
-console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
+
+
+// Seam QA: each bank must share its complete inner edge with the landward
+// water bridge, not merely touch it at the shoreline tip. This catches a
+// wedge-shaped gap between the bank strip and river water.
+const assertSharedEdge=(bank,a,b,label)=>{
+  const has=(p,q)=>bank.some((v,i)=>{
+    const n=bank[(i+1)%bank.length];
+    return bankTipDistance(v,p)<1e-6&&bankTipDistance(n,q)<1e-6;
+  })||bank.some((v,i)=>{
+    const n=bank[(i+1)%bank.length];
+    return bankTipDistance(v,q)<1e-6&&bankTipDistance(n,p)<1e-6;
+  });
+  assert.ok(has(a,b),label+" must share the full water-bridge edge");
+};
+assertSharedEdge(multiNotchMouth.leftBankPolygon,multiNotchMouth.waterBridge[0],
+  multiNotchMouth.waterBridge[1],"left bank / river-water seam");
+assertSharedEdge(multiNotchMouth.rightBankPolygon,multiNotchMouth.waterBridge[2],
+  multiNotchMouth.waterBridge[3],"right bank / river-water seam");
+for(const [label,bank] of [["left",multiNotchMouth.leftBankPolygon],["right",multiNotchMouth.rightBankPolygon]]){
+  const seamOverlap=intersectionArea(bank,multiNotchMouth.waterBridge);
+  assert.ok(seamOverlap<1e-5,label+" bank must meet bridge without area overlap; measured "+seamOverlap);
+}
+
+// Acute shoreline regression: a river approaching the vertical wall of a
+// concave inlet must retain exact bank-to-bridge seams at the first crossing.
+const acuteMouth=E.buildRiverMouthTransition([{x:0,y:5},{x:2,y:5}],
+  {editorLayer:"middle",connectionGroup:"river",waterWidth:2,leftBankWidth:1,rightBankWidth:1,totalWidth:4},
+  {waterBody:"sea",mouthLength:8,expansion:1.8,waterbodyPolygon:concaveBay});
+assert.equal(acuteMouth.shorelineReached,true,"acute inlet mouth must reach the shoreline");
+assert.equal(acuteMouth.waterBridge.length,4,"acute inlet must retain the landward water bridge");
+assertSharedEdge(acuteMouth.leftBankPolygon,acuteMouth.waterBridge[0],acuteMouth.waterBridge[1],
+  "acute left bank / river-water seam");
+assertSharedEdge(acuteMouth.rightBankPolygon,acuteMouth.waterBridge[2],acuteMouth.waterBridge[3],
+  "acute right bank / river-water seam");
+
+console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, route and shoreline seam QA)");
