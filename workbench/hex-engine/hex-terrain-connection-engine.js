@@ -331,6 +331,49 @@
       totalWidth:water+left+right,bands};
   }
 
+  function buildRiverDetailPlacements(centerline,profile,options){
+    const pts=Array.isArray(centerline)?centerline:centerline&&centerline.samples;
+    if(!Array.isArray(pts)||pts.length<2)throw new Error("河川ディテール配置には2点以上の中心線が必要です");
+    if(!profile||profile.editorLayer!=="middle"||profile.connectionGroup!=="river")
+      throw new Error("河川専用プロファイルが必要です");
+    const opts=options||{},water=Number(profile.waterWidth),left=Number(profile.leftBankWidth),right=Number(profile.rightBankWidth);
+    if(![water,left,right].every(Number.isFinite)||water<=0||left<0||right<0)
+      throw new Error("河川プロファイルの幅が不正です");
+    const seed=Number(opts.seed===undefined?17:opts.seed)>>>0;
+    const rng=createSeededRandom(seed),details=[];
+    const make=(kind,material,spacing,offsetRange,sizeRange,opacityRange,limit)=>{
+      if(!Number.isFinite(spacing)||spacing<=0)throw new Error("河川ディテール間隔が不正です");
+      const base=buildTexturePlacements(pts,spacing,{startOffset:Math.min(spacing/2,1),endOffset:Math.min(spacing/2,1)});
+      base.placements.forEach((sample,index)=>{
+        if(rng()>limit)return;
+        const side=rng()<0.5?-1:1;
+        const lateral=lerp(offsetRange[0],offsetRange[1],rng())*side;
+        const normal=point(-Math.sin(sample.angleRadians),Math.cos(sample.angleRadians));
+        const size=lerp(sizeRange[0],sizeRange[1],rng());
+        details.push({kind,material,point:add(sample.point,mul(normal,lateral)),distance:sample.distance,
+          lateralOffset:lateral,size,sizeX:size*lerp(.8,1.35,rng()),sizeY:size*lerp(.35,.7,rng()),
+          angleDegrees:sample.angleDegrees+(rng()*36-18),opacity:lerp(opacityRange[0],opacityRange[1],rng()),seed,index});
+      });
+    };
+    const shallowEdge=Math.max(0,water/2-8);
+    make("shallow","shallow-water",Number(opts.shallowSpacing||145),[shallowEdge*.55,shallowEdge],
+      [12,24],[.18,.38],Number(opts.shallowDensity===undefined?.7:opts.shallowDensity));
+    if(water>=70){
+      make("sandbar","sandbar",Number(opts.sandbarSpacing||310),[0,Math.max(0,water*.12)],
+        [Math.min(18,water*.22),Math.min(34,water*.38)],[.55,.85],Number(opts.sandbarDensity===undefined?.25:opts.sandbarDensity));
+    }
+    if(left>0){
+      make("stone","river-stone-left",Number(opts.stoneSpacing||85),[water/2+left*.25,water/2+left*.8],
+        [Math.max(4,left*.12),Math.max(7,left*.28)],[.55,.9],Number(opts.stoneDensity===undefined?.4:opts.stoneDensity));
+    }
+    if(right>0){
+      make("stone","river-stone-right",Number(opts.stoneSpacing||85),[water/2+right*.25,water/2+right*.8],
+        [Math.max(4,right*.12),Math.max(7,right*.28)],[.55,.9],Number(opts.stoneDensity===undefined?.4:opts.stoneDensity));
+    }
+    return details;
+  }
+
+
   function buildRiverJunctionNetwork(geometry,junction,branches,profile,options){
     if(!profile||profile.editorLayer!=="middle"||profile.connectionGroup!=="river")
       throw new Error("河川専用プロファイルが必要です");
@@ -511,5 +554,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
