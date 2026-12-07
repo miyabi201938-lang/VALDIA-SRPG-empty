@@ -307,6 +307,42 @@
     return clean.length>=3?clean:[];
   }
 
+  // General simple-polygon intersection. Ear-clip the (possibly concave) waterbody
+  // into convex triangles, clip the subject against each triangle, then union the
+  // pieces so adjacent triangles do not leave artificial seams. Multiple loops are
+  // preserved when a bay or inlet separates the intersection into components.
+  function clipPolygonToPolygon(subjectPolygon,clipPolygon){
+    if(!Array.isArray(subjectPolygon)||subjectPolygon.length<3)throw new Error("切り取るポリゴンに3点以上必要です");
+    if(!Array.isArray(clipPolygon)||clipPolygon.length<3)throw new Error("水域ポリゴンに3点以上必要です");
+    const pts=clipPolygon.map(p=>point(Number(p.x),Number(p.y)));
+    if(pts.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))throw new Error("水域ポリゴン座標が不正です");
+    if(findSelfIntersections(pts,true).length)throw new Error("水域ポリゴンは自己交差しない単純ポリゴンにしてください");
+    const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    let area=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];area+=a.x*b.y-b.x*a.y;}
+    if(Math.abs(area)<1e-9)throw new Error("水域ポリゴンの面積が不足しています");
+    const orientation=Math.sign(area),indices=pts.map((_,i)=>i),triangles=[];
+    const inTriangle=(p,a,b,c)=>orientation*cross(a,b,p)>=-1e-8&&orientation*cross(b,c,p)>=-1e-8&&orientation*cross(c,a,p)>=-1e-8;
+    let guard=0;
+    while(indices.length>3&&guard++<pts.length*pts.length){
+      let ear=-1;
+      for(let k=0;k<indices.length;k++){
+        const ia=indices[(k+indices.length-1)%indices.length],ib=indices[k],ic=indices[(k+1)%indices.length];
+        const a=pts[ia],b=pts[ib],c=pts[ic];
+        if(orientation*cross(a,b,c)<=1e-9)continue;
+        let contains=false;
+        for(const index of indices){if(index===ia||index===ib||index===ic)continue;if(inTriangle(pts[index],a,b,c)){contains=true;break;}}
+        if(!contains){ear=k;triangles.push([a,b,c]);break;}
+      }
+      if(ear<0)throw new Error("水域ポリゴンを三角形分割できません。重複点・退化辺を確認してください");
+      indices.splice(ear,1);
+    }
+    if(indices.length===3)triangles.push(indices.map(i=>pts[i]));
+    const pieces=[];
+    for(const triangle of triangles){const clipped=clipPolygonToConvexPolygon(subjectPolygon,triangle);if(clipped.length>=3)pieces.push(clipped);}
+    if(!pieces.length)return [];
+    return polygonUnionBoundary(pieces).filter(loop=>loop.length>=3);
+  }
+
   function createRiverProfile(config){
     const c=config||{},waterWidth=Number(c.waterWidth),leftBankWidth=Number(c.leftBankWidth),rightBankWidth=Number(c.rightBankWidth);
     if(![waterWidth,leftBankWidth,rightBankWidth].every(Number.isFinite)||waterWidth<=0||leftBankWidth<0||rightBankWidth<0)
@@ -762,5 +798,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,clipPolygonToConvexPolygon,buildRiverJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,clipPolygonToConvexPolygon,clipPolygonToPolygon,buildRiverJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
