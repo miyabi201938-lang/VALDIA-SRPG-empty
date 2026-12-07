@@ -447,19 +447,15 @@
         const t=i/steps,half=channelWidth*(1-.34*t)/2;
         a.push(add(pt,mul(n,half)));b.push(add(pt,mul(n,-half)));
       });
-      return {index,centerline:path,outline:a.concat(b.reverse()),startWidth:channelWidth,endWidth:channelWidth*.66,offset};
+      return {index,centerline:path,leftEdge:a,rightEdge:b,outline:a.concat(b.slice().reverse()),startWidth:channelWidth,endWidth:channelWidth*.66,offset};
     };
     for(let i=0;i<count;i++){
       const offset=(i/(count-1)-.5)*spread;
       channels.push(makeChannel(offset,i));
     }
     for(let i=0;i<count-1;i++){
-      const a=channels[i].centerline[channels[i].centerline.length-1];
-      const b=channels[i+1].centerline[channels[i+1].centerline.length-1];
-      const mid=point((a.x+b.x)/2,(a.y+b.y)/2);
-      const nearA=channels[i].centerline[Math.floor(channels[i].centerline.length*.68)];
-      const nearB=channels[i+1].centerline[Math.floor(channels[i+1].centerline.length*.68)];
-      sandbars.push([nearA,mid,nearB,point((nearA.x+nearB.x)/2,(nearA.y+nearB.y)/2)]);
+      const a=channels[i],b=channels[i+1],from=Math.floor(a.centerline.length*.48),to=Math.floor(a.centerline.length*.94);
+      sandbars.push(a.rightEdge.slice(from,to+1).concat(b.leftEdge.slice(from,to+1).reverse()));
     }
     const shallowZones=channels.map(channel=>{
       const c=channel.centerline,idx=Math.floor(c.length*.72),pt=c[idx];
