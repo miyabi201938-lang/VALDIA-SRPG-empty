@@ -12,7 +12,16 @@ assert.equal(g.polygon(0,0).length,6);
 assert.equal(g.origin(0,1).x,256.7);
 assert.equal(g.origin(0,0).x,0);
 assert.equal(g.neighbors(3,0).length,6);
+assert.deepEqual(E.DIRECTIONS,["upperRight","right","lowerRight","lowerLeft","left","upperLeft"]);
 assert.equal(g.neighbors(3,1).length,6);
+for (const row of [0,1]) {
+  for (let d=0; d<6; d++) {
+    const n=g.neighbor(3,row,d);
+    const a=g.port(3,row,d), b=g.port(n.col,n.row,(d+3)%6);
+    assert.equal(E.validateConnection(a,b,0.001).ok,true);
+    assert.deepEqual(g.neighbor(n.col,n.row,(d+3)%6),{col:3,row});
+  }
+}
 assert.equal(g.center(0,1).x-g.center(0,0).x,256.7);
 const curve=E.buildCenterline(g,0,0,"upperLeft","lowerRight",{samples:64});
 assert.equal(curve.samples.length,65);
