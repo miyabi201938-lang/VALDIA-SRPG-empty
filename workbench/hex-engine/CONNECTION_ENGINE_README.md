@@ -38,6 +38,7 @@ const path = ValdiaHexTerrain.toSvgPath(ribbon.outline, true);
 - `origin / center / polygon / neighbors / neighbor / port`：セル位置、中心、頂点、6方向の隣接、辺中点を共通化。
 - 方向順は `upperRight, right, lowerRight, lowerLeft, left, upperLeft`。隣接セルの反対側ポートは必ず同一座標になる。
 - `buildCenterline`：選んだ2辺の中点を結ぶベジェ中心線を生成。
+- `buildRouteCenterline`：隣接セルの進入・退出方向を検証し、複数ヘックスの中心線を連結。
 - `buildRibbon`：中心線の法線から左右輪郭を作り、一定幅の帯を生成。
 - `validateConnection`：隣接ポート座標の誤差を検査。
 - `toSvgPath`：輪郭をSVGパスへ変換。
@@ -78,3 +79,7 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - 接続図 `hex-engine-connection-matrix` artifact を生成・保存。
 - テスト中に `right.reverse()` が返却用の右輪郭点列を破壊する問題を検出。`right.slice().reverse()` に変更して点列を保持するよう修正し、再テスト合格。
 - これは単一ヘックス内の2ポート接続QA。複数ヘックスをまたぐ連続性・素材テクスチャ・実機表示の合格を意味しない。
+
+- 複数ヘックスの直線3セル・折れ曲がり3セルの中心線連結テストも成功（GitHub Actions run #9）。
+- 隣接セルの進入方向を逆側と誤認する初期実装をテストで検出し、進入辺側の隣接セルを参照するよう修正。修正後の全テスト合格。
+- 現在の `buildRouteCenterline` は各セルに進入・退出方向を指定する形式。ルート端点の自然なフェード、接線の角処理、分岐、テクスチャ配置は未実装。
