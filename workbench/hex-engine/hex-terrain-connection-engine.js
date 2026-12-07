@@ -534,6 +534,7 @@
     const shallowDepth=Math.min(16,water*.16);
     const shallowLeft=[nearLeft,farLeft,add(farLeft,mul(normal,-shallowDepth)),add(nearLeft,mul(normal,-shallowDepth))];
     const shallowRight=[nearRight,add(nearRight,mul(normal,shallowDepth)),add(farRight,mul(normal,shallowDepth)),farRight];
+    let waterPolygon=[nearLeft,farLeft,farRight,nearRight];
     let waterPolygons=[waterPolygon],shallowZones=[shallowLeft,shallowRight];
     if(opts.waterbodyPolygon!==undefined){
       waterPolygons=clipToWaterbody(waterPolygon,opts.waterbodyPolygon).polygons;
