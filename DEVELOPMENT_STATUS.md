@@ -470,3 +470,13 @@
 - 原因：ブラウザ内で使用する倍率 `S` もNode.js側だけに定義されていた。ブラウザ内スクリプトへ `S=2` を追加。
 - 修正commit `fa6017630740defdce5cec4110858a6f1b9febb4`。次のActions実行で再検証する。
 - 幾何・道路・河川の既存検査はこのrunでも全て成功。ChromiumピクセルQAは未完了扱いを継続。
+
+
+## 2026-12-08 Chromium QA成功・CSS／ヘックス規格横断監査
+- Actions run 47934707365：全step成功。正六角形幾何、接続プレビュー、Chromium合成診断5×5ピクセルQA、2x仮PNG生成、Artifact保存まで完了。
+- Chromium QA結果：25セル中心の失敗0、共有辺中点56サンプル、背景色検出0。診断用単色ポリゴンであり、実地面・道路・河川PNGの全画素品質や実機表示は未検証。
+- `workbench/hex-engine/CSS-GEOMETRY-CROSS-AUDIT.md` を追加し、エディタとゲーム本体の規格差を記録。
+- エディタは513.4×592.777 pointy-top／odd-r。CSSはHTML内に独立しており、ゲーム本体style.cssは読み込まない。ただしパレットサムネイルの `aspect-ratio:56/44` は旧規格の名残。
+- ゲーム本体はgame.jsの56×44 flat-top／odd-column。style.cssの.unit-tokenも56×44とflat-top clip-pathで、ゲーム本体の現在の盤面仕様とは整合する。エディタとゲームで規格が異なるため、CSSだけの修正では統一できない。
+- エディタの地面登録は560×440不透明固定のままで、現行pointy-top比率へ非等方伸縮して描画する。既存素材の模様が歪む可能性を確認。実素材の見た目は未測定。
+- 正式エディタ・ゲーム本体・style.css・ステージ・既存PNG・共通マスターは未変更。次はworkbench複製HTMLでサムネイル比率と地面描画の検査、次いで複製ステージデータで座標変換互換性を確認する。
