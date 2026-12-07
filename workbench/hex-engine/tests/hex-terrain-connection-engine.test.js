@@ -369,6 +369,15 @@ assert.throws(()=>E.buildRiverJunctionNetwork(g,{col:2,row:2},networkBranches,
 
 
 
+const curvedShore=Array.from({length:64},(_,i)=>({x:520+250*Math.cos(i*Math.PI*2/64),y:300+210*Math.sin(i*Math.PI*2/64)}));
+const clippedSample=E.clipPolygonToConvexPolygon(
+ [{x:400,y:250},{x:700,y:250},{x:700,y:350},{x:400,y:350}],curvedShore);
+assert.ok(clippedSample.length>=3,"polygon should intersect curved waterbody");
+const shoreCross=(a,b,p)=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
+const shoreSign=Math.sign(shoreCross(curvedShore[0],curvedShore[1],curvedShore[2]));
+assert.ok(clippedSample.every(p=>curvedShore.every((a,i)=>shoreSign*shoreCross(a,curvedShore[(i+1)%curvedShore.length],p)>=-1e-6)),
+ "all clipped vertices must remain inside the curved waterbody");
+
 const seaMouth=E.buildRiverMouthTransition(riverLine,riverProfile,{waterBody:"sea",mouthLength:150,expansion:1.8});
 const lakeMouth=E.buildRiverMouthTransition(riverLine,riverProfile,{waterBody:"lake",mouthLength:120,expansion:1.4});
 assert.equal(seaMouth.editorLayer,"middle");
@@ -415,14 +424,6 @@ assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{distributa
 assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{spread:10}),/三角州の広がり/);
 assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{waterBody:"pond"}),/sea または lake/);
 
-const curvedShore=Array.from({length:64},(_,i)=>({x:520+250*Math.cos(i*Math.PI*2/64),y:300+210*Math.sin(i*Math.PI*2/64)}));
-const clippedSample=E.clipPolygonToConvexPolygon(
- [{x:400,y:250},{x:700,y:250},{x:700,y:350},{x:400,y:350}],curvedShore);
-assert.ok(clippedSample.length>=3,"polygon should intersect curved waterbody");
-const shoreCross=(a,b,p)=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
-const shoreSign=Math.sign(shoreCross(curvedShore[0],curvedShore[1],curvedShore[2]));
-assert.ok(clippedSample.every(p=>curvedShore.every((a,i)=>shoreSign*shoreCross(a,curvedShore[(i+1)%curvedShore.length],p)>=-1e-6)),
- "all clipped vertices must remain inside the curved waterbody");
 const clippedDelta=E.buildRiverDeltaTransition(riverLine,riverProfile,
  {waterBody:"sea",mouthLength:220,spread:180,distributaries:3,waterbodyPolygon:curvedShore});
 assert.equal(clippedDelta.clippedToWaterbody,true);
