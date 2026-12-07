@@ -29,10 +29,13 @@ jobs:
         run: node workbench/hex-engine/qa/generate-connection-matrix.js
       - name: Generate multi-route continuity preview
         run: node workbench/hex-engine/qa/generate-multi-route-preview.js
-      - name: Generate soil grass sand material preview\n        run: node workbench/hex-engine/qa/generate-material-profile-preview.js\n      - name: Upload QA previews
+      - name: Generate soil grass sand material preview
+        run: node workbench/hex-engine/qa/generate-material-profile-preview.js
+      - name: Upload QA previews
         uses: actions/upload-artifact@v4
         with:
           name: hex-engine-route-continuity-previews
           path: |
             workbench/hex-engine/qa/connection-matrix.svg
-            workbench/hex-engine/qa/multi-route-continuity.svg\n            workbench/hex-engine/qa/material-profile-preview.svg
+            workbench/hex-engine/qa/multi-route-continuity.svg
+            workbench/hex-engine/qa/material-profile-preview.svg
