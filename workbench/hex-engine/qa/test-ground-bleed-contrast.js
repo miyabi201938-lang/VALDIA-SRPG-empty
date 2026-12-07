@@ -6,7 +6,7 @@ const js=`(async()=>{const NS="http://www.w3.org/2000/svg",W=${W},H=${H},B=${B},
 const page='<!doctype html><meta charset="utf-8"><pre id="out">PENDING</pre><script>'+js+'<\\/script>';
 const tmp=path.join(os.tmpdir(),"valdia-ground-bleed-contrast.html");fs.writeFileSync(tmp,page);
 const bin=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chrome"].find(p=>fs.existsSync(p));if(!bin)throw new Error("Chromium executable not found");
-const run=spawnSync(bin,["--headless","--no-sandbox","--disable-gpu","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:60000});
+const run=spawnSync(bin,["--headless","--no-sandbox","--virtual-time-budget=10000","--disable-gpu","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:60000});
 if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||run.stdout).slice(-3000));
 const match=run.stdout.match(/BLEED_QA:([^<]+)/);if(!match)throw new Error("Bleed QA result missing: "+run.stdout.slice(-3000));
 const result=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
