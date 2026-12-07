@@ -155,7 +155,7 @@ assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{editorLayer:"ground
 assert.ok(materialA.every(p=>Math.abs(p.lateralOffset)+p.size/2<=21+1e-9),"stamps stay inside 42px band");
 assert.ok(materialA.every(p=>Number.isFinite(p.angleDegrees)&&p.opacity>=0&&p.opacity<=1&&p.size>0));
 assert.ok(materialA.some(p=>p.opacity===0),"endpoint fade applies to materials");
-assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{layers:[{material:"土",spacing:0}]}),/正の数値/);
-assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{layers:[{material:"草",spacing:10,lateralOffset:[40,30]}]}),/横方向オフセット/);
+assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{editorLayer:"middle",connectionGroup:"road",layers:[{material:"土",spacing:0}]}),/正の数値/);
+assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{editorLayer:"middle",connectionGroup:"road",layers:[{material:"草",spacing:10,lateralOffset:[40,30]}]}),/横方向オフセット/);
 
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
