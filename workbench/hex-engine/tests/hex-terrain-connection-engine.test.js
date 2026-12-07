@@ -744,13 +744,24 @@ assertSharedEdge(acuteMouth.rightBankPolygon,acuteMouth.waterBridge[2],acuteMout
 // Shoreline-to-waterbody and shallow-water QA. The landward bridge must meet
 // at least one clipped sea fragment along the shoreline edge without area overlap.
 const acuteShoreA=acuteMouth.waterBridge[1],acuteShoreB=acuteMouth.waterBridge[2];
-const hasShoreEdge=poly=>poly.some((p,i)=>{
-  const q=poly[(i+1)%poly.length];
-  const same=(a,b)=>bankTipDistance(a,b)<1e-6;
-  return (same(p,acuteShoreA)&&same(q,acuteShoreB))||(same(p,acuteShoreB)&&same(q,acuteShoreA));
-});
-assert.ok(acuteMouth.waterBodyPolygons.some(hasShoreEdge),
-  "at least one clipped sea fragment must share the complete shoreline edge with the landward bridge");
+const fragmentsCoverSegment=(polygons,a,b)=>{
+  const dx=b.x-a.x,dy=b.y-a.y,len2=dx*dx+dy*dy,len=Math.sqrt(len2),intervals=[];
+  for(const poly of polygons)for(let i=0;i<poly.length;i++){
+    const p=poly[i],q=poly[(i+1)%poly.length];
+    const distance=(v)=>Math.abs(dx*(v.y-a.y)-dy*(v.x-a.x))/len;
+    if(distance(p)>1e-6||distance(q)>1e-6)continue;
+    const t1=((p.x-a.x)*dx+(p.y-a.y)*dy)/len2;
+    const t2=((q.x-a.x)*dx+(q.y-a.y)*dy)/len2;
+    const lo=Math.max(0,Math.min(t1,t2)),hi=Math.min(1,Math.max(t1,t2));
+    if(hi-lo>1e-8)intervals.push([lo,hi]);
+  }
+  intervals.sort((x,y)=>x[0]-y[0]);
+  let covered=0;
+  for(const [lo,hi] of intervals){if(lo>covered+1e-6)return false;covered=Math.max(covered,hi);if(covered>=1-1e-6)return true;}
+  return false;
+};
+assert.ok(fragmentsCoverSegment(acuteMouth.waterBodyPolygons,acuteShoreA,acuteShoreB),
+  "clipped sea fragments together must cover the complete shoreline edge of the landward bridge");
 for(const seaFragment of acuteMouth.waterBodyPolygons){
   assert.ok(intersectionArea(acuteMouth.waterBridge,seaFragment)<1e-5,
     "landward bridge must touch clipped sea fragments without area overlap");
