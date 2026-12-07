@@ -42,8 +42,17 @@ cases.forEach((item,index)=>{
  const placements=E.buildMaterialPlacements(route,42,profile);
  placements.forEach(stamp=>{
   const color=profile.layers.find(layer=>layer.material===stamp.material).color;
-  const p=map(stamp.point),w=stamp.size*scale,h=w*.65;
-  parts.push('<rect x="'+(p.x-w/2).toFixed(2)+'" y="'+(p.y-h/2).toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" rx="1" fill="'+color+'" fill-opacity="'+stamp.opacity.toFixed(3)+'" transform="rotate('+stamp.angleDegrees.toFixed(2)+' '+p.x+' '+p.y+')"/>');
+  const p=map(stamp.point),w=stamp.sizeX*scale,h=stamp.sizeY*scale;
+  const transform='rotate('+stamp.angleDegrees.toFixed(2)+' '+p.x+' '+p.y+')';
+  if(stamp.shape==="ellipse"){
+   parts.push('<ellipse cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" rx="'+(w/2).toFixed(2)+'" ry="'+(h/2).toFixed(2)+'" fill="'+color+'" fill-opacity="'+stamp.opacity.toFixed(3)+'" transform="'+transform+'"/>');
+  }else if(stamp.shape==="pebble"){
+   const points=[[-.5,-.08],[-.28,-.48],[.2,-.42],[.5,-.05],[.3,.38],[-.22,.46]].map(([x,y])=>(p.x+x*w).toFixed(2)+','+(p.y+y*h).toFixed(2)).join(' ');
+   parts.push('<polygon points="'+points+'" fill="'+color+'" fill-opacity="'+stamp.opacity.toFixed(3)+'" transform="'+transform+'"/>');
+  }else{
+   const points=[[-.5,0],[-.18,-.5],[.5,-.12],[.22,.42],[-.28,.34]].map(([x,y])=>(p.x+x*w).toFixed(2)+','+(p.y+y*h).toFixed(2)).join(' ');
+   parts.push('<polygon points="'+points+'" fill="'+color+'" fill-opacity="'+stamp.opacity.toFixed(3)+'" transform="'+transform+'"/>');
+  }
  });
  parts.push('<text x="650" y="'+(oy+42)+'" font-size="26">'+item.name+'</text>');
  parts.push('<text x="650" y="'+(oy+82)+'" font-size="18">Road width: 42px / endpoint fade: 150px</text>');
