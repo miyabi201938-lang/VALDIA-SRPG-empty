@@ -312,6 +312,10 @@ assert.ok(riverDetails.some(d=>d.material==="river-stone-left"&&d.lateralOffset>
 assert.ok(riverDetails.some(d=>d.material==="river-stone-right"&&d.lateralOffset<0));
 assert.ok(riverDetails.filter(d=>d.kind==="shallow").every(d=>Math.abs(d.lateralOffset)<=riverProfile.waterWidth/2-8));
 assert.ok(riverDetails.filter(d=>d.kind==="sandbar").every(d=>Math.abs(d.lateralOffset)<=riverProfile.waterWidth*.12));
+assert.ok(riverDetails.filter(d=>d.kind==="shallow").every(d=>d.distance>=12.5));
+assert.ok(riverDetails.filter(d=>d.kind==="sandbar").every(d=>d.distance>=17.5));
+assert.ok(riverDetails.filter(d=>d.material.startsWith("river-stone")).every(d=>d.distance>=10));
+
 assert.deepEqual(E.buildRiverDetailPlacements(riverLine,riverProfile,{shallowDensity:0,sandbarDensity:0,stoneDensity:0}),[]);
 assert.throws(()=>E.buildRiverDetailPlacements(riverLine,riverProfile,{shallowDensity:1.2}),/密度/);
 
