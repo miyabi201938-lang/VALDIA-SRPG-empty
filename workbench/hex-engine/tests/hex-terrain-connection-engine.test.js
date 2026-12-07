@@ -584,5 +584,39 @@ assert.ok(multiNotchDelta.sandbars.flat().every(multiNotchInside),"multi-notch s
 assert.ok(multiNotchDelta.shallowZones.flat().every(multiNotchInside),"multi-notch delta shallows must remain inside the waterbody");
 assert.equal(multiNotchDelta.rootConnection.length,4,"multi-notch delta root must connect to the first shoreline");
 
+// Distributary spacing QA: compare paired centerline samples after the shared
+// root fan. Adjacent channels must not collapse onto one centerline in the
+// downstream half of the delta, even after concave-waterbody clipping.
+function pointSegmentDistance(p,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y,len2=dx*dx+dy*dy;
+  if(len2<1e-12)return Math.hypot(p.x-a.x,p.y-a.y);
+  const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len2));
+  return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));
+}
+function sampledLineDistance(a,b,startFraction=.5){
+  const startA=Math.floor((a.length-1)*startFraction),startB=Math.floor((b.length-1)*startFraction);
+  let min=Infinity;
+  for(let i=startA;i<a.length;i++){
+    const p=a[i];
+    for(let j=startB;j<b.length-1;j++)min=Math.min(min,pointSegmentDistance(p,b[j],b[j+1]));
+  }
+  for(let i=startB;i<b.length;i++){
+    const p=b[i];
+    for(let j=startA;j<a.length-1;j++)min=Math.min(min,pointSegmentDistance(p,a[j],a[j+1]));
+  }
+  return min;
+}
+for(let i=0;i<multiNotchDelta.distributaries.length;i++){
+  for(let j=i+1;j<multiNotchDelta.distributaries.length;j++){
+    const a=multiNotchDelta.distributaries[i],b=multiNotchDelta.distributaries[j];
+    const gap=sampledLineDistance(a.centerline,b.centerline,.5);
+    assert.ok(gap>multiNotchDelta.distributaries[i].startWidth*.55,
+      "downstream distributary centerlines must retain visible separation; measured "+gap);
+  }
+}
+assert.ok(multiNotchDelta.distributaries.every(ch=>ch.centerline.length>=20),
+  "clipped distributaries must retain enough centerline samples for continuous drawing");
+
+
 
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
