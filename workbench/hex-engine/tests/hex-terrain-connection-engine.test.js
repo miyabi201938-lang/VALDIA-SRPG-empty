@@ -368,4 +368,27 @@ assert.throws(()=>E.buildRiverJunctionNetwork(g,{col:2,row:2},networkBranches,
  {editorLayer:"middle",connectionGroup:"road",totalWidth:220}),/河川専用/);
 
 
+
+const seaMouth=E.buildRiverMouthTransition(riverLine,riverProfile,{waterBody:"sea",mouthLength:150,expansion:1.8});
+const lakeMouth=E.buildRiverMouthTransition(riverLine,riverProfile,{waterBody:"lake",mouthLength:120,expansion:1.4});
+assert.equal(seaMouth.editorLayer,"middle");
+assert.equal(seaMouth.connectionGroup,"river");
+assert.equal(seaMouth.waterBody,"sea");
+assert.equal(lakeMouth.waterBody,"lake");
+assert.equal(seaMouth.waterPolygon.length,4);
+assert.equal(seaMouth.shallowZones.length,2);
+assert.equal(seaMouth.leftBankPolygon.length,4);
+assert.equal(seaMouth.rightBankPolygon.length,4);
+assert.ok(Math.abs(Math.hypot(seaMouth.mouthEnd.x-seaMouth.riverEnd.x,seaMouth.mouthEnd.y-seaMouth.riverEnd.y)-150)<1e-8);
+assert.ok(Math.hypot(seaMouth.waterPolygon[1].x-seaMouth.waterPolygon[2].x,seaMouth.waterPolygon[1].y-seaMouth.waterPolygon[2].y)>
+ Math.hypot(seaMouth.waterPolygon[0].x-seaMouth.waterPolygon[3].x,seaMouth.waterPolygon[0].y-seaMouth.waterPolygon[3].y),
+ "river mouth should flare into the sea or lake");
+assert.throws(()=>E.buildRiverMouthTransition(riverLine,riverProfile,{waterBody:"ocean"}),/sea または lake/);
+assert.throws(()=>E.buildRiverMouthTransition(riverLine,riverProfile,{mouthLength:0}),/正の数値/);
+assert.throws(()=>E.buildRiverMouthTransition(riverLine,riverProfile,{expansion:3.5}),/1〜3/);
+const noLeftBank=E.createRiverProfile({waterWidth:90,leftBankWidth:0,rightBankWidth:35});
+const oneBankMouth=E.buildRiverMouthTransition(riverLine,noLeftBank,{waterBody:"lake"});
+assert.deepEqual(oneBankMouth.leftBankPolygon,[]);
+assert.equal(oneBankMouth.rightBankPolygon.length,4);
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
