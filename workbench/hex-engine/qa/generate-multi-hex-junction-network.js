@@ -31,12 +31,10 @@ widths.forEach((width,wi)=>{
   const poly=g.polygon(cell.col,cell.row).map(p=>({x:cx+(p.x-g.center(2,2).x)*scale,y:cy+(p.y-g.center(2,2).y)*scale}));
   parts.push('<polygon class="hex" points="'+poly.map(p=>p.x.toFixed(2)+","+p.y.toFixed(2)).join(" ")+'"/>');
  });
- net.branches.forEach(b=>{
-  const pts=b.ribbon.outline.map(p=>({x:cx+(p.x-g.center(2,2).x)*scale,y:cy+(p.y-g.center(2,2).y)*scale}));
+ net.unionLoops.forEach(loop=>{
+  const pts=loop.map(p=>({x:cx+(p.x-g.center(2,2).x)*scale,y:cy+(p.y-g.center(2,2).y)*scale}));
   parts.push('<polygon class="road" points="'+pts.map(p=>p.x.toFixed(2)+","+p.y.toFixed(2)).join(" ")+'"/>');
  });
- const center=net.junction.center;
- parts.push('<circle class="node" cx="'+cx+'" cy="'+cy+'" r="'+(net.junction.nodeRadius*scale)+'"/>');
  parts.push('<text x="'+x0+'" y="850" font-size="15">1 curved branch + 2 straight branches · '+net.branches.map(b=>b.joins.map(j=>j.error.toFixed(4)).join(",")).join(" / ")+' join error</text>');
  parts.push('<text x="'+x0+'" y="878" font-size="13">Diagnostic overlay only; polygon union / terrain texture not yet applied</text>');
 });
