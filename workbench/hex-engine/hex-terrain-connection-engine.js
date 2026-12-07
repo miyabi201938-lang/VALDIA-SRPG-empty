@@ -341,13 +341,13 @@
       throw new Error("河川プロファイルの幅が不正です");
     const seed=Number(opts.seed===undefined?17:opts.seed)>>>0;
     const rng=createSeededRandom(seed),details=[];
-    const make=(kind,material,spacing,offsetRange,sizeRange,opacityRange,limit)=>{
+    const make=(kind,material,spacing,offsetRange,sizeRange,opacityRange,limit,fixedSide)=>{
       if(!Number.isFinite(spacing)||spacing<=0)throw new Error("河川ディテール間隔が不正です");
       if(!Number.isFinite(limit)||limit<0||limit>1)throw new Error("河川ディテール密度は0〜1で指定してください");
       const base=buildTexturePlacements(pts,spacing,{startOffset:Math.min(spacing/2,1),endOffset:Math.min(spacing/2,1)});
       base.placements.forEach((sample,index)=>{
         if(rng()>limit)return;
-        const side=rng()<0.5?-1:1;
+        const side=fixedSide===undefined?(rng()<0.5?-1:1):fixedSide;
         const lateral=lerp(offsetRange[0],offsetRange[1],rng())*side;
         const normal=point(-Math.sin(sample.angleRadians),Math.cos(sample.angleRadians));
         const size=lerp(sizeRange[0],sizeRange[1],rng());
@@ -365,11 +365,11 @@
     }
     if(left>0){
       make("stone","river-stone-left",Number(opts.stoneSpacing||85),[water/2+left*.25,water/2+left*.8],
-        [Math.max(4,left*.12),Math.max(7,left*.28)],[.55,.9],Number(opts.stoneDensity===undefined?.4:opts.stoneDensity));
+        [Math.max(4,left*.12),Math.max(7,left*.28)],[.55,.9],Number(opts.stoneDensity===undefined?.4:opts.stoneDensity),1);
     }
     if(right>0){
       make("stone","river-stone-right",Number(opts.stoneSpacing||85),[water/2+right*.25,water/2+right*.8],
-        [Math.max(4,right*.12),Math.max(7,right*.28)],[.55,.9],Number(opts.stoneDensity===undefined?.4:opts.stoneDensity));
+        [Math.max(4,right*.12),Math.max(7,right*.28)],[.55,.9],Number(opts.stoneDensity===undefined?.4:opts.stoneDensity),-1);
     }
     return details;
   }
