@@ -1,5 +1,7 @@
 "use strict";
 
+const fs = require("node:fs");
+const path = require("node:path");
 const BASE = Object.freeze({ width: 513.4, height: 592.777 });
 const SCALES = [2, 3, 4];
 const EXPECTED = {
@@ -61,4 +63,6 @@ const lines = [
   "- Existing 560×440 legacy PNGs must remain unchanged and must not be stretched/cropped into this geometry.",
   "- Official editor, game runtime, existing master PNGs, and shared library are not modified."
 ];
-process.stdout.write(lines.join("\n") + "\n");
+const report = lines.join("\n") + "\n";
+fs.writeFileSync(path.join(__dirname, "raster-dimension-candidates.txt"), report, "utf8");
+process.stdout.write(report);
