@@ -139,7 +139,7 @@
       throw new Error("分岐ネットワークには3〜6本の枝が必要です");
     const bandWidth=Number(width);
     if(!Number.isFinite(bandWidth)||bandWidth<=0)throw new Error("分岐ネットワーク幅は正の数値が必要です");
-    const opts=options||{},radius=Number(opts.nodeRadius===undefined?bandWidth/2:opts.nodeRadius);
+    const opts=options||{},radius=Number(opts.nodeRadius===undefined?bandWidth*Math.SQRT1_2:opts.nodeRadius);
     if(!Number.isFinite(radius)||radius<=0||radius>Math.min(geometry.width,geometry.height)/2)
       throw new Error("分岐ノード半径が不正です");
     const center=geometry.center(junction.col,junction.row);
@@ -158,7 +158,7 @@
         throw new Error("枝の最初のヘックスが分岐点に隣接していません");
       const port=geometry.port(junction.col,junction.row,direction);
       const unit=normalize(sub(port,center));
-      const armStart=add(center,mul(unit,radius));
+      const armStart=add(center,mul(unit,bandWidth/2));
       const c1=add(armStart,mul(sub(port,armStart),0.42));
       const c2=add(port,mul(sub(armStart,port),0.42));
       const samples=[ ];
