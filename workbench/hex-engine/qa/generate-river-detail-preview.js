@@ -9,7 +9,7 @@ const route={cells:[{col:0,row:0,entryDirection:"left",exitDirection:"right"},{c
  {col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"},{col:2,row:1,entryDirection:"left",exitDirection:"right"},
  {col:3,row:1,entryDirection:"left",exitDirection:"right"}]};
 const line=E.buildRouteCenterline(g,route.cells,{samples:80});
-const bands=E.buildRiverBands(line,profile,{bankVariation:{amplitude:8,wavelength:90,seed:42}});
+const bands=E.buildRiverBands(line,profile,{bankVariation:{amplitude:8,wavelength:90,seed:42}}).bands;
 const details=E.buildRiverDetailPlacements(line,profile,{seed:123,shallowSpacing:90,sandbarSpacing:210,stoneSpacing:65});
 const W=1450,H=620,scale=.42,cx=725,cy=305;
 const map=pts=>pts.map(p=>(cx+(p.x-g.center(1,0).x)*scale).toFixed(2)+","+(cy+(p.y-g.center(1,0).y)*scale).toFixed(2)).join(" ");
