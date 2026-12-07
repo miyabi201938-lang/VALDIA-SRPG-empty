@@ -463,6 +463,38 @@ assert.ok(Math.abs(bayPieces.reduce((sum,poly)=>sum+polygonArea(poly),0)-10)<1e-
  "concave clipping fragments must preserve the exact intersected area");
 assert.throws(()=>E.clipPolygonToPolygon(acrossBay,[{x:0,y:0},{x:10,y:10},{x:0,y:10},{x:10,y:0}]),/自己交差/);
 
+// Regression: reversing shoreline winding must not change concave clipping.
+const reversedBay=[...concaveBay].reverse();
+const reversedPieces=E.clipPolygonToPolygon(acrossBay,reversedBay);
+assert.ok(Math.abs(reversedPieces.reduce((sum,poly)=>sum+polygonArea(poly),0)-10)<1e-6,
+ "reversed concave shoreline winding must preserve the exact intersection area");
+assert.ok(reversedPieces.flat().every(bayInside),"reversed-winding fragments must remain inside the bay");
+
+// Regression: a narrow inlet throat must retain both separated water pockets.
+const narrowBay=[{x:0,y:0},{x:12,y:0},{x:12,y:4.6},{x:2.5,y:4.6},
+ {x:2.5,y:5.4},{x:12,y:5.4},{x:12,y:10},{x:0,y:10}];
+const narrowStrip=[{x:4,y:4},{x:13,y:4},{x:13,y:6},{x:4,y:6}];
+const narrowPieces=E.clipPolygonToPolygon(narrowStrip,narrowBay);
+assert.ok(narrowPieces.length>=2,"narrow inlet throat must preserve separated water pockets");
+assert.ok(narrowPieces.every(poly=>poly.length>=3&&E.findSelfIntersections(poly,true).length===0),
+ "narrow inlet fragments must remain valid simple polygons");
+const narrowInside=p=>p.x>=-1e-7&&p.x<=12+1e-7&&p.y>=-1e-7&&p.y<=10+1e-7&&
+ !(p.x>2.5+1e-7&&p.x<12-1e-7&&p.y>4.6+1e-7&&p.y<5.4-1e-7);
+assert.ok(narrowPieces.flat().every(narrowInside),"narrow inlet fragments must stay inside the waterbody");
+assert.ok(Math.abs(narrowPieces.reduce((sum,poly)=>sum+polygonArea(poly),0)-1.6)<1e-6,
+ "narrow inlet clipping must preserve the expected 1.6 area");
+
+// A second concave outline with reversed winding must also stop the river banks
+// at the first actual shoreline crossing and preserve the landward water bridge.
+const reversedMouth=E.buildRiverMouthTransition(concaveRiverLine,
+ {editorLayer:"middle",connectionGroup:"river",waterWidth:8,leftBankWidth:2,rightBankWidth:2,totalWidth:12},
+ {waterBody:"sea",mouthLength:8,expansion:1.8,waterbodyPolygon:reversedBay});
+assert.equal(reversedMouth.shorelineReached,true,"reversed shoreline winding must still detect the shore");
+assert.ok(Math.abs(reversedMouth.bankLength-1)<1e-5,"reversed shoreline winding must stop both banks at the shore");
+assert.equal(reversedMouth.waterBridge.length,4,"reversed shoreline winding must preserve the river-water bridge");
+assert.ok(reversedMouth.waterBodyPolygons.flat().every(bayInside),"reversed shoreline water fragments must stay in the bay");
+
+
 // Integrate the concave bay with the river-mouth and delta generators.
 const concaveRiverLine=[{x:6,y:5},{x:4,y:5}];
 const concaveMouth=E.buildRiverMouthTransition(concaveRiverLine,
