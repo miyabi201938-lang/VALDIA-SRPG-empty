@@ -80,6 +80,8 @@ jobs:
               print(f'python module {name}: {"available" if importlib.util.find_spec(name) else "unavailable"}')
           PY
           cat "$report"
+      - name: Run Chromium synthetic pixel coverage QA
+        run: node workbench/hex-engine/qa/run-chromium-pixel-qa.js
       - name: Generate 2x raster and 5x5 QA samples
         run: node workbench/hex-engine/qa/generate-raster-scale-qa.js
       - name: Upload QA previews
@@ -106,3 +108,4 @@ jobs:
             workbench/hex-engine/qa/raster-2x-5x5-preview.svg
             workbench/hex-engine/qa/raster-scale-qa.txt
             workbench/hex-engine/qa/renderer-availability.txt
+            workbench/hex-engine/qa/chromium-pixel-qa.txt
