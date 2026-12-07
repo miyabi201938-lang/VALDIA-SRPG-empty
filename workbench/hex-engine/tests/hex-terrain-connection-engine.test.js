@@ -741,4 +741,36 @@ assertSharedEdge(acuteMouth.leftBankPolygon,acuteMouth.waterBridge[0],acuteMouth
 assertSharedEdge(acuteMouth.rightBankPolygon,acuteMouth.waterBridge[2],acuteMouth.waterBridge[3],
   "acute right bank / river-water seam");
 
+// Shoreline-to-waterbody and shallow-water QA. The landward bridge must meet
+// at least one clipped sea fragment along the shoreline edge without area overlap.
+const acuteShoreA=acuteMouth.waterBridge[1],acuteShoreB=acuteMouth.waterBridge[2];
+const hasShoreEdge=poly=>poly.some((p,i)=>{
+  const q=poly[(i+1)%poly.length];
+  const same=(a,b)=>bankTipDistance(a,b)<1e-6;
+  return (same(p,acuteShoreA)&&same(q,acuteShoreB))||(same(p,acuteShoreB)&&same(q,acuteShoreA));
+});
+assert.ok(acuteMouth.waterBodyPolygons.some(hasShoreEdge),
+  "at least one clipped sea fragment must share the complete shoreline edge with the landward bridge");
+for(const seaFragment of acuteMouth.waterBodyPolygons){
+  assert.ok(intersectionArea(acuteMouth.waterBridge,seaFragment)<1e-5,
+    "landward bridge must touch clipped sea fragments without area overlap");
+}
+for(let i=0;i<acuteMouth.shallowZones.length;i++){
+  const shallow=acuteMouth.shallowZones[i];
+  assert.ok(shallow.length>=3,"clipped shallow-water zone "+i+" must remain a valid polygon");
+  assert.deepEqual(E.findSelfIntersections(shallow,true),[],
+    "clipped shallow-water zone "+i+" must not self-intersect");
+  for(const seaFragment of acuteMouth.waterBodyPolygons){
+    assert.ok(intersectionArea(shallow,seaFragment)<1e-5,
+      "shallow-water zone "+i+" must not overlap the main sea surface");
+  }
+  assert.ok(intersectionArea(shallow,acuteMouth.waterBridge)<1e-5,
+    "shallow-water zone "+i+" must not overlap the landward river bridge");
+  for(const bank of [acuteMouth.leftBankPolygon,acuteMouth.rightBankPolygon]){
+    if(bank.length) assert.ok(intersectionArea(shallow,bank)<1e-5,
+      "shallow-water zone "+i+" must not overlap a river bank");
+  }
+}
+
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, route and shoreline seam QA)");
