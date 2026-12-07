@@ -576,3 +576,16 @@
 - GitHub Pages deployment for this documentation/test update: run `47943429544` — success.
 - No official editor, game runtime, existing master PNG, shared library, or user map was modified.
 - Next: inspect the SVG fixture's exact bleed/clip construction against the source renderer; compare 2x and 3x with identical source artwork and measure PNG bytes/decoded memory; add a transparent overlay/road registration test with a defined logical origin and six edge ports. Keep all work isolated until mobile and game-runtime compatibility are established.
+
+
+## 2026-12-08 道路・河川オーバーレイ規格と地面描画QAを継続
+
+- 作業範囲は `workbench/hex-engine/` のみ。正式エディタ、ゲーム本体、既存PNG、共通マスター、既存マップは変更していない。
+- `qa/generate-raster-scale-qa.js` を更新し、同じ論理座標の合成診断素材を2x（1027×1186）と3x（1540×1778）で生成。PNG容量と非圧縮デコードメモリを比較する。3xは比率誤差が小さい一方、画素数・メモリは2xより大きい。どちらも本番採用未決定。
+- Actionsログで得た合成サンプル値：2xは地面17,918 bytes／道路8,112 bytes、3xは地面43,022 bytes／道路15,967 bytes。デコード時の地面RGBは3.654／8.214 MB、道路RGBAは4.872／10.952 MB。これは人工的な診断模様の測定で、実アートの容量予測ではない。
+- `qa/test-overlay-asset-contract.js` を追加。道路／河川の中間レイヤー・接続グループ分離、論理キャンバス、6方向ポート座標・接線、ラスタ寸法、中心線端点、透過外周ポリシーを検査。
+- `GROUND_BLEED_CLIP_AUDIT.md` を追加。地面画像だけでなくclip polygonも0.75論理単位相当に拡張していることを確認。隣接セルのclip領域が共有辺付近で重なり、異なる地面マスター同士では描画順による越境の可能性がある。これはまだ実マップ上の不具合確定ではない。
+- `qa/test-ground-bleed-contrast.js` を追加し、赤／青の隣接ヘックスを使って、現行拡張clipと厳密六角形clip＋画像bleedを比較する。Chromium結果の受け渡し方法を修正中。
+- 2x／3x両方の5×5 SVGプレビューとPNGをActions artifactへ含めるよう更新。
+- 現時点のActions run `47948204035` は実行中。地面v2の既存5×5 QAと直接SVG DOM QAは、直近の実行で成功。対照色bleed QAの最終修正結果はまだ未確認。
+- 次工程：run `47948204035` の全stepとartifactを確認。対照色QAでclip越境と厳密clipのアンチエイリアスを測定し、結果を見て隔離fixtureだけを調整する。2x／3xは実際の素材画質・実機負荷を確認するまで選定しない。
