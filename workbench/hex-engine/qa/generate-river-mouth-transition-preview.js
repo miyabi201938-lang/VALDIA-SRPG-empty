@@ -37,6 +37,7 @@ panels.forEach(panel=>{
  if(clippedMouth.leftBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(clippedMouth.leftBankPolygon)+'"/>');
  if(clippedMouth.rightBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(clippedMouth.rightBankPolygon)+'"/>');
  parts.push('<polygon class="river" points="'+poly(clippedMouth.waterPolygon)+'"/>');
+ if(delta.rootTransition.length)parts.push('<polygon class="river" points="'+poly(delta.rootTransition)+'"/>');
  delta.sandbars.forEach(z=>parts.push('<polygon class="bank" points="'+poly(z)+'"/>'));
  delta.distributaries.forEach(ch=>parts.push('<polygon class="river" points="'+poly(ch.outline)+'"/>'));
  delta.shallowZones.forEach(z=>parts.push('<polygon class="shallow" points="'+poly(z)+'"/>'));
