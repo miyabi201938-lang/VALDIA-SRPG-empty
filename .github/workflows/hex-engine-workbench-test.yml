@@ -55,6 +55,31 @@ jobs:
         run: node workbench/hex-engine/qa/generate-multi-inlet-preview.js
       - name: Audit ground composite readiness
         run: node workbench/hex-engine/qa/check-ground-composite-readiness.js
+      - name: Probe available SVG rasterizers
+        shell: bash
+        run: |
+          report=workbench/hex-engine/qa/renderer-availability.txt
+          mkdir -p workbench/hex-engine/qa
+          : > "$report"
+          for tool in rsvg-convert convert magick inkscape chromium chromium-browser google-chrome; do
+            if command -v "$tool" >/dev/null 2>&1; then
+              printf '%s: %s\\n' "$tool" "$(command -v "$tool")" >> "$report"
+            else
+              printf '%s: unavailable\\n' "$tool" >> "$report"
+            fi
+          done
+          node - <<'NODE' >> "$report"
+          for (const name of ['sharp', 'canvas', 'puppeteer', 'playwright']) {
+            try { console.log('node module ' + name + ': ' + require.resolve(name)); }
+            catch { console.log('node module ' + name + ': unavailable'); }
+          }
+          NODE
+          python - <<'PY' >> "$report"
+          import importlib.util
+          for name in ['PIL', 'cairosvg', 'wand']:
+              print(f'python module {name}: {"available" if importlib.util.find_spec(name) else "unavailable"}')
+          PY
+          cat "$report"
       - name: Generate 2x raster and 5x5 QA samples
         run: node workbench/hex-engine/qa/generate-raster-scale-qa.js
       - name: Upload QA previews
@@ -80,3 +105,4 @@ jobs:
             workbench/hex-engine/qa/raster-2x-road-sample.png
             workbench/hex-engine/qa/raster-2x-5x5-preview.svg
             workbench/hex-engine/qa/raster-scale-qa.txt
+            workbench/hex-engine/qa/renderer-availability.txt
