@@ -18,6 +18,12 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 - マップJSON：version 3。geometryに `type: regular-hex-flat-side` と `oddRowOffsetX` を記録
 - 旧版（奇数列オフセット）マップJSONは読込時に行列を転置して新形状へ移行する。元ファイルは上書きしない。
 
+## 正式版の位置づけ
+
+- 正式版・通常利用先はこの `tools/hex-map-editor/`。テスト用の `test/hex-map-editor/` は比較・検証用として残し、正式版へ上書きしない。
+- 通常の修正・公開はリポジトリの `main` ブランチ上のこのフォルダを対象にする。
+- 正式版の公開済み状態と、PC／iPhone実機QAやゲーム本体との互換性確認の完了は別扱いとする。未確認項目は下記の今後の項目で継続する。
+
 ## MVPでできること
 - 列数・行数を指定した盤面生成
 - PNGマスター登録（地面は560×440px・不透明、地面装飾／オブジェクトは透過PNG対応）
