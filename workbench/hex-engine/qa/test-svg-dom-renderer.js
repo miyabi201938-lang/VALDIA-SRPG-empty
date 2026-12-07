@@ -22,8 +22,9 @@ const tmp=path.join(os.tmpdir(),"valdia-svg-dom-qa.html");fs.writeFileSync(tmp,p
 const bin=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chrome"].find(p=>fs.existsSync(p));if(!bin)throw new Error("Chromium executable not found");
 const run=spawnSync(bin,["--headless","--no-sandbox","--virtual-time-budget=10000","--disable-gpu","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:60000});
 if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||run.stdout).slice(-3000));
-const match=run.stdout.match(/SVG_QA_RESULT:([^<\s]+)/);if(!match)throw new Error("SVG DOM result missing: "+run.stdout.slice(-3000));
-const result=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
+const marker='id="out">SVG_QA_RESULT:';const markerIndex=run.stdout.lastIndexOf(marker);if(markerIndex<0)throw new Error("SVG DOM result missing: "+run.stdout.slice(-3000));
+const encoded=run.stdout.slice(markerIndex+marker.length).split("</pre>")[0];
+const result=JSON.parse(Buffer.from(encoded,"base64").toString("utf8"));
 if(result.centerFailures.length||result.edgeFailures.length||!result.sharedEdgeSamples)throw new Error("SVG DOM pixel QA failed: "+JSON.stringify(result));
 const report=["# Direct SVG DOM renderer QA","",
 "- Renderer: "+result.renderer+".",
