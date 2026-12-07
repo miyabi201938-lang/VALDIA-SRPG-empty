@@ -99,6 +99,38 @@
     return {samples,segments,joins};
   }
 
+
+  function buildJunction(geometry,col,row,directions,width,options){
+    if(!Array.isArray(directions)||directions.length<3||directions.length>6)
+      throw new Error("分岐には3〜6方向が必要です");
+    const indices=directions.map(d=>typeof d==="number"?d:DIRECTIONS.indexOf(d));
+    if(indices.some(i=>!Number.isInteger(i)||i<0||i>5))
+      throw new Error("分岐方向が不正です");
+    if(new Set(indices).size!==indices.length)
+      throw new Error("分岐方向が重複しています");
+    const bandWidth=Number(width);
+    if(!Number.isFinite(bandWidth)||bandWidth<=0)
+      throw new Error("分岐幅は正の数値が必要です");
+    const opts=options||{};
+    const radius=Number(opts.nodeRadius===undefined?bandWidth/2:opts.nodeRadius);
+    if(!Number.isFinite(radius)||radius<=0||radius>Math.min(geometry.width,geometry.height)/2)
+      throw new Error("分岐ノード半径が不正です");
+    const center=geometry.center(col,row);
+    const samplesCount=clamp(Math.floor(Number(opts.samples)||32),8,256);
+    const arms=indices.map(direction=>{
+      const port=geometry.port(col,row,direction);
+      const vector=sub(port,center),distance=length(vector);
+      const unit=normalize(vector);
+      const start=add(center,mul(unit,radius));
+      const control1=add(start,mul(sub(port,start),0.42));
+      const control2=add(port,mul(sub(start,port),0.42));
+      const samples=[];
+      for(let i=0;i<=samplesCount;i++)samples.push(cubic(start,control1,control2,port,i/samplesCount));
+      return {direction:DIRECTIONS[direction],directionIndex:direction,start,end:port,samples};
+    });
+    return {col,row,center,width:bandWidth,nodeRadius:radius,nodeDiameter:radius*2,arms};
+  }
+
   function buildRibbon(centerline,width){
     const half=Number(width)/2;
     if(!Number.isFinite(half)||half<=0)throw new Error("素材幅は正の数値が必要です");
@@ -250,5 +282,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
