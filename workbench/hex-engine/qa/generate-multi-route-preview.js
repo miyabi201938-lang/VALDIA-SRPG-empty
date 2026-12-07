@@ -44,6 +44,12 @@ cases.forEach((item,index)=>{
   parts.push('<text x="650" y="'+(oy+115)+'" font-size="18">Width: 42px / samples: '+route.samples.length+'</text>');
   parts.push('<text x="650" y="'+(oy+150)+'" font-size="18">Outline crossings: '+crossings.length+'</text>');
   parts.push('<text x="650" y="'+(oy+185)+'" font-size="18">Endpoint fade: 150px / opacity 0 → 1 → 0</text>');
+  const stamps=E.buildTexturePlacements(route,90,{fadeLength:150});
+  stamps.placements.forEach(stamp=>{
+    const q=map(stamp.point);
+    parts.push('<rect x="'+(q.x-3)+'" y="'+(q.y-3)+'" width="6" height="6" rx="1" fill="#3e3021" fill-opacity="'+stamp.opacity.toFixed(3)+'" transform="rotate('+stamp.angleDegrees.toFixed(2)+' '+q.x+' '+q.y+')"/>');
+  });
+  parts.push('<text x="650" y="'+(oy+220)+'" font-size="18">Texture stamps: '+stamps.placements.length+' / spacing 90px</text>');
 });
 parts.push("</svg>");
 const out=path.join(__dirname,"multi-route-continuity.svg");
