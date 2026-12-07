@@ -1,0 +1,35 @@
+"use strict";
+const fs=require("node:fs");
+const path=require("node:path");
+const E=require("../hex-terrain-connection-engine.js");
+const g=E.createGeometry({width:513.4,height:592.777,pitchX:513.4,pitchY:444.583,oddRowOffsetX:256.7,orientation:"odd-r",
+ vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]});
+const profile=E.createRiverProfile({waterWidth:100,leftBankWidth:60,rightBankWidth:60});
+const route=[{col:0,row:0,entryDirection:"left",exitDirection:"right"},{col:1,row:0,entryDirection:"left",exitDirection:"lowerRight"},
+ {col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"},{col:2,row:1,entryDirection:"left",exitDirection:"right"}];
+const line=E.buildRouteCenterline(g,route,{samples:80});
+const bands=E.buildRiverBands(line,profile,{bankVariation:{amplitude:7,wavelength:95,seed:42}}).bands;
+const W=1440,H=680,scale=.34;
+const panels=[{name:"SEA · 河口→海",body:"sea",x:20},{name:"LAKE · 河口→湖",body:"lake",x:730}];
+const parts=[`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`,
+ '<rect width="100%" height="100%" fill="#eee9dc"/>',
+ '<style>text{font-family:Arial,sans-serif;fill:#29251f}.bank{fill:#b7a078;stroke:#927d57;stroke-width:1}.river{fill:#548fae;stroke:#356d8c;stroke-width:1}.body{fill:#7daec2}.shallow{fill:#b8d5d5;opacity:.82}</style>'];
+panels.forEach(panel=>{
+ const baseX=panel.x,baseY=320,origin=g.center(1,0);
+ const map=p=>({x:baseX+240+(p.x-origin.x)*scale,y:baseY+(p.y-origin.y)*scale});
+ const poly=pts=>pts.map(p=>{const q=map(p);return q.x.toFixed(2)+","+q.y.toFixed(2)}).join(" ");
+ const mouth=E.buildRiverMouthTransition(line,profile,{waterBody:panel.body,mouthLength:170,expansion:1.8});
+ const shore=map(mouth.riverEnd),far=map(mouth.mouthEnd);
+ parts.push('<text x="'+(baseX+24)+'" y="42" font-size="25" font-weight="bold">'+panel.name+'</text>');
+ parts.push('<path class="body" d="M '+(shore.x-2)+' 80 L '+(baseX+700)+' 80 L '+(baseX+700)+' 600 L '+(shore.x-2)+' 600 Z"/>');
+ bands.forEach(b=>parts.push('<polygon class="'+(b.kind==="water"?"river":"bank")+'" points="'+poly(b.outline)+'"/>'));
+ if(mouth.leftBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(mouth.leftBankPolygon)+'"/>');
+ if(mouth.rightBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(mouth.rightBankPolygon)+'"/>');
+ parts.push('<polygon class="river" points="'+poly(mouth.waterPolygon)+'"/>');
+ mouth.shallowZones.forEach(z=>parts.push('<polygon class="shallow" points="'+poly(z)+'"/>'));
+ parts.push('<text x="'+(baseX+24)+'" y="642" font-size="16">Diagnostic geometry only · ground waterbody remains separate</text>');
+});
+parts.push("</svg>");
+const out=path.join(__dirname,"river-mouth-transition-preview.svg");
+fs.writeFileSync(out,parts.join("\\n"),"utf8");
+process.stdout.write(out+"\\n");
