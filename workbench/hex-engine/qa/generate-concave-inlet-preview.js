@@ -5,7 +5,7 @@ const E=require("../hex-terrain-connection-engine.js");
 const bay=[{x:0,y:0},{x:10,y:0},{x:10,y:3},{x:3,y:3},{x:3,y:7},{x:10,y:7},{x:10,y:10},{x:0,y:10}];
 const line=[{x:6,y:5},{x:4,y:5}];
 const profile={editorLayer:"middle",connectionGroup:"river",waterWidth:1.2,leftBankWidth:.55,rightBankWidth:.55,totalWidth:2.3};
-const delta=E.buildRiverDeltaTransition(line,profile,{waterBody:"sea",mouthLength:6,spread:7,distributaries:3,waterbodyPolygon:bay});
+const delta=E.buildRiverDeltaTransition(line,profile,{waterBody:"sea",mouthLength:6,spread:6,distributaries:3,waterbodyPolygon:bay});
 const mouth=E.buildRiverMouthTransition(line,profile,{waterBody:"sea",mouthLength:6,expansion:1.8,waterbodyPolygon:bay});
 const W=900,H=720,scale=58,ox=150,oy=70;
 const map=p=>({x:ox+p.x*scale,y:oy+p.y*scale});
