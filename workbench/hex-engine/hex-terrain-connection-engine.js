@@ -445,12 +445,17 @@
     const shallowDepth=Math.min(16,water*.16);
     const shallowLeft=[nearLeft,farLeft,add(farLeft,mul(normal,-shallowDepth)),add(nearLeft,mul(normal,-shallowDepth))];
     const shallowRight=[nearRight,add(nearRight,mul(normal,shallowDepth)),add(farRight,mul(normal,shallowDepth)),farRight];
+    let waterPolygon=[nearLeft,farLeft,farRight,nearRight],shallowZones=[shallowLeft,shallowRight];
+    if(opts.waterbodyPolygon!==undefined){
+      waterPolygon=clipPolygonToConvexPolygon(waterPolygon,opts.waterbodyPolygon);
+      shallowZones=shallowZones.map(poly=>clipPolygonToConvexPolygon(poly,opts.waterbodyPolygon)).filter(poly=>poly.length>=3);
+    }
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,expansion,
-      riverEnd:end,mouthEnd,waterPolygon:[nearLeft,farLeft,farRight,nearRight],
+      riverEnd:end,mouthEnd,waterPolygon,
       leftBankPolygon:left>0?[leftBankStart,bankFarLeft,farLeft,nearLeft]:[],
       rightBankPolygon:right>0?[nearRight,farRight,bankFarRight,rightBankStart]:[],
-      shallowZones:[shallowLeft,shallowRight],drawOrder:["bank","water","shallow"],
-      note:"海・湖の地面水域の上に河口水面を重ねる診断用遷移形状。水域本体とのポリゴンunionは別工程"};
+      shallowZones,clippedToWaterbody:opts.waterbodyPolygon!==undefined,drawOrder:["bank","water","shallow"],
+      note:"河口水面と浅瀬は指定された凸水域ポリゴン内へクリッピング。岸と水域の完全unionは別工程"};
   }
 
   function buildRiverDeltaTransition(centerline,profile,options){
