@@ -188,10 +188,19 @@
       if(!Array.isArray(size)||size.length!==2||!size.every(Number.isFinite)||size[0]<=0||size[0]>size[1])throw new Error("素材サイズ範囲が不正です");
       if(!Array.isArray(opacity)||opacity.length!==2||!opacity.every(Number.isFinite)||opacity[0]<0||opacity[1]>1||opacity[0]>opacity[1])throw new Error("透明度範囲が不正です");
       if(!Number.isFinite(jitter)||jitter<0||jitter>180)throw new Error("回転ゆらぎは0〜180度で指定してください");
+      const density=layer.density===undefined?1:Number(layer.density);
+      const spacingJitter=layer.spacingJitter===undefined?0:Number(layer.spacingJitter);
+      if(!Number.isFinite(density)||density<=0||density>1)throw new Error("素材密度は0より大きく1以下で指定してください");
+      if(!Number.isFinite(spacingJitter)||spacingJitter<0||spacingJitter>0.8)throw new Error("間隔ゆらぎは0〜0.8で指定してください");
       const random=createSeededRandom(layer.seed===undefined?index+1:layer.seed);
       const base=buildTexturePlacements(pts,spacing,{fadeLength:Number(profile.fadeLength)||0});
       base.placements.forEach((sample,placementIndex)=>{
+        if(random()>density)return;
         const stampSize=lerp(size[0],size[1],random());
+        const sizeX=stampSize*lerp(0.68,1,random());
+        const sizeY=stampSize*lerp(0.32,0.72,random());
+        const shapeRoll=random();
+        const shape=shapeRoll<0.42?"ellipse":shapeRoll<0.78?"pebble":"grain";
         const maxOffset=Math.max(0,bandWidth/2-stampSize/2);
         const lateralOffset=clamp(lerp(offset[0],offset[1],random()),-maxOffset,maxOffset);
         const normal=point(-Math.sin(sample.angleRadians),Math.cos(sample.angleRadians));
@@ -199,7 +208,7 @@
         const opacityValue=lerp(opacity[0],opacity[1],random())*sample.opacity;
         const rotationJitter=(random()*2-1)*jitter;
         all.push({material:layer.material,editorLayer:profile.editorLayer,connectionGroup:profile.connectionGroup,layerIndex:index,placementIndex,point:position,distance:sample.distance,
-          lateralOffset,size:stampSize,angleDegrees:sample.angleDegrees+rotationJitter,opacity:clamp(opacityValue,0,1)});
+          lateralOffset,size:stampSize,sizeX,sizeY,shape,angleDegrees:sample.angleDegrees+rotationJitter,opacity:clamp(opacityValue,0,1)});
       });
     });
     return all;
