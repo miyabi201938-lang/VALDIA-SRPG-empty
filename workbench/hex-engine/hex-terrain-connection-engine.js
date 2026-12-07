@@ -290,21 +290,21 @@
       return point(-tangent.y,tangent.x);
     });
     const offsetLine=offset=>pts.map((p,i)=>add(p,mul(normals[i],offset)));
-    const bands=[],shift=(right-left)/2;
+    const shift=(right-left)/2;
+    const waterLeft=offsetLine(shift+water/2);
+    const waterRight=offsetLine(shift-water/2);
+    const bands=[];
     if(left>0){
       const outer=offsetLine(shift+water/2+left);
-      const inner=offsetLine(shift+water/2);
-      const polygon=outer.concat(inner.slice().reverse());
-      bands.push({material:profile.materials.leftBank,kind:"bank",side:"left",width:left,outline:polygon});
+      bands.push({material:profile.materials.leftBank,kind:"bank",side:"left",width:left,
+        outline:outer.concat(waterLeft.slice().reverse())});
     }
-    const waterCenter=pts.map((p,i)=>add(p,mul(normals[i],shift)));
-    const waterRibbon=buildRibbon({samples:waterCenter},water);
-    bands.push({material:profile.materials.water,kind:"water",width:water,outline:waterRibbon.outline});
+    bands.push({material:profile.materials.water,kind:"water",width:water,
+      outline:waterLeft.concat(waterRight.slice().reverse())});
     if(right>0){
-      const inner=offsetLine(shift-water/2);
       const outer=offsetLine(shift-water/2-right);
-      const polygon=inner.concat(outer.slice().reverse());
-      bands.push({material:profile.materials.rightBank,kind:"bank",side:"right",width:right,outline:polygon});
+      bands.push({material:profile.materials.rightBank,kind:"bank",side:"right",width:right,
+        outline:waterRight.concat(outer.slice().reverse())});
     }
     return {editorLayer:"middle",connectionGroup:"river",waterWidth:water,leftBankWidth:left,rightBankWidth:right,
       totalWidth:water+left+right,bands};
