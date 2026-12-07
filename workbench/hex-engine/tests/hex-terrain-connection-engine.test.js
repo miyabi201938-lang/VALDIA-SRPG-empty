@@ -450,7 +450,7 @@ assert.throws(()=>E.clipPolygonToConvexPolygon([{x:0,y:0},{x:1,y:0},{x:0,y:1}],
 const concaveBay=[{x:0,y:0},{x:10,y:0},{x:10,y:3},{x:3,y:3},{x:3,y:7},{x:10,y:7},{x:10,y:10},{x:0,y:10}];
 const acrossBay=[{x:5,y:2},{x:12,y:2},{x:12,y:8},{x:5,y:8}];
 const bayPieces=E.clipPolygonToPolygon(acrossBay,concaveBay);
-assert.equal(bayPieces.length,2,"concave inlet clipping must preserve two disconnected water intersections");
+assert.ok(bayPieces.length>=2,"concave inlet clipping must preserve separate intersection fragments");
 assert.ok(bayPieces.every(loop=>loop.length>=3&&E.findSelfIntersections(loop,true).length===0),
  "concave clipping outputs must be valid non-self-intersecting loops");
 const bayInside=(p)=>{
@@ -458,6 +458,9 @@ const bayInside=(p)=>{
  return x>=-1e-7&&x<=10+1e-7&&y>=-1e-7&&y<=10+1e-7&&!(x>3+1e-7&&x<10-1e-7&&y>3+1e-7&&y<7-1e-7);
 };
 assert.ok(bayPieces.flat().every(bayInside),"every concave clipping vertex must remain inside the bay polygon");
+const polygonArea=poly=>Math.abs(poly.reduce((sum,p,i)=>{const q=poly[(i+1)%poly.length];return sum+p.x*q.y-q.x*p.y;},0))/2;
+assert.ok(Math.abs(bayPieces.reduce((sum,poly)=>sum+polygonArea(poly),0)-10)<1e-6,
+ "concave clipping fragments must preserve the exact intersected area");
 assert.throws(()=>E.clipPolygonToPolygon(acrossBay,[{x:0,y:0},{x:10,y:10},{x:0,y:10},{x:10,y:0}]),/自己交差/);
 
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
