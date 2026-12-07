@@ -48,6 +48,13 @@ for(let i=0;i<straightRibbon.left.length;i++){
   const measured=Math.hypot(straightRibbon.left[i].x-straightRibbon.right[i].x,straightRibbon.left[i].y-straightRibbon.right[i].y);
   assert.ok(Math.abs(measured-42)<1e-6, "straight route ribbon width must remain 42");
 }
+const turningRoute=E.buildRouteCenterline(g,[
+  {col:0,row:0,entryDirection:"left",exitDirection:"right"},
+  {col:1,row:0,entryDirection:"left",exitDirection:"lowerRight"},
+  {col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"}
+],{samples:32});
+assert.equal(turningRoute.segments.length,3);
+assert.equal(turningRoute.joins.length,2);
 assert.ok(turningRoute.joins.every(j=>Number.isFinite(j.tangentAngleDegrees)&&j.tangentAngleDegrees>=0&&j.tangentAngleDegrees<=180),
   "turning route tangent measurements must be valid");
 const turningRibbon=E.buildRibbon(turningRoute,42);
@@ -56,13 +63,6 @@ for(let i=0;i<turningRibbon.left.length;i++){
   const measured=Math.hypot(turningRibbon.left[i].x-turningRibbon.right[i].x,turningRibbon.left[i].y-turningRibbon.right[i].y);
   assert.ok(Math.abs(measured-42)<1e-6, "turning route ribbon width must remain 42");
 }
-const turningRoute=E.buildRouteCenterline(g,[
-  {col:0,row:0,entryDirection:"left",exitDirection:"right"},
-  {col:1,row:0,entryDirection:"left",exitDirection:"lowerRight"},
-  {col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"}
-],{samples:32});
-assert.equal(turningRoute.segments.length,3);
-assert.equal(turningRoute.joins.length,2);
 assert.throws(()=>E.buildRouteCenterline(g,[
   {col:0,row:0,entryDirection:"left",exitDirection:"right"},
   {col:2,row:0,entryDirection:"left",exitDirection:"right"}
