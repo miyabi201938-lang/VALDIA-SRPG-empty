@@ -17,13 +17,13 @@ const cases=[
   {col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"}]}
 ];
 const profile={fadeLength:150,layers:[
- {material:"soil",spacing:26,lateralOffset:[-5,5],size:[4,7],rotationJitter:12,opacity:[.48,.78],seed:101,color:"#8b5e34"},
- {material:"grass",spacing:38,lateralOffset:[-17,17],size:[2,4],rotationJitter:35,opacity:[.35,.68],seed:202,color:"#547747"},
- {material:"sand",spacing:52,lateralOffset:[-12,12],size:[2,3],rotationJitter:20,opacity:[.3,.58],seed:303,color:"#d5b979"}
+ {material:"soil",spacing:26,lateralOffset:[-5,5],size:[6,10],rotationJitter:12,opacity:[.62,.9],seed:101,color:"#8b5e34"},
+ {material:"grass",spacing:38,lateralOffset:[-17,17],size:[3,5],rotationJitter:35,opacity:[.48,.78],seed:202,color:"#547747"},
+ {material:"sand",spacing:52,lateralOffset:[-12,12],size:[3,4],rotationJitter:20,opacity:[.42,.68],seed:303,color:"#d5b979"}
 ]};
 const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">',
 '<rect width="100%" height="100%" fill="#f4f0e7"/>',
-'<style>text{font-family:Arial,sans-serif;fill:#29251f}.hex{fill:#e8e0d0;stroke:#8a806e;stroke-width:2}.road{fill:#b38a57;stroke:#634b31;stroke-width:1;stroke-linejoin:round}</style>'];
+'<style>text{font-family:Arial,sans-serif;fill:#29251f}.hex{fill:#e8e0d0;stroke:#8a806e;stroke-width:2}.road{fill:#b38a57;stroke:none}</style>'];
 cases.forEach((item,index)=>{
  const ox=70,oy=80+index*360,scale=.34;
  const route=E.buildRouteCenterline(g,item.cells,{samples:48});
