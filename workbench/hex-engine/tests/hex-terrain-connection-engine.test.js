@@ -150,4 +150,5 @@ assert.ok(materialA.every(p=>Number.isFinite(p.angleDegrees)&&p.opacity>=0&&p.op
 assert.ok(materialA.some(p=>p.opacity===0),"endpoint fade applies to materials");
 assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{layers:[{material:"土",spacing:0}]}),/正の数値/);
 assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{layers:[{material:"草",spacing:10,lateralOffset:[30,40]}]}),/横方向オフセット/);
-\nconsole.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
+
+console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
