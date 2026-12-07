@@ -32,6 +32,27 @@ assert.equal(ribbon.width,42);
 assert.equal(ribbon.outline.length,130);
 assert.equal(E.validateConnection({x:0,y:0},{x:0.001,y:0},0.01).ok,true);
 
+const straightRoute=E.buildRouteCenterline(g,[
+  {col:0,row:0,entryDirection:"left",exitDirection:"right"},
+  {col:1,row:0,entryDirection:"left",exitDirection:"right"},
+  {col:2,row:0,entryDirection:"left",exitDirection:"right"}
+],{samples:32});
+assert.equal(straightRoute.segments.length,3);
+assert.equal(straightRoute.joins.length,2);
+assert.equal(straightRoute.samples.length,97);
+assert.equal(E.validateConnection(straightRoute.segments[0].end,straightRoute.segments[1].start,0.001).ok,true);
+const turningRoute=E.buildRouteCenterline(g,[
+  {col:0,row:0,entryDirection:"left",exitDirection:"right"},
+  {col:1,row:0,entryDirection:"left",exitDirection:"lowerRight"},
+  {col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"}
+],{samples:32});
+assert.equal(turningRoute.segments.length,3);
+assert.equal(turningRoute.joins.length,2);
+assert.throws(()=>E.buildRouteCenterline(g,[
+  {col:0,row:0,entryDirection:"left",exitDirection:"right"},
+  {col:2,row:0,entryDirection:"left",exitDirection:"right"}
+]),/隣接セル/);
+
 function orient(a,b,c){return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);}
 function segmentsCross(a,b,c,d){
   const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);
