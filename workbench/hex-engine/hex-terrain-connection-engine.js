@@ -127,6 +127,38 @@
     });
     return {totalLength,fadeLength:requested,samples};
   }
+
+  function buildTexturePlacements(centerline,spacing,options){
+    const pts=Array.isArray(centerline)?centerline:centerline&&centerline.samples;
+    if(!Array.isArray(pts)||pts.length<2)throw new Error("テクスチャ配置には2点以上の中心線が必要です");
+    const step=Number(spacing),opts=options||{};
+    if(!Number.isFinite(step)||step<=0)throw new Error("配置間隔は正の数値が必要です");
+    const distances=[0];
+    for(let i=1;i<pts.length;i++)distances.push(distances[i-1]+length(sub(pts[i],pts[i-1])));
+    const totalLength=distances[distances.length-1];
+    const startOffset=Number(opts.startOffset===undefined?0:opts.startOffset);
+    const endOffset=Number(opts.endOffset===undefined?0:opts.endOffset);
+    if(!Number.isFinite(startOffset)||!Number.isFinite(endOffset)||startOffset<0||endOffset<0||startOffset+endOffset>totalLength)
+      throw new Error("テクスチャ配置の端点オフセットが不正です");
+    const fadeLength=opts.fadeLength===undefined?0:Number(opts.fadeLength);
+    if(!Number.isFinite(fadeLength)||fadeLength<0)throw new Error("フェード長は0以上の数値が必要です");
+    const smooth=t=>{const x=clamp(t,0,1);return x*x*(3-2*x)};
+    const sampleAt=distance=>{
+      let i=1;
+      while(i<distances.length-1&&distances[i]<distance)i++;
+      const span=distances[i]-distances[i-1];
+      const t=span<=1e-12?0:clamp((distance-distances[i-1])/span,0,1);
+      const p=point(lerp(pts[i-1].x,pts[i].x,t),lerp(pts[i-1].y,pts[i].y,t));
+      const tangent=normalize(sub(pts[i],pts[i-1]));
+      const fadeIn=fadeLength===0?1:smooth(distance/fadeLength);
+      const fadeOut=fadeLength===0?1:smooth((totalLength-distance)/fadeLength);
+      return {distance,point:p,angleRadians:Math.atan2(tangent.y,tangent.x),
+        angleDegrees:Math.atan2(tangent.y,tangent.x)*180/Math.PI,opacity:Math.min(fadeIn,fadeOut)};
+    };
+    const placements=[];
+    for(let d=startOffset;d<=totalLength-endOffset+1e-9;d+=step)placements.push(sampleAt(Math.min(d,totalLength-endOffset)));
+    return {totalLength,spacing:step,placements};
+  }
   function findSelfIntersections(points,closed){
     if(!Array.isArray(points)||points.length<4)return [];
     const edges=[];
@@ -154,5 +186,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildRibbon,buildEndpointFade,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildRibbon,buildEndpointFade,buildTexturePlacements,findSelfIntersections,toSvgPath,validateConnection});
 });
