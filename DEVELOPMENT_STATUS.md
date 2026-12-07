@@ -434,3 +434,10 @@
 - workflow更新commit `504e4b917f8fbc1582bacc6a501d037b4dde9135`。保存後にworkflowをmainから再取得して確認済み。
 - 次工程：Actionsの実行結果から利用可能なレンダラーを確定し、既存環境に合う最小のピクセル境界QAを追加する。
 
+## 2026-12-08 レンダラー環境調査結果
+- Actions run 47933082720 成功。Ubuntu runnerにはChromium／Chromium Browser／Google Chromeが存在。
+- rsvg-convert、ImageMagick、Inkscape、Node.jsのsharp／canvas／Puppeteer／Playwright、PythonのPillow／CairoSVG／Wandは未導入。
+- 外部パッケージを追加せず、既存Chromiumのheadless実行でSVGをPNG化し、ブラウザCanvas上でピクセル検査する方式が候補。
+- 初回プローブのテキスト出力で改行エスケープの表示不具合を発見し修正。workflowをmainから再取得して修正を確認。
+- 次工程：Chromiumを使った診断SVGのPNG化とCanvas画素検査をworkbench内に追加。診断用地面・道路・河川で境界の欠落／重複を測定し、実素材の品質とは分けて報告する。
+
