@@ -158,4 +158,21 @@ assert.ok(materialA.some(p=>p.opacity===0),"endpoint fade applies to materials")
 assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{editorLayer:"middle",connectionGroup:"road",layers:[{material:"土",spacing:0}]}),/正の数値/);
 assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{editorLayer:"middle",connectionGroup:"road",layers:[{material:"草",spacing:10,lateralOffset:[40,30]}]}),/横方向オフセット/);
 
+
+// Particle texture variation: deterministic shapes, density variation, and bounded stamps.
+const particleProfile={editorLayer:"middle",connectionGroup:"road",fadeLength:150,layers:[
+ {material:"soil",spacing:10,lateralOffset:[-5,5],size:[6,10],rotationJitter:12,opacity:[.6,.9],seed:919,density:.72,spacingJitter:.2},
+ {material:"grass",spacing:12,lateralOffset:[-17,17],size:[3,5],rotationJitter:35,opacity:[.4,.8],seed:920,density:.8},
+ {material:"sand",spacing:14,lateralOffset:[-12,12],size:[3,4],rotationJitter:20,opacity:[.4,.7],seed:921,density:.9}
+]};
+const particlesA=E.buildMaterialPlacements(turningRoute,42,particleProfile);
+const particlesB=E.buildMaterialPlacements(turningRoute,42,particleProfile);
+assert.deepEqual(particlesA,particlesB,"particle placements must be deterministic for fixed seeds");
+assert.ok(particlesA.length>0&&particlesA.length<300,"density variation should retain a varied but bounded particle count");
+assert.ok(particlesA.every(p=>["ellipse","pebble","grain"].includes(p.shape)),"particle shapes must use supported variants");
+assert.ok(particlesA.every(p=>p.sizeX>0&&p.sizeY>0&&p.sizeX<=p.size+1e-9&&p.sizeY<=p.size+1e-9));
+assert.ok(particlesA.every(p=>Math.abs(p.lateralOffset)+p.size/2<=21+1e-9),"rotated particle bounding diameter stays within road band");
+assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{editorLayer:"middle",connectionGroup:"road",layers:[{material:"soil",spacing:10,density:0}]}),/素材密度/);
+assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{editorLayer:"middle",connectionGroup:"road",layers:[{material:"soil",spacing:10,spacingJitter:1}]}),/間隔ゆらぎ/);
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
