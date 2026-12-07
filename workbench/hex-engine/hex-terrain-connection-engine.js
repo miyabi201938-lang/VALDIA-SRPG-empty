@@ -60,6 +60,42 @@
     for(let i=0;i<=count;i++)samples.push(cubic(start,c1,c2,end,i/count));
     return {start,end,control1:c1,control2:c2,samples};
   }
+  function buildRouteCenterline(geometry,cells,options){
+    if(!Array.isArray(cells)||cells.length<2)throw new Error("連続ルートには2セル以上が必要です");
+    const segments=[],samples=[],joins=[];
+    for(let i=0;i<cells.length;i++){
+      const cell=cells[i];
+      if(!Number.isInteger(cell.col)||!Number.isInteger(cell.row))throw new Error("ルートセル座標が不正です");
+      if(i>0){
+        const prev=cells[i-1],direction=cell.entryDirection;
+        if(direction===undefined||direction===null)throw new Error("各セルに進入方向が必要です");
+        const opposite=(typeof direction==="number"?direction:DIRECTIONS.indexOf(direction))+3;
+        const entryIndex=(typeof direction==="number"?direction:DIRECTIONS.indexOf(direction));
+        if(entryIndex<0||entryIndex>5)throw new Error("進入方向が不正です");
+        const back=geometry.neighbor(cell.col,cell.row,(entryIndex+3)%6);
+        if(back.col!==prev.col||back.row!==prev.row)throw new Error("ルートの隣接セルと進入方向が一致しません");
+        if(i>1&&cells[i-1].exitDirection!==((entryIndex+3)%6)&&cells[i-1].exitDirection!==DIRECTIONS[(entryIndex+3)%6]){
+          throw new Error("前セルの退出方向と次セルの進入方向が一致しません");
+        }
+      }
+      if(cell.entryDirection===undefined||cell.entryDirection===null||cell.exitDirection===undefined||cell.exitDirection===null){
+        throw new Error("現段階では各ルートセルに進入・退出方向が必要です");
+      }
+      const segment=buildCenterline(geometry,cell.col,cell.row,cell.entryDirection,cell.exitDirection,options);
+      if(i>0){
+        const prev=segments[i-1];
+        const check=validateConnection(prev.end,segment.start,0.01);
+        if(!check.ok)throw new Error("セル境界の中心線が接続していません");
+        joins.push({point:segment.start,index:samples.length-1});
+        samples.push(...segment.samples.slice(1));
+      }else{
+        samples.push(...segment.samples);
+      }
+      segments.push(segment);
+    }
+    return {samples,segments,joins};
+  }
+
   function buildRibbon(centerline,width){
     const half=Number(width)/2;
     if(!Number.isFinite(half)||half<=0)throw new Error("素材幅は正の数値が必要です");
@@ -81,5 +117,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRibbon,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildRibbon,toSvgPath,validateConnection});
 });
