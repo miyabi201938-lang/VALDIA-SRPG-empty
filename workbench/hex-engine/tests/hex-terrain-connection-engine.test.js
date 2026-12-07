@@ -97,4 +97,23 @@ for(let a=0;a<6;a++){
   }
 }
 
+
+const fadeRoute=E.buildEndpointFade(straightRoute,120);
+assert.equal(fadeRoute.samples.length,straightRoute.samples.length);
+assert.equal(fadeRoute.samples[0].opacity,0);
+assert.equal(fadeRoute.samples.at(-1).opacity,0);
+assert.ok(fadeRoute.samples.some(s=>Math.abs(s.opacity-1)<1e-12), "long route should reach full opacity");
+assert.ok(fadeRoute.samples.every((s,i,a)=>i===0||s.distance>=a[i-1].distance));
+const firstFade=fadeRoute.samples.filter(s=>s.distance<=120+1e-9);
+assert.ok(firstFade.every((s,i,a)=>i===0||s.opacity>=a[i-1].opacity-1e-12),
+  "fade-in opacity should be monotonic");
+const shortFade=E.buildEndpointFade([{x:0,y:0},{x:10,y:0},{x:20,y:0}],30);
+assert.equal(shortFade.samples.length,3);
+assert.equal(shortFade.samples[0].opacity,0);
+assert.equal(shortFade.samples.at(-1).opacity,0);
+assert.ok(shortFade.samples.every(s=>Number.isFinite(s.opacity)&&s.opacity>=0&&s.opacity<=1),
+  "overlapping endpoint fades must remain continuous and bounded");
+assert.throws(()=>E.buildEndpointFade([{x:0,y:0}],20),/2点以上/);
+assert.throws(()=>E.buildEndpointFade([{x:0,y:0},{x:1,y:0}],-1),/0以上/);
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
