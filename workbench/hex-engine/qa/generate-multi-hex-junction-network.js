@@ -32,9 +32,9 @@ widths.forEach((width,wi)=>{
   parts.push('<polygon class="road" points="'+pts.map(p=>p.x.toFixed(2)+","+p.y.toFixed(2)).join(" ")+'"/>');
  });
  const center=net.junction.center;
- parts.push('<circle class="node" cx="'+(x0+140)+'" cy="'+(y0+330)+'" r="'+(net.junction.nodeRadius*scale)+'"/>');
- parts.push('<text x="'+x0+'" y="730" font-size="15">3 branches × 2 outer hexes · '+net.branches.map(b=>b.joins.map(j=>j.error.toFixed(4)).join(",")).join(" / ")+' join error</text>');
- parts.push('<text x="'+x0+'" y="758" font-size="13">Diagnostic overlay only; polygon union / terrain texture not yet applied</text>');
+ parts.push('<circle class="node" cx="'+cx+'" cy="'+cy+'" r="'+(net.junction.nodeRadius*scale)+'"/>');
+ parts.push('<text x="'+x0+'" y="850" font-size="15">3 branches × 2 outer hexes · '+net.branches.map(b=>b.joins.map(j=>j.error.toFixed(4)).join(",")).join(" / ")+' join error</text>');
+ parts.push('<text x="'+x0+'" y="878" font-size="13">Diagnostic overlay only; polygon union / terrain texture not yet applied</text>');
 });
 parts.push("</svg>");
 const out=path.join(__dirname,"multi-hex-junction-network.svg");
