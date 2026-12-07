@@ -672,7 +672,7 @@ for(let i=0;i<multiNotchDelta.sandbars.length;i++){
   for(const channel of multiNotchDelta.distributaries){
     for(const outline of channel.outlines){
       const overlap=intersectionArea(sandbar,outline);
-      assert.ok(overlap<0.05,"sandbars must not cover meaningful distributary water area; measured area "+overlap);
+      assert.ok(overlap<0.05,"sandbar "+i+" overlaps distributary "+channel.index+" by area "+overlap);
     }
   }
   for(let j=i+1;j<multiNotchDelta.sandbars.length;j++){
