@@ -30,7 +30,7 @@ const tmp=path.join(os.tmpdir(),"valdia-ground-v2-qa.html");fs.writeFileSync(tmp
 const bin=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chrome"].find(p=>fs.existsSync(p));if(!bin)throw new Error("Chromium executable not found");
 const run=spawnSync(bin,["--headless","--no-sandbox","--disable-gpu","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:60000});
 if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||run.stdout).slice(-3000));
-const match=run.stdout.match(/<title>QA_RESULT:([^<]+)<\\/title>/);
+const match=run.stdout.match(/<title>QA_RESULT:([^<]+)<\/title>/);
 if(!match)throw new Error("Chromium QA result missing: "+run.stdout.slice(-3000));
 const visual=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
 if(visual.centerFailures.length||visual.edgeFailures.length||visual.sharedEdgeSamples===0)throw new Error("5x5 composite QA failed: "+JSON.stringify(visual));
@@ -48,6 +48,6 @@ const lines=[
  "- Legacy 560×440 remains accepted in fixture and metadata-tagged legacy-flat-1x.",
  "- No production editor, game runtime, existing master PNG, shared library, or user map was modified."
 ];
-const report=lines.join("\\n")+"\\n";
+const report=lines.join("\n")+"\\n";
 fs.writeFileSync(path.join(__dirname,"ground-v2-fixture-qa.txt"),report);
 process.stdout.write(report);
