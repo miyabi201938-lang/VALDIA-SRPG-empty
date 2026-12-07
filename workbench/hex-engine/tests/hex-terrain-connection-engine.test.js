@@ -311,4 +311,27 @@ assert.equal(asymmetricBands.totalWidth,220);
 assert.throws(()=>E.createRiverProfile({waterWidth:0,leftBankWidth:60,rightBankWidth:60}),/不正/);
 assert.throws(()=>E.buildRiverBands(riverLine,{editorLayer:"middle",connectionGroup:"road",waterWidth:100,leftBankWidth:60,rightBankWidth:60}),/河川専用/);
 
+// Multi-hex river junction: water and banks are independently unified.
+for(const directions of [[0,2,4],[0,1,3,4],[0,1,2,3,4,5]]){
+ const branches=directions.map(direction=>{
+  const first=g.neighbor(2,2,direction),second=g.neighbor(first.col,first.row,direction);
+  return {direction,cells:[{...first,exitDirection:direction},{...second,exitDirection:direction}]};
+ });
+ const riverNetwork=E.buildRiverJunctionNetwork(g,{col:2,row:2},branches,riverProfile,{samples:48});
+ assert.equal(riverNetwork.editorLayer,"middle");
+ assert.equal(riverNetwork.connectionGroup,"river");
+ assert.equal(riverNetwork.bankConnected,true,"river banks must form one shared junction surface");
+ assert.equal(riverNetwork.waterConnected,true,"river water must form one continuous junction surface");
+ assert.equal(riverNetwork.bankLoops.length,1);
+ assert.equal(riverNetwork.waterLoops.length,1);
+ assert.deepEqual(E.findSelfIntersections(riverNetwork.bankLoops[0],true),[],
+  "river bank union must not self-intersect");
+ assert.deepEqual(E.findSelfIntersections(riverNetwork.waterLoops[0],true),[],
+  "river water union must not self-intersect");
+ assert.deepEqual(riverNetwork.drawOrder,["bank","water"]);
+}
+assert.throws(()=>E.buildRiverJunctionNetwork(g,{col:2,row:2},networkBranches,
+ {editorLayer:"middle",connectionGroup:"road",totalWidth:220}),/河川専用/);
+
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
