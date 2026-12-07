@@ -441,7 +441,7 @@
     // Banks must stop at the actual shoreline, not continue as tan wedges
     // across the sea/lake. Find the first point where the mouth axis enters
     // the convex waterbody, then end both banks on that cross-section.
-    let bankEnd=mouthEnd;
+    let bankEnd=mouthEnd,shorelineReached=false;
     if(opts.waterbodyPolygon!==undefined){
       const insideWater=p=>{
         let sign=0;
@@ -469,6 +469,7 @@
           if(insideWater(add(end,mul(tangent,mid))))hi=mid;else lo=mid;
         }
         bankEnd=add(end,mul(tangent,lo));
+        shorelineReached=true;
       }
     }
     const bankFarLeft=add(bankEnd,mul(normal,half+left));
@@ -487,7 +488,7 @@
       riverEnd:end,mouthEnd,waterPolygon,
       leftBankPolygon:left>0&&length(sub(bankEnd,end))>1e-6?[leftBankStart,bankFarLeft,add(bankEnd,mul(normal,half)),nearLeft]:[],
       rightBankPolygon:right>0&&length(sub(bankEnd,end))>1e-6?[nearRight,add(bankEnd,mul(normal,-half)),bankFarRight,rightBankStart]:[],
-      bankEnd,bankLength:length(sub(bankEnd,end)),
+      bankEnd,bankLength:length(sub(bankEnd,end)),shorelineReached,
       shallowZones,clippedToWaterbody:opts.waterbodyPolygon!==undefined,drawOrder:["bank","water","shallow"],
       note:"河口水面と浅瀬は指定された凸水域ポリゴン内へクリッピング。岸と水域の完全unionは別工程"};
   }
