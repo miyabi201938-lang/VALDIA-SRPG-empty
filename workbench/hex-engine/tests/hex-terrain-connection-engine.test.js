@@ -570,4 +570,19 @@ assert.ok(multiNotchMouth.waterBodyPolygons.flat().every(multiNotchInside),"mult
 assert.ok(multiNotchMouth.shallowZones.flat().every(multiNotchInside),"multi-notch mouth shallows must stay inside the bay");
 assert.equal(multiNotchMouth.waterBridge.length,4,"multi-notch mouth must connect landward river water to the first shore");
 
+// Integration: delta branches, sandbars and shallows must all clip against
+// the same multi-notch shoreline without losing every distributary.
+const multiNotchDelta=E.buildRiverDeltaTransition(multiNotchRiverLine,multiNotchProfile,
+ {waterBody:"sea",mouthLength:12,spread:4,distributaries:3,waterbodyPolygon:multiNotchBay});
+assert.equal(multiNotchDelta.clippedToWaterbody,true);
+assert.ok(multiNotchDelta.distributaries.length>=2,"multi-notch delta must retain at least two distributaries");
+assert.ok(multiNotchDelta.distributaries.every(ch=>ch.outlines.length>=1),"every retained multi-notch distributary must expose clipped fragments");
+assert.ok(multiNotchDelta.distributaries.flatMap(ch=>ch.outlines).flat().every(multiNotchInside),
+ "multi-notch distributary fragments must remain inside the waterbody");
+assert.ok(multiNotchDelta.rootTransitions.flat().every(multiNotchInside),"multi-notch delta root fragments must remain inside the waterbody");
+assert.ok(multiNotchDelta.sandbars.flat().every(multiNotchInside),"multi-notch sandbars must remain inside the waterbody");
+assert.ok(multiNotchDelta.shallowZones.flat().every(multiNotchInside),"multi-notch delta shallows must remain inside the waterbody");
+assert.equal(multiNotchDelta.rootConnection.length,4,"multi-notch delta root must connect to the first shoreline");
+
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
