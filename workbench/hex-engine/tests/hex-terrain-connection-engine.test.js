@@ -133,4 +133,21 @@ assert.ok(straightTextures.placements.every((p,i,a)=>i===0||Math.abs(p.distance-
 assert.throws(()=>E.buildTexturePlacements(straightRoute,0),/正の数値/);
 assert.throws(()=>E.buildTexturePlacements(straightRoute,20,{startOffset:100000}),/端点オフセット/);
 
-console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
+
+const roadProfile={fadeLength:150,layers:[
+  {material:"土",spacing:26,lateralOffset:[-5,5],size:[4,7],rotationJitter:12,opacity:[0.48,0.78],seed:101},
+  {material:"草",spacing:38,lateralOffset:[-17,17],size:[2,4],rotationJitter:35,opacity:[0.35,0.68],seed:202},
+  {material:"砂",spacing:52,lateralOffset:[-12,12],size:[2,3],rotationJitter:20,opacity:[0.3,0.58],seed:303}
+]};
+const materialA=E.buildMaterialPlacements(turningRoute,42,roadProfile);
+const materialB=E.buildMaterialPlacements(turningRoute,42,roadProfile);
+assert.deepEqual(materialA,materialB,"same seeds must reproduce identical placement");
+const changedSeed=E.buildMaterialPlacements(turningRoute,42,{...roadProfile,layers:roadProfile.layers.map(l=>({...l,seed:l.seed+1}))});
+assert.notDeepEqual(materialA,changedSeed,"different seeds should change placement");
+assert.deepEqual([...new Set(materialA.map(p=>p.material))],["土","草","砂"]);
+assert.ok(materialA.every(p=>Math.abs(p.lateralOffset)+p.size/2<=21+1e-9),"stamps stay inside 42px band");
+assert.ok(materialA.every(p=>Number.isFinite(p.angleDegrees)&&p.opacity>=0&&p.opacity<=1&&p.size>0));
+assert.ok(materialA.some(p=>p.opacity===0),"endpoint fade applies to materials");
+assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{layers:[{material:"土",spacing:0}]}),/正の数値/);
+assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{layers:[{material:"草",spacing:10,lateralOffset:[30,40]}]}),/横方向オフセット/);
+\nconsole.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
