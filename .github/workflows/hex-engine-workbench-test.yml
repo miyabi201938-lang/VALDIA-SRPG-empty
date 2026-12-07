@@ -25,3 +25,10 @@ jobs:
           node-version: 20
       - name: Run geometry tests
         run: node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
+      - name: Generate all edge-pair preview
+        run: node workbench/hex-engine/qa/generate-connection-matrix.js
+      - name: Upload QA preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: hex-engine-connection-matrix
+          path: workbench/hex-engine/qa/connection-matrix.svg
