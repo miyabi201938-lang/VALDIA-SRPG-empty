@@ -480,3 +480,12 @@
 - ゲーム本体はgame.jsの56×44 flat-top／odd-column。style.cssの.unit-tokenも56×44とflat-top clip-pathで、ゲーム本体の現在の盤面仕様とは整合する。エディタとゲームで規格が異なるため、CSSだけの修正では統一できない。
 - エディタの地面登録は560×440不透明固定のままで、現行pointy-top比率へ非等方伸縮して描画する。既存素材の模様が歪む可能性を確認。実素材の見た目は未測定。
 - 正式エディタ・ゲーム本体・style.css・ステージ・既存PNG・共通マスターは未変更。次はworkbench複製HTMLでサムネイル比率と地面描画の検査、次いで複製ステージデータで座標変換互換性を確認する。
+
+## 正式版・メイン設定の確認（2026-12-08）
+
+- ヘックスマップエディタの正式な入口は `tools/hex-map-editor/index.html`。GitHub Pagesの正式URLは https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/ 。
+- `tools/hex-map-editor/index.html` は正六角形版として2026-12-07に `test/hex-map-editor/` から昇格済み（commit `273b48361619b7c3e376caf362c5e43292440f30`）。以後の通常利用・改修は `main` の正式パスを基準とする。
+- 現在の正式HTML SHA：`764d64e72a2ee75234a0e5e83fa5bd801c56311b`。テストHTML SHA：`3a48d2f5bb18ec0774b87ff07bb8ef3a25efff1b`。両者は同一ではなく、テスト側はタイトルが「ヘックス回転テスト」、マップJSON version 2。正式側はversion 3とgeometry.typeを持つ。テスト側を正式パスへコピーしてはならない。
+- 最新GitHub Pages deploy run `47935265770` は成功。deploy jobの全step成功。公開対象のmain HEADは `af26cb221f804185238add792a724885bbdb75fb`。
+- 今回は正式パス・ゲーム本体・ステージ・マスター・既存マップデータを変更していない。メイン設定の確認と記録のみ。
+- 未完了の品質確認：PC／iPhone Safari実機QA、現行地面PNG規格の移行設計、ゲーム本体との座標変換・マップ受け渡し互換性。正式版として公開済みであることと、全機能の実機QA完了は区別する。
