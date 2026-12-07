@@ -495,3 +495,13 @@
 - 横倍率0.916786、縦倍率1.347220、縦倍率／横倍率1.469504。現行の `preserveAspectRatio=none` 描画は模様を縦長に変形させる可能性が高い。
 - ただしGitHub連携でPNGバイナリを取得・デコードできず、原本の色モード・アルファ・実際の模様の目視QAは未実施。幾何学的な比率計算と画像内容の検査を混同しない。
 - 正式エディタ、既存PNG、共通マスター、ステージJSONは未変更。次はPNGバイナリ検査が可能な環境で原本の複製QAを行い、比率維持案を比較する。
+
+
+
+## 2026-12-08 地面マスターPNGのバイナリ検査を追加
+- GitHub Actionsのcheckout環境で原本PNGを直接読み取る専用QAスクリプト `workbench/hex-engine/qa/inspect-ground-master-png.js` を追加。
+- PNGチャンクのIHDR、色モード、bit depth、tRNS、対応形式の全画素アルファ値を読み取り、結果をArtifactへ保存する。
+- 対象原本は読み取り専用。画像の変換・上書き・マスター登録変更は行わない。
+- workflowへ検査ステップとレポートArtifactを追加。次のActions実行で実測結果を確認する。
+- 変更commit：スクリプト `820a73a2586c69d0abb26f7e097eeafdf960ffbb`、workflow `3e868f329afb75a6f6aa883d4535eca46958cda3`。
+- PNG実物の色モード・透明画素はまだ未確認。Actions成功とレポート取得をもって検査完了とする。
