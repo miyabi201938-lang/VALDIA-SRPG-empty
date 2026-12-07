@@ -33,6 +33,8 @@ jobs:
         run: node workbench/hex-engine/qa/generate-material-profile-preview.js
       - name: Generate broad curve width preview
         run: node workbench/hex-engine/qa/generate-broad-curve-width-preview.js
+      - name: Generate shared-node junction preview
+        run: node workbench/hex-engine/qa/generate-junction-network-preview.js
       - name: Upload QA previews
         uses: actions/upload-artifact@v4
         with:
@@ -42,3 +44,4 @@ jobs:
             workbench/hex-engine/qa/multi-route-continuity.svg
             workbench/hex-engine/qa/material-profile-preview.svg
             workbench/hex-engine/qa/broad-curve-width-preview.svg
+            workbench/hex-engine/qa/junction-network-preview.svg
