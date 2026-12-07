@@ -85,7 +85,11 @@
         const prev=segments[i-1];
         const check=validateConnection(prev.end,segment.start,0.01);
         if(!check.ok)throw new Error("セル境界の中心線が接続していません");
-        joins.push({point:segment.start,index:samples.length-1});
+        const incoming=normalize(sub(prev.samples[prev.samples.length-1],prev.samples[prev.samples.length-2]));
+        const outgoing=normalize(sub(segment.samples[1],segment.samples[0]));
+        const dot=clamp(incoming.x*outgoing.x+incoming.y*outgoing.y,-1,1);
+        const tangentAngleDegrees=Math.acos(dot)*180/Math.PI;
+        joins.push({point:segment.start,index:samples.length-1,incoming,outgoing,tangentAngleDegrees});
         samples.push(...segment.samples.slice(1));
       }else{
         samples.push(...segment.samples);
