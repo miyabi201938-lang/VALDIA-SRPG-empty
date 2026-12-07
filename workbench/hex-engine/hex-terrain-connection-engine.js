@@ -411,6 +411,68 @@
       note:"海・湖の地面水域の上に河口水面を重ねる診断用遷移形状。水域本体とのポリゴンunionは別工程"};
   }
 
+  function buildRiverDeltaTransition(centerline,profile,options){
+    const pts=Array.isArray(centerline)?centerline:centerline&&centerline.samples;
+    if(!Array.isArray(pts)||pts.length<2)throw new Error("三角州遷移には2点以上の中心線が必要です");
+    if(!profile||profile.editorLayer!=="middle"||profile.connectionGroup!=="river")
+      throw new Error("河川専用プロファイルが必要です");
+    const water=Number(profile.waterWidth),left=Number(profile.leftBankWidth),right=Number(profile.rightBankWidth);
+    if(![water,left,right].every(Number.isFinite)||water<=0||left<0||right<0)
+      throw new Error("河川プロファイルの幅が不正です");
+    const opts=options||{},mouthLength=Number(opts.mouthLength===undefined?water*2:opts.mouthLength);
+    const spread=Number(opts.spread===undefined?water*1.8:opts.spread);
+    const count=Number(opts.distributaries===undefined?3:opts.distributaries);
+    const body=opts.waterBody||"sea";
+    if(body!=="sea"&&body!=="lake")throw new Error("接続先は sea または lake を指定してください");
+    if(!Number.isFinite(mouthLength)||mouthLength<=0)throw new Error("三角州の延長は正の数値が必要です");
+    if(!Number.isFinite(spread)||spread<water*.5||spread>water*5)throw new Error("三角州の広がりは水面幅の0.5〜5倍で指定してください");
+    if(!Number.isInteger(count)||count<2||count>4)throw new Error("分流数は2〜4本で指定してください");
+    const end=pts[pts.length-1],tangent=normalize(sub(end,pts[pts.length-2]));
+    const normal=point(-tangent.y,tangent.x),start=add(end,mul(tangent,mouthLength*.22));
+    const channelWidth=water/count*.82;
+    const channels=[],sandbars=[];
+    const makeChannel=(offset,index)=>{
+      const finish=add(add(end,mul(tangent,mouthLength)),mul(normal,offset));
+      const control=add(add(start,mul(tangent,mouthLength*.48)),mul(normal,offset*.28));
+      const path=[];
+      const steps=32;
+      for(let i=0;i<=steps;i++){
+        const t=i/steps,u=1-t;
+        path.push(point(u*u*start.x+2*u*t*control.x+t*t*finish.x,u*u*start.y+2*u*t*control.y+t*t*finish.y));
+      }
+      const a=[],b=[];
+      path.forEach((pt,i)=>{
+        const before=path[Math.max(0,i-1)],after=path[Math.min(path.length-1,i+1)];
+        const n=point(-normalize(sub(after,before)).y,normalize(sub(after,before)).x);
+        const t=i/steps,half=channelWidth*(1-.34*t)/2;
+        a.push(add(pt,mul(n,half)));b.push(add(pt,mul(n,-half)));
+      });
+      return {index,centerline:path,outline:a.concat(b.reverse()),startWidth:channelWidth,endWidth:channelWidth*.66,offset};
+    };
+    for(let i=0;i<count;i++){
+      const offset=(i/(count-1)-.5)*spread;
+      channels.push(makeChannel(offset,i));
+    }
+    for(let i=0;i<count-1;i++){
+      const a=channels[i].centerline[channels[i].centerline.length-1];
+      const b=channels[i+1].centerline[channels[i+1].centerline.length-1];
+      const mid=point((a.x+b.x)/2,(a.y+b.y)/2);
+      const nearA=channels[i].centerline[Math.floor(channels[i].centerline.length*.68)];
+      const nearB=channels[i+1].centerline[Math.floor(channels[i+1].centerline.length*.68)];
+      sandbars.push([nearA,mid,nearB,point((nearA.x+nearB.x)/2,(nearA.y+nearB.y)/2)]);
+    }
+    const shallowZones=channels.map(channel=>{
+      const c=channel.centerline,idx=Math.floor(c.length*.72),pt=c[idx];
+      const before=c[idx-1],after=c[idx+1],n=point(-normalize(sub(after,before)).y,normalize(sub(after,before)).x);
+      const half=channelWidth*.58;
+      return [add(pt,mul(n,half)),add(pt,mul(n,half+Math.min(18,water*.16))),
+        add(pt,mul(n,-(half+Math.min(18,water*.16)))),add(pt,mul(n,-half))];
+    });
+    return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,spread,
+      distributaries:channels,sandbars,shallowZones,drawOrder:["bank","delta-sandbar","water","shallow"],
+      note:"複数分流と砂州の診断用三角州形状。海岸線とのunion・クリッピングは別工程"};
+  }
+
   function buildRiverJunctionNetwork(geometry,junction,branches,profile,options){
     if(!profile||profile.editorLayer!=="middle"||profile.connectionGroup!=="river")
       throw new Error("河川専用プロファイルが必要です");
@@ -591,5 +653,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,buildRiverJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
