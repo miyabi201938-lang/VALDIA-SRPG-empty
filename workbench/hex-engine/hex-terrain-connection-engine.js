@@ -608,7 +608,7 @@
       // The inset prevents curved offset edges from making the sandbar spill
       // into either distributary when neighboring channel tangents diverge.
       const edgeA=a.rightEdge.slice(from,to+1),edgeB=b.leftEdge.slice(from,to+1);
-      const inset=.12;
+      const inset=.35;
       const innerA=edgeA.map((p,k)=>point(p.x+(edgeB[k].x-p.x)*inset,p.y+(edgeB[k].y-p.y)*inset));
       const innerB=edgeB.map((p,k)=>point(p.x+(edgeA[k].x-p.x)*inset,p.y+(edgeA[k].y-p.y)*inset));
       sandbars.push(innerA.concat(innerB.reverse()));
