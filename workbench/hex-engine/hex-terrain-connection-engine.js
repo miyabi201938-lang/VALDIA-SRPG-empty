@@ -159,6 +159,53 @@
     for(let d=startOffset;d<=totalLength-endOffset+1e-9;d+=step)placements.push(sampleAt(Math.min(d,totalLength-endOffset)));
     return {totalLength,spacing:step,placements};
   }
+
+  function createSeededRandom(seed){
+    let state=(Number(seed)>>>0)||0x6d2b79f5;
+    return function(){
+      state=(state+0x6D2B79F5)|0;
+      let t=state;
+      t=Math.imul(t^(t>>>15),t|1);
+      t^=t+Math.imul(t^(t>>>7),t|61);
+      return ((t^(t>>>14))>>>0)/4294967296;
+    };
+  }
+  function buildMaterialPlacements(centerline,width,profile){
+    const pts=Array.isArray(centerline)?centerline:centerline&&centerline.samples;
+    const bandWidth=Number(width);
+    if(!Array.isArray(pts)||pts.length<2)throw new Error("素材配置には2点以上の中心線が必要です");
+    if(!Number.isFinite(bandWidth)||bandWidth<=0)throw new Error("素材幅は正の数値が必要です");
+    if(!profile||!Array.isArray(profile.layers)||profile.layers.length===0)throw new Error("素材レイヤー定義が必要です");
+    const all=[];
+    profile.layers.forEach((layer,index)=>{
+      if(!layer||typeof layer.material!=="string"||!layer.material.trim())throw new Error("素材名が必要です");
+      const spacing=Number(layer.spacing),offset=layer.lateralOffset||[0,0],size=layer.size||[1,1],opacity=layer.opacity||[1,1];
+      const jitter=Number(layer.rotationJitter===undefined?0:layer.rotationJitter);
+      if(!Number.isFinite(spacing)||spacing<=0)throw new Error("素材間隔は正の数値が必要です");
+      if(!Array.isArray(offset)||offset.length!==2||!offset.every(Number.isFinite)||offset[0]>offset[1])throw new Error("横方向オフセット範囲が不正です");
+      if(!Array.isArray(size)||size.length!==2||!size.every(Number.isFinite)||size[0]<=0||size[0]>size[1])throw new Error("素材サイズ範囲が不正です");
+      if(!Array.isArray(opacity)||opacity.length!==2||!opacity.every(Number.isFinite)||opacity[0]<0||opacity[1]>1||opacity[0]>opacity[1])throw new Error("透明度範囲が不正です");
+      if(!Number.isFinite(jitter)||jitter<0||jitter>180)throw new Error("回転ゆらぎは0〜180度で指定してください");
+      const random=createSeededRandom(layer.seed===undefined?index+1:layer.seed);
+      const base=buildTexturePlacements(pts,spacing,{fadeLength:Number(profile.fadeLength)||0});
+      base.placements.forEach((sample,placementIndex)=>{
+        const stampSize=lerp(size[0],size[1],random());
+        const maxOffset=Math.max(0,bandWidth/2-stampSize/2);
+        const lateralOffset=clamp(lerp(offset[0],offset[1],random()),-maxOffset,maxOffset);
+        let segmentIndex=1;
+        while(segmentIndex<pts.length-1&&sample.distance>0&&segmentIndex<pts.length-1)segmentIndex++;
+        const tangent=normalize(sub(pts[segmentIndex],pts[segmentIndex-1]));
+        const normal=point(-tangent.y,tangent.x);
+        const position=add(sample.point,mul(normal,lateralOffset));
+        const opacityValue=lerp(opacity[0],opacity[1],random())*sample.opacity;
+        const rotationJitter=(random()*2-1)*jitter;
+        all.push({material:layer.material,layerIndex:index,placementIndex,point:position,distance:sample.distance,
+          lateralOffset,size:stampSize,angleDegrees:sample.angleDegrees+rotationJitter,opacity:clamp(opacityValue,0,1)});
+      });
+    });
+    return all;
+  }
+
   function findSelfIntersections(points,closed){
     if(!Array.isArray(points)||points.length<4)return [];
     const edges=[];
@@ -186,5 +233,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildRibbon,buildEndpointFade,buildTexturePlacements,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,findSelfIntersections,toSvgPath,validateConnection});
 });
