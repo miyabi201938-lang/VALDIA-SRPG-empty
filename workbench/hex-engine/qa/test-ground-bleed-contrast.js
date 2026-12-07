@@ -8,7 +8,7 @@ const tmp=path.join(os.tmpdir(),"valdia-ground-bleed-contrast.html");fs.writeFil
 const bin=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chrome"].find(p=>fs.existsSync(p));if(!bin)throw new Error("Chromium executable not found");
 const run=spawnSync(bin,["--headless","--no-sandbox","--disable-gpu","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:60000});
 if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||run.stdout).slice(-3000));
-const match=run.stdout.match(/BLEED_QA:([^<\\s]+)/);if(!match)throw new Error("Bleed QA result missing: "+run.stdout.slice(-3000));
+const match=run.stdout.match(/BLEED_QA:([^<]+)/);if(!match)throw new Error("Bleed QA result missing: "+run.stdout.slice(-3000));
 const result=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
 const isBlue=p=>p[2]>200&&p[0]<50&&p[3]===255,isRed=p=>p[0]>200&&p[2]<50&&p[3]===255;
 if(!isBlue(result.currentExpandedClip.left)||!isRed(result.strictHexClip.left)||!isBlue(result.strictHexClip.right))throw new Error("Unexpected bleed/clip result: "+JSON.stringify(result));
