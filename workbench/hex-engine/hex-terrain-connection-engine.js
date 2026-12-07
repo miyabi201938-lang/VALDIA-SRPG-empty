@@ -295,7 +295,7 @@
     const amplitude=Number(variation.amplitude===undefined?0:variation.amplitude);
     const wavelength=Number(variation.wavelength===undefined?80:variation.wavelength);
     const seed=Number(variation.seed===undefined?1:variation.seed)>>>0;
-    if(!Number.isFinite(amplitude)||amplitude<0||amplitude>Math.min(left,right,water)/2)
+    if(!Number.isFinite(amplitude)||amplitude<0||amplitude>Math.min(left>0?left:Infinity,right>0?right:Infinity)/2)
       throw new Error("岸の凹凸幅は0以上、各帯幅の半分以下にしてください");
     if(!Number.isFinite(wavelength)||wavelength<=0)
       throw new Error("岸の凹凸間隔は正の数値が必要です");
