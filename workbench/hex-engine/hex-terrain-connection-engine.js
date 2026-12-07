@@ -377,6 +377,40 @@
   }
 
 
+  function buildRiverMouthTransition(centerline,profile,options){
+    const pts=Array.isArray(centerline)?centerline:centerline&&centerline.samples;
+    if(!Array.isArray(pts)||pts.length<2)throw new Error("河口遷移には2点以上の中心線が必要です");
+    if(!profile||profile.editorLayer!=="middle"||profile.connectionGroup!=="river")
+      throw new Error("河川専用プロファイルが必要です");
+    const water=Number(profile.waterWidth),left=Number(profile.leftBankWidth),right=Number(profile.rightBankWidth);
+    if(![water,left,right].every(Number.isFinite)||water<=0||left<0||right<0)
+      throw new Error("河川プロファイルの幅が不正です");
+    const opts=options||{},body=opts.waterBody||"sea";
+    if(body!=="sea"&&body!=="lake")throw new Error("接続先は sea または lake を指定してください");
+    const mouthLength=Number(opts.mouthLength===undefined?Math.max(90,water*1.4):opts.mouthLength);
+    const expansion=Number(opts.expansion===undefined?1.65:opts.expansion);
+    if(!Number.isFinite(mouthLength)||mouthLength<=0)throw new Error("河口の延長は正の数値が必要です");
+    if(!Number.isFinite(expansion)||expansion<1||expansion>3)throw new Error("河口の拡幅率は1〜3で指定してください");
+    const end=pts[pts.length-1],tangent=normalize(sub(end,pts[pts.length-2]));
+    const normal=point(-tangent.y,tangent.x),mouthEnd=add(end,mul(tangent,mouthLength));
+    const half=water/2,farHalf=half*expansion;
+    const nearLeft=add(end,mul(normal,half)),nearRight=add(end,mul(normal,-half));
+    const farLeft=add(mouthEnd,mul(normal,farHalf)),farRight=add(mouthEnd,mul(normal,-farHalf));
+    const bankFarLeft=add(mouthEnd,mul(normal,(half+left)*expansion));
+    const bankFarRight=add(mouthEnd,mul(normal,-(half+right)*expansion));
+    const leftBankStart=add(end,mul(normal,half+left));
+    const rightBankStart=add(end,mul(normal,-(half+right)));
+    const shallowDepth=Math.min(16,water*.16);
+    const shallowLeft=[nearLeft,farLeft,add(farLeft,mul(normal,-shallowDepth)),add(nearLeft,mul(normal,-shallowDepth))];
+    const shallowRight=[nearRight,add(nearRight,mul(normal,shallowDepth)),add(farRight,mul(normal,shallowDepth)),farRight];
+    return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,expansion,
+      riverEnd:end,mouthEnd,waterPolygon:[nearLeft,farLeft,farRight,nearRight],
+      leftBankPolygon:left>0?[leftBankStart,bankFarLeft,farLeft,nearLeft]:[],
+      rightBankPolygon:right>0?[nearRight,farRight,bankFarRight,rightBankStart]:[],
+      shallowZones:[shallowLeft,shallowRight],drawOrder:["bank","water","shallow"],
+      note:"海・湖の地面水域の上に河口水面を重ねる診断用遷移形状。水域本体とのポリゴンunionは別工程"};
+  }
+
   function buildRiverJunctionNetwork(geometry,junction,branches,profile,options){
     if(!profile||profile.editorLayer!=="middle"||profile.connectionGroup!=="river")
       throw new Error("河川専用プロファイルが必要です");
@@ -557,5 +591,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
