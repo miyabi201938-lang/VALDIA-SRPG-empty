@@ -441,3 +441,11 @@
 - 初回プローブのテキスト出力で改行エスケープの表示不具合を発見し修正。workflowをmainから再取得して修正を確認。
 - 次工程：Chromiumを使った診断SVGのPNG化とCanvas画素検査をworkbench内に追加。診断用地面・道路・河川で境界の欠落／重複を測定し、実素材の品質とは分けて報告する。
 
+## 2026-12-08 ChromiumピクセルQAの追加
+- runner既存のChromiumを使い、外部依存なしでSVGをCanvasへ描画して5×5の現行pointy-top六角形を検査するQAスクリプトをworkbenchへ追加。
+- 検査対象はセル中心と隣接セル共有辺の中点。合成模様は診断用の単色ポリゴンで、実地面・道路・河川PNGではない。
+- `workbench/hex-engine/qa/run-chromium-pixel-qa.js` と `.github/workflows/hex-engine-workbench-test.yml` をmainへ保存。workflowにChromium QA実行と結果レポートArtifact収録を追加。
+- workflowをmainから再取得し、変更内容とSHAを確認済み。
+- 次工程：Actions runの実行結果を確認。成功後、サンプルの測定結果と限界を記録し、実素材を使った複製環境QAの仕様へ進む。
+- 実素材の全画素境界検査、地面登録形式変更、正式エディタ統合、スマホ実機検証は未実施。
+
