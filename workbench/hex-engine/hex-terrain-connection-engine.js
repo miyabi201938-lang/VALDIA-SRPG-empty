@@ -340,7 +340,7 @@
     const center=network.junction.center,bankPolygons=[],waterPolygons=[];
     network.branches.forEach(branch=>{
       const line=[center,...branch.samples];
-      const bands=buildRiverBands(line,profile).bands;
+      const bands=buildRiverBands(line,profile,options&&options.bankVariation?{bankVariation:options.bankVariation}:{}).bands;
       bands.forEach(band=>{
         if(band.kind==="water")waterPolygons.push(band.outline);
         else bankPolygons.push(band.outline);
