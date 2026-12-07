@@ -340,7 +340,10 @@
     const pieces=[];
     for(const triangle of triangles){const clipped=clipPolygonToConvexPolygon(subjectPolygon,triangle);if(clipped.length>=3)pieces.push(clipped);}
     if(!pieces.length)return [];
-    return polygonUnionBoundary(pieces).filter(loop=>loop.length>=3);
+    // Keep the triangulated fragments separate for now. The existing boundary
+    // union helper is intentionally a workbench approximation and can bridge
+    // disconnected components around narrow concave notches.
+    return pieces;
   }
 
   function createRiverProfile(config){
