@@ -7,20 +7,20 @@ const g=E.createGeometry({
   vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]
 });
 const cases=[
-  {name:"直線3セル",cells:[
+  {name:"Straight route (3 hexes)",cells:[
     {col:0,row:0,entryDirection:"left",exitDirection:"right"},
     {col:1,row:0,entryDirection:"left",exitDirection:"right"},
     {col:2,row:0,entryDirection:"left",exitDirection:"right"}]},
-  {name:"折れ曲がり3セル",cells:[
+  {name:"Turning route (3 hexes)",cells:[
     {col:0,row:0,entryDirection:"left",exitDirection:"right"},
     {col:1,row:0,entryDirection:"left",exitDirection:"lowerRight"},
     {col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"}]}
 ];
-const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">',
+const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">',
 '<rect width="100%" height="100%" fill="#f4f0e7"/>',
 '<style>text{font-family:Arial,sans-serif;fill:#29251f}.hex{fill:#e8e0d0;stroke:#8a806e;stroke-width:2}.road{fill:#b38a57;stroke:#634b31;stroke-width:2;stroke-linejoin:round}.center{fill:none;stroke:#8b1e16;stroke-width:2;stroke-dasharray:7 5}.join{fill:#fff;stroke:#b3261e;stroke-width:3}</style>'];
 cases.forEach((item,index)=>{
-  const ox=70,oy=80+index*285,scale=.34;
+  const ox=70,oy=80+index*360,scale=.34;
   const route=E.buildRouteCenterline(g,item.cells,{samples:48});
   const band=E.buildRibbon(route,42);
   const map=p=>({x:ox+p.x*scale,y:oy+p.y*scale});
@@ -34,8 +34,10 @@ cases.forEach((item,index)=>{
   route.joins.forEach(j=>{const p=map(j.point);parts.push('<circle class="join" cx="'+p.x+'" cy="'+p.y+'" r="6"/>');});
   const angles=route.joins.map(j=>j.tangentAngleDegrees.toFixed(1)+"°").join(" / ");
   parts.push('<text x="650" y="'+(oy+40)+'" font-size="25">'+item.name+'</text>');
-  parts.push('<text x="650" y="'+(oy+80)+'" font-size="18">接続角度差: '+(angles||"なし")+'</text>');
-  parts.push('<text x="650" y="'+(oy+115)+'" font-size="18">帯幅: 42px / サンプル: '+route.samples.length+'</text>');
+  parts.push('<text x="650" y="'+(oy+80)+'" font-size="18">Tangent delta: '+(angles||"なし")+'</text>');
+  const crossings=E.findSelfIntersections(band.outline,true);
+  parts.push('<text x="650" y="'+(oy+115)+'" font-size="18">Width: 42px / samples: '+route.samples.length+'</text>');
+  parts.push('<text x="650" y="'+(oy+150)+'" font-size="18">Outline crossings: '+crossings.length+'</text>');
 });
 parts.push("</svg>");
 const out=path.join(__dirname,"multi-route-continuity.svg");
