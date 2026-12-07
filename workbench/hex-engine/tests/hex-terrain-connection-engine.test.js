@@ -435,6 +435,7 @@ assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{waterBody:
 const clippedDelta=E.buildRiverDeltaTransition(riverLine,riverProfile,
  {waterBody:"sea",mouthLength:220,spread:180,distributaries:3,waterbodyPolygon:curvedShore});
 assert.equal(clippedDelta.clippedToWaterbody,true);
+assert.ok(clippedDelta.rootTransition.length>=3,"shared delta root must remain after shoreline clipping");
 assert.ok(clippedDelta.distributaries.every(ch=>ch.outline.length===0||ch.outline.every(p=>
  curvedShore.every((a,i)=>shoreSign*shoreCross(a,curvedShore[(i+1)%curvedShore.length],p)>=-1e-6))));
 assert.throws(()=>E.clipPolygonToConvexPolygon([{x:0,y:0},{x:1,y:0},{x:0,y:1}],
