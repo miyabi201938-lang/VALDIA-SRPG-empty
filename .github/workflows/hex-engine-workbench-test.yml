@@ -92,6 +92,8 @@ jobs:
         run: node workbench/hex-engine/qa/test-ground-v2-fixture.js
       - name: Test direct SVG DOM image and clipPath renderer
         run: node workbench/hex-engine/qa/test-svg-dom-renderer.js
+      - name: Validate connection overlay metadata contract
+        run: node workbench/hex-engine/qa/test-connection-overlay-schema.js
       - name: Upload QA previews
         uses: actions/upload-artifact@v4
         with:
@@ -118,6 +120,7 @@ jobs:
             workbench/hex-engine/qa/raster-dimension-candidates.txt
             workbench/hex-engine/qa/ground-v2-fixture-qa.txt
             workbench/hex-engine/qa/svg-dom-renderer-qa.txt
+            workbench/hex-engine/qa/connection-overlay-schema-qa.txt
             workbench/hex-engine/qa/renderer-availability.txt
             workbench/hex-engine/qa/chromium-pixel-qa.txt
             workbench/hex-engine/qa/ground-master-png-inspection.txt
