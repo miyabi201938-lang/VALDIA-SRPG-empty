@@ -48,6 +48,6 @@ const lines=[
  "- Legacy 560×440 remains accepted in fixture and metadata-tagged legacy-flat-1x.",
  "- No production editor, game runtime, existing master PNG, shared library, or user map was modified."
 ];
-const report=lines.join("\n")+"\\n";
+const report=lines.join("\n")+"\n";
 fs.writeFileSync(path.join(__dirname,"ground-v2-fixture-qa.txt"),report);
 process.stdout.write(report);
