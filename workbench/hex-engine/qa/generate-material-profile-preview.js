@@ -16,7 +16,7 @@ const cases=[
   {col:1,row:0,entryDirection:"left",exitDirection:"lowerRight"},
   {col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"}]}
 ];
-const profile={fadeLength:150,layers:[
+const profile={editorLayer:"middle",connectionGroup:"road",fadeLength:150,layers:[
  {material:"soil",spacing:26,lateralOffset:[-5,5],size:[6,10],rotationJitter:12,opacity:[.62,.9],seed:101,color:"#8b5e34"},
  {material:"grass",spacing:38,lateralOffset:[-17,17],size:[3,5],rotationJitter:35,opacity:[.48,.78],seed:202,color:"#547747"},
  {material:"sand",spacing:52,lateralOffset:[-12,12],size:[3,4],rotationJitter:20,opacity:[.42,.68],seed:303,color:"#d5b979"}
