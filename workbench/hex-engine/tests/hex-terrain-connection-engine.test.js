@@ -339,6 +339,14 @@ for(const directions of [[0,2,4],[0,1,3,4],[0,1,2,3,4,5]]){
  assert.deepEqual(E.findSelfIntersections(riverNetwork.waterLoops[0],true),[],
   "river water union must not self-intersect");
  assert.deepEqual(riverNetwork.drawOrder,["bank","water"]);
+ const variedNetwork=E.buildRiverJunctionNetwork(g,{col:2,row:2},branches,riverProfile,
+  {samples:48,bankVariation:{amplitude:6,wavelength:90,seed:42}});
+ assert.equal(variedNetwork.bankConnected,true,"natural bank variation must preserve connected bank network");
+ assert.equal(variedNetwork.waterConnected,true,"natural bank variation must preserve connected water network");
+ assert.deepEqual(variedNetwork.waterLoops,riverNetwork.waterLoops,"bank variation must not alter junction water geometry");
+ assert.deepEqual(E.findSelfIntersections(variedNetwork.bankLoops[0],true),[],
+  "varied bank union must not self-intersect");
+
 }
 assert.throws(()=>E.buildRiverJunctionNetwork(g,{col:2,row:2},networkBranches,
  {editorLayer:"middle",connectionGroup:"road",totalWidth:220}),/河川専用/);
