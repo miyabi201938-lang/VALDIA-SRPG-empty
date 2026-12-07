@@ -211,7 +211,7 @@ for(const directions of [["upperRight","lowerRight","left"],["upperRight","right
  assert.equal(junction.width,140);
  assert.equal(junction.nodeDiameter,140);
  assert.ok(junction.arms.every(arm=>arm.samples.length===41));
- assert.ok(junction.arms.every(arm=>Math.hypot(arm.start.x-junction.center.x,arm.start.y-junction.center.y)===junction.nodeRadius));
+ assert.ok(junction.arms.every(arm=>Math.abs(Math.hypot(arm.start.x-junction.center.x,arm.start.y-junction.center.y)-junction.nodeRadius)<1e-8));
  assert.ok(junction.arms.every(arm=>Math.hypot(arm.end.x-g.port(2,2,arm.directionIndex).x,arm.end.y-g.port(2,2,arm.directionIndex).y)<1e-9));
 }
 assert.throws(()=>E.buildJunction(g,0,0,["left","left","right"],140),/重複/);
