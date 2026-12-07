@@ -264,6 +264,52 @@
     return loops;
   }
 
+
+  function createRiverProfile(config){
+    const c=config||{},waterWidth=Number(c.waterWidth),leftBankWidth=Number(c.leftBankWidth),rightBankWidth=Number(c.rightBankWidth);
+    if(![waterWidth,leftBankWidth,rightBankWidth].every(Number.isFinite)||waterWidth<=0||leftBankWidth<0||rightBankWidth<0)
+      throw new Error("河川の水面幅・岸幅が不正です");
+    if(leftBankWidth+rightBankWidth<=0)throw new Error("河川には少なくとも片側の岸幅が必要です");
+    return Object.freeze({
+      editorLayer:"middle",connectionGroup:"river",
+      waterWidth,leftBankWidth,rightBankWidth,
+      totalWidth:waterWidth+leftBankWidth+rightBankWidth,
+      materials:Object.freeze({leftBank:c.leftBankMaterial||"left-bank",water:c.waterMaterial||"water",rightBank:c.rightBankMaterial||"right-bank"})
+    });
+  }
+  function buildRiverBands(centerline,profile){
+    const pts=Array.isArray(centerline)?centerline:centerline&&centerline.samples;
+    if(!Array.isArray(pts)||pts.length<2)throw new Error("河川帯には2点以上の中心線が必要です");
+    if(!profile||profile.editorLayer!=="middle"||profile.connectionGroup!=="river")
+      throw new Error("河川専用プロファイルが必要です");
+    const water=Number(profile.waterWidth),left=Number(profile.leftBankWidth),right=Number(profile.rightBankWidth);
+    if(![water,left,right].every(Number.isFinite)||water<=0||left<0||right<0)
+      throw new Error("河川プロファイルの幅が不正です");
+    const normals=pts.map((p,i)=>{
+      const tangent=normalize(sub(pts[Math.min(pts.length-1,i+1)],pts[Math.max(0,i-1)]));
+      return point(-tangent.y,tangent.x);
+    });
+    const offsetLine=offset=>pts.map((p,i)=>add(p,mul(normals[i],offset)));
+    const bands=[];
+    if(left>0){
+      const outer=offsetLine(water/2+left);
+      const inner=offsetLine(water/2);
+      const polygon=outer.concat(inner.slice().reverse());
+      bands.push({material:profile.materials.leftBank,kind:"bank",side:"left",width:left,outline:polygon});
+    }
+    const waterCenter=pts.map((p,i)=>add(p,mul(normals[i],(right-left)/2)));
+    const waterRibbon=buildRibbon({samples:waterCenter},water);
+    bands.push({material:profile.materials.water,kind:"water",width:water,outline:waterRibbon.outline});
+    if(right>0){
+      const inner=offsetLine(-water/2);
+      const outer=offsetLine(-(water/2+right));
+      const polygon=inner.concat(outer.slice().reverse());
+      bands.push({material:profile.materials.rightBank,kind:"bank",side:"right",width:right,outline:polygon});
+    }
+    return {editorLayer:"middle",connectionGroup:"river",waterWidth:water,leftBankWidth:left,rightBankWidth:right,
+      totalWidth:water+left+right,bands};
+  }
+
   function buildRibbon(centerline,width){
     const half=Number(width)/2;
     if(!Number.isFinite(half)||half<=0)throw new Error("素材幅は正の数値が必要です");
@@ -415,5 +461,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
