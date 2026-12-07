@@ -277,7 +277,7 @@
       materials:Object.freeze({leftBank:c.leftBankMaterial||"left-bank",water:c.waterMaterial||"water",rightBank:c.rightBankMaterial||"right-bank"})
     });
   }
-  function buildRiverBands(centerline,profile){
+  function buildRiverBands(centerline,profile,options){
     const pts=Array.isArray(centerline)?centerline:centerline&&centerline.samples;
     if(!Array.isArray(pts)||pts.length<2)throw new Error("河川帯には2点以上の中心線が必要です");
     if(!profile||profile.editorLayer!=="middle"||profile.connectionGroup!=="river")
@@ -290,19 +290,40 @@
       return point(-tangent.y,tangent.x);
     });
     const offsetLine=offset=>pts.map((p,i)=>add(p,mul(normals[i],offset)));
+    const opts=options||{};
+    const variation=opts.bankVariation||{};
+    const amplitude=Number(variation.amplitude===undefined?0:variation.amplitude);
+    const wavelength=Number(variation.wavelength===undefined?80:variation.wavelength);
+    const seed=Number(variation.seed===undefined?1:variation.seed)>>>0;
+    if(!Number.isFinite(amplitude)||amplitude<0||amplitude>Math.min(left,right,water)/2)
+      throw new Error("岸の凹凸幅は0以上、各帯幅の半分以下にしてください");
+    if(!Number.isFinite(wavelength)||wavelength<=0)
+      throw new Error("岸の凹凸間隔は正の数値が必要です");
+    const distances=[0];
+    for(let i=1;i<pts.length;i++)distances.push(distances[i-1]+length(sub(pts[i],pts[i-1])));
+    const hash=(n,salt)=>{let x=(n+seed+salt)>>>0;x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);return ((x^(x>>>16))>>>0)/4294967295*2-1;};
+    const smoothNoise=(distance,salt)=>{
+      const t=distance/wavelength,index=Math.floor(t),f=t-index;
+      const eased=f*f*(3-2*f);
+      return lerp(hash(index,salt),hash(index+1,salt),eased);
+    };
+    const variedOuter=(base,side,salt)=>base.map((p,i)=>{
+      const amount=amplitude*smoothNoise(distances[i],salt);
+      return add(p,mul(normals[i],side*amount));
+    });
     const shift=(right-left)/2;
     const waterLeft=offsetLine(shift+water/2);
     const waterRight=offsetLine(shift-water/2);
     const bands=[];
     if(left>0){
-      const outer=offsetLine(shift+water/2+left);
+      const outer=variedOuter(offsetLine(shift+water/2+left),1,0x51ed270b);
       bands.push({material:profile.materials.leftBank,kind:"bank",side:"left",width:left,
         outline:outer.concat(waterLeft.slice().reverse())});
     }
     bands.push({material:profile.materials.water,kind:"water",width:water,
       outline:waterLeft.concat(waterRight.slice().reverse())});
     if(right>0){
-      const outer=offsetLine(shift-water/2-right);
+      const outer=variedOuter(offsetLine(shift-water/2-right),-1,0x2c9277b5);
       bands.push({material:profile.materials.rightBank,kind:"bank",side:"right",width:right,
         outline:waterRight.concat(outer.slice().reverse())});
     }
