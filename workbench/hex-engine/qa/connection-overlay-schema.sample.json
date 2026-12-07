@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "valdia-connection-overlay-v1",
+  "assetType": "road",
+  "logicalCanvas": {
+    "width": 513.4,
+    "height": 592.777
+  },
+  "rasterScale": 2,
+  "alphaPolicy": "transparent-outside-stroke",
+  "origin": "top-left",
+  "center": {
+    "x": 256.7,
+    "y": 296.3885
+  },
+  "ports": [
+    {
+      "direction": "NE",
+      "x": 385.05,
+      "y": 74.097,
+      "tangentDegrees": -30,
+      "bodyWidth": 34
+    },
+    {
+      "direction": "E",
+      "x": 513.4,
+      "y": 296.3885,
+      "tangentDegrees": 0,
+      "bodyWidth": 34
+    },
+    {
+      "direction": "SE",
+      "x": 385.05,
+      "y": 518.68,
+      "tangentDegrees": 30,
+      "bodyWidth": 34
+    },
+    {
+      "direction": "SW",
+      "x": 128.35,
+      "y": 518.68,
+      "tangentDegrees": 150,
+      "bodyWidth": 34
+    },
+    {
+      "direction": "W",
+      "x": 0,
+      "y": 296.3885,
+      "tangentDegrees": 180,
+      "bodyWidth": 34
+    },
+    {
+      "direction": "NW",
+      "x": 128.35,
+      "y": 74.097,
+      "tangentDegrees": -150,
+      "bodyWidth": 34
+    }
+  ],
+  "centerline": [
+    {
+      "x": 128.35,
+      "y": 74.097
+    },
+    {
+      "x": 256.7,
+      "y": 296.3885
+    },
+    {
+      "x": 385.05,
+      "y": 518.68
+    }
+  ],
+  "material": {
+    "surfaceWidth": 34,
+    "fringeWidth": 12,
+    "edgeFade": 0.18
+  }
+}
