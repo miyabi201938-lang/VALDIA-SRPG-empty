@@ -19,10 +19,14 @@ panels.forEach(panel=>{
  const map=p=>({x:baseX+240+(p.x-origin.x)*scale,y:baseY+(p.y-origin.y)*scale});
  const poly=pts=>pts.map(p=>{const q=map(p);return q.x.toFixed(2)+","+q.y.toFixed(2)}).join(" ");
  const mouth=E.buildRiverMouthTransition(line,profile,{waterBody:panel.body,mouthLength:170,expansion:1.8});
- const delta=E.buildRiverDeltaTransition(line,profile,{waterBody:panel.body,mouthLength:360,spread:340,distributaries:3});
+ const end=line.samples.at(-1),before=line.samples.at(-2);
+ const tangent={x:(end.x-before.x)/Math.hypot(end.x-before.x,end.y-before.y),y:(end.y-before.y)/Math.hypot(end.x-before.x,end.y-before.y)};
+ const shoreCenter={x:end.x+tangent.x*250,y:end.y+tangent.y*250};
+ const shoreline=Array.from({length:96},(_,i)=>({x:shoreCenter.x+470*Math.cos(i*Math.PI*2/96),y:shoreCenter.y+340*Math.sin(i*Math.PI*2/96)}));
+ const delta=E.buildRiverDeltaTransition(line,profile,{waterBody:panel.body,mouthLength:360,spread:340,distributaries:3,waterbodyPolygon:shoreline});
  const shore=map(mouth.riverEnd),far=map(mouth.mouthEnd);
  parts.push('<text x="'+(baseX+24)+'" y="42" font-size="25" font-weight="bold">'+panel.name+'</text>');
- parts.push('<path class="body" d="M '+(shore.x-2)+' 80 L '+(baseX+700)+' 80 L '+(baseX+700)+' 600 L '+(shore.x-2)+' 600 Z"/>');
+ parts.push('<polygon class="body" points="'+poly(shoreline)+'"/>');
  bands.forEach(b=>parts.push('<polygon class="'+(b.kind==="water"?"river":"bank")+'" points="'+poly(b.outline)+'"/>'));
  if(mouth.leftBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(mouth.leftBankPolygon)+'"/>');
  if(mouth.rightBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(mouth.rightBankPolygon)+'"/>');
@@ -31,7 +35,7 @@ panels.forEach(panel=>{
  delta.distributaries.forEach(ch=>parts.push('<polygon class="river" points="'+poly(ch.outline)+'"/>'));
  delta.shallowZones.forEach(z=>parts.push('<polygon class="shallow" points="'+poly(z)+'"/>'));
  mouth.shallowZones.forEach(z=>parts.push('<polygon class="shallow" points="'+poly(z)+'"/>'));
- parts.push('<text x="'+(baseX+24)+'" y="642" font-size="16">Diagnostic delta: 3 distributaries · sandbars · shallows</text>');
+ parts.push('<text x="'+(baseX+24)+'" y="642" font-size="16">Curved convex shoreline · clipped distributaries · sandbars · shallows</text>');
 });
 parts.push("</svg>");
 const out=path.join(__dirname,"river-mouth-transition-preview.svg");
