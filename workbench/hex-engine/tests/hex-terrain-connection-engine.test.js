@@ -481,6 +481,38 @@ assert.ok(narrowPieces.every(poly=>poly.length>=3&&E.findSelfIntersections(poly,
 const narrowInside=p=>p.x>=-1e-7&&p.x<=12+1e-7&&p.y>=-1e-7&&p.y<=10+1e-7&&
  !(p.x>2.5+1e-7&&p.x<12-1e-7&&p.y>4.6+1e-7&&p.y<5.4-1e-7);
 assert.ok(narrowPieces.flat().every(narrowInside),"narrow inlet fragments must stay inside the waterbody");
+
+// Regression: two sharp shoreline notches must split one crossing strip into
+// three independent water fragments without dropping the middle channel.
+const multiNotchBay=[{x:0,y:0},{x:12,y:0},{x:12,y:10},{x:9,y:10},
+ {x:9,y:4},{x:7,y:4},{x:7,y:10},{x:5,y:10},{x:5,y:4},
+ {x:3,y:4},{x:3,y:10},{x:0,y:10}];
+const multiNotchStrip=[{x:-1,y:6},{x:13,y:6},{x:13,y:8},{x:-1,y:8}];
+const multiNotchPieces=E.clipPolygonToPolygon(multiNotchStrip,multiNotchBay);
+assert.ok(multiNotchPieces.length>=3,"two sharp shoreline notches must preserve three separate water fragments");
+assert.ok(multiNotchPieces.every(poly=>poly.length>=3&&E.findSelfIntersections(poly,true).length===0),
+ "multi-notch fragments must remain simple polygons");
+const multiNotchInside=p=>p.x>=-1e-7&&p.x<=12+1e-7&&p.y>=-1e-7&&p.y<=10+1e-7&&
+ !(p.x>3+1e-7&&p.x<5-1e-7&&p.y>4+1e-7)&&
+ !(p.x>7+1e-7&&p.x<9-1e-7&&p.y>4+1e-7);
+assert.ok(multiNotchPieces.flat().every(multiNotchInside),"multi-notch fragments must remain inside the waterbody");
+assert.ok(Math.abs(multiNotchPieces.reduce((sum,poly)=>sum+polygonArea(poly),0)-16)<1e-6,
+ "multi-notch clipping must preserve all three fragment areas");
+const reversedNotchPieces=E.clipPolygonToPolygon(multiNotchStrip,[...multiNotchBay].reverse());
+assert.ok(reversedNotchPieces.length>=3,"reversed multi-notch shoreline must retain all three fragments");
+assert.ok(Math.abs(reversedNotchPieces.reduce((sum,poly)=>sum+polygonArea(poly),0)-16)<1e-6,
+ "reversed multi-notch shoreline must preserve intersection area");
+
+// A pointed headland creates a steep, acute shoreline corner. The crossing
+// strip must be clipped into two clean components on either side of the tip.
+const pointedBay=[{x:0,y:0},{x:12,y:0},{x:12,y:10},{x:8,y:10},
+ {x:6,y:2},{x:4,y:10},{x:0,y:10}];
+const pointedStrip=[{x:0,y:4},{x:12,y:4},{x:12,y:6},{x:0,y:6}];
+const pointedPieces=E.clipPolygonToPolygon(pointedStrip,pointedBay);
+assert.ok(pointedPieces.length>=2,"acute headland must separate the crossing water strip");
+assert.ok(pointedPieces.every(poly=>poly.length>=3&&E.findSelfIntersections(poly,true).length===0),
+ "acute shoreline fragments must remain simple polygons");
+
 assert.ok(Math.abs(narrowPieces.reduce((sum,poly)=>sum+polygonArea(poly),0 )-9.6)<1e-6,
  "narrow inlet clipping must preserve the expected 9.6 area");
 
