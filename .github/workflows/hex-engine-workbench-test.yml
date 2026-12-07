@@ -49,6 +49,8 @@ jobs:
         run: node workbench/hex-engine/qa/generate-river-mouth-transition-preview.js
       - name: Generate concave inlet preview
         run: node workbench/hex-engine/qa/generate-concave-inlet-preview.js
+      - name: Generate multi-inlet and acute shoreline preview
+        run: node workbench/hex-engine/qa/generate-multi-inlet-preview.js
       - name: Upload QA previews
         uses: actions/upload-artifact@v4
         with:
@@ -66,3 +68,4 @@ jobs:
             workbench/hex-engine/qa/river-detail-preview.svg
             workbench/hex-engine/qa/river-mouth-transition-preview.svg
             workbench/hex-engine/qa/concave-inlet-preview.svg
+            workbench/hex-engine/qa/multi-inlet-preview.svg
