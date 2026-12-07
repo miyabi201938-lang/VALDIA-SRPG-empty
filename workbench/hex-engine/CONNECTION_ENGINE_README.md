@@ -258,6 +258,6 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - 設定値は `amplitude`（凹凸最大量）、`wavelength`（凹凸の長さ）、`seed`（再現用）。同じseedなら同じ形を再生成できる。
 - 分岐版 `buildRiverJunctionNetwork` にも同じ設定を渡せるようにし、岸の連結・水面の連結・水面形状不変・岸輪郭の自己交差0件を追加検証。
 - 暫定プレビューは amplitude 8px／wavelength 90px。直線とカーブで、滑らかな岸との比較を目視確認。水面は一定幅のまま、外側の岸線だけに小さな自然な揺らぎが付く。
-- GitHub Actions run #112（ID 47833192114）で全テスト・全QA生成成功。artifact ID 16064418698。
+- GitHub Actions run #115（ID 47833537091）で分岐岸線テストを含む全テスト・全QA生成成功。artifact ID 16064418698。
 - 制限：凹凸は滑らかな数値輪郭のみ。砂州・浅瀬・石・植生・濡れた縁の素材表現は未実装。大きな凹凸や狭い川幅では追加検証が必要。8px／90pxは見た目比較用の仮値で確定ではない。
 - マスターPNG・正式エディタ・ゲーム本体は変更していない。
