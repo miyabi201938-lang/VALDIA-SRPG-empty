@@ -539,7 +539,9 @@
       channels.push(makeChannel(offset,i));
     }
     for(let i=0;i<count-1;i++){
-      const a=channels[i],b=channels[i+1],from=Math.floor(a.centerline.length*.48),to=Math.floor(a.centerline.length*.94);
+      const a=channels[i],b=channels[i+1],from=Math.floor(a.centerline.length*.62),to=Math.floor(a.centerline.length*.94);
+      // Keep sandbars away from the shared root so the distributaries read as
+      // one continuous river mouth before separating into individual channels.
       sandbars.push(a.rightEdge.slice(from,to+1).concat(b.leftEdge.slice(from,to+1).reverse()));
     }
     // A single smooth water fan joins the main river to all distributary roots.
