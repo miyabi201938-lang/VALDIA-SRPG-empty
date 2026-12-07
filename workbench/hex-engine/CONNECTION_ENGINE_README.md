@@ -163,3 +163,5 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 ### 素材配置APIの現在の範囲
 - 道路の土・草・砂は、`editorLayer: "middle"`, `connectionGroup: "road"` の下で散布する。
 - 河川は同じ中間レイヤーだが、独立した `connectionGroup: "river"` と河川専用の水面・岸プロファイルを持つ。道路用の土草砂プロファイルを流用しない。
+
+- 3層ルール追加後のGitHub Actions run #49（ID 47811000335）成功。中間レイヤー限定、同一接続グループのみ接続、道路／河川・地面／オブジェクトの混線拒否テストを含む全テストとプレビュー生成が成功。
