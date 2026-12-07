@@ -7,8 +7,12 @@ const g=E.createGeometry({
  vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]
 });
 const dirs=["upperRight","lowerRight","left"];
-const branches=dirs.map(direction=>{
+const branches=dirs.map((direction,index)=>{
  const d=E.DIRECTIONS.indexOf(direction),first=g.neighbor(2,2,d),second=g.neighbor(first.col,first.row,d);
+ if(index===0){
+  const third=g.neighbor(second.col,second.row,1);
+  return {direction,cells:[{...first,exitDirection:direction},{...second,exitDirection:"right"},{...third,exitDirection:"right"}]};
+ }
  return {direction,cells:[{...first,exitDirection:direction},{...second,exitDirection:direction}]};
 });
 const widths=[140,220],W=1500,H=1050,parts=[
@@ -33,7 +37,7 @@ widths.forEach((width,wi)=>{
  });
  const center=net.junction.center;
  parts.push('<circle class="node" cx="'+cx+'" cy="'+cy+'" r="'+(net.junction.nodeRadius*scale)+'"/>');
- parts.push('<text x="'+x0+'" y="850" font-size="15">3 branches × 2 outer hexes · '+net.branches.map(b=>b.joins.map(j=>j.error.toFixed(4)).join(",")).join(" / ")+' join error</text>');
+ parts.push('<text x="'+x0+'" y="850" font-size="15">1 curved branch + 2 straight branches · '+net.branches.map(b=>b.joins.map(j=>j.error.toFixed(4)).join(",")).join(" / ")+' join error</text>');
  parts.push('<text x="'+x0+'" y="878" font-size="13">Diagnostic overlay only; polygon union / terrain texture not yet applied</text>');
 });
 parts.push("</svg>");
