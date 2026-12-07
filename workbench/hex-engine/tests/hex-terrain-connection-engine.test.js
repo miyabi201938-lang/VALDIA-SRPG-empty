@@ -175,7 +175,7 @@ assert.ok(particlesA.every(p=>Math.abs(p.lateralOffset)+p.size/2<=21+1e-9),"rota
 assert.throws(()=>E.buildMaterialPlacements(turningRoute,42,{editorLayer:"middle",connectionGroup:"road",layers:[{material:"soil",spacing:10,density:0}]}),/素材密度/);
 
 
-for(const width of [42,56,70]){
+for(const width of [84,140,220]){
  const wider=E.buildRibbon(turningRoute,width);
  assert.equal(wider.width,width,"ribbon should preserve each requested comparison width");
  for(let j=0;j<wider.left.length;j++){
