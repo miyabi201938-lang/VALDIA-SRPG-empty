@@ -730,10 +730,11 @@ for(const [label,bank] of [["left",multiNotchMouth.leftBankPolygon],["right",mul
 
 // Acute shoreline regression: a river approaching the vertical wall of a
 // concave inlet must retain exact bank-to-bridge seams at the first crossing.
-const acuteMouth=E.buildRiverMouthTransition([{x:0,y:5},{x:2,y:5}],
+const acuteMouth=E.buildRiverMouthTransition([{x:12,y:2},{x:11,y:2}],
   {editorLayer:"middle",connectionGroup:"river",waterWidth:2,leftBankWidth:1,rightBankWidth:1,totalWidth:4},
   {waterBody:"sea",mouthLength:8,expansion:1.8,waterbodyPolygon:concaveBay});
 assert.equal(acuteMouth.shorelineReached,true,"acute inlet mouth must reach the shoreline");
+assert.ok(acuteMouth.bankLength>0.5,"acute inlet test must begin on land and cross a measurable shoreline distance");
 assert.equal(acuteMouth.waterBridge.length,4,"acute inlet must retain the landward water bridge");
 assertSharedEdge(acuteMouth.leftBankPolygon,acuteMouth.waterBridge[0],acuteMouth.waterBridge[1],
   "acute left bank / river-water seam");
