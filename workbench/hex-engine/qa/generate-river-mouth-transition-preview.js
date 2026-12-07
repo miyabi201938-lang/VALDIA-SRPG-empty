@@ -19,6 +19,7 @@ panels.forEach(panel=>{
  const map=p=>({x:baseX+240+(p.x-origin.x)*scale,y:baseY+(p.y-origin.y)*scale});
  const poly=pts=>pts.map(p=>{const q=map(p);return q.x.toFixed(2)+","+q.y.toFixed(2)}).join(" ");
  const mouth=E.buildRiverMouthTransition(line,profile,{waterBody:panel.body,mouthLength:170,expansion:1.8});
+ const delta=E.buildRiverDeltaTransition(line,profile,{waterBody:panel.body,mouthLength:230,spread:190,distributaries:3});
  const shore=map(mouth.riverEnd),far=map(mouth.mouthEnd);
  parts.push('<text x="'+(baseX+24)+'" y="42" font-size="25" font-weight="bold">'+panel.name+'</text>');
  parts.push('<path class="body" d="M '+(shore.x-2)+' 80 L '+(baseX+700)+' 80 L '+(baseX+700)+' 600 L '+(shore.x-2)+' 600 Z"/>');
@@ -27,7 +28,7 @@ panels.forEach(panel=>{
  if(mouth.rightBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(mouth.rightBankPolygon)+'"/>');
  parts.push('<polygon class="river" points="'+poly(mouth.waterPolygon)+'"/>');
  mouth.shallowZones.forEach(z=>parts.push('<polygon class="shallow" points="'+poly(z)+'"/>'));
- parts.push('<text x="'+(baseX+24)+'" y="642" font-size="16">Diagnostic geometry only · ground waterbody remains separate</text>');
+ parts.push('<text x="'+(baseX+24)+'" y="642" font-size="16">Diagnostic delta: 3 distributaries · sandbars · shallows</text>');
 });
 parts.push("</svg>");
 const out=path.join(__dirname,"river-mouth-transition-preview.svg");
