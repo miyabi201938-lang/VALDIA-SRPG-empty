@@ -237,6 +237,9 @@ for(const width of [140,220]){
  assert.ok(network.branches.every(branch=>branch.ribbon.width===width));
  assert.ok(network.branches.every(branch=>branch.joins.every(join=>join.error<1e-8)));
  assert.ok(network.branches.every(branch=>branch.samples.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))));
+ assert.equal(network.unionLoops.length,1,"branch ribbons and hub must form one connected union outline");
+ assert.equal(network.unionConnected,true);
+ assert.deepEqual(E.findSelfIntersections(network.unionLoops[0],true),[],"union outline must not self-intersect");
 }
 
 const curvedBranches=networkBranches.map((branch,index)=>{
