@@ -535,9 +535,10 @@
     const shallowLeft=[nearLeft,farLeft,add(farLeft,mul(normal,-shallowDepth)),add(nearLeft,mul(normal,-shallowDepth))];
     const shallowRight=[nearRight,add(nearRight,mul(normal,shallowDepth)),add(farRight,mul(normal,shallowDepth)),farRight];
     let waterPolygon=[nearLeft,farLeft,farRight,nearRight];
-    let waterBridge=[],waterPolygons=[waterPolygon],shallowZones=[shallowLeft,shallowRight];
+    let waterBridge=[],waterBodyPolygons=[],waterPolygons=[waterPolygon],shallowZones=[shallowLeft,shallowRight];
     if(opts.waterbodyPolygon!==undefined){
       const clipped=clipToWaterbody(waterPolygon,opts.waterbodyPolygon).polygons;
+      waterBodyPolygons=clipped;
       if(shorelineReached){
         const shoreLeft=add(bankEnd,mul(normal,half)),shoreRight=add(bankEnd,mul(normal,-half));
         waterBridge=[nearLeft,shoreLeft,shoreRight,nearRight];
@@ -547,7 +548,7 @@
       shallowZones=shallowZones.flatMap(poly=>clipToWaterbody(poly,opts.waterbodyPolygon).polygons);
     }
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,expansion,
-      riverEnd:end,mouthEnd,waterPolygon,waterPolygons,waterBridge,
+      riverEnd:end,mouthEnd,waterPolygon,waterPolygons,waterBodyPolygons,waterBridge,
       leftBankPolygon:left>0&&length(sub(bankEnd,end))>1e-6?[leftBankStart,bankFarLeft,add(bankEnd,mul(normal,half)),nearLeft]:[],
       rightBankPolygon:right>0&&length(sub(bankEnd,end))>1e-6?[nearRight,add(bankEnd,mul(normal,-half)),bankFarRight,rightBankStart]:[],
       bankEnd,bankLength:length(sub(bankEnd,end)),shorelineReached,
