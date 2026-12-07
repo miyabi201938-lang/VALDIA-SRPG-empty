@@ -43,6 +43,8 @@ jobs:
         run: node workbench/hex-engine/qa/generate-river-junction-preview.js
       - name: Generate natural river bank contour preview
         run: node workbench/hex-engine/qa/generate-river-bank-contour-preview.js
+      - name: Generate river detail placement preview
+        run: node workbench/hex-engine/qa/generate-river-detail-preview.js
       - name: Upload QA previews
         uses: actions/upload-artifact@v4
         with:
@@ -57,3 +59,4 @@ jobs:
             workbench/hex-engine/qa/river-profile-preview.svg
             workbench/hex-engine/qa/river-junction-preview.svg
             workbench/hex-engine/qa/river-bank-contour-preview.svg
+            workbench/hex-engine/qa/river-detail-preview.svg
