@@ -22,19 +22,25 @@ panels.forEach(panel=>{
  const end=line.samples.at(-1),before=line.samples.at(-2);
  const tangent={x:(end.x-before.x)/Math.hypot(end.x-before.x,end.y-before.y),y:(end.y-before.y)/Math.hypot(end.x-before.x,end.y-before.y)};
  const shoreCenter={x:end.x+tangent.x*250,y:end.y+tangent.y*250};
- const shoreline=Array.from({length:96},(_,i)=>({x:shoreCenter.x+470*Math.cos(i*Math.PI*2/96),y:shoreCenter.y+340*Math.sin(i*Math.PI*2/96)}));
+ const shoreline=[];
+ for(let i=0;i<=48;i++){
+  const theta=-Math.PI/2+Math.PI*i/48;
+  shoreline.push({x:shoreCenter.x-180*Math.cos(theta),y:shoreCenter.y+340*Math.sin(theta)});
+ }
+ shoreline.push({x:shoreCenter.x+900,y:shoreCenter.y+340},{x:shoreCenter.x+900,y:shoreCenter.y-340});
  const delta=E.buildRiverDeltaTransition(line,profile,{waterBody:panel.body,mouthLength:360,spread:340,distributaries:3,waterbodyPolygon:shoreline});
+ const clippedMouth=E.buildRiverMouthTransition(line,profile,{waterBody:panel.body,mouthLength:170,expansion:1.8,waterbodyPolygon:shoreline});
  const shore=map(mouth.riverEnd),far=map(mouth.mouthEnd);
  parts.push('<text x="'+(baseX+24)+'" y="42" font-size="25" font-weight="bold">'+panel.name+'</text>');
  parts.push('<polygon class="body" points="'+poly(shoreline)+'"/>');
  bands.forEach(b=>parts.push('<polygon class="'+(b.kind==="water"?"river":"bank")+'" points="'+poly(b.outline)+'"/>'));
  if(mouth.leftBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(mouth.leftBankPolygon)+'"/>');
  if(mouth.rightBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(mouth.rightBankPolygon)+'"/>');
- parts.push('<polygon class="river" points="'+poly(mouth.waterPolygon)+'"/>');
+ parts.push('<polygon class="river" points="'+poly(clippedMouth.waterPolygon)+'"/>');
  delta.sandbars.forEach(z=>parts.push('<polygon class="bank" points="'+poly(z)+'"/>'));
  delta.distributaries.forEach(ch=>parts.push('<polygon class="river" points="'+poly(ch.outline)+'"/>'));
  delta.shallowZones.forEach(z=>parts.push('<polygon class="shallow" points="'+poly(z)+'"/>'));
- mouth.shallowZones.forEach(z=>parts.push('<polygon class="shallow" points="'+poly(z)+'"/>'));
+ clippedMouth.shallowZones.forEach(z=>parts.push('<polygon class="shallow" points="'+poly(z)+'"/>'));
  parts.push('<text x="'+(baseX+24)+'" y="642" font-size="16">Curved convex shoreline · clipped distributaries · sandbars · shallows</text>');
 });
 parts.push("</svg>");
