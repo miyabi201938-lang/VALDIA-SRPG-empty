@@ -4,7 +4,7 @@
 
 調査日：2026-12-07  
 対象：GitHub main のゲーム本体・ヘックスマップエディタ・既存地形仕様  
-作業ブランチ：`hex-geometry-game-audit-engine`  
+保存先：`main/workbench/hex-engine/`（未採用の作業領域）  
 状態：読み取り監査＋独立エンジン試作。ゲーム本体への幾何変更は未実施。
 
 ## 1. 最重要結論
@@ -88,10 +88,19 @@ main の `game.js` は従来の横長ヘックス座標を維持している。�
 
 ## 6. 初回作業の範囲
 
-今回のブランチでは、ゲーム本体は変更しない。以下を独立追加する。
+今回の作業では、ゲーム本体は変更しない。試作コードは `main/workbench/hex-engine/` に保全し、正式機能から独立させる。
 
-- `docs/HEX_GEOMETRY_GAME_WIDE_AUDIT_2026-12-07.md`
-- `tools/hex-map-editor/hex-terrain-connection-engine.js`
-- `tools/hex-map-editor/tests/hex-terrain-connection-engine.test.js`
+- `workbench/hex-engine/docs/HEX_GEOMETRY_GAME_WIDE_AUDIT_2026-12-07.md`
+- `workbench/hex-engine/hex-terrain-connection-engine.js`
+- `workbench/hex-engine/tests/hex-terrain-connection-engine.test.js`
 
 エンジンは幾何・接続・中心線・固定幅リボンの基礎API。エディタUI統合、テクスチャマッピング、河川プロファイル、ゲーム本体への統合は後続フェーズ。
+
+
+## 7. 作業領域の整理（2026-12-07追記）
+
+- 作業ブランチ `hex-geometry-game-audit-engine` は削除済み。作業は `main` のみで行う。
+- 試作ファイルは `workbench/hex-engine/` に保全し、ゲーム本体・正式エディタ・マスターパレットから未接続。
+- 接続方向の定義を、実際の6辺の順 `upperRight, right, lowerRight, lowerLeft, left, upperLeft` に修正。
+- 隣接セルの反対側ポート座標一致、および往復隣接を検査するテストを追加。
+- Nodeによる実行結果は未確認。実行環境でのテスト完了を正式採用の前提とする。
