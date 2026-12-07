@@ -463,3 +463,10 @@
 - 修正commit `27d10b12e98a88206986538e631076db6063f437`。GitHub mainから再取得し、ブラウザ側の定義を確認済み。
 - この失敗は診断QAの実行環境スコープの問題で、接続エンジン幾何テストは全て成功。ChromiumピクセルQAは次のActions実行で再確認する。
 - 実素材のピクセル検査・正式エディタ統合は引き続き未実施。
+
+
+## 2026-12-08 Chromium QAのラスタースケール定義修正
+- 修正版Actions run 47934567780でもChromium QAが失敗。ログで `ReferenceError: S is not defined` を確認。
+- 原因：ブラウザ内で使用する倍率 `S` もNode.js側だけに定義されていた。ブラウザ内スクリプトへ `S=2` を追加。
+- 修正commit `fa6017630740defdce5cec4110858a6f1b9febb4`。次のActions実行で再検証する。
+- 幾何・道路・河川の既存検査はこのrunでも全て成功。ChromiumピクセルQAは未完了扱いを継続。
