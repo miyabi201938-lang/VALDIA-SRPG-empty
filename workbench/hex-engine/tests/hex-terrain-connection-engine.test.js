@@ -31,4 +31,29 @@ const ribbon=E.buildRibbon(curve,42);
 assert.equal(ribbon.width,42);
 assert.equal(ribbon.outline.length,130);
 assert.equal(E.validateConnection({x:0,y:0},{x:0.001,y:0},0.01).ok,true);
-console.log("hex-terrain-connection-engine: OK");
+
+function orient(a,b,c){return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);}
+function segmentsCross(a,b,c,d){
+  const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);
+  return o1*o2 < -1e-8 && o3*o4 < -1e-8;
+}
+for(let a=0;a<6;a++){
+  for(let b=a+1;b<6;b++){
+    const line=E.buildCenterline(g,0,0,a,b,{samples:80});
+    const band=E.buildRibbon(line,42);
+    assert.equal(line.samples.length,81);
+    for(let i=0;i<band.left.length;i++){
+      assert.ok(Number.isFinite(band.left[i].x)&&Number.isFinite(band.right[i].y));
+      assert.ok(Math.abs(Math.hypot(band.left[i].x-band.right[i].x,band.left[i].y-band.right[i].y)-42)<1e-6);
+    }
+    const outline=band.outline;
+    for(let i=0;i<outline.length;i++){
+      for(let j=i+2;j<outline.length;j++){
+        if(i===0&&j===outline.length-1) continue;
+        assert.equal(segmentsCross(outline[i],outline[(i+1)%outline.length],outline[j],outline[(j+1)%outline.length]),false, `ribbon self-intersection: ${E.DIRECTIONS[a]}-${E.DIRECTIONS[b]}`);
+      }
+    }
+  }
+}
+
+console.log("hex-terrain-connection-engine: OK (all 15 edge pairs, width, self-intersection)");
