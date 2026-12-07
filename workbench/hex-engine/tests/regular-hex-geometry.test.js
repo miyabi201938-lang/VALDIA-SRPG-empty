@@ -1,7 +1,12 @@
 "use strict";
 const assert=require("node:assert/strict");
 const E=require("../hex-terrain-connection-engine.js");
-const g=E.createGeometry({width:513.4,height:592.777,pitchX:513.4,pitchY:444.583,oddRowOffsetX:256.7,orientation:"odd-r",vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]});
+const height=592.777;
+const side=height/2;
+const width=Math.sqrt(3)*side;
+const halfWidth=width/2;
+const quarterHeight=height/4;
+const g=E.createGeometry({width,height,pitchX:width,pitchY:height*0.75,oddRowOffsetX:halfWidth,orientation:"odd-r",vertices:[[halfWidth,0],[width,quarterHeight],[width,height-quarterHeight],[halfWidth,height],[0,height-quarterHeight],[0,quarterHeight]]});
 const v=g.vertices;
 const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
 const sides=v.map((p,i)=>dist(p,v[(i+1)%6]));
