@@ -426,3 +426,11 @@
 - 既存BASEの小数近似座標は六辺長にわずかな差があることを新規QAが検出。最初の実行は失敗したため、成功扱いにしない。
 - QA専用計算を正六角形の式（幅=√3×辺長、高さ=2×辺長、横ピッチ=幅、縦ピッチ=高さ×3/4、奇数行オフセット=幅/2）へ修正。
 - 正式エディタ／ゲーム本体／既存素材は未変更。正式座標を修正するかは、既存マップ互換性を確認してから判断。
+
+## 2026-12-08 レンダラー環境調査
+- GitHub Actions runner上で既存のSVG→PNG変換手段を確認するため、workflowに環境プローブを追加。
+- 確認対象：rsvg-convert／ImageMagick／Inkscape／Chromium系コマンド、Node.jsのsharp／canvas／Puppeteer／Playwright、PythonのPillow／CairoSVG／Wand。
+- 外部パッケージの追加導入は行わず、runnerに元からある機能だけを調べる。
+- workflow更新commit `504e4b917f8fbc1582bacc6a501d037b4dde9135`。保存後にworkflowをmainから再取得して確認済み。
+- 次工程：Actionsの実行結果から利用可能なレンダラーを確定し、既存環境に合う最小のピクセル境界QAを追加する。
+
