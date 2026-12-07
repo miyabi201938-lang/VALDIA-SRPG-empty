@@ -15,14 +15,14 @@ const branches=dirs.map((direction,index)=>{
  }
  return {direction,cells:[{...first,exitDirection:direction},{...second,exitDirection:direction}]};
 });
-const widths=[140,220],W=1500,H=1050,parts=[
+const widths=[140,220],W=1600,H=1050,parts=[
 `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`,
 '<rect width="100%" height="100%" fill="#f3efe6"/>',
 '<style>text{font-family:Arial,sans-serif;fill:#29251f}.hex{fill:#e8e0d0;stroke:#8a806e;stroke-width:2}.road{fill:#b58a58;stroke:none}.node{fill:#b58a58}</style>',
 '<text x="30" y="34" font-size="24" font-weight="bold">Multi-hex shared-node network · branch routes · diagnostic geometry</text>'];
 widths.forEach((width,wi)=>{
  const net=E.buildJunctionNetwork(g,{col:2,row:2},branches,width,{samples:48});
- const x0=40+wi*730,y0=100,scale=.30,cx=x0+365,cy=y0+350;
+ const x0=40+wi*780,y0=100,scale=.26,cx=x0+390,cy=y0+350;
  parts.push('<text x="'+x0+'" y="78" font-size="20" font-weight="bold">Band width '+width+'px</text>');
  const cells=new Map();
  net.branches.forEach(b=>b.segments.forEach(s=>cells.set(s.col+","+s.row,{col:s.col,row:s.row})));
