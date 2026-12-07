@@ -555,4 +555,19 @@ assert.ok(concaveDelta.sandbars.flat().every(bayInside),"concave sandbar fragmen
 assert.ok(concaveDelta.shallowZones.flat().every(bayInside),"concave delta shallow fragments must stay inside the bay");
 
 
+
+
+// Integration: the river mouth must stop its banks at the first inlet shore
+// while retaining every disconnected water fragment inside the multi-notch bay.
+const multiNotchRiverLine=[{x:-2,y:7},{x:-1,y:7}];
+const multiNotchProfile=E.createRiverProfile({waterWidth:1.2,leftBankWidth:.55,rightBankWidth:.55});
+const multiNotchMouth=E.buildRiverMouthTransition(multiNotchRiverLine,multiNotchProfile,
+ {waterBody:"sea",mouthLength:12,expansion:1.5,waterbodyPolygon:multiNotchBay});
+assert.equal(multiNotchMouth.shorelineReached,true,"multi-notch river mouth must detect the first shoreline");
+assert.ok(Math.abs(multiNotchMouth.bankLength-1)<1e-5,"multi-notch banks must stop at the first shoreline crossing");
+assert.ok(multiNotchMouth.waterBodyPolygons.length>=3,"multi-notch river mouth must preserve all separated water pockets");
+assert.ok(multiNotchMouth.waterBodyPolygons.flat().every(multiNotchInside),"multi-notch mouth water must stay inside the bay");
+assert.ok(multiNotchMouth.shallowZones.flat().every(multiNotchInside),"multi-notch mouth shallows must stay inside the bay");
+assert.equal(multiNotchMouth.waterBridge.length,4,"multi-notch mouth must connect landward river water to the first shore");
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
