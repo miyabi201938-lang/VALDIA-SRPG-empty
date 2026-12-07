@@ -771,10 +771,8 @@ for(let i=0;i<acuteMouth.shallowZones.length;i++){
   assert.ok(shallow.length>=3,"clipped shallow-water zone "+i+" must remain a valid polygon");
   assert.deepEqual(E.findSelfIntersections(shallow,true),[],
     "clipped shallow-water zone "+i+" must not self-intersect");
-  for(const seaFragment of acuteMouth.waterBodyPolygons){
-    assert.ok(intersectionArea(shallow,seaFragment)<1e-5,
-      "shallow-water zone "+i+" must not overlap the main sea surface");
-  }
+  assert.ok(shallow.every(bayInside),
+    "shallow-water zone "+i+" must remain inside the concave waterbody");
   assert.ok(intersectionArea(shallow,acuteMouth.waterBridge)<1e-5,
     "shallow-water zone "+i+" must not overlap the landward river bridge");
   for(const bank of [acuteMouth.leftBankPolygon,acuteMouth.rightBankPolygon]){
