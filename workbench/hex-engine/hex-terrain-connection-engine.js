@@ -176,6 +176,8 @@
     if(!Array.isArray(pts)||pts.length<2)throw new Error("素材配置には2点以上の中心線が必要です");
     if(!Number.isFinite(bandWidth)||bandWidth<=0)throw new Error("素材幅は正の数値が必要です");
     if(!profile||!Array.isArray(profile.layers)||profile.layers.length===0)throw new Error("素材レイヤー定義が必要です");
+    if(profile.editorLayer!=="middle")throw new Error("道路・河川の接続素材は中間レイヤーに登録してください");
+    if(typeof profile.connectionGroup!=="string"||!profile.connectionGroup.trim())throw new Error("接続グループ名が必要です");
     const all=[];
     profile.layers.forEach((layer,index)=>{
       if(!layer||typeof layer.material!=="string"||!layer.material.trim())throw new Error("素材名が必要です");
@@ -196,12 +198,21 @@
         const position=add(sample.point,mul(normal,lateralOffset));
         const opacityValue=lerp(opacity[0],opacity[1],random())*sample.opacity;
         const rotationJitter=(random()*2-1)*jitter;
-        all.push({material:layer.material,layerIndex:index,placementIndex,point:position,distance:sample.distance,
+        all.push({material:layer.material,editorLayer:profile.editorLayer,connectionGroup:profile.connectionGroup,layerIndex:index,placementIndex,point:position,distance:sample.distance,
           lateralOffset,size:stampSize,angleDegrees:sample.angleDegrees+rotationJitter,opacity:clamp(opacityValue,0,1)});
       });
     });
     return all;
   }
+
+
+  function canConnectMaterialGroups(a,b){
+    if(!a||!b)return false;
+    return a.editorLayer==="middle"&&b.editorLayer==="middle"&&
+      typeof a.connectionGroup==="string"&&a.connectionGroup.length>0&&
+      a.connectionGroup===b.connectionGroup;
+  }
+
 
   function findSelfIntersections(points,closed){
     if(!Array.isArray(points)||points.length<4)return [];
@@ -230,5 +241,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
