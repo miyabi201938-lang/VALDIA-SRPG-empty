@@ -282,4 +282,24 @@ const badNext=[...networkBranches];
 badNext[0]={direction:"upperRight",cells:[networkBranches[0].cells[0],{col:99,row:99,exitDirection:"upperRight"}]};
 assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},badNext,140),/隣接していません/);
 
+
+const riverProfile=E.createRiverProfile({waterWidth:100,leftBankWidth:60,rightBankWidth:60});
+assert.equal(riverProfile.editorLayer,"middle");
+assert.equal(riverProfile.connectionGroup,"river");
+assert.equal(riverProfile.totalWidth,220);
+const riverLine=E.buildRouteCenterline(g,[
+ {col:0,row:0,entryDirection:"left",exitDirection:"right"},
+ {col:1,row:0,entryDirection:"left",exitDirection:"right"}
+]);
+const riverBands=E.buildRiverBands(riverLine,riverProfile);
+assert.equal(riverBands.bands.length,3);
+assert.deepEqual(riverBands.bands.map(b=>b.kind),["bank","water","bank"]);
+assert.deepEqual(riverBands.bands.map(b=>b.width),[60,100,60]);
+assert.equal(riverBands.totalWidth,220);
+const asymmetricRiver=E.createRiverProfile({waterWidth:100,leftBankWidth:80,rightBankWidth:40});
+const asymmetricBands=E.buildRiverBands(riverLine,asymmetricRiver);
+assert.equal(asymmetricBands.totalWidth,220);
+assert.throws(()=>E.createRiverProfile({waterWidth:0,leftBankWidth:60,rightBankWidth:60}),/不正/);
+assert.throws(()=>E.buildRiverBands(riverLine,{editorLayer:"middle",connectionGroup:"road",waterWidth:100,leftBankWidth:60,rightBankWidth:60}),/河川専用/);
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
