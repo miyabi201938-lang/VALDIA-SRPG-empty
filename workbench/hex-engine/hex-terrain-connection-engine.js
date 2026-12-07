@@ -10,7 +10,7 @@
   if(root) root.ValdiaHexTerrain=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   "use strict";
-  const DIRECTIONS=["top","upperRight","lowerRight","bottom","lowerLeft","upperLeft"];
+  const DIRECTIONS=["upperRight","right","lowerRight","lowerLeft","left","upperLeft"];
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const lerp=(a,b,t)=>a+(b-a)*t;
   const point=(x,y)=>({x,y});
@@ -32,17 +32,20 @@
     function origin(col,row){return point(col*pitchX+(Math.abs(row%2)===1?oddRowOffsetX:0),row*pitchY)}
     function center(col,row){return add(origin(col,row),point(width/2,height/2))}
     function polygon(col,row){const o=origin(col,row);return vertices.map(v=>add(v,o))}
+    function neighbor(col,row,direction){
+      const i=typeof direction==="number"?direction:DIRECTIONS.indexOf(direction);
+      if(i<0||i>5)throw new Error("隣接方向が不正です");
+      const even=Math.abs(row%2)===0;
+      const offsets=even
+        ? [[0,-1],[1,0],[0,1],[-1,1],[-1,0],[-1,-1]]
+        : [[1,-1],[1,0],[1,1],[0,1],[-1,0],[0,-1]];
+      return {col:col+offsets[i][0],row:row+offsets[i][1]};
+    }
     function neighbors(col,row){
-      const diagonal= Math.abs(row%2)===0?[-1,0]:[0,1];
-      const other= Math.abs(row%2)===0?[0,-1]:[1,0];
-      return [
-        {col:col-1,row},{col:col+1,row},
-        {col:col+diagonal[0],row:row-1},{col:col+diagonal[1],row:row-1},
-        {col:col+other[0],row:row+1},{col:col+other[1],row:row+1}
-      ];
+      return DIRECTIONS.map(direction=>neighbor(col,row,direction));
     }
     function port(col,row,direction){const i=typeof direction==="number"?direction:DIRECTIONS.indexOf(direction);if(i<0||i>5)throw new Error("接続方向が不正です");return add(origin(col,row),ports[i])}
-    return Object.freeze({width,height,pitchX,pitchY,oddRowOffsetX,orientation,vertices,ports,origin,center,polygon,neighbors,port});
+    return Object.freeze({width,height,pitchX,pitchY,oddRowOffsetX,orientation,vertices,ports,origin,center,polygon,neighbors,neighbor,port});
   }
 
   function cubic(p0,p1,p2,p3,t){
