@@ -41,6 +41,21 @@ assert.equal(straightRoute.segments.length,3);
 assert.equal(straightRoute.joins.length,2);
 assert.equal(straightRoute.samples.length,97);
 assert.equal(E.validateConnection(straightRoute.segments[0].end,straightRoute.segments[1].start,0.001).ok,true);
+assert.ok(straightRoute.joins.every(j=>j.tangentAngleDegrees<1), "straight route tangents should align");
+const straightRibbon=E.buildRibbon(straightRoute,42);
+assert.equal(straightRibbon.width,42);
+for(let i=0;i<straightRibbon.left.length;i++){
+  const measured=Math.hypot(straightRibbon.left[i].x-straightRibbon.right[i].x,straightRibbon.left[i].y-straightRibbon.right[i].y);
+  assert.ok(Math.abs(measured-42)<1e-6, "straight route ribbon width must remain 42");
+}
+assert.ok(turningRoute.joins.every(j=>Number.isFinite(j.tangentAngleDegrees)&&j.tangentAngleDegrees>=0&&j.tangentAngleDegrees<=180),
+  "turning route tangent measurements must be valid");
+const turningRibbon=E.buildRibbon(turningRoute,42);
+assert.equal(turningRibbon.width,42);
+for(let i=0;i<turningRibbon.left.length;i++){
+  const measured=Math.hypot(turningRibbon.left[i].x-turningRibbon.right[i].x,turningRibbon.left[i].y-turningRibbon.right[i].y);
+  assert.ok(Math.abs(measured-42)<1e-6, "turning route ribbon width must remain 42");
+}
 const turningRoute=E.buildRouteCenterline(g,[
   {col:0,row:0,entryDirection:"left",exitDirection:"right"},
   {col:1,row:0,entryDirection:"left",exitDirection:"lowerRight"},
@@ -77,4 +92,4 @@ for(let a=0;a<6;a++){
   }
 }
 
-console.log("hex-terrain-connection-engine: OK (all 15 edge pairs, width, self-intersection)");
+console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, self-intersection)");
