@@ -34,8 +34,8 @@ panels.forEach(panel=>{
  parts.push('<text x="'+(baseX+24)+'" y="42" font-size="25" font-weight="bold">'+panel.name+'</text>');
  parts.push('<polygon class="body" points="'+poly(shoreline)+'"/>');
  bands.forEach(b=>parts.push('<polygon class="'+(b.kind==="water"?"river":"bank")+'" points="'+poly(b.outline)+'"/>'));
- if(mouth.leftBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(mouth.leftBankPolygon)+'"/>');
- if(mouth.rightBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(mouth.rightBankPolygon)+'"/>');
+ if(clippedMouth.leftBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(clippedMouth.leftBankPolygon)+'"/>');
+ if(clippedMouth.rightBankPolygon.length)parts.push('<polygon class="bank" points="'+poly(clippedMouth.rightBankPolygon)+'"/>');
  parts.push('<polygon class="river" points="'+poly(clippedMouth.waterPolygon)+'"/>');
  delta.sandbars.forEach(z=>parts.push('<polygon class="bank" points="'+poly(z)+'"/>'));
  delta.distributaries.forEach(ch=>parts.push('<polygon class="river" points="'+poly(ch.outline)+'"/>'));
