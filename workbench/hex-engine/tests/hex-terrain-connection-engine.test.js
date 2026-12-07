@@ -620,7 +620,38 @@ assert.ok(multiNotchDelta.distributaries.every(ch=>ch.centerline.length>=20),
 // Polygon-area QA: the shared fan root is intentionally allowed to overlap
 // slightly while the channels merge into one mouth. Beyond the fan, channel
 // polygons must remain separate by positive-area intersection testing.
-const intersectionArea=(a,b)=>E.clipPolygonToPolygon(a,b).reduce((sum,poly)=>sum+polygonArea(poly),0);
+const triangulateForArea=poly=>{
+  const pts=poly.filter((p,i)=>i===0||Math.hypot(p.x-poly[i-1].x,p.y-poly[i-1].y)>1e-8);
+  if(pts.length>2&&Math.hypot(pts[0].x-pts.at(-1).x,pts[0].y-pts.at(-1).y)<1e-8)pts.pop();
+  let signed=pts.reduce((sum,p,i)=>{const q=pts[(i+1)%pts.length];return sum+p.x*q.y-q.x*p.y;},0);
+  const orientation=Math.sign(signed),indices=pts.map((_,i)=>i),triangles=[];
+  const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+  const inTri=(p,a,b,c)=>orientation*cross(a,b,p)>=-1e-8&&orientation*cross(b,c,p)>=-1e-8&&orientation*cross(c,a,p)>=-1e-8;
+  let guard=0;
+  while(indices.length>3&&guard++<pts.length*pts.length){
+    let ear=-1;
+    for(let k=0;k<indices.length;k++){
+      const ia=indices[(k+indices.length-1)%indices.length],ib=indices[k],ic=indices[(k+1)%indices.length];
+      const a=pts[ia],b=pts[ib],c=pts[ic];
+      if(orientation*cross(a,b,c)<=1e-9)continue;
+      if(indices.some(ix=>ix!==ia&&ix!==ib&&ix!==ic&&inTri(pts[ix],a,b,c)))continue;
+      triangles.push([a,b,c]);ear=k;break;
+    }
+    if(ear<0)throw new Error("overlap QA could not triangulate a polygon");
+    indices.splice(ear,1);
+  }
+  if(indices.length===3)triangles.push(indices.map(i=>pts[i]));
+  return triangles;
+};
+const intersectionArea=(a,b)=>{
+  const ta=triangulateForArea(a),tb=triangulateForArea(b);
+  let area=0;
+  for(const x of ta)for(const y of tb){
+    const clipped=E.clipPolygonToConvexPolygon(x,y);
+    if(clipped.length>=3)area+=polygonArea(clipped);
+  }
+  return area;
+};
 const downstreamFragments=multiNotchDelta.distributaries.map(channel=>{
   const from=Math.floor(channel.centerline.length*.5);
   const downstream=channel.leftEdge.slice(from).concat(channel.rightEdge.slice(from).reverse());
