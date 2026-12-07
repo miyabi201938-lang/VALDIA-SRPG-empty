@@ -41,7 +41,7 @@ cases.forEach((item,index)=>{
   parts.push('<text x="650" y="'+(oy+40)+'" font-size="25">'+item.name+'</text>');
   parts.push('<text x="650" y="'+(oy+80)+'" font-size="18">Tangent delta: '+(angles||"なし")+'</text>');
   const crossings=E.findSelfIntersections(band.outline,true);
-  parts.push('<text x="650" y="'+(oy+115)+'" font-size="18">Width: 42px / samples: '+route.samples.length+'</text>');
+  parts.push('<text x="650" y="'+(oy+115)+'" font-size="18">Diagnostic width: 42px (not asset standard) / samples: '+route.samples.length+'</text>');
   parts.push('<text x="650" y="'+(oy+150)+'" font-size="18">Outline crossings: '+crossings.length+'</text>');
   parts.push('<text x="650" y="'+(oy+185)+'" font-size="18">Endpoint fade: 150px / opacity 0 → 1 → 0</text>');
   const stamps=E.buildTexturePlacements(route,90,{fadeLength:150});
