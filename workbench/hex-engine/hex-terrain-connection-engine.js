@@ -438,8 +438,41 @@
     const half=water/2,farHalf=half*expansion;
     const nearLeft=add(end,mul(normal,half)),nearRight=add(end,mul(normal,-half));
     const farLeft=add(mouthEnd,mul(normal,farHalf)),farRight=add(mouthEnd,mul(normal,-farHalf));
-    const bankFarLeft=add(mouthEnd,mul(normal,(half+left)*expansion));
-    const bankFarRight=add(mouthEnd,mul(normal,-(half+right)*expansion));
+    // Banks must stop at the actual shoreline, not continue as tan wedges
+    // across the sea/lake. Find the first point where the mouth axis enters
+    // the convex waterbody, then end both banks on that cross-section.
+    let bankEnd=mouthEnd;
+    if(opts.waterbodyPolygon!==undefined){
+      const insideWater=p=>{
+        let sign=0;
+        for(let i=0;i<opts.waterbodyPolygon.length;i++){
+          const a=opts.waterbodyPolygon[i],b=opts.waterbodyPolygon[(i+1)%opts.waterbodyPolygon.length];
+          const cross=(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
+          if(Math.abs(cross)<1e-7)continue;
+          const next=Math.sign(cross);
+          if(sign&&next!==sign)return false;
+          sign=next;
+        }
+        return true;
+      };
+      const steps=96;
+      let previous=0,found=null;
+      for(let i=1;i<=steps;i++){
+        const d=mouthLength*i/steps,p=add(end,mul(tangent,d));
+        if(insideWater(p)){found=[previous,d];break;}
+        previous=d;
+      }
+      if(found){
+        let lo=found[0],hi=found[1];
+        for(let i=0;i<32;i++){
+          const mid=(lo+hi)/2;
+          if(insideWater(add(end,mul(tangent,mid))))hi=mid;else lo=mid;
+        }
+        bankEnd=add(end,mul(tangent,lo));
+      }
+    }
+    const bankFarLeft=add(bankEnd,mul(normal,half+left));
+    const bankFarRight=add(bankEnd,mul(normal,-(half+right)));
     const leftBankStart=add(end,mul(normal,half+left));
     const rightBankStart=add(end,mul(normal,-(half+right)));
     const shallowDepth=Math.min(16,water*.16);
@@ -452,8 +485,9 @@
     }
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,expansion,
       riverEnd:end,mouthEnd,waterPolygon,
-      leftBankPolygon:left>0?[leftBankStart,bankFarLeft,farLeft,nearLeft]:[],
-      rightBankPolygon:right>0?[nearRight,farRight,bankFarRight,rightBankStart]:[],
+      leftBankPolygon:left>0&&length(sub(bankEnd,end))>1e-6?[leftBankStart,bankFarLeft,add(bankEnd,mul(normal,half)),nearLeft]:[],
+      rightBankPolygon:right>0&&length(sub(bankEnd,end))>1e-6?[nearRight,add(bankEnd,mul(normal,-half)),bankFarRight,rightBankStart]:[],
+      bankEnd,bankLength:length(sub(bankEnd,end)),
       shallowZones,clippedToWaterbody:opts.waterbodyPolygon!==undefined,drawOrder:["bank","water","shallow"],
       note:"河口水面と浅瀬は指定された凸水域ポリゴン内へクリッピング。岸と水域の完全unionは別工程"};
   }
