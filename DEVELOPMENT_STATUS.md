@@ -563,3 +563,16 @@
 - 登録判定ケースは2x不透明／旧規格不透明を許可、透明地面・寸法違いを拒否。2xの規格metadataも検証済み。
 - Artifactのレポート実物を取得・確認済み。正式エディタのSHAは従来どおり `764d64e72a2ee75234a0e5e83fa5bd801c56311b`。本番側に2x対応は入れていない。
 - 次は複製エディタのSVG DOM描画経路とCanvas診断の差を検証し、2x／3xの画質・負荷比較を続ける。実素材・実機試験が終わるまで正式統合しない。
+
+
+## 2026-12-08 — Direct SVG DOM renderer verification
+
+- Added isolated Chromium QA for the actual SVG DOM image + clipPath path in `workbench/hex-engine/qa/test-svg-dom-renderer.js`; the test embeds a synthetic PNG data URI, serializes the SVG, rasterizes it in Chromium, and samples the composite.
+- Final Actions run: `47943429540` — success. All geometry, asset inspection, preview generation, 2x candidate, isolated ground-v2 fixture, and direct SVG DOM renderer steps completed successfully.
+- Inspected artifact `16114777876` (`hex-engine-route-continuity-previews`). Direct SVG DOM result: 5×5 / 25 cells; center failures 0; shared-edge samples 56; edge failures 0; SVG image loaded and rasterized.
+- The direct SVG test matches the fixture's pointy-top polygon, default `clipPathUnits=userSpaceOnUse`, 0.75 logical-unit bleed expansion, and `preserveAspectRatio=none`. This validates the isolated SVG mechanism with synthetic art, not actual production artwork or physical-device behavior.
+- Raster candidates: 2x 1027×1186 ratio error 0.01813473%; 3x 1540×1778 error 0.00562868%; 4x 2054×2371 error 0.02403392%. 3x is mathematically closest to the logical aspect ratio, but 2x remains the lighter mobile-performance candidate. No production scale is approved yet.
+- Existing ground alpha policy and 5×5 checks remain: opaque ground only; 2x transparent ground rejected; legacy 560×440 remains accepted only as legacy-tagged. Existing legacy artwork remains unchanged.
+- GitHub Pages deployment for this documentation/test update: run `47943429544` — success.
+- No official editor, game runtime, existing master PNG, shared library, or user map was modified.
+- Next: inspect the SVG fixture's exact bleed/clip construction against the source renderer; compare 2x and 3x with identical source artwork and measure PNG bytes/decoded memory; add a transparent overlay/road registration test with a defined logical origin and six edge ports. Keep all work isolated until mobile and game-runtime compatibility are established.
