@@ -652,6 +652,27 @@ const intersectionArea=(a,b)=>{
   }
   return area;
 };
+// Riverbank / water seam QA: both bank tips must meet the exact shoreline
+// cross-section used by the landward water bridge, with no positive-area
+// intrusion into the sea fragments and no unconnected endpoint.
+const bankTipDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+assert.equal(multiNotchMouth.leftBankPolygon.length,4,"left bank must have a complete shoreline end");
+assert.equal(multiNotchMouth.rightBankPolygon.length,4,"right bank must have a complete shoreline end");
+const expectedShoreLeft=multiNotchMouth.waterBridge[1];
+const expectedShoreRight=multiNotchMouth.waterBridge[2];
+assert.ok(bankTipDistance(multiNotchMouth.leftBankPolygon[2],expectedShoreLeft)<1e-6,
+  "left bank must meet the water bridge exactly at shoreline");
+assert.ok(bankTipDistance(multiNotchMouth.rightBankPolygon[1],expectedShoreRight)<1e-6,
+  "right bank must meet the water bridge exactly at shoreline");
+for(const [label,bank] of [["left",multiNotchMouth.leftBankPolygon],["right",multiNotchMouth.rightBankPolygon]]){
+  assert.equal(E.findSelfIntersections(bank,true).length,0,label+" bank must remain a simple polygon");
+  for(const seaFragment of multiNotchMouth.waterBodyPolygons){
+    const overlap=intersectionArea(bank,seaFragment);
+    assert.ok(overlap<1e-5,label+" bank must not cover sea water; measured area "+overlap);
+  }
+}
+assert.ok(multiNotchMouth.waterBridge.every(p=>multiNotchInside(p)),
+  "landward water bridge shoreline points must stay on or inside the bay boundary");
 const downstreamFragments=multiNotchDelta.distributaries.map(channel=>{
   const from=Math.floor(channel.centerline.length*.5);
   const downstream=channel.leftEdge.slice(from).concat(channel.rightEdge.slice(from).reverse());
