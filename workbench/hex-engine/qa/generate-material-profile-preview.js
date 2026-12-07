@@ -17,9 +17,9 @@ const cases=[
   {col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"}]}
 ];
 const profile={editorLayer:"middle",connectionGroup:"road",fadeLength:150,layers:[
- {material:"soil",spacing:26,lateralOffset:[-5,5],size:[6,10],rotationJitter:12,opacity:[.62,.9],seed:101,color:"#8b5e34"},
- {material:"grass",spacing:38,lateralOffset:[-17,17],size:[3,5],rotationJitter:35,opacity:[.48,.78],seed:202,color:"#547747"},
- {material:"sand",spacing:52,lateralOffset:[-12,12],size:[3,4],rotationJitter:20,opacity:[.42,.68],seed:303,color:"#d5b979"}
+ {material:"soil",spacing:34,lateralOffset:[-4,4],size:[18,25],rotationJitter:18,opacity:[.58,.88],seed:101,density:.82,color:"#8b5e34"},
+ {material:"grass",spacing:25,lateralOffset:[-16,16],size:[7,12],rotationJitter:45,opacity:[.42,.76],seed:202,density:.72,color:"#547747"},
+ {material:"sand",spacing:32,lateralOffset:[-11,11],size:[6,10],rotationJitter:28,opacity:[.38,.66],seed:303,density:.68,color:"#d5b979"}
 ]};
 const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">',
 '<rect width="100%" height="100%" fill="#f4f0e7"/>',
