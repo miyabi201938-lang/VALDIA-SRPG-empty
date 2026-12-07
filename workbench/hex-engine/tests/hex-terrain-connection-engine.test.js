@@ -240,7 +240,11 @@ for(const width of [140,220]){
 }
 assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},networkBranches.slice(0,2),140),/3〜6本/);
 assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},[...networkBranches,{...networkBranches[0]}],140),/重複/);
-assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},[{direction:"upperLeft",cells:networkBranches[0].cells}],140),/隣接していません/);
-assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},[{direction:"upperRight",cells:[{col:3,row:2,exitDirection:"upperRight"}]}],140),/隣接していません/);
+const badFirst=[...networkBranches];
+badFirst[0]={direction:"upperLeft",cells:networkBranches[0].cells};
+assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},badFirst,140),/隣接していません/);
+const badNext=[...networkBranches];
+badNext[0]={direction:"upperRight",cells:[networkBranches[0].cells[0],{col:99,row:99,exitDirection:"upperRight"}]};
+assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},badNext,140),/隣接していません/);
 
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
