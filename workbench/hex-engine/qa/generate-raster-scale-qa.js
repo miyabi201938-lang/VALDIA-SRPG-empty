@@ -12,6 +12,10 @@ function makeScale(scale){
  const road=png(w,h,4,(x,y)=>{const lx=x/scale,ly=y/scale,d=Math.abs((ly-BASE.height/2)-(lx-BASE.width/2)*.28),a=d<15?220:d<20?90:0;return[125,96,62,a];});
  fs.writeFileSync(path.join(out,`raster-${scale}x-ground-sample.png`),ground);
  fs.writeFileSync(path.join(out,`raster-${scale}x-road-sample.png`),road);
+ const data=ground.toString("base64"),tiles=[];
+ for(let r=0;r<5;r++)for(let col=0;col<5;col++){const x=col*w+(r%2)*(w/2),y=r*(h*.75);tiles.push(`<image href="data:image/png;base64,${data}" x="${x}" y="${y}" width="${w}" height="${h}"/>`);}
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(w*5+w/2)}" height="${Math.ceil(h*4)}" viewBox="0 0 ${Math.ceil(w*5+w/2)} ${Math.ceil(h*4)}"><rect width="100%" height="100%" fill="#202020"/>${tiles.join("")}</svg>`;
+ fs.writeFileSync(path.join(out,`raster-${scale}x-5x5-preview.svg`),svg);
  return {scale,width:w,height:h,pixels:w*h,groundBytes:ground.length,roadBytes:road.length,decodedGroundBytes:w*h*3,decodedRoadBytes:w*h*4,groundRatioErrorPercent:Math.abs((w/h)/(BASE.width/BASE.height)-1)*100};
 }
 const results=SCALES.map(makeScale);
