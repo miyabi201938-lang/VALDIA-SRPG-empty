@@ -421,6 +421,9 @@ assert.equal(deltaLake.waterBody,"lake");
 assert.equal(deltaSea.distributaries.length,3);
 assert.equal(deltaSea.sandbars.length,2);
 assert.equal(deltaSea.shallowZones.length,3);
+assert.ok(deltaSea.rootTransition.length>20,"delta root should use a smooth shared water transition");
+assert.ok(new Set(deltaSea.distributaries.map(c=>c.centerline[0].x.toFixed(4)+","+c.centerline[0].y.toFixed(4))).size===3,
+ "distributary roots should gently fan apart instead of sharing one angular point");
 assert.ok(deltaSea.distributaries.every(c=>c.outline.length===66&&c.startWidth>c.endWidth));
 assert.ok(deltaSea.distributaries[0].offset<0&&deltaSea.distributaries[2].offset>0,
  "distributaries should fan to both sides of the main flow");
