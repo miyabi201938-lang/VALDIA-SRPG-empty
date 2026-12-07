@@ -290,19 +290,19 @@
       return point(-tangent.y,tangent.x);
     });
     const offsetLine=offset=>pts.map((p,i)=>add(p,mul(normals[i],offset)));
-    const bands=[];
+    const bands=[],shift=(right-left)/2;
     if(left>0){
-      const outer=offsetLine(water/2+left);
-      const inner=offsetLine(water/2);
+      const outer=offsetLine(shift+water/2+left);
+      const inner=offsetLine(shift+water/2);
       const polygon=outer.concat(inner.slice().reverse());
       bands.push({material:profile.materials.leftBank,kind:"bank",side:"left",width:left,outline:polygon});
     }
-    const waterCenter=pts.map((p,i)=>add(p,mul(normals[i],(right-left)/2)));
+    const waterCenter=pts.map((p,i)=>add(p,mul(normals[i],shift)));
     const waterRibbon=buildRibbon({samples:waterCenter},water);
     bands.push({material:profile.materials.water,kind:"water",width:water,outline:waterRibbon.outline});
     if(right>0){
-      const inner=offsetLine(-water/2);
-      const outer=offsetLine(-(water/2+right));
+      const inner=offsetLine(shift-water/2);
+      const outer=offsetLine(shift-water/2-right);
       const polygon=inner.concat(outer.slice().reverse());
       bands.push({material:profile.materials.rightBank,kind:"bank",side:"right",width:right,outline:polygon});
     }
