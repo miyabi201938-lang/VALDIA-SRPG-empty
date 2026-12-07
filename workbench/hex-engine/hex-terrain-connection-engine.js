@@ -509,12 +509,16 @@
     if(!Number.isFinite(spread)||spread<water*.5||spread>water*5)throw new Error("三角州の広がりは水面幅の0.5〜5倍で指定してください");
     if(!Number.isInteger(count)||count<2||count>4)throw new Error("分流数は2〜4本で指定してください");
     const end=pts[pts.length-1],tangent=normalize(sub(end,pts[pts.length-2]));
-    const normal=point(-tangent.y,tangent.x),start=add(end,mul(tangent,mouthLength*.22));
+    const normal=point(-tangent.y,tangent.x);
+    const rootDistance=mouthLength*.22;
     const channelWidth=water/count*.82;
     const channels=[],sandbars=[];
     const makeChannel=(offset,index)=>{
+      // Start each distributary slightly apart so the fan grows continuously
+      // out of one broad root instead of several channels sharing one point.
+      const start=add(add(end,mul(tangent,rootDistance)),mul(normal,offset*.12));
       const finish=add(add(end,mul(tangent,mouthLength)),mul(normal,offset));
-      const control=add(add(start,mul(tangent,mouthLength*.48)),mul(normal,offset*.28));
+      const control=add(add(start,mul(tangent,mouthLength*.34)),mul(normal,offset*.34));
       const path=[];
       const steps=32;
       for(let i=0;i<=steps;i++){
@@ -538,6 +542,21 @@
       const a=channels[i],b=channels[i+1],from=Math.floor(a.centerline.length*.48),to=Math.floor(a.centerline.length*.94);
       sandbars.push(a.rightEdge.slice(from,to+1).concat(b.leftEdge.slice(from,to+1).reverse()));
     }
+    // A single smooth water fan joins the main river to all distributary roots.
+    // It is drawn beneath the individual channels, eliminating the angular gap
+    // and keeping the main channel visibly continuous.
+    const rootStartLeft=add(end,mul(normal,water/2));
+    const rootStartRight=add(end,mul(normal,-water/2));
+    const rootEndLeft=channels.reduce((best,ch)=>ch.leftEdge[0].x*normal.x+ch.leftEdge[0].y*normal.y>best.x*normal.x+best.y*normal.y?ch.leftEdge[0]:best,channels[0].leftEdge[0]);
+    const rootEndRight=channels.reduce((best,ch)=>ch.rightEdge[0].x*normal.x+ch.rightEdge[0].y*normal.y<best.x*normal.x+best.y*normal.y?ch.rightEdge[0]:best,channels[0].rightEdge[0]);
+    const bezier=(a,b,c,d,t)=>{const u=1-t;return point(u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*d.x,u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*d.y);};
+    const rootLeft=[],rootRight=[];
+    for(let i=0;i<=24;i++){
+      const t=i/24;
+      rootLeft.push(bezier(rootStartLeft,add(rootStartLeft,mul(tangent,rootDistance*.45)),add(rootEndLeft,mul(tangent,-rootDistance*.35)),rootEndLeft,t));
+      rootRight.push(bezier(rootStartRight,add(rootStartRight,mul(tangent,rootDistance*.45)),add(rootEndRight,mul(tangent,-rootDistance*.35)),rootEndRight,t));
+    }
+    let rootTransition=rootLeft.concat(rootRight.slice().reverse());
     const shallowZones=channels.map(channel=>{
       const c=channel.centerline,idx=Math.floor(c.length*.72),pt=c[idx];
       const before=c[idx-1],after=c[idx+1],n=point(-normalize(sub(after,before)).y,normalize(sub(after,before)).x);
@@ -547,6 +566,7 @@
     });
     const shoreline=opts.waterbodyPolygon;
     if(shoreline!==undefined){
+      rootTransition=clipPolygonToConvexPolygon(rootTransition,shoreline);
       if(!Array.isArray(shoreline)||shoreline.length<3)throw new Error("水域ポリゴンに3点以上必要です");
       channels.forEach(channel=>{channel.outline=clipPolygonToConvexPolygon(channel.outline,shoreline);});
       for(let i=channels.length-1;i>=0;i--)if(channels[i].outline.length<3)channels.splice(i,1);
@@ -554,7 +574,7 @@
       for(let i=shallowZones.length-1;i>=0;i--){shallowZones[i]=clipPolygonToConvexPolygon(shallowZones[i],shoreline);if(shallowZones[i].length<3)shallowZones.splice(i,1);}
     }
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,spread,
-      distributaries:channels,sandbars,shallowZones,clippedToWaterbody:shoreline!==undefined,
+      rootTransition,distributaries:channels,sandbars,shallowZones,clippedToWaterbody:shoreline!==undefined,
       drawOrder:["bank","delta-sandbar","water","shallow"],
       note:shoreline?"分流・砂州・浅瀬を指定された凸水域ポリゴン内へクリッピングした試作形状":"複数分流と砂州の診断用三角州形状"};
   }
