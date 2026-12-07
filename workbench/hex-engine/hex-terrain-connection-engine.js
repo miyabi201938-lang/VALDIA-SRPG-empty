@@ -310,6 +310,35 @@
       totalWidth:water+left+right,bands};
   }
 
+  function buildRiverJunctionNetwork(geometry,junction,branches,profile,options){
+    if(!profile||profile.editorLayer!=="middle"||profile.connectionGroup!=="river")
+      throw new Error("河川専用プロファイルが必要です");
+    const total=Number(profile.totalWidth);
+    if(!Number.isFinite(total)||total<=0)throw new Error("河川総幅が不正です");
+    const network=buildJunctionNetwork(geometry,junction,branches,total,options);
+    const center=network.junction.center,bankPolygons=[],waterPolygons=[];
+    network.branches.forEach(branch=>{
+      const line=[center,...branch.samples];
+      const bands=buildRiverBands(line,profile).bands;
+      bands.forEach(band=>{
+        if(band.kind==="water")waterPolygons.push(band.outline);
+        else bankPolygons.push(band.outline);
+      });
+    });
+    const circle=(radius,count=96)=>Array.from({length:count},(_,i)=>
+      point(center.x+Math.cos(i*Math.PI*2/count)*radius,center.y+Math.sin(i*Math.PI*2/count)*radius));
+    // The bank hub is deliberately drawn underneath the water hub. This avoids
+    // a hole at the shared node without mixing the water and bank materials.
+    bankPolygons.push(circle(network.junction.nodeRadius));
+    waterPolygons.push(circle(Math.max(1,Number(profile.waterWidth)*Math.SQRT1_2/2)));
+    const bankLoops=polygonUnionBoundary(bankPolygons);
+    const waterLoops=polygonUnionBoundary(waterPolygons);
+    return {editorLayer:"middle",connectionGroup:"river",profile,network,
+      bankLoops,waterLoops,bankConnected:bankLoops.length===1,waterConnected:waterLoops.length===1,
+      drawOrder:["bank","water"]};
+  }
+
+
   function buildRibbon(centerline,width){
     const half=Number(width)/2;
     if(!Number.isFinite(half)||half<=0)throw new Error("素材幅は正の数値が必要です");
@@ -461,5 +490,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
