@@ -395,8 +395,11 @@ assert.equal(clippedMouth.clippedToWaterbody,true);
 assert.ok(clippedMouth.waterPolygon.length>=3);
 assert.ok(clippedMouth.waterPolygon.every(p=>curvedShore.every((a,i)=>
  shoreSign*shoreCross(a,curvedShore[(i+1)%curvedShore.length],p)>=-1e-6)));
+assert.equal(clippedMouth.shorelineReached,true,"the bank terminator must report a detected shoreline crossing");
 assert.ok(clippedMouth.bankLength<150,"river banks must stop at the shoreline rather than extend into the waterbody");
 assert.ok(clippedMouth.bankLength>=0,"shoreline bank length should be non-negative");
+assert.ok(Math.hypot(clippedMouth.bankEnd.x-clippedMouth.riverEnd.x,clippedMouth.bankEnd.y-clippedMouth.riverEnd.y)-clippedMouth.bankLength<1e-7,
+ "bank length must match the measured river-axis distance to shore");
 assert.ok(clippedMouth.leftBankPolygon.concat(clippedMouth.rightBankPolygon).every(p=>
  !curvedShore.every((a,i)=>shoreSign*shoreCross(a,curvedShore[(i+1)%curvedShore.length],p)>=-1e-5)),
  "bank endpoints should remain on the land side of the shoreline");
