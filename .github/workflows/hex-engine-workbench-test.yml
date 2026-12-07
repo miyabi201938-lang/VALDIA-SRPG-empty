@@ -86,6 +86,8 @@ jobs:
         run: node workbench/hex-engine/qa/run-chromium-pixel-qa.js
       - name: Check pointy-top raster dimension candidates
         run: node workbench/hex-engine/qa/check-raster-dimension-candidates.js
+      - name: Test transparent road and river overlay asset contract
+        run: node workbench/hex-engine/qa/test-overlay-asset-contract.js
       - name: Generate 2x raster and 5x5 QA samples
         run: node workbench/hex-engine/qa/generate-raster-scale-qa.js
       - name: Test isolated ground v2 editor fixture and 5x5 composite
@@ -117,6 +119,7 @@ jobs:
             workbench/hex-engine/qa/raster-2x-road-sample.png
             workbench/hex-engine/qa/raster-2x-5x5-preview.svg
             workbench/hex-engine/qa/raster-scale-qa.txt
+            workbench/hex-engine/qa/overlay-asset-contract-qa.txt
             workbench/hex-engine/qa/raster-dimension-candidates.txt
             workbench/hex-engine/qa/ground-v2-fixture-qa.txt
             workbench/hex-engine/qa/svg-dom-renderer-qa.txt
