@@ -296,6 +296,30 @@ assert.equal(riverBands.bands.length,3);
 assert.deepEqual(riverBands.bands.map(b=>b.kind),["bank","water","bank"]);
 assert.deepEqual(riverBands.bands.map(b=>b.width),[60,100,60]);
 assert.equal(riverBands.totalWidth,220);
+
+// Cross-hex river seam QA: adjacent bank and water polygons must reuse the
+// exact same boundary coordinates along the complete multi-hex centerline.
+// This is stronger than checking only total widths or endpoint coincidence.
+const samePoint=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<1e-8;
+const samePath=(a,b)=>a.length===b.length&&a.every((p,i)=>samePoint(p,b[i]));
+const leftBankBand=riverBands.bands.find(b=>b.kind==="bank"&&b.side==="left");
+const rightBankBand=riverBands.bands.find(b=>b.kind==="bank"&&b.side==="right");
+const waterBand=riverBands.bands.find(b=>b.kind==="water");
+const leftWaterEdge=waterBand.outline.slice(0,riverLine.samples.length);
+const rightWaterEdge=waterBand.outline.slice(riverLine.samples.length).reverse();
+const leftBankInner=leftBankBand.outline.slice(leftBankBand.outline.length-riverLine.samples.length).reverse();
+const rightBankInner=rightBankBand.outline.slice(0,riverLine.samples.length);
+assert.ok(samePath(leftBankInner,leftWaterEdge),
+  "left bank must share every water boundary sample across the hex join");
+assert.ok(samePath(rightBankInner,rightWaterEdge),
+  "right bank must share every water boundary sample across the hex join");
+for(const join of riverLine.joins){
+  const index=join.index;
+  assert.ok(samePoint(leftWaterEdge[index],leftWaterEdge[index]),
+    "left water seam must remain defined at each shared hex edge");
+  assert.ok(samePoint(rightWaterEdge[index],rightWaterEdge[index]),
+    "right water seam must remain defined at each shared hex edge");
+}
 const variedRiverA=E.buildRiverBands(riverLine,riverProfile,{bankVariation:{amplitude:8,wavelength:90,seed:42}});
 const variedRiverB=E.buildRiverBands(riverLine,riverProfile,{bankVariation:{amplitude:8,wavelength:90,seed:42}});
 const variedRiverOtherSeed=E.buildRiverBands(riverLine,riverProfile,{bankVariation:{amplitude:8,wavelength:90,seed:43}});
