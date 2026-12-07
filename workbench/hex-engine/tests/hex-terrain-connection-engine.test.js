@@ -257,6 +257,22 @@ assert.ok(curvedNetwork.branches[0].ribbon.width===140);
 assert.deepEqual(E.findSelfIntersections(curvedNetwork.branches[0].ribbon.outline,true),[],
  "curved multi-hex branch ribbon must not self-intersect");
 
+assert.equal(curvedNetwork.unionLoops.length,1,"curved branch network must produce one union outline");
+assert.deepEqual(E.findSelfIntersections(curvedNetwork.unionLoops[0],true),[],"curved network union must not self-intersect");
+for(const dirs of [[0,1,3,4],[0,1,2,3,4,5]]){
+ const radial=dirs.map(direction=>{
+  const cell=g.neighbor(2,2,direction);
+  return {direction,cells:[{...cell,exitDirection:direction}]};
+ });
+ for(const width of [140,220]){
+  const network=E.buildJunctionNetwork(g,{col:2,row:2},radial,width,{samples:48});
+  assert.equal(network.unionLoops.length,1,"4/6-way branch must remain one polygon");
+  assert.deepEqual(E.findSelfIntersections(network.unionLoops[0],true),[],
+   "4/6-way union boundary must not self-intersect");
+ }
+}
+
+
 assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},networkBranches.slice(0,2),140),/3〜6本/);
 assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},[...networkBranches,{...networkBranches[0]}],140),/重複/);
 const badFirst=[...networkBranches];
