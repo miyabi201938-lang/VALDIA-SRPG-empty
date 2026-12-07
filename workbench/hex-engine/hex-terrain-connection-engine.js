@@ -131,6 +131,68 @@
     return {col,row,center,width:bandWidth,nodeRadius:radius,nodeDiameter:radius*2,arms};
   }
 
+
+  function buildJunctionNetwork(geometry,junction,branches,width,options){
+    if(!junction||!Number.isInteger(junction.col)||!Number.isInteger(junction.row))
+      throw new Error("分岐ヘックス座標が不正です");
+    if(!Array.isArray(branches)||branches.length<3||branches.length>6)
+      throw new Error("分岐ネットワークには3〜6本の枝が必要です");
+    const bandWidth=Number(width);
+    if(!Number.isFinite(bandWidth)||bandWidth<=0)throw new Error("分岐ネットワーク幅は正の数値が必要です");
+    const opts=options||{},radius=Number(opts.nodeRadius===undefined?bandWidth/2:opts.nodeRadius);
+    if(!Number.isFinite(radius)||radius<=0||radius>Math.min(geometry.width,geometry.height)/2)
+      throw new Error("分岐ノード半径が不正です");
+    const center=geometry.center(junction.col,junction.row);
+    const count=clamp(Math.floor(Number(opts.samples)||48),8,256);
+    const used=new Set(),built=[];
+    branches.forEach(branch=>{
+      if(!branch||branch.direction===undefined||!Array.isArray(branch.cells)||branch.cells.length<1)
+        throw new Error("各枝に方向と1セル以上の経路が必要です");
+      const direction=typeof branch.direction==="number"?branch.direction:DIRECTIONS.indexOf(branch.direction);
+      if(!Number.isInteger(direction)||direction<0||direction>5)throw new Error("枝方向が不正です");
+      if(used.has(direction))throw new Error("枝方向が重複しています");
+      used.add(direction);
+      const first=geometry.neighbor(junction.col,junction.row,direction);
+      const firstCell=branch.cells[0];
+      if(!firstCell||firstCell.col!==first.col||firstCell.row!==first.row)
+        throw new Error("枝の最初のヘックスが分岐点に隣接していません");
+      const port=geometry.port(junction.col,junction.row,direction);
+      const unit=normalize(sub(port,center));
+      const armStart=add(center,mul(unit,radius));
+      const c1=add(armStart,mul(sub(port,armStart),0.42));
+      const c2=add(port,mul(sub(armStart,port),0.42));
+      const samples=[ ];
+      for(let i=0;i<=count;i++)samples.push(cubic(armStart,c1,c2,port,i/count));
+      const segments=[{col:junction.col,row:junction.row,entry:"node",exit:DIRECTIONS[direction],samples}];
+      let previous={col:junction.col,row:junction.row,exitDirection:direction};
+      branch.cells.forEach((cell,index)=>{
+        if(!cell||!Number.isInteger(cell.col)||!Number.isInteger(cell.row))
+          throw new Error("枝ルートのヘックス座標が不正です");
+        const entry=(previous.exitDirection+3)%6;
+        const expected=geometry.neighbor(previous.col,previous.row,previous.exitDirection);
+        if(expected.col!==cell.col||expected.row!==cell.row)
+          throw new Error("枝ルートのヘックスが隣接していません");
+        const exit=typeof cell.exitDirection==="number"?cell.exitDirection:DIRECTIONS.indexOf(cell.exitDirection);
+        if(!Number.isInteger(exit)||exit<0||exit>5)throw new Error("枝の退出方向が不正です");
+        if(exit===entry)throw new Error("枝が同じヘックスへ折り返しています");
+        const segment=buildCenterline(geometry,cell.col,cell.row,entry,exit,{samples:count,controlPull:opts.controlPull});
+        const previousEnd=segments[segments.length-1].samples.at(-1);
+        if(!validateConnection(previousEnd,segment.samples[0],0.01).ok)
+          throw new Error("分岐枝のセル境界で中心線が接続していません");
+        segments.push({col:cell.col,row:cell.row,entry:DIRECTIONS[entry],exit:DIRECTIONS[exit],samples:segment.samples});
+        previous={col:cell.col,row:cell.row,exitDirection:exit};
+      });
+      const line=[];
+      segments.forEach((segment,index)=>line.push(...(index?segment.samples.slice(1):segment.samples)));
+      const ribbon=buildRibbon({samples:line},bandWidth);
+      built.push({direction:DIRECTIONS[direction],directionIndex:direction,segments,samples:line,ribbon,
+        joins:segments.slice(1).map((segment,index)=>({point:segment.samples[0],segmentIndex:index+1,
+          error:length(sub(segments[index].samples.at(-1),segment.samples[0]))}))});
+    });
+    return {junction:{col:junction.col,row:junction.row,center,nodeRadius:radius,nodeDiameter:radius*2},
+      width:bandWidth,branches:built};
+  }
+
   function buildRibbon(centerline,width){
     const half=Number(width)/2;
     if(!Number.isFinite(half)||half<=0)throw new Error("素材幅は正の数値が必要です");
@@ -282,5 +344,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
