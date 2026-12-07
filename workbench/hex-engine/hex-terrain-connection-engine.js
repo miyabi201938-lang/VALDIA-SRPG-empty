@@ -192,10 +192,7 @@
         const stampSize=lerp(size[0],size[1],random());
         const maxOffset=Math.max(0,bandWidth/2-stampSize/2);
         const lateralOffset=clamp(lerp(offset[0],offset[1],random()),-maxOffset,maxOffset);
-        let segmentIndex=1;
-        while(segmentIndex<pts.length-1&&sample.distance>0&&segmentIndex<pts.length-1)segmentIndex++;
-        const tangent=normalize(sub(pts[segmentIndex],pts[segmentIndex-1]));
-        const normal=point(-tangent.y,tangent.x);
+        const normal=point(-Math.sin(sample.angleRadians),Math.cos(sample.angleRadians));
         const position=add(sample.point,mul(normal,lateralOffset));
         const opacityValue=lerp(opacity[0],opacity[1],random())*sample.opacity;
         const rotationJitter=(random()*2-1)*jitter;
