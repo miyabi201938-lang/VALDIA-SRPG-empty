@@ -238,6 +238,22 @@ for(const width of [140,220]){
  assert.ok(network.branches.every(branch=>branch.joins.every(join=>join.error<1e-8)));
  assert.ok(network.branches.every(branch=>branch.samples.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))));
 }
+
+const curvedBranches=networkBranches.map((branch,index)=>{
+ if(index!==0)return branch;
+ const first=branch.cells[0];
+ const second=g.neighbor(first.col,first.row,E.DIRECTIONS.indexOf(branch.direction));
+ const third=g.neighbor(second.col,second.row,1);
+ return {direction:branch.direction,cells:[{...first,exitDirection:branch.direction},{...second,exitDirection:"right"},{...third,exitDirection:"right"}]};
+});
+const curvedNetwork=E.buildJunctionNetwork(g,{col:2,row:2},curvedBranches,140,{samples:48});
+assert.equal(curvedNetwork.branches[0].segments.length,4);
+assert.equal(curvedNetwork.branches[0].joins.length,3);
+assert.ok(curvedNetwork.branches[0].joins.every(join=>join.error<1e-8));
+assert.ok(curvedNetwork.branches[0].ribbon.width===140);
+assert.deepEqual(E.findSelfIntersections(curvedNetwork.branches[0].ribbon.outline,true),[],
+ "curved multi-hex branch ribbon must not self-intersect");
+
 assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},networkBranches.slice(0,2),140),/3〜6本/);
 assert.throws(()=>E.buildJunctionNetwork(g,{col:2,row:2},[...networkBranches,{...networkBranches[0]}],140),/重複/);
 const badFirst=[...networkBranches];
