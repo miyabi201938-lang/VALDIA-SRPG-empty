@@ -183,4 +183,23 @@ for(const width of [84,140,220]){
   assert.ok(Math.abs(actual-width)<1e-7,"each comparison ribbon must keep constant width");
  }
 }
+
+
+// Broad-width curve QA: test every two-port curve at road/river candidate widths.
+for(const width of [140,220]){
+ for(let a=0;a<6;a++){
+  for(let b=a+1;b<6;b++){
+   const line=E.buildCenterline(g,0,0,a,b,{samples:96});
+   const band=E.buildRibbon(line,width);
+   assert.equal(band.width,width);
+   for(let i=0;i<band.left.length;i++){
+    const measured=Math.hypot(band.left[i].x-band.right[i].x,band.left[i].y-band.right[i].y);
+    assert.ok(Math.abs(measured-width)<1e-6, `broad ribbon width mismatch: ${width}px ${E.DIRECTIONS[a]}-${E.DIRECTIONS[b]}`);
+   }
+   assert.deepEqual(E.findSelfIntersections(band.outline,true),[],
+    `broad ribbon self-intersection: ${width}px ${E.DIRECTIONS[a]}-${E.DIRECTIONS[b]}`);
+  }
+ }
+}
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, whole-route self-intersection)");
