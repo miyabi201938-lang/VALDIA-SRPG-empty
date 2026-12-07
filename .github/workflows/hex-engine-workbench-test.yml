@@ -94,6 +94,8 @@ jobs:
         run: node workbench/hex-engine/qa/test-ground-v2-fixture.js
       - name: Test direct SVG DOM image and clipPath renderer
         run: node workbench/hex-engine/qa/test-svg-dom-renderer.js
+      - name: Test ground bleed against contrasting neighbor cells
+        run: node workbench/hex-engine/qa/test-ground-bleed-contrast.js
       - name: Validate connection overlay metadata contract
         run: node workbench/hex-engine/qa/test-connection-overlay-schema.js
       - name: Upload QA previews
@@ -126,6 +128,7 @@ jobs:
             workbench/hex-engine/qa/raster-dimension-candidates.txt
             workbench/hex-engine/qa/ground-v2-fixture-qa.txt
             workbench/hex-engine/qa/svg-dom-renderer-qa.txt
+            workbench/hex-engine/qa/ground-bleed-contrast-qa.txt
             workbench/hex-engine/qa/connection-overlay-schema-qa.txt
             workbench/hex-engine/qa/renderer-availability.txt
             workbench/hex-engine/qa/chromium-pixel-qa.txt
