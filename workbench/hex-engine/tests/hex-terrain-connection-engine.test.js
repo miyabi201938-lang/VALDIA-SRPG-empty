@@ -925,6 +925,18 @@ for(const coast of [
  });
  assert.ok(Math.max(...deviations)<5,coast.kind+" full bridge shoreline edge must fit coast within 5 logical px; max="+Math.max(...deviations));
  assert.ok(mouth.waterPolygons.length>=2,coast.kind+" must retain landward bridge and waterbody fragments");
+  const mouthProfile=E.createRiverProfile({waterWidth:40,leftBankWidth:8,rightBankWidth:8});
+  const mouthAdapter=E.buildRiverMouthTextureAdapter([{x:-10,y:0},{x:0,y:0}],mouthProfile,
+   {waterBody:coast.kind,mouthLength:40,expansion:1.8,waterbodyPolygon:shore});
+  assert.equal(mouthAdapter.connectionGroup,"river");
+  assert.equal(mouthAdapter.shorelineReached,true,coast.kind+" texture adapter must retain shoreline result");
+  assert.ok(mouthAdapter.water.bridgePolygons.length===1,coast.kind+" adapter must expose the shoreline bridge");
+  assert.ok(mouthAdapter.water.bodyPolygons.length>0,coast.kind+" adapter must expose clipped waterbody polygons");
+  assert.equal(mouthAdapter.leftBank.connected,true,coast.kind+" left bank must remain continuous");
+  assert.equal(mouthAdapter.rightBank.connected,true,coast.kind+" right bank must remain continuous");
+  assert.equal(mouthAdapter.water.connected,true,coast.kind+" water must remain continuous");
+  assert.equal(mouthAdapter.water.approach.connectionGroup,"river");
+  assert.equal(mouthAdapter.leftBank.approach.connectionGroup,"river");
 }
 
 // UV texture-ribbon mesh QA: preserve road texture aspect ratio, constant
