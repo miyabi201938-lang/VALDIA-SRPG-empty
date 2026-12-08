@@ -315,3 +315,11 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - `GROUND_ASSET_PIPELINE_CONTRACT.md` を新規追加。登録処理・IndexedDB・JSON・共通保管庫・stageデータの後方互換を一体で検証するまで正式エディタを変更しない。
 - 旧規格と現行規格の記述矛盾をガイド冒頭で明示的に解消。旧素材の変形・切り抜き・上書きは禁止。
 - 次：Actions契約ガードの合格確認 → 実素材評価条件の確定 → isolated fixtureで二重形式の保存・再読込試験。
+
+
+
+## 2026-12-08 地面アセット規格契約のQA結果
+- 旧flat-top 560×440のルールは既存資産の互換用に限定し、新規pointy-top素材には適用しない。ガイド冒頭の矛盾を整理した。
+- `GROUND_ASSET_PIPELINE_CONTRACT.md` と自動契約ガードを追加。Actions #454（ID 48024610675）47/47 success、契約ガードPASS、artifact ID 16151142189。
+- 整数ラスター候補：2× 1027×1186（誤差0.01813473%）、3× 1540×1778（0.00562868%）、4× 2054×2371（0.02403392%）。3×が比率誤差最小だが、画質・容量・メモリ・実機速度を比較するまでは倍率を決定しない。
+- 本番コード・PNG・library-index・マップは未変更。次は保存／再読込／JSON往復／旧素材互換を隔離fixtureで試験する。
