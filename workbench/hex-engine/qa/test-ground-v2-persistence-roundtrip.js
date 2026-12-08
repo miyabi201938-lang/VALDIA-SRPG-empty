@@ -13,8 +13,8 @@ const dump=path.join(os.tmpdir(),"valdia-ground-v2-persistence-dom.html"),fd=fs.
 const run=spawnSync(bin,["--headless","--no-sandbox","--virtual-time-budget=90000","--disable-gpu","--disable-dev-shm-usage","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:150000,stdio:["ignore",fd,"pipe"]});fs.closeSync(fd);
 if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||"").slice(-3000));
 const dom=fs.readFileSync(dump,"utf8"),match=dom.match(/<pre id="qa-out">([\s\S]*?)<\/pre>/);
-if(!match)throw new Error("Persistence QA output missing: "+dom.slice(-3000));
+if(!match)throw new Error("Persistence QA output missing: "+dom.slice(-7000));
 const report=match[1].replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#39;/g,"'").replace(/&quot;/g,'"');
-if(!report.startsWith("GROUND_V2_PERSISTENCE_ROUNDTRIP: PASS"))throw new Error(report);
+if(!report.startsWith("GROUND_V2_PERSISTENCE_ROUNDTRIP: PASS"))throw new Error(report+"\\nDOM tail:\\n"+dom.slice(-5000));
 fs.writeFileSync(path.join(__dirname,"ground-v2-persistence-roundtrip-qa.txt"),report+"\n");
 process.stdout.write(report+"\n");
