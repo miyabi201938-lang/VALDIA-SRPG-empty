@@ -472,3 +472,10 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - Actions #552（ID 48063140392）：success、58/58 steps。artifact `hex-engine-route-continuity-previews` を生成。
 - これはworkbenchの仮fixtureと隔離IndexedDB試験。正式エディタのIndexedDB、正式マスター登録、実マップ保存・再起動復元は未実施。正式統合は引き続き保留。
 - 次工程：道路・河川の接続ポートメタデータを持つ実素材候補を別保管領域で整備し、分岐／交差のテクスチャ接続、レイヤー順序、実マスター相当の画像を使ったプレビューを確認する。河川の実素材ができるまでは仮パターンを正式素材として扱わない。
+
+## 2026-12-08 複数ヘックスをまたぐ連続UVルート（Actions #565）
+- `connection-editor-adapter.js` を拡張。隣接する2ポート道路／河川タイルを接続グラフから線形ルートへまとめ、セル境界でcenterlineを連結してから1本のUVメッシュを生成する。これにより各ヘックスでUV距離が0へ戻る継ぎ目を避ける。
+- ルート内の素材幅／水面・左右岸幅／素材名が異なる場合は統合せず警告を出す。中心線端点とポートの不一致も警告してroute meshを作らない。junction（3ポート以上）は別のhub renderer工程として扱う。
+- 仮fixtureの道路5セル・河川5セルをそれぞれ1本の連続ルートへ統合。道路参考PNG 440×314をCanvas2D三角形UVで貼付し、河川は仮の水面・岸パターンで描画。道路画像の64px端ブレンド後RGBA差0。
+- Actions #565（ID 48064578001）：success、60/60 steps。adapter unit test、5×5 preview、artifact検証、IndexedDB再起動復元を含む。
+- 正式マスター9件、正式エディタ、ゲーム本体、ユーザーマップは未変更。河川は仮テクスチャ。現段階の連続UVプレビューは直線ルートで、曲線・junction・河口の一体描画は次工程。
