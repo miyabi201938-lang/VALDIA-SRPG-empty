@@ -749,3 +749,13 @@
 - 変更対象は `workbench/hex-engine/qa/test-ground-v2-fixture.js` のみ。正式エディタ、ゲーム本体、既存PNG、共通マスター、ユーザーマップは変更なし。
 - 修正commit: `df978f5f1a79b1ebb3041ccf3b3d89974a52a438`。Actions再実行とartifact確認が必要。現時点では地面v2全体QAを合格扱いにしない。
 - 次工程：Actionsの再実行結果を確認し、titleがSTARTED／RESULT／ERRORのどこまで進むかを判別。未実行ならChromium起動・DOM dump条件を、ERRORならスタックを元にfixtureだけを修正。全step成功後にartifactを確認してから、次の道路・河川接続QAへ進む。
+
+
+## 2026-12-08 地面v2再検査成功・実マスター接続素材棚卸し
+- GitHub Actions run `47981717637`（commit `df978f5f1a79b1ebb3041ccf3b3d89974a52a438`）が全34工程success。Artifact `16132612346` を取得し、QAレポート実物を確認。
+- Ground v2 Chromium Canvas fixture：5×5／25セル、中央失敗0、共有辺サンプル56、辺失敗0。読み取り専用アダプター：synthetic map 3セル・3配置・接続候補2件、元データ非変更。実際のlibrary-index v3は9素材すべてを検査し、PASS。
+- map v3 round-trip fixtureでは `view`／`geometry`／`createdWith` の保持を確認。これはエディタ実出力ファイルではなく、実装schemaに合わせたsynthetic fixtureである点を維持。
+- 実際の `maps/terrain/masters/library-index.json` を再棚卸し。9素材の内訳はground 1、object 8。道路・河川の中間レイヤー素材、およびconnection／ports metadataは現時点で0件。したがって既存マスターから実道路・河川の接続品質を検証することはまだできない。
+- 接続overlay schema QAはsynthetic metadataのみ。既存マスター・正式エディタ・ゲーム本体・ユーザーマップへの書き込みなし。
+- 次工程：道路／河川を正式エディタへ接続する前段として、workbench内に「実マスター棚卸しレポート」と「接続可能素材の明示的な適格性判定」を追加する。type/nameから道路・河川候補を推測する既存adapterの暫定判定と、正式なconnection metadataが存在する素材を厳密に区別する。接続metadata未登録素材は自動接続対象にしない。素材作成・保管庫登録はユーザーのJSON持ち込み／明示依頼後に行う。
+- 作業区分：`main/workbench/hex-engine/` の未採用QAのみ。公開機能から未接続。PC／スマホ実機QAなし。
