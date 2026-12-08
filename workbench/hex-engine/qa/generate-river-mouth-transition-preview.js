@@ -5,7 +5,7 @@ const profile=E.createRiverProfile({waterWidth:100,leftBankWidth:60,rightBankWid
 const route=[{col:0,row:0,entryDirection:"left",exitDirection:"right"},{col:1,row:0,entryDirection:"left",exitDirection:"lowerRight"},{col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"},{col:2,row:1,entryDirection:"left",exitDirection:"right"}];
 const line=E.buildRouteCenterline(g,route,{samples:80});
 const bands=E.buildRiverBands(line,profile,{bankVariation:{amplitude:7,wavelength:95,seed:42}}).bands;
-const W=1440,H=720,panels=[{name:"SEA — RIVER MOUTH",body:"sea",x:0,halfWidth:430,sagitta:18,far:1100},{name:"LAKE — RIVER MOUTH",body:"lake",x:720,halfWidth:285,sagitta:42,far:760}];
+const W=1440,H=720,panels=[{name:"SEA — RIVER MOUTH",body:"sea",x:0,halfWidth:430,sagitta:18,far:1100},{name:"LAKE — RIVER MOUTH",body:"lake",x:720,halfWidth:285,sagitta:18,far:760}];
 const reports=[],parts=[`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`,'<rect width="100%" height="100%" fill="#eee9dc"/>','<style>text{font-family:Arial,sans-serif;fill:#29251f}.bank{fill:#b7a078;stroke:#927d57;stroke-width:1}.river{fill:#548fae;stroke:#356d8c;stroke-width:1}.body{fill:#7daec2}.shallow{fill:#b8d5d5;opacity:.82}.coast{fill:none;stroke:#466f62;stroke-width:2;stroke-dasharray:7 5}</style>'];
 const pointSegmentDistance=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy,t=den?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/den)):0;return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));};
 const distanceToBoundary=(p,poly)=>Math.min(...poly.map((a,i)=>pointSegmentDistance(p,a,poly[(i+1)%poly.length])));
