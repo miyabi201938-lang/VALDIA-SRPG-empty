@@ -832,13 +832,13 @@ for(const coast of [
  const shore=[];
  for(let i=0;i<=64;i++){
   const y=-coast.halfWidth+2*coast.halfWidth*i/64;
-  const x=2+coast.sagitta*(1-(y/coast.halfWidth)**2);
+  const x=5+coast.sagitta*(1-(y/coast.halfWidth)**2);
   shore.push({x,y});
  }
  shore.push({x:coast.far,y:coast.halfWidth},{x:coast.far,y:-coast.halfWidth});
  const mouth=E.buildRiverMouthTransition([{x:-10,y:0},{x:0,y:0}],
   {editorLayer:"middle",connectionGroup:"river",waterWidth:40,leftBankWidth:8,rightBankWidth:8,totalWidth:56},
-  {waterBody:coast.kind,mouthLength:12,expansion:1.8,waterbodyPolygon:shore});
+  {waterBody:coast.kind,mouthLength:40,expansion:1.8,waterbodyPolygon:shore});
  assert.equal(mouth.shorelineReached,true,coast.kind+" river mouth must reach its distinct coast");
  assert.equal(mouth.waterBridge.length,4,coast.kind+" must retain the landward water bridge");
  assert.ok(mouth.waterBodyPolygons.length>0,coast.kind+" must create waterbody intersection fragments");
