@@ -24,6 +24,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate hex map editor JavaScript syntax
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("tools/hex-map-editor/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.S | re.I)
+          if not scripts:
+              raise SystemExit("No inline editor script found")
+          Path("/tmp/hex-map-editor-inline.js").write_text(scripts[-1], encoding="utf-8")
+          PY
+          node --check /tmp/hex-map-editor-inline.js
       - name: Upload static site
         uses: actions/upload-pages-artifact@v4
         with:
