@@ -95,7 +95,7 @@ function runBrowser(browser,args){
    "- Exact serialized JSON equality: PASS.",
    "- View, provenance and unknown future fields: PASS.",
    "- LocalStorage profile sentinel: PASS.",
-   "- One delayed retry is allowed only to avoid racing Chromium profile flush; final restore must still pass."
+   "- One delayed retry is allowed only to avoid racing Chromium profile flush; final restore must still pass.",
    "- Official editor database, shared masters and user maps: not accessed.",
    "- Temporary browser profile removed after test."
   ].join("\n")+"\n";
