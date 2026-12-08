@@ -40,7 +40,7 @@ scenarios.forEach((scenario,index)=>{
  const scale=index===2 ? 0.22 : 0.58;
  panels.push({name:scenario.name,origin,scale,route,mesh,cells:scenario.cells,gridCells:scenario.gridCells});
 });
-const payload={width,height,scale,texture:dataUrl,panels,hex:{vertices:geometry.vertices}};
+const payload={width,height,texture:dataUrl,panels,hex:{vertices:geometry.vertices}};
 const html='<!doctype html><meta charset="utf-8"><title>ROAD_TEXTURE_MESH_PENDING</title><style>html,body{margin:0;background:#f1eee5;font-family:Arial,sans-serif}canvas{display:block}</style><canvas id="c" width="'+width+'" height="'+height+'"></canvas><script>(async()=>{'+
 'const P='+JSON.stringify(payload)+';const canvas=document.getElementById("c"),ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#f1eee5";ctx.fillRect(0,0,P.width,P.height);'+
 'const img=new Image();img.src=P.texture;await img.decode();const iw=img.naturalWidth,ih=img.naturalHeight;'+
