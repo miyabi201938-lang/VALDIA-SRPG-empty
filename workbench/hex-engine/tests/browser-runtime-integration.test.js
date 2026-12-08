@@ -138,12 +138,12 @@ const realHost=element("real-master-host");
 const realResult=context.ValdiaHexConnectionRuntime.render(realHost,realState);
 assert.equal(realResult.ok,true,"the actual official master index must remain schema-valid");
 assert.equal(realResult.status,"awaiting-approved-assets","unverified candidates must not be treated as connected assets");
-assert.deepEqual(JSON.parse(JSON.stringify(realResult.counts)),{roadCandidates:3,riverCandidates:3,eligibleRoad:0,eligibleRiver:0});
+assert.deepEqual(JSON.parse(JSON.stringify(realResult.counts)),{roadCandidates:3,riverCandidates:5,eligibleRoad:0,eligibleRiver:0});
 assert.equal(realResult.group.attrs["data-connection-status"],"awaiting-approved-assets");
 assert.equal(realResult.group.attrs["data-road-candidates"],"3");
 assert.equal(realResult.group.attrs["data-eligible-road"],"0");
 assert.equal(realHost.children.length,1,"the official editor still mounts the engine diagnostic layer");
-assert.equal(realLibrary.tiles.filter(t=>t.type==="river").length,3,"straight and curved river masters must both be registered");
+assert.equal(realLibrary.tiles.filter(t=>t.type==="river").length,5,"straight and curved river masters must both be registered");
 const riverMaster=realLibrary.tiles.find(t=>t.id==="decal-river-straight-composite");
 assert.ok(riverMaster,"the composite straight river master must be registered");
 assert.equal(riverMaster.connection.material.waterWidth,48);
@@ -226,6 +226,23 @@ assert.equal(junctionResult.group.attrs["data-junction-network-count"],"2");
 assert.equal(junctionResult.group.attrs["data-junction-branch-count"],"6");
 assert.ok(Number(junctionResult.group.attrs["data-textured-road-triangles"])>0);
 assert.ok(Number(junctionResult.group.attrs["data-textured-river-triangles"])>0);
+const mouthFixture=JSON.parse(read("workbench/hex-engine/qa/river-mouth-sea-lake-5x5-editor-fixture.json"));
+const mouthReport=context.ValdiaConnectionEditorAdapter.buildConnectionPreview(realLibrary,mouthFixture);
+assert.equal(mouthReport.ok,true,JSON.stringify(mouthReport.errors));
+assert.equal(mouthReport.connections.length,4,"sea and lake mouths must each connect to two upstream river cells");
+assert.equal(mouthReport.riverMouths.length,2);
+assert.equal(JSON.stringify(mouthReport.riverMouths.map(m=>m.waterBody)),JSON.stringify(["sea","lake"]));
+assert.equal(mouthReport.riverMouths.every(m=>m.transition.continuousWaterConnected&&m.transition.continuousBankConnected.left&&m.transition.continuousBankConnected.right&&m.transition.shallowZones.length===2),true);
+assert.ok(read("maps/terrain/masters/decoration/river-mouth-sea-preview.svg").includes("river-composite-texture-256x96.png"));
+assert.ok(read("maps/terrain/masters/decoration/river-mouth-lake-preview.svg").includes("river-composite-texture-256x96.png"));
+const mouthResult=context.ValdiaHexConnectionRuntime.render(element("river-mouth-5x5-host"),{
+ cols:mouthFixture.cols,rows:mouthFixture.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),
+ cells:mouthFixture.cells,objects:mouthFixture.objects
+});
+assert.equal(mouthResult.ok,true,JSON.stringify(mouthResult.report.errors));
+assert.equal(mouthResult.group.attrs["data-river-mouth-count"],"2");
+assert.ok(Number(mouthResult.group.attrs["data-textured-river-triangles"])>0);
+
 
 
 
