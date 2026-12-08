@@ -19,6 +19,23 @@ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function fail(errors,code,path,message){errors.push({code,path,message});}
 function isRecord(v){return !!v&&typeof v==="object"&&!Array.isArray(v);}
 function finite(v){return typeof v==="number"&&Number.isFinite(v);}
+function validConnectionMetadata(tile){
+  const m=tile&&tile.connection;
+  if(!isRecord(m)||m.schemaVersion!=="valdia-connection-overlay-v1")return false;
+  if(!["road","river"].includes(m.assetType)||tile.type!==m.assetType)return false;
+  if(m.logicalCanvas?.width!==GEOMETRY.width||m.logicalCanvas?.height!==GEOMETRY.height)return false;
+  if(m.origin!=="top-left"||m.alphaPolicy!=="transparent-outside-stroke")return false;
+  if(!Number.isInteger(m.rasterScale)||m.rasterScale<1||m.rasterScale>4)return false;
+  if(!Array.isArray(m.ports)||m.ports.length<1||m.ports.length>6)return false;
+  const seen=new Set();
+  for(const p of m.ports){
+    if(!isRecord(p)||!DIRECTIONS.includes(p.direction)||seen.has(p.direction))return false;
+    seen.add(p.direction);
+    if(!finite(p.x)||!finite(p.y)||!finite(p.tangentDegrees)||!finite(p.bodyWidth)||p.bodyWidth<=0)return false;
+  }
+  if(!Array.isArray(m.centerline)||m.centerline.length<2||!m.centerline.every(p=>isRecord(p)&&finite(p.x)&&finite(p.y)))return false;
+  return true;
+}
 
 function inspectLibrary(input){
   const errors=[],warnings=[],tiles=[];
@@ -41,11 +58,14 @@ function inspectLibrary(input){
         const inferred = tile.kind==="decal" ? "middle" : tile.kind==="object" ? "object" : "ground";
         const roadLike = tile.type==="road" || /road|道/i.test(String(tile.id)+" "+String(tile.name));
         const riverLike = tile.type==="river" || /river|川|河/i.test(String(tile.id)+" "+String(tile.name));
+        const hasValidConnection = inferred==="middle" && validConnectionMetadata(tile);
         tiles.push({
           id:tile.id,kind:tile.kind,type:tile.type||"other",image:tile.image,
           editorLayer:inferred,
-          connectionEligible:inferred==="middle"&&(roadLike||riverLike),
-          connectionGroup:roadLike?"road":riverLike?"river":null,
+          connectionCandidate:inferred==="middle"&&(roadLike||riverLike),
+          connectionEligible:hasValidConnection,
+          connectionGroup:hasValidConnection?tile.connection.assetType:null,
+          connectionMetadataStatus:hasValidConnection?"valid":tile.connection?"invalid":"missing",
           source:tile
         });
       });
@@ -99,6 +119,7 @@ function inspectMap(input, libraryReport){
     geometry:{...GEOMETRY,source:input&&input.geometry||null},
     cells,objects,
     connectionCandidates:objects.filter(o=>o.connectionEligible),
+    unverifiedConnectionCandidates:objects.filter(o=>!o.connectionEligible&&libraryReport&&libraryReport.tiles.some(t=>t.id===o.masterId&&t.connectionCandidate)),
     preservation:{sourceObjectsRetainedAsPlacementCopies:true,unknownFieldsPreservedInPlacement:true,sourceMutation:false,writeBack:false}
   };
 }
