@@ -1189,3 +1189,11 @@
 - Actions #565（ID 48064578001）：**success、60/60 steps、失敗0**。adapter test、5×5 textured preview、artifact integrity、IndexedDB restart/restoreを含む。
 - 正式マスター9件、正式エディタ、ゲーム本体、ユーザーマップは変更なし。河川は仮テクスチャであり、正式素材ではない。
 - 次工程：曲線ルートのUV連続性、3〜6方向junction hubのtexture mapping、sea/lake mouth bridgeとshallow-zoneの描画を同じrenderer previewへ接続。5×5複合ルートで継ぎ目・端点fade・重なりを確認してから河川実素材の制作／登録へ進む。
+
+## 2026-12-08 直線道路マスター候補の作成と再起動復元QA（Actions #568）
+- 既存参考PNGのalpha boundsから440×314 road texture stripを抽出し、元画像RGBAの完全保持を検証。
+- W↔E直線接続metadata（中心線64サンプル、本体幅80 logical px・暫定）を持つcandidate transfer JSONをworkbench内で生成。adapter適格性と2セル接続1本、外側port2本、mesh2個を確認。
+- 正式マスターlibrary-index.jsonは変更なし。候補は未登録で、幅80・cropの最終判断には画像プレビューの目視確認が必要。
+- IndexedDBは隔離一時profileでブラウザ別プロセス再起動後の復元をActions #568で再確認。**#568 success**。正式エディタDB・ユーザーマップは未使用。
+- #566の実験的remote-debugging flagはChromium timeoutを起こしたため撤回。既知の成功条件に戻して#568で通過。
+- 次工程：道路候補の視覚確認と端点・幅調整。河川は実素材未作成のため、仮パターンを正式登録せず、河川PNG候補の作成・接続metadata検証を別途進める。
