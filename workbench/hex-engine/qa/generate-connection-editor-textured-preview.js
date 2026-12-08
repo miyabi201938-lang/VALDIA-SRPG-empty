@@ -3,7 +3,7 @@ const fs=require("node:fs"),path=require("node:path"),os=require("node:os"),{spa
 const E=require("../hex-terrain-connection-engine.js"),A=require("../adapters/connection-editor-adapter.js");
 const root=path.resolve(__dirname,"../../..");
 const index=JSON.parse(fs.readFileSync(path.join(root,"maps/terrain/masters/library-index.json"),"utf8"));
-const textureSvgPath=path.join(root,"maps/terrain/masters/decoration/road-texture-strip-2072x314.svg");
+const textureSvgPath=path.join(root,"maps/terrain/masters/decoration/road-texture-strip-2072x220.svg");
 const sourceRoadPng=fs.readFileSync(path.join(root,"maps/terrain/masters/decoration/road-reference-440x560.png"));
 const textureSvg=fs.readFileSync(textureSvgPath,"utf8").replaceAll('xlink:href="road-reference-440x560.png"','xlink:href="data:image/png;base64,'+sourceRoadPng.toString("base64")+'"');
 const roadTexture="data:image/svg+xml;base64,"+Buffer.from(textureSvg).toString("base64");
@@ -82,9 +82,9 @@ const dump=spawnSync(browser,["--headless","--no-sandbox","--disable-gpu","--all
 const match=dump.stdout.match(/QA_RESULT:([^<"]+)/);
 if(!match)throw new Error("Textured preview QA marker missing: "+dump.stdout.slice(-1500));
 const qa=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
-if(qa.texture[0]!==2072||qa.texture[1]!==314||Math.abs(qa.roadRepeatLength-1055.7961783439491)>0.001||qa.edgeRGBAError!==0||qa.placements!==10||qa.routes!==2||qa.road!==1||qa.river!==1)throw new Error("Textured preview QA mismatch: "+JSON.stringify(qa));
+if(qa.texture[0]!==2072||qa.texture[1]!==220||Math.abs(qa.roadRepeatLength-1506.909090909091)>0.001||qa.edgeRGBAError!==0||qa.placements!==10||qa.routes!==2||qa.road!==1||qa.river!==1)throw new Error("Textured preview QA mismatch: "+JSON.stringify(qa));
 const lines=["# Textured 5x5 road and river adapter preview QA","",
- "- Road image: long 2072×314 SVG atlas with five crossfaded reference-texture sections; UV repeat length "+qa.roadRepeatLength.toFixed(3)+" logical px.",
+ "- Road image: long 2072×220 SVG atlas with five crossfaded reference-texture sections; UV repeat length "+qa.roadRepeatLength.toFixed(3)+" logical px.",
  "- Road rendering: Canvas2D triangle UV mapping through adapter-generated ribbon meshes.",
  "- River rendering: temporary procedural water and bank patterns over adapter-generated 3-band meshes.",
  "- Fixture placements: "+qa.placements+" across "+qa.routes+" continuous UV routes (road "+qa.road+", river "+qa.river+").",
