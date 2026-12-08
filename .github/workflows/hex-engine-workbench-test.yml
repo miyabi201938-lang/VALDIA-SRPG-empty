@@ -37,6 +37,8 @@ jobs:
         run: node workbench/hex-engine/tests/connection-editor-adapter.test.js
       - name: Generate 5x5 road and river editor adapter preview
         run: node workbench/hex-engine/qa/generate-connection-editor-preview.js
+      - name: Test isolated browser IndexedDB save and restart restore
+        run: node workbench/hex-engine/qa/test-browser-indexeddb-roundtrip.js
       - name: Audit actual master connection eligibility
         run: node workbench/hex-engine/qa/audit-master-connections.js
       - name: Generate all edge-pair preview
@@ -215,4 +217,5 @@ jobs:
             workbench/hex-engine/qa/connection-editor-5x5-preview.svg
             workbench/hex-engine/qa/connection-editor-5x5-preview.png
             workbench/hex-engine/qa/connection-editor-5x5-preview-qa.txt
+            workbench/hex-engine/qa/browser-indexeddb-roundtrip-qa.txt
             workbench/hex-engine/qa/master-connection-audit-qa.json
