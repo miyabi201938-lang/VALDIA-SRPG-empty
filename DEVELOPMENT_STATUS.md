@@ -12,7 +12,7 @@
 - `decal-river-mouth-sea` と `decal-river-mouth-lake` を追加。どちらもWポート1本で上流河川へ接続し、浅瀬を経て海／湖へ広がるSVGプレビューを持つ。
 - adapterでriverMouthメタデータを認識し、Engine.buildRiverMouthTransitionへ中心線・河川プロファイル・水域ポリゴンを渡す。水面・左右岸の連続unionと浅瀬ゾーンを検証結果へ含める。runtimeに `data-river-mouth-count` を追加。
 - 5×5 fixture `workbench/hex-engine/qa/river-mouth-sea-lake-5x5-editor-fixture.json` で海・湖それぞれ2セルの上流河川と接続。接続4か所、河口2か所、水面union／左右岸unionすべて連続、各浅瀬ゾーン2、エラー0。
-- まだ未完了：河口SVGの公式エディタ目視、河川デルタ／複数分流、海・湖の独立水面マスター、保存／再読込、iPhone／PC実機確認。
+- まだ未完了：河口SVGの公式エディタ目視、河川デルタ／複数分流、海・湖の独立水面マスター、iPhone／PC実機確認。IndexedDBの保存・再起動復元は隔離ブラウザQAをCIに組み込み済み。
 ## 2026-12-09 分岐ネットワーク形状生成をadapterへ統合
 - junctionの接続ポートから枝ごとの隣接セル列をたどり、Engine.buildJunctionNetwork（道路）／buildRiverJunctionTexturedMeshes（河川）をadapterで呼び出すようにした。
 - 5×5 junction fixtureで道路unionConnected=true、河川waterConnected／leftBankConnected／rightBankConnected=true。2 junction、6 branch、6接続、エラー0。runtime診断にjunction network数・枝数を追加。
@@ -25,7 +25,7 @@
 ## 2026-12-09 5×5統合fixture登録
 - `workbench/hex-engine/qa/road-river-5x5-editor-fixture.json` を追加。道路カーブ＋回転直線2枚、河川直線3枚を配置した5×5のインポート用QAマップ。
 - 実master indexとfixtureを読み込んだ手動検証：4接続、道路route3配置＋河川route3配置、eligibleRoad=3、eligibleRiver=3、道路378 triangles、河川1134 triangles、エラー0。
-- fixtureは接続と描画の検査用。保存／再読込の実操作、公式エディタUIでの目視、iPhone／PCの確認はまだ。
+- fixtureは接続と描画の検査用。IndexedDBの保存／再起動復元は別の隔離ブラウザQAで検証。公式エディタUIでの実際のインポート／再読込、iPhone／PCの目視確認はまだ。
 ## 2026-12-09 河川カーブ接続・道路／河川5×5同時検証
 - W→SEの河川カーブマスター `decal-river-curve-w-se` とパレット表示SVGを追加。既存の直線河川と同じ水面／左右岸複合テクスチャを使用。
 - カーブ河川＋60度回転した直線河川2セルの接続を手動実行：共有辺2か所、連続route1本、3配置、河川テクスチャ描画1134 triangles、エラー0。
