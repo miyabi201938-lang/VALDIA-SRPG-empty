@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="513.4" height="592.777" viewBox="0 0 513.4 592.777">
+<defs><clipPath id="hex"><polygon points="256.7,0 513.4,148.194 513.4,444.583 256.7,592.777 0,444.583 0,148.194"/></clipPath></defs>
+<g clip-path="url(#hex)">
+ <path d="M-35 296.3885 C95 296.3885 276 356 385 518.68" fill="none" stroke="#6f8657" stroke-width="80" stroke-linecap="round"/>
+ <path d="M-35 296.3885 C95 296.3885 276 356 385 518.68" fill="none" stroke="#8c7550" stroke-width="58" stroke-linecap="round"/>
+ <path d="M-35 296.3885 C95 296.3885 276 356 385 518.68" fill="none" stroke="#a98b60" stroke-width="36" stroke-linecap="round"/>
+ <path d="M10 290 C120 291 268 347 365 487" fill="none" stroke="#c1a477" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+</g></svg>
