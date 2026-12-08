@@ -451,3 +451,9 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - ChromiumでSVGをPNG化し、5×5の道路・河川レイヤー配置を描画確認。色は診断用の仮色で、実道路PNG／河川実素材のテクスチャブレンドではない。
 - Actions #543（ID 48061530110）：success、55/55 steps。公式マスター9件は保持し、adapterは元JSONを変更しない。
 - 次工程：正式エディタへはまだ接続せず、workbench内でブラウザIndexedDBへの仮マップ保存→ブラウザプロセス終了→再起動→再読込の永続化試験を追加する。その後、実道路PNGのUV貼付と河川仮テクスチャ描画を5×5へ重ねる。
+
+## 2026-12-08 隔離ブラウザIndexedDBの再起動復元QA（Actions #546）
+- `qa/test-browser-indexeddb-roundtrip.js` を追加。Chromiumを別プロセスで2回起動し、同一の一時プロファイル内IndexedDBへv3 fixture map JSONを書込み、最初のブラウザプロセスを終了してから再起動後に読み戻す。
+- JSON文字列の完全一致、view／createdWith／未知フィールドの保持を確認。Actions #546（ID 48062105877）はsuccess。workflowのstep表示は57/57完了。
+- 対象は一時プロファイルのworkbench用DBのみ。正式エディタのIndexedDB、共有マスター、ユーザーマップにはアクセスしていない。
+- 次工程：5×5 adapter previewへ道路参考PNGのUV貼付を統合し、河川は仮テクスチャで水面・左右岸の描画を重ねて確認する。実素材の正式登録・本番エディタ移行は、その後の目視QAまで保留。
