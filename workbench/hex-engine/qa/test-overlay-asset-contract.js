@@ -1,5 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict");
+const E=require("../hex-terrain-connection-engine.js");
 const BASE={width:513.4,height:592.777,center:{x:256.7,y:296.3885}};
 const ports=[
  {direction:"NE",x:385.05,y:74.097,opposite:"SW",tangentDegrees:-30},
@@ -60,6 +61,21 @@ const cases=[
  ["missing-alpha-policy", {...sample("river",2,["NE","SW"]),alphaPolicy:"opaque"},false]
 ];
 for(const [name,meta,expected] of cases){const result=validateAsset(meta);assert.equal(result.ok,expected,`${name}: ${result.errors.join(",")}`);}
-const report=["# Transparent road/river overlay metadata contract QA","","- Logical canvas: 513.4×592.777; origin top-left; center (256.7,296.3885).","- Required layer/group: editorLayer=middle; road→road and river→river; cross-group connection is rejected.","- Raster dimensions are derived from the declared integer rasterScale and logical canvas.","- Each port is checked against the canonical six edge-midpoint coordinates and outward tangent.","- Centerline endpoints must exactly match declared port coordinates.","- Transparent exterior policy: transparent-outside-stroke; ground-only opaque PNG rules are not reused.","","| Case | Expected | Actual | Result |","|---|---|---|---|",...cases.map(([n,m,e])=>{const a=validateAsset(m).ok;return `| ${n} | ${e?"accept":"reject"} | ${a?"accept":"reject"} | ${a===e?"PASS":"FAIL"} |`;}),"","- These are metadata-contract tests only; they do not register assets or modify the editor/master library.","- Road/river body widths remain per-asset values and are not assigned a final production value here."].join("\n")+"\n";
+const geometry=E.createGeometry({
+ width:BASE.width,height:BASE.height,pitchX:513.4,pitchY:444.583,oddRowOffsetX:256.7,orientation:"odd-r",
+ vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]
+});
+const directionNames=E.DIRECTIONS;
+const adjacencyCases=[];
+for(const row of [0,1]){
+ for(let i=0;i<6;i++){
+  const next=geometry.neighbor(3,row,i),opposite=(i+3)%6;
+  const a=geometry.port(3,row,i),b=geometry.port(next.col,next.row,opposite);
+  const error=Math.hypot(a.x-b.x,a.y-b.y);
+  adjacencyCases.push({row,direction:directionNames[i],neighborDirection:directionNames[opposite],error});
+  assert.ok(error<=1e-6,`shared port mismatch row=${row} direction=${directionNames[i]} error=${error}`);
+ }
+}
+const report=["# Transparent road/river overlay metadata contract QA","","- Logical canvas: 513.4×592.777; origin top-left; center (256.7,296.3885).","- Required layer/group: editorLayer=middle; road→road and river→river; cross-group connection is rejected.","- Raster dimensions are derived from the declared integer rasterScale and logical canvas.","- Each port is checked against the canonical six edge-midpoint coordinates and outward tangent.","- Centerline endpoints must exactly match declared port coordinates.","- Transparent exterior policy: transparent-outside-stroke; ground-only opaque PNG rules are not reused.","","| Case | Expected | Actual | Result |","|---|---|---|---|",...cases.map(([n,m,e])=>{const a=validateAsset(m).ok;return `| ${n} | ${e?"accept":"reject"} | ${a?"accept":"reject"} | ${a===e?"PASS":"FAIL"} |`;}),"","- Adjacent-cell port QA: 12/12 PASS across even and odd rows; all six directions match the neighboring opposite port within 1e-6 logical units.","- These are metadata-contract tests only; they do not register assets or modify the editor/master library.","- Road/river body widths remain per-asset values and are not assigned a final production value here."].join("\n")+"\n";
 require("node:fs").writeFileSync(require("node:path").join(__dirname,"overlay-asset-contract-qa.txt"),report);
-process.stdout.write(report);
+process.stdout.write(report+`\\nAdjacent-cell port QA: ${adjacencyCases.length}/12 PASS; max error ${Math.max(...adjacencyCases.map(x=>x.error)).toFixed(8)}\\n`);
