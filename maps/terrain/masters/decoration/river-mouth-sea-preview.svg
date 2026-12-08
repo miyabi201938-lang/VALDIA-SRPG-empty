@@ -16,7 +16,7 @@
  <path d="M-40 251.4 C80 251.4 230 251.4 285 251.4 C320 251.4 340 225 365 202 L390 202 L390 390 L365 390 C340 367 320 341.4 285 341.4 C230 341.4 80 341.4 -40 341.4 Z" fill="url(#shallow)"/>
  <g clip-path="url(#channel)">
   <image x="-40" y="251.4" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/>
-  <g transform="translate(420 0) scale(-1 1)"><image x="200" y="251.4" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/></g>
+  <g transform="translate(640 0) scale(-1 1)"><image x="200" y="251.4" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/></g>
  </g>
  <path d="M350 0 C372 95 360 190 376 296 C360 405 374 500 350 592" fill="none" stroke="#d5c99f" stroke-width="9" opacity=".7"/>
 </g></svg>
