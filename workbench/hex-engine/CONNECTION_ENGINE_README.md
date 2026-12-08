@@ -487,3 +487,10 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - IndexedDB隔離再起動試験はActions #568で再度success。Chromiumの実験的remote-debugging flagはタイムアウト原因になったため撤回し、#565/#568で成功したprofile起動条件を採用。
 - Actions #568（ID 48065104716）：success。artifact `hex-engine-route-continuity-previews` に道路候補transferとQAレポートを含む。
 - 次工程：道路候補の見た目・接続端・幅をプレビューで確認し、問題があれば候補だけ修正。河川は実画像がまだないため、仮パターンのまま正式登録しない。河川素材の候補作成を別工程として進める。
+
+## 2026-12-08 接続プレビュー拡張QA（Actions #570・#571）
+- Actions #570 success。Actions #571（ID 48065554309）は60/60 steps success、失敗0。
+- #571ではall edge pairs、multi-route continuity、mirrored road curves、terrain overlays、terrain junctions、soil/grass/sand、wide curves、shared-node junctions、multi-hex junction networks、river profiles/junctions/banks/details/mouths/inlets/shorelines、4-way ground-master clipping、5×5 textured road/river preview、river-band mesh seam QAを隔離previewとして生成・検証。
+- read-only official editor data adapter、isolated connection editor adapter、5×5 fixture、別プロセスIndexedDB restart/restoreも成功。
+- artifact `hex-engine-route-continuity-previews` をActions #571から確認（約3.36 MB）。
+- 注意：曲線・junction・河口はプレビュー生成とfixture検証まで。正式ゲーム描画エンジンへの統合済みとは扱わない。道路幅80 logical pxは暫定、河川は仮テクスチャ。正式マスター／正式エディタ／ユーザーマップは未変更。
