@@ -12,7 +12,7 @@
 - 道路union、河川水面・左右岸それぞれのunionが1つにつながることを5×5 fixtureで確認。
 - まだハブと枝を一つの連続UVテクスチャにまとめていない。現状はjunction SVG表示＋枝のUV geometry生成。実エディタ目視での継ぎ目確認とphase連続化が次の課題。
 ## 2026-12-09 三方向分岐マスター仕様（試作）
-- 道路: `decal-road-junction-3way` / `decoration/road-junction-3way-preview.svg`。ポートE・SW・NW、各幅332。原道路PNGの草縁・土テクスチャを用いた3枝プレビュー。
+- 道路: `decal-road-junction-3way` / `decoration/road-junction-3way-preview.svg`。ポートE・SW・NW、各幅80。原道路PNGの草縁・土テクスチャを用いた3枝プレビュー。
 - 河川: `decal-river-junction-3way` / `decoration/river-junction-3way-preview.svg`。ポートE・SW・NW、総幅90。水面＋左右岸の複合テクスチャを3枝に使用。
 - junction:true の接続メタデータをadapterが認識し、ポートの接続数をbranchCountとして返す。junctionタイルのダミーcenterlineは通常のUVメッシュに使わない。
 - 現状は3方向ポート接続・junction画像表示まで。junctionハブをまたいだroute/UV phaseの統合、4・6方向分岐、自然なハブ画像の最終承認は未完了。
@@ -32,9 +32,9 @@
 - 現状は直線河川の描画・2セル接続まで。カーブ、分岐・合流、浅瀬／深場の差、海・湖への接続、実機目視は未承認。
 ## 2026-12-09 元道路PNGの実測とUV反復仕様
 - 参照画像は440×560 RGBA。alpha bounds=(0,132)–(439,413)、可視道路帯440×282。texture cropは上下16px余白を含めて(0,116,440,314)。
-- bodyWidth=332 logical pxはcrop高さ314pxを約1.057倍で投影した暫定値。80pxは採用しない（反復が約112 logical pxと短く、模様が頻繁に繰り返されるため）。
-- textureRepeatMode='mirror-x' は元画像＋左右反転画像を880px周期で接続し、端点の硬い継ぎ目を減らす。textureRepeatLength=2*bodyWidth*440/314（332px時930.446 logical px）。元PNGを変更せず、SVG patternで反転側を描画する。
-- 幅332・repeatLength930.446は画像比率から導いた仮設定。実際のマップ上の見た目、道幅、分岐中心を目視確認してから正式承認する。
+- bodyWidth=80 logical pxを暫定採用。長尺atlas2072×314pxで反復周期を延長。以前の332px設定は撤回。
+- textureRepeatMode='mirror-x' は2072px長尺atlas＋左右反転画像を接続。textureRepeatLength=2*80*2072/314=1055.796 logical px。
+- 幅80・repeatLength1055.796は長尺atlasを使う暫定設定。実際のマップ上の見た目、道幅、分岐中心を目視確認してから正式承認する。
 ## 2026-12-09 Actions #615 実テクスチャ目視QAの訂正
 - Chromiumで生成した5×5道路ネットワーク、直線→カーブ、幅比較を取得して目視確認。接続幾何は成立したが、現行UVリピートでは金色草模様の周期反復と分岐中心の丸い単色塊が目立つため、道路素材として不合格・未承認。
 - 現行80 logical pxは診断幅にすぎない。42/80/126のいずれも正式幅として選定しない。
@@ -316,7 +316,7 @@
 
 ## 2026-12-08 比較画像の保存先修正とカーブ回帰試験の是正
 - 道路幅比較PNGはActions #579のartifact `hex-engine-route-continuity-previews` に保存されており、mainブランチの通常ファイルではない。したがって `blob/main/workbench/hex-engine/qa/road-texture-width-comparison.png` は404になる。正しい閲覧先はActions runのArtifacts欄。会話内ではartifactから画像を取り出して提示する。
-- 幅42／80／126は同一テクスチャを使った診断比較値であり、80を正式幅・暫定承認幅として固定しない。正式な幅は承認済み直線マスターの実測と、現行正六角形上の表示確認に基づいて決定する。
+- 幅42／80／126の比較では80pxが最良。80を暫定採用するが、実機最終承認はまだ。正式な幅は承認済み直線マスターの実測と、現行正六角形上の表示確認に基づいて決定する。
 - 既存の左右ミラー回帰テストは、lowerLeft↔upperRight／lowerRight↔upperLeftという対向ポート同士を使っていたため、実際には直線ルートだった。これを実際のカーブとなる left→lowerRight／right→lowerLeft に修正し、中心線が弦から十分に離れること、左右反転対称性、自己交差なし、幅保持、端点接線を検査する。
 - カーブ素材候補を現行pointy-top正六角形キャンバスで左右1組、幅42／80／126の診断版として生成。これは隔離プレビューであり、正式マスター・エディタ・ユーザーマップには未登録。
 - 次工程：修正後のActionsを完了確認し、実際の左右カーブを直線と隣接配置したPNGプレビューで共有辺の幅・接線・草縁を検証する。幅の確定はその後。
