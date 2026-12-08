@@ -1157,3 +1157,10 @@
 - Chromium SVG→PNGプレビュー成功。診断色によるレイヤー構成確認であり、実道路PNG／河川実素材のUVブレンドや正式エディタ統合は未完了。
 - Actions #543（ID 48061530110）：**success、55/55 steps**。正式マスター9件、正式エディタ、IndexedDB、ゲーム本体、ユーザーマップは変更なし。
 - 次工程：隔離workbenchでブラウザIndexedDBへfixtureマップを保存し、Chromiumプロセス終了後に再起動して復元・完全一致を検証する。次に道路参考PNGと河川仮テクスチャを5×5 previewへ貼り込む。
+
+## 2026-12-08 隔離ブラウザIndexedDB保存・再起動復元QA（Actions #546）
+- `qa/test-browser-indexeddb-roundtrip.js` を追加。Chromiumを別プロセスで2回起動し、一時プロファイルのIndexedDBへマップv3 fixture JSONを保存。1回目を終了し、2回目で同じDBを再オープンして復元。
+- JSON文字列完全一致、view、createdWith、未知フィールドの保持を確認。Actions #546（ID 48062105877）success、57/57 steps完了。
+- 正式エディタDB、正式マスター、ユーザーマップには接続していない。これはworkbench専用の一時IndexedDBでの再起動試験。
+- 現在：road/river adapter、5×5接続preview、JSON round-trip、Chromium IndexedDB再起動復元までworkbench QA済み。実道路PNGをadapter 5×5 previewへ貼る工程と河川仮テクスチャ描画は未完了。
+- 次工程：既存の道路参考PNG抽出帯を5×5 adapter previewへUV貼付し、河川は仮テクスチャで水面・左右岸を同時描画。見た目と境界をQAした後、実河川素材制作・マスター登録判断へ進む。
