@@ -239,3 +239,11 @@
 - 比較画像：workbench/hex-engine/qa/road-texture-width-comparison.png。QAレポート：workbench/hex-engine/qa/road-texture-width-comparison-qa.txt。
 - 既存直線道路マスター、参考原本、master index、正式エディタ、ユーザーマップは変更していない。
 - 次工程：暫定80pxでカーブの独立素材候補を隔離生成し、共有辺で隣接道路と幅・接線・草地境界が揃うかを確認する。その後、河川の実テクスチャ制作へ進む。
+
+
+## 2026-12-08 比較画像の保存先修正とカーブ回帰試験の是正
+- 道路幅比較PNGはActions #579のartifact `hex-engine-route-continuity-previews` に保存されており、mainブランチの通常ファイルではない。したがって `blob/main/workbench/hex-engine/qa/road-texture-width-comparison.png` は404になる。正しい閲覧先はActions runのArtifacts欄。会話内ではartifactから画像を取り出して提示する。
+- 幅42／80／126は同一テクスチャを使った診断比較値であり、80を正式幅・暫定承認幅として固定しない。正式な幅は承認済み直線マスターの実測と、現行正六角形上の表示確認に基づいて決定する。
+- 既存の左右ミラー回帰テストは、lowerLeft↔upperRight／lowerRight↔upperLeftという対向ポート同士を使っていたため、実際には直線ルートだった。これを実際のカーブとなる left→lowerRight／right→lowerLeft に修正し、中心線が弦から十分に離れること、左右反転対称性、自己交差なし、幅保持、端点接線を検査する。
+- カーブ素材候補を現行pointy-top正六角形キャンバスで左右1組、幅42／80／126の診断版として生成。これは隔離プレビューであり、正式マスター・エディタ・ユーザーマップには未登録。
+- 次工程：修正後のActionsを完了確認し、実際の左右カーブを直線と隣接配置したPNGプレビューで共有辺の幅・接線・草縁を検証する。幅の確定はその後。
