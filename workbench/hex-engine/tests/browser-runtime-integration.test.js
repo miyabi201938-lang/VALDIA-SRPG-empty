@@ -1,0 +1,66 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const root=path.resolve(__dirname,"../../..");
+const read=p=>fs.readFileSync(path.join(root,p),"utf8");
+function element(name){return {name,attrs:{},children:[],setAttribute(k,v){this.attrs[k]=String(v)},append(child){this.children.push(child)}}}
+const context={console,document:{createElementNS(_ns,name){return element(name)}}};
+context.globalThis=context;
+vm.createContext(context);
+for(const p of [
+ "workbench/hex-engine/hex-terrain-connection-engine.js",
+ "workbench/hex-engine/adapters/readonly-editor-adapter.js",
+ "workbench/hex-engine/adapters/connection-editor-adapter.js",
+ "workbench/hex-engine/browser/connection-editor-runtime.js"
+])vm.runInContext(read(p),context,{filename:p});
+assert.ok(context.ValdiaHexTerrain,"engine must expose a browser global");
+assert.ok(context.ValdiaReadonlyEditorAdapter,"read-only adapter must expose a browser global");
+assert.ok(context.ValdiaConnectionEditorAdapter,"connection adapter must expose a browser global");
+assert.ok(context.ValdiaHexConnectionRuntime,"editor runtime must expose a browser global");
+const dirs={W:{x:0,y:296.3885,tangentDegrees:180},E:{x:513.4,y:296.3885,tangentDegrees:0}};
+function metadata(type,width,river){
+ const material=river?{bodyWidth:width,waterWidth:22,leftBankWidth:8,rightBankWidth:9,waterMaterial:"water",leftBankMaterial:"left",rightBankMaterial:"right"}:{bodyWidth:width};
+ return {schemaVersion:"valdia-connection-overlay-v1",assetType:type,logicalCanvas:{width:513.4,height:592.777},origin:"top-left",alphaPolicy:"transparent-outside-stroke",rasterScale:2,
+  ports:["W","E"].map(direction=>({...dirs[direction],direction,bodyWidth:width})),
+  centerline:Array.from({length:25},(_,i)=>({x:513.4*i/24,y:296.3885})),material};
+}
+const tiles=[
+ {id:"road",name:"road",kind:"decal",type:"road",width:513.4,height:592.777,src:"road.png",connection:metadata("road",32,false)},
+ {id:"river",name:"river",kind:"decal",type:"river",width:513.4,height:592.777,src:"river.png",connection:metadata("river",39,true)}
+];
+const state={cols:3,rows:2,mapName:"browser integration QA",cells:{},tiles,objects:[
+ {id:"road",c:0,r:0,layer:"decoration"},{id:"road",c:1,r:0,layer:"decoration"},
+ {id:"river",c:0,r:1,layer:"decoration"},{id:"river",c:1,r:1,layer:"decoration"}
+]};
+const host=element("host");
+const result=context.ValdiaHexConnectionRuntime.render(host,state);
+assert.equal(result.ok,true,JSON.stringify(result.report.errors));
+assert.equal(result.report.connections.length,2);
+assert.equal(result.report.routes.length,2);
+assert.equal(result.report.meshes.length,4);
+assert.equal(host.children.length,1);
+assert.equal(result.group.attrs["data-connected-routes"],"2");
+assert.equal(result.group.attrs["data-eligible-placements"],"4");
+assert.equal(result.group.children.length,4,"one continuous road ribbon plus three river bands must be rendered");
+assert.ok(result.group.children.every(x=>x.name==="polygon"));
+assert.equal(state.objects.length,4,"rendering must not mutate editor placements");
+const editor=read("tools/hex-map-editor/index.html");
+const scripts=[
+ "../../workbench/hex-engine/hex-terrain-connection-engine.js",
+ "../../workbench/hex-engine/adapters/readonly-editor-adapter.js",
+ "../../workbench/hex-engine/adapters/connection-editor-adapter.js",
+ "../../workbench/hex-engine/browser/connection-editor-runtime.js"
+];
+let last=-1;
+for(const src of scripts){const i=editor.indexOf('<script src="'+src+'"></script>');assert.ok(i>last,"engine dependencies must load in order: "+src);last=i}
+assert.ok(editor.includes("ValdiaHexConnectionRuntime.render(connectionLayer,state)"),"official editor must invoke the runtime from renderBoard");
+assert.ok(editor.indexOf("fragment.append(connectionLayer)")<editor.indexOf('const objectLayer='),"connection mesh must render between middle and object layers");
+console.log([
+ "PASS: engine, read-only adapter, connection adapter and browser runtime load as browser globals.",
+ "PASS: official editor loads the four scripts in dependency order.",
+ "PASS: 2 adjacent road cells and 2 adjacent river cells become continuous engine routes.",
+ "PASS: renderer emits one road mesh and three independent river bands.",
+ "PASS: connection layer is placed between middle decals and normal objects.",
+ "PASS: runtime rendering does not mutate map placements.",
+ "LIMIT: the official master library currently has no connection-eligible road/river asset; this test uses isolated metadata fixtures. Real-master activation awaits approved overlay assets."
+].join("\n"));

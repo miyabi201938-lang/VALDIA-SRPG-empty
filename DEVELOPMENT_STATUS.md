@@ -1,3 +1,12 @@
+## 2026-12-09 接続エンジンの正式エディタ読み込み・描画ブリッジ
+- 公式エディタ `tools/hex-map-editor/index.html` から、幾何エンジン→read-only adapter→connection adapter→browser runtimeの順で外部スクリプトを読み込むよう接続。
+- read-only adapterとconnection adapterをUMD化し、Node.js CommonJSテストとの互換性を維持しながらブラウザglobalにも公開。
+- `renderBoard()` の中間レイヤーと通常オブジェクトレイヤーの間に接続エンジン描画レイヤーを追加。v3マスターのconnection metadataを読み、隣接する同一connectionGroupの道路／河川を連続meshへまとめ、道路帯・河川の左右岸・水面をSVGポリゴンとして描画するruntimeを追加。
+- 追加テスト `workbench/hex-engine/tests/browser-runtime-integration.test.js` はブラウザglobal読み込み、依存順、道路2セル・河川2セルの連続接続、4ポリゴン描画、レイヤー順、マップ非変更を検証。workbench Actionsへ組み込み。
+- 重要：現在の正式master indexにはconnection metadata付き道路・河川素材が0件。よって統合コードはロードされるが、現時点の実素材では接続描画はまだ発火しない。今回の統合QAはmetadataを持つ隔離fixtureで行う。仮の道路参考デカールに誤ったポートを付けて正式接続素材と見なすことはしない。
+- さらに残る実装：6方向ポートを持つ承認済み道路／河川素材、3方向以上のjunction meshのエディタruntime描画、分岐・河口遷移の配置UI／水域指定、テクスチャUVを使った実素材描画、実マスターでの5×5 QA、IndexedDB保存・再読込、iPhone／PC目視QA。
+- したがって状態は「正式エディタへのruntime接続を開始・基本ルート描画ブリッジ統合」。道路・河川エンジン完成とはまだ判定しない。
+
 ## 2026-12-09 5×5道路確認データ・公開・CI状況
 - 5×5確認用マップ `workbench/hex-engine/qa/road-reference-5x5-editor-fixture.json` と検証スクリプト `test-road-reference-5x5-editor-fixture.js` を追加。共通パレットの仮道路候補1件、PNG署名・440×560実寸、現行pointy-top odd-r幾何、隣接3セルの配置、エディタの縦横比維持・セル固定六角形clipを検査する。
 - GitHub Actions #596（run ID 48094084242、commit `4ea853044943b3cc8aab4b21503ad8d2d4fdd1d5`）で、新規5×5 fixture検査はsuccess。幾何テスト、read-only adapter、接続adapter、5×5 adapter preview、道路・河川幾何／河口／三角州QAも順次success。確認時点ではIndexedDB再起動QAと後半の地面／道路／河川プレビューstepが実行中で、run全体の合否は未確定。
