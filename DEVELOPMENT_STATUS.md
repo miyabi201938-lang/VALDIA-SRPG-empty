@@ -1046,3 +1046,14 @@
 - 河川は河口・三角州・岸／水面境界のworkbench実装とQAが進んでいるが、正式エディタ統合・最終ピクセルアート・実機QAは未完了。
 - 正式エディタ、ゲーム本体、マスターPNG、library-index、ユーザーマップは未変更。
 - 次：Actions #493全体とartifactを確認 → 道路原本の所在・取得を確認して実素材幅を測定 → 河川の既存回帰QAを確認 → 共通接続metadataと隔離エディタ統合へ進む。
+
+## 2026-12-08 道路・河川共通接続エンジン Actions #493 完了
+- Actions #493（ID 48041766373）：success、50/50 steps、失敗0。artifact ID `16159696564` をダウンロードしQAテキストを確認。
+- 道路：左右対称カーブ幾何、診断リボン幅、自己交差なしの回帰検査が成功。実道路PNGの質感・道幅・端点フェードは未検証。
+- 河川：本流／分流／河口／海・湖／凹型入り江／複数ノッチ海岸／浅瀬・砂州の幾何QA・診断プレビューが成功。最終ピクセルアートではない。
+- 透過overlay metadata contract 8ケース、odd-r隣接ポート12/12、6方向共有辺／三重点、Chromium synthetic 5×5 coverage（中心失敗0、共有辺中点56サンプル背景0）が成功。
+- Chromium QAは合成ポリゴンcoverageであり、実PNG・全edge antialiasing・モバイル描画を保証しない。
+- 正式master audit：library-index v3は9件（ground 1、decal 0、object 8）、connection candidate 0、eligible 0。道路・河川の正式overlay素材は未登録。
+- 透過overlay schema fixtureを完全化（middle layer、road group、2× raster寸法、6方向opposite port、centerline端点port、bodyWidth）し、validatorを拡張。Actions #496/#497で検証中（確認時点では完了未確認）。
+- 正式エディタ、game runtime、master PNG、library-index、ユーザーマップは未変更。
+- 次工程：schema拡張QAの成功確認後、承認済み道路PNG原本の取得経路を確定。新しいpointy-top論理寸法513.4×592.777に対応する透過overlayの実寸・幅を実測し、河川は独立した水面／左右岸素材規格を定義。隔離エディタで隣接自動接続と保存復元を検証する。
