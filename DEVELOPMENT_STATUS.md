@@ -767,3 +767,13 @@
 - 合成fixtureでは、metadataを持つ道路だけが適格、type=riverだけの河川は未検証候補となることをテスト。実マスター9素材は現状connection metadataなしのため、引き続き接続対象0件となる想定。
 - 変更は `workbench/hex-engine/adapters/readonly-editor-adapter.js` と対応テストのみ。正式エディタ・ゲーム本体・PNG・共通保管庫・ユーザーマップは変更なし。公開機能から未接続。
 - 次：Actions全stepを確認し、artifactのアダプターQAレポートで適格1／未検証1と実マスター0適格を検証する。失敗時はログに基づきworkbenchだけを修正。
+
+
+## 2026-12-08 実マスター監査・Actions復旧確認
+- Hex Engine Workbench Testの一時的なworkflow失敗（jobs=0）は、既知の成功版workflowへ戻して切り分け。run `47984208494` が全工程successとなり、workflow定義の問題として復旧を確認。
+- 実マスター監査stepを既知の成功workflowへ単独追加。run `47984320989` で監査step success。監査レポートをartifactへ含める設定を追加し、最終run `47984375589` がsuccess。GitHub Pages deploy run `47984375775` もsuccess。
+- Artifact `16133938489` を取得して実ファイルを確認。master index v3の9素材（ground 1、object 8）を読み取り専用で検査しPASS。道路／河川候補0、接続適格0、未検証候補0、metadata不正0。これは道路／河川素材がまだ登録されていないことを示し、接続機能が完成した意味ではない。
+- adapter fixture QA PASS：synthetic library 4件、map cells 3件、objects 3件、候補1件／未検証1件、未知フィールド保持、sourceMutation=false。実マスター9件の照合もPASS。
+- ground v2 fixture QA：5×5／25セル、中央失敗0、共有辺サンプル56、辺失敗0。ただしCanvas simulationであり、実エディタDOM・実素材・実機検証ではない。
+- workflow復旧では、既知の成功版へ戻した後、実マスター監査stepとartifact対象だけを個別に追加。最終runで双方成功。公開デプロイも成功。正式エディタ・ゲーム本体・既存PNG・共通マスター・ユーザーマップへの変更なし。
+- 次工程：道路／河川の実素材が未登録であることを前提に、workbench内で接続overlayの制作仕様と六方向ポート／接続グループ／レイヤー／透過境界を固定し、synthetic SVG previewで形状と接続連続性を確認する。実PNG化・マスター登録・正式エディタ統合は、素材が用意されユーザーの明示承認を得るまで行わない。
