@@ -1,3 +1,9 @@
+## 2026-12-09 道路候補のUVテクスチャ描画を正式エディタruntimeへ接続
+- 既存道路参考PNG（440×560 RGBA）の可視帯を alpha bounds (0,132)–(439,413) で切り出す前提をconnection materialへ記録。画像原本は変更しない。
+- 道路候補 `decal-road-reference-440x560` にW↔Eの2ポート、513.4×592.777論理座標、64点中心線、本体幅80（引き続き暫定）、texture crop 440×314を追加。表示名は「道路参考（仮・調整前）」のまま維持し、正式承認素材とは扱わない。
+- connection adapterが道路のmaterialとsource imageを配置／route meshへ引き継ぎ、テクスチャ寸法をmesh UV生成へ渡すよう変更。
+- browser runtimeにUV三角形ごとのSVG affine texture rendererを追加。元PNGのalpha付き道路帯を反復し、連続ルートの中心線に沿って貼る。テクスチャ情報がないfixture／素材は従来の診断色へfallback。
+- browser integration testにテクスチャ三角形生成assertを追加。実マスター候補の接続eligible化により、正式エディタで候補を配置した際の実画像経路を確認可能にする。ただし幅・crop・隣接接続の視覚承認、曲線素材、河川実素材、分岐／合流、実機QAは未完了。
 ## 2026-12-09 最新公開・回帰確認
 - 最新コミット `21f13eb424e4767fc48b86ad0c1538888a525993` に対するGitHub Actions #601（run ID `48169185821`）はsuccess。Hex Engine Workbench Testの実行完了を確認。
 - 同コミットのGitHub Pages deploy #1808（run ID `48169185947`）もsuccess。GitHub上の検証・公開処理は完了。
