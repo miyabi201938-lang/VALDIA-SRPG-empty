@@ -131,7 +131,7 @@
     },
     {
       "id": "decal-road-reference-440x560",
-      "name": "道路参考（仮・調整前）",
+      "name": "道路・直線（試作）",
       "type": "road",
       "size": "medium",
       "kind": "decal",
@@ -450,11 +450,12 @@
           "sourceHeight": 220,
           "sourceMeasuredFrom": "road-reference-440x560.png"
         }
-      }
+      },
+      "provisional": true
     },
     {
       "id": "decal-road-curve-w-se-provisional",
-      "name": "道路カーブ（仮・調整前）",
+      "name": "道路・カーブ（試作）",
       "type": "road",
       "size": "medium",
       "kind": "decal",
@@ -773,7 +774,8 @@
           "sourceHeight": 220,
           "sourceMeasuredFrom": "road-reference-440x560.png"
         }
-      }
+      },
+      "provisional": true
     },
     {
       "id": "decal-river-straight-composite",
