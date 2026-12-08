@@ -134,6 +134,8 @@ jobs:
         run: node workbench/hex-engine/qa/test-ground-six-directions-vertex.js
       - name: Derive editable road texture strip and verify source pixels
         run: node workbench/hex-engine/qa/derive-road-reference-strip.js
+      - name: Render road texture on straight and curved UV meshes in Chromium
+        run: node workbench/hex-engine/qa/generate-road-texture-mesh-preview.js
       - name: Upload QA previews
         uses: actions/upload-artifact@v4
         with:
@@ -189,6 +191,8 @@ jobs:
             workbench/hex-engine/qa/connection-overlay-schema-qa.txt
             workbench/hex-engine/qa/road-reference-image-qa.txt
             workbench/hex-engine/qa/road-reference-derived/road-texture-strip-440x314.png
+            workbench/hex-engine/qa/road-texture-mesh-preview.png
+            workbench/hex-engine/qa/road-texture-mesh-preview-qa.txt
             workbench/hex-engine/qa/renderer-availability.txt
             workbench/hex-engine/qa/chromium-pixel-qa.txt
             workbench/hex-engine/qa/ground-master-png-inspection.txt
