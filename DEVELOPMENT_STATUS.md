@@ -1,3 +1,5 @@
+- 参考PNGのalpha bounds (0,132)–(439,413) に上下16pxの透明余白を加えた正しいtexture cropは `x=0,y=116,width=440,height=314`。初回のcrop y=132は余白を含まない値だったため訂正。
+- SVG data URI内の相対PNG URLはdocument.baseURIを基準に絶対URLへ解決してから埋め込むよう修正。
 ## 2026-12-09 道路候補のUVテクスチャ描画を正式エディタruntimeへ接続
 - 既存道路参考PNG（440×560 RGBA）の可視帯を alpha bounds (0,132)–(439,413) で切り出す前提をconnection materialへ記録。画像原本は変更しない。
 - 道路候補 `decal-road-reference-440x560` にW↔Eの2ポート、513.4×592.777論理座標、64点中心線、本体幅80（引き続き暫定）、texture crop 440×314を追加。表示名は「道路参考（仮・調整前）」のまま維持し、正式承認素材とは扱わない。
