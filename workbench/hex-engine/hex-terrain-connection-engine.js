@@ -665,7 +665,7 @@
     // Overlap the fan root slightly into the incoming river. A shared
     // zero-area edge can remain as two loops after numerical clipping; a
     // small intentional area overlap gives the union a stable connection.
-    const rootJoinOverlap=Math.max(1,water*.02);
+    const rootJoinOverlap=Math.max(12,water*.25);
     const rootStartLeft=add(add(end,mul(tangent,-rootJoinOverlap)),mul(normal,water/2));
     const rootStartRight=add(add(end,mul(tangent,-rootJoinOverlap)),mul(normal,-water/2));
     const rootEndLeft=channels.reduce((best,ch)=>ch.leftEdge[0].x*normal.x+ch.leftEdge[0].y*normal.y>best.x*normal.x+best.y*normal.y?ch.leftEdge[0]:best,channels[0].leftEdge[0]);
