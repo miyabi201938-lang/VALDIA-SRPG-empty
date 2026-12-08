@@ -1,3 +1,10 @@
+## 2026-12-09 現行実装の最新状態（この節が過去記録に優先）
+- `maps/terrain/masters/library-index.json` は10件：地面1、通常オブジェクト8、道路デカール候補1。道路候補IDは `decal-road-reference-440x560`、表示名「道路参考（仮・調整前）」。
+- 候補PNGは `maps/terrain/masters/decoration/road-reference-440x560.png`。元の転送JSONは `workbench/hex-engine/reference-assets/road/valdia-road-rotated-90-hex-440x560.json` に残し、PNGコピーもworkbench reference-assets内へ保存した。
+- 候補は正式エディタ中間パレットで読み込めるが、品質承認済み道路マスターではない。正式採用前に単独・隣接2セル・5×5、60度回転・左右反転の視覚確認を行う。
+- `tools/hex-map-editor/index.html` は道路画像の縦横比を保持し、道路配置ごとに正六角形のクリップを親グループへ固定。回転・反転は画像本体にのみ適用する。これにより画像の歪みと隣接セルへのはみ出しを抑える。
+- GitHub Actionsで構文検査・Pages公開はこれから確認する。実機目視QAは未完了。
+
 ## 2026-12-09 現物棚卸し・エディタ適用仕様（この節を優先）
 - `main` のGit treeと `maps/terrain/masters/library-index.json` を照合した結果、共通マスターindexは9件（地面1・オブジェクト8）で、道路PNGは登録されていない。Git tree内の `maps/terrain/masters/` にも道路PNGは存在しない。
 - GitHubに存在する道路画像データは、`workbench/hex-engine/reference-assets/road/valdia-road-rotated-90-hex-440x560.json` に格納されたユーザー提供の参考画像（440×560 RGBA）。これは参考素材であり、承認済みの正式直線道路PNGマスターではない。
