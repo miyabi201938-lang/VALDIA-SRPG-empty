@@ -953,6 +953,24 @@ assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:10,y:0}],20,{textureWi
   /縦横寸法/,"partial source texture dimensions must be rejected");
 assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:10,y:0}],20,{repeatLength:0}),
   /繰り返し長/,"zero texture repeat length must be rejected");
+assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:10,y:0}],20,{fadeLength:-1}),
+  /端点フェード長/,"negative endpoint fade length must be rejected");
+assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:10,y:0}],20,{fadeLength:6}),
+  /端点フェード長/,"endpoint fade longer than half the route must be rejected");
+const fadedTextureMesh=E.buildTexturedRibbonMesh(
+  [{x:0,y:0},{x:50,y:0},{x:100,y:0},{x:150,y:0},{x:200,y:0}],40,
+  {textureWidthPx:440,textureHeightPx:314,fadeLength:50}
+);
+assert.equal(fadedTextureMesh.fadeLength,50,"fade length must be retained in mesh metadata");
+assert.equal(fadedTextureMesh.sections[0].opacity,0,"road texture must fade in from transparent at the first endpoint");
+assert.equal(fadedTextureMesh.sections[1].opacity,1,"road texture must reach full opacity after the fade-in zone");
+assert.equal(fadedTextureMesh.sections[3].opacity,1,"road texture must remain opaque before the fade-out zone");
+assert.equal(fadedTextureMesh.sections.at(-1).opacity,0,"road texture must fade out to transparent at the final endpoint");
+assert.ok(fadedTextureMesh.vertices.every(v=>Number.isFinite(v.opacity)&&v.opacity>=0&&v.opacity<=1),
+  "all ribbon vertex alpha values must remain within 0..1");
+const unFadedTextureMesh=E.buildTexturedRibbonMesh([{x:0,y:0},{x:100,y:0}],40);
+assert.ok(unFadedTextureMesh.sections.every(s=>s.opacity===1),
+  "endpoint fade must remain disabled by default");
 assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:10,y:0}],20,{fadeLength:6}),
   /端点フェード長/,"endpoint fade longer than half the route must be rejected");
 
