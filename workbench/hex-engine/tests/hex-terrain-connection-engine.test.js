@@ -935,18 +935,25 @@ assert.ok(straightTextureMesh.vertices.every(v=>Number.isFinite(v.x)&&Number.isF
   "all UV mesh vertex fields must be finite");
 const curvedTextureMesh=E.buildTexturedRibbonMesh(
   [{x:0,y:0},{x:40,y:0},{x:80,y:20},{x:100,y:60},{x:100,y:100}],32,
-  {textureWidthPx:440,textureHeightPx:314,miterLimit:2}
+  {textureWidthPx:440,textureHeightPx:314,miterLimit:2,fadeLength:30}
 );
 assert.equal(curvedTextureMesh.sections.length,5,"curved road must retain all sampled cross sections");
 assert.ok(curvedTextureMesh.sections.every(s=>s.offset<=32+1e-8),
   "curved road miter offsets must remain bounded by the configured limit");
 assert.ok(curvedTextureMesh.sections.every((s,i,a)=>i===0||s.u>a[i-1].u),
   "curved road UV coordinate must increase strictly along the route");
+assert.equal(curvedTextureMesh.sections[0].opacity,0,"road start endpoint must fade to transparent");
+assert.equal(curvedTextureMesh.sections.at(-1).opacity,0,"road end endpoint must fade to transparent");
+assert.ok(curvedTextureMesh.sections.some(s=>s.opacity>0.99),"road middle must retain full opacity");
+assert.ok(curvedTextureMesh.vertices.every(v=>v.opacity>=0&&v.opacity<=1),
+  "all texture mesh vertex opacity values must remain within 0..1");
 assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:0,y:0}],20),
   /重複点/,"zero-length centerline segments must be rejected");
 assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:10,y:0}],20,{textureWidthPx:440}),
   /縦横寸法/,"partial source texture dimensions must be rejected");
 assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:10,y:0}],20,{repeatLength:0}),
   /繰り返し長/,"zero texture repeat length must be rejected");
+assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:10,y:0}],20,{fadeLength:6}),
+  /端点フェード長/,"endpoint fade longer than half the route must be rejected");
 
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, route and shoreline seam and UV texture mesh QA)");
