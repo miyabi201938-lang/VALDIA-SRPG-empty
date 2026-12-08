@@ -351,3 +351,12 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - ChromiumのUI操作／IndexedDB再読込自動化はCIのheadless DOMダンプとの競合を解消できず、workflowから除外。静的契約QA合格を実UI再起動QA合格とは扱わない。
 - 実素材とPC/iPhoneでの登録・保存・再読込は未検証。正式エディタ、PNG、library-index、共通保管庫、ユーザーマップは変更なし。
 - 次：実際の砂地・土などの2×地面素材が揃ってから、隔離fixtureと実機で登録・保存・JSON往復・再読込を検証する。正式倍率・本番統合は保留。
+
+## 2026-12-08 左右対称道路カーブ回帰QAの追加
+- 既存の正六角形Geometry Adapterと `buildCenterline` を使い、`lowerLeft → upperRight` と `lowerRight → upperLeft` の左右対称カーブを比較する回帰テストを追加。
+- 中心X=256.7を軸に、96分割サンプルのX座標が鏡像一致、Y座標が一致することを数値検査。診断幅42px／84pxで一定幅と自己交差なしを確認する。
+- 専用プレビュー `qa/road-mirror-curve-preview.svg` を生成し、Actions artifactへ含めるようworkflowを更新。
+- GitHub Actions run #493（ID 48041766373）：確認時点で進行中。幾何テスト、左右対称プレビュー生成、道路・河川プレビュー生成は成功。Chromium synthetic pixel QA以降の残りstepは実行中で、run全体の合否は未確定。
+- このQAは幾何の左右対称性を検査するもの。実際の道路PNGを使った質感・端点の掠れ・実機表示の合格ではない。正式道路マスターの原本はGitHubに存在せず、ユーザー端末側にあるとの過去記録のため、素材幅・外縁幅は未確定のまま維持する。
+- 正式エディタ、ゲーム本体、マスターPNG、library-index、ユーザーマップは変更していない。
+- 次工程：run #493全体の完了・artifactを確認後、道路の実素材／幅を確定するための原本取得経路を確認する。続いて河川の分流・河口・岸／水面境界の回帰QAを再確認し、道路・河川の接続メタデータを隔離環境で統合する。
