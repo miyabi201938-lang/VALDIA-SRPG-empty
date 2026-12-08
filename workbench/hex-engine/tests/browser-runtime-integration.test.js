@@ -28,6 +28,14 @@ const tiles=[
  {id:"road",name:"road",kind:"decal",type:"road",width:513.4,height:592.777,src:"road.png",connection:metadata("road",32,false)},
  {id:"river",name:"river",kind:"decal",type:"river",width:513.4,height:592.777,src:"river.png",connection:metadata("river",39,true)}
 ];
+const curveMeta=metadata("road",32,false);
+const curveStart={x:0,y:296.3885},curveEnd={x:385.05,y:518.68},curveC1={x:133.484,y:296.3885},curveC2={x:318.708,y:403.08042};
+curveMeta.ports=[
+ {direction:"W",x:0,y:296.3885,tangentDegrees:0,bodyWidth:32},
+ {direction:"SE",x:385.05,y:518.68,tangentDegrees:60,bodyWidth:32}
+];
+curveMeta.centerline=Array.from({length:64},(_,i)=>{const t=i/63,u=1-t;return {x:u*u*u*curveStart.x+3*u*u*t*curveC1.x+3*u*t*t*curveC2.x+t*t*t*curveEnd.x,y:u*u*u*curveStart.y+3*u*u*t*curveC1.y+3*u*t*t*curveC2.y+t*t*t*curveEnd.y}});
+const curveTile={id:"curve",name:"curve",kind:"decal",type:"road",width:513.4,height:592.777,src:"road.png",connection:curveMeta};
 const state={cols:3,rows:2,mapName:"browser integration QA",cells:{},tiles,objects:[
  {id:"road",c:0,r:0,layer:"decoration"},{id:"road",c:1,r:0,layer:"decoration"},
  {id:"river",c:0,r:1,layer:"decoration"},{id:"river",c:1,r:1,layer:"decoration"}
@@ -55,6 +63,21 @@ const rotatedResult=context.ValdiaHexConnectionRuntime.render(rotatedHost,rotate
 assert.equal(rotatedResult.ok,true,JSON.stringify(rotatedResult.report.errors));
 assert.equal(rotatedResult.report.connections.length,1,"rotated road ports must connect across the matching odd-r neighbor");
 assert.equal(rotatedResult.report.routes.length,1,"rotated road centerlines must merge into one route");
+
+// A curved W-to-SE tile must join two 60-degree-rotated straight tiles in one textured route.
+const curveState={cols:4,rows:4,cells:{},tiles:[curveTile,tiles[0]],objects:[
+ {id:"curve",c:1,r:1,layer:"decoration"},
+ {id:"road",c:2,r:2,layer:"decoration",rotation:60},
+ {id:"road",c:2,r:3,layer:"decoration",rotation:60}
+]};
+const curveHost=element("curve-host");
+const curveResult=context.ValdiaHexConnectionRuntime.render(curveHost,curveState);
+assert.equal(curveResult.ok,true,JSON.stringify(curveResult.report.errors));
+assert.equal(curveResult.report.connections.length,2,"curve and straight cells must connect at both shared edges");
+assert.equal(curveResult.report.routes.length,1,"curve plus straights must become one continuous route");
+assert.equal(curveResult.report.routes[0].placements.length,3);
+assert.ok(Number(curveResult.group.attrs["data-textured-road-triangles"])>0);
+
 assert.equal(state.objects.length,4,"rendering must not mutate editor placements");
 const realLibrary=JSON.parse(read("maps/terrain/masters/library-index.json"));
 const realState={cols:5,rows:5,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:{},objects:[]};
