@@ -24,7 +24,7 @@ assert.match(textured,/continuous UV routes/);
 png("connection-editor-textured-5x5-preview.png");
 const idb=textFile("browser-indexeddb-roundtrip-qa.txt");
 assert.match(idb,/Exact serialized JSON equality: PASS/);
-assert.match(idb,/View, provenance and unknown future fields: PASS/);
+assert.match(idb,/View, provenance, unknown future fields, actual road\/river master IDs, rotations and custom object fields: PASS/);
 assert.match(idb,/Browser process: exited before second launch/);
 assert.match(idb,/Official editor database, shared masters and user maps: not accessed/);
 const report=[
