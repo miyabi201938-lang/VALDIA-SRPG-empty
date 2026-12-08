@@ -85,9 +85,9 @@ const realHost=element("real-master-host");
 const realResult=context.ValdiaHexConnectionRuntime.render(realHost,realState);
 assert.equal(realResult.ok,true,"the actual official master index must remain schema-valid");
 assert.equal(realResult.status,"awaiting-approved-assets","unverified candidates must not be treated as connected assets");
-assert.deepEqual(JSON.parse(JSON.stringify(realResult.counts)),{roadCandidates:1,riverCandidates:0,eligibleRoad:0,eligibleRiver:0});
+assert.deepEqual(JSON.parse(JSON.stringify(realResult.counts)),{roadCandidates:2,riverCandidates:0,eligibleRoad:0,eligibleRiver:0});
 assert.equal(realResult.group.attrs["data-connection-status"],"awaiting-approved-assets");
-assert.equal(realResult.group.attrs["data-road-candidates"],"1");
+assert.equal(realResult.group.attrs["data-road-candidates"],"2");
 assert.equal(realResult.group.attrs["data-eligible-road"],"0");
 assert.equal(realHost.children.length,1,"the official editor still mounts the engine diagnostic layer");
 
