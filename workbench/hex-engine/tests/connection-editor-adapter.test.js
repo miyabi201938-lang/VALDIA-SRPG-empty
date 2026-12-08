@@ -52,6 +52,15 @@ assert.ok(report.connections.every(c=>c.endpointError<1e-8&&c.compatibleWidth));
 assert.equal(report.meshes.length,4,"renderer meshes are built for all eligible placements");
 assert.equal(report.meshes.filter(m=>m.connectionGroup==="road").length,2);
 assert.equal(report.meshes.filter(m=>m.connectionGroup==="river").length,2);
+assert.equal(report.routes.length,2,"adjacent two-port tiles must be merged into continuous routes");
+assert.deepEqual(report.routes.map(route=>route.connectionGroup).sort(),["river","road"]);
+for(const route of report.routes){
+ assert.equal(route.placements.length,2,"each fixture route must contain both adjacent cells");
+ const sections=route.connectionGroup==="road"?route.mesh.sections:route.meshes.water.sections;
+ assert.ok(sections.length>90,"route mesh must preserve continuous sampling across cell boundaries");
+ for(let i=1;i<sections.length;i++)assert.ok(sections[i].u>=sections[i-1].u,
+  "route UV distance must remain monotonic across cell boundaries");
+}
 assert.equal(report.unconnectedPorts.length,4,"outer ports remain explicitly unconnected");
 assert.equal(report.placements[0].sourcePlacement.custom,"preserve");
 assert.equal(JSON.stringify({library,map}),before,"source library and map remain unchanged");
