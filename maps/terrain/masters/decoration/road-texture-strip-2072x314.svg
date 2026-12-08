@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2072" height="314" viewBox="0 0 2072 314">
+<defs>
+ <mask id="fade2" maskUnits="userSpaceOnUse" x="408" y="0" width="440" height="314">
+ <linearGradient id="fade2-g" gradientUnits="userSpaceOnUse" x1="408" y1="0" x2="440" y2="0">
+  <stop offset="0" stop-color="black"/><stop offset="1" stop-color="white"/>
+ </linearGradient>
+ <rect x="408" y="0" width="440" height="314" fill="url(#fade2-g)"/>
+</mask><mask id="fade3" maskUnits="userSpaceOnUse" x="816" y="0" width="440" height="314">
+ <linearGradient id="fade3-g" gradientUnits="userSpaceOnUse" x1="816" y1="0" x2="848" y2="0">
+  <stop offset="0" stop-color="black"/><stop offset="1" stop-color="white"/>
+ </linearGradient>
+ <rect x="816" y="0" width="440" height="314" fill="url(#fade3-g)"/>
+</mask><mask id="fade4" maskUnits="userSpaceOnUse" x="1224" y="0" width="440" height="314">
+ <linearGradient id="fade4-g" gradientUnits="userSpaceOnUse" x1="1224" y1="0" x2="1256" y2="0">
+  <stop offset="0" stop-color="black"/><stop offset="1" stop-color="white"/>
+ </linearGradient>
+ <rect x="1224" y="0" width="440" height="314" fill="url(#fade4-g)"/>
+</mask><mask id="fade5" maskUnits="userSpaceOnUse" x="1632" y="0" width="440" height="314">
+ <linearGradient id="fade5-g" gradientUnits="userSpaceOnUse" x1="1632" y1="0" x2="1664" y2="0">
+  <stop offset="0" stop-color="black"/><stop offset="1" stop-color="white"/>
+ </linearGradient>
+ <rect x="1632" y="0" width="440" height="314" fill="url(#fade5-g)"/>
+</mask>
+ <filter id="warm" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="saturate" values="1.04"/></filter>
+ <filter id="cool" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="saturate" values=".96"/></filter>
+ <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feComponentTransfer><feFuncR type="linear" slope="1.015"/><feFuncG type="linear" slope="1.01"/><feFuncB type="linear" slope=".99"/></feComponentTransfer></filter>
+</defs>
+ <image x="0" y="-116" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/>
+ <g mask="url(#fade2)" transform="translate(1256 0) scale(-1 1)"><image x="408" y="-116" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
+ <g mask="url(#fade3)" filter="url(#warm)"><image x="816" y="-116" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
+ <g mask="url(#fade4)" transform="translate(2480 0) scale(-1 1)" filter="url(#cool)"><image x="1224" y="-116" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
+ <g mask="url(#fade5)" filter="url(#soft)"><image x="1632" y="-116" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
+</svg>
