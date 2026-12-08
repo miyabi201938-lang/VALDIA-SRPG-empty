@@ -70,7 +70,8 @@ function runBrowser(browser,args){
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  const port=server.address().port,base="http://127.0.0.1:"+port;
  const common=["--headless","--no-sandbox","--disable-gpu","--disable-dev-shm-usage",
-  "--no-first-run","--no-default-browser-check","--disable-background-networking",\n  "--disable-extensions","--disable-breakpad","--disable-crash-reporter","--no-zygote",
+  "--no-first-run","--no-default-browser-check","--disable-background-networking",
+  "--disable-extensions","--disable-breakpad","--disable-crash-reporter","--no-zygote",
   "--profile-directory=Default","--user-data-dir="+profile,"--dump-dom","--virtual-time-budget=7000"];
  try{
   const write=await runBrowser(browser,[...common,base+"/write"]);
