@@ -104,6 +104,8 @@ jobs:
         run: node workbench/hex-engine/qa/generate-raster-scale-qa.js
       - name: Test isolated ground v2 editor fixture and 5x5 composite
         run: node workbench/hex-engine/qa/test-ground-v2-fixture.js
+      - name: Test ground asset persistence and JSON roundtrip in isolated Chromium fixture
+        run: node workbench/hex-engine/qa/test-ground-v2-persistence-roundtrip.js
       - name: Test direct SVG DOM image and clipPath renderer
         run: node workbench/hex-engine/qa/test-svg-dom-renderer.js
       - name: Test ground bleed against contrasting neighbor cells
