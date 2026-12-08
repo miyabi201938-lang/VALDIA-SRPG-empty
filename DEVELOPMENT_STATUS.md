@@ -1,3 +1,7 @@
+## 2026-12-09 道幅・テクスチャ設定の訂正
+- 先に記録したbodyWidth=332は、元PNGのcrop高さをそのまま論理幅へ換算した過大値だったため撤回。幅比較QA（42／80／126）では126は広すぎ、80が最もバランスがよかったため、道路幅を80 logical pxへ戻した。
+- 反復模様を減らすため、元の道路参考PNGから5区間を色調差・左右反転・32pxクロスフェードで連結した長尺atlas `road-texture-strip-2072x314.svg` を作成。UV repeatLength=1055.796 logical px、mirror-x。
+- 直線／カーブ／三方向分岐マスターすべてを80pxへ統一し、左右ポート幅も80px。新atlasを共通textureImageに指定。これは視覚比較に基づく暫定採用で、正式エディタ・iPhone／PC上での最終承認はまだ。
 ## 2026-12-09 河口・浅瀬の海／湖接続を追加
 - `decal-river-mouth-sea` と `decal-river-mouth-lake` を追加。どちらもWポート1本で上流河川へ接続し、浅瀬を経て海／湖へ広がるSVGプレビューを持つ。
 - adapterでriverMouthメタデータを認識し、Engine.buildRiverMouthTransitionへ中心線・河川プロファイル・水域ポリゴンを渡す。水面・左右岸の連続unionと浅瀬ゾーンを検証結果へ含める。runtimeに `data-river-mouth-count` を追加。
