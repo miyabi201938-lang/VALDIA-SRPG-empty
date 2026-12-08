@@ -53,10 +53,12 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
       const neighbor=GEOMETRY.neighbor(object.col,object.row,ENGINE_DIRECTION[p.direction]);
       return {...p,world:add(origin,p),neighbor,neighborKey:key(neighbor.col,neighbor.row)};
     });
+    const material=cloneJSON(metadata.material||{});
+    if(material.textureImage==="@source-image")material.textureImage=master.source.image;
     const placement={
       masterId:object.masterId,col:object.col,row:object.row,
       editorLayer:"middle",connectionGroup:master.connectionGroup,
-      assetType:metadata.assetType,centerline,ports,material:cloneJSON(metadata.material||{}),
+      assetType:metadata.assetType,centerline,ports,material,
       sourcePlacement:cloneJSON(object.placement)
     };
     placements.push(placement);
@@ -159,8 +161,9 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     try{
       if(start.connectionGroup==="road"){
         const width=Number(first.material.bodyWidth||first.ports[0]?.bodyWidth);
+        const meshOptions={...(opts.meshOptions||{}),textureWidthPx:Number(first.material.textureWidthPx)||0,textureHeightPx:Number(first.material.textureHeightPx)||0};
         routes.push({connectionGroup:"road",placements:routePlacements,cells:routeCells,centerline:samples,
-          mesh:Engine.buildTexturedRibbonMesh(samples,width,opts.meshOptions||{})});
+          material:cloneJSON(first.material),mesh:Engine.buildTexturedRibbonMesh(samples,width,meshOptions)});
       }else if(start.connectionGroup==="river"){
         const m=first.material;
         const profile=Engine.createRiverProfile({
@@ -180,8 +183,9 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     try{
       if(placement.connectionGroup==="road"){
         const width=Number(placement.material.bodyWidth||placement.ports[0]?.bodyWidth);
+        const meshOptions={...(opts.meshOptions||{}),textureWidthPx:Number(placement.material.textureWidthPx)||0,textureHeightPx:Number(placement.material.textureHeightPx)||0};
         meshes.push({masterId:placement.masterId,col:placement.col,row:placement.row,
-          connectionGroup:"road",mesh:Engine.buildTexturedRibbonMesh(placement.centerline,width,opts.meshOptions||{})});
+          connectionGroup:"road",material:cloneJSON(placement.material),mesh:Engine.buildTexturedRibbonMesh(placement.centerline,width,meshOptions)});
       }else if(placement.connectionGroup==="river"){
         const material=placement.material;
         const profile=Engine.createRiverProfile({
