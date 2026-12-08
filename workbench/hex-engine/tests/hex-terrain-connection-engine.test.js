@@ -814,4 +814,41 @@ for(let i=0;i<acuteMouth.shallowZones.length;i++){
 }
 
 
+// Distinct sea / lake shoreline profiles: both must receive a continuous
+// landward bridge whose full shoreline edge remains close to the curved coast.
+const shorelineDistance=(p,poly)=>{
+ let best=Infinity;
+ for(let i=0;i<poly.length;i++){
+  const a=poly[i],b=poly[(i+1)%poly.length],dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy;
+  const t=den?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/den)):0;
+  best=Math.min(best,Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy)));
+ }
+ return best;
+};
+for(const coast of [
+ {kind:"sea",halfWidth:100,sagitta:10,far:90},
+ {kind:"lake",halfWidth:60,sagitta:25,far:65}
+]){
+ const shore=[];
+ for(let i=0;i<=64;i++){
+  const y=-coast.halfWidth+2*coast.halfWidth*i/64;
+  const x=2+coast.sagitta*(1-(y/coast.halfWidth)**2);
+  shore.push({x,y});
+ }
+ shore.push({x:coast.far,y:coast.halfWidth},{x:coast.far,y:-coast.halfWidth});
+ const mouth=E.buildRiverMouthTransition([{x:-10,y:0},{x:0,y:0}],
+  {editorLayer:"middle",connectionGroup:"river",waterWidth:40,leftBankWidth:8,rightBankWidth:8,totalWidth:56},
+  {waterBody:coast.kind,mouthLength:12,expansion:1.8,waterbodyPolygon:shore});
+ assert.equal(mouth.shorelineReached,true,coast.kind+" river mouth must reach its distinct coast");
+ assert.equal(mouth.waterBridge.length,4,coast.kind+" must retain the landward water bridge");
+ assert.ok(mouth.waterBodyPolygons.length>0,coast.kind+" must create waterbody intersection fragments");
+ const a=mouth.waterBridge[1],b=mouth.waterBridge[2];
+ const deviations=Array.from({length:17},(_,i)=>{
+  const t=i/16,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+  return shorelineDistance(p,shore);
+ });
+ assert.ok(Math.max(...deviations)<5,coast.kind+" full bridge shoreline edge must fit coast within 5 logical px; max="+Math.max(...deviations));
+ assert.ok(mouth.waterPolygons.length>=2,coast.kind+" must retain landward bridge and waterbody fragments");
+}
+
 console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, route and shoreline seam QA)");
