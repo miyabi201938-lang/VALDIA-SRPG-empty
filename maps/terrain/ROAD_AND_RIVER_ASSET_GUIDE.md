@@ -1,3 +1,10 @@
+## 2026-12-09 道路接続runtimeの現状
+- 直線W↔E候補とW→SEカーブ候補の2件を共通master indexへ仮登録。いずれも「仮・調整前」で、正式承認ではない。
+- 元参考PNGは440×560 RGBA。道路texture cropはalpha bounds＋上下16px余白の440×314（y=116）。本体幅80 logical pxは診断値。
+- adapterは配置rotation／flipを中心線・ポートへ適用。browser runtimeはUV三角形のSVG affine描画で元PNGの土・草の質感を連続centerlineへ貼る。元PNGのセル単位二重描画を止める。
+- 6方向回転、左右反転カーブ、カーブ＋直線2枚の3セル接続をテスト。5×5確認fixtureは `workbench/hex-engine/qa/road-curve-5x5-editor-fixture.json`。
+- まだ公式エディタの実ブラウザ・iPhone／PCでの視覚QA前。道路幅・cropも仮。河川実素材、分岐・合流・河口は未完成。
+ 
 ## 2026-12-09 道路UV描画runtime更新（最新）
 - 道路配置の60度回転・左右／上下反転をconnection adapterの中心線・ポートへ同時反映。接続metadata付き道路の元PNG二重描画を停止し、UV mesh描画に一本化。
 - 参照PNGのcropはalpha bounds＋上下16px余白の440×314（source y=116）へ訂正。runtimeは相対画像URLをdocument.baseURIから解決する。
