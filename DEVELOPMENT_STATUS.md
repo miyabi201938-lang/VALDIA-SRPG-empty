@@ -610,3 +610,10 @@
 - 修正コミット：f26bc835e46f2ab6db46b5a65fa3743a7fb3ccbe。Actions再実行結果は未確認。
 - これは合格確定ではない。再実行後に内部色の所有権と境界近傍のRGBAを別々に評価する。
 - 正式エディタ・ゲーム本体・マスターPNG・共通画像保管庫は変更していない。
+
+
+## 2026-12-08: strict clip multi-zoom QA coordinate fix
+- Latest multi-zoom QA exposed red-only ownership at 0.5x and transparent samples at 2x, while 1x passed.
+- Diagnosis: the isolated test created SVG clip paths without declaring `clipPathUnits="userSpaceOnUse"`; the polygon coordinates are expressed in SVG user-space units, so the default object-bounding-box interpretation made the test invalid across zoom levels.
+- Updated only `workbench/hex-engine/qa/test-ground-bleed-multizoom.js` to explicitly set user-space clip coordinates. No production editor/runtime, master PNGs, shared asset store, or user maps were changed.
+- Next: run the workflow against this commit and inspect all zoom-level RGBA samples. This is a test-harness correction candidate, not yet a passing QA result.
