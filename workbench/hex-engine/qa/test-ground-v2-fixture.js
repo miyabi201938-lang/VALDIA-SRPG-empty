@@ -30,8 +30,8 @@ const tmp=path.join(os.tmpdir(),"valdia-ground-v2-qa.html");fs.writeFileSync(tmp
 const bin=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chrome"].find(p=>fs.existsSync(p));if(!bin)throw new Error("Chromium executable not found");
 const run=spawnSync(bin,["--headless","--no-sandbox","--virtual-time-budget=10000","--disable-gpu","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:60000});
 if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||run.stdout).slice(-3000));
-const match=run.stdout.match(/<title>QA_RESULT:([^<]+)<\\/title>/);
-if(!match){const err=run.stdout.match(/<title>QA_ERROR:([^<]+)<\\/title>/);throw new Error("Chromium QA result missing: "+(err?Buffer.from(err[1],"base64").toString("utf8"):run.stdout.slice(-3000)));}
+const match=run.stdout.match(/<title>QA_RESULT:([^<]+)<\/title>/);
+if(!match){const err=run.stdout.match(/<title>QA_ERROR:([^<]+)<\/title>/);throw new Error("Chromium QA result missing: "+(err?Buffer.from(err[1],"base64").toString("utf8"):run.stdout.slice(-3000)));}
 const encoded=match[1];
 const visual=JSON.parse(Buffer.from(encoded,"base64").toString("utf8"));
 if(visual.centerFailures.length||visual.edgeFailures.length||visual.sharedEdgeSamples===0)throw new Error("5x5 composite QA failed: "+JSON.stringify(visual));
