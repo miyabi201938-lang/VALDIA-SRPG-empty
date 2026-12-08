@@ -14,14 +14,16 @@ const scenarios=[
   {col:0,row:0,entryDirection:"left",exitDirection:"right"},
   {col:1,row:0,entryDirection:"left",exitDirection:"lowerRight"}
  ],gridCells:[{col:0,row:0},{col:1,row:0}]},
- {name:"STRAIGHT → LOWER-LEFT CURVE (MIRROR)",cells:[
-  {col:1,row:0,entryDirection:"left",exitDirection:"right"},
-  {col:2,row:0,entryDirection:"left",exitDirection:"lowerLeft"}
- ],gridCells:[{col:1,row:0},{col:2,row:0}]}
+ {name:"STRAIGHT → LOWER-LEFT TURN",cells:[
+  {col:0,row:0,entryDirection:"left",exitDirection:"right"},
+  {col:1,row:0,entryDirection:"left",exitDirection:"lowerLeft"}
+ ],gridCells:[{col:0,row:0},{col:1,row:0}]}
 ];
 const width=1800,height=1050,panels=[];
 scenarios.forEach((scenario,index)=>{
  const route=E.buildRouteCenterline(geometry,scenario.cells,{samples:72,controlPull:.52});
+ const joinAngles=route.joins.map(j=>j.tangentAngleDegrees);
+ if(joinAngles.some(a=>!Number.isFinite(a)||a>1))throw new Error("Straight-to-curve shared-edge tangent mismatch: "+JSON.stringify(joinAngles));
  const mesh=E.buildTexturedRibbonMesh(route,80,{textureWidthPx:440,textureHeightPx:314,miterLimit:2,fadeLength:180});
  const origin=index===0?{x:120,y:280}:{x:960,y:280};
  const scale=0.68;
@@ -40,7 +42,7 @@ const html='<!doctype html><meta charset="utf-8"><title>ROAD_TEXTURE_MESH_PENDIN
 'function drawMesh(mesh,o,s){for(let i=0;i<mesh.sections.length-1;i++){const a=mesh.sections[i],b=mesh.sections[i+1],du=b.u-a.u;if(du<=0)continue;let cur=a.u;while(cur<b.u-1e-9){const tileIndex=Math.floor(cur+1e-9),end=Math.min(b.u,tileIndex+1),t0=(cur-a.u)/du,t1=(end-a.u)/du;const la=map(interp(a.left,b.left,t0),o,s),ra=map(interp(a.right,b.right,t0),o,s),lb=map(interp(a.left,b.left,t1),o,s),rb=map(interp(a.right,b.right,t1),o,s);const sx0=Math.max(0,Math.min(iw,(cur-tileIndex)*iw)),sx1=Math.max(0,Math.min(iw,(end-tileIndex)*iw)),op0=a.opacity+(b.opacity-a.opacity)*t0,op1=a.opacity+(b.opacity-a.opacity)*t1;ctx.globalAlpha=Math.max(0,Math.min(1,(op0+op1)/2));triangle({x:sx0,y:0},{x:sx0,y:ih},{x:sx1,y:0},la,ra,lb);triangle({x:sx0,y:ih},{x:sx1,y:ih},{x:sx1,y:0},ra,rb,lb);ctx.globalAlpha=1;cur=end}}}'+
 'for(const p of P.panels){ctx.fillStyle="#29251f";ctx.font="bold 24px Arial";ctx.fillText(p.name,p.origin.x,p.origin.y-30);for(const cell of (p.gridCells||p.cells)){const o=geometryOrigin(cell.col,cell.row);const pts=P.hex.vertices.map(v=>({x:p.origin.x+(v.x+o.x)*p.scale,y:p.origin.y+(v.y+o.y)*p.scale}));ctx.beginPath();pts.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();ctx.fillStyle="#8da66b";ctx.fill();ctx.strokeStyle="#65794d";ctx.lineWidth=2;ctx.stroke()}drawMesh(p.mesh,p.origin,p.scale);ctx.fillStyle="#29251f";ctx.font="16px Arial";ctx.fillText("Diagnostic width: 80 logical px · straight-to-curve shared-edge check",p.origin.x,p.origin.y+650)}'+
 'function geometryOrigin(col,row){return {x:col*513.4+(Math.abs(row%2)===1?256.7:0),y:row*444.583}}'+
-'const report={renderer:"Chromium Canvas2D triangle texture mapping",texture:[iw,ih],tileableBlendWidth:blend,maxLeftRightEdgeRGBAError:edgeDiff,edgeSamples,panels:P.panels.map(p=>({name:p.name,cells:p.cells,centerlineSamples:p.mesh.sections.length,meshVertices:p.mesh.vertices.length,triangles:p.mesh.indices.length/3,totalLength:p.mesh.totalLength,repeatLength:p.mesh.repeatLength,maxMiterOffset:Math.max(...p.mesh.sections.map(s=>s.offset)),fadeLength:p.mesh.fadeLength,endpointOpacity:[p.mesh.sections[0].opacity,p.mesh.sections.at(-1).opacity],uvEnd:p.mesh.sections.at(-1).u})),note:"Two-cell straight-to-curve adjacency diagnostic; width is provisional, not a final asset specification."};document.title="QA_RESULT:"+btoa(unescape(encodeURIComponent(JSON.stringify(report))));document.body.dataset.qa="PASS";})().catch(e=>{document.title="QA_ERROR:"+btoa(unescape(encodeURIComponent(String(e.stack||e))));document.body.dataset.qa="FAIL"});</script>';
+'const report={renderer:"Chromium Canvas2D triangle texture mapping",texture:[iw,ih],tileableBlendWidth:blend,maxLeftRightEdgeRGBAError:edgeDiff,edgeSamples,panels:P.panels.map(p=>({name:p.name,cells:p.cells,centerlineSamples:p.mesh.sections.length,joinTangentAngleDegrees:p.route.joins.map(j=>j.tangentAngleDegrees),meshVertices:p.mesh.vertices.length,triangles:p.mesh.indices.length/3,totalLength:p.mesh.totalLength,repeatLength:p.mesh.repeatLength,maxMiterOffset:Math.max(...p.mesh.sections.map(s=>s.offset)),fadeLength:p.mesh.fadeLength,endpointOpacity:[p.mesh.sections[0].opacity,p.mesh.sections.at(-1).opacity],uvEnd:p.mesh.sections.at(-1).u})),note:"Two-cell straight-to-curve adjacency diagnostic; width is provisional, not a final asset specification."};document.title="QA_RESULT:"+btoa(unescape(encodeURIComponent(JSON.stringify(report))));document.body.dataset.qa="PASS";})().catch(e=>{document.title="QA_ERROR:"+btoa(unescape(encodeURIComponent(String(e.stack||e))));document.body.dataset.qa="FAIL"});</script>';
 const tmp=path.join(os.tmpdir(),"valdia-road-straight-curve-adjacency.html");
 const outPng=path.join(__dirname,"road-straight-curve-adjacency-preview.png");
 fs.writeFileSync(tmp,html);
@@ -55,7 +57,7 @@ if(!match){const err=dump.stdout.match(/QA_ERROR:([^<"]+)/);throw new Error("Chr
 const report=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
 const out=["# Road straight-to-curve adjacency Chromium preview QA","","- Renderer: "+report.renderer,"- Derived texture: "+report.texture.join(" × ")+" RGBA","- Horizontal repeat seam: max left/right edge RGBA error "+report.maxLeftRightEdgeRGBAError+" across "+report.edgeSamples+" channel samples.","- Tileable edge blend width: "+report.tileableBlendWidth+" px.","- "+report.panels.map(p=>p.name+": "+p.centerlineSamples+" cross-sections, "+p.triangles+" triangles, path "+p.totalLength.toFixed(2)+" logical px, max miter "+p.maxMiterOffset.toFixed(2)+" logical px.").join("\n- "),
 "- Preview: workbench/hex-engine/qa/road-straight-curve-adjacency-preview.png",
-"- Both panels place a straight W↔E road cell immediately beside a genuinely curved cell, using the shared edge as the transition. The second panel checks the mirrored lower-left turn.",
+"- Both panels use the same two adjacent cells and straight W↔E lead-in. The second panel checks the alternate lower-left turn; both shared-edge joins are measured.",
 "- Width 80 logical px and endpoint fade 180 logical px are diagnostic values only; not final road specifications.",
 "- Original reference JSON and extracted texture source remain unchanged.",
 "- Join geometry is generated by the same multi-cell route builder used by the adapter; this remains isolated QA, not official editor/mobile integration.",""].join("\n");
