@@ -198,7 +198,7 @@
 
   function polygonUnionBoundary(polygons,tolerance){
     if(!Array.isArray(polygons)||polygons.length<1)throw new Error("結合するポリゴンが必要です");
-    const eps=Number(tolerance)||1e-6;
+    const eps=Math.max(1e-9,Number(tolerance)||1e-6);
     const rings=polygons.map(poly=>{
       const pts=Array.isArray(poly)?poly:poly&&poly.outline;
       if(!Array.isArray(pts)||pts.length<3)throw new Error("各ポリゴンに3点以上必要です");
@@ -206,6 +206,7 @@
       if(clean.length>2&&length(sub(clean[0],clean[clean.length-1]))<=eps)clean.pop();
       if(clean.length<3)throw new Error("ポリゴンの頂点が不足しています");
       let area=0;for(let i=0;i<clean.length;i++){const a=clean[i],b=clean[(i+1)%clean.length];area+=a.x*b.y-b.x*a.y;}
+      if(Math.abs(area)<=eps*eps)throw new Error("ポリゴン面積が不足しています");
       return area<0?clean.slice().reverse():clean;
     });
     const cross=(a,b)=>a.x*b.y-a.y*b.x;
@@ -217,53 +218,68 @@
       }
       return hit;
     };
+    const inUnion=p=>rings.some(r=>inside(p,r));
     const segments=[];
-    rings.forEach((ring,ri)=>{
+    for(let ri=0;ri<rings.length;ri++){
+      const ring=rings[ri];
       for(let i=0;i<ring.length;i++){
-        const a=ring[i],b=ring[(i+1)%ring.length],v=sub(b,a),cuts=[0,1];
-        rings.forEach((other,oi)=>{
+        const a=ring[i],b=ring[(i+1)%ring.length],v=sub(b,a),vv=v.x*v.x+v.y*v.y;
+        if(vv<=eps*eps)continue;
+        const cuts=[0,1];
+        for(let oi=0;oi<rings.length;oi++){
+          const other=rings[oi];
           for(let j=0;j<other.length;j++){
-            if(ri===oi&& (j===i||j===(i+1)%ring.length||i===(j+1)%ring.length))continue;
-            const c=other[j],d=other[(j+1)%other.length],w=sub(d,c),den=cross(v,w);
-            if(Math.abs(den)<1e-10)continue;
-            const delta=sub(c,a),t=cross(delta,w)/den,u=cross(delta,v)/den;
-            if(t>eps&&t<1-eps&&u>=-eps&&u<=1+eps)cuts.push(t);
+            const c=other[j],d=other[(j+1)%other.length],w=sub(d,c),den=cross(v,w),delta=sub(c,a);
+            if(Math.abs(den)>eps*eps){
+              const t=cross(delta,w)/den,u=cross(delta,v)/den;
+              if(t>=-eps&&t<=1+eps&&u>=-eps&&u<=1+eps)cuts.push(Math.max(0,Math.min(1,t)));
+            }else if(Math.abs(cross(delta,v))<=eps*Math.sqrt(vv)){
+              for(const p of [c,d]){
+                const t=((p.x-a.x)*v.x+(p.y-a.y)*v.y)/vv;
+                if(t>=-eps&&t<=1+eps)cuts.push(Math.max(0,Math.min(1,t)));
+              }
+            }
           }
-        });
+        }
         cuts.sort((x,y)=>x-y);
         const unique=cuts.filter((t,k)=>k===0||Math.abs(t-cuts[k-1])>eps);
         for(let k=0;k<unique.length-1;k++){
           const t0=unique[k],t1=unique[k+1];if(t1-t0<eps)continue;
           const p0=add(a,mul(v,t0)),p1=add(a,mul(v,t1)),mid=midpoint(p0,p1);
-          if(rings.some((other,oi)=>oi!==ri&&inside(mid,other)))continue;
-          segments.push({a:p0,b:p1,used:false});
+          const seg=sub(p1,p0),segLen=length(seg),normal=point(-seg.y/segLen,seg.x/segLen);
+          const probe=Math.max(eps*20,Math.min(1e-3,segLen*1e-5));
+          const left=inUnion(add(mid,mul(normal,probe))),right=inUnion(add(mid,mul(normal,-probe)));
+          if(left===right)continue;
+          const from=left?p0:p1,to=left?p1:p0;
+          const key=p=>Math.round(p.x/eps)+","+Math.round(p.y/eps);
+          const edgeKey=key(from)+">"+key(to);
+          if(!segments.some(s=>s.key===edgeKey))segments.push({a:from,b:to,key:edgeKey,used:false});
         }
       }
-    });
+    }
     const loops=[];
     while(segments.some(s=>!s.used)){
       const first=segments.find(s=>!s.used);first.used=true;
       const loop=[first.a,first.b];let current=first.b,guard=0;
-      while(length(sub(current,loop[0]))>eps&&guard++<segments.length+4){
-        const candidates=segments.filter(s=>!s.used&&length(sub(s.a,current))<=eps);
+      while(length(sub(current,loop[0]))>eps*4&&guard++<segments.length+8){
+        const candidates=segments.filter(s=>!s.used&&length(sub(s.a,current))<=eps*4);
         if(!candidates.length)break;
         let chosen=candidates[0];
         if(candidates.length>1){
           const prev=normalize(sub(loop[loop.length-1],loop[loop.length-2]));
           chosen=candidates.sort((x,y)=>{
             const vx=normalize(sub(x.b,x.a)),vy=normalize(sub(y.b,y.a));
-            const ax=Math.atan2(cross(prev,vx),prev.x*vx.x+prev.y*vx.y);
-            const ay=Math.atan2(cross(prev,vy),prev.x*vy.x+prev.y*vy.y);
-            return ay-ax;
+            const ax=(Math.atan2(cross(prev,vx),prev.x*vx.x+prev.y*vx.y)+Math.PI*2)%(Math.PI*2);
+            const ay=(Math.atan2(cross(prev,vy),prev.x*vy.x+prev.y*vy.y)+Math.PI*2)%(Math.PI*2);
+            return ax-ay;
           })[0];
         }
         chosen.used=true;current=chosen.b;loop.push(current);
       }
-      if(length(sub(current,loop[0]))<=eps&&loop.length>=4){loop.pop();loops.push(loop);}
+      if(length(sub(current,loop[0]))<=eps*4&&loop.length>=4){loop.pop();loops.push(loop);}
     }
     return loops;
   }
-
 
   // Clip a subject polygon to a convex waterbody polygon (Sutherland-Hodgman).
   // The clip polygon may be clockwise or counter-clockwise; concave clips are rejected.
