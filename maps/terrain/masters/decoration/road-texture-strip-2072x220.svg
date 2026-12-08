@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2072" height="220" viewBox="0 0 2072 220">
+<defs>
+ <mask id="fade2" maskUnits="userSpaceOnUse" x="408" y="0" width="440" height="220">
+ <linearGradient id="fade2-g" gradientUnits="userSpaceOnUse" x1="408" y1="0" x2="440" y2="0">
+  <stop offset="0" stop-color="black"/><stop offset="1" stop-color="white"/>
+ </linearGradient><rect x="408" y="0" width="440" height="220" fill="url(#fade2-g)"/>
+</mask><mask id="fade3" maskUnits="userSpaceOnUse" x="816" y="0" width="440" height="220">
+ <linearGradient id="fade3-g" gradientUnits="userSpaceOnUse" x1="816" y1="0" x2="848" y2="0">
+  <stop offset="0" stop-color="black"/><stop offset="1" stop-color="white"/>
+ </linearGradient><rect x="816" y="0" width="440" height="220" fill="url(#fade3-g)"/>
+</mask><mask id="fade4" maskUnits="userSpaceOnUse" x="1224" y="0" width="440" height="220">
+ <linearGradient id="fade4-g" gradientUnits="userSpaceOnUse" x1="1224" y1="0" x2="1256" y2="0">
+  <stop offset="0" stop-color="black"/><stop offset="1" stop-color="white"/>
+ </linearGradient><rect x="1224" y="0" width="440" height="220" fill="url(#fade4-g)"/>
+</mask><mask id="fade5" maskUnits="userSpaceOnUse" x="1632" y="0" width="440" height="220">
+ <linearGradient id="fade5-g" gradientUnits="userSpaceOnUse" x1="1632" y1="0" x2="1664" y2="0">
+  <stop offset="0" stop-color="black"/><stop offset="1" stop-color="white"/>
+ </linearGradient><rect x="1632" y="0" width="440" height="220" fill="url(#fade5-g)"/>
+</mask>
+ <filter id="earth"><feColorMatrix type="saturate" values=".88"/></filter>
+ <filter id="olive"><feColorMatrix type="saturate" values=".94"/></filter>
+ <linearGradient id="earthTint" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#35512f" stop-opacity=".24"/>
+  <stop offset=".14" stop-color="#4b4c2c" stop-opacity=".18"/>
+  <stop offset=".28" stop-color="#6a472a" stop-opacity=".22"/>
+  <stop offset=".50" stop-color="#583923" stop-opacity=".32"/>
+  <stop offset=".72" stop-color="#6a472a" stop-opacity=".22"/>
+  <stop offset=".86" stop-color="#4b4c2c" stop-opacity=".18"/>
+  <stop offset="1" stop-color="#35512f" stop-opacity=".24"/>
+ </linearGradient>
+</defs>
+ <image x="0" y="-170" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none" filter="url(#earth)"/>
+ <g mask="url(#fade2)" transform="translate(1256 0) scale(-1 1)" filter="url(#olive)"><image x="408" y="-170" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
+ <g mask="url(#fade3)"><image x="816" y="-170" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
+ <g mask="url(#fade4)" transform="translate(2888 0) scale(-1 1)" filter="url(#earth)"><image x="1224" y="-170" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
+ <g mask="url(#fade5)" filter="url(#olive)"><image x="1632" y="-170" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
+ <rect x="0" y="0" width="2072" height="220" fill="url(#earthTint)"/>
+</svg>
