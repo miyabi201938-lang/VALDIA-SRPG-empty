@@ -1,0 +1,161 @@
+{
+  "format": "valdia-hex-map",
+  "version": 3,
+  "name": "道路・河川三方向分岐5×5 QA（試作）",
+  "view": {
+    "night": false
+  },
+  "geometry": {
+    "type": "regular-hex-flat-side",
+    "cellWidth": 513.4,
+    "cellHeight": 592.777,
+    "horizontalPitch": 513.4,
+    "verticalPitch": 444.583,
+    "oddRowOffsetX": 256.7,
+    "vertices": [
+      [
+        256.7,
+        0
+      ],
+      [
+        513.4,
+        148.194
+      ],
+      [
+        513.4,
+        444.583
+      ],
+      [
+        256.7,
+        592.777
+      ],
+      [
+        0,
+        444.583
+      ],
+      [
+        0,
+        148.194
+      ]
+    ]
+  },
+  "cols": 5,
+  "rows": 5,
+  "cells": {},
+  "objects": [
+    {
+      "id": "decal-road-junction-3way",
+      "c": 2,
+      "r": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-road-reference-440x560",
+      "c": 3,
+      "r": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-road-reference-440x560",
+      "c": 2,
+      "r": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 120,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-road-reference-440x560",
+      "c": 2,
+      "r": 0,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 240,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-junction-3way",
+      "c": 2,
+      "r": 3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-straight-composite",
+      "c": 3,
+      "r": 3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-straight-composite",
+      "c": 2,
+      "r": 4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 120,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-straight-composite",
+      "c": 2,
+      "r": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 240,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    }
+  ],
+  "createdWith": "Valdia Hex Map Editor MVP",
+  "fixture": {
+    "purpose": "5x5 branch connectivity QA with one three-way road junction and one three-way river junction",
+    "status": "draft_not_gameplay_data",
+    "checks": [
+      "three road branch ports",
+      "three river branch ports",
+      "separate connection groups",
+      "junction preview image loading",
+      "source map JSON roundtrip"
+    ],
+    "notIncluded": [
+      "single continuous UV phase through junction hub",
+      "four-way or six-way junction",
+      "junction auto-placement",
+      "final visual approval"
+    ]
+  }
+}
