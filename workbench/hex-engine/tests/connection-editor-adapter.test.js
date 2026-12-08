@@ -78,6 +78,31 @@ const missingReciprocal={...map,objects:[{id:"road-ew",c:0,r:0,layer:"decoration
 const open=A.buildConnectionPreview(library,missingReciprocal);
 assert.equal(open.connections.length,0);
 assert.equal(open.unconnectedPorts.length,2);
+// Connected tiles with different material widths must never be merged into one route.
+const wideRoadMeta=JSON.parse(JSON.stringify(roadMeta));
+wideRoadMeta.material.bodyWidth=40;
+const profileMismatchLibrary={...library,tiles:[...library.tiles,
+ {id:"road-ew-wide",name:"road-ew-wide",kind:"decal",type:"road",width:513.4,height:592.777,
+  image:"middle/road-ew-wide.png",connection:wideRoadMeta}]};
+const profileMismatchMap={...map,objects:[
+ {id:"road-ew",c:0,r:0,layer:"decoration"},
+ {id:"road-ew-wide",c:1,r:0,layer:"decoration"}
+]};
+const profileMismatch=A.buildConnectionPreview(profileMismatchLibrary,profileMismatchMap);
+assert.equal(profileMismatch.connections.length,1,"matching edge ports should still be topologically connected");
+assert.equal(profileMismatch.routes.length,0,"different material widths must block route mesh merging");
+assert.ok(profileMismatch.warnings.some(w=>w.code==="ROUTE_PROFILE_MISMATCH"),
+ "material profile mismatch must be explicit in QA warnings");
+assert.equal(profileMismatch.meshes.length,2,"individual cell meshes remain available for separate rendering");
+
+// A centerline endpoint that disagrees with its declared port must be rejected.
+const badCenterlineLibrary={...library,tiles:library.tiles.map(tile=>tile.id==="road-ew"
+ ?{...tile,connection:{...tile.connection,centerline:tile.connection.centerline.map((p,i)=>i===0?{x:p.x+5,y:p.y}:p)}}
+ :tile)};
+const badCenterline=A.buildConnectionPreview(badCenterlineLibrary,map);
+assert.ok(badCenterline.warnings.some(w=>w.code==="CENTERLINE_PORT_MISMATCH"),
+ "port-to-centerline mismatch must be reported instead of silently merging");
+assert.equal(badCenterline.routes.length,0,"invalid centerline endpoints must not produce a merged route");
 const reportText=[
  "# Isolated road and river editor adapter QA","",
  "- Official v3 library entries read: "+actual.tiles.length+".",
