@@ -1,4 +1,5 @@
 ## 2026-12-09 道路UV描画runtime更新（最新）
+- 道路配置の60度回転・左右／上下反転をconnection adapterの中心線・ポートへ同時反映。接続metadata付き道路の元PNG二重描画を停止し、UV mesh描画に一本化。
 - 参照PNGのcropはalpha bounds＋上下16px余白の440×314（source y=116）へ訂正。runtimeは相対画像URLをdocument.baseURIから解決する。
 - 道路候補にW↔E接続metadataと440×314 texture cropを追加。幅80 logical pxは暫定値。
 - connection adapterがtexture metadataをmeshへ渡し、browser runtimeがSVGのUV三角形変換で参照PNGを道路中心線に沿って描画する。
