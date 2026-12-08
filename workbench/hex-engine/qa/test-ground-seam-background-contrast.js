@@ -44,6 +44,7 @@ const data=JSON.parse(Buffer.from(m[1],"base64").toString("utf8"));
 const report=[
 "# Ground seam background contrast QA","",
 "- Identical synthetic 3×3 hex scene rendered over four opaque backdrops: dark, light, grass-green, and sand.",
+"- Compare normal SVG antialiasing against shape-rendering=crispEdges on each clip polygon.",
 "- Chromium SVG rasterization at 4 samples per output pixel; zoom 0.5× / 1× / 2×.",
 "- At shared edges, samples span ±2 output pixels at three positions per edge. At triple vertices, a 5×5 output-pixel patch is sampled.",
 "- Backdrop spread is the maximum per-channel RGB difference between the four renders at the same pixel. Zero means the underlying backdrop is fully hidden; larger values indicate partial clip coverage exposes the backdrop.",
