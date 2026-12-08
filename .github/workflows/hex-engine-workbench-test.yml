@@ -37,6 +37,8 @@ jobs:
         run: node workbench/hex-engine/qa/generate-connection-matrix.js
       - name: Generate multi-route continuity preview
         run: node workbench/hex-engine/qa/generate-multi-route-preview.js
+      - name: Generate terrain overlay composite preview
+        run: node workbench/hex-engine/qa/generate-terrain-overlay-composite-preview.js
       - name: Generate soil grass sand material preview
         run: node workbench/hex-engine/qa/generate-material-profile-preview.js
       - name: Generate broad curve width preview
@@ -114,7 +116,9 @@ jobs:
           name: hex-engine-route-continuity-previews
           path: |
             workbench/hex-engine/qa/connection-matrix.svg
-            workbench/hex-engine/qa/multi-route-continuity.svg\n            workbench/hex-engine/qa/terrain-overlay-composite-preview.svg\n            workbench/hex-engine/qa/terrain-overlay-composite-qa.txt
+            workbench/hex-engine/qa/multi-route-continuity.svg
+            workbench/hex-engine/qa/terrain-overlay-composite-preview.svg
+            workbench/hex-engine/qa/terrain-overlay-composite-qa.txt\n            workbench/hex-engine/qa/terrain-overlay-composite-preview.svg\n            workbench/hex-engine/qa/terrain-overlay-composite-qa.txt
             workbench/hex-engine/qa/material-profile-preview.svg
             workbench/hex-engine/qa/broad-curve-width-preview.svg
             workbench/hex-engine/qa/junction-network-preview.svg
