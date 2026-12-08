@@ -306,3 +306,12 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - Actions #448（ID 48023363458）47/47 success。readinessレポートartifact ID 16151290715。Pages #1551 success。
 - #447はChromium QA結果未取得で失敗し、#448で再実行成功。原因は未確定。
 - 次：現在の伸長が意図的な表現かを確認し、仕様が明確になるまで素材・エディタを変更しない。
+
+
+
+## 2026-12-08 地面アセット規格の統一
+- 新規地面素材は現行エディタの論理pointy-top BASE（513.4×592.777）を基準とし、旧560×440 flat-top PNGは既存互換専用として保全する。
+- 2×（1027×1186）／3×（1540×1778）／4×（2054×2371）は整数PNG候補。2×／3×の選定は実素材の鮮明さ・ファイル容量・デコードメモリ・PC/iPhone実機性能で比較してから行う。
+- `GROUND_ASSET_PIPELINE_CONTRACT.md` を新規追加。登録処理・IndexedDB・JSON・共通保管庫・stageデータの後方互換を一体で検証するまで正式エディタを変更しない。
+- 旧規格と現行規格の記述矛盾をガイド冒頭で明示的に解消。旧素材の変形・切り抜き・上書きは禁止。
+- 次：Actions契約ガードの合格確認 → 実素材評価条件の確定 → isolated fixtureで二重形式の保存・再読込試験。
