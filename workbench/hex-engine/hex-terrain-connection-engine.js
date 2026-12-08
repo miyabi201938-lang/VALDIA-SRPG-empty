@@ -547,9 +547,15 @@
       waterPolygon=clipped[0]||[];
       shallowZones=shallowZones.flatMap(poly=>clipToWaterbody(poly,opts.waterbodyPolygon).polygons);
     }
-    const waterUnionLoops=waterPolygons.length?polygonUnionBoundary(waterPolygons):[];
+    const hasArea=poly=>{
+      if(!Array.isArray(poly)||poly.length<3)return false;
+      let area=0;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];area+=a.x*b.y-b.x*a.y;}
+      return Math.abs(area)>1e-8;
+    };
+    const unionWaterPolygons=waterPolygons.filter(hasArea);
+    const waterUnionLoops=unionWaterPolygons.length?polygonUnionBoundary(unionWaterPolygons):[];
     const bankPolygons=[left>0&&length(sub(bankEnd,end))>1e-6?[leftBankStart,bankFarLeft,add(bankEnd,mul(normal,half)),nearLeft]:[],
-      right>0&&length(sub(bankEnd,end))>1e-6?[nearRight,add(bankEnd,mul(normal,-half)),bankFarRight,rightBankStart]:[]].filter(poly=>poly.length>=3);
+      right>0&&length(sub(bankEnd,end))>1e-6?[nearRight,add(bankEnd,mul(normal,-half)),bankFarRight,rightBankStart]:[]].filter(hasArea);
     const bankUnionLoops=bankPolygons.length?polygonUnionBoundary(bankPolygons):[];
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,expansion,
       riverEnd:end,mouthEnd,waterPolygon,waterPolygons,waterBodyPolygons,waterBridge,
