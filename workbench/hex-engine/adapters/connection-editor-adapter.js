@@ -94,6 +94,79 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
       }
     }
   }
+  const placementKey=p=>p.connectionGroup+"|"+key(p.col,p.row);
+  const placementByKey=new Map(placements.map(p=>[placementKey(p),p]));
+  const links=new Map();
+  for(const c of connections){
+    const fromKey=c.connectionGroup+"|"+key(c.from.col,c.from.row);
+    const toKey=c.connectionGroup+"|"+key(c.to.col,c.to.row);
+    if(!links.has(fromKey))links.set(fromKey,new Map());
+    if(!links.has(toKey))links.set(toKey,new Map());
+    links.get(fromKey).set(c.from.direction,{key:toKey,direction:c.to.direction});
+    links.get(toKey).set(c.to.direction,{key:fromKey,direction:c.from.direction});
+  }
+  const routes=[],visited=new Set();
+  for(const start of placements){
+    const startKey=placementKey(start),startLinks=links.get(startKey)||new Map();
+    if(start.ports.length!==2||startLinks.size!==1||visited.has(startKey))continue;
+    const openPort=start.ports.find(p=>!startLinks.has(p.direction));
+    const firstExit=start.ports.find(p=>startLinks.has(p.direction));
+    if(!openPort||!firstExit)continue;
+    let current=start,entry=openPort,exit=firstExit,samples=[],routePlacements=[],routeCells=[],valid=true;
+    while(current&&!visited.has(placementKey(current))){
+      const currentKey=placementKey(current),line=current.ports[0].direction===entry.direction
+        ?current.centerline:current.centerline.slice().reverse();
+      const startError=distance(line[0],entry.world),endError=distance(line[line.length-1],exit.world);
+      if(startError>tolerance||endError>tolerance){
+        warnings.push({code:"CENTERLINE_PORT_MISMATCH",message:"Centerline endpoints do not match declared ports.",masterId:current.masterId,col:current.col,row:current.row,startError,endError});
+        valid=false;break;
+      }
+      if(samples.length){
+        const joinError=distance(samples[samples.length-1],line[0]);
+        if(joinError>tolerance){warnings.push({code:"ROUTE_JOIN_MISMATCH",message:"Adjacent centerlines do not meet.",masterId:current.masterId,joinError});valid=false;break;}
+        samples.push(...line.slice(1));
+      }else samples.push(...line);
+      routePlacements.push({masterId:current.masterId,col:current.col,row:current.row});
+      routeCells.push({col:current.col,row:current.row,entryDirection:entry.direction,exitDirection:exit.direction});
+      visited.add(currentKey);
+      const link=(links.get(currentKey)||new Map()).get(exit.direction);
+      if(!link)break;
+      const next=placementByKey.get(link.key);
+      if(!next||next.ports.length!==2){valid=false;break;}
+      const nextEntry=next.ports.find(p=>p.direction===link.direction);
+      const nextExit=next.ports.find(p=>p.direction!==link.direction);
+      if(!nextEntry||!nextExit){valid=false;break;}
+      current=next;entry=nextEntry;exit=nextExit;
+    }
+    if(!valid||routePlacements.length<2)continue;
+    const first=placementByKey.get(placementKey(start));
+    const signature=p=>p.connectionGroup==="road"
+      ?JSON.stringify({bodyWidth:p.material.bodyWidth||p.ports[0]?.bodyWidth})
+      :JSON.stringify({waterWidth:p.material.waterWidth,leftBankWidth:p.material.leftBankWidth,rightBankWidth:p.material.rightBankWidth,
+        waterMaterial:p.material.waterMaterial,leftBankMaterial:p.material.leftBankMaterial,rightBankMaterial:p.material.rightBankMaterial});
+    if(routePlacements.some(ref=>signature(placementByKey.get(ref.connectionGroup+"|"+key(ref.col,ref.row)))!==signature(first))){
+      warnings.push({code:"ROUTE_PROFILE_MISMATCH",message:"A connected route changes material widths or materials; route mesh was not merged.",connectionGroup:start.connectionGroup,placements:routePlacements});
+      continue;
+    }
+    try{
+      if(start.connectionGroup==="road"){
+        const width=Number(first.material.bodyWidth||first.ports[0]?.bodyWidth);
+        routes.push({connectionGroup:"road",placements:routePlacements,cells:routeCells,centerline:samples,
+          mesh:Engine.buildTexturedRibbonMesh(samples,width,opts.meshOptions||{})});
+      }else if(start.connectionGroup==="river"){
+        const m=first.material;
+        const profile=Engine.createRiverProfile({
+          waterWidth:Number(m.waterWidth||m.bodyWidth||first.ports[0]?.bodyWidth),
+          leftBankWidth:Number(m.leftBankWidth||0),rightBankWidth:Number(m.rightBankWidth||0),
+          waterMaterial:m.waterMaterial||"river-water",
+          leftBankMaterial:m.leftBankMaterial||"river-left-bank",
+          rightBankMaterial:m.rightBankMaterial||"river-right-bank"
+        });
+        routes.push({connectionGroup:"river",placements:routePlacements,cells:routeCells,centerline:samples,profile,
+          meshes:Engine.buildRiverTexturedMeshes(samples,profile,opts.meshOptions||{})});
+      }
+    }catch(error){errors.push({code:"ROUTE_MESH_BUILD_FAILED",connectionGroup:start.connectionGroup,message:error.message});}
+  }
   const meshes=[];
   for(const placement of placements){
     try{
@@ -122,7 +195,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     format:"valdia-connection-editor-preview-v1",
     source:{libraryFormat:libraryJSON.format,libraryVersion:libraryJSON.version,mapFormat:mapJSON.format,mapVersion:mapJSON.version},
     geometry:{type:Base.GEOMETRY.type,layout:"odd-r",width:Base.GEOMETRY.width,height:Base.GEOMETRY.height},
-    placements,connections,unconnectedPorts,meshes,
+    placements,connections,unconnectedPorts,routes,meshes,
     preservation:{sourceMutation:false,officialEditorWrite:false,masterLibraryWrite:false,mapWrite:false,indexedDBAccess:false}
   };
 }
