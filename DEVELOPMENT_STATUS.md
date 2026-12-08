@@ -1,3 +1,7 @@
+## 2026-12-09 分岐ネットワーク形状生成をadapterへ統合
+- junctionの接続ポートから枝ごとの隣接セル列をたどり、Engine.buildJunctionNetwork（道路）／buildRiverJunctionTexturedMeshes（河川）をadapterで呼び出すようにした。
+- 5×5 junction fixtureで道路unionConnected=true、河川waterConnected／leftBankConnected／rightBankConnected=true。2 junction、6 branch、6接続、エラー0。runtime診断にjunction network数・枝数を追加。
+- ただし現状はjunctionネットワークの幾何・UV枝メッシュ生成まで。ハブを含めた1枚の連続テクスチャとして描画し、各枝のUV phaseを完全連続させる処理は未完了。表示用SVG junction tileがハブを覆う暫定方式。
 ## 2026-12-09 三方向分岐マスター・接続検出を追加
 - 道路Y分岐 `decal-road-junction-3way` と河川Y分岐 `decal-river-junction-3way` をマスターパレットへ追加。元道路PNG／河川複合PNGを使ったSVGプレビューを登録。
 - adapterでjunctionフラグを認識し、3ポート以上のjunctionタイルを通常の直線中心線メッシュとして誤描画しないよう変更。接続された分岐方向と枝数を `report.junctions` に出力。runtime diagnosticsに `data-junction-count` を追加。
