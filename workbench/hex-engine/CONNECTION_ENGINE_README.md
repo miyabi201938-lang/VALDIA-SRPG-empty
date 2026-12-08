@@ -342,3 +342,12 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 
 
 - 最終回帰確認：Actions #464（ID 48027163933）49/49 success。正六角形幾何・ドキュメント整合・既存の地面／接続QAを含む全テスト成功。artifact ID 16153165330。Pages deploy #1583も7/7 success。
+
+
+
+## 2026-12-08 地面v2登録・保存契約QA
+- `test-ground-v2-contract.js` を追加。2×1027×1186とlegacy560×440の不透明PNG登録条件、IHDR実寸、assetSpec、IndexedDB tiles/drafts、draft save/restore、master JSON v2、map JSON v3、data URL保持経路を静的検査し、2形式のJSON stringify/parse roundtripを確認。
+- Actions #488（ID 48036484609）49/49 success。Pages deploy #1607 success。
+- ChromiumのUI操作／IndexedDB再読込自動化はCIのheadless DOMダンプとの競合を解消できず、workflowから除外。静的契約QA合格を実UI再起動QA合格とは扱わない。
+- 実素材とPC/iPhoneでの登録・保存・再読込は未検証。正式エディタ、PNG、library-index、共通保管庫、ユーザーマップは変更なし。
+- 次：実際の砂地・土などの2×地面素材が揃ってから、隔離fixtureと実機で登録・保存・JSON往復・再読込を検証する。正式倍率・本番統合は保留。
