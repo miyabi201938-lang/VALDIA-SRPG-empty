@@ -200,3 +200,9 @@
 - 隣接する2ポートの道路／河川タイルを、セルごとでなく1本のcenterlineとUVメッシュへ統合するadapter処理を追加。UV距離がヘックス境界でリセットされない。
 - 5×5 fixtureで道路5セル＋河川5セルを各1本へ連結。道路参考PNGを実貼付し、河川は仮パターン。道路画像の端ブレンド後RGBA差0。
 - Actions #565は60/60 success。junction・河口・曲線の統合描画と河川実素材はまだ未完了。
+
+## 2026-12-08 直線道路マスター候補（正式登録前）
+- 参考PNGのalpha boundsから440×314 texture stripを作成。元画像の透明度・RGBA画素を保持。
+- W↔E直線、中心線64サンプル、本体幅80 logical px（暫定）の接続metadataを持つcandidate transfer JSONを生成。2セル接続fixtureで1接続・外側port2本・mesh2個を確認。
+- Actions #568 success。候補JSONとQAはworkbench artifact内。正式マスターには未登録で、幅・cropは視覚確認待ち。
+- 河川は仮の水面／岸パターンのみ。実素材がないため正式候補化しない。
