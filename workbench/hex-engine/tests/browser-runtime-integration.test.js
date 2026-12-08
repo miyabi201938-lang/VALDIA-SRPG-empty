@@ -45,6 +45,16 @@ assert.equal(result.group.children.length,4,"one continuous road ribbon plus thr
 assert.ok(Number(result.group.attrs["data-textured-road-triangles"])>0,"road route must render its source texture through UV triangles");
 assert.ok(result.group.children.every(x=>x.name==="polygon"));
 
+// A 60-degree editor rotation must rotate the connection ports and centerline together.
+const rotatedState={cols:4,rows:4,cells:{},tiles,objects:[
+ {id:"road",c:1,r:1,layer:"decoration",rotation:60},
+ {id:"road",c:2,r:2,layer:"decoration",rotation:60}
+]};
+const rotatedHost=element("rotated-host");
+const rotatedResult=context.ValdiaHexConnectionRuntime.render(rotatedHost,rotatedState);
+assert.equal(rotatedResult.ok,true,JSON.stringify(rotatedResult.report.errors));
+assert.equal(rotatedResult.report.connections.length,1,"rotated road ports must connect across the matching odd-r neighbor");
+assert.equal(rotatedResult.report.routes.length,1,"rotated road centerlines must merge into one route");
 assert.equal(state.objects.length,4,"rendering must not mutate editor placements");
 const realLibrary=JSON.parse(read("maps/terrain/masters/library-index.json"));
 const realState={cols:5,rows:5,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:{},objects:[]};
