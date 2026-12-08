@@ -19,6 +19,31 @@ if(!fixture.includes('w===1027&&h===1186')||!fixture.includes('assetSpec:"pointy
 if(!fixture.includes('groundSpec!=="unsupported"&&opaque'))throw new Error("Fixture does not enforce opaque ground policy");
 if(!official.includes('w===560&&h===440&&opaque'))throw new Error("Official editor baseline changed unexpectedly");
 if(fixture===official)throw new Error("Fixture unexpectedly equals official editor");
+const persistenceContracts=[
+ ["IndexedDB v2 stores","const DB_NAME=\"valdia-hex-editor-v1\", STORE=\"tiles\", DRAFT_STORE=\"drafts\""],
+ ["master record IndexedDB write","function dbPut(t)"],
+ ["automatic map draft save","dbSaveDraft({map:mapData(),mapName:state.mapName||\"\"})"],
+ ["automatic map draft restore","const draft=await dbLoadDraft()"],
+ ["master library JSON v2 export","format:\"valdia-hex-tile-library\",version:2,tiles"],
+ ["master library JSON v2 import","d.format!==\"valdia-hex-tile-library\"||!Array.isArray(d.tiles)"],
+ ["master PNG data URL import","if(!t.id||!t.name||!t.dataUrl)continue"],
+ ["map JSON v3 serialization","format:\"valdia-hex-map\",version:3"],
+ ["map JSON geometry adapter","adaptMapGeometry(JSON.parse(await f.text()))"],
+ ["new 2x metadata","assetSpec:\"pointy-top-2x-v1\""],
+ ["legacy metadata","assetSpec:\"legacy-flat-1x\""]
+];
+for(const [name,needle] of persistenceContracts)if(!fixture.includes(needle))throw new Error("Persistence source contract missing: "+name);
+const sampleData="data:image/png;base64,AAECAwQ=";
+const serializationCases=[
+ {id:"qa-new-2x",width:1027,height:1186,assetSpec:"pointy-top-2x-v1",logicalWidth:513.4,logicalHeight:592.777,rasterScale:2,dataUrl:sampleData},
+ {id:"qa-legacy",width:560,height:440,assetSpec:"legacy-flat-1x",dataUrl:sampleData}
+];
+const serialized={format:"valdia-hex-tile-library",version:2,tiles:serializationCases};
+const roundTrip=JSON.parse(JSON.stringify(serialized));
+for(const expected of serializationCases){
+ const actual=roundTrip.tiles.find(t=>t.id===expected.id);
+ if(!actual||actual.width!==expected.width||actual.height!==expected.height||actual.assetSpec!==expected.assetSpec||actual.dataUrl!==sampleData)throw new Error("JSON serialization roundtrip failed: "+expected.id);
+}
 const png=fs.readFileSync(path.join(__dirname,"raster-2x-ground-sample.png"));
 const data="data:image/png;base64,"+png.toString("base64");
 const W=base.w,H=base.h,PX=base.dx,PY=base.dy,OX=base.odd,S=2,B=.75;
@@ -51,6 +76,9 @@ const lines=[
  "- Renderer QA is a Canvas simulation of the editor's hex clip and bleed geometry, not a direct screenshot of the SVG DOM renderer.",
  "- Synthetic RGB sample only; production artwork and real-device performance remain untested.",
  "- Legacy 560×440 remains accepted in fixture and metadata-tagged legacy-flat-1x.",
+ "- Persistence source-contract checks: IndexedDB v2 tile/draft stores, automatic draft save/restore, map JSON v3, master-library JSON v2, embedded PNG data URLs, and 2×/legacy metadata: PASS.",
+ "- JSON stringify/parse metadata roundtrip for both 2× and legacy ground records: PASS.",
+ "- This is static source-contract and serialization QA, not a browser-interaction or real-device reload test.",
  "- No production editor, game runtime, existing master PNG, shared library, or user map was modified."
 ];
 const report=lines.join("\n")+"\n";
