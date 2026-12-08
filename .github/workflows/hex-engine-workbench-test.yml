@@ -166,6 +166,7 @@ jobs:
             workbench/hex-engine/qa/ground-editor-render-order-qa.txt
             workbench/hex-engine/qa/ground-editor-render-order-5x5-qa.txt
             workbench/hex-engine/qa/ground-real-master-render-order-qa.txt
+            workbench/hex-engine/qa/ground-real-master-clip-comparison.svg
             workbench/hex-engine/qa/connection-overlay-schema-qa.txt
             workbench/hex-engine/qa/renderer-availability.txt
             workbench/hex-engine/qa/chromium-pixel-qa.txt
