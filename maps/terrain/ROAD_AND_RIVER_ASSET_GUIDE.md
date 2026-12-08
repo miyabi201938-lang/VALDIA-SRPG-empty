@@ -1,3 +1,7 @@
+## 2026-12-09 分岐ネットワーク生成の更新
+- junction placementの接続方向から各枝の隣接セル列を復元し、道路はbuildJunctionNetwork、河川はbuildRiverJunctionTexturedMeshesで枝形状を生成する。
+- 道路union、河川水面・左右岸それぞれのunionが1つにつながることを5×5 fixtureで確認。
+- まだハブと枝を一つの連続UVテクスチャにまとめていない。現状はjunction SVG表示＋枝のUV geometry生成。実エディタ目視での継ぎ目確認とphase連続化が次の課題。
 ## 2026-12-09 三方向分岐マスター仕様（試作）
 - 道路: `decal-road-junction-3way` / `decoration/road-junction-3way-preview.svg`。ポートE・SW・NW、各幅332。原道路PNGの草縁・土テクスチャを用いた3枝プレビュー。
 - 河川: `decal-river-junction-3way` / `decoration/river-junction-3way-preview.svg`。ポートE・SW・NW、総幅90。水面＋左右岸の複合テクスチャを3枝に使用。
