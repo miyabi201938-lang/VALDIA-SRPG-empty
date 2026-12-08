@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="513.4" height="592.777" viewBox="0 0 513.4 592.777">
+<defs>
+ <clipPath id="hex"><polygon points="256.7,0 513.4,148.194 513.4,444.583 256.7,592.777 0,444.583 0,148.194"/></clipPath>
+ <pattern id="river" patternUnits="userSpaceOnUse" width="480" height="90">
+  <image href="river-composite-texture-256x96.png" x="0" y="0" width="240" height="90" preserveAspectRatio="none"/>
+  <image href="river-composite-texture-256x96.png" x="0" y="0" width="240" height="90" transform="translate(480 0) scale(-1 1)" preserveAspectRatio="none"/>
+ </pattern>
+</defs>
+<g clip-path="url(#hex)">
+ <path d="M-60 296.3885 C73.484 296.3885 348.53 455.08 414.87 570.68" fill="none" stroke="url(#river)" stroke-width="90" stroke-linecap="butt"/>
+</g>
+</svg>
