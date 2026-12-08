@@ -974,4 +974,43 @@ assert.ok(unFadedTextureMesh.sections.every(s=>s.opacity===1),
 assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:10,y:0}],20,{fadeLength:6}),
   /端点フェード長/,"endpoint fade longer than half the route must be rejected");
 
-console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, route and shoreline seam and UV texture mesh QA)");
+// River texture mesh QA: water and left/right banks use separate widths,
+// materials and texture scales while sharing exact internal seam coordinates.
+const riverTextureProfile=E.createRiverProfile({
+ waterWidth:40,leftBankWidth:12,rightBankWidth:20,
+ waterMaterial:"water-test",leftBankMaterial:"bank-left-test",rightBankMaterial:"bank-right-test"
+});
+const riverTextureMeshes=E.buildRiverTexturedMeshes(
+ [{x:0,y:0},{x:40,y:0},{x:80,y:20},{x:120,y:20}],
+ riverTextureProfile,
+ {waterTexture:{textureWidthPx:256,textureHeightPx:128},
+  leftBankTexture:{textureWidthPx:440,textureHeightPx:314},
+  rightBankTexture:{textureWidthPx:440,textureHeightPx:314},miterLimit:2}
+);
+assert.equal(riverTextureMeshes.connectionGroup,"river");
+assert.equal(riverTextureMeshes.editorLayer,"middle");
+assert.equal(riverTextureMeshes.water.material,"water-test");
+assert.equal(riverTextureMeshes.leftBank.material,"bank-left-test");
+assert.equal(riverTextureMeshes.rightBank.material,"bank-right-test");
+assert.equal(riverTextureMeshes.water.width,40);
+assert.equal(riverTextureMeshes.leftBank.width,12);
+assert.equal(riverTextureMeshes.rightBank.width,20);
+assert.ok(Math.abs(riverTextureMeshes.water.repeatLength-80)<1e-9,
+  "water repeat scale must use its own texture aspect ratio");
+assert.ok(Math.abs(riverTextureMeshes.leftBank.repeatLength-12*440/314)<1e-9,
+  "left bank repeat scale must use its own texture aspect ratio");
+for(let i=0;i<riverTextureMeshes.water.sections.length;i++){
+ const w=riverTextureMeshes.water.sections[i],l=riverTextureMeshes.leftBank.sections[i],r=riverTextureMeshes.rightBank.sections[i];
+ assert.ok(Math.hypot(w.left.x-l.right.x,w.left.y-l.right.y)<1e-8,
+  "left bank inner edge must exactly meet water outer edge at section "+i);
+ assert.ok(Math.hypot(w.right.x-r.left.x,w.right.y-r.left.y)<1e-8,
+  "right bank inner edge must exactly meet water outer edge at section "+i);
+}
+assert.equal(E.buildRiverTexturedMeshes([{x:0,y:0},{x:20,y:0}],
+ E.createRiverProfile({waterWidth:20,leftBankWidth:0,rightBankWidth:8})).leftBank,null,
+ "zero-width left bank must be omitted rather than creating a degenerate mesh");
+assert.throws(()=>E.buildRiverTexturedMeshes([{x:0,y:0},{x:20,y:0}],
+ {editorLayer:"middle",connectionGroup:"road",waterWidth:20,leftBankWidth:8,rightBankWidth:8}),
+ /河川専用/,"river texture mesh must reject a road profile");
+
+console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, route and shoreline seam and UV road and river texture mesh QA)");
