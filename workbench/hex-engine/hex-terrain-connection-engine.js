@@ -719,13 +719,23 @@
     const waterPieces=[baseWater&&baseWater.outline,rootConnection.length>=3?rootConnection:null,
       ...rootTransitions,...channels.flatMap(channel=>channel.outlines||[])].filter(poly=>Array.isArray(poly)&&poly.length>=3);
     const continuousWaterLoops=waterPieces.length?polygonUnionBoundary(waterPieces):[];
+    // Clipping against concave shores can leave zero-area slivers. Keep those
+    // raw fragments for diagnostics, but exclude them from boundary union.
+    const unionable=polygons=>polygons.filter(poly=>{
+      if(!Array.isArray(poly)||poly.length<3||poly.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))return false;
+      const twiceArea=poly.reduce((sum,p,i)=>{const q=poly[(i+1)%poly.length];return sum+p.x*q.y-q.x*p.y;},0);
+      return Math.abs(twiceArea)>1e-12;
+    });
     // Sandbars and shallows are separate visual materials: union within each
     // material only, never merge either into the deep-water boundary.
-    const continuousSandbarLoops=sandbars.length?polygonUnionBoundary(sandbars):[];
-    const continuousShallowLoops=shallowZones.length?polygonUnionBoundary(shallowZones):[];
+    const unionableSandbars=unionable(sandbars),unionableShallows=unionable(shallowZones);
+    const continuousSandbarLoops=unionableSandbars.length?polygonUnionBoundary(unionableSandbars):[];
+    const continuousShallowLoops=unionableShallows.length?polygonUnionBoundary(unionableShallows):[];
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,spread,
       rootTransition,rootTransitions,rootConnection,distributaries:channels,sandbars,shallowZones,
       continuousWaterLoops,continuousSandbarLoops,continuousShallowLoops,
+      ignoredDegenerateSandbarCount:sandbars.length-unionableSandbars.length,
+      ignoredDegenerateShallowCount:shallowZones.length-unionableShallows.length,
       continuousWaterConnected:continuousWaterLoops.length===1,
       continuousSandbarComponents:continuousSandbarLoops.length,
       continuousShallowComponents:continuousShallowLoops.length,
