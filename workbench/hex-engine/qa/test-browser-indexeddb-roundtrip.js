@@ -70,10 +70,8 @@ function runBrowser(browser,args){
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  const port=server.address().port,base="http://127.0.0.1:"+port;
  const common=["--headless","--no-sandbox","--disable-gpu","--disable-dev-shm-usage",
-  "--disable-crash-reporter","--disable-breakpad","--disable-background-mode",
   "--no-first-run","--no-default-browser-check","--disable-background-networking",
-  "--user-data-dir="+profile,"--profile-directory=Default","--remote-debugging-port=0",
-  "--dump-dom","--virtual-time-budget=7000"];
+  "--profile-directory=Default","--user-data-dir="+profile,"--dump-dom","--virtual-time-budget=7000"];
  try{
   const write=await runBrowser(browser,[...common,base+"/write"]);
   if(!write.includes("PASS:WRITE:"))throw new Error("IndexedDB write did not complete: "+write.slice(-1200));
