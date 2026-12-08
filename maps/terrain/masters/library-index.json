@@ -137,7 +137,7 @@
       "kind": "decal",
       "width": 513.4,
       "height": 592.777,
-      "sourceName": "road-texture-strip-2072x314.svg",
+      "sourceName": "road-texture-strip-2072x220.svg",
       "addedAt": "2026-12-09T00:00:00Z",
       "color": "#8b7656",
       "image": "decoration/road-straight-preview.svg",
@@ -427,27 +427,27 @@
         ],
         "material": {
           "bodyWidth": 80,
-          "textureImage": "../../maps/terrain/masters/decoration/road-texture-strip-2072x314.svg",
+          "textureImage": "../../maps/terrain/masters/decoration/road-texture-strip-2072x220.svg",
           "textureWidthPx": 2072,
-          "textureHeightPx": 314,
+          "textureHeightPx": 220,
           "textureCrop": {
             "x": 0,
             "y": 0,
             "width": 2072,
-            "height": 314
+            "height": 220
           },
           "textureRepeatMode": "mirror-x",
           "widthBasis": "visual-qa-80px",
           "sourceMeasuredAlphaBounds": {
             "x": 0,
-            "y": 16,
+            "y": 0,
             "width": 2072,
-            "height": 282
+            "height": 220
           },
           "diagnosticOnly": true,
-          "textureRepeatLength": 1055.7961783439491,
+          "textureRepeatLength": 1506.909090909091,
           "sourceWidth": 2072,
-          "sourceHeight": 314,
+          "sourceHeight": 220,
           "sourceMeasuredFrom": "road-reference-440x560.png"
         }
       }
@@ -460,7 +460,7 @@
       "kind": "decal",
       "width": 513.4,
       "height": 592.777,
-      "sourceName": "road-texture-strip-2072x314.svg",
+      "sourceName": "road-texture-strip-2072x220.svg",
       "addedAt": "2026-12-09T00:00:00Z",
       "color": "#8b7656",
       "image": "decoration/road-curve-w-se-preview.svg",
@@ -750,27 +750,27 @@
         ],
         "material": {
           "bodyWidth": 80,
-          "textureImage": "../../maps/terrain/masters/decoration/road-texture-strip-2072x314.svg",
+          "textureImage": "../../maps/terrain/masters/decoration/road-texture-strip-2072x220.svg",
           "textureWidthPx": 2072,
-          "textureHeightPx": 314,
+          "textureHeightPx": 220,
           "textureCrop": {
             "x": 0,
             "y": 0,
             "width": 2072,
-            "height": 314
+            "height": 220
           },
           "textureRepeatMode": "mirror-x",
           "widthBasis": "visual-qa-80px",
           "sourceMeasuredAlphaBounds": {
             "x": 0,
-            "y": 16,
+            "y": 0,
             "width": 2072,
-            "height": 282
+            "height": 220
           },
           "diagnosticOnly": true,
-          "textureRepeatLength": 1055.7961783439491,
+          "textureRepeatLength": 1506.909090909091,
           "sourceWidth": 2072,
-          "sourceHeight": 314,
+          "sourceHeight": 220,
           "sourceMeasuredFrom": "road-reference-440x560.png"
         }
       }
@@ -1493,7 +1493,7 @@
       "kind": "decal",
       "width": 513.4,
       "height": 592.777,
-      "sourceName": "road-texture-strip-2072x314.svg",
+      "sourceName": "road-texture-strip-2072x220.svg",
       "addedAt": "2026-12-09T00:00:00Z",
       "color": "#8b7656",
       "image": "decoration/road-junction-3way-preview.svg",
@@ -1662,27 +1662,27 @@
         ],
         "material": {
           "bodyWidth": 80,
-          "textureImage": "../../maps/terrain/masters/decoration/road-texture-strip-2072x314.svg",
+          "textureImage": "../../maps/terrain/masters/decoration/road-texture-strip-2072x220.svg",
           "textureWidthPx": 2072,
-          "textureHeightPx": 314,
+          "textureHeightPx": 220,
           "textureCrop": {
             "x": 0,
             "y": 0,
             "width": 2072,
-            "height": 314
+            "height": 220
           },
           "textureRepeatMode": "mirror-x",
           "widthBasis": "visual-qa-80px",
           "sourceMeasuredAlphaBounds": {
             "x": 0,
-            "y": 16,
+            "y": 0,
             "width": 2072,
-            "height": 282
+            "height": 220
           },
           "diagnosticOnly": true,
-          "textureRepeatLength": 1055.7961783439491,
+          "textureRepeatLength": 1506.909090909091,
           "sourceWidth": 2072,
-          "sourceHeight": 314,
+          "sourceHeight": 220,
           "sourceMeasuredFrom": "road-reference-440x560.png"
         },
         "junction": true,
