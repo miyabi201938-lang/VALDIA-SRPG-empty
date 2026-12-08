@@ -148,6 +148,8 @@ jobs:
         run: node workbench/hex-engine/qa/test-connection-editor-preview-artifacts.js
       - name: Render road texture on straight and curved UV meshes in Chromium
         run: node workbench/hex-engine/qa/generate-road-texture-mesh-preview.js
+      - name: Render real-texture straight-to-curve adjacency preview
+        run: node workbench/hex-engine/qa/generate-road-straight-curve-adjacency.js
       - name: Compare real road texture at three diagnostic widths
         run: node workbench/hex-engine/qa/generate-road-texture-width-comparison.js
       - name: Generate isolated 5x5 river band mesh preview and seam QA
