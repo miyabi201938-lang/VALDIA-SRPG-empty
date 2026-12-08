@@ -207,6 +207,14 @@ assert.equal(junctionReport.ok,true,JSON.stringify(junctionReport.errors));
 assert.equal(junctionReport.connections.length,6,"road and river three-way junctions must each connect three branches");
 assert.equal(junctionReport.junctions.length,2);
 assert.equal(junctionReport.junctions.every(j=>j.branchCount===3),true);
+assert.equal(junctionReport.junctionNetworks.length,2);
+assert.equal(junctionReport.junctionNetworks.every(j=>j.branches.length===3&&!!j.network),true);
+assert.equal(junctionReport.junctionNetworks.find(j=>j.connectionGroup==="road").network.unionConnected,true);
+const riverJunctionNetwork=junctionReport.junctionNetworks.find(j=>j.connectionGroup==="river").network;
+assert.equal(riverJunctionNetwork.waterConnected,true);
+assert.equal(riverJunctionNetwork.leftBankConnected,true);
+assert.equal(riverJunctionNetwork.rightBankConnected,true);
+
 assert.equal(JSON.stringify(junctionReport.junctions.map(j=>j.connectionGroup)),JSON.stringify(["road","river"]));
 const junctionResult=context.ValdiaHexConnectionRuntime.render(element("junction-5x5-host"),{
  cols:junctionMap.cols,rows:junctionMap.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),
@@ -214,6 +222,8 @@ const junctionResult=context.ValdiaHexConnectionRuntime.render(element("junction
 });
 assert.equal(junctionResult.ok,true,JSON.stringify(junctionResult.report.errors));
 assert.equal(junctionResult.group.attrs["data-junction-count"],"2");
+assert.equal(junctionResult.group.attrs["data-junction-network-count"],"2");
+assert.equal(junctionResult.group.attrs["data-junction-branch-count"],"6");
 assert.ok(Number(junctionResult.group.attrs["data-textured-road-triangles"])>0);
 assert.ok(Number(junctionResult.group.attrs["data-textured-river-triangles"])>0);
 
