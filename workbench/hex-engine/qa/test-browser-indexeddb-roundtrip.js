@@ -1,0 +1,95 @@
+"use strict";
+const http=require("node:http"),os=require("node:os"),path=require("node:path"),fs=require("node:fs");
+const {spawn}=require("node:child_process");
+const fixture={
+ format:"valdia-hex-map",version:3,name:"IndexedDB isolation fixture",
+ cols:5,rows:5,
+ geometry:{type:"regular-hex-flat-side",cellWidth:513.4,cellHeight:592.777},
+ view:{zoom:1.35,panX:27,panY:-14,night:true},
+ cells:{"0,0":"grass","4,4":"grass"},
+ objects:[
+  {id:"road-ew",c:0,r:0,layer:"decoration",scale:100,flipX:false,customField:"preserve-me"},
+  {id:"river-ew",c:4,r:4,layer:"decoration",scale:85}
+ ],
+ unknownFutureField:{schema:"keep",values:[1,2,3]},
+ createdWith:"Valdia Hex Map Editor MVP"
+};
+const expected=JSON.stringify(fixture);
+const expected64=Buffer.from(expected,"utf8").toString("base64");
+const html=mode=>`<!doctype html><meta charset="utf-8"><title>IndexedDB QA</title><body>RUNNING</body>
+<script>
+(async()=>{
+ const expected=new TextDecoder().decode(Uint8Array.from(atob("${expected64}"),c=>c.charCodeAt(0)));
+ const request=indexedDB.open("ValdiaHexWorkbenchRoundTripQA",1);
+ request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("maps"))request.result.createObjectStore("maps")};
+ request.onerror=()=>document.body.textContent="FAIL:OPEN:"+request.error;
+ request.onsuccess=()=>{
+  const db=request.result;
+  if("${mode}"==="write"){
+   const tx=db.transaction("maps","readwrite");
+   tx.objectStore("maps").put(expected,"fixture-map-v3");
+   tx.oncomplete=()=>{db.close();document.body.textContent="PASS:WRITE:"+expected.length};
+   tx.onerror=()=>{db.close();document.body.textContent="FAIL:WRITE:"+tx.error};
+  }else{
+   const tx=db.transaction("maps","readonly"),get=tx.objectStore("maps").get("fixture-map-v3");
+   get.onsuccess=()=>{
+    const exact=get.result===expected;
+    let fields=false;
+    try{const parsed=JSON.parse(get.result);fields=parsed.view.zoom===1.35&&parsed.view.night===true&&parsed.createdWith==="Valdia Hex Map Editor MVP"&&parsed.unknownFutureField.values.join(",")==="1,2,3"}catch(_){}
+    db.close();
+    document.body.textContent=exact&&fields?"PASS:RESTORE:"+get.result.length:"FAIL:RESTORE:exact="+exact+":fields="+fields;
+   };
+   get.onerror=()=>{db.close();document.body.textContent="FAIL:GET:"+get.error};
+  }
+ };
+})().catch(e=>document.body.textContent="FAIL:EXCEPTION:"+e.message);
+</script>`;
+const server=http.createServer((req,res)=>{
+ const mode=new URL(req.url,"http://127.0.0.1").pathname==="/write"?"write":"read";
+ res.writeHead(200,{"content-type":"text/html; charset=utf-8","cache-control":"no-store"});
+ res.end(html(mode));
+});
+function runBrowser(browser,args){
+ return new Promise((resolve,reject)=>{
+  const child=spawn(browser,args,{stdio:["ignore","pipe","pipe"]});
+  let stdout="",stderr="",done=false;
+  const timer=setTimeout(()=>{if(!done){child.kill("SIGKILL");reject(new Error("Chromium timeout"));}},45000);
+  child.stdout.on("data",d=>stdout+=d.toString());
+  child.stderr.on("data",d=>stderr+=d.toString());
+  child.on("error",e=>{done=true;clearTimeout(timer);reject(e)});
+  child.on("close",code=>{done=true;clearTimeout(timer);if(code!==0)reject(new Error("Chromium exited "+code+": "+stderr.slice(-2000)));else resolve(stdout)});
+ });
+}
+(async()=>{
+ const browser=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chrome"].find(p=>fs.existsSync(p));
+ if(!browser)throw new Error("Chromium executable not found");
+ const profile=fs.mkdtempSync(path.join(os.tmpdir(),"valdia-idb-roundtrip-"));
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ const port=server.address().port,base="http://127.0.0.1:"+port;
+ const common=["--headless","--no-sandbox","--disable-gpu","--disable-dev-shm-usage",
+  "--no-first-run","--no-default-browser-check","--disable-background-networking",
+  "--user-data-dir="+profile,"--dump-dom","--virtual-time-budget=5000"];
+ try{
+  const write=await runBrowser(browser,[...common,base+"/write"]);
+  if(!write.includes("PASS:WRITE:"))throw new Error("IndexedDB write did not complete: "+write.slice(-1200));
+  const restore=await runBrowser(browser,[...common,base+"/read"]);
+  if(!restore.includes("PASS:RESTORE:"))throw new Error("IndexedDB restore after browser restart failed: "+restore.slice(-1200));
+  const report=[
+   "# Browser IndexedDB save and restart-restore QA","",
+   "- Browser: Chromium headless, two separate browser processes.",
+   "- Storage: isolated temporary browser profile and IndexedDB database.",
+   "- First process: write complete v3 fixture map JSON.",
+   "- Browser process: exited before second launch.",
+   "- Second process: reopened same profile and restored the stored JSON.",
+   "- Exact serialized JSON equality: PASS.",
+   "- View, provenance and unknown future fields: PASS.",
+   "- Official editor database, shared masters and user maps: not accessed.",
+   "- Temporary browser profile removed after test."
+  ].join("\n")+"\n";
+  fs.writeFileSync(path.join(__dirname,"browser-indexeddb-roundtrip-qa.txt"),report);
+  process.stdout.write(report);
+ }finally{
+  await new Promise(resolve=>server.close(resolve));
+  fs.rmSync(profile,{recursive:true,force:true});
+ }
+})().catch(error=>{process.stderr.write(error.stack+"\n");process.exitCode=1});
