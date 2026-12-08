@@ -13,10 +13,16 @@ assert.equal(matches.length, 1, "draft road decal must appear exactly once in th
 const road = matches[0];
 assert.equal(road.kind, "decal");
 assert.equal(road.type, "road");
-assert.equal(road.width, 440);
-assert.equal(road.height, 560);
-assert.equal(road.image, "decoration/road-reference-440x560.png");
-const pngPath = path.join(root, "maps/terrain/masters", road.image);
+assert.equal(road.width, 513.4);
+assert.equal(road.height, 592.777);
+assert.equal(road.image, "decoration/road-straight-preview.svg");
+const preview = read("maps/terrain/masters/" + road.image);
+assert.ok(preview.includes("road-texture-strip-2072x314.svg"));
+assert.equal(road.connection.material.textureImage, "../../maps/terrain/masters/decoration/road-texture-strip-2072x314.svg");
+assert.equal(road.connection.material.textureWidthPx, 2072);
+assert.equal(road.connection.material.textureHeightPx, 314);
+assert.equal(road.connection.material.bodyWidth, 80);
+const pngPath = path.join(root, "maps/terrain/masters/decoration/road-reference-440x560.png");
 const png = fs.readFileSync(pngPath);
 assert.deepEqual([...png.subarray(0, 8)], [137,80,78,71,13,10,26,10], "candidate image must be a PNG");
 assert.equal(png.readUInt32BE(16), 440, "candidate PNG width");
@@ -50,13 +56,13 @@ assert.equal(curveReport.ok, true, JSON.stringify(curveReport.errors));
 assert.equal(curveReport.connections.length, 2, "curve fixture must connect across both shared edges");
 assert.equal(curveReport.routes.length, 1, "curve and straights must form one continuous road route");
 assert.equal(curveReport.routes[0].placements.length, 3);
-assert.equal(curveReport.routes[0].material.textureImage, road.image, "the route must inherit the source road texture");
+assert.equal(curveReport.routes[0].material.textureImage, road.connection.material.textureImage, "the route must inherit the long source road texture atlas");
 assert.ok(editor.includes("roadSourceH/roadSourceW"), "road image aspect ratio must be preserved");
 assert.ok(editor.includes('cp.id="road-cell-clip-"+index'), "each road placement must have its own fixed hex clip");
 assert.ok(editor.includes('drawLayer.setAttribute("clip-path","url(#"+cp.id+")")'), "clip must remain fixed on the parent layer while image transform rotates");
 assert.ok(editor.includes('im.setAttribute("preserveAspectRatio","xMidYMid meet")'), "road source must not be non-uniformly stretched");
 console.log([
-  "PASS: draft road master exists once and its 440x560 PNG dimensions/signature match metadata.",
+  "PASS: draft road master uses the current hex preview and long 2072x314 source texture atlas; original 440x560 PNG is preserved.",
   "PASS: importable v3 fixture uses the current pointy-top odd-r 5x5 geometry.",
   "PASS: fixture contains exactly three adjacent horizontal road decal placements.",
   "PASS: editor preserves source aspect ratio and clips each transformed road image to its own hex.",
