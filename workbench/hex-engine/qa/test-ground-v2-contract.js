@@ -31,7 +31,7 @@ const required=[
  ["library JSON v2 import",'d.format!=="valdia-hex-tile-library"||!Array.isArray(d.tiles)'],
  ["PNG data URL import","if(!t.id||!t.name||!t.dataUrl)continue"],
  ["map JSON v3 format",'format:"valdia-hex-map",version:3'],
- ["map JSON import geometry adapter","adaptMapGeometry(JSON.parse(await f.text()))'],
+ ["map JSON import geometry adapter","adaptMapGeometry(JSON.parse(await f.text()))"],
  ["2x metadata",'assetSpec:"pointy-top-2x-v1"'],
  ["legacy metadata",'assetSpec:"legacy-flat-1x"']
 ];
