@@ -16,10 +16,11 @@ function overlay(assetType,bodyWidth,material){
    tangentDegrees:({NE:-30,E:0,SE:30,SW:150,W:180,NW:-150})[direction],
    bodyWidth
   })),
-  centerline:directions.length===2?directions.map(direction=>({
-   x:({NE:385.05,E:513.4,SE:385.05,SW:128.35,W:0,NW:128.35})[direction],
-   y:({NE:74.097,E:296.3885,SE:518.68,SW:518.68,W:296.3885,NW:74.097})[direction]
-  })):[point(128.35,296.3885),point(256.7,296.3885),point(385.05,296.3885)]
+  centerline:directions.length===2?Array.from({length:49},(_,i)=>{
+   const a=({NE:[385.05,74.097],E:[513.4,296.3885],SE:[385.05,518.68],SW:[128.35,518.68],W:[0,296.3885],NW:[128.35,74.097]})[directions[0]];
+   const b=({NE:[385.05,74.097],E:[513.4,296.3885],SE:[385.05,518.68],SW:[128.35,518.68],W:[0,296.3885],NW:[128.35,74.097]})[directions[1]];
+   return {x:a[0]+(b[0]-a[0])*i/48,y:a[1]+(b[1]-a[1])*i/48};
+  }):[point(128.35,296.3885),point(256.7,296.3885),point(385.05,296.3885)]
  });
 }
 const roadMeta=overlay("road",32,{bodyWidth:32})(["E","W"]);
