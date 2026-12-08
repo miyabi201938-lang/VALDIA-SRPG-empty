@@ -141,3 +141,4 @@ jobs:
             workbench/hex-engine/qa/renderer-availability.txt
             workbench/hex-engine/qa/chromium-pixel-qa.txt
             workbench/hex-engine/qa/ground-master-png-inspection.txt
+            workbench/hex-engine/qa/ground-six-directions-vertex-qa.txt
