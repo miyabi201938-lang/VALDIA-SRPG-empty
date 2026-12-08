@@ -469,6 +469,20 @@ assert.ok(deltaSea.distributaries.every(c=>c.outline.length===66&&c.startWidth>c
 assert.ok(deltaSea.distributaries[0].offset<0&&deltaSea.distributaries[2].offset>0,
  "distributaries should fan to both sides of the main flow");
 assert.ok(deltaSea.sandbars.every(poly=>poly.length>8),"sandbars should follow the curved gap between distributary channels");
+assert.equal(deltaSea.continuousWaterLoops.length,1,
+ "incoming river, shared delta root and all distributaries must form one external water boundary");
+assert.equal(deltaSea.continuousWaterConnected,true,
+ "unclipped delta water must be connected from river to every distributary");
+assert.deepEqual(E.findSelfIntersections(deltaSea.continuousWaterLoops[0],true),[],
+ "unified delta water boundary must not self-intersect");
+assert.ok(deltaSea.continuousSandbarLoops.length>=1,
+ "sandbar material must expose unified external boundaries");
+assert.ok(deltaSea.continuousShallowLoops.length>=1,
+ "shallow-water material must expose unified external boundaries");
+assert.ok(deltaSea.continuousSandbarLoops.every(loop=>E.findSelfIntersections(loop,true).length===0),
+ "unified sandbar boundaries must not self-intersect");
+assert.ok(deltaSea.continuousShallowLoops.every(loop=>E.findSelfIntersections(loop,true).length===0),
+ "unified shallow-water boundaries must not self-intersect");
 assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{distributaries:1}),/分流数/);
 assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{spread:10}),/三角州の広がり/);
 assert.throws(()=>E.buildRiverDeltaTransition(riverLine,riverProfile,{waterBody:"pond"}),/sea または lake/);
