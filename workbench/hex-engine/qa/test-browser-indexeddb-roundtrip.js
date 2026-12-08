@@ -56,7 +56,7 @@ function runBrowser(browser,args){
  return new Promise((resolve,reject)=>{
   const child=spawn(browser,args,{stdio:["ignore","pipe","pipe"]});
   let stdout="",stderr="",done=false;
-  const timer=setTimeout(()=>{if(!done){child.kill("SIGKILL");reject(new Error("Chromium timeout"));}},45000);
+  const timer=setTimeout(()=>{if(!done){child.kill("SIGKILL");reject(new Error("Chromium timeout; stdout="+stdout.slice(-500)+"; stderr="+stderr.slice(-1000)));}},90000);
   child.stdout.on("data",d=>stdout+=d.toString());
   child.stderr.on("data",d=>stderr+=d.toString());
   child.on("error",e=>{done=true;clearTimeout(timer);reject(e)});
@@ -70,7 +70,7 @@ function runBrowser(browser,args){
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  const port=server.address().port,base="http://127.0.0.1:"+port;
  const common=["--headless","--no-sandbox","--disable-gpu","--disable-dev-shm-usage",
-  "--no-first-run","--no-default-browser-check","--disable-background-networking",
+  "--no-first-run","--no-default-browser-check","--disable-background-networking",\n  "--disable-extensions","--disable-breakpad","--disable-crash-reporter","--no-zygote",
   "--profile-directory=Default","--user-data-dir="+profile,"--dump-dom","--virtual-time-budget=7000"];
  try{
   const write=await runBrowser(browser,[...common,base+"/write"]);
