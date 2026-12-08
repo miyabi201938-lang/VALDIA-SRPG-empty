@@ -1003,3 +1003,14 @@
 - 次工程：2×／3×ラスターの実素材比較は本物の高解像度地面素材が未登録のため未着手。まず隔離fixtureの登録・保存・再読込・JSON往復・旧素材読み込み互換を自動検証し、2×／3×双方の保存仕様を比較する。正式倍率選定・本番統合は実素材／PC・iPhone実機QA後。
 
 - 最終回帰確認：GitHub Actions run #464（ID 48027163933）success、49/49 steps。正六角形幾何・手順書整合・地面境界QAを含む全検査成功。artifact ID 16153165330。GitHub Pages deploy #1583（ID 48027163689）もsuccess、7/7 steps。
+
+
+
+## 2026-12-08 地面v2登録・保存仕様の契約QA
+- 隔離fixtureの登録・保存経路を再点検。新規2×（1027×1186）と旧560×440の受け入れ条件、全画素不透明条件、assetSpec、IndexedDBのtiles/drafts、作業中マップ自動仮保存・復元、マスターJSON v2、マップJSON v3、画像data URL保持のコード経路を静的に照合するQA `test-ground-v2-contract.js` を追加。
+- 2×PNGサンプルの実IHDR寸法（1027×1186）を確認。2×とlegacyの両レコードをJSON stringify/parseし、寸法・assetSpec・data URL・論理寸法／倍率メタデータが保持されることを検査。
+- GitHub Actions #488（ID 48036484609）success、49/49 steps。地面v2契約QAを含む全工程成功。GitHub Pages deploy #1607（ID 48036264777）success。
+- 途中でUI操作を伴うChromium自動化を試作したが、CIのheadless DOMダンプが非同期UI／IndexedDB完了前に終了する不安定さを解消できず、誤って合格扱いにしないため workflow から外し、実験runnerを削除。したがって今回合格したのは**ソース契約・JSON直列化の静的QA**であり、ブラウザ再起動後の実UI復元を実証したものではない。
+- 旧560×440素材は合成縮小した試験入力で登録条件を確認しただけ。実素材の見た目・実際の移行後互換性・iPhone/PC実機性能は未検証。
+- 正式エディタ、ゲーム本体、現行マスターPNG、library-index、共通保管庫、ユーザーマップは未変更。2×／3×の正式倍率も未決定。
+- 次工程：本物の2×地面素材（草地以外の砂地・土など）が揃った段階で、隔離fixtureに実素材を投入し、ブラウザ上での登録・端末内保存・JSON往復・再読込をPC/iPhoneで確認する。それまでは本番登録・正式移行を行わない。
