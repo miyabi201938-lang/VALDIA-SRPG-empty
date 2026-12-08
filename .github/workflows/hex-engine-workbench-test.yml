@@ -112,6 +112,8 @@ jobs:
         run: node workbench/hex-engine/qa/test-ground-seam-antialias.js
       - name: Compare seam antialias over contrasting map backdrops
         run: node workbench/hex-engine/qa/test-ground-seam-background-contrast.js
+      - name: Compare official ground render order and strict clip
+        run: node workbench/hex-engine/qa/test-ground-editor-render-order.js
       - name: Validate connection overlay metadata contract
         run: node workbench/hex-engine/qa/test-connection-overlay-schema.js
       - name: Test all six shared hex edges and triple-cell vertex geometry
@@ -157,6 +159,7 @@ jobs:
             workbench/hex-engine/qa/ground-mixed-materials-qa.txt
             workbench/hex-engine/qa/ground-seam-antialias-qa.txt
             workbench/hex-engine/qa/ground-seam-background-contrast-qa.txt
+            workbench/hex-engine/qa/ground-editor-render-order-qa.txt
             workbench/hex-engine/qa/connection-overlay-schema-qa.txt
             workbench/hex-engine/qa/renderer-availability.txt
             workbench/hex-engine/qa/chromium-pixel-qa.txt
