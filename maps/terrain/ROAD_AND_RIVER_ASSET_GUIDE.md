@@ -1,3 +1,9 @@
+## 2026-12-09 河川複合テクスチャ仕様（試作）
+- PNG: `decoration/river-composite-texture-256x96.png`（256×96）。上段24px=左岸、中央48px=水面、下段24px=右岸。岸は道路参考画像の草・土の縁を抽出し、水面は青緑の流れ、泡、水中石を含む。
+- マスター: `decal-river-straight-composite`。W/Eポート、中心線y=296.3885。水面幅48、左岸18、右岸24 logical px。各帯は同一PNGのcropを別々に使用するため、三帯が同じ横方向texture phaseを共有する。
+- mirror-x周期480 logical px。水面crop=(0,24,256,48)、左岸=(0,0,256,24)、右岸=(0,72,256,24)。元画像を改変せずSVG patternで左右反転して継ぎ目を抑える。
+- SVG palette preview: `decoration/river-straight-preview.svg`。これはマスター表示用。エンジンは別途3帯のUVメッシュを描画する。
+- 現状は直線河川の描画・2セル接続まで。カーブ、分岐・合流、浅瀬／深場の差、海・湖への接続、実機目視は未承認。
 ## 2026-12-09 元道路PNGの実測とUV反復仕様
 - 参照画像は440×560 RGBA。alpha bounds=(0,132)–(439,413)、可視道路帯440×282。texture cropは上下16px余白を含めて(0,116,440,314)。
 - bodyWidth=332 logical pxはcrop高さ314pxを約1.057倍で投影した暫定値。80pxは採用しない（反復が約112 logical pxと短く、模様が頻繁に繰り返されるため）。
