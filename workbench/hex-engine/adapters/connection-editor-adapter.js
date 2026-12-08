@@ -126,7 +126,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
         if(joinError>tolerance){warnings.push({code:"ROUTE_JOIN_MISMATCH",message:"Adjacent centerlines do not meet.",masterId:current.masterId,joinError});valid=false;break;}
         samples.push(...line.slice(1));
       }else samples.push(...line);
-      routePlacements.push({masterId:current.masterId,col:current.col,row:current.row});
+      routePlacements.push({masterId:current.masterId,col:current.col,row:current.row,connectionGroup:current.connectionGroup});
       routeCells.push({col:current.col,row:current.row,entryDirection:entry.direction,exitDirection:exit.direction});
       visited.add(currentKey);
       const link=(links.get(currentKey)||new Map()).get(exit.direction);
