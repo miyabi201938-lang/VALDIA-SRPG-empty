@@ -77,7 +77,8 @@ for(const degrees of [0,60,120,180,240,300]){
  const exit=rotatePortName("E",degrees),entry=rotatePortName("W",degrees);
  const next=geometry.neighbor(1,1,engineDirection[exit]);
  const reverse=geometry.neighbor(next.col,next.row,engineDirection[entry]);
- assert.deepEqual(reverse,{col:1,row:1},"opposite transformed ports must return to the source cell at "+degrees+" degrees");
+ assert.equal(reverse.col,1,"opposite transformed port column must return to source at "+degrees+" degrees");
+ assert.equal(reverse.row,1,"opposite transformed port row must return to source at "+degrees+" degrees");
  const orientationState={cols:4,rows:4,cells:{},tiles:[tiles[0]],objects:[
   {id:"road",c:1,r:1,layer:"decoration",rotation:degrees},
   {id:"road",c:next.col,r:next.row,layer:"decoration",rotation:degrees}
