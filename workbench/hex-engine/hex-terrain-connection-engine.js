@@ -825,6 +825,10 @@
     if(!Number.isFinite(repeatLength)||repeatLength<=0)throw new Error("テクスチャ繰り返し長は正の数値が必要です");
     const miterLimit=Number(opts.miterLimit===undefined?2.5:opts.miterLimit);
     if(!Number.isFinite(miterLimit)||miterLimit<1||miterLimit>8)throw new Error("ミター制限は1〜8で指定してください");
+    const fadeLength=Number(opts.fadeLength===undefined?0:opts.fadeLength);
+    if(!Number.isFinite(fadeLength)||fadeLength<0||fadeLength*2>totalLength)
+      throw new Error("端点フェード長は0以上かつルート長の半分以下で指定してください");
+    const smooth=t=>{const x=clamp(t,0,1);return x*x*(3-2*x)};
     const half=bandWidth/2,vertices=[],sections=[];
     for(let i=0;i<pts.length;i++){
       const prev=pts[Math.max(0,i-1)],next=pts[Math.min(pts.length-1,i+1)];
@@ -841,16 +845,19 @@
       }
       const left=add(pts[i],mul(normal,offset)),right=add(pts[i],mul(normal,-offset));
       const u=distances[i]/repeatLength;
-      const leftVertex={x:left.x,y:left.y,u,v:0},rightVertex={x:right.x,y:right.y,u,v:1};
+      const fadeIn=fadeLength===0?1:smooth(distances[i]/fadeLength);
+      const fadeOut=fadeLength===0?1:smooth((totalLength-distances[i])/fadeLength);
+      const opacity=Math.min(fadeIn,fadeOut);
+      const leftVertex={x:left.x,y:left.y,u,v:0,opacity},rightVertex={x:right.x,y:right.y,u,v:1,opacity};
       vertices.push(leftVertex,rightVertex);
-      sections.push({center:pts[i],left,right,distance:distances[i],u,offset});
+      sections.push({center:pts[i],left,right,distance:distances[i],u,offset,opacity});
     }
     const indices=[];
     for(let i=0;i<pts.length-1;i++){
       const a=i*2,b=a+1,c=a+2,d=a+3;
       indices.push(a,b,c,b,d,c);
     }
-    return {width:bandWidth,totalLength,repeatLength,textureAspectRatio:textureWidth>0?textureWidth/textureHeight:null,
+    return {width:bandWidth,totalLength,repeatLength,fadeLength,textureAspectRatio:textureWidth>0?textureWidth/textureHeight:null,
       wrapS:"repeat",wrapT:"clamp",vertices,indices,sections};
   }
 
