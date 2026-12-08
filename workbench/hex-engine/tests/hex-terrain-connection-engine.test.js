@@ -425,6 +425,20 @@ for(const directions of [[0,2,4],[0,1,3,4],[0,1,2,3,4,5]]){
   "varied bank union must not self-intersect");
 
 }
+// UV mesh adapter must preserve three separate material groups through 3/4/6-way junctions.
+for(const directions of [[0,2,4],[0,1,3,4],[0,1,2,3,4,5]]){
+ const branches=directions.map(direction=>{
+  const first=g.neighbor(2,2,direction),second=g.neighbor(first.col,first.row,direction);
+  return {direction,cells:[{...first,exitDirection:direction},{...second,exitDirection:direction}]};
+ });
+ const textured=E.buildRiverJunctionTexturedMeshes(g,{col:2,row:2},branches,riverProfile,{samples:48,miterLimit:2});
+ assert.equal(textured.branchMeshes.length,directions.length);
+ assert.equal(textured.leftBankConnected,true,"left bank UV groups must connect at junction");
+ assert.equal(textured.rightBankConnected,true,"right bank UV groups must connect at junction");
+ assert.equal(textured.waterConnected,true,"water UV groups must connect at junction");
+ for(const loop of [...textured.leftBankLoops,...textured.rightBankLoops,...textured.waterLoops])
+  assert.deepEqual(E.findSelfIntersections(loop,true),[],"textured junction loop must not self-intersect");
+}
 assert.throws(()=>E.buildRiverJunctionNetwork(g,{col:2,row:2},networkBranches,
  {editorLayer:"middle",connectionGroup:"road",totalWidth:220}),/河川専用/);
 
