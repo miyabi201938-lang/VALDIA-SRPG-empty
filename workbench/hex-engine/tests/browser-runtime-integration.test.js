@@ -41,9 +41,9 @@ assert.equal(result.report.meshes.length,4);
 assert.equal(host.children.length,1);
 assert.equal(result.group.attrs["data-connected-routes"],"2");
 assert.equal(result.group.attrs["data-eligible-placements"],"4");
-assert.equal(result.group.children.length,4,"one continuous road ribbon plus three river bands must be rendered");
+assert.equal(result.group.children.filter(x=>x.name==="polygon").length,3,"river water and two banks must remain three polygons");
 assert.ok(Number(result.group.attrs["data-textured-road-triangles"])>0,"road route must render its source texture through UV triangles");
-assert.ok(result.group.children.every(x=>x.name==="polygon"));
+assert.ok(result.group.children.some(x=>x.name==="image"),"road texture must be drawn as clipped SVG images");
 
 // A 60-degree editor rotation must rotate the connection ports and centerline together.
 const rotatedState={cols:4,rows:4,cells:{},tiles,objects:[
