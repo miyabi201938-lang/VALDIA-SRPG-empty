@@ -1,3 +1,8 @@
+## 2026-12-09 道路UV描画runtime更新（最新）
+- 道路候補にW↔E接続metadataと440×314 texture cropを追加。幅80 logical pxは暫定値。
+- connection adapterがtexture metadataをmeshへ渡し、browser runtimeがSVGのUV三角形変換で参照PNGを道路中心線に沿って描画する。
+- 道路候補は依然「仮・調整前」。接続の実画面確認・曲線素材・河川実素材・分岐・実機QAは未完了。
+
 ## 2026-12-09 現行実装の最新状態（この節が過去記録に優先）
 - `maps/terrain/masters/library-index.json` は10件：地面1、通常オブジェクト8、道路デカール候補1。道路候補IDは `decal-road-reference-440x560`、表示名「道路参考（仮・調整前）」。
 - 候補PNGは `maps/terrain/masters/decoration/road-reference-440x560.png`。元の転送JSONは `workbench/hex-engine/reference-assets/road/valdia-road-rotated-90-hex-440x560.json` に残し、PNGコピーもworkbench reference-assets内へ保存した。
