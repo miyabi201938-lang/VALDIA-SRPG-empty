@@ -34,9 +34,17 @@ assert.equal(E.validateConnection({x:0,y:0},{x:0.001,y:0},0.01).ok,true);
 
 // Mirror regression for the paired road curves: lower-left→upper-right
 // must be the exact vertical reflection of lower-right→upper-left.
-const mirrorA=E.buildCenterline(g,0,0,"lowerLeft","upperRight",{samples:96,controlPull:0.52});
-const mirrorB=E.buildCenterline(g,0,0,"lowerRight","upperLeft",{samples:96,controlPull:0.52});
+const mirrorA=E.buildCenterline(g,0,0,"left","lowerRight",{samples:96,controlPull:0.52});
+const mirrorB=E.buildCenterline(g,0,0,"right","lowerLeft",{samples:96,controlPull:0.52});
 assert.equal(mirrorA.samples.length,mirrorB.samples.length);
+
+const chordDistance=(p,a,b)=>{
+  const dx=b.x-a.x,dy=b.y-a.y;
+  return Math.abs(dy*p.x-dx*p.y+b.x*a.y-b.y*a.x)/Math.hypot(dx,dy);
+};
+assert.ok(Math.max(...mirrorA.samples.map(p=>chordDistance(p,mirrorA.start,mirrorA.end)))>20,
+  "curve fixture must be genuinely curved, not an opposite-port straight road");
+
 for(let i=0;i<mirrorA.samples.length;i++){
   const a=mirrorA.samples[i],b=mirrorB.samples[i];
   assert.ok(Math.abs((2*g.center(0,0).x-a.x)-b.x)<1e-8,
@@ -56,10 +64,10 @@ for(const width of [42,84,126]){
     assert.ok(Math.abs(Math.hypot(b.left[i].x-b.right[i].x,b.left[i].y-b.right[i].y)-width)<1e-7);
   }
 }
-assert.deepEqual(mirrorA.start,g.port(0,0,"lowerLeft"));
-assert.deepEqual(mirrorA.end,g.port(0,0,"upperRight"));
-assert.deepEqual(mirrorB.start,g.port(0,0,"lowerRight"));
-assert.deepEqual(mirrorB.end,g.port(0,0,"upperLeft"));
+assert.deepEqual(mirrorA.start,g.port(0,0,"left"));
+assert.deepEqual(mirrorA.end,g.port(0,0,"lowerRight"));
+assert.deepEqual(mirrorB.start,g.port(0,0,"right"));
+assert.deepEqual(mirrorB.end,g.port(0,0,"lowerLeft"));
 
 const tangentErrorDegrees=(samples,target)=>{
   const first=samples[0],second=samples[1],last=samples.at(-1),before=samples.at(-2);
@@ -70,8 +78,8 @@ const tangentErrorDegrees=(samples,target)=>{
 };
 const center=g.center(0,0);
 for(const [curve,startDirection,endDirection] of [
-  [mirrorA,"lowerLeft","upperRight"],
-  [mirrorB,"lowerRight","upperLeft"]
+  [mirrorA,"left","lowerRight"],
+  [mirrorB,"right","lowerLeft"]
 ]){
   const start=g.port(0,0,startDirection),end=g.port(0,0,endDirection);
   const errors=tangentErrorDegrees(curve.samples,{
