@@ -31,7 +31,7 @@ jobs:
         run: node workbench/hex-engine/tests/regular-hex-geometry.test.js
       - name: Test read-only official editor data adapter
         run: node workbench/hex-engine/tests/readonly-editor-adapter.test.js
-      - name: Generate all edge-pair preview
+      - name: Audit actual master connection eligibility\n        run: node workbench/hex-engine/qa/audit-master-connections.js\n      - name: Generate all edge-pair preview
         run: node workbench/hex-engine/qa/generate-connection-matrix.js
       - name: Generate multi-route continuity preview
         run: node workbench/hex-engine/qa/generate-multi-route-preview.js
@@ -144,4 +144,4 @@ jobs:
             workbench/hex-engine/qa/chromium-pixel-qa.txt
             workbench/hex-engine/qa/ground-master-png-inspection.txt
             workbench/hex-engine/qa/ground-six-directions-vertex-qa.txt
-            workbench/hex-engine/qa/readonly-editor-adapter-qa.txt
+            workbench/hex-engine/qa/readonly-editor-adapter-qa.txt\n            workbench/hex-engine/qa/master-connection-audit-qa.json
