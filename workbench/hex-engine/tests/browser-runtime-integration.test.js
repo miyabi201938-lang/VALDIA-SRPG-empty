@@ -63,6 +63,39 @@ const rotatedResult=context.ValdiaHexConnectionRuntime.render(rotatedHost,rotate
 assert.equal(rotatedResult.ok,true,JSON.stringify(rotatedResult.report.errors));
 assert.equal(rotatedResult.report.connections.length,1,"rotated road ports must connect across the matching odd-r neighbor");
 assert.equal(rotatedResult.report.routes.length,1,"rotated road centerlines must merge into one route");
+const geometry=context.ValdiaHexTerrain.createGeometry({...context.ValdiaReadonlyEditorAdapter.GEOMETRY,orientation:"odd-r"});
+const engineDirection=context.ValdiaConnectionEditorAdapter.ENGINE_DIRECTION;
+function rotatePortName(name,degrees){
+ const index=context.ValdiaConnectionEditorAdapter.DIRECTIONS.indexOf(name),p=geometry.ports[index],center={x:geometry.width/2,y:geometry.height/2};
+ const angle=degrees*Math.PI/180,x=p.x-center.x,y=p.y-center.y;
+ const moved={x:center.x+x*Math.cos(angle)-y*Math.sin(angle),y:center.y+x*Math.sin(angle)+y*Math.cos(angle)};
+ let best=Infinity,bestIndex=index;
+ geometry.ports.forEach((q,i)=>{const e=Math.hypot(moved.x-q.x,moved.y-q.y);if(e<best){best=e;bestIndex=i}});
+ return context.ValdiaConnectionEditorAdapter.DIRECTIONS[bestIndex];
+}
+for(const degrees of [0,60,120,180,240,300]){
+ const exit=rotatePortName("E",degrees),entry=rotatePortName("W",degrees);
+ const next=geometry.neighbor(1,1,engineDirection[exit]);
+ const reverse=geometry.neighbor(next.col,next.row,engineDirection[entry]);
+ assert.deepEqual(reverse,{col:1,row:1},"opposite transformed ports must return to the source cell at "+degrees+" degrees");
+ const orientationState={cols:4,rows:4,cells:{},tiles:[tiles[0]],objects:[
+  {id:"road",c:1,r:1,layer:"decoration",rotation:degrees},
+  {id:"road",c:next.col,r:next.row,layer:"decoration",rotation:degrees}
+ ]};
+ const orientationResult=context.ValdiaHexConnectionRuntime.render(element("orientation-"+degrees),orientationState);
+ assert.equal(orientationResult.report.connections.length,1,"road must connect at "+degrees+" degrees");
+ assert.equal(orientationResult.report.routes.length,1,"road route must merge at "+degrees+" degrees");
+}
+// A horizontally mirrored curve must also connect to the matching -60-degree straight pieces.
+const mirroredState={cols:4,rows:4,cells:{},tiles:[curveTile,tiles[0]],objects:[
+ {id:"curve",c:1,r:1,layer:"decoration",flipX:true},
+ {id:"road",c:1,r:2,layer:"decoration",rotation:-60},
+ {id:"road",c:0,r:3,layer:"decoration",rotation:-60}
+]};
+const mirroredResult=context.ValdiaHexConnectionRuntime.render(element("mirrored-curve-host"),mirroredState);
+assert.equal(mirroredResult.report.connections.length,2,"mirrored curve must connect at both shared edges");
+assert.equal(mirroredResult.report.routes.length,1,"mirrored curve and straights must merge into one route");
+
 
 // A curved W-to-SE tile must join two 60-degree-rotated straight tiles in one textured route.
 const curveState={cols:4,rows:4,cells:{},tiles:[curveTile,tiles[0]],objects:[
