@@ -2,7 +2,7 @@
 const fs=require("node:fs"),path=require("node:path"),E=require("../hex-terrain-connection-engine.js");
 const g=E.createGeometry({width:513.4,height:592.777,pitchX:513.4,pitchY:444.583,oddRowOffsetX:256.7,orientation:"odd-r",vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]});
 const specs=[
- {title:"ROAD · T junction",kind:"road",dirs:[0,2,4]},
+ {title:"ROAD · T junction",kind:"road",dirs:[0,3,4]},
  {title:"ROAD · Y junction",kind:"road",dirs:[0,2,4]},
  {title:"ROAD · four-way crossing",kind:"road",dirs:[0,1,3,4]},
  {title:"RIVER · Y junction",kind:"river",dirs:[0,2,4]},
@@ -26,11 +26,12 @@ specs.forEach((spec,index)=>{
  const cells=new Map([["2,2",{col:2,row:2}]]);
  branches.forEach(b=>b.cells.forEach(c=>cells.set(c.col+","+c.row,c)));
  cells.forEach(c=>parts.push('<polygon class="hex" points="'+poly(g.polygon(c.col,c.row))+'"/>'));
- let result,loopCount,joinErrors=[],crossings=0;
+ let result,loopCount,joinErrors=[],crossings=0,nodeDiameter=0;
  if(spec.kind==="road"){
   result=E.buildJunctionNetwork(g,{col:2,row:2},branches,140,{samples:56});
   result.unionLoops.forEach(loop=>parts.push('<polygon class="road" points="'+poly(loop)+'"/>'));
   loopCount=result.unionLoops.length;
+  nodeDiameter=result.junction.nodeDiameter;
   joinErrors=result.branches.flatMap(b=>b.joins.map(j=>j.error));
   crossings=result.unionLoops.reduce((n,l)=>n+E.findSelfIntersections(l,true).length,0);
  }else{
@@ -40,14 +41,15 @@ specs.forEach((spec,index)=>{
   result.bankLoops.forEach(loop=>parts.push('<polygon class="bank" points="'+poly(loop)+'"/>'));
   result.waterLoops.forEach(loop=>parts.push('<polygon class="water" points="'+poly(loop)+'"/>'));
   loopCount=result.bankLoops.length+"/"+result.waterLoops.length;
+  nodeDiameter=result.junction?.nodeDiameter||0;
   joinErrors=[];
  }
  spec.dirs.forEach(d=>{const q=map(g.port(2,2,d));parts.push('<circle class="port" cx="'+q.x+'" cy="'+q.y+'" r="4"/>');});
  parts.push('<text x="'+(x+14)+'" y="'+(y+25)+'" font-size="19" font-weight="bold">'+spec.title+'</text>');
  const connected=spec.kind==="road"?result.unionConnected:(result.bankConnected&&result.waterConnected);
  const joinMax=Math.max(0,...joinErrors);
- parts.push('<text x="'+(x+14)+'" y="'+(y+310)+'" font-size="14">branches '+spec.dirs.length+' · loops '+loopCount+' · join max '+joinMax.toFixed(4)+' · '+(connected?"connected":"DISCONNECTED")+'</text>');
- report.push({title:spec.title,branches:spec.dirs.length,loopCount,joinMax,connected,crossings});
+ parts.push('<text x="'+(x+14)+'" y="'+(y+310)+'" font-size="14">branches '+spec.dirs.length+' · loops '+loopCount+' · node dia '+nodeDiameter.toFixed(1)+' · join max '+joinMax.toFixed(4)+' · '+(connected?"connected":"DISCONNECTED")+'</text>');
+ report.push({title:spec.title,branches:spec.dirs.length,loopCount,nodeDiameter,joinMax,connected,crossings});
 });
 parts.push("</svg>");
 const svg=path.join(__dirname,"terrain-junction-composite-preview.svg");
