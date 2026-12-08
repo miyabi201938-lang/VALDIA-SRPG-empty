@@ -157,14 +157,14 @@
             "x": 0,
             "y": 296.3885,
             "tangentDegrees": 180,
-            "bodyWidth": 80
+            "bodyWidth": 332
           },
           {
             "direction": "E",
             "x": 513.4,
             "y": 296.3885,
             "tangentDegrees": 0,
-            "bodyWidth": 80
+            "bodyWidth": 332
           }
         ],
         "centerline": [
@@ -426,7 +426,7 @@
           }
         ],
         "material": {
-          "bodyWidth": 80,
+          "bodyWidth": 332,
           "textureImage": "@source-image",
           "textureWidthPx": 440,
           "textureHeightPx": 314,
@@ -436,7 +436,15 @@
             "width": 440,
             "height": 314
           },
-          "textureRepeatMode": "repeat-x"
+          "textureRepeatMode": "repeat-x",
+          "widthBasis": "source-alpha-band-plus-16px-padding",
+          "sourceMeasuredAlphaBounds": {
+            "x": 0,
+            "y": 132,
+            "width": 440,
+            "height": 282
+          },
+          "diagnosticOnly": true
         }
       }
     },
@@ -468,14 +476,14 @@
             "x": 0,
             "y": 296.3885,
             "tangentDegrees": 0,
-            "bodyWidth": 80
+            "bodyWidth": 332
           },
           {
             "direction": "SE",
             "x": 385.05,
             "y": 518.68,
             "tangentDegrees": 60,
-            "bodyWidth": 80
+            "bodyWidth": 332
           }
         ],
         "centerline": [
@@ -737,7 +745,7 @@
           }
         ],
         "material": {
-          "bodyWidth": 80,
+          "bodyWidth": 332,
           "textureImage": "@source-image",
           "textureWidthPx": 440,
           "textureHeightPx": 314,
@@ -747,7 +755,15 @@
             "width": 440,
             "height": 314
           },
-          "textureRepeatMode": "repeat-x"
+          "textureRepeatMode": "repeat-x",
+          "widthBasis": "source-alpha-band-plus-16px-padding",
+          "sourceMeasuredAlphaBounds": {
+            "x": 0,
+            "y": 132,
+            "width": 440,
+            "height": 282
+          },
+          "diagnosticOnly": true
         }
       }
     }
