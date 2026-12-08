@@ -62,7 +62,7 @@ assert.ok(editor.includes('cp.id="road-cell-clip-"+index'), "each road placement
 assert.ok(editor.includes('drawLayer.setAttribute("clip-path","url(#"+cp.id+")")'), "clip must remain fixed on the parent layer while image transform rotates");
 assert.ok(editor.includes('im.setAttribute("preserveAspectRatio","xMidYMid meet")'), "road source must not be non-uniformly stretched");
 console.log([
-  "PASS: draft road master uses the current hex preview and long 2072x314 source texture atlas; original 440x560 PNG is preserved.",
+  "PASS: draft road master uses the current hex preview and long 2072x220 source texture atlas; original 440x560 PNG is preserved.",
   "PASS: importable v3 fixture uses the current pointy-top odd-r 5x5 geometry.",
   "PASS: fixture contains exactly three adjacent horizontal road decal placements.",
   "PASS: editor preserves source aspect ratio and clips each transformed road image to its own hex.",
