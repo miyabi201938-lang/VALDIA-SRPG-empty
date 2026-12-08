@@ -1181,3 +1181,11 @@
 - GitHub Actions #552（ID 48063140392）：**success、58/58 steps**。QA artifact `hex-engine-route-continuity-previews` 生成。
 - 重要：試験はworkbench fixtureと隔離DBのみ。実マスターは現状9件のまま、road/river接続metadata付きの正式マスターは0件。正式エディタ・正式IndexedDB・ゲーム本体・ユーザーマップは変更していない。
 - 次工程：実素材候補の接続metadataと透過PNGを隔離領域で用意し、道路・河川の分岐／交差、素材端のUV連続、レイヤー順序を実画像ベースで検証。河川は仮パターンを正式登録しない。QA後に正式マスター候補化を判断する。
+
+## 2026-12-08 複数ヘックス連続UVルートとテクスチャpreview（Actions #565）
+- `connection-editor-adapter.js` に2ポート隣接タイルのlinear route assemblyを追加。接続グラフからcenterlineを方向に沿って連結し、ルート全体に対して道路／河川UVメッシュを1回生成。セル単位のUVリセットを避ける。
+- 異なる幅・material profileは統合せず警告。centerline端点とport位置の不一致も警告。3ポート以上のjunctionは専用hub renderer工程へ分離。
+- 5×5 fixtureで道路5セル＋河川5セル＝2本の連続UVルート。道路参考PNG 440×314をCanvas2D triangle UV mappingで貼付。64px端ブレンド後のRGBA左右端差0。河川は仮の水面波模様・岸パターン。
+- Actions #565（ID 48064578001）：**success、60/60 steps、失敗0**。adapter test、5×5 textured preview、artifact integrity、IndexedDB restart/restoreを含む。
+- 正式マスター9件、正式エディタ、ゲーム本体、ユーザーマップは変更なし。河川は仮テクスチャであり、正式素材ではない。
+- 次工程：曲線ルートのUV連続性、3〜6方向junction hubのtexture mapping、sea/lake mouth bridgeとshallow-zoneの描画を同じrenderer previewへ接続。5×5複合ルートで継ぎ目・端点fade・重なりを確認してから河川実素材の制作／登録へ進む。
