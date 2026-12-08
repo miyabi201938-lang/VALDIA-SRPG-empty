@@ -1,3 +1,8 @@
+## 2026-12-09 三方向分岐マスター仕様（試作）
+- 道路: `decal-road-junction-3way` / `decoration/road-junction-3way-preview.svg`。ポートE・SW・NW、各幅332。原道路PNGの草縁・土テクスチャを用いた3枝プレビュー。
+- 河川: `decal-river-junction-3way` / `decoration/river-junction-3way-preview.svg`。ポートE・SW・NW、総幅90。水面＋左右岸の複合テクスチャを3枝に使用。
+- junction:true の接続メタデータをadapterが認識し、ポートの接続数をbranchCountとして返す。junctionタイルのダミーcenterlineは通常のUVメッシュに使わない。
+- 現状は3方向ポート接続・junction画像表示まで。junctionハブをまたいだroute/UV phaseの統合、4・6方向分岐、自然なハブ画像の最終承認は未完了。
 ## 現行規格の優先順位
 本書では現行正六角形を最優先とする。現行エディタの論理サイズは513.4×592.777、odd-r配置。旧560×440 flat-top寸法は履歴のみで、現行規格を上書きしない。
 
