@@ -7,7 +7,7 @@
 const fs=require("node:fs");
 const path=require("node:path");
 const A=require("../adapters/readonly-editor-adapter.js");
-const root=path.resolve(__dirname,"../../../../");
+const root=path.resolve(__dirname,"../../../");
 const indexPath=path.join(root,"maps/terrain/masters/library-index.json");
 const library=JSON.parse(fs.readFileSync(indexPath,"utf8"));
 const report=A.inspectLibrary(library);
