@@ -55,4 +55,4 @@ const report=[
 "- If strict clip + base removes transparency and preserves material ownership, it is a candidate for a separate review; do not apply it to the official editor without explicit approval.",
 "- No official editor, game runtime, master PNG, shared library, or user map was modified.",""
 ].join("\n");
-fs.writeFileSync(path.join(__dirname,"ground-editor-render-order-qa.txt"),report);process.stdout.write(report);
+fs.writeFileSync(path.join(__dirname,"ground-editor-render-order-5x5-qa.txt"),report);process.stdout.write(report);
