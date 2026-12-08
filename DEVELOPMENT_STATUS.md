@@ -1,3 +1,9 @@
+## 2026-12-09 道路テクスチャの実画素測定・反復改善
+- Library内の元道路画像を再取得し、実PNGを確認。`valdia-road-rotated-90-hex-440x560.json` 内の440×560 RGBA画像が実際の道路参考素材。alpha boundsは x=0..439, y=132..413（440×282）。描画cropは上下16px余白を含む x=0,y=116,w=440,h=314。
+- 既存のbodyWidth=80はcrop比率と合わず、texture repeatが約112 logical pxごとに発生する設定だった。これを暫定診断幅332（314px cropを約1.057倍で投影）へ変更。左右ポート幅も332に統一。幅は実画素から導いた暫定値で、ゲーム画面での最終承認はまだ。
+- runtimeに mirror-x テクスチャ反復を実装。440px原画像を左右反転した880px周期にして端点を自然につなぎ、repeatLengthを930.446 logical pxへ延長。UV三角形描画は継続し、source imageは原本を変更しない。
+- 手動実行QA：5×5カーブfixtureで2接続・1連続route・3配置。実master indexからのカーブ＋回転直線2枚も2接続・1 route・3配置、378 texture triangles、エラー0。6方向の隣接round-tripもすべて成立。
+- まだ未完了：Chromium実画像の再取得・目視QA、分岐中心の自然なjunction texture、実エディタ保存／再読込、iPhone／PC確認。河川の実PNG・水面／左右岸テクスチャも未制作。今回の改善だけで正式完成とはしない。
 ## 2026-12-09 実テクスチャ5×5プレビューの目視判定（Actions #615）
 - GitHub Actions #615（run ID 48171245086、commit 4e761e589ac8bc656ab172fb3eed1ff50a169070）はHex Engine Workbench Test success。道路／河川のChromiumプレビュー生成、5×5道路ネットワーク、直線→カーブ接続、幅比較、河川3バンド描画まで各step成功。artifact ID 16223480256を取得して画像を確認。
 - 道路5×5プレビューでは3方向分岐を含む接続経路が1つの連続形状になり、共有辺誤差は0.01 logical px以下。直線→カーブの接続も成立。これは隔離QA上の幾何・UV描画結果で、正式エディタ／iPhone／PCの合格ではない。
