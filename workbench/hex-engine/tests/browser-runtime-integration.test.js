@@ -122,7 +122,7 @@ assert.ok(Number(curveResult.group.attrs["data-textured-road-triangles"])>0);
 assert.equal(state.objects.length,4,"rendering must not mutate editor placements");
 const realLibrary=JSON.parse(read("maps/terrain/masters/library-index.json"));
 const measuredRoadMasters=realLibrary.tiles.filter(t=>t.type==="road");
-assert.equal(measuredRoadMasters.length,3,"both provisional road masters must remain registered");
+assert.equal(measuredRoadMasters.length,3,"all three road masters must remain registered");
 for(const road of measuredRoadMasters){
  const material=road.connection.material;
  assert.equal(material.bodyWidth,332,"road width must use the measured 314px crop at the current logical scale");
@@ -141,9 +141,10 @@ assert.equal(realResult.status,"awaiting-approved-assets","unverified candidates
 assert.deepEqual(JSON.parse(JSON.stringify(realResult.counts)),{roadCandidates:3,riverCandidates:5,eligibleRoad:0,eligibleRiver:0});
 assert.equal(realResult.group.attrs["data-connection-status"],"awaiting-approved-assets");
 assert.equal(realResult.group.attrs["data-road-candidates"],"3");
+assert.equal(realResult.group.attrs["data-river-candidates"],"5");
 assert.equal(realResult.group.attrs["data-eligible-road"],"0");
 assert.equal(realHost.children.length,1,"the official editor still mounts the engine diagnostic layer");
-assert.equal(realLibrary.tiles.filter(t=>t.type==="river").length,5,"straight and curved river masters must both be registered");
+assert.equal(realLibrary.tiles.filter(t=>t.type==="river").length,5,"straight, curve, junction and mouth river masters must all be registered");
 const riverMaster=realLibrary.tiles.find(t=>t.id==="decal-river-straight-composite");
 assert.ok(riverMaster,"the composite straight river master must be registered");
 assert.equal(riverMaster.connection.material.waterWidth,48);
