@@ -29,6 +29,22 @@ const GEOMETRY=Engine.createGeometry({
 });
 const finite=n=>typeof n==="number"&&Number.isFinite(n);
 const key=(c,r)=>c+","+r;
+const CENTER={x:Base.GEOMETRY.width/2,y:Base.GEOMETRY.height/2};
+function transformLocalPoint(p,placement){
+ const fx=placement.flipX?-1:1,fy=placement.flipY?-1:1;
+ const angle=(Number(placement.rotation)||0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+ const x=(p.x-CENTER.x)*fx,y=(p.y-CENTER.y)*fy;
+ return {x:CENTER.x+x*c-y*s,y:CENTER.y+x*s+y*c};
+}
+function transformedDirection(direction,placement){
+ const index=DIRECTIONS.indexOf(direction);
+ if(index<0)return direction;
+ const base=GEOMETRY.ports[index],moved=transformLocalPoint(base,placement);
+ const vx=moved.x-CENTER.x,vy=moved.y-CENTER.y;
+ let best=Infinity,bestIndex=index;
+ GEOMETRY.ports.forEach((p,i)=>{const dx=p.x-CENTER.x,dy=p.y-CENTER.y;const err=Math.hypot(vx-dx,vy-dy);if(err<best){best=err;bestIndex=i}});
+ return DIRECTIONS[bestIndex];
+}
 const add=(a,b)=>({x:a.x+b.x,y:a.y+b.y});
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function cloneJSON(value){
@@ -48,10 +64,11 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     if(!master||!master.connectionEligible)continue;
     const metadata=master.source.connection;
     const origin=GEOMETRY.origin(object.col,object.row);
-    const centerline=metadata.centerline.map(p=>add(origin,p));
+    const centerline=metadata.centerline.map(p=>add(origin,transformLocalPoint(p,object.placement)));
     const ports=metadata.ports.map(p=>{
-      const neighbor=GEOMETRY.neighbor(object.col,object.row,ENGINE_DIRECTION[p.direction]);
-      return {...p,world:add(origin,p),neighbor,neighborKey:key(neighbor.col,neighbor.row)};
+      const direction=transformedDirection(p.direction,object.placement),local=transformLocalPoint(p,object.placement);
+      const neighbor=GEOMETRY.neighbor(object.col,object.row,ENGINE_DIRECTION[direction]);
+      return {...p,direction,world:add(origin,local),neighbor,neighborKey:key(neighbor.col,neighbor.row)};
     });
     const material=cloneJSON(metadata.material||{});
     if(material.textureImage==="@source-image")material.textureImage=master.source.image;
