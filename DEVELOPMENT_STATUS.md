@@ -741,3 +741,11 @@
 - 実際のエディタのマップ出力は `valdia-hex-map` v3、`cols/rows/cells/objects/geometry`。保存済みの `terrain-grid-draft.json` と `camp-layout-grid-v3.json` は別形式の作業用資料であり、正式エディタ出力JSONとして誤認しない。
 - アダプターは引き続き読み取り専用。正式エディタ、PNG、保管庫、ユーザーマップの書き換えなし。
 - 次工程：実ライブラリ照合を含むActions再検査、マップ出力の実例（エディタから書き出したJSON）との適合確認、未知フィールド保持とJSONスナップショット検証。
+
+
+## 2026-12-08 地面v2 Chromium QA停止の切り分け
+- Actions run `47981214353`（commit `e630dab3c77509066e0b3b39db6f36a6ae8e80ac`）を確認。読み取り専用エディターデータアダプターのstep 7は成功し、実際の共同マスター一覧JSON照合も通過。後続の地面v2 Canvas/Chromium QA step 27で停止し、step 28以降は未実行。
+- ChromiumログではQA結果markerが取得できず、DOM末尾に未実行に見えるscript本文が残った。テストが描画処理を開始したか判別できるよう、隔離QA HTMLの初期titleを `GROUND_V2_STARTED` にする診断markerを追加。
+- 変更対象は `workbench/hex-engine/qa/test-ground-v2-fixture.js` のみ。正式エディタ、ゲーム本体、既存PNG、共通マスター、ユーザーマップは変更なし。
+- 修正commit: `df978f5f1a79b1ebb3041ccf3b3d89974a52a438`。Actions再実行とartifact確認が必要。現時点では地面v2全体QAを合格扱いにしない。
+- 次工程：Actionsの再実行結果を確認し、titleがSTARTED／RESULT／ERRORのどこまで進むかを判別。未実行ならChromium起動・DOM dump条件を、ERRORならスタックを元にfixtureだけを修正。全step成功後にartifactを確認してから、次の道路・河川接続QAへ進む。
