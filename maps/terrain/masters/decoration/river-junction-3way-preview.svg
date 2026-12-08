@@ -1,18 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="513.4" height="592.777" viewBox="0 0 513.4 592.777">
-<defs><clipPath id="hex"><polygon points="256.7,0 513.4,148.194 513.4,444.583 256.7,592.777 0,444.583 0,148.194"/></clipPath>
-<pattern id="riverE" patternUnits="userSpaceOnUse" width="480" height="90" patternTransform="rotate(0 256.7 296.3885)">
- <image x="0" y="0" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/>
- <g transform="translate(480 0) scale(-1 1)"><image x="0" y="0" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/></g>
-</pattern><pattern id="riverSW" patternUnits="userSpaceOnUse" width="480" height="90" patternTransform="rotate(120 256.7 296.3885)">
- <image x="0" y="0" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/>
- <g transform="translate(480 0) scale(-1 1)"><image x="0" y="0" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/></g>
-</pattern><pattern id="riverNW" patternUnits="userSpaceOnUse" width="480" height="90" patternTransform="rotate(240 256.7 296.3885)">
- <image x="0" y="0" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/>
- <g transform="translate(480 0) scale(-1 1)"><image x="0" y="0" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/></g>
-</pattern>
+<defs>
+ <clipPath id="hex"><polygon points="256.7,0 513.4,148.194 513.4,444.583 256.7,592.777 0,444.583 0,148.194"/></clipPath>
+ <clipPath id="arm"><rect x="256.7" y="251.3885" width="480" height="90"/></clipPath>
+ <clipPath id="hub"><circle cx="256.7" cy="296.3885" r="45"/></clipPath>
 </defs><g clip-path="url(#hex)">
-<circle cx="256.7" cy="296.3885" r="45" fill="url(#riverE)"/>
-<path d="M256.7 296.3885 L573.4 296.3885" fill="none" stroke="url(#riverE)" stroke-width="90"/>
-<path d="M256.7 296.3885 L98.5 570.7" fill="none" stroke="url(#riverSW)" stroke-width="90"/>
-<path d="M256.7 296.3885 L98.5 22.1" fill="none" stroke="url(#riverNW)" stroke-width="90"/>
+ <g clip-path="url(#hub)"><image x="166.7" y="251.3885" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/></g>
+ <g transform="rotate(0 256.7 296.3885)" clip-path="url(#arm)">
+  <image x="256.7" y="251.3885" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/>
+  <g transform="translate(1233.4 0) scale(-1 1)"><image x="496.7" y="251.3885" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/></g>
+ </g>
+ <g transform="rotate(120 256.7 296.3885)" clip-path="url(#arm)">
+  <image x="256.7" y="251.3885" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/>
+  <g transform="translate(1233.4 0) scale(-1 1)"><image x="496.7" y="251.3885" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/></g>
+ </g>
+ <g transform="rotate(240 256.7 296.3885)" clip-path="url(#arm)">
+  <image x="256.7" y="251.3885" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/>
+  <g transform="translate(1233.4 0) scale(-1 1)"><image x="496.7" y="251.3885" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/></g>
+ </g>
 </g></svg>
