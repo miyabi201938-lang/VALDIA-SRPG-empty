@@ -22,6 +22,7 @@ const baseLayers=[
  {material:"grass",spacing:25,lateralOffset:[-1,1],size:[7,12],rotationJitter:45,opacity:[.42,.76],seed:202,density:.72,color:"#547747"},
  {material:"sand",spacing:32,lateralOffset:[-1,1],size:[6,10],rotationJitter:28,opacity:[.38,.66],seed:303,density:.68,color:"#d5b979"}
 ];
+const qa=[];
 const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980">',
 '<rect width="100%" height="100%" fill="#f4f0e7"/>',
 '<style>text{font-family:Arial,sans-serif;fill:#29251f}.hex{fill:#e8e0d0;stroke:#8a806e;stroke-width:2}.road{fill:#b38a57;stroke:none}.head{font-weight:bold}</style>',
@@ -39,6 +40,9 @@ widths.forEach((width,col)=>{
  cases.forEach((item,row)=>{
   const ox=colX[col],oy=rowY[row],route=E.buildRouteCenterline(g,item.cells,{samples:48});
   const band=E.buildRibbon(route,width);
+  const samples=[];for(let i=2;i<Math.min(band.left.length,band.right.length)-2;i++){const a=band.left[i],b=band.right[i];samples.push(Math.hypot(a.x-b.x,a.y-b.y));}
+  const minWidth=Math.min(...samples),maxWidth=Math.max(...samples),meanWidth=samples.reduce((a,b)=>a+b,0)/samples.length;
+  qa.push({route:item.name,width,sampleCount:samples.length,minWidth:+minWidth.toFixed(3),maxWidth:+maxWidth.toFixed(3),meanWidth:+meanWidth.toFixed(3),maxAbsError:+Math.max(Math.abs(minWidth-width),Math.abs(maxWidth-width)).toFixed(3)});
   const map=p=>({x:ox+p.x*scale,y:oy+p.y*scale});
   item.cells.forEach(cell=>{
    const pts=g.polygon(cell.col,cell.row).map(map).map(p=>p.x+","+p.y).join(" ");
@@ -74,4 +78,6 @@ parts.push('<text x="35" y="975" font-size="14">Diagnostic preview only: tempora
 parts.push("</svg>");
 const out=path.join(__dirname,"material-profile-preview.svg");
 fs.writeFileSync(out,parts.join("\n"),"utf8");
-process.stdout.write(out+"\n");
+const report=["# Road ribbon width QA","- Distances between generated left/right ribbon vertices, excluding two endpoint samples; synthetic geometry only.",...qa.map(q=>"- "+q.route+" / "+q.width+"px: samples="+q.sampleCount+", min="+q.minWidth+", max="+q.maxWidth+", mean="+q.meanWidth+", max error="+q.maxAbsError+"px")].join("\n")+"\n";
+fs.writeFileSync(path.join(__dirname,"material-profile-width-qa.txt"),report);
+process.stdout.write(out+"\n"+report);
