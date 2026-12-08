@@ -150,6 +150,8 @@ jobs:
         run: node workbench/hex-engine/qa/generate-road-texture-mesh-preview.js
       - name: Render real-texture straight-to-curve adjacency preview
         run: node workbench/hex-engine/qa/generate-road-straight-curve-adjacency.js
+      - name: Generate textured 5x5 connected road network preview
+        run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js
       - name: Compare real road texture at three diagnostic widths
         run: node workbench/hex-engine/qa/generate-road-texture-width-comparison.js
       - name: Generate isolated 5x5 river band mesh preview and seam QA
@@ -219,6 +221,8 @@ jobs:
             workbench/hex-engine/qa/road-texture-mesh-preview.png
             workbench/hex-engine/qa/road-texture-mesh-preview-qa.txt
             workbench/hex-engine/qa/road-straight-curve-adjacency-preview.png
+            workbench/hex-engine/qa/road-network-5x5-preview.png
+            workbench/hex-engine/qa/road-network-5x5-preview-qa.txt
             workbench/hex-engine/qa/road-straight-curve-adjacency-qa.txt
             workbench/hex-engine/qa/road-texture-width-comparison.png
             workbench/hex-engine/qa/road-texture-width-comparison-qa.txt
