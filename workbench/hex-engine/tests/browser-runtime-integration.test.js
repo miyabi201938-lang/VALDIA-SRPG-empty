@@ -137,7 +137,7 @@ const realHost=element("real-master-host");
 const realResult=context.ValdiaHexConnectionRuntime.render(realHost,realState);
 assert.equal(realResult.ok,true,"the actual official master index must remain schema-valid");
 assert.equal(realResult.status,"awaiting-approved-assets","unverified candidates must not be treated as connected assets");
-assert.deepEqual(JSON.parse(JSON.stringify(realResult.counts)),{roadCandidates:2,riverCandidates:1,eligibleRoad:0,eligibleRiver:0});
+assert.deepEqual(JSON.parse(JSON.stringify(realResult.counts)),{roadCandidates:2,riverCandidates:2,eligibleRoad:0,eligibleRiver:0});
 assert.equal(realResult.group.attrs["data-connection-status"],"awaiting-approved-assets");
 assert.equal(realResult.group.attrs["data-road-candidates"],"2");
 assert.equal(realResult.group.attrs["data-eligible-road"],"0");
@@ -160,6 +160,22 @@ assert.equal(riverResult.report.connections.length,1,"two river masters must con
 assert.equal(riverResult.report.routes.length,1,"connected river cells must form one route");
 assert.ok(Number(riverResult.group.attrs["data-textured-river-triangles"])>0,"water and both banks must render from their texture bands");
 assert.equal(riverResult.group.children.filter(x=>x.name==="image").length,Number(riverResult.group.attrs["data-textured-river-triangles"]));
+const riverCurveMaster=realLibrary.tiles.find(t=>t.id==="decal-river-curve-w-se");
+assert.ok(riverCurveMaster,"the W-to-SE curved river master must be registered");
+assert.equal(riverCurveMaster.connection.ports.length,2);
+assert.equal(riverCurveMaster.connection.centerline.length,64);
+assert.ok(read("maps/terrain/masters/decoration/river-curve-w-se-preview.svg").includes("river-composite-texture-256x96.png"));
+const riverCurveState={cols:4,rows:4,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:{},objects:[
+ {id:riverCurveMaster.id,c:1,r:1,layer:"decoration"},
+ {id:riverMaster.id,c:2,r:2,layer:"decoration",rotation:60},
+ {id:riverMaster.id,c:2,r:3,layer:"decoration",rotation:60}
+]};
+const riverCurveResult=context.ValdiaHexConnectionRuntime.render(element("river-curve-host"),riverCurveState);
+assert.equal(riverCurveResult.ok,true,JSON.stringify(riverCurveResult.report.errors));
+assert.equal(riverCurveResult.report.connections.length,2,"curved river must connect to both rotated straight river cells");
+assert.equal(riverCurveResult.report.routes.length,1,"curved and straight river cells must form one continuous route");
+assert.ok(Number(riverCurveResult.group.attrs["data-textured-river-triangles"])>0);
+
 
 
 const editor=read("tools/hex-map-editor/index.html");
