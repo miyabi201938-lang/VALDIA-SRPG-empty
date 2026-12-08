@@ -39,6 +39,8 @@ jobs:
         run: node workbench/hex-engine/qa/generate-connection-matrix.js
       - name: Generate multi-route continuity preview
         run: node workbench/hex-engine/qa/generate-multi-route-preview.js
+      - name: Generate mirrored road curve preview
+        run: node workbench/hex-engine/qa/generate-road-mirror-curve-preview.js
       - name: Generate terrain overlay composite preview
         run: node workbench/hex-engine/qa/generate-terrain-overlay-composite-preview.js
       - name: Generate terrain junction composite preview
@@ -137,6 +139,7 @@ jobs:
           path: |
             workbench/hex-engine/qa/connection-matrix.svg
             workbench/hex-engine/qa/multi-route-continuity.svg
+            workbench/hex-engine/qa/road-mirror-curve-preview.svg
             workbench/hex-engine/qa/terrain-overlay-composite-preview.svg
             workbench/hex-engine/qa/terrain-overlay-composite-qa.txt
             workbench/hex-engine/qa/terrain-junction-composite-preview.svg
