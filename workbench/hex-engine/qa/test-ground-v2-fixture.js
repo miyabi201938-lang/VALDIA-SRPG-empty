@@ -1,5 +1,5 @@
 "use strict";
-const fs=require("node:fs"),path=require("node:path"),os=require("node:os"),{spawnSync}=require("node:child_process");
+const fs=require("node:fs"),path=require("node:path"),os=require("node:os"),{pathToFileURL}=require("node:url"),{spawnSync}=require("node:child_process");
 const root=path.resolve(__dirname,"../../..");
 const fixture=fs.readFileSync(path.join(root,"workbench/hex-engine/fixtures/hex-map-editor-ground-v2-test.html"),"utf8");
 const official=fs.readFileSync(path.join(root,"tools/hex-map-editor/index.html"),"utf8");
@@ -20,7 +20,7 @@ if(!fixture.includes('groundSpec!=="unsupported"&&opaque'))throw new Error("Fixt
 if(!official.includes('w===560&&h===440&&opaque'))throw new Error("Official editor baseline changed unexpectedly");
 if(fixture===official)throw new Error("Fixture unexpectedly equals official editor");
 const png=fs.readFileSync(path.join(__dirname,"raster-2x-ground-sample.png"));
-const data="data:image/png;base64,"+png.toString("base64");
+const data=pathToFileURL(path.join(__dirname,"raster-2x-ground-sample.png")).href;
 const W=base.w,H=base.h,PX=base.dx,PY=base.dy,OX=base.odd,S=2,B=.75;
 const vertices=[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]];
 const width=Math.ceil((5*PX+OX)*S),height=Math.ceil((4*PY+H)*S),cells=[];
