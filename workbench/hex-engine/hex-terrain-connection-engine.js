@@ -722,20 +722,24 @@
     }else{
       channels.forEach(channel=>{channel.outlines=[channel.outline];});
     }
-    // Build one external water boundary from the incoming river, the landward
-    // root bridge, clipped shared fan and all distributary fragments. The
-    // individual inputs remain available for diagnostics and compatibility.
-    const baseWater=buildRiverBands(pts,profile).bands.find(band=>band.kind==="water");
-    const waterPieces=[baseWater&&baseWater.outline,rootConnection.length>=3?rootConnection:null,
-      ...rootTransitions,...channels.flatMap(channel=>channel.outlines||[])].filter(poly=>Array.isArray(poly)&&poly.length>=3);
-    const continuousWaterLoops=waterPieces.length?polygonUnionBoundary(waterPieces):[];
-    // Clipping against concave shores can leave zero-area slivers. Keep those
-    // raw fragments for diagnostics, but exclude them from boundary union.
+    // Clipping can leave duplicate vertices and zero-area slivers. Preserve
+    // the original fragments for diagnostics, but pass only valid simple-area
+    // candidates to the experimental boundary union.
     const unionable=polygons=>polygons.filter(poly=>{
       if(!Array.isArray(poly)||poly.length<3||poly.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))return false;
-      const twiceArea=poly.reduce((sum,p,i)=>{const q=poly[(i+1)%poly.length];return sum+p.x*q.y-q.x*p.y;},0);
+      const clean=poly.filter((p,i)=>i===0||length(sub(p,poly[i-1]))>1e-6);
+      if(clean.length>2&&length(sub(clean[0],clean[clean.length-1]))<=1e-6)clean.pop();
+      if(clean.length<3)return false;
+      const twiceArea=clean.reduce((sum,p,i)=>{const q=clean[(i+1)%clean.length];return sum+p.x*q.y-q.x*p.y;},0);
       return Math.abs(twiceArea)>1e-8;
     });
+    // Build external water boundaries from the incoming river, landward root
+    // bridge, clipped shared fan and all distributary fragments.
+    const baseWater=buildRiverBands(pts,profile).bands.find(band=>band.kind==="water");
+    const rawWaterPieces=[baseWater&&baseWater.outline,rootConnection.length>=3?rootConnection:null,
+      ...rootTransitions,...channels.flatMap(channel=>channel.outlines||[])].filter(poly=>Array.isArray(poly)&&poly.length>=3);
+    const waterPieces=unionable(rawWaterPieces);
+    const continuousWaterLoops=waterPieces.length?polygonUnionBoundary(waterPieces):[];
     // Sandbars and shallows are separate visual materials: union within each
     // material only, never merge either into the deep-water boundary.
     const unionableSandbars=unionable(sandbars),unionableShallows=unionable(shallowZones);
@@ -744,6 +748,7 @@
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,spread,
       rootTransition,rootTransitions,rootConnection,distributaries:channels,sandbars,shallowZones,
       continuousWaterLoops,continuousSandbarLoops,continuousShallowLoops,
+      ignoredDegenerateWaterCount:rawWaterPieces.length-waterPieces.length,
       ignoredDegenerateSandbarCount:sandbars.length-unionableSandbars.length,
       ignoredDegenerateShallowCount:shallowZones.length-unionableShallows.length,
       continuousWaterConnected:continuousWaterLoops.length===1,
