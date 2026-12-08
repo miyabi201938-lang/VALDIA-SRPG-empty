@@ -1,19 +1,12 @@
 "use strict";
 const http=require("node:http"),os=require("node:os"),path=require("node:path"),fs=require("node:fs");
 const {spawn}=require("node:child_process");
-const fixture={
- format:"valdia-hex-map",version:3,name:"IndexedDB isolation fixture",
- cols:5,rows:5,
- geometry:{type:"regular-hex-flat-side",cellWidth:513.4,cellHeight:592.777},
- view:{zoom:1.35,panX:27,panY:-14,night:true},
- cells:{"0,0":"grass","4,4":"grass"},
- objects:[
-  {id:"road-ew",c:0,r:0,layer:"decoration",scale:100,flipX:false,customField:"preserve-me"},
-  {id:"river-ew",c:4,r:4,layer:"decoration",scale:85}
- ],
- unknownFutureField:{schema:"keep",values:[1,2,3]},
- createdWith:"Valdia Hex Map Editor MVP"
-};
+const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,"road-river-5x5-editor-fixture.json"),"utf8"));
+fixture.name="IndexedDB road and river 5x5 roundtrip fixture";
+fixture.view={zoom:1.35,panX:27,panY:-14,night:true};
+fixture.objects[0].customField="preserve-me";
+fixture.unknownFutureField={schema:"keep",values:[1,2,3]};
+fixture.createdWith="Valdia Hex Map Editor MVP";
 const expected=JSON.stringify(fixture);
 const expected64=Buffer.from(expected,"utf8").toString("base64");
 const html=mode=>`<!doctype html><meta charset="utf-8"><title>IndexedDB QA</title><body>RUNNING</body>
@@ -37,7 +30,7 @@ const html=mode=>`<!doctype html><meta charset="utf-8"><title>IndexedDB QA</titl
    get.onsuccess=()=>{
     const exact=get.result===expected;
     let fields=false;
-    try{const parsed=JSON.parse(get.result);fields=parsed.view.zoom===1.35&&parsed.view.night===true&&parsed.createdWith==="Valdia Hex Map Editor MVP"&&parsed.unknownFutureField.values.join(",")==="1,2,3"}catch(_){}
+    try{const parsed=JSON.parse(get.result);fields=parsed.view.zoom===1.35&&parsed.view.night===true&&parsed.createdWith==="Valdia Hex Map Editor MVP"&&parsed.unknownFutureField.values.join(",")==="1,2,3"&&parsed.objects.length===6&&parsed.objects[0].customField==="preserve-me"&&parsed.objects.some(o=>o.id==="decal-road-curve-w-se-provisional")&&parsed.objects.some(o=>o.id==="decal-river-straight-composite")}catch(_){}
     const profilePersisted=localStorage.getItem("valdia-idb-qa-profile-sentinel")==="persisted";
     db.close();
     document.body.textContent=exact&&fields&&profilePersisted?"PASS:RESTORE:"+get.result.length+":profile="+profilePersisted:"FAIL:RESTORE:exact="+exact+":fields="+fields+":profile="+profilePersisted+":resultType="+typeof get.result;
@@ -96,11 +89,11 @@ function runBrowser(browser,args){
    "# Browser IndexedDB save and restart-restore QA","",
    "- Browser: Chromium headless, two separate browser processes.",
    "- Storage: isolated temporary browser profile and IndexedDB database.",
-   "- First process: write complete v3 fixture map JSON with strict transaction durability.",
+   "- First process: write the actual 5×5 road/river map fixture, including curved-road IDs and rotations, with strict transaction durability.",
    "- Browser process: exited before second launch; profile IndexedDB backing directory verified.",
    "- Second process: reopened the same explicit Default profile and restored the stored JSON.",
    "- Exact serialized JSON equality: PASS.",
-   "- View, provenance and unknown future fields: PASS.",
+   "- View, provenance, unknown future fields, actual road/river master IDs, rotations and custom object fields: PASS.",
    "- LocalStorage profile sentinel: PASS.",
    "- One delayed retry is allowed only to avoid racing Chromium profile flush; final restore must still pass.",
    "- Official editor database, shared masters and user maps: not accessed.",
