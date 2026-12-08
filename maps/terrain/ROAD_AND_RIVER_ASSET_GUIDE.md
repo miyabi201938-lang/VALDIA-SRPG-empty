@@ -161,3 +161,8 @@
 - `buildRiverJunctionTexturedMeshes` を追加。分岐の各枝に水面・左岸・右岸の別UVメッシュを作り、分岐中心を専用hubで統合する。
 - 3方向・4方向・6方向分岐で水面・左右岸がそれぞれ連続し、輪郭の自己交差がないことをActions #533（54/54 steps）で確認。
 - 河口・三角州のテクスチャ接続や実河川素材はまだ未完成。
+
+## 2026-12-08 河口・湖岸の素材構成adapter
+- `buildRiverMouthTextureAdapter` を追加。河川本流のUVメッシュと、河口bridge・水域clip fragment・左右岸・浅瀬を素材別に整理する。
+- sea／lake両方で岸線接続、水面bridge、水域fragment、左右岸と水面の連続性をActions #536で確認（54/54 steps success）。
+- 河口ポリゴンへの実テクスチャ貼付や海・湖の実素材は未完成。
