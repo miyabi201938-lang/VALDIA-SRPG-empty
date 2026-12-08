@@ -461,7 +461,7 @@ assert.equal(deltaSea.waterBody,"sea");
 assert.equal(deltaLake.waterBody,"lake");
 assert.equal(deltaSea.distributaries.length,3);
 assert.equal(deltaSea.sandbars.length,2);
-assert.equal(deltaSea.shallowZones.length,3);
+assert.equal(deltaSea.shallowZones.length,6);
 assert.ok(deltaSea.rootTransition.length>20,"delta root should use a smooth shared water transition");
 assert.ok(new Set(deltaSea.distributaries.map(c=>c.centerline[0].x.toFixed(4)+","+c.centerline[0].y.toFixed(4))).size===3,
  "distributary roots should gently fan apart instead of sharing one angular point");
@@ -477,6 +477,8 @@ assert.equal(deltaSea.continuousWaterConnected,deltaSea.continuousWaterLoops.len
  "delta water connectivity flag must match the actual number of external loops");
 assert.ok(deltaSea.continuousSandbarLoops.length>=1,
  "sandbar material must expose unified external boundaries");
+assert.ok(deltaSea.shallowZones.every(poly=>Math.abs(poly.reduce((sum,p,i)=>{const q=poly[(i+1)%poly.length];return sum+p.x*q.y-q.x*p.y;},0))>1e-8),
+ "each shallow-water strip must have measurable area rather than a degenerate line");
 assert.ok(deltaSea.continuousShallowLoops.length>=1,
  "shallow-water material must expose unified external boundaries");
 assert.ok(deltaSea.continuousSandbarLoops.every(loop=>E.findSelfIntersections(loop,true).length===0),
