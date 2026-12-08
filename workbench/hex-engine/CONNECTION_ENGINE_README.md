@@ -339,3 +339,6 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - GitHub Actions #462は49/49 steps success。正六角形形状テスト、ドキュメント整合テスト、地面v2隔離fixtureの5×5合成テストを通過。artifact ID 16152715840。
 - 戦闘ゲーム本体は別途移行が必要。エディタの正六角形化だけでゲーム本体まで移行済みとは扱わない。
 - 次工程：隔離fixtureで地面素材の登録・保存・再読込・JSON往復・旧560×440読み込み互換を検証。2×／3×の正式倍率は実素材・実機比較まで保留。
+
+
+- 最終回帰確認：Actions #464（ID 48027163933）49/49 success。正六角形幾何・ドキュメント整合・既存の地面／接続QAを含む全テスト成功。artifact ID 16153165330。Pages deploy #1583も7/7 success。
