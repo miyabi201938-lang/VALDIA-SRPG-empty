@@ -1,0 +1,112 @@
+{
+  "format": "valdia-hex-map",
+  "version": 3,
+  "name": "河川カーブ5×5接続QA（試作）",
+  "view": {
+    "night": false
+  },
+  "geometry": {
+    "type": "regular-hex-flat-side",
+    "cellWidth": 513.4,
+    "cellHeight": 592.777,
+    "horizontalPitch": 513.4,
+    "verticalPitch": 444.583,
+    "oddRowOffsetX": 256.7,
+    "vertices": [
+      [
+        256.7,
+        0
+      ],
+      [
+        513.4,
+        148.194
+      ],
+      [
+        513.4,
+        444.583
+      ],
+      [
+        256.7,
+        592.777
+      ],
+      [
+        0,
+        444.583
+      ],
+      [
+        0,
+        148.194
+      ]
+    ]
+  },
+  "cols": 5,
+  "rows": 5,
+  "cells": {},
+  "objects": [
+    {
+      "id": "decal-river-straight-composite",
+      "c": 0,
+      "r": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-curve-w-se",
+      "c": 1,
+      "r": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-straight-composite",
+      "c": 2,
+      "r": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 60,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-straight-composite",
+      "c": 2,
+      "r": 3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 60,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    }
+  ],
+  "createdWith": "Valdia Hex Map Editor MVP",
+  "fixture": {
+    "purpose": "One river curve connected to straight river segments on both ends in a 5x5 odd-r map",
+    "status": "draft_not_gameplay_data",
+    "checks": [
+      "W-to-SE curve ports",
+      "straight-to-curve shared-edge connections",
+      "60-degree rotated downstream straight pieces",
+      "one continuous four-cell river route",
+      "three-band river mesh generation"
+    ],
+    "notIncluded": [
+      "final palette art approval",
+      "river junction and mouth overlay in same map",
+      "save/load on iPhone and PC"
+    ]
+  }
+}
