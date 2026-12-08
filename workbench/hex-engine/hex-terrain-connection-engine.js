@@ -662,8 +662,12 @@
     // A single smooth water fan joins the main river to all distributary roots.
     // It is drawn beneath the individual channels, eliminating the angular gap
     // and keeping the main channel visibly continuous.
-    const rootStartLeft=add(end,mul(normal,water/2));
-    const rootStartRight=add(end,mul(normal,-water/2));
+    // Overlap the fan root slightly into the incoming river. A shared
+    // zero-area edge can remain as two loops after numerical clipping; a
+    // small intentional area overlap gives the union a stable connection.
+    const rootJoinOverlap=Math.max(1,water*.02);
+    const rootStartLeft=add(add(end,mul(tangent,-rootJoinOverlap)),mul(normal,water/2));
+    const rootStartRight=add(add(end,mul(tangent,-rootJoinOverlap)),mul(normal,-water/2));
     const rootEndLeft=channels.reduce((best,ch)=>ch.leftEdge[0].x*normal.x+ch.leftEdge[0].y*normal.y>best.x*normal.x+best.y*normal.y?ch.leftEdge[0]:best,channels[0].leftEdge[0]);
     const rootEndRight=channels.reduce((best,ch)=>ch.rightEdge[0].x*normal.x+ch.rightEdge[0].y*normal.y<best.x*normal.x+best.y*normal.y?ch.rightEdge[0]:best,channels[0].rightEdge[0]);
     const bezier=(a,b,c,d,t)=>{const u=1-t;return point(u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*d.x,u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*d.y);};
