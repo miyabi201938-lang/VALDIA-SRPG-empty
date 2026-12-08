@@ -44,7 +44,7 @@ for(let i=0;i<mirrorA.samples.length;i++){
   assert.ok(Math.abs(a.y-b.y)<1e-8,
     "opposite road curve Y coordinates must match");
 }
-for(const width of [42,84]){
+for(const width of [42,84,126]){
   const a=E.buildRibbon(mirrorA,width),b=E.buildRibbon(mirrorB,width);
   assert.equal(a.width,width);assert.equal(b.width,width);
   assert.deepEqual(E.findSelfIntersections(a.outline,true),[],
@@ -60,6 +60,27 @@ assert.deepEqual(mirrorA.start,g.port(0,0,"lowerLeft"));
 assert.deepEqual(mirrorA.end,g.port(0,0,"upperRight"));
 assert.deepEqual(mirrorB.start,g.port(0,0,"lowerRight"));
 assert.deepEqual(mirrorB.end,g.port(0,0,"upperLeft"));
+
+const tangentErrorDegrees=(samples,target)=>{
+  const first=samples[0],second=samples[1],last=samples.at(-1),before=samples.at(-2);
+  const a={x:second.x-first.x,y:second.y-first.y};
+  const b={x:last.x-before.x,y:last.y-before.y};
+  const angle=(v,t)=>Math.acos(Math.max(-1,Math.min(1,(v.x*t.x+v.y*t.y)/(Math.hypot(v.x,v.y)*Math.hypot(t.x,t.y)))))*180/Math.PI;
+  return [angle(a,target.start),angle(b,target.end)];
+};
+const center=g.center(0,0);
+for(const [curve,startDirection,endDirection] of [
+  [mirrorA,"lowerLeft","upperRight"],
+  [mirrorB,"lowerRight","upperLeft"]
+]){
+  const start=g.port(0,0,startDirection),end=g.port(0,0,endDirection);
+  const errors=tangentErrorDegrees(curve.samples,{
+    start:{x:center.x-start.x,y:center.y-start.y},
+    end:{x:end.x-center.x,y:end.y-center.y}
+  });
+  assert.ok(errors[0]<1e-6&&errors[1]<1e-6,
+    "curve endpoint tangents must align with the center-to-port direction");
+}
 
 const straightRoute=E.buildRouteCenterline(g,[
   {col:0,row:0,entryDirection:"left",exitDirection:"right"},
