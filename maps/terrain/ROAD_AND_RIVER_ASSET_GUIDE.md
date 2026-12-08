@@ -166,3 +166,9 @@
 - `buildRiverMouthTextureAdapter` を追加。河川本流のUVメッシュと、河口bridge・水域clip fragment・左右岸・浅瀬を素材別に整理する。
 - sea／lake両方で岸線接続、水面bridge、水域fragment、左右岸と水面の連続性をActions #536で確認（54/54 steps success）。
 - 河口ポリゴンへの実テクスチャ貼付や海・湖の実素材は未完成。
+
+## 2026-12-08 隔離エディタadapterの接続QA
+- `connection-editor-adapter.js` をworkbenchへ追加。v3マスター／マップJSONをread-onlyで読み、middle/decal配置の接続メタデータからodd-r隣接ポートを照合。道路と河川のグループを分離し、道路リボン／河川3帯の描画メッシュを生成する。
+- 仮fixtureの道路2セル・河川2セル接続、端点一致、幅一致、グループ分離、未接続ポート、範囲外拒否、JSON snapshot往復をActions #540（55/55 success）で確認。
+- 実マスター登録は現在9件で、道路／河川接続メタデータ付きの正式マスターは0件。今回の試験は仮fixtureのみ。正式エディタ・IndexedDB・ゲーム本体・ユーザーマップは未変更。
+- JSON stringify/parseの往復確認であり、ブラウザIndexedDB保存・再起動復元は未検証。次は隔離ブラウザpreview harnessで5×5盤面の描画・レイヤー重なりを確認する。
