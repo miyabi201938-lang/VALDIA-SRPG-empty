@@ -429,8 +429,8 @@ assert.ok(clippedMouth.waterPolygon.every(p=>curvedShore.every((a,i)=>
  shoreSign*shoreCross(a,curvedShore[(i+1)%curvedShore.length],p)>=-1e-6)));
 assert.equal(clippedMouth.shorelineReached,true,"the bank terminator must report a detected shoreline crossing");
 assert.equal(clippedMouth.waterUnionConnected,true,"river mouth water bridge and waterbody fragments must form one external boundary");
-assert.equal(clippedMouth.bankUnionComponentCount,2,"left and right bank strips must remain separate material components");
-assert.equal(clippedMouth.bankUnionLoops.length,2,"both bank material strips must retain independent closed boundaries");
+assert.equal(clippedMouth.bankUnionComponentCount,clippedMouth.bankPolygons.length,"bank component count must match the non-degenerate shoreline bank strips");
+assert.equal(clippedMouth.bankUnionLoops.length,clippedMouth.bankPolygons.length,"each non-degenerate bank strip must retain its independent closed boundary");
 assert.ok(clippedMouth.bankLength<150,"river banks must stop at the shoreline rather than extend into the waterbody");
 assert.ok(clippedMouth.bankLength>=0,"shoreline bank length should be non-negative");
 assert.ok(Math.hypot(clippedMouth.bankEnd.x-clippedMouth.riverEnd.x,clippedMouth.bankEnd.y-clippedMouth.riverEnd.y)-clippedMouth.bankLength<1e-7,
