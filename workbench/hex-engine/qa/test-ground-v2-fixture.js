@@ -1,5 +1,5 @@
 "use strict";
-const fs=require("node:fs"),path=require("node:path"),os=require("node:os"),{pathToFileURL}=require("node:url"),{spawnSync}=require("node:child_process");
+const fs=require("node:fs"),path=require("node:path"),os=require("node:os"),{spawnSync}=require("node:child_process");
 const root=path.resolve(__dirname,"../../..");
 const fixture=fs.readFileSync(path.join(root,"workbench/hex-engine/fixtures/hex-map-editor-ground-v2-test.html"),"utf8");
 const official=fs.readFileSync(path.join(root,"tools/hex-map-editor/index.html"),"utf8");
@@ -20,7 +20,7 @@ if(!fixture.includes('groundSpec!=="unsupported"&&opaque'))throw new Error("Fixt
 if(!official.includes('w===560&&h===440&&opaque'))throw new Error("Official editor baseline changed unexpectedly");
 if(fixture===official)throw new Error("Fixture unexpectedly equals official editor");
 const png=fs.readFileSync(path.join(__dirname,"raster-2x-ground-sample.png"));
-const data=pathToFileURL(path.join(__dirname,"raster-2x-ground-sample.png")).href;
+const data="data:image/png;base64,"+png.toString("base64");
 const W=base.w,H=base.h,PX=base.dx,PY=base.dy,OX=base.odd,S=2,B=.75;
 const vertices=[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]];
 const width=Math.ceil((5*PX+OX)*S),height=Math.ceil((4*PY+H)*S),cells=[];
@@ -28,10 +28,14 @@ for(let r=0;r<5;r++)for(let c=0;c<5;c++)cells.push({c,r,x:c*PX+(r%2?OX:0),y:r*PY
 const html='<!doctype html><html><head><meta charset="utf-8"><title>PENDING</title></head><body><canvas id="c" width="'+width+'" height="'+height+'"></canvas><pre id="result">PENDING</pre><script>(async()=>{const src='+JSON.stringify(data)+';const img=new Image();img.src=src;await img.decode();const W='+W+',H='+H+',S='+S+',B='+B+',vertices='+JSON.stringify(vertices)+',cells='+JSON.stringify(cells)+';const c=document.getElementById("c"),ctx=c.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#ff00ff";ctx.fillRect(0,0,c.width,c.height);for(const a of cells){ctx.save();ctx.beginPath();vertices.forEach(([vx,vy],i)=>{const x=(a.x-B)+(vx/W)*(W+B*2),y=(a.y-B)+(vy/H)*(H+B*2);if(i===0)ctx.moveTo(x*S,y*S);else ctx.lineTo(x*S,y*S)});ctx.closePath();ctx.clip();ctx.drawImage(img,(a.x-B)*S,(a.y-B)*S,(W+B*2)*S,(H+B*2)*S);ctx.restore();}const pixel=(x,y)=>Array.from(ctx.getImageData(Math.round(x),Math.round(y),1,1).data);const badCenters=[],badEdges=[];for(const a of cells){const p=pixel((a.x+W/2)*S,(a.y+H/2)*S);if(p[3]!==255||p[0]>220&&p[2]>220||p[0]<65||p[1]<85||p[2]<50)badCenters.push(a.c+","+a.r+"="+p.join(","));}let edges=0;for(let i=0;i<cells.length;i++)for(let j=i+1;j<cells.length;j++){const a=cells[i],b=cells[j],ax=a.x+W/2,ay=a.y+H/2,bx=b.x+W/2,by=b.y+H/2;if(Math.abs(Math.hypot(ax-bx,ay-by)-H*0.8660254038)>0.8)continue;edges++;const p=pixel((ax+bx)/2*S,(ay+by)/2*S);if(p[3]!==255||p[0]>220&&p[2]>220||p[0]<65||p[1]<85||p[2]<50)badEdges.push([a.c+","+a.r,b.c+","+b.r,p.join(",")]);}const result={renderer:"Chromium Canvas image+clip simulation",canvas:[c.width,c.height],cells:cells.length,centerFailures:badCenters,sharedEdgeSamples:edges,edgeFailures:badEdges};document.title="QA_RESULT:"+btoa(JSON.stringify(result));})().catch(e=>{document.title="QA_ERROR:"+btoa(String(e.stack));});</script>';
 const tmp=path.join(os.tmpdir(),"valdia-ground-v2-qa.html");fs.writeFileSync(tmp,html);
 const bin=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chrome"].find(p=>fs.existsSync(p));if(!bin)throw new Error("Chromium executable not found");
-const run=spawnSync(bin,["--headless","--no-sandbox","--virtual-time-budget=10000","--disable-gpu","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:60000,maxBuffer:16*1024*1024});
-if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||run.stdout).slice(-3000));
-const match=run.stdout.match(/<title>QA_RESULT:([^<]+)<\/title>/);
-if(!match){const err=run.stdout.match(/<title>QA_ERROR:([^<]+)<\/title>/);throw new Error("Chromium QA result missing: "+(err?Buffer.from(err[1],"base64").toString("utf8"):run.stdout.slice(-3000)));}
+const dump=path.join(os.tmpdir(),"valdia-ground-v2-qa-dom.html");
+const fd=fs.openSync(dump,"w");
+const run=spawnSync(bin,["--headless","--no-sandbox","--virtual-time-budget=10000","--disable-gpu","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:60000,stdio:["ignore",fd,"pipe"]});
+fs.closeSync(fd);
+if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||"").slice(-3000));
+const dom=fs.readFileSync(dump,"utf8");
+const match=dom.match(/<title>QA_RESULT:([^<]+)<\/title>/);
+if(!match){const err=dom.match(/<title>QA_ERROR:([^<]+)<\/title>/);throw new Error("Chromium QA result missing: "+(err?Buffer.from(err[1],"base64").toString("utf8"):dom.slice(-3000)));}
 const encoded=match[1];
 const visual=JSON.parse(Buffer.from(encoded,"base64").toString("utf8"));
 if(visual.centerFailures.length||visual.edgeFailures.length||visual.sharedEdgeSamples===0)throw new Error("5x5 composite QA failed: "+JSON.stringify(visual));
