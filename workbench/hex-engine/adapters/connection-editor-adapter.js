@@ -75,7 +75,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     const placement={
       masterId:object.masterId,col:object.col,row:object.row,
       editorLayer:"middle",connectionGroup:master.connectionGroup,
-      assetType:metadata.assetType,centerline,ports,material,
+      assetType:metadata.assetType,isJunction:metadata.junction===true,centerline,ports,material,
       sourcePlacement:cloneJSON(object.placement)
     };
     placements.push(placement);
@@ -132,6 +132,11 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     links.get(fromKey).set(c.from.direction,{key:toKey,direction:c.to.direction});
     links.get(toKey).set(c.to.direction,{key:fromKey,direction:c.from.direction});
   }
+  const junctions=placements.filter(p=>p.isJunction).map(p=>{
+    const connected=[...(links.get(placementKey(p))||new Map()).keys()].sort((a,b)=>DIRECTIONS.indexOf(a)-DIRECTIONS.indexOf(b));
+    return {masterId:p.masterId,col:p.col,row:p.row,connectionGroup:p.connectionGroup,
+      directions:connected,branchCount:connected.length};
+  });
   const routes=[],visited=new Set();
   for(const start of placements){
     const startKey=placementKey(start),startLinks=links.get(startKey)||new Map();
@@ -203,6 +208,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
   }
   const meshes=[];
   for(const placement of placements){
+    if(placement.isJunction)continue;
     try{
       if(placement.connectionGroup==="road"){
         const width=Number(placement.material.bodyWidth||placement.ports[0]?.bodyWidth);
@@ -236,7 +242,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     format:"valdia-connection-editor-preview-v1",
     source:{libraryFormat:libraryJSON.format,libraryVersion:libraryJSON.version,mapFormat:mapJSON.format,mapVersion:mapJSON.version},
     geometry:{type:Base.GEOMETRY.type,layout:"odd-r",width:Base.GEOMETRY.width,height:Base.GEOMETRY.height},
-    placements,connections,unconnectedPorts,routes,meshes,
+    placements,connections,unconnectedPorts,routes,junctions,meshes,
     preservation:{sourceMutation:false,officialEditorWrite:false,masterLibraryWrite:false,mapWrite:false,indexedDBAccess:false}
   };
 }
