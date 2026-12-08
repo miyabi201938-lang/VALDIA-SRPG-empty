@@ -43,7 +43,20 @@ assert.equal(result.group.attrs["data-connected-routes"],"2");
 assert.equal(result.group.attrs["data-eligible-placements"],"4");
 assert.equal(result.group.children.length,4,"one continuous road ribbon plus three river bands must be rendered");
 assert.ok(result.group.children.every(x=>x.name==="polygon"));
+
 assert.equal(state.objects.length,4,"rendering must not mutate editor placements");
+const realLibrary=JSON.parse(read("maps/terrain/masters/library-index.json"));
+const realState={cols:5,rows:5,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:{},objects:[]};
+const realHost=element("real-master-host");
+const realResult=context.ValdiaHexConnectionRuntime.render(realHost,realState);
+assert.equal(realResult.ok,true,"the actual official master index must remain schema-valid");
+assert.equal(realResult.status,"awaiting-approved-assets","unverified candidates must not be treated as connected assets");
+assert.deepEqual(JSON.parse(JSON.stringify(realResult.counts)),{roadCandidates:1,riverCandidates:0,eligibleRoad:0,eligibleRiver:0});
+assert.equal(realResult.group.attrs["data-connection-status"],"awaiting-approved-assets");
+assert.equal(realResult.group.attrs["data-road-candidates"],"1");
+assert.equal(realResult.group.attrs["data-eligible-road"],"0");
+assert.equal(realHost.children.length,1,"the official editor still mounts the engine diagnostic layer");
+
 const editor=read("tools/hex-map-editor/index.html");
 const scripts=[
  "../../workbench/hex-engine/hex-terrain-connection-engine.js",
@@ -62,5 +75,5 @@ console.log([
  "PASS: renderer emits one road mesh and three independent river bands.",
  "PASS: connection layer is placed between middle decals and normal objects.",
  "PASS: runtime rendering does not mutate map placements.",
- "LIMIT: the official master library currently has no connection-eligible road/river asset; this test uses isolated metadata fixtures. Real-master activation awaits approved overlay assets."
+ "LIMIT: the actual master index contains one unverified road candidate and zero eligible road/river assets; the runtime reports awaiting-approved-assets. Isolated fixtures verify the active rendering path."
 ].join("\n"));

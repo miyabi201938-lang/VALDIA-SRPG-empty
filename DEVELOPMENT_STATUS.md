@@ -1,3 +1,10 @@
+## 2026-12-09 正式マスター未登録状態のランタイム診断
+- GitHub Actions #600（run ID `48095735687`、commit `92d6912119021d00e5ffc074ce0fccdc96d795e9`）はsuccess。ブラウザ統合、5×5 fixture、エンジン幾何、河川／道路の各種workbench QAが通過。GitHub Pages #1807もsuccess。
+- 実マスター監査の確定値：登録10件（地面1・デカール1・オブジェクト8）、道路／河川候補1件、接続metadata適格0件、未検証候補1件、不正metadata0件。候補は `decal-road-reference-440x560`。これは「道路参考（仮・調整前）」であり、接続可能な正式素材とは扱わない。
+- ブラウザruntimeに状態診断を追加：`active` / `awaiting-approved-assets` / `no-connection-assets` / `validation-error`。道路・河川候補数と適格配置数をSVG data属性・戻り値に公開。未検証候補を接続済みと誤認しない。
+- 統合テストを実マスターindexでも実行し、現在の1候補・0適格を確認する。fixtureによる経路描画成功と実マスター素材未準備を別々に判定。
+- 次の作業は道路参考画像から承認可能な直線／カーブoverlay素材を制作し、6方向ポート・中心線・幅・透明余白を検証してから登録すること。河川は水面／左右岸の実PNGが必要。素材なしのまま分岐／河口完成と宣言しない。
+
 ## 2026-12-09 接続エンジンの正式エディタ読み込み・描画ブリッジ
 - 公式エディタ `tools/hex-map-editor/index.html` から、幾何エンジン→read-only adapter→connection adapter→browser runtimeの順で外部スクリプトを読み込むよう接続。
 - read-only adapterとconnection adapterをUMD化し、Node.js CommonJSテストとの互換性を維持しながらブラウザglobalにも公開。
