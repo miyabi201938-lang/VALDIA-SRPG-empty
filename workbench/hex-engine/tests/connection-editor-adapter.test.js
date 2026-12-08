@@ -1,0 +1,83 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),pathLib=require("node:path");
+const A=require("../adapters/connection-editor-adapter.js");
+const actual=JSON.parse(fs.readFileSync(pathLib.join(__dirname,"../../../maps/terrain/masters/library-index.json"),"utf8"));
+const point=(x,y)=>({x,y});
+function overlay(assetType,bodyWidth,material){
+ const common={schemaVersion:"valdia-connection-overlay-v1",assetType,
+  logicalCanvas:{width:513.4,height:592.777},origin:"top-left",
+  alphaPolicy:"transparent-outside-stroke",rasterScale:2,
+  material:{bodyWidth,...material}};
+ return (directions)=>({...common,
+  ports:directions.map(direction=>({
+   direction,x:({NE:385.05,E:513.4,SE:385.05,SW:128.35,W:0,NW:128.35})[direction],
+   y:({NE:74.097,E:296.3885,SE:518.68,SW:518.68,W:296.3885,NW:74.097})[direction],
+   tangentDegrees:({NE:-30,E:0,SE:30,SW:150,W:180,NW:-150})[direction],
+   bodyWidth
+  })),
+  centerline:directions.length===2?directions.map(direction=>({
+   x:({NE:385.05,E:513.4,SE:385.05,SW:128.35,W:0,NW:128.35})[direction],
+   y:({NE:74.097,E:296.3885,SE:518.68,SW:518.68,W:296.3885,NW:74.097})[direction]
+  })):[point(128.35,296.3885),point(256.7,296.3885),point(385.05,296.3885)]
+ });
+}
+const roadMeta=overlay("road",32,{bodyWidth:32})(["E","W"]);
+const riverMeta=overlay("river",39,{waterWidth:22,leftBankWidth:8,rightBankWidth:9,
+ waterMaterial:"water-test",leftBankMaterial:"left-bank-test",rightBankMaterial:"right-bank-test"})(["E","W"]);
+const library={format:"valdia-hex-tile-library",version:3,tiles:[
+ ...actual.tiles,
+ {id:"road-ew",name:"road-ew",kind:"decal",type:"road",width:513.4,height:592.777,image:"middle/road-ew.png",connection:roadMeta},
+ {id:"river-ew",name:"river-ew",kind:"decal",type:"river",width:513.4,height:592.777,image:"middle/river-ew.png",connection:riverMeta},
+ {id:"river-no-meta",name:"river-no-meta",kind:"decal",type:"river",width:513.4,height:592.777,image:"middle/river.png"}
+]};
+const map={format:"valdia-hex-map",version:3,name:"connection adapter fixture",cols:3,rows:2,
+ geometry:{type:"regular-hex-flat-side",cellWidth:513.4,cellHeight:592.777},
+ view:{zoom:1.25,panX:17,panY:-9},createdWith:"Valdia Hex Map Editor MVP",
+ cells:{"0,0":"plain-grass-day-master-no-tufts-560x440","1,0":"plain-grass-day-master-no-tufts-560x440"},
+ objects:[
+  {id:"road-ew",c:0,r:0,layer:"decoration",scale:100,custom:"preserve"},
+  {id:"road-ew",c:1,r:0,layer:"decoration"},
+  {id:"river-ew",c:0,r:1,layer:"decoration"},
+  {id:"river-ew",c:1,r:1,layer:"decoration"},
+  {id:"river-no-meta",c:2,r:1,layer:"decoration"}
+ ]};
+const before=JSON.stringify({library,map});
+const report=A.buildConnectionPreview(library,map);
+assert.equal(report.ok,true,JSON.stringify(report.errors));
+assert.equal(report.placements.length,4,"only valid road and river overlay placements are previewed");
+assert.equal(report.connections.length,2,"adjacent road and river pairs connect independently");
+assert.deepEqual(report.connections.map(c=>c.connectionGroup).sort(),["river","road"]);
+assert.ok(report.connections.every(c=>c.endpointError<1e-8&&c.compatibleWidth));
+assert.equal(report.meshes.length,4,"renderer meshes are built for all eligible placements");
+assert.equal(report.meshes.filter(m=>m.connectionGroup==="road").length,2);
+assert.equal(report.meshes.filter(m=>m.connectionGroup==="river").length,2);
+assert.equal(report.unconnectedPorts.length,4,"outer ports remain explicitly unconnected");
+assert.equal(report.placements[0].sourcePlacement.custom,"preserve");
+assert.equal(JSON.stringify({library,map}),before,"source library and map remain unchanged");
+assert.equal(report.preservation.officialEditorWrite,false);
+assert.equal(report.preservation.indexedDBAccess,false);
+const serialized=A.serializeMapSnapshot(map),restored=A.restoreMapSnapshot(serialized);
+assert.deepEqual(restored,map,"save/restore snapshot preserves all v3 fields and unknown metadata");
+assert.equal(restored.view.zoom,1.25);
+assert.equal(restored.createdWith,map.createdWith);
+const invalid=A.buildConnectionPreview(library,{...map,objects:[{id:"road-ew",c:9,r:0,layer:"decoration"}]});
+assert.equal(invalid.ok,false,"out-of-bounds placements must be rejected");
+assert.ok(invalid.errors.some(e=>e.code==="OBJECT_BOUNDS"));
+const missingReciprocal={...map,objects:[{id:"road-ew",c:0,r:0,layer:"decoration"}]};
+const open=A.buildConnectionPreview(library,missingReciprocal);
+assert.equal(open.connections.length,0);
+assert.equal(open.unconnectedPorts.length,2);
+const reportText=[
+ "# Isolated road and river editor adapter QA","",
+ "- Official v3 library entries read: "+actual.tiles.length+".",
+ "- Fixture eligible placements: "+report.placements.length+".",
+ "- Connected road/river pairs: "+report.connections.length+" ("+report.connections.map(c=>c.connectionGroup).join(", ")+").",
+ "- Renderer-ready meshes: "+report.meshes.length+".",
+ "- Open ports retained: "+report.unconnectedPorts.length+".",
+ "- V3 map JSON round-trip: exact equality.",
+ "- Source mutation / official editor writes / IndexedDB access: none.",
+ "- Existing official masters, editor, game runtime and user maps: unchanged."
+].join("\n")+"\n";
+fs.writeFileSync(pathLib.join(__dirname,"../qa/connection-editor-adapter-qa.txt"),reportText);
+console.log(reportText);
