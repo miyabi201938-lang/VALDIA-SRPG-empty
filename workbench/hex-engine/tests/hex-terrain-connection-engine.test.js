@@ -814,6 +814,16 @@ for(let i=0;i<acuteMouth.shallowZones.length;i++){
 }
 
 
+// Boundary-union seam QA: two edge-sharing water polygons must become one
+// external outline with the shared internal edge removed.
+const touchingA=[{x:0,y:0},{x:4,y:0},{x:4,y:4},{x:0,y:4}];
+const touchingB=[{x:4,y:0},{x:8,y:0},{x:8,y:4},{x:4,y:4}];
+const touchingUnion=E.polygonUnionBoundary([touchingA,touchingB]);
+assert.equal(touchingUnion.length,1,"edge-sharing water polygons must union to one loop");
+assert.equal(touchingUnion[0].length,6,"shared internal seam must be removed from the outer boundary");
+assert.ok(!touchingUnion[0].some((p,j)=>p.x===4&&touchingUnion[0][(j+1)%touchingUnion[0].length].x===4&&p.y!==touchingUnion[0][(j+1)%touchingUnion[0].length].y),
+ "union boundary must not retain the shared vertical edge");
+
 // Regression coverage for separately shaped open-sea and enclosed-lake coasts (shoreline search and QA-report regression).
 // Distinct sea / lake shoreline profiles: both must receive a continuous
 // landward bridge whose full shoreline edge remains close to the curved coast.
