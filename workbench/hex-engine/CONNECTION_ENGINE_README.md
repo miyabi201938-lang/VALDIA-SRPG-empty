@@ -494,3 +494,8 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - read-only official editor data adapter、isolated connection editor adapter、5×5 fixture、別プロセスIndexedDB restart/restoreも成功。
 - artifact `hex-engine-route-continuity-previews` をActions #571から確認（約3.36 MB）。
 - 注意：曲線・junction・河口はプレビュー生成とfixture検証まで。正式ゲーム描画エンジンへの統合済みとは扱わない。道路幅80 logical pxは暫定、河川は仮テクスチャ。正式マスター／正式エディタ／ユーザーマップは未変更。
+
+## 2026-12-08 route profile / endpoint mismatch safeguards（Actions #574）
+- adapter unit testで、隣接portが合っていてもroad/river material profileが異なるrouteを連続meshへ統合しないことを検証。
+- centerline endpointが宣言portからずれた場合は警告を出して当該routeのみ統合を停止。別の正常routeは継続できることを検証。
+- Actions #574 success（60/60 steps、失敗0）。正式エディタ・正式マスター・ゲーム本体・ユーザーマップは未変更。
