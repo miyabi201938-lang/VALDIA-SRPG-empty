@@ -45,6 +45,7 @@ const payload={
  width:1800,height:1250,scale:.42,offset:{x:75,y:45},texture:roadTexture,
  hex:{vertices:geometry.vertices.map(v=>({x:v.x,y:v.y}))},
  cells:Array.from({length:25},(_,i)=>({col:i%5,row:Math.floor(i/5)})),
+ roadRepeatLength:result.routes.find(item=>item.connectionGroup==="road").material.textureRepeatLength,
  routes:result.routes.map(item=>({
   group:item.connectionGroup,placements:item.placements,
   road:item.mesh||null,
@@ -68,7 +69,7 @@ const html='<!doctype html><meta charset="utf-8"><title>CONNECTION_TEXTURE_QA_PE
 'for(let row=0;row<5;row++)for(let col=0;col<5;col++){const ox=col*513.4+(row%2?256.7:0),oy=row*444.583,pts=P.hex.vertices.map(v=>({x:v.x+ox,y:v.y+oy}));poly(pts,"#dce4d0");ctx.beginPath();pts.forEach((p,i)=>{const q=map(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.strokeStyle="#87937c";ctx.lineWidth=2;ctx.stroke()}'+
 'for(const item of P.routes){if(item.group==="road"){drawRoad(item.road)}else{poly(outline(item.river.leftBank),bankPattern);poly(outline(item.river.rightBank),bankPattern);poly(outline(item.river.water),waterPattern)}}'+
 'ctx.fillStyle="#29251f";ctx.font="bold 24px Arial";ctx.fillText("5×5 odd-r · Road: reference PNG texture · River: temporary water/bank texture",40,1180);'+
-'const qa={texture:[iw,ih],edgeRGBAError:edgeDiff,placements:P.routes.reduce((n,r)=>n+r.placements.length,0),routes:P.routes.length,road:P.routes.filter(m=>m.group==="road").length,river:P.routes.filter(m=>m.group==="river").length,render:"continuous Canvas2D triangle UV mapping for road routes; temporary patterns for river routes"};document.title="QA_RESULT:"+btoa(JSON.stringify(qa));document.body.dataset.qa="PASS";})().catch(e=>{document.title="QA_ERROR:"+btoa(String(e.stack||e));document.body.dataset.qa="FAIL"});</script>';
+'const qa={texture:[iw,ih],roadRepeatLength:P.roadRepeatLength,edgeRGBAError:edgeDiff,placements:P.routes.reduce((n,r)=>n+r.placements.length,0),routes:P.routes.length,road:P.routes.filter(m=>m.group==="road").length,river:P.routes.filter(m=>m.group==="river").length,render:"continuous Canvas2D triangle UV mapping for road routes; temporary patterns for river routes"};document.title="QA_RESULT:"+btoa(JSON.stringify(qa));document.body.dataset.qa="PASS";})().catch(e=>{document.title="QA_ERROR:"+btoa(String(e.stack||e));document.body.dataset.qa="FAIL"});</script>';
 const tmp=path.join(os.tmpdir(),"valdia-connection-textured-preview.html");
 const png=path.join(__dirname,"connection-editor-textured-5x5-preview.png");
 const report=path.join(__dirname,"connection-editor-textured-5x5-preview-qa.txt");
@@ -81,9 +82,9 @@ const dump=spawnSync(browser,["--headless","--no-sandbox","--disable-gpu","--all
 const match=dump.stdout.match(/QA_RESULT:([^<"]+)/);
 if(!match)throw new Error("Textured preview QA marker missing: "+dump.stdout.slice(-1500));
 const qa=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
-if(qa.edgeRGBAError!==0||qa.placements!==10||qa.routes!==2||qa.road!==1||qa.river!==1)throw new Error("Textured preview QA mismatch: "+JSON.stringify(qa));
+if(qa.texture[0]!==2072||qa.texture[1]!==314||Math.abs(qa.roadRepeatLength-1055.7961783439491)>0.001||qa.edgeRGBAError!==0||qa.placements!==10||qa.routes!==2||qa.road!==1||qa.river!==1)throw new Error("Textured preview QA mismatch: "+JSON.stringify(qa));
 const lines=["# Textured 5x5 road and river adapter preview QA","",
- "- Road image: long 2072×314 SVG atlas with five crossfaded reference-texture sections.",
+ "- Road image: long 2072×314 SVG atlas with five crossfaded reference-texture sections; UV repeat length "+qa.roadRepeatLength.toFixed(3)+" logical px.",
  "- Road rendering: Canvas2D triangle UV mapping through adapter-generated ribbon meshes.",
  "- River rendering: temporary procedural water and bank patterns over adapter-generated 3-band meshes.",
  "- Fixture placements: "+qa.placements+" across "+qa.routes+" continuous UV routes (road "+qa.road+", river "+qa.river+").",
