@@ -287,3 +287,12 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - Actions #443（ID 48001233242）success、46/46 steps。artifact ID 16141965264。
 - 実PNG・正式エディタ・ゲーム本体・マスター一覧・共通保管庫・ユーザーマップは未変更。実機表示も未検証。
 - 次：実PNGプレビューの境界拡大確認 → 異なる地面素材の混在fixture → 結果を踏まえて正式エディタ反映可否を判断。
+
+
+
+## 2026-12-08 地面素材混在QAの現状
+- ground master directoryを再確認した結果、実在する地面マスターPNGは草地1点のみ。砂地・土・乾燥草の実素材は未登録。
+- 5×5 odd-r盤面で、草地マスターを読み取り専用で反復し、診断用tintを隣接セルに適用したプレビューを追加。50%拡張clipとstrict clipを比較する。tintは本物の砂・土素材ではないため、実素材間の連続性を証明しない。
+- Actions #446（ID 48022699202）47/47 steps success、artifact ID 16151405214。Pages deploy #1549（ID 48022699010）7/7 steps success。
+- 正式エディタ・ゲーム本体・マスター素材は未変更。50%は暫定候補であり正式採用ではない。
+- 次：本物の砂地・土マスターが登録されたら混在fixtureに組み込み、同じ5×5・複数ズームQAを実施。素材が揃うまでは正式統合を保留する。
