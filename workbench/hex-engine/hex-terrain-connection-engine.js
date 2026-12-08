@@ -575,7 +575,8 @@
     // Left and right banks are distinct material strips separated by water;
     // each strip is already a closed boundary and must not be fused across the channel.
     const bankUnionLoops=bankPolygons.slice();
-    const riverBands=buildRiverBands(pts,profile).bands;
+    const bandProfile=profile.materials?profile:Object.assign({},profile,{materials:{leftBank:"left-bank",water:"water",rightBank:"right-bank"}});
+    const riverBands=buildRiverBands(pts,bandProfile).bands;
     const baseWater=riverBands.find(b=>b.kind==="water");
     const continuousWaterLoops=baseWater
       ? polygonUnionBoundary([baseWater.outline,...waterUnionLoops])
