@@ -24,7 +24,7 @@ const scenarios=[
 const scale=.58,width=2000,height=850,panels=[];
 scenarios.forEach((scenario,index)=>{
  const route=E.buildRouteCenterline(geometry,scenario.cells,{samples:72,controlPull:.52});
- const mesh=E.buildTexturedRibbonMesh(route,80,{textureWidthPx:440,textureHeightPx:314,miterLimit:2,fadeLength:90});
+ const mesh=E.buildTexturedRibbonMesh(route,80,{textureWidthPx:440,textureHeightPx:314,miterLimit:2,fadeLength:180});
  panels.push({name:scenario.name,origin:{x:index===0?60:1050,y:150},scale,route,mesh,cells:scenario.cells});
 });
 const payload={width,height,scale,texture:dataUrl,panels,hex:{vertices:geometry.vertices}};
@@ -55,7 +55,7 @@ if(!match){const err=dump.stdout.match(/QA_ERROR:([^<"]+)/);throw new Error("Chr
 const report=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
 const out=["# Road texture mesh Chromium preview QA","","- Renderer: "+report.renderer,"- Derived texture: "+report.texture.join(" × ")+" RGBA","- Horizontal repeat seam: max left/right edge RGBA error "+report.maxLeftRightEdgeRGBAError+" across "+report.edgeSamples+" channel samples.","- Tileable edge blend width: "+report.tileableBlendWidth+" px.","- "+report.panels.map(p=>p.name+": "+p.centerlineSamples+" cross-sections, "+p.triangles+" triangles, path "+p.totalLength.toFixed(2)+" logical px, max miter "+p.maxMiterOffset.toFixed(2)+" logical px.").join("\n- "),
 "- Preview: workbench/hex-engine/qa/road-texture-mesh-preview.png",
-"- Width 80 logical px and endpoint fade 90 logical px are diagnostic values only; not final road specifications.",
+"- Width 80 logical px and endpoint fade 180 logical px are diagnostic values only; not final road specifications.",
 "- Original reference JSON and extracted texture source remain unchanged.",
 "- Limitation: Canvas2D isolated QA only; not integrated into the official editor or mobile runtime.",""].join("\n");
 fs.writeFileSync(path.join(__dirname,"road-texture-mesh-preview-qa.txt"),out);
