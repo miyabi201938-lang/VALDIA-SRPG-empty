@@ -444,3 +444,10 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - 実マスターlibrary-index.jsonは現状9件で、道路／河川の接続メタデータを持つ正式登録は0件。今回の接続試験はworkbench内の仮fixtureを使用。正式マスター、正式エディタ、IndexedDB、ゲーム本体、ユーザーマップへの書込みはしていない。
 - 保存復元は現時点でJSONスナップショットの完全往復試験のみ。ブラウザIndexedDB保存・再起動復元ではない。
 - 次工程：このadapterを呼ぶ隔離ブラウザpreview harnessを追加し、仮fixtureで5×5盤面・複数ルートの描画とレイヤー重なりを確認する。その後、道路実PNGの利用経路をfixtureに接続し、河川は実素材制作前に仮テクスチャで描画QAする。
+
+## 2026-12-08 隔離adapterの5×5描画プレビュー（Actions #543）
+- `qa/generate-connection-editor-preview.js` を追加し、正式v3ライブラリをread-onlyで読み込んだ上で、fixture道路5セル＋fixture河川5セルを5×5 odd-r盤面へ配置。
+- adapter経由で道路4接続・河川4接続の計8辺、renderer-ready mesh 10個、開放端4個を生成。接続ポートの最大座標誤差は0.000論理px。
+- ChromiumでSVGをPNG化し、5×5の道路・河川レイヤー配置を描画確認。色は診断用の仮色で、実道路PNG／河川実素材のテクスチャブレンドではない。
+- Actions #543（ID 48061530110）：success、55/55 steps。公式マスター9件は保持し、adapterは元JSONを変更しない。
+- 次工程：正式エディタへはまだ接続せず、workbench内でブラウザIndexedDBへの仮マップ保存→ブラウザプロセス終了→再起動→再読込の永続化試験を追加する。その後、実道路PNGのUV貼付と河川仮テクスチャ描画を5×5へ重ねる。
