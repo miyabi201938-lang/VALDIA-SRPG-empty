@@ -436,3 +436,11 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - `buildRiverMouthTextureAdapter` を追加。既存のsea/lake mouth transitionを、河川本流UVメッシュ、水面bridge、水域clip fragment、左右岸の独立polygon、浅瀬、material別draw orderとしてrenderer向けに整理する。
 - sea／lake両方で岸線到達、bridge保持、水域clip fragment、左右岸connected、水面connected、river material groupを検査。Actions #536（ID 48053238456）はsuccess、54/54 steps。
 - これはrenderer-facing composition adapter。河口ポリゴンへのUV画像貼付、河口・湖岸の実素材、海／湖との見た目の最終調整、正式エディタ統合は未完了。
+
+## 2026-12-08 道路・河川の隔離エディタadapter（Actions #540）
+- `adapters/connection-editor-adapter.js` を追加。正式エディタのv3マスターJSON／マップJSONをread-onlyで受け取り、接続メタデータを持つmiddle/decal配置だけを抽出。odd-r隣接セルの反対ポート、座標許容誤差、素材グループ、幅を照合し、接続一覧・未接続ポート・道路リボン／河川3帯メッシュを生成する。
+- `tests/connection-editor-adapter.test.js` で道路2セル・河川2セルのfixture接続、別グループの分離、端点一致、メッシュ生成、未接続ポート保持、範囲外配置拒否、v3 JSONの完全なserialize/restore一致を確認。
+- Actions #540（ID 48060720483）：success、55/55 steps。read-only adapter testと新adapter testはいずれもsuccess。
+- 実マスターlibrary-index.jsonは現状9件で、道路／河川の接続メタデータを持つ正式登録は0件。今回の接続試験はworkbench内の仮fixtureを使用。正式マスター、正式エディタ、IndexedDB、ゲーム本体、ユーザーマップへの書込みはしていない。
+- 保存復元は現時点でJSONスナップショットの完全往復試験のみ。ブラウザIndexedDB保存・再起動復元ではない。
+- 次工程：このadapterを呼ぶ隔離ブラウザpreview harnessを追加し、仮fixtureで5×5盤面・複数ルートの描画とレイヤー重なりを確認する。その後、道路実PNGの利用経路をfixtureに接続し、河川は実素材制作前に仮テクスチャで描画QAする。
