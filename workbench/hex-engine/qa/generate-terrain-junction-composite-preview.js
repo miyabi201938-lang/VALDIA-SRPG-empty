@@ -41,7 +41,7 @@ specs.forEach((spec,index)=>{
   result.bankLoops.forEach(loop=>parts.push('<polygon class="bank" points="'+poly(loop)+'"/>'));
   result.waterLoops.forEach(loop=>parts.push('<polygon class="water" points="'+poly(loop)+'"/>'));
   loopCount=result.bankLoops.length+"/"+result.waterLoops.length;
-  nodeDiameter=result.junction?.nodeDiameter||0;
+  nodeDiameter=result.network.junction.nodeDiameter;
   joinErrors=[];
  }
  spec.dirs.forEach(d=>{const q=map(g.port(2,2,d));parts.push('<circle class="port" cx="'+q.x+'" cy="'+q.y+'" r="4"/>');});
