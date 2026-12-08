@@ -206,3 +206,9 @@
 - W↔E直線、中心線64サンプル、本体幅80 logical px（暫定）の接続metadataを持つcandidate transfer JSONを生成。2セル接続fixtureで1接続・外側port2本・mesh2個を確認。
 - Actions #568 success。候補JSONとQAはworkbench artifact内。正式マスターには未登録で、幅・cropは視覚確認待ち。
 - 河川は仮の水面／岸パターンのみ。実素材がないため正式候補化しない。
+
+## 2026-12-08 道路・河川の複合プレビューQA（Actions #570・#571）
+- Actions #570 success、#571 success（60/60 steps）。5×5道路河川テクスチャ、連続ルート、カーブ、junction、河川profile、岸線、河口、入り江、海岸線、地面4方向clip等の隔離previewを生成・検証。
+- QA artifact：`hex-engine-route-continuity-previews`（約3.36 MB、#571）。
+- 道路候補は参考PNG由来のtexture stripとW↔E接続metadataを準備済みだが、本体幅80 logical px・cropは暫定で目視確認待ち。河川は仮の水面／岸テクスチャであり実素材未作成。
+- これらはpreview/fixtureの検証結果であり、正式エディタ・ゲーム本体・マスターライブラリへの統合完了を意味しない。正式マスターは変更しない。
