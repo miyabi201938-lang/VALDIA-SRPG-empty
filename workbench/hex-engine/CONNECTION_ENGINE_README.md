@@ -479,3 +479,11 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - 仮fixtureの道路5セル・河川5セルをそれぞれ1本の連続ルートへ統合。道路参考PNG 440×314をCanvas2D三角形UVで貼付し、河川は仮の水面・岸パターンで描画。道路画像の64px端ブレンド後RGBA差0。
 - Actions #565（ID 48064578001）：success、60/60 steps。adapter unit test、5×5 preview、artifact検証、IndexedDB再起動復元を含む。
 - 正式マスター9件、正式エディタ、ゲーム本体、ユーザーマップは未変更。河川は仮テクスチャ。現段階の連続UVプレビューは直線ルートで、曲線・junction・河口の一体描画は次工程。
+
+## 2026-12-08 直線道路マスター候補の隔離作成（Actions #568）
+- 参考PNG（440×560）の透明画素を保ったままalpha boundsで440×314のtexture stripを抽出。元画像のRGBA画素一致を確認。
+- 直線W↔E接続、中心線64サンプル、仮の本体幅80 logical pxを持つ道路候補transfer JSONを生成。read-only adapterで候補適格、2セルfixtureの接続1本・外側port2本・描画mesh2個を検証。
+- 候補画像とmetadataはworkbench artifactに出力しただけ。正式master libraryには登録していない。幅80とcropは視覚確認前の暫定値。
+- IndexedDB隔離再起動試験はActions #568で再度success。Chromiumの実験的remote-debugging flagはタイムアウト原因になったため撤回し、#565/#568で成功したprofile起動条件を採用。
+- Actions #568（ID 48065104716）：success。artifact `hex-engine-route-continuity-previews` に道路候補transferとQAレポートを含む。
+- 次工程：道路候補の見た目・接続端・幅をプレビューで確認し、問題があれば候補だけ修正。河川は実画像がまだないため、仮パターンのまま正式登録しない。河川素材の候補作成を別工程として進める。
