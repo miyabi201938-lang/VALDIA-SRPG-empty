@@ -13,11 +13,12 @@
 - 道路候補は依然「仮・調整前」。接続の実画面確認・曲線素材・河川実素材・分岐・実機QAは未完了。
 
 ## 2026-12-09 現行実装の最新状態（この節が過去記録に優先）
-- `maps/terrain/masters/library-index.json` は10件：地面1、通常オブジェクト8、道路デカール候補1。道路候補IDは `decal-road-reference-440x560`、表示名「道路参考（仮・調整前）」。
-- 候補PNGは `maps/terrain/masters/decoration/road-reference-440x560.png`。元の転送JSONは `workbench/hex-engine/reference-assets/road/valdia-road-rotated-90-hex-440x560.json` に残し、PNGコピーもworkbench reference-assets内へ保存した。
-- 候補は正式エディタ中間パレットで読み込めるが、品質承認済み道路マスターではない。正式採用前に単独・隣接2セル・5×5、60度回転・左右反転の視覚確認を行う。
-- `tools/hex-map-editor/index.html` は道路画像の縦横比を保持し、道路配置ごとに正六角形のクリップを親グループへ固定。回転・反転は画像本体にのみ適用する。これにより画像の歪みと隣接セルへのはみ出しを抑える。
-- GitHub Actionsで構文検査・Pages公開はこれから確認する。実機目視QAは未完了。
+- 共通master indexは11件：地面1、通常オブジェクト8、道路デカール候補2。候補は `decal-road-reference-440x560`（W↔E直線）と `decal-road-curve-w-se-provisional`（W→SEカーブ）。どちらも「仮・調整前」で、正式承認済み素材ではない。
+- 既存参考PNG（440×560 RGBA）を原本のままtexture sourceとして利用。道路texture cropはalpha bounds＋上下16px余白の440×314（source y=116）。道路本体幅80 logical pxは診断値。
+- connection adapterは配置の60度回転・左右／上下反転を中心線とポート双方へ適用。browser runtimeはUV三角形のSVG affine描画で土・草の質感を連続centerlineへ貼り、接続metadata付き道路のセル単位PNG二重描画を停止する。
+- 6方向回転、左右反転カーブ、カーブ＋60度回転直線2枚の3ヘックスrouteを自動テスト。5×5カーブfixtureは `workbench/hex-engine/qa/road-curve-5x5-editor-fixture.json`。Actions #613と#615のHex Engine Workbench Testはsuccess。
+- 未完了：公式エディタの実ブラウザ・iPhone／PC視覚QA、幅／cropの承認、PNG出力と正式エディタ保存復元QA。河川実素材、分岐・合流・河口は未完成。
+- 現行基準は正六角形 pointy-top odd-r、論理枠513.4×592.777。旧560×440 flat-topの記述・寸法は過去仕様として歴史記録に限定し、新規制作には適用しない。
 
 ## 2026-12-09 現物棚卸し・エディタ適用仕様（この節を優先）
 - `main` のGit treeと `maps/terrain/masters/library-index.json` を照合した結果、共通マスターindexは9件（地面1・オブジェクト8）で、道路PNGは登録されていない。Git tree内の `maps/terrain/masters/` にも道路PNGは存在しない。
