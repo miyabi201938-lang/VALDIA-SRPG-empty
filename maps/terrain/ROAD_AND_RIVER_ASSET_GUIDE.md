@@ -249,7 +249,7 @@
 - 次工程：修正後のActionsを完了確認し、実際の左右カーブを直線と隣接配置したPNGプレビューで共有辺の幅・接線・草縁を検証する。幅の確定はその後。
 
 
-## 2026-12-08 直線道路から左右カーブへの実テクスチャ接続QA（Actions #? / run 48079922679）
+## 2026-12-08 直線道路から左右カーブへの実テクスチャ接続QA（GitHub Actions run 48079922679）
 - 実道路参考PNG由来の440×314 RGBA texture stripをChromium Canvas2DでUV貼付し、同一の隣接2ヘックス上で「直線W↔E → 左辺から右下へ曲がるカーブ」と「直線W↔E → 左辺から左下へ曲がるターン」を描画。
 - 両パターンとも共有辺で1本のcenterline/meshへ統合。共有辺の接線角度差が1度以下であることを実行時assertで検査し、合格。各ルート145 cross-sections、288 triangles。
 - テクスチャ左右端を64pxブレンドし、RGBA差0（1256 channel samples）。診断幅80 logical px、端点fade 180 logical px。いずれも正式仕様ではない。
