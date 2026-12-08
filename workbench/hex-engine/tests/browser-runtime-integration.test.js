@@ -45,6 +45,7 @@ const result=context.ValdiaHexConnectionRuntime.render(host,state);
 assert.equal(result.ok,true,JSON.stringify(result.report.errors));
 assert.equal(result.report.connections.length,2);
 assert.equal(result.report.routes.length,2);
+assert.ok(Math.abs(result.report.routes[0].mesh.repeatLength-(2*32*440/314))<1e-9,"mirrored road texture must double its physical repeat length");
 assert.equal(result.report.meshes.length,4);
 assert.equal(host.children.length,1);
 assert.equal(result.group.attrs["data-connected-routes"],"2");
