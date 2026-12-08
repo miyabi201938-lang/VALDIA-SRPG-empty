@@ -1,0 +1,137 @@
+{
+  "format": "valdia-hex-map",
+  "version": 3,
+  "name": "河口・海／湖接続5×5 QA（試作）",
+  "view": {
+    "night": false
+  },
+  "geometry": {
+    "type": "regular-hex-flat-side",
+    "cellWidth": 513.4,
+    "cellHeight": 592.777,
+    "horizontalPitch": 513.4,
+    "verticalPitch": 444.583,
+    "oddRowOffsetX": 256.7,
+    "vertices": [
+      [
+        256.7,
+        0
+      ],
+      [
+        513.4,
+        148.194
+      ],
+      [
+        513.4,
+        444.583
+      ],
+      [
+        256.7,
+        592.777
+      ],
+      [
+        0,
+        444.583
+      ],
+      [
+        0,
+        148.194
+      ]
+    ]
+  },
+  "cols": 5,
+  "rows": 5,
+  "cells": {},
+  "objects": [
+    {
+      "id": "decal-river-straight-composite",
+      "c": 0,
+      "r": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-straight-composite",
+      "c": 1,
+      "r": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-mouth-sea",
+      "c": 2,
+      "r": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-straight-composite",
+      "c": 0,
+      "r": 3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-straight-composite",
+      "c": 1,
+      "r": 3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-mouth-lake",
+      "c": 2,
+      "r": 3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    }
+  ],
+  "createdWith": "Valdia Hex Map Editor MVP",
+  "fixture": {
+    "purpose": "Verify two connected river mouths, one opening into sea and one into lake",
+    "status": "draft_not_gameplay_data",
+    "checks": [
+      "river-to-sea port connection",
+      "river-to-lake port connection",
+      "continuous water union",
+      "continuous left and right bank unions",
+      "shallow transition zones"
+    ],
+    "notIncluded": [
+      "full sea/lake body tile maps",
+      "river delta distributaries",
+      "final visual approval",
+      "iPhone and PC QA"
+    ]
+  }
+}
