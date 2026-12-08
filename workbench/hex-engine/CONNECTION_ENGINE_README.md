@@ -370,3 +370,12 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - artifactのmaster auditはPASSだが、正式library-indexは9件（ground 1、decal 0、object 8）、connection candidate 0、eligible 0。現時点で正式な道路・河川overlay素材は登録されていない。
 - したがって共通接続エンジンの幾何／メタデータ契約はQA済みだが、実素材と正式エディタへの接続は未完了。正式エディタ、game runtime、master PNG、library-index、ユーザーマップは変更していない。
 - 次工程：道路の承認済み原本PNG（端末側保管）を入手できる経路を確定し、現行pointy-top 513.4×592.777の論理座標へ等方的に対応させる新規透過overlay素材の寸法・実幅を決定。河川も独立した水面／左右岸素材基準を作る。その後、隔離エディタで読込・隣接自動接続・保存復元を検証する。
+
+## 2026-12-08 Actions #497 schema contract completion and source-asset audit
+- Actions #497（run ID 48042753986）：**success、50/50 steps、失敗0**。道路左右対称カーブ、河川QA、Chromium synthetic coverage、overlay asset contract、拡張schema validator、artifact uploadを確認。
+- 拡張した道路schema fixtureは `editorLayer=middle`、`connectionGroup=road`、論理寸法513.4×592.777、2× raster 1027×1186、6方向のopposite mapping、centerline endpoint port、bodyWidthを含む。schema QAは失敗0。
+- 透過overlay asset contractでは road 2×／river 3×を受け入れ、誤group・誤layer・誤port・重複port・誤raster寸法・alpha policy欠落を拒否。odd-r偶奇行の隣接portは12/12 PASS。
+- Libraryを検索して道路候補を調べたが、見つかった代表候補（1199×1312、1111×1415）はRGBでalpha channelがなく、checkerboard背景が画像に焼き込まれている。承認済み直線道路PNGと同一とは確認できず、正式overlay素材として使用しない。
+- リポジトリの正式master indexは9件（ground 1、decal 0、object 8）、road／river connection candidate 0、eligible 0。現時点で実道路・河川overlay素材の正式登録なし。Library検索でも河川用の実素材は確認できず。
+- したがって次工程は、承認済み直線道路原本（透明alpha付き）の特定・取得。原本が取得できるまでは道路カーブ生成・素材幅確定・正式登録を保留。河川は水面・左右岸の素材原本を別途用意する前提で、幾何エンジンと画像レイヤーの契約を分離して進める。
+- 正式エディタ、game runtime、master PNG、library-index、ユーザーマップは未変更。workbench・QA fixture・文書のみ更新。
