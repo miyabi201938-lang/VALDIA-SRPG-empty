@@ -1,0 +1,138 @@
+{
+  "format": "valdia-hex-map",
+  "version": 3,
+  "name": "道路・河川5×5統合QA（試作）",
+  "view": {
+    "night": false
+  },
+  "geometry": {
+    "type": "regular-hex-flat-side",
+    "cellWidth": 513.4,
+    "cellHeight": 592.777,
+    "horizontalPitch": 513.4,
+    "verticalPitch": 444.583,
+    "oddRowOffsetX": 256.7,
+    "vertices": [
+      [
+        256.7,
+        0
+      ],
+      [
+        513.4,
+        148.194
+      ],
+      [
+        513.4,
+        444.583
+      ],
+      [
+        256.7,
+        592.777
+      ],
+      [
+        0,
+        444.583
+      ],
+      [
+        0,
+        148.194
+      ]
+    ]
+  },
+  "cols": 5,
+  "rows": 5,
+  "cells": {},
+  "objects": [
+    {
+      "id": "decal-road-curve-w-se-provisional",
+      "c": 1,
+      "r": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-road-reference-440x560",
+      "c": 2,
+      "r": 2,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 60,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-road-reference-440x560",
+      "c": 2,
+      "r": 3,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 60,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-straight-composite",
+      "c": 0,
+      "r": 4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-straight-composite",
+      "c": 1,
+      "r": 4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    },
+    {
+      "id": "decal-river-straight-composite",
+      "c": 2,
+      "r": 4,
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 100,
+      "rotation": 0,
+      "flipX": false,
+      "flipY": false,
+      "layer": "decoration"
+    }
+  ],
+  "createdWith": "Valdia Hex Map Editor MVP",
+  "fixture": {
+    "purpose": "Combined 5x5 QA of a curved road route and a textured straight river route",
+    "status": "draft_not_gameplay_data",
+    "checks": [
+      "road curve to rotated straights",
+      "river texture bands",
+      "river adjacent connections",
+      "mixed road and river rendering",
+      "JSON load/save roundtrip"
+    ],
+    "notIncluded": [
+      "road junctions",
+      "river junctions",
+      "shallow/deep transition",
+      "sea/lake mouth",
+      "final visual approval"
+    ]
+  }
+}
