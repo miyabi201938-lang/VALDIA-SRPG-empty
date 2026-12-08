@@ -102,7 +102,9 @@ const badCenterlineLibrary={...library,tiles:library.tiles.map(tile=>tile.id==="
 const badCenterline=A.buildConnectionPreview(badCenterlineLibrary,map);
 assert.ok(badCenterline.warnings.some(w=>w.code==="CENTERLINE_PORT_MISMATCH"),
  "port-to-centerline mismatch must be reported instead of silently merging");
-assert.equal(badCenterline.routes.length,0,"invalid centerline endpoints must not produce a merged route");
+assert.equal(badCenterline.routes.length,1,"the unaffected river route must remain available");
+assert.deepEqual(badCenterline.routes.map(route=>route.connectionGroup),["river"],
+ "the road route with invalid centerline endpoints must not be merged");
 const reportText=[
  "# Isolated road and river editor adapter QA","",
  "- Official v3 library entries read: "+actual.tiles.length+".",
