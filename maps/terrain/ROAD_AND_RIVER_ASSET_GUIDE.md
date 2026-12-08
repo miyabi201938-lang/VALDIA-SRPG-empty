@@ -1,3 +1,8 @@
+## 2026-12-09 河口・浅瀬接続仕様
+- 海河口: `decal-river-mouth-sea` / `decoration/river-mouth-sea-preview.svg`。水域ポリゴンは右側の海面。河川Wポートから入り、浅瀬を経て海へ接続。
+- 湖河口: `decal-river-mouth-lake` / `decoration/river-mouth-lake-preview.svg`。楕円形の湖水域へ接続。海・湖ともriverMouth=true、1ポート、河川プロファイルは水面48／左右岸18・24。
+- adapterはEngine.buildRiverMouthTransitionで水域ポリゴンへクリップし、水面・左右岸の連続unionと浅瀬ゾーンを生成する。湖水域は中心線端点と重なるように配置し、水面unionが1つになることを確認。
+- 5×5 QA fixture: `workbench/hex-engine/qa/river-mouth-sea-lake-5x5-editor-fixture.json`。実エディタでの視覚承認は未完了。
 ## 2026-12-09 分岐ネットワーク生成の更新
 - junction placementの接続方向から各枝の隣接セル列を復元し、道路はbuildJunctionNetwork、河川はbuildRiverJunctionTexturedMeshesで枝形状を生成する。
 - 道路union、河川水面・左右岸それぞれのunionが1つにつながることを5×5 fixtureで確認。
