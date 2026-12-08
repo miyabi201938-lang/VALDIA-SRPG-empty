@@ -1001,3 +1001,5 @@
 - GitHub Actions run #462（ID 48026755724）success、49/49 steps。正六角形幾何テスト・手順書整合テスト・地面v2隔離fixture 5×5テストを含む全QA成功。artifact ID 16152715840。
 - 重要な範囲：これはエディタ／workbench接続エンジンの正六角形基準確認。ゲーム本体の戦闘盤面は旧odd-qのままで、全面移行は未実施。正式エディタ、ゲーム本体、マスターPNG、library-index、ユーザーマップは今回未変更。
 - 次工程：2×／3×ラスターの実素材比較は本物の高解像度地面素材が未登録のため未着手。まず隔離fixtureの登録・保存・再読込・JSON往復・旧素材読み込み互換を自動検証し、2×／3×双方の保存仕様を比較する。正式倍率選定・本番統合は実素材／PC・iPhone実機QA後。
+
+- 最終回帰確認：GitHub Actions run #464（ID 48027163933）success、49/49 steps。正六角形幾何・手順書整合・地面境界QAを含む全検査成功。artifact ID 16153165330。GitHub Pages deploy #1583（ID 48027163689）もsuccess、7/7 steps。
