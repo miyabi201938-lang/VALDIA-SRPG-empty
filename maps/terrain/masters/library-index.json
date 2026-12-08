@@ -128,6 +128,19 @@
       "glowColor": "#ff9a3c",
       "glowRadius": 1.35,
       "glowIntensity": 0.72
+    },
+    {
+      "id": "decal-road-reference-440x560",
+      "name": "道路参考（仮・調整前）",
+      "type": "road",
+      "size": "medium",
+      "kind": "decal",
+      "width": 440,
+      "height": 560,
+      "sourceName": "road-reference-440x560.png",
+      "addedAt": "2026-12-09T00:00:00Z",
+      "color": "#8b7656",
+      "image": "decoration/road-reference-440x560.png"
     }
   ]
 }
