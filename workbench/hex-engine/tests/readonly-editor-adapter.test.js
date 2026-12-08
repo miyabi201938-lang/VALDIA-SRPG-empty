@@ -8,7 +8,9 @@ const library={format:"valdia-hex-tile-library",version:3,tiles:[
 {id:"tent",kind:"object",type:"structure",width:100,height:100,image:"objects/tent.png"}
 ]};
 const map={format:"valdia-hex-map",version:3,name:"adapter fixture",cols:3,rows:2,
+view:{zoom:1,panX:12,panY:-8},
 geometry:{type:"regular-hex-flat-side",cellWidth:513.4,cellHeight:592.777},
+createdWith:"Valdia Hex Map Editor MVP",
 cells:{"0,0":"grass","1,0":"grass","2,1":"grass"},
 objects:[
 {id:"road-main",c:0,r:0,layer:"decoration",scale:100,flipX:false,customFlag:"keep"},
@@ -41,6 +43,10 @@ const bad=A.inspectMap({...map,objects:[{id:"x",c:9,r:0}]},lr);
 assert.equal(bad.ok,false);
 assert.ok(bad.errors.some(e=>e.code==="OBJECT_BOUNDS"));
 assert.equal(A.roundTripSnapshot(map),JSON.stringify(map),"snapshot must preserve map JSON exactly");
-const report={status:"PASS",libraryTiles:lr.tiles.length,mapCells:mr.cells.length,mapObjects:mr.objects.length,connectionCandidates:mr.connectionCandidates.length,errorsOnInvalidFixture:bad.errors.map(e=>e.code),sourceMutation:false};
+const restored=JSON.parse(A.roundTripSnapshot(map));
+assert.deepEqual(restored.view,map.view,"view state must survive a read-only adapter snapshot");
+assert.equal(restored.createdWith,map.createdWith,"editor provenance must survive a read-only adapter snapshot");
+assert.deepEqual(restored.geometry,map.geometry,"geometry metadata must survive a read-only adapter snapshot");
+const report={status:"PASS",libraryTiles:lr.tiles.length,mapCells:mr.cells.length,mapObjects:mr.objects.length,connectionCandidates:mr.connectionCandidates.length,roundTripFields:["view","geometry","createdWith"],errorsOnInvalidFixture:bad.errors.map(e=>e.code),sourceMutation:false};
 require("node:fs").writeFileSync(require("node:path").join(__dirname,"../qa/readonly-editor-adapter-qa.txt"),JSON.stringify({...report,actualLibraryTiles:actualLibraryReport.tiles.length,actualLibraryFormat:actualLibrary.format},null,2)+"\n");
 console.log(JSON.stringify(report,null,2));
