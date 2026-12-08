@@ -70,21 +70,24 @@ function runBrowser(browser,args){
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  const port=server.address().port,base="http://127.0.0.1:"+port;
  const common=["--headless","--no-sandbox","--disable-gpu","--disable-dev-shm-usage",
+  "--disable-crash-reporter","--disable-breakpad","--disable-background-mode",
   "--no-first-run","--no-default-browser-check","--disable-background-networking",
-  "--profile-directory=Default","--user-data-dir="+profile,"--dump-dom","--virtual-time-budget=7000"];
+  "--user-data-dir="+profile,"--profile-directory=Default","--remote-debugging-port=0",
+  "--dump-dom","--virtual-time-budget=7000"];
  try{
   const write=await runBrowser(browser,[...common,base+"/write"]);
   if(!write.includes("PASS:WRITE:"))throw new Error("IndexedDB write did not complete: "+write.slice(-1200));
   await new Promise(resolve=>setTimeout(resolve,500));
   const idbDir=path.join(profile,"Default","IndexedDB");
   const idbFiles=fs.existsSync(idbDir)?fs.readdirSync(idbDir):[];
-  if(!idbFiles.length)throw new Error("Chromium profile has no IndexedDB backing directory after write: "+profile);
+  const profileFiles=fs.existsSync(profile)?fs.readdirSync(profile):[];
+  if(!idbFiles.length)throw new Error("Chromium profile has no IndexedDB backing directory after write: "+profile+"; top-level="+profileFiles.join(","));
   let restore=await runBrowser(browser,[...common,base+"/read"]);
   if(!restore.includes("PASS:RESTORE:")){
    await new Promise(resolve=>setTimeout(resolve,500));
    restore=await runBrowser(browser,[...common,base+"/read"]);
   }
-  if(!restore.includes("PASS:RESTORE:"))throw new Error("IndexedDB restore after browser restart failed after one retry; profile files="+idbFiles.join(",")+"; "+restore.slice(-1200));
+  if(!restore.includes("PASS:RESTORE:"))throw new Error("IndexedDB restore after browser restart failed after one retry; profile top-level="+profileFiles.join(",")+"; IndexedDB files="+idbFiles.join(",")+"; "+restore.slice(-1200));
   const report=[
    "# Browser IndexedDB save and restart-restore QA","",
    "- Browser: Chromium headless, two separate browser processes.",
