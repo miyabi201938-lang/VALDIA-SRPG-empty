@@ -37,7 +37,7 @@ scenarios.forEach((scenario,index)=>{
  const route=E.buildRouteCenterline(geometry,scenario.cells,{samples:72,controlPull:.52});
  const mesh=E.buildTexturedRibbonMesh(route,80,{textureWidthPx:440,textureHeightPx:314,miterLimit:2,fadeLength:180});
  const origin=index===0?{x:60,y:150}:index===1?{x:1050,y:150}:{x:700,y:1000};
- const scale=index===2?.22:.58;
+ const scale=index===2 ? 0.22 : 0.58;
  panels.push({name:scenario.name,origin,scale,route,mesh,cells:scenario.cells,gridCells:scenario.gridCells});
 });
 const payload={width,height,scale,texture:dataUrl,panels,hex:{vertices:geometry.vertices}};
