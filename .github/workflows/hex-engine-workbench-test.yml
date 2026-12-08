@@ -31,7 +31,9 @@ jobs:
         run: node workbench/hex-engine/tests/regular-hex-geometry.test.js
       - name: Test read-only official editor data adapter
         run: node workbench/hex-engine/tests/readonly-editor-adapter.test.js
-      - name: Audit actual master connection eligibility\n        run: node workbench/hex-engine/qa/audit-master-connections.js\n      - name: Generate all edge-pair preview
+      - name: Audit actual master connection eligibility
+        run: node workbench/hex-engine/qa/audit-master-connections.js
+      - name: Generate all edge-pair preview
         run: node workbench/hex-engine/qa/generate-connection-matrix.js
       - name: Generate multi-route continuity preview
         run: node workbench/hex-engine/qa/generate-multi-route-preview.js
@@ -67,9 +69,11 @@ jobs:
           : > "$report"
           for tool in rsvg-convert convert magick inkscape chromium chromium-browser google-chrome; do
             if command -v "$tool" >/dev/null 2>&1; then
-              printf '%s: %s\n' "$tool" "$(command -v "$tool")" >> "$report"
+              printf '%s: %s
+' "$tool" "$(command -v "$tool")" >> "$report"
             else
-              printf '%s: unavailable\n' "$tool" >> "$report"
+              printf '%s: unavailable
+' "$tool" >> "$report"
             fi
           done
           node - <<'NODE' >> "$report"
@@ -144,4 +148,5 @@ jobs:
             workbench/hex-engine/qa/chromium-pixel-qa.txt
             workbench/hex-engine/qa/ground-master-png-inspection.txt
             workbench/hex-engine/qa/ground-six-directions-vertex-qa.txt
-            workbench/hex-engine/qa/readonly-editor-adapter-qa.txt\n            workbench/hex-engine/qa/master-connection-audit-qa.json
+            workbench/hex-engine/qa/readonly-editor-adapter-qa.txt
+            workbench/hex-engine/qa/master-connection-audit-qa.json
