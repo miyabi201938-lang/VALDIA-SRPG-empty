@@ -182,7 +182,7 @@ const combinedReport=context.ValdiaConnectionEditorAdapter.buildConnectionPrevie
 assert.equal(combinedReport.ok,true,JSON.stringify(combinedReport.errors));
 assert.equal(combinedReport.connections.length,4,"combined fixture must have two road and two river joins");
 assert.equal(combinedReport.routes.length,2,"combined fixture must form separate continuous road and river routes");
-assert.deepEqual(combinedReport.routes.map(route=>[route.connectionGroup,route.placements.length]),[["road",3],["river",3]]);
+assert.equal(JSON.stringify(combinedReport.routes.map(route=>[route.connectionGroup,route.placements.length])),JSON.stringify([["road",3],["river",3]]));
 const combinedResult=context.ValdiaHexConnectionRuntime.render(element("combined-5x5-host"),{
  cols:combinedFixture.cols,rows:combinedFixture.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),
  cells:combinedFixture.cells,objects:combinedFixture.objects
