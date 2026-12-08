@@ -913,4 +913,40 @@ for(const coast of [
  assert.ok(mouth.waterPolygons.length>=2,coast.kind+" must retain landward bridge and waterbody fragments");
 }
 
-console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, route and shoreline seam QA)");
+// UV texture-ribbon mesh QA: preserve road texture aspect ratio, constant
+// straight width, monotonic distance coordinates and bounded curve miters.
+const straightTextureMesh=E.buildTexturedRibbonMesh(
+  [{x:0,y:0},{x:100,y:0},{x:200,y:0}],40,
+  {textureWidthPx:440,textureHeightPx:314}
+);
+assert.equal(straightTextureMesh.vertices.length,6,"three centerline samples must create six ribbon vertices");
+assert.equal(straightTextureMesh.indices.length,12,"two triangles per centerline segment");
+assert.ok(Math.abs(straightTextureMesh.repeatLength-40*440/314)<1e-9,
+  "natural texture repeat length must preserve the source strip aspect ratio");
+assert.equal(straightTextureMesh.wrapS,"repeat");
+assert.equal(straightTextureMesh.wrapT,"clamp");
+for(const section of straightTextureMesh.sections){
+  assert.ok(Math.abs(Math.hypot(section.left.x-section.right.x,section.left.y-section.right.y)-40)<1e-8,
+    "straight road ribbon width must remain exact");
+}
+assert.ok(straightTextureMesh.vertices[4].u>straightTextureMesh.vertices[2].u,
+  "texture U coordinate must increase with route distance");
+assert.ok(straightTextureMesh.vertices.every(v=>Number.isFinite(v.x)&&Number.isFinite(v.y)&&Number.isFinite(v.u)&&Number.isFinite(v.v)),
+  "all UV mesh vertex fields must be finite");
+const curvedTextureMesh=E.buildTexturedRibbonMesh(
+  [{x:0,y:0},{x:40,y:0},{x:80,y:20},{x:100,y:60},{x:100,y:100}],32,
+  {textureWidthPx:440,textureHeightPx:314,miterLimit:2}
+);
+assert.equal(curvedTextureMesh.sections.length,5,"curved road must retain all sampled cross sections");
+assert.ok(curvedTextureMesh.sections.every(s=>s.offset<=32+1e-8),
+  "curved road miter offsets must remain bounded by the configured limit");
+assert.ok(curvedTextureMesh.sections.every((s,i,a)=>i===0||s.u>a[i-1].u),
+  "curved road UV coordinate must increase strictly along the route");
+assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:0,y:0}],20),
+  /重複点/,"zero-length centerline segments must be rejected");
+assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:10,y:0}],20,{textureWidthPx:440}),
+  /縦横寸法/,"partial source texture dimensions must be rejected");
+assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:10,y:0}],20,{repeatLength:0}),
+  /繰り返し長/,"zero texture repeat length must be rejected");
+
+console.log("hex-terrain-connection-engine: OK (15 edge pairs, multi-cell tangents, width, route and shoreline seam and UV texture mesh QA)");
