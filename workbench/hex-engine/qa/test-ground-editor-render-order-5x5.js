@@ -1,7 +1,7 @@
 "use strict";
 // WORKBENCH ONLY: reproduce the editor's ground cell paint order and compare safe clip variants.
 const fs=require("node:fs"),path=require("node:path"),os=require("node:os"),{spawnSync}=require("node:child_process");
-const W=513.4,H=592.777,S=4;
+const W=513.4,H=592.777,S=2;
 const points=[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]];
 const colors=["#ff3020","#286cff","#39a84b","#e6b43c","#a44be0","#22b9b0"];
 const backgrounds=["#101820","#f5f1e8","#477b3e","#c5a66a"];
@@ -43,7 +43,7 @@ const report=[
 "# 5x5 Ground editor render-order comparison QA","",
 "- Reproduces the current editor's column-major cell order, per-cell base polygon, image bleed, and clip transform.",
 "- Compares current expanded clip + base, strict clip + base, and strict clip without base.",
-"- Six synthetic opaque material colors; four contrasting opaque backdrops; 0.5× / 1× / 2× zoom; Chromium SVG rasterization at 4x.",
+"- Six synthetic opaque material colors; four contrasting opaque backdrops; 0.5× / 1× / 2× zoom; Chromium SVG rasterization at 2x.",
 "- Edge ownership is sampled 1–4 output pixels inside each side of all 56 shared edges; triple-vertex ownership is sampled 3–4 output pixels inside each of the detected triple-cell junctions.",
 "- Backdrop spread compares the same pixel across dark, light, grass, and sand backdrops; it reveals remaining transparency after compositing.",
 "",
