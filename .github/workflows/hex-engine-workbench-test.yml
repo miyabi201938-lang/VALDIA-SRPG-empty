@@ -140,6 +140,8 @@ jobs:
         run: node workbench/hex-engine/qa/test-ground-six-directions-vertex.js
       - name: Derive editable road texture strip and verify source pixels
         run: node workbench/hex-engine/qa/derive-road-reference-strip.js
+      - name: Render textured road and river adapter preview on 5x5 grid
+        run: node workbench/hex-engine/qa/generate-connection-editor-textured-preview.js
       - name: Render road texture on straight and curved UV meshes in Chromium
         run: node workbench/hex-engine/qa/generate-road-texture-mesh-preview.js
       - name: Generate isolated 5x5 river band mesh preview and seam QA
@@ -201,6 +203,8 @@ jobs:
             workbench/hex-engine/qa/connection-overlay-schema-qa.txt
             workbench/hex-engine/qa/road-reference-image-qa.txt
             workbench/hex-engine/qa/road-reference-derived/road-texture-strip-440x314.png
+            workbench/hex-engine/qa/connection-editor-textured-5x5-preview.png
+            workbench/hex-engine/qa/connection-editor-textured-5x5-preview-qa.txt
             workbench/hex-engine/qa/road-texture-mesh-preview.png
             workbench/hex-engine/qa/road-texture-mesh-preview-qa.txt
             workbench/hex-engine/qa/river-band-mesh-preview.svg
