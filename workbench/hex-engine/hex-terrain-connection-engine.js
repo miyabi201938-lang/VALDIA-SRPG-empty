@@ -575,9 +575,24 @@
     // Left and right banks are distinct material strips separated by water;
     // each strip is already a closed boundary and must not be fused across the channel.
     const bankUnionLoops=bankPolygons.slice();
+    const riverBands=buildRiverBands(pts,profile).bands;
+    const baseWater=riverBands.find(b=>b.kind==="water");
+    const continuousWaterLoops=baseWater
+      ? polygonUnionBoundary([baseWater.outline,...waterUnionLoops])
+      : waterUnionLoops.slice();
+    const continuousBankLoops={left:[],right:[]};
+    for(const side of ["left","right"]){
+      const baseBank=riverBands.find(b=>b.kind==="bank"&&b.side===side);
+      const mouthBank=bankPolygons[side==="left"?0:1];
+      const pieces=[baseBank&&baseBank.outline,mouthBank].filter(poly=>poly&&poly.length>=3);
+      continuousBankLoops[side]=pieces.length>1?polygonUnionBoundary(pieces):pieces.slice();
+    }
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,expansion,
       riverEnd:end,mouthEnd,waterPolygon,waterPolygons,waterBodyPolygons,waterBridge,
-      waterUnionLoops,bankPolygons,bankUnionLoops,waterUnionConnected:waterUnionLoops.length===1,
+      waterUnionLoops,bankPolygons,bankUnionLoops,continuousWaterLoops,continuousBankLoops,
+      continuousWaterConnected:continuousWaterLoops.length===1,
+      continuousBankConnected:{left:continuousBankLoops.left.length===1,right:continuousBankLoops.right.length===1},
+      waterUnionConnected:waterUnionLoops.length===1,
       bankUnionComponentCount:bankUnionLoops.length,
       leftBankPolygon:left>0&&length(sub(bankEnd,end))>1e-6?[leftBankStart,bankFarLeft,add(bankEnd,mul(normal,half)),nearLeft]:[],
       rightBankPolygon:right>0&&length(sub(bankEnd,end))>1e-6?[nearRight,add(bankEnd,mul(normal,-half)),bankFarRight,rightBankStart]:[],
