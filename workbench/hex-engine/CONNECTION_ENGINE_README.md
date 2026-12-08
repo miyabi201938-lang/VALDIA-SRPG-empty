@@ -426,3 +426,8 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - 水面左端と左岸内端、水面右端と右岸内端の最大誤差は、全649断面の5×5ルートでそれぞれ5.08e-13論理px以下。河川の各帯は共通法線場・2×ミター制限で接続。
 - プレビューは青い水面と左右岸の仮色による幾何確認。実河川テクスチャ、浅瀬・砂州・河口・湖岸・海岸の完成素材ではない。河川マスター登録も未実施。
 - 正式エディタ／ゲーム本体／スマホ実機／保存復元は未接続。次工程は分岐・河口など既存河川幾何との3帯合成、次いで隔離エディタadapterの読込・自動接続・保存復元。
+
+## 2026-12-08 河川分岐UVメッシュadapter
+- `buildRiverJunctionTexturedMeshes` を追加。既存junction networkの各枝を水面・左岸・右岸の独立UVメッシュへ変換し、枝ごとの素材情報を保持。分岐中心はbank hub／water hubで補い、左右岸と水面を別々にunionする。
+- 3方向・4方向・6方向の分岐で各branch数、left/right bank connected、water connected、union loopの自己交差なしを検証。Actions #533（ID 48052682377）はsuccess、54/54 steps。
+- これはjunctionの幾何／UV mesh adapterまで。河口・三角州の実テクスチャ、分岐点での画像UVの自然なブレンド、実素材・正式エディタ統合は未完了。
