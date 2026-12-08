@@ -431,3 +431,8 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - `buildRiverJunctionTexturedMeshes` を追加。既存junction networkの各枝を水面・左岸・右岸の独立UVメッシュへ変換し、枝ごとの素材情報を保持。分岐中心はbank hub／water hubで補い、左右岸と水面を別々にunionする。
 - 3方向・4方向・6方向の分岐で各branch数、left/right bank connected、water connected、union loopの自己交差なしを検証。Actions #533（ID 48052682377）はsuccess、54/54 steps。
 - これはjunctionの幾何／UV mesh adapterまで。河口・三角州の実テクスチャ、分岐点での画像UVの自然なブレンド、実素材・正式エディタ統合は未完了。
+
+## 2026-12-08 河口・湖岸のテクスチャ構成adapter
+- `buildRiverMouthTextureAdapter` を追加。既存のsea/lake mouth transitionを、河川本流UVメッシュ、水面bridge、水域clip fragment、左右岸の独立polygon、浅瀬、material別draw orderとしてrenderer向けに整理する。
+- sea／lake両方で岸線到達、bridge保持、水域clip fragment、左右岸connected、水面connected、river material groupを検査。Actions #536（ID 48053238456）はsuccess、54/54 steps。
+- これはrenderer-facing composition adapter。河口ポリゴンへのUV画像貼付、河口・湖岸の実素材、海／湖との見た目の最終調整、正式エディタ統合は未完了。
