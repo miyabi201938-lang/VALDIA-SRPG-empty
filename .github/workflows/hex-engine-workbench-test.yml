@@ -120,6 +120,8 @@ jobs:
         run: node workbench/hex-engine/qa/test-ground-real-master-render-order.js
       - name: Generate four-way actual ground master clip preview
         run: node workbench/hex-engine/qa/generate-ground-real-master-clip-candidates.js
+      - name: Generate 5x5 real ground master mixed-tint diagnostic
+        run: node workbench/hex-engine/qa/generate-ground-real-master-mixed-tint-preview.js
       - name: Validate connection overlay metadata contract
         run: node workbench/hex-engine/qa/test-connection-overlay-schema.js
       - name: Test all six shared hex edges and triple-cell vertex geometry
@@ -170,6 +172,8 @@ jobs:
             workbench/hex-engine/qa/ground-real-master-render-order-qa.txt
             workbench/hex-engine/qa/ground-real-master-clip-comparison.svg
             workbench/hex-engine/qa/ground-real-master-clip-candidates.svg
+            workbench/hex-engine/qa/ground-real-master-mixed-tint-preview.svg
+            workbench/hex-engine/qa/ground-real-master-mixed-tint-qa.txt
             workbench/hex-engine/qa/connection-overlay-schema-qa.txt
             workbench/hex-engine/qa/renderer-availability.txt
             workbench/hex-engine/qa/chromium-pixel-qa.txt
