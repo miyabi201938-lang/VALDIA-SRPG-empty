@@ -1197,3 +1197,12 @@
 - IndexedDBは隔離一時profileでブラウザ別プロセス再起動後の復元をActions #568で再確認。**#568 success**。正式エディタDB・ユーザーマップは未使用。
 - #566の実験的remote-debugging flagはChromium timeoutを起こしたため撤回。既知の成功条件に戻して#568で通過。
 - 次工程：道路候補の視覚確認と端点・幅調整。河川は実素材未作成のため、仮パターンを正式登録せず、河川PNG候補の作成・接続metadata検証を別途進める。
+
+## 2026-12-08 道路・河川プレビュー拡張と進捗棚卸し（Actions #570・#571）
+- Actions #570（ID 48065325463）：**success**。道路候補準備後の検証一式を通過。
+- Actions #571（ID 48065554309）：**success、60/60 steps、失敗0**。read-only正式データadapter、隔離connection-editor adapter、5×5 preview、IndexedDB別プロセス再起動復元を再確認。
+- #571で全辺ペア、複数ルート連続性、左右反転カーブ、地形overlay複合、junction複合、土・草・砂マテリアル、広幅カーブ、shared-node junction、複数ヘックスjunction network、河川profile／junction／自然な岸線／detail配置／河口遷移／入り江／複雑な海岸線、実地面マスターの4方向clip、5×5道路河川テクスチャpreview、河川帯meshとseam QAを生成・検証。これらは隔離プレビュー／fixtureであり、正式ゲーム描画への統合完了を意味しない。
+- Actions artifact `hex-engine-route-continuity-previews`（約3.36 MB、期限切れではない）を確認。
+- 現在の到達点：直線道路の候補transfer JSONと接続metadataは準備済み。道路候補の幅80 logical pxとcropは暫定で、視覚確認待ち。河川は仮テクスチャのままで、実素材は未作成。
+- 正式マスター9件、正式エディタ、ゲーム本体、既存IndexedDB、ユーザーマップは変更なし。候補素材は正式登録していない。
+- 次工程：artifact内の道路候補PNGと5×5複合previewを実際に目視し、幅・端点・カーブ・junction・河口の接続を確認。問題修正後に河川実素材候補を作成し、最後に正式マスター登録の可否を判断する。
