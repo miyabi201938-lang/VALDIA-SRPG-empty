@@ -34,10 +34,7 @@ const run=spawnSync(bin,["--headless","--no-sandbox","--virtual-time-budget=1000
 fs.closeSync(fd);
 if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||"").slice(-3000));
 const dom=fs.readFileSync(dump,"utf8");
-const match=dom.match(/<title>GROUND_V2_RESULT:([^<]+)<\/title>/);
-if(!match){const err=dom.match(/<title>GROUND_V2_ERROR:([^<]+)<\/title>/);throw new Error("Chromium QA result missing: "+(err?Buffer.from(err[1],"base64").toString("utf8"):dom.slice(-1200)));}
-const encoded=match[1];
-const visual=JSON.parse(Buffer.from(encoded,"base64").toString("utf8"));
+const match=dom.match(/<pre id="out">GROUND_V2_RESULT:([^<]+)<\\/pre>/);\nif(!match){const err=dom.match(/<pre id="out">GROUND_V2_ERROR:([^<]+)<\\/pre>/);const started=dom.includes("GROUND_V2_STARTED");throw new Error("Chromium QA result missing (started="+started+"): "+(err?Buffer.from(err[1],"base64").toString("utf8"):dom.slice(-1200)));}\nconst encoded=match[1];\nconst visual=JSON.parse(Buffer.from(encoded,"base64").toString("utf8"));
 if(visual.centerFailures.length||visual.edgeFailures.length||visual.sharedEdgeSamples===0)throw new Error("5x5 composite QA failed: "+JSON.stringify(visual));
 const lines=[
  "# Ground v2 isolated editor fixture QA","",
