@@ -1,4 +1,10 @@
+(function(root,factory){
+ const api=factory(root.ValdiaReadonlyEditorAdapter,root.ValdiaHexTerrain);
+ if(typeof module==="object"&&module.exports)module.exports=api;
+ if(root)root.ValdiaConnectionEditorAdapter=api;
+})(typeof globalThis!=="undefined"?globalThis:this,function(Base,Engine){
 "use strict";
+if(!Base||!Engine)throw new Error("Connection engine dependencies are missing");
 
 /**
  * Isolated, read-only connection preview bridge.
@@ -6,8 +12,6 @@
  * It only creates transient connection topology and renderer-ready per-cell
  * centerlines/meshes. No IndexedDB, download, or official-editor write access.
  */
-const Base=require("./readonly-editor-adapter.js");
-const Engine=require("../hex-terrain-connection-engine.js");
 const DIRECTIONS=Object.freeze(["NE","E","SE","SW","W","NW"]);
 const OPPOSITE=Base.OPPOSITE;
 const ENGINE_DIRECTION=Object.freeze({
@@ -208,4 +212,5 @@ function restoreMapSnapshot(serialized){
   if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new TypeError("Restored map must be an object.");
   return parsed;
 }
-module.exports=Object.freeze({DIRECTIONS,OPPOSITE,ENGINE_DIRECTION,buildConnectionPreview,serializeMapSnapshot,restoreMapSnapshot});
+return Object.freeze({DIRECTIONS,OPPOSITE,ENGINE_DIRECTION,buildConnectionPreview,serializeMapSnapshot,restoreMapSnapshot});
+});

@@ -1,3 +1,8 @@
+(function(root,factory){
+ const api=factory();
+ if(typeof module==="object"&&module.exports)module.exports=api;
+ if(root)root.ValdiaReadonlyEditorAdapter=api;
+})(typeof globalThis!=="undefined"?globalThis:this,function(){
 "use strict";
 
 /**
@@ -129,4 +134,5 @@ function roundTripSnapshot(input){
   return JSON.stringify(input);
 }
 
-module.exports=Object.freeze({DIRECTIONS,OPPOSITE,GEOMETRY,inspectLibrary,inspectMap,roundTripSnapshot});
+return Object.freeze({DIRECTIONS,OPPOSITE,GEOMETRY,inspectLibrary,inspectMap,roundTripSnapshot});
+});
