@@ -1,3 +1,6 @@
+## 2026-12-09 河川カーブを5×5接続fixtureで確認
+- 既存の `decal-river-curve-w-se` マスターを確認。W→SEの64点中心線、幅90（水面48／左右岸18・24）、左右ポート幅90。直線河川2本と接続し、4セル・3接続・1連続ルート・4メッシュを生成、エラー0。
+- fixture `workbench/hex-engine/qa/river-curve-5x5-editor-fixture.json` を追加し、ブラウザ統合テストに組み込み。
 ## 2026-12-09 道幅・テクスチャ設定の訂正
 - 先に記録したbodyWidth=332は、元PNGのcrop高さをそのまま論理幅へ換算した過大値だったため撤回。幅比較QA（42／80／126）では126は広すぎ、80が最もバランスがよかったため、道路幅を80 logical pxへ戻した。
 - 反復模様を減らすため、元の道路参考PNGから5区間を色調差・左右反転・32pxクロスフェードで連結した長尺atlas `road-texture-strip-2072x314.svg` を作成。UV repeatLength=1055.796 logical px、mirror-x。
