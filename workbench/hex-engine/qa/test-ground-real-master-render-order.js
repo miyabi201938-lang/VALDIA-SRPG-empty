@@ -59,4 +59,14 @@ const report=[
 "- This measures only how the two clip modes differ on the real opaque ground PNG. It does not claim that strict clip is visually correct or that the current mode is acceptable.",
 "- Workbench only. No official editor, game runtime, master PNG, shared library, or user map was modified.",""
 ].join("\n");
-fs.writeFileSync(path.join(__dirname,"ground-real-master-render-order-qa.txt"),report);process.stdout.write(report);
+fs.writeFileSync(path.join(__dirname,"ground-real-master-render-order-qa.txt"),report);
+const previewBleed=Math.min(4,Math.max(.5,.75)),previewSx=(W+2*previewBleed)/W,previewSy=(H+2*previewBleed)/H,sceneW=5.5*W,sceneH=4*DY+H,panelGap=80,titleH=42,pointList=points.map(p=>p.join(",")).join(" "),previewParts=[];
+previewParts.push('<svg xmlns="http://www.w3.org/2000/svg" width="'+(sceneW*2+panelGap)+'" height="'+(sceneH+titleH)+'" viewBox="0 0 '+(sceneW*2+panelGap)+' '+(sceneH+titleH)+'">');
+previewParts.push('<defs><image id="masterTile" href="'+dataUrl+'" x="0" y="0" width="'+(W+2*previewBleed)+'" height="'+(H+2*previewBleed)+'" preserveAspectRatio="none"/>');
+for(const mode of ["current-expanded","strict"])for(const cell of cells){const id="clip-"+mode+"-"+cell.c+"-"+cell.r,transform=mode==="current-expanded"?' transform="translate('+(-previewBleed)+' '+(-previewBleed)+') scale('+previewSx+' '+previewSy+')"':"";previewParts.push('<clipPath id="'+id+'" clipPathUnits="userSpaceOnUse"><polygon points="'+pointList+'"'+transform+'/></clipPath>');}
+previewParts.push('</defs><rect width="100%" height="100%" fill="#0b1016"/>');
+previewParts.push('<text x="12" y="27" fill="#f0d79b" font-size="22" font-family="sans-serif">現行方式：拡張clip</text><text x="'+(sceneW+panelGap+12)+'" y="27" fill="#f0d79b" font-size="22" font-family="sans-serif">比較方式：正規六角形clip＋下地</text>');
+for(const mode of ["current-expanded","strict"]){const panelX=mode==="current-expanded"?0:sceneW+panelGap;for(const cell of cells){const id="clip-"+mode+"-"+cell.c+"-"+cell.r;previewParts.push('<g transform="translate('+(panelX+cell.x)+' '+(titleH+cell.y)+')"><polygon points="'+pointList+'" fill="'+BG+'"/><use href="#masterTile" x="'+(-previewBleed)+'" y="'+(-previewBleed)+'" clip-path="url(#'+id+')"/></g>');}}
+previewParts.push('</svg>');
+fs.writeFileSync(path.join(__dirname,"ground-real-master-clip-comparison.svg"),previewParts.join(""));
+process.stdout.write(report);
