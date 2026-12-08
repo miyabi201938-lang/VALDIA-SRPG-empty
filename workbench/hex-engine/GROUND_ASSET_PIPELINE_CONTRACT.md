@@ -9,7 +9,7 @@ The live editor geometry in `tools/hex-map-editor/index.html` is authoritative f
 
 - Logical cell bounds: 513.4 × 592.777
 - Vertices: (256.7,0), (513.4,148.194), (513.4,444.583), (256.7,592.777), (0,444.583), (0,148.194)
-- Shape: mathematically regular hexagon (six equal sides and six 120° interior angles)
+- Shape: regular-hexagon design (rounded BASE coordinates; maximum side-length spread about 0.0168 logical px and maximum interior-angle deviation about 0.004°)
 - Orientation/layout: pointy-top, odd-row offset (odd-r)
 - Pitch: X 513.4, Y 444.583, odd-row X offset 256.7
 - Position: x = col × 513.4 + (row mod 2) × 256.7; y = row × 444.583
