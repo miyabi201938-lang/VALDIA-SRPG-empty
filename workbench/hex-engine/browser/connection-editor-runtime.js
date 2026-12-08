@@ -20,7 +20,8 @@ function makeRepeatedTexture(source,material,maxU){
  const w=Number(material.textureWidthPx),h=Number(material.textureHeightPx);
  if(!source||!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return null;
  const count=Math.max(1,Math.ceil(maxU)+1),totalW=count*w;
- let resolved=source;try{resolved=new URL(source,document.baseURI).href}catch(_e){}\n const href=escapeXml(resolved);
+ let resolved=source;try{resolved=new URL(source,document.baseURI).href}catch(_e){}
+ const href=escapeXml(resolved);
  const svg='<svg xmlns="'+NS+'" width="'+totalW+'" height="'+h+'" viewBox="0 0 '+totalW+' '+h+'"><defs><pattern id="p" patternUnits="userSpaceOnUse" width="'+w+'" height="'+h+'"><svg x="0" y="0" width="'+w+'" height="'+h+'" viewBox="'+crop.x+' '+crop.y+' '+crop.width+' '+crop.height+'" preserveAspectRatio="none"><image href="'+href+'" x="0" y="0" width="'+(material.sourceWidth||440)+'" height="'+(material.sourceHeight||560)+'" preserveAspectRatio="none"/></svg></pattern></defs><rect width="'+totalW+'" height="'+h+'" fill="url(#p)"/></svg>';
  return {href:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg),width:totalW,height:h};
 }
