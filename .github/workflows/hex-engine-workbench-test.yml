@@ -132,6 +132,8 @@ jobs:
         run: node workbench/hex-engine/qa/test-connection-overlay-schema.js
       - name: Test all six shared hex edges and triple-cell vertex geometry
         run: node workbench/hex-engine/qa/test-ground-six-directions-vertex.js
+      - name: Derive editable road texture strip and verify source pixels
+        run: node workbench/hex-engine/qa/derive-road-reference-strip.js
       - name: Upload QA previews
         uses: actions/upload-artifact@v4
         with:
@@ -185,6 +187,8 @@ jobs:
             workbench/hex-engine/qa/ground-real-master-mixed-tint-preview.svg
             workbench/hex-engine/qa/ground-real-master-mixed-tint-qa.txt
             workbench/hex-engine/qa/connection-overlay-schema-qa.txt
+            workbench/hex-engine/qa/road-reference-image-qa.txt
+            workbench/hex-engine/qa/road-reference-derived/road-texture-strip-440x314.png
             workbench/hex-engine/qa/renderer-availability.txt
             workbench/hex-engine/qa/chromium-pixel-qa.txt
             workbench/hex-engine/qa/ground-master-png-inspection.txt
