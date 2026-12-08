@@ -1219,3 +1219,13 @@
 - Actions #576（ID 48068868759）：**success、60/60 steps、失敗0**。IndexedDBの別プロセス再起動復元を含む全QA通過。
 - #575はIndexedDB restoreが一時的に失敗したため不合格。ログ上、LocalStorage sentinelは保持されIndexedDB値が未取得だった。再試行待機を拡張した#576で復元成功。正式エディタDB・ユーザーマップには触れていない。
 - 正式マスター・正式エディタ・ゲーム本体・ユーザーマップは未変更。次工程は道路幅候補の比較と河川実素材候補の制作／隔離検証。
+
+
+## 2026-12-08 道路左右カーブの共有辺接線QA（Actions #590）
+- workbench/hex-engine/qa/generate-road-straight-curve-adjacency.js の左右カーブ比較を修正し、両ケースを同じ2セル配置・同じ直線進入条件で比較するよう統一。
+- 直線→右下カーブ、直線→左下カーブの各共有辺で接線角を測定し、1度以内を合格条件として追加。Chromium Canvas2Dで実道路参考PNGのUV描画プレビューを生成。
+- GitHub Actions #590（ID 48079922679）：**success**。geometry、read-only adapter、isolated connection adapter、5×5 preview、IndexedDB再起動復元、左右カーブ接線QAを含む全60段階が成功。
+- 出力画像を目視確認：直線から右下／左下への接続は共有辺で大きな段差なく連続。幅比較は42／80／126 logical pxの3案。80pxは中間案として表示できるが、幅・cropとも最終採用値ではない。
+- 現行5×5 textured previewは道路・河川とも直線配置。カーブ比較は2セルの局所QAであり、**直線・左右カーブを混在させた5×5道路網の完成確認は未実施**。道路正式マスター登録、河川実素材制作、正式エディタ統合、PC／iPhone実機確認も未完了。
+- 正式マスター、正式エディタ、ゲーム本体、既存IndexedDB、ユーザーマップは変更なし。作業は workbench/ の隔離QAのみ。
+- 次工程：5×5 odd-r盤面に直線・左右カーブを混在させた複合道路網を配置し、同一Canvas2D UV rendererで連続性・幅・端点fade・セル境界・交差／分岐との重なりを確認する。目視QA後に道路候補を確定し、次に河川実素材候補へ進む。
