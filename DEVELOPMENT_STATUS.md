@@ -1,3 +1,9 @@
+## 2026-12-09 河川テクスチャ試作・エディタ描画接続
+- 256×96の河川複合テクスチャを作成し、GitHubへ登録：`maps/terrain/masters/decoration/river-composite-texture-256x96.png`。上24pxを左岸、中央48pxを水面、下24pxを右岸として分離参照できる構成。岸の草・土は道路参考PNGの縁を利用し、水面は青緑の流れ・泡・水中石を含む。
+- 河川のパレット表示用SVG `river-straight-preview.svg` を追加し、マスターパレットへ「河川・直線（試作）」を登録。水面48、左岸18、右岸24 logical px。3帯は同一複合PNGの別cropを使用し、mirror-xで480 logical px周期に設定。
+- エンジンを更新：riverの各帯がtexture metadataを受け取り、SVG UVメッシュとして描画。既存の診断色ポリゴンへフォールバック可能。水面・左右岸の画像描画カウンタ `data-textured-river-triangles` を追加。
+- 手動実行QA：実マスターから河川2セルを隣接配置し、接続1か所・連続route1本・テクスチャ三帯合計756 triangles・エラー0を確認。実PNGとSVGもGitHubから再取得して存在確認済み。
+- まだ試作段階：直線河川のみ。左右カーブ、分岐・合流、浅瀬、海／湖への河口、岸の自然な不規則形状、5×5の道路・河川同時統合、実エディタ保存／再読込、iPhone／PC目視QAは未完了。
 ## 2026-12-09 道路テクスチャの実画素測定・反復改善
 - Library内の元道路画像を再取得し、実PNGを確認。`valdia-road-rotated-90-hex-440x560.json` 内の440×560 RGBA画像が実際の道路参考素材。alpha boundsは x=0..439, y=132..413（440×282）。描画cropは上下16px余白を含む x=0,y=116,w=440,h=314。
 - 既存のbodyWidth=80はcrop比率と合わず、texture repeatが約112 logical pxごとに発生する設定だった。これを暫定診断幅332（314px cropを約1.057倍で投影）へ変更。左右ポート幅も332に統一。幅は実画素から導いた暫定値で、ゲーム画面での最終承認はまだ。
