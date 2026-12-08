@@ -653,3 +653,13 @@
 - セル中央の不透明性と素材別RGBAを記録する。素材境界の見た目・実際のマスターPNG・実機性能の合格を意味しない。
 - 変更：workbench/hex-engine/qa/test-ground-mixed-materials.js、.github/workflows/hex-engine-workbench-test.yml。
 - 次：Actions全stepとartifactを確認し、QA結果を再取得・検査する。正式エディタ・ゲーム本体・既存PNG・共通マスター・ユーザーマップは変更しない。
+
+
+## 2026-12-08 Chromium地面QAの結果取得修正
+- 最新run #316（ID 47964355313）で、5×5地面fixtureテストがChromiumの結果マーカーを取得できず停止したことを確認。
+- ログにChromiumが出力したHTML全体が含まれ、2x PNGのbase64埋め込みを含む大きな標準出力が結果取得を妨げている可能性が高いと判断。
+- test-ground-v2-fixture.js の spawnSync に maxBuffer: 16*1024*1024 を追加し、出力上限を拡張。
+- 修正commit：2e052b93026a74e0d8b3c7f10d3d6f9de7c3b69d。
+- GitHub Actions run #316（ID 47964355313）は再検証待ち。成功扱いにはせず、5×5の実測結果と後続の異種地面QAを確認してから判定する。
+- 次工程：run #316の完了確認。5×5が通過した場合はmixed materials QAのRGBA値を検査し、各セル中心が期待素材色と一致するか確認する。失敗時はログを再確認し、Chromiumの巨大HTML出力に依存しない結果受け渡し（ファイル出力等）へ方式変更する。
+- 作業は main/workbench/hex-engine/qa/ の隔離QAのみ。正式エディタ・ゲーム本体・マスターPNG・共通保管庫・ユーザーマップは変更していない。
