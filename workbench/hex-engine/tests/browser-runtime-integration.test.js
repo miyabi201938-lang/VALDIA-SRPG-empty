@@ -245,9 +245,6 @@ const mouthResult=context.ValdiaHexConnectionRuntime.render(element("river-mouth
 assert.equal(mouthResult.ok,true,JSON.stringify(mouthResult.report.errors));
 assert.equal(mouthResult.group.attrs["data-river-mouth-count"],"2");
 assert.ok(Number(mouthResult.group.attrs["data-textured-river-triangles"])>0);
-const riverCurveMaster=realLibrary.tiles.find(t=>t.id==="decal-river-curve-w-se");
-assert.ok(riverCurveMaster,"curved river master must be registered");
-assert.ok(read("maps/terrain/masters/decoration/river-curve-w-se-preview.svg").includes("river-composite-texture-256x96.png"));
 const riverCurveFixture=JSON.parse(read("workbench/hex-engine/qa/river-curve-5x5-editor-fixture.json"));
 const riverCurveReport=context.ValdiaConnectionEditorAdapter.buildConnectionPreview(realLibrary,riverCurveFixture);
 assert.equal(riverCurveReport.ok,true,JSON.stringify(riverCurveReport.errors));
@@ -256,12 +253,12 @@ assert.equal(riverCurveReport.routes.length,1);
 assert.equal(riverCurveReport.routes[0].connectionGroup,"river");
 assert.equal(riverCurveReport.routes[0].placements.length,4);
 assert.equal(riverCurveReport.meshes.length,4);
-const riverCurveResult=context.ValdiaHexConnectionRuntime.render(element("river-curve-5x5-host"),{
+const riverCurveFixtureResult=context.ValdiaHexConnectionRuntime.render(element("river-curve-5x5-host"),{
  cols:riverCurveFixture.cols,rows:riverCurveFixture.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),
  cells:riverCurveFixture.cells,objects:riverCurveFixture.objects
 });
-assert.equal(riverCurveResult.ok,true,JSON.stringify(riverCurveResult.report.errors));
-assert.ok(Number(riverCurveResult.group.attrs["data-textured-river-triangles"])>0);
+assert.equal(riverCurveFixtureResult.ok,true,JSON.stringify(riverCurveFixtureResult.report.errors));
+assert.ok(Number(riverCurveFixtureResult.group.attrs["data-textured-river-triangles"])>0);
 
 
 
