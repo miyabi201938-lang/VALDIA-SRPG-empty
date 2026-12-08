@@ -908,3 +908,15 @@
 - run初回attemptでは既存のChromium 5×5 fixtureが結果DOMを返さず失敗したが、失敗jobの再実行（attempt 2）で全41ステップ成功。新規AA測定stepは初回実行でも成功。
 - 実地面PNG・本番DOM・実機ではなくsynthetic色の診断。正式エディタ・ゲーム本体・既存PNG・共通保管庫・ユーザーマップは未変更。
 - 次工程：透明な背景ではなく、実際のマップ下地に相当する不透明な背景色／隣接地面色の上でAA帯が見えるかを比較する。必要ならセルごとの素材所有権を維持したまま、境界ピクセルの描画順・edge ownership・下地塗りのどれが安全かを比較する。clip領域の全面拡張はしない。
+
+
+## 2026-12-08 現行エディタ描画順の5×5地面QA
+- 現行エディタ `tools/hex-map-editor/index.html` の地面描画を読み取り確認。各セルは「不透明なbase polygon → 画像bleed付きimage → tile別clip」の順。現行clipは `groundBleed` 分だけ画像とともに拡張され、セルごとに列優先で描画される。
+- workbenchに現行描画順の5×5 synthetic fixtureを追加。実エディタのBASE値（w=513.4、h=592.777、dx=513.4、dy=444.583、odd offset=256.7）をそのまま使用。高さ×0.75の丸め値ではなく、正確なdy=444.583を使うことで全行の隣接境界が一致。
+- 25セル・6色・56共有辺・32三重点を構成。0.5／1／2倍、Chromium SVG raster 2xで現行expanded clip＋base、strict clip＋base、strict clip without baseを比較。4xは5×5・2倍でChromium canvas上限を超えたため、fixture専用のsample scaleを2xに下げた。
+- GitHub Actions run #430（ID 47997782732）success、44/44 steps。artifact ID 16138869484。
+- 1〜2px内側の共有辺所有色不一致：現行方式280／273／290、strict clip＋base 57／50／58。3〜4px内側はstrict clip＋baseで全倍率0、三重点も全倍率0。現行方式は三重点で15／13／25件の不一致。
+- 背景色依存の最大spread：strict clip＋baseは17／8／18、strict clip without baseは73／43／73。下地を残すことで透明境界の影響も大きく減る。
+- 1画面px幅のbase polygon strokeも試したが、所有色不一致が増えたため不採用。現時点の候補は「既存base polygonを維持し、画像clipだけを正規六角形に戻す」方式。ただし1〜2px内側のAA混色は残る。
+- 結果はsynthetic flat-color／SVG診断。実際のPNG素材、実ブラウザDOM、PC／スマホ実機は未検証。正式エディタ・ゲーム本体・マスターPNG・共有ライブラリ・ユーザーマップは未変更。正式変更の承認はまだ求めず、候補の検証を続ける。
+- 次工程：現行の実地面マスターPNGを読み取り専用で使い、5×5合成でexpanded clipとstrict clip＋baseを比較する。素材の縦横比変形は現行仕様の再現として記録し、画像自体は変更しない。
