@@ -571,7 +571,7 @@
     const unionWaterPolygons=waterPolygons.filter(hasArea);
     const waterUnionLoops=unionWaterPolygons.length?polygonUnionBoundary(unionWaterPolygons):[];
     const bankPolygons=[left>0&&length(sub(bankEnd,end))>1e-6?[leftBankStart,bankFarLeft,add(bankEnd,mul(normal,half)),nearLeft]:[],
-      right>0&&length(sub(bankEnd,end))>1e-6?[nearRight,add(bankEnd,mul(normal,-half)),bankFarRight,rightBankStart]:[]].filter(hasArea);
+      right>0&&length(sub(bankEnd,end))>1e-6?[nearRight,add(bankEnd,mul(normal,-half)),bankFarRight,rightBankStart]:[]].filter(poly=>poly.length>=3);
     // Left and right banks are distinct material strips separated by water;
     // each strip is already a closed boundary and must not be fused across the channel.
     const bankUnionLoops=bankPolygons.slice();
