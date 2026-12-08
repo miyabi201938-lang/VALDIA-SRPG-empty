@@ -678,12 +678,18 @@
       rootRight.push(bezier(rootStartRight,add(rootStartRight,mul(tangent,rootDistance*.45)),add(rootEndRight,mul(tangent,-rootDistance*.35)),rootEndRight,t));
     }
     let rootTransition=rootLeft.concat(rootRight.slice().reverse());
-    const shallowZones=channels.map(channel=>{
+    const shallowZones=channels.flatMap(channel=>{
       const c=channel.centerline,idx=Math.floor(c.length*.72),pt=c[idx];
-      const before=c[idx-1],after=c[idx+1],n=point(-normalize(sub(after,before)).y,normalize(sub(after,before)).x);
-      const half=channelWidth*.58;
-      return [add(pt,mul(n,half)),add(pt,mul(n,half+Math.min(18,water*.16))),
-        add(pt,mul(n,-(half+Math.min(18,water*.16)))),add(pt,mul(n,-half))];
+      const tangent=normalize(sub(c[idx+1],c[idx-1])),n=point(-tangent.y,tangent.x);
+      const half=channelWidth*.58,shallowWidth=Math.min(18,water*.16);
+      const halfLength=Math.max(18,channelWidth*.75);
+      const start=add(pt,mul(tangent,-halfLength/2)),finish=add(pt,mul(tangent,halfLength/2));
+      const strip=side=>[
+        add(start,mul(n,side*half)),add(finish,mul(n,side*half)),
+        add(finish,mul(n,side*(half+shallowWidth))),add(start,mul(n,side*(half+shallowWidth)))
+      ];
+      // Two finite-area shallow-water ribbons sit just outside each channel edge.
+      return [strip(1),strip(-1)];
     });
     const shoreline=opts.waterbodyPolygon;
     let rootTransitions=[rootTransition],rootConnection=[];
