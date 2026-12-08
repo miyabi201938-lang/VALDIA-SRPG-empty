@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="513.4" height="592.777" viewBox="0 0 513.4 592.777">
+<defs>
+ <clipPath id="hex"><polygon points="256.7,0 513.4,148.194 513.4,444.583 256.7,592.777 0,444.583 0,148.194"/></clipPath>
+ <clipPath id="channel"><path d="M-40 251.4 C80 251.4 230 251.4 285 251.4 C320 251.4 340 225 365 202 L390 202 L390 390 L365 390 C340 367 320 341.4 285 341.4 C230 341.4 80 341.4 -40 341.4 Z"/></clipPath>
+ <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#75b7c2"/><stop offset=".45" stop-color="#397f9d"/><stop offset="1" stop-color="#205c7d"/></linearGradient>
+ <linearGradient id="lake" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a1d0c9"/><stop offset=".5" stop-color="#4f9bb0"/><stop offset="1" stop-color="#347f9e"/></linearGradient>
+ <linearGradient id="shallow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a6d9d1" stop-opacity=".0"/><stop offset="1" stop-color="#b6e2d9" stop-opacity=".75"/></linearGradient>
+</defs>
+<g clip-path="url(#hex)">
+ <path d="M350 -40 L560 -40 L560 640 L350 640 C390 540 380 450 400 370 C420 290 390 200 400 120 C390 45 380 0 350 -40 Z" fill="url(#sea)"/>
+ <g fill="none" stroke="#b6d9d6" stroke-width="3" opacity=".38">
+  <path d="M390 72 C420 55 455 58 495 76"/><path d="M390 126 C425 109 465 112 510 130"/>
+  <path d="M405 455 C438 438 470 442 510 460"/><path d="M392 510 C430 493 466 498 510 516"/>
+  <path d="M420 220 C445 207 478 210 510 225"/>
+ </g>
+ <path d="M-40 251.4 C80 251.4 230 251.4 285 251.4 C320 251.4 340 225 365 202 L390 202 L390 390 L365 390 C340 367 320 341.4 285 341.4 C230 341.4 80 341.4 -40 341.4 Z" fill="url(#shallow)"/>
+ <g clip-path="url(#channel)">
+  <image x="-40" y="251.4" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/>
+  <g transform="translate(420 0) scale(-1 1)"><image x="200" y="251.4" width="240" height="90" xlink:href="river-composite-texture-256x96.png" preserveAspectRatio="none"/></g>
+ </g>
+ <path d="M350 0 C372 95 360 190 376 296 C360 405 374 500 350 592" fill="none" stroke="#d5c99f" stroke-width="9" opacity=".7"/>
+</g></svg>
