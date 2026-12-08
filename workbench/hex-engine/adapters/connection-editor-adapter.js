@@ -75,7 +75,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     const placement={
       masterId:object.masterId,col:object.col,row:object.row,
       editorLayer:"middle",connectionGroup:master.connectionGroup,
-      assetType:metadata.assetType,isJunction:metadata.junction===true,centerline,ports,material,
+      assetType:metadata.assetType,isJunction:metadata.junction===true,isRiverMouth:metadata.riverMouth===true,centerline,ports,material,
       sourcePlacement:cloneJSON(object.placement)
     };
     placements.push(placement);
@@ -185,6 +185,31 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     }
     junctionNetworks.push({...junction,branches,network});
   }
+  const riverMouths=[];
+  for(const placement of placements.filter(p=>p.isRiverMouth)){
+    try{
+      const m=placement.material;
+      const profile=Engine.createRiverProfile({
+        waterWidth:Number(m.waterWidth||m.bodyWidth||placement.ports[0]?.bodyWidth),
+        leftBankWidth:Number(m.leftBankWidth||0),rightBankWidth:Number(m.rightBankWidth||0),
+        waterMaterial:m.waterMaterial||"river-water",
+        leftBankMaterial:m.leftBankMaterial||"river-left-bank",
+        rightBankMaterial:m.rightBankMaterial||"river-right-bank"
+      });
+      const mouthOptions=cloneJSON(m.mouthOptions||{waterBody:m.waterBody||"sea"});
+      if(Array.isArray(mouthOptions.waterbodyPolygon)){
+        const origin=GEOMETRY.origin(placement.col,placement.row);
+        mouthOptions.waterbodyPolygon=mouthOptions.waterbodyPolygon.map(point=>
+          add(origin,transformLocalPoint(point,placement.sourcePlacement))
+        );
+      }
+      const transition=Engine.buildRiverMouthTransition(placement.centerline,profile,mouthOptions);
+      riverMouths.push({masterId:placement.masterId,col:placement.col,row:placement.row,
+        connectionGroup:placement.connectionGroup,waterBody:transition.waterBody,transition});
+    }catch(error){
+      errors.push({code:"RIVER_MOUTH_BUILD_FAILED",masterId:placement.masterId,col:placement.col,row:placement.row,message:error.message});
+    }
+  }
   const routes=[],visited=new Set();
   for(const start of placements){
     const startKey=placementKey(start),startLinks=links.get(startKey)||new Map();
@@ -256,7 +281,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
   }
   const meshes=[];
   for(const placement of placements){
-    if(placement.isJunction)continue;
+    if(placement.isJunction||placement.isRiverMouth)continue;
     try{
       if(placement.connectionGroup==="road"){
         const width=Number(placement.material.bodyWidth||placement.ports[0]?.bodyWidth);
@@ -290,7 +315,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     format:"valdia-connection-editor-preview-v1",
     source:{libraryFormat:libraryJSON.format,libraryVersion:libraryJSON.version,mapFormat:mapJSON.format,mapVersion:mapJSON.version},
     geometry:{type:Base.GEOMETRY.type,layout:"odd-r",width:Base.GEOMETRY.width,height:Base.GEOMETRY.height},
-    placements,connections,unconnectedPorts,routes,junctions,junctionNetworks,meshes,
+    placements,connections,unconnectedPorts,routes,junctions,junctionNetworks,riverMouths,meshes,
     preservation:{sourceMutation:false,officialEditorWrite:false,masterLibraryWrite:false,mapWrite:false,indexedDBAccess:false}
   };
 }
