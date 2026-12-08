@@ -125,12 +125,13 @@ const measuredRoadMasters=realLibrary.tiles.filter(t=>t.type==="road");
 assert.equal(measuredRoadMasters.length,3,"all three road masters must remain registered");
 for(const road of measuredRoadMasters){
  const material=road.connection.material;
- assert.equal(material.bodyWidth,332,"road width must use the measured 314px crop at the current logical scale");
+ assert.equal(material.bodyWidth,126,"road width must be three times the 42px baseline");
  assert.equal(material.textureWidthPx,440);
  assert.equal(material.textureHeightPx,314);
  assert.deepEqual(material.textureCrop,{x:0,y:116,width:440,height:314});
  assert.deepEqual(material.sourceMeasuredAlphaBounds,{x:0,y:132,width:440,height:282});
- assert.ok(road.connection.ports.every(port=>port.bodyWidth===332),"port width must match measured ribbon width");
+ assert.ok(road.connection.ports.every(port=>port.bodyWidth===126),"port width must match the selected 126px ribbon width");
+ assert.ok(Math.abs(material.textureRepeatLength-353.1210191082803)<0.001,"UV repeat length must preserve the source aspect ratio at 126px width");
 }
 
 const realState={cols:5,rows:5,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:{},objects:[]};
