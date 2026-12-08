@@ -1,0 +1,86 @@
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),os=require("node:os"),{spawnSync}=require("node:child_process");
+const E=require("../hex-terrain-connection-engine.js");
+const geometry=E.createGeometry({
+ width:513.4,height:592.777,pitchX:513.4,pitchY:444.583,oddRowOffsetX:256.7,orientation:"odd-r",
+ vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]
+});
+const texturePath=path.join(__dirname,"road-reference-derived/road-texture-strip-440x314.png");
+if(!fs.existsSync(texturePath))throw new Error("Derived road texture strip missing");
+const texture=fs.readFileSync(texturePath).toString("base64");
+const width=80;
+const network=E.buildJunctionNetwork(geometry,{col:2,row:2},[
+ {direction:"upperRight",cells:[
+  {col:2,row:1,exitDirection:"upperRight"},
+  {col:3,row:0,exitDirection:"right"},
+  {col:4,row:0,exitDirection:"upperRight"}
+ ]},
+ {direction:"right",cells:[
+  {col:3,row:2,exitDirection:"right"},
+  {col:4,row:2,exitDirection:"right"}
+ ]},
+ {direction:"lowerRight",cells:[
+  {col:2,row:3,exitDirection:"lowerRight"},
+  {col:3,row:4,exitDirection:"right"},
+  {col:4,row:4,exitDirection:"lowerRight"}
+ ]}
+],width,{samples:72,nodeRadius:width*Math.SQRT1_2,controlPull:.52});
+if(network.branches.length!==3||!network.unionConnected||network.unionLoops.length!==1)
+ throw new Error("5x5 junction union is not a single connected road network");
+for(const branch of network.branches){
+ if(branch.joins.some(j=>j.error>0.01))throw new Error("Branch shared-edge connection error");
+ for(const segment of branch.segments){
+  if(segment.col<0||segment.col>4||segment.row<0||segment.row>4)throw new Error("Road branch leaves the 5x5 grid");
+ }
+}
+const meshes=network.branches.map(branch=>E.buildTexturedRibbonMesh({samples:branch.samples},width,{
+ textureWidthPx:440,textureHeightPx:314,miterLimit:2,fadeLength:150
+}));
+const payload={
+ width:1500,height:1200,scale:.42,offset:{x:95,y:80},texture:"data:image/png;base64,"+texture,
+ vertices:geometry.vertices.map(v=>({x:v.x,y:v.y})),
+ cells:Array.from({length:25},(_,i)=>({col:i%5,row:Math.floor(i/5)})),
+ loops:network.unionLoops,center:network.junction.center,branches:network.branches.map((b,i)=>({
+  direction:b.direction,cellCount:b.segments.length,joins:b.joins,mesh:meshes[i]
+ }))
+};
+const html='<!doctype html><meta charset="utf-8"><title>ROAD_NETWORK_5X5_PENDING</title><style>html,body{margin:0;background:#f1eee5;font-family:Arial,sans-serif}canvas{display:block}</style><canvas id="c" width="'+payload.width+'" height="'+payload.height+'"></canvas><script>(async()=>{'+
+'const P='+JSON.stringify(payload)+';const canvas=document.getElementById("c"),ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#f1eee5";ctx.fillRect(0,0,P.width,P.height);'+
+'const img=new Image();img.src=P.texture;await img.decode();const iw=img.naturalWidth,ih=img.naturalHeight;'+
+'const tile=document.createElement("canvas");tile.width=iw;tile.height=ih;const tctx=tile.getContext("2d",{willReadFrequently:true});tctx.drawImage(img,0,0);const image=tctx.getImageData(0,0,iw,ih),src=image.data,blend=Math.min(64,Math.floor(iw/4));'+
+'for(let y=0;y<ih;y++){const row=y*iw*4,edge=[0,0,0,0];for(let c=0;c<4;c++)edge[c]=(src[row+c]+src[row+(iw-1)*4+c])/2;for(let k=0;k<blend;k++){const t=k/(blend-1),l=row+k*4,r=row+(iw-1-k)*4;for(let c=0;c<4;c++){src[l+c]=Math.round(edge[c]*(1-t)+src[l+c]*t);src[r+c]=Math.round(edge[c]*(1-t)+src[r+c]*t)}}}tctx.putImageData(image,0,0);'+
+'let edgeDiff=0;const tiled=tctx.getImageData(0,0,iw,ih).data;for(let y=0;y<ih;y++)for(let c=0;c<4;c++)edgeDiff=Math.max(edgeDiff,Math.abs(tiled[y*iw*4+c]-tiled[(y*iw+iw-1)*4+c]));'+
+'const map=p=>({x:P.offset.x+p.x*P.scale,y:P.offset.y+p.y*P.scale});'+
+'for(const cell of P.cells){const ox=cell.col*513.4+(cell.row%2?256.7:0),oy=cell.row*444.583,pts=P.vertices.map(v=>map({x:v.x+ox,y:v.y+oy}));ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle="#8da66b";ctx.fill();ctx.strokeStyle="#65794d";ctx.lineWidth=2;ctx.stroke()}'+
+'for(const loop of P.loops){const pts=loop.map(map);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle="#9b754a";ctx.fill()}'+
+'function tri(s0,s1,s2,d0,d1,d2){const x0=s0.x,y0=s0.y,x1=s1.x,y1=s1.y,x2=s2.x,y2=s2.y,det=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(Math.abs(det)<1e-8)return;const X0=d0.x,Y0=d0.y,X1=d1.x,Y1=d1.y,X2=d2.x,Y2=d2.y,a=((X1-X0)*(y2-y0)-(X2-X0)*(y1-y0))/det,c=((x1-x0)*(X2-X0)-(x2-X0)*(X1-X0))/det,b=((Y1-Y0)*(y2-y0)-(Y2-Y0)*(y1-y0))/det,d=((x1-x0)*(Y2-Y0)-(x2-x0)*(Y1-Y0))/det,e=X0-a*x0-c*y0,f=Y0-b*x0-d*y0;ctx.save();ctx.beginPath();ctx.moveTo(d0.x,d0.y);ctx.lineTo(d1.x,d1.y);ctx.lineTo(d2.x,d2.y);ctx.closePath();ctx.clip();ctx.transform(a,b,c,d,e,f);ctx.drawImage(tile,0,0);ctx.restore()}'+
+'const lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});'+
+'function draw(mesh){for(let i=0;i<mesh.sections.length-1;i++){const a=mesh.sections[i],b=mesh.sections[i+1],du=b.u-a.u;if(du<=0)continue;let cur=a.u;while(cur<b.u-1e-9){const k=Math.floor(cur+1e-9),end=Math.min(b.u,k+1),t0=(cur-a.u)/du,t1=(end-a.u)/du,la=map(lerp(a.left,b.left,t0)),ra=map(lerp(a.right,b.right,t0)),lb=map(lerp(a.left,b.left,t1)),rb=map(lerp(a.right,b.right,t1)),sx0=Math.max(0,Math.min(iw,(cur-k)*iw)),sx1=Math.max(0,Math.min(iw,(end-k)*iw));ctx.globalAlpha=Math.max(0,Math.min(1,(a.opacity+b.opacity)/2));tri({x:sx0,y:0},{x:sx0,y:ih},{x:sx1,y:0},la,ra,lb);tri({x:sx0,y:ih},{x:sx1,y:ih},{x:sx1,y:0},ra,rb,lb);ctx.globalAlpha=1;cur=end}}}'+
+'for(const b of P.branches)draw(b.mesh);'+
+'ctx.fillStyle="#29251f";ctx.font="bold 26px Arial";ctx.fillText("5×5 ROAD NETWORK · 3-WAY JUNCTION · REFERENCE PNG TEXTURE",45,1145);ctx.font="17px Arial";ctx.fillText("Diagnostic width 80 logical px · single connected union · endpoint fade 150 px",45,1175);'+
+'const qa={texture:[iw,ih],edgeRGBAError:edgeDiff,gridCells:P.cells.length,branches:P.branches.length,unionLoops:P.loops.length,allBranchJoinsWithinTolerance:P.branches.every(b=>b.joins.every(j=>j.error<=.01)),branchCellCounts:P.branches.map(b=>b.cellCount),renderer:"Chromium Canvas2D triangle UV mapping",width:80,fadeLength:150};document.title="QA_RESULT:"+btoa(JSON.stringify(qa));document.body.dataset.qa="PASS";})().catch(e=>{document.title="QA_ERROR:"+btoa(String(e.stack||e));document.body.dataset.qa="FAIL"});</script>';
+const tmp=path.join(os.tmpdir(),"valdia-road-network-5x5.html");
+const png=path.join(__dirname,"road-network-5x5-preview.png");
+const report=path.join(__dirname,"road-network-5x5-preview-qa.txt");
+fs.writeFileSync(tmp,html);
+const browser=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chrome"].find(p=>fs.existsSync(p));
+if(!browser)throw new Error("Chromium executable not found");
+const shot=spawnSync(browser,["--headless","--no-sandbox","--disable-gpu","--hide-scrollbars","--allow-file-access-from-files","--virtual-time-budget=7000","--window-size=1500,1200","--screenshot="+png,"file://"+tmp],{encoding:"utf8",timeout:90000});
+if(shot.status!==0||!fs.existsSync(png))throw new Error("Chromium preview failed: "+(shot.stderr||shot.stdout).slice(-2500));
+const dump=spawnSync(browser,["--headless","--no-sandbox","--disable-gpu","--allow-file-access-from-files","--virtual-time-budget=7000","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:90000});
+const match=dump.stdout.match(/QA_RESULT:([^<"]+)/);
+if(!match){const err=dump.stdout.match(/QA_ERROR:([^<"]+)/);throw new Error("Road network QA marker missing: "+(err?Buffer.from(err[1],"base64").toString("utf8"):dump.stdout.slice(-2000)))}
+const qa=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
+if(qa.edgeRGBAError!==0||qa.gridCells!==25||qa.branches!==3||qa.unionLoops!==1||!qa.allBranchJoinsWithinTolerance)throw new Error("Road network QA failed: "+JSON.stringify(qa));
+const lines=["# 5x5 connected road network textured preview QA","",
+"- Full odd-r grid: "+qa.gridCells+" hexes.",
+"- Network: "+qa.branches+" branches joined at one 3-way hub; polygon union loops: "+qa.unionLoops+".",
+"- Branch cell counts: "+qa.branchCellCounts.join(" / ")+".",
+"- Shared-edge join errors: all <= 0.01 logical px.",
+"- Renderer: "+qa.renderer+" using extracted reference texture "+qa.texture.join(" × ")+" RGBA.",
+"- Horizontal repeat seam max RGBA difference after 64px blend: "+qa.edgeRGBAError+".",
+"- Diagnostic road width: "+qa.width+" logical px; endpoint fade: "+qa.fadeLength+" logical px. Neither is a final asset specification.",
+"- Isolated workbench preview only. Official master index, official editor, game runtime, IndexedDB and user maps remain unchanged.",
+"- Preview: road-network-5x5-preview.png"];
+fs.writeFileSync(report,lines.join("\n")+"\n");
+process.stdout.write(lines.join("\n")+"\n");
