@@ -167,6 +167,7 @@ jobs:
             workbench/hex-engine/qa/ground-asset-pipeline-contract-qa.txt
             workbench/hex-engine/GROUND_ASSET_PIPELINE_CONTRACT.md
             workbench/hex-engine/qa/ground-v2-fixture-qa.txt
+            workbench/hex-engine/qa/ground-v2-contract-qa.txt
             workbench/hex-engine/qa/svg-dom-renderer-qa.txt
             workbench/hex-engine/qa/ground-bleed-contrast-qa.txt
             workbench/hex-engine/qa/ground-bleed-multizoom-qa.txt
