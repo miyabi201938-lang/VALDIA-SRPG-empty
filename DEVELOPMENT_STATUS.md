@@ -1,3 +1,12 @@
+## 2026-12-09 5×5道路確認データ・公開・CI状況
+- 5×5確認用マップ `workbench/hex-engine/qa/road-reference-5x5-editor-fixture.json` と検証スクリプト `test-road-reference-5x5-editor-fixture.js` を追加。共通パレットの仮道路候補1件、PNG署名・440×560実寸、現行pointy-top odd-r幾何、隣接3セルの配置、エディタの縦横比維持・セル固定六角形clipを検査する。
+- GitHub Actions #596（run ID 48094084242、commit `4ea853044943b3cc8aab4b21503ad8d2d4fdd1d5`）で、新規5×5 fixture検査はsuccess。幾何テスト、read-only adapter、接続adapter、5×5 adapter preview、道路・河川幾何／河口／三角州QAも順次success。確認時点ではIndexedDB再起動QAと後半の地面／道路／河川プレビューstepが実行中で、run全体の合否は未確定。
+- GitHub Pages deploy #1801（同commit）はsuccess。エディタのJavaScript構文検査、静的サイトartifact、Pages deployが成功。
+- 5×5 fixtureは直線道路3セルのみ。曲線・分岐・河川の実素材を含む完成マップではない。公式ゲームマップ・作成中マップ・正式ステージは変更していない。
+- 現時点の資産判定：道路は「参考PNGを使った仮デカール候補1件」。承認済みカーブ／分岐PNGは未完成。河川は水面・左右岸の実素材PNGと正式マスターが未作成。workbenchの幾何／接続adapter QA成功を実素材完成・正式エディタ統合と混同しない。
+- 次の区切り：道路候補のiPhone／PC実画面で単独・隣接3セル・60度回転・左右反転・PNG出力を目視確認し、合格／不合格を決める。合格しなければ仮候補のまま維持し、正式採用しない。
+- 翌日の優先作業：マスターパレットを増やす。既存ID・分類・レイヤー・画像寸法・重複を棚卸しし、道路カーブ候補、河川水面、左右岸、浅瀬等を独立素材として制作・登録候補化する。新規素材は透明部分・ヘックス内収まり・回転／反転・隣接接続を確認してから正式登録。既存マップや登録済み素材を上書きしない。
+
 ## 2026-12-09 道路5×5エディタ確認用fixture追加
 - 現行エディタで読み込めるv3形式の5×5 QAマップ `workbench/hex-engine/qa/road-reference-5x5-editor-fixture.json` を追加。現行pointy-top／odd-r幾何（513.4×592.777、横ピッチ513.4、縦ピッチ444.583、奇数行Xオフセット256.7）を明記。
 - 共通マスターの「道路参考（仮・調整前）」を3セル（同一行の隣接3ヘックス）へ配置。ユーザーの作成中マップ・正式ステージ・IndexedDBは変更していない。曲線・分岐・河川を含めない直線接続の単独確認用。
