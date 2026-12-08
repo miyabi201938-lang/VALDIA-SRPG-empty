@@ -33,6 +33,8 @@ jobs:
         run: node workbench/hex-engine/qa/test-regular-hex-doc-alignment.js
       - name: Test read-only official editor data adapter
         run: node workbench/hex-engine/tests/readonly-editor-adapter.test.js
+      - name: Test isolated road and river connection editor adapter
+        run: node workbench/hex-engine/tests/connection-editor-adapter.test.js
       - name: Audit actual master connection eligibility
         run: node workbench/hex-engine/qa/audit-master-connections.js
       - name: Generate all edge-pair preview
@@ -207,4 +209,5 @@ jobs:
             workbench/hex-engine/qa/ground-master-png-inspection.txt
             workbench/hex-engine/qa/ground-six-directions-vertex-qa.txt
             workbench/hex-engine/qa/readonly-editor-adapter-qa.txt
+            workbench/hex-engine/qa/connection-editor-adapter-qa.txt
             workbench/hex-engine/qa/master-connection-audit-qa.json
