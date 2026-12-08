@@ -65,11 +65,11 @@ const dump=spawnSync(bin,["--headless","--no-sandbox","--disable-gpu","--allow-f
 const match=dump.stdout.match(/QA_RESULT:([^<"]+)/);
 if(!match){const err=dump.stdout.match(/QA_ERROR:([^<"]+)/);throw new Error("Chromium did not return texture QA: "+(err?Buffer.from(err[1],"base64").toString("utf8"):dump.stdout.slice(-2000)))}
 const report=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
-const out=["# Road texture mesh Chromium preview QA","","- Renderer: "+report.renderer,"- Derived texture: "+report.texture.join(" × ")+" RGBA","- Mirrored-period seam RGBA error: "+report.mirrorSeamRGBAError+" across "+report.edgeSamples+" channel samples (max tolerated 5).","- "+report.panels.map(p=>p.name+": "+p.centerlineSamples+" cross-sections, "+p.triangles+" triangles, path "+p.totalLength.toFixed(2)+" logical px, max miter "+p.maxMiterOffset.toFixed(2)+" logical px.").join("\n- "),
+const out=["# Road texture mesh Chromium preview QA","","- Renderer: "+report.renderer,"- Road atlas: "+report.texture.join(" × ")+" SVG pixels; mirror-x period "+report.mirrorPeriodWidth+" px.","- Mirrored-period seam RGBA error: "+report.mirrorSeamRGBAError+" across "+report.edgeSamples+" channel samples (max tolerated 5).","- "+report.panels.map(p=>p.name+": "+p.centerlineSamples+" cross-sections, "+p.triangles+" triangles, path "+p.totalLength.toFixed(2)+" logical px, repeat "+p.repeatLength.toFixed(3)+" logical px, max miter "+p.maxMiterOffset.toFixed(2)+" logical px.").join("\n- "),
 "- Preview: workbench/hex-engine/qa/road-texture-mesh-preview.png",
 "- 5×5 route panel validates a nine-hex connected path over a complete 25-cell odd-r grid.",
-"- Width 80 logical px and endpoint fade 180 logical px are diagnostic values only; not final road specifications.",
+"- Width 80 logical px is the provisional visual candidate; endpoint fade 180 logical px remains a diagnostic setting. Mobile and PC visual approval is pending.",
 "- Original reference JSON and extracted texture source remain unchanged.",
-"- Limitation: Canvas2D isolated QA only; not integrated into the official editor or mobile runtime.",""].join("\n");
+"- Limitation: this is a Canvas2D QA preview; the official editor uses the same master atlas through the connection runtime, while iPhone and PC visual confirmation remains pending.",""].join("\n");
 fs.writeFileSync(path.join(__dirname,"road-texture-mesh-preview-qa.txt"),out);
 process.stdout.write(out+"\n");
