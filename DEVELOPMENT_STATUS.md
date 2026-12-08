@@ -1172,3 +1172,12 @@
 - 仮色プレビューから実道路PNGのUV貼付まで進んだ。河川は仮素材のみ。現状の統合テクスチャpreviewは直線5セルで、曲線・junction・河口を同じrendererで描画したQAは未完了。
 - 正式マスター9件、正式エディタ、ゲーム本体、IndexedDB、ユーザーマップは未変更。
 - 次工程：同じCanvas2D描画経路へ曲線道路／河川、3〜6方向分岐、河口・湖岸transitionを統合し、5×5の複合ルートでテクスチャ連続・重なり・端点fadeを確認する。続いて河川実素材を制作し、正式マスター登録前の画像QAを行う。
+
+## 2026-12-08 道路・河川5×5描画と隔離IndexedDB再起動復元（Actions #552）
+- 5×5 odd-r fixtureに道路5配置・河川5配置を作成。接続8本（道路4・河川4）、外周ポート4本、描画mesh10個を確認。
+- 道路は参考PNG由来440×314 texture stripをCanvas2D三角形UVで描画し、左右端RGBA差0。河川は仮の水面・岸パターンで描画。河川実素材ではない。
+- IndexedDBは一時profileを使い、Chromiumを別プロセスで再起動して保存・復元。JSON完全一致、view・provenance・未知フィールド保持を確認。
+- 出力ファイルの存在、PNG signature、QAレポートも検証するartifact integrity testを追加。
+- GitHub Actions #552（ID 48063140392）：**success、58/58 steps**。QA artifact `hex-engine-route-continuity-previews` 生成。
+- 重要：試験はworkbench fixtureと隔離DBのみ。実マスターは現状9件のまま、road/river接続metadata付きの正式マスターは0件。正式エディタ・正式IndexedDB・ゲーム本体・ユーザーマップは変更していない。
+- 次工程：実素材候補の接続metadataと透過PNGを隔離領域で用意し、道路・河川の分岐／交差、素材端のUV連続、レイヤー順序を実画像ベースで検証。河川は仮パターンを正式登録しない。QA後に正式マスター候補化を判断する。
