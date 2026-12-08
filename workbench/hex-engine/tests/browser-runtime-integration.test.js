@@ -252,7 +252,7 @@ assert.ok(Number(mouthResult.group.attrs["data-textured-river-triangles"])>0);
 
 
 const editor=read("tools/hex-map-editor/index.html");
-assert.ok(editor.includes('t.connection.assetType==="road"&&!t.connection.junction'),"road junction SVG must remain visible while straight and curved road strips are engine-managed");
+assert.ok(editor.includes('t.connection.assetType==="road"&&!t.connection.junction')&&editor.includes('t.connection.assetType==="river"&&!t.connection.junction&&!t.connection.riverMouth'),"junction and mouth SVGs must remain visible while straight and curved connection strips are engine-managed");
 const scripts=[
  "../../workbench/hex-engine/hex-terrain-connection-engine.js",
  "../../workbench/hex-engine/adapters/readonly-editor-adapter.js",
