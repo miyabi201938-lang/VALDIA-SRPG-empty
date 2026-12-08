@@ -1,4 +1,4 @@
-# Ground Asset Pipeline Contract — Pointy-top Editor
+# Ground Asset Pipeline Contract — Regular Pointy-top Hexagon Editor
 
 Status: specification under verification; not yet a production migration approval.
 Updated: 2026-12-08
@@ -9,7 +9,8 @@ The live editor geometry in `tools/hex-map-editor/index.html` is authoritative f
 
 - Logical cell bounds: 513.4 × 592.777
 - Vertices: (256.7,0), (513.4,148.194), (513.4,444.583), (256.7,592.777), (0,444.583), (0,148.194)
-- Layout: pointy-top, odd-row offset
+- Shape: mathematically regular hexagon (six equal sides and six 120° interior angles)
+- Orientation/layout: pointy-top, odd-row offset (odd-r)
 - Pitch: X 513.4, Y 444.583, odd-row X offset 256.7
 - Position: x = col × 513.4 + (row mod 2) × 256.7; y = row × 444.583
 
@@ -24,11 +25,11 @@ The existing `plain-grass-day-master-no-tufts-560x440.png` and its library recor
 - Existing upload validator accepts only 560 × 440 opaque PNGs
 - The current editor draws a ground image into the pointy-top logical bounds with `preserveAspectRatio="none"`
 
-This legacy asset must remain unchanged and must not be stretched, cropped, or silently reclassified as a pointy-top master. It is retained for history/compatibility until a separately approved migration exists.
+This legacy asset must remain unchanged and must not be stretched, cropped, or silently reclassified as a current regular-hex master. It is retained for historical preservation and explicit compatibility testing only; visual compatibility in the current editor is not asserted.
 
-## 3. New pointy-top raster candidates
+## 3. New regular-hex raster candidates
 
-All new pointy-top artwork must be authored in the logical 513.4 × 592.777 coordinate system and rasterized with the same uniform scale in X and Y. Never use independent X/Y resizing to force an image into the cell.
+All new regular-hex pointy-top artwork must be authored in the logical 513.4 × 592.777 coordinate system and rasterized with the same uniform scale in X and Y. Never use independent X/Y resizing to force an image into the cell.
 
 Current integer candidates:
 
