@@ -179,8 +179,12 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
       if(start.connectionGroup==="road"){
         const width=Number(first.material.bodyWidth||first.ports[0]?.bodyWidth);
         const textureWidthPx=Number(first.material.textureWidthPx)||0,textureHeightPx=Number(first.material.textureHeightPx)||0;
-        const repeatLength=Number(first.material.textureRepeatLength)||(first.material.textureRepeatMode==="mirror-x"?2:1)*width*textureWidthPx/textureHeightPx;
-        const meshOptions={...(opts.meshOptions||{}),textureWidthPx,textureHeightPx,repeatLength};
+        const meshOptions={...(opts.meshOptions||{}),textureWidthPx,textureHeightPx};
+        if(textureWidthPx>0&&textureHeightPx>0){
+          const explicitRepeat=Number(first.material.textureRepeatLength);
+          meshOptions.repeatLength=Number.isFinite(explicitRepeat)&&explicitRepeat>0?explicitRepeat:
+            (first.material.textureRepeatMode==="mirror-x"?2:1)*width*textureWidthPx/textureHeightPx;
+        }
         routes.push({connectionGroup:"road",placements:routePlacements,cells:routeCells,centerline:samples,
           material:cloneJSON(first.material),mesh:Engine.buildTexturedRibbonMesh(samples,width,meshOptions)});
       }else if(start.connectionGroup==="river"){
@@ -203,8 +207,12 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
       if(placement.connectionGroup==="road"){
         const width=Number(placement.material.bodyWidth||placement.ports[0]?.bodyWidth);
         const textureWidthPx=Number(placement.material.textureWidthPx)||0,textureHeightPx=Number(placement.material.textureHeightPx)||0;
-        const repeatLength=Number(placement.material.textureRepeatLength)||(placement.material.textureRepeatMode==="mirror-x"?2:1)*width*textureWidthPx/textureHeightPx;
-        const meshOptions={...(opts.meshOptions||{}),textureWidthPx,textureHeightPx,repeatLength};
+        const meshOptions={...(opts.meshOptions||{}),textureWidthPx,textureHeightPx};
+        if(textureWidthPx>0&&textureHeightPx>0){
+          const explicitRepeat=Number(placement.material.textureRepeatLength);
+          meshOptions.repeatLength=Number.isFinite(explicitRepeat)&&explicitRepeat>0?explicitRepeat:
+            (placement.material.textureRepeatMode==="mirror-x"?2:1)*width*textureWidthPx/textureHeightPx;
+        }
         meshes.push({masterId:placement.masterId,col:placement.col,row:placement.row,
           connectionGroup:"road",material:cloneJSON(placement.material),mesh:Engine.buildTexturedRibbonMesh(placement.centerline,width,meshOptions)});
       }else if(placement.connectionGroup==="river"){
