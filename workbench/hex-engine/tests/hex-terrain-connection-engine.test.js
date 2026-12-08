@@ -814,6 +814,7 @@ for(let i=0;i<acuteMouth.shallowZones.length;i++){
 }
 
 
+// Regression coverage for separately shaped open-sea and enclosed-lake coasts.
 // Distinct sea / lake shoreline profiles: both must receive a continuous
 // landward bridge whose full shoreline edge remains close to the curved coast.
 const shorelineDistance=(p,poly)=>{
