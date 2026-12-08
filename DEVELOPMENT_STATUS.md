@@ -1,3 +1,12 @@
+## 2026-12-09 道路接続runtime・直線／カーブ候補の統合
+- 共通master indexは11件（地面1・通常オブジェクト8・道路デカール候補2）。道路候補は `decal-road-reference-440x560`（W↔E直線）と `decal-road-curve-w-se-provisional`（W→SEカーブ）。どちらも表示名に「仮・調整前」を残し、正式承認済み素材とは扱わない。
+- 既存の参考PNG（440×560 RGBA）を原本のまま使用。UVテクスチャ帯は alpha bounds に上下16pxの透明余白を加えた440×314（source crop y=116）。暫定道路本体幅80 logical pxは正式幅ではない。
+- connection adapterは配置の60度回転・左右／上下反転を中心線とポート双方へ反映。browser runtimeはUV三角形をSVG affine transformで貼り、複数ヘックスの連続centerlineに沿って参照画像の質感を描画。engine-managed roadはセル単位の元PNGを二重描画しない。
+- browser integration testで6方向（0/60/120/180/240/300度）の直線接続、左右反転カーブ、カーブ＋60度回転直線2枚の3ヘックス連続routeを検証。#613ではbrowser runtime integration stepがsuccess（全体runは確認中）。
+- 5×5の新しい確認用データ `workbench/hex-engine/qa/road-curve-5x5-editor-fixture.json` を追加。read-only adapterで2接続・1連続route・3配置を確認。既存の水平直線3セルfixtureは維持。
+- 未完了：公式エディタの実ブラウザでの見た目確認、5×5実素材目視、幅80／cropの承認、PNG出力、保存／再読込の正式エディタ確認、iPhone／PC目視QA。河川の水面／左右岸PNG、河川接続、分岐・合流・河口は未完成。
+- 次工程：公式エディタで新しい5×5カーブfixtureを読み込み、直線→カーブ→直線の太さ・テクスチャ位相・共有辺の隙間・クリップを目視確認。合格後に左右反転・他方向を確認し、その後に河川実素材へ進む。
+ 
 ## 2026-12-09 道路回転・反転を接続metadataへ反映
 - 道路候補の配置rotation／flipX／flipYをconnection adapter側で中心基準に変換し、中心線と6方向ポートの両方へ適用。画像だけ回転してエンジン側の接続方向が取り残される不整合を防止。
 - 接続metadata付き道路は元のセル単位PNGを二重描画せず、接続エンジンの連続UVメッシュだけを表示。未接続・metadataなしの既存道路候補は従来描画を維持。
