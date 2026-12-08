@@ -1,3 +1,7 @@
+## 2026-12-09 道幅・長尺道路テクスチャatlas（訂正後）
+- 道路の正式候補幅は80 logical px。42pxは細く、126pxは広すぎたため、80pxを比較QA上の最良バランスとして暫定採用。以前の332px設定は過大換算のため撤回。
+- 共通テクスチャ: `decoration/road-texture-strip-2072x314.svg`。元PNGを5区間、色調変化・左右反転・32pxクロスフェードで連結。textureWidthPx=2072、textureHeightPx=314、textureRepeatMode=mirror-x、textureRepeatLength=1055.796 logical px。
+- 直線・カーブ・三方向junctionのroad masterはすべてbodyWidth=80、port bodyWidth=80。最終的な実エディタ／実機目視承認は未完了。
 ## 2026-12-09 河口・浅瀬接続仕様
 - 海河口: `decal-river-mouth-sea` / `decoration/river-mouth-sea-preview.svg`。水域ポリゴンは右側の海面。河川Wポートから入り、浅瀬を経て海へ接続。
 - 湖河口: `decal-river-mouth-lake` / `decoration/river-mouth-lake-preview.svg`。楕円形の湖水域へ接続。海・湖ともriverMouth=true、1ポート、河川プロファイルは水面48／左右岸18・24。
