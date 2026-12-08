@@ -1,3 +1,14 @@
+## 2026-12-09 道路デカールの縦横比修正・実エディタ前進
+- 現行正式エディタの `renderBoard()` を再確認。道路判定は `type === road` またはID／名称のroad表記。中間レイヤー道路はセル中心に描画され、既存 `objectTransform()` によって60度回転・左右反転される。
+- 実在する参考画像 `valdia-road-rotated-90-hex-440x560` は440×560 RGBA。透明余白の中に左右へ通る土道と草縁が描かれた素材。現行セル513.4×592.777とは縦横比が異なる。
+- 旧コードは道路画像を513.4×592.777へ `preserveAspectRatio="none"` で伸縮していたため、約10%の異方性歪みが発生する条件だった。
+- `tools/hex-map-editor/index.html` を修正。道路の表示幅は `BASE.w × scale`、表示高は `表示幅 × 元PNG height/width`（440×560なら約653.42px）として元比率を保持し、セル中心に配置。SVGは `xMidYMid meet`。地面・通常オブジェクト・マップJSON形式は変更なし。
+- `.github/workflows/deploy.yml` に正式エディタ内のinline JavaScriptを抽出して `node --check` するステップを追加。今後のPages公開前に構文エラーを検出する。
+- README、道路素材ガイド、道路カーブ進捗、開発状況に現行仕様・資産所在・未完了事項を追記。GitHubのmainへ保存済み。
+- 変更ファイル：`tools/hex-map-editor/index.html`、`tools/hex-map-editor/README.md`、`tools/hex-map-editor/ROAD_CURVE_PROGRESS_2026-12-07.md`、`maps/terrain/ROAD_AND_RIVER_ASSET_GUIDE.md`、`DEVELOPMENT_STATUS.md`、`.github/workflows/deploy.yml`。
+- 未確認：GitHub Pagesの新バージョンでのiPhone／PC実機表示、回転・反転後の実際の隣接接続。現時点ではコード保存とGitHub再取得までであり、実機合格とはしていない。
+- 次工程：Pagesデプロイと構文チェックの結果を確認後、現行エディタに参考道路デカールを仮登録して、直線→60度回転→左右反転→隣接2セルの順に目視確認する。品質が不足ならこの参考画像を加工して新規基準素材を作る。正式マスター登録は目視合格後。
+
 ## 2026-12-09 現物確認による道路素材の状態訂正（最優先）
 - mainのGit treeを全件検索し、`maps/terrain/masters/library-index.json` を再取得・解析。indexは9件（地面1件・オブジェクト8件）。道路PNGはindexにも `maps/terrain/masters/` にも存在しない。
 - 実在する道路画像データは `workbench/hex-engine/reference-assets/road/valdia-road-rotated-90-hex-440x560.json` のユーザー提供参考画像（440×560 RGBA）。正式マスターではない。
