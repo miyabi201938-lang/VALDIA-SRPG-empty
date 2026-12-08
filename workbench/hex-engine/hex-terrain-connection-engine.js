@@ -735,7 +735,8 @@
     });
     // Build external water boundaries from the incoming river, landward root
     // bridge, clipped shared fan and all distributary fragments.
-    const baseWater=buildRiverBands(pts,profile).bands.find(band=>band.kind==="water");
+    const bandProfile=profile.materials?profile:Object.assign({},profile,{materials:{leftBank:"left-bank",water:"water",rightBank:"right-bank"}});
+    const baseWater=buildRiverBands(pts,bandProfile).bands.find(band=>band.kind==="water");
     const rawWaterPieces=[baseWater&&baseWater.outline,rootConnection.length>=3?rootConnection:null,
       ...rootTransitions,...channels.flatMap(channel=>channel.outlines||[])].filter(poly=>Array.isArray(poly)&&poly.length>=3);
     const waterPieces=unionable(rawWaterPieces);
