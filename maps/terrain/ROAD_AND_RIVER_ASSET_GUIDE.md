@@ -1,3 +1,6 @@
+## 2026-12-09 道路テクスチャatlas更新（最新）
+- 現行候補: `decoration/road-texture-strip-2072x220.svg`。元PNGのy=170〜390（220px）を5区間、32pxクロスフェードで連結し、土色を落ち着かせる縦方向の色調オーバーレイを追加。
+- bodyWidth=80、textureWidthPx=2072、textureHeightPx=220、textureRepeatMode=mirror-x、textureRepeatLength=1506.909 logical px。以前の2072×314版は旧比較用。
 ## 2026-12-09 河川カーブ接続
 - `decal-river-curve-w-se` はW→SEのカーブ。直線河川と同じ複合水面／左右岸テクスチャを使用し、engineが3帯のUVメッシュを生成。
 - 5×5 fixture `workbench/hex-engine/qa/river-curve-5x5-editor-fixture.json` で直線→カーブ→60度回転直線2枚を接続。3接続、4セル1ルート、エラー0。
