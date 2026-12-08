@@ -1,3 +1,8 @@
+## 2026-12-09 河口・浅瀬の海／湖接続を追加
+- `decal-river-mouth-sea` と `decal-river-mouth-lake` を追加。どちらもWポート1本で上流河川へ接続し、浅瀬を経て海／湖へ広がるSVGプレビューを持つ。
+- adapterでriverMouthメタデータを認識し、Engine.buildRiverMouthTransitionへ中心線・河川プロファイル・水域ポリゴンを渡す。水面・左右岸の連続unionと浅瀬ゾーンを検証結果へ含める。runtimeに `data-river-mouth-count` を追加。
+- 5×5 fixture `workbench/hex-engine/qa/river-mouth-sea-lake-5x5-editor-fixture.json` で海・湖それぞれ2セルの上流河川と接続。接続4か所、河口2か所、水面union／左右岸unionすべて連続、各浅瀬ゾーン2、エラー0。
+- まだ未完了：河口SVGの公式エディタ目視、河川デルタ／複数分流、海・湖の独立水面マスター、保存／再読込、iPhone／PC実機確認。
 ## 2026-12-09 分岐ネットワーク形状生成をadapterへ統合
 - junctionの接続ポートから枝ごとの隣接セル列をたどり、Engine.buildJunctionNetwork（道路）／buildRiverJunctionTexturedMeshes（河川）をadapterで呼び出すようにした。
 - 5×5 junction fixtureで道路unionConnected=true、河川waterConnected／leftBankConnected／rightBankConnected=true。2 junction、6 branch、6接続、エラー0。runtime診断にjunction network数・枝数を追加。
