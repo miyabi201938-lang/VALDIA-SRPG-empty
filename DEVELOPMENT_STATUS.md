@@ -1164,3 +1164,11 @@
 - 正式エディタDB、正式マスター、ユーザーマップには接続していない。これはworkbench専用の一時IndexedDBでの再起動試験。
 - 現在：road/river adapter、5×5接続preview、JSON round-trip、Chromium IndexedDB再起動復元までworkbench QA済み。実道路PNGをadapter 5×5 previewへ貼る工程と河川仮テクスチャ描画は未完了。
 - 次工程：既存の道路参考PNG抽出帯を5×5 adapter previewへUV貼付し、河川は仮テクスチャで水面・左右岸を同時描画。見た目と境界をQAした後、実河川素材制作・マスター登録判断へ進む。
+
+## 2026-12-08 道路実PNG／河川仮テクスチャの5×5 adapter描画QA（Actions #549）
+- `qa/generate-connection-editor-textured-preview.js` を追加。道路参考画像から抽出した440×314 RGBAテクスチャ帯をadapter生成リボンへCanvas2D三角形UV貼付。64px左右端ブレンド後のRGBA端差0。
+- 河川はadapter生成の水面・左岸・右岸3帯へ仮の水面波模様／岸パターンを描画。5×5盤面に道路5セル＋河川5セル＝10配置。
+- Actions #549（ID 48062674298）：**success**。道路画像貼付、河川仮テクスチャ描画、既存QAが完了。
+- 仮色プレビューから実道路PNGのUV貼付まで進んだ。河川は仮素材のみ。現状の統合テクスチャpreviewは直線5セルで、曲線・junction・河口を同じrendererで描画したQAは未完了。
+- 正式マスター9件、正式エディタ、ゲーム本体、IndexedDB、ユーザーマップは未変更。
+- 次工程：同じCanvas2D描画経路へ曲線道路／河川、3〜6方向分岐、河口・湖岸transitionを統合し、5×5の複合ルートでテクスチャ連続・重なり・端点fadeを確認する。続いて河川実素材を制作し、正式マスター登録前の画像QAを行う。
