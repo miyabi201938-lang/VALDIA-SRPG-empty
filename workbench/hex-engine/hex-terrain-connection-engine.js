@@ -547,8 +547,14 @@
       waterPolygon=clipped[0]||[];
       shallowZones=shallowZones.flatMap(poly=>clipToWaterbody(poly,opts.waterbodyPolygon).polygons);
     }
+    const waterUnionLoops=waterPolygons.length?polygonUnionBoundary(waterPolygons):[];
+    const bankPolygons=[left>0&&length(sub(bankEnd,end))>1e-6?[leftBankStart,bankFarLeft,add(bankEnd,mul(normal,half)),nearLeft]:[],
+      right>0&&length(sub(bankEnd,end))>1e-6?[nearRight,add(bankEnd,mul(normal,-half)),bankFarRight,rightBankStart]:[]].filter(poly=>poly.length>=3);
+    const bankUnionLoops=bankPolygons.length?polygonUnionBoundary(bankPolygons):[];
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,expansion,
       riverEnd:end,mouthEnd,waterPolygon,waterPolygons,waterBodyPolygons,waterBridge,
+      waterUnionLoops,bankPolygons,bankUnionLoops,waterUnionConnected:waterUnionLoops.length===1,
+      bankUnionComponentCount:bankUnionLoops.length,
       leftBankPolygon:left>0&&length(sub(bankEnd,end))>1e-6?[leftBankStart,bankFarLeft,add(bankEnd,mul(normal,half)),nearLeft]:[],
       rightBankPolygon:right>0&&length(sub(bankEnd,end))>1e-6?[nearRight,add(bankEnd,mul(normal,-half)),bankFarRight,rightBankStart]:[],
       bankEnd,bankLength:length(sub(bankEnd,end)),shorelineReached,
