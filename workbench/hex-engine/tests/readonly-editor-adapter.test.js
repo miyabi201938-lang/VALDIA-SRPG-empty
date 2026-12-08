@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict");
-const A=require("../readonly-editor-adapter.js");
+const A=require("../adapters/readonly-editor-adapter.js");
 const library={format:"valdia-hex-tile-library",version:3,tiles:[
 {id:"grass",kind:"ground",type:"plain",width:560,height:440,image:"ground/grass.png"},
 {id:"road-main",kind:"decal",type:"road",width:513,height:593,image:"middle/road.png"},
