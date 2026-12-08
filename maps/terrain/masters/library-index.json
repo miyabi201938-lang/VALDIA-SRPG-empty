@@ -1478,6 +1478,444 @@
           "diagnosticOnly": true
         }
       }
+    },
+    {
+      "id": "decal-road-junction-3way",
+      "name": "道路・三方向分岐（試作）",
+      "type": "road",
+      "size": "medium",
+      "kind": "decal",
+      "width": 440,
+      "height": 560,
+      "sourceName": "road-reference-440x560.png",
+      "addedAt": "2026-12-09T00:00:00Z",
+      "color": "#8b7656",
+      "image": "decoration/road-junction-3way-preview.svg",
+      "connection": {
+        "schemaVersion": "valdia-connection-overlay-v1",
+        "assetType": "road",
+        "logicalCanvas": {
+          "width": 513.4,
+          "height": 592.777
+        },
+        "origin": "top-left",
+        "alphaPolicy": "transparent-outside-stroke",
+        "rasterScale": 1,
+        "ports": [
+          {
+            "direction": "E",
+            "x": 513.4,
+            "y": 296.3885,
+            "tangentDegrees": 0,
+            "bodyWidth": 332
+          },
+          {
+            "direction": "SW",
+            "x": 128.35,
+            "y": 518.68,
+            "tangentDegrees": 120,
+            "bodyWidth": 332
+          },
+          {
+            "direction": "NW",
+            "x": 128.35,
+            "y": 74.097,
+            "tangentDegrees": 240,
+            "bodyWidth": 332
+          }
+        ],
+        "centerline": [
+          {
+            "x": 256.7,
+            "y": 296.3885
+          },
+          {
+            "x": 264.9806451612903,
+            "y": 296.3885
+          },
+          {
+            "x": 273.26129032258063,
+            "y": 296.3885
+          },
+          {
+            "x": 281.54193548387093,
+            "y": 296.3885
+          },
+          {
+            "x": 289.8225806451613,
+            "y": 296.3885
+          },
+          {
+            "x": 298.10322580645163,
+            "y": 296.3885
+          },
+          {
+            "x": 306.3838709677419,
+            "y": 296.3885
+          },
+          {
+            "x": 314.6645161290322,
+            "y": 296.3885
+          },
+          {
+            "x": 322.9451612903226,
+            "y": 296.3885
+          },
+          {
+            "x": 331.22580645161287,
+            "y": 296.3885
+          },
+          {
+            "x": 339.5064516129032,
+            "y": 296.3885
+          },
+          {
+            "x": 347.7870967741935,
+            "y": 296.3885
+          },
+          {
+            "x": 356.06774193548387,
+            "y": 296.3885
+          },
+          {
+            "x": 364.34838709677416,
+            "y": 296.3885
+          },
+          {
+            "x": 372.6290322580645,
+            "y": 296.3885
+          },
+          {
+            "x": 380.9096774193548,
+            "y": 296.3885
+          },
+          {
+            "x": 389.1903225806451,
+            "y": 296.3885
+          },
+          {
+            "x": 397.47096774193545,
+            "y": 296.3885
+          },
+          {
+            "x": 405.7516129032258,
+            "y": 296.3885
+          },
+          {
+            "x": 414.0322580645161,
+            "y": 296.3885
+          },
+          {
+            "x": 422.31290322580645,
+            "y": 296.3885
+          },
+          {
+            "x": 430.59354838709675,
+            "y": 296.3885
+          },
+          {
+            "x": 438.8741935483871,
+            "y": 296.3885
+          },
+          {
+            "x": 447.1548387096774,
+            "y": 296.3885
+          },
+          {
+            "x": 455.4354838709677,
+            "y": 296.3885
+          },
+          {
+            "x": 463.7161290322581,
+            "y": 296.3885
+          },
+          {
+            "x": 471.9967741935484,
+            "y": 296.3885
+          },
+          {
+            "x": 480.2774193548387,
+            "y": 296.3885
+          },
+          {
+            "x": 488.558064516129,
+            "y": 296.3885
+          },
+          {
+            "x": 496.83870967741933,
+            "y": 296.3885
+          },
+          {
+            "x": 505.1193548387097,
+            "y": 296.3885
+          },
+          {
+            "x": 513.4,
+            "y": 296.3885
+          }
+        ],
+        "material": {
+          "bodyWidth": 332,
+          "textureImage": "@source-image",
+          "textureWidthPx": 440,
+          "textureHeightPx": 314,
+          "textureCrop": {
+            "x": 0,
+            "y": 116,
+            "width": 440,
+            "height": 314
+          },
+          "textureRepeatMode": "mirror-x",
+          "widthBasis": "source-alpha-band-plus-16px-padding",
+          "sourceMeasuredAlphaBounds": {
+            "x": 0,
+            "y": 132,
+            "width": 440,
+            "height": 282
+          },
+          "diagnosticOnly": true,
+          "textureRepeatLength": 930.4458598726114
+        },
+        "junction": true,
+        "junctionType": "three-way"
+      },
+      "provisional": true
+    },
+    {
+      "id": "decal-river-junction-3way",
+      "name": "河川・三方向分岐（試作）",
+      "type": "river",
+      "size": "medium",
+      "kind": "decal",
+      "width": 513.4,
+      "height": 592.777,
+      "sourceName": "river-composite-texture-256x96.png",
+      "addedAt": "2026-12-09T00:00:00Z",
+      "image": "decoration/river-junction-3way-preview.svg",
+      "color": "#4f91ad",
+      "provisional": true,
+      "connection": {
+        "schemaVersion": "valdia-connection-overlay-v1",
+        "assetType": "river",
+        "logicalCanvas": {
+          "width": 513.4,
+          "height": 592.777
+        },
+        "origin": "top-left",
+        "alphaPolicy": "transparent-outside-stroke",
+        "rasterScale": 1,
+        "ports": [
+          {
+            "direction": "E",
+            "x": 513.4,
+            "y": 296.3885,
+            "tangentDegrees": 0,
+            "bodyWidth": 90
+          },
+          {
+            "direction": "SW",
+            "x": 128.35,
+            "y": 518.68,
+            "tangentDegrees": 120,
+            "bodyWidth": 90
+          },
+          {
+            "direction": "NW",
+            "x": 128.35,
+            "y": 74.097,
+            "tangentDegrees": 240,
+            "bodyWidth": 90
+          }
+        ],
+        "centerline": [
+          {
+            "x": 256.7,
+            "y": 296.3885
+          },
+          {
+            "x": 264.9806451612903,
+            "y": 296.3885
+          },
+          {
+            "x": 273.26129032258063,
+            "y": 296.3885
+          },
+          {
+            "x": 281.54193548387093,
+            "y": 296.3885
+          },
+          {
+            "x": 289.8225806451613,
+            "y": 296.3885
+          },
+          {
+            "x": 298.10322580645163,
+            "y": 296.3885
+          },
+          {
+            "x": 306.3838709677419,
+            "y": 296.3885
+          },
+          {
+            "x": 314.6645161290322,
+            "y": 296.3885
+          },
+          {
+            "x": 322.9451612903226,
+            "y": 296.3885
+          },
+          {
+            "x": 331.22580645161287,
+            "y": 296.3885
+          },
+          {
+            "x": 339.5064516129032,
+            "y": 296.3885
+          },
+          {
+            "x": 347.7870967741935,
+            "y": 296.3885
+          },
+          {
+            "x": 356.06774193548387,
+            "y": 296.3885
+          },
+          {
+            "x": 364.34838709677416,
+            "y": 296.3885
+          },
+          {
+            "x": 372.6290322580645,
+            "y": 296.3885
+          },
+          {
+            "x": 380.9096774193548,
+            "y": 296.3885
+          },
+          {
+            "x": 389.1903225806451,
+            "y": 296.3885
+          },
+          {
+            "x": 397.47096774193545,
+            "y": 296.3885
+          },
+          {
+            "x": 405.7516129032258,
+            "y": 296.3885
+          },
+          {
+            "x": 414.0322580645161,
+            "y": 296.3885
+          },
+          {
+            "x": 422.31290322580645,
+            "y": 296.3885
+          },
+          {
+            "x": 430.59354838709675,
+            "y": 296.3885
+          },
+          {
+            "x": 438.8741935483871,
+            "y": 296.3885
+          },
+          {
+            "x": 447.1548387096774,
+            "y": 296.3885
+          },
+          {
+            "x": 455.4354838709677,
+            "y": 296.3885
+          },
+          {
+            "x": 463.7161290322581,
+            "y": 296.3885
+          },
+          {
+            "x": 471.9967741935484,
+            "y": 296.3885
+          },
+          {
+            "x": 480.2774193548387,
+            "y": 296.3885
+          },
+          {
+            "x": 488.558064516129,
+            "y": 296.3885
+          },
+          {
+            "x": 496.83870967741933,
+            "y": 296.3885
+          },
+          {
+            "x": 505.1193548387097,
+            "y": 296.3885
+          },
+          {
+            "x": 513.4,
+            "y": 296.3885
+          }
+        ],
+        "material": {
+          "bodyWidth": 90,
+          "waterWidth": 48,
+          "leftBankWidth": 18,
+          "rightBankWidth": 24,
+          "leftBankMaterial": {
+            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
+            "textureWidthPx": 256,
+            "sourceWidth": 256,
+            "sourceHeight": 96,
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 480,
+            "textureHeightPx": 24,
+            "textureCrop": {
+              "x": 0,
+              "y": 0,
+              "width": 256,
+              "height": 24
+            },
+            "band": "left-bank"
+          },
+          "waterMaterial": {
+            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
+            "textureWidthPx": 256,
+            "sourceWidth": 256,
+            "sourceHeight": 96,
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 480,
+            "textureHeightPx": 48,
+            "textureCrop": {
+              "x": 0,
+              "y": 24,
+              "width": 256,
+              "height": 48
+            },
+            "band": "water"
+          },
+          "rightBankMaterial": {
+            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
+            "textureWidthPx": 256,
+            "sourceWidth": 256,
+            "sourceHeight": 96,
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 480,
+            "textureHeightPx": 24,
+            "textureCrop": {
+              "x": 0,
+              "y": 72,
+              "width": 256,
+              "height": 24
+            },
+            "band": "right-bank"
+          },
+          "materialSource": "composite-water-and-matching-road-edge-banks",
+          "diagnosticOnly": true
+        },
+        "junction": true,
+        "junctionType": "three-way"
+      }
     }
   ]
 }
