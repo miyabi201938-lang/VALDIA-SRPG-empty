@@ -1135,3 +1135,9 @@
 - 3方向・4方向・6方向の分岐で左右岸・水面のconnected判定、輪郭自己交差なし、全枝保持をテスト。Actions #533（ID 48052682377）success、54/54 steps。
 - 河川の直線・曲線・5×5連続ルートに加え、junctionの幾何UV接続まで確認。河口・三角州のUV画像描画、実河川PNG素材、正式マスター登録、正式エディタ統合、実機確認は未完了。
 - 次工程：河口・湖岸transitionの水面／岸UV接続adapterを隔離環境で試作し、その後に分岐・河口の仮色プレビューを統合する。
+
+## 2026-12-08 河口・湖岸テクスチャ構成adapterのQA（Actions #536）
+- `buildRiverMouthTextureAdapter` を追加。河川本流UVメッシュに、shoreline bridge、水域内clip fragment、左右岸の別polygon、浅瀬、素材別draw orderをまとめるrenderer向けadapter。
+- sea／lake両方でshoreline到達、bridge保持、水域fragment、左右岸connected、水面connected、river groupをテスト。Actions #536（ID 48053238456）success、54/54 steps。
+- 現在：道路＝参考PNGを使ったUV描画・直線／曲線／5×5プレビュー。河川＝水面・左右岸UVメッシュ、3〜6方向junction adapter、sea/lake mouth composition adapterまでworkbench QA済み。
+- 未完了：河口／湖岸の実画像UV描画、河川実素材制作、正式マスター登録、隔離エディタadapterの実装・保存復元、正式エディタ統合、PC/iPhone実機確認。
