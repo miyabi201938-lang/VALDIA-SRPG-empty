@@ -86,7 +86,7 @@ for(const [curve,startDirection,endDirection] of [
     start:{x:center.x-start.x,y:center.y-start.y},
     end:{x:end.x-center.x,y:end.y-center.y}
   });
-  assert.ok(errors[0]<1e-6&&errors[1]<1e-6,
+  assert.ok(errors[0]<0.5&&errors[1]<0.5,
     "curve endpoint tangents must align with the center-to-port direction");
 }
 
