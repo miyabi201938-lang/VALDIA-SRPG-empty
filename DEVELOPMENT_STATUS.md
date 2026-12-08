@@ -1,3 +1,8 @@
+## 2026-12-09 三方向分岐マスター・接続検出を追加
+- 道路Y分岐 `decal-road-junction-3way` と河川Y分岐 `decal-river-junction-3way` をマスターパレットへ追加。元道路PNG／河川複合PNGを使ったSVGプレビューを登録。
+- adapterでjunctionフラグを認識し、3ポート以上のjunctionタイルを通常の直線中心線メッシュとして誤描画しないよう変更。接続された分岐方向と枝数を `report.junctions` に出力。runtime diagnosticsに `data-junction-count` を追加。
+- 5×5検証fixture `workbench/hex-engine/qa/road-river-junction-5x5-editor-fixture.json` を追加。道路・河川それぞれ3方向の枝を接続し、計6接続、2 junction、各branchCount=3、通常道路378 triangles／河川1134 triangles、エラー0を手動確認。
+- 現段階の制限：junctionハブを含めた1本の連続UVルートにはまだ統合していない。隣接タイルのtexture phaseがjunction中心で完全連続するか、SVGプレビューが公式エディタでどう表示されるかはブラウザ目視確認が必要。4方向／6方向junctionも未制作。
 ## 2026-12-09 5×5統合fixture登録
 - `workbench/hex-engine/qa/road-river-5x5-editor-fixture.json` を追加。道路カーブ＋回転直線2枚、河川直線3枚を配置した5×5のインポート用QAマップ。
 - 実master indexとfixtureを読み込んだ手動検証：4接続、道路route3配置＋河川route3配置、eligibleRoad=3、eligibleRiver=3、道路378 triangles、河川1134 triangles、エラー0。
