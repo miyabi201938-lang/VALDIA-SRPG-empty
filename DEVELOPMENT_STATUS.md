@@ -695,3 +695,13 @@
 - 境界検査は合成の直線共有辺1本。斜め辺、三セル頂点、複雑な地形境界、実マスターPNGの継ぎ目や実機表示は未検証。AAの見た目全般を合格とはしない。
 - 次工程：共有辺の方向別（6方向）・三セル頂点・odd-row配置の混在地面を検査し、必要なら境界を横断する実地形ブレンドの責務を地面レイヤー側に設計する。道路・河川の実PNG接続QAも並行して素材契約を整理する。
 - workbench隔離QAのみ。正式エディタ、ゲーム本体、既存マスターPNG、共通画像保管庫、ユーザーマップは未変更。
+ 
+## 2026-12-08 六方向共有辺・三セル頂点QA成功／実マスター確認
+- QA追加：`workbench/hex-engine/qa/test-ground-six-directions-vertex.js`。pointy-top六角形の6方向隣接を頂点座標で照合し、各方向で共有頂点2個（共有辺1本）を確認。三セル頂点fixtureはA=(0,0)、B=(W,0)、C=(W/2,-0.75H)とし、共通頂点(513.4,148.19425)への3セルの頂点接続を確認。
+- GitHub Actions run `47971316626` success。commit `ff4cb090f89db722ee0ae192d4a2065b24b9af64`。Artifact ID `16127964071` を取得し、ZIP内の既存レポートも確認。
+- 六方向すべてPASS、三セル頂点のincidence=3。これは正確なベクター幾何QAであり、ラスターのAA・ピクセル欠け・テクスチャ・実機描画を検証したものではない。
+- artifact内の `ground-master-png-inspection.txt` を確認。実在する草地マスター `maps/terrain/masters/ground/plain-grass-day-master-no-tufts-560x440.png` は560×440、8bit RGB、アルファなし、全246,400 pixel不透明。
+- 同artifactの `ground-composite-readiness.txt` によると、現行pointy-topセル論理寸法は513.4×592.777、現行ground upload validatorは560×440固定、rendererは画像をセルboundsへ `preserveAspectRatio=none` で伸縮してclipする。したがって560×440画像を現行セル形状へ直接stretchするとアートが幾何学的に歪む。新しいpointy-top素材の縦横比・整数ラスタ寸法とupload pathの整合が必要。旧flat-top masterは互換性がなく、stretch/cropで流用しない。
+- Road/decal rendererもセルboundsへstretchする仕様と記録されており、透過overlayの寸法・座標原点を別途定義する必要がある。
+- 次工程：artifactに三セルQAレポートを含めるようworkflowを修正し再実行。実在するground/road/river素材のファイル一覧を読み取り専用で棚卸しし、素材があれば実PNGのアルファ・寸法・端点接続を検査。実素材がなければ不足を明記し、synthetic previewを本物の素材と混同しない。
+- 正式エディタ、ゲーム本体、既存マスターPNG、共通画像保管庫、ユーザーマップは変更していない。
