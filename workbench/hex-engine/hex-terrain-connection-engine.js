@@ -845,7 +845,7 @@
         const miterLength=denominator>1e-6?Math.min(half/denominator,half*miterLimit):half*miterLimit;
         normal=miter;offset=miterLength;
       }
-      const center=add(pts[i],mul(normal,lateralOffset));
+      const center=add(pts[i],mul(normal,lateralOffset*(offset/half)));
       const left=add(center,mul(normal,offset)),right=add(center,mul(normal,-offset));
       const u=distances[i]/repeatLength;
       const fadeIn=fadeLength===0?1:smooth(distances[i]/fadeLength);
