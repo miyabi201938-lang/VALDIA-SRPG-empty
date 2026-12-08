@@ -175,6 +175,24 @@ assert.equal(riverCurveResult.ok,true,JSON.stringify(riverCurveResult.report.err
 assert.equal(riverCurveResult.report.connections.length,2,"curved river must connect to both rotated straight river cells");
 assert.equal(riverCurveResult.report.routes.length,1,"curved and straight river cells must form one continuous route");
 assert.ok(Number(riverCurveResult.group.attrs["data-textured-river-triangles"])>0);
+const combinedFixture=JSON.parse(read("workbench/hex-engine/qa/road-river-5x5-editor-fixture.json"));
+const combinedReport=context.ValdiaConnectionEditorAdapter.buildConnectionPreview(realLibrary,combinedFixture);
+assert.equal(combinedReport.ok,true,JSON.stringify(combinedReport.errors));
+assert.equal(combinedReport.connections.length,4,"combined fixture must have two road and two river joins");
+assert.equal(combinedReport.routes.length,2,"combined fixture must form separate continuous road and river routes");
+assert.deepEqual(combinedReport.routes.map(route=>[route.connectionGroup,route.placements.length]),[["road",3],["river",3]]);
+const combinedResult=context.ValdiaHexConnectionRuntime.render(element("combined-5x5-host"),{
+ cols:combinedFixture.cols,rows:combinedFixture.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),
+ cells:combinedFixture.cells,objects:combinedFixture.objects
+});
+assert.equal(combinedResult.ok,true,JSON.stringify(combinedResult.report.errors));
+assert.equal(combinedResult.report.connections.length,4);
+assert.equal(combinedResult.report.routes.length,2);
+assert.ok(Number(combinedResult.group.attrs["data-textured-road-triangles"])>0);
+assert.ok(Number(combinedResult.group.attrs["data-textured-river-triangles"])>0);
+assert.equal(combinedResult.group.attrs["data-eligible-road"],"3");
+assert.equal(combinedResult.group.attrs["data-eligible-river"],"3");
+
 
 
 
