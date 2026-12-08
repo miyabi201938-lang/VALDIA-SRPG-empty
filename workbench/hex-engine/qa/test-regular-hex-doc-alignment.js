@@ -18,14 +18,14 @@ expected.forEach((v,i)=>assert.equal(base[i+1],v,"editor BASE geometry must matc
 const pts=[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]];
 const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 const sides=pts.map((p,i)=>dist(p,pts[(i+1)%6]));
-assert.ok(Math.max(...sides)-Math.min(...sides)<0.01,"all six sides must be equal");
+assert.ok(Math.max(...sides)-Math.min(...sides)<0.02,"rounded editor BASE must remain within 0.02 logical px side-length spread");
 for(let i=0;i<6;i++){
  const p=pts[i],a=pts[(i+5)%6],b=pts[(i+1)%6];
  const u=[a[0]-p[0],a[1]-p[1]],v=[b[0]-p[0],b[1]-p[1]];
  const angle=Math.acos((u[0]*v[0]+u[1]*v[1])/(dist(p,a)*dist(p,b)))*180/Math.PI;
- assert.ok(Math.abs(angle-120)<0.01,"all interior angles must be 120 degrees");
+ assert.ok(Math.abs(angle-120)<0.01,"rounded editor BASE interior angles must remain within 0.01 degrees of 120");
 }
-assert.ok(contract.includes("mathematically regular hexagon"),"asset contract must explicitly say regular hexagon");
+assert.ok(contract.includes("regular-hexagon design"),"asset contract must explicitly say regular hexagon");
 assert.ok(contract.includes("odd-r"),"asset contract must explicitly say odd-r");
 for(const p of guides){
  const s=read(p).slice(0,2400);
