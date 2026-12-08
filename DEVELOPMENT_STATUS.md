@@ -617,3 +617,5 @@
 - Diagnosis: the isolated test created SVG clip paths without declaring `clipPathUnits="userSpaceOnUse"`; the polygon coordinates are expressed in SVG user-space units, so the default object-bounding-box interpretation made the test invalid across zoom levels.
 - Updated only `workbench/hex-engine/qa/test-ground-bleed-multizoom.js` to explicitly set user-space clip coordinates. No production editor/runtime, master PNGs, shared asset store, or user maps were changed.
 - Next: run the workflow against this commit and inspect all zoom-level RGBA samples. This is a test-harness correction candidate, not yet a passing QA result.
+
+- Follow-up diagnosis: explicit user-space clip units alone did not fix the test. The test also scaled its SVG output pixel dimensions with zoom while sampling as if output pixels were fixed, causing the right cell to be outside the viewport at 0.5x and all samples to miss the rendered geometry at 2x. Corrected the fixture to keep output pixel dimensions fixed while changing the viewBox for zoom. Re-run required; no production files touched.
