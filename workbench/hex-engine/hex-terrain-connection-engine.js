@@ -712,10 +712,26 @@
     }else{
       channels.forEach(channel=>{channel.outlines=[channel.outline];});
     }
+    // Build one external water boundary from the incoming river, the landward
+    // root bridge, clipped shared fan and all distributary fragments. The
+    // individual inputs remain available for diagnostics and compatibility.
+    const baseWater=buildRiverBands(pts,profile).bands.find(band=>band.kind==="water");
+    const waterPieces=[baseWater&&baseWater.outline,rootConnection.length>=3?rootConnection:null,
+      ...rootTransitions,...channels.flatMap(channel=>channel.outlines||[])].filter(poly=>Array.isArray(poly)&&poly.length>=3);
+    const continuousWaterLoops=waterPieces.length?polygonUnionBoundary(waterPieces):[];
+    // Sandbars and shallows are separate visual materials: union within each
+    // material only, never merge either into the deep-water boundary.
+    const continuousSandbarLoops=sandbars.length?polygonUnionBoundary(sandbars):[];
+    const continuousShallowLoops=shallowZones.length?polygonUnionBoundary(shallowZones):[];
     return {editorLayer:"middle",connectionGroup:"river",waterBody:body,mouthLength,spread,
-      rootTransition,rootTransitions,rootConnection,distributaries:channels,sandbars,shallowZones,clippedToWaterbody:shoreline!==undefined,
+      rootTransition,rootTransitions,rootConnection,distributaries:channels,sandbars,shallowZones,
+      continuousWaterLoops,continuousSandbarLoops,continuousShallowLoops,
+      continuousWaterConnected:continuousWaterLoops.length===1,
+      continuousSandbarComponents:continuousSandbarLoops.length,
+      continuousShallowComponents:continuousShallowLoops.length,
+      clippedToWaterbody:shoreline!==undefined,
       drawOrder:["bank","delta-sandbar","water","shallow"],
-      note:shoreline?"分流・砂州・浅瀬を指定された凸水域ポリゴン内へクリッピングした試作形状":"複数分流と砂州の診断用三角州形状"};
+      note:shoreline?"本流・共有根元・分流を一体境界化し、砂州・浅瀬は素材別に外周統合した試作形状":"本流・複数分流を一体境界化した診断用三角州形状"};
   }
 
   function buildRiverJunctionNetwork(geometry,junction,branches,profile,options){
