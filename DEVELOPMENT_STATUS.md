@@ -1037,3 +1037,12 @@
 - 候補PNGと5×5比較プレビューはLibrary `/VALDIA-SRPG/terrain-candidates/` に保存。詳細：`docs/GROUND_DRY_SAND_SOIL_CANDIDATE_QA_2026-12-08.md`。
 - 次工程：斜め共有辺の模様切替を改善する。単一テクスチャの反復に固執せず、六角形境界に合わせた素材設計または複数バリエーション方式を比較し、隔離QAを続ける。
 - 正式エディタ、既存マスター、library-index、マスターパレット、ユーザーマップは未変更。
+
+## 2026-12-08 道路左右対称カーブQAの追加
+- workbenchの共通接続エンジンに対し、`lowerLeft → upperRight` と `lowerRight → upperLeft` の左右対称カーブ回帰QAを追加。96サンプルの鏡像座標、42／84px診断リボンの幅一定・自己交差なしを検査する。
+- 専用プレビュー `workbench/hex-engine/qa/road-mirror-curve-preview.svg` とworkflow/artifact登録を追加。
+- Actions #493（run ID 48041766373）では、幾何テストと左右対称プレビュー生成が成功。確認時点でChromium synthetic pixel QAを実行中、run全体は未確定。
+- 道路の実素材PNGはリポジトリ内に見つからず、実素材の幅・質感・端点フェード・実機QAは未完了。今回の合格範囲は幾何回帰のみ。
+- 河川は河口・三角州・岸／水面境界のworkbench実装とQAが進んでいるが、正式エディタ統合・最終ピクセルアート・実機QAは未完了。
+- 正式エディタ、ゲーム本体、マスターPNG、library-index、ユーザーマップは未変更。
+- 次：Actions #493全体とartifactを確認 → 道路原本の所在・取得を確認して実素材幅を測定 → 河川の既存回帰QAを確認 → 共通接続metadataと隔離エディタ統合へ進む。
