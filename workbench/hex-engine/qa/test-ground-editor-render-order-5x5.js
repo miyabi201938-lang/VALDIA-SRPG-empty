@@ -6,7 +6,7 @@ const points=[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.5
 const colors=["#ff3020","#286cff","#39a84b","#e6b43c","#a44be0","#22b9b0"];
 const backgrounds=["#101820","#f5f1e8","#477b3e","#c5a66a"];
 const cells=[];
-for(let c=0;c<5;c++)for(let r=0;r<5;r++)cells.push({c,r,x:c*W+(r%2?W/2:0),y:r*H*.75,color:colors[(r*3+c)%colors.length]});
+for(let c=0;c<5;c++)for(let r=0;r<5;r++)cells.push({c,r,x:c*W+(r%2?W/2:0),y:r*444.583,color:colors[(r*3+c)%colors.length]});
 const key=p=>p.map(v=>Number(v.toFixed(3))).join(",");
 const edges=new Map(),vertices=new Map();
 for(const cell of cells){
@@ -22,7 +22,7 @@ const html='<!doctype html><html><head><meta charset="utf-8"><title>PENDING</tit
 'const NS="http://www.w3.org/2000/svg",W='+W+',H='+H+',S='+S+',points='+JSON.stringify(points)+',cells='+JSON.stringify(cells)+',edges='+JSON.stringify(edgeData)+',vertices='+JSON.stringify(vertexData)+',backgrounds='+JSON.stringify(backgrounds)+',zooms=[.5,1,2],modes=["current-expanded-base","strict-base","strict-no-base"];'+
 'function el(n,a={}){const x=document.createElementNS(NS,n);for(const [k,v] of Object.entries(a))x.setAttribute(k,v);return x}'+
 'const rgb=h=>h.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));'+
-'async function render(zoom,mode){const bleed=Math.min(4,Math.max(.5,.75/zoom)),sx=(W+2*bleed)/W,sy=(H+2*bleed)/H,svg=el("svg",{xmlns:NS,width:Math.ceil(5.5*W*S*zoom),height:Math.ceil(4*H*S*zoom),viewBox:"0 0 "+(5.5*W)+" "+(4*H)}),defs=el("defs");svg.append(defs);'+
+'async function render(zoom,mode){const bleed=Math.min(4,Math.max(.5,.75/zoom)),sx=(W+2*bleed)/W,sy=(H+2*bleed)/H,svg=el("svg",{xmlns:NS,width:Math.ceil(5.5*W*S*zoom),height:Math.ceil((4*444.583+H)*S*zoom),viewBox:"0 0 "+(5.5*W)+" "+(4*444.583+H)}),defs=el("defs");svg.append(defs);'+
 'for(const a of cells){const cp=el("clipPath",{id:"clip"+a.c+"-"+a.r,clipPathUnits:"userSpaceOnUse"}),poly=el("polygon",{points:points.map(p=>p.join(",")).join(" ")});if(mode==="current-expanded-base")poly.setAttribute("transform","translate("+(-bleed)+" "+(-bleed)+") scale("+sx+" "+sy+")");cp.append(poly);defs.append(cp);const g=el("g",{transform:"translate("+a.x+" "+a.y+")"});if(mode!=="strict-no-base"){const base=el("polygon",{points:points.map(p=>p.join(",")).join(" "),fill:a.color});if(mode==="strict-base-stroke-1px-screen"){base.setAttribute("stroke",a.color);base.setAttribute("stroke-width",String(1/zoom));base.setAttribute("stroke-linejoin","round");}g.append(base);}const image=el("rect",{x:-bleed,y:-bleed,width:W+2*bleed,height:H+2*bleed,fill:a.color,"clip-path":"url(#clip"+a.c+"-"+a.r+")"});g.append(image);svg.append(g);}'+
 'const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));await img.decode();const canvases=backgrounds.map(bg=>{const c=document.createElement("canvas");c.width=svg.width.baseVal.value;c.height=svg.height.baseVal.value;const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);return {bg,c,x};});'+
 'const sample=(cv,x,y)=>Array.from(cv.x.getImageData(Math.max(0,Math.min(cv.c.width-1,Math.round(x*S*zoom))),Math.max(0,Math.min(cv.c.height-1,Math.round(y*S*zoom))),1,1).data.slice(0,3));'+
