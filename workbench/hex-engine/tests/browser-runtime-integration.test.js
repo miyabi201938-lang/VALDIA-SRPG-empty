@@ -22,7 +22,7 @@ function metadata(type,width,river){
  const material=river?{bodyWidth:width,waterWidth:22,leftBankWidth:8,rightBankWidth:9,waterMaterial:"water",leftBankMaterial:"left",rightBankMaterial:"right"}:{bodyWidth:width};
  return {schemaVersion:"valdia-connection-overlay-v1",assetType:type,logicalCanvas:{width:513.4,height:592.777},origin:"top-left",alphaPolicy:"transparent-outside-stroke",rasterScale:2,
   ports:["W","E"].map(direction=>({...dirs[direction],direction,bodyWidth:width})),
-  centerline:Array.from({length:25},(_,i)=>({x:513.4*i/24,y:296.3885})),material:{...material,textureImage:"road.png",textureWidthPx:440,textureHeightPx:314,textureCrop:{x:0,y:132,width:440,height:314}}};
+  centerline:Array.from({length:25},(_,i)=>({x:513.4*i/24,y:296.3885})),material:{...material,textureImage:"road.png",textureWidthPx:440,textureHeightPx:314,textureCrop:{x:0,y:116,width:440,height:314},textureRepeatMode:type==="road"?"mirror-x":"repeat-x"}};
 }
 const tiles=[
  {id:"road",name:"road",kind:"decal",type:"road",width:513.4,height:592.777,src:"road.png",connection:metadata("road",32,false)},
@@ -52,6 +52,12 @@ assert.equal(result.group.attrs["data-eligible-placements"],"4");
 assert.equal(result.group.children.filter(x=>x.name==="polygon").length,3,"river water and two banks must remain three polygons");
 assert.ok(Number(result.group.attrs["data-textured-road-triangles"])>0,"road route must render its source texture through UV triangles");
 assert.ok(result.group.children.some(x=>x.name==="image"),"road texture must be drawn as clipped SVG images");
+const roadTextureImage=result.group.children.find(x=>x.name==="image");
+assert.ok(roadTextureImage.attrs.href.startsWith("data:image/svg+xml"),"road source must be wrapped in a repeatable SVG texture");
+const roadTextureSvg=decodeURIComponent(roadTextureImage.attrs.href.split(",").slice(1).join(","));
+assert.ok(roadTextureSvg.includes('width="880"'),"mirrored texture period must double the 440px source width");
+assert.ok(roadTextureSvg.includes("translate(880 0) scale(-1 1)"),"second texture half must be mirrored to avoid hard repeat seams");
+
 
 // A 60-degree editor rotation must rotate the connection ports and centerline together.
 const rotatedState={cols:4,rows:4,cells:{},tiles,objects:[
