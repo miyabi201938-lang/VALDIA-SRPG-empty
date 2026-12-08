@@ -12,7 +12,7 @@ const materials=[
  {id:"soil-light",base:"#a06c45",speck:"#c18d5b"}
 ];
 const cells=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)cells.push({c,r,x:c*W+(r%2?W/2:0),y:r*H*.75,material:materials[(r*3+c)%materials.length]});
-const html='<!doctype html><meta charset="utf-8"><pre id="out">PENDING</pre><script>(async()=>{'+
+const html='<!doctype html><html><head><meta charset="utf-8"><title>PENDING</title></head><body><pre id="out">PENDING</pre><script>(async()=>{'+
 'const NS="http://www.w3.org/2000/svg",W='+W+',H='+H+',S='+S+',B='+B+',points='+JSON.stringify(points)+',cells='+JSON.stringify(cells)+',zooms=[.5,1,2];'+
 'function el(n,a={}){const x=document.createElementNS(NS,n);for(const [k,v] of Object.entries(a))x.setAttribute(k,v);return x}'+
 'async function render(zoom){const bleed=Math.min(4,Math.max(.5,.75/zoom)),svg=el("svg",{xmlns:NS,width:Math.ceil((2.5*W)*S),height:Math.ceil((2.25*H)*S),viewBox:"0 0 "+(2.5*W)+" "+(2.25*H)}),defs=el("defs");svg.append(defs);'+
