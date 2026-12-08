@@ -10,7 +10,7 @@ const bin=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chro
 const dump=path.join(os.tmpdir(),"valdia-ground-v2-persistence-dom.html"),fd=fs.openSync(dump,"w");
 const run=spawnSync(bin,["--headless","--no-sandbox","--virtual-time-budget=90000","--disable-gpu","--disable-dev-shm-usage","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:150000,stdio:["ignore",fd,"pipe"]});fs.closeSync(fd);
 if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||"").slice(-3000));
-const dom=fs.readFileSync(dump,"utf8"),m=dom.match(/<pre id="qa-out">([\s\S]*?)<\\/pre>/);
+const dom=fs.readFileSync(dump,"utf8"),m=dom.match(/<pre id="qa-out">([\s\S]*?)<\/pre>/);
 if(!m)throw new Error("Persistence QA output missing: "+dom.slice(-3000));
 const report=m[1].replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#39;/g,"'").replace(/&quot;/g,'"');
 if(!report.startsWith("GROUND_V2_PERSISTENCE_ROUNDTRIP: PASS"))throw new Error(report);
