@@ -645,3 +645,11 @@
 - この成功は合成SVG／Canvasの隔離QAであり、実際の地面アート、複雑な地形境界、実マップ、スマホ実機での描画品質・負荷を保証しない。
 - 正式エディタ、ゲームランタイム、既存マスターPNG、共通画像保管庫、ユーザーマップは未変更。
 - 次工程：異なる地面素材（草地・砂地・土など）を隣接配置した実マップ相当の隔離fixtureを追加し、strict clip＋bleedで境界所有権・継ぎ目・アンチエイリアスを確認。その後、道路／河川の実接続素材QAへ進む。2x／3x本番倍率は実素材・実機測定まで保留。
+
+ 
+## 2026-12-08 異種地面素材の隣接QA追加
+- 作業前にSTART_HERE、DEVELOPMENT_STATUS、WORKSPACE_RULES、docs/DEVELOPMENT_MANAGEMENTを確認。作業先は唯一の現行repoのmain、保存先はworkbench/hex-engine/qaとActions workflow。公開機能から未接続。
+- 草地・砂地・土を模した6種類の合成パターンを3×3のodd-row配置で隣接させ、strict hex clip＋画像のみbleedのSVG DOM描画をChromiumで0.5x／1x／2x検査するQAを追加。
+- セル中央の不透明性と素材別RGBAを記録する。素材境界の見た目・実際のマスターPNG・実機性能の合格を意味しない。
+- 変更：workbench/hex-engine/qa/test-ground-mixed-materials.js、.github/workflows/hex-engine-workbench-test.yml。
+- 次：Actions全stepとartifactを確認し、QA結果を再取得・検査する。正式エディタ・ゲーム本体・既存PNG・共通マスター・ユーザーマップは変更しない。
