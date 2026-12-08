@@ -99,3 +99,11 @@
 - 道路・河川素材の新規規格では、透過PNGのキャンバス寸法、中心線の原点、接続ポートの画素座標、論理座標への倍率を一体で定義する。
 - 地面マスターのRGB不透明方式とは別に、道路・河川の透過方式は維持する。ただし560×440の旧素材を現行セルへ単純伸縮して再利用しない。
 - エディタ側の画像配置・登録方式を変更する場合は、正式エディタ変更の承認後に行う。現時点では仕様調査のみ。
+
+## 2026-12-08 Actions #497 schema QA and Library source-image inspection
+- Actions #497（50/50 steps、success）でoverlay metadata schema QAを拡張。road fixtureはmiddle layer／road group／513.4×592.777 logical canvas／2× 1027×1186 raster／6方向port／opposite mapping／centerline端点／bodyWidthを検証し、失敗0。
+- road 2×／river 3×のmetadata contract、誤group・誤layer・誤port・重複port・誤寸法・alpha policy欠落の拒否、odd-r隣接port 12/12 PASS。
+- Library内の道路画像候補を実ファイルで検査したところ、代表候補は1199×1312および1111×1415のRGB画像で、alpha channelなし。checkerboardが背景として焼き込まれているため、透明overlay素材としては使用不可。既存の承認済み直線道路原本とは同一確認できていない。
+- 正式master indexには道路・河川のconnection candidate／eligible素材が0件。河川用の実素材原本も現Library検索では確認できていない。
+- 次工程は承認済み直線道路PNGの透明alpha付き原本を特定すること。候補画像からcheckerboardを自動除去して代用することはせず、原本確認まで正式素材化を保留する。河川は水面と左右岸を分離した透過素材規格を維持する。
+- 正式エディタ・マスターパレット・library-index・ユーザーマップは変更していない。
