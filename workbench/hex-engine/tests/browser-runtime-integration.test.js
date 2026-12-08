@@ -22,7 +22,7 @@ function metadata(type,width,river){
  const material=river?{bodyWidth:width,waterWidth:22,leftBankWidth:8,rightBankWidth:9,waterMaterial:"water",leftBankMaterial:"left",rightBankMaterial:"right"}:{bodyWidth:width};
  return {schemaVersion:"valdia-connection-overlay-v1",assetType:type,logicalCanvas:{width:513.4,height:592.777},origin:"top-left",alphaPolicy:"transparent-outside-stroke",rasterScale:2,
   ports:["W","E"].map(direction=>({...dirs[direction],direction,bodyWidth:width})),
-  centerline:Array.from({length:25},(_,i)=>({x:513.4*i/24,y:296.3885})),material};
+  centerline:Array.from({length:25},(_,i)=>({x:513.4*i/24,y:296.3885})),material:{...material,textureImage:"road.png",textureWidthPx:440,textureHeightPx:314,textureCrop:{x:0,y:132,width:440,height:314}}};
 }
 const tiles=[
  {id:"road",name:"road",kind:"decal",type:"road",width:513.4,height:592.777,src:"road.png",connection:metadata("road",32,false)},
@@ -42,6 +42,7 @@ assert.equal(host.children.length,1);
 assert.equal(result.group.attrs["data-connected-routes"],"2");
 assert.equal(result.group.attrs["data-eligible-placements"],"4");
 assert.equal(result.group.children.length,4,"one continuous road ribbon plus three river bands must be rendered");
+assert.ok(Number(result.group.attrs["data-textured-road-triangles"])>0,"road route must render its source texture through UV triangles");
 assert.ok(result.group.children.every(x=>x.name==="polygon"));
 
 assert.equal(state.objects.length,4,"rendering must not mutate editor placements");
