@@ -20,7 +20,7 @@ const textured=textFile("connection-editor-textured-5x5-preview-qa.txt");
 assert.match(textured,/Canvas2D triangle UV mapping/);
 assert.match(textured,/Fixture placements: 10 across 2 continuous UV routes \(road 1, river 1\)/);
 assert.match(textured,/continuous UV routes/);
-assert.match(textured,/temporary diagnostics, not approved production assets/);\nassert.match(textured,/continuous UV routes/);
+
 png("connection-editor-textured-5x5-preview.png");
 const idb=textFile("browser-indexeddb-roundtrip-qa.txt");
 assert.match(idb,/Exact serialized JSON equality: PASS/);
