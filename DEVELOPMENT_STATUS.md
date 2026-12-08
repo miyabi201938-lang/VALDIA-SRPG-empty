@@ -1,3 +1,7 @@
+## 2026-12-09 道路回転・反転を接続metadataへ反映
+- 道路候補の配置rotation／flipX／flipYをconnection adapter側で中心基準に変換し、中心線と6方向ポートの両方へ適用。画像だけ回転してエンジン側の接続方向が取り残される不整合を防止。
+- 接続metadata付き道路は元のセル単位PNGを二重描画せず、接続エンジンの連続UVメッシュだけを表示。未接続・metadataなしの既存道路候補は従来描画を維持。
+- browser integration testに60度回転した隣接2セルの接続assertを追加。実機での左右反転／全方向視覚確認は未完了。
 - 参考PNGのalpha bounds (0,132)–(439,413) に上下16pxの透明余白を加えた正しいtexture cropは `x=0,y=116,width=440,height=314`。初回のcrop y=132は余白を含まない値だったため訂正。
 - SVG data URI内の相対PNG URLはdocument.baseURIを基準に絶対URLへ解決してから埋め込むよう修正。
 ## 2026-12-09 道路候補のUVテクスチャ描画を正式エディタruntimeへ接続
