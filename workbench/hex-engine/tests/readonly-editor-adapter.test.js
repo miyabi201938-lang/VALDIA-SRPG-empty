@@ -15,6 +15,13 @@ objects:[
 {id:"river-main",c:1,r:0,layer:"decoration"},
 {id:"tent",c:2,r:1,layer:"object"}
 ]};
+const fs=require("node:fs");
+const path=require("node:path");
+const actualLibrary=JSON.parse(fs.readFileSync(path.join(__dirname,"../../../maps/terrain/masters/library-index.json"),"utf8"));
+const actualLibraryReport=A.inspectLibrary(actualLibrary);
+assert.equal(actualLibraryReport.ok,true,"actual repository library-index must match the adapter contract");
+assert.equal(actualLibraryReport.tiles.length,actualLibrary.tiles.length);
+assert.ok(actualLibraryReport.tiles.every(t=>t.source.image && t.source.kind));
 const before=JSON.stringify({library,map});
 const lr=A.inspectLibrary(library);
 assert.equal(lr.ok,true);
@@ -35,5 +42,5 @@ assert.equal(bad.ok,false);
 assert.ok(bad.errors.some(e=>e.code==="OBJECT_BOUNDS"));
 assert.equal(A.roundTripSnapshot(map),JSON.stringify(map),"snapshot must preserve map JSON exactly");
 const report={status:"PASS",libraryTiles:lr.tiles.length,mapCells:mr.cells.length,mapObjects:mr.objects.length,connectionCandidates:mr.connectionCandidates.length,errorsOnInvalidFixture:bad.errors.map(e=>e.code),sourceMutation:false};
-require("node:fs").writeFileSync(require("node:path").join(__dirname,"../qa/readonly-editor-adapter-qa.txt"),JSON.stringify(report,null,2)+"\n");
+require("node:fs").writeFileSync(require("node:path").join(__dirname,"../qa/readonly-editor-adapter-qa.txt"),JSON.stringify({...report,actualLibraryTiles:actualLibraryReport.tiles.length,actualLibraryFormat:actualLibrary.format},null,2)+"\n");
 console.log(JSON.stringify(report,null,2));
