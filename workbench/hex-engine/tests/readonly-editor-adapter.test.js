@@ -34,4 +34,6 @@ const bad=A.inspectMap({...map,objects:[{id:"x",c:9,r:0}]},lr);
 assert.equal(bad.ok,false);
 assert.ok(bad.errors.some(e=>e.code==="OBJECT_BOUNDS"));
 assert.equal(A.roundTripSnapshot(map),JSON.stringify(map),"snapshot must preserve map JSON exactly");
-const report={status:"PASS",libraryTiles:lr.tiles.length,mapCells:mr.cells.length,mapObjects:mr.objects.length,connectionCandidates:mr.connectionCandidates.length,errorsOnInvalidFixture:bad.errors.map(e=>e.code),sourceMutation:false};\nrequire("node:fs").writeFileSync(require("node:path").join(__dirname,"../qa/readonly-editor-adapter-qa.txt"),JSON.stringify(report,null,2)+"\\n");\nconsole.log(JSON.stringify(report,null,2));
+const report={status:"PASS",libraryTiles:lr.tiles.length,mapCells:mr.cells.length,mapObjects:mr.objects.length,connectionCandidates:mr.connectionCandidates.length,errorsOnInvalidFixture:bad.errors.map(e=>e.code),sourceMutation:false};
+require("node:fs").writeFileSync(require("node:path").join(__dirname,"../qa/readonly-editor-adapter-qa.txt"),JSON.stringify(report,null,2)+"\n");
+console.log(JSON.stringify(report,null,2));
