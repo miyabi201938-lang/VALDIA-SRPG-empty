@@ -1,23 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="513.4" height="592.777" viewBox="0 0 513.4 592.777">
-<defs>
- <clipPath id="hex"><polygon points="256.7,0 513.4,148.194 513.4,444.583 256.7,592.777 0,444.583 0,148.194"/></clipPath>
- <pattern id="roadE" patternUnits="userSpaceOnUse" width="930.44586" height="332" patternTransform="rotate(0 256.7 296.3885)">
-  <svg x="0" y="0" width="465.22293" height="332" viewBox="0 116 440 314" preserveAspectRatio="none"><image href="road-reference-440x560.png" x="0" y="0" width="440" height="560"/></svg>
-  <g transform="translate(930.44586 0) scale(-1 1)"><svg x="0" y="0" width="465.22293" height="332" viewBox="0 116 440 314" preserveAspectRatio="none"><image href="road-reference-440x560.png" x="0" y="0" width="440" height="560"/></svg></g>
- </pattern>
- <pattern id="roadSW" patternUnits="userSpaceOnUse" width="930.44586" height="332" patternTransform="rotate(120 256.7 296.3885)">
-  <svg x="0" y="0" width="465.22293" height="332" viewBox="0 116 440 314" preserveAspectRatio="none"><image href="road-reference-440x560.png" x="0" y="0" width="440" height="560"/></svg>
-  <g transform="translate(930.44586 0) scale(-1 1)"><svg x="0" y="0" width="465.22293" height="332" viewBox="0 116 440 314" preserveAspectRatio="none"><image href="road-reference-440x560.png" x="0" y="0" width="440" height="560"/></svg></g>
- </pattern>
- <pattern id="roadNW" patternUnits="userSpaceOnUse" width="930.44586" height="332" patternTransform="rotate(240 256.7 296.3885)">
-  <svg x="0" y="0" width="465.22293" height="332" viewBox="0 116 440 314" preserveAspectRatio="none"><image href="road-reference-440x560.png" x="0" y="0" width="440" height="560"/></svg>
-  <g transform="translate(930.44586 0) scale(-1 1)"><svg x="0" y="0" width="465.22293" height="332" viewBox="0 116 440 314" preserveAspectRatio="none"><image href="road-reference-440x560.png" x="0" y="0" width="440" height="560"/></svg></g>
- </pattern>
-</defs>
-<g clip-path="url(#hex)">
- <circle cx="256.7" cy="296.3885" r="166" fill="url(#roadE)"/>
- <path d="M256.7 296.3885 L573.4 296.3885" fill="none" stroke="url(#roadE)" stroke-width="332" stroke-linecap="butt"/>
- <path d="M256.7 296.3885 L98.5 570.7" fill="none" stroke="url(#roadSW)" stroke-width="332" stroke-linecap="butt"/>
- <path d="M256.7 296.3885 L98.5 22.1" fill="none" stroke="url(#roadNW)" stroke-width="332" stroke-linecap="butt"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="513.4" height="592.777" viewBox="0 0 513.4 592.777">
+<defs><clipPath id="hex"><polygon points="256.7,0 513.4,148.194 513.4,444.583 256.7,592.777 0,444.583 0,148.194"/></clipPath>
+<pattern id="roadE" patternUnits="userSpaceOnUse" width="930.44586" height="332" patternTransform="rotate(0 256.7 296.3885)">
+ <image x="0" y="-122.8" width="465.22293" height="592.777" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/>
+ <g transform="translate(930.44586 0) scale(-1 1)"><image x="0" y="-122.8" width="465.22293" height="592.777" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
+</pattern><pattern id="roadSW" patternUnits="userSpaceOnUse" width="930.44586" height="332" patternTransform="rotate(120 256.7 296.3885)">
+ <image x="0" y="-122.8" width="465.22293" height="592.777" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/>
+ <g transform="translate(930.44586 0) scale(-1 1)"><image x="0" y="-122.8" width="465.22293" height="592.777" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
+</pattern><pattern id="roadNW" patternUnits="userSpaceOnUse" width="930.44586" height="332" patternTransform="rotate(240 256.7 296.3885)">
+ <image x="0" y="-122.8" width="465.22293" height="592.777" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/>
+ <g transform="translate(930.44586 0) scale(-1 1)"><image x="0" y="-122.8" width="465.22293" height="592.777" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
+</pattern>
+</defs><g clip-path="url(#hex)">
+<circle cx="256.7" cy="296.3885" r="166" fill="url(#roadE)"/>
+<path d="M256.7 296.3885 L573.4 296.3885" fill="none" stroke="url(#roadE)" stroke-width="332"/>
+<path d="M256.7 296.3885 L98.5 570.7" fill="none" stroke="url(#roadSW)" stroke-width="332"/>
+<path d="M256.7 296.3885 L98.5 22.1" fill="none" stroke="url(#roadNW)" stroke-width="332"/>
+</g></svg>
