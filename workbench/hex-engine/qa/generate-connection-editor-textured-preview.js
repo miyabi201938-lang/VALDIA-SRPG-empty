@@ -3,9 +3,10 @@ const fs=require("node:fs"),path=require("node:path"),os=require("node:os"),{spa
 const E=require("../hex-terrain-connection-engine.js"),A=require("../adapters/connection-editor-adapter.js");
 const root=path.resolve(__dirname,"../../..");
 const index=JSON.parse(fs.readFileSync(path.join(root,"maps/terrain/masters/library-index.json"),"utf8"));
-const texturePath=path.join(__dirname,"road-reference-derived/road-texture-strip-440x314.png");
-if(!fs.existsSync(texturePath))throw new Error("Run derive-road-reference-strip.js before this preview");
-const roadTexture="data:image/png;base64,"+fs.readFileSync(texturePath).toString("base64");
+const textureSvgPath=path.join(root,"maps/terrain/masters/decoration/road-texture-strip-2072x314.svg");
+const sourceRoadPng=fs.readFileSync(path.join(root,"maps/terrain/masters/decoration/road-reference-440x560.png"));
+const textureSvg=fs.readFileSync(textureSvgPath,"utf8").replaceAll('xlink:href="road-reference-440x560.png"','xlink:href="data:image/png;base64,'+sourceRoadPng.toString("base64")+'"');
+const roadTexture="data:image/svg+xml;base64,"+Buffer.from(textureSvg).toString("base64");
 const geometry=E.createGeometry({width:513.4,height:592.777,pitchX:513.4,pitchY:444.583,
  oddRowOffsetX:256.7,orientation:"odd-r",
  vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]});
@@ -28,7 +29,8 @@ function route(type,prefix,row,bodyWidth,material){
  }
  return {tiles,objects};
 }
-const road=route("road","road-fixture",0,80,{bodyWidth:80});
+const roadMaterial=index.tiles.find(t=>t.id==="decal-road-reference-440x560").connection.material;
+const road=route("road","road-fixture",0,80,roadMaterial);
 const river=route("river","river-fixture",4,90,{bodyWidth:90,waterWidth:48,leftBankWidth:18,rightBankWidth:24,
  waterMaterial:"water",leftBankMaterial:"left-bank",rightBankMaterial:"right-bank"});
 const library={format:"valdia-hex-tile-library",version:3,tiles:[...index.tiles,...road.tiles,...river.tiles]};
@@ -52,15 +54,14 @@ const payload={
 const html='<!doctype html><meta charset="utf-8"><title>CONNECTION_TEXTURE_QA_PENDING</title><style>html,body{margin:0;background:#f3f0e8}canvas{display:block}</style><canvas id="c" width="'+payload.width+'" height="'+payload.height+'"></canvas><script>(async()=>{'+
 'const P='+JSON.stringify(payload)+';const canvas=document.getElementById("c"),ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#f3f0e8";ctx.fillRect(0,0,P.width,P.height);'+
 'const img=new Image();img.src=P.texture;await img.decode();const iw=img.naturalWidth,ih=img.naturalHeight;'+
-'const tile=document.createElement("canvas");tile.width=iw;tile.height=ih;const tctx=tile.getContext("2d",{willReadFrequently:true});tctx.drawImage(img,0,0);const im=tctx.getImageData(0,0,iw,ih),src=im.data,blend=Math.min(64,Math.floor(iw/4));'+
-'for(let y=0;y<ih;y++){const row=y*iw*4,edge=[0,0,0,0];for(let c=0;c<4;c++)edge[c]=(src[row+c]+src[row+(iw-1)*4+c])/2;for(let k=0;k<blend;k++){const t=k/(blend-1),l=row+k*4,r=row+(iw-1-k)*4;for(let c=0;c<4;c++){src[l+c]=Math.round(edge[c]*(1-t)+src[l+c]*t);src[r+c]=Math.round(edge[c]*(1-t)+src[r+c]*t)}}}tctx.putImageData(im,0,0);'+
-'let edgeDiff=0;const pixels=tctx.getImageData(0,0,iw,ih).data;for(let y=0;y<ih;y++)for(let c=0;c<4;c++)edgeDiff=Math.max(edgeDiff,Math.abs(pixels[y*iw*4+c]-pixels[(y*iw+iw-1)*4+c]));'+
+'const tile=document.createElement("canvas");tile.width=iw*2;tile.height=ih;const tctx=tile.getContext("2d",{willReadFrequently:true});tctx.drawImage(img,0,0);tctx.save();tctx.translate(iw*2,0);tctx.scale(-1,1);tctx.drawImage(img,0,0);tctx.restore();'+
+'let edgeDiff=0;const pixels=tctx.getImageData(0,0,iw*2,ih).data;for(let y=0;y<ih;y++)for(let c=0;c<4;c++){edgeDiff=Math.max(edgeDiff,Math.abs(pixels[(y*iw*2+iw-1)*4+c]-pixels[(y*iw*2+iw)*4+c]));edgeDiff=Math.max(edgeDiff,Math.abs(pixels[(y*iw*2+iw*2-1)*4+c]-pixels[(y*iw*2)*4+c]));}'+
 'function map(p){return {x:P.offset.x+p.x*P.scale,y:P.offset.y+p.y*P.scale}}'+
 'function outline(mesh){return mesh.sections.map(s=>s.left).concat(mesh.sections.slice().reverse().map(s=>s.right))}'+
 'function poly(points,fill){ctx.beginPath();points.forEach((p,i)=>{const q=map(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.fillStyle=fill;ctx.fill()}'+
 'function triangle(s0,s1,s2,d0,d1,d2){const det=(s1.x-s0.x)*(s2.y-s0.y)-(s2.x-s0.x)*(s1.y-s0.y);if(Math.abs(det)<1e-8)return;const a=((d1.x-d0.x)*(s2.y-s0.y)-(d2.x-d0.x)*(s1.y-s0.y))/det,c=((s1.x-s0.x)*(d2.x-d0.x)-(s2.x-s0.x)*(d1.x-d0.x))/det,b=((d1.y-d0.y)*(s2.y-s0.y)-(d2.y-d0.y)*(s1.y-s0.y))/det,d=((s1.x-s0.x)*(d2.y-d0.y)-(s2.x-s0.x)*(d1.y-d0.y))/det,e=d0.x-a*s0.x-c*s0.y,f=d0.y-b*s0.x-d*s0.y;ctx.save();ctx.beginPath();ctx.moveTo(d0.x,d0.y);ctx.lineTo(d1.x,d1.y);ctx.lineTo(d2.x,d2.y);ctx.closePath();ctx.clip();ctx.transform(a,b,c,d,e,f);ctx.drawImage(tile,0,0);ctx.restore()}'+
 'function lerp(a,b,t){return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}'+
-'function drawRoad(mesh){for(let i=0;i<mesh.sections.length-1;i++){const a=mesh.sections[i],b=mesh.sections[i+1],du=b.u-a.u;if(du<=0)continue;let cur=a.u;while(cur<b.u-1e-9){const k=Math.floor(cur+1e-9),end=Math.min(b.u,k+1),t0=(cur-a.u)/du,t1=(end-a.u)/du;const la=map(lerp(a.left,b.left,t0)),ra=map(lerp(a.right,b.right,t0)),lb=map(lerp(a.left,b.left,t1)),rb=map(lerp(a.right,b.right,t1));const sx0=Math.max(0,Math.min(iw,(cur-k)*iw)),sx1=Math.max(0,Math.min(iw,(end-k)*iw));ctx.globalAlpha=Math.max(0,Math.min(1,(a.opacity+b.opacity)/2));triangle({x:sx0,y:0},{x:sx0,y:ih},{x:sx1,y:0},la,ra,lb);triangle({x:sx0,y:ih},{x:sx1,y:ih},{x:sx1,y:0},ra,rb,lb);ctx.globalAlpha=1;cur=end}}}'+
+'function drawRoad(mesh){for(let i=0;i<mesh.sections.length-1;i++){const a=mesh.sections[i],b=mesh.sections[i+1],du=b.u-a.u;if(du<=0)continue;let cur=a.u;while(cur<b.u-1e-9){const k=Math.floor(cur+1e-9),end=Math.min(b.u,k+1),t0=(cur-a.u)/du,t1=(end-a.u)/du;const la=map(lerp(a.left,b.left,t0)),ra=map(lerp(a.right,b.right,t0)),lb=map(lerp(a.left,b.left,t1)),rb=map(lerp(a.right,b.right,t1));const sx0=Math.max(0,Math.min(tile.width,(cur-k)*tile.width)),sx1=Math.max(0,Math.min(tile.width,(end-k)*tile.width));ctx.globalAlpha=Math.max(0,Math.min(1,(a.opacity+b.opacity)/2));triangle({x:sx0,y:0},{x:sx0,y:ih},{x:sx1,y:0},la,ra,lb);triangle({x:sx0,y:ih},{x:sx1,y:ih},{x:sx1,y:0},ra,rb,lb);ctx.globalAlpha=1;cur=end}}}'+
 'const water=document.createElement("canvas");water.width=160;water.height=64;const w=water.getContext("2d");w.fillStyle="#5d9fba";w.fillRect(0,0,160,64);w.strokeStyle="rgba(224,241,235,.45)";w.lineWidth=3;for(let y=12;y<64;y+=20){w.beginPath();for(let x=0;x<=160;x+=4){const yy=y+Math.sin(x/15+y)*3;x?w.lineTo(x,yy):w.moveTo(x,yy)}w.stroke()}'+
 'const bank=document.createElement("canvas");bank.width=160;bank.height=64;const bctx=bank.getContext("2d");bctx.fillStyle="#a99a70";bctx.fillRect(0,0,160,64);bctx.fillStyle="rgba(76,99,60,.5)";for(let i=0;i<70;i++){const x=(i*47)%160,y=(i*29)%64;bctx.fillRect(x,y,2,2)}'+
 'const waterPattern=ctx.createPattern(water,"repeat"),bankPattern=ctx.createPattern(bank,"repeat");'+
@@ -82,11 +83,11 @@ if(!match)throw new Error("Textured preview QA marker missing: "+dump.stdout.sli
 const qa=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
 if(qa.edgeRGBAError!==0||qa.placements!==10||qa.routes!==2||qa.road!==1||qa.river!==1)throw new Error("Textured preview QA mismatch: "+JSON.stringify(qa));
 const lines=["# Textured 5x5 road and river adapter preview QA","",
- "- Road image: extracted reference texture strip "+qa.texture.join(" × ")+" RGBA.",
+ "- Road image: long 2072×314 SVG atlas with five crossfaded reference-texture sections.",
  "- Road rendering: Canvas2D triangle UV mapping through adapter-generated ribbon meshes.",
  "- River rendering: temporary procedural water and bank patterns over adapter-generated 3-band meshes.",
  "- Fixture placements: "+qa.placements+" across "+qa.routes+" continuous UV routes (road "+qa.road+", river "+qa.river+").",
- "- Road texture left/right edge RGBA error after 64px blend: "+qa.edgeRGBAError+".",
+ "- Road texture mirrored-period seam RGBA error: "+qa.edgeRGBAError+".",
  "- Official master index, editor, IndexedDB, game runtime and user maps: unchanged.",
  "- River patterns are temporary diagnostics, not approved production assets.",
  "- Preview: connection-editor-textured-5x5-preview.png"
