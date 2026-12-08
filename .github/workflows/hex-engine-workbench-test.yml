@@ -118,7 +118,8 @@ jobs:
             workbench/hex-engine/qa/connection-matrix.svg
             workbench/hex-engine/qa/multi-route-continuity.svg
             workbench/hex-engine/qa/terrain-overlay-composite-preview.svg
-            workbench/hex-engine/qa/terrain-overlay-composite-qa.txt\n            workbench/hex-engine/qa/terrain-overlay-composite-preview.svg\n            workbench/hex-engine/qa/terrain-overlay-composite-qa.txt
+            workbench/hex-engine/qa/terrain-overlay-composite-preview.svg
+            workbench/hex-engine/qa/terrain-overlay-composite-qa.txt
             workbench/hex-engine/qa/material-profile-preview.svg
             workbench/hex-engine/qa/broad-curve-width-preview.svg
             workbench/hex-engine/qa/junction-network-preview.svg
