@@ -34,9 +34,9 @@ Current integer candidates:
 
 | Scale | PNG dimensions | Pixels per cell | Status |
 |---:|---:|---:|---|
-| 2× | 1027 × 1186 | 1,217,? | candidate; lighter mobile option |
-| 3× | 1540 × 1778 | 2,737,? | candidate; lower integer-ratio error |
-| 4× | 2054 × 2371 | 4,? | candidate; not yet evaluated on devices |
+| 2× | 1027 × 1186 | 1,218,022 | candidate; lighter mobile option |
+| 3× | 1540 × 1778 | 2,738,120 | candidate; lower integer-ratio error |
+| 4× | 2054 × 2371 | 4,870,034 | candidate; not yet evaluated on devices |
 
 The dimensions above are rounded from the exact logical bounds. Rounding error must be measured and documented. The existing workbench raster QA uses synthetic patterns only; it is not approval of artwork or a production scale.
 
