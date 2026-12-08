@@ -35,6 +35,22 @@ assert.deepEqual(map.objects.map(o => [o.c, o.r, o.id, o.layer, o.rotation]), [
   [2,2,roadId,"decoration",0],
   [3,2,roadId,"decoration",0]
 ], "fixture must contain three adjacent horizontal road cells only");
+const curveMap = JSON.parse(read("workbench/hex-engine/qa/road-curve-5x5-editor-fixture.json"));
+assert.equal(curveMap.format, "valdia-hex-map");
+assert.equal(curveMap.cols, 5);
+assert.equal(curveMap.rows, 5);
+assert.deepEqual(curveMap.objects.map(o => [o.id,o.c,o.r,o.rotation,o.flipX]), [
+  ["decal-road-curve-w-se-provisional",1,1,0,false],
+  [roadId,2,2,60,false],
+  [roadId,2,3,60,false]
+], "curve fixture must connect one W-to-SE curve with two 60-degree straights");
+const connectionAdapter = require("../adapters/connection-editor-adapter.js");
+const curveReport = connectionAdapter.buildConnectionPreview(library, curveMap);
+assert.equal(curveReport.ok, true, JSON.stringify(curveReport.errors));
+assert.equal(curveReport.connections.length, 2, "curve fixture must connect across both shared edges");
+assert.equal(curveReport.routes.length, 1, "curve and straights must form one continuous road route");
+assert.equal(curveReport.routes[0].placements.length, 3);
+assert.equal(curveReport.routes[0].material.textureImage, road.image, "the route must inherit the source road texture");
 assert.ok(editor.includes("roadSourceH/roadSourceW"), "road image aspect ratio must be preserved");
 assert.ok(editor.includes('cp.id="road-cell-clip-"+index'), "each road placement must have its own fixed hex clip");
 assert.ok(editor.includes('drawLayer.setAttribute("clip-path","url(#"+cp.id+")")'), "clip must remain fixed on the parent layer while image transform rotates");
