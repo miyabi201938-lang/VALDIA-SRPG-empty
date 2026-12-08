@@ -619,3 +619,11 @@
 - Next: run the workflow against this commit and inspect all zoom-level RGBA samples. This is a test-harness correction candidate, not yet a passing QA result.
 
 - Follow-up diagnosis: explicit user-space clip units alone did not fix the test. The test also scaled its SVG output pixel dimensions with zoom while sampling as if output pixels were fixed, causing the right cell to be outside the viewport at 0.5x and all samples to miss the rendered geometry at 2x. Corrected the fixture to keep output pixel dimensions fixed while changing the viewBox for zoom. Re-run required; no production files touched.
+
+
+## 2026-12-08 マルチズーム境界QAの座標系再設計
+- run 47954459845で前回修正後も0.5xでは右セルが赤く塗られ、2xでは透明サンプルになることをログで確認。測定座標だけの修正では不十分だった。
+- 原因をSVGのviewBoxによる表示倍率と、セルのユーザー座標・画素座標の対応に絞り込んだ。viewBoxだけを縮尺変更すると、0.5xでは右セルが表示範囲外へ切れ、2xでは共有辺が想定位置からずれる。
+- QA専用SVGを固定viewBox／固定出力寸法に変更し、2セル全体を共有辺の中央を基準に拡大縮小する行列変換方式へ変更。共有辺は全倍率で同じ画素位置に保つ。
+- 修正commit：86bb080db26265a2d1665d1ca9d465d47cf7ec51。次のActions実行で0.5x／1x／2xのRGBAを再確認する。
+- これは検査ハーネスの座標系修正であり、描画方式の合格を意味しない。正式エディタ・ゲーム本体・既存PNG・共通マスター・既存マップは未変更。
