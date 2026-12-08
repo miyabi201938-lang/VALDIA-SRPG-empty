@@ -29,7 +29,7 @@ for(const q of d.ports||[]){
  if(q.bodyWidth!==d.material?.bodyWidth)fail.push("port/body width mismatch "+q.direction);
 }
 for(const name of Object.keys(expected))if(!seen.has(name))fail.push("missing "+name);
-if(!d.center?.x===256.7||d.center?.y!==296.3885)fail.push("center");
+if(d.center?.x!==256.7||d.center?.y!==296.3885)fail.push("center");
 if(!Array.isArray(d.centerline)||d.centerline.length<2)fail.push("centerline");
 else{
  const first=expected[d.centerline[0].port],last=expected[d.centerline.at(-1).port];
