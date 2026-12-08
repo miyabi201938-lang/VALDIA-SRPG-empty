@@ -137,11 +137,30 @@ const realHost=element("real-master-host");
 const realResult=context.ValdiaHexConnectionRuntime.render(realHost,realState);
 assert.equal(realResult.ok,true,"the actual official master index must remain schema-valid");
 assert.equal(realResult.status,"awaiting-approved-assets","unverified candidates must not be treated as connected assets");
-assert.deepEqual(JSON.parse(JSON.stringify(realResult.counts)),{roadCandidates:2,riverCandidates:0,eligibleRoad:0,eligibleRiver:0});
+assert.deepEqual(JSON.parse(JSON.stringify(realResult.counts)),{roadCandidates:2,riverCandidates:1,eligibleRoad:0,eligibleRiver:0});
 assert.equal(realResult.group.attrs["data-connection-status"],"awaiting-approved-assets");
 assert.equal(realResult.group.attrs["data-road-candidates"],"2");
 assert.equal(realResult.group.attrs["data-eligible-road"],"0");
 assert.equal(realHost.children.length,1,"the official editor still mounts the engine diagnostic layer");
+const riverMaster=realLibrary.tiles.find(t=>t.id==="decal-river-straight-composite");
+assert.ok(riverMaster,"the composite straight river master must be registered");
+assert.equal(riverMaster.connection.material.waterWidth,48);
+assert.equal(riverMaster.connection.material.leftBankWidth,18);
+assert.equal(riverMaster.connection.material.rightBankWidth,24);
+const riverPreview=read("maps/terrain/masters/decoration/river-straight-preview.svg");
+assert.ok(riverPreview.includes("river-composite-texture-256x96.png"),"river palette preview must use the composite source texture");
+const riverState={cols:3,rows:2,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:{},objects:[
+ {id:riverMaster.id,c:0,r:0,layer:"decoration"},
+ {id:riverMaster.id,c:1,r:0,layer:"decoration"}
+]};
+const riverHost=element("real-river-host");
+const riverResult=context.ValdiaHexConnectionRuntime.render(riverHost,riverState);
+assert.equal(riverResult.ok,true,JSON.stringify(riverResult.report.errors));
+assert.equal(riverResult.report.connections.length,1,"two river masters must connect across their shared edge");
+assert.equal(riverResult.report.routes.length,1,"connected river cells must form one route");
+assert.ok(Number(riverResult.group.attrs["data-textured-river-triangles"])>0,"water and both banks must render from their texture bands");
+assert.equal(riverResult.group.children.filter(x=>x.name==="image").length,Number(riverResult.group.attrs["data-textured-river-triangles"]));
+
 
 const editor=read("tools/hex-map-editor/index.html");
 const scripts=[
