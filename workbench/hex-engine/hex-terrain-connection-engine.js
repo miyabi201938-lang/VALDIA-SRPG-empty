@@ -825,6 +825,8 @@
     if(!Number.isFinite(repeatLength)||repeatLength<=0)throw new Error("テクスチャ繰り返し長は正の数値が必要です");
     const miterLimit=Number(opts.miterLimit===undefined?2.5:opts.miterLimit);
     if(!Number.isFinite(miterLimit)||miterLimit<1||miterLimit>8)throw new Error("ミター制限は1〜8で指定してください");
+    const lateralOffset=Number(opts.lateralOffset===undefined?0:opts.lateralOffset);
+    if(!Number.isFinite(lateralOffset))throw new Error("横方向オフセットが不正です");
     const fadeLength=Number(opts.fadeLength===undefined?0:opts.fadeLength);
     if(!Number.isFinite(fadeLength)||fadeLength<0||fadeLength*2>totalLength)
       throw new Error("端点フェード長は0以上かつルート長の半分以下で指定してください");
@@ -843,14 +845,15 @@
         const miterLength=denominator>1e-6?Math.min(half/denominator,half*miterLimit):half*miterLimit;
         normal=miter;offset=miterLength;
       }
-      const left=add(pts[i],mul(normal,offset)),right=add(pts[i],mul(normal,-offset));
+      const center=add(pts[i],mul(normal,lateralOffset));
+      const left=add(center,mul(normal,offset)),right=add(center,mul(normal,-offset));
       const u=distances[i]/repeatLength;
       const fadeIn=fadeLength===0?1:smooth(distances[i]/fadeLength);
       const fadeOut=fadeLength===0?1:smooth((totalLength-distances[i])/fadeLength);
       const opacity=Math.min(fadeIn,fadeOut);
       const leftVertex={x:left.x,y:left.y,u,v:0,opacity},rightVertex={x:right.x,y:right.y,u,v:1,opacity};
       vertices.push(leftVertex,rightVertex);
-      sections.push({center:pts[i],left,right,distance:distances[i],u,offset,opacity});
+      sections.push({center,left,right,distance:distances[i],u,offset,lateralOffset,opacity});
     }
     const indices=[];
     for(let i=0;i<pts.length-1;i++){
@@ -859,6 +862,33 @@
     }
     return {width:bandWidth,totalLength,repeatLength,fadeLength,textureAspectRatio:textureWidth>0?textureWidth/textureHeight:null,
       wrapS:"repeat",wrapT:"clamp",vertices,indices,sections};
+  }
+
+  // Build three independent UV ribbons for river water and its two banks.
+  // The center offsets share one normal field so adjacent band edges align.
+  function buildRiverTexturedMeshes(centerline,profile,options){
+    const pts=Array.isArray(centerline)?centerline:centerline&&centerline.samples;
+    if(!Array.isArray(pts)||pts.length<2)throw new Error("河川テクスチャには2点以上の中心線が必要です");
+    if(!profile||profile.editorLayer!=="middle"||profile.connectionGroup!=="river")
+      throw new Error("河川専用プロファイルが必要です");
+    const water=Number(profile.waterWidth),left=Number(profile.leftBankWidth),right=Number(profile.rightBankWidth);
+    if(![water,left,right].every(Number.isFinite)||water<=0||left<0||right<0)
+      throw new Error("河川プロファイルの幅が不正です");
+    const opts=options||{},shift=(right-left)/2;
+    const shared={miterLimit:opts.miterLimit,fadeLength:opts.fadeLength};
+    const make=(kind,width,lateralOffset,material,textureOptions)=>{
+      if(width<=0)return null;
+      const texture=textureOptions||{};
+      const mesh=buildTexturedRibbonMesh(pts,width,{...shared,...texture,lateralOffset});
+      return {...mesh,kind,material,editorLayer:"middle",connectionGroup:"river",lateralOffset};
+    };
+    return {
+      editorLayer:"middle",connectionGroup:"river",
+      water:make("water",water,shift,profile.materials.water,opts.waterTexture),
+      leftBank:make("bank",left,shift+water/2+left/2,profile.materials.leftBank,opts.leftBankTexture),
+      rightBank:make("bank",right,shift-water/2-right/2,profile.materials.rightBank,opts.rightBankTexture),
+      widths:{water,leftBank:left,rightBank:right,total:water+left+right}
+    };
   }
 
   function buildEndpointFade(centerline,fadeLength){
@@ -1000,5 +1030,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,clipPolygonToConvexPolygon,clipPolygonToPolygon,buildRiverJunctionNetwork,buildRibbon,buildTexturedRibbonMesh,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,clipPolygonToConvexPolygon,clipPolygonToPolygon,buildRiverJunctionNetwork,buildRibbon,buildTexturedRibbonMesh,buildRiverTexturedMeshes,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
