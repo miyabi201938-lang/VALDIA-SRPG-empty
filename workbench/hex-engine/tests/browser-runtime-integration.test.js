@@ -142,6 +142,7 @@ assert.equal(realResult.group.attrs["data-connection-status"],"awaiting-approved
 assert.equal(realResult.group.attrs["data-road-candidates"],"2");
 assert.equal(realResult.group.attrs["data-eligible-road"],"0");
 assert.equal(realHost.children.length,1,"the official editor still mounts the engine diagnostic layer");
+assert.equal(realLibrary.tiles.filter(t=>t.type==="river").length,2,"straight and curved river masters must both be registered");
 const riverMaster=realLibrary.tiles.find(t=>t.id==="decal-river-straight-composite");
 assert.ok(riverMaster,"the composite straight river master must be registered");
 assert.equal(riverMaster.connection.material.waterWidth,48);
