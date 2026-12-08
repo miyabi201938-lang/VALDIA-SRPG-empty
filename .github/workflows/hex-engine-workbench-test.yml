@@ -98,6 +98,8 @@ jobs:
         run: node workbench/hex-engine/qa/test-ground-bleed-contrast.js
       - name: Test strict ground clipping across zoom levels
         run: node workbench/hex-engine/qa/test-ground-bleed-multizoom.js
+      - name: Test mixed synthetic ground materials across zoom levels
+        run: node workbench/hex-engine/qa/test-ground-mixed-materials.js
       - name: Validate connection overlay metadata contract
         run: node workbench/hex-engine/qa/test-connection-overlay-schema.js
       - name: Upload QA previews
