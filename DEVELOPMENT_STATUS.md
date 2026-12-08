@@ -1150,3 +1150,10 @@
 - 実マスターlibrary-index.jsonは9件。現時点でroad/river connection metadata付きの正式マスターは0件のため、接続試験は仮fixtureによる。実道路／河川マスターの接続稼働を意味しない。
 - 今回はread-onlyのworkbench adapterとJSON serialize/restore試験まで。正式エディタ・IndexedDB・ゲーム本体・ユーザーマップは未変更。ブラウザ再起動後の保存復元も未検証。
 - 次工程：隔離ブラウザpreview harnessを作成し、fixtureを使って5×5盤面上の道路・河川の複数ルート、分岐・河口・レイヤー重なりをCanvas2Dで描画検証する。その後、実道路PNGと河川仮テクスチャの描画QA、最後にIndexedDB保存復元の隔離試験へ進む。
+
+## 2026-12-08 道路・河川adapter 5×5描画QA（Actions #543）
+- `qa/generate-connection-editor-preview.js` を追加。v3マスターJSONをread-onlyで読み、fixture道路5セル・fixture河川5セルを5×5 odd-r盤面へ配置。
+- adapter生成結果：道路4接続＋河川4接続＝8接続、renderer-ready mesh 10個、開放端4個。接続ポート最大誤差0.000論理px。
+- Chromium SVG→PNGプレビュー成功。診断色によるレイヤー構成確認であり、実道路PNG／河川実素材のUVブレンドや正式エディタ統合は未完了。
+- Actions #543（ID 48061530110）：**success、55/55 steps**。正式マスター9件、正式エディタ、IndexedDB、ゲーム本体、ユーザーマップは変更なし。
+- 次工程：隔離workbenchでブラウザIndexedDBへfixtureマップを保存し、Chromiumプロセス終了後に再起動して復元・完全一致を検証する。次に道路参考PNGと河川仮テクスチャを5×5 previewへ貼り込む。
