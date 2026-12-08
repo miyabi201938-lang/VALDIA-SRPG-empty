@@ -1,3 +1,6 @@
+## 2026-12-09 河川カーブ接続
+- `decal-river-curve-w-se` はW→SEのカーブ。直線河川と同じ複合水面／左右岸テクスチャを使用し、engineが3帯のUVメッシュを生成。
+- 5×5 fixture `workbench/hex-engine/qa/river-curve-5x5-editor-fixture.json` で直線→カーブ→60度回転直線2枚を接続。3接続、4セル1ルート、エラー0。
 ## 2026-12-09 道幅・長尺道路テクスチャatlas（訂正後）
 - 道路の正式候補幅は80 logical px。42pxは細く、126pxは広すぎたため、80pxを比較QA上の最良バランスとして暫定採用。以前の332px設定は過大換算のため撤回。
 - 共通テクスチャ: `decoration/road-texture-strip-2072x314.svg`。元PNGを5区間、色調変化・左右反転・32pxクロスフェードで連結。textureWidthPx=2072、textureHeightPx=314、textureRepeatMode=mirror-x、textureRepeatLength=1055.796 logical px。
