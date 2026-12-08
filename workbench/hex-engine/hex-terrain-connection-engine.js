@@ -810,8 +810,9 @@
     if(!Number.isFinite(bandWidth)||bandWidth<=0)throw new Error("テクスチャ帯幅は正の数値が必要です");
     if(pts.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)))throw new Error("中心線座標が不正です");
     const textureWidth=Number(opts.textureWidthPx||0),textureHeight=Number(opts.textureHeightPx||0);
-    if((textureWidth>0)!==(textureHeight>0)||textureWidth<0||textureHeight<0)
-      throw new Error("テクスチャ画像の縦横寸法は両方指定してください");
+    if(!Number.isFinite(textureWidth)||!Number.isFinite(textureHeight)||
+      (textureWidth>0)!==(textureHeight>0)||textureWidth<0||textureHeight<0)
+      throw new Error("テクスチャ画像の縦横寸法は両方正しく指定してください");
     const distances=[0];
     for(let i=1;i<pts.length;i++){
       const segmentLength=length(sub(pts[i],pts[i-1]));
