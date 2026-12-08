@@ -85,14 +85,28 @@ function render(target,state){
  group.setAttribute("data-eligible-road",String(counts.eligibleRoad));group.setAttribute("data-eligible-river",String(counts.eligibleRiver));
  group.setAttribute("pointer-events","none");group.setAttribute("clip-path","url(#boardClip)");
  const routed=new Set(),colors={road:"#987348",left:"#9a8a60",right:"#8c805e",water:"#4f91ad"};
- let texturedRoadTriangles=0;
+ let texturedRoadTriangles=0,texturedRiverTriangles=0;
  const drawRoad=(mesh,material,key)=>{const n=drawTexturedMesh(group,mesh,material,"road-"+key);if(n){texturedRoadTriangles+=n;return}addPolygon(group,polygonFromMesh(mesh),colors.road)};
- const drawRiver=meshes=>{if(!meshes)return;addPolygon(group,polygonFromMesh(meshes.leftBank),colors.left);addPolygon(group,polygonFromMesh(meshes.rightBank),colors.right);addPolygon(group,polygonFromMesh(meshes.water),colors.water)};
+ const drawRiver=meshes=>{
+  if(!meshes)return;
+  const drawBand=(mesh,color,key)=>{
+   if(!mesh)return;
+   const material=mesh.material;
+   if(material&&typeof material==="object"&&material.textureImage){
+    const n=drawTexturedMesh(group,mesh,material,"river-"+key);
+    if(n){texturedRiverTriangles+=n;return}
+   }
+   addPolygon(group,polygonFromMesh(mesh),color);
+  };
+  drawBand(meshes.leftBank,colors.left,"left-bank");
+  drawBand(meshes.water,colors.water,"water");
+  drawBand(meshes.rightBank,colors.right,"right-bank");
+ };
  if(report.ok){
   for(const route of report.routes){for(const p of route.placements)routed.add(route.connectionGroup+"|"+p.col+","+p.row);if(route.connectionGroup==="road")drawRoad(route.mesh,route.material,"route-"+routed.size);else if(route.connectionGroup==="river")drawRiver(route.meshes)}
   for(const mesh of report.meshes){if(routed.has(mesh.connectionGroup+"|"+mesh.col+","+mesh.row))continue;if(mesh.connectionGroup==="road")drawRoad(mesh.mesh,mesh.material,"cell-"+mesh.col+"-"+mesh.row);else if(mesh.connectionGroup==="river")drawRiver(mesh.meshes)}
  }
- group.setAttribute("data-textured-road-triangles",String(texturedRoadTriangles));group.setAttribute("data-connected-routes",String(report.routes.length));group.setAttribute("data-eligible-placements",String(report.placements.length));group.setAttribute("data-unconnected-ports",String(report.unconnectedPorts.length));target.append(group);
+ group.setAttribute("data-textured-road-triangles",String(texturedRoadTriangles));group.setAttribute("data-textured-river-triangles",String(texturedRiverTriangles));group.setAttribute("data-connected-routes",String(report.routes.length));group.setAttribute("data-eligible-placements",String(report.placements.length));group.setAttribute("data-unconnected-ports",String(report.unconnectedPorts.length));target.append(group);
  return {ok:report.ok,status,counts,report,group};
 }
 root.ValdiaHexConnectionRuntime=Object.freeze({render,buildSource,polygonFromMesh});
