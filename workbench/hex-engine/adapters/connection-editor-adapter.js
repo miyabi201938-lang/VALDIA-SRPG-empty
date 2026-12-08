@@ -137,6 +137,54 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     return {masterId:p.masterId,col:p.col,row:p.row,connectionGroup:p.connectionGroup,
       directions:connected,branchCount:connected.length};
   });
+  const junctionNetworks=[];
+  for(const junction of junctions){
+    const junctionPlacement=placementByKey.get(junction.connectionGroup+"|"+key(junction.col,junction.row));
+    const junctionLinks=links.get(junction.connectionGroup+"|"+key(junction.col,junction.row))||new Map();
+    const branches=[];
+    for(const direction of junction.directions){
+      const firstLink=junctionLinks.get(direction);
+      let current=firstLink?placementByKey.get(firstLink.key):null;
+      let entryDirection=firstLink&&firstLink.direction;
+      const cells=[],branchVisited=new Set();
+      while(current&&!current.isJunction&&current.ports.length===2){
+        const currentKey=placementKey(current);
+        if(branchVisited.has(currentKey))break;
+        branchVisited.add(currentKey);
+        const exitPort=current.ports.find(port=>port.direction!==entryDirection);
+        if(!exitPort)break;
+        cells.push({col:current.col,row:current.row,exitDirection:ENGINE_DIRECTION[exitPort.direction]});
+        const nextLink=(links.get(currentKey)||new Map()).get(exitPort.direction);
+        if(!nextLink)break;
+        const next=placementByKey.get(nextLink.key);
+        if(!next||next.isJunction||next.ports.length!==2)break;
+        current=next;entryDirection=nextLink.direction;
+      }
+      if(cells.length)branches.push({direction:ENGINE_DIRECTION[direction],cells});
+    }
+    let network=null;
+    try{
+      if(branches.length>=3&&junctionPlacement){
+        if(junction.connectionGroup==="road"){
+          const width=Number(junctionPlacement.material.bodyWidth||junctionPlacement.ports[0]?.bodyWidth);
+          network=Engine.buildJunctionNetwork(GEOMETRY,{col:junction.col,row:junction.row},branches,width,opts.meshOptions||{});
+        }else if(junction.connectionGroup==="river"){
+          const m=junctionPlacement.material;
+          const profile=Engine.createRiverProfile({
+            waterWidth:Number(m.waterWidth||m.bodyWidth||junctionPlacement.ports[0]?.bodyWidth),
+            leftBankWidth:Number(m.leftBankWidth||0),rightBankWidth:Number(m.rightBankWidth||0),
+            waterMaterial:m.waterMaterial||"river-water",
+            leftBankMaterial:m.leftBankMaterial||"river-left-bank",
+            rightBankMaterial:m.rightBankMaterial||"river-right-bank"
+          });
+          network=Engine.buildRiverJunctionTexturedMeshes(GEOMETRY,{col:junction.col,row:junction.row},branches,profile,opts.meshOptions||{});
+        }
+      }
+    }catch(error){
+      errors.push({code:"JUNCTION_NETWORK_BUILD_FAILED",masterId:junction.masterId,col:junction.col,row:junction.row,message:error.message});
+    }
+    junctionNetworks.push({...junction,branches,network});
+  }
   const routes=[],visited=new Set();
   for(const start of placements){
     const startKey=placementKey(start),startLinks=links.get(startKey)||new Map();
@@ -242,7 +290,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     format:"valdia-connection-editor-preview-v1",
     source:{libraryFormat:libraryJSON.format,libraryVersion:libraryJSON.version,mapFormat:mapJSON.format,mapVersion:mapJSON.version},
     geometry:{type:Base.GEOMETRY.type,layout:"odd-r",width:Base.GEOMETRY.width,height:Base.GEOMETRY.height},
-    placements,connections,unconnectedPorts,routes,junctions,meshes,
+    placements,connections,unconnectedPorts,routes,junctions,junctionNetworks,meshes,
     preservation:{sourceMutation:false,officialEditorWrite:false,masterLibraryWrite:false,mapWrite:false,indexedDBAccess:false}
   };
 }
