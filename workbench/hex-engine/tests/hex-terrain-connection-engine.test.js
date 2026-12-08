@@ -469,6 +469,7 @@ assert.ok(deltaSea.distributaries.every(c=>c.outline.length===66&&c.startWidth>c
 assert.ok(deltaSea.distributaries[0].offset<0&&deltaSea.distributaries[2].offset>0,
  "distributaries should fan to both sides of the main flow");
 assert.ok(deltaSea.sandbars.every(poly=>poly.length>8),"sandbars should follow the curved gap between distributary channels");
+console.log("DELTA_WATER_LOOP_DIAGNOSTIC",JSON.stringify(deltaSea.continuousWaterLoops.map(loop=>({count:loop.length,minX:Math.min(...loop.map(p=>p.x)),maxX:Math.max(...loop.map(p=>p.x)),minY:Math.min(...loop.map(p=>p.y)),maxY:Math.max(...loop.map(p=>p.y))}))));
 assert.equal(deltaSea.continuousWaterLoops.length,1,
  "incoming river, shared delta root and all distributaries must form one external water boundary");
 assert.equal(deltaSea.continuousWaterConnected,true,
