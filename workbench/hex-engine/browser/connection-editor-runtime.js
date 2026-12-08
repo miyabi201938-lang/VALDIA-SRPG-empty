@@ -106,7 +106,7 @@ function render(target,state){
   for(const route of report.routes){for(const p of route.placements)routed.add(route.connectionGroup+"|"+p.col+","+p.row);if(route.connectionGroup==="road")drawRoad(route.mesh,route.material,"route-"+routed.size);else if(route.connectionGroup==="river")drawRiver(route.meshes)}
   for(const mesh of report.meshes){if(routed.has(mesh.connectionGroup+"|"+mesh.col+","+mesh.row))continue;if(mesh.connectionGroup==="road")drawRoad(mesh.mesh,mesh.material,"cell-"+mesh.col+"-"+mesh.row);else if(mesh.connectionGroup==="river")drawRiver(mesh.meshes)}
  }
- group.setAttribute("data-textured-road-triangles",String(texturedRoadTriangles));group.setAttribute("data-textured-river-triangles",String(texturedRiverTriangles));group.setAttribute("data-connected-routes",String(report.routes.length));group.setAttribute("data-eligible-placements",String(report.placements.length));group.setAttribute("data-unconnected-ports",String(report.unconnectedPorts.length));target.append(group);
+ group.setAttribute("data-textured-road-triangles",String(texturedRoadTriangles));group.setAttribute("data-textured-river-triangles",String(texturedRiverTriangles));group.setAttribute("data-connected-routes",String(report.routes.length));group.setAttribute("data-junction-count",String((report.junctions||[]).length));group.setAttribute("data-eligible-placements",String(report.placements.length));group.setAttribute("data-unconnected-ports",String(report.unconnectedPorts.length));target.append(group);
  return {ok:report.ok,status,counts,report,group};
 }
 root.ValdiaHexConnectionRuntime=Object.freeze({render,buildSource,polygonFromMesh});
