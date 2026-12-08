@@ -1057,3 +1057,12 @@
 - 透過overlay schema fixtureを完全化（middle layer、road group、2× raster寸法、6方向opposite port、centerline端点port、bodyWidth）し、validatorを拡張。Actions #496/#497で検証中（確認時点では完了未確認）。
 - 正式エディタ、game runtime、master PNG、library-index、ユーザーマップは未変更。
 - 次工程：schema拡張QAの成功確認後、承認済み道路PNG原本の取得経路を確定。新しいpointy-top論理寸法513.4×592.777に対応する透過overlayの実寸・幅を実測し、河川は独立した水面／左右岸素材規格を定義。隔離エディタで隣接自動接続と保存復元を検証する。
+
+## 2026-12-08 Actions #497 schema contract completion and source-asset audit
+- Actions #497（ID 48042753986）：success、50/50 steps、失敗0。拡張schema validator・道路／河川overlay contract・河川プレビュー・Chromium synthetic QA・artifact uploadまで成功。
+- 道路schema fixtureを完全化：middle layer、road connectionGroup、2× raster 1027×1186、6方向opposite port、centerline端点port、bodyWidthを追加。schema QA失敗0。
+- road 2×／river 3×のmetadata受入、誤group／layer／port／重複port／寸法／alpha policy拒否、odd-r隣接port 12/12 PASS。
+- Libraryの道路候補を実ファイル検査：1199×1312および1111×1415の代表候補はRGB（alpha channelなし）でcheckerboardが焼き込まれている。承認済み直線道路PNGと同一とは確認できず、overlay素材には採用しない。
+- 正式master indexは9件（ground 1、decal 0、object 8）、connection candidate 0、eligible 0。正式道路・河川overlay素材は未登録。Library検索で河川用実素材も確認できていない。
+- 次工程：承認済み直線道路の透明alpha付き原本を特定・取得する。取得まで実道路幅・texture mapping・正式登録を保留。河川は水面と左右岸の素材を別基準で準備する。
+- 正式エディタ、game runtime、master PNG、library-index、ユーザーマップは未変更。
