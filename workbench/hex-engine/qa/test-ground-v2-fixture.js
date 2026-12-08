@@ -30,7 +30,7 @@ const tmp=path.join(os.tmpdir(),"valdia-ground-v2-qa.html");fs.writeFileSync(tmp
 const bin=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chrome"].find(p=>fs.existsSync(p));if(!bin)throw new Error("Chromium executable not found");
 const dump=path.join(os.tmpdir(),"valdia-ground-v2-qa-dom.html");
 const fd=fs.openSync(dump,"w");
-const run=spawnSync(bin,["--headless","--no-sandbox","--virtual-time-budget=10000","--disable-gpu","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:60000,stdio:["ignore",fd,"pipe"]});
+const run=spawnSync(bin,["--headless","--no-sandbox","--virtual-time-budget=30000","--disable-gpu","--disable-dev-shm-usage","--allow-file-access-from-files","--dump-dom","file://"+tmp],{encoding:"utf8",timeout:90000,stdio:["ignore",fd,"pipe"]});
 fs.closeSync(fd);
 if(run.status!==0)throw new Error("Chromium failed: "+(run.stderr||"").slice(-3000));
 const dom=fs.readFileSync(dump,"utf8");
