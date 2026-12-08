@@ -801,6 +801,58 @@
     }
     return {left,right,outline:left.concat(right.slice().reverse()),width:half*2};
   }
+  // UV-mapped ribbon mesh for a real texture strip. Geometry only: renderers
+  // consume the returned vertices/triangles and apply repeat wrapping on U.
+  function buildTexturedRibbonMesh(centerline,width,options){
+    const pts=Array.isArray(centerline)?centerline:centerline&&centerline.samples;
+    const bandWidth=Number(width),opts=options||{};
+    if(!Array.isArray(pts)||pts.length<2)throw new Error("テクスチャ帯には2点以上の中心線が必要です");
+    if(!Number.isFinite(bandWidth)||bandWidth<=0)throw new Error("テクスチャ帯幅は正の数値が必要です");
+    if(pts.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)))throw new Error("中心線座標が不正です");
+    const textureWidth=Number(opts.textureWidthPx||0),textureHeight=Number(opts.textureHeightPx||0);
+    if((textureWidth>0)!==(textureHeight>0)||textureWidth<0||textureHeight<0)
+      throw new Error("テクスチャ画像の縦横寸法は両方指定してください");
+    const distances=[0];
+    for(let i=1;i<pts.length;i++){
+      const segmentLength=length(sub(pts[i],pts[i-1]));
+      if(segmentLength<=1e-9)throw new Error("中心線に重複点があります");
+      distances.push(distances[i-1]+segmentLength);
+    }
+    const totalLength=distances[distances.length-1];
+    const naturalRepeat=textureWidth>0?bandWidth*textureWidth/textureHeight:totalLength;
+    const repeatLength=Number(opts.repeatLength===undefined?naturalRepeat:opts.repeatLength);
+    if(!Number.isFinite(repeatLength)||repeatLength<=0)throw new Error("テクスチャ繰り返し長は正の数値が必要です");
+    const miterLimit=Number(opts.miterLimit===undefined?2.5:opts.miterLimit);
+    if(!Number.isFinite(miterLimit)||miterLimit<1||miterLimit>8)throw new Error("ミター制限は1〜8で指定してください");
+    const half=bandWidth/2,vertices=[],sections=[];
+    for(let i=0;i<pts.length;i++){
+      const prev=pts[Math.max(0,i-1)],next=pts[Math.min(pts.length-1,i+1)];
+      const tangent=normalize(sub(next,prev));
+      let normal=point(-tangent.y,tangent.x),offset=half;
+      if(i>0&&i<pts.length-1){
+        const before=normalize(sub(pts[i],pts[i-1]));
+        const after=normalize(sub(pts[i+1],pts[i]));
+        const n1=point(-before.y,before.x),n2=point(-after.y,after.x);
+        const miter=normalize(add(n1,n2));
+        const denominator=Math.abs(miter.x*n2.x+miter.y*n2.y);
+        const miterLength=denominator>1e-6?Math.min(half/denominator,half*miterLimit):half*miterLimit;
+        normal=miter;offset=miterLength;
+      }
+      const left=add(pts[i],mul(normal,offset)),right=add(pts[i],mul(normal,-offset));
+      const u=distances[i]/repeatLength;
+      const leftVertex={x:left.x,y:left.y,u,v:0},rightVertex={x:right.x,y:right.y,u,v:1};
+      vertices.push(leftVertex,rightVertex);
+      sections.push({center:pts[i],left,right,distance:distances[i],u,offset});
+    }
+    const indices=[];
+    for(let i=0;i<pts.length-1;i++){
+      const a=i*2,b=a+1,c=a+2,d=a+3;
+      indices.push(a,b,c,b,d,c);
+    }
+    return {width:bandWidth,totalLength,repeatLength,textureAspectRatio:textureWidth>0?textureWidth/textureHeight:null,
+      wrapS:"repeat",wrapT:"clamp",vertices,indices,sections};
+  }
+
   function buildEndpointFade(centerline,fadeLength){
     const pts=Array.isArray(centerline)?centerline:centerline&&centerline.samples;
     if(!Array.isArray(pts)||pts.length<2)throw new Error("端点フェードには2点以上の中心線が必要です");
@@ -940,5 +992,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,clipPolygonToConvexPolygon,clipPolygonToPolygon,buildRiverJunctionNetwork,buildRibbon,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,clipPolygonToConvexPolygon,clipPolygonToPolygon,buildRiverJunctionNetwork,buildRibbon,buildTexturedRibbonMesh,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
