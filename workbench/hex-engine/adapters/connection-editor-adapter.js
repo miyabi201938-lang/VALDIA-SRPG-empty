@@ -1,6 +1,10 @@
 (function(root,factory){
- const api=factory(root.ValdiaReadonlyEditorAdapter,root.ValdiaHexTerrain);
- if(typeof module==="object"&&module.exports)module.exports=api;
+ const common=typeof module==="object"&&module.exports;
+ const api=factory(
+  common?require("./readonly-editor-adapter.js"):root.ValdiaReadonlyEditorAdapter,
+  common?require("../hex-terrain-connection-engine.js"):root.ValdiaHexTerrain
+ );
+ if(common)module.exports=api;
  if(root)root.ValdiaConnectionEditorAdapter=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(Base,Engine){
 "use strict";
