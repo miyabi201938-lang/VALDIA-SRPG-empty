@@ -5,22 +5,30 @@ const profile=E.createRiverProfile({waterWidth:100,leftBankWidth:60,rightBankWid
 const route=[{col:0,row:0,entryDirection:"left",exitDirection:"right"},{col:1,row:0,entryDirection:"left",exitDirection:"lowerRight"},{col:1,row:1,entryDirection:"upperLeft",exitDirection:"right"},{col:2,row:1,entryDirection:"left",exitDirection:"right"}];
 const line=E.buildRouteCenterline(g,route,{samples:80});
 const bands=E.buildRiverBands(line,profile,{bankVariation:{amplitude:7,wavelength:95,seed:42}}).bands;
-const W=1440,H=720,panels=[{name:"SEA — RIVER MOUTH",body:"sea",x:0},{name:"LAKE — RIVER MOUTH",body:"lake",x:720}];
-const reports=[],parts=[`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`,'<rect width="100%" height="100%" fill="#eee9dc"/>','<style>text{font-family:Arial,sans-serif;fill:#29251f}.bank{fill:#b7a078;stroke:#927d57;stroke-width:1}.river{fill:#548fae;stroke:#356d8c;stroke-width:1}.body{fill:#7daec2}.shallow{fill:#b8d5d5;opacity:.82}</style>'];
+const W=1440,H=720,panels=[{name:"SEA — RIVER MOUTH",body:"sea",x:0,halfWidth:430,sagitta:18,far:1100},{name:"LAKE — RIVER MOUTH",body:"lake",x:720,halfWidth:285,sagitta:42,far:760}];
+const reports=[],parts=[`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`,'<rect width="100%" height="100%" fill="#eee9dc"/>','<style>text{font-family:Arial,sans-serif;fill:#29251f}.bank{fill:#b7a078;stroke:#927d57;stroke-width:1}.river{fill:#548fae;stroke:#356d8c;stroke-width:1}.body{fill:#7daec2}.shallow{fill:#b8d5d5;opacity:.82}.coast{fill:none;stroke:#466f62;stroke-width:2;stroke-dasharray:7 5}</style>'];
+const pointSegmentDistance=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy,t=den?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/den)):0;return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));};
+const distanceToBoundary=(p,poly)=>Math.min(...poly.map((a,i)=>pointSegmentDistance(p,a,poly[(i+1)%poly.length])));
 for(const panel of panels){
- const mouth=E.buildRiverMouthTransition(line,profile,{waterBody:panel.body,mouthLength:170,expansion:1.8});
  const end=line.samples.at(-1),before=line.samples.at(-2),len=Math.hypot(end.x-before.x,end.y-before.y);
- const tangent={x:(end.x-before.x)/len,y:(end.y-before.y)/len},shoreCenter={x:end.x+tangent.x*250,y:end.y+tangent.y*250};
- const shoreline=[];
- for(let i=0;i<=48;i++){const theta=-Math.PI/2+Math.PI*i/48;shoreline.push({x:shoreCenter.x-180*Math.cos(theta),y:shoreCenter.y+340*Math.sin(theta)});}
- shoreline.push({x:shoreCenter.x+900,y:shoreCenter.y+340},{x:shoreCenter.x+900,y:shoreCenter.y-340});
+ const tangent={x:(end.x-before.x)/len,y:(end.y-before.y)/len},normal={x:-tangent.y,y:tangent.x};
+ const shoreDistance=130,shoreline=[],n=64;
+ for(let i=0;i<=n;i++){const u=-panel.halfWidth+2*panel.halfWidth*i/n;const d=shoreDistance+panel.sagitta*(1-(u/panel.halfWidth)**2);
+  shoreline.push({x:end.x+tangent.x*d+normal.x*u,y:end.y+tangent.y*d+normal.y*u});}
+ shoreline.push({x:end.x+tangent.x*panel.far+normal.x*panel.halfWidth,y:end.y+tangent.y*panel.far+normal.y*panel.halfWidth});
+ shoreline.push({x:end.x+tangent.x*panel.far-normal.x*panel.halfWidth,y:end.y+tangent.y*panel.far-normal.y*panel.halfWidth});
  const delta=E.buildRiverDeltaTransition(line,profile,{waterBody:panel.body,mouthLength:360,spread:340,distributaries:3,sandbars:true,waterbodyPolygon:shoreline});
  const clipped=E.buildRiverMouthTransition(line,profile,{waterBody:panel.body,mouthLength:170,expansion:1.8,waterbodyPolygon:shoreline});
+ const shoreLeft={x:clipped.bankEnd.x+normal.x*profile.waterWidth/2,y:clipped.bankEnd.y+normal.y*profile.waterWidth/2};
+ const shoreRight={x:clipped.bankEnd.x-normal.x*profile.waterWidth/2,y:clipped.bankEnd.y-normal.y*profile.waterWidth/2};
+ const bridgeShoreDistances=[distanceToBoundary(shoreLeft,shoreline),distanceToBoundary(shoreRight,shoreline)];
+ const bridgeIntersectsWater=clipped.waterBridge.length===4&&clipped.waterBridge.some(p=>E.isPointInPolygon?E.isPointInPolygon(p,shoreline):false);
  const shapes=[{kind:"body",pts:shoreline},...bands.map(b=>({kind:b.kind==="water"?"river":"bank",pts:b.outline})),
   ...[clipped.leftBankPolygon,clipped.rightBankPolygon].filter(p=>p.length).map(pts=>({kind:"bank",pts})),
-  {kind:"river",pts:clipped.waterPolygon},...(delta.rootTransition.length?[{kind:"river",pts:delta.rootTransition}]:[]),
-  ...delta.sandbars.map(pts=>({kind:"bank",pts})),...delta.distributaries.map(ch=>({kind:"river",pts:ch.outline})),
-  ...delta.shallowZones.map(pts=>({kind:"shallow",pts})),...clipped.shallowZones.map(pts=>({kind:"shallow",pts}))];
+  ...clipped.waterPolygons.map(pts=>({kind:"river",pts})),...(delta.rootTransitions||[]).map(pts=>({kind:"river",pts})),
+  ...delta.sandbars.map(pts=>({kind:"bank",pts})),...delta.distributaries.flatMap(ch=>(ch.outlines||[]).map(pts=>({kind:"river",pts}))),
+  ...delta.shallowZones.flatMap(poly=>Array.isArray(poly[0])?poly.map(pts=>({kind:"shallow",pts})):[{kind:"shallow",pts:poly}]),
+  ...clipped.shallowZones.flatMap(poly=>Array.isArray(poly[0])?poly.map(pts=>({kind:"shallow",pts})):[{kind:"shallow",pts:poly}])];
  const all=shapes.flatMap(s=>s.pts),finite=all.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
  const minX=Math.min(...all.map(p=>p.x)),maxX=Math.max(...all.map(p=>p.x)),minY=Math.min(...all.map(p=>p.y)),maxY=Math.max(...all.map(p=>p.y));
  const box={x:panel.x+28,y:88,w:664,h:570},pad=12,s=Math.min((box.w-pad*2)/(maxX-minX),(box.h-pad*2)/(maxY-minY));
@@ -30,12 +38,13 @@ for(const panel of panels){
  parts.push('<text x="'+(panel.x+28)+'" y="48" font-size="24" font-weight="bold">'+panel.name+'</text>');
  parts.push('<rect x="'+box.x+'" y="'+box.y+'" width="'+box.w+'" height="'+box.h+'" fill="#e5dfd2" stroke="#b9ad98"/>');
  for(const shape of shapes)if(shape.pts.length>=3)parts.push('<polygon class="'+shape.kind+'" points="'+points(shape.pts)+'"/>');
- parts.push('<text x="'+(panel.x+28)+'" y="692" font-size="15">Water body · banks · mouth · shallows · sandbars · 3 distributaries</text>');
- reports.push({waterBody:panel.body,finite,shapeCount:shapes.length,distributaries:delta.distributaries.length,sandbars:delta.sandbars.length,deltaShallowZones:delta.shallowZones.length,mouthShallowZones:clipped.shallowZones.length,shorelineReached:clipped.shorelineReached,waterBridgeVertices:clipped.waterBridge.length,leftBankLength:+clipped.bankLength.toFixed(3),fitScale:s.toFixed(5),bounds:[minX,minY,maxX,maxY],allGeometryInsidePanel:all.every(p=>{const q=map(p);return q.x>=box.x-0.1&&q.x<=box.x+box.w+0.1&&q.y>=box.y-0.1&&q.y<=box.y+box.h+0.1})});
+ parts.push('<polyline class="coast" points="'+points(shoreline.slice(0,n+1))+'"/>');
+ parts.push('<text x="'+(panel.x+28)+'" y="692" font-size="15">Different coast profile · river bridge · banks · shallows · delta</text>');
+ reports.push({waterBody:panel.body,finite,shapeCount:shapes.length,distributaries:delta.distributaries.length,sandbars:delta.sandbars.length,shorelineReached:clipped.shorelineReached,waterBridgeVertices:clipped.waterBridge.length,bridgeShoreDistances:bridgeShoreDistances.map(v=>+v.toFixed(4)),maxBridgeShoreDistance:+Math.max(...bridgeShoreDistances).toFixed(4),bankLength:+clipped.bankLength.toFixed(3),coastWidth:panel.halfWidth*2,coastSagitta:panel.sagitta,fitScale:s.toFixed(5),bounds:[minX,minY,maxX,maxY],allGeometryInsidePanel:all.every(p=>{const q=map(p);return q.x>=box.x-0.1&&q.x<=box.x+box.w+0.1&&q.y>=box.y-0.1&&q.y<=box.y+box.h+0.1})});
 }
 parts.push("</svg>");
 const out=path.join(__dirname,"river-mouth-transition-preview.svg");fs.writeFileSync(out,parts.join("\n"),"utf8");
-const report=["# River mouth transition preview QA","- Diagnostic geometry only; not final pixel art or editor integration.",...reports.map(r=>"- "+r.waterBody+": finite="+r.finite+", shapes="+r.shapeCount+", distributaries="+r.distributaries+", sandbars="+r.sandbars+", delta shallows="+r.deltaShallowZones+", mouth shallows="+r.mouthShallowZones+", shoreline reached="+r.shorelineReached+", water bridge vertices="+r.waterBridgeVertices+", bank length="+r.leftBankLength+", auto-fit="+r.allGeometryInsidePanel+", fit scale="+r.fitScale)].join("\n")+"\n";
+const report=["# River mouth transition preview QA","- Diagnostic geometry only; not final pixel art or editor integration.",...reports.map(r=>"- "+r.waterBody+": finite="+r.finite+", shapes="+r.shapeCount+", distributaries="+r.distributaries+", sandbars="+r.sandbars+", delta shallows="+r.deltaShallowZones+", mouth shallows="+r.mouthShallowZones+", shoreline reached="+r.shorelineReached+", water bridge vertices="+r.waterBridgeVertices+", max bridge-to-shore distance="+r.maxBridgeShoreDistance+", coast width="+r.coastWidth+", coast sagitta="+r.coastSagitta+", bank length="+r.bankLength+", auto-fit="+r.allGeometryInsidePanel+", fit scale="+r.fitScale)].join("\n")+"\n";
 fs.writeFileSync(path.join(__dirname,"river-mouth-transition-qa.txt"),report);
-if(reports.some(r=>!r.finite||!r.allGeometryInsidePanel||r.distributaries!==3||r.sandbars===0||!r.shorelineReached||r.waterBridgeVertices<4||r.leftBankLength<=0))throw new Error("River mouth preview geometry/fit QA failed: "+JSON.stringify(reports));
+if(reports.some(r=>!r.finite||!r.allGeometryInsidePanel||r.distributaries!==3||r.sandbars===0||!r.shorelineReached||r.waterBridgeVertices<4||r.bankLength<=0||r.maxBridgeShoreDistance>0.05))throw new Error("River mouth preview geometry/fit QA failed: "+JSON.stringify(reports));
 process.stdout.write(report);
