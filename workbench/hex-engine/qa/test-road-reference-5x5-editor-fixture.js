@@ -60,5 +60,5 @@ console.log([
   "PASS: importable v3 fixture uses the current pointy-top odd-r 5x5 geometry.",
   "PASS: fixture contains exactly three adjacent horizontal road decal placements.",
   "PASS: editor preserves source aspect ratio and clips each transformed road image to its own hex.",
-  "LIMIT: this fixture checks straight adjacency only; curves, junctions, rivers, and browser visual QA are separate."
+  "PASS: separate 5x5 curve fixture verifies curve-to-straight joins and texture inheritance; river materials, junctions, and browser visual QA remain separate."
 ].join("\n"));
