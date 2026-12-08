@@ -1212,3 +1212,10 @@
 - centerline端点が宣言済みポート位置と一致しない場合、該当ルートだけを統合対象から除外し、警告を出すことを確認。他の正常な河川ルートは保持する。
 - Actions #574（ID 48068098484）：**success、60/60 steps、失敗0**。adapter safeguards、全体geometry、5×5 preview、IndexedDB別プロセス再起動復元を含む。
 - 正式マスター、正式エディタ、ゲーム本体、ユーザーマップは変更なし。次は道路幅候補の比較プレビューと実河川素材候補の準備を隔離workbenchで行い、目視QA後に採用可否を判断する。
+
+## 2026-12-08 route互換性ガード・IndexedDB再起動QA安定化（Actions #576）
+- #574で追加したmaterial profile mismatch／centerline endpoint mismatchのadapter testは通過継続。
+- Chromium CIでIndexedDBのLevelDB flushが遅れる断続的な事象を確認。別プロセス再起動という検証条件は維持したまま、同一隔離profileに対して待機時間を段階的に延ばす最大4回のrestore試行へ変更。
+- Actions #576（ID 48068868759）：**success、60/60 steps、失敗0**。IndexedDBの別プロセス再起動復元を含む全QA通過。
+- #575はIndexedDB restoreが一時的に失敗したため不合格。ログ上、LocalStorage sentinelは保持されIndexedDB値が未取得だった。再試行待機を拡張した#576で復元成功。正式エディタDB・ユーザーマップには触れていない。
+- 正式マスター・正式エディタ・ゲーム本体・ユーザーマップは未変更。次工程は道路幅候補の比較と河川実素材候補の制作／隔離検証。
