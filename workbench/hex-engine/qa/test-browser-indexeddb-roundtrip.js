@@ -81,12 +81,17 @@ function runBrowser(browser,args){
   const idbFiles=fs.existsSync(idbDir)?fs.readdirSync(idbDir):[];
   const profileFiles=fs.existsSync(profile)?fs.readdirSync(profile):[];
   if(!idbFiles.length)throw new Error("Chromium profile has no IndexedDB backing directory after write: "+profile+"; top-level="+profileFiles.join(","));
-  let restore=await runBrowser(browser,[...common,base+"/read"]);
-  if(!restore.includes("PASS:RESTORE:")){
-   await new Promise(resolve=>setTimeout(resolve,500));
+  let restore="",restoreAttempts=0;
+  // Chromium may flush the LevelDB-backed IndexedDB files shortly after the
+  // first process exits. Retry with increasing quiet periods, always in a new
+  // browser process and against the same isolated profile.
+  for(const delay of [0,1000,2000,3000]){
+   if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+   restoreAttempts++;
    restore=await runBrowser(browser,[...common,base+"/read"]);
+   if(restore.includes("PASS:RESTORE:"))break;
   }
-  if(!restore.includes("PASS:RESTORE:"))throw new Error("IndexedDB restore after browser restart failed after one retry; profile top-level="+profileFiles.join(",")+"; IndexedDB files="+idbFiles.join(",")+"; "+restore.slice(-1200));
+  if(!restore.includes("PASS:RESTORE:"))throw new Error("IndexedDB restore after browser restart failed after "+restoreAttempts+" attempts; profile top-level="+profileFiles.join(",")+"; IndexedDB files="+idbFiles.join(",")+"; "+restore.slice(-1200));
   const report=[
    "# Browser IndexedDB save and restart-restore QA","",
    "- Browser: Chromium headless, two separate browser processes.",
