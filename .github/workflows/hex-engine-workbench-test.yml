@@ -131,7 +131,7 @@ jobs:
             workbench/hex-engine/qa/ground-v2-fixture-qa.txt
             workbench/hex-engine/qa/svg-dom-renderer-qa.txt
             workbench/hex-engine/qa/ground-bleed-contrast-qa.txt
-            workbench/hex-engine/qa/ground-bleed-multizoom-qa.txt
+            workbench/hex-engine/qa/ground-bleed-multizoom-qa.txt\n            workbench/hex-engine/qa/ground-mixed-materials-qa.txt
             workbench/hex-engine/qa/connection-overlay-schema-qa.txt
             workbench/hex-engine/qa/renderer-availability.txt
             workbench/hex-engine/qa/chromium-pixel-qa.txt
