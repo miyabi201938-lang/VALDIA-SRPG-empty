@@ -194,6 +194,38 @@ assert.ok(Number(combinedResult.group.attrs["data-textured-road-triangles"])>0);
 assert.ok(Number(combinedResult.group.attrs["data-textured-river-triangles"])>0);
 assert.equal(combinedResult.group.attrs["data-eligible-road"],"3");
 assert.equal(combinedResult.group.attrs["data-eligible-river"],"3");
+const roadJunctionMaster=realLibrary.tiles.find(t=>t.id==="decal-road-junction-3way");
+const riverJunctionMaster=realLibrary.tiles.find(t=>t.id==="decal-river-junction-3way");
+assert.ok(roadJunctionMaster&&riverJunctionMaster,"three-way road and river junction masters must be registered");
+assert.equal(roadJunctionMaster.connection.junction,true);
+assert.equal(riverJunctionMaster.connection.junction,true);
+assert.ok(read("maps/terrain/masters/decoration/road-junction-3way-preview.svg").includes("road-reference-440x560.png"));
+assert.ok(read("maps/terrain/masters/decoration/river-junction-3way-preview.svg").includes("river-composite-texture-256x96.png"));
+const junctionMap={format:"valdia-hex-map",version:3,cols:5,rows:5,cells:{},objects:[
+ {id:roadJunctionMaster.id,c:2,r:1,layer:"decoration"},
+ {id:"decal-road-reference-440x560",c:3,r:1,layer:"decoration",rotation:0},
+ {id:"decal-road-reference-440x560",c:2,r:2,layer:"decoration",rotation:120},
+ {id:"decal-road-reference-440x560",c:2,r:0,layer:"decoration",rotation:240},
+ {id:riverJunctionMaster.id,c:2,r:3,layer:"decoration"},
+ {id:"decal-river-straight-composite",c:3,r:3,layer:"decoration",rotation:0},
+ {id:"decal-river-straight-composite",c:2,r:4,layer:"decoration",rotation:120},
+ {id:"decal-river-straight-composite",c:2,r:2,layer:"decoration",rotation:240}
+]};
+const junctionReport=context.ValdiaConnectionEditorAdapter.buildConnectionPreview(realLibrary,junctionMap);
+assert.equal(junctionReport.ok,true,JSON.stringify(junctionReport.errors));
+assert.equal(junctionReport.connections.length,6,"road and river three-way junctions must each connect three branches");
+assert.equal(junctionReport.junctions.length,2);
+assert.equal(junctionReport.junctions.every(j=>j.branchCount===3),true);
+assert.equal(JSON.stringify(junctionReport.junctions.map(j=>j.connectionGroup)),JSON.stringify(["road","river"]));
+const junctionResult=context.ValdiaHexConnectionRuntime.render(element("junction-5x5-host"),{
+ cols:junctionMap.cols,rows:junctionMap.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),
+ cells:junctionMap.cells,objects:junctionMap.objects
+});
+assert.equal(junctionResult.ok,true,JSON.stringify(junctionResult.report.errors));
+assert.equal(junctionResult.group.attrs["data-junction-count"],"2");
+assert.ok(Number(junctionResult.group.attrs["data-textured-road-triangles"])>0);
+assert.ok(Number(junctionResult.group.attrs["data-textured-river-triangles"])>0);
+
 
 
 
