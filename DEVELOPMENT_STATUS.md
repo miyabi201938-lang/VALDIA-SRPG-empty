@@ -1,3 +1,10 @@
+## 2026-12-09 道路5×5エディタ確認用fixture追加
+- 現行エディタで読み込めるv3形式の5×5 QAマップ `workbench/hex-engine/qa/road-reference-5x5-editor-fixture.json` を追加。現行pointy-top／odd-r幾何（513.4×592.777、横ピッチ513.4、縦ピッチ444.583、奇数行Xオフセット256.7）を明記。
+- 共通マスターの「道路参考（仮・調整前）」を3セル（同一行の隣接3ヘックス）へ配置。ユーザーの作成中マップ・正式ステージ・IndexedDBは変更していない。曲線・分岐・河川を含めない直線接続の単独確認用。
+- fixtureのmaster index参照、PNG署名・寸法、map v3 schema、3セルの隣接、エディタの縦横比維持・セル固定clipを検証するNodeテスト `test-road-reference-5x5-editor-fixture.js` を追加し、workbench Actionsに組み込む。
+- これでエディタへ読み込ませる具体的な5×5確認用データができた。ブラウザでの実際の見た目・PNG出力・iPhone/PC表示はまだ未確認。道路素材は引き続き仮候補で、正式承認済み素材とは扱わない。
+- 次：Actionsでfixture QA成功を確認し、ブラウザで単独・隣接表示を目視確認する。曲線・分岐は既存workbench engine/adapterのQAと実素材QAを分けて進める。河川の実素材は未作成のため、仮テクスチャを正式登録しない。
+
 ## 2026-12-09 道路候補を正式エディタへ仮登録・セル内クリップ実装
 - 既存参考画像JSONからPNG本体を取り出し、独立PNGとして `workbench/hex-engine/reference-assets/road/valdia-road-rotated-90-hex-440x560.png` に保存。さらに正式エディタが読み込める `maps/terrain/masters/decoration/road-reference-440x560.png` に候補PNGを配置。
 - `maps/terrain/masters/library-index.json` に `decal-road-reference-440x560` を追加。分類は `kind: decal`／`type: road`、表示名は「道路参考（仮・調整前）」。これにより正式エディタの中間パレットに候補が現れる。これは仮配置・接続確認用であり、品質承認済み道路マスターではない。

@@ -35,6 +35,8 @@ jobs:
         run: node workbench/hex-engine/tests/readonly-editor-adapter.test.js
       - name: Test isolated road and river connection editor adapter
         run: node workbench/hex-engine/tests/connection-editor-adapter.test.js
+      - name: Validate importable 5x5 road decal editor fixture
+        run: node workbench/hex-engine/qa/test-road-reference-5x5-editor-fixture.js
       - name: Generate 5x5 road and river editor adapter preview
         run: node workbench/hex-engine/qa/generate-connection-editor-preview.js
       - name: Test isolated browser IndexedDB save and restart restore
