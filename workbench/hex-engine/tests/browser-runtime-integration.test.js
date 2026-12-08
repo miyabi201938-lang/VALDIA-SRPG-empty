@@ -202,7 +202,7 @@ const riverJunctionMaster=realLibrary.tiles.find(t=>t.id==="decal-river-junction
 assert.ok(roadJunctionMaster&&riverJunctionMaster,"three-way road and river junction masters must be registered");
 assert.equal(roadJunctionMaster.connection.junction,true);
 assert.equal(riverJunctionMaster.connection.junction,true);
-assert.ok(read("maps/terrain/masters/decoration/road-junction-3way-preview.svg").includes("road-reference-440x560.png"));
+assert.ok(read("maps/terrain/masters/decoration/road-junction-3way-preview.svg").includes("road-texture-strip-2072x314.svg"));
 assert.ok(read("maps/terrain/masters/decoration/river-junction-3way-preview.svg").includes("river-composite-texture-256x96.png"));
 const junctionMap=JSON.parse(read("workbench/hex-engine/qa/road-river-junction-5x5-editor-fixture.json"));
 const junctionReport=context.ValdiaConnectionEditorAdapter.buildConnectionPreview(realLibrary,junctionMap);
