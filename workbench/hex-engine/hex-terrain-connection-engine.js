@@ -908,9 +908,14 @@
       const texture=textureOptions||{},meta=material&&typeof material==="object"?material:{};
       const textureWidthPx=Number(texture.textureWidthPx||meta.textureWidthPx)||0;
       const textureHeightPx=Number(texture.textureHeightPx||meta.textureHeightPx)||0;
-      const repeatLength=Number(texture.repeatLength||meta.textureRepeatLength)||
-        (meta.textureRepeatMode==="mirror-x"?2:1)*width*textureWidthPx/textureHeightPx;
-      const mesh=buildTexturedRibbonMesh(pts,width,{...shared,...texture,textureWidthPx,textureHeightPx,repeatLength,lateralOffset});
+      const meshOptions={...shared,...texture,lateralOffset};
+      if(textureWidthPx>0&&textureHeightPx>0){
+        meshOptions.textureWidthPx=textureWidthPx;meshOptions.textureHeightPx=textureHeightPx;
+        const explicitRepeat=Number(texture.repeatLength||meta.textureRepeatLength);
+        meshOptions.repeatLength=Number.isFinite(explicitRepeat)&&explicitRepeat>0?explicitRepeat:
+          (meta.textureRepeatMode==="mirror-x"?2:1)*width*textureWidthPx/textureHeightPx;
+      }
+      const mesh=buildTexturedRibbonMesh(pts,width,meshOptions);
       return {...mesh,kind,material,editorLayer:"middle",connectionGroup:"river",lateralOffset};
     };
     return {
