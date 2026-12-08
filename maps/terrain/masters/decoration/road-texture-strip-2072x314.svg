@@ -28,6 +28,6 @@
  <image x="0" y="-116" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/>
  <g mask="url(#fade2)" transform="translate(1256 0) scale(-1 1)"><image x="408" y="-116" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
  <g mask="url(#fade3)" filter="url(#warm)"><image x="816" y="-116" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
- <g mask="url(#fade4)" transform="translate(2480 0) scale(-1 1)" filter="url(#cool)"><image x="1224" y="-116" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
+ <g mask="url(#fade4)" transform="translate(2888 0) scale(-1 1)" filter="url(#cool)"><image x="1224" y="-116" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
  <g mask="url(#fade5)" filter="url(#soft)"><image x="1632" y="-116" width="440" height="560" xlink:href="road-reference-440x560.png" preserveAspectRatio="none"/></g>
 </svg>
