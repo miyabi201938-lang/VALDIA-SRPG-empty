@@ -891,6 +891,34 @@
     };
   }
 
+  // UV mesh adapter for multi-branch river junctions. Branch textures remain
+  // separate by material; polygon unions provide continuous diagnostic hubs.
+  function buildRiverJunctionTexturedMeshes(geometry,junction,branches,profile,options){
+    if(!profile||profile.editorLayer!=="middle"||profile.connectionGroup!=="river")
+      throw new Error("河川専用プロファイルが必要です");
+    const opts=options||{},network=buildJunctionNetwork(geometry,junction,branches,profile.totalWidth,opts);
+    const branchMeshes=network.branches.map(branch=>{
+      const line=[network.junction.center,...branch.samples];
+      return {direction:branch.direction,meshes:buildRiverTexturedMeshes(line,profile,opts)};
+    });
+    const outline=mesh=>mesh.sections.map(s=>s.left).concat(mesh.sections.slice().reverse().map(s=>s.right));
+    const leftPolygons=branchMeshes.map(b=>outline(b.meshes.leftBank));
+    const rightPolygons=branchMeshes.map(b=>outline(b.meshes.rightBank));
+    const waterPolygons=branchMeshes.map(b=>outline(b.meshes.water));
+    const center=network.junction.center;
+    const circle=(radius,count=96)=>Array.from({length:count},(_,i)=>
+      point(center.x+Math.cos(i*Math.PI*2/count)*radius,center.y+Math.sin(i*Math.PI*2/count)*radius));
+    const bankHub=circle(network.junction.nodeRadius);
+    const waterHub=circle(Math.max(1,Number(profile.waterWidth)*Math.SQRT1_2/2));
+    const leftBankLoops=polygonUnionBoundary(leftPolygons.concat([bankHub]));
+    const rightBankLoops=polygonUnionBoundary(rightPolygons.concat([bankHub]));
+    const waterLoops=polygonUnionBoundary(waterPolygons.concat([waterHub]));
+    return {editorLayer:"middle",connectionGroup:"river",profile,network,branchMeshes,bankHub,waterHub,
+      leftBankLoops,rightBankLoops,waterLoops,
+      leftBankConnected:leftBankLoops.length===1,rightBankConnected:rightBankLoops.length===1,
+      waterConnected:waterLoops.length===1,drawOrder:["left-bank","right-bank","bank-hub","water","water-hub"]};
+  }
+
   function buildEndpointFade(centerline,fadeLength){
     const pts=Array.isArray(centerline)?centerline:centerline&&centerline.samples;
     if(!Array.isArray(pts)||pts.length<2)throw new Error("端点フェードには2点以上の中心線が必要です");
@@ -1030,5 +1058,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,clipPolygonToConvexPolygon,clipPolygonToPolygon,buildRiverJunctionNetwork,buildRibbon,buildTexturedRibbonMesh,buildRiverTexturedMeshes,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,clipPolygonToConvexPolygon,clipPolygonToPolygon,buildRiverJunctionNetwork,buildRiverJunctionTexturedMeshes,buildRibbon,buildTexturedRibbonMesh,buildRiverTexturedMeshes,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
