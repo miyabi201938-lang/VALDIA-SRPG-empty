@@ -724,7 +724,7 @@
     const unionable=polygons=>polygons.filter(poly=>{
       if(!Array.isArray(poly)||poly.length<3||poly.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))return false;
       const twiceArea=poly.reduce((sum,p,i)=>{const q=poly[(i+1)%poly.length];return sum+p.x*q.y-q.x*p.y;},0);
-      return Math.abs(twiceArea)>1e-12;
+      return Math.abs(twiceArea)>1e-8;
     });
     // Sandbars and shallows are separate visual materials: union within each
     // material only, never merge either into the deep-water boundary.
