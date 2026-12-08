@@ -29,6 +29,8 @@ jobs:
         run: node workbench/hex-engine/qa/inspect-ground-master-png.js
       - name: Verify regular hexagon geometry
         run: node workbench/hex-engine/tests/regular-hex-geometry.test.js
+      - name: Verify regular hexagon documentation alignment
+        run: node workbench/hex-engine/qa/test-regular-hex-doc-alignment.js
       - name: Test read-only official editor data adapter
         run: node workbench/hex-engine/tests/readonly-editor-adapter.test.js
       - name: Audit actual master connection eligibility
