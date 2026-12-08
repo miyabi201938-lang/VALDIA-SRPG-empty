@@ -19,10 +19,13 @@ function makeRepeatedTexture(source,material,maxU){
  const crop=material.textureCrop||{x:0,y:0,width:material.textureWidthPx,height:material.textureHeightPx};
  const w=Number(material.textureWidthPx),h=Number(material.textureHeightPx);
  if(!source||!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return null;
- const count=Math.max(1,Math.ceil(maxU)+1),totalW=count*w;
+ const mirror=material.textureRepeatMode==="mirror-x",periodW=mirror?w*2:w;
+ const count=Math.max(1,Math.ceil(maxU)+1),totalW=count*periodW;
  let resolved=source;try{resolved=new URL(source,document.baseURI).href}catch(_e){}
  const href=escapeXml(resolved);
- const svg='<svg xmlns="'+NS+'" width="'+totalW+'" height="'+h+'" viewBox="0 0 '+totalW+' '+h+'"><defs><pattern id="p" patternUnits="userSpaceOnUse" width="'+w+'" height="'+h+'"><svg x="0" y="0" width="'+w+'" height="'+h+'" viewBox="'+crop.x+' '+crop.y+' '+crop.width+' '+crop.height+'" preserveAspectRatio="none"><image href="'+href+'" x="0" y="0" width="'+(material.sourceWidth||440)+'" height="'+(material.sourceHeight||560)+'" preserveAspectRatio="none"/></svg></pattern></defs><rect width="'+totalW+'" height="'+h+'" fill="url(#p)"/></svg>';
+ const tile='<svg x="0" y="0" width="'+w+'" height="'+h+'" viewBox="'+crop.x+' '+crop.y+' '+crop.width+' '+crop.height+'" preserveAspectRatio="none"><image href="'+href+'" x="0" y="0" width="'+(material.sourceWidth||440)+'" height="'+(material.sourceHeight||560)+'" preserveAspectRatio="none"/></svg>';
+ const mirrorTile=mirror?'<g transform="translate('+periodW+' 0) scale(-1 1)">'+tile+'</g>':'';
+ const svg='<svg xmlns="'+NS+'" width="'+totalW+'" height="'+h+'" viewBox="0 0 '+totalW+' '+h+'"><defs><pattern id="p" patternUnits="userSpaceOnUse" width="'+periodW+'" height="'+h+'">'+tile+mirrorTile+'</pattern></defs><rect width="'+totalW+'" height="'+h+'" fill="url(#p)"/></svg>';
  return {href:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg),width:totalW,height:h};
 }
 function drawTexturedMesh(parent,mesh,material,prefix){
@@ -35,7 +38,8 @@ function drawTexturedMesh(parent,mesh,material,prefix){
  for(let i=0;i<mesh.indices.length;i+=3){
   const tri=mesh.indices.slice(i,i+3).map(index=>mesh.vertices[index]);
   if(tri.length!==3)continue;
-  const source=tri.map(v=>({x:v.u*Number(material.textureWidthPx),y:v.v*Number(material.textureHeightPx)}));
+  const textureScale=material.textureRepeatMode==="mirror-x"?2:1;
+  const source=tri.map(v=>({x:v.u*Number(material.textureWidthPx)*textureScale,y:v.v*Number(material.textureHeightPx)}));
   const dest=tri.map(v=>({x:v.x,y:v.y}));
   const m=affine(source,dest);if(!m)continue;
   const id=prefix+"-tri-"+count,clip=document.createElementNS(NS,"clipPath");
