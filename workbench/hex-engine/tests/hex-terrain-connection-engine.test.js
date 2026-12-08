@@ -32,6 +32,35 @@ assert.equal(ribbon.width,42);
 assert.equal(ribbon.outline.length,130);
 assert.equal(E.validateConnection({x:0,y:0},{x:0.001,y:0},0.01).ok,true);
 
+// Mirror regression for the paired road curves: lower-left→upper-right
+// must be the exact vertical reflection of lower-right→upper-left.
+const mirrorA=E.buildCenterline(g,0,0,"lowerLeft","upperRight",{samples:96,controlPull:0.52});
+const mirrorB=E.buildCenterline(g,0,0,"lowerRight","upperLeft",{samples:96,controlPull:0.52});
+assert.equal(mirrorA.samples.length,mirrorB.samples.length);
+for(let i=0;i<mirrorA.samples.length;i++){
+  const a=mirrorA.samples[i],b=mirrorB.samples[i];
+  assert.ok(Math.abs((2*g.center(0,0).x-a.x)-b.x)<1e-8,
+    "opposite road curve X coordinates must be mirror-symmetric");
+  assert.ok(Math.abs(a.y-b.y)<1e-8,
+    "opposite road curve Y coordinates must match");
+}
+for(const width of [42,84]){
+  const a=E.buildRibbon(mirrorA,width),b=E.buildRibbon(mirrorB,width);
+  assert.equal(a.width,width);assert.equal(b.width,width);
+  assert.deepEqual(E.findSelfIntersections(a.outline,true),[],
+    "left-hand road curve ribbon must not self-intersect");
+  assert.deepEqual(E.findSelfIntersections(b.outline,true),[],
+    "right-hand road curve ribbon must not self-intersect");
+  for(let i=0;i<a.left.length;i++){
+    assert.ok(Math.abs(Math.hypot(a.left[i].x-a.right[i].x,a.left[i].y-a.right[i].y)-width)<1e-7);
+    assert.ok(Math.abs(Math.hypot(b.left[i].x-b.right[i].x,b.left[i].y-b.right[i].y)-width)<1e-7);
+  }
+}
+assert.deepEqual(mirrorA.start,g.port(0,0,"lowerLeft"));
+assert.deepEqual(mirrorA.end,g.port(0,0,"upperRight"));
+assert.deepEqual(mirrorB.start,g.port(0,0,"lowerRight"));
+assert.deepEqual(mirrorB.end,g.port(0,0,"upperLeft"));
+
 const straightRoute=E.buildRouteCenterline(g,[
   {col:0,row:0,entryDirection:"left",exitDirection:"right"},
   {col:1,row:0,entryDirection:"left",exitDirection:"right"},
