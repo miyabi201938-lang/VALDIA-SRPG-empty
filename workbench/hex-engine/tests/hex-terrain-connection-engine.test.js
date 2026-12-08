@@ -32,8 +32,8 @@ assert.equal(ribbon.width,42);
 assert.equal(ribbon.outline.length,130);
 assert.equal(E.validateConnection({x:0,y:0},{x:0.001,y:0},0.01).ok,true);
 
-// Mirror regression for the paired road curves: lower-left→upper-right
-// must be the exact vertical reflection of lower-right→upper-left.
+// Mirror regression for genuine adjacent-port curves: left→lower-right
+// must be the exact vertical reflection of right→lower-left.
 const mirrorA=E.buildCenterline(g,0,0,"left","lowerRight",{samples:96,controlPull:0.52});
 const mirrorB=E.buildCenterline(g,0,0,"right","lowerLeft",{samples:96,controlPull:0.52});
 assert.equal(mirrorA.samples.length,mirrorB.samples.length);
@@ -48,9 +48,9 @@ assert.ok(Math.max(...mirrorA.samples.map(p=>chordDistance(p,mirrorA.start,mirro
 for(let i=0;i<mirrorA.samples.length;i++){
   const a=mirrorA.samples[i],b=mirrorB.samples[i];
   assert.ok(Math.abs((2*g.center(0,0).x-a.x)-b.x)<1e-8,
-    "opposite road curve X coordinates must be mirror-symmetric");
+    "mirrored road curve X coordinates must be mirror-symmetric");
   assert.ok(Math.abs(a.y-b.y)<1e-8,
-    "opposite road curve Y coordinates must match");
+    "mirrored road curve Y coordinates must match");
 }
 for(const width of [42,84,126]){
   const a=E.buildRibbon(mirrorA,width),b=E.buildRibbon(mirrorB,width);
