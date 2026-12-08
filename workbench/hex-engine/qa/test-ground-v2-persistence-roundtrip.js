@@ -24,9 +24,9 @@ const fs=require("node:fs"),path=require("node:path"),http=require("node:http"),
  });
  fs.closeSync(fd);server.close();
  if(result.code!==0)throw new Error("Chromium failed: "+stderr.join("").slice(-3000));
- const dom=fs.readFileSync(dump,"utf8"),match=dom.match(/<pre id="qa-out">([\\s\\S]*?)<\\/pre>/);
- if(!match)throw new Error("Persistence QA output missing: "+dom.slice(-7000));
- const report=match[1].replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#39;/g,"'").replace(/&quot;/g,'"');
+ const dom=fs.readFileSync(dump,"utf8"),start=dom.indexOf('<pre id="qa-out">'),end=dom.indexOf("</pre>",start);
+ if(start<0||end<0)throw new Error("Persistence QA output missing: "+dom.slice(-7000));
+ const report=dom.slice(start+'<pre id="qa-out">'.length,end).replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#39;/g,"'").replace(/&quot;/g,'"');
  if(!report.startsWith("GROUND_V2_PERSISTENCE_ROUNDTRIP: PASS"))throw new Error(report+"\\nChromium stderr:\\n"+stderr.join("").slice(-2000));
  fs.writeFileSync(path.join(__dirname,"ground-v2-persistence-roundtrip-qa.txt"),report+"\\n");
  process.stdout.write(report+"\\n");
