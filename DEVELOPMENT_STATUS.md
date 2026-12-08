@@ -802,3 +802,11 @@
 - 修正後のGitHub Actions run `47986234526` がsuccess。Artifact `16134912936` を取得し、SVGとQAレポートの両方を確認。
 - 合成プレビューQA結果：直線／カーブ道路／河川カーブの全3ケースでjoin 2箇所、最大接線角差は0.00°／0.63°／0.63°、自己交差0。数値は現在の診断用中心線と幅に対する結果。
 - artifactにSVGとレポートの両方が格納されたことを確認。幅の最終採用や、実素材の品質・実機描画の合格を意味しない。
+
+
+## 2026-12-08 分岐形状の地面合成QA（検査継続中）
+- 作業用QAに `generate-terrain-junction-composite-preview.js` を追加。道路T字・Y字・四方向、河川Y字・四方向・六方向の計6パネルを、合成地面ヘックス上に重ねる。
+- 道路はshared-node union、河川は水面unionと岸unionを別々に描画し、接続性・join誤差・道路輪郭自己交差を検査する。幅は道路140px、川水面100px＋両岸各60pxの暫定値。
+- 初回CIで河川ネットワーク結果に道路と同じbranches配列があると誤認した検査コードの不具合を検出。河川側は返却仕様に合わせてjoin集計を外し、bankConnected/waterConnectedを検査するよう修正。
+- 修正版CI run `47986662503` は現在実行中。Chromium synthetic pixel coverage QAの後続ステップ待ち。最終合否・artifact確認は未完了。
+- 変更対象はworkbench QAとCIのみ。正式エディタ、ゲーム本体、既存PNG、共通マスター、ユーザーマップは変更していない。
