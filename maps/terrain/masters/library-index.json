@@ -157,14 +157,14 @@
             "x": 0,
             "y": 296.3885,
             "tangentDegrees": 180,
-            "bodyWidth": 332
+            "bodyWidth": 126
           },
           {
             "direction": "E",
             "x": 513.4,
             "y": 296.3885,
             "tangentDegrees": 0,
-            "bodyWidth": 332
+            "bodyWidth": 126
           }
         ],
         "centerline": [
@@ -426,7 +426,7 @@
           }
         ],
         "material": {
-          "bodyWidth": 332,
+          "bodyWidth": 126,
           "textureImage": "@source-image",
           "textureWidthPx": 440,
           "textureHeightPx": 314,
@@ -437,7 +437,7 @@
             "height": 314
           },
           "textureRepeatMode": "mirror-x",
-          "widthBasis": "source-alpha-band-plus-16px-padding",
+          "widthBasis": "3x-baseline-42px",
           "sourceMeasuredAlphaBounds": {
             "x": 0,
             "y": 132,
@@ -445,7 +445,7 @@
             "height": 282
           },
           "diagnosticOnly": true,
-          "textureRepeatLength": 930.4458598726114
+          "textureRepeatLength": 353.1210191082803
         }
       }
     },
@@ -477,14 +477,14 @@
             "x": 0,
             "y": 296.3885,
             "tangentDegrees": 0,
-            "bodyWidth": 332
+            "bodyWidth": 126
           },
           {
             "direction": "SE",
             "x": 385.05,
             "y": 518.68,
             "tangentDegrees": 60,
-            "bodyWidth": 332
+            "bodyWidth": 126
           }
         ],
         "centerline": [
@@ -746,7 +746,7 @@
           }
         ],
         "material": {
-          "bodyWidth": 332,
+          "bodyWidth": 126,
           "textureImage": "@source-image",
           "textureWidthPx": 440,
           "textureHeightPx": 314,
@@ -757,7 +757,7 @@
             "height": 314
           },
           "textureRepeatMode": "mirror-x",
-          "widthBasis": "source-alpha-band-plus-16px-padding",
+          "widthBasis": "3x-baseline-42px",
           "sourceMeasuredAlphaBounds": {
             "x": 0,
             "y": 132,
@@ -765,7 +765,7 @@
             "height": 282
           },
           "diagnosticOnly": true,
-          "textureRepeatLength": 930.4458598726114
+          "textureRepeatLength": 353.1210191082803
         }
       }
     },
@@ -1507,21 +1507,21 @@
             "x": 513.4,
             "y": 296.3885,
             "tangentDegrees": 0,
-            "bodyWidth": 332
+            "bodyWidth": 126
           },
           {
             "direction": "SW",
             "x": 128.35,
             "y": 518.68,
             "tangentDegrees": 120,
-            "bodyWidth": 332
+            "bodyWidth": 126
           },
           {
             "direction": "NW",
             "x": 128.35,
             "y": 74.097,
             "tangentDegrees": 240,
-            "bodyWidth": 332
+            "bodyWidth": 126
           }
         ],
         "centerline": [
@@ -1655,7 +1655,7 @@
           }
         ],
         "material": {
-          "bodyWidth": 332,
+          "bodyWidth": 126,
           "textureImage": "@source-image",
           "textureWidthPx": 440,
           "textureHeightPx": 314,
@@ -1666,7 +1666,7 @@
             "height": 314
           },
           "textureRepeatMode": "mirror-x",
-          "widthBasis": "source-alpha-band-plus-16px-padding",
+          "widthBasis": "3x-baseline-42px",
           "sourceMeasuredAlphaBounds": {
             "x": 0,
             "y": 132,
@@ -1674,7 +1674,7 @@
             "height": 282
           },
           "diagnosticOnly": true,
-          "textureRepeatLength": 930.4458598726114
+          "textureRepeatLength": 353.1210191082803
         },
         "junction": true,
         "junctionType": "three-way"
