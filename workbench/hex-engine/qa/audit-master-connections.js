@@ -3,6 +3,7 @@
 /**
  * Read-only audit of the real shared master index.
  * Workbench diagnostic only; never edits the index or asset files.
+ * Scope: current registered master entries and connection metadata eligibility.
  */
 const fs=require("node:fs");
 const path=require("node:path");
