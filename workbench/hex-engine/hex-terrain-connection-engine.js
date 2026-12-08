@@ -602,6 +602,33 @@
       note:"河口水面と浅瀬は指定された凸水域ポリゴン内へクリッピング。岸と水域の完全unionは別工程"};
   }
 
+  // Renderer-facing composition adapter for a river approach, shoreline
+  // bridge, clipped waterbody fragments and separately textured banks.
+  function buildRiverMouthTextureAdapter(centerline,profile,options){
+    if(!profile||profile.editorLayer!=="middle"||profile.connectionGroup!=="river")
+      throw new Error("河川専用プロファイルが必要です");
+    const transition=buildRiverMouthTransition(centerline,profile,options);
+    const approachMeshes=buildRiverTexturedMeshes(centerline,profile,options);
+    return {
+      editorLayer:"middle",connectionGroup:"river",waterBody:transition.waterBody,
+      approachMeshes,
+      water:{material:profile.materials.water,approach:approachMeshes.water,
+        bridgePolygons:transition.waterBridge.length?[transition.waterBridge]:[],
+        bodyPolygons:transition.waterBodyPolygons,continuousLoops:transition.continuousWaterLoops,
+        connected:transition.continuousWaterConnected},
+      leftBank:{material:profile.materials.leftBank,approach:approachMeshes.leftBank,
+        transitionPolygon:transition.leftBankPolygon,continuousLoops:transition.continuousBankLoops.left,
+        connected:transition.continuousBankConnected.left},
+      rightBank:{material:profile.materials.rightBank,approach:approachMeshes.rightBank,
+        transitionPolygon:transition.rightBankPolygon,continuousLoops:transition.continuousBankLoops.right,
+        connected:transition.continuousBankConnected.right},
+      shallowZones:transition.shallowZones,bankEnd:transition.bankEnd,
+      shorelineReached:transition.shorelineReached,clippedToWaterbody:transition.clippedToWaterbody,
+      drawOrder:["left-bank","right-bank","water-approach","water-bridge","waterbody","shallow"],
+      transition
+    };
+  }
+
   function buildRiverDeltaTransition(centerline,profile,options){
     const pts=Array.isArray(centerline)?centerline:centerline&&centerline.samples;
     if(!Array.isArray(pts)||pts.length<2)throw new Error("三角州遷移には2点以上の中心線が必要です");
@@ -1058,5 +1085,5 @@
     const tol=Number(tolerance)||0.01,delta=length(sub(a,b));
     return {ok:delta<=tol,error:delta};
   }
-  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,clipPolygonToConvexPolygon,clipPolygonToPolygon,buildRiverJunctionNetwork,buildRiverJunctionTexturedMeshes,buildRibbon,buildTexturedRibbonMesh,buildRiverTexturedMeshes,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
+  return Object.freeze({DIRECTIONS,createGeometry,buildCenterline,buildRouteCenterline,buildJunction,buildJunctionNetwork,polygonUnionBoundary,createRiverProfile,buildRiverBands,buildRiverDetailPlacements,buildRiverMouthTransition,buildRiverDeltaTransition,clipPolygonToConvexPolygon,clipPolygonToPolygon,buildRiverJunctionNetwork,buildRiverJunctionTexturedMeshes,buildRiverMouthTextureAdapter,buildRibbon,buildTexturedRibbonMesh,buildRiverTexturedMeshes,buildEndpointFade,buildTexturePlacements,buildMaterialPlacements,canConnectMaterialGroups,findSelfIntersections,toSvgPath,validateConnection});
 });
