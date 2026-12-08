@@ -759,3 +759,11 @@
 - 接続overlay schema QAはsynthetic metadataのみ。既存マスター・正式エディタ・ゲーム本体・ユーザーマップへの書き込みなし。
 - 次工程：道路／河川を正式エディタへ接続する前段として、workbench内に「実マスター棚卸しレポート」と「接続可能素材の明示的な適格性判定」を追加する。type/nameから道路・河川候補を推測する既存adapterの暫定判定と、正式なconnection metadataが存在する素材を厳密に区別する。接続metadata未登録素材は自動接続対象にしない。素材作成・保管庫登録はユーザーのJSON持ち込み／明示依頼後に行う。
 - 作業区分：`main/workbench/hex-engine/` の未採用QAのみ。公開機能から未接続。PC／スマホ実機QAなし。
+
+
+## 2026-12-08 接続素材の厳密な適格性判定を追加
+- 読み取り専用アダプターで、道路／河川の名前・typeだけから自動接続可能と扱っていた暫定判定を分離。名称等によるものは `connectionCandidate`、明示された `valdia-connection-overlay-v1` metadataの基本構造を検査して通過した中間レイヤー素材だけを `connectionEligible` とする。
+- metadata未登録／不正な候補は自動接続対象から除外し、`unverifiedConnectionCandidates` に分離。道路・河川のグループは有効metadataの `assetType` からのみ確定する。
+- 合成fixtureでは、metadataを持つ道路だけが適格、type=riverだけの河川は未検証候補となることをテスト。実マスター9素材は現状connection metadataなしのため、引き続き接続対象0件となる想定。
+- 変更は `workbench/hex-engine/adapters/readonly-editor-adapter.js` と対応テストのみ。正式エディタ・ゲーム本体・PNG・共通保管庫・ユーザーマップは変更なし。公開機能から未接続。
+- 次：Actions全stepを確認し、artifactのアダプターQAレポートで適格1／未検証1と実マスター0適格を検証する。失敗時はログに基づきworkbenchだけを修正。
