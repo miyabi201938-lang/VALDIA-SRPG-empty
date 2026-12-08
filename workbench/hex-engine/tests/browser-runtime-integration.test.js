@@ -201,16 +201,7 @@ assert.equal(roadJunctionMaster.connection.junction,true);
 assert.equal(riverJunctionMaster.connection.junction,true);
 assert.ok(read("maps/terrain/masters/decoration/road-junction-3way-preview.svg").includes("road-reference-440x560.png"));
 assert.ok(read("maps/terrain/masters/decoration/river-junction-3way-preview.svg").includes("river-composite-texture-256x96.png"));
-const junctionMap={format:"valdia-hex-map",version:3,cols:5,rows:5,cells:{},objects:[
- {id:roadJunctionMaster.id,c:2,r:1,layer:"decoration"},
- {id:"decal-road-reference-440x560",c:3,r:1,layer:"decoration",rotation:0},
- {id:"decal-road-reference-440x560",c:2,r:2,layer:"decoration",rotation:120},
- {id:"decal-road-reference-440x560",c:2,r:0,layer:"decoration",rotation:240},
- {id:riverJunctionMaster.id,c:2,r:3,layer:"decoration"},
- {id:"decal-river-straight-composite",c:3,r:3,layer:"decoration",rotation:0},
- {id:"decal-river-straight-composite",c:2,r:4,layer:"decoration",rotation:120},
- {id:"decal-river-straight-composite",c:2,r:2,layer:"decoration",rotation:240}
-]};
+const junctionMap=JSON.parse(read("workbench/hex-engine/qa/road-river-junction-5x5-editor-fixture.json"));
 const junctionReport=context.ValdiaConnectionEditorAdapter.buildConnectionPreview(realLibrary,junctionMap);
 assert.equal(junctionReport.ok,true,JSON.stringify(junctionReport.errors));
 assert.equal(junctionReport.connections.length,6,"road and river three-way junctions must each connect three branches");
