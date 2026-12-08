@@ -124,6 +124,7 @@ jobs:
             workbench/hex-engine/qa/terrain-junction-composite-preview.svg
             workbench/hex-engine/qa/terrain-junction-composite-qa.txt
             workbench/hex-engine/qa/material-profile-preview.svg
+            workbench/hex-engine/qa/material-profile-width-qa.txt
             workbench/hex-engine/qa/broad-curve-width-preview.svg
             workbench/hex-engine/qa/junction-network-preview.svg
             workbench/hex-engine/qa/multi-hex-junction-network.svg
@@ -132,6 +133,7 @@ jobs:
             workbench/hex-engine/qa/river-bank-contour-preview.svg
             workbench/hex-engine/qa/river-detail-preview.svg
             workbench/hex-engine/qa/river-mouth-transition-preview.svg
+            workbench/hex-engine/qa/river-mouth-transition-qa.txt
             workbench/hex-engine/qa/concave-inlet-preview.svg
             workbench/hex-engine/qa/multi-inlet-preview.svg
             workbench/hex-engine/qa/ground-composite-readiness.txt
