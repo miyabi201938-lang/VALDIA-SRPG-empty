@@ -499,3 +499,9 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - adapter unit testで、隣接portが合っていてもroad/river material profileが異なるrouteを連続meshへ統合しないことを検証。
 - centerline endpointが宣言portからずれた場合は警告を出して当該routeのみ統合を停止。別の正常routeは継続できることを検証。
 - Actions #574 success（60/60 steps、失敗0）。正式エディタ・正式マスター・ゲーム本体・ユーザーマップは未変更。
+
+## 2026-12-08 adapter guard / IndexedDB restart QA stabilization（Actions #576）
+- route material profile mismatchとcenterline-port mismatchの安全テストを追加し、#574/#576で通過。
+- Chromium CIのIndexedDB flush遅延に対し、同一の隔離profileを使う別ブラウザプロセスrestoreを最大4回（段階待機）まで再試行するようQA harnessを調整。保存・復元条件自体は緩和していない。
+- #575では一時的にIndexedDB値を復元できず失敗。#576で**60/60 steps success**、IndexedDB restart/restoreを含め全項目通過。
+- 正式エディタDB、正式マスター、ゲーム本体、ユーザーマップは引き続き未変更。
