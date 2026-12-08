@@ -905,8 +905,12 @@
     const shared={miterLimit:opts.miterLimit,fadeLength:opts.fadeLength};
     const make=(kind,width,lateralOffset,material,textureOptions)=>{
       if(width<=0)return null;
-      const texture=textureOptions||{};
-      const mesh=buildTexturedRibbonMesh(pts,width,{...shared,...texture,lateralOffset});
+      const texture=textureOptions||{},meta=material&&typeof material==="object"?material:{};
+      const textureWidthPx=Number(texture.textureWidthPx||meta.textureWidthPx)||0;
+      const textureHeightPx=Number(texture.textureHeightPx||meta.textureHeightPx)||0;
+      const repeatLength=Number(texture.repeatLength||meta.textureRepeatLength)||
+        (meta.textureRepeatMode==="mirror-x"?2:1)*width*textureWidthPx/textureHeightPx;
+      const mesh=buildTexturedRibbonMesh(pts,width,{...shared,...texture,textureWidthPx,textureHeightPx,repeatLength,lateralOffset});
       return {...mesh,kind,material,editorLayer:"middle",connectionGroup:"river",lateralOffset};
     };
     return {
