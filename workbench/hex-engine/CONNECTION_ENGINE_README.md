@@ -457,3 +457,9 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - JSON文字列の完全一致、view／createdWith／未知フィールドの保持を確認。Actions #546（ID 48062105877）はsuccess。workflowのstep表示は57/57完了。
 - 対象は一時プロファイルのworkbench用DBのみ。正式エディタのIndexedDB、共有マスター、ユーザーマップにはアクセスしていない。
 - 次工程：5×5 adapter previewへ道路参考PNGのUV貼付を統合し、河川は仮テクスチャで水面・左右岸の描画を重ねて確認する。実素材の正式登録・本番エディタ移行は、その後の目視QAまで保留。
+
+## 2026-12-08 道路実PNG＋河川仮テクスチャの5×5 adapter描画（Actions #549）
+- `qa/generate-connection-editor-textured-preview.js` を追加。adapter生成の道路リボンへ、参考道路画像から抽出した440×314 RGBA帯をCanvas2D三角形UV貼付。左右端64pxブレンド後の全RGBA端差は0。
+- 河川はadapter生成の水面・左右岸3帯メッシュへ、仮の水面波模様と岸テクスチャパターンを描画。5×5盤面で道路5セル＋河川5セル、合計10配置を確認。
+- Actions #549（ID 48062674298）：success。正式マスター9件、正式エディタ、IndexedDB、ゲーム本体、ユーザーマップは変更なし。
+- 河川模様は診断用の仮テクスチャで、正式素材ではない。プレビュー経路は直線道路／直線河川の5セル配置であり、曲線・分岐・河口を同じテクスチャ描画へ統合した目視QAは次工程。
