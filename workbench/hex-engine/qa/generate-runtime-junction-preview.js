@@ -7,7 +7,13 @@ const geometry=E.createGeometry({width:513.4,height:592.777,pitchX:513.4,pitchY:
 const index=JSON.parse(fs.readFileSync(path.join(root,"maps/terrain/masters/library-index.json"),"utf8"));
 const type=process.argv[3]||"road",isRiver=type==="river";
 if(!["road","river"].includes(type))throw new Error("Unknown connection type "+type);
-const base=index.tiles.find(t=>t.id===(isRiver?"decal-river-straight-composite":"decal-road-reference-440x560"));
+// Alternate artwork is isolated in workbench; no official library mutation.
+const style=process.argv[4]||"base";
+if(!["base","candidate"].includes(style))throw Error("Unknown style "+style);
+const sourceLibrary=style==="candidate"?JSON.parse(fs.readFileSync(path.join(__dirname,"../style-candidates/candidate-library.json"),"utf8")):index;
+const baseId=style==="candidate"?(isRiver?"decal-river-clear-straight":"decal-road-stone-straight"):(isRiver?"decal-river-straight-composite":"decal-road-reference-440x560");
+const base=sourceLibrary.tiles.find(t=>t.id===baseId);
+if(!base)throw Error("Missing source material "+baseId);
 const material=JSON.parse(JSON.stringify(base.connection.material));
 const dataImage=m=>"data:image/svg+xml;base64,"+fs.readFileSync(path.resolve(root,"tools/hex-map-editor",m.textureImage)).toString("base64");
 const sourceImage=dataImage(isRiver?material.waterMaterial:material);
@@ -16,8 +22,12 @@ else material.textureImage=sourceImage;
 const names=["NE","E","SE","SW","W","NW"],cases={mixed:[0,1,2],alternate:[1,3,5],"four-way":[0,1,3,4],"six-way":[0,1,2,3,4,5]};
 const fixture=process.argv[2]||"mixed",dirs=cases[fixture];
 if(!dirs)throw new Error("Unknown fixture "+fixture);
-const width=isRiver?material.bodyWidth:dirs.length>3?140:80;
-if(!isRiver){material.bodyWidth=width;material.textureRepeatLength=width*8}
+const width=isRiver?material.bodyWidth:dirs.length>3&&style==="base"?140:material.bodyWidth;
+if(!isRiver){
+ const originalWidth=Number(material.bodyWidth);
+ material.bodyWidth=width;
+ if(originalWidth>0&&Number(material.textureRepeatLength)>0)material.textureRepeatLength*=width/originalWidth;
+}
 const tiles=[],objects=[],center=geometry.center(0,0),origin=geometry.origin(0,0);
 function port(d){const p=geometry.port(0,0,d);return {direction:names[d],x:p.x-origin.x,y:p.y-origin.y,tangentDegrees:Math.atan2(p.y-center.y,p.x-center.x)*180/Math.PI,bodyWidth:width}}
 function addTile(c,r,ds,junction){
@@ -53,6 +63,6 @@ if(!qa.performance.cacheSamples.every(x=>x.hit&&x.sameGroup)||qa.performance.nod
 const png=path.join(__dirname,"runtime-junction-"+(isRiver?"river-":"")+fixture+".png");
 const shot=spawnSync(browser,[...args,"--window-size=1400,1100","--screenshot="+png,"file://"+file],{encoding:"utf8",timeout:90000});
 if(shot.status!==0||!fs.existsSync(png))throw new Error("Runtime screenshot failed: "+shot.stderr.slice(-1000));
-fs.writeFileSync(path.join(__dirname,"runtime-junction-"+(isRiver?"river-":"")+fixture+".json"),JSON.stringify({fixture,type,renderer:"ValdiaHexConnectionRuntime.render",...qa},null,2)+"\n");
+fs.writeFileSync(path.join(__dirname,"runtime-junction-"+(isRiver?"river-":"")+fixture+".json"),JSON.stringify({fixture,type,style,baseId,renderer:"ValdiaHexConnectionRuntime.render",...qa},null,2)+"\n");
 console.log(JSON.stringify(qa));
 fs.rmSync(tmp,{recursive:true,force:true});
