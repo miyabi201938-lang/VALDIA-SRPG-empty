@@ -122,7 +122,7 @@ const kind=state.activePalette==="object"?"object":state.activePalette==="decal"
 const obj=kind==="object",decal=kind==="decal";
 $("groundTab").classList.toggle("active",kind==="ground");$("decalTab").classList.toggle("active",decal);$("objectTab").classList.toggle("active",obj);$("paletteGroundTab").classList.toggle("active",kind==="ground");$("paletteDecalTab").classList.toggle("active",decal);$("paletteObjectTab").classList.toggle("active",obj);
 $("addTile").hidden=kind!=="ground";$("addDecoration").hidden=!decal;$("addObject").hidden=!obj;
-$("paletteHelp").textContent=(obj?"透過PNG対応。画像の実寸と透明部分を保持するよ。":decal?"透過PNG対応。地面と通常オブジェクトの間に重ねて表示するよ。":"地面は560×440px・全画素不透明のPNG。")+" 地面装飾タブでは装飾だけ、オブジェクトタブでは通常オブジェクトだけを選択・編集するよ。同じ画像は同一ヘックスに1個まで。";
+$("paletteHelp").textContent=(obj?"透過PNG対応。画像の実寸と透明部分を保持するよ。":decal?"道路・河川はここに配置。接続ポートが隣り合うと自動接続するよ。↻60°で回転、↔で左右反転。地面と通常オブジェクトの間に表示するよ。":"地面は560×440px・全画素不透明のPNG。")+" 地面装飾タブでは装飾だけ、オブジェクトタブでは通常オブジェクトだけを選択・編集するよ。同じ画像は同一ヘックスに1個まで。";
 let list=state.tiles.filter(t=>(t.kind||"ground")===kind);
 if(obj&&state.tiles.some(t=>t.id==="obj-tent-a"))list=list.filter(t=>t.id!=="obj-a-detailed-pixel-art-illustration-on-a-transparent");
 const cat=$("paletteCategory"),old=cat.value;cat.innerHTML='<option value="all">すべて</option>';
