@@ -7,6 +7,20 @@ function rect(layer){
  const width=w*scale/100,height=h*scale/100;
  return {x:W/2-width/2+x,y:H/2-height+y,width,height};
 }
+// Reflect about each part's own center: its placement and bounds stay fixed.
+function flipMatrix(layer,r=rect(layer)){
+ const sx=layer.flipX?-1:1,sy=layer.flipY?-1:1;
+ return [sx,0,0,sy,layer.flipX?2*r.x+r.width:0,layer.flipY?2*r.y+r.height:0];
+}
+function svgTransform(layer,r=rect(layer)){
+ return "matrix("+flipMatrix(layer,r).join(" ")+")";
+}
+function drawPart(ctx,layer,r,p){
+ const x=(r.x-p.left)*p.density,y=(r.y-p.top)*p.density,width=r.width*p.density,height=r.height*p.density;
+ const matrix=flipMatrix(layer,{x,y,width,height});
+ ctx.save();
+ try{ctx.transform(...matrix);ctx.drawImage(layer.image,x,y,width,height)}finally{ctx.restore()}
+}
 function plan(layers){
  if(!Array.isArray(layers)||layers.length<2||layers.length>3)throw Error("画像を2〜3枚選んでね");
  const rects=layers.map(rect);
@@ -21,5 +35,5 @@ function plan(layers){
  if(Math.abs(defaultOffsetX)>1536||Math.abs(defaultOffsetY)>1536)throw Error("合成位置が保存範囲外だよ");
  return {rects,left,top,width:width*density,height:height*density,density,baseScalePercent:100/density,defaultOffsetX,defaultOffsetY};
 }
-const api={W,H,rect,plan};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaCompositeLayout=api;
+const api={W,H,rect,plan,flipMatrix,svgTransform,drawPart};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaCompositeLayout=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
