@@ -39,7 +39,7 @@ function markRiverAnimation(node,first,second,ms){
 function markRiverNight(node,tone,night){
  if(!tone)return node;
  node.setAttribute("data-river-night",tone);
- if(night)node.setAttribute("filter",tone==="water"?"url(#riverMoonTone)":"url(#nightTone)");
+ if(night)node.setAttribute("filter",tone==="water"?"url(#riverMoonTone)":"url(#riverBankTone)");
  return node;
 }
 function riverTone(prefix){return prefix.startsWith("river-")?(prefix.includes("water")?"water":"bank"):null}
