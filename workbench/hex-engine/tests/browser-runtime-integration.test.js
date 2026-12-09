@@ -243,6 +243,27 @@ assert.equal(junctionResult.group.attrs["data-textured-junction-polygons"],"4","
 assert.equal(junctionReport.junctionNetworks.every(j=>j.material&&typeof j.material==="object"),true,"junction render data must retain each master material");
 assert.ok(Number(junctionResult.group.attrs["data-textured-road-triangles"])>0);
 assert.ok(Number(junctionResult.group.attrs["data-textured-river-triangles"])>0);
+const isolatedJunctionMap={...junctionMap,objects:junctionMap.objects.filter(o=>o.id==="decal-road-junction-3way"||o.id==="decal-river-junction-3way")};
+const isolatedJunctionResult=context.ValdiaHexConnectionRuntime.render(element("isolated-junction-host"),{
+ cols:isolatedJunctionMap.cols,rows:isolatedJunctionMap.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),
+ cells:isolatedJunctionMap.cells,objects:isolatedJunctionMap.objects
+});
+assert.equal(isolatedJunctionResult.ok,true,JSON.stringify(isolatedJunctionResult.report.errors));
+assert.equal(isolatedJunctionResult.group.attrs["data-standalone-junction-count"],"2","unconnected road and river junctions must show their registered preview artwork");
+assert.equal(findElements(isolatedJunctionResult.group,"image").filter(x=>x.attrs["data-junction-fallback"]==="true").length,2);
+const partialJunctionMap={...junctionMap,objects:junctionMap.objects.filter(o=>
+ o.id==="decal-road-junction-3way"||o.id==="decal-river-junction-3way"||
+ (o.id==="decal-road-reference-440x560"&&o.c===3&&o.r===1)||
+ (o.id==="decal-river-straight-composite"&&o.c===3&&o.r===3)
+)};
+const partialJunctionResult=context.ValdiaHexConnectionRuntime.render(element("partial-junction-host"),{
+ cols:partialJunctionMap.cols,rows:partialJunctionMap.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),
+ cells:partialJunctionMap.cells,objects:partialJunctionMap.objects
+});
+assert.equal(partialJunctionResult.ok,true,JSON.stringify(partialJunctionResult.report.errors));
+assert.equal(partialJunctionResult.report.junctionNetworks.every(x=>x.branches.length===1&&!x.network),true,"one connected branch must remain a partial junction, not a completed network");
+assert.equal(partialJunctionResult.group.attrs["data-standalone-junction-count"],"2","partially connected junctions must keep their preview artwork visible");
+
 const mouthFixture=JSON.parse(read("workbench/hex-engine/qa/river-mouth-sea-lake-5x5-editor-fixture.json"));
 const mouthReport=context.ValdiaConnectionEditorAdapter.buildConnectionPreview(realLibrary,mouthFixture);
 assert.equal(mouthReport.ok,true,JSON.stringify(mouthReport.errors));
