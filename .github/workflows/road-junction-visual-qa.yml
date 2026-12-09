@@ -33,6 +33,11 @@ jobs:
         run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js four-way
       - name: Generate six-way 5x5 junction preview
         run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js six-way
+      - name: Render all four junction fixtures through actual browser runtime
+        run: |
+          for fixture in mixed alternate four-way six-way; do
+            node workbench/hex-engine/qa/generate-runtime-junction-preview.js "$fixture"
+          done
       - name: Upload junction visual QA
         uses: actions/upload-artifact@v4
         with:
@@ -40,5 +45,7 @@ jobs:
           path: |
             workbench/hex-engine/qa/road-network-5x5-*-preview.png
             workbench/hex-engine/qa/road-network-5x5-*-preview-qa.txt
+            workbench/hex-engine/qa/runtime-junction-*.png
+            workbench/hex-engine/qa/runtime-junction-*.json
           if-no-files-found: error
           retention-days: 30
