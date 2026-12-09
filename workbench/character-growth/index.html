@@ -1,0 +1,44 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ヴァルディア｜成長シミュレーション試作</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{background:#11151b;color:#edf0f4;font:15px/1.6 system-ui,sans-serif;margin:0}main{max-width:880px;margin:auto;padding:14px}h1{font-size:22px;color:#d7b56d}h2{font-size:16px;color:#d7b56d}a{color:#e5c783}section{background:#1b222c;border:1px solid #3a4655;border-radius:10px;padding:12px;margin:12px 0}label{display:block;color:#b9c3ce;font-size:13px}input,select,button{font:inherit;background:#111923;color:#edf0f4;border:1px solid #536171;border-radius:6px;padding:8px;width:100%;min-width:0}button{width:auto;cursor:pointer}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}th,td{padding:5px 3px;text-align:center;border-bottom:1px solid #3a4655}th:first-child{width:11%}td input{padding:6px 2px;text-align:center}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hint{font-size:13px;color:#b9c3ce}.error{color:#ffac9b}.actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:420px){main{padding:8px}section{padding:8px}table{font-size:11px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main><a href="../../tools/character-build-editor/">← キャラクタービルドエディタ</a><h1>成長シミュレーション（試作）</h1><p class="hint">最大Lv50・経験値100でレベルアップ。正式な能力値・成長率は未決定。数値は検討用で、既存エディタとゲームのデータは変更しない。</p>
+<section><label for="char">キャラクター</label><select id="char"></select><p id="className"></p><div class="grid"><label>開始レベル<input id="start" type="number" min="1" max="50" step="1"></label><label>目標レベル<input id="target" type="number" min="1" max="50" step="1" value="50"></label><label>1Lvあたり自由ポイント<input id="per" type="number" min="0" max="1000" step="1" placeholder="未設定"></label></div><p class="hint">同一クラスのまま成長した場合の平均予測。成長率は1レベルにつき能力+1となる確率（試作方式）。自由ポイントは1点につき能力+1と仮定。実際の乱数・上限・クラスチェンジは未実装。</p></section>
+<section><h2>基礎能力と成長予測</h2><table><thead><tr><th>能力</th><th>開始値</th><th>成長率%</th><th>自由配分</th><th>自動増加</th><th>予測値</th></tr></thead><tbody id="rows"></tbody></table><p id="budget"></p><p id="errors" class="error" role="status"></p><p class="hint">MOV・RNGは兵科・武器に依存、SPはスキル運用として別管理。自由配分には含めない。空欄は未設定で0とは区別する。予測の小数は期待値。</p><div class="actions"><button id="save">試作条件を保存</button><button id="export">試作JSON出力</button><button id="reload">元エディタの能力を再取得</button></div><p id="status" class="hint" role="status"></p></section></main><script>
+"use strict";
+function forecast(o){
+ const keys=["HP","ATK","DEF","AGI","DEX"], errors=[];
+ const valid=(v,max=Infinity)=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=max;
+ const int=(v,max=Infinity)=>valid(v,max)&&Number.isInteger(v);
+ if(!int(o.start,50)||o.start<1||!int(o.target,50)||o.target<o.start)errors.push("開始・目標レベルは1〜50、目標は開始以上にしてね。");
+ if(o.per!==null&&!int(o.per,1000))errors.push("自由ポイント数は0以上の整数にしてね（試作上限1000）。");
+ const n=errors.length?null:o.target-o.start;
+ const budget=n===null||o.per===null?null:n*o.per;
+ let used=0;
+ for(const k of keys){
+  if(o.base[k]!==null&&!int(o.base[k],1000000))errors.push(k+"の基礎値が不正。");
+  if(o.rate[k]!==null&&!valid(o.rate[k],100))errors.push(k+"の成長率は0〜100%。");
+  if(!int(o.alloc[k],1000000))errors.push(k+"の配分は0以上の整数。");
+  else used+=o.alloc[k];
+ }
+ if(used>0&&budget===null)errors.push("自由ポイント数を設定してね。");
+ if(budget!==null&&used>budget)errors.push("自由ポイントの予算を超えているよ。");
+ const rows=keys.map(k=>({key:k,auto:n===null||o.rate[k]===null?null:n*o.rate[k]/100,total:errors.length||o.base[k]===null||n===null||o.rate[k]===null?null:o.base[k]+n*o.rate[k]/100+o.alloc[k]}));
+ return {errors,budget,used,rows};
+}
+const $=id=>document.getElementById(id),keys=["HP","ATK","DEF","AGI","DEX"],read=id=>{const x=$(id);return x.value===""?null:x.valueAsNumber};
+const sourceKey="valdia-character-build-editor-v1",draftKey="valdia-character-growth-workbench-v1";
+const defaults=[["mira","ミラ","機動歩兵"],["gareth","ガレス","重装兵"],["gina","ジーナ","弓兵"],["lucas","ルーカス","騎兵"],["felix","フェリックス","戦術兵"]].map(([id,name,className])=>({id,name,className,stats:{}}));
+function source(){try{const d=JSON.parse(localStorage.getItem(sourceKey));if(d?.version===1&&Array.isArray(d.characters)&&d.characters.length&&Array.isArray(d.classes))return d.characters.map(c=>({...c,className:d.classes.find(x=>x.id===c.classId)?.name||"未設定"}));}catch(e){}return defaults}
+let chars=source(),drafts={};try{drafts=JSON.parse(localStorage.getItem(draftKey))||{}}catch(e){}
+for(const c of chars){const o=document.createElement("option");o.value=c.id;o.textContent=c.name;$("char").append(o)}
+$("rows").innerHTML=keys.map(k=>'<tr><th scope="row">'+k+'</th><td><input aria-label="'+k+' 開始値" type="number" min="0" max="1000000" step="1" id="b'+k+'" placeholder="—"></td><td><input aria-label="'+k+' 成長率" type="number" min="0" max="100" step="any" id="r'+k+'" placeholder="—"></td><td><input aria-label="'+k+' 自由配分" type="number" min="0" step="1" id="a'+k+'" value="0"></td><td id="g'+k+'">—</td><td id="t'+k+'">—</td></tr>').join("");
+const chosen=()=>chars.find(c=>c.id===$("char").value),id=()=>JSON.stringify([chosen().id,chosen().classId||chosen().className]);
+function collect(){return {start:read("start"),target:read("target"),per:read("per"),base:Object.fromEntries(keys.map(k=>[k,read("b"+k)])),rate:Object.fromEntries(keys.map(k=>[k,read("r"+k)])),alloc:Object.fromEntries(keys.map(k=>[k,read("a"+k)??0]))}}
+function fmt(v){return v===null?"—":Number(v.toFixed(2)).toString()}
+function update(){const r=forecast(collect());for(const row of r.rows){$("g"+row.key).textContent=r.errors.length?"—":fmt(row.auto);$("t"+row.key).textContent=fmt(row.total)}$("budget").textContent=r.budget===null?"自由ポイント予算：未設定　配分済："+r.used:"自由ポイント予算："+r.budget+"　配分済："+r.used+"　残り："+(r.budget-r.used);$("errors").textContent=r.errors.join(" / ");return r}
+function show(useDraft=true){const c=chosen(),d=useDraft?drafts[id()]:null;$("className").textContent="兵科："+c.className+"（固定）";$("start").value=d?.start??c.level??"";$("target").value=d?.target??50;$("per").value=d?.per??"";for(const k of keys){$("b"+k).value=d?d.base?.[k]??"":c.stats?.[k]??"";$("r"+k).value=d?.rate?.[k]??"";$("a"+k).value=d?.alloc?.[k]??0}update()}
+let activeId=id();$("char").onchange=()=>{drafts[activeId]=collect();activeId=id();show();$("status").textContent=""};document.querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{update();$("status").textContent=""}));
+$("save").onclick=()=>{if(update().errors.length)return;drafts[id()]=collect();try{localStorage.setItem(draftKey,JSON.stringify(drafts));$("status").textContent="試作専用の端末保存に成功。元データは変更していないよ。"}catch(e){$("status").textContent="保存できなかったよ。JSONを出力してね。"}};
+$("export").onclick=()=>{if(update().errors.length)return;const out={version:1,kind:"valdia-growth-preview",characterId:chosen().id,classId:chosen().classId??null,assumptions:"expected +1 growth; allocation 1:1; fixed class",inputs:collect(),result:forecast(collect())};const u=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="valdia-growth-preview.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)};
+$("reload").onclick=()=>{if(!confirm("このキャラの試作条件を元データから入れ直す？"))return;const fresh=source().find(c=>c.id===chosen().id);if(fresh){const oldId=id();chars[chars.findIndex(c=>c.id===fresh.id)]=fresh;delete drafts[oldId];activeId=id();show(false);$("status").textContent="元データを再取得したよ。"}};
+show();
+</script></body></html>
