@@ -281,7 +281,7 @@ assert.ok(Number(riverCurveFixtureResult.group.attrs["data-textured-river-triang
 
 
 const editor=read("tools/hex-map-editor/index.html");
-assert.ok(editor.includes('t.connection.assetType==="road"&&!t.connection.junction')&&editor.includes('t.connection.assetType==="river"&&!t.connection.junction&&!t.connection.riverMouth'),"junction and mouth SVGs must remain visible while straight and curved connection strips are engine-managed");
+assert.ok(editor.includes('t.connection.assetType==="road"||t.connection.assetType==="river"'),"all valid road and river connection masters must be drawn by the textured engine overlay without duplicate preview SVGs");
 const scripts=[
  "../../workbench/hex-engine/hex-terrain-connection-engine.js",
  "../../workbench/hex-engine/adapters/readonly-editor-adapter.js",
