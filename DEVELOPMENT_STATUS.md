@@ -1495,3 +1495,10 @@
 - QA PNGは枝ごとのCanvas2D三角形UV描画、正式runtimeはjunction unionLoopsのSVG pattern塗りであり、描画経路が不一致。次はQAをruntimeと同じ経路に統一し、同じ5×5 fixtureで再比較する。
 - 同じ設計仮説の修正は最大2回。改善しなければ該当サブシステムをworkbench内で独立再構築し、旧版と同じfixtureで比較する。根拠なく小修正を続けない。
 - 手順書：`workbench/hex-engine/REBUILD_RULES.md`。正式マスター・正式エディタ・ゲーム本体・IndexedDB・ユーザーマップは未変更。
+
+
+## 2026-12-09 分岐描画 v3（隔離QA）
+- 専用workflow `Road Junction Visual QA` を追加。最新run #8はgeometry tests／preview生成／artifact uploadがすべて成功。
+- 最新PNGは3枝の形状が連続し、以前の枝切れ・大きな縞は大幅改善。枝ごとのUV mesh＋三角形境界の1.2px seam bleed＋石畳中央帯のハブパッチを使うworkbench候補。中心の丸いパッチと端部は引き続き確認が必要。
+- まだ隔離QAのみ。正式runtime・正式マスター・正式エディタ・ゲーム本体・IndexedDB・ユーザーマップは未変更。道路の方向違い／カーブ分岐テスト後、実機確認を通してから統合。
+- Full workflow内のIndexedDB QAレポート依存順を修正し、IndexedDB testをeditor preview生成直後へ戻した。分岐視覚QAは専用workflowで独立実行。
