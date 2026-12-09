@@ -1508,3 +1508,10 @@
 - Full workbench workflow #751：66 steps PASS（IndexedDB QAレポート依存順を修正後）。
 - 専用Road Junction Visual QA #9：geometry／preview生成／artifact upload PASS。artifact `16250320184`。
 - 最新5×5画像は枝の連続性が改善。中心の小さな丸いhub patchが残るため、正式採用は保留。次は分岐方向違い・曲線分岐・直線→分岐の複合fixtureを追加。
+
+
+## 2026-12-09 分岐ハブ根本修正 v5
+- エンジンの固定96点円形hubを廃止し、枝の開始断面から凸包hub polygonを生成する方式へ変更。commit `69cd06cc4a449f1fe3e4b5af34d524131bef4d66`。
+- QA rendererはhub→枝の順に描画し、接合部の素材境界を抑制。mixed-curve／alternate-directionの5×5画像を目視確認し、3枝の連続接合を確認。
+- Road Junction Visual QA #18成功。Full Workbench Test #759は66 steps成功。Pages deploy #2125成功。
+- 次は4-way／6-wayの5×5視覚QAを追加。これが通るまで正式runtime／マスター登録は保留。
