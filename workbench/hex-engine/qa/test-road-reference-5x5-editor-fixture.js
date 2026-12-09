@@ -17,10 +17,10 @@ assert.equal(road.width, 513.4);
 assert.equal(road.height, 592.777);
 assert.equal(road.image, "decoration/road-straight-preview.svg");
 const preview = read("maps/terrain/masters/" + road.image);
-assert.ok(preview.includes("road-dirt-grass-strip-256x64.png"));
-assert.equal(road.connection.material.textureImage, "../../maps/terrain/masters/decoration/road-dirt-grass-strip-256x64.png");
-assert.equal(road.connection.material.textureWidthPx, 256);
-assert.equal(road.connection.material.textureHeightPx, 64);
+assert.ok(preview.includes("road-dirt-grass-strip-512x128.svg"));
+assert.equal(road.connection.material.textureImage, "../../maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg");
+assert.equal(road.connection.material.textureWidthPx, 512);
+assert.equal(road.connection.material.textureHeightPx, 128);
 assert.equal(road.connection.material.bodyWidth, 80);
 const pngPath = path.join(root, "maps/terrain/masters/decoration/road-reference-440x560.png");
 const png = fs.readFileSync(pngPath);
@@ -62,7 +62,7 @@ assert.ok(editor.includes('cp.id="road-cell-clip-"+index'), "each road placement
 assert.ok(editor.includes('drawLayer.setAttribute("clip-path","url(#"+cp.id+")")'), "clip must remain fixed on the parent layer while image transform rotates");
 assert.ok(editor.includes('im.setAttribute("preserveAspectRatio","xMidYMid meet")'), "road source must not be non-uniformly stretched");
 console.log([
-  "PASS: draft road master uses the current hex preview and standalone transparent 256x64 dirt/grass PNG; original 440x560 reference PNG is preserved.",
+  "PASS: draft road master uses the current hex preview and standalone vector 512x128 dirt/grass SVG; original 440x560 reference PNG is preserved.",
   "PASS: importable v3 fixture uses the current pointy-top odd-r 5x5 geometry.",
   "PASS: fixture contains exactly three adjacent horizontal road decal placements.",
   "PASS: editor preserves source aspect ratio and clips each transformed road image to its own hex.",
