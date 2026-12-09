@@ -128,7 +128,7 @@ for(const road of measuredRoadMasters){
  assert.equal(material.bodyWidth,80,"road width must use the visually preferred 80px comparison candidate");
  assert.equal(material.textureWidthPx,256);
  assert.equal(material.textureHeightPx,64);
- assert.equal(material.textureImage,"../../maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg");
+ assert.equal(material.textureImage,"../../maps/terrain/masters/decoration/road-dirt-grass-strip-256x64.png");
  assert.deepEqual(material.textureCrop,{x:0,y:0,width:256,height:64});
  assert.deepEqual(material.sourceMeasuredAlphaBounds,{x:0,y:0,width:256,height:64});
  assert.ok(road.connection.ports.every(port=>port.bodyWidth===80),"port width must match the selected 80px ribbon width");
