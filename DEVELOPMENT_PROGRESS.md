@@ -2459,3 +2459,12 @@ GitHub Actions #729 は自動検証成功。ただし成果物ZIP内の5×5 PNG�
 - 5×5 visual QAをmixed-curve／alternate-directionの2fixtureに拡張。Road Junction Visual QA #18（run `48233170094`）成功、両PNGを取得して目視確認。3枝が連続し、中心は旧円形から枝方向に沿ったY字接合へ変化。大きな欠け・縞・分離なし。
 - Full Hex Engine Workbench Test #759（run `48233170142`）は66 stepsすべて成功。Pages deploy #2125も成功。
 - 変更範囲はengineのhub生成、geometry test、workbench QA rendererのみ。正式マスター・正式エディタの配置UI・ユーザーマップはまだ変更なし。runtimeへの統合前に4-way／6-wayの視覚fixtureを追加し、hub形状が枝数に応じて破綻しないか確認する。
+
+
+## 2026-12-09 — 3／4／6方向分岐の視覚QA拡張とハブ素材整理
+- `workbench/hex-engine/qa/generate-road-network-5x5-preview.js` に mixed-curve／alternate／4-way／6-way の4 fixtureを追加。5×5 odd-r盤面でそれぞれ画像と数値レポートを生成。
+- 4-way／6-wayの初回失敗はQAの枝数チェックが3固定だったため。3〜6本を許可するよう修正し、4-way／6-wayでは既存geometry regressionと同じ幅140を使うようにした。これはエンジン不具合ではなくQA fixture条件の不一致。
+- 4〜6方向は中心hubを枝meshの上に描き、3方向は枝meshをhubの上に描くbranch-count-aware orderへ変更。ハブ素材は道路帯の長い方向性を持つストリップではなく、SVGの土面中央（grass edgeを含まない領域）を64×60で切り出した中立dirt patchに変更。QAのroadWidthはfixture実幅を使用。
+- Road Junction Visual QA #30（run `48236498412`）成功。4 fixtureのPNGを実際に取得・目視し、3-way／4-way／6-wayのunionは各1 loop、ハブ頂点数はそれぞれ6／8／12。枝の幅はfixture設定どおり、接続エラー<=0.01px。6-way中心も中立dirt patchで方向依存の帯状塊を抑制。
+- Full Hex Engine Workbench Test #770（run `48236498463`）66 steps成功。Pages deploy #2139成功。
+- 現時点でengine coreのhub形状は修正済み、QA rendererの3〜6方向は合格候補。まだ正式ブラウザruntime・正式マスター・正式エディタ・ユーザーマップへの統合はしていない。次はruntime描画経路へこのhub polygon／branch mesh orderを隔離移植し、同じ4 fixtureを同じ座標・素材で比較する。PC／iPhone実機テスト後にのみ正式切替。
