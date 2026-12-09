@@ -139,9 +139,7 @@
       throw new Error("分岐ネットワークには3〜6本の枝が必要です");
     const bandWidth=Number(width);
     if(!Number.isFinite(bandWidth)||bandWidth<=0)throw new Error("分岐ネットワーク幅は正の数値が必要です");
-    const opts=options||{},radius=Number(opts.nodeRadius===undefined?bandWidth*Math.SQRT1_2:opts.nodeRadius);
-    if(!Number.isFinite(radius)||radius<=0||radius>Math.min(geometry.width,geometry.height)/2)
-      throw new Error("分岐ノード半径が不正です");
+    const opts=options||{};
     const center=geometry.center(junction.col,junction.row);
     const count=clamp(Math.floor(Number(opts.samples)||48),8,256);
     const used=new Set(),built=[];
@@ -189,9 +187,26 @@
         joins:segments.slice(1).map((segment,index)=>({point:segment.samples[0],segmentIndex:index+1,
           error:length(sub(segments[index].samples.at(-1),segment.samples[0]))}))});
     });
-    const hub=Array.from({length:96},(_,i)=>point(center.x+Math.cos(i*Math.PI*2/96)*radius,center.y+Math.sin(i*Math.PI*2/96)*radius));
+    // Build the hub from the actual first cross-section of every branch.
+    // This removes the old fixed 96-point circular node that created a round blob
+    // regardless of the connected road directions.
+    const hubCandidates=[];
+    built.forEach(branch=>{
+      const a=branch.samples[0],b=branch.samples[1],tangent=normalize(sub(b,a));
+      const normal=point(-tangent.y,tangent.x),half=bandWidth/2;
+      hubCandidates.push(add(a,mul(normal,half)),add(a,mul(normal,-half)));
+    });
+    hubCandidates.sort((a,b)=>a.x-b.x||a.y-b.y);
+    const cross2=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);
+    const lower=[],upper=[];
+    for(const p of hubCandidates){while(lower.length>=2&&cross2(lower[lower.length-2],lower[lower.length-1],p)<=1e-9)lower.pop();lower.push(p);}
+    for(let i=hubCandidates.length-1;i>=0;i--){const p=hubCandidates[i];while(upper.length>=2&&cross2(upper[upper.length-2],upper[upper.length-1],p)<=1e-9)upper.pop();upper.push(p);}
+    lower.pop();upper.pop();
+    const hub=lower.concat(upper);
+    if(hub.length<3)throw new Error("分岐ハブの接続輪郭を構築できません");
+    const nodeRadius=Math.max(...hub.map(p=>length(sub(p,center))));
     const unionLoops=polygonUnionBoundary(built.map(branch=>branch.ribbon).concat([hub]));
-    return {junction:{col:junction.col,row:junction.row,center,nodeRadius:radius,nodeDiameter:radius*2},
+    return {junction:{col:junction.col,row:junction.row,center,nodeRadius,nodeDiameter:nodeRadius*2},
       width:bandWidth,branches:built,hub,unionLoops,unionConnected:unionLoops.length===1};
   }
 
