@@ -203,6 +203,7 @@ assert.ok(roadJunctionMaster&&riverJunctionMaster,"three-way road and river junc
 assert.equal(roadJunctionMaster.connection.junction,true);
 assert.equal(riverJunctionMaster.connection.junction,true);
 assert.ok(read("maps/terrain/masters/decoration/road-junction-3way-preview.svg").includes("road-dirt-grass-strip-512x128.svg"));
+assert.ok(read("maps/terrain/masters/decoration/road-junction-3way-preview.svg").includes('r="58"'),"road junction hub must overlap branch centerline starts");
 const roadTexture=read("maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg");
 assert.ok(roadTexture.includes('width="512" height="128"')&&roadTexture.includes('clipPath id="road"'),"road texture must be a self-contained 512×128 clipped SVG");
 assert.ok((roadTexture.match(/<ellipse /g)||[]).length>=300&&(roadTexture.match(/<path /g)||[]).length>=200,"road texture must include varied soil grain, stones and grass edge detail");
