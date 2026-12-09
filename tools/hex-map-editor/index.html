@@ -41,10 +41,11 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 @keyframes selectedHexPulse{0%,100%{fill-opacity:.12;stroke-opacity:.48}50%{fill-opacity:.24;stroke-opacity:.85}}
 @media(prefers-reduced-motion:reduce){#board .selected-hex-pulse{animation:none}}
 #board.offscreen-paused .selected-hex-pulse,#board.offscreen-paused .drag-target-fill{animation-play-state:paused}
+.tool-navigation{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 8px}.tool-navigation a{display:inline-flex;align-items:center;min-height:40px;padding:7px 11px;border:1px solid #a18a5e;border-radius:8px;background:#30373d;color:#f0d29d;text-decoration:none;font-weight:650;font-size:13px;touch-action:manipulation}.tool-navigation a:focus-visible{outline:2px solid #f0d29d;outline-offset:2px}
 </style>
 </head>
 <body>
-<header><div><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
+<header><div><nav class="tool-navigation" aria-label="開発ツール移動"><a href="../" data-save-navigation>⌂ エディタ選択（ホーム）</a><a href="../../workbench/hex-engine/palette-authoring/" data-save-navigation>道路素材制作</a><a href="../../workbench/hex-engine/palette-authoring/river.html" data-save-navigation>河川素材制作</a></nav><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
 <div class="layout">
 <aside>
 <section class="panel">
@@ -110,7 +111,7 @@ let db, pendingImage=null, pendingFileName="",pendingKind="ground";
 const GH_OWNER="miyabi201938-lang",GH_REPO="VALDIA-SRPG-empty",GH_BRANCH="main",GH_INDEX="maps/terrain/masters/library-index.json";
 let masterSession=null,masterBusy=false;
 const DB_NAME="valdia-hex-editor-v1", STORE="tiles", DRAFT_STORE="drafts";
-let draftTimer=null;
+let draftTimer=null,draftReady=false,navigationPending=false;
 function toast(s){const t=$("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function imageSource(t){return t?.dataUrl||t?.src||""}
@@ -159,11 +160,20 @@ function key(c,r){return c+","+r}
 function pushHistory(){state.history.push(JSON.stringify({cells:state.cells,objects:state.objects,cols:state.cols,rows:state.rows}));if(state.history.length>80)state.history.shift();state.future=[];state.dirty=true;updateStatus()}
 function updateStatus(){updateLayerIndicator();$("saveStatus").textContent=state.draftSaved?(state.dirty?"変更あり・自動仮保存済み":"自動仮保存済み"):"未保存の変更あり";$("mapSizeLabel").textContent=state.cols+"×"+state.rows;$("selectedTileLabel").textContent=state.tiles.find(t=>t.id===state.selected)?.name||"なし";$("undo").disabled=!state.history.length;$("redo").disabled=!state.future.length}
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,2);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:"id"});if(!d.objectStoreNames.contains(DRAFT_STORE))d.createObjectStore(DRAFT_STORE,{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-function dbSaveDraft(data){return new Promise((resolve,reject)=>{const q=db.transaction(DRAFT_STORE,"readwrite").objectStore(DRAFT_STORE).put({id:"current",data,savedAt:new Date().toISOString()});q.onsuccess=resolve;q.onerror=()=>reject(q.error)})}
+function dbSaveDraft(data){return new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,"readwrite");tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||Error("仮保存エラー"));tx.onabort=()=>reject(tx.error||Error("仮保存中断"));tx.objectStore(DRAFT_STORE).put({id:"current",data,savedAt:new Date().toISOString()})})}
 function dbLoadDraft(){return new Promise((resolve,reject)=>{const q=db.transaction(DRAFT_STORE).objectStore(DRAFT_STORE).get("current");q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error)})}
 function dbDeleteDraft(){return new Promise((resolve,reject)=>{const q=db.transaction(DRAFT_STORE,"readwrite").objectStore(DRAFT_STORE).delete("current");q.onsuccess=resolve;q.onerror=()=>reject(q.error)})}
-function scheduleDraftSave(){if(!db)return;clearTimeout(draftTimer);draftTimer=setTimeout(async()=>{try{await dbSaveDraft({map:mapData(),mapName:state.mapName||""});state.draftSaved=true;updateStatus()}catch(e){console.error("作業中マップの仮保存に失敗",e);toast("仮保存に失敗したよ。JSON保存も使ってね")}},350)}
-window.addEventListener("pagehide",()=>{clearTimeout(draftTimer);if(db)dbSaveDraft({map:mapData(),mapName:state.mapName||""}).catch(e=>console.error("終了時の仮保存に失敗",e))});
+function scheduleDraftSave(){if(!db||!draftReady)return;clearTimeout(draftTimer);draftTimer=setTimeout(async()=>{try{await dbSaveDraft({map:mapData(),mapName:state.mapName||""});state.draftSaved=true;updateStatus()}catch(e){console.error("作業中マップの仮保存に失敗",e);toast("仮保存に失敗したよ。JSON保存も使ってね")}},350)}
+window.addEventListener("pagehide",()=>{clearTimeout(draftTimer);if(db&&draftReady&&!navigationPending)dbSaveDraft({map:mapData(),mapName:state.mapName||""}).catch(e=>console.error("終了時の仮保存に失敗",e))});
+for(const link of document.querySelectorAll("[data-save-navigation]"))link.addEventListener("click",async e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();if(navigationPending)return;
+ if(!db||!draftReady){toast("仮保存を確認できません。必要ならJSON保存してから、もう一度押してね");return}
+ navigationPending=true;clearTimeout(draftTimer);
+ try{await dbSaveDraft({map:mapData(),mapName:state.mapName||""});state.draftSaved=true;updateStatus();location.assign(link.href)}
+ catch(err){navigationPending=false;console.error(err);toast("仮保存に失敗したため移動しなかったよ。JSON保存してね")}
+});
+window.addEventListener("pageshow",()=>{navigationPending=false});
 function dbAll(){return new Promise((resolve,reject)=>{const q=db.transaction(STORE).objectStore(STORE).getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
 function dbPut(t){return new Promise((resolve,reject)=>{const q=db.transaction(STORE,"readwrite").objectStore(STORE).put(t);q.onsuccess=resolve;q.onerror=()=>reject(q.error)})}
 function dbDelete(id){return new Promise((resolve,reject)=>{const q=db.transaction(STORE,"readwrite").objectStore(STORE).delete(id);q.onsuccess=resolve;q.onerror=()=>reject(q.error)})}
@@ -723,7 +733,7 @@ async function init(){
   state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));
   renderPalette();renderBoard();updateStatus();
   $("cols").value=state.cols;$("rows").value=state.rows;requestAnimationFrame(fitBoard);
-  let restored=false;try{const draft=await dbLoadDraft();if(draft?.data?.map){const d=adaptMapGeometry(draft.data.map);state.cols=Math.max(1,Math.min(80,Number(d.cols)||12));state.rows=Math.max(1,Math.min(80,Number(d.rows)||8));state.cells=d.cells&&typeof d.cells==="object"?d.cells:{};state.objects=Array.isArray(d.objects)?d.objects:[];state.night=!!d.view?.night;state.mapName=String(draft.data.mapName||d.name||"");state.draftSaved=true;state.dirty=false;restored=true;updateNightButton();$("cols").value=state.cols;$("rows").value=state.rows;renderBoard();updateStatus()}}catch(e){console.warn("作業中マップを復元できなかった",e)}
+  let restored=false;try{const draft=await dbLoadDraft();if(draft?.data?.map){const d=adaptMapGeometry(draft.data.map);state.cols=Math.max(1,Math.min(80,Number(d.cols)||12));state.rows=Math.max(1,Math.min(80,Number(d.rows)||8));state.cells=d.cells&&typeof d.cells==="object"?d.cells:{};state.objects=Array.isArray(d.objects)?d.objects:[];state.night=!!d.view?.night;state.mapName=String(draft.data.mapName||d.name||"");state.draftSaved=true;state.dirty=false;restored=true;updateNightButton();$("cols").value=state.cols;$("rows").value=state.rows;renderBoard();updateStatus()}draftReady=true}catch(e){console.warn("作業中マップを復元できなかった",e)}
   if(!restored){state.draftSaved=false;scheduleDraftSave()}
   if(restored){requestAnimationFrame(fitBoard);toast("前回の作業中マップを復元したよ")}
   else if(remoteCount!==null)toast("GitHubからマスター"+remoteCount+"件を読み込んだよ");
