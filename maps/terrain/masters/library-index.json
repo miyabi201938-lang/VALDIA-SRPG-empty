@@ -427,7 +427,7 @@
         ],
         "material": {
           "bodyWidth": 80,
-          "textureImage": "../../maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg",
+          "textureImage": "../../maps/terrain/masters/decoration/road-dirt-grass-strip-256x64.png",
           "textureWidthPx": 256,
           "textureHeightPx": 64,
           "textureCrop": {
@@ -448,7 +448,7 @@
           "textureRepeatLength": 640,
           "sourceWidth": 256,
           "sourceHeight": 64,
-          "sourceMeasuredFrom": "road-dirt-grass-strip-512x128.svg",
+          "sourceMeasuredFrom": "road-dirt-grass-strip-256x64.png",
           "textureCandidate": "dirt-grass-procedural-v1"
         }
       },
@@ -752,7 +752,7 @@
         ],
         "material": {
           "bodyWidth": 80,
-          "textureImage": "../../maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg",
+          "textureImage": "../../maps/terrain/masters/decoration/road-dirt-grass-strip-256x64.png",
           "textureWidthPx": 256,
           "textureHeightPx": 64,
           "textureCrop": {
@@ -773,7 +773,7 @@
           "textureRepeatLength": 640,
           "sourceWidth": 256,
           "sourceHeight": 64,
-          "sourceMeasuredFrom": "road-dirt-grass-strip-512x128.svg",
+          "sourceMeasuredFrom": "road-dirt-grass-strip-256x64.png",
           "textureCandidate": "dirt-grass-procedural-v1"
         }
       },
@@ -1666,7 +1666,7 @@
         ],
         "material": {
           "bodyWidth": 80,
-          "textureImage": "../../maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg",
+          "textureImage": "../../maps/terrain/masters/decoration/road-dirt-grass-strip-256x64.png",
           "textureWidthPx": 256,
           "textureHeightPx": 64,
           "textureCrop": {
@@ -1687,7 +1687,7 @@
           "textureRepeatLength": 640,
           "sourceWidth": 256,
           "sourceHeight": 64,
-          "sourceMeasuredFrom": "road-dirt-grass-strip-512x128.svg",
+          "sourceMeasuredFrom": "road-dirt-grass-strip-256x64.png",
           "textureCandidate": "dirt-grass-procedural-v1"
         },
         "junction": true,
