@@ -6,11 +6,11 @@ const templates=[
  ["decal-road-curve-w-se-provisional","curve","カーブ"],
  ["decal-road-junction-3way","junction","三方向分岐"]
 ];
-function buildRoadSet(library,{name,key,texture,width=80}){
+function buildRoadSet(library,{name,key,texture,width=180}){
  if(typeof name!=="string"||!name.trim()||name.length>60)throw Error("素材名を1〜60文字で入力してね");
  if(!/^[a-z0-9-]{1,60}$/.test(key))throw Error("素材IDが不正だよ");
  if(typeof texture!=="string"||!/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]*$/.test(texture)||texture.length>800000)throw Error("512×128のPNG画像を使ってね（600KB以下）");
- if(!Number.isFinite(width)||width<40||width>140)throw Error("道幅は40〜140の範囲で指定してね");
+ if(!Number.isFinite(width)||width<40||width>220)throw Error("道幅は40〜220の範囲で指定してね");
  const ids=new Set(library.tiles.map(t=>t.id));
  return templates.map(([sourceId,suffix,label])=>{
   const source=library.tiles.find(t=>t.id===sourceId),id="decal-road-custom-"+key+"-"+suffix;
@@ -45,7 +45,17 @@ function preview(tile,image,engine){
  }
  for(const samples of paths)paint(engine.buildTexturedRibbonMesh({samples},width,{textureWidthPx:512,textureHeightPx:128,repeatLength:width*8}));
  // Standalone junction thumbnail only; connected maps use the actual shared runtime.
- if(c.junction){ctx.save();ctx.beginPath();ctx.arc(center.x,center.y,width*.42,0,Math.PI*2);ctx.clip();ctx.drawImage(image,224,40,64,48,center.x-width*.42,center.y-width*.42,width*.84,width*.84);ctx.restore()}
+ if(c.junction){
+  // One continuous crop from the soil, feathered at the edge.
+  const patch=document.createElement("canvas");patch.width=patch.height=Math.ceil(width*1.5);
+  const pc=patch.getContext("2d"),half=patch.width/2,radius=width*.6;
+  pc.drawImage(image,228,36,56,56,0,0,patch.width,patch.height);
+  pc.globalCompositeOperation="destination-in";
+  const fade=pc.createRadialGradient(half,half,radius*.65,half,half,radius);
+  fade.addColorStop(0,"rgba(0,0,0,1)");fade.addColorStop(1,"rgba(0,0,0,0)");
+  pc.fillStyle=fade;pc.fillRect(0,0,patch.width,patch.height);
+  ctx.drawImage(patch,center.x-half,center.y-half);
+ }
  return canvas.toDataURL("image/png");
 }
 const api={buildRoadSet,preview};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaRoadPalette=api;
