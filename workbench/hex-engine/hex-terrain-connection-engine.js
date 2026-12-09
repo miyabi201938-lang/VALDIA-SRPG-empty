@@ -859,7 +859,7 @@
     const fadeEndLength=Number(opts.fadeEndLength===undefined?legacyFade:opts.fadeEndLength);
     if(!Number.isFinite(fadeStartLength)||!Number.isFinite(fadeEndLength)||
       fadeStartLength<0||fadeEndLength<0||fadeStartLength+fadeEndLength>totalLength)
-      throw new Error("始点・終点フェード長は0以上かつ合計がルート長以下で指定してください");
+      throw new Error("端点フェード長（始点・終点）は0以上かつ合計がルート長以下で指定してください");
     const smooth=t=>{const x=clamp(t,0,1);return x*x*(3-2*x)};
     const half=bandWidth/2,vertices=[],sections=[];
     for(let i=0;i<pts.length;i++){
