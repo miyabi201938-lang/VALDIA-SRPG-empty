@@ -8,6 +8,9 @@
 - 既存の素材登録・退避処理、非forceの原子的コミットは変更なし。未設定時は従来の手動トークン／依頼JSON方式を維持。
 - 注意：Pages originは同じアカウントの全Pagesプロジェクトで共通。信頼できるページだけを運用すること。切断は当該ページのメモリを消すだけで、他タブやGitHub認可を取り消すものではない。全体の認可取消はGitHub設定から行う。公開リポジトリには公開可能なゲーム素材だけを登録。
 
+## 利用者向け日本語マニュアル
+https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/shared-auth/
+
 ## 初回設定（所有者の操作が必要、未実施）
 1. Cloudflare Workersで専用Workerを作成し、worker.mjsをデプロイする。専用HTTPS originを確定する。
 2. GitHub Settings > Developer settings > GitHub Apps > New GitHub App。名前はVALDIA Editorなど、Homepage URLは総合入口、Callback URLはWorker origin + /callback。Webhookは無効、他アカウントへのインストール不可、Repository permissionsはContents: Read and write、Metadata: Read only。ユーザートークン有効期限あり。現行repoだけにインストールする。
