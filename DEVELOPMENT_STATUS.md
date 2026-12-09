@@ -1,3 +1,7 @@
+## 2026-12-09 共通保管庫ログイン基盤（設定待ち）
+- ユーザーのトークン手入力を省くため、`tools/shared-auth/` にGitHub App OAuth/PKCE用Worker、共通ブラウザ認証、未設定config、初回設定手順を追加。総合入口とヘックスマップエディタに任意接続を実装。現行リポジトリ限定App、期限付きトークン、暗号化HttpOnly Cookie、指定Pages originへの応答、エディタ内メモリ保持を設計。
+- GitHub App登録・Worker配備・秘密値設定・実機認証・実書き込みは未実施。設定が空の間は従来の手動トークン／JSON方式を維持。キャラクター／ADV等の直接書込み統合は未実装。ゲーム本体、道路／河川、素材原本は変更なし。次は [初回設定とQA](tools/shared-auth/README.md) に沿って所有者の初期設定後、テスト素材1枚で認証と登録／退避を実機確認する。
+
 ## 2026-12-09 ADVバストアップ共通保管庫接続
 - 既存 `assets/character-library/index.json` / `hash-audit.json` を共通正本とし、ADV会話エディタに登録用JSON出力・GitHub登録窓口・共有一覧・非表示申請出力を追加。端末仮登録を維持。キャラクター画像エディタとADVはmainのraw共通一覧を参照し、ADV共有画像もrawの実画像を参照する。
 - `assets/character-library/portrait-requests/README.md`、`tools/asset-duplicate-audit/scripts/register_adv_portraits.py`、既存 `character-asset-registration.yml` を追加／更新。認証済みGitHub画面で申請JSONをmainへアップロード後、ActionsがSHA-256・画像形式を検証し原本と索引を登録する設計。非表示は索引からのみ外し、元画像と過去の会話を保持。公開可能なゲーム素材のみ。エディタに認証情報を入力しない。
