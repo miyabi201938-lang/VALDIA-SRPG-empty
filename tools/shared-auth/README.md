@@ -12,4 +12,6 @@
 https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/shared-auth/
 GitHub公式：https://docs.github.com/ja/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens
 
-次工程：iPhone Safariで設定不要方式または任意の直接操作を実機確認。旧Workerは未配備のまま。追加アカウントの作成は要求しない。
+スマホ・自分のPC・外出先のゲストPCに対応する。ゲストPCは鍵を入力せず、匿名取り寄せ・編集・依頼JSON出力を推奨。作業終了時は自分の安全な保管先への書き出しを確認後、許可された範囲で自分のダウンロード・サイトデータを削除する。端末内データは自動同期しない。
+
+次工程：スマホ・PCで設定不要方式または任意の直接操作を実機確認。ゲストPCでは直接認証を推奨しない。旧Workerは未配備のまま。追加アカウントの作成は要求しない。
