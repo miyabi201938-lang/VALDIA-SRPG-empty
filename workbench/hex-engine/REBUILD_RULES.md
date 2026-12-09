@@ -48,8 +48,7 @@ E. **実描画**：同じ5×5 fixtureをruntimeとQAで描画し、全体・分�
 - 未完了ゲートと次の一手
 
 ## 現在の適用事項（2026-12-09）
-- 原因をエンジン本体で確定：旧 `buildJunctionNetwork()` が96点の円形hubを固定生成していたため、枝方向に関係なく丸い中心塊になっていた。
-- engine commit `69cd06cc4a449f1fe3e4b5af34d524131bef4d66` で円形hubを廃止し、各枝の開始断面（中心線の最初の点＋接線から求めた左右端点）の凸包をhub polygonとして生成する方式へ変更。枝幅・枝方向に一致する。
-- QA renderer v5はhub polygonを先に描き、その上へ各枝UV meshを描画。mixed-curve／alternate-directionの5×5画像を目視し、Y字接合が連続することを確認。
-- Road Junction Visual QA #18 PASS、Full Workbench Test #759は66 steps PASS、Pages deploy #2125 PASS。まだ正式採用前。
-- 次は4-way／6-wayの視覚fixtureを追加してから隔離runtimeへ移植。PC／iPhoneと正式エディタ統合のゲートは引き続き維持。
+- 原因をエンジン本体で確定：旧 `buildJunctionNetwork()` が96点の円形hubを固定生成していた。engine commit `69cd06cc4a449f1fe3e4b5af34d524131bef4d66` で廃止し、各枝の開始断面の凸包をhub polygonとして生成する方式へ変更。
+- 5×5 visual QAをmixed-curve／alternate／4-way／6-wayの4 fixtureに拡張。4〜6方向はhubを上、3方向は枝meshを上に描く。hubには土面中央を切り出した64×60の中立dirt patchを使用。
+- Road Junction Visual QA #30 PASS（4 fixtureすべて生成・画像目視済み）。Full Workbench Test #770は66 steps PASS、Pages deploy #2139 PASS。
+- 正式runtime・正式マスター・正式エディタ・ユーザーマップは未変更。次はruntime描画経路の隔離コピーにhub polygon／描画順を移植し、同じ4 fixtureでruntimeとの視覚差を比較する。PC／iPhone実機確認前に正式切替しない。
