@@ -92,6 +92,12 @@ const roadCropViewports=findElements(result.group,"svg").filter(x=>x.attrs.viewB
 assert.ok(roadCropViewports.length>0,"cropped source texture must retain its vertical crop offset in the viewport");
 assert.ok(roadCropViewports.every(x=>x.attrs.overflow==="hidden"&&x.attrs.width==="440"&&x.attrs.height==="314"),"each repeat must clip exactly to its crop");
 assert.ok(roadCropViewports.every(x=>x.children.some(i=>i.name==="image"&&i.attrs.href==="road.png"&&i.attrs.y==="0")),"source image must remain unshifted inside the cropped viewport");
+const opaqueRoadTriangles=findElements(result.group,"polygon").filter(x=>x.attrs.opacity==="1"&&String(x.attrs.fill).startsWith("url(#road-"));
+assert.ok(opaqueRoadTriangles.length>0,"opaque road UV triangles must exist");
+assert.ok(opaqueRoadTriangles.every(x=>x.attrs.stroke===x.attrs.fill&&x.attrs["stroke-width"]==="2.4"&&String(x.attrs["clip-path"]).includes("-seam-clip")),"opaque triangles must overlap only inside the ribbon clip");
+assert.ok(findElements(result.group,"clipPath").some(x=>String(x.attrs.id).endsWith("-seam-clip")),"ribbon boundary must clip seam overlap");
+const fadingRoadTriangles=findElements(result.group,"polygon").filter(x=>Number(x.attrs.opacity)<1&&String(x.attrs.fill).startsWith("url(#road-"));
+assert.ok(fadingRoadTriangles.every(x=>x.attrs.stroke==="none"),"fading ends must not accumulate seam strokes");
 const roadTexturePatterns=findElements(result.group,"pattern");
 assert.ok(roadTexturePatterns.some(x=>x.attrs.width==="880"),"mirrored texture period must double the 440px source width");
 assert.ok(findElements(result.group,"g").some(x=>x.attrs.transform==="translate(880 0) scale(-1 1)"),"second texture half must be mirrored to avoid hard repeat seams");
