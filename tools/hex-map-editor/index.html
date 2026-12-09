@@ -50,7 +50,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <button id="deleteMasterRemote" type="button">保管庫から削除</button><button id="animationPreview" type="button" aria-pressed="true">アニメーション ON</button>
 </div>
 <p id="masterActionHelp" class="note" aria-live="polite">ボタンを押すと操作内容と注意点をここに表示するよ。</p>
-<p class="note"><a href="../shared-auth/" target="_blank" rel="noopener">共通保管庫の使い方・初回設定マニュアル</a></p><p id="masterActionStatus" class="note">保管庫に接続すると、選択したマスターを直接登録・削除できるよ。</p><p id="paletteHelp" class="note" style="margin-top:9px">地面は560×440px・全画素不透明のPNG。</p><p id="githubStatus" class="note">新規素材はまず端末に登録されるよ。保管庫に保存するとPC・スマホで共有できるよ。</p></section>
+<p class="note"><a href="../shared-auth/" target="_blank" rel="noopener">共通保管庫のスマホ用マニュアル</a></p><p id="masterActionStatus" class="note">保管庫に接続すると、選択したマスターを直接登録・削除できるよ。</p><p id="paletteHelp" class="note" style="margin-top:9px">地面は560×440px・全画素不透明のPNG。</p><p id="githubStatus" class="note">新規素材はまず端末に登録されるよ。保管庫に保存するとPC・スマホで共有できるよ。</p></section>
 
 <section class="panel">
 <h2>選択中のセル</h2><div id="cellInfo" class="note">セルを選択してね</div><div class="row" style="margin-top:8px"><button id="selectPlacementCell" type="button">配置先ヘックスを選ぶ</button><button id="placeOnSelectedCell" type="button">選択中のヘックスに配置</button></div><p id="placementModeHelp" class="note">配置先を選ぶボタンを押してから、盤面のヘックスをタップしてね。</p>
@@ -83,8 +83,8 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <div class="field" style="margin-top:9px"><label for="tileType">地形分類</label><select id="tileType"><option value="plain">平地</option><option value="grass">草地</option><option value="forest">森林</option><option value="road">道</option><option value="water">水地形</option><option value="rough">荒地</option><option value="rock">岩場</option><option value="structure">建造物</option><option value="tree">樹木</option><option value="groundDecor">地面装飾</option><option value="shrub">低木・草花</option><option value="log">倒木・切り株</option><option value="prop">小物</option><option value="light">発光オブジェクト</option><option value="other">その他</option></select></div><div class="field" style="margin-top:9px"><label for="tileSize">サイズ区分</label><select id="tileSize"><option value="large">大</option><option value="medium" selected>中</option><option value="small">小</option></select></div>
 <div class="field" style="margin-top:9px"><label for="tileFrame2">アニメーション用2枚目のPNG（任意）</label><input id="tileFrame2" type="file" accept="image/png"><label for="tileFrameMs">1枚あたりの表示時間（秒）</label><input id="tileFrameMs" type="number" min="0.2" max="5" step="0.1" value="0.8"><p class="note">2枚目を選ばなければ静止画。2枚は同じ画像サイズにしてね。</p></div><p id="tileValidation" class="note"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="cancelTile">キャンセル</button><button id="confirmTile" class="active">マスター登録</button></div>
 </dialog>
-<dialog id="masterAuthDialog"><h2>共通保管庫への接続</h2><p class="note">GitHubの対象リポジトリだけに限定した短期の fine-grained access token（Contents: Read and write）を入力してね。トークンはこのページを開いている間だけ使い、端末・GitHub・マップJSONには保存しないよ。チャットに貼らないでね。</p><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHubでアクセストークンを作成</a></p><div class="field"><label for="masterAuthToken">GitHubアクセストークン</label><input id="masterAuthToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div><p id="masterAuthStatus" class="note" aria-live="polite"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="masterAuthCancel" type="button">キャンセル</button><button id="masterAuthConnect" type="button">接続</button></div></dialog><div id="toast"></div>
-<script src="../shared-auth/config.js"></script><script src="../shared-auth/auth.js"></script><script src="master-storage.js"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
+<dialog id="masterAuthDialog"><h2>共通保管庫への接続</h2><p class="note">GitHubの対象リポジトリだけに限定した短期の fine-grained access token（Contents: Read and write）を入力してね。トークンはこのページを開いている間だけ使い、端末・GitHub・マップJSONには保存しないよ。チャットに貼らないでね。</p><p><a href="https://github.com/settings/personal-access-tokens/new?name=VALDIA-Editor&amp;target_name=miyabi201938-lang&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">GitHubで専用の鍵を作る</a></p><div class="field"><label for="masterAuthToken">GitHubアクセストークン</label><input id="masterAuthToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div><p id="masterAuthStatus" class="note" aria-live="polite"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="masterAuthCancel" type="button">キャンセル</button><button id="masterAuthConnect" type="button">接続</button></div></dialog><div id="toast"></div>
+<script src="master-storage.js"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
 <script src="../../workbench/hex-engine/adapters/readonly-editor-adapter.js"></script>
 <script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js"></script>
 <script src="../../workbench/hex-engine/browser/connection-editor-runtime.js"></script>
@@ -427,27 +427,14 @@ $("deleteMasterRemote").onclick=()=>{
 };
 // Legacy request JSON remains available when the user has not connected.
 const exportMasterRequest=$("saveMasterRemote").onclick,exportArchiveRequest=$("deleteMasterRemote").onclick;
-async function openMasterAuth(){
+function openMasterAuth(){
  if(masterBusy)return;
- if(window.ValdiaAuth?.configured()){
-  masterBusy=true;$("connectMasterRemote").disabled=true;
-  $("masterActionStatus").textContent="GitHubログインを確認中…";
-  try{
-   const token=await window.ValdiaAuth.connect();
-   const client=window.ValdiaMasterStorage.client(token);await client.read();masterSession=client;
-   $("connectMasterRemote").textContent="接続中・切断";
-   $("masterActionStatus").textContent="共通保管庫に接続したよ。保存・削除ボタンで直接反映できるよ。";
-   toast("共通保管庫に接続したよ");
-  }catch(e){window.ValdiaAuth.forget();$("masterActionStatus").textContent="ログインできなかったよ："+e.message}
-  finally{masterBusy=false;$("connectMasterRemote").disabled=false}
-  return;
- }
  $("masterAuthToken").value="";$("masterAuthStatus").textContent="";
  $("masterAuthDialog").showModal();
 }
 $("connectMasterRemote").onclick=()=>{
  if(masterBusy)return;
- if(masterSession){masterSession=null;window.ValdiaAuth?.forget();$("connectMasterRemote").textContent="保管庫に接続";$("masterActionStatus").textContent="保管庫から切断したよ";return}
+ if(masterSession){masterSession=null;$("connectMasterRemote").textContent="保管庫に接続";$("masterActionStatus").textContent="保管庫から切断したよ";return}
  openMasterAuth();
 };
 $("masterAuthCancel").onclick=()=>{$("masterAuthToken").value="";$("masterAuthDialog").close()};
