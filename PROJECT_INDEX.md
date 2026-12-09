@@ -163,3 +163,6 @@
 - `tools/asset-duplicate-audit/scripts/register_character_assets.py` — 登録manifestと画像本体の実測SHA-256／サイズ／ID／保存先を検証し、キャラクター画像監査へ追記。
 - `.github/workflows/character-asset-registration.yml` — キャラクター画像とmanifestのpush後に検証・監査登録。
 - ZIP作成だけではGitHubへアップロードされない。解凍した画像とmanifestを同一コミットでmainへ追加する。
+
+## オブジェクト制作工房
+- [量産マニュアル](tools/object-asset-editor/README.md) — 透過PNG、2フレーム、正六角形とのサイズ比較、縮小、端末マスターパレット直接追加。制作画面：`tools/object-asset-editor/index.html`。
