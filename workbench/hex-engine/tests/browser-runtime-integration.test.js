@@ -100,6 +100,20 @@ const fadingRoadTriangles=findElements(result.group,"polygon").filter(x=>Number(
 assert.ok(fadingRoadTriangles.every(x=>x.attrs.stroke==="none"),"fading ends must not accumulate seam strokes");
 const roadTexturePatterns=findElements(result.group,"pattern");
 assert.ok(roadTexturePatterns.some(x=>x.attrs.width==="880"),"mirrored texture period must double the 440px source width");
+function checkSharedPatterns(group,label){
+ const patterns=findElements(group,"pattern"),byId=new Map(patterns.map(p=>[p.attrs.id,p]));
+ const uv=patterns.filter(p=>/-pattern-\d+$/.test(String(p.attrs.id||"")));
+ assert.ok(uv.length>0,label+" has UV triangles");
+ for(const p of uv){
+  const source=byId.get(String(p.attrs.href||"").slice(1));
+  assert.ok(source&&String(source.attrs.id).endsWith("-repeat-source"),label+" every UV pattern references a local reusable source");
+  assert.equal(p.children.length,0,label+" no copied image tree inside UV pattern");
+  assert.equal(p.attrs.width,source.attrs.width);
+  assert.equal(p.attrs.height,source.attrs.height);
+ }
+ return uv.length;
+}
+checkSharedPatterns(result.group,"road");
 assert.ok(findElements(result.group,"g").some(x=>x.attrs.transform==="translate(880 0) scale(-1 1)"),"second texture half must be mirrored to avoid hard repeat seams");
 
 
@@ -209,7 +223,9 @@ assert.equal(riverResult.ok,true,JSON.stringify(riverResult.report.errors));
 assert.equal(riverResult.report.connections.length,1,"two river masters must connect across their shared edge");
 assert.equal(riverResult.report.routes.length,1,"connected river cells must form one route");
 assert.ok(Number(riverResult.group.attrs["data-textured-river-triangles"])>0,"water and both banks must render from their texture bands");
-assert.ok(findElements(riverResult.group,"image").length>=Number(riverResult.group.attrs["data-textured-river-triangles"]),"river texture band images must be embedded directly in live SVG patterns");
+const riverUV=checkSharedPatterns(riverResult.group,"river");
+const riverImageCount=findElements(riverResult.group,"image").length;
+assert.ok(riverImageCount>0&&riverImageCount<riverUV,"river source image nodes must be fewer than UV triangles");
 const riverCurveMaster=realLibrary.tiles.find(t=>t.id==="decal-river-curve-w-se");
 assert.ok(riverCurveMaster,"the W-to-SE curved river master must be registered");
 assert.equal(riverCurveMaster.connection.ports.length,2);
