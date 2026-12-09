@@ -1,3 +1,8 @@
+## 2026-12-09 道路・河川パレット拡張を完成条件へ明記
+- 前回Workbench #795、Visual QA #55、Pages #2243はsuccess。道路mixed artifact 16265872756のPNGを実取得・目視。外周突出は改善、3枝連続、ただし中心の角張りと末端の縞が残る。接続エラー0、所有セル6、重複描画0。正式画質の承認は保留。
+- ユーザー確認：目的は絵柄の異なる道路・河川マスターを共通エンジンで継続追加すること。設計書 `docs/HEX_TERRAIN_CONNECTION_ENGINE.md` §10に追記。既存の石畳／澄んだ川候補の幾何テストに加え、実ブラウザの分岐QAへ候補2種を追加。試験専用、既存正式マスター・ゲーム変更なし。
+- 変更したQA JS・workflow・設計書をmainから再取得、JS構文確認済み。最新workflowの実行状況：[{"id":48270740990,"name":"Deploy VALDIA SRPG to GitHub Pages","status":"completed","conclusion":"cancelled","run_number":2246},{"id":48270740877,"name":"Road Junction Visual QA","status":"in_progress","conclusion":null,"run_number":57}]。候補の実画像・任意素材の登録UI・公式エディタ保存復元/PNG実機は未確認。次は石畳・澄んだ川の実画像確認後、登録UIを仕上げる。候補は未採用のまま保持。
+
 ## 2026-12-09 道路分岐5×5再目視・外周クリップ修正
 - Visual QA #53 (48267931654) success。道路mixed artifact 16266441410を実取得し、PNGを目視。細かい横断縞は大幅減少、3枝の連続性は改善。ただしハブ外側に角状の突出、フェード末端に細い縞が残る。正式採用は保留。レポートは接続エラー0、枝3、所有セル6、重複セル描画0、870 triangles、cached median 3.7ms（描画時間除外）。
 - 分岐の枝とハブを同じSVGグループへ入れ、既存エンジンのunionLoopsを正本とするclipPathを追加。枝の中心方向への重なりが輪郭外に突出しない設計。テストへ外周クリップと同一グループ内描画のassert追加。main再取得と構文検査PASS。幅、接続位置、素材原本、保存形式は変更なし。
