@@ -101,17 +101,21 @@ function render(target,state){
  if(!target||!state||!root.ValdiaConnectionEditorAdapter)return {ok:false,reason:"ENGINE_NOT_READY"};
  const source=buildSource(state),report=root.ValdiaConnectionEditorAdapter.buildConnectionPreview(source.library,source.map,{meshOptions:{miterLimit:2.5,fadeLength:0}});
  const candidateTiles=source.library.tiles.filter(t=>(t.kind||"ground")==="decal"&&(t.type==="road"||t.type==="river"||/road|道|river|川|河/i.test(String(t.id)+" "+String(t.name))));
+ const masterAudit=root.ValdiaReadonlyEditorAdapter?root.ValdiaReadonlyEditorAdapter.inspectLibrary(source.library):{tiles:[]};
+ const approvedRoadMasters=(masterAudit.tiles||[]).filter(t=>t.connectionEligible&&t.connectionGroup==="road").length;
+ const approvedRiverMasters=(masterAudit.tiles||[]).filter(t=>t.connectionEligible&&t.connectionGroup==="river").length;
  const counts={roadCandidates:candidateTiles.filter(t=>t.type==="road"||/road|道/i.test(String(t.id)+" "+String(t.name))).length,
   riverCandidates:candidateTiles.filter(t=>t.type==="river"||/river|川|河/i.test(String(t.id)+" "+String(t.name))).length,
   eligibleRoad:report.placements.filter(p=>p.connectionGroup==="road").length,
-  eligibleRiver:report.placements.filter(p=>p.connectionGroup==="river").length};
- const status=!report.ok?"validation-error":report.placements.length?"active":candidateTiles.length?"awaiting-approved-assets":"no-connection-assets";
+  eligibleRiver:report.placements.filter(p=>p.connectionGroup==="river").length,
+  approvedRoadMasters,approvedRiverMasters};
+ const status=!report.ok?"validation-error":report.placements.length?"active":approvedRoadMasters+approvedRiverMasters?"ready":candidateTiles.length?"awaiting-approved-assets":"no-connection-assets";
  const group=document.createElementNS(NS,"g");group.setAttribute("class","connection-engine-layer");group.setAttribute("data-engine","valdia-hex-terrain-v1");group.setAttribute("data-connection-status",status);
  group.setAttribute("data-road-candidates",String(counts.roadCandidates));group.setAttribute("data-river-candidates",String(counts.riverCandidates));
- group.setAttribute("data-eligible-road",String(counts.eligibleRoad));group.setAttribute("data-eligible-river",String(counts.eligibleRiver));
+ group.setAttribute("data-eligible-road",String(counts.eligibleRoad));group.setAttribute("data-eligible-river",String(counts.eligibleRiver));group.setAttribute("data-approved-road-masters",String(counts.approvedRoadMasters));group.setAttribute("data-approved-river-masters",String(counts.approvedRiverMasters));
  group.setAttribute("pointer-events","none");group.setAttribute("clip-path","url(#boardClip)");
  const routed=new Set(),colors={road:"#987348",left:"#9a8a60",right:"#8c805e",water:"#4f91ad"};
- let texturedJunctionCount=0,texturedJunctionPolygons=0;
+ let texturedJunctionCount=0,texturedJunctionPolygons=0,texturedRiverMouthCount=0;
  let texturedRoadTriangles=0,texturedRiverTriangles=0;
  const drawRoad=(mesh,material,key)=>{const n=drawTexturedMesh(group,mesh,material,"road-"+key);if(n){texturedRoadTriangles+=n;return}addPolygon(group,polygonFromMesh(mesh),colors.road)};
  const drawRiver=meshes=>{
@@ -161,12 +165,14 @@ function render(target,state){
    const center=line[Math.floor(line.length/2)]||end||{x:0,y:0};
    const angle=end&&before?Math.atan2(end.y-before.y,end.x-before.x)*180/Math.PI:0;
    const left=material.leftBankMaterial,right=material.rightBankMaterial,water=material.waterMaterial;
-   drawPatternedLoops(group,transition.continuousBankLoops&&transition.continuousBankLoops.left||[],
+   let mouthTextured=0;
+   mouthTextured+=drawPatternedLoops(group,transition.continuousBankLoops&&transition.continuousBankLoops.left||[],
     left,Number(material.leftBankWidth)||18,center,angle,"river-mouth-left-"+mouth.col+"-"+mouth.row);
-   drawPatternedLoops(group,transition.continuousBankLoops&&transition.continuousBankLoops.right||[],
+   mouthTextured+=drawPatternedLoops(group,transition.continuousBankLoops&&transition.continuousBankLoops.right||[],
     right,Number(material.rightBankWidth)||24,center,angle,"river-mouth-right-"+mouth.col+"-"+mouth.row);
-   drawPatternedLoops(group,transition.continuousWaterLoops||[],
+   mouthTextured+=drawPatternedLoops(group,transition.continuousWaterLoops||[],
     water,Number(material.waterWidth)||48,center,angle,"river-mouth-water-"+mouth.col+"-"+mouth.row);
+   if(mouthTextured)texturedRiverMouthCount++;
    for(const zone of transition.shallowZones||[]){
     if(!Array.isArray(zone)||zone.length<3)continue;
     const shallow=document.createElementNS(NS,"polygon");
@@ -176,7 +182,7 @@ function render(target,state){
    }
   }
  }
- group.setAttribute("data-textured-road-triangles",String(texturedRoadTriangles));group.setAttribute("data-textured-river-triangles",String(texturedRiverTriangles));group.setAttribute("data-textured-junction-count",String(texturedJunctionCount));group.setAttribute("data-textured-junction-polygons",String(texturedJunctionPolygons));group.setAttribute("data-connected-routes",String(report.routes.length));group.setAttribute("data-junction-count",String((report.junctions||[]).length));group.setAttribute("data-junction-network-count",String((report.junctionNetworks||[]).filter(x=>x.network).length));group.setAttribute("data-junction-branch-count",String((report.junctionNetworks||[]).reduce((sum,x)=>sum+x.branches.length,0)));group.setAttribute("data-river-mouth-count",String((report.riverMouths||[]).length));group.setAttribute("data-eligible-placements",String(report.placements.length));group.setAttribute("data-unconnected-ports",String(report.unconnectedPorts.length));target.append(group);
+ group.setAttribute("data-textured-road-triangles",String(texturedRoadTriangles));group.setAttribute("data-textured-river-triangles",String(texturedRiverTriangles));group.setAttribute("data-textured-junction-count",String(texturedJunctionCount));group.setAttribute("data-textured-junction-polygons",String(texturedJunctionPolygons));group.setAttribute("data-connected-routes",String(report.routes.length));group.setAttribute("data-junction-count",String((report.junctions||[]).length));group.setAttribute("data-junction-network-count",String((report.junctionNetworks||[]).filter(x=>x.network).length));group.setAttribute("data-junction-branch-count",String((report.junctionNetworks||[]).reduce((sum,x)=>sum+x.branches.length,0)));group.setAttribute("data-river-mouth-count",String((report.riverMouths||[]).length));group.setAttribute("data-textured-river-mouths",String(texturedRiverMouthCount));group.setAttribute("data-eligible-placements",String(report.placements.length));group.setAttribute("data-unconnected-ports",String(report.unconnectedPorts.length));target.append(group);
  return {ok:report.ok,status,counts,report,group};
 }
 root.ValdiaHexConnectionRuntime=Object.freeze({render,buildSource,polygonFromMesh});
