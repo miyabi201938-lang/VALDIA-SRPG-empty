@@ -446,7 +446,8 @@
             "y": 0,
             "width": 512,
             "height": 128
-          }
+          },
+          "textureCandidate": "dirt-grass-procedural-v1"
         }
       }
     },
@@ -767,7 +768,8 @@
             "y": 0,
             "width": 512,
             "height": 128
-          }
+          },
+          "textureCandidate": "dirt-grass-procedural-v1"
         }
       }
     },
@@ -1673,7 +1675,8 @@
             "y": 0,
             "width": 512,
             "height": 128
-          }
+          },
+          "textureCandidate": "dirt-grass-procedural-v1"
         },
         "junction": true,
         "junctionType": "three-way"
