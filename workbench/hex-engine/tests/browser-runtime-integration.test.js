@@ -88,7 +88,10 @@ assert.equal(context.ValdiaHexConnectionRuntime.render(element("cache-host-8"),c
 console.log("PASS: persistent connection layer cache invalidation and reuse");
 const roadTextureImages=findElements(result.group,"image");
 assert.ok(roadTextureImages.some(x=>x.attrs.href==="road.png"),"road source image must be referenced directly by the live SVG pattern");
-assert.ok(roadTextureImages.some(x=>x.attrs.y==="-116"),"cropped source texture must retain its vertical crop offset");
+const roadCropViewports=findElements(result.group,"svg").filter(x=>x.attrs.viewBox==="0 116 440 314");
+assert.ok(roadCropViewports.length>0,"cropped source texture must retain its vertical crop offset in the viewport");
+assert.ok(roadCropViewports.every(x=>x.attrs.overflow==="hidden"&&x.attrs.width==="440"&&x.attrs.height==="314"),"each repeat must clip exactly to its crop");
+assert.ok(roadCropViewports.every(x=>x.children.some(i=>i.name==="image"&&i.attrs.href==="road.png"&&i.attrs.y==="0")),"source image must remain unshifted inside the cropped viewport");
 const roadTexturePatterns=findElements(result.group,"pattern");
 assert.ok(roadTexturePatterns.some(x=>x.attrs.width==="880"),"mirrored texture period must double the 440px source width");
 assert.ok(findElements(result.group,"g").some(x=>x.attrs.transform==="translate(880 0) scale(-1 1)"),"second texture half must be mirrored to avoid hard repeat seams");
