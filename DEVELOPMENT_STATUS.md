@@ -1527,3 +1527,10 @@
 ## 2026-12-09 runtime描画経路監査
 - 4 fixtureの従来QAは独自rendererであり、正式runtimeの視覚QAではないと判明。正式runtimeは `network.unionLoops`＋`drawPatternedLoops()` 方式（第1枝角度でtexture pattern回転）。workbench QAは枝mesh＋hub polygon方式。描画方式に差がある。
 - 3-wayのruntime実画像化を先に行い、その後4-way／6-way synthetic fixtureをruntimeへ入力する。runtime視覚QAが通るまで正式採用・素材登録・エディタ変更を行わない。
+
+
+## 2026-12-09 runtime道路分岐renderer v1
+- runtimeの道路junction描画を、union全体に単一角度のtextureを貼る方式から、共有hub polygon＋枝ごとのUV ribbon描画へ変更。
+- browser runtime integration testで道路枝UV triangle出力とhub＋3枝＋河川3帯の描画要素数を確認。
+- Full Workbench Test #771：66 steps PASS。Road Junction Visual QA #31：PASS（旧QA renderer）。Pages deploy #2140：PASS。
+- まだ実ブラウザruntime画像の目視QAは未完了。4-way／6-way runtime adapter fixtureも未実装。正式マスター／正式エディタの追加変更は保留。
