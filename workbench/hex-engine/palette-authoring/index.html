@@ -27,5 +27,5 @@ $("generate").onclick=async()=>{
 };
 let exportedOutput=null;
 $("save").onclick=()=>{if(!output)return;const url=URL.createObjectURL(new Blob([JSON.stringify(output)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="valdia-road-palette-candidate.json";a.click();exportedOutput=output;setTimeout(()=>URL.revokeObjectURL(url),3000)};
-for(const link of document.querySelectorAll("[data-return-nav]"))link.addEventListener("click",e=>{if(!output&&$("generate").disabled&&$("status").textContent.includes("生成中")){e.preventDefault();return}if(output&&output!==exportedOutput&&!confirm("生成した素材をまだJSON出力していないよ。移動すると未出力の素材が失われるけど、移動する？"))e.preventDefault()});
+for(const link of document.querySelectorAll("[data-return-nav]"))link.addEventListener("click",e=>{if($("generate").disabled){e.preventDefault();return}if(output&&output!==exportedOutput&&!confirm("生成した素材をまだJSON出力していないよ。移動すると未出力の素材が失われるけど、移動する？"))e.preventDefault()});
 </script></body></html>
