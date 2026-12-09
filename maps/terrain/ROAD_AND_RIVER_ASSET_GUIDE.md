@@ -1,3 +1,7 @@
+## 現行正六角形・接続素材の基準（最優先）
+- 現行正六角形仕様を最優先とする。公式エディタの論理サイズは513.4 × 592.777、水平ピッチ513.4、垂直ピッチ444.583、odd-r配置。
+- 旧560×440および旧flat-top寸法は履歴・比較用であり、現行の配置・接続・素材生成へ流用しない。
+
 ## 2026-12-09 最新QA #674・完成判定の基準
 - Actions #674（Hex Engine Workbench Test）とPages #1962はsuccess。5×5 fixture、接続adapter/runtime、IndexedDB 2プロセス再起動復元、実マスターmetadata監査、junction／river mouth preview生成までCI通過。
 - master indexは17件（ground 1、object 8、decal 8）。道路／河川の接続候補8件はmetadata上eligibleだが、全件provisional。正式採用済みという意味ではない。
