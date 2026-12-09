@@ -6,6 +6,28 @@ const templates=[
  ["decal-road-curve-w-se-provisional","curve","カーブ"],
  ["decal-road-junction-3way","junction","三方向分岐"]
 ];
+// Fade only across the road width, never along the connected ends.
+// Mirrored horizontal repeats preserve the same edge at the join.
+function edgeAlpha(x,y,w=512,h=128){
+ const u=x/Math.max(1,w-1);
+ const wave=2.6*Math.cos(u*Math.PI*8)+1.8*Math.cos(u*Math.PI*22)+.9*Math.cos(u*Math.PI*46);
+ const other=2.3*Math.cos(u*Math.PI*12+.8)+1.7*Math.cos(u*Math.PI*26+1.4);
+ const top=22+wave,bottom=22+other;
+ const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ return smooth(y/top)*smooth((h-1-y)/bottom);
+}
+function softenEdges(image){
+ if(image.width!==512||image.height!==128)throw Error("画像サイズを512×128pxにしてね");
+ const canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;
+ const ctx=canvas.getContext("2d");if(!ctx)throw Error("画像処理を開始できなかったよ");
+ ctx.drawImage(image,0,0);
+ const pixels=ctx.getImageData(0,0,512,128);
+ for(let y=0;y<128;y++)for(let x=0;x<512;x++){
+  const i=(y*512+x)*4+3;
+  pixels.data[i]=Math.round(pixels.data[i]*edgeAlpha(x,y));
+ }
+ ctx.putImageData(pixels,0,0);return canvas;
+}
 function buildRoadSet(library,{name,key,texture,width=180}){
  if(typeof name!=="string"||!name.trim()||name.length>60)throw Error("素材名を1〜60文字で入力してね");
  if(!/^[a-z0-9-]{1,60}$/.test(key))throw Error("素材IDが不正だよ");
@@ -58,5 +80,5 @@ function preview(tile,image,engine){
  }
  return canvas.toDataURL("image/png");
 }
-const api={buildRoadSet,preview};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaRoadPalette=api;
+const api={buildRoadSet,preview,edgeAlpha,softenEdges};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaRoadPalette=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
