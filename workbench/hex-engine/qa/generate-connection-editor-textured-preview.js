@@ -81,9 +81,9 @@ const dump=spawnSync(browser,["--headless","--no-sandbox","--disable-gpu","--all
 const match=dump.stdout.match(/QA_RESULT:([^<"]+)/);
 if(!match)throw new Error("Textured preview QA marker missing: "+dump.stdout.slice(-1500));
 const qa=JSON.parse(Buffer.from(match[1],"base64").toString("utf8"));
-if(qa.texture[0]!==256||qa.texture[1]!==64||Math.abs(qa.roadRepeatLength-640)>0.001||qa.edgeRGBAError>0||qa.placements!==10||qa.routes!==2||qa.road!==1||qa.river!==1)throw new Error("Textured preview QA mismatch: "+JSON.stringify(qa));
+if(qa.texture[0]!==512||qa.texture[1]!==128||Math.abs(qa.roadRepeatLength-640)>0.001||qa.edgeRGBAError>0||qa.placements!==10||qa.routes!==2||qa.road!==1||qa.river!==1)throw new Error("Textured preview QA mismatch: "+JSON.stringify(qa));
 const lines=["# Textured 5x5 road and river adapter preview QA","",
- "- Road image: embedded transparent 256×64 dirt/grass texture with seamless mirrored edges; UV repeat length "+qa.roadRepeatLength.toFixed(3)+" logical px.",
+ "- Road image: self-contained vector 512×128 dirt/grass texture with seamless mirrored edges; UV repeat length "+qa.roadRepeatLength.toFixed(3)+" logical px.",
  "- Road rendering: Canvas2D triangle UV mapping through adapter-generated ribbon meshes.",
  "- River rendering: temporary procedural water and bank patterns over adapter-generated 3-band meshes.",
  "- Fixture placements: "+qa.placements+" across "+qa.routes+" continuous UV routes (road "+qa.road+", river "+qa.river+").",
