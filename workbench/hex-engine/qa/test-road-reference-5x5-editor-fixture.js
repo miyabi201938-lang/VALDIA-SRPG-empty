@@ -17,7 +17,7 @@ assert.equal(road.width, 513.4);
 assert.equal(road.height, 592.777);
 assert.equal(road.image, "decoration/road-straight-preview.svg");
 const preview = read("maps/terrain/masters/" + road.image);
-assert.ok(preview.includes("road-texture-strip-2072x220.svg"));
+assert.ok(preview.includes("road-dirt-grass-strip-512x128.svg"));
 assert.equal(road.connection.material.textureImage, "../../maps/terrain/masters/decoration/road-texture-strip-2072x220.svg");
 assert.equal(road.connection.material.textureWidthPx, 2072);
 assert.equal(road.connection.material.textureHeightPx, 220);
