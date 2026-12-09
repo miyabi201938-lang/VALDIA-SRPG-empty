@@ -45,7 +45,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 </style>
 </head>
 <body>
-<header><div><nav class="tool-navigation" aria-label="開発ツール移動"><a href="../" data-save-navigation>⌂ エディタ選択（ホーム）</a><a href="../../workbench/hex-engine/palette-authoring/" data-save-navigation>道路素材制作</a><a href="../../workbench/hex-engine/palette-authoring/river.html" data-save-navigation>河川素材制作</a></nav><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
+<header><div><nav class="tool-navigation" aria-label="開発ツール移動"><a href="../" data-save-navigation>⌂ エディタ選択（ホーム）</a><a href="../object-asset-editor/" data-save-navigation>オブジェクト制作</a><a href="../../workbench/hex-engine/palette-authoring/" data-save-navigation>道路素材制作</a><a href="../../workbench/hex-engine/palette-authoring/river.html" data-save-navigation>河川素材制作</a></nav><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
 <div class="layout">
 <aside>
 <section class="panel">
@@ -735,6 +735,9 @@ async function init(){
   $("cols").value=state.cols;$("rows").value=state.rows;requestAnimationFrame(fitBoard);
   let restored=false;try{const draft=await dbLoadDraft();if(draft?.data?.map){const d=adaptMapGeometry(draft.data.map);state.cols=Math.max(1,Math.min(80,Number(d.cols)||12));state.rows=Math.max(1,Math.min(80,Number(d.rows)||8));state.cells=d.cells&&typeof d.cells==="object"?d.cells:{};state.objects=Array.isArray(d.objects)?d.objects:[];state.night=!!d.view?.night;state.mapName=String(draft.data.mapName||d.name||"");state.draftSaved=true;state.dirty=false;restored=true;updateNightButton();$("cols").value=state.cols;$("rows").value=state.rows;renderBoard();updateStatus()}draftReady=true}catch(e){console.warn("作業中マップを復元できなかった",e)}
   if(!restored){state.draftSaved=false;scheduleDraftSave()}
+  const requestedAsset=new URLSearchParams(location.search).get("asset");const created=state.tiles.find(t=>t.id===requestedAsset&&!t.archived&&["object","decal"].includes(t.kind));
+  if(created){state.activePalette=created.kind;state.selected=created.id;state.mode=created.kind;renderPalette();updateStatus();history.replaceState(null,"",location.pathname);toast("登録素材「"+created.name+"」を選択したよ。盤面に配置して確認してね");}
+
   if(restored){requestAnimationFrame(fitBoard);toast("前回の作業中マップを復元したよ")}
   else if(remoteCount!==null)toast("GitHubからマスター"+remoteCount+"件を読み込んだよ");
   else if(state.tiles.length)toast("ブラウザ内のマスターを読み込んだよ");
