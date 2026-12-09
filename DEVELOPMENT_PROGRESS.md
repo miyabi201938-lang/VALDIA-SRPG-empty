@@ -2490,3 +2490,11 @@ GitHub Actions #729 は自動検証成功。ただし成果物ZIP内の5×5 PNG�
 - 5×5のmixed curve／alternate／4-way／6-wayを試験専用tileから構築。正式master indexには追加しない。branch数、unionConnected、実描画数、画像要素数を検証し、PNGとJSONを保存する。
 - 専用workflowに4 fixtureのruntime画像生成とartifact uploadを追加（commit `656955ec7daad7c4281d197edf6be125db62cd29`）。初回run `48251097739` は実行中で、実画像の目視合格は未判定。正式マスター・エディタUI・ゲーム本体・ユーザーマップは変更していない。
 - 追加調査：現runtimeはjunction network描画後に枝セルの個別meshを描く可能性がある。runtime画像を基準に確認し、二重描画が原因ならjunctionの描画所有権を一元化する。独自previewの微調整には戻らない。
+
+
+## 2026-12-09 — runtime実画像を確認、道路描画所有権を修正
+- 初回runtime実画像QA run `48251097739` は4 fixtureすべて成功し、artifact `16259175483` のZIPを取得・展開して4枚のruntime PNGを目視した。geometry／DOM判定は3/3/4/6枝、各1連結unionで成功。しかしmixedではカーブ上に別の直線状の線が重なり、4/6方向の中心には草縁が交差して残るため視覚合格は保留。
+- runtimeコードで原因を確認：junction networkを描画した後に、同一枝セルを個別meshで再描画していた。中心も枝の草縁が重なっていた。
+- runtime commit `2bac396d95c1ff0a3d7e14c4b0f92ad07dbb676c`：道路junctionを枝セルの描画所有者とし、重複したroute/cell meshを抑止。中心は道路素材の土面中央を切り出したpatchを最後に描画。分岐外のrouteセルは個別描画へフォールバックし消失を避ける。河川描画は今回変更しない。
+- regression test commit `be28e1d327441a7badf558bbdac67b18edca687b`：実runtimeで所有セル数と二重描画の禁止を検証。4 fixtureの実ブラウザQAにも同じ検証を追加（`0161f957293d439d97a1d415f8a11661351d10e2`）。
+- 修正版のCIと再生成画像の目視は未確認。これはruntime rendererの根本修正1回として記録し、再確認で症状が残る場合はrendererを分離・再構築する。正式マスター登録・UI変更・ユーザーマップ書換えは未実施。ただしworkbench runtimeは現エディタから参照されるため、本番描画への影響は回帰テストと実機で確認する必要がある。
