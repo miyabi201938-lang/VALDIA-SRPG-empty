@@ -76,6 +76,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
       masterId:object.masterId,col:object.col,row:object.row,
       editorLayer:"middle",connectionGroup:master.connectionGroup,
       assetType:metadata.assetType,isJunction:metadata.junction===true,isRiverMouth:metadata.riverMouth===true,centerline,ports,material,
+      sourceImage:master.source.image,logicalCanvas:cloneJSON(metadata.logicalCanvas),
       sourcePlacement:cloneJSON(object.placement)
     };
     placements.push(placement);
