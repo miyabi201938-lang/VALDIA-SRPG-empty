@@ -22,7 +22,7 @@
  .adjust-controls input[type=range]{height:30px}
 }
 </style></head><body><main>
-<nav><a href="../" data-nav>⌂ エディタ選択（ホーム）</a><a href="../hex-map-editor/" data-nav>マップエディタへ戻る</a></nav>
+<nav><a href="../" data-nav>⌂ エディタ選択（ホーム）</a><a href="../hex-map-editor/" data-nav>マップエディタへ戻る</a><a href="composite.html" data-nav>複合素材制作（2〜3枚）</a></nav>
 <h1>地形・オブジェクト制作工房</h1><p>生成した素材を確認・軽量化・登録する場所。静止画は1枚、動く素材は2枚。画像生成自体はここでは行わないよ。</p>
 <section><h2>1. 素材を選ぶ</h2><label for="kind">配置レイヤー</label><select id="kind"><option value="object">オブジェクト</option><option value="decal">中間（草や土の装飾）</option><option value="ground">地面</option></select><p id="kindHelp" class="note"></p><div class="grid"><div><label for="first">1枚目のPNG</label><input id="first" type="file" accept="image/png"></div><div><label for="second">2枚目のPNG（動く素材のみ）</label><input id="second" type="file" accept="image/png"></div></div><p class="note">2枚とも元の画像サイズを同じにする。根元と設置位置は固定。地面は不透明PNG、中間・オブジェクトは透過PNG。背景の自動除去はしないよ。</p><div id="limitGroup"><label for="limit">軽量化：長辺の上限（拡大しない）</label><select id="limit"><option value="512">512px：小物・軽量</option><option value="768" selected>768px：標準</option><option value="1024">1024px：大きな木・建物</option><option value="1536">1536px：大きな素材</option></select><p class="note">同じ倍率で縮小し、透明部分・余白・比率を保持。画像の解像度だけを変更するよ。マップでの100%サイズは次の工程で設定する。最大16メガピクセル、入力1枚12MB以下。</p></div><p id="groundHelp" class="note" hidden>地面は既存エディタの規格560×440pxに中央トリミング・縮小／拡大して変換するよ。全画素不透明が必要。マップと同じ六角形への表示を下で確認できるよ。</p><button id="prepare" class="primary">画像・サイズを確認</button><p id="imageInfo" role="status"></p></section>
 <section class="adjust-section"><h2>2. マップでの見え方を確認する</h2>
