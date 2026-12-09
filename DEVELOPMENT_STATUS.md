@@ -1,3 +1,7 @@
+## 2026-12-09 開発ツール総合入口
+- `tools/index.html` をmainに新設（commit `7a4e190578593750f625f05606bb52b7ba4d815b`）。[総合入口](https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/) から人物画像・ビルド・ヘックスマップ・画像重複監査の4ツールを別タブで起動する。既存エディタとゲーム本体、保存方式は変更していない。
+- GitHub再取得でHTMLと4つの相対リンクを確認。各リンク先のindex.htmlはmainに存在。Pages配信とPC／iPhone実機確認は未確認。次は総合入口を開き、各リンクの起動を確認する。道路／河川の既存優先作業は変更しない。
+
 ## 2026-12-09 道路／河川エンジン進捗（Actions #701）
 - Hex Engine Workbench Test #701（run ID 48209087028、commit 34ac5b0b70f78b8709b6fdfbba12ae73ecc9f567）はsuccess。ブラウザ統合、5×5道路・河川fixture、IndexedDBの分離プロファイル保存／再起動復元、テクスチャプレビュー生成まで通過。
 - 道路の分岐描画を修正。adapterがjunction master materialをrendererへ渡し、browser runtimeが道路のunionLoopsと河川のleft-bank／water／right-bank loopsをテクスチャ付きで描画する。テストで道路1 junction＋河川1 junction、合計4 overlay polygonsを確認。
