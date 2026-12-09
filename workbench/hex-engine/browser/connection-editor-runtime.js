@@ -71,7 +71,7 @@ function drawPatternedLoops(parent,loops,material,bandWidth,center,angle,prefix)
  if(!Array.isArray(loops)||!loops.length||!material||typeof material!=="object"||!material.textureImage)return 0;
  const width=Number(material.textureWidthPx),height=Number(material.textureHeightPx),band=Number(bandWidth);
  if(!Number.isFinite(width)||!Number.isFinite(height)||!Number.isFinite(band)||width<=0||height<=0||band<=0)return 0;
- const texture=makeRepeatedTexture(material.textureImage,material,1);
+ const texture=makeRepeatedTexture(material.textureImage,material,0);
  if(!texture)return 0;
  const mirror=material.textureRepeatMode==="mirror-x";
  const period=Number(material.textureRepeatLength)||band*width/height*(mirror?2:1);
