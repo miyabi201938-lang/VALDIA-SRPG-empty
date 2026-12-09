@@ -1515,3 +1515,10 @@
 - QA rendererはhub→枝の順に描画し、接合部の素材境界を抑制。mixed-curve／alternate-directionの5×5画像を目視確認し、3枝の連続接合を確認。
 - Road Junction Visual QA #18成功。Full Workbench Test #759は66 steps成功。Pages deploy #2125成功。
 - 次は4-way／6-wayの5×5視覚QAを追加。これが通るまで正式runtime／マスター登録は保留。
+
+
+## 2026-12-09 3／4／6方向分岐QA
+- 固定円形hubを廃止し、枝の開始断面の凸包からhub polygonを生成するengine変更を維持。
+- 5×5 visual fixtureをmixed-curve／alternate／4-way／6-wayの4種類へ拡張。中心hubは枝数に応じた描画順と中立dirt patchを使用。
+- Road Junction Visual QA #30 PASS（4 fixture）。Full Workbench Test #770：66 steps PASS。Pages deploy #2139 PASS。
+- 正式runtime・正式マスター・正式エディタは未変更。次はruntimeの隔離コピーにhub polygonと描画順を移植して同じfixtureで比較する。
