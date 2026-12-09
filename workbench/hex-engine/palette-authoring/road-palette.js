@@ -8,31 +8,38 @@ const templates=[
 ];
 // Fade only across the road width, never along the connected ends.
 // Mirrored horizontal repeats preserve the same edge at the join.
-function edgeAlpha(x,y,w=512,h=128){
+function edgeAlpha(x,y,w=512,h=128,feather=22){
  const u=x/Math.max(1,w-1);
  const wave=2.6*Math.cos(u*Math.PI*8)+1.8*Math.cos(u*Math.PI*22)+.9*Math.cos(u*Math.PI*46);
  const other=2.3*Math.cos(u*Math.PI*12+.8)+1.7*Math.cos(u*Math.PI*26+1.4);
- const top=22+wave,bottom=22+other;
+ const top=Math.max(3,feather+wave),bottom=Math.max(3,feather+other);
  const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
  return smooth(y/top)*smooth((h-1-y)/bottom);
 }
-function softenEdges(image){
+function prepareTexture(image,{trim=16,soft=true}={}){
  if(image.width!==512||image.height!==128)throw Error("画像サイズを512×128pxにしてね");
  const canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;
  const ctx=canvas.getContext("2d");if(!ctx)throw Error("画像処理を開始できなかったよ");
- ctx.drawImage(image,0,0);
+ if(!Number.isInteger(trim)||trim<0||trim>24)throw Error("縁の削減量は0〜24pxで指定してね");
+ // Crop equally in both axes to keep the source artwork aspect ratio.
+ // This is an optional texture edit, not a change to any geometry or port.
+ const h=128-2*trim,w=4*h;
+ ctx.drawImage(image,(512-w)/2,trim,w,h,0,0,512,128);
+ if(!soft)return canvas;
+ const feather=trim>0?12:22;
  const pixels=ctx.getImageData(0,0,512,128);
  for(let y=0;y<128;y++)for(let x=0;x<512;x++){
   const i=(y*512+x)*4+3;
-  pixels.data[i]=Math.round(pixels.data[i]*edgeAlpha(x,y));
+  pixels.data[i]=Math.round(pixels.data[i]*edgeAlpha(x,y,512,128,feather));
  }
  ctx.putImageData(pixels,0,0);return canvas;
 }
-function buildRoadSet(library,{name,key,texture,width=180}){
+function softenEdges(image){return prepareTexture(image,{trim:0,soft:true})}
+function buildRoadSet(library,{name,key,texture,width=260}){
  if(typeof name!=="string"||!name.trim()||name.length>60)throw Error("素材名を1〜60文字で入力してね");
  if(!/^[a-z0-9-]{1,60}$/.test(key))throw Error("素材IDが不正だよ");
  if(typeof texture!=="string"||!/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]*$/.test(texture)||texture.length>800000)throw Error("512×128のPNG画像を使ってね（600KB以下）");
- if(!Number.isFinite(width)||width<40||width>220)throw Error("道幅は40〜220の範囲で指定してね");
+ if(!Number.isFinite(width)||width<40||width>280)throw Error("道幅は40〜280の範囲で指定してね");
  const ids=new Set(library.tiles.map(t=>t.id));
  return templates.map(([sourceId,suffix,label])=>{
   const source=library.tiles.find(t=>t.id===sourceId),id="decal-road-custom-"+key+"-"+suffix;
@@ -80,5 +87,5 @@ function preview(tile,image,engine){
  }
  return canvas.toDataURL("image/png");
 }
-const api={buildRoadSet,preview,edgeAlpha,softenEdges};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaRoadPalette=api;
+const api={buildRoadSet,preview,edgeAlpha,softenEdges,prepareTexture};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaRoadPalette=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
