@@ -1,0 +1,35 @@
+/* Object workshop: same local master schema as the hex map editor. */
+(function(root){
+"use strict";
+const TYPES={tree:"樹木",shrub:"低木・草花",rock:"岩",log:"倒木・切り株",structure:"建物・テント・柵",prop:"小物",light:"発光オブジェクト",groundDecor:"地面装飾",other:"その他"};
+const recommended={tree:1,shrub:1,light:.3,groundDecor:.8,other:.8};
+const DB="valdia-hex-editor-v1",STORE="tiles",DRAFT="drafts";
+function targetSize(w,h,limit){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>8192||h>8192||w*h>16000000)throw Error("画像の寸法が大きすぎるか不正だよ（最大1600万画素）");
+ if(![512,768,1024,1536].includes(limit))throw Error("縮小サイズを確認してね");
+ const ratio=Math.min(1,limit/Math.max(w,h));return {width:Math.max(1,Math.round(w*ratio)),height:Math.max(1,Math.round(h*ratio))};
+}
+function makeRecord({id,name,type,size,first,second,seconds,sourceName,kind="object"}){
+ if(!/^obj-[a-z0-9-]{1,100}$/.test(id))throw Error("IDは英小文字・数字・ハイフンで指定してね");
+ if(typeof name!=="string"||!name.trim()||name.trim().length>60)throw Error("素材名は1〜60文字で入力してね");
+ if(!Object.hasOwn(TYPES,type)||!["small","medium","large"].includes(size)||!["object","decal"].includes(kind))throw Error("分類・サイズを選んでね");
+ if(kind==="decal"&&type==="light")throw Error("発光素材はオブジェクト層に登録してね");
+ function check(frame){
+  if(!frame||!Number.isInteger(frame.width)||!Number.isInteger(frame.height)||frame.width<1||frame.height<1||frame.width>1536||frame.height>1536||!/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]*$/.test(frame.dataUrl)||frame.dataUrl.length>8*1024*1024||!frame.hasTransparency||!frame.hasVisiblePixels)throw Error("透明部分と絵柄のあるPNGを選んでね（完全不透明・完全透明は不可）");
+ }
+ check(first);
+ if(second){check(second);if(first.width!==second.width||first.height!==second.height)throw Error("2枚の画像サイズをそろえてね");if(!Number.isFinite(seconds)||seconds<.2||seconds>5)throw Error("切替時間は0.2〜5秒にしてね")}
+ return {id,name:name.trim(),type,size,kind,width:first.width,height:first.height,dataUrl:first.dataUrl,sourceName:String(sourceName||"object.png"),color:"#66765e",addedAt:new Date().toISOString(),...(second?{animation:{frameMs:Math.round(seconds*1000),frame2DataUrl:second.dataUrl}}:{}),...(kind==="object"&&type==="light"?{lightSource:true,glowColor:"#ff9a3c",glowRadius:1.35,glowIntensity:.72}:{})};
+}
+function openDB(){
+ return new Promise((resolve,reject)=>{
+ const req=indexedDB.open(DB,2);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:"id"});if(!d.objectStoreNames.contains(DRAFT))d.createObjectStore(DRAFT,{keyPath:"id"})};
+ req.onsuccess=()=>{const d=req.result;d.onversionchange=()=>d.close();resolve(d)};req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error("別タブのマップエディタを閉じて再試行してね"));
+ });
+}
+async function addRecord(record){
+ const db=await openDB();
+ try{await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error("登録できなかったよ"));tx.objectStore(STORE).add(record)})}finally{db.close()}
+}
+const api={TYPES,recommended,targetSize,makeRecord,addRecord};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaObjectAssets=api;
+})(typeof globalThis!=="undefined"?globalThis:this);
