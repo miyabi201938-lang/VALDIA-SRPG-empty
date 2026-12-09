@@ -8,11 +8,11 @@ const geometry=E.createGeometry({
 const root=path.resolve(__dirname,"../../..");
 const index=JSON.parse(fs.readFileSync(path.join(root,"maps/terrain/masters/library-index.json"),"utf8"));
 const roadMaterial=index.tiles.find(t=>t.id==="decal-road-reference-440x560").connection.material;
-const texturePngPath=path.resolve(root,"tools/hex-map-editor",roadMaterial.textureImage);
-const texturePng=fs.readFileSync(texturePngPath);
-const texture="data:image/png;base64,"+texturePng.toString("base64");
+const textureSvgPath=path.resolve(root,"tools/hex-map-editor",roadMaterial.textureImage);
+const textureSvg=fs.readFileSync(textureSvgPath,"utf8");
+const texture="data:image/svg+xml;base64,"+Buffer.from(textureSvg).toString("base64");
 const junctionSvgPath=path.join(root,"maps/terrain/masters/decoration/road-junction-3way-preview.svg");
-const junctionSvg=fs.readFileSync(junctionSvgPath,"utf8").replaceAll('xlink:href="road-dirt-grass-strip-256x64.png"','xlink:href="data:image/png;base64,'+texturePng.toString("base64")+'"');
+const junctionSvg=fs.readFileSync(junctionSvgPath,"utf8").replaceAll('xlink:href="road-dirt-grass-strip-512x128.svg"','xlink:href="data:image/svg+xml;base64,'+Buffer.from(textureSvg).toString("base64")+'"');
 const junction="data:image/svg+xml;base64,"+Buffer.from(junctionSvg).toString("base64");
 const width=80;
 const network=E.buildJunctionNetwork(geometry,{col:2,row:2},[
