@@ -126,11 +126,11 @@ assert.equal(measuredRoadMasters.length,3,"all three road masters must remain re
 for(const road of measuredRoadMasters){
  const material=road.connection.material;
  assert.equal(material.bodyWidth,80,"road width must use the visually preferred 80px comparison candidate");
- assert.equal(material.textureWidthPx,512);
- assert.equal(material.textureHeightPx,128);
+ assert.equal(material.textureWidthPx,256);
+ assert.equal(material.textureHeightPx,64);
  assert.equal(material.textureImage,"../../maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg");
- assert.deepEqual(material.textureCrop,{x:0,y:0,width:512,height:128});
- assert.deepEqual(material.sourceMeasuredAlphaBounds,{x:0,y:0,width:512,height:128});
+ assert.deepEqual(material.textureCrop,{x:0,y:0,width:256,height:64});
+ assert.deepEqual(material.sourceMeasuredAlphaBounds,{x:0,y:0,width:256,height:64});
  assert.ok(road.connection.ports.every(port=>port.bodyWidth===80),"port width must match the selected 80px ribbon width");
  assert.equal(material.textureRepeatLength,640,"mirrored texture repeat must preserve the 512×128 atlas aspect ratio at 80px width");
 }
@@ -204,8 +204,13 @@ assert.equal(roadJunctionMaster.connection.junction,true);
 assert.equal(riverJunctionMaster.connection.junction,true);
 assert.ok(read("maps/terrain/masters/decoration/road-junction-3way-preview.svg").includes("road-dirt-grass-strip-512x128.svg"));
 const roadTexture=read("maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg");
-assert.ok(roadTexture.includes("feTurbulence")&&roadTexture.includes('stitchTiles="stitch"'),"road texture must use a seamless, tileable procedural dirt/grass surface");
-assert.ok(roadTexture.includes("roadShape")&&roadTexture.includes("grassTufts"),"road texture must keep transparent irregular edges and grassy verges");
+assert.ok(roadTexture.includes("data:image/png;base64,"),"road texture SVG must embed its optimized raster source without an external dependency");
+const roadPngBase64=roadTexture.match(/data:image\\/png;base64,([^"]+)/)?.[1];
+assert.ok(roadPngBase64,"embedded road PNG data must exist");
+const roadPng=Buffer.from(roadPngBase64,"base64");
+assert.equal(roadPng.readUInt32BE(16),256,"embedded road texture width must be 256px");
+assert.equal(roadPng.readUInt32BE(20),64,"embedded road texture height must be 64px");
+assert.ok(roadPng.includes(Buffer.from("tRNS")),"embedded road texture must preserve transparent edge pixels");
 assert.equal(measuredRoadMasters.every(t=>t.connection.material.textureCandidate==="dirt-grass-procedural-v1"),true);
 assert.ok(read("maps/terrain/masters/decoration/river-junction-3way-preview.svg").includes("river-composite-texture-256x96.png"));
 const junctionMap=JSON.parse(read("workbench/hex-engine/qa/road-river-junction-5x5-editor-fixture.json"));
