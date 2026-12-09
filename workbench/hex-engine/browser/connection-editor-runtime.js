@@ -53,7 +53,14 @@ function appendCroppedRepeat(parent,href,crop,sourceWidth,sourceHeight,tileWidth
 // of the original UV-parametrized mesh. Preserve all fading sections.
 function simplifyDisplayMesh(mesh,tolerance){
  if(!(tolerance>0)||!mesh?.sections||mesh.sections.length<3||mesh.vertices.length!==mesh.sections.length*2)return mesh;
- const s=mesh.sections,keep=new Set([0,s.length-1]),stack=[[0,s.length-1]];
+ const s=mesh.sections,keep=new Set([0,s.length-1]);
+ // Retain the complete fading interval and the bordering opaque section,
+ // but still simplify the long, fully opaque interior.
+ for(let i=0;i<s.length;i++)if(s[i].opacity<1){
+  for(const j of [i-1,i,i+1])if(j>=0&&j<s.length)keep.add(j);
+ }
+ const fixed=[...keep].sort((a,b)=>a-b),stack=[];
+ for(let i=1;i<fixed.length;i++)stack.push([fixed[i-1],fixed[i]]);
  while(stack.length){
   const [a,b]=stack.pop();if(b-a<2)continue;
   const start=s[a],end=s[b],du=end.u-start.u;
