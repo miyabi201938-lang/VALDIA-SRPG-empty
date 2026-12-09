@@ -250,6 +250,19 @@ function render(target,state,options){
      repeatLength:Number(material.textureRepeatLength)||undefined,miterLimit:2.5,fadeStartLength:0,fadeEndLength:0
     };
     const branchMeshes=[];
+    // The geometric union is the authoritative outer contour. The extended
+    // branch ribbons overlap inside the hub but must never protrude beyond it.
+    const junctionPrefix="road-junction-"+junction.col+"-"+junction.row;
+    const roadSurface=document.createElementNS(NS,"g");
+    if(network.unionLoops?.length){
+     const defs=document.createElementNS(NS,"defs"),clip=document.createElementNS(NS,"clipPath"),outline=document.createElementNS(NS,"path");
+     const id=junctionPrefix+"-union-clip";
+     clip.setAttribute("id",id);clip.setAttribute("clipPathUnits","userSpaceOnUse");
+     outline.setAttribute("d",network.unionLoops.map(loop=>"M"+loop.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" L")+" Z").join(" "));
+     outline.setAttribute("clip-rule","evenodd");clip.append(outline);defs.append(clip);group.append(defs);
+     roadSurface.setAttribute("clip-path","url(#"+id+")");
+    }
+    roadSurface.setAttribute("data-road-junction-surface",junctionPrefix);group.append(roadSurface);
     for(let i=0;i<network.branches.length;i++){
      const branch=network.branches[i];
      const cells=junction.branches[i]?.cells||[],terminal=cells[cells.length-1];
@@ -264,7 +277,7 @@ function render(target,state,options){
     // meshes again over a curve. Draw the hub last, using the soil-only
     // center of the texture rather than a directional strip with grass edges.
     for(let i=0;i<branchMeshes.length;i++){
-     const n=drawTexturedMesh(group,branchMeshes[i],material,"road-junction-branch-"+junction.col+"-"+junction.row+"-"+i);
+     const n=drawTexturedMesh(roadSurface,branchMeshes[i],material,"road-junction-branch-"+junction.col+"-"+junction.row+"-"+i);
      if(n){texturedRoadTriangles+=n;rendered++}
     }
     const tw=Number(material.textureWidthPx),th=Number(material.textureHeightPx);
@@ -273,7 +286,7 @@ function render(target,state,options){
     const hubMaterial={...material,sourceWidth:Number(material.sourceWidth)||tw,sourceHeight:Number(material.sourceHeight)||th,
      textureWidthPx:hubW,textureHeightPx:hubH,textureCrop:{x:Number(crop.x||0)+(tw-hubW)/2,y:Number(crop.y||0)+(th-hubH)/2,width:hubW,height:hubH},
      textureRepeatMode:"repeat-x",textureRepeatLength:network.width*hubW/th};
-    const hubCount=drawPatternedLoops(group,[network.hub],hubMaterial,hubBand,network.junction.center,0,
+    const hubCount=drawPatternedLoops(roadSurface,[network.hub],hubMaterial,hubBand,network.junction.center,0,
      "road-junction-hub-"+junction.col+"-"+junction.row);
     rendered+=hubCount;
     if(hubCount&&rendered===branchMeshes.length+1){
