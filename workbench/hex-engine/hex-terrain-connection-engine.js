@@ -854,9 +854,12 @@
     if(!Number.isFinite(miterLimit)||miterLimit<1||miterLimit>8)throw new Error("ミター制限は1〜8で指定してください");
     const lateralOffset=Number(opts.lateralOffset===undefined?0:opts.lateralOffset);
     if(!Number.isFinite(lateralOffset))throw new Error("横方向オフセットが不正です");
-    const fadeLength=Number(opts.fadeLength===undefined?0:opts.fadeLength);
-    if(!Number.isFinite(fadeLength)||fadeLength<0||fadeLength*2>totalLength)
-      throw new Error("端点フェード長は0以上かつルート長の半分以下で指定してください");
+    const legacyFade=Number(opts.fadeLength===undefined?0:opts.fadeLength);
+    const fadeStartLength=Number(opts.fadeStartLength===undefined?legacyFade:opts.fadeStartLength);
+    const fadeEndLength=Number(opts.fadeEndLength===undefined?legacyFade:opts.fadeEndLength);
+    if(!Number.isFinite(fadeStartLength)||!Number.isFinite(fadeEndLength)||
+      fadeStartLength<0||fadeEndLength<0||fadeStartLength+fadeEndLength>totalLength)
+      throw new Error("始点・終点フェード長は0以上かつ合計がルート長以下で指定してください");
     const smooth=t=>{const x=clamp(t,0,1);return x*x*(3-2*x)};
     const half=bandWidth/2,vertices=[],sections=[];
     for(let i=0;i<pts.length;i++){
@@ -875,8 +878,8 @@
       const center=add(pts[i],mul(normal,lateralOffset*(offset/half)));
       const left=add(center,mul(normal,offset)),right=add(center,mul(normal,-offset));
       const u=distances[i]/repeatLength;
-      const fadeIn=fadeLength===0?1:smooth(distances[i]/fadeLength);
-      const fadeOut=fadeLength===0?1:smooth((totalLength-distances[i])/fadeLength);
+      const fadeIn=fadeStartLength===0?1:smooth(distances[i]/fadeStartLength);
+      const fadeOut=fadeEndLength===0?1:smooth((totalLength-distances[i])/fadeEndLength);
       const opacity=Math.min(fadeIn,fadeOut);
       const leftVertex={x:left.x,y:left.y,u,v:0,opacity},rightVertex={x:right.x,y:right.y,u,v:1,opacity};
       vertices.push(leftVertex,rightVertex);
@@ -887,7 +890,7 @@
       const a=i*2,b=a+1,c=a+2,d=a+3;
       indices.push(a,b,c,b,d,c);
     }
-    return {width:bandWidth,totalLength,repeatLength,fadeLength,textureAspectRatio:textureWidth>0?textureWidth/textureHeight:null,
+    return {width:bandWidth,totalLength,repeatLength,fadeLength:legacyFade,fadeStartLength,fadeEndLength,textureAspectRatio:textureWidth>0?textureWidth/textureHeight:null,
       wrapS:"repeat",wrapT:"clamp",vertices,indices,sections};
   }
 
