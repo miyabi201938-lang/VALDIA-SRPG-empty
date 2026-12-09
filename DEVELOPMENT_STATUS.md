@@ -1,3 +1,13 @@
+## 2026-12-09 道路／河川エンジン進捗（Actions #701）
+- Hex Engine Workbench Test #701（run ID 48209087028、commit 34ac5b0b70f78b8709b6fdfbba12ae73ecc9f567）はsuccess。ブラウザ統合、5×5道路・河川fixture、IndexedDBの分離プロファイル保存／再起動復元、テクスチャプレビュー生成まで通過。
+- 道路の分岐描画を修正。adapterがjunction master materialをrendererへ渡し、browser runtimeが道路のunionLoopsと河川のleft-bank／water／right-bank loopsをテクスチャ付きで描画する。テストで道路1 junction＋河川1 junction、合計4 overlay polygonsを確認。
+- 道路素材候補を、元の金色草地stripから、土色の地面・小石・草縁を含む自己完結SVG（512×128）へ変更。master indexの道路3件をこのtextureへ向けた。mirrored repeat length 640 logical px（80px幅の診断設定）。
+- 3-way junction masterの腕をupper-right／right／lower-rightの60度方向へ合わせ、hub radiusを58へ拡大してbranch startとの重なりを改善。
+- 5×5 Chromiumプレビューでは25ヘックス、3 branches、union loop 1、共有辺誤差0.01 logical px以下を確認。**ただし視覚品質はまだ未承認**：branchの一部に縞状のUV反復と連続性の弱い箇所が残る。診断プレビューの見た目は正式道路素材として合格ではない。textureはprovisional／diagnosticOnlyのまま。
+- 河川の水面・左右岸は現時点で診断パターン。河川実PNG／最終素材の承認は未完了。
+- 保存／再起動復元は隔離ChromiumのIndexedDBでPASS。公式エディタUI上でのimport→配置→保存→再読込→PNG出力、iPhone／PC実機確認は未完了。
+- 次工程：道路UVの縞を解消し、枝ごとの方向・弧長を保った自然な分岐面へ修正。次に河川実素材、5×5統合、公式エディタ接続、保存・再読込・PNG出力、スマホ／PC確認を行う。CI successのみで完成宣言しない。
+
 ## 2026-12-09 最新統合QA #674・目視再判定
 - GitHub Actions Hex Engine Workbench Test #674（run ID 48183278633、commit f45d0fa057a7457cdc0edace5e30abdc64a7db59）は全ステップsuccess。GitHub Pages deploy #1962（run ID 48183278758）もsuccess。
 - CIでは現行5×5道路・河川fixture、ブラウザruntime順序、接続adapter、IndexedDBの2プロセス保存／再起動復元、実マスター監査、6辺接続、カーブ、junction、河口／浅瀬のプレビュー生成まで通過。
