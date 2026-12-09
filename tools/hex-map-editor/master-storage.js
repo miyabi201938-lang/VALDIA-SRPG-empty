@@ -1,0 +1,81 @@
+/* Shared master storage: explicit user-authorized, atomic Git commit.
+ * The token is provided only for the active page session, never stored. */
+(function(root){
+"use strict";
+const REPO="miyabi201938-lang/VALDIA-SRPG-empty",BRANCH="main",DIR="maps/terrain/masters",INDEX=DIR+"/library-index.json";
+const copy=value=>JSON.parse(JSON.stringify(value));
+const pngBase64=data=>{
+ if(typeof data!=="string"||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data))throw Error("PNGデータが必要");
+ const encoded=data.slice("data:image/png;base64,".length);
+ if(!encoded.startsWith("iVBORw0KGgo"))throw Error("PNG形式を確認できない");
+ if(encoded.length>8*1024*1024)throw Error("画像が大きすぎるよ（1枚6MBまで）");
+ return encoded;
+};
+function checkIndex(index){
+ if(!index||index.format!=="valdia-hex-tile-library"||index.version!==3||!Array.isArray(index.tiles))throw Error("保管庫の一覧形式が違うよ");
+ if(index.archivedTiles!==undefined&&!Array.isArray(index.archivedTiles))throw Error("削除済み一覧の形式が違うよ");
+ return copy(index);
+}
+function savePlan(index,tile,first,second,nonce){
+ const next=checkIndex(index);
+ if(!tile||!(/^[a-z0-9-]{1,120}$/).test(tile.id)||typeof tile.name!=="string"||!tile.name.trim()||!["ground","decal","object"].includes(tile.kind))throw Error("マスター情報が正しくないよ");
+ if(![tile.width,tile.height].every(v=>Number.isFinite(v)&&v>0))throw Error("画像サイズが正しくないよ");
+ if(next.tiles.some(t=>t.id===tile.id)||(next.archivedTiles||[]).some(t=>t.id===tile.id))throw Error("このIDは保管庫に登録済みだよ。上書きせず、別IDを使ってね");
+ if(tile.connection)throw Error("接続エンジン用マスターは開発手順に沿って登録してね");
+ if(!/^[a-z0-9-]+$/.test(nonce))throw Error("登録識別子が正しくない");
+ const folder={ground:"ground",decal:"decoration",object:"objects"}[tile.kind],stem=folder+"/"+tile.id+"-"+nonce;
+ const record={id:tile.id,name:tile.name,type:tile.type||"other",size:tile.size||"medium",kind:tile.kind,width:tile.width,height:tile.height,image:stem+".png",addedAt:tile.addedAt||new Date().toISOString()};
+ if(tile.sourceName)record.sourceName=String(tile.sourceName);
+ if(tile.color)record.color=String(tile.color);
+ if(tile.kind==="object"&&tile.lightSource)Object.assign(record,{lightSource:true,glowColor:tile.glowColor||"#ff9a3c",glowRadius:tile.glowRadius||1.35,glowIntensity:tile.glowIntensity||.72});
+ const files=[{path:DIR+"/"+record.image,base64:pngBase64(first)}];
+ if(second){
+  record.animation={frameMs:Math.max(200,Math.min(5000,Number(tile.animation?.frameMs)||800)),frame2Image:stem+"-f2.png"};
+  files.push({path:DIR+"/"+record.animation.frame2Image,base64:pngBase64(second)});
+ }
+ next.tiles.push(record);return {index:next,files,record};
+}
+function archivePlan(index,id,when){
+ const next=checkIndex(index),record=next.tiles.find(t=>t.id===id);
+ if(!record)throw Error("保管庫に登録されていないマスターだよ");
+ if(record.connection)throw Error("接続エンジン用マスターは開発手順に沿って変更してね");
+ next.tiles=next.tiles.filter(t=>t.id!==id);
+ next.archivedTiles=[...(next.archivedTiles||[]),{...record,archivedAt:when}];
+ // Keep original images and metadata for existing maps; archive only palette visibility.
+ return {index:next,files:[],record};
+}
+function client(token,request=root.fetch?.bind(root)){
+ if(!token||typeof request!=="function")throw Error("GitHubに接続してね");
+ const api=async(method,path,body)=>{
+  const response=await request("https://api.github.com/repos/"+REPO+path,{method,cache:"no-store",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28",...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});
+  if(!response.ok)throw Error("GitHub HTTP "+response.status+(response.status===401?"：認証を確認してね":response.status===403?"：権限を確認してね":response.status===409||response.status===422?"：同時更新の可能性。取り寄せ直してね":""));
+  return response.json();
+ };
+ async function read(){
+  const ref=await api("GET","/git/ref/heads/"+BRANCH);
+  const head=ref.object.sha;
+  const commit=await api("GET","/git/commits/"+head);
+  const response=await api("GET","/contents/"+INDEX+"?ref="+encodeURIComponent(head));
+  if(response.encoding!=="base64"||typeof response.content!=="string")throw Error("マスター一覧を取得できない");
+  const bytes=Uint8Array.from(root.atob(response.content.replace(/\s/g,"")),c=>c.charCodeAt(0));
+  return {head,tree:commit.tree.sha,index:checkIndex(JSON.parse(new TextDecoder().decode(bytes)))};
+ }
+ async function write(snapshot,plan,message){
+  const entries=[];
+  for(const f of plan.files){
+   const blob=await api("POST","/git/blobs",{content:f.base64,encoding:"base64"});
+   entries.push({path:f.path,mode:"100644",type:"blob",sha:blob.sha});
+  }
+  entries.push({path:INDEX,mode:"100644",type:"blob",content:JSON.stringify(plan.index,null,2)+"\n"});
+  const tree=await api("POST","/git/trees",{base_tree:snapshot.tree,tree:entries});
+  const commit=await api("POST","/git/commits",{message,tree:tree.sha,parents:[snapshot.head]});
+  // No force: concurrent changes cannot be overwritten.
+  await api("PATCH","/git/refs/heads/"+BRANCH,{sha:commit.sha,force:false});
+  return {sha:commit.sha,record:plan.record};
+ }
+ return {read,write};
+}
+const api=Object.freeze({savePlan,archivePlan,client});
+if(typeof module==="object"&&module.exports)module.exports=api;
+if(root)root.ValdiaMasterStorage=api;
+})(typeof globalThis!=="undefined"?globalThis:this);
