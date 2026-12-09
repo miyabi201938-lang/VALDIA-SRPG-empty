@@ -172,6 +172,8 @@ def main() -> int:
                     "glowIntensity": meta.get("glowIntensity", 0.72),
                 }
                 if optional_light_fields["lightSource"]:
+                    if meta.get("lightEffect") == "firefly":
+                        optional_light_fields["lightEffect"] = "firefly"
                     for field, value in optional_light_fields.items():
                         if existing.get(field) != value:
                             existing[field] = value
@@ -211,6 +213,8 @@ def main() -> int:
                 entry["glowColor"] = meta.get("glowColor", "#ff9a3c")
                 entry["glowRadius"] = meta.get("glowRadius", 1.35)
                 entry["glowIntensity"] = meta.get("glowIntensity", 0.72)
+                if meta.get("lightEffect") == "firefly":
+                    entry["lightEffect"] = "firefly"
             additions.append(entry)
             known_pixels[fingerprint] = tile_id
             before = len(original_bytes)
