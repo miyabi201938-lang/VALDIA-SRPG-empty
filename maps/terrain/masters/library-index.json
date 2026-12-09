@@ -131,7 +131,7 @@
     },
     {
       "id": "decal-road-reference-440x560",
-      "name": "道路・直線（試作）",
+      "name": "道路・直線",
       "type": "road",
       "size": "medium",
       "kind": "decal",
@@ -437,26 +437,16 @@
             "height": 128
           },
           "textureRepeatMode": "mirror-x",
-          "widthBasis": "visual-qa-80px",
-          "sourceMeasuredAlphaBounds": {
-            "x": 0,
-            "y": 0,
-            "width": 512,
-            "height": 128
-          },
-          "diagnosticOnly": true,
           "textureRepeatLength": 640,
           "sourceWidth": 512,
           "sourceHeight": 128,
-          "sourceMeasuredFrom": "road-dirt-grass-strip-512x128.svg",
-          "textureCandidate": "dirt-grass-procedural-v1"
+          "materialSource": "road-dirt-grass-natural-strip-v1"
         }
-      },
-      "provisional": true
+      }
     },
     {
       "id": "decal-road-curve-w-se-provisional",
-      "name": "道路・カーブ（試作）",
+      "name": "道路・カーブ",
       "type": "road",
       "size": "medium",
       "kind": "decal",
@@ -762,36 +752,25 @@
             "height": 128
           },
           "textureRepeatMode": "mirror-x",
-          "widthBasis": "visual-qa-80px",
-          "sourceMeasuredAlphaBounds": {
-            "x": 0,
-            "y": 0,
-            "width": 512,
-            "height": 128
-          },
-          "diagnosticOnly": true,
           "textureRepeatLength": 640,
           "sourceWidth": 512,
           "sourceHeight": 128,
-          "sourceMeasuredFrom": "road-dirt-grass-strip-512x128.svg",
-          "textureCandidate": "dirt-grass-procedural-v1"
+          "materialSource": "road-dirt-grass-natural-strip-v1"
         }
-      },
-      "provisional": true
+      }
     },
     {
       "id": "decal-river-straight-composite",
-      "name": "河川・直線（試作）",
+      "name": "河川・直線",
       "type": "river",
       "size": "medium",
       "kind": "decal",
       "width": 513.4,
       "height": 592.777,
-      "sourceName": "river-composite-texture-256x96.png",
+      "sourceName": "river-natural-texture-512x128.svg",
       "addedAt": "2026-12-09T00:00:00Z",
       "image": "decoration/river-straight-preview.svg",
       "color": "#4f91ad",
-      "provisional": true,
       "connection": {
         "schemaVersion": "valdia-connection-overlay-v1",
         "assetType": "river",
@@ -1082,71 +1061,69 @@
           "leftBankWidth": 18,
           "rightBankWidth": 24,
           "leftBankMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
             "textureHeightPx": 24,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
               "y": 0,
-              "width": 256,
+              "width": 512,
               "height": 24
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 768,
             "band": "left-bank"
           },
           "waterMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
-            "textureHeightPx": 48,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
+            "textureHeightPx": 80,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
               "y": 24,
-              "width": 256,
-              "height": 48
+              "width": 512,
+              "height": 80
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 614.4,
             "band": "water"
           },
           "rightBankMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
             "textureHeightPx": 24,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
-              "y": 72,
-              "width": 256,
+              "y": 104,
+              "width": 512,
               "height": 24
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 1024,
             "band": "right-bank"
           },
-          "materialSource": "composite-water-and-matching-road-edge-banks",
-          "diagnosticOnly": true
+          "materialSource": "river-natural-water-and-shore-banks-v1"
         }
       }
     },
     {
       "id": "decal-river-curve-w-se",
-      "name": "河川・カーブ（試作）",
+      "name": "河川・カーブ",
       "type": "river",
       "size": "medium",
       "kind": "decal",
       "width": 513.4,
       "height": 592.777,
-      "sourceName": "river-composite-texture-256x96.png",
+      "sourceName": "river-natural-texture-512x128.svg",
       "addedAt": "2026-12-09T00:00:00Z",
       "image": "decoration/river-curve-w-se-preview.svg",
       "color": "#4f91ad",
-      "provisional": true,
       "connection": {
         "schemaVersion": "valdia-connection-overlay-v1",
         "assetType": "river",
@@ -1437,61 +1414,60 @@
           "leftBankWidth": 18,
           "rightBankWidth": 24,
           "leftBankMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
             "textureHeightPx": 24,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
               "y": 0,
-              "width": 256,
+              "width": 512,
               "height": 24
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 768,
             "band": "left-bank"
           },
           "waterMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
-            "textureHeightPx": 48,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
+            "textureHeightPx": 80,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
               "y": 24,
-              "width": 256,
-              "height": 48
+              "width": 512,
+              "height": 80
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 614.4,
             "band": "water"
           },
           "rightBankMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
             "textureHeightPx": 24,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
-              "y": 72,
-              "width": 256,
+              "y": 104,
+              "width": 512,
               "height": 24
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 1024,
             "band": "right-bank"
           },
-          "materialSource": "composite-water-and-matching-road-edge-banks",
-          "diagnosticOnly": true
+          "materialSource": "river-natural-water-and-shore-banks-v1"
         }
       }
     },
     {
       "id": "decal-road-junction-3way",
-      "name": "道路・三方向分岐（試作）",
+      "name": "道路・三方向分岐",
       "type": "road",
       "size": "medium",
       "kind": "decal",
@@ -1676,38 +1652,27 @@
             "height": 128
           },
           "textureRepeatMode": "mirror-x",
-          "widthBasis": "visual-qa-80px",
-          "sourceMeasuredAlphaBounds": {
-            "x": 0,
-            "y": 0,
-            "width": 512,
-            "height": 128
-          },
-          "diagnosticOnly": true,
           "textureRepeatLength": 640,
           "sourceWidth": 512,
           "sourceHeight": 128,
-          "sourceMeasuredFrom": "road-dirt-grass-strip-512x128.svg",
-          "textureCandidate": "dirt-grass-procedural-v1"
+          "materialSource": "road-dirt-grass-natural-strip-v1"
         },
         "junction": true,
         "junctionType": "three-way"
-      },
-      "provisional": true
+      }
     },
     {
       "id": "decal-river-junction-3way",
-      "name": "河川・三方向分岐（試作）",
+      "name": "河川・三方向分岐",
       "type": "river",
       "size": "medium",
       "kind": "decal",
       "width": 513.4,
       "height": 592.777,
-      "sourceName": "river-composite-texture-256x96.png",
+      "sourceName": "river-natural-texture-512x128.svg",
       "addedAt": "2026-12-09T00:00:00Z",
       "image": "decoration/river-junction-3way-preview.svg",
       "color": "#4f91ad",
-      "provisional": true,
       "connection": {
         "schemaVersion": "valdia-connection-overlay-v1",
         "assetType": "river",
@@ -1877,55 +1842,54 @@
           "leftBankWidth": 18,
           "rightBankWidth": 24,
           "leftBankMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
             "textureHeightPx": 24,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
               "y": 0,
-              "width": 256,
+              "width": 512,
               "height": 24
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 768,
             "band": "left-bank"
           },
           "waterMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
-            "textureHeightPx": 48,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
+            "textureHeightPx": 80,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
               "y": 24,
-              "width": 256,
-              "height": 48
+              "width": 512,
+              "height": 80
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 614.4,
             "band": "water"
           },
           "rightBankMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
             "textureHeightPx": 24,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
-              "y": 72,
-              "width": 256,
+              "y": 104,
+              "width": 512,
               "height": 24
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 1024,
             "band": "right-bank"
           },
-          "materialSource": "composite-water-and-matching-road-edge-banks",
-          "diagnosticOnly": true
+          "materialSource": "river-natural-water-and-shore-banks-v1"
         },
         "junction": true,
         "junctionType": "three-way"
@@ -1939,11 +1903,10 @@
       "kind": "decal",
       "width": 513.4,
       "height": 592.777,
-      "sourceName": "river-composite-texture-256x96.png",
+      "sourceName": "river-natural-texture-512x128.svg",
       "addedAt": "2026-12-09T00:00:00Z",
       "image": "decoration/river-mouth-sea-preview.svg",
       "color": "#4f91ad",
-      "provisional": true,
       "connection": {
         "schemaVersion": "valdia-connection-overlay-v1",
         "assetType": "river",
@@ -2227,55 +2190,54 @@
           "leftBankWidth": 18,
           "rightBankWidth": 24,
           "leftBankMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
             "textureHeightPx": 24,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
               "y": 0,
-              "width": 256,
+              "width": 512,
               "height": 24
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 768,
             "band": "left-bank"
           },
           "waterMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
-            "textureHeightPx": 48,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
+            "textureHeightPx": 80,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
               "y": 24,
-              "width": 256,
-              "height": 48
+              "width": 512,
+              "height": 80
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 614.4,
             "band": "water"
           },
           "rightBankMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
             "textureHeightPx": 24,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
-              "y": 72,
-              "width": 256,
+              "y": 104,
+              "width": 512,
               "height": 24
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 1024,
             "band": "right-bank"
           },
-          "materialSource": "composite-water-and-matching-road-edge-banks",
-          "diagnosticOnly": true,
+          "materialSource": "river-natural-water-and-shore-banks-v1",
           "waterBody": "sea",
           "mouthOptions": {
             "waterBody": "sea",
@@ -2312,11 +2274,10 @@
       "kind": "decal",
       "width": 513.4,
       "height": 592.777,
-      "sourceName": "river-composite-texture-256x96.png",
+      "sourceName": "river-natural-texture-512x128.svg",
       "addedAt": "2026-12-09T00:00:00Z",
       "image": "decoration/river-mouth-lake-preview.svg",
       "color": "#4f91ad",
-      "provisional": true,
       "connection": {
         "schemaVersion": "valdia-connection-overlay-v1",
         "assetType": "river",
@@ -2600,55 +2561,54 @@
           "leftBankWidth": 18,
           "rightBankWidth": 24,
           "leftBankMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
             "textureHeightPx": 24,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
               "y": 0,
-              "width": 256,
+              "width": 512,
               "height": 24
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 768,
             "band": "left-bank"
           },
           "waterMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
-            "textureHeightPx": 48,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
+            "textureHeightPx": 80,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
               "y": 24,
-              "width": 256,
-              "height": 48
+              "width": 512,
+              "height": 80
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 614.4,
             "band": "water"
           },
           "rightBankMaterial": {
-            "textureImage": "../../maps/terrain/masters/decoration/river-composite-texture-256x96.png",
-            "textureWidthPx": 256,
-            "sourceWidth": 256,
-            "sourceHeight": 96,
-            "textureRepeatMode": "mirror-x",
-            "textureRepeatLength": 480,
+            "textureImage": "../../maps/terrain/masters/decoration/river-natural-texture-512x128.svg",
+            "textureWidthPx": 512,
             "textureHeightPx": 24,
+            "sourceWidth": 512,
+            "sourceHeight": 128,
             "textureCrop": {
               "x": 0,
-              "y": 72,
-              "width": 256,
+              "y": 104,
+              "width": 512,
               "height": 24
             },
+            "textureRepeatMode": "mirror-x",
+            "textureRepeatLength": 1024,
             "band": "right-bank"
           },
-          "materialSource": "composite-water-and-matching-road-edge-banks",
-          "diagnosticOnly": true,
+          "materialSource": "river-natural-water-and-shore-banks-v1",
           "waterBody": "lake",
           "mouthOptions": {
             "waterBody": "lake",
