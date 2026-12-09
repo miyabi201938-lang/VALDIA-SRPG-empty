@@ -500,7 +500,90 @@ $("confirmTile").onclick=async()=>{const id=$("tileId").value.trim(),name=$("til
 $("exportLibrary").onclick=async()=>{try{const tiles=await Promise.all(state.tiles.map(async t=>{const out={...t};if(!out.dataUrl&&out.src){const response=await fetch(out.src);if(!response.ok)throw new Error("画像取得失敗");out.dataUrl=await fileData(await response.blob())}if(frame2Source(t)){let second=frame2Source(t);if(!second.startsWith("data:")){const res=await fetch(second);if(!res.ok)throw Error("2枚目の画像取得失敗");second=await fileData(await res.blob())}out.animation={frameMs:t.animation.frameMs,frame2DataUrl:second}}delete out.src;return out}));const data={format:"valdia-hex-tile-library",version:2,tiles};download("valdia-tile-library.json",new Blob([JSON.stringify(data)],{type:"application/json"}));toast("画像を含むマスター一覧JSONを書き出したよ")}catch(e){toast("マスター画像の取得に失敗したよ")}};
 $("importLibraryBtn").onclick=()=>$("importLibraryFile").click();
 $("importLibraryFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=="valdia-hex-tile-library"||!Array.isArray(d.tiles))throw Error("形式違い");for(const t of d.tiles){if(!t.id||!t.name||!t.dataUrl)continue;await dbPut(t)}state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));renderPalette();renderBoard();updateStatus();toast("マスター一覧を読み込んだよ")}catch(err){toast("マスター一覧を読み込めなかった")}e.target.value=""};
-$("exportPng").onclick=async()=>{const svg=$("board").cloneNode(true);svg.setAttribute("xmlns","http://www.w3.org/2000/svg");const xml=new XMLSerializer().serializeToString(svg),url=URL.createObjectURL(new Blob([xml],{type:"image/svg+xml"}));const img=new Image();img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext("2d");ctx.fillStyle="#101820";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);canvas.toBlob(b=>download("valdia-map-preview.png",b),"image/png");URL.revokeObjectURL(url)};img.onerror=()=>{URL.revokeObjectURL(url);toast("PNG出力に失敗したよ")};img.src=url};
+// SVGs used as image sources cannot reliably load external image references.
+// Embed each distinct source once in a private snapshot; never mutate the live board.
+async function makeExportSvg(board){
+ const NS="http://www.w3.org/2000/svg",XLINK="http://www.w3.org/1999/xlink";
+ const svg=board.cloneNode(true),cache=new Map();
+ const hrefOf=node=>node.getAttribute("href")||node.getAttributeNS(XLINK,"href")||"";
+ const setHref=(node,value)=>{node.removeAttributeNS(XLINK,"href");node.setAttribute("href",value)};
+ async function embed(source,base,chain=[]){
+  if(!source||source.startsWith("#")||source.startsWith("data:"))return source;
+  const url=new URL(source,base).href;
+  if(chain.includes(url)||chain.length>=6)throw Error("画像参照が循環しているよ");
+  if(!/^(https?:|blob:)/i.test(url))throw Error("画像URLの形式が不正だよ");
+  if(!cache.has(url))cache.set(url,(async()=>{
+   const response=await fetch(url);
+   if(!response.ok)throw Error("画像を取得できなかったよ（HTTP "+response.status+"）");
+   let blob=await response.blob();
+   if(blob.type.includes("svg")||/\.svg(?:[?#]|$)/i.test(url)){
+    const doc=new DOMParser().parseFromString(await blob.text(),"image/svg+xml");
+    if(doc.querySelector("parsererror")||doc.documentElement.localName!=="svg")throw Error("SVG画像の読み込みに失敗したよ");
+    for(const node of doc.querySelectorAll("image,feImage")){
+     const href=hrefOf(node);
+     if(href)setHref(node,await embed(href,response.url||url,[...chain,url]));
+    }
+    blob=new Blob([new XMLSerializer().serializeToString(doc.documentElement)],{type:"image/svg+xml"});
+   }
+   return fileData(blob);
+  })());
+  return cache.get(url);
+ }
+ const defs=document.createElementNS(NS,"defs"),instances=new Map();
+ for(const node of [...svg.querySelectorAll("image")]){
+  const href=hrefOf(node);if(!href||href.startsWith("#"))continue;
+  const data=await embed(href,document.baseURI);
+  const width=node.getAttribute("width"),height=node.getAttribute("height");
+  if(!width||!height){setHref(node,data);continue}
+  const aspect=node.getAttribute("preserveAspectRatio")||"xMidYMid meet";
+  const key=JSON.stringify([href,width,height,aspect]);
+  let id=instances.get(key);
+  if(!id){
+   id="valdia-export-asset-"+instances.size;
+   instances.set(key,id);
+   const image=document.createElementNS(NS,"image");
+   image.setAttribute("id",id);image.setAttribute("x","0");image.setAttribute("y","0");
+   image.setAttribute("width",width);image.setAttribute("height",height);
+   image.setAttribute("preserveAspectRatio",aspect);setHref(image,data);defs.append(image);
+  }
+  const use=document.createElementNS(NS,"use");
+  for(const attr of [...node.attributes]){
+   if(["href","width","height","preserveAspectRatio"].includes(attr.localName))continue;
+   use.setAttributeNS(attr.namespaceURI,attr.name,attr.value);
+  }
+  setHref(use,"#"+id);node.replaceWith(use);
+ }
+ for(const node of svg.querySelectorAll("feImage")){
+  const href=hrefOf(node);if(href)setHref(node,await embed(href,document.baseURI));
+ }
+ svg.insertBefore(defs,svg.firstChild);
+ return svg;
+}
+$("exportPng").onclick=async()=>{
+ const button=$("exportPng");if(button.disabled)return;
+ button.disabled=true;button.textContent="PNG出力中…";
+ let url;
+ try{
+  const svg=await makeExportSvg($("board"));
+  const width=Number(svg.getAttribute("width")),height=Number(svg.getAttribute("height"));
+  if(!(width>0&&height>0))throw Error("マップのサイズが不正だよ");
+  // Cap large-map exports to a mobile-safe canvas; preserve aspect ratio.
+  const scale=Math.min(1,4096/width,4096/height,Math.sqrt(12000000/(width*height)));
+  const w=Math.max(1,Math.floor(width*scale)),h=Math.max(1,Math.floor(height*scale));
+  svg.setAttribute("width",String(w));svg.setAttribute("height",String(h));
+  const xml=new XMLSerializer().serializeToString(svg);
+  url=URL.createObjectURL(new Blob([xml],{type:"image/svg+xml"}));
+  const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error("画像化できなかったよ"));im.src=url});
+  const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext("2d");if(!ctx)throw Error("画像出力用の領域が確保できなかったよ");
+  ctx.fillStyle="#101820";ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  if(!blob)throw Error("PNGを作れなかったよ");
+  download("valdia-map-preview.png",blob);
+  toast("PNGを出力したよ（"+w+"×"+h+"px）"+(scale<1?"・大きなマップのため縮小":""));
+ }catch(e){console.warn(e);toast("PNG出力に失敗："+e.message)}
+ finally{if(url)URL.revokeObjectURL(url);button.disabled=false;button.textContent="PNGプレビュー出力"}
+};
 async function loadRemoteLibrary(){
   let data,assetBase="../../maps/terrain/masters/";
   if(masterSession){const snapshot=await masterSession.read();data=snapshot.index;assetBase="https://raw.githubusercontent.com/"+GH_OWNER+"/"+GH_REPO+"/"+snapshot.head+"/maps/terrain/masters/"}
