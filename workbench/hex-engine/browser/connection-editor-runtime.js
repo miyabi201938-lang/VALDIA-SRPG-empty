@@ -151,9 +151,37 @@ function render(target,state){
   drawBand(meshes.water,colors.water,"water");
   drawBand(meshes.rightBank,colors.right,"right-bank");
  };
+ const drawJunctionPreview=placement=>{
+  if(!placement||!placement.sourceImage)return false;
+  const canvas=placement.logicalCanvas||{width:513.4,height:592.777};
+  const baseWidth=Number(canvas.width),baseHeight=Number(canvas.height);
+  if(!Number.isFinite(baseWidth)||!Number.isFinite(baseHeight)||baseWidth<=0||baseHeight<=0)return false;
+  const origin= root.ValdiaHexTerrain.createGeometry({width:513.4,height:592.777,pitchX:513.4,pitchY:444.583,oddRowOffsetX:256.7,orientation:"odd-r",vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]}).origin(placement.col,placement.row);
+  const source=placement.sourcePlacement||{},scale=Math.max(1,Number(source.scale)||100)/100;
+  const width=baseWidth*scale,height=baseHeight*scale;
+  const x=origin.x+(baseWidth-width)/2+(Number(source.offsetX)||0);
+  const y=origin.y+(baseHeight-height)/2+(Number(source.offsetY)||0);
+  const cx=x+width/2,cy=y+height/2;
+  const image=document.createElementNS(NS,"image");
+  image.setAttribute("href",placement.sourceImage);image.setAttribute("x",String(x));image.setAttribute("y",String(y));
+  image.setAttribute("width",String(width));image.setAttribute("height",String(height));image.setAttribute("preserveAspectRatio","none");
+  const transforms=[];
+  const rotation=Number(source.rotation)||0;
+  if(rotation||source.flipX||source.flipY)transforms.push("translate("+cx+" "+cy+") rotate("+rotation+") scale("+(source.flipX?-1:1)+" "+(source.flipY?-1:1)+") translate("+(-cx)+" "+(-cy)+")");
+  if(transforms.length)image.setAttribute("transform",transforms.join(" "));
+  if(state.night)image.setAttribute("filter","url(#nightTone)");
+  image.setAttribute("data-junction-fallback","true");image.setAttribute("data-master-id",placement.masterId);
+  group.append(image);return true;
+ };
+ let standaloneJunctionCount=0;
  if(report.ok){
   for(const junction of report.junctionNetworks||[]){
-   const network=junction.network;if(!network)continue;
+   const network=junction.network;
+   if(!network){
+    const placement=report.placements.find(p=>p.masterId===junction.masterId&&p.col===junction.col&&p.row===junction.row);
+    if(drawJunctionPreview(placement))standaloneJunctionCount++;
+    continue;
+   }
    const first=network.branches&&network.branches[0]&&network.branches[0].samples;
    const a=first&&first[0],b=first&&first[1];
    const angle=a&&b?Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI:0;
@@ -200,7 +228,7 @@ function render(target,state){
    }
   }
  }
- group.setAttribute("data-textured-road-triangles",String(texturedRoadTriangles));group.setAttribute("data-textured-river-triangles",String(texturedRiverTriangles));group.setAttribute("data-textured-junction-count",String(texturedJunctionCount));group.setAttribute("data-textured-junction-polygons",String(texturedJunctionPolygons));group.setAttribute("data-connected-routes",String(report.routes.length));group.setAttribute("data-junction-count",String((report.junctions||[]).length));group.setAttribute("data-junction-network-count",String((report.junctionNetworks||[]).filter(x=>x.network).length));group.setAttribute("data-junction-branch-count",String((report.junctionNetworks||[]).reduce((sum,x)=>sum+x.branches.length,0)));group.setAttribute("data-river-mouth-count",String((report.riverMouths||[]).length));group.setAttribute("data-textured-river-mouths",String(texturedRiverMouthCount));group.setAttribute("data-eligible-placements",String(report.placements.length));group.setAttribute("data-unconnected-ports",String(report.unconnectedPorts.length));target.append(group);
+ group.setAttribute("data-standalone-junction-count",String(standaloneJunctionCount));group.setAttribute("data-textured-road-triangles",String(texturedRoadTriangles));group.setAttribute("data-textured-river-triangles",String(texturedRiverTriangles));group.setAttribute("data-textured-junction-count",String(texturedJunctionCount));group.setAttribute("data-textured-junction-polygons",String(texturedJunctionPolygons));group.setAttribute("data-connected-routes",String(report.routes.length));group.setAttribute("data-junction-count",String((report.junctions||[]).length));group.setAttribute("data-junction-network-count",String((report.junctionNetworks||[]).filter(x=>x.network).length));group.setAttribute("data-junction-branch-count",String((report.junctionNetworks||[]).reduce((sum,x)=>sum+x.branches.length,0)));group.setAttribute("data-river-mouth-count",String((report.riverMouths||[]).length));group.setAttribute("data-textured-river-mouths",String(texturedRiverMouthCount));group.setAttribute("data-eligible-placements",String(report.placements.length));group.setAttribute("data-unconnected-ports",String(report.unconnectedPorts.length));target.append(group);
  return {ok:report.ok,status,counts,report,group};
 }
 root.ValdiaHexConnectionRuntime=Object.freeze({render,buildSource,polygonFromMesh});
