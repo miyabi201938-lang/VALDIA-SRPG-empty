@@ -427,28 +427,29 @@
         ],
         "material": {
           "bodyWidth": 80,
-          "textureImage": "../../maps/terrain/masters/decoration/road-texture-strip-2072x220.svg",
-          "textureWidthPx": 2072,
-          "textureHeightPx": 220,
+          "textureImage": "../../maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg",
+          "textureWidthPx": 512,
+          "textureHeightPx": 128,
           "textureCrop": {
             "x": 0,
             "y": 0,
-            "width": 2072,
-            "height": 220
+            "width": 512,
+            "height": 128
           },
           "textureRepeatMode": "mirror-x",
           "widthBasis": "visual-qa-80px",
           "sourceMeasuredAlphaBounds": {
             "x": 0,
             "y": 0,
-            "width": 2072,
-            "height": 220
+            "width": 512,
+            "height": 128
           },
           "diagnosticOnly": true,
-          "textureRepeatLength": 1506.909090909091,
-          "sourceWidth": 2072,
-          "sourceHeight": 220,
-          "sourceMeasuredFrom": "road-reference-440x560.png"
+          "textureRepeatLength": 640,
+          "sourceWidth": 512,
+          "sourceHeight": 128,
+          "sourceMeasuredFrom": "road-dirt-grass-strip-512x128.svg",
+          "textureCandidate": "dirt-grass-procedural-v1"
         }
       },
       "provisional": true
@@ -751,28 +752,29 @@
         ],
         "material": {
           "bodyWidth": 80,
-          "textureImage": "../../maps/terrain/masters/decoration/road-texture-strip-2072x220.svg",
-          "textureWidthPx": 2072,
-          "textureHeightPx": 220,
+          "textureImage": "../../maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg",
+          "textureWidthPx": 512,
+          "textureHeightPx": 128,
           "textureCrop": {
             "x": 0,
             "y": 0,
-            "width": 2072,
-            "height": 220
+            "width": 512,
+            "height": 128
           },
           "textureRepeatMode": "mirror-x",
           "widthBasis": "visual-qa-80px",
           "sourceMeasuredAlphaBounds": {
             "x": 0,
             "y": 0,
-            "width": 2072,
-            "height": 220
+            "width": 512,
+            "height": 128
           },
           "diagnosticOnly": true,
-          "textureRepeatLength": 1506.909090909091,
-          "sourceWidth": 2072,
-          "sourceHeight": 220,
-          "sourceMeasuredFrom": "road-reference-440x560.png"
+          "textureRepeatLength": 640,
+          "sourceWidth": 512,
+          "sourceHeight": 128,
+          "sourceMeasuredFrom": "road-dirt-grass-strip-512x128.svg",
+          "textureCandidate": "dirt-grass-procedural-v1"
         }
       },
       "provisional": true
@@ -1664,28 +1666,29 @@
         ],
         "material": {
           "bodyWidth": 80,
-          "textureImage": "../../maps/terrain/masters/decoration/road-texture-strip-2072x220.svg",
-          "textureWidthPx": 2072,
-          "textureHeightPx": 220,
+          "textureImage": "../../maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg",
+          "textureWidthPx": 512,
+          "textureHeightPx": 128,
           "textureCrop": {
             "x": 0,
             "y": 0,
-            "width": 2072,
-            "height": 220
+            "width": 512,
+            "height": 128
           },
           "textureRepeatMode": "mirror-x",
           "widthBasis": "visual-qa-80px",
           "sourceMeasuredAlphaBounds": {
             "x": 0,
             "y": 0,
-            "width": 2072,
-            "height": 220
+            "width": 512,
+            "height": 128
           },
           "diagnosticOnly": true,
-          "textureRepeatLength": 1506.909090909091,
-          "sourceWidth": 2072,
-          "sourceHeight": 220,
-          "sourceMeasuredFrom": "road-reference-440x560.png"
+          "textureRepeatLength": 640,
+          "sourceWidth": 512,
+          "sourceHeight": 128,
+          "sourceMeasuredFrom": "road-dirt-grass-strip-512x128.svg",
+          "textureCandidate": "dirt-grass-procedural-v1"
         },
         "junction": true,
         "junctionType": "three-way"
