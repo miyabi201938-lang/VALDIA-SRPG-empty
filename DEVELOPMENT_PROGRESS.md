@@ -2432,3 +2432,13 @@ GitHub Actions #729 は自動検証成功。ただし成果物ZIP内の5×5 PNG�
 - 今回はengine／adapter／runtimeのコード変更をしていない。画像生成器だけの見た目をエンジン修正として扱わない。
 - 再発防止の詳細手順を `workbench/hex-engine/REBUILD_RULES.md` に新設。原因切り分け、同じ設計仮説の修正は最大2回、改善しなければworkbench内で独立モジュールとして再構築、旧版保持・同一fixture比較、視覚／実機／保存ゲートを明文化した。
 - 次工程：5×5 QA生成器を正式runtimeと同じunionLoops／SVG pattern描画に統一して再生成。そこで自然な分岐にならない場合はjunction rendererの設計を作り直す。正式マスター・正式エディタ・ゲーム本体・IndexedDB・ユーザーマップは未変更。
+
+
+## 2026-12-09 — 分岐テクスチャ描画の隔離再構築 v3
+
+- `workbench/hex-engine/qa/generate-road-network-5x5-preview.js` の描画方式を再構築。旧方式の独自Canvas2D三角形スライス／一括パターン塗りをやめ、枝ごとのcenterline UV meshをSVG affine triangleで描く方式へ変更。これはruntimeの `drawTexturedMesh()` と同じUV→三角形affine変換を基礎にし、三角形境界のアンチエイリアス隙間を抑える1.2pxの同一テクスチャstrokeを追加した隔離プロトタイプ。
+- 分岐ハブは roadWidth×0.72 の半径候補とし、中心部分には石畳テクスチャの中央帯のみを使うパッチを重ねる。サンプル数は24／セルとして処理負荷を抑制。
+- 専用workflow `.github/workflows/road-junction-visual-qa.yml` を新設。geometry regression PASS、画像生成PASS、artifact upload PASS。最新artifactはrun #8／artifact `16248797647`。PNGを実際に開いて確認し、3枝は連続し、以前の大きな切れ・縞は大幅に減少。まだ中心の小さな丸いハブと端部の見た目は最終承認前。
+- これはworkbenchのQA描画器だけの候補。正式runtime、正式マスター、正式エディタ、ゲーム本体、IndexedDB、ユーザーマップは未変更。よって「エンジン完成」「正式統合」とは扱わない。
+- full workbench workflowのartifact validatorはIndexedDB QAレポートを必要とするため、IndexedDB test stepを元の依存順（editor preview生成直後）に戻した。専用visual QA workflowはIndexedDBの失敗に左右されず、分岐画像を独立検証する。
+- 次：中心ハブの形状／枝の合流をもう一度目視し、三方向の向き違い・カーブ分岐・直線→分岐の5×5 fixtureを追加する。合格後にだけrendererを隔離runtimeへ移植し、PC／iPhone実機で確認。道路が確定するまで河川素材と正式登録には進まない。
