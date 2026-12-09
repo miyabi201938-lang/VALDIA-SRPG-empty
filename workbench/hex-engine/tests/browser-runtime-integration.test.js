@@ -139,12 +139,14 @@ const realState={cols:5,rows:5,tiles:realLibrary.tiles.map(t=>({...t,src:t.image
 const realHost=element("real-master-host");
 const realResult=context.ValdiaHexConnectionRuntime.render(realHost,realState);
 assert.equal(realResult.ok,true,"the actual official master index must remain schema-valid");
-assert.equal(realResult.status,"awaiting-approved-assets","unverified candidates must not be treated as connected assets");
-assert.deepEqual(JSON.parse(JSON.stringify(realResult.counts)),{roadCandidates:3,riverCandidates:5,eligibleRoad:0,eligibleRiver:0});
-assert.equal(realResult.group.attrs["data-connection-status"],"awaiting-approved-assets");
+assert.equal(realResult.status,"ready","approved road and river masters must be ready before map placements exist");
+assert.deepEqual(JSON.parse(JSON.stringify(realResult.counts)),{roadCandidates:3,riverCandidates:5,eligibleRoad:0,eligibleRiver:0,approvedRoadMasters:3,approvedRiverMasters:5});
+assert.equal(realResult.group.attrs["data-connection-status"],"ready");
 assert.equal(realResult.group.attrs["data-road-candidates"],"3");
 assert.equal(realResult.group.attrs["data-river-candidates"],"5");
 assert.equal(realResult.group.attrs["data-eligible-road"],"0");
+ assert.equal(realResult.group.attrs["data-approved-road-masters"],"3");
+ assert.equal(realResult.group.attrs["data-approved-river-masters"],"5");
 assert.equal(realHost.children.length,1,"the official editor still mounts the engine diagnostic layer");
 assert.equal(realLibrary.tiles.filter(t=>t.type==="river").length,5,"straight, curve, junction and mouth river masters must all be registered");
 const riverMaster=realLibrary.tiles.find(t=>t.id==="decal-river-straight-composite");
@@ -153,7 +155,7 @@ assert.equal(riverMaster.connection.material.waterWidth,48);
 assert.equal(riverMaster.connection.material.leftBankWidth,18);
 assert.equal(riverMaster.connection.material.rightBankWidth,24);
 const riverPreview=read("maps/terrain/masters/decoration/river-straight-preview.svg");
-assert.ok(riverPreview.includes("river-composite-texture-256x96.png"),"river palette preview must use the composite source texture");
+assert.ok(riverPreview.includes("river-natural-texture-512x128.svg"),"river palette preview must use the composite source texture");
 const riverState={cols:3,rows:2,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:{},objects:[
  {id:riverMaster.id,c:0,r:0,layer:"decoration"},
  {id:riverMaster.id,c:1,r:0,layer:"decoration"}
@@ -256,6 +258,7 @@ const mouthResult=context.ValdiaHexConnectionRuntime.render(element("river-mouth
 assert.equal(mouthResult.ok,true,JSON.stringify(mouthResult.report.errors));
 assert.equal(mouthResult.group.attrs["data-river-mouth-count"],"2");
 assert.ok(Number(mouthResult.group.attrs["data-textured-river-triangles"])>0);
+assert.equal(mouthResult.group.attrs["data-textured-river-mouths"],"2","both sea and lake mouths must render their textured banks and water");
 const riverCurveFixture=JSON.parse(read("workbench/hex-engine/qa/river-curve-5x5-editor-fixture.json"));
 const riverCurveReport=context.ValdiaConnectionEditorAdapter.buildConnectionPreview(realLibrary,riverCurveFixture);
 assert.equal(riverCurveReport.ok,true,JSON.stringify(riverCurveReport.errors));
@@ -296,5 +299,5 @@ console.log([
  "PASS: renderer emits one road mesh and three independent river bands.",
  "PASS: connection layer is placed between middle decals and normal objects.",
  "PASS: runtime rendering does not mutate map placements.",
- "LIMIT: the actual master index contains one unverified road candidate and zero eligible road/river assets; the runtime reports awaiting-approved-assets. Isolated fixtures verify the active rendering path."
+ "PASS: the official master index exposes three approved road masters and five approved river masters; runtime reports ready before placements and renders textured river mouths."
 ].join("\n"));
