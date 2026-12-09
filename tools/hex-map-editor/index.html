@@ -536,19 +536,21 @@ async function makeExportSvg(board){
   const width=node.getAttribute("width"),height=node.getAttribute("height");
   if(!width||!height){setHref(node,data);continue}
   const aspect=node.getAttribute("preserveAspectRatio")||"xMidYMid meet";
-  const key=JSON.stringify([href,width,height,aspect]);
+  const x=node.getAttribute("x")||"0",y=node.getAttribute("y")||"0";
+  // Keep x/y on the referenced image, so userSpaceOnUse clips stay in board coordinates.
+  const key=JSON.stringify([href,width,height,aspect,x,y]);
   let id=instances.get(key);
   if(!id){
    id="valdia-export-asset-"+instances.size;
    instances.set(key,id);
    const image=document.createElementNS(NS,"image");
-   image.setAttribute("id",id);image.setAttribute("x","0");image.setAttribute("y","0");
+   image.setAttribute("id",id);image.setAttribute("x",x);image.setAttribute("y",y);
    image.setAttribute("width",width);image.setAttribute("height",height);
    image.setAttribute("preserveAspectRatio",aspect);setHref(image,data);defs.append(image);
   }
   const use=document.createElementNS(NS,"use");
   for(const attr of [...node.attributes]){
-   if(["href","width","height","preserveAspectRatio"].includes(attr.localName))continue;
+   if(["href","x","y","width","height","preserveAspectRatio"].includes(attr.localName))continue;
    use.setAttributeNS(attr.namespaceURI,attr.name,attr.value);
   }
   setHref(use,"#"+id);node.replaceWith(use);
