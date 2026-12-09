@@ -1,3 +1,8 @@
+## 2026-12-09 ADVバストアップ共通保管庫接続
+- 既存 `assets/character-library/index.json` / `hash-audit.json` を共通正本とし、ADV会話エディタに登録用JSON出力・GitHub登録窓口・共有一覧・非表示申請出力を追加。端末仮登録を維持。キャラクター画像エディタとADVはmainのraw共通一覧を参照し、ADV共有画像もrawの実画像を参照する。
+- `assets/character-library/portrait-requests/README.md`、`tools/asset-duplicate-audit/scripts/register_adv_portraits.py`、既存 `character-asset-registration.yml` を追加／更新。認証済みGitHub画面で申請JSONをmainへアップロード後、ActionsがSHA-256・画像形式を検証し原本と索引を登録する設計。非表示は索引からのみ外し、元画像と過去の会話を保持。公開可能なゲーム素材のみ。エディタに認証情報を入力しない。
+- mainから再取得しJS構文・HTML ID・ワークフロー接続を確認。実画像の登録／非表示の一連のActions・PC/iPhone実機・Pages反映は未確認。Actions履歴の取得試行はAPI制限で失敗。次は実素材1枚を申請して両端末・両エディタで確認する。ブラウザからの直接自動アップロードは未実装。既存ゲームと道路／河川作業は変更なし。
+
 ## 2026-12-09 ADVバストアップ素材庫
 - `tools/dialogue-editor/index.html` / `editor.js` を更新。キャラクター名・表情名付き画像登録、サムネイル確認、確認付き削除、未使用会話素材整理を追加。ADV専用IndexedDB `valdia-adv-portrait-library-v1` に保存し、既存共通画像庫は読み取り専用のまま。登録画像は新規会話でも選択でき、使用時にプロジェクトへ画像を複製するため、素材庫削除後も使用中の会話と保存済みJSONを保全する。
 - main保存後再取得、JS構文、HTML ID、模擬テスト（素材コピー・参照判定・素材庫削除後の画像保持・JSON検証）PASS。実ブラウザIndexedDB登録／削除／再起動とPages配信・PC/iPhone実機は未確認。端末間の素材庫自動同期なし。次は実機で登録・新規会話で再利用・削除・JSON復元を確認。既存ゲーム・他エディタは変更なし。
