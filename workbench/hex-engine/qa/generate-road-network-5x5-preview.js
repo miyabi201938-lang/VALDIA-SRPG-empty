@@ -5,12 +5,14 @@ const geometry=E.createGeometry({
  width:513.4,height:592.777,pitchX:513.4,pitchY:444.583,oddRowOffsetX:256.7,orientation:"odd-r",
  vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]
 });
-const textureSvgPath=path.join(__dirname,"../../../maps/terrain/masters/decoration/road-texture-strip-2072x220.svg");
-const sourceRoadPng=fs.readFileSync(path.join(__dirname,"../../../maps/terrain/masters/decoration/road-reference-440x560.png"));
-const textureSvg=fs.readFileSync(textureSvgPath,"utf8").replaceAll('xlink:href="road-reference-440x560.png"','xlink:href="data:image/png;base64,'+sourceRoadPng.toString("base64")+'"');
+const root=path.resolve(__dirname,"../../..");
+const index=JSON.parse(fs.readFileSync(path.join(root,"maps/terrain/masters/library-index.json"),"utf8"));
+const roadMaterial=index.tiles.find(t=>t.id==="decal-road-reference-440x560").connection.material;
+const textureSvgPath=path.resolve(root,"tools/hex-map-editor",roadMaterial.textureImage);
+const textureSvg=fs.readFileSync(textureSvgPath,"utf8");
 const texture="data:image/svg+xml;base64,"+Buffer.from(textureSvg).toString("base64");
-const junctionSvgPath=path.join(__dirname,"../../../maps/terrain/masters/decoration/road-junction-3way-preview.svg");
-const junctionSvg=fs.readFileSync(junctionSvgPath,"utf8").replaceAll('xlink:href="road-texture-strip-2072x220.svg"','xlink:href="data:image/svg+xml;base64,'+Buffer.from(textureSvg).toString("base64")+'"');
+const junctionSvgPath=path.join(root,"maps/terrain/masters/decoration/road-junction-3way-preview.svg");
+const junctionSvg=fs.readFileSync(junctionSvgPath,"utf8").replaceAll('xlink:href="road-dirt-grass-strip-512x128.svg"','xlink:href="data:image/svg+xml;base64,'+Buffer.from(textureSvg).toString("base64")+'"');
 const junction="data:image/svg+xml;base64,"+Buffer.from(junctionSvg).toString("base64");
 const width=80;
 const network=E.buildJunctionNetwork(geometry,{col:2,row:2},[
@@ -38,7 +40,7 @@ for(const branch of network.branches){
  }
 }
 const meshes=network.branches.map(branch=>E.buildTexturedRibbonMesh({samples:branch.samples},width,{
- textureWidthPx:2072,textureHeightPx:220,repeatLength:2*width*2072/220,miterLimit:2,fadeLength:150
+ textureWidthPx:roadMaterial.textureWidthPx,textureHeightPx:roadMaterial.textureHeightPx,repeatLength:roadMaterial.textureRepeatLength,miterLimit:2,fadeLength:150
 }));
 const payload={
  width:1500,height:1200,scale:.42,offset:{x:95,y:80},texture,junction,
@@ -80,7 +82,7 @@ const lines=["# 5x5 connected road network textured preview QA","",
 "- Network: "+qa.branches+" branches joined at one 3-way hub; polygon union loops: "+qa.unionLoops+".",
 "- Branch cell counts: "+qa.branchCellCounts.join(" / ")+".",
 "- Shared-edge join errors: all <= 0.01 logical px.",
-"- Renderer: "+qa.renderer+" using extracted reference texture "+qa.texture.join(" × ")+" RGBA.",
+"- Renderer: "+qa.renderer+" using registered dirt/grass texture "+qa.texture.join(" × ")+" RGBA.",
 "- Horizontal repeat seam max RGBA difference after 64px blend: "+qa.edgeRGBAError+".",
 "- Diagnostic road width: "+qa.width+" logical px; endpoint fade: "+qa.fadeLength+" logical px. Neither is a final asset specification.",
 "- Isolated workbench preview only. Official master index, official editor, game runtime, IndexedDB and user maps remain unchanged.",
