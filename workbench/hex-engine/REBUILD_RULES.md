@@ -61,3 +61,9 @@ E. **実描画**：同じ5×5 fixtureをruntimeとQAで描画し、全体・分�
 - runtime画像とworkbench画像の差を、同じ5×5座標・素材・スケールで比較する。画像が異なる場合は、runtime描画関数を修正するか、共通renderer moduleへ切り出してQAとruntime双方から呼ぶ。QA側だけを修正してPASSにしない。
 - 4-way／6-wayをruntimeへ入力できない場合は、adapterのjunction検出・branch収集を確認し、fixture generator／adapterの不足を分離して直す。geometry unit testのみでruntime視覚PASSにしない。
 - 同一描画仮説の変更は最大2回。2回で視覚改善しない場合はjunction rendererを独立moduleとして作り直し、旧rendererと並列比較する。
+
+
+### 実画像確認結果と現在の判断（2026-12-09）
+- run `48251097739` の4枚を実際に目視し、mixedの二重線、4/6方向中心の草縁交差を確認。自動判定成功でも目視ゲートは不合格。
+- runtimeのroad junction描画所有権とhub素材を根本修正1回目として変更（`2bac396d95c1ff0a3d7e14c4b0f92ad07dbb676c`）。同一枝セルの別描画は禁止し、所有セル数と重複パターン数を回帰テストに追加。
+- 次は同一4 fixtureの修正版実画像を目視し、二重線と草縁交差が残らないか確認。未改善なら同じ数値を繰り返し調整せず、junction rendererを独立moduleに再構築する。正式マスター・UI・保存データ変更は保留。
