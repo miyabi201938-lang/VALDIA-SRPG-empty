@@ -335,6 +335,25 @@ assert.equal(partialJunctionResult.ok,true,JSON.stringify(partialJunctionResult.
 assert.equal(partialJunctionResult.report.junctionNetworks.every(x=>x.branches.length===1&&!x.network),true,"one connected branch must remain a partial junction, not a completed network");
 assert.equal(partialJunctionResult.group.attrs["data-standalone-junction-count"],"2","partially connected junctions must keep their preview artwork visible");
 
+// A partially connected river uses its preview image, not its placement
+// object as the library. Preserve animation as branches are added/removed.
+const animFirst="data:image/png;base64,iVBORw0KGgoAAA=",animSecond="data:image/png;base64,iVBORw0KGgoBBB=";
+const animatedRiverTiles=realLibrary.tiles.filter(t=>["decal-river-junction-3way","decal-river-straight-composite"].includes(t.id)).map(t=>{
+ const tile=JSON.parse(JSON.stringify(t));
+ tile.dataUrl=animFirst;tile.animation={frameMs:500,frame2DataUrl:animSecond};
+ tile.connection.material.waterMaterial.frame2TextureImage=animSecond;tile.connection.material.waterMaterial.frameMs=500;
+ return tile;
+});
+const riverObjects=junctionMap.objects.filter(o=>o.id==="decal-river-junction-3way"||o.id==="decal-river-straight-composite");
+for(const n of [0,1,2,3,2,1,0]){
+ const result=context.ValdiaHexConnectionRuntime.render(element("animated-junction-"+n),{cols:junctionMap.cols,rows:junctionMap.rows,tiles:animatedRiverTiles,cells:{},objects:riverObjects.slice(0,n+1)},{meshTolerance:1,boundedRiverJunctions:true});
+ assert.equal(result.ok,true,JSON.stringify(result.report.errors));
+ assert.equal(result.report.connections.length,n);
+ const nodes=findElements(result.group,"image").filter(node=>node.valdiaRiverAnimation);
+ assert.ok(nodes.length>0&&nodes.every(node=>node.valdiaRiverAnimation.second===animSecond));
+ if(n<3)assert.ok(nodes.some(node=>node.attrs["data-junction-fallback"]==="true"),"partial junction must animate its preview");
+}
+
 const mouthFixture=JSON.parse(read("workbench/hex-engine/qa/river-mouth-sea-lake-5x5-editor-fixture.json"));
 const mouthReport=context.ValdiaConnectionEditorAdapter.buildConnectionPreview(realLibrary,mouthFixture);
 assert.equal(mouthReport.ok,true,JSON.stringify(mouthReport.errors));
