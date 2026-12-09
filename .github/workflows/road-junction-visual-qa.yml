@@ -26,6 +26,7 @@ jobs:
         type: [road, river]
         fixture: [mixed, alternate, four-way, six-way]
         style: [base]
+        width: ['']
         include:
           - type: road
             fixture: mixed
@@ -45,6 +46,18 @@ jobs:
             fixture: mixed
             style: base
             width: 280
+          - type: river
+            fixture: mixed
+            style: base
+            width: 260
+          - type: river
+            fixture: mixed
+            style: base
+            width: 300
+          - type: river
+            fixture: mixed
+            style: base
+            width: 320
     steps:
       - name: Checkout tested commit
         uses: actions/checkout@v4
