@@ -186,3 +186,10 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 - マスターパレット「中間」に道路・河川素材を表示し、隣接する同種の接続ポートを自動連結する。
 - 操作手順は [ROAD_AND_RIVER_USER_GUIDE.md](ROAD_AND_RIVER_USER_GUIDE.md) を参照。
 - マスター更新後はエディタの「保管庫から取り寄せ」でGitHubの最新一覧を端末へ読み込む。
+
+
+## 2026-12-09 道路・河川エンジン公開
+- 道路3種・河川5種の接続マスターを正式登録し、河口の水面・左右岸・浅瀬もengine overlayで描画する。
+- Hex Engine Workbench Test #707 success、GitHub Pages Deploy #2042 success。
+- 操作説明：`ROAD_AND_RIVER_USER_GUIDE.md`。公開エディタ：`https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/`。
+- 実機でのPC／スマホ操作確認はユーザー画面で行う最終確認として残す。
