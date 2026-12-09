@@ -59,6 +59,17 @@ function drawTexturedMesh(parent,mesh,material,prefix){
  let href=material.textureImage;
  if(!href)return 0;
  try{href=new URL(href,document.baseURI).href}catch(_e){}
+ // Cover subpixel cracks between opaque triangles, without expanding the
+ // outside of the road/river ribbon. The tiny overlap uses the same UV pattern.
+ const outline=polygonFromMesh(mesh);
+ let seamClipId=null;
+ if(outline&&outline.length>=3){
+  seamClipId=prefix+"-seam-clip";
+  const defs=document.createElementNS(NS,"defs"),clip=document.createElementNS(NS,"clipPath"),boundary=document.createElementNS(NS,"path");
+  clip.setAttribute("id",seamClipId);clip.setAttribute("clipPathUnits","userSpaceOnUse");
+  boundary.setAttribute("d","M"+outline.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" L")+" Z");
+  clip.append(boundary);defs.append(clip);parent.append(defs);
+ }
  let count=0;
  for(let i=0;i<mesh.indices.length;i+=3){
   const tri=mesh.indices.slice(i,i+3).map(index=>mesh.vertices[index]);
@@ -76,8 +87,14 @@ function drawTexturedMesh(parent,mesh,material,prefix){
   const polygon=document.createElementNS(NS,"polygon");
   polygon.setAttribute("points",dest.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" "));
   polygon.setAttribute("fill","url(#"+patternId+")");
-  polygon.setAttribute("stroke","none");
-  polygon.setAttribute("opacity",String(Math.min(...tri.map(v=>Number(v.opacity===undefined?1:v.opacity)))));
+  const opacity=Math.min(...tri.map(v=>Number(v.opacity===undefined?1:v.opacity)));
+  if(seamClipId&&opacity>=1){
+   polygon.setAttribute("stroke","url(#"+patternId+")");
+   polygon.setAttribute("stroke-width","2.4");
+   polygon.setAttribute("stroke-linejoin","round");
+   polygon.setAttribute("clip-path","url(#"+seamClipId+")");
+  }else polygon.setAttribute("stroke","none");
+  polygon.setAttribute("opacity",String(opacity));
   parent.append(polygon);count++;
  }
  return count;
