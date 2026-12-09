@@ -126,13 +126,13 @@ assert.equal(measuredRoadMasters.length,3,"all three road masters must remain re
 for(const road of measuredRoadMasters){
  const material=road.connection.material;
  assert.equal(material.bodyWidth,80,"road width must use the visually preferred 80px comparison candidate");
- assert.equal(material.textureWidthPx,2072);
- assert.equal(material.textureHeightPx,220);
- assert.equal(material.textureImage,"../../maps/terrain/masters/decoration/road-texture-strip-2072x220.svg");
- assert.deepEqual(material.textureCrop,{x:0,y:0,width:2072,height:220});
- assert.deepEqual(material.sourceMeasuredAlphaBounds,{x:0,y:0,width:2072,height:220});
+ assert.equal(material.textureWidthPx,512);
+ assert.equal(material.textureHeightPx,128);
+ assert.equal(material.textureImage,"../../maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg");
+ assert.deepEqual(material.textureCrop,{x:0,y:0,width:512,height:128});
+ assert.deepEqual(material.sourceMeasuredAlphaBounds,{x:0,y:0,width:512,height:128});
  assert.ok(road.connection.ports.every(port=>port.bodyWidth===80),"port width must match the selected 80px ribbon width");
- assert.ok(Math.abs(material.textureRepeatLength-1506.909090909091)<0.001,"UV repeat length must preserve the brown dirt/grass atlas aspect ratio at 80px width");
+ assert.equal(material.textureRepeatLength,640,"mirrored texture repeat must preserve the 512×128 atlas aspect ratio at 80px width");
 }
 
 const realState={cols:5,rows:5,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:{},objects:[]};
@@ -202,7 +202,11 @@ const riverJunctionMaster=realLibrary.tiles.find(t=>t.id==="decal-river-junction
 assert.ok(roadJunctionMaster&&riverJunctionMaster,"three-way road and river junction masters must be registered");
 assert.equal(roadJunctionMaster.connection.junction,true);
 assert.equal(riverJunctionMaster.connection.junction,true);
-assert.ok(read("maps/terrain/masters/decoration/road-junction-3way-preview.svg").includes("road-texture-strip-2072x220.svg"));
+assert.ok(read("maps/terrain/masters/decoration/road-junction-3way-preview.svg").includes("road-dirt-grass-strip-512x128.svg"));
+const roadTexture=read("maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg");
+assert.ok(roadTexture.includes("feTurbulence")&&roadTexture.includes('stitchTiles="stitch"'),"road texture must use a seamless, tileable procedural dirt/grass surface");
+assert.ok(roadTexture.includes("roadShape")&&roadTexture.includes("grassTufts"),"road texture must keep transparent irregular edges and grassy verges");
+assert.equal(measuredRoadMasters.every(t=>t.connection.material.textureCandidate==="dirt-grass-procedural-v1"),true);
 assert.ok(read("maps/terrain/masters/decoration/river-junction-3way-preview.svg").includes("river-composite-texture-256x96.png"));
 const junctionMap=JSON.parse(read("workbench/hex-engine/qa/road-river-junction-5x5-editor-fixture.json"));
 const junctionReport=context.ValdiaConnectionEditorAdapter.buildConnectionPreview(realLibrary,junctionMap);
