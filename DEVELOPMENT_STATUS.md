@@ -1522,3 +1522,8 @@
 - 5×5 visual fixtureをmixed-curve／alternate／4-way／6-wayの4種類へ拡張。中心hubは枝数に応じた描画順と中立dirt patchを使用。
 - Road Junction Visual QA #30 PASS（4 fixture）。Full Workbench Test #770：66 steps PASS。Pages deploy #2139 PASS。
 - 正式runtime・正式マスター・正式エディタは未変更。次はruntimeの隔離コピーにhub polygonと描画順を移植して同じfixtureで比較する。
+
+
+## 2026-12-09 runtime描画経路監査
+- 4 fixtureの従来QAは独自rendererであり、正式runtimeの視覚QAではないと判明。正式runtimeは `network.unionLoops`＋`drawPatternedLoops()` 方式（第1枝角度でtexture pattern回転）。workbench QAは枝mesh＋hub polygon方式。描画方式に差がある。
+- 3-wayのruntime実画像化を先に行い、その後4-way／6-way synthetic fixtureをruntimeへ入力する。runtime視覚QAが通るまで正式採用・素材登録・エディタ変更を行わない。
