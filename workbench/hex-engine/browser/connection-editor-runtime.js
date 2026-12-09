@@ -30,7 +30,13 @@ function makeRepeatedTexture(source,material,maxU){
 }
 // Clip each repeat to its own crop. Without a viewport, the full source
 // image can overpaint the opposite mirrored half (especially hub/bank crops).
-function appendCroppedRepeat(parent,href,crop,sourceWidth,sourceHeight,tileWidth,tileHeight,mirror){
+function markRiverAnimation(node,first,second,ms){
+ if(typeof second!=="string"||!/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]*$/.test(second)||second.length>8*1024*1024||!Number.isInteger(ms)||ms<200||ms>5000)return;
+ node.setAttribute("data-river-animation","true");
+ // JS metadata, not extra serialized image attributes in the SVG export.
+ node.valdiaRiverAnimation={first,second,ms};
+}
+function appendCroppedRepeat(parent,href,crop,sourceWidth,sourceHeight,tileWidth,tileHeight,mirror,material){
  const makeTile=()=>{
   const viewport=document.createElementNS(NS,"svg");
   viewport.setAttribute("x","0");viewport.setAttribute("y","0");
@@ -40,7 +46,7 @@ function appendCroppedRepeat(parent,href,crop,sourceWidth,sourceHeight,tileWidth
   const image=document.createElementNS(NS,"image");image.setAttribute("href",href);
   image.setAttribute("x","0");image.setAttribute("y","0");
   image.setAttribute("width",String(sourceWidth));image.setAttribute("height",String(sourceHeight));
-  image.setAttribute("preserveAspectRatio","none");viewport.append(image);return viewport;
+  image.setAttribute("preserveAspectRatio","none");markRiverAnimation(image,href,material?.frame2TextureImage,material?.frameMs);viewport.append(image);return viewport;
  };
  parent.append(makeTile());
  if(mirror){
@@ -115,7 +121,7 @@ function drawFullTexturedMesh(parent,mesh,material,prefix){
  sourcePattern.setAttribute("patternUnits","userSpaceOnUse");
  sourcePattern.setAttribute("width",String(periodWidth));
  sourcePattern.setAttribute("height",String(textureHeight));
- appendCroppedRepeat(sourcePattern,href,crop,sourceWidth,sourceHeight,textureWidth,textureHeight,mirror);
+ appendCroppedRepeat(sourcePattern,href,crop,sourceWidth,sourceHeight,textureWidth,textureHeight,mirror,material);
  textureDefs.append(sourcePattern);parent.append(textureDefs);
  let count=0;
  for(let i=0;i<mesh.indices.length;i+=3){
@@ -174,7 +180,7 @@ function drawPatternedLoops(parent,loops,material,bandWidth,center,angle,prefix)
  pattern.setAttribute("width",String(period));pattern.setAttribute("height",String(band));
  pattern.setAttribute("patternTransform","rotate("+Number(angle||0).toFixed(4)+" "+center.x+" "+center.y+")");
  const tileWidth=period/(mirror?2:1);
- appendCroppedRepeat(pattern,href,crop,sourceWidth,sourceHeight,tileWidth,band,mirror);
+ appendCroppedRepeat(pattern,href,crop,sourceWidth,sourceHeight,tileWidth,band,mirror,material);
  defs.append(pattern);parent.append(defs);
  const d=loops.map(loop=>Array.isArray(loop)&&loop.length>=3?"M"+loop.map(pt=>pt.x.toFixed(3)+","+pt.y.toFixed(3)).join(" L")+" Z":"").filter(Boolean).join(" ");
  if(!d)return 0;
@@ -200,7 +206,7 @@ function connectionSnapshot(source,state,tolerance){
  const connectionTiles=library.tiles.filter(t=>t.connectionEligible);
  return {
   key:JSON.stringify([source.map.cols,source.map.rows,!!state.night,tolerance,document.baseURI||"",
-   source.library.tiles.map(t=>[t.id,t.name,t.kind,t.type,t.width,t.height,t.connection||null]),
+   source.library.tiles.map(t=>[t.id,t.name,t.kind,t.type,t.width,t.height,t.connection||null,t.connection?.assetType==="river"?t.animation||null:null]),
    map.connectionCandidates.map(o=>o.placement)]),
   images:connectionTiles.map(t=>t.image)
  };
@@ -277,6 +283,7 @@ function render(target,state,options){
   if(transforms.length)image.setAttribute("transform",transforms.join(" "));
   if(state.night)image.setAttribute("filter","url(#nightTone)");
   image.setAttribute("data-junction-fallback","true");image.setAttribute("data-master-id",placement.masterId);
+  if(placement.connectionGroup==="river"){const tile=source.library.tiles.find(t=>t.id===placement.masterId);markRiverAnimation(image,placement.sourceImage,tile?.animation?.frame2DataUrl,tile?.animation?.frameMs)}
   group.append(image);return true;
  };
  let standaloneJunctionCount=0;
