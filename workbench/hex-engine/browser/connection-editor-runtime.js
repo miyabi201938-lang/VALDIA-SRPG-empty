@@ -132,7 +132,7 @@ function render(target,state){
  group.setAttribute("data-road-candidates",String(counts.roadCandidates));group.setAttribute("data-river-candidates",String(counts.riverCandidates));
  group.setAttribute("data-eligible-road",String(counts.eligibleRoad));group.setAttribute("data-eligible-river",String(counts.eligibleRiver));group.setAttribute("data-approved-road-masters",String(counts.approvedRoadMasters));group.setAttribute("data-approved-river-masters",String(counts.approvedRiverMasters));
  group.setAttribute("pointer-events","none");group.setAttribute("clip-path","url(#boardClip)");
- const routed=new Set(),colors={road:"#987348",left:"#9a8a60",right:"#8c805e",water:"#4f91ad"};
+ const routed=new Set(),roadJunctionOwned=new Set(),colors={road:"#987348",left:"#9a8a60",right:"#8c805e",water:"#4f91ad"};
  let texturedJunctionCount=0,texturedJunctionPolygons=0,texturedRiverMouthCount=0;
  let texturedRoadTriangles=0,texturedRiverTriangles=0;
  const drawRoad=(mesh,material,key)=>{const n=drawTexturedMesh(group,mesh,material,"road-"+key);if(n){texturedRoadTriangles+=n;return}addPolygon(group,polygonFromMesh(mesh),colors.road)};
@@ -199,13 +199,24 @@ function render(target,state){
      );
      branchMeshes.push(mesh);
     }
-    // Branches share the same junction origin. Draw the hub first, then each
-    // branch ribbon over its exact start cross-section to avoid a central seam.
-    rendered+=drawPatternedLoops(group,[network.hub],material,network.width,network.junction.center,angle,
-     "road-junction-hub-"+junction.col+"-"+junction.row);
+    // The complete network owns the branch cells; don't paint their cell
+    // meshes again over a curve. Draw the hub last, using the soil-only
+    // center of the texture rather than a directional strip with grass edges.
     for(let i=0;i<branchMeshes.length;i++){
      const n=drawTexturedMesh(group,branchMeshes[i],material,"road-junction-branch-"+junction.col+"-"+junction.row+"-"+i);
      if(n){texturedRoadTriangles+=n;rendered++}
+    }
+    const tw=Number(material.textureWidthPx),th=Number(material.textureHeightPx);
+    const crop=material.textureCrop||{x:0,y:0,width:tw,height:th};
+    const hubW=tw/8,hubH=th*60/128,hubBand=network.width*hubH/th;
+    const hubMaterial={...material,sourceWidth:Number(material.sourceWidth)||tw,sourceHeight:Number(material.sourceHeight)||th,
+     textureWidthPx:hubW,textureHeightPx:hubH,textureCrop:{x:Number(crop.x||0)+(tw-hubW)/2,y:Number(crop.y||0)+(th-hubH)/2,width:hubW,height:hubH},
+     textureRepeatMode:"repeat-x",textureRepeatLength:network.width*hubW/th};
+    const hubCount=drawPatternedLoops(group,[network.hub],hubMaterial,hubBand,network.junction.center,0,
+     "road-junction-hub-"+junction.col+"-"+junction.row);
+    rendered+=hubCount;
+    if(hubCount&&rendered===branchMeshes.length+1){
+     for(const branch of junction.branches)for(const cell of branch.cells)roadJunctionOwned.add("road|"+cell.col+","+cell.row);
     }
    }else if(junction.connectionGroup==="river"){
     const profile=network.profile,materials=profile&&profile.materials||{},center=network.network.junction.center;
@@ -215,8 +226,19 @@ function render(target,state){
    }
    if(rendered){texturedJunctionCount++;texturedJunctionPolygons+=rendered;}
   }
-  for(const route of report.routes){for(const p of route.placements)routed.add(route.connectionGroup+"|"+p.col+","+p.row);if(route.connectionGroup==="road")drawRoad(route.mesh,route.material,"route-"+routed.size);else if(route.connectionGroup==="river")drawRiver(route.meshes)}
-  for(const mesh of report.meshes){if(routed.has(mesh.connectionGroup+"|"+mesh.col+","+mesh.row))continue;if(mesh.connectionGroup==="road")drawRoad(mesh.mesh,mesh.material,"cell-"+mesh.col+"-"+mesh.row);else if(mesh.connectionGroup==="river")drawRiver(mesh.meshes)}
+  for(const route of report.routes){
+   const keys=route.placements.map(p=>route.connectionGroup+"|"+p.col+","+p.row);
+   // Mixed ownership falls back to the non-owned cell meshes, rather than
+   // suppressing an entire route which extends beyond a junction.
+   if(keys.some(key=>roadJunctionOwned.has(key)))continue;
+   for(const key of keys)routed.add(key);
+   if(route.connectionGroup==="road")drawRoad(route.mesh,route.material,"route-"+routed.size);else if(route.connectionGroup==="river")drawRiver(route.meshes);
+  }
+  for(const mesh of report.meshes){
+   const key=mesh.connectionGroup+"|"+mesh.col+","+mesh.row;
+   if(routed.has(key)||roadJunctionOwned.has(key))continue;
+   if(mesh.connectionGroup==="road")drawRoad(mesh.mesh,mesh.material,"cell-"+mesh.col+"-"+mesh.row);else if(mesh.connectionGroup==="river")drawRiver(mesh.meshes);
+  }
  }
  // River mouths are part of the live editor render path, not just adapter data.
  // Continue the same water/bank textures through the shoreline bridge and shallow delta.
@@ -247,7 +269,7 @@ function render(target,state){
    }
   }
  }
- group.setAttribute("data-standalone-junction-count",String(standaloneJunctionCount));group.setAttribute("data-textured-road-triangles",String(texturedRoadTriangles));group.setAttribute("data-textured-river-triangles",String(texturedRiverTriangles));group.setAttribute("data-textured-junction-count",String(texturedJunctionCount));group.setAttribute("data-textured-junction-polygons",String(texturedJunctionPolygons));group.setAttribute("data-connected-routes",String(report.routes.length));group.setAttribute("data-junction-count",String((report.junctions||[]).length));group.setAttribute("data-junction-network-count",String((report.junctionNetworks||[]).filter(x=>x.network).length));group.setAttribute("data-junction-branch-count",String((report.junctionNetworks||[]).reduce((sum,x)=>sum+x.branches.length,0)));group.setAttribute("data-river-mouth-count",String((report.riverMouths||[]).length));group.setAttribute("data-textured-river-mouths",String(texturedRiverMouthCount));group.setAttribute("data-eligible-placements",String(report.placements.length));group.setAttribute("data-unconnected-ports",String(report.unconnectedPorts.length));target.append(group);
+ group.setAttribute("data-road-junction-owned-cells",String(roadJunctionOwned.size));group.setAttribute("data-standalone-junction-count",String(standaloneJunctionCount));group.setAttribute("data-textured-road-triangles",String(texturedRoadTriangles));group.setAttribute("data-textured-river-triangles",String(texturedRiverTriangles));group.setAttribute("data-textured-junction-count",String(texturedJunctionCount));group.setAttribute("data-textured-junction-polygons",String(texturedJunctionPolygons));group.setAttribute("data-connected-routes",String(report.routes.length));group.setAttribute("data-junction-count",String((report.junctions||[]).length));group.setAttribute("data-junction-network-count",String((report.junctionNetworks||[]).filter(x=>x.network).length));group.setAttribute("data-junction-branch-count",String((report.junctionNetworks||[]).reduce((sum,x)=>sum+x.branches.length,0)));group.setAttribute("data-river-mouth-count",String((report.riverMouths||[]).length));group.setAttribute("data-textured-river-mouths",String(texturedRiverMouthCount));group.setAttribute("data-eligible-placements",String(report.placements.length));group.setAttribute("data-unconnected-ports",String(report.unconnectedPorts.length));target.append(group);
  return {ok:report.ok,status,counts,report,group};
 }
 root.ValdiaHexConnectionRuntime=Object.freeze({render,buildSource,polygonFromMesh});
