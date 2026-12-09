@@ -2483,3 +2483,10 @@ GitHub Actions #729 は自動検証成功。ただし成果物ZIP内の5×5 PNG�
 - Full Hex Engine Workbench Test #771（run `48249786570`）：66 steps PASS。Road Junction Visual QA #31（run `48249786565`）：PASS。Pages deploy #2140（run `48249786638`）：PASS。
 - 注意：今回の専用Road Junction Visual QAは引き続き旧workbench preview rendererであり、runtime画像の目視PASSではない。runtime integration testはPASSしたが、実ブラウザでruntime DOMを画像化して目視するゲートは未完了。4-way／6-wayもruntime adapter fixture未対応。正式採用・master変更は保留。
 - 次：3-wayのruntime SVGをChromiumで実画像化する専用QAを追加し、同じruntime pathで4-way／6-wayのsynthetic test masterを通す。runtime画像で問題が残ればjunction rendererを独立moduleへ切り出す。
+
+
+## 2026-12-09 — 実runtime Chromium視覚QAを追加
+- `workbench/hex-engine/qa/generate-runtime-junction-preview.js` を追加（commit `a884c3f298980701e601ad7353ece9a143d6505d`）。独自の道路描画ではなく実際の4本のengine/adapter/runtimeスクリプトをChromiumで読み込み、`ValdiaHexConnectionRuntime.render()` が生成するSVGをスクリーンショット化する。
+- 5×5のmixed curve／alternate／4-way／6-wayを試験専用tileから構築。正式master indexには追加しない。branch数、unionConnected、実描画数、画像要素数を検証し、PNGとJSONを保存する。
+- 専用workflowに4 fixtureのruntime画像生成とartifact uploadを追加（commit `656955ec7daad7c4281d197edf6be125db62cd29`）。初回run `48251097739` は実行中で、実画像の目視合格は未判定。正式マスター・エディタUI・ゲーム本体・ユーザーマップは変更していない。
+- 追加調査：現runtimeはjunction network描画後に枝セルの個別meshを描く可能性がある。runtime画像を基準に確認し、二重描画が原因ならjunctionの描画所有権を一元化する。独自previewの微調整には戻らない。
