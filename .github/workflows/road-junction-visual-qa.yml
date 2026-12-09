@@ -25,6 +25,14 @@ jobs:
       matrix:
         type: [road, river]
         fixture: [mixed, alternate, four-way, six-way]
+        style: [base]
+        include:
+          - type: road
+            fixture: mixed
+            style: candidate
+          - type: river
+            fixture: mixed
+            style: candidate
     steps:
       - name: Checkout tested commit
         uses: actions/checkout@v4
@@ -33,11 +41,11 @@ jobs:
         with:
           node-version: 20
       - name: Render actual editor runtime
-        run: node workbench/hex-engine/qa/generate-runtime-junction-preview.js "${{ matrix.fixture }}" "${{ matrix.type }}"
+        run: node workbench/hex-engine/qa/generate-runtime-junction-preview.js "${{ matrix.fixture }}" "${{ matrix.type }}" "${{ matrix.style }}"
       - name: Upload runtime images and numeric report
         uses: actions/upload-artifact@v4
         with:
-          name: runtime-junction-${{ matrix.type }}-${{ matrix.fixture }}
+          name: runtime-junction-${{ matrix.type }}-${{ matrix.fixture }}${{ matrix.style == 'candidate' && '-candidate' || '' }}
           path: |
             workbench/hex-engine/qa/runtime-junction-*.png
             workbench/hex-engine/qa/runtime-junction-*.json
