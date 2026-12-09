@@ -174,6 +174,10 @@ def main() -> int:
                 if optional_light_fields["lightSource"]:
                     if meta.get("lightEffect") == "firefly":
                         optional_light_fields["lightEffect"] = "firefly"
+                        if type(meta.get("fireflyCount")) is int:
+                            optional_light_fields["fireflyCount"] = max(1, min(3, meta["fireflyCount"]))
+                            size = meta.get("fireflyDotSize", 24)
+                            optional_light_fields["fireflyDotSize"] = max(12, min(48, size)) if type(size) is int else 24
                     for field, value in optional_light_fields.items():
                         if existing.get(field) != value:
                             existing[field] = value
@@ -215,6 +219,10 @@ def main() -> int:
                 entry["glowIntensity"] = meta.get("glowIntensity", 0.72)
                 if meta.get("lightEffect") == "firefly":
                     entry["lightEffect"] = "firefly"
+                    if type(meta.get("fireflyCount")) is int:
+                        entry["fireflyCount"] = max(1, min(3, meta["fireflyCount"]))
+                        size = meta.get("fireflyDotSize", 24)
+                        entry["fireflyDotSize"] = max(12, min(48, size)) if type(size) is int else 24
             additions.append(entry)
             known_pixels[fingerprint] = tile_id
             before = len(original_bytes)
