@@ -14,7 +14,7 @@ function targetSize(w,h,limit){
  if(![512,768,1024,1536].includes(limit))throw Error("縮小サイズを確認してね");
  const ratio=Math.min(1,limit/Math.max(w,h));return {width:Math.max(1,Math.round(w*ratio)),height:Math.max(1,Math.round(h*ratio))};
 }
-function makeRecord({id,name,type,size,first,second,seconds,sourceName,kind="object",defaultOffsetX=0,defaultOffsetY=0,baseScalePercent=100}){
+function makeRecord({id,name,type,size,first,second,seconds,sourceName,kind="object",defaultOffsetX=0,defaultOffsetY=0,baseScalePercent=100,glowColor="#ff9a3c",glowRadius=1.35,glowIntensity=.72}){
  if(!/^(obj|ground|decal)-[a-z0-9-]{1,100}$/.test(id))throw Error("IDは英小文字・数字・ハイフンで指定してね");
  if(typeof name!=="string"||!name.trim()||name.trim().length>60)throw Error("素材名は1〜60文字で入力してね");
  if(!Object.hasOwn(kind==="ground"?GROUND_TYPES:TYPES,type)||!["object","decal","ground"].includes(kind))throw Error("分類・サイズを選んでね");
@@ -26,7 +26,7 @@ function makeRecord({id,name,type,size,first,second,seconds,sourceName,kind="obj
  check(first);
  if(second){check(second);if(first.width!==second.width||first.height!==second.height)throw Error("2枚の画像サイズをそろえてね");if(!Number.isFinite(seconds)||seconds<.2||seconds>5)throw Error("切替時間は0.2〜5秒にしてね")}
  const scale=kind==="ground"?100:baseScale(baseScalePercent),display=displaySize(first.width,first.height,scale);
- return {id,name:name.trim(),type,size:kind==="ground"?"medium":sizeCategory(display.width,display.height),kind,width:first.width,height:first.height,dataUrl:first.dataUrl,sourceName:String(sourceName||"object.png"),color:"#66765e",...(kind!=="ground"?{baseScalePercent:scale,defaultOffsetX:defaultPlacement({defaultOffsetX}).offsetX,defaultOffsetY:defaultPlacement({defaultOffsetY}).offsetY}:{}),addedAt:new Date().toISOString(),...(second?{animation:{frameMs:Math.round(seconds*1000),frame2DataUrl:second.dataUrl}}:{}),...(kind==="object"&&type==="light"?{lightSource:true,glowColor:"#ff9a3c",glowRadius:1.35,glowIntensity:.72}:{})};
+ return {id,name:name.trim(),type,size:kind==="ground"?"medium":sizeCategory(display.width,display.height),kind,width:first.width,height:first.height,dataUrl:first.dataUrl,sourceName:String(sourceName||"object.png"),color:"#66765e",...(kind!=="ground"?{baseScalePercent:scale,defaultOffsetX:defaultPlacement({defaultOffsetX}).offsetX,defaultOffsetY:defaultPlacement({defaultOffsetY}).offsetY}:{}),addedAt:new Date().toISOString(),...(second?{animation:{frameMs:Math.round(seconds*1000),frame2DataUrl:second.dataUrl}}:{}),...(kind==="object"&&type==="light"?{lightSource:true,glowColor:/^#[0-9a-f]{6}$/i.test(glowColor)?glowColor:"#ff9a3c",glowRadius:Number.isFinite(glowRadius)?Math.max(.5,Math.min(3,glowRadius)):1.35,glowIntensity:Number.isFinite(glowIntensity)?Math.max(.1,Math.min(1,glowIntensity)):.72}:{})};
 }
 function openDB(){
  return new Promise((resolve,reject)=>{
