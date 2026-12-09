@@ -25,14 +25,16 @@ jobs:
           node-version: 20
       - name: Run connection geometry regression tests
         run: node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
-      - name: Generate branch-mapped 5x5 junction preview
-        run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js
+      - name: Generate mixed-curve 5x5 junction preview
+        run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js mixed
+      - name: Generate alternate-direction 5x5 junction preview
+        run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js alternate
       - name: Upload junction visual QA
         uses: actions/upload-artifact@v4
         with:
           name: road-junction-mesh-qa
           path: |
-            workbench/hex-engine/qa/road-network-5x5-preview.png
-            workbench/hex-engine/qa/road-network-5x5-preview-qa.txt
+            workbench/hex-engine/qa/road-network-5x5-*-preview.png
+            workbench/hex-engine/qa/road-network-5x5-*-preview-qa.txt
           if-no-files-found: error
           retention-days: 30
