@@ -1,3 +1,12 @@
+## 2026-12-09 道路・河川エンジンの最新状態と承認条件
+- Actions #701（Hex Engine Workbench Test、run ID 48209087028）はsuccess。browser runtime junction texture overlay、5×5 fixture、IndexedDB保存／再起動復元の自動QAは通過。
+- 道路junction rendererはroad unionLoopsを同一source materialで描画。河川junction rendererはleftBankLoops／waterLoops／rightBankLoopsを各materialで描画。道路・河川それぞれ1 junctionの描画メトリクスを確認済み。
+- 現在の道路texture候補は自己完結SVG 512×128。土色の路面、小石、草縁を含み、master indexの道路3候補が参照する。textureRepeatLength 640 logical px、body width 80 logical pxはいずれも診断値。
+- 3方向junctionはupper-right／right／lower-rightの60度方向に合わせ、hub半径58でbranch開始部と重なるよう修正。
+- 5×5 geometry QA：25 cells、3 branches、union boundary 1、shared-edge error <=0.01 logical px。visual QAは未承認：UV textureの縞反復とbranchの一部不連続が残るため、道路素材はprovisional／diagnosticOnlyのまま。
+- River patterns are temporary diagnostics only; production river PNGs, final banks, river mouth and shallow-water asset approval remain outstanding.
+- Official editor integration and device QA are still required: editor import/place/save/reload/PNG export, then PC and smartphone checks. Do not equate workbench CI success with product completion.
+
 ## 現行正六角形・接続素材の基準（最優先）
 - 現行正六角形仕様を最優先とする。公式エディタの論理サイズは513.4 × 592.777、水平ピッチ513.4、垂直ピッチ444.583、odd-r配置。
 - 旧560×440および旧flat-top寸法は履歴・比較用であり、現行の配置・接続・素材生成へ流用しない。
