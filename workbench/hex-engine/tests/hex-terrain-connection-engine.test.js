@@ -295,6 +295,17 @@ for(const width of [140,220]){
  assert.ok(network.branches.every(branch=>branch.ribbon.width===width));
  assert.ok(network.branches.every(branch=>branch.joins.every(join=>join.error<1e-8)));
  assert.ok(network.branches.every(branch=>branch.samples.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))));
+ assert.ok(network.hub.length>=6&&network.hub.length<20,
+  "junction hub must be a compact branch-derived polygon, not a 96-point circular node");
+ assert.notEqual(network.hub.length,96,"fixed circular hub must not be used");
+ for(const branch of network.branches){
+  const a=branch.samples[0],b=branch.samples[1],dx=b.x-a.x,dy=b.y-a.y,n=Math.hypot(dx,dy),nx=-dy/n,ny=dx/n;
+  for(const side of [-1,1]){
+   const edge={x:a.x+nx*width/2*side,y:a.y+ny*width/2*side};
+   assert.ok(network.hub.some(p=>Math.hypot(p.x-edge.x,p.y-edge.y)<1e-7),
+    "hub polygon must use the exact branch start cross-section");
+  }
+ }
  assert.equal(network.unionLoops.length,1,"branch ribbons and hub must form one connected union outline");
  assert.equal(network.unionConnected,true);
  assert.deepEqual(E.findSelfIntersections(network.unionLoops[0],true),[],"union outline must not self-intersect");
