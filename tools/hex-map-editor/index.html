@@ -100,7 +100,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <script src="master-storage.js?v=20261209-4"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
 <script src="../../workbench/hex-engine/adapters/readonly-editor-adapter.js"></script>
 <script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js?v=20261209-10"></script>
-<script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261209-10"></script>
+<script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261209-11"></script>
 <script>
 (()=> {
 "use strict";
@@ -226,7 +226,14 @@ function renderConnectionsSafely(host){
    if(o.layer!=="decoration"||!src||!["road","river"].includes(t.connection?.assetType))continue;
    const p=pos(o.c,o.r),scale=(Number(o.scale)||100)/100,w=BASE.w*scale,h=BASE.h*scale,x=p.x+(BASE.w-w)/2+(Number(o.offsetX)||0),y=p.y+(BASE.h-h)/2+(Number(o.offsetY)||0);
    const im=document.createElementNS(ns,"image");for(const [k,v] of Object.entries({href:src,x,y,width:w,height:h,preserveAspectRatio:"none","data-night-tone":"true"}))im.setAttribute(k,String(v));
-   const transform=objectTransform(o,x,y,w,h);if(transform)im.setAttribute("transform",transform);if(state.night)im.setAttribute("filter","url(#nightTone)");fallback.append(im);
+   const transform=objectTransform(o,x,y,w,h);if(transform)im.setAttribute("transform",transform);if(state.night)im.setAttribute("filter","url(#nightTone)");
+   // Keep the two-frame preview alive even when geometry rendering fails.
+   const second=frame2Source(t);
+   if(t.connection.assetType==="river"&&second){
+    im.setAttribute("data-river-animation","true");
+    im.valdiaRiverAnimation={first:src,second,ms:Math.max(200,Math.min(5000,Number(t.animation.frameMs)||500))};
+   }
+   fallback.append(im);
   }
   host.replaceChildren(fallback);
   if(!connectionWarning){connectionWarning=true;toast("接続計算を一時的に簡易表示にしたよ。編集は続けられるよ")}
