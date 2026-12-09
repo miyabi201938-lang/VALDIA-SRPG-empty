@@ -2449,3 +2449,13 @@ GitHub Actions #729 は自動検証成功。ただし成果物ZIP内の5×5 PNG�
 - 専用Road Junction Visual QA run #9（commit `989b5e9985a93cdc96626125a26ea7d73e16fe47`）もgeometry regression／branch-mapped preview／artifact uploadが成功。artifact `16250320184`。
 - 5×5画像の目視では3枝が連続し、branch UV mesh＋1.2px textured seam bleedで三角形境界の線が目立ちにくくなった。まだ中心の小さな丸いhub patchが残るため、正式採用ではなく候補PASSとして扱う。
 - 次は別方向の3-way、曲線を含む分岐、直線→分岐の複合fixtureを増やし、hub patchの自然さを確認。PC／iPhone実機と正式runtimeへの統合はその後。
+
+
+## 2026-12-09 — 分岐ハブ設計の根本修正 v4/v5
+- 原因をエンジン本体で確定：`buildJunctionNetwork()` が96点の円形hubを固定生成し、枝の方向に関係なく丸い中心塊を作っていた。
+- engine commit `69cd06cc4a449f1fe3e4b5af34d524131bef4d66` で円形hubを廃止。各枝の最初の中心線サンプルと接線から左右の正確な開始断面を求め、その点群の凸包をhub polygonとして生成する方式へ再構築。枝幅と各枝の実際の方向に一致する輪郭になり、旧96点円形ノードは使わない。
+- geometry regression testsにhub頂点数・固定円形でないこと・各枝開始断面との一致を追加。既存の3方向／4方向／6方向・カーブ分岐テストも同時に実行。
+- QA renderer v4ではhub textureを第1枝の方向へ回転。v5では描画順をhub先、枝mesh後へ変更し、枝がhub境界を覆うようにして接合部のテクスチャ境界を抑制。
+- 5×5 visual QAをmixed-curve／alternate-directionの2fixtureに拡張。Road Junction Visual QA #18（run `48233170094`）成功、両PNGを取得して目視確認。3枝が連続し、中心は旧円形から枝方向に沿ったY字接合へ変化。大きな欠け・縞・分離なし。
+- Full Hex Engine Workbench Test #759（run `48233170142`）は66 stepsすべて成功。Pages deploy #2125も成功。
+- 変更範囲はengineのhub生成、geometry test、workbench QA rendererのみ。正式マスター・正式エディタの配置UI・ユーザーマップはまだ変更なし。runtimeへの統合前に4-way／6-wayの視覚fixtureを追加し、hub形状が枝数に応じて破綻しないか確認する。
