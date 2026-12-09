@@ -1,2 +1,2 @@
-// Set only the deployed HTTPS origin (no trailing slash). Never put tokens or secrets here.
+// Retired external authentication plan. Do not configure or deploy.
 window.VALDIA_AUTH_ORIGIN = "";
