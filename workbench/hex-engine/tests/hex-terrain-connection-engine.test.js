@@ -1023,6 +1023,20 @@ assert.equal(fadedTextureMesh.sections[3].opacity,1,"road texture must remain op
 assert.equal(fadedTextureMesh.sections.at(-1).opacity,0,"road texture must fade out to transparent at the final endpoint");
 assert.ok(fadedTextureMesh.vertices.every(v=>Number.isFinite(v.opacity)&&v.opacity>=0&&v.opacity<=1),
   "all ribbon vertex alpha values must remain within 0..1");
+const junctionStartOpaqueMesh=E.buildTexturedRibbonMesh(
+  [{x:0,y:0},{x:50,y:0},{x:100,y:0},{x:150,y:0},{x:200,y:0}],40,
+  {textureWidthPx:440,textureHeightPx:314,fadeStartLength:0,fadeEndLength:50}
+);
+assert.equal(junctionStartOpaqueMesh.sections[0].opacity,1,
+  "junction-side start must remain fully opaque when only the outer endpoint fades");
+assert.equal(junctionStartOpaqueMesh.sections[1].opacity,1,
+  "junction-side ribbon must not fade in from its shared hub");
+assert.equal(junctionStartOpaqueMesh.sections.at(-1).opacity,0,
+  "outer branch endpoint must still fade out");
+assert.equal(junctionStartOpaqueMesh.fadeStartLength,0);
+assert.equal(junctionStartOpaqueMesh.fadeEndLength,50);
+assert.throws(()=>E.buildTexturedRibbonMesh([{x:0,y:0},{x:10,y:0}],20,{fadeStartLength:8,fadeEndLength:8}),
+  /端点フェード長/,"combined one-sided endpoint fades longer than the route must be rejected");
 const unFadedTextureMesh=E.buildTexturedRibbonMesh([{x:0,y:0},{x:100,y:0}],40);
 assert.ok(unFadedTextureMesh.sections.every(s=>s.opacity===1),
   "endpoint fade must remain disabled by default");
