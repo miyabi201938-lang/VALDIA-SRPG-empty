@@ -1,0 +1,23 @@
+name: Editor Master Storage Test
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/hex-map-editor/**"
+      - ".github/workflows/editor-master-storage-test.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: editor-master-storage-test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test animation and shared master storage
+        run: node tools/hex-map-editor/master-storage.test.js
