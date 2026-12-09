@@ -30,30 +30,41 @@ function makeRepeatedTexture(source,material,maxU){
 }
 function drawTexturedMesh(parent,mesh,material,prefix){
  if(!mesh||!Array.isArray(mesh.vertices)||!Array.isArray(mesh.indices)||!material)return 0;
- const maxU=mesh.vertices.reduce((m,v)=>Math.max(m,Number(v.u)||0),0);
- const texture=makeRepeatedTexture(material.textureImage,material,maxU);
- if(!texture)return 0;
- const defs=document.createElementNS(NS,"defs");parent.append(defs);
+ const textureWidth=Number(material.textureWidthPx),textureHeight=Number(material.textureHeightPx);
+ const sourceWidth=Number(material.sourceWidth)||textureWidth,sourceHeight=Number(material.sourceHeight)||textureHeight;
+ if(!Number.isFinite(textureWidth)||!Number.isFinite(textureHeight)||textureWidth<=0||textureHeight<=0)return 0;
+ const crop=material.textureCrop||{x:0,y:0,width:textureWidth,height:textureHeight};
+ const mirror=material.textureRepeatMode==="mirror-x",scale=mirror?2:1,periodWidth=textureWidth*scale;
+ let href=material.textureImage;
+ if(!href)return 0;
+ try{href=new URL(href,document.baseURI).href}catch(_e){}
  let count=0;
  for(let i=0;i<mesh.indices.length;i+=3){
   const tri=mesh.indices.slice(i,i+3).map(index=>mesh.vertices[index]);
   if(tri.length!==3)continue;
-  const textureScale=material.textureRepeatMode==="mirror-x"?2:1;
-  const source=tri.map(v=>({x:v.u*Number(material.textureWidthPx)*textureScale,y:v.v*Number(material.textureHeightPx)}));
+  const source=tri.map(v=>({x:v.u*periodWidth,y:v.v*textureHeight}));
   const dest=tri.map(v=>({x:v.x,y:v.y}));
   const m=affine(source,dest);if(!m)continue;
-  const id=prefix+"-tri-"+count,clip=document.createElementNS(NS,"clipPath");
-  clip.id=id;clip.setAttribute("clipPathUnits","userSpaceOnUse");
-  const poly=document.createElementNS(NS,"polygon");
-  poly.setAttribute("points",dest.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" "));
-  clip.append(poly);defs.append(clip);
-  const im=document.createElementNS(NS,"image");im.setAttribute("href",texture.href);
-  im.setAttribute("x","0");im.setAttribute("y","0");im.setAttribute("width",String(texture.width));im.setAttribute("height",String(texture.height));
-  im.setAttribute("preserveAspectRatio","none");
-  im.setAttribute("transform","matrix("+[m.a,m.b,m.c,m.d,m.e,m.f].map(v=>Number(v).toFixed(8)).join(" ")+")");
-  im.setAttribute("clip-path","url(#"+id+")");
-  im.setAttribute("opacity",String(Math.min(...tri.map(v=>Number(v.opacity===undefined?1:v.opacity)))));
-  parent.append(im);count++;
+  const patternId=prefix+"-pattern-"+count;
+  const pattern=document.createElementNS(NS,"pattern");
+  pattern.setAttribute("id",patternId);pattern.setAttribute("patternUnits","userSpaceOnUse");
+  pattern.setAttribute("width",String(periodWidth));pattern.setAttribute("height",String(textureHeight));
+  pattern.setAttribute("patternTransform","matrix("+[m.a,m.b,m.c,m.d,m.e,m.f].map(v=>Number(v).toFixed(8)).join(" ")+")");
+  const image=document.createElementNS(NS,"image");image.setAttribute("href",href);
+  image.setAttribute("x",String(-Number(crop.x||0)));image.setAttribute("y",String(-Number(crop.y||0)));
+  image.setAttribute("width",String(sourceWidth));image.setAttribute("height",String(sourceHeight));
+  image.setAttribute("preserveAspectRatio","none");pattern.append(image);
+  if(mirror){
+   const mirrored=document.createElementNS(NS,"g");mirrored.setAttribute("transform","translate("+periodWidth+" 0) scale(-1 1)");
+   const mirroredImage=image.cloneNode();mirrored.append(mirroredImage);pattern.append(mirrored);
+  }
+  const defs=document.createElementNS(NS,"defs");defs.append(pattern);parent.append(defs);
+  const polygon=document.createElementNS(NS,"polygon");
+  polygon.setAttribute("points",dest.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" "));
+  polygon.setAttribute("fill","url(#"+patternId+")");
+  polygon.setAttribute("stroke","none");
+  polygon.setAttribute("opacity",String(Math.min(...tri.map(v=>Number(v.opacity===undefined?1:v.opacity)))));
+  parent.append(polygon);count++;
  }
  return count;
 }
@@ -70,25 +81,32 @@ function addPolygon(parent,points,fill){
 function drawPatternedLoops(parent,loops,material,bandWidth,center,angle,prefix){
  if(!Array.isArray(loops)||!loops.length||!material||typeof material!=="object"||!material.textureImage)return 0;
  const width=Number(material.textureWidthPx),height=Number(material.textureHeightPx),band=Number(bandWidth);
+ const sourceWidth=Number(material.sourceWidth)||width,sourceHeight=Number(material.sourceHeight)||height;
  if(!Number.isFinite(width)||!Number.isFinite(height)||!Number.isFinite(band)||width<=0||height<=0||band<=0)return 0;
- const texture=makeRepeatedTexture(material.textureImage,material,0);
- if(!texture)return 0;
+ const crop=material.textureCrop||{x:0,y:0,width,height};
  const mirror=material.textureRepeatMode==="mirror-x";
  const period=Number(material.textureRepeatLength)||band*width/height*(mirror?2:1);
  if(!Number.isFinite(period)||period<=0)return 0;
+ let href=material.textureImage;
+ try{href=new URL(href,document.baseURI).href}catch(_e){}
  const defs=document.createElementNS(NS,"defs"),pattern=document.createElementNS(NS,"pattern");
  const patternId=prefix+"-pattern";
  pattern.setAttribute("id",patternId);pattern.setAttribute("patternUnits","userSpaceOnUse");
  pattern.setAttribute("x",String(center.x-period/2));pattern.setAttribute("y",String(center.y-band/2));
  pattern.setAttribute("width",String(period));pattern.setAttribute("height",String(band));
  pattern.setAttribute("patternTransform","rotate("+Number(angle||0).toFixed(4)+" "+center.x+" "+center.y+")");
- const image=document.createElementNS(NS,"image");image.setAttribute("href",texture.href);
- image.setAttribute("x",String(center.x-period/2));image.setAttribute("y",String(center.y-band/2));
- image.setAttribute("width",String(period));image.setAttribute("height",String(band));
- image.setAttribute("preserveAspectRatio","none");pattern.append(image);defs.append(pattern);parent.append(defs);
- const path=document.createElementNS(NS,"path");
+ const tileWidth=period/(mirror?2:1),scaleY=band/height;
+ const image=document.createElementNS(NS,"image");image.setAttribute("href",href);
+ image.setAttribute("x",String(-Number(crop.x||0)*tileWidth/width));
+ image.setAttribute("y",String(-Number(crop.y||0)*scaleY));
+ image.setAttribute("width",String(sourceWidth*tileWidth/width));
+ image.setAttribute("height",String(sourceHeight*scaleY));
+ image.setAttribute("preserveAspectRatio","none");pattern.append(image);
+ if(mirror){const mirrored=document.createElementNS(NS,"g");mirrored.setAttribute("transform","translate("+period+" 0) scale(-1 1)");mirrored.append(image.cloneNode());pattern.append(mirrored)}
+ defs.append(pattern);parent.append(defs);
  const d=loops.map(loop=>Array.isArray(loop)&&loop.length>=3?"M"+loop.map(pt=>pt.x.toFixed(3)+","+pt.y.toFixed(3)).join(" L")+" Z":"").filter(Boolean).join(" ");
  if(!d)return 0;
+ const path=document.createElementNS(NS,"path");
  path.setAttribute("d",d);path.setAttribute("fill","url(#"+patternId+")");path.setAttribute("fill-rule","evenodd");
  path.setAttribute("stroke","none");path.setAttribute("data-junction-texture",prefix);parent.append(path);
  return 1;
