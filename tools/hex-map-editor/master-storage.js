@@ -25,6 +25,7 @@ function savePlan(index,tile,first,second,nonce){
  if(!/^[a-z0-9-]+$/.test(nonce))throw Error("登録識別子が正しくない");
  const folder={ground:"ground",decal:"decoration",object:"objects"}[tile.kind],stem=folder+"/"+tile.id+"-"+nonce;
  const record={id:tile.id,name:tile.name,type:tile.type||"other",size:tile.size||"medium",kind:tile.kind,width:tile.width,height:tile.height,image:stem+".png",addedAt:tile.addedAt||new Date().toISOString()};
+ if(tile.kind!=="ground"){for(const key of ["defaultOffsetX","defaultOffsetY"]){if(Number.isFinite(tile[key]))record[key]=Math.max(-1536,Math.min(1536,tile[key]))}}
  if(tile.sourceName)record.sourceName=String(tile.sourceName);
  if(tile.color)record.color=String(tile.color);
  if(tile.kind==="object"&&tile.lightSource)Object.assign(record,{lightSource:true,glowColor:tile.glowColor||"#ff9a3c",glowRadius:tile.glowRadius||1.35,glowIntensity:tile.glowIntensity||.72});
