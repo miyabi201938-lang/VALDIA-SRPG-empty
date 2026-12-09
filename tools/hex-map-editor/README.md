@@ -193,3 +193,8 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 - Hex Engine Workbench Test #707 success、GitHub Pages Deploy #2042 success。
 - 操作説明：`ROAD_AND_RIVER_USER_GUIDE.md`。公開エディタ：`https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/`。
 - 実機でのPC／スマホ操作確認はユーザー画面で行う最終確認として残す。
+
+
+## 2フレームアニメーションの切替時間（目安）
+- 焚き火・炎：0.2〜0.3秒、河川：0.4〜0.6秒、海・湖：0.6〜0.8秒、木・草：0.8〜1.2秒（1枚あたり）。初期値0.8秒、指定範囲0.2〜5秒。2枚の合計周期は設定値の2倍。
+- マスター登録画面に同じ目安を表示。2枚目は任意で同寸法PNG、指定なしは静止画。接続エンジンの道路・河川専用描画のアニメーションは別工程で、通常マスターの2フレーム対応と区別する。
