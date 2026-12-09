@@ -44,7 +44,7 @@ const branchSpecs=fixture==="mixed"
    })
  : (()=>{throw new Error("Unknown junction fixture: "+fixture)})();
 const network=E.buildJunctionNetwork(geometry,{col:2,row:2},branchSpecs,width,{samples:24,controlPull:.52});
-if(network.branches.length!==3||!network.unionConnected||network.unionLoops.length!==1)
+if(network.branches.length!==branchSpecs.length||network.branches.length<3||network.branches.length>6||!network.unionConnected||network.unionLoops.length!==1)
  throw new Error("5x5 junction union is not a single connected road network");
 for(const branch of network.branches){
  if(branch.joins.some(j=>j.error>0.01))throw new Error("Branch shared-edge connection error");
