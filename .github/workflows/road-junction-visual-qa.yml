@@ -29,6 +29,10 @@ jobs:
         run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js mixed
       - name: Generate alternate-direction 5x5 junction preview
         run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js alternate
+      - name: Generate four-way 5x5 junction preview
+        run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js four-way
+      - name: Generate six-way 5x5 junction preview
+        run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js six-way
       - name: Upload junction visual QA
         uses: actions/upload-artifact@v4
         with:
