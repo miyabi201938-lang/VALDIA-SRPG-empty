@@ -48,6 +48,8 @@ E. **実描画**：同じ5×5 fixtureをruntimeとQAで描画し、全体・分�
 - 未完了ゲートと次の一手
 
 ## 現在の適用事項（2026-12-09）
-- 直近の5×5分岐PNGで描画経路の不一致を確認後、QA専用描画器をv3へ再構築。枝ごとのcenterline UV meshをruntimeのdrawTexturedMeshと同じaffine変換で描き、三角形境界に1.2pxの同一テクスチャstrokeを追加。hubはstone-only中央帯で覆い、radius=roadWidth×0.72を候補化した。
-- 専用workflow `Road Junction Visual QA` run #9でgeometry／preview生成／artifact uploadがPASS。Full workbench workflow #751も66 stepsすべてPASS。画像の目視では3枝の連続性が大幅改善。ただし中心の小さな丸いhub patchが残るため、正式承認ではない。
-- 次は三方向の向き違い・カーブ分岐・直線→分岐を同じ5×5 fixture群で検証。そこで合格したら隔離runtimeへ移植し、PC／iPhoneで確認する。正式runtime／正式マスター／正式エディタはまだ変更しない。
+- 原因をエンジン本体で確定：旧 `buildJunctionNetwork()` が96点の円形hubを固定生成していたため、枝方向に関係なく丸い中心塊になっていた。
+- engine commit `69cd06cc4a449f1fe3e4b5af34d524131bef4d66` で円形hubを廃止し、各枝の開始断面（中心線の最初の点＋接線から求めた左右端点）の凸包をhub polygonとして生成する方式へ変更。枝幅・枝方向に一致する。
+- QA renderer v5はhub polygonを先に描き、その上へ各枝UV meshを描画。mixed-curve／alternate-directionの5×5画像を目視し、Y字接合が連続することを確認。
+- Road Junction Visual QA #18 PASS、Full Workbench Test #759は66 steps PASS、Pages deploy #2125 PASS。まだ正式採用前。
+- 次は4-way／6-wayの視覚fixtureを追加してから隔離runtimeへ移植。PC／iPhoneと正式エディタ統合のゲートは引き続き維持。
