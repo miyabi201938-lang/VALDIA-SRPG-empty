@@ -99,8 +99,8 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <dialog id="masterAuthDialog"><h2>共通保管庫への接続</h2><p class="note">GitHubの対象リポジトリだけに限定した短期の fine-grained access token（Contents: Read and write）を入力してね。トークンはこのページを開いている間だけ使い、端末・GitHub・マップJSONには保存しないよ。チャットに貼らないでね。</p><p><a href="https://github.com/settings/personal-access-tokens/new?name=VALDIA-Editor&amp;target_name=miyabi201938-lang&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">GitHubで専用の鍵を作る</a></p><div class="field"><label for="masterAuthToken">GitHubアクセストークン</label><input id="masterAuthToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div><p id="masterAuthStatus" class="note" aria-live="polite"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="masterAuthCancel" type="button">キャンセル</button><button id="masterAuthConnect" type="button">接続</button></div></dialog><div id="toast"></div>
 <script src="master-storage.js?v=20261209-4"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
 <script src="../../workbench/hex-engine/adapters/readonly-editor-adapter.js"></script>
-<script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js"></script>
-<script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261209-9"></script>
+<script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js?v=20261209-10"></script>
+<script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261209-10"></script>
 <script>
 (()=> {
 "use strict";
@@ -210,6 +210,28 @@ function objectSize(o,t){const k=(Number(o.scale)||100)/100*masterScale(t);retur
 function masterLongEdge(t){return Math.max(Number(t.width)||240,Number(t.height)||240)*masterScale(t)}
 function objectTransform(o,x,y,w,h){const angle=((Number(o.rotation)||0)%360+360)%360, sx=o.flipX?-1:1, sy=o.flipY?-1:1;if(!angle&&sx===1&&sy===1)return null;return "translate("+(x+w/2)+" "+(y+h/2)+") rotate("+angle+") scale("+sx+" "+sy+") translate("+(-x-w/2)+" "+(-y-h/2)+")"}
 function boardBounds(){const maxX=(state.cols-1)*BASE.dx+BASE.w+(state.rows>1?BASE.odd:0),maxY=(state.rows-1)*BASE.dy+BASE.h;return {minX:0,minY:0,w:maxX,h:maxY}}
+let connectionWarning=false;
+function renderConnectionsSafely(host){
+ const ns="http://www.w3.org/2000/svg",next=document.createElementNS(ns,"g");
+ try{
+  const result=window.ValdiaHexConnectionRuntime?.render(next,state,{cacheOwner:$("board"),meshTolerance:lightView?1:0,boundedRiverJunctions:true});
+  if(!result?.ok)throw Error(result?.report?.errors?.[0]?.message||result?.reason||"接続描画を利用できない");
+  host.replaceChildren(...Array.from(next.childNodes));host.removeAttribute("data-engine-error");connectionWarning=false;return;
+ }catch(error){
+  console.warn("接続描画の退避",error);host.setAttribute("data-engine-error","true");
+  const tiles=new Map(state.tiles.map(t=>[t.id,t])),fallback=document.createElementNS(ns,"g");
+  fallback.setAttribute("pointer-events","none");fallback.setAttribute("clip-path","url(#boardClip)");
+  for(const o of state.objects){
+   const t=tiles.get(o.id),src=imageSource(t);
+   if(o.layer!=="decoration"||!src||!["road","river"].includes(t.connection?.assetType))continue;
+   const p=pos(o.c,o.r),scale=(Number(o.scale)||100)/100,w=BASE.w*scale,h=BASE.h*scale,x=p.x+(BASE.w-w)/2+(Number(o.offsetX)||0),y=p.y+(BASE.h-h)/2+(Number(o.offsetY)||0);
+   const im=document.createElementNS(ns,"image");for(const [k,v] of Object.entries({href:src,x,y,width:w,height:h,preserveAspectRatio:"none","data-night-tone":"true"}))im.setAttribute(k,String(v));
+   const transform=objectTransform(o,x,y,w,h);if(transform)im.setAttribute("transform",transform);if(state.night)im.setAttribute("filter","url(#nightTone)");fallback.append(im);
+  }
+  host.replaceChildren(fallback);
+  if(!connectionWarning){connectionWarning=true;toast("接続計算を一時的に簡易表示にしたよ。編集は続けられるよ")}
+ }
+}
 function renderBoard(){
 animatedNodes=[];
 const bounds=boardBounds(),w=bounds.w,h=bounds.h,fragment=document.createDocumentFragment(),tileById=new Map(state.tiles.map(t=>[t.id,t]));
@@ -230,7 +252,7 @@ fragment.append(g)}
 const decorationLayer=document.createElementNS(defs.namespaceURI,"g");decorationLayer.setAttribute("class","decoration-layer");decorationLayer.setAttribute("pointer-events","none");decorationLayer.setAttribute("clip-path","url(#boardClip)");
 state.objects.map((o,index)=>({o,index})).filter(({o})=>o.layer==="decoration").forEach(({o,index})=>{const t=tileById.get(o.id);if(!imageSource(t))return;const p=pos(o.c,o.r),z=objectSize(o,t),isRoad=t.type==="road"||/道|road/i.test((t.id||"")+" "+(t.name||"")),roadScale=(Number(o.scale)||100)/100,roadSourceW=Math.max(1,Number(t.width)||BASE.w),roadSourceH=Math.max(1,Number(t.height)||BASE.h),iw=isRoad?BASE.w*roadScale:z.w,ih=isRoad?iw*(roadSourceH/roadSourceW):z.h,x=isRoad?p.x+(BASE.w-iw)/2+(o.offsetX||0):p.x+BASE.w/2-iw/2+(o.offsetX||0),y=isRoad?p.y+BASE.h/2-ih/2+(o.offsetY||0):p.y+BASE.h-ih+(o.offsetY||0);const drawLayer=document.createElementNS(defs.namespaceURI,"g");if(isRoad){const cp=document.createElementNS(defs.namespaceURI,"clipPath");cp.id="road-cell-clip-"+index;cp.setAttribute("clipPathUnits","userSpaceOnUse");const poly=document.createElementNS(defs.namespaceURI,"polygon");poly.setAttribute("points",BASE.points);poly.setAttribute("transform","translate("+p.x+" "+p.y+")");cp.append(poly);defs.append(cp);drawLayer.setAttribute("clip-path","url(#"+cp.id+")")}const im=document.createElementNS(defs.namespaceURI,"image");im.setAttribute("href",imageSource(t));im.setAttribute("width",iw);im.setAttribute("height",ih);im.setAttribute("x",x);im.setAttribute("y",y);im.setAttribute("preserveAspectRatio","xMidYMid meet");if(!isRoad)im.setAttribute("clip-path","url(#boardClip)");const engineManagedConnection=t.connection?.schemaVersion==="valdia-connection-overlay-v1"&&(t.connection.assetType==="road"||t.connection.assetType==="river");const transform=objectTransform(o,x,y,iw,ih);if(transform)im.setAttribute("transform",transform);im.setAttribute("data-night-tone","true");im.setAttribute("data-edit-image",String(index));if(state.night)im.setAttribute("filter","url(#nightTone)");const selectedAtCell=state.selectedCell===key(o.c,o.r)?objectsInActiveLayer(o.c,o.r)[selectedObjectIndex]:null;if(!engineManagedConnection){if(selectedAtCell===o){const halo=im.cloneNode();halo.removeAttribute("data-night-tone");halo.setAttribute("data-selection-halo","true");halo.setAttribute("filter","url(#selectedObjectGlow)");trackAnimation(halo,t,o.c,o.r);drawLayer.append(halo)}trackAnimation(im,t,o.c,o.r);drawLayer.append(im)}const hit=document.createElementNS(defs.namespaceURI,"rect");hit.setAttribute("class","object-hit");hit.dataset.objectIndex=String(index);hit.setAttribute("x",x);hit.setAttribute("y",y);hit.setAttribute("width",iw);hit.setAttribute("height",ih);hit.setAttribute("fill","transparent");hit.setAttribute("pointer-events","all");if(isRoad&&transform)hit.setAttribute("transform",transform);drawLayer.append(hit);if(isRoad)decorationLayer.append(drawLayer);else decorationLayer.append(...Array.from(drawLayer.childNodes))});fragment.append(decorationLayer);
 const connectionLayer=document.createElementNS(defs.namespaceURI,"g");connectionLayer.setAttribute("class","connection-host");
-if(window.ValdiaHexConnectionRuntime){const connectionResult=window.ValdiaHexConnectionRuntime.render(connectionLayer,state,{cacheOwner:$("board"),meshTolerance:lightView?1:0});if(!connectionResult.ok)connectionLayer.setAttribute("data-engine-error","true")}
+renderConnectionsSafely(connectionLayer);
 fragment.append(connectionLayer);
 const objectLayer=document.createElementNS(defs.namespaceURI,"g");objectLayer.setAttribute("class","object-layer");objectLayer.setAttribute("pointer-events","none");objectLayer.setAttribute("clip-path","url(#boardClip)");
 state.objects.map((o,index)=>({o,index})).filter(({o})=>o.layer!=="decoration").forEach(({o,index})=>{const t=tileById.get(o.id);if(!imageSource(t))return;const p=pos(o.c,o.r),z=objectSize(o,t),iw=z.w,ih=z.h,x=p.x+BASE.w/2-iw/2+(o.offsetX||0),y=p.y+BASE.h-ih+(o.offsetY||0);
@@ -318,11 +340,8 @@ function refreshObjectTransform(o){
  if(o.layer==="decoration"&&(t.type==="road"||/道|road/i.test((t.id||"")+" "+(t.name||""))))apply(hit);
  if(connected){
   const host=board.querySelector(".connection-host");
-  if(!host||!window.ValdiaHexConnectionRuntime){renderBoard();return}
-  const next=document.createElementNS("http://www.w3.org/2000/svg","g");
-  const result=window.ValdiaHexConnectionRuntime.render(next,state,{cacheOwner:board,meshTolerance:lightView?1:0});
-  if(!result.ok)host.setAttribute("data-engine-error","true");else host.removeAttribute("data-engine-error");
-  host.replaceChildren(...Array.from(next.childNodes));refreshAnimationTimer();
+  if(!host){renderBoard();return}
+  renderConnectionsSafely(host);refreshAnimationTimer();
  }
 }
 function safeId(s){return String(s).replace(/[^a-zA-Z0-9_-]/g,"_")}
@@ -636,7 +655,7 @@ $("importLibraryFile").onchange=async e=>{const f=e.target.files[0];if(!f)return
 // Embed each distinct source once in a private snapshot; never mutate the live board.
 async function makeExportSvg(board){
  const NS="http://www.w3.org/2000/svg",XLINK="http://www.w3.org/1999/xlink";
- const svg=board.cloneNode(true),cache=new Map();if((lightView||riverAnimatedNodes.length)&&window.ValdiaHexConnectionRuntime){const host=svg.querySelector(".connection-host");if(host){const replacement=document.createElementNS("http://www.w3.org/2000/svg","g");const result=window.ValdiaHexConnectionRuntime.render(replacement,state,{meshTolerance:0});if(!result.ok)throw Error("高精細の接続画像を生成できなかったよ");host.replaceChildren(...Array.from(replacement.childNodes))}}for(const node of svg.querySelectorAll("[data-river-animation]"))node.removeAttribute("data-river-animation");for(const node of svg.querySelectorAll("[data-selected-hex],[data-selection-halo],[data-paste-marker],.drag-target-highlight"))node.remove();
+ const svg=board.cloneNode(true),cache=new Map();if((lightView||riverAnimatedNodes.length)&&window.ValdiaHexConnectionRuntime){const host=svg.querySelector(".connection-host");if(host){const replacement=document.createElementNS("http://www.w3.org/2000/svg","g");const result=window.ValdiaHexConnectionRuntime.render(replacement,state,{meshTolerance:0,boundedRiverJunctions:true});if(!result.ok)throw Error("高精細の接続画像を生成できなかったよ");host.replaceChildren(...Array.from(replacement.childNodes))}}for(const node of svg.querySelectorAll("[data-river-animation]"))node.removeAttribute("data-river-animation");for(const node of svg.querySelectorAll("[data-selected-hex],[data-selection-halo],[data-paste-marker],.drag-target-highlight"))node.remove();
  const hrefOf=node=>node.getAttribute("href")||node.getAttributeNS(XLINK,"href")||"";
  const setHref=(node,value)=>{node.removeAttributeNS(XLINK,"href");node.setAttribute("href",value)};
  async function embed(source,base,chain=[]){
