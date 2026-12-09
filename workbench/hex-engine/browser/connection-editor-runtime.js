@@ -28,6 +28,27 @@ function makeRepeatedTexture(source,material,maxU){
  const svg='<svg xmlns="'+NS+'" width="'+totalW+'" height="'+h+'" viewBox="0 0 '+totalW+' '+h+'"><defs><pattern id="p" patternUnits="userSpaceOnUse" width="'+periodW+'" height="'+h+'">'+tile+mirrorTile+'</pattern></defs><rect width="'+totalW+'" height="'+h+'" fill="url(#p)"/></svg>';
  return {href:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg),width:totalW,height:h};
 }
+// Clip each repeat to its own crop. Without a viewport, the full source
+// image can overpaint the opposite mirrored half (especially hub/bank crops).
+function appendCroppedRepeat(parent,href,crop,sourceWidth,sourceHeight,tileWidth,tileHeight,mirror){
+ const makeTile=()=>{
+  const viewport=document.createElementNS(NS,"svg");
+  viewport.setAttribute("x","0");viewport.setAttribute("y","0");
+  viewport.setAttribute("width",String(tileWidth));viewport.setAttribute("height",String(tileHeight));
+  viewport.setAttribute("viewBox",[Number(crop.x)||0,Number(crop.y)||0,Number(crop.width),Number(crop.height)].join(" "));
+  viewport.setAttribute("preserveAspectRatio","none");viewport.setAttribute("overflow","hidden");
+  const image=document.createElementNS(NS,"image");image.setAttribute("href",href);
+  image.setAttribute("x","0");image.setAttribute("y","0");
+  image.setAttribute("width",String(sourceWidth));image.setAttribute("height",String(sourceHeight));
+  image.setAttribute("preserveAspectRatio","none");viewport.append(image);return viewport;
+ };
+ parent.append(makeTile());
+ if(mirror){
+  const reflected=document.createElementNS(NS,"g");
+  reflected.setAttribute("transform","translate("+(2*tileWidth)+" 0) scale(-1 1)");
+  reflected.append(makeTile());parent.append(reflected);
+ }
+}
 function drawTexturedMesh(parent,mesh,material,prefix){
  if(!mesh||!Array.isArray(mesh.vertices)||!Array.isArray(mesh.indices)||!material)return 0;
  const textureWidth=Number(material.textureWidthPx),textureHeight=Number(material.textureHeightPx);
@@ -50,14 +71,7 @@ function drawTexturedMesh(parent,mesh,material,prefix){
   pattern.setAttribute("id",patternId);pattern.setAttribute("patternUnits","userSpaceOnUse");
   pattern.setAttribute("width",String(periodWidth));pattern.setAttribute("height",String(textureHeight));
   pattern.setAttribute("patternTransform","matrix("+[m.a,m.b,m.c,m.d,m.e,m.f].map(v=>Number(v).toFixed(8)).join(" ")+")");
-  const image=document.createElementNS(NS,"image");image.setAttribute("href",href);
-  image.setAttribute("x",String(-Number(crop.x||0)));image.setAttribute("y",String(-Number(crop.y||0)));
-  image.setAttribute("width",String(sourceWidth));image.setAttribute("height",String(sourceHeight));
-  image.setAttribute("preserveAspectRatio","none");pattern.append(image);
-  if(mirror){
-   const mirrored=document.createElementNS(NS,"g");mirrored.setAttribute("transform","translate("+periodWidth+" 0) scale(-1 1)");
-   const mirroredImage=document.createElementNS(NS,"image");mirroredImage.setAttribute("href",href);mirroredImage.setAttribute("x",String(-Number(crop.x||0)));mirroredImage.setAttribute("y",String(-Number(crop.y||0)));mirroredImage.setAttribute("width",String(sourceWidth));mirroredImage.setAttribute("height",String(sourceHeight));mirroredImage.setAttribute("preserveAspectRatio","none");mirrored.append(mirroredImage);pattern.append(mirrored);
-  }
+  appendCroppedRepeat(pattern,href,crop,sourceWidth,sourceHeight,textureWidth,textureHeight,mirror);
   const defs=document.createElementNS(NS,"defs");defs.append(pattern);parent.append(defs);
   const polygon=document.createElementNS(NS,"polygon");
   polygon.setAttribute("points",dest.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" "));
@@ -95,14 +109,8 @@ function drawPatternedLoops(parent,loops,material,bandWidth,center,angle,prefix)
  pattern.setAttribute("x",String(center.x-period/2));pattern.setAttribute("y",String(center.y-band/2));
  pattern.setAttribute("width",String(period));pattern.setAttribute("height",String(band));
  pattern.setAttribute("patternTransform","rotate("+Number(angle||0).toFixed(4)+" "+center.x+" "+center.y+")");
- const tileWidth=period/(mirror?2:1),scaleY=band/height;
- const image=document.createElementNS(NS,"image");image.setAttribute("href",href);
- image.setAttribute("x",String(-Number(crop.x||0)*tileWidth/width));
- image.setAttribute("y",String(-Number(crop.y||0)*scaleY));
- image.setAttribute("width",String(sourceWidth*tileWidth/width));
- image.setAttribute("height",String(sourceHeight*scaleY));
- image.setAttribute("preserveAspectRatio","none");pattern.append(image);
- if(mirror){const mirrored=document.createElementNS(NS,"g");mirrored.setAttribute("transform","translate("+period+" 0) scale(-1 1)");const mirroredImage=document.createElementNS(NS,"image");mirroredImage.setAttribute("href",href);mirroredImage.setAttribute("x",String(-Number(crop.x||0)*tileWidth/width));mirroredImage.setAttribute("y",String(-Number(crop.y||0)*scaleY));mirroredImage.setAttribute("width",String(sourceWidth*tileWidth/width));mirroredImage.setAttribute("height",String(sourceHeight*scaleY));mirroredImage.setAttribute("preserveAspectRatio","none");mirrored.append(mirroredImage);pattern.append(mirrored)}
+ const tileWidth=period/(mirror?2:1);
+ appendCroppedRepeat(pattern,href,crop,sourceWidth,sourceHeight,tileWidth,band,mirror);
  defs.append(pattern);parent.append(defs);
  const d=loops.map(loop=>Array.isArray(loop)&&loop.length>=3?"M"+loop.map(pt=>pt.x.toFixed(3)+","+pt.y.toFixed(3)).join(" L")+" Z":"").filter(Boolean).join(" ");
  if(!d)return 0;
