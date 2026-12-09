@@ -38,5 +38,9 @@ async function addRecord(record){
  const db=await openDB();
  try{await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error("登録できなかったよ"));tx.objectStore(STORE).add(record)})}finally{db.close()}
 }
-const api={TYPES,GROUND_TYPES,recommended,targetSize,makeRecord,addRecord,defaultPlacement,baseScale,displaySize,sizeCategory};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaObjectAssets=api;
+async function listRecords(){
+ const db=await openDB();
+ try{return await new Promise((resolve,reject)=>{const req=db.transaction(STORE,"readonly").objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}finally{db.close()}
+}
+const api={listRecords,TYPES,GROUND_TYPES,recommended,targetSize,makeRecord,addRecord,defaultPlacement,baseScale,displaySize,sizeCategory};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaObjectAssets=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

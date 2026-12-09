@@ -29,6 +29,15 @@ function savePlan(index,tile,first,second,nonce){
  if(tile.sourceName)record.sourceName=String(tile.sourceName);
  if(tile.color)record.color=String(tile.color);
  if(tile.kind==="object"&&tile.lightSource)Object.assign(record,{lightSource:true,...(tile.lightEffect==="firefly"?{lightEffect:"firefly",...(Number.isInteger(tile.fireflyCount)?{fireflyCount:Math.max(1,Math.min(3,tile.fireflyCount)),fireflyDotSize:Math.max(12,Math.min(48,Math.round(Number(tile.fireflyDotSize)||24)))}:{})}:{}),glowColor:tile.glowColor||"#ff9a3c",glowRadius:tile.glowRadius||1.35,glowIntensity:tile.glowIntensity||.72});
+ if(tile.compositeParts){
+  if(tile.kind!=="object"||!Array.isArray(tile.compositeParts)||tile.compositeParts.length<2||tile.compositeParts.length>3)throw Error("複合素材の形式が違うよ");
+  record.compositeParts=tile.compositeParts.map(p=>{
+   const source=[...next.tiles,...(next.archivedTiles||[])].find(t=>t.id===p.id);
+   if(!source||source.compositeParts||source.lightSource||source.connection||!["object","decal"].includes(source.kind))throw Error("元素材を先に共同保管庫へ登録してね："+p.id);
+   if(![p.x,p.y,p.w,p.h,p.phase].every(Number.isFinite)||p.x<0||p.y<0||p.w<=0||p.h<=0||p.x+p.w>1.000001||p.y+p.h>1.000001||p.phase<0||p.phase>100)throw Error("複合素材の位置が不正だよ");
+   return {id:p.id,x:p.x,y:p.y,w:p.w,h:p.h,flipX:!!p.flipX,flipY:!!p.flipY,phase:p.phase};
+  });
+ }
  const files=[{path:DIR+"/"+record.image,base64:pngBase64(first)}];
  if(second){
   record.animation={frameMs:Math.max(200,Math.min(5000,Number(tile.animation?.frameMs)||800)),frame2Image:stem+"-f2.png"};
