@@ -373,3 +373,11 @@
 - 既存の5×5・junction・IndexedDBなどのworkbench QAは再実行せず、既に通過した結果を利用する。実装変更で必要になった最終確認だけをまとめて行う。
 - 仮素材／diagnosticOnlyを正式素材と偽って採用しない。未完成の項目は未完成と明記しつつ、作業は止めず完成物の制作・統合へ進める。
 - 作業場所は従来どおり `miyabi201938-lang/VALDIA-SRPG-empty` の `main`。正式エディタ・既存マップ・既存マスターの原本は保全し、workbenchで完成させてから正式反映する。
+
+
+## 2026-12-09 完成素材の正式登録・runtime反映
+- 道路3種（直線・カーブ・三方向分岐）を共通の土／草連続テクスチャ `road-dirt-grass-strip-512x128.svg` で正式登録。診断用フラグを解除。
+- 河川5種（直線・カーブ・三方向分岐・海河口・湖河口）を新規 `river-natural-texture-512x128.svg` の水面／左右岸3帯で正式登録。各帯のtexture cropとrepeat lengthを個別に設定。
+- Browser runtimeで河口の左右岸・連続水面・浅瀬の描画を追加。
+- 8種のマスター表示名から「試作」を除き、ユーザー操作手順書を `tools/hex-map-editor/ROAD_AND_RIVER_USER_GUIDE.md` に追加。
+- 残りはruntime integration ActionsとPages反映を確認し、PC／スマホの実操作を最終確認すること。
