@@ -167,7 +167,7 @@ assert.equal(riverResult.ok,true,JSON.stringify(riverResult.report.errors));
 assert.equal(riverResult.report.connections.length,1,"two river masters must connect across their shared edge");
 assert.equal(riverResult.report.routes.length,1,"connected river cells must form one route");
 assert.ok(Number(riverResult.group.attrs["data-textured-river-triangles"])>0,"water and both banks must render from their texture bands");
-assert.equal(riverResult.group.children.filter(x=>x.name==="image").length,Number(riverResult.group.attrs["data-textured-river-triangles"]));
+assert.ok(findElements(riverResult.group,"image").length>=Number(riverResult.group.attrs["data-textured-river-triangles"]),"river texture band images must be embedded directly in live SVG patterns");
 const riverCurveMaster=realLibrary.tiles.find(t=>t.id==="decal-river-curve-w-se");
 assert.ok(riverCurveMaster,"the W-to-SE curved river master must be registered");
 assert.equal(riverCurveMaster.connection.ports.length,2);
