@@ -246,8 +246,10 @@ assert.ok(Number(junctionResult.group.attrs["data-textured-road-triangles"])>0,"
 assert.equal(junctionReport.junctionNetworks.every(j=>j.material&&typeof j.material==="object"),true,"junction render data must retain each master material");
 assert.ok(Number(junctionResult.group.attrs["data-textured-road-triangles"])>0);
 assert.equal(junctionResult.group.attrs["data-river-junction-owned-cells"],"3","connected river junction exclusively owns its three branch cells");
-assert.equal(Number(junctionResult.group.attrs["data-textured-river-triangles"]),0,"river branch cells must not be redrawn over the three connected band unions");
-assert.equal(findElements(junctionResult.group,"path").filter(x=>String(x.attrs["data-junction-texture"]||"").startsWith("river-")).length,3,"river junction must retain all three textured bands");
+assert.ok(Number(junctionResult.group.attrs["data-textured-river-triangles"])>0,"river junction must render branch-aligned UV triangles for all three bands");
+assert.equal(findElements(junctionResult.group,"path").filter(x=>Boolean(x.attrs["data-junction-band"])).length,3,"river junction must retain all three continuous band underlays");
+assert.equal(findElements(junctionResult.group,"pattern").filter(x=>/^river-(left-bank|right-bank|water)-pattern-/.test(String(x.attrs.id||""))).length,0,"junction-owned river cells must not be drawn again");
+for(const band of ["leftBank","rightBank","water"])assert.ok(findElements(junctionResult.group,"pattern").some(x=>String(x.attrs.id||"").startsWith("river-junction-2-3-"+band+"-")),"river junction must draw a branch-aligned "+band+" texture");
 assert.ok(findElements(junctionResult.group,"polygon").some(x=>Number(x.attrs.opacity)<1),"open road junction ends must fade");
 const isolatedJunctionMap={...junctionMap,objects:junctionMap.objects.filter(o=>o.id==="decal-road-junction-3way"||o.id==="decal-river-junction-3way")};
 const isolatedJunctionResult=context.ValdiaHexConnectionRuntime.render(element("isolated-junction-host"),{
