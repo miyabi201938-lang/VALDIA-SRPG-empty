@@ -36,7 +36,14 @@ function markRiverAnimation(node,first,second,ms){
  // JS metadata, not extra serialized image attributes in the SVG export.
  node.valdiaRiverAnimation={first,second,ms};
 }
-function appendCroppedRepeat(parent,href,crop,sourceWidth,sourceHeight,tileWidth,tileHeight,mirror,material){
+function markRiverNight(node,tone,night){
+ if(!tone)return node;
+ node.setAttribute("data-river-night",tone);
+ if(night)node.setAttribute("filter",tone==="water"?"url(#riverMoonTone)":"url(#nightTone)");
+ return node;
+}
+function riverTone(prefix){return prefix.startsWith("river-")?(prefix.includes("water")?"water":"bank"):null}
+function appendCroppedRepeat(parent,href,crop,sourceWidth,sourceHeight,tileWidth,tileHeight,mirror,material,tone,night){
  const makeTile=()=>{
   const viewport=document.createElementNS(NS,"svg");
   viewport.setAttribute("x","0");viewport.setAttribute("y","0");
@@ -46,7 +53,7 @@ function appendCroppedRepeat(parent,href,crop,sourceWidth,sourceHeight,tileWidth
   const image=document.createElementNS(NS,"image");image.setAttribute("href",href);
   image.setAttribute("x","0");image.setAttribute("y","0");
   image.setAttribute("width",String(sourceWidth));image.setAttribute("height",String(sourceHeight));
-  image.setAttribute("preserveAspectRatio","none");markRiverAnimation(image,href,material?.frame2TextureImage,material?.frameMs);viewport.append(image);return viewport;
+  image.setAttribute("preserveAspectRatio","none");markRiverAnimation(image,href,material?.frame2TextureImage,material?.frameMs);markRiverNight(image,tone,night);viewport.append(image);return viewport;
  };
  parent.append(makeTile());
  if(mirror){
@@ -89,7 +96,7 @@ function simplifyDisplayMesh(mesh,tolerance){
  for(let i=0;i<selected.length-1;i++){const a=2*i;indices.push(a,a+1,a+2,a+1,a+3,a+2)}
  return {...mesh,sections:selected.map(i=>s[i]),vertices,indices};
 }
-function drawFullTexturedMesh(parent,mesh,material,prefix){
+function drawFullTexturedMesh(parent,mesh,material,prefix,night){
  if(!mesh||!Array.isArray(mesh.vertices)||!Array.isArray(mesh.indices)||!material)return 0;
  const textureWidth=Number(material.textureWidthPx),textureHeight=Number(material.textureHeightPx);
  const sourceWidth=Number(material.sourceWidth)||textureWidth,sourceHeight=Number(material.sourceHeight)||textureHeight;
@@ -121,7 +128,7 @@ function drawFullTexturedMesh(parent,mesh,material,prefix){
  sourcePattern.setAttribute("patternUnits","userSpaceOnUse");
  sourcePattern.setAttribute("width",String(periodWidth));
  sourcePattern.setAttribute("height",String(textureHeight));
- appendCroppedRepeat(sourcePattern,href,crop,sourceWidth,sourceHeight,textureWidth,textureHeight,mirror,material);
+ appendCroppedRepeat(sourcePattern,href,crop,sourceWidth,sourceHeight,textureWidth,textureHeight,mirror,material,riverTone(prefix),night);
  textureDefs.append(sourcePattern);parent.append(textureDefs);
  let count=0;
  for(let i=0;i<mesh.indices.length;i+=3){
@@ -160,9 +167,9 @@ function addPolygon(parent,points,fill){
  if(!Array.isArray(points)||points.length<3)return;
  const node=document.createElementNS(NS,"polygon");
  node.setAttribute("points",points.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" "));
- node.setAttribute("fill",fill);node.setAttribute("stroke","none");parent.append(node);
+ node.setAttribute("fill",fill);node.setAttribute("stroke","none");parent.append(node);return node;
 }
-function drawPatternedLoops(parent,loops,material,bandWidth,center,angle,prefix){
+function drawPatternedLoops(parent,loops,material,bandWidth,center,angle,prefix,night){
  if(!Array.isArray(loops)||!loops.length||!material||typeof material!=="object"||!material.textureImage)return 0;
  const width=Number(material.textureWidthPx),height=Number(material.textureHeightPx),band=Number(bandWidth);
  const sourceWidth=Number(material.sourceWidth)||width,sourceHeight=Number(material.sourceHeight)||height;
@@ -180,7 +187,7 @@ function drawPatternedLoops(parent,loops,material,bandWidth,center,angle,prefix)
  pattern.setAttribute("width",String(period));pattern.setAttribute("height",String(band));
  pattern.setAttribute("patternTransform","rotate("+Number(angle||0).toFixed(4)+" "+center.x+" "+center.y+")");
  const tileWidth=period/(mirror?2:1);
- appendCroppedRepeat(pattern,href,crop,sourceWidth,sourceHeight,tileWidth,band,mirror,material);
+ appendCroppedRepeat(pattern,href,crop,sourceWidth,sourceHeight,tileWidth,band,mirror,material,riverTone(prefix),night);
  defs.append(pattern);parent.append(defs);
  const d=loops.map(loop=>Array.isArray(loop)&&loop.length>=3?"M"+loop.map(pt=>pt.x.toFixed(3)+","+pt.y.toFixed(3)).join(" L")+" Z":"").filter(Boolean).join(" ");
  if(!d)return 0;
@@ -222,7 +229,7 @@ function render(target,state,options){
  const tolerance=Math.max(0,Math.min(1,Number(options?.meshTolerance)||0));
  const riverJunctionCellLimit=options?.boundedRiverJunctions?2:0,riverJunctionSamples=options?.boundedRiverJunctions?16:0;
  const snapshot=cacheable?connectionSnapshot(source,state,tolerance,riverJunctionCellLimit,riverJunctionSamples):null;
- const drawTexturedMesh=(parent,mesh,material,prefix)=>drawFullTexturedMesh(parent,simplifyDisplayMesh(mesh,tolerance),material,prefix);
+ const drawTexturedMesh=(parent,mesh,material,prefix)=>drawFullTexturedMesh(parent,simplifyDisplayMesh(mesh,tolerance),material,prefix,state.night);
  const previous=cacheable?boardCache.get(owner):null;
  if(previous&&sameSnapshot(previous.snapshot,snapshot)){
   previous.result.group.setAttribute("data-render-cache","hit");
@@ -258,7 +265,7 @@ function render(target,state,options){
     const n=drawTexturedMesh(group,mesh,material,"river-"+routeKey+"-"+key);
     if(n){texturedRiverTriangles+=n;return}
    }
-   addPolygon(group,polygonFromMesh(mesh),color);
+   const poly=addPolygon(group,polygonFromMesh(mesh),color);if(poly)markRiverNight(poly,key==="water"?"water":"bank",state.night);
   };
   drawBand(meshes.leftBank,colors.left,"left-bank");
   drawBand(meshes.water,colors.water,"water");
@@ -284,7 +291,7 @@ function render(target,state,options){
   if(transforms.length)image.setAttribute("transform",transforms.join(" "));
   if(state.night)image.setAttribute("filter","url(#nightTone)");
   image.setAttribute("data-junction-fallback","true");image.setAttribute("data-master-id",placement.masterId);
-  if(placement.connectionGroup==="river"){const tile=source.library.tiles.find(t=>t.id===placement.masterId);markRiverAnimation(image,placement.sourceImage,tile?.animation?.frame2DataUrl,tile?.animation?.frameMs)}
+  if(placement.connectionGroup==="river"){markRiverNight(image,"water",state.night);const tile=source.library.tiles.find(t=>t.id===placement.masterId);markRiverAnimation(image,placement.sourceImage,tile?.animation?.frame2DataUrl,tile?.animation?.frameMs)}
   group.append(image);return true;
  };
  let standaloneJunctionCount=0;
@@ -381,7 +388,7 @@ function render(target,state,options){
      const d=band.loops.map(loop=>"M"+loop.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" L")+" Z").join(" ");
      const underlay=document.createElementNS(NS,"path");
      underlay.setAttribute("d",d);underlay.setAttribute("fill",band.color);underlay.setAttribute("fill-rule","evenodd");
-     underlay.setAttribute("stroke","none");underlay.setAttribute("data-junction-band",band.key);group.append(underlay);
+     underlay.setAttribute("stroke","none");underlay.setAttribute("data-junction-band",band.key);markRiverNight(underlay,band.key==="water"?"water":"bank",state.night);group.append(underlay);
      let bandTriangles=0;
      for(let i=0;i<network.branchMeshes.length;i++){
       const mesh=network.branchMeshes[i].meshes[band.key];
@@ -396,7 +403,7 @@ function render(target,state,options){
     if(tw>0&&th>0&&network.waterHub?.length>=3){
      const crop=wm.textureCrop||{x:0,y:0,width:tw,height:th},w=tw/8,h=th/2,band=network.profile.waterWidth*h/th;
      const hub={...wm,textureWidthPx:w,textureHeightPx:h,textureCrop:{x:Number(crop.x||0)+(tw-w)/2,y:Number(crop.y||0)+(th-h)/2,width:w,height:h},textureRepeatMode:"repeat-x",textureRepeatLength:network.profile.waterWidth*w/th};
-     drawPatternedLoops(group,[network.waterHub],hub,band,network.network.junction.center,0,prefix+"-water-hub");
+     drawPatternedLoops(group,[network.waterHub],hub,band,network.network.junction.center,0,prefix+"-water-hub",state.night);
     }
     if(rendered===3)for(const branch of junction.branches)for(const cell of branch.cells)riverJunctionOwned.add("river|"+cell.col+","+cell.row);
    }
@@ -430,18 +437,18 @@ function render(target,state,options){
    const left=material.leftBankMaterial,right=material.rightBankMaterial,water=material.waterMaterial;
    let mouthTextured=0;
    mouthTextured+=drawPatternedLoops(group,transition.continuousBankLoops&&transition.continuousBankLoops.left||[],
-    left,Number(material.leftBankWidth)||18,center,angle,"river-mouth-left-"+mouth.col+"-"+mouth.row);
+    left,Number(material.leftBankWidth)||18,center,angle,"river-mouth-left-"+mouth.col+"-"+mouth.row,state.night);
    mouthTextured+=drawPatternedLoops(group,transition.continuousBankLoops&&transition.continuousBankLoops.right||[],
-    right,Number(material.rightBankWidth)||24,center,angle,"river-mouth-right-"+mouth.col+"-"+mouth.row);
+    right,Number(material.rightBankWidth)||24,center,angle,"river-mouth-right-"+mouth.col+"-"+mouth.row,state.night);
    mouthTextured+=drawPatternedLoops(group,transition.continuousWaterLoops||[],
-    water,Number(material.waterWidth)||48,center,angle,"river-mouth-water-"+mouth.col+"-"+mouth.row);
+    water,Number(material.waterWidth)||48,center,angle,"river-mouth-water-"+mouth.col+"-"+mouth.row,state.night);
    if(mouthTextured)texturedRiverMouthCount++;
    for(const zone of transition.shallowZones||[]){
     if(!Array.isArray(zone)||zone.length<3)continue;
     const shallow=document.createElementNS(NS,"polygon");
     shallow.setAttribute("points",zone.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" "));
     shallow.setAttribute("fill","#a8c7b6");shallow.setAttribute("fill-opacity",".38");
-    shallow.setAttribute("stroke","none");shallow.setAttribute("data-river-shallow","true");group.append(shallow);
+    shallow.setAttribute("stroke","none");shallow.setAttribute("data-river-shallow","true");markRiverNight(shallow,"water",state.night);group.append(shallow);
    }
   }
  }
