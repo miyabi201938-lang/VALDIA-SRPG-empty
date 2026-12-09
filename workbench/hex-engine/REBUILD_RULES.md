@@ -48,6 +48,6 @@ E. **実描画**：同じ5×5 fixtureをruntimeとQAで描画し、全体・分�
 - 未完了ゲートと次の一手
 
 ## 現在の適用事項（2026-12-09）
-- 直近の5×5分岐PNGは視覚不合格。ただし、そのPNGのQA生成器は枝ごとのCanvas2D三角形UV描画を使う一方、正式runtimeはjunctionのunionLoopsをSVG patternで一体塗りする。描画経路が一致していないため、このPNGだけでエンジン本体の不具合と断定しない。
-- 次はQA生成器を正式runtimeと同じunionLoops／pattern fill経路に統一し、同じ5×5 fixtureで再生成する。そこでなお不合格なら、union輪郭／テクスチャ座標を調べ、必要に応じてjunction rendererをworkbench内で再構築する。
-- 既存の幾何エンジン・正式エディタ・正式マスターは、比較結果が出るまで変更しない。
+- 直近の5×5分岐PNGで描画経路の不一致を確認後、QA専用描画器をv3へ再構築。枝ごとのcenterline UV meshをruntimeのdrawTexturedMeshと同じaffine変換で描き、三角形境界に1.2pxの同一テクスチャstrokeを追加。hubはstone-only中央帯で覆い、radius=roadWidth×0.72を候補化した。
+- 専用workflow `Road Junction Visual QA` run #8でgeometry／preview生成／artifact uploadがPASS。画像の目視では3枝の連続性が大幅改善。ただし中心パッチと端部の視覚確認は未完了で、正式承認ではない。
+- 次は三方向の向き違い・カーブ分岐・直線→分岐を同じ5×5 fixture群で検証。そこで合格したら隔離runtimeへ移植し、PC／iPhoneで確認する。正式runtime／正式マスター／正式エディタはまだ変更しない。
