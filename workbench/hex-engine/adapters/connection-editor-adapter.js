@@ -57,7 +57,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
   const errors=[...library.errors.map(e=>({...e,source:"library"})),...map.errors.map(e=>({...e,source:"map"}))];
   if(errors.length)return {ok:false,errors,warnings:[...library.warnings,...map.warnings],placements:[],connections:[],unconnectedPorts:[],meshes:[]};
   const masters=new Map(library.tiles.map(t=>[t.id,t]));
-  const byCell=new Map(),placements=[],warnings=[...library.warnings,...map.warnings];
+  const materialsByMaster=new Map(),byCell=new Map(),placements=[],warnings=[...library.warnings,...map.warnings];
   for(const object of map.objects){
     if(object.editorLayer!=="middle")continue;
     const master=masters.get(object.masterId);
@@ -70,8 +70,8 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
       const neighbor=GEOMETRY.neighbor(object.col,object.row,ENGINE_DIRECTION[direction]);
       return {...p,direction,world:add(origin,local),neighbor,neighborKey:key(neighbor.col,neighbor.row)};
     });
-    const material=cloneJSON(metadata.material||{});
-    if(material.textureImage==="@source-image")material.textureImage=master.source.image;
+    let material=materialsByMaster.get(master.id);
+    if(!material){material=cloneJSON(metadata.material||{});if(material.textureImage==="@source-image")material.textureImage=master.source.image;materialsByMaster.set(master.id,material)}
     const placement={
       masterId:object.masterId,col:object.col,row:object.row,
       editorLayer:"middle",connectionGroup:master.connectionGroup,
@@ -161,7 +161,12 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
         if(!next||next.isJunction||next.ports.length!==2)break;
         current=next;entryDirection=nextLink.direction;
       }
-      if(cells.length)branches.push({direction:ENGINE_DIRECTION[direction],cells});
+      // Bound the expensive union in interactive mode; the remaining cells
+      // retain their normal per-cell meshes instead of being owned by the hub.
+      if(cells.length){
+        const limit=junction.connectionGroup==="river"?Number(opts.riverJunctionCellLimit):0;
+        branches.push({direction:ENGINE_DIRECTION[direction],cells:Number.isInteger(limit)&&limit>0?cells.slice(0,limit):cells});
+      }
     }
     let network=null;
     try{
@@ -178,7 +183,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
             leftBankMaterial:m.leftBankMaterial||"river-left-bank",
             rightBankMaterial:m.rightBankMaterial||"river-right-bank"
           });
-          network=Engine.buildRiverJunctionTexturedMeshes(GEOMETRY,{col:junction.col,row:junction.row},branches,profile,opts.meshOptions||{});
+          network=Engine.buildRiverJunctionTexturedMeshes(GEOMETRY,{col:junction.col,row:junction.row},branches,profile,{...(opts.meshOptions||{}),...(opts.riverJunctionSamples?{samples:opts.riverJunctionSamples}:{})});
         }
       }
     }catch(error){
@@ -211,6 +216,14 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
       errors.push({code:"RIVER_MOUTH_BUILD_FAILED",masterId:placement.masterId,col:placement.col,row:placement.row,message:error.message});
     }
   }
+  const signatures=new Map();
+  const signature=p=>{
+    if(!signatures.has(p.masterId))signatures.set(p.masterId,p.connectionGroup==="road"
+      ?JSON.stringify({bodyWidth:p.material.bodyWidth||p.ports[0]?.bodyWidth})
+      :JSON.stringify({waterWidth:p.material.waterWidth,leftBankWidth:p.material.leftBankWidth,rightBankWidth:p.material.rightBankWidth,
+        waterMaterial:p.material.waterMaterial,leftBankMaterial:p.material.leftBankMaterial,rightBankMaterial:p.material.rightBankMaterial}));
+    return signatures.get(p.masterId);
+  };
   const routes=[],visited=new Set();
   for(const start of placements){
     const startKey=placementKey(start),startLinks=links.get(startKey)||new Map();
@@ -246,10 +259,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     }
     if(!valid||routePlacements.length<2)continue;
     const first=placementByKey.get(placementKey(start));
-    const signature=p=>p.connectionGroup==="road"
-      ?JSON.stringify({bodyWidth:p.material.bodyWidth||p.ports[0]?.bodyWidth})
-      :JSON.stringify({waterWidth:p.material.waterWidth,leftBankWidth:p.material.leftBankWidth,rightBankWidth:p.material.rightBankWidth,
-        waterMaterial:p.material.waterMaterial,leftBankMaterial:p.material.leftBankMaterial,rightBankMaterial:p.material.rightBankMaterial});
+
     if(routePlacements.some(ref=>signature(placementByKey.get(ref.connectionGroup+"|"+key(ref.col,ref.row)))!==signature(first))){
       warnings.push({code:"ROUTE_PROFILE_MISMATCH",message:"A connected route changes material widths or materials; route mesh was not merged.",connectionGroup:start.connectionGroup,placements:routePlacements});
       continue;
