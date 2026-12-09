@@ -33,6 +33,18 @@ jobs:
           - type: river
             fixture: mixed
             style: candidate
+          - type: road
+            fixture: mixed
+            style: base
+            width: 240
+          - type: road
+            fixture: mixed
+            style: base
+            width: 260
+          - type: road
+            fixture: mixed
+            style: base
+            width: 280
     steps:
       - name: Checkout tested commit
         uses: actions/checkout@v4
@@ -41,11 +53,11 @@ jobs:
         with:
           node-version: 20
       - name: Render actual editor runtime
-        run: node workbench/hex-engine/qa/generate-runtime-junction-preview.js "${{ matrix.fixture }}" "${{ matrix.type }}" "${{ matrix.style }}"
+        run: node workbench/hex-engine/qa/generate-runtime-junction-preview.js "${{ matrix.fixture }}" "${{ matrix.type }}" "${{ matrix.style }}" "${{ matrix.width }}"
       - name: Upload runtime images and numeric report
         uses: actions/upload-artifact@v4
         with:
-          name: runtime-junction-${{ matrix.type }}-${{ matrix.fixture }}${{ matrix.style == 'candidate' && '-candidate' || '' }}
+          name: runtime-junction-${{ matrix.type }}-${{ matrix.fixture }}${{ matrix.style == 'candidate' && '-candidate' || '' }}${{ matrix.width && format('-w{0}', matrix.width) || '' }}
           path: |
             workbench/hex-engine/qa/runtime-junction-*.png
             workbench/hex-engine/qa/runtime-junction-*.json
