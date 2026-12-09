@@ -1464,3 +1464,11 @@
 - Pages Deploy #2058 success。公開URLへ反映済み。
 - ユーザーPC／スマホでの実表示は未確認。実機確認完了とは記載しない。
 - 次工程：別絵柄の道路・河川素材を新規マスターとして追加し、共通接続エンジンで直線・カーブ・分岐を利用できるようにする。
+
+
+## 2026-12-09 道路・河川の別絵柄候補を作成
+- 現行の共通接続エンジン／`connection.material`方式を維持し、既存マスターを変更しない隔離候補として `workbench/hex-engine/style-candidates/` を作成。
+- 道路「石畳」候補 `road-stone-texture-512x128.svg`、河川「清流」候補 `river-clear-texture-512x128.svg` を追加。素材寸法は各512×128。候補READMEに未採用・未接続、直線／カーブ／三方向分岐の同一スタイル化、河川3帯一体化、目視QA後に正式登録する手順を明記。
+- GitHub commit：README `9de82b1`、道路texture `ee71d80`、河川texture `7c19a89`。GitHubから3ファイルを再取得し、SVGルート要素・閉じタグ・保存内容を確認。
+- Hex Engine Workbench Test #716〜#718 が実行中。Pages deploy #2064 も実行待ち。素材候補はまだ正式マスターindex・パレット・エディタから参照されず、既存マスター／ユーザーマップは未変更。
+- 次工程：Actions結果を確認後、既存の直線・カーブ・三方向分岐の接続metadataを継承した石畳／清流の候補マスターと単独表示用previewをworkbench内で作成し、5×5複合QAへ進む。視覚確認・PC／スマホ確認前に正式登録しない。
