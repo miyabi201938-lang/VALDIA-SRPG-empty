@@ -2474,3 +2474,12 @@ GitHub Actions #729 は自動検証成功。ただし成果物ZIP内の5×5 PNG�
 - `REBUILD_RULES.md` に実runtime同一経路の視覚QAを追加。
 - 調査で、正式runtime `browser/connection-editor-runtime.js` は `network.unionLoops` を `drawPatternedLoops()` で描き、pattern角度を第1枝から取得している一方、5×5 workbench QAは枝UV mesh＋hub polygon＋中立dirt patchを独自描画していたことを確認。したがって前回の4 fixture画像はengine geometry QAとしては有効だが、正式runtimeの見た目合格を意味しない。
 - 次は runtime SVGを実ブラウザでラスタライズして3-way実画像を取得し、同じ `ValdiaHexConnectionRuntime.render()` 経路で4-way／6-wayを試験する。必要ならruntime junction rendererを共通moduleへ再構築する。正式master/editor/game/user mapは未変更。
+
+
+## 2026-12-09 — runtime分岐描画を枝UV mesh方式へ変更
+- `browser/connection-editor-runtime.js` の道路分岐描画を変更。従来は `network.unionLoops` 全体を第1枝の角度で1枚のpatternとして塗っていたため、枝ごとに方向が異なる分岐でもテクスチャ方向が固定される構造だった。
+- 新方式は `network.hub` を先に描画し、`network.branches` ごとに中心から枝先まで `buildTexturedRibbonMesh()` を生成して `drawTexturedMesh()` で描く。枝のUV方向は各枝の中心線に追従し、中央の接合断面を枝meshが覆う。
+- `browser-runtime-integration.test.js` を更新し、実runtimeが道路ハブ＋3本の枝リボン＋河川3帯を生成すること、および道路枝のUV三角形が出力されることを検証。
+- Full Hex Engine Workbench Test #771（run `48249786570`）：66 steps PASS。Road Junction Visual QA #31（run `48249786565`）：PASS。Pages deploy #2140（run `48249786638`）：PASS。
+- 注意：今回の専用Road Junction Visual QAは引き続き旧workbench preview rendererであり、runtime画像の目視PASSではない。runtime integration testはPASSしたが、実ブラウザでruntime DOMを画像化して目視するゲートは未完了。4-way／6-wayもruntime adapter fixture未対応。正式採用・master変更は保留。
+- 次：3-wayのruntime SVGをChromiumで実画像化する専用QAを追加し、同じruntime pathで4-way／6-wayのsynthetic test masterを通す。runtime画像で問題が残ればjunction rendererを独立moduleへ切り出す。
