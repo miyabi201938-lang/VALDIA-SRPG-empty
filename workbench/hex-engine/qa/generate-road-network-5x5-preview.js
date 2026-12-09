@@ -38,7 +38,9 @@ const branchSpecs=fixture==="mixed"
  : radialDirections[fixture]
  ? radialDirections[fixture].map(direction=>{
     const d=E.DIRECTIONS.indexOf(direction),first=geometry.neighbor(2,2,d),second=geometry.neighbor(first.col,first.row,d);
-    return {direction,cells:[{...first,exitDirection:direction},{...second,exitDirection:direction}]};
+    const cells=[{...first,exitDirection:direction}];
+    if(fixture==="alternate")cells.push({...second,exitDirection:direction});
+    return {direction,cells};
    })
  : (()=>{throw new Error("Unknown junction fixture: "+fixture)})();
 const network=E.buildJunctionNetwork(geometry,{col:2,row:2},branchSpecs,width,{samples:24,controlPull:.52});
