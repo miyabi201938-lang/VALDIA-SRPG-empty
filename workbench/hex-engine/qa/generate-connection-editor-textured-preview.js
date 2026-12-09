@@ -4,9 +4,9 @@ const E=require("../hex-terrain-connection-engine.js"),A=require("../adapters/co
 const root=path.resolve(__dirname,"../../..");
 const index=JSON.parse(fs.readFileSync(path.join(root,"maps/terrain/masters/library-index.json"),"utf8"));
 const roadMaterial=index.tiles.find(t=>t.id==="decal-road-reference-440x560").connection.material;
-const textureSvgPath=path.resolve(root,"tools/hex-map-editor",roadMaterial.textureImage);
-const textureSvg=fs.readFileSync(textureSvgPath,"utf8");
-const roadTexture="data:image/svg+xml;base64,"+Buffer.from(textureSvg).toString("base64");
+const texturePngPath=path.resolve(root,"tools/hex-map-editor",roadMaterial.textureImage);
+const texturePng=fs.readFileSync(texturePngPath);
+const roadTexture="data:image/png;base64,"+texturePng.toString("base64");
 const geometry=E.createGeometry({width:513.4,height:592.777,pitchX:513.4,pitchY:444.583,
  oddRowOffsetX:256.7,orientation:"odd-r",
  vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]});
