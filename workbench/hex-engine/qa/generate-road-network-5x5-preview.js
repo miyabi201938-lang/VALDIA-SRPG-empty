@@ -11,8 +11,8 @@ const roadMaterial=index.tiles.find(t=>t.id==="decal-road-reference-440x560").co
 const textureSvgPath=path.resolve(root,"tools/hex-map-editor",roadMaterial.textureImage);
 const textureSvg=fs.readFileSync(textureSvgPath,"utf8");
 const texture="data:image/svg+xml;base64,"+Buffer.from(textureSvg).toString("base64");
-const width=80;
 const fixture=process.argv[2]||"mixed";
+const width=(fixture==="four-way"||fixture==="six-way")?140:80;
 const radialDirections={
  alternate:["upperLeft","right","lowerLeft"],
  "four-way":["upperRight","right","lowerLeft","left"],
