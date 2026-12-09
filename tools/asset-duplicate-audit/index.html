@@ -8,10 +8,11 @@
 :root{color-scheme:dark;--bg:#10151c;--panel:#1b2430;--line:#39485a;--text:#edf2f7;--muted:#aab6c4;--gold:#d8b66d;--green:#83c69b;--red:#e59a8e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
 header{padding:20px;max-width:980px;margin:auto}h1{font-size:22px;color:var(--gold);margin:0 0 4px}main{max-width:980px;margin:auto;padding:0 16px 40px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}.muted{color:var(--muted)}button,.filepick{display:inline-block;background:#29384a;border:1px solid #52657b;color:var(--text);padding:11px 15px;border-radius:9px;font:inherit;cursor:pointer}.filepick input{display:none}button:disabled{opacity:.5}.status{padding:10px 12px;border-radius:8px;background:#111a24;margin:10px 0}.good{color:var(--green)}.warn{color:var(--gold)}.bad{color:var(--red)}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.stat{background:#111a24;border-radius:8px;padding:10px}.stat b{display:block;font-size:23px}.result{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.result:first-child{border-top:0}.tag{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:2px 8px;margin-right:6px}.hash{font:11px/1.4 ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}h2{font-size:17px;margin:0 0 10px}ul{padding-left:20px}.hidden{display:none}
+.tool-home{display:inline-flex;align-items:center;min-height:40px;padding:7px 11px;margin:0 0 8px;border:1px solid #a18a5e;border-radius:8px;background:#30373d;color:#f0d29d;text-decoration:none;font-weight:650;font-size:13px;touch-action:manipulation}.tool-home:focus-visible{outline:2px solid #f0d29d;outline-offset:2px}
 </style>
 </head>
 <body>
-<header><h1>VALDIA｜画像重複監査</h1><div class="muted">端末内の画像とGitHub共通画像庫をSHA-256で照合し、安全な登録パッケージを作るツール</div></header>
+<header><div><a class="tool-home" href="../" onclick="return confirm('未保存の編集内容があれば、先に保存してね。エディタ選択へ戻る？')">⌂ エディタ選択（ホーム）</a><h1>VALDIA｜画像重複監査</h1><div class="muted">端末内の画像とGitHub共通画像庫をSHA-256で照合し、安全な登録パッケージを作るツール</div></div></header>
 <main>
 <section class="panel">
 <h2>1. 画像庫の読み込み</h2>
