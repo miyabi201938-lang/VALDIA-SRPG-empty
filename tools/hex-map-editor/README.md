@@ -169,3 +169,12 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 - `connection` metadataが検証済みの中間レイヤーマスターのみを接続対象とし、同じグループの隣接ポートを自動接続する。
 - 現行マスターには検証済み接続素材がまだないため、素材登録後に実際の自動接続が有効になる。既存の仮道路画像は未承認のまま保持する。
 - 現段階のruntime描画は道路・河川帯のSVG mesh表示。正式な繰り返しテクスチャ描画、junction／河口のUI統合、実素材5×5 QA、実機QAは未完了。
+
+
+## 2026-12-09 接続エンジンの公式エディタ接続状況（実装確認）
+- `index.html` は `hex-terrain-connection-engine.js`、readonly adapter、connection editor adapter、browser runtimeを読み込んでいる。
+- `renderBoard()` は地面→地面装飾→接続エンジンoverlay→通常オブジェクトの順に描画し、`ValdiaHexConnectionRuntime.render(connectionLayer,state)` を呼び出している。接続対象の元デカールは二重描画を避けるため非表示にする処理も存在する。
+- よって「エンジンをエディタへ接続するコードが未着手」という扱いは誤り。**コード上の描画接続は実装済み、正式素材の採用とエディタ上での実用確認が未完了**と整理する。
+- 現行 `library-index.json` の道路・河川素材はすべて試作／provisional。道路テクスチャはdiagnosticOnly、河川も診断用複合テクスチャであるため、現状を完成素材とは扱わない。
+- 次の実作業は、道路の実素材を完成させて正式マスター候補へ置き換え、河川の水面・左右岸・河口／浅瀬の完成素材を用意すること。続けて現行のruntime描画経路で5×5実素材を表示し、保存／再読込／PNG出力とPC・スマホの最終確認をまとめて行う。
+- ユーザー指示により、成功済みのworkbench QAを繰り返すだけの作業は行わず、完成素材・統合結果に直結する変更を優先する。
