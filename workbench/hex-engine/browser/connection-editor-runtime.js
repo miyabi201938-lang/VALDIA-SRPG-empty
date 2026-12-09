@@ -187,7 +187,26 @@ function render(target,state){
    const angle=a&&b?Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI:0;
    let rendered=0;
    if(junction.connectionGroup==="road"){
-    rendered+=drawPatternedLoops(group,network.unionLoops,junction.material,network.width,network.junction.center,angle,"road-junction-"+junction.col+"-"+junction.row);
+    const material=junction.material||{},meshOptions={
+     textureWidthPx:Number(material.textureWidthPx)||0,textureHeightPx:Number(material.textureHeightPx)||0,
+     repeatLength:Number(material.textureRepeatLength)||undefined,miterLimit:2.5,fadeStartLength:0,fadeEndLength:0
+    };
+    const branchMeshes=[];
+    for(let i=0;i<network.branches.length;i++){
+     const branch=network.branches[i];
+     const mesh=root.ValdiaHexTerrain.buildTexturedRibbonMesh(
+      {samples:[network.junction.center,...branch.samples]},network.width,meshOptions
+     );
+     branchMeshes.push(mesh);
+    }
+    // Branches share the same junction origin. Draw the hub first, then each
+    // branch ribbon over its exact start cross-section to avoid a central seam.
+    rendered+=drawPatternedLoops(group,[network.hub],material,network.width,network.junction.center,angle,
+     "road-junction-hub-"+junction.col+"-"+junction.row);
+    for(let i=0;i<branchMeshes.length;i++){
+     const n=drawTexturedMesh(group,branchMeshes[i],material,"road-junction-branch-"+junction.col+"-"+junction.row+"-"+i);
+     if(n){texturedRoadTriangles+=n;rendered++}
+    }
    }else if(junction.connectionGroup==="river"){
     const profile=network.profile,materials=profile&&profile.materials||{},center=network.network.junction.center;
     rendered+=drawPatternedLoops(group,network.leftBankLoops,materials.leftBank,profile.leftBankWidth,center,angle,"river-left-junction-"+junction.col+"-"+junction.row);
