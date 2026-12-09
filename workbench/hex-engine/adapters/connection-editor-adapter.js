@@ -183,7 +183,7 @@ function buildConnectionPreview(libraryJSON,mapJSON,options){
     }catch(error){
       errors.push({code:"JUNCTION_NETWORK_BUILD_FAILED",masterId:junction.masterId,col:junction.col,row:junction.row,message:error.message});
     }
-    junctionNetworks.push({...junction,branches,network});
+    junctionNetworks.push({...junction,branches,network,material:junctionPlacement?cloneJSON(junctionPlacement.material):null});
   }
   const riverMouths=[];
   for(const placement of placements.filter(p=>p.isRiverMouth)){
