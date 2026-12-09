@@ -1,3 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="513.4" height="592.777" viewBox="0 0 513.4 592.777">
 <defs><clipPath id="hex"><polygon points="256.7,0 513.4,148.194 513.4,444.583 256.7,592.777 0,444.583 0,148.194"/></clipPath></defs>
-<g clip-path="url(#hex)"><image x="-63.3" y="256.3885" width="640" height="80" xlink:href="road-dirt-grass-strip-256x64.png" preserveAspectRatio="none"/></g></svg>
+<g clip-path="url(#hex)"><image x="-63.3" y="256.3885" width="640" height="80" xlink:href="road-dirt-grass-strip-512x128.svg" preserveAspectRatio="none"/></g></svg>
