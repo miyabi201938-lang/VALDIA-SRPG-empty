@@ -53,6 +53,39 @@ assert.equal(result.group.attrs["data-connected-routes"],"2");
 assert.equal(result.group.attrs["data-eligible-placements"],"4");
 assert.equal(result.group.children.filter(x=>x.name==="polygon"&&["#9a8a60","#4f91ad","#8c805e"].includes(x.attrs.fill)).length,3,"river water and two banks must remain three fallback polygons");
 assert.ok(Number(result.group.attrs["data-textured-road-triangles"])>0,"road route must render its source texture through UV triangles");
+
+// The actual editor uses a persistent board owner even though it rebuilds
+// the surrounding SVG fragment on every selection and zoom.
+const cacheOwner=element("persistent-board");
+const cacheState=JSON.parse(JSON.stringify(state));
+cacheState.tiles.push({id:"ground-cache-test",name:"ground",kind:"ground",width:513.4,height:592.777,src:"ground.png"},{id:"tree-cache-test",name:"tree",kind:"object",width:100,height:100,src:"tree.png"});
+const initialCached=context.ValdiaHexConnectionRuntime.render(element("cache-host-1"),cacheState,{cacheOwner});
+assert.equal(initialCached.ok,true);
+assert.equal(initialCached.cacheHit,false);
+cacheState.zoom=0.3;cacheState.selectedCell="0,0";cacheState.outline=true;
+const selectedCached=context.ValdiaHexConnectionRuntime.render(element("cache-host-2"),cacheState,{cacheOwner});
+assert.equal(selectedCached.cacheHit,true,"zoom and selection must reuse the already rendered SVG group");
+assert.equal(selectedCached.group,initialCached.group,"no SVG clone or mesh rebuild is allowed on cache hit");
+cacheState.cells["0,0"]="ground-cache-test";
+cacheState.objects.push({id:"tree-cache-test",c:0,r:0,layer:"object",rotation:0});
+const ordinaryCached=context.ValdiaHexConnectionRuntime.render(element("cache-host-3"),cacheState,{cacheOwner});
+assert.equal(ordinaryCached.cacheHit,true,"valid ground and ordinary object changes do not change the connection layer");
+const roadPlacement=cacheState.objects.find(o=>o.id==="road");
+assert.ok(roadPlacement);
+roadPlacement.rotation=60;
+const changed=context.ValdiaHexConnectionRuntime.render(element("cache-host-4"),cacheState,{cacheOwner});
+assert.equal(changed.cacheHit,false,"road rotations must invalidate the cache");
+assert.notEqual(changed.group,initialCached.group);
+cacheState.tiles.find(t=>t.id==="road").connection.material.textureImage="changed-road.png";
+const materialChanged=context.ValdiaHexConnectionRuntime.render(element("cache-host-5"),cacheState,{cacheOwner});
+assert.equal(materialChanged.cacheHit,false,"material changes must invalidate the cache");
+cacheState.night=true;
+assert.equal(context.ValdiaHexConnectionRuntime.render(element("cache-host-6"),cacheState,{cacheOwner}).cacheHit,false,"night mode must invalidate the cache");
+cacheState.cols+=1;
+assert.equal(context.ValdiaHexConnectionRuntime.render(element("cache-host-7"),cacheState,{cacheOwner}).cacheHit,false,"map dimensions must invalidate the cache");
+cacheState.objects.push({id:"missing-master",c:0,r:0,layer:"decoration"});
+assert.equal(context.ValdiaHexConnectionRuntime.render(element("cache-host-8"),cacheState,{cacheOwner}).cacheHit,false,"validation warnings must not be hidden by cache reuse");
+console.log("PASS: persistent connection layer cache invalidation and reuse");
 const roadTextureImages=findElements(result.group,"image");
 assert.ok(roadTextureImages.some(x=>x.attrs.href==="road.png"),"road source image must be referenced directly by the live SVG pattern");
 assert.ok(roadTextureImages.some(x=>x.attrs.y==="-116"),"cropped source texture must retain its vertical crop offset");
@@ -320,7 +353,7 @@ const scripts=[
 ];
 let last=-1;
 for(const src of scripts){const i=editor.indexOf('<script src="'+src+'"></script>');assert.ok(i>last,"engine dependencies must load in order: "+src);last=i}
-assert.ok(editor.includes("ValdiaHexConnectionRuntime.render(connectionLayer,state)"),"official editor must invoke the runtime from renderBoard");
+assert.ok(editor.includes('ValdiaHexConnectionRuntime.render(connectionLayer,state,{cacheOwner:$("board")})'),"official editor must invoke the runtime from renderBoard");
 assert.ok(editor.indexOf("fragment.append(connectionLayer)")<editor.indexOf('const objectLayer='),"connection mesh must render between middle and object layers");
 console.log([
  "PASS: engine, read-only adapter, connection adapter and browser runtime load as browser globals.",

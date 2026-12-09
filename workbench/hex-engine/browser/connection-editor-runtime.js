@@ -115,9 +115,41 @@ function buildSource(state){
  const tiles=(state.tiles||[]).map(t=>({...t,image:t.dataUrl||t.src||t.image||("runtime/"+encodeURIComponent(t.id)+".png"),kind:t.kind||"ground",width:Number(t.width)||513.4,height:Number(t.height)||592.777}));
  return {library:{format:"valdia-hex-tile-library",version:3,tiles},map:{format:"valdia-hex-map",version:3,name:state.mapName||"",cols:state.cols,rows:state.rows,geometry:{type:"regular-hex-flat-side",cellWidth:513.4,cellHeight:592.777},cells:state.cells||{},objects:(state.objects||[]).map(o=>({...o}))}};
 }
-function render(target,state){
+// One retained connection layer per persistent board. Never retain old maps,
+// duplicate SVG groups, or stringify ordinary image data. A validated edit
+// to ground/ordinary objects does not affect the connection adapter's output.
+const boardCache=new WeakMap();
+function connectionSnapshot(source,state){
+ const adapter=root.ValdiaReadonlyEditorAdapter;
+ if(!adapter)return null;
+ const library=adapter.inspectLibrary(source.library);
+ const map=adapter.inspectMap(source.map,library);
+ if(!library.ok||!map.ok||library.warnings.length||map.warnings.length)return null;
+ const connectionTiles=library.tiles.filter(t=>t.connectionEligible);
+ return {
+  key:JSON.stringify([source.map.cols,source.map.rows,!!state.night,document.baseURI||"",
+   source.library.tiles.map(t=>[t.id,t.name,t.kind,t.type,t.width,t.height,t.connection||null]),
+   map.connectionCandidates.map(o=>o.placement)]),
+  images:connectionTiles.map(t=>t.image)
+ };
+}
+function sameSnapshot(a,b){
+ return !!a&&!!b&&a.key===b.key&&a.images.length===b.images.length&&a.images.every((v,i)=>v===b.images[i]);
+}
+function render(target,state,options){
  if(!target||!state||!root.ValdiaConnectionEditorAdapter)return {ok:false,reason:"ENGINE_NOT_READY"};
- const source=buildSource(state),report=root.ValdiaConnectionEditorAdapter.buildConnectionPreview(source.library,source.map,{meshOptions:{miterLimit:2.5,fadeLength:0}});
+ const source=buildSource(state);
+ const owner=options?.cacheOwner;
+ const cacheable=owner&&typeof owner==="object";
+ const snapshot=cacheable?connectionSnapshot(source,state):null;
+ const previous=cacheable?boardCache.get(owner):null;
+ if(previous&&sameSnapshot(previous.snapshot,snapshot)){
+  previous.result.group.setAttribute("data-render-cache","hit");
+  target.append(previous.result.group);
+  return {...previous.result,cacheHit:true};
+ }
+ if(cacheable)boardCache.delete(owner);
+ const report=root.ValdiaConnectionEditorAdapter.buildConnectionPreview(source.library,source.map,{meshOptions:{miterLimit:2.5,fadeLength:0}});
  const candidateTiles=source.library.tiles.filter(t=>(t.kind||"ground")==="decal"&&(t.type==="road"||t.type==="river"||/road|道|river|川|河/i.test(String(t.id)+" "+String(t.name))));
  const masterAudit=root.ValdiaReadonlyEditorAdapter?root.ValdiaReadonlyEditorAdapter.inspectLibrary(source.library):{tiles:[]};
  const approvedRoadMasters=(masterAudit.tiles||[]).filter(t=>t.connectionEligible&&t.connectionGroup==="road").length;
@@ -301,7 +333,10 @@ function render(target,state){
   }
  }
  group.setAttribute("data-road-junction-owned-cells",String(roadJunctionOwned.size));group.setAttribute("data-river-junction-owned-cells",String(riverJunctionOwned.size));group.setAttribute("data-standalone-junction-count",String(standaloneJunctionCount));group.setAttribute("data-textured-road-triangles",String(texturedRoadTriangles));group.setAttribute("data-textured-river-triangles",String(texturedRiverTriangles));group.setAttribute("data-textured-junction-count",String(texturedJunctionCount));group.setAttribute("data-textured-junction-polygons",String(texturedJunctionPolygons));group.setAttribute("data-connected-routes",String(report.routes.length));group.setAttribute("data-junction-count",String((report.junctions||[]).length));group.setAttribute("data-junction-network-count",String((report.junctionNetworks||[]).filter(x=>x.network).length));group.setAttribute("data-junction-branch-count",String((report.junctionNetworks||[]).reduce((sum,x)=>sum+x.branches.length,0)));group.setAttribute("data-river-mouth-count",String((report.riverMouths||[]).length));group.setAttribute("data-textured-river-mouths",String(texturedRiverMouthCount));group.setAttribute("data-eligible-placements",String(report.placements.length));group.setAttribute("data-unconnected-ports",String(report.unconnectedPorts.length));target.append(group);
- return {ok:report.ok,status,counts,report,group};
+ const result={ok:report.ok,status,counts,report,group,cacheHit:false};
+ group.setAttribute("data-render-cache","miss");
+ if(cacheable&&snapshot&&report.ok)boardCache.set(owner,{snapshot,result});
+ return result;
 }
 root.ValdiaHexConnectionRuntime=Object.freeze({render,buildSource,polygonFromMesh});
 })(typeof globalThis!=="undefined"?globalThis:this);
