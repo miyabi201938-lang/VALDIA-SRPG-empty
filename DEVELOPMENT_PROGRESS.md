@@ -2468,3 +2468,9 @@ GitHub Actions #729 は自動検証成功。ただし成果物ZIP内の5×5 PNG�
 - Road Junction Visual QA #30（run `48236498412`）成功。4 fixtureのPNGを実際に取得・目視し、3-way／4-way／6-wayのunionは各1 loop、ハブ頂点数はそれぞれ6／8／12。枝の幅はfixture設定どおり、接続エラー<=0.01px。6-way中心も中立dirt patchで方向依存の帯状塊を抑制。
 - Full Hex Engine Workbench Test #770（run `48236498463`）66 steps成功。Pages deploy #2139成功。
 - 現時点でengine coreのhub形状は修正済み、QA rendererの3〜6方向は合格候補。まだ正式ブラウザruntime・正式マスター・正式エディタ・ユーザーマップへの統合はしていない。次はruntime描画経路へこのhub polygon／branch mesh orderを隔離移植し、同じ4 fixtureを同じ座標・素材で比較する。PC／iPhone実機テスト後にのみ正式切替。
+
+
+## 2026-12-09 — runtime同一経路QAの必須化
+- `REBUILD_RULES.md` に実runtime同一経路の視覚QAを追加。
+- 調査で、正式runtime `browser/connection-editor-runtime.js` は `network.unionLoops` を `drawPatternedLoops()` で描き、pattern角度を第1枝から取得している一方、5×5 workbench QAは枝UV mesh＋hub polygon＋中立dirt patchを独自描画していたことを確認。したがって前回の4 fixture画像はengine geometry QAとしては有効だが、正式runtimeの見た目合格を意味しない。
+- 次は runtime SVGを実ブラウザでラスタライズして3-way実画像を取得し、同じ `ValdiaHexConnectionRuntime.render()` 経路で4-way／6-wayを試験する。必要ならruntime junction rendererを共通moduleへ再構築する。正式master/editor/game/user mapは未変更。
