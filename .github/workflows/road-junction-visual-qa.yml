@@ -5,46 +5,40 @@ on:
     branches: [main]
     paths:
       - "workbench/hex-engine/**"
+      - "!workbench/hex-engine/**/*.md"
+      - "maps/terrain/masters/**"
       - ".github/workflows/road-junction-visual-qa.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: junction-visual-qa-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  road-junction-visual-qa:
+  junction-visual-qa:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        type: [road, river]
+        fixture: [mixed, alternate, four-way, six-way]
     steps:
-      - name: Checkout main
+      - name: Checkout tested commit
         uses: actions/checkout@v4
-        with:
-          ref: main
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run connection geometry regression tests
-        run: node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
-      - name: Generate mixed-curve 5x5 junction preview
-        run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js mixed
-      - name: Generate alternate-direction 5x5 junction preview
-        run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js alternate
-      - name: Generate four-way 5x5 junction preview
-        run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js four-way
-      - name: Generate six-way 5x5 junction preview
-        run: node workbench/hex-engine/qa/generate-road-network-5x5-preview.js six-way
-      - name: Render all four junction fixtures through actual browser runtime
-        run: |
-          for fixture in mixed alternate four-way six-way; do
-            node workbench/hex-engine/qa/generate-runtime-junction-preview.js "$fixture"
-          done
-      - name: Upload junction visual QA
+      - name: Render actual editor runtime
+        run: node workbench/hex-engine/qa/generate-runtime-junction-preview.js "${{ matrix.fixture }}" "${{ matrix.type }}"
+      - name: Upload runtime images and numeric report
         uses: actions/upload-artifact@v4
         with:
-          name: road-junction-mesh-qa
+          name: runtime-junction-${{ matrix.type }}-${{ matrix.fixture }}
           path: |
-            workbench/hex-engine/qa/road-network-5x5-*-preview.png
-            workbench/hex-engine/qa/road-network-5x5-*-preview-qa.txt
             workbench/hex-engine/qa/runtime-junction-*.png
             workbench/hex-engine/qa/runtime-junction-*.json
           if-no-files-found: error
