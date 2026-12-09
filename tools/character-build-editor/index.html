@@ -17,9 +17,10 @@ input,select,textarea{width:100%;min-width:0;background:#101720;color:var(--text
 hr{border:0;border-top:1px solid var(--line);margin:12px 0}.hint{font-size:12px;color:var(--muted);margin:7px 0 0}.badge{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 8px;font-size:11px;color:var(--muted)}
 .actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:0 0 auto}.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
 @media(max-width:760px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.nav{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start}}
+.tool-home{display:inline-flex;align-items:center;min-height:40px;padding:7px 11px;margin:0 0 8px;border:1px solid #a18a5e;border-radius:8px;background:#30373d;color:#f0d29d;text-decoration:none;font-weight:650;font-size:13px;touch-action:manipulation}.tool-home:focus-visible{outline:2px solid #f0d29d;outline-offset:2px}
 </style></head>
 <body>
-<header><div><h1>興亡のヴァルディア｜キャラクタービルドエディタ</h1><small>設定・育成・バランス検討用／ゲーム本体とは独立</small></div><div class="actions"><button id="export">JSONを書き出す</button><button id="importBtn">JSONを読み込む</button><input id="importFile" type="file" accept="application/json,.json" hidden><button id="reset">初期データに戻す</button></div></header>
+<header><div><a class="tool-home" href="../">⌂ エディタ選択（ホーム）</a><h1>興亡のヴァルディア｜キャラクタービルドエディタ</h1><small>設定・育成・バランス検討用／ゲーム本体とは独立</small></div><div class="actions"><button id="export">JSONを書き出す</button><button id="importBtn">JSONを読み込む</button><input id="importFile" type="file" accept="application/json,.json" hidden><button id="reset">初期データに戻す</button></div></header>
 <div class="layout"><aside><section><h2>初期5人部隊</h2><div id="characters" class="nav"></div></section><hr><section><h2>編集対象</h2><div class="nav"><button data-tab="overview" class="active">人物・能力</button><button data-tab="classes">クラス・兵科</button><button data-tab="skills">スキル</button><button data-tab="equipment">装備</button><button data-tab="catalog">データ一覧・編集</button></div></section><p class="hint">変更はこのブラウザに自動保存されるよ。大切なデータはJSONで書き出して保管してね。</p></aside>
 <main><div id="view"></div></main></div>
 <script>
