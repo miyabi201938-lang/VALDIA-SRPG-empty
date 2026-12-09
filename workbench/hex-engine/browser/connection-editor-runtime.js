@@ -149,6 +149,33 @@ function render(target,state){
   for(const route of report.routes){for(const p of route.placements)routed.add(route.connectionGroup+"|"+p.col+","+p.row);if(route.connectionGroup==="road")drawRoad(route.mesh,route.material,"route-"+routed.size);else if(route.connectionGroup==="river")drawRiver(route.meshes)}
   for(const mesh of report.meshes){if(routed.has(mesh.connectionGroup+"|"+mesh.col+","+mesh.row))continue;if(mesh.connectionGroup==="road")drawRoad(mesh.mesh,mesh.material,"cell-"+mesh.col+"-"+mesh.row);else if(mesh.connectionGroup==="river")drawRiver(mesh.meshes)}
  }
+ // River mouths are part of the live editor render path, not just adapter data.
+ // Continue the same water/bank textures through the shoreline bridge and shallow delta.
+ if(report.ok){
+  for(const mouth of report.riverMouths||[]){
+   const placement=report.placements.find(p=>p.masterId===mouth.masterId&&p.col===mouth.col&&p.row===mouth.row);
+   const transition=mouth.transition;
+   if(!placement||!transition)continue;
+   const material=placement.material||{},line=placement.centerline||[];
+   const end=line[line.length-1],before=line[Math.max(0,line.length-2)];
+   const center=line[Math.floor(line.length/2)]||end||{x:0,y:0};
+   const angle=end&&before?Math.atan2(end.y-before.y,end.x-before.x)*180/Math.PI:0;
+   const left=material.leftBankMaterial,right=material.rightBankMaterial,water=material.waterMaterial;
+   drawPatternedLoops(group,transition.continuousBankLoops&&transition.continuousBankLoops.left||[],
+    left,Number(material.leftBankWidth)||18,center,angle,"river-mouth-left-"+mouth.col+"-"+mouth.row);
+   drawPatternedLoops(group,transition.continuousBankLoops&&transition.continuousBankLoops.right||[],
+    right,Number(material.rightBankWidth)||24,center,angle,"river-mouth-right-"+mouth.col+"-"+mouth.row);
+   drawPatternedLoops(group,transition.continuousWaterLoops||[],
+    water,Number(material.waterWidth)||48,center,angle,"river-mouth-water-"+mouth.col+"-"+mouth.row);
+   for(const zone of transition.shallowZones||[]){
+    if(!Array.isArray(zone)||zone.length<3)continue;
+    const shallow=document.createElementNS(NS,"polygon");
+    shallow.setAttribute("points",zone.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" "));
+    shallow.setAttribute("fill","#a8c7b6");shallow.setAttribute("fill-opacity",".38");
+    shallow.setAttribute("stroke","none");shallow.setAttribute("data-river-shallow","true");group.append(shallow);
+   }
+  }
+ }
  group.setAttribute("data-textured-road-triangles",String(texturedRoadTriangles));group.setAttribute("data-textured-river-triangles",String(texturedRiverTriangles));group.setAttribute("data-textured-junction-count",String(texturedJunctionCount));group.setAttribute("data-textured-junction-polygons",String(texturedJunctionPolygons));group.setAttribute("data-connected-routes",String(report.routes.length));group.setAttribute("data-junction-count",String((report.junctions||[]).length));group.setAttribute("data-junction-network-count",String((report.junctionNetworks||[]).filter(x=>x.network).length));group.setAttribute("data-junction-branch-count",String((report.junctionNetworks||[]).reduce((sum,x)=>sum+x.branches.length,0)));group.setAttribute("data-river-mouth-count",String((report.riverMouths||[]).length));group.setAttribute("data-eligible-placements",String(report.placements.length));group.setAttribute("data-unconnected-ports",String(report.unconnectedPorts.length));target.append(group);
  return {ok:report.ok,status,counts,report,group};
 }
