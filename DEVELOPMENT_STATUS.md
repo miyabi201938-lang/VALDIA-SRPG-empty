@@ -1449,3 +1449,11 @@
 - GitHub Actions Hex Engine Workbench Test #707（commit `60d5e2aa2b17d038b66d904500c1a7ca0d558452`）：success。browser runtime integration、official master eligibility、road/river adapter、junction／mouth renderingを含む全job成功。
 - GitHub Pages Deploy #2042：success。公開版は `https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/`。
 - 残るのは利用者環境での最終操作確認（PC／スマホの配置・回転・自動接続・保存JSON再読込・PNG出力）。実機操作はまだ未確認として区別する。
+
+## 2026-12-09 道路・河川のスタイル共通化／分岐表示修正
+- 方針：接続形状と見た目を分離し、各マスターの `connection.material` を差し替えて別絵柄を追加する。仕様書 `maps/terrain/ROAD_AND_RIVER_STYLE_SYSTEM.md` を追加。
+- 三方向分岐が表示されない原因：エディタは接続管理マスターの元画像を通常レイヤーで隠す一方、runtimeは3枝接続時にしかjunction meshを描かず、未接続・部分接続では代替描画がなかった。
+- 修正：接続アダプターが分岐マスターの元画像参照と論理キャンバス寸法を保持。runtimeは分岐ネットワークが未生成（未接続・部分接続・生成失敗）の場合、分岐プレビュー画像を表示し、3枝完成時は従来の連続メッシュを優先する。
+- 追加テスト：未接続の道路・河川分岐2件と、各1枝だけ接続した部分状態でプレビューが表示されることを確認する統合テストを追加。
+- まだ未確認：GitHub Actionsの実行結果、Pages反映、ユーザーPC／スマホでの実表示。テスト成功前に修正完了とは扱わない。
+- 次：Actions結果を確認し、失敗があれば修正。成功後、素材の別絵柄を新規マスターとして追加する手順へ進む。
