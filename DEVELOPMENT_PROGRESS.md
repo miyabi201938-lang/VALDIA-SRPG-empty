@@ -2376,3 +2376,12 @@ undefined
 ## 2026-12-09 目視QA追記：分岐表示は未合格
 
 GitHub Actions #729 は自動検証成功。ただし成果物ZIP内の5×5 PNGを目視すると、道路三方向分岐の中心から各枝にかけて細い縞状の断裂／欠けがあり、実用品質として不合格。直線・カーブの道路テクスチャは比較的連続して見える。したがって自動検証成功をもって完成とはしない。次はjunctionと枝メッシュの接合・UV補間・重なり順を修正し、同じ5×5 fixtureで再レンダリングして目視合格を得る。河川の本番texture・海／湖河口も未完了。正式マスターとエディタは未変更。
+
+
+## 2026-12-09 分岐hub位置の目視不具合修正着手（Actions #731）
+- #731（run ID `48220597802`）は66 stepすべてsuccess。artifactを取得して `road-network-5x5-preview.png` を実際に確認したところ、分岐3枝が中央で接続せず、縞状の細片として分離していた。CIのunion geometry PASSと描画品質は別判定とする。
+- 原因：QA rendererのhub中心をセル左上原点 `{x:2*513.4,y:2*444.583}` としていたが、engine payloadには正しい `network.junction.center` が含まれていた。これを使わず中心がずれていた。
+- `generate-road-network-5x5-preview.js` を修正し、hub中心を `P.center` に変更。枝の開始部とhub maskが重なるよう診断用mask半径も調整。commit `c6f91b6c61c74f600f420d28e6ccbe9f0f628a70`。
+- 修正後のActions・PNGは未確認。次は同じ5×5分岐PNGを再取得して、中心の穴／丸い塊、縞、枝の太さ・方向、自然な接続を目視QA。問題が残ればhub maskの重ね描きに依存せず、枝meshの端部／junction領域を一体化する。
+- 道路の目視合格後に清流textureを実際のriver water/left-bank/right-bank UV meshへ適用し、直線・カーブ・三方向分岐・海／湖河口を5×5で確認。現行のriver previewは診断色であり実素材の完成ではない。
+- 正式master index、正式editor、game runtime、既存IndexedDB、ユーザーマップは未変更。PC／iPhone実機の配置・保存・再読込・PNG出力も未確認。
