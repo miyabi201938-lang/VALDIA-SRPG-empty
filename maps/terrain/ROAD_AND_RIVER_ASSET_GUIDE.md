@@ -381,3 +381,9 @@
 - Browser runtimeで河口の左右岸・連続水面・浅瀬の描画を追加。
 - 8種のマスター表示名から「試作」を除き、ユーザー操作手順書を `tools/hex-map-editor/ROAD_AND_RIVER_USER_GUIDE.md` に追加。
 - 残りはruntime integration ActionsとPages反映を確認し、PC／スマホの実操作を最終確認すること。
+
+
+## 2026-12-09 Actions／公開反映完了
+- Hex Engine Workbench Test #707：success。実エディタ描画runtime統合テスト、8種の正式接続マスター適格性、道路・河川の曲線／分岐／河口描画を含むworkflow全体が成功。
+- GitHub Pages Deploy #2042：success。操作対象は `https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/`。
+- 素材・エンジンの実装と公開反映は完了。PC／スマホの利用者実機での操作確認だけは、実際に操作して確認する必要がある。
