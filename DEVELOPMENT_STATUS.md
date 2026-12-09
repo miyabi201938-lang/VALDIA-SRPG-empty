@@ -1502,3 +1502,9 @@
 - 最新PNGは3枝の形状が連続し、以前の枝切れ・大きな縞は大幅改善。枝ごとのUV mesh＋三角形境界の1.2px seam bleed＋石畳中央帯のハブパッチを使うworkbench候補。中心の丸いパッチと端部は引き続き確認が必要。
 - まだ隔離QAのみ。正式runtime・正式マスター・正式エディタ・ゲーム本体・IndexedDB・ユーザーマップは未変更。道路の方向違い／カーブ分岐テスト後、実機確認を通してから統合。
 - Full workflow内のIndexedDB QAレポート依存順を修正し、IndexedDB testをeditor preview生成直後へ戻した。分岐視覚QAは専用workflowで独立実行。
+
+
+## 2026-12-09 最新回帰結果
+- Full workbench workflow #751：66 steps PASS（IndexedDB QAレポート依存順を修正後）。
+- 専用Road Junction Visual QA #9：geometry／preview生成／artifact upload PASS。artifact `16250320184`。
+- 最新5×5画像は枝の連続性が改善。中心の小さな丸いhub patchが残るため、正式採用は保留。次は分岐方向違い・曲線分岐・直線→分岐の複合fixtureを追加。
