@@ -227,6 +227,9 @@ assert.equal(junctionResult.ok,true,JSON.stringify(junctionResult.report.errors)
 assert.equal(junctionResult.group.attrs["data-junction-count"],"2");
 assert.equal(junctionResult.group.attrs["data-junction-network-count"],"2");
 assert.equal(junctionResult.group.attrs["data-junction-branch-count"],"6");
+assert.equal(junctionResult.group.attrs["data-textured-junction-count"],"2","road and river junction overlays must render their continuous source textures");
+assert.equal(junctionResult.group.attrs["data-textured-junction-polygons"],"4","road junction plus three river bands must each render one textured union");
+assert.equal(junctionReport.junctionNetworks.every(j=>j.material&&typeof j.material==="object"),true,"junction render data must retain each master material");
 assert.ok(Number(junctionResult.group.attrs["data-textured-road-triangles"])>0);
 assert.ok(Number(junctionResult.group.attrs["data-textured-river-triangles"])>0);
 const mouthFixture=JSON.parse(read("workbench/hex-engine/qa/river-mouth-sea-lake-5x5-editor-fixture.json"));
