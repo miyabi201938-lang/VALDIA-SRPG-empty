@@ -2340,3 +2340,13 @@ undefined
 - 今回の記録時点では、分岐の表示修正は未実装。ユーザー環境での表示も未確認。
 - 新しい道路・河川の別絵柄そのものはまだ制作・登録していない。まず素材差し替え可能な共通方式を安定させる。
 - PC・スマホ実機での操作確認はユーザー画面での確認が必要。
+
+### 2026-12-09 分岐プレビュー表示修正・統合テスト／公開成功
+- `workbench/hex-engine/adapters/connection-editor-adapter.js`：接続マスターの元画像参照と論理キャンバス寸法を描画レポートへ保持。
+- `workbench/hex-engine/browser/connection-editor-runtime.js`：分岐ネットワークが未生成の場合、元の分岐プレビュー画像を表示。未接続・1〜2枝の部分接続・分岐ネットワーク生成失敗時に素材が消えない。3枝接続が成立した場合は、従来どおり生成した連続メッシュを表示。
+- `workbench/hex-engine/tests/browser-runtime-integration.test.js`：未接続の道路／河川分岐と、各1枝接続の部分状態の表示テストを追加。
+- GitHub Actions Hex Engine Workbench Test #715（run ID `48215820945`、コードコミット `82645ce04de0c5a9d8a2f48fb3941de804eeb2c8`）：**success**。browser runtime integrationを含む全ステップ成功。
+- GitHub Pages Deploy #2058（run ID `48215953721`、公開コミット `7158cd954024553b4fbba054214be03cdbe7087c`）：**success**。
+- 仕様書・道路河川アセットガイド・操作手順書・開発状況を更新済み。
+- まだ未確認：ユーザーPC／スマホでの三方向分岐の実表示。自動テストと公開成功は実機表示確認の代わりではない。
+- 次：公開版で三方向分岐の表示を確認し、続けて新しい絵柄（石畳道路・清流など）の素材を別マスターとして追加する。接続エンジンは共通のまま使う。
