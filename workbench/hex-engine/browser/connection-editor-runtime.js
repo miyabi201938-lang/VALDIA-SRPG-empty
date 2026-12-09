@@ -280,13 +280,31 @@ function render(target,state,options){
      const n=drawTexturedMesh(roadSurface,branchMeshes[i],material,"road-junction-branch-"+junction.col+"-"+junction.row+"-"+i);
      if(n){texturedRoadTriangles+=n;rendered++}
     }
+    // Use one continuous soil patch, not a tiny repeating tile: repetition
+    // inside the hub was visible as a checkerboard on the iPhone.
     const tw=Number(material.textureWidthPx),th=Number(material.textureHeightPx);
     const crop=material.textureCrop||{x:0,y:0,width:tw,height:th};
-    const hubW=tw/8,hubH=th*60/128,hubBand=network.width*hubH/th;
+    const xs=network.hub.map(p=>p.x),ys=network.hub.map(p=>p.y);
+    const hw=Math.max(...xs)-Math.min(...xs),hh=Math.max(...ys)-Math.min(...ys);
+    const hubCenter={x:(Math.max(...xs)+Math.min(...xs))/2,y:(Math.max(...ys)+Math.min(...ys))/2};
+    const patchW=hw*1.12,patchH=hh*1.12;
+    // Keep the crop inside the middle of the road (no roadside grass) and
+    // keep its aspect ratio. The single patch covers the whole hub.
+    const hubH=Math.min(th*.44,tw*.9*patchH/patchW);
+    const hubW=hubH*patchW/patchH;
     const hubMaterial={...material,sourceWidth:Number(material.sourceWidth)||tw,sourceHeight:Number(material.sourceHeight)||th,
      textureWidthPx:hubW,textureHeightPx:hubH,textureCrop:{x:Number(crop.x||0)+(tw-hubW)/2,y:Number(crop.y||0)+(th-hubH)/2,width:hubW,height:hubH},
-     textureRepeatMode:"repeat-x",textureRepeatLength:network.width*hubW/th};
-    const hubCount=drawPatternedLoops(roadSurface,[network.hub],hubMaterial,hubBand,network.junction.center,0,
+     textureRepeatMode:"repeat-x",textureRepeatLength:patchW};
+    const hubSurface=document.createElementNS(NS,"g"),defs=document.createElementNS(NS,"defs");
+    const mask=document.createElementNS(NS,"mask"),blur=document.createElementNS(NS,"filter"),gaussian=document.createElementNS(NS,"feGaussianBlur"),white=document.createElementNS(NS,"path");
+    const maskId=junctionPrefix+"-hub-feather",blurId=maskId+"-blur",pad=network.width*.3;
+    mask.setAttribute("id",maskId);mask.setAttribute("maskUnits","userSpaceOnUse");mask.setAttribute("maskContentUnits","userSpaceOnUse");
+    mask.setAttribute("x",String(hubCenter.x-hw/2-pad));mask.setAttribute("y",String(hubCenter.y-hh/2-pad));mask.setAttribute("width",String(hw+2*pad));mask.setAttribute("height",String(hh+2*pad));
+    blur.setAttribute("id",blurId);blur.setAttribute("x","-50%");blur.setAttribute("y","-50%");blur.setAttribute("width","200%");blur.setAttribute("height","200%");
+    gaussian.setAttribute("stdDeviation",String(Math.max(1,network.width*.055)));blur.append(gaussian);defs.append(blur);
+    white.setAttribute("d","M"+network.hub.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" L")+" Z");white.setAttribute("fill","white");white.setAttribute("filter","url(#"+blurId+")");mask.append(white);defs.append(mask);roadSurface.append(defs);
+    hubSurface.setAttribute("mask","url(#"+maskId+")");hubSurface.setAttribute("data-road-hub-blend","single-patch");roadSurface.append(hubSurface);
+    const hubCount=drawPatternedLoops(hubSurface,[network.hub],hubMaterial,patchH,hubCenter,0,
      "road-junction-hub-"+junction.col+"-"+junction.row);
     rendered+=hubCount;
     if(hubCount&&rendered===branchMeshes.length+1){
