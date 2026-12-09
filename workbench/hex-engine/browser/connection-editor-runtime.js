@@ -49,7 +49,34 @@ function appendCroppedRepeat(parent,href,crop,sourceWidth,sourceHeight,tileWidth
   reflected.append(makeTile());parent.append(reflected);
  }
 }
-function drawTexturedMesh(parent,mesh,material,prefix){
+// Display-only reduction: keep both ribbon edges within a bounded error
+// of the original UV-parametrized mesh. Preserve all fading sections.
+function simplifyDisplayMesh(mesh,tolerance){
+ if(!(tolerance>0)||!mesh?.sections||mesh.sections.length<3||mesh.vertices.length!==mesh.sections.length*2)return mesh;
+ const s=mesh.sections,keep=new Set([0,s.length-1]),stack=[[0,s.length-1]];
+ while(stack.length){
+  const [a,b]=stack.pop();if(b-a<2)continue;
+  const start=s[a],end=s[b],du=end.u-start.u;
+  let max=tolerance,split=-1;
+  for(let i=a+1;i<b;i++){
+   const cur=s[i],t=du>0?(cur.u-start.u)/du:(i-a)/(b-a);
+   if(cur.opacity<1||start.opacity<1||end.opacity<1){split=i;break}
+   let error=0;
+   for(const side of ["left","right"]){
+    const p=start[side],q=end[side],v=cur[side];
+    error=Math.max(error,Math.hypot(v.x-(p.x+(q.x-p.x)*t),v.y-(p.y+(q.y-p.y)*t)));
+   }
+   if(error>max){max=error;split=i}
+  }
+  if(split>=0){keep.add(split);stack.push([a,split],[split,b])}
+ }
+ const selected=[...keep].sort((a,b)=>a-b);
+ if(selected.length===s.length)return mesh;
+ const vertices=selected.flatMap(i=>[mesh.vertices[2*i],mesh.vertices[2*i+1]]),indices=[];
+ for(let i=0;i<selected.length-1;i++){const a=2*i;indices.push(a,a+1,a+2,a+1,a+3,a+2)}
+ return {...mesh,sections:selected.map(i=>s[i]),vertices,indices};
+}
+function drawFullTexturedMesh(parent,mesh,material,prefix){
  if(!mesh||!Array.isArray(mesh.vertices)||!Array.isArray(mesh.indices)||!material)return 0;
  const textureWidth=Number(material.textureWidthPx),textureHeight=Number(material.textureHeightPx);
  const sourceWidth=Number(material.sourceWidth)||textureWidth,sourceHeight=Number(material.sourceHeight)||textureHeight;
@@ -157,7 +184,7 @@ function buildSource(state){
 // duplicate SVG groups, or stringify ordinary image data. A validated edit
 // to ground/ordinary objects does not affect the connection adapter's output.
 const boardCache=new WeakMap();
-function connectionSnapshot(source,state){
+function connectionSnapshot(source,state,tolerance){
  const adapter=root.ValdiaReadonlyEditorAdapter;
  if(!adapter)return null;
  const library=adapter.inspectLibrary(source.library);
@@ -165,7 +192,7 @@ function connectionSnapshot(source,state){
  if(!library.ok||!map.ok||library.warnings.length||map.warnings.length)return null;
  const connectionTiles=library.tiles.filter(t=>t.connectionEligible);
  return {
-  key:JSON.stringify([source.map.cols,source.map.rows,!!state.night,document.baseURI||"",
+  key:JSON.stringify([source.map.cols,source.map.rows,!!state.night,tolerance,document.baseURI||"",
    source.library.tiles.map(t=>[t.id,t.name,t.kind,t.type,t.width,t.height,t.connection||null]),
    map.connectionCandidates.map(o=>o.placement)]),
   images:connectionTiles.map(t=>t.image)
@@ -179,7 +206,9 @@ function render(target,state,options){
  const source=buildSource(state);
  const owner=options?.cacheOwner;
  const cacheable=owner&&typeof owner==="object";
- const snapshot=cacheable?connectionSnapshot(source,state):null;
+ const tolerance=Math.max(0,Math.min(1,Number(options?.meshTolerance)||0));
+ const snapshot=cacheable?connectionSnapshot(source,state,tolerance):null;
+ const drawTexturedMesh=(parent,mesh,material,prefix)=>drawFullTexturedMesh(parent,simplifyDisplayMesh(mesh,tolerance),material,prefix);
  const previous=cacheable?boardCache.get(owner):null;
  if(previous&&sameSnapshot(previous.snapshot,snapshot)){
   previous.result.group.setAttribute("data-render-cache","hit");
@@ -206,13 +235,13 @@ function render(target,state,options){
  let texturedJunctionCount=0,texturedJunctionPolygons=0,texturedRiverMouthCount=0;
  let texturedRoadTriangles=0,texturedRiverTriangles=0;
  const drawRoad=(mesh,material,key)=>{const n=drawTexturedMesh(group,mesh,material,"road-"+key);if(n){texturedRoadTriangles+=n;return}addPolygon(group,polygonFromMesh(mesh),colors.road)};
- const drawRiver=meshes=>{
+ const drawRiver=(meshes,routeKey)=>{
   if(!meshes)return;
   const drawBand=(mesh,color,key)=>{
    if(!mesh)return;
    const material=mesh.material;
    if(material&&typeof material==="object"&&material.textureImage){
-    const n=drawTexturedMesh(group,mesh,material,"river-"+key);
+    const n=drawTexturedMesh(group,mesh,material,"river-"+routeKey+"-"+key);
     if(n){texturedRiverTriangles+=n;return}
    }
    addPolygon(group,polygonFromMesh(mesh),color);
@@ -364,12 +393,12 @@ function render(target,state,options){
    // suppressing an entire route which extends beyond a junction.
    if(keys.some(key=>roadJunctionOwned.has(key)||riverJunctionOwned.has(key)))continue;
    for(const key of keys)routed.add(key);
-   if(route.connectionGroup==="road")drawRoad(route.mesh,route.material,"route-"+routed.size);else if(route.connectionGroup==="river")drawRiver(route.meshes);
+   if(route.connectionGroup==="road")drawRoad(route.mesh,route.material,"route-"+routed.size);else if(route.connectionGroup==="river")drawRiver(route.meshes,"route-"+routed.size);
   }
   for(const mesh of report.meshes){
    const key=mesh.connectionGroup+"|"+mesh.col+","+mesh.row;
    if(routed.has(key)||roadJunctionOwned.has(key)||riverJunctionOwned.has(key))continue;
-   if(mesh.connectionGroup==="road")drawRoad(mesh.mesh,mesh.material,"cell-"+mesh.col+"-"+mesh.row);else if(mesh.connectionGroup==="river")drawRiver(mesh.meshes);
+   if(mesh.connectionGroup==="road")drawRoad(mesh.mesh,mesh.material,"cell-"+mesh.col+"-"+mesh.row);else if(mesh.connectionGroup==="river")drawRiver(mesh.meshes,"cell-"+mesh.col+"-"+mesh.row);
   }
  }
  // River mouths are part of the live editor render path, not just adapter data.
@@ -407,5 +436,5 @@ function render(target,state,options){
  if(cacheable&&snapshot&&report.ok)boardCache.set(owner,{snapshot,result});
  return result;
 }
-root.ValdiaHexConnectionRuntime=Object.freeze({render,buildSource,polygonFromMesh});
+root.ValdiaHexConnectionRuntime=Object.freeze({render,buildSource,polygonFromMesh,simplifyDisplayMesh});
 })(typeof globalThis!=="undefined"?globalThis:this);
