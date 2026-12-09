@@ -197,7 +197,7 @@ function buildSource(state){
 // duplicate SVG groups, or stringify ordinary image data. A validated edit
 // to ground/ordinary objects does not affect the connection adapter's output.
 const boardCache=new WeakMap();
-function connectionSnapshot(source,state,tolerance){
+function connectionSnapshot(source,state,tolerance,riverJunctionCellLimit,riverJunctionSamples){
  const adapter=root.ValdiaReadonlyEditorAdapter;
  if(!adapter)return null;
  const library=adapter.inspectLibrary(source.library);
@@ -205,7 +205,7 @@ function connectionSnapshot(source,state,tolerance){
  if(!library.ok||!map.ok||library.warnings.length||map.warnings.length)return null;
  const connectionTiles=library.tiles.filter(t=>t.connectionEligible);
  return {
-  key:JSON.stringify([source.map.cols,source.map.rows,!!state.night,tolerance,document.baseURI||"",
+  key:JSON.stringify([source.map.cols,source.map.rows,!!state.night,tolerance,riverJunctionCellLimit,riverJunctionSamples,document.baseURI||"",
    source.library.tiles.map(t=>[t.id,t.name,t.kind,t.type,t.width,t.height,t.connection||null,t.connection?.assetType==="river"?t.animation||null:null]),
    map.connectionCandidates.map(o=>o.placement)]),
   images:connectionTiles.map(t=>t.image)
@@ -220,7 +220,8 @@ function render(target,state,options){
  const owner=options?.cacheOwner;
  const cacheable=owner&&typeof owner==="object";
  const tolerance=Math.max(0,Math.min(1,Number(options?.meshTolerance)||0));
- const snapshot=cacheable?connectionSnapshot(source,state,tolerance):null;
+ const riverJunctionCellLimit=options?.boundedRiverJunctions?2:0,riverJunctionSamples=options?.boundedRiverJunctions?16:0;
+ const snapshot=cacheable?connectionSnapshot(source,state,tolerance,riverJunctionCellLimit,riverJunctionSamples):null;
  const drawTexturedMesh=(parent,mesh,material,prefix)=>drawFullTexturedMesh(parent,simplifyDisplayMesh(mesh,tolerance),material,prefix);
  const previous=cacheable?boardCache.get(owner):null;
  if(previous&&sameSnapshot(previous.snapshot,snapshot)){
@@ -229,7 +230,7 @@ function render(target,state,options){
   return {...previous.result,cacheHit:true};
  }
  if(cacheable)boardCache.delete(owner);
- const report=root.ValdiaConnectionEditorAdapter.buildConnectionPreview(source.library,source.map,{meshOptions:{miterLimit:2.5,fadeLength:0}});
+ const report=root.ValdiaConnectionEditorAdapter.buildConnectionPreview(source.library,source.map,{meshOptions:{miterLimit:2.5,fadeLength:0},riverJunctionCellLimit,riverJunctionSamples});
  const candidateTiles=source.library.tiles.filter(t=>(t.kind||"ground")==="decal"&&(t.type==="road"||t.type==="river"||/road|道|river|川|河/i.test(String(t.id)+" "+String(t.name))));
  const masterAudit=root.ValdiaReadonlyEditorAdapter?root.ValdiaReadonlyEditorAdapter.inspectLibrary(source.library):{tiles:[]};
  const approvedRoadMasters=(masterAudit.tiles||[]).filter(t=>t.connectionEligible&&t.connectionGroup==="road").length;
