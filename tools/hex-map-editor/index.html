@@ -40,6 +40,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 #board .selected-hex-pulse{animation:selectedHexPulse 1.5s ease-in-out infinite}
 @keyframes selectedHexPulse{0%,100%{fill-opacity:.12;stroke-opacity:.48}50%{fill-opacity:.24;stroke-opacity:.85}}
 @media(prefers-reduced-motion:reduce){#board .selected-hex-pulse{animation:none}}
+#board.offscreen-paused .selected-hex-pulse,#board.offscreen-paused .drag-target-fill{animation-play-state:paused}
 </style>
 </head>
 <body>
@@ -75,7 +76,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 </section>
 </aside>
 <main>
-<div class="toolbar"><button id="exportPng">PNGプレビュー出力</button><button id="exportLibrary">マスター一覧JSON出力</button><button id="importLibraryBtn">マスター一覧読込</button><input id="importLibraryFile" type="file" accept=".json,application/json" hidden><span class="spacer"></span><span class="note">地面：1回クリック／タップで配置。オブジェクト：PCは同じヘックスを420ms以内にダブルクリック、スマホは1回タップで配置。PCはドラッグ移動。</span></div>
+<div class="toolbar"><button id="lightView" type="button" aria-pressed="false">軽量表示 OFF</button><button id="exportPng">PNGプレビュー出力</button><button id="exportLibrary">マスター一覧JSON出力</button><button id="importLibraryBtn">マスター一覧読込</button><input id="importLibraryFile" type="file" accept=".json,application/json" hidden><span class="spacer"></span><span class="note">地面：1回クリック／タップで配置。オブジェクト：PCは同じヘックスを420ms以内にダブルクリック、スマホは1回タップで配置。PCはドラッグ移動。</span></div>
 <div class="row zoom-controls"><span class="zoom-title">マップ倍率</span><input id="zoomSlider" type="range" min="1" max="100" step="0.1" value="100" aria-label="マップ全体の拡大縮小"><button id="zoomReset" title="表示倍率を100%に戻す">等倍</button><button id="fit">全体表示</button><span id="zoomLabel" class="note">100%</span></div>
 <div id="objectEditor" class="panel compact-object-editor" style="display:none">
 <h2>配置済みオブジェクト編集</h2>
@@ -98,7 +99,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <script src="master-storage.js"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
 <script src="../../workbench/hex-engine/adapters/readonly-editor-adapter.js"></script>
 <script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js"></script>
-<script src="../../workbench/hex-engine/browser/connection-editor-runtime.js"></script>
+<script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261209-7"></script>
 <script>
 (()=> {
 "use strict";
@@ -114,7 +115,7 @@ function toast(s){const t=$("toast");t.textContent=s;t.style.display="block";set
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function imageSource(t){return t?.dataUrl||t?.src||""}
 function frame2Source(t){return t?.animation?.frame2DataUrl||t?.animation?.frame2Src||""}
-let previewAnimation=true,animationTimer=null,animatedNodes=[];
+let previewAnimation=true,animationTimer=null,animatedNodes=[],boardVisible=true,lightView=matchMedia("(max-width:760px)").matches;
 const animationStart=Date.now(),preloadedFrames=new Map();
 function trackAnimation(node,t,c,r){
  const first=imageSource(t),second=frame2Source(t);
@@ -126,7 +127,7 @@ function trackAnimation(node,t,c,r){
  animatedNodes.push({node,first,second,ms,phase,current:first});
 }
 function tickAnimation(){
- if(document.hidden)return;
+ if(document.hidden||!boardVisible)return;
  const elapsed=Date.now()-animationStart;
  for(const a of animatedNodes){
   const ready=preloadedFrames.get(a.second);
@@ -139,7 +140,7 @@ function refreshAnimationTimer(){
  const used=new Set(animatedNodes.map(a=>a.second));
  for(const src of preloadedFrames.keys())if(!used.has(src))preloadedFrames.delete(src);
  tickAnimation();
- if(previewAnimation&&animatedNodes.length)animationTimer=setInterval(tickAnimation,100);
+ if(previewAnimation&&boardVisible&&!document.hidden&&animatedNodes.length)animationTimer=setInterval(tickAnimation,100);
 }
 $("animationPreview").onclick=()=>{previewAnimation=!previewAnimation;$("animationPreview").textContent="アニメーション "+(previewAnimation?"ON":"OFF");$("animationPreview").setAttribute("aria-pressed",String(previewAnimation));refreshAnimationTimer()};
 async function readSecondFrame(file,kind,dims){
@@ -201,7 +202,7 @@ const colorMatrix=document.createElementNS(defs.namespaceURI,"feColorMatrix");co
 state.tiles.filter(t=>t.lightSource).forEach(t=>{const color=/^#[0-9a-fA-F]{6}$/.test(t.glowColor||"")?t.glowColor:"#ff9a3c";const glowGradient=document.createElementNS(defs.namespaceURI,"radialGradient");glowGradient.id="glow-"+safeId(t.id);glowGradient.innerHTML='<stop offset="0%" stop-color="'+color+'" stop-opacity=".95"/><stop offset="38%" stop-color="'+color+'" stop-opacity=".58"/><stop offset="100%" stop-color="'+color+'" stop-opacity="0"/>';defs.append(glowGradient)});
 const glowBlur=document.createElementNS(defs.namespaceURI,"filter");glowBlur.id="campfireGlowBlur";glowBlur.setAttribute("x","-60%");glowBlur.setAttribute("y","-80%");glowBlur.setAttribute("width","220%");glowBlur.setAttribute("height","260%");const glowBlurNode=document.createElementNS(defs.namespaceURI,"feGaussianBlur");glowBlurNode.setAttribute("stdDeviation","15");glowBlur.append(glowBlurNode);defs.append(glowBlur);
 const groundBleed=groundBleedForZoom();$("board").setAttribute("data-ground-bleed",String(groundBleed));const clipScaleX=(BASE.w+groundBleed*2)/BASE.w,clipScaleY=(BASE.h+groundBleed*2)/BASE.h;state.tiles.forEach(t=>{if(imageSource(t)){const cp=document.createElementNS(defs.namespaceURI,"clipPath");cp.id="clip-"+safeId(t.id);const p=document.createElementNS(defs.namespaceURI,"polygon");p.setAttribute("points",BASE.points);p.setAttribute("data-ground-clip","true");p.setAttribute("transform","translate("+(-groundBleed)+" "+(-groundBleed)+") scale("+clipScaleX+" "+clipScaleY+")");cp.append(p);defs.append(cp)}});
-const boardClip=document.createElementNS(defs.namespaceURI,"clipPath");boardClip.id="boardClip";boardClip.setAttribute("clipPathUnits","userSpaceOnUse");for(let clipC=0;clipC<state.cols;clipC++)for(let clipR=0;clipR<state.rows;clipR++){const clipHex=document.createElementNS(defs.namespaceURI,"polygon"),clipPos=pos(clipC,clipR);clipHex.setAttribute("points",BASE.points);clipHex.setAttribute("transform","translate("+clipPos.x+" "+clipPos.y+")");boardClip.append(clipHex)}defs.append(boardClip);const selectedGlow=document.createElementNS(defs.namespaceURI,"filter");selectedGlow.id="selectedObjectGlow";selectedGlow.setAttribute("x","-180%");selectedGlow.setAttribute("y","-180%");selectedGlow.setAttribute("width","460%");selectedGlow.setAttribute("height","460%");selectedGlow.setAttribute("color-interpolation-filters","sRGB");const morph=document.createElementNS(defs.namespaceURI,"feMorphology");morph.setAttribute("in","SourceAlpha");morph.setAttribute("operator","dilate");morph.setAttribute("radius","10");morph.setAttribute("result","spread");selectedGlow.append(morph);const flood=document.createElementNS(defs.namespaceURI,"feFlood");flood.setAttribute("flood-color","#ffbf24");flood.setAttribute("flood-opacity","1");flood.setAttribute("result","gold");selectedGlow.append(flood);const comp=document.createElementNS(defs.namespaceURI,"feComposite");comp.setAttribute("in","gold");comp.setAttribute("in2","spread");comp.setAttribute("operator","in");comp.setAttribute("result","edge");selectedGlow.append(comp);const blur=document.createElementNS(defs.namespaceURI,"feGaussianBlur");blur.setAttribute("in","edge");blur.setAttribute("stdDeviation","9");blur.setAttribute("result","soft");selectedGlow.append(blur);const merge=document.createElementNS(defs.namespaceURI,"feMerge");for(const n of ["soft","edge","SourceGraphic"]){const node=document.createElementNS(defs.namespaceURI,"feMergeNode");node.setAttribute("in",n);merge.append(node)}selectedGlow.append(merge);defs.append(selectedGlow);fragment.append(defs);
+const boardClip=document.createElementNS(defs.namespaceURI,"clipPath");boardClip.id="boardClip";boardClip.setAttribute("clipPathUnits","userSpaceOnUse");for(let clipC=0;clipC<state.cols;clipC++)for(let clipR=0;clipR<state.rows;clipR++){const clipHex=document.createElementNS(defs.namespaceURI,"polygon"),clipPos=pos(clipC,clipR);clipHex.setAttribute("points",BASE.points);clipHex.setAttribute("transform","translate("+clipPos.x+" "+clipPos.y+")");boardClip.append(clipHex)}defs.append(boardClip);const selectedGlow=document.createElementNS(defs.namespaceURI,"filter");selectedGlow.id="selectedObjectGlow";selectedGlow.setAttribute("x","-40%");selectedGlow.setAttribute("y","-40%");selectedGlow.setAttribute("width","180%");selectedGlow.setAttribute("height","180%");selectedGlow.setAttribute("color-interpolation-filters","sRGB");const morph=document.createElementNS(defs.namespaceURI,"feMorphology");morph.setAttribute("in","SourceAlpha");morph.setAttribute("operator","dilate");morph.setAttribute("radius","10");morph.setAttribute("result","spread");selectedGlow.append(morph);const flood=document.createElementNS(defs.namespaceURI,"feFlood");flood.setAttribute("flood-color","#ffbf24");flood.setAttribute("flood-opacity","1");flood.setAttribute("result","gold");selectedGlow.append(flood);const comp=document.createElementNS(defs.namespaceURI,"feComposite");comp.setAttribute("in","gold");comp.setAttribute("in2","spread");comp.setAttribute("operator","in");comp.setAttribute("result","edge");selectedGlow.append(comp);const blur=document.createElementNS(defs.namespaceURI,"feGaussianBlur");blur.setAttribute("in","edge");blur.setAttribute("stdDeviation","9");blur.setAttribute("result","soft");selectedGlow.append(blur);const merge=document.createElementNS(defs.namespaceURI,"feMerge");for(const n of ["soft","edge","SourceGraphic"]){const node=document.createElementNS(defs.namespaceURI,"feMergeNode");node.setAttribute("in",n);merge.append(node)}selectedGlow.append(merge);defs.append(selectedGlow);fragment.append(defs);
 for(let c=0;c<state.cols;c++)for(let r=0;r<state.rows;r++){const p=pos(c,r),g=document.createElementNS(defs.namespaceURI,"g");g.setAttribute("class","cell");g.dataset.c=c;g.dataset.r=r;g.setAttribute("transform","translate("+p.x+" "+p.y+")");const candidate=tileById.get(state.cells[key(c,r)]),tile=candidate&&(candidate.kind||"ground")==="ground"?candidate:null;
 const base=document.createElementNS(defs.namespaceURI,"polygon");base.setAttribute("points",BASE.points);base.setAttribute("fill",tile?.color||"#4b9b24");base.setAttribute("stroke","none");base.setAttribute("data-night-tone","true");if(state.night)base.setAttribute("filter","url(#nightTone)");g.append(base);
 if(imageSource(tile)){const im=document.createElementNS(defs.namespaceURI,"image");im.setAttribute("href",imageSource(tile));im.setAttribute("data-ground-image","true");im.setAttribute("x",String(-groundBleed));im.setAttribute("y",String(-groundBleed));im.setAttribute("width",String(BASE.w+groundBleed*2));im.setAttribute("height",String(BASE.h+groundBleed*2));im.setAttribute("preserveAspectRatio","none");im.setAttribute("clip-path","url(#clip-"+safeId(tile.id)+")");im.setAttribute("data-night-tone","true");if(state.night)im.setAttribute("filter","url(#nightTone)");trackAnimation(im,tile,c,r);g.append(im)}
@@ -211,7 +212,7 @@ fragment.append(g)}
 const decorationLayer=document.createElementNS(defs.namespaceURI,"g");decorationLayer.setAttribute("class","decoration-layer");decorationLayer.setAttribute("pointer-events","none");decorationLayer.setAttribute("clip-path","url(#boardClip)");
 state.objects.map((o,index)=>({o,index})).filter(({o})=>o.layer==="decoration").forEach(({o,index})=>{const t=tileById.get(o.id);if(!imageSource(t))return;const p=pos(o.c,o.r),z=objectSize(o,t),isRoad=t.type==="road"||/道|road/i.test((t.id||"")+" "+(t.name||"")),roadScale=(Number(o.scale)||100)/100,roadSourceW=Math.max(1,Number(t.width)||BASE.w),roadSourceH=Math.max(1,Number(t.height)||BASE.h),iw=isRoad?BASE.w*roadScale:z.w,ih=isRoad?iw*(roadSourceH/roadSourceW):z.h,x=isRoad?p.x+(BASE.w-iw)/2+(o.offsetX||0):p.x+BASE.w/2-iw/2+(o.offsetX||0),y=isRoad?p.y+BASE.h/2-ih/2+(o.offsetY||0):p.y+BASE.h-ih+(o.offsetY||0);const drawLayer=document.createElementNS(defs.namespaceURI,"g");if(isRoad){const cp=document.createElementNS(defs.namespaceURI,"clipPath");cp.id="road-cell-clip-"+index;cp.setAttribute("clipPathUnits","userSpaceOnUse");const poly=document.createElementNS(defs.namespaceURI,"polygon");poly.setAttribute("points",BASE.points);poly.setAttribute("transform","translate("+p.x+" "+p.y+")");cp.append(poly);defs.append(cp);drawLayer.setAttribute("clip-path","url(#"+cp.id+")")}const im=document.createElementNS(defs.namespaceURI,"image");im.setAttribute("href",imageSource(t));im.setAttribute("width",iw);im.setAttribute("height",ih);im.setAttribute("x",x);im.setAttribute("y",y);im.setAttribute("preserveAspectRatio","xMidYMid meet");if(!isRoad)im.setAttribute("clip-path","url(#boardClip)");const engineManagedConnection=t.connection?.schemaVersion==="valdia-connection-overlay-v1"&&(t.connection.assetType==="road"||t.connection.assetType==="river");const transform=objectTransform(o,x,y,iw,ih);if(transform)im.setAttribute("transform",transform);im.setAttribute("data-night-tone","true");im.setAttribute("data-edit-image",String(index));if(state.night)im.setAttribute("filter","url(#nightTone)");const selectedAtCell=state.selectedCell===key(o.c,o.r)?objectsInActiveLayer(o.c,o.r)[selectedObjectIndex]:null;if(!engineManagedConnection){if(selectedAtCell===o){const halo=im.cloneNode();halo.removeAttribute("data-night-tone");halo.setAttribute("data-selection-halo","true");halo.setAttribute("filter","url(#selectedObjectGlow)");trackAnimation(halo,t,o.c,o.r);drawLayer.append(halo)}trackAnimation(im,t,o.c,o.r);drawLayer.append(im)}const hit=document.createElementNS(defs.namespaceURI,"rect");hit.setAttribute("class","object-hit");hit.dataset.objectIndex=String(index);hit.setAttribute("x",x);hit.setAttribute("y",y);hit.setAttribute("width",iw);hit.setAttribute("height",ih);hit.setAttribute("fill","transparent");hit.setAttribute("pointer-events","all");if(isRoad&&transform)hit.setAttribute("transform",transform);drawLayer.append(hit);if(isRoad)decorationLayer.append(drawLayer);else decorationLayer.append(...Array.from(drawLayer.childNodes))});fragment.append(decorationLayer);
 const connectionLayer=document.createElementNS(defs.namespaceURI,"g");connectionLayer.setAttribute("class","connection-host");
-if(window.ValdiaHexConnectionRuntime){const connectionResult=window.ValdiaHexConnectionRuntime.render(connectionLayer,state,{cacheOwner:$("board")});if(!connectionResult.ok)connectionLayer.setAttribute("data-engine-error","true")}
+if(window.ValdiaHexConnectionRuntime){const connectionResult=window.ValdiaHexConnectionRuntime.render(connectionLayer,state,{cacheOwner:$("board"),meshTolerance:lightView?1:0});if(!connectionResult.ok)connectionLayer.setAttribute("data-engine-error","true")}
 fragment.append(connectionLayer);
 const objectLayer=document.createElementNS(defs.namespaceURI,"g");objectLayer.setAttribute("class","object-layer");objectLayer.setAttribute("pointer-events","none");objectLayer.setAttribute("clip-path","url(#boardClip)");
 state.objects.map((o,index)=>({o,index})).filter(({o})=>o.layer!=="decoration").forEach(({o,index})=>{const t=tileById.get(o.id);if(!imageSource(t))return;const p=pos(o.c,o.r),z=objectSize(o,t),iw=z.w,ih=z.h,x=p.x+BASE.w/2-iw/2+(o.offsetX||0),y=p.y+BASE.h-ih+(o.offsetY||0);
@@ -301,7 +302,7 @@ function refreshObjectTransform(o){
   const host=board.querySelector(".connection-host");
   if(!host||!window.ValdiaHexConnectionRuntime){renderBoard();return}
   const next=document.createElementNS("http://www.w3.org/2000/svg","g");
-  const result=window.ValdiaHexConnectionRuntime.render(next,state,{cacheOwner:board});
+  const result=window.ValdiaHexConnectionRuntime.render(next,state,{cacheOwner:board,meshTolerance:lightView?1:0});
   if(!result.ok)host.setAttribute("data-engine-error","true");else host.removeAttribute("data-engine-error");
   host.replaceChildren(...Array.from(next.childNodes));
  }
@@ -332,6 +333,22 @@ $("objectLarger").onclick=()=>changeSelectedObjectScale(Math.min(225,Number($("o
 let pendingCellTap=null,pendingObjectDrag=null,dragGhost=null,dragTarget=null,lastObjectPlacementTap=null;
 let eyedropperMode=false,eyedropperSampled=false;
 const board=$("board"),boardWrap=board.parentElement;
+function syncBoardActivity(){
+ const running=boardVisible&&!document.hidden;
+ board.classList.toggle("offscreen-paused",!running);
+ if(running)board.unpauseAnimations?.();else board.pauseAnimations?.();
+ refreshAnimationTimer();
+}
+if(typeof IntersectionObserver==="function"){
+ const observer=new IntersectionObserver(entries=>{const visible=entries[0]?.isIntersecting===true;if(visible!==boardVisible){boardVisible=visible;syncBoardActivity()}});
+ observer.observe(boardWrap);
+}
+document.addEventListener("visibilitychange",syncBoardActivity);
+function updateLightViewButton(){
+ $("lightView").textContent="軽量表示 "+(lightView?"ON":"OFF");$("lightView").setAttribute("aria-pressed",String(lightView));$("lightView").classList.toggle("active",lightView);
+}
+updateLightViewButton();
+$("lightView").onclick=()=>{lightView=!lightView;updateLightViewButton();renderBoard();toast(lightView?"軽量表示：ON":"高精細表示：ON")};
 let mapPan=null;
 // マウスホイール回転で倍率変更。中央ボタンの押し込み操作は割り当てない。
 boardWrap.addEventListener("wheel",e=>{e.preventDefault();const direction=e.deltaY<0?1:-1;setZoom(state.zoom+direction*Math.max(0.005,Math.min(0.04,Math.abs(e.deltaY)*0.0005)))},{passive:false});
@@ -600,7 +617,7 @@ $("importLibraryFile").onchange=async e=>{const f=e.target.files[0];if(!f)return
 // Embed each distinct source once in a private snapshot; never mutate the live board.
 async function makeExportSvg(board){
  const NS="http://www.w3.org/2000/svg",XLINK="http://www.w3.org/1999/xlink";
- const svg=board.cloneNode(true),cache=new Map();for(const node of svg.querySelectorAll("[data-selected-hex],[data-selection-halo],[data-paste-marker],.drag-target-highlight"))node.remove();
+ const svg=board.cloneNode(true),cache=new Map();if(lightView&&window.ValdiaHexConnectionRuntime){const host=svg.querySelector(".connection-host");if(host){const replacement=document.createElementNS("http://www.w3.org/2000/svg","g");const result=window.ValdiaHexConnectionRuntime.render(replacement,state,{meshTolerance:0});if(!result.ok)throw Error("高精細の接続画像を生成できなかったよ");host.replaceChildren(...Array.from(replacement.childNodes))}}for(const node of svg.querySelectorAll("[data-selected-hex],[data-selection-halo],[data-paste-marker],.drag-target-highlight"))node.remove();
  const hrefOf=node=>node.getAttribute("href")||node.getAttributeNS(XLINK,"href")||"";
  const setHref=(node,value)=>{node.removeAttributeNS(XLINK,"href");node.setAttribute("href",value)};
  async function embed(source,base,chain=[]){
