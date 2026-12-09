@@ -56,7 +56,7 @@ function drawTexturedMesh(parent,mesh,material,prefix){
   image.setAttribute("preserveAspectRatio","none");pattern.append(image);
   if(mirror){
    const mirrored=document.createElementNS(NS,"g");mirrored.setAttribute("transform","translate("+periodWidth+" 0) scale(-1 1)");
-   const mirroredImage=image.cloneNode();mirrored.append(mirroredImage);pattern.append(mirrored);
+   const mirroredImage=document.createElementNS(NS,"image");mirroredImage.setAttribute("href",href);mirroredImage.setAttribute("x",String(-Number(crop.x||0)));mirroredImage.setAttribute("y",String(-Number(crop.y||0)));mirroredImage.setAttribute("width",String(sourceWidth));mirroredImage.setAttribute("height",String(sourceHeight));mirroredImage.setAttribute("preserveAspectRatio","none");mirrored.append(mirroredImage);pattern.append(mirrored);
   }
   const defs=document.createElementNS(NS,"defs");defs.append(pattern);parent.append(defs);
   const polygon=document.createElementNS(NS,"polygon");
@@ -102,7 +102,7 @@ function drawPatternedLoops(parent,loops,material,bandWidth,center,angle,prefix)
  image.setAttribute("width",String(sourceWidth*tileWidth/width));
  image.setAttribute("height",String(sourceHeight*scaleY));
  image.setAttribute("preserveAspectRatio","none");pattern.append(image);
- if(mirror){const mirrored=document.createElementNS(NS,"g");mirrored.setAttribute("transform","translate("+period+" 0) scale(-1 1)");mirrored.append(image.cloneNode());pattern.append(mirrored)}
+ if(mirror){const mirrored=document.createElementNS(NS,"g");mirrored.setAttribute("transform","translate("+period+" 0) scale(-1 1)");const mirroredImage=document.createElementNS(NS,"image");mirroredImage.setAttribute("href",href);mirroredImage.setAttribute("x",String(-Number(crop.x||0)*tileWidth/width));mirroredImage.setAttribute("y",String(-Number(crop.y||0)*scaleY));mirroredImage.setAttribute("width",String(sourceWidth*tileWidth/width));mirroredImage.setAttribute("height",String(sourceHeight*scaleY));mirroredImage.setAttribute("preserveAspectRatio","none");mirrored.append(mirroredImage);pattern.append(mirrored)}
  defs.append(pattern);parent.append(defs);
  const d=loops.map(loop=>Array.isArray(loop)&&loop.length>=3?"M"+loop.map(pt=>pt.x.toFixed(3)+","+pt.y.toFixed(3)).join(" L")+" Z":"").filter(Boolean).join(" ");
  if(!d)return 0;
