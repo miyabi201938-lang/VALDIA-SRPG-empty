@@ -43,6 +43,20 @@ function markRiverNight(node,tone,night){
  return node;
 }
 function riverTone(prefix){return prefix.startsWith("river-")?(prefix.includes("water")?"water":"bank"):null}
+// Do not filter the image nested in a pattern. Safari may rasterize that
+// filtered tile at a low resolution before the affine transform. Tint the
+// finished ribbon with a plain vector overlay instead.
+function appendRiverTint(parent,d,tone,night){
+ if(!d||!tone)return;
+ const tint=document.createElementNS(NS,"path");
+ tint.setAttribute("d",d);tint.setAttribute("fill-rule","evenodd");
+ tint.setAttribute("fill",tone==="water"?"#74bde0":"#071523");
+ tint.setAttribute("opacity",tone==="water"?".13":".52");
+ tint.setAttribute("stroke","none");tint.setAttribute("pointer-events","none");
+ tint.setAttribute("data-river-tint",tone);
+ if(!night)tint.setAttribute("display","none");
+ parent.append(tint);
+}
 function appendCroppedRepeat(parent,href,crop,sourceWidth,sourceHeight,tileWidth,tileHeight,mirror,material,tone,night){
  const makeTile=()=>{
   const viewport=document.createElementNS(NS,"svg");
@@ -53,7 +67,7 @@ function appendCroppedRepeat(parent,href,crop,sourceWidth,sourceHeight,tileWidth
   const image=document.createElementNS(NS,"image");image.setAttribute("href",href);
   image.setAttribute("x","0");image.setAttribute("y","0");
   image.setAttribute("width",String(sourceWidth));image.setAttribute("height",String(sourceHeight));
-  image.setAttribute("preserveAspectRatio","none");markRiverAnimation(image,href,material?.frame2TextureImage,material?.frameMs);markRiverNight(image,tone,night);viewport.append(image);return viewport;
+  image.setAttribute("preserveAspectRatio","none");markRiverAnimation(image,href,material?.frame2TextureImage,material?.frameMs);viewport.append(image);return viewport;
  };
  parent.append(makeTile());
  if(mirror){
@@ -157,6 +171,7 @@ function drawFullTexturedMesh(parent,mesh,material,prefix,night){
   polygon.setAttribute("opacity",String(opacity));
   parent.append(polygon);count++;
  }
+ if(count&&outline?.length>=3)appendRiverTint(parent,"M"+outline.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" L")+" Z",riverTone(prefix),night);
  return count;
 }
 function polygonFromMesh(mesh){
@@ -194,6 +209,7 @@ function drawPatternedLoops(parent,loops,material,bandWidth,center,angle,prefix,
  const path=document.createElementNS(NS,"path");
  path.setAttribute("d",d);path.setAttribute("fill","url(#"+patternId+")");path.setAttribute("fill-rule","evenodd");
  path.setAttribute("stroke","none");path.setAttribute("data-junction-texture",prefix);parent.append(path);
+ appendRiverTint(parent,d,riverTone(prefix),night);
  return 1;
 }
 function buildSource(state){
