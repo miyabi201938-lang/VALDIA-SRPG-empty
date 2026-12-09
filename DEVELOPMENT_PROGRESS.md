@@ -2385,3 +2385,11 @@ GitHub Actions #729 は自動検証成功。ただし成果物ZIP内の5×5 PNG�
 - 修正後のActions・PNGは未確認。次は同じ5×5分岐PNGを再取得して、中心の穴／丸い塊、縞、枝の太さ・方向、自然な接続を目視QA。問題が残ればhub maskの重ね描きに依存せず、枝meshの端部／junction領域を一体化する。
 - 道路の目視合格後に清流textureを実際のriver water/left-bank/right-bank UV meshへ適用し、直線・カーブ・三方向分岐・海／湖河口を5×5で確認。現行のriver previewは診断色であり実素材の完成ではない。
 - 正式master index、正式editor、game runtime、既存IndexedDB、ユーザーマップは未変更。PC／iPhone実機の配置・保存・再読込・PNG出力も未確認。
+
+
+## 2026-12-09 分岐テクスチャの中心欠落を修正（#732目視後）
+- Actions #732（run ID `48220964809`）は66 step success。成果物の5×5 PNGを目視したが、分岐は依然不合格。枝が中心まで届かず、縞状の断片が見える。
+- 追加調査で原因を確定：`buildJunctionNetwork` の各 `branch.samples` はノード半径／枝開始位置から始まる。プレビュー側はそのままテクスチャmesh化していたため、中心点までのテクスチャ帯が生成されず、円形hub画像の引き伸ばしで穴を覆おうとしていた。中心座標の修正だけでは不十分だった。
+- `generate-road-network-5x5-preview.js` を修正。各枝のmesh中心線を `[network.junction.center, ...branch.samples]` とし、3本すべてが同じ正確な中心点から始まるように変更。歪んだ円形hubマスクの描画は削除。これにより枝mesh自体が重なってhubを形成する。commit `767e023b663626e37ef6cba64dbb397010143490`。
+- 修正後の画像は次のActionsで生成・目視確認する。中央に穴がないこと、3枝の幅が均一であること、縞・裂け・不自然な重なりがないことを確認する。未確認のため合格扱いしない。
+- #732の river previewは別の診断素材であり、清流の正式texture適用・海／湖河口の完成を意味しない。正式マスター・エディタ・ユーザーマップは変更なし。
