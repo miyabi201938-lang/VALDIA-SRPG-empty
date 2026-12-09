@@ -205,7 +205,7 @@ assert.equal(riverJunctionMaster.connection.junction,true);
 assert.ok(read("maps/terrain/masters/decoration/road-junction-3way-preview.svg").includes("road-dirt-grass-strip-512x128.svg"));
 const roadTexture=read("maps/terrain/masters/decoration/road-dirt-grass-strip-512x128.svg");
 assert.ok(roadTexture.includes("data:image/png;base64,"),"road texture SVG must embed its optimized raster source without an external dependency");
-const roadPngBase64=roadTexture.match(/data:image\\/png;base64,([^"]+)/)?.[1];
+const roadPngBase64=roadTexture.match(/data:image\/png;base64,([^"]+)/)?.[1];
 assert.ok(roadPngBase64,"embedded road PNG data must exist");
 const roadPng=Buffer.from(roadPngBase64,"base64");
 assert.equal(roadPng.readUInt32BE(16),256,"embedded road texture width must be 256px");
