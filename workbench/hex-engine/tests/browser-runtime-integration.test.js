@@ -171,7 +171,7 @@ const riverCurveMaster=realLibrary.tiles.find(t=>t.id==="decal-river-curve-w-se"
 assert.ok(riverCurveMaster,"the W-to-SE curved river master must be registered");
 assert.equal(riverCurveMaster.connection.ports.length,2);
 assert.equal(riverCurveMaster.connection.centerline.length,64);
-assert.ok(read("maps/terrain/masters/decoration/river-curve-w-se-preview.svg").includes("river-composite-texture-256x96.png"));
+assert.ok(read("maps/terrain/masters/decoration/river-curve-w-se-preview.svg").includes("river-natural-texture-512x128.svg"));
 const riverCurveState={cols:4,rows:4,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:{},objects:[
  {id:riverCurveMaster.id,c:1,r:1,layer:"decoration"},
  {id:riverMaster.id,c:2,r:2,layer:"decoration",rotation:60},
@@ -213,7 +213,7 @@ assert.ok((roadTexture.match(/<ellipse /g)||[]).length>=300&&(roadTexture.match(
 assert.ok(roadTexture.includes("M0 10")&&roadTexture.includes("L512 120"),"opaque road and grass verges must occupy most of the mesh width");
 assert.ok(!roadTexture.includes("<image"),"road texture must not depend on nested external image loading");
 assert.equal(measuredRoadMasters.every(t=>t.connection.material.textureCandidate==="dirt-grass-procedural-v1"),true);
-assert.ok(read("maps/terrain/masters/decoration/river-junction-3way-preview.svg").includes("river-composite-texture-256x96.png"));
+assert.ok(read("maps/terrain/masters/decoration/river-junction-3way-preview.svg").includes("river-natural-texture-512x128.svg"));
 const junctionMap=JSON.parse(read("workbench/hex-engine/qa/road-river-junction-5x5-editor-fixture.json"));
 const junctionReport=context.ValdiaConnectionEditorAdapter.buildConnectionPreview(realLibrary,junctionMap);
 assert.equal(junctionReport.ok,true,JSON.stringify(junctionReport.errors));
@@ -249,8 +249,8 @@ assert.equal(mouthReport.connections.length,4,"sea and lake mouths must each con
 assert.equal(mouthReport.riverMouths.length,2);
 assert.equal(JSON.stringify(mouthReport.riverMouths.map(m=>m.waterBody)),JSON.stringify(["sea","lake"]));
 assert.equal(mouthReport.riverMouths.every(m=>m.transition.continuousWaterConnected&&m.transition.continuousBankConnected.left&&m.transition.continuousBankConnected.right&&m.transition.shallowZones.length===2),true);
-assert.ok(read("maps/terrain/masters/decoration/river-mouth-sea-preview.svg").includes("river-composite-texture-256x96.png"));
-assert.ok(read("maps/terrain/masters/decoration/river-mouth-lake-preview.svg").includes("river-composite-texture-256x96.png"));
+assert.ok(read("maps/terrain/masters/decoration/river-mouth-sea-preview.svg").includes("river-natural-texture-512x128.svg"));
+assert.ok(read("maps/terrain/masters/decoration/river-mouth-lake-preview.svg").includes("river-natural-texture-512x128.svg"));
 const mouthResult=context.ValdiaHexConnectionRuntime.render(element("river-mouth-5x5-host"),{
  cols:mouthFixture.cols,rows:mouthFixture.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),
  cells:mouthFixture.cells,objects:mouthFixture.objects
