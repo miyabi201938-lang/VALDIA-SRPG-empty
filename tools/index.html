@@ -10,7 +10,7 @@
 </style>
 </head>
 <body><main>
-<header><div class="eyebrow">RISE AND FALL OF VALDIA</div><h1>興亡のヴァルディア<br>開発ツール</h1><p>使用するエディタを選んでください。</p><p><a href="./shared-auth/" style="color:#e3c28d">共通保管庫・かんたんマニュアル（初回設定と使い方）</a></p><div id="sharedAuthBox" hidden><button id="sharedLogin" type="button">GitHubでログイン</button> <span id="sharedAuthStatus" role="status"></span></div></header>
+<header><div class="eyebrow">RISE AND FALL OF VALDIA</div><h1>興亡のヴァルディア<br>開発ツール</h1><p>使用するエディタを選んでください。</p><p><a href="./shared-auth/" style="color:#e3c28d">共通保管庫・かんたんマニュアル（スマホ・設定不要の方法あり）</a></p></header>
 <section class="grid" aria-label="開発ツール一覧">
 <a class="tool" href="./character-graphics-editor/" target="_blank" rel="noopener"><span class="meta"><span>TOOL 01</span><span>人物制作</span></span><h2>キャラクター画像エディタ</h2><p>立ち絵・顔グラフィック・戦闘用画像の制作と管理</p><span class="launch">開く ↗</span></a>
 <a class="tool" href="./character-build-editor/" target="_blank" rel="noopener"><span class="meta"><span>TOOL 02</span><span>人物制作</span></span><h2>キャラクタービルドエディタ</h2><p>能力値・兵科・クラス・スキル・装備の設定</p><span class="launch">開く ↗</span></a>
@@ -20,4 +20,4 @@
 <a class="tool" href="./dialogue-editor/" target="_blank" rel="noopener"><span class="meta"><span>TOOL 06</span><span>物語制作</span></span><h2>ADV会話エディタ</h2><p>背景・バストアップ・表情・台詞を組み合わせて会話シーンを制作</p><span class="launch">開く ↗</span></a>
 </section>
 <footer>各ツールは新しいタブで開きます。編集内容の保存・読み込みは各エディタで行ってください。</footer>
-</main><script src="./shared-auth/config.js"></script><script src="./shared-auth/auth.js"></script><script>if(window.ValdiaAuth?.configured()){const b=document.getElementById("sharedLogin"),s=document.getElementById("sharedAuthStatus");document.getElementById("sharedAuthBox").hidden=false;b.onclick=async()=>{b.disabled=true;try{await ValdiaAuth.connect();ValdiaAuth.forget();s.textContent="認証済み。各対応エディタで接続を押してね。"}catch(e){s.textContent=e.message}finally{b.disabled=false}}}</script></body></html>
+</main></body></html>
