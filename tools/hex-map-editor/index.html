@@ -100,7 +100,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <script src="master-storage.js?v=20261209-4"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
 <script src="../../workbench/hex-engine/adapters/readonly-editor-adapter.js"></script>
 <script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js"></script>
-<script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261209-7"></script>
+<script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261209-9"></script>
 <script>
 (()=> {
 "use strict";
@@ -116,7 +116,7 @@ function toast(s){const t=$("toast");t.textContent=s;t.style.display="block";set
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function imageSource(t){return t?.dataUrl||t?.src||""}
 function frame2Source(t){return t?.animation?.frame2DataUrl||t?.animation?.frame2Src||""}
-let previewAnimation=true,animationTimer=null,animatedNodes=[],boardVisible=true,lightView=matchMedia("(max-width:760px)").matches;
+let previewAnimation=true,animationTimer=null,animatedNodes=[],riverAnimatedNodes=[],boardVisible=true,lightView=matchMedia("(max-width:760px)").matches;
 const animationStart=Date.now(),preloadedFrames=new Map();
 function trackAnimation(node,t,c,r){
  const first=imageSource(t),second=frame2Source(t);
@@ -130,7 +130,7 @@ function trackAnimation(node,t,c,r){
 function tickAnimation(){
  if(document.hidden||!boardVisible)return;
  const elapsed=Date.now()-animationStart;
- for(const a of animatedNodes){
+ for(const a of animatedNodes.concat(riverAnimatedNodes)){
   const ready=preloadedFrames.get(a.second);
   const href=previewAnimation&&ready?.complete&&ready.naturalWidth&&Math.floor((elapsed+a.phase)/a.ms)%2?a.second:a.first;
   if(href!==a.current){a.node.setAttribute("href",href);a.current=href}
@@ -138,10 +138,15 @@ function tickAnimation(){
 }
 function refreshAnimationTimer(){
  clearInterval(animationTimer);animationTimer=null;
- const used=new Set(animatedNodes.map(a=>a.second));
+ riverAnimatedNodes=Array.from($("board").querySelectorAll("[data-river-animation]")).flatMap(node=>{
+  const a=node.valdiaRiverAnimation;if(!a)return [];
+  if(!preloadedFrames.has(a.second)){const preload=new Image();preload.src=a.second;preloadedFrames.set(a.second,preload)}
+  return [{node,...a,phase:0,current:node.getAttribute("href")}];
+ });
+ const used=new Set(animatedNodes.concat(riverAnimatedNodes).map(a=>a.second));
  for(const src of preloadedFrames.keys())if(!used.has(src))preloadedFrames.delete(src);
  tickAnimation();
- if(previewAnimation&&boardVisible&&!document.hidden&&animatedNodes.length)animationTimer=setInterval(tickAnimation,100);
+ if(previewAnimation&&boardVisible&&!document.hidden&&(animatedNodes.length||riverAnimatedNodes.length))animationTimer=setInterval(tickAnimation,100);
 }
 $("animationPreview").onclick=()=>{previewAnimation=!previewAnimation;$("animationPreview").textContent="アニメーション "+(previewAnimation?"ON":"OFF");$("animationPreview").setAttribute("aria-pressed",String(previewAnimation));refreshAnimationTimer()};
 async function readSecondFrame(file,kind,dims){
@@ -317,7 +322,7 @@ function refreshObjectTransform(o){
   const next=document.createElementNS("http://www.w3.org/2000/svg","g");
   const result=window.ValdiaHexConnectionRuntime.render(next,state,{cacheOwner:board,meshTolerance:lightView?1:0});
   if(!result.ok)host.setAttribute("data-engine-error","true");else host.removeAttribute("data-engine-error");
-  host.replaceChildren(...Array.from(next.childNodes));
+  host.replaceChildren(...Array.from(next.childNodes));refreshAnimationTimer();
  }
 }
 function safeId(s){return String(s).replace(/[^a-zA-Z0-9_-]/g,"_")}
@@ -631,7 +636,7 @@ $("importLibraryFile").onchange=async e=>{const f=e.target.files[0];if(!f)return
 // Embed each distinct source once in a private snapshot; never mutate the live board.
 async function makeExportSvg(board){
  const NS="http://www.w3.org/2000/svg",XLINK="http://www.w3.org/1999/xlink";
- const svg=board.cloneNode(true),cache=new Map();if(lightView&&window.ValdiaHexConnectionRuntime){const host=svg.querySelector(".connection-host");if(host){const replacement=document.createElementNS("http://www.w3.org/2000/svg","g");const result=window.ValdiaHexConnectionRuntime.render(replacement,state,{meshTolerance:0});if(!result.ok)throw Error("高精細の接続画像を生成できなかったよ");host.replaceChildren(...Array.from(replacement.childNodes))}}for(const node of svg.querySelectorAll("[data-selected-hex],[data-selection-halo],[data-paste-marker],.drag-target-highlight"))node.remove();
+ const svg=board.cloneNode(true),cache=new Map();if((lightView||riverAnimatedNodes.length)&&window.ValdiaHexConnectionRuntime){const host=svg.querySelector(".connection-host");if(host){const replacement=document.createElementNS("http://www.w3.org/2000/svg","g");const result=window.ValdiaHexConnectionRuntime.render(replacement,state,{meshTolerance:0});if(!result.ok)throw Error("高精細の接続画像を生成できなかったよ");host.replaceChildren(...Array.from(replacement.childNodes))}}for(const node of svg.querySelectorAll("[data-river-animation]"))node.removeAttribute("data-river-animation");for(const node of svg.querySelectorAll("[data-selected-hex],[data-selection-halo],[data-paste-marker],.drag-target-highlight"))node.remove();
  const hrefOf=node=>node.getAttribute("href")||node.getAttributeNS(XLINK,"href")||"";
  const setHref=(node,value)=>{node.removeAttributeNS(XLINK,"href");node.setAttribute("href",value)};
  async function embed(source,base,chain=[]){
