@@ -1443,3 +1443,9 @@
 - 河口の水面・岸・浅瀬をbrowser runtimeで描画する処理を追加。
 - マスターパレット「中間」の説明を更新し、操作手順書 `tools/hex-map-editor/ROAD_AND_RIVER_USER_GUIDE.md` を追加。
 - 残りはGitHub Actionsのruntime integration結果、Pages反映、PC／スマホ実画面での配置・接続・JSON保存／読込・PNG出力の最終確認。現時点では実機確認完了とは扱わない。
+
+
+## 2026-12-09 最終統合反映
+- GitHub Actions Hex Engine Workbench Test #707（commit `60d5e2aa2b17d038b66d904500c1a7ca0d558452`）：success。browser runtime integration、official master eligibility、road/river adapter、junction／mouth renderingを含む全job成功。
+- GitHub Pages Deploy #2042：success。公開版は `https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/`。
+- 残るのは利用者環境での最終操作確認（PC／スマホの配置・回転・自動接続・保存JSON再読込・PNG出力）。実機操作はまだ未確認として区別する。
