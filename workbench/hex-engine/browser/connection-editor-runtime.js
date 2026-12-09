@@ -70,6 +70,19 @@ function drawTexturedMesh(parent,mesh,material,prefix){
   boundary.setAttribute("d","M"+outline.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" L")+" Z");
   clip.append(boundary);defs.append(clip);parent.append(defs);
  }
+ // Reuse the same cropped/mirrored source for every UV triangle.
+ // SVG pattern href inherits tile content while retaining each triangle's
+ // exact affine transform. Keep the definitions inside the retained layer
+ // so the existing SVG snapshot PNG exporter can still embed its images.
+ const textureDefs=document.createElementNS(NS,"defs");
+ const sourcePattern=document.createElementNS(NS,"pattern");
+ const sourcePatternId=prefix+"-repeat-source";
+ sourcePattern.setAttribute("id",sourcePatternId);
+ sourcePattern.setAttribute("patternUnits","userSpaceOnUse");
+ sourcePattern.setAttribute("width",String(periodWidth));
+ sourcePattern.setAttribute("height",String(textureHeight));
+ appendCroppedRepeat(sourcePattern,href,crop,sourceWidth,sourceHeight,textureWidth,textureHeight,mirror);
+ textureDefs.append(sourcePattern);parent.append(textureDefs);
  let count=0;
  for(let i=0;i<mesh.indices.length;i+=3){
   const tri=mesh.indices.slice(i,i+3).map(index=>mesh.vertices[index]);
@@ -82,8 +95,8 @@ function drawTexturedMesh(parent,mesh,material,prefix){
   pattern.setAttribute("id",patternId);pattern.setAttribute("patternUnits","userSpaceOnUse");
   pattern.setAttribute("width",String(periodWidth));pattern.setAttribute("height",String(textureHeight));
   pattern.setAttribute("patternTransform","matrix("+[m.a,m.b,m.c,m.d,m.e,m.f].map(v=>Number(v).toFixed(8)).join(" ")+")");
-  appendCroppedRepeat(pattern,href,crop,sourceWidth,sourceHeight,textureWidth,textureHeight,mirror);
-  const defs=document.createElementNS(NS,"defs");defs.append(pattern);parent.append(defs);
+  pattern.setAttribute("href","#"+sourcePatternId);
+  textureDefs.append(pattern);
   const polygon=document.createElementNS(NS,"polygon");
   polygon.setAttribute("points",dest.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" "));
   polygon.setAttribute("fill","url(#"+patternId+")");
