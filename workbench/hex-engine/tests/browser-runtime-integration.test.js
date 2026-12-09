@@ -311,7 +311,7 @@ assert.ok(Number(junctionResult.group.attrs["data-textured-road-triangles"])>0);
 assert.equal(junctionResult.group.attrs["data-river-junction-owned-cells"],"3","connected river junction exclusively owns its three branch cells");
 assert.ok(Number(junctionResult.group.attrs["data-textured-river-triangles"])>0,"river junction must render branch-aligned UV triangles for all three bands");
 assert.equal(findElements(junctionResult.group,"path").filter(x=>Boolean(x.attrs["data-junction-band"])).length,3,"river junction must retain all three continuous band underlays");
-assert.equal(findElements(junctionResult.group,"pattern").filter(x=>/^river-(left-bank|right-bank|water)-pattern-/.test(String(x.attrs.id||""))).length,0,"junction-owned river cells must not be drawn again");
+assert.equal(findElements(junctionResult.group,"pattern").filter(x=>/^river-(route-[0-9]+|cell-[0-9]+-[0-9]+)-(left-bank|right-bank|water)-pattern-/.test(String(x.attrs.id||""))).length,0,"junction-owned river cells must not be drawn again");
 for(const band of ["leftBank","rightBank","water"])assert.ok(findElements(junctionResult.group,"pattern").some(x=>String(x.attrs.id||"").startsWith("river-junction-2-3-"+band+"-")),"river junction must draw a branch-aligned "+band+" texture");
 assert.ok(findElements(junctionResult.group,"polygon").some(x=>Number(x.attrs.opacity)<1),"open road junction ends must fade");
 const isolatedJunctionMap={...junctionMap,objects:junctionMap.objects.filter(o=>o.id==="decal-road-junction-3way"||o.id==="decal-river-junction-3way")};
@@ -373,6 +373,27 @@ assert.ok(Number(riverCurveFixtureResult.group.attrs["data-textured-river-triang
 
 
 
+// Display detail is opt-in to the runtime, never written into map data.
+const lightState={cols:riverCurveFixture.cols,rows:riverCurveFixture.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:riverCurveFixture.cells,objects:riverCurveFixture.objects};
+const lightOwner=element("light-owner");
+const full=context.ValdiaHexConnectionRuntime.render(element("full-host"),lightState,{cacheOwner:lightOwner});
+const light=context.ValdiaHexConnectionRuntime.render(element("light-host"),lightState,{cacheOwner:lightOwner,meshTolerance:1});
+assert.equal(light.ok,true);
+assert.equal(light.cacheHit,false,"detail change invalidates cache");
+assert.equal(light.report.connections.length,full.report.connections.length);
+assert.ok(Number(light.group.attrs["data-textured-river-triangles"])<Number(full.group.attrs["data-textured-river-triangles"]),"lightweight display must reduce triangles");
+assert.equal(context.ValdiaHexConnectionRuntime.render(element("light-cache"),lightState,{cacheOwner:lightOwner,meshTolerance:1}).cacheHit,true);
+const simplify=context.ValdiaHexConnectionRuntime.simplifyDisplayMesh;
+const curveMesh=riverCurveReport.routes[0].meshes.water,reduced=simplify(curveMesh,1);
+assert.equal(simplify(curveMesh,0),curveMesh);
+assert.equal(reduced.sections[0],curveMesh.sections[0]);
+assert.equal(reduced.sections.at(-1),curveMesh.sections.at(-1));
+let segment=0;
+for(const v of curveMesh.sections){
+ while(segment<reduced.sections.length-2&&v.u>reduced.sections[segment+1].u)segment++;
+ const a=reduced.sections[segment],b=reduced.sections[segment+1],t=(v.u-a.u)/(b.u-a.u);
+ for(const k of ["left","right"])assert.ok(Math.hypot(v[k].x-a[k].x-(b[k].x-a[k].x)*t,v[k].y-a[k].y-(b[k].y-a[k].y)*t)<=1.000001,"preview edge error must stay bounded");
+}
 const editor=read("tools/hex-map-editor/index.html");
 assert.ok(editor.includes('t.connection.assetType==="road"||t.connection.assetType==="river"'),"all valid road and river connection masters must be drawn by the textured engine overlay without duplicate preview SVGs");
 const scripts=[
@@ -382,8 +403,8 @@ const scripts=[
  "../../workbench/hex-engine/browser/connection-editor-runtime.js"
 ];
 let last=-1;
-for(const src of scripts){const i=editor.indexOf('<script src="'+src+'"></script>');assert.ok(i>last,"engine dependencies must load in order: "+src);last=i}
-assert.ok(editor.includes('ValdiaHexConnectionRuntime.render(connectionLayer,state,{cacheOwner:$("board")})'),"official editor must invoke the runtime from renderBoard");
+for(const src of scripts){const i=editor.indexOf('<script src="'+src);assert.ok(i>last,"engine dependencies must load in order: "+src);last=i}
+assert.ok(editor.includes('ValdiaHexConnectionRuntime.render(connectionLayer,state,{cacheOwner:$("board"),meshTolerance:lightView?1:0})'),"official editor must invoke the runtime from renderBoard");
 assert.ok(editor.indexOf("fragment.append(connectionLayer)")<editor.indexOf('const objectLayer='),"connection mesh must render between middle and object layers");
 console.log([
  "PASS: engine, read-only adapter, connection adapter and browser runtime load as browser globals.",
