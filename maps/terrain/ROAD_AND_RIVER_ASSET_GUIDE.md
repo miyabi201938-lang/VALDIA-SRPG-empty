@@ -387,3 +387,12 @@
 - Hex Engine Workbench Test #707：success。実エディタ描画runtime統合テスト、8種の正式接続マスター適格性、道路・河川の曲線／分岐／河口描画を含むworkflow全体が成功。
 - GitHub Pages Deploy #2042：success。操作対象は `https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/`。
 - 素材・エンジンの実装と公開反映は完了。PC／スマホの利用者実機での操作確認だけは、実際に操作して確認する必要がある。
+
+## 2026-12-09 追加：絵柄を増やす共通方式
+- 道路・河川の接続形状と素材の絵柄を分離する。接続ポート、中心線、幅、カーブ、分岐は共通エンジンで扱い、見た目は各マスターの `connection.material` で指定する。
+- 道路は `textureImage`、`textureWidthPx`、`textureHeightPx`、`textureCrop`、`textureRepeatMode`、`textureRepeatLength` を素材ごとに設定する。
+- 河川は `waterMaterial`、`leftBankMaterial`、`rightBankMaterial` を別々に指定し、水面と両岸の絵柄を独立して変更できる。
+- 絵柄の追加時は既存マスターを上書きせず、新規IDの直線・カーブ・三方向分岐マスターを作成する。河川は水面・左右岸の3帯を同一スタイルとしてそろえる。
+- 同一路線に異なる素材プロファイルを混在させた場合、現行ルート統合は材質の違いを検出して別メッシュ扱いとする。接続形状は保つが、素材境界をまたぐUV位相の完全連続は今後の拡張。
+- 詳細な共通仕様は `maps/terrain/ROAD_AND_RIVER_STYLE_SYSTEM.md` を参照。
+- 三方向分岐は未接続・部分接続時に元の分岐プレビューを表示し、3枝接続が完成したときだけエンジン生成の連続ネットワークへ切り替える。
