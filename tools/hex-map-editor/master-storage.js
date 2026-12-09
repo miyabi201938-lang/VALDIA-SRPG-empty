@@ -28,7 +28,7 @@ function savePlan(index,tile,first,second,nonce){
  if(tile.kind!=="ground"){if(Number.isFinite(tile.baseScalePercent))record.baseScalePercent=Math.max(10,Math.min(250,tile.baseScalePercent));for(const key of ["defaultOffsetX","defaultOffsetY"]){if(Number.isFinite(tile[key]))record[key]=Math.max(-1536,Math.min(1536,tile[key]))}}
  if(tile.sourceName)record.sourceName=String(tile.sourceName);
  if(tile.color)record.color=String(tile.color);
- if(tile.kind==="object"&&tile.lightSource)Object.assign(record,{lightSource:true,...(tile.lightEffect==="firefly"?{lightEffect:"firefly"}:{}),glowColor:tile.glowColor||"#ff9a3c",glowRadius:tile.glowRadius||1.35,glowIntensity:tile.glowIntensity||.72});
+ if(tile.kind==="object"&&tile.lightSource)Object.assign(record,{lightSource:true,...(tile.lightEffect==="firefly"?{lightEffect:"firefly",...(Number.isInteger(tile.fireflyCount)?{fireflyCount:Math.max(1,Math.min(3,tile.fireflyCount)),fireflyDotSize:Math.max(12,Math.min(48,Math.round(Number(tile.fireflyDotSize)||24)))}:{})}:{}),glowColor:tile.glowColor||"#ff9a3c",glowRadius:tile.glowRadius||1.35,glowIntensity:tile.glowIntensity||.72});
  const files=[{path:DIR+"/"+record.image,base64:pngBase64(first)}];
  if(second){
   record.animation={frameMs:Math.max(200,Math.min(5000,Number(tile.animation?.frameMs)||800)),frame2Image:stem+"-f2.png"};
