@@ -245,7 +245,10 @@ assert.equal(junctionResult.group.attrs["data-textured-junction-polygons"],"7","
 assert.ok(Number(junctionResult.group.attrs["data-textured-road-triangles"])>0,"road junction branch UV ribbons must be rendered by the editor runtime");
 assert.equal(junctionReport.junctionNetworks.every(j=>j.material&&typeof j.material==="object"),true,"junction render data must retain each master material");
 assert.ok(Number(junctionResult.group.attrs["data-textured-road-triangles"])>0);
-assert.ok(Number(junctionResult.group.attrs["data-textured-river-triangles"])>0);
+assert.equal(junctionResult.group.attrs["data-river-junction-owned-cells"],"3","connected river junction exclusively owns its three branch cells");
+assert.equal(Number(junctionResult.group.attrs["data-textured-river-triangles"]),0,"river branch cells must not be redrawn over the three connected band unions");
+assert.equal(findElements(junctionResult.group,"path").filter(x=>String(x.attrs["data-junction-texture"]||"").startsWith("river-")).length,3,"river junction must retain all three textured bands");
+assert.ok(findElements(junctionResult.group,"polygon").some(x=>Number(x.attrs.opacity)<1),"open road junction ends must fade");
 const isolatedJunctionMap={...junctionMap,objects:junctionMap.objects.filter(o=>o.id==="decal-road-junction-3way"||o.id==="decal-river-junction-3way")};
 const isolatedJunctionResult=context.ValdiaHexConnectionRuntime.render(element("isolated-junction-host"),{
  cols:isolatedJunctionMap.cols,rows:isolatedJunctionMap.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),
