@@ -6,18 +6,20 @@ const templates=[
  ["decal-river-curve-w-se","curve","カーブ"],
  ["decal-river-junction-3way","junction","三方向分岐"]
 ];
-function buildRiverSet(library,{name,key,texture,water=240,left=30,right=30}){
+function buildRiverSet(library,{name,key,texture,secondTexture=null,frameMs=500,water=240,left=30,right=30}){
  if(typeof name!=="string"||!name.trim()||name.length>60)throw Error("素材名を1〜60文字で入力してね");
  if(!/^[a-z0-9-]{1,60}$/.test(key))throw Error("素材IDが不正だよ");
  if(typeof texture!=="string"||!/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]*$/.test(texture)||texture.length>800000)throw Error("512×128のPNG画像を使ってね（600KB以下）");
+ if(secondTexture!==null&&(!/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]*$/.test(secondTexture)||secondTexture.length>800000||!Number.isInteger(frameMs)||frameMs<200||frameMs>5000))throw Error("2枚目のPNGまたは切替時間を確認してね");
  const ids=new Set(library.tiles.map(t=>t.id));
  return templates.map(([sourceId,suffix,label])=>{
   const source=library.tiles.find(t=>t.id===sourceId),id="decal-river-custom-"+key+"-"+suffix;
   if(!source||ids.has(id))throw Error("基準素材がないか、同じIDが登録済みだよ");
   const tile=root.ValdiaRiverWidth.withRiverWidths(source,{water,left,right}),m=tile.connection.material;
   for(const band of ["leftBankMaterial","waterMaterial","rightBankMaterial"])m[band].textureImage=texture;
+  if(secondTexture){m.waterMaterial.frame2TextureImage=secondTexture;m.waterMaterial.frameMs=frameMs}else{delete m.waterMaterial.frame2TextureImage;delete m.waterMaterial.frameMs}
   m.materialSource="custom-river-"+key;
-  delete tile.image;delete tile.src;delete tile.dataUrl;
+  delete tile.image;delete tile.src;delete tile.dataUrl;delete tile.animation;
   return {...tile,id,name:name.trim()+"・"+label,sourceName:"river-texture-512x128.png",addedAt:new Date().toISOString(),workbenchCandidate:true};
  });
 }
