@@ -37,7 +37,7 @@ for(const branch of network.branches){
  }
 }
 const meshes=network.branches.map(branch=>E.buildTexturedRibbonMesh({samples:[network.junction.center,...branch.samples]},width,{
- textureWidthPx:roadMaterial.textureWidthPx,textureHeightPx:roadMaterial.textureHeightPx,repeatLength:roadMaterial.textureRepeatLength,miterLimit:2,fadeLength:150
+ textureWidthPx:roadMaterial.textureWidthPx,textureHeightPx:roadMaterial.textureHeightPx,repeatLength:roadMaterial.textureRepeatLength,miterLimit:2,fadeStartLength:0,fadeEndLength:150
 }));
 const payload={
  width:1500,height:1200,scale:.42,offset:{x:95,y:80},texture,
