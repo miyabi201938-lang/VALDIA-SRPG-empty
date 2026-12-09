@@ -52,3 +52,12 @@ E. **実描画**：同じ5×5 fixtureをruntimeとQAで描画し、全体・分�
 - 5×5 visual QAをmixed-curve／alternate／4-way／6-wayの4 fixtureに拡張。4〜6方向はhubを上、3方向は枝meshを上に描く。hubには土面中央を切り出した64×60の中立dirt patchを使用。
 - Road Junction Visual QA #30 PASS（4 fixtureすべて生成・画像目視済み）。Full Workbench Test #770は66 steps PASS、Pages deploy #2139 PASS。
 - 正式runtime・正式マスター・正式エディタ・ユーザーマップは未変更。次はruntime描画経路の隔離コピーにhub polygon／描画順を移植し、同じ4 fixtureでruntimeとの視覚差を比較する。PC／iPhone実機確認前に正式切替しない。
+
+
+## 2026-12-09 追加規定：実runtime同一経路の視覚QA
+- 5×5画像を合格扱いにする条件は、`ValdiaHexConnectionRuntime.render()` が生成したSVG groupを描画した画像であること。QA専用の独自SVG／Canvas描画は、補助診断に限定し、最終視覚合格には使わない。
+- 現行runtimeは `network.unionLoops` を `drawPatternedLoops()` で描画し、道路は第1枝の角度でpatternを回転している。一方、workbench QAは枝UV mesh＋凸包hub＋中立dirt patchを別々に描画している。この差を未解決の最優先課題として扱う。
+- 次の作業は runtime の描画DOMを実ブラウザでラスタライズし、3-way fixtureの実画像を保存すること。次に同じruntime関数へ4-way／6-wayのsynthetic fixtureを入力する。master未登録の試験用tileはテスト内だけで生成し、正式master indexへ追加しない。
+- runtime画像とworkbench画像の差を、同じ5×5座標・素材・スケールで比較する。画像が異なる場合は、runtime描画関数を修正するか、共通renderer moduleへ切り出してQAとruntime双方から呼ぶ。QA側だけを修正してPASSにしない。
+- 4-way／6-wayをruntimeへ入力できない場合は、adapterのjunction検出・branch収集を確認し、fixture generator／adapterの不足を分離して直す。geometry unit testのみでruntime視覚PASSにしない。
+- 同一描画仮説の変更は最大2回。2回で視覚改善しない場合はjunction rendererを独立moduleとして作り直し、旧rendererと並列比較する。
