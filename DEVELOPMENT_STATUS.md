@@ -1472,3 +1472,11 @@
 - GitHub commit：README `9de82b1`、道路texture `ee71d80`、河川texture `7c19a89`。GitHubから3ファイルを再取得し、SVGルート要素・閉じタグ・保存内容を確認。
 - Hex Engine Workbench Test #716〜#718 が実行中。Pages deploy #2064 も実行待ち。素材候補はまだ正式マスターindex・パレット・エディタから参照されず、既存マスター／ユーザーマップは未変更。
 - 次工程：Actions結果を確認後、既存の直線・カーブ・三方向分岐の接続metadataを継承した石畳／清流の候補マスターと単独表示用previewをworkbench内で作成し、5×5複合QAへ進む。視覚確認・PC／スマホ確認前に正式登録しない。
+
+
+## 2026-12-09 5×5画像の目視QAで分岐表示の要修正を確認
+- Hex Engine Workbench Test #729（run 48219674163）はsuccess。Artifact `hex-engine-route-continuity-previews` を取得し、PNGを実際に開いて確認。
+- 直線／カーブの道路テクスチャは連続して見える一方、三方向分岐の5×5プレビュー `road-network-5x5-preview.png` は分岐中心から各枝に細い縞状の欠け・断裂が目立つ。自動トポロジー検証の成功だけでは視覚品質合格とはできない。
+- QAテキスト上は内部共有辺の誤差<=0.01px、ネットワーク連結1つだが、視覚的な分岐品質は不合格。河川も実際の水面／岸アートを使った最終確認が未完了。
+- 次工程を視覚品質修正に戻す。junction中心と各branch ribbonの接合、UV補間／三角形メッシュの継ぎ目、junction overlayの重なり順を確認し、枝の縞・切れ・段差が消えるまで正式登録しない。清流候補textureを使った直線・カーブ・三方向分岐・河口の表示も別途レンダリングする。
+- 現在も候補素材はworkbench隔離。正式マスターindex、エディタ、ユーザーマップは変更しない。
