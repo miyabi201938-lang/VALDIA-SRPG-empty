@@ -97,7 +97,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <div class="field" style="margin-top:9px"><label for="tileFrame2">アニメーション用2枚目のPNG（任意）</label><input id="tileFrame2" type="file" accept="image/png"><label for="tileFrameMs">1枚あたりの表示時間（秒）</label><input id="tileFrameMs" type="number" min="0.2" max="5" step="0.1" value="0.8"><p class="note"><strong>2フレームのおすすめ切替時間（1枚あたり）</strong><br>焚き火・炎：0.2〜0.3秒 ／ 川の流れ：0.4〜0.6秒 ／ 海・湖のゆらめき：0.6〜0.8秒 ／ 木・草の揺れ：0.8〜1.2秒。迷ったら0.8秒から試してね。0.8秒なら2枚で1.6秒の繰り返し。2枚目を選ばなければ静止画。2枚は同じ画像サイズにしてね。</p></div><p id="tileValidation" class="note"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="cancelTile">キャンセル</button><button id="confirmTile" class="active">マスター登録</button></div>
 </dialog>
 <dialog id="masterAuthDialog"><h2>共通保管庫への接続</h2><p class="note">GitHubの対象リポジトリだけに限定した短期の fine-grained access token（Contents: Read and write）を入力してね。トークンはこのページを開いている間だけ使い、端末・GitHub・マップJSONには保存しないよ。チャットに貼らないでね。</p><p><a href="https://github.com/settings/personal-access-tokens/new?name=VALDIA-Editor&amp;target_name=miyabi201938-lang&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">GitHubで専用の鍵を作る</a></p><div class="field"><label for="masterAuthToken">GitHubアクセストークン</label><input id="masterAuthToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div><p id="masterAuthStatus" class="note" aria-live="polite"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="masterAuthCancel" type="button">キャンセル</button><button id="masterAuthConnect" type="button">接続</button></div></dialog><div id="toast"></div>
-<script src="master-storage.js"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
+<script src="master-storage.js?v=20261209-2"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
 <script src="../../workbench/hex-engine/adapters/readonly-editor-adapter.js"></script>
 <script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js"></script>
 <script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261209-7"></script>
@@ -518,22 +518,23 @@ $("saveMasterRemote").onclick=async()=>{
  const id=state.selected,tile=state.tiles.find(t=>t.id===id);
  if(!tile){$("masterActionHelp").textContent="【保管庫に保存】先に保存したいマスターを選んでね。";toast("先に保存したいマスターを選んでね");return}
  const kind=tile.kind||"ground";
- if(kind!=="object"&&kind!=="decal"){ $("masterActionHelp").textContent="地面マスターではなく、地面装飾または通常オブジェクトを選んでね。";toast("地面装飾かオブジェクトを選んでね");return}
- const isDecal=kind==="decal";
- $("masterActionHelp").textContent="【保管庫に保存】選択中の"+(isDecal?"地面装飾":"オブジェクト")+"画像と情報をJSONに書き出すよ。まだGitHubには登録されないので、ダウンロードしたJSONをこのチャットに添付してね。";
+ if(!["ground","object","decal"].includes(kind)){toast("地面・中間・オブジェクトのマスターを選んでね");return}
+ const isDecal=kind==="decal",isGround=kind==="ground";
+ $("masterActionHelp").textContent="【保管庫に保存】選択中の"+(isGround?"地面":isDecal?"地面装飾":"オブジェクト")+"画像と情報をJSONに書き出すよ。まだGitHubには登録されないので、ダウンロードしたJSONをこのチャットに添付してね。";
  const b=$("saveMasterRemote");b.disabled=true;b.textContent="保存データ作成中…";
  try{
   let dataUrl=tile.dataUrl||"";
   if(!dataUrl&&tile.src){const response=await fetch(tile.src);if(!response.ok)throw new Error("画像を読み込めないよ");dataUrl=await fileData(await response.blob())}
   if(!dataUrl.startsWith("data:image/png;base64,"))throw new Error("PNG画像のデータが見つからないよ");
   const record={id:tile.id,name:tile.name,type:tile.type||"other",size:tile.size||"medium",kind,width:tile.width,height:tile.height,addedAt:tile.addedAt||new Date().toISOString()};
-  if(!isDecal&&tile.lightSource)Object.assign(record,{lightSource:true,glowColor:tile.glowColor||"#ff9a3c",glowRadius:tile.glowRadius||1.35,glowIntensity:tile.glowIntensity||0.72});
+  if(!isGround){for(const key of ["defaultOffsetX","defaultOffsetY"]){if(Number.isFinite(tile[key]))record[key]=defaultPlacement(tile)[key==="defaultOffsetX"?"offsetX":"offsetY"]}}
+  if(kind==="object"&&tile.lightSource)Object.assign(record,{lightSource:true,glowColor:tile.glowColor||"#ff9a3c",glowRadius:tile.glowRadius||1.35,glowIntensity:tile.glowIntensity||0.72});
   let second=frame2Source(tile);
    if(second&&!second.startsWith("data:")){const res=await fetch(second);if(!res.ok)throw Error("2枚目を取得できない");second=await fileData(await res.blob())}
    if(second)record.animation={frameMs:tile.animation.frameMs,frame2DataUrl:second};
-   const payload={format:isDecal?"valdia-master-decal-transfer":"valdia-master-object-transfer",version:1,[isDecal?"decal":"object"]:record,imageDataUrl:dataUrl};
+   const payload=isGround?{format:"valdia-hex-tile-library",version:3,tiles:[{...record,dataUrl}]}:{format:isDecal?"valdia-master-decal-transfer":"valdia-master-object-transfer",version:1,[isDecal?"decal":"object"]:record,imageDataUrl:dataUrl};
   const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
-  download("valdia-master-"+(isDecal?"decal-":"object-")+tile.id+".json",blob);
+  download("valdia-master-"+(isGround?"ground-":isDecal?"decal-":"object-")+tile.id+".json",blob);
   $("masterActionStatus").textContent="保存用データを書き出したよ。このJSONをこのチャットに添付してね。受け取ったら共通保管庫へ登録して、一覧にも反映するよ。";
   toast("保存用データを書き出したよ");
  }catch(e){$("masterActionStatus").textContent="書き出し失敗："+e.message;toast("保存用データを作れなかった")}
