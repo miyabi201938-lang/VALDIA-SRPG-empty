@@ -1,0 +1,53 @@
+"use strict";
+// Render the exact browser runtime on real SVG DOM; no replacement renderer.
+const fs=require("node:fs"),path=require("node:path"),os=require("node:os"),{spawnSync}=require("node:child_process");
+const E=require("../hex-terrain-connection-engine.js");
+const root=path.resolve(__dirname,"../../..");
+const geometry=E.createGeometry({width:513.4,height:592.777,pitchX:513.4,pitchY:444.583,oddRowOffsetX:256.7,orientation:"odd-r",vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]});
+const index=JSON.parse(fs.readFileSync(path.join(root,"maps/terrain/masters/library-index.json"),"utf8"));
+const base=index.tiles.find(t=>t.id==="decal-road-reference-440x560");
+const material={...base.connection.material};
+material.textureImage="data:image/svg+xml;base64,"+fs.readFileSync(path.resolve(root,"tools/hex-map-editor",material.textureImage)).toString("base64");
+const names=["NE","E","SE","SW","W","NW"],cases={mixed:[0,1,2],alternate:[1,3,5],"four-way":[0,1,3,4],"six-way":[0,1,2,3,4,5]};
+const fixture=process.argv[2]||"mixed",dirs=cases[fixture];
+if(!dirs)throw new Error("Unknown fixture "+fixture);
+const width=dirs.length>3?140:80;
+material.bodyWidth=width;material.textureRepeatLength=width*8;
+const tiles=[],objects=[],center=geometry.center(0,0),origin=geometry.origin(0,0);
+function port(d){const p=geometry.port(0,0,d);return {direction:names[d],x:p.x-origin.x,y:p.y-origin.y,tangentDegrees:Math.atan2(p.y-center.y,p.x-center.x)*180/Math.PI,bodyWidth:width}}
+function addTile(c,r,ds,junction){
+ const ports=ds.map(port),start=junction?{x:256.7,y:296.3885}:ports[0],end=junction?ports[0]:ports[1];
+ const centerline=Array.from({length:25},(_,i)=>({x:start.x+(end.x-start.x)*i/24,y:start.y+(end.y-start.y)*i/24}));
+ const id="qa-road-"+c+"-"+r;
+ tiles.push({...base,id,name:id,src:material.textureImage,connection:{...base.connection,ports,centerline,material:{...material},junction:!!junction}});
+ objects.push({id,c,r,rotation:0,scale:100,offsetX:0,offsetY:0,layer:"decoration"});
+}
+addTile(2,2,dirs,true);
+for(const d of dirs){
+ const first=geometry.neighbor(2,2,d),entry=(d+3)%6,exit=fixture==="mixed"&&d!==1?1:d;
+ addTile(first.col,first.row,[entry,exit],false);
+ if(fixture==="mixed"||fixture==="alternate"){
+  const next=geometry.neighbor(first.col,first.row,exit);
+  addTile(next.col,next.row,[(exit+3)%6,exit],false);
+ }
+}
+const state={cols:5,rows:5,cells:{},objects,tiles};
+const scripts=["hex-terrain-connection-engine.js","adapters/readonly-editor-adapter.js","adapters/connection-editor-adapter.js","browser/connection-editor-runtime.js"].map(p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8")).join("\n");
+const board=Array.from({length:25},(_,i)=>{const o=geometry.origin(i%5,Math.floor(i/5));return '<polygon points="'+geometry.vertices.map(v=>(v.x+o.x)+","+(v.y+o.y)).join(" ")+'" fill="#8da66b" stroke="#65794d" stroke-width="3"/>'}).join("");
+const html='<!doctype html><meta charset="utf-8"><title>PENDING</title><style>body{margin:0;background:#f1eee5}svg{display:block}</style><svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1100" viewBox="-60 -60 2900 2500"><defs><clipPath id="boardClip">'+board+'</clipPath></defs>'+board+'<g id="host"></g></svg><script>'+scripts+'\ntry{const result=ValdiaHexConnectionRuntime.render(document.getElementById("host"),'+JSON.stringify(state)+');const g=result.group,n=result.report.junctionNetworks[0];const qa={ok:result.ok,errors:result.report.errors,branches:n?.branches.length,connected:n?.network?.unionConnected,polygons:Number(g?.getAttribute("data-textured-junction-polygons")),triangles:Number(g?.getAttribute("data-textured-road-triangles")),networks:Number(g?.getAttribute("data-junction-network-count")),images:g?.querySelectorAll("image").length};document.title="QA_RESULT:"+encodeURIComponent(JSON.stringify(qa))}catch(e){document.title="QA_ERROR:"+encodeURIComponent(String(e.stack||e))}</script>';
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"valdia-runtime-")),file=path.join(tmp,"preview.html");
+fs.writeFileSync(file,html);
+const browser=["/usr/bin/chromium","/usr/bin/chromium-browser","/usr/bin/google-chrome"].find(p=>fs.existsSync(p));
+if(!browser)throw new Error("Chromium executable not found");
+const args=["--headless","--no-sandbox","--disable-gpu","--hide-scrollbars","--allow-file-access-from-files","--virtual-time-budget=7000"];
+const dump=spawnSync(browser,[...args,"--dump-dom","file://"+file],{encoding:"utf8",timeout:90000,maxBuffer:64*1024*1024});
+const match=dump.stdout.match(/QA_RESULT:([^<"]+)/);
+if(!match)throw new Error("runtime result missing: "+(dump.stdout.match(/QA_ERROR:([^<"]+)/)?.[1]||dump.stderr.slice(-1000)));
+const qa=JSON.parse(decodeURIComponent(match[1]));
+if(!qa.ok||qa.branches!==dirs.length||!qa.connected||qa.networks!==1||qa.polygons!==dirs.length+1||qa.triangles<=0||qa.images<=0)throw new Error("Runtime junction failed: "+JSON.stringify(qa));
+const png=path.join(__dirname,"runtime-junction-"+fixture+".png");
+const shot=spawnSync(browser,[...args,"--window-size=1400,1100","--screenshot="+png,"file://"+file],{encoding:"utf8",timeout:90000});
+if(shot.status!==0||!fs.existsSync(png))throw new Error("Runtime screenshot failed: "+shot.stderr.slice(-1000));
+fs.writeFileSync(path.join(__dirname,"runtime-junction-"+fixture+".json"),JSON.stringify({fixture,renderer:"ValdiaHexConnectionRuntime.render",...qa},null,2)+"\n");
+console.log(JSON.stringify(qa));
+fs.rmSync(tmp,{recursive:true,force:true});
