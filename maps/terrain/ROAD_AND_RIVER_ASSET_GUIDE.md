@@ -1,3 +1,10 @@
+## 2026-12-09 最新QA #674・完成判定の基準
+- Actions #674（Hex Engine Workbench Test）とPages #1962はsuccess。5×5 fixture、接続adapter/runtime、IndexedDB 2プロセス再起動復元、実マスターmetadata監査、junction／river mouth preview生成までCI通過。
+- master indexは17件（ground 1、object 8、decal 8）。道路／河川の接続候補8件はmetadata上eligibleだが、全件provisional。正式採用済みという意味ではない。
+- 道路分岐5×5画像は枝表面に縞状反復が見え、ハブと枝のテクスチャ連続性も不十分。直線／カーブ単独の接続・UVテスト成功とは分けて扱い、ネットワーク全体の視覚品質は未承認。
+- 河川複合PNGは存在し、直線／カーブ／junction／河口・浅瀬のfixtureも登録済み。河川meshの帯接続は幾何検証済み。ただし5×5一部rendererは診断パターンを使うため、実素材の最終確認が必要。
+- IndexedDB保存／再起動復元は隔離Chromiumの2プロセスで実マップJSON完全一致PASS。公式エディタUIと実ユーザーデータを使った保存復元とは区別する。
+- 最終完成条件：道路・河川の直線／カーブ／分岐／合流／河口の5×5実素材表示が自然であること、公式エディタでimport→配置→保存→再読込→PNG出力を通すこと、PC／スマホで表示・操作を確認すること。CI successだけで完成宣言しない。
 ## 2026-12-09 道路テクスチャatlas更新（最新）
 - 現行候補: `decoration/road-texture-strip-2072x220.svg`。元PNGのy=170〜390（220px）を5区間、32pxクロスフェードで連結し、土色を落ち着かせる縦方向の色調オーバーレイを追加。
 - bodyWidth=80、textureWidthPx=2072、textureHeightPx=220、textureRepeatMode=mirror-x、textureRepeatLength=1506.909 logical px。以前の2072×314版は旧比較用。
