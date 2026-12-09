@@ -4,6 +4,7 @@ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,"../../..");
 const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 function element(name){return {name,attrs:{},children:[],setAttribute(k,v){this.attrs[k]=String(v)},append(child){this.children.push(child)}}}
+function findElements(node,name,out=[]){if(node&&node.name===name)out.push(node);for(const child of node?.children||[])findElements(child,name,out);return out}
 const context={console,document:{createElementNS(_ns,name){return element(name)}}};
 context.globalThis=context;
 vm.createContext(context);
@@ -52,12 +53,12 @@ assert.equal(result.group.attrs["data-connected-routes"],"2");
 assert.equal(result.group.attrs["data-eligible-placements"],"4");
 assert.equal(result.group.children.filter(x=>x.name==="polygon").length,3,"river water and two banks must remain three polygons");
 assert.ok(Number(result.group.attrs["data-textured-road-triangles"])>0,"road route must render its source texture through UV triangles");
-assert.ok(result.group.children.some(x=>x.name==="image"),"road texture must be drawn as clipped SVG images");
-const roadTextureImage=result.group.children.find(x=>x.name==="image");
-assert.ok(roadTextureImage.attrs.href.startsWith("data:image/svg+xml"),"road source must be wrapped in a repeatable SVG texture");
-const roadTextureSvg=decodeURIComponent(roadTextureImage.attrs.href.split(",").slice(1).join(","));
-assert.ok(roadTextureSvg.includes('width="880"'),"mirrored texture period must double the 440px source width");
-assert.ok(roadTextureSvg.includes("translate(880 0) scale(-1 1)"),"second texture half must be mirrored to avoid hard repeat seams");
+const roadTextureImages=findElements(result.group,"image");
+assert.ok(roadTextureImages.some(x=>x.attrs.href==="road.png"),"road source image must be referenced directly by the live SVG pattern");
+assert.ok(roadTextureImages.some(x=>x.attrs.y==="-116"),"cropped source texture must retain its vertical crop offset");
+const roadTexturePatterns=findElements(result.group,"pattern");
+assert.ok(roadTexturePatterns.some(x=>x.attrs.width==="880"),"mirrored texture period must double the 440px source width");
+assert.ok(findElements(result.group,"g").some(x=>x.attrs.transform==="translate(880 0) scale(-1 1)"),"second texture half must be mirrored to avoid hard repeat seams");
 
 
 // A 60-degree editor rotation must rotate the connection ports and centerline together.
