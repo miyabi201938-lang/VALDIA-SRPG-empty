@@ -404,7 +404,20 @@ const scripts=[
 ];
 let last=-1;
 for(const src of scripts){const i=editor.indexOf('<script src="'+src);assert.ok(i>last,"engine dependencies must load in order: "+src);last=i}
-assert.ok(editor.includes('ValdiaHexConnectionRuntime.render(connectionLayer,state,{cacheOwner:$("board"),meshTolerance:lightView?1:0})'),"official editor must invoke the runtime from renderBoard");
+assert.ok(editor.includes("renderConnectionsSafely(connectionLayer)")&&editor.includes("boundedRiverJunctions:true"),"official editor must invoke bounded runtime with fallback");
+const longObjects=[{id:"decal-river-junction-3way",c:10,r:10,layer:"decoration",scale:100,rotation:0,offsetX:0,offsetY:0}];
+const longGeo=context.ValdiaHexTerrain.createGeometry({...context.ValdiaReadonlyEditorAdapter.GEOMETRY,orientation:"odd-r"});
+for(const [direction,rotation] of [["right",0],["lowerLeft",120],["upperLeft",240]]){
+ let p={col:10,row:10};
+ for(let i=0;i<8;i++){p=longGeo.neighbor(p.col,p.row,direction);longObjects.push({id:"decal-river-straight-composite",c:p.col,r:p.row,layer:"decoration",scale:100,rotation,offsetX:0,offsetY:0})}
+}
+const longState={cols:24,rows:24,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:{},objects:longObjects};
+const longResult=context.ValdiaHexConnectionRuntime.render(element("long-river"),longState,{meshTolerance:1,boundedRiverJunctions:true});
+assert.equal(longResult.ok,true,JSON.stringify(longResult.report.errors));
+assert.equal(longResult.report.connections.length,24);
+assert.ok(longResult.report.junctionNetworks[0].branches.every(b=>b.cells.length===2));
+assert.equal(longResult.group.attrs["data-river-junction-owned-cells"],"6");
+assert.equal(longResult.report.meshes.length,24,"remaining cells retain individual meshes");
 assert.ok(editor.indexOf("fragment.append(connectionLayer)")<editor.indexOf('const objectLayer='),"connection mesh must render between middle and object layers");
 console.log([
  "PASS: engine, read-only adapter, connection adapter and browser runtime load as browser globals.",
