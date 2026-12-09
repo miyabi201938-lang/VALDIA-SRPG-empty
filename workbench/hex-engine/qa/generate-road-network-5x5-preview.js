@@ -27,7 +27,7 @@ const network=E.buildJunctionNetwork(geometry,{col:2,row:2},[
   {col:3,row:4,exitDirection:"right"},
   {col:4,row:4,exitDirection:"lowerRight"}
  ]}
-],width,{samples:72,nodeRadius:width*.72,controlPull:.52});
+],width,{samples:72,nodeRadius:width*.72,controlPull:.52,samples:24});
 if(network.branches.length!==3||!network.unionConnected||network.unionLoops.length!==1)
  throw new Error("5x5 junction union is not a single connected road network");
 for(const branch of network.branches){
