@@ -100,7 +100,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <script src="master-storage.js?v=20261210-2"></script><script src="../object-asset-editor/firefly-layout.js?v=1"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
 <script src="../../workbench/hex-engine/adapters/readonly-editor-adapter.js"></script>
 <script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js?v=20261209-10"></script>
-<script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261210-1"></script>
+<script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261210-3"></script>
 <script>
 (()=> {
 "use strict";
@@ -247,7 +247,10 @@ $("board").setAttribute("viewBox",bounds.minX+" "+bounds.minY+" "+w+" "+h);$("bo
 const defs=document.createElementNS("http://www.w3.org/2000/svg","defs");
 const nightFilter=document.createElementNS(defs.namespaceURI,"filter");nightFilter.id="nightTone";nightFilter.setAttribute("color-interpolation-filters","sRGB");
 const colorMatrix=document.createElementNS(defs.namespaceURI,"feColorMatrix");colorMatrix.setAttribute("type","matrix");colorMatrix.setAttribute("values","0.42 0 0 0 0  0 0.47 0 0 0  0 0 0.70 0.035 0  0 0 0 1 0");nightFilter.append(colorMatrix);defs.append(nightFilter);
-const riverMoon=nightFilter.cloneNode(true);riverMoon.id="riverMoonTone";riverMoon.firstElementChild.setAttribute("values","0.62 0.06 0 0 0.018  0 0.73 0.04 0 0.025  0 0.06 0.90 0 0.045  0 0 0 1 0");defs.append(riverMoon);
+// Direct junction preview images use the exact same RGB blend as the
+// unfiltered river pattern + 13% #74bde0 overlay. Keep alpha unchanged.
+const riverMoon=nightFilter.cloneNode(true);riverMoon.id="riverMoonTone";riverMoon.firstElementChild.setAttribute("values","0.87 0 0 0 0.059137255  0 0.87 0 0 0.096352941  0 0 0.87 0 0.114196078  0 0 0 1 0");defs.append(riverMoon);
+const riverBank=nightFilter.cloneNode(true);riverBank.id="riverBankTone";riverBank.firstElementChild.setAttribute("values","0.48 0 0 0 0.014274510  0 0.48 0 0 0.042823529  0 0 0.48 0 0.071372549  0 0 0 1 0");defs.append(riverBank);
 state.tiles.filter(t=>t.lightSource).forEach(t=>{const color=/^#[0-9a-fA-F]{6}$/.test(t.glowColor||"")?t.glowColor:"#ff9a3c";const glowGradient=document.createElementNS(defs.namespaceURI,"radialGradient");glowGradient.id="glow-"+safeId(t.id);glowGradient.innerHTML='<stop offset="0%" stop-color="'+color+'" stop-opacity=".95"/><stop offset="38%" stop-color="'+color+'" stop-opacity=".58"/><stop offset="100%" stop-color="'+color+'" stop-opacity="0"/>';defs.append(glowGradient)});
 const glowBlur=document.createElementNS(defs.namespaceURI,"filter");glowBlur.id="campfireGlowBlur";glowBlur.setAttribute("x","-60%");glowBlur.setAttribute("y","-80%");glowBlur.setAttribute("width","220%");glowBlur.setAttribute("height","260%");const glowBlurNode=document.createElementNS(defs.namespaceURI,"feGaussianBlur");glowBlurNode.setAttribute("stdDeviation","15");glowBlur.append(glowBlurNode);defs.append(glowBlur);
 const groundBleed=groundBleedForZoom();$("board").setAttribute("data-ground-bleed",String(groundBleed));const clipScaleX=(BASE.w+groundBleed*2)/BASE.w,clipScaleY=(BASE.h+groundBleed*2)/BASE.h;state.tiles.forEach(t=>{if(imageSource(t)){const cp=document.createElementNS(defs.namespaceURI,"clipPath");cp.id="clip-"+safeId(t.id);const p=document.createElementNS(defs.namespaceURI,"polygon");p.setAttribute("points",BASE.points);p.setAttribute("data-ground-clip","true");p.setAttribute("transform","translate("+(-groundBleed)+" "+(-groundBleed)+") scale("+clipScaleX+" "+clipScaleY+")");cp.append(p);defs.append(cp)}});
@@ -344,7 +347,7 @@ function applyNightView(){
   if(state.night)node.setAttribute("filter","url(#nightTone)");else node.removeAttribute("filter");
  }
  for(const node of board.querySelectorAll("[data-river-night]")){
-  if(state.night)node.setAttribute("filter",node.getAttribute("data-river-night")==="water"?"url(#riverMoonTone)":"url(#nightTone)");else node.removeAttribute("filter");
+  if(state.night)node.setAttribute("filter",node.getAttribute("data-river-night")==="water"?"url(#riverMoonTone)":"url(#riverBankTone)");else node.removeAttribute("filter");
  }
  for(const node of board.querySelectorAll("[data-river-tint]")){if(state.night)node.removeAttribute("display");else node.setAttribute("display","none")}
  for(const node of board.querySelectorAll("[data-night-glow]")){
