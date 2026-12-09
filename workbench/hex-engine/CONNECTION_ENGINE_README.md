@@ -514,3 +514,12 @@ node workbench/hex-engine/tests/hex-terrain-connection-engine.test.js
 - Chromium CIのIndexedDB flush遅延に対し、同一の隔離profileを使う別ブラウザプロセスrestoreを最大4回（段階待機）まで再試行するようQA harnessを調整。保存・復元条件自体は緩和していない。
 - #575では一時的にIndexedDB値を復元できず失敗。#576で**60/60 steps success**、IndexedDB restart/restoreを含め全項目通過。
 - 正式エディタDB、正式マスター、ゲーム本体、ユーザーマップは引き続き未変更。
+
+
+## 2026-12-09 実素材登録・河口runtime描画
+- 道路の土／草テクスチャ `road-dirt-grass-strip-512x128.svg` を道路3マスター（直線・カーブ・三方向分岐）の共通materialとして採用。反復長640 logical px、幅80 logical px。従来の `diagnosticOnly` と `provisional` を解除し、正式素材としてindexへ登録。
+- 河川用に `maps/terrain/masters/decoration/river-natural-texture-512x128.svg` を追加。水面（512×80）、左岸（512×24）、右岸（512×24）を独立cropし、各帯の幅に合わせてrepeat lengthを設定。河川5マスター（直線・カーブ・三方向分岐・海河口・湖河口）へ同一素材を登録。
+- Browser runtimeにriverMouths描画を追加。approach meshの後に左右岸・連続水面・水域側bridge／clipped water polygonsをテクスチャ描画し、浅瀬zoneを重ねる。
+- 正式エディタのマスターパレット表示名から「試作」を外し、中間レイヤーの説明に自動接続・60度回転・左右反転を追記。
+- 実操作手順書：`tools/hex-map-editor/ROAD_AND_RIVER_USER_GUIDE.md`。エディタの「保管庫から取り寄せ」で最新の `library-index.json` を端末DBへ読み込む。
+- 残作業はActionsのruntime integration workflow結果とPages反映を確認し、実際の画面でPC／スマホの配置・接続・JSON保存／再読込・PNG出力を一括確認すること。完了前に未確認の実機動作を完了扱いにしない。
