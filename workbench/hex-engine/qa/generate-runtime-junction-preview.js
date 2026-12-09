@@ -22,7 +22,9 @@ else material.textureImage=sourceImage;
 const names=["NE","E","SE","SW","W","NW"],cases={mixed:[0,1,2],alternate:[1,3,5],"four-way":[0,1,3,4],"six-way":[0,1,2,3,4,5]};
 const fixture=process.argv[2]||"mixed",dirs=cases[fixture];
 if(!dirs)throw new Error("Unknown fixture "+fixture);
-const width=isRiver?material.bodyWidth:dirs.length>3&&style==="base"?140:material.bodyWidth;
+const requestedWidth=process.argv[5]?Number(process.argv[5]):null;
+if(requestedWidth!==null&&(isRiver||!Number.isFinite(requestedWidth)||requestedWidth<40||requestedWidth>280))throw Error("Unsupported diagnostic road width");
+const width=requestedWidth??(isRiver?material.bodyWidth:dirs.length>3&&style==="base"?140:material.bodyWidth);
 if(!isRiver){
  const originalWidth=Number(material.bodyWidth);
  material.bodyWidth=width;
@@ -63,6 +65,6 @@ if(!qa.performance.cacheSamples.every(x=>x.hit&&x.sameGroup)||qa.performance.nod
 const png=path.join(__dirname,"runtime-junction-"+(isRiver?"river-":"")+fixture+".png");
 const shot=spawnSync(browser,[...args,"--window-size=1400,1100","--screenshot="+png,"file://"+file],{encoding:"utf8",timeout:90000});
 if(shot.status!==0||!fs.existsSync(png))throw new Error("Runtime screenshot failed: "+shot.stderr.slice(-1000));
-fs.writeFileSync(path.join(__dirname,"runtime-junction-"+(isRiver?"river-":"")+fixture+".json"),JSON.stringify({fixture,type,style,baseId,renderer:"ValdiaHexConnectionRuntime.render",...qa},null,2)+"\n");
+fs.writeFileSync(path.join(__dirname,"runtime-junction-"+(isRiver?"river-":"")+fixture+".json"),JSON.stringify({fixture,type,style,baseId,width,renderer:"ValdiaHexConnectionRuntime.render",...qa},null,2)+"\n");
 console.log(JSON.stringify(qa));
 fs.rmSync(tmp,{recursive:true,force:true});
