@@ -47,7 +47,7 @@ export default {async fetch(req,env){
    if(existing?.kind==="session"&&await validOwner(existing.token))return popup({token:existing.token,expiresAt:existing.exp});
    const state=random(),verifier=random(),challenge=b64(new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(verifier))));
    const authorization=new URL("https://github.com/login/oauth/authorize");
-   authorization.search=new URLSearchParams({client_id:env.GITHUB_CLIENT_ID,redirect_uri:callback,state,code_challenge:challenge,code_challenge_method:"S256"}).toString();
+   authorization.search=new URLSearchParams({client_id:env.GITHUB_CLIENT_ID,redirect_uri:callback,scope:"offline_access",state,code_challenge:challenge,code_challenge_method:"S256"}).toString();
    return redirect(authorization.toString(),[cookie("__Host-valdia-state",await seal({kind:"state",state,verifier,exp:Date.now()+600000},env),600)]);
   }
   if(url.pathname==="/callback"){
@@ -55,7 +55,7 @@ export default {async fetch(req,env){
    const clear=cookie("__Host-valdia-state","",0);
    const code=url.searchParams.get("code"),state=url.searchParams.get("state");
    if(!pending||pending.kind!=="state"||!code||state!==pending.state)return popup({error:"認証を最初からやり直してね"},[clear]);
-   const result=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{Accept:"application/json","Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:env.GITHUB_CLIENT_ID,client_secret:env.GITHUB_CLIENT_SECRET,code,redirect_uri:callback,code_verifier:pending.verifier})});
+   const result=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{Accept:"application/json","Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:env.GITHUB_CLIENT_ID,client_secret:env.GITHUB_CLIENT_SECRET,code,repository_id:"1480246666",redirect_uri:callback,code_verifier:pending.verifier})});
    const data=await result.json();
    if(!result.ok||!data.access_token||!data.expires_in||!(await validOwner(data.access_token)))return popup({error:"許可されたGitHubアカウントで接続できなかったよ"},[clear]);
    const age=Math.min(8*3600,Math.floor(Number(data.expires_in))-60);
