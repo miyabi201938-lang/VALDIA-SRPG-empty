@@ -2442,3 +2442,10 @@ GitHub Actions #729 は自動検証成功。ただし成果物ZIP内の5×5 PNG�
 - これはworkbenchのQA描画器だけの候補。正式runtime、正式マスター、正式エディタ、ゲーム本体、IndexedDB、ユーザーマップは未変更。よって「エンジン完成」「正式統合」とは扱わない。
 - full workbench workflowのartifact validatorはIndexedDB QAレポートを必要とするため、IndexedDB test stepを元の依存順（editor preview生成直後）に戻した。専用visual QA workflowはIndexedDBの失敗に左右されず、分岐画像を独立検証する。
 - 次：中心ハブの形状／枝の合流をもう一度目視し、三方向の向き違い・カーブ分岐・直線→分岐の5×5 fixtureを追加する。合格後にだけrendererを隔離runtimeへ移植し、PC／iPhone実機で確認。道路が確定するまで河川素材と正式登録には進まない。
+
+
+## 2026-12-09 — 再構築手順の全体回帰確認
+- Full workbench workflow run #751（commit `9a1f7f5a6c30586b9d29978d37c1cb33ac9ae49a`）が66 stepsすべて成功。IndexedDB QAレポートの依存順も元に戻り、artifact validationを含めてPASS。
+- 専用Road Junction Visual QA run #9（commit `989b5e9985a93cdc96626125a26ea7d73e16fe47`）もgeometry regression／branch-mapped preview／artifact uploadが成功。artifact `16250320184`。
+- 5×5画像の目視では3枝が連続し、branch UV mesh＋1.2px textured seam bleedで三角形境界の線が目立ちにくくなった。まだ中心の小さな丸いhub patchが残るため、正式採用ではなく候補PASSとして扱う。
+- 次は別方向の3-way、曲線を含む分岐、直線→分岐の複合fixtureを増やし、hub patchの自然さを確認。PC／iPhone実機と正式runtimeへの統合はその後。
