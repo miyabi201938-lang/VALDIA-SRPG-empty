@@ -223,10 +223,36 @@ function render(target,state){
      for(const branch of junction.branches)for(const cell of branch.cells)roadJunctionOwned.add("road|"+cell.col+","+cell.row);
     }
    }else if(junction.connectionGroup==="river"){
-    const profile=network.profile,materials=profile&&profile.materials||{},center=network.network.junction.center;
-    rendered+=drawPatternedLoops(group,network.leftBankLoops,materials.leftBank,profile.leftBankWidth,center,angle,"river-left-junction-"+junction.col+"-"+junction.row);
-    rendered+=drawPatternedLoops(group,network.rightBankLoops,materials.rightBank,profile.rightBankWidth,center,angle,"river-right-junction-"+junction.col+"-"+junction.row);
-    rendered+=drawPatternedLoops(group,network.waterLoops,materials.water,profile.waterWidth,center,angle,"river-water-junction-"+junction.col+"-"+junction.row);
+    // River bands follow each branch's UV coordinates, never a single
+    // rotation applied to the whole network. Solid union underlays close
+    // antialias seams; the water band is painted after both banks.
+    const bands=[
+     {key:"leftBank",loops:network.leftBankLoops,color:"#a69b70"},
+     {key:"rightBank",loops:network.rightBankLoops,color:"#a69b70"},
+     {key:"water",loops:network.waterLoops,color:"#43869c"}
+    ];
+    const prefix="river-junction-"+junction.col+"-"+junction.row;
+    for(const band of bands){
+     const d=band.loops.map(loop=>"M"+loop.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" L")+" Z").join(" ");
+     const underlay=document.createElementNS(NS,"path");
+     underlay.setAttribute("d",d);underlay.setAttribute("fill",band.color);underlay.setAttribute("fill-rule","evenodd");
+     underlay.setAttribute("stroke","none");underlay.setAttribute("data-junction-band",band.key);group.append(underlay);
+     let bandTriangles=0;
+     for(let i=0;i<network.branchMeshes.length;i++){
+      const mesh=network.branchMeshes[i].meshes[band.key];
+      if(mesh)bandTriangles+=drawTexturedMesh(group,mesh,mesh.material,prefix+"-"+band.key+"-"+i);
+     }
+     if(bandTriangles){rendered++;texturedRiverTriangles+=bandTriangles;}
+    }
+    // The water hub covers only the meeting point, not the long branches.
+    // Use a small crop from the center of the water texture to avoid
+    // directional banks or crosswise repeating stripes at the confluence.
+    const wm=network.profile.materials.water,tw=Number(wm?.textureWidthPx),th=Number(wm?.textureHeightPx);
+    if(tw>0&&th>0&&network.waterHub?.length>=3){
+     const crop=wm.textureCrop||{x:0,y:0,width:tw,height:th},w=tw/8,h=th/2,band=network.profile.waterWidth*h/th;
+     const hub={...wm,textureWidthPx:w,textureHeightPx:h,textureCrop:{x:Number(crop.x||0)+(tw-w)/2,y:Number(crop.y||0)+(th-h)/2,width:w,height:h},textureRepeatMode:"repeat-x",textureRepeatLength:network.profile.waterWidth*w/th};
+     drawPatternedLoops(group,[network.waterHub],hub,band,network.network.junction.center,0,prefix+"-water-hub");
+    }
     if(rendered===3)for(const branch of junction.branches)for(const cell of branch.cells)riverJunctionOwned.add("river|"+cell.col+","+cell.row);
    }
    if(rendered){texturedJunctionCount++;texturedJunctionPolygons+=rendered;}
