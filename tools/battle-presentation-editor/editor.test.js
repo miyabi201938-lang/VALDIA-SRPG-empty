@@ -1,7 +1,7 @@
 /* 作業中／未採用：node workbench/battle-presentation/editor.test.js
  DOM/APIモックによるUI配線テスト。実ブラウザ描画・音声・画像デコードの試験ではない。 */
 "use strict";
-const fs=require("node:fs"),path=require("node:path"),E=require("./engine.js");
+const fs=require("node:fs"),path=require("node:path"),E=require("./engine.js"),M=require("../character-graphics-editor/motion-model.js"),S=require("../character-graphics-editor/motion-storage.js"),I=require("./motion-integration.js"),A=require("./motion-assets.js");
 const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8"),editor=fs.readFileSync(path.join(__dirname,"editor.js"),"utf8");
 class Node {
  constructor(tag="div"){this.tagName=tag.toUpperCase();this.children=[];this.parentNode=null;this.style={};this.dataset={};this.listeners={};this.className="";this._value=undefined;this.textContent="";this.hidden=false;this.disabled=false;this.checked=false;this.classList={toggle:(s,on)=>{const a=new Set(this.className.split(/\s+/).filter(Boolean));if(on)a.add(s);else a.delete(s);this.className=[...a].join(" ")}}}
@@ -26,7 +26,7 @@ async function test(){
  for(const [id,v] of [["speed","1"],["assetSide","ally"],["night","false"]])$(id).value=v;
  for(const side of E.SIDES){const actor=$(side+"Actor"),hud=$(side+"Hud"),d=new Node();d.className="dummy";const pose=new Node();pose.className="pose";actor.append(new Node("img"),d,pose);hud.append(new Node("strong"));for(let i=0;i<2;i++){const meter=new Node();meter.className="meter";meter.append(new Node("i"));hud.append(meter)}hud.append(new Node("small"))}
  const document={getElementById:$,createElement:tag=>new Node(tag),body:new Node("body"),hidden:false,addEventListener(){}};
- const window={ValdiaBattlePresentation:E,addEventListener(){}};
+ const window={ValdiaBattlePresentation:E,ValdiaMotionModel:M,ValdiaMotionStorage:S,ValdiaBattleMotion:I,ValdiaBattleMotionAssets:A,addEventListener(){},fetch:async u=>({ok:true,json:async()=>u.endsWith("motion-index.json")?S.empty():{schema:"valdia-github-character-library",version:1,mode:"read-only",assets:[]}})};
  const store=new Map(),storage={setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)||null};
  let seq=0,stamp=1,urls=0,downloaded=null;const frames=new Map(),raf=f=>{frames.set(++seq,f);return seq},cancel=id=>frames.delete(id);
  const step=ms=>{stamp+=ms;const f=[...frames.values()];frames.clear();for(const cb of f)cb(stamp)};
@@ -71,6 +71,19 @@ async function test(){
  await $("draftSave").click();ok(JSON.parse([...store.values()][0]).layout.sides.enemy.zoom===1.5,"split settings persisted");
  $("layoutMode").value="shared";await $("layoutMode").fire("change");ok($("splitDivider").hidden&&!$("background").hidden,"shared override");
  await $("draftLoad").click();ok(!$("splitDivider").hidden&&$("splitAngle").value==="25","split draft restored");
+ $("motionEnabled").value="true";await $("motionEnabled").fire("change");
+ $("motionWeapon").value="bow";await $("motionWeapon").fire("change");$("motionRange").value="3";await $("motionRange").fire("change");
+ await $("rewind").click();ok(!$("splitDivider").hidden,"weapon motion split");ok($("allyHud").querySelector("strong").textContent.includes("弓"),"weapon HUD");
+ const m=M.blank("gina","bow","attack",()=>"mock-motion");m.frames=[{...M.frame(()=>"mock-frame"),ms:160}];
+ $("motionCharacter").value="gina";await $("motionCharacter").fire("change");
+ $("motionImportFile").files=[{size:100,text:async()=>JSON.stringify({...M.empty(),motions:[m]})}];await $("motionImportFile").fire("change");
+ ok($("motionStatus").textContent.includes("追加 1件"),"motion JSON loaded");ok($("motionChoice").children.some(x=>x.value===m.id),"character motion option");
+ $("motionChoice").value=m.id;await $("motionChoice").fire("change");await $("download").click();const integrated=JSON.parse(downloaded);
+ ok(integrated.motion.enabled&&integrated.motion.sides.ally.preferred.attack===m.id,"selection saved");ok(!downloaded.includes("mock-frame"),"no embedded frames");
+ await $("skip").click();ok($("enemyHud").querySelector("small").textContent.includes("HP 18/30"),"motion skip unchanged HP");
+ await $("motionShared").click();ok($("motionStatus").textContent.includes("共有 0件"),"shared catalog fetched");
+ $("motionEnabled").value="false";await $("motionEnabled").fire("change");ok(!$("error").textContent,"legacy mode restored");
+ $("importFile").files=[{size:100,text:async()=>JSON.stringify(integrated)}];await $("importFile").fire("change");ok($("motionEnabled").value==="true"&&$("motionChoice").value===m.id,"motion scene restored");
  console.log("Battle editor mock: "+count+" assertions passed");
 }
 test().catch(e=>{console.error(e);process.exitCode=1});
