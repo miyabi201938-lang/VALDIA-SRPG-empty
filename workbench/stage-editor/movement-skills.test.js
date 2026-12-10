@@ -1,0 +1,19 @@
+const K=require('./skill-rules.js'),C=require('./combat-rules.js'),I=require('./integration-trial.js'),rules=require('../terrain-effects/terrain-draft.json'),catalog=require('../../tools/character-skills/catalog.json').skills;
+const tests=async function tests(K,C,I,rules,catalog){
+ const checks=[],ck=(v,n)=>{if(!v)throw Error("FAIL "+n);checks.push(n)},reject=async(f,n)=>{let ok=false;try{await f()}catch{ok=true}ck(ok,n)};
+ const u={hp:20,sp:10,maxSp:10,acted:false,moved:false,movedSteps:0,skillDefinitions:catalog};
+ ck(K.available(u,"before_move").some(s=>s.id==="forced_march"),"forced march available before move");
+ ck(!K.available({...u,moved:true,movedSteps:2},"before_move").some(s=>s.id==="forced_march"),"march after move blocked");
+ ck(K.plan(u,["forced_march"],"before_move").modifiers.moveAdd===2,"march bonus");
+ ck(!K.available({...u,movedSteps:2},"before_attack").some(s=>s.id==="cavalry_charge"),"two steps not charge");
+ ck(K.plan({...u,movedSteps:3},["cavalry_charge"],"before_attack").modifiers.damageAdd===6,"three steps charge");
+ ck(K.plan(u,["long_shot"],"before_attack").modifiers.rangeAdd===1,"long shot range");
+ ck(K.plan(u,["long_shot"],"before_attack").modifiers.hitAdd===10,"long shot accuracy");
+ ck(!K.available({...u,moved:true,movedSteps:1},"before_attack").some(s=>s.id==="long_shot"),"after move long shot blocked");
+ function gameFor(kind){const input=I.sample(rules,"allA");input.stage.events=[];const base=input.characters;const spawn=p=>{const c=base[p.characterId],ally=p.side==="ally",leader=p.characterId==="leader";const ids=leader?kind==="archer"?["long_shot"]:["forced_march","cavalry_charge"]:[];return {name:c.name,hp:100,maxHp:100,atk:12,def:4,dex:8,agi:6,move:leader?2:3,minRange:leader&&kind==="archer"?2:1,range:leader&&kind==="archer"?2:1,sp:10,maxSp:10,skillDefinitions:catalog.filter(s=>ids.includes(s.id))}};if(kind==="archer"){input.stage.placements.find(p=>p.id==="leader-fixed").cell="6,2";input.stage.placements.find(p=>p.id==="a1").cell="3,2";}else{input.stage.placements.find(p=>p.id==="leader-fixed").cell="7,4";input.stage.placements.find(p=>p.id==="a1").cell="5,2";}return I.create(input,{combatFactory:C,skillFactory:K,skillCatalog:catalog,rng:()=>.5,spawn})}
+ const g=gameFor("cavalry");await g.start([{characterId:"partner",cell:"5,1"}]);const uid="leader-fixed",unit=()=>g.snapshot().units.find(u=>u.id===uid);
+ const normal=g.reachable(uid),extra=g.reachable(uid,["forced_march"]);const dest=extra.find(k=>!normal.includes(k));ck(!!dest,"march extends reachable area");ck(unit().sp===10,"preview no spend");await reject(()=>g.move(uid,"3,0",["forced_march"]),"river rejected");ck(unit().sp===10,"invalid move free");await g.move(uid,dest,["forced_march"]);ck(unit().sp===8&&unit().moved,"confirmed march spends SP");ck(unit().movedSteps>=3,"actual path steps");ck(g.attackSkills(uid).some(s=>s.id==="cavalry_charge"),"charge available after 3 steps");ck(g.moveSkills(uid).length===0,"no repeat march");await g.enemyTurn();ck(unit().movedSteps===0||g.snapshot().phase==="ended","steps reset");
+ const h=gameFor("archer");await h.start([{characterId:"partner",cell:"5,1"}]);const archer=()=>h.snapshot().units.find(u=>u.id===uid);ck(!h.targets(uid).includes("a1")&&h.targets(uid,["long_shot"]).includes("a1"),"extended range target");ck(h.prediction(uid,"a1")===null,"normal forecast out of range");const pred=h.prediction(uid,"a1",["long_shot"]);ck(pred&&pred.hit===91&&archer().sp===10,"extended forecast and hit bonus");await reject(()=>h.allyAttack(uid,"a1"),"normal attack rejected");await h.allyAttack(uid,"a1",true,["long_shot"]);ck(h.snapshot().alerted&&h.snapshot().squads.A.active,"extended miss triggers alarm");ck(archer().range===2&&archer().sp===8,"extension not retained, SP spent");
+ return checks
+};
+tests(K,C,I,rules,catalog).then(t=>console.log(t.length+' PASS',t)).catch(e=>{console.error(e);process.exitCode=1});
