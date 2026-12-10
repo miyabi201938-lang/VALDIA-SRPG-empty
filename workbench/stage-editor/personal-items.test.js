@@ -1,0 +1,18 @@
+const I=require("./integration-trial.js"),C=require("./combat-rules.js"),P=require("./passive-rules.js"),rules=require("../terrain-effects/terrain-draft.json");
+async function tests(){
+ const checks=[],ck=(v,n)=>{if(!v)throw Error("FAIL "+n);checks.push(n)},bad=(f,n)=>{let failed=false;try{f()}catch{failed=true}ck(failed,n)};
+ const a={id:"a",side:"ally",cell:"0",hp:20,maxHp:20,items:{medicine:1,revive_kit:1}},b={id:"b",side:"ally",cell:"1",hp:0,maxHp:40,passiveIds:["healing_mastery"]},opts={distance:(x,y)=>Math.abs(+x-+y),passiveFactory:P,units:[a,b]},p=(x=a,y=b,o=opts)=>I.recoveryPlan(x,y,"item","revive_kit",o);
+ ck(p().revive&&p().after===10,"revival restores quarter HP");ck(a.items.revive_kit===1&&b.hp===0,"pure preview");bad(()=>p(a,{...b,hp:1}),"living target rejected");bad(()=>p(a,{...b,cell:"2"}),"out of range");bad(()=>p(a,{...b,side:"enemy"}),"enemy rejected");bad(()=>p({...a,items:{revive_kit:0}}),"kit exhausted");bad(()=>p(a,b,{...opts,units:[a,b,{id:"c",hp:10,cell:"1"}]}),"occupied corpse cell");bad(()=>p(a,b,{...opts,canRevive:()=>false}),"impassable corpse cell");
+ function fixture(bonus=()=>({})){
+  const input=I.sample(rules,"allA");input.stage.events=[];input.characters.partner.movementClass="infantry";input.characters.partner.hp=5;input.characters.soldier.atk=18;input.characters.partner.atk=2;
+  return I.create(input,{combatFactory:C,passiveFactory:P,itemCapacity:bonus,rng:()=>.5});
+ }
+ const g=fixture();await g.start([{characterId:"partner",cell:"5,1"}]);let s=g.snapshot();ck(s.units.filter(u=>u.side==="ally").every(u=>u.items.medicine===1&&u.items.revive_kit===1),"personal full kits");ck(s.units.filter(u=>u.side==="enemy").every(u=>!u.items),"enemy not supplied");
+ await g.move("deploy-partner","4,1");await g.allyAttack("deploy-partner","a1",true);s=g.snapshot();ck(s.units.find(u=>u.id==="deploy-partner").hp===0&&s.phase==="ally","live nonleader knockout");
+ const choice=g.recoveryOptions("leader-fixed").find(o=>o.id==="revive_kit");ck(choice?.targetId==="deploy-partner","live revival option");const old=JSON.stringify(g.snapshot());g.recoveryPreview("leader-fixed","item","revive_kit","deploy-partner");ck(JSON.stringify(g.snapshot())===old,"live preview pure");
+ const r=await g.recoveryAction("leader-fixed","item","revive_kit","deploy-partner");s=g.snapshot();const u=s.units.find(u=>u.id==="deploy-partner"),leader=s.units.find(u=>u.id==="leader-fixed");ck(u.hp===1&&u.acted&&leader.acted,"revive and both action gates");ck(leader.items.revive_kit===0&&u.items.revive_kit===1&&leader.items.medicine===1,"only user's kit consumed");ck(s.experience.events.filter(e=>e.kind==="revive").length===1&&r.earned===4,"actual revival XP");bad(()=>g.recoveryAction("leader-fixed","item","revive_kit","deploy-partner"),"duplicate rejected");ck(!g.reachable(u.id).length,"no same turn movement");
+ const next=fixture(u=>u.characterId==="leader"?{medicine:1,revive_kit:2}:{});await next.start([{characterId:"partner",cell:"5,1"}]);const n=next.snapshot().units.find(u=>u.id==="leader-fixed");ck(n.items.medicine===2&&n.items.revive_kit===3,"capacity extension");ck(next.snapshot().units.find(u=>u.id==="deploy-partner").items.revive_kit===1,"capacity per person");
+ const retry=fixture();await retry.start([{characterId:"partner",cell:"5,1"}]);ck(retry.snapshot().units.find(u=>u.id==="leader-fixed").items.revive_kit===1,"fresh battle full supply");
+ return checks
+}
+tests().then(t=>console.log(t.length+" PASS",t)).catch(e=>{console.error(e);process.exitCode=1});
