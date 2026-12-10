@@ -1,0 +1,67 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ヴァルディア 成長比較 v0.2</title><style>*{box-sizing:border-box}body{margin:0;background:#171b22;color:#f2eee5;font:15px/1.6 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:14px}h1{font-size:1.4rem}h2{font-size:1.05rem;color:#dfc38b}section{background:#232a33;border:1px solid #47505b;border-radius:9px;padding:12px;margin:12px 0}label{display:block}input,button,select{font:inherit;color:inherit;background:#343d49;border:1px solid #777;border-radius:5px;padding:7px}input[type=number]{width:65px}input[type=range]{width:100%;padding:0}button{margin:3px;cursor:pointer}button:disabled{opacity:.4}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px;text-align:center;border-bottom:1px solid #50545b}.scroll{overflow:auto}.hint{color:#bec4cd;font-size:13px}.check{margin:5px}#error{color:#ffb3a5}a{color:#e2c58b}</style></head><body><main><h1>初期5人 成長シミュレーター v0.2</h1><p class="hint">作業中・未採用・正式ゲーム未接続。比較Lv1は仮の基準。装備固定、整数化した平均成長、通常命中数比較。加入Lv・成長率・上限・パッシブ価格は仮案。</p><section><label>キャラクター <select id="char"></select></label><label>比較レベル <input type="range" min="1" max="50" id="lv"></label><label>能力別自由強化上限 <select id="cap"><option value="5">+5案</option><option value="10">+10案</option><option value="39">上限なし比較（予算内最大39）</option></select></label><p class="hint">人物・レベル・上限変更で自由配分をリセット。レベルごとの獲得1〜5点、強化5回ごとに費用1〜5点。</p><p id="budget"></p><p id="error" role="alert"></p></section><section><h2>能力配分</h2><div class="scroll"><table><thead><tr><th>能力</th><th>基準</th><th>自動</th><th>自由＋</th><th>費用</th><th>素＋装備＝合計</th></tr></thead><tbody id="rows"></tbody></table></div><h2>代表パッシブ（4種のみ）</h2><div id="skills"></div><p class="hint">精神集中：開始SP+2、精神統制：回復+1、精密攻撃：命中+10pt、急所狙い：必殺+5pt。ほかのパッシブは未実装。</p><button data-preset="balanced">万能型</button><button data-preset="attack">攻撃特化</button><button data-preset="defense">耐久特化</button><button data-preset="passive">パッシブ優先</button><button id="reset">無料振り直し</button></section><section><h2>戦闘予測</h2><p id="result"></p><p id="sp"></p><div class="scroll"><table><thead><tr><th>育成型</th><th>消費点</th><th>与ダメ</th><th>命中</th><th>撃破/被撃破命中数</th><th>開始SP/回復</th></tr></thead><tbody id="compare"></tbody></table></div><p class="hint">同じレベル・上限で自動配分した比較。敵は自由配分なし。条件付き戦闘効果・必殺・防御・反撃は命中数に含めない。余ったポイントは未使用。</p><button id="save">試作条件を保存</button><button id="export">JSON出力</button><p id="status"></p></section><a href="./">旧試作（保存データ別）</a></main><script>const E=(function engine(){
+ const keys=["HP","ATK","DEF","AGI","DEX"];
+ const units={
+ mira:{name:"ミラ",base:[24,12,3,8,8],gear:[0,4,3,0,0],rate:[38,34,18,14,14]},
+ gareth:{name:"ガレス",base:[26,11,3,3,6],gear:[0,4,4,0,0],rate:[50,30,24,6,9]},
+ lucas:{name:"ルーカス",base:[23,12,3,8,6],gear:[0,5,2,0,0],rate:[35,38,14,14,10]},
+ gina:{name:"ジーナ",base:[20,10,2,7,9],gear:[0,5,1,0,0],rate:[30,30,10,12,17]},
+ felix:{name:"フェリックス",base:[22,10,3,6,7],gear:[0,3,2,0,0],rate:[34,25,15,10,13]},
+ enemy:{name:"一般兵",base:[20,9,3,5,5],gear:[0,4,2,0,0],rate:[35,32,16,10,10]}};
+ const skills=[{id:"focus",name:"精神集中",lv:5,cost:3},{id:"discipline",name:"精神統制",lv:15,cost:6,requires:"focus"},{id:"precision",name:"精密攻撃",lv:5,cost:4},{id:"vital",name:"急所狙い",lv:5,cost:4}];
+ const budget=lv=>Array.from({length:lv-1},(_,i)=>Math.ceil((i+2)/10)).reduce((a,b)=>a+b,0);
+ const cost=n=>Array.from({length:n},(_,i)=>Math.min(5,1+Math.floor(i/5))).reduce((a,b)=>a+b,0);
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function forecast(o){
+  const u=units[o.id],errors=[];
+  if(!u||o.id==="enemy"||!Number.isInteger(o.lv)||o.lv<1||o.lv>50||![5,10,39].includes(o.cap)||!Array.isArray(o.alloc)||o.alloc.length!==5||!o.alloc.every(n=>Number.isInteger(n)&&n>=0&&n<=o.cap)||!Array.isArray(o.passives)||new Set(o.passives).size!==o.passives.length||o.passives.some(k=>!skills.some(s=>s.id===k)))return {errors:["入力条件が不正、または能力別上限超過"]};
+  const selected=skills.filter(s=>o.passives.includes(s.id));
+  for(const s of selected){if(o.lv<s.lv)errors.push(s.name+"：解放Lv"+s.lv+"未達");if(s.requires&&!o.passives.includes(s.requires))errors.push(s.name+"：前提スキル不足")}
+  const used=o.alloc.reduce((t,n)=>t+cost(n),0)+selected.reduce((t,s)=>t+s.cost,0),total=budget(o.lv);
+  if(used>total)errors.push("自由ポイント不足");
+  const auto=u.rate.map(r=>Math.floor((o.lv-1)*r/100)),base=u.base.map((n,i)=>n+auto[i]+o.alloc[i]),combat=base.map((n,i)=>n+u.gear[i]);
+  const enemy=units.enemy.base.map((n,i)=>n+Math.floor((o.lv-1)*units.enemy.rate[i]/100)+units.enemy.gear[i]);
+  const dmg=Math.max(1,combat[1]-enemy[2]),incoming=Math.max(1,enemy[1]-combat[2]);
+  const hit=clamp(75+(combat[4]-enemy[3])*3+(o.passives.includes("precision")?10:0),20,95);
+  const maxSP=10+Math.floor(o.lv/5),startSP=Math.min(maxSP,3+(o.passives.includes("focus")?2:0)),regen=2+(o.passives.includes("discipline")?1:0),crit=10+(o.passives.includes("vital")?5:0);
+  return {errors,auto,base,combat,enemy,total,used,remaining:total-used,dmg,incoming,hit,enemyHit:clamp(75+(enemy[4]-combat[3])*3,20,95),kills:Math.ceil(enemy[0]/dmg),survive:Math.ceil(combat[0]/incoming),maxSP,startSP,regen,crit};
+ }
+ function preset(id,lv,cap,type){
+  let o={id,lv,cap,alloc:[0,0,0,0,0],passives:[]};
+  if(type==="passive"){for(const s of skills){if(lv<s.lv)continue;const next={...o,passives:[...o.passives,s.id]};if(!forecast(next).errors.length)o=next}}
+  const priority=type==="attack"?[1]:type==="defense"?[2,0]:[0,1,2,3,4];
+  let changed=true;
+  while(changed){changed=false;for(const i of priority){if(o.alloc[i]>=cap)continue;const a=[...o.alloc];a[i]++;const next={...o,alloc:a};if(!forecast(next).errors.length){o=next;changed=true}}}
+  return o;
+ }
+ return {keys,units,skills,budget,cost,forecast,preset};
+})();(function ui(E){
+ const $=id=>document.getElementById(id);let o={id:"mira",lv:50,cap:10,alloc:[0,0,0,0,0],passives:[]};
+ const key="valdia-character-growth-workbench-v2";
+ const valid=x=>x&&!E.forecast(x).errors.length;
+ try{const x=JSON.parse(localStorage.getItem(key));if(valid(x))o=x}catch{}
+ $("char").innerHTML=Object.entries(E.units).filter(([k])=>k!=="enemy").map(([k,u])=>`<option value="${k}">${u.name}</option>`).join("");
+ $("skills").innerHTML=E.skills.map(s=>`<label class="check"><input type="checkbox" id="p${s.id}"> ${s.name}（Lv${s.lv}・${s.cost}点${s.requires?"・精神集中が前提":""}）</label>`).join("");
+ $("rows").innerHTML=E.keys.map((k,i)=>`<tr><th>${k}</th><td id="b${i}"></td><td id="g${i}"></td><td><input aria-label="${k}自由強化" type="number" min="0" step="1" id="a${i}"></td><td id="c${i}"></td><td id="t${i}"></td></tr>`).join("");
+ function render(){
+  $("char").value=o.id;$("lv").value=o.lv;$("cap").value=o.cap;
+  const r=E.forecast(o),u=E.units[o.id];
+  E.keys.forEach((k,i)=>{$("b"+i).textContent=u.base[i];$("g"+i).textContent=r.auto?.[i]??"—";$("a"+i).max=o.cap;$("a"+i).value=o.alloc[i];$("c"+i).textContent=E.cost(o.alloc[i]);$("t"+i).textContent=r.errors.length?"—":r.base[i]+"＋"+u.gear[i]+"＝"+r.combat[i]});
+  E.skills.forEach(s=>{$("p"+s.id).checked=o.passives.includes(s.id);$("p"+s.id).disabled=o.lv<s.lv});
+  $("budget").textContent=`予算 ${E.budget(o.lv)}点／消費 ${r.used??"—"}点／残り ${r.remaining??"—"}点`;
+  $("error").textContent=r.errors.join("／");
+  $("result").textContent=r.errors.length?"条件を修正してね。":`同Lv一般兵 HP${r.enemy[0]}｜与ダメージ ${r.dmg}・命中 ${r.hit}%・必殺 ${r.crit}%（撃破まで ${r.kills}命中）／被ダメージ ${r.incoming}・敵命中 ${r.enemyHit}%（被撃破まで ${r.survive}命中）`;
+  $("sp").textContent=r.errors.length?"—":`初期SP ${r.startSP}／最大 ${r.maxSP}／回復 ${r.regen}`;
+  $("compare").innerHTML=["none","balanced","attack","defense","passive"].map(t=>{const p=t==="none"?{...o,alloc:[0,0,0,0,0],passives:[]}:E.preset(o.id,o.lv,o.cap,t),v=E.forecast(p);return `<tr><th>${{none:"自動成長のみ",balanced:"万能型",attack:"攻撃特化",defense:"耐久特化",passive:"パッシブ優先"}[t]}</th><td>${v.used}</td><td>${v.dmg}</td><td>${v.hit}%</td><td>${v.kills}/${v.survive}</td><td>${v.startSP}/${v.regen}</td></tr>`}).join("");
+  $("save").disabled=$("export").disabled=!!r.errors.length;
+ }
+ function resetAlloc(){o={...o,alloc:[0,0,0,0,0],passives:[]}}
+ $("char").onchange=()=>{o.id=$("char").value;resetAlloc();render()};
+ $("lv").oninput=()=>{o.lv=Number($("lv").value);resetAlloc();render()};
+ $("cap").onchange=()=>{o.cap=Number($("cap").value);resetAlloc();render()};
+ E.keys.forEach((k,i)=>{$("a"+i).onchange=()=>{const n=Number($("a"+i).value);o.alloc[i]=Number.isInteger(n)?Math.max(0,Math.min(o.cap,n)):0;render()}});
+ E.skills.forEach(s=>{$("p"+s.id).onchange=()=>{if($("p"+s.id).checked)o.passives=[...new Set([...o.passives,...(s.requires?[s.requires]:[]),s.id])];else o.passives=o.passives.filter(k=>k!==s.id&&!E.skills.some(x=>x.id===k&&x.requires===s.id));render()}});
+ document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{o=E.preset(o.id,o.lv,o.cap,b.dataset.preset);render()});
+ $("reset").onclick=()=>{resetAlloc();render()};$("save").onclick=()=>{if(valid(o))try{localStorage.setItem(key,JSON.stringify(o));$("status").textContent="試作専用に保存したよ。"}catch{$("status").textContent="端末保存不可。JSON出力を使用してね。"}};
+ $("export").onclick=()=>{if(!valid(o))return;const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({version:2,kind:"valdia-growth-preview",inputs:o,result:E.forecast(o)},null,2)],{type:"application/json"}));a.href=url;a.download="valdia-growth-preview-v2.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ render();
+})(E);</script></body></html>
