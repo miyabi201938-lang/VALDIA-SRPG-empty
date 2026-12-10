@@ -1,4 +1,4 @@
-// 共通通常戦闘候補 v0.17。正式本体未接続。予測は純粋・乱数非消費。
+// 共通通常戦闘候補 v0.18。正式本体未接続。予測は純粋・乱数非消費。
 (function(root){const api=(function combatRules(){
 "use strict";
 const need=(v,m)=>{if(!v)throw Error(m)},clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),finite=(x,d=0)=>Number.isFinite(x)?x:d;
@@ -6,13 +6,13 @@ const config=Object.freeze({criticalRate:10,criticalMultiplier:1.5,minHit:0,maxH
 // STA候補：旧ユニットの未定義値は満タン扱い。計算は純粋、状態更新はホストのみ。
 const stamina=Object.freeze((()=>{
  const config=Object.freeze({max:10,combatCost:1,turnRecovery:1,restRecovery:3,penaltyPerMissing:8});
- function read(u){const max=Number.isInteger(u.maxSta)&&u.maxSta>0?u.maxSta:config.max;const current=Number.isInteger(u.sta)?clamp(u.sta,0,max):max;return {max,current,penalty:(max-current)*config.penaltyPerMissing}}
- function init(u){u.maxSta=config.max;u.sta=config.max;return u}
+ function read(u){const max=Number.isInteger(u.maxSta)&&u.maxSta>0?u.maxSta:config.max;const current=Number.isInteger(u.sta)?clamp(u.sta,0,max):max;return {max,current,penalty:Math.ceil((max-current)*config.penaltyPerMissing*(100-(u.staminaTraits?.penaltyReduction??0))/100)}}
+ function init(u){u.maxSta=config.max+(u.staminaTraits?.maxBonus??0);u.sta=u.maxSta;return u}
  function adjust(u,delta){const s=read(u);need(Number.isInteger(delta),"STA増減不正");u.maxSta=s.max;u.sta=clamp(s.current+delta,0,s.max);return u.sta-s.current}
  function project(u,delta){const s=read(u);return {...u,maxSta:s.max,sta:clamp(s.current+delta,0,s.max)}}
  function exchange(participants){const unique=new Map();for(const u of participants){need(u&&typeof u.id==="string"&&u.id.length,"STA参加個体不正");unique.set(u.id,u)}return [...unique.values()].map(u=>({id:u.id,delta:adjust(u,-config.combatCost),sta:u.sta,maxSta:u.maxSta}))}
- function recover(u){return u.hp>0?adjust(u,config.turnRecovery):0}
- function rest(u){return u.hp>0?adjust(u,config.restRecovery):0}
+ function recover(u){return u.hp>0?adjust(u,config.turnRecovery+(u.staminaTraits?.recoveryBonus??0)):0}
+ function rest(u){return u.hp>0?adjust(u,config.restRecovery+(u.staminaTraits?.restBonus??0)):0}
  return {config,read,init,adjust,project,exchange,recover,rest}
 })());
 function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()=>[]}){
@@ -28,7 +28,8 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   const t=terrain(b.cell,b.movementClass??"infantry"),avoid=finite(t.avoidBonus),def=finite(t.defenseBonus);
   const passive=passiveRules?.modifiers(a,b,response,{units:readUnits(),distance,kind:mods.attackKind??"primary",firstTarget:mods.firstTarget!==false})??{};
   const guaranteedHit=mods.guaranteedHit===true;
-  const attackerFatigue=stamina.read(a).penalty,defenderFatigue=stamina.read(b).penalty;
+  const fatigue=u=>{const s=stamina.read(u);return passiveRules?passiveRules.fatiguePenalty(u,readUnits(),distance,(s.max-s.current)*stamina.config.penaltyPerMissing):s.penalty};
+  const attackerFatigue=fatigue(a),defenderFatigue=fatigue(b),extraFatigue=passiveRules?.extraFatigue(a,b,mods.attackKind??"primary",distance)??{onHit:0,onMiss:0};
   const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(mods.hitAdd)+finite(passive.hitAdd)-avoid-attackerFatigue;
   const rawEvade=response==="evade"?30+(b.agi-a.dex)*5+finite(mods.evadeAdd)+finite(passive.evadeAdd)-defenderFatigue:0;
   const hit=guaranteedHit?100:clamp(rawHit,config.minHit,config.maxHit);
@@ -39,7 +40,7 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   const rawCriticalDamage=Math.max(1,Math.floor(rawDamage*criticalMultiplier+1e-9));
   const gritAvailable=passiveRules?.canGrit(b)??false,gritNormal=gritAvailable&&rawDamage>=b.hp,gritCritical=gritAvailable&&rawCriticalDamage>=b.hp;
   const damage=gritNormal?b.hp-1:rawDamage,criticalDamage=gritCritical?b.hp-1:rawCriticalDamage;
-  return {hit,evade,rawHit,rawEvade,guaranteedHit,gritNormal,gritCritical,passiveEffects:[...(passive.names??[]),...(gritNormal||gritCritical?[{id:"grit",name:"底力（致死時）",side:"defender"}]:[])],attackerFatigue,defenderFatigue,attackerSta:stamina.read(a),defenderSta:stamina.read(b),hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainAvoid:avoid}
+  return {hit,evade,rawHit,rawEvade,guaranteedHit,gritNormal,gritCritical,extraFatigue,passiveEffects:[...(passive.names??[]),...(gritNormal||gritCritical?[{id:"grit",name:"底力（致死時）",side:"defender"}]:[])],attackerFatigue,defenderFatigue,attackerSta:stamina.read(a),defenderSta:stamina.read(b),hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainAvoid:avoid}
  }
  function chooseReaction(a,b){if(canAttack(b,a))return "counter";return strike(a,b,"evade").evade>=40?"evade":"defend"}
  function forecast(a,b,response=chooseReaction(a,b),mods={}){
@@ -52,11 +53,11 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
  }
  function draw(){const x=rng();need(Number.isFinite(x)&&x>=0&&x<1,"乱数が不正");return x*100}
  function roll(s,hp,miss){
-   if(miss&&!s.guaranteedHit)return {hit:false,critical:false,reason:"forcedMiss",damage:0,hpAfter:hp};
-   if(s.evade>0&&draw()<s.evade)return {hit:false,critical:false,reason:"evade",damage:0,hpAfter:hp};
-   if(draw()>=s.hit)return {hit:false,critical:false,reason:"miss",damage:0,hpAfter:hp};
+   if(miss&&!s.guaranteedHit)return {hit:false,critical:false,reason:"forcedMiss",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{})};
+   if(s.evade>0&&draw()<s.evade)return {hit:false,critical:false,reason:"evade",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{})};
+   if(draw()>=s.hit)return {hit:false,critical:false,reason:"miss",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{})};
    const critical=draw()<s.criticalRate,damage=Math.min(hp,critical?s.criticalDamage:s.damage);
-   return {hit:true,critical,reason:"hit",damage,hpAfter:hp-damage,gritUsed:critical?s.gritCritical:s.gritNormal}
+   return {hit:true,critical,reason:"hit",damage,hpAfter:hp-damage,gritUsed:critical?s.gritCritical:s.gritNormal,...(s.extraFatigue?.onHit?{extraFatigue:s.extraFatigue.onHit}:{})}
   }
  function resolvePrimary(a,b,response=chooseReaction(a,b),{forceMiss=false,modifiers={}}={}){const prediction=forecast(a,b,response,modifiers);return {prediction,first:roll(prediction,b.hp,forceMiss)}}
  function resolve(a,b,response=chooseReaction(a,b),opts={}){
