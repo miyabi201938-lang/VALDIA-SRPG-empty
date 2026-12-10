@@ -39,15 +39,17 @@ function chooseEnemyAction({actor,target=null,units,combat,skills,stamina,planAc
  return best
 }
 // v0.32: re-evaluate only planned attacks at the committed cell, preserving retreat/wait missions.
-function chooseEnemyTarget({actor,units,combat,skills,stamina,distance,context,plannedTargetId}){
+function chooseEnemyTarget({actor,units,combat,skills,stamina,distance,context,plannedTargetId,allowRange=false}){
  if(!actor||actor.side!=="enemy"||actor.hp<=0||actor.acted||!combat||!context)return null;
  const visible=new Set(context.visibleIds),friends=units.filter(u=>u.side===actor.side&&u.id!==actor.id&&u.hp>0);
  const {attack=1,risk=1,flank=0,training=.5}=context;
  let best=null;
  for(const target of units){
-  if(target.side!=="ally"||target.hp<=0||!visible.has(target.id)||!combat.canAttack(actor,target))continue;
-  const decision=chooseEnemyAction({actor,target,units,combat,skills,stamina,planAction:"attack"});
-  const p=skills?skills.plan(actor,decision.skillIds,"before_attack"):{cost:0,modifiers:{}},view=p.modifiers.rangeAdd&&actor.range>0?{...actor,range:actor.range+p.modifiers.rangeAdd}:actor;
+  if(target.side!=="ally"||target.hp<=0||!visible.has(target.id))continue;
+  const normal= combat.canAttack(actor,target),options=normal?[chooseEnemyAction({actor,target,units,combat,skills,stamina,planAction:"attack"}).skillIds]:allowRange&&!actor.moved&&skills?skills.available(actor,"before_attack").filter(s=>s.effects.some(e=>e.type==="max_range_add")).map(s=>[s.id]):[];
+  for(const ids of options){
+  const p=skills?skills.plan(actor,ids,"before_attack"):{cost:0,modifiers:{}},view=p.modifiers.rangeAdd&&actor.range>0?{...actor,range:actor.range+p.modifiers.rangeAdd}:actor;
+  if(!combat.canAttack(view,target))continue;
   const f=combat.forecast(view,target,combat.chooseReaction(view,target),p.modifiers);
   const surround=friends.filter(u=>distance(u.cell,target.cell)===1).length;
   const hitSurvives=Math.max(0,f.hitChance-f.killChance);
@@ -55,9 +57,22 @@ function chooseEnemyTarget({actor,units,combat,skills,stamina,distance,context,p
   const score=attack*(2+f.expectedDamage/target.maxHp*12+f.killChance*8)-risk*(.6+training)*f.counterExpected/actor.maxHp*13+flank*Math.min(3,surround)*(.4+training)+12*debuff/target.maxHp-12*p.cost*Math.min(1.5,Math.max(.65,target.maxHp*.015))/target.maxHp;
   if(!Number.isFinite(score))continue;
   const tie=best&&Math.abs(score-best.score)<=1e-6,prefer=target.id===plannedTargetId||(best?.targetId!==plannedTargetId&&target.id<best?.targetId);
-  if(!best||score>best.score+1e-6||tie&&prefer)best={targetId:target.id,skillIds:decision.skillIds,score}
+  if(!best||score>best.score+1e-6||tie&&prefer)best={targetId:target.id,skillIds:ids,score}
+  }
  }
  return best
+}
+// v0.33: use the existing skill catalog, not invented enemy-only abilities.
+function enemySkillVariants(actor,skills,combat){
+ if(!skills||!combat||actor.moved||actor.acted||actor.hp<=0)return [];
+ const result=[];
+ for(const [timing,kind,key] of [["before_move","move","moveAdd"],["before_attack","range","rangeAdd"]]){
+  for(const def of skills.available(actor,timing)){
+   const p=skills.plan(actor,[def.id],timing),add=p.modifiers[key];if(!add||(kind==="range"&&actor.range<=0))continue;
+   result.push({id:def.id,kind,cost:p.cost,[key]:add,...(kind==="range"?{forecast:(a,b)=>combat.forecast(a,b,combat.chooseReaction(a,b),p.modifiers)}:{})})
+  }
+ }
+ return result
 }
 // v0.24: wait-only fatigue policy and conservative post-attack retreat.
 function chooseEnemyFatigue({actor,units,distance,stamina,passiveFactory,cells}){
@@ -291,7 +306,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
     const bonus=validateItems(itemCapacity(clone(u)));u.itemCapacity=Object.fromEntries(Object.keys(recoveryItems).map(k=>[k,1+(bonus[k]??0)]));u.items=clone(u.itemCapacity);
    }
    xp=createExperience(units,initialExperience);
-   runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,stopsAt:(k,a,us)=>zoc(a.side,k,us).length>0,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
+   runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a.side,k,us).length>0,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
    events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true}});
    phase="ally";say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
   })
@@ -388,10 +403,12 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
    for(const u of units)u.cantoPending=false;
    phase="enemy";support?.reset("enemy",units);const start=runtime.beginEnemyTurn();recoverSta("enemy");if(start&&completedRounds>0)recover("enemy");recoverPassiveHp("enemy");say(start?"敵ターン":"未警戒：敵行動なし");
    if(start){let steps=0;while(runtime.snapshot().phase==="enemy"&&!result){need(++steps<=units.length+1,"敵ターンのループ");await runtime.stepAsync(async plan=>{
-    const a=find(plan.actorId),old=a.cell;a.moveBudgetUsed=a.move;a.moveCostUsed=plan.moveCost;a.cell=plan.moveTo;a.moved=old!==a.cell;a.zocStopped=a.moved&&zoc(a.side,a.cell).length>0;a.movedSteps=a.moved?Math.max(0,plan.path.length-1):0;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
+    const a=find(plan.actorId),old=a.cell,mp=skillPlan(a,plan.moveSkillIds??[],"before_move");
+    if(mp.cost){need(plan.moveTo!==old&&plan.moveCost>a.move&&reach(a,mp).distance.get(plan.moveTo)===plan.moveCost,"敵移動スキル経路不正");skills.spend(a,mp);say(a.name+" "+mp.names.join("・")+"（SP -"+mp.cost+"）")}
+    a.moveBudgetUsed=moveBudget(a,mp);a.moveCostUsed=plan.moveCost;a.cell=plan.moveTo;a.moved=old!==a.cell;a.zocStopped=a.moved&&zoc(a.side,a.cell).length>0;a.movedSteps=a.moved?Math.max(0,plan.path.length-1):0;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
     if(result)return {accepted:false};
     if(plan.action==="attack"){
-     const choice=combat?chooseEnemyTarget({actor:a,units,combat,skills,stamina:sta,distance,context:runtime.attackContext(a.id),plannedTargetId:plan.targetId}):canAttack(a,find(plan.targetId))?{targetId:plan.targetId,skillIds:[]}:null;
+     const choice=combat?chooseEnemyTarget({actor:a,units,combat,skills,stamina:sta,distance,context:runtime.attackContext(a.id),plannedTargetId:plan.targetId,allowRange:!!plan.rangeSkillId}):canAttack(a,find(plan.targetId))?{targetId:plan.targetId,skillIds:[]}:null;
      if(choice){
       if(choice.targetId!==plan.targetId)say(a.name+" 攻撃対象再評価 → "+find(choice.targetId).name);
       const outcome=await attack(a,find(choice.targetId),false,choice.skillIds);if(outcome.accepted)await enemyCanto(a);return {...outcome,action:"attack"}
@@ -410,5 +427,5 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  }
  return {battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,zocSources:(side,cell)=>zoc(side,cell),characters:clone(characters),snapshot,start,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,recoveryOptions,recoveryPreview,recoveryAction,weaponOptions,switchWeapon,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
 }
-return {sample,create,chooseEnemyAction,chooseEnemyTarget,chooseEnemyFatigue,chooseEnemyCanto,createExperience,xpPolicy,recoveryPlan,recoveryItems,validateItems};
+return {sample,create,chooseEnemyAction,chooseEnemyTarget,enemySkillVariants,chooseEnemyFatigue,chooseEnemyCanto,createExperience,xpPolicy,recoveryPlan,recoveryItems,validateItems};
 })(M,R,A);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
