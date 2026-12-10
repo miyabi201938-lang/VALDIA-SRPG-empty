@@ -13,7 +13,7 @@
   const e=adapter.effect(k,cls());
   if(e.warnings.length)return palette.unknown;
   if(mode==="pass")return !e.canEnter?palette.blocked:e.moveCost===1?palette.cheap:palette.slow;
-  const v=mode==="defense"?e.defenseBonus:e.avoidBonus;
+  const v=mode==="defense"?(e.defensePercent||e.defenseBonus):mode==="hit"?e.hitBonus:e.avoidBonus;
   return v>0?palette.bonus:v<0?palette.penalty:palette.neutral;
  }
  function paint(){
@@ -38,7 +38,7 @@
  function detail(){
   if(!selected){$("detail").textContent="未選択";return}
   const e=adapter.effect(selected,cls()),cell=adapter.getCell(selected);
-  $("detail").textContent=["座標: "+selected,"地面: "+(cell.ground||"なし"),"中間: "+(cell.middle.join(" / ")||"なし"),"物体: "+(cell.objects.join(" / ")||"なし"),"進入: "+(e.canEnter?"可能":"不可"),"移動コスト: "+(e.canEnter?e.moveCost:"—"),"防御: "+e.defenseBonus,"回避: "+e.avoidBonus+"%","高さ: "+e.elevation,...e.warnings,...e.conflicts.map(c=>"上書き: "+c.field+" / "+c.previous+" → "+c.next)].join("\n");
+  $("detail").textContent=["座標: "+selected,"地面: "+(cell.ground||"なし"),"中間: "+(cell.middle.join(" / ")||"なし"),"物体: "+(cell.objects.join(" / ")||"なし"),"進入: "+(e.canEnter?"可能":"不可"),"移動コスト: "+(e.canEnter?e.moveCost:"—"),"防御: "+(1+(e.defensePercent??0)/100).toFixed(2)+"倍（旧固定 "+e.defenseBonus+"）","回避: "+e.avoidBonus+"pt","命中: "+(e.hitBonus??0)+"pt","高さ: "+e.elevation,...e.warnings,...e.conflicts.map(c=>"上書き: "+c.field+" / "+c.previous+" → "+c.next)].join("\n");
   const s=adapter.stats();$("stats").textContent="地形キャッシュ: "+s.entries+" 件 / 再利用 "+s.hits+" 回";
  }
  function select(k){adapter.getCell(k);selected=k;$("coord").value=k;reach=null;paint()}
