@@ -57,12 +57,54 @@ function resolveAssets(cell,bindings,definitions,movementClassId){
  if(warnings.length)r.canEnter=false;
  return r;
 }
+// Stage-scoped cache: callers explicitly invalidate on map edits; rule changes reset all.
+function createCache({getCell,bindings,definitions}){
+ if(typeof getCell!=="function")throw Error("Missing getCell");
+ const cache=new Map();
+ let hits=0,misses=0;
+ const snapshot=o=>JSON.parse(JSON.stringify(o));
+ let b=snapshot(bindings),d=snapshot(definitions);
+ function get(cellId,movementClassId="infantry"){
+  let row=cache.get(cellId);
+  if(row?.has(movementClassId)){hits++;return row.get(movementClassId);}
+  misses++;
+  const cell=getCell(cellId);
+  if(!cell)return null;
+  const result=resolveAssets(cell,b,d,movementClassId);
+  // Immutable results prevent accidental corruption by AI or UI.
+  Object.freeze(result.source);
+  result.conflicts.forEach(Object.freeze);
+  Object.freeze(result.conflicts);Object.freeze(result.warnings);Object.freeze(result);
+  if(!row){row=new Map();cache.set(cellId,row);}
+  row.set(movementClassId,result);return result;
+ }
+ function replaceRules(nextBindings,nextDefinitions){
+  const nb=snapshot(nextBindings),nd=snapshot(nextDefinitions);
+  b=nb;d=nd;cache.clear();
+ }
+ return {get,invalidate:id=>cache.delete(id),clear:()=>cache.clear(),replaceRules,
+  stats:()=>({hits,misses,cells:cache.size,entries:[...cache.values()].reduce((n,row)=>n+row.size,0)})};
+}
+// Stable minimum heap preserves discovery order on equal costs.
+function createQueue(){
+ const a=[];let seq=0;
+ const before=(x,y)=>x[1]<y[1]||(x[1]===y[1]&&x[2]<y[2]);
+ return {get length(){return a.length;},push(pair){
+  const x=[pair[0],pair[1],seq++];let i=a.length;a.push(x);
+  while(i>0){const p=(i-1)>>1;if(!before(x,a[p]))break;a[i]=a[p];i=p;}a[i]=x;
+ },pop(){
+  const top=a[0],x=a.pop();if(a.length){let i=0;while(i*2+1<a.length){
+   let j=i*2+1;if(j+1<a.length&&before(a[j+1],a[j]))j++;
+   if(!before(a[j],x))break;a[i]=a[j];i=j;
+  }a[i]=x;}return top;
+ }};
+}
 // Callers supply existing hex neighbors and occupancy; no geometry assumptions.
 function reachable({start,budget,neighbors,getEffect,isOccupied=()=>false}){
  if(!Number.isSafeInteger(budget)||budget<0)throw Error("Invalid budget");
- const distance=new Map([[start,0]]),previous=new Map(),queue=[[start,0]];
+ const distance=new Map([[start,0]]),previous=new Map(),queue=createQueue();
+ queue.push([start,0]);
  while(queue.length){
-  queue.sort((a,b)=>b[1]-a[1]);
   const [key,cost]=queue.pop();
   if(distance.get(key)!==cost)continue;
   for(const next of neighbors(key)){
@@ -77,6 +119,6 @@ function reachable({start,budget,neighbors,getEffect,isOccupied=()=>false}){
  }
  return {distance,previous};
 }
-const api={validate,resolve,resolveAssets,reachable};
+const api={validate,resolve,resolveAssets,reachable,createCache};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaTerrainEffects=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
