@@ -13,8 +13,8 @@ function mount(api){
  function label(a){return (a.reference?"参考｜":"")+(a.source==="local"?"端末｜":"共有｜")+a.name+(a.angle?" ／ "+a.angle:"")}
  function clearCheck(){for(const n of $("refChecklist").querySelectorAll("input"))n.checked=false;$("refNotes").value="";dirty=false}
  async function refresh(){
-  const g=++token,owner=api.selected(),previous=character===owner?$("refBase").value:"",candidateKey=character===owner?$("refCandidate").value:"";character=owner;
-  if(dirty&&previous==="")clearCheck();
+  const g=++token,owner=api.selected(),changed=character!==owner,previous=changed?"":$("refBase").value,candidateKey=changed?"":$("refCandidate").value;character=owner;
+  if(changed){release();list=[];options($("refBase"),[["","基準を選択"]],"");options($("refCandidate"),[["","比較画像を選択"]],"");clearCheck();$("refBaseMeta").textContent="未選択";$("refCandidateMeta").textContent="未選択";}
   $("refOwner").textContent=api.characters().find(a=>a.id===owner)?.name||owner;
   try{const local=await api.local();if(g!==token)return;list=C.entries(owner,local,api.shared());
    const saved=C.resolve(picks,owner,list),hasSaved=picks.picks.some(x=>x.character===owner);
