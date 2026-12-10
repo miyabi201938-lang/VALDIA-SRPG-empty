@@ -166,3 +166,7 @@
 
 ## オブジェクト制作工房
 - [量産マニュアル](tools/object-asset-editor/README.md) — 透過PNG、2フレーム、正六角形とのサイズ比較、縮小、端末マスターパレット直接追加。制作画面：`tools/object-asset-editor/index.html`。
+
+
+## 戦闘演出エンジン・エディタ
+- [開発手順・データ仕様](docs/BATTLE_PRESENTATION_PLAN.md) — 左味方・右敵、地形背景、リアル等身、戦闘計算と演出の分離。独立試作先 `workbench/battle-presentation/`（未採用）。
