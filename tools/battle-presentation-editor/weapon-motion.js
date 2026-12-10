@@ -19,6 +19,7 @@ function library(raw){return M.normalize(raw??M.empty())}
 function pick(data,character,weapon,pose,preferredId=null){
  const list=data.motions.filter(m=>m.character===character&&m.frames.length);
  const order=pose==="critical"?[[weapon,"critical"],["common","critical"],[weapon,"attack"],["common","attack"]]:[[weapon,pose],["common",pose]];
+ if(preferredId){const chosen=list.find(m=>m.id===preferredId&&order.some(([w,p])=>m.weapon===w&&m.pose===p));if(chosen)return {motion:chosen,level:chosen.weapon===weapon?"weapon":"common",fallbackPose:chosen.pose!==pose,alternatives:list.filter(m=>order.some(([w,p])=>m.weapon===w&&m.pose===p)).map(m=>m.id)}}
  for(const [w,p] of order){
   const choices=list.filter(m=>m.weapon===w&&m.pose===p).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   if(choices.length){const m=choices.find(m=>m.id===preferredId)||choices[0];return {motion:m,level:w===weapon?"weapon":"common",fallbackPose:p!==pose,alternatives:choices.map(x=>x.id)}}
