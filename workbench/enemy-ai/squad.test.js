@@ -46,6 +46,30 @@ const runSquadTests=function runSquadTests(S){
  bad("turn reversal rejected",()=>ctl.advance(restored,{type:"round",round:1}));
  bad("invalid restore rejected",()=>ctl.restore({...restored,round:0}));
  ck("no mutation of config",config.groups[1].start.delayRounds===1);
+
+ const incoming=S.create({schemaVersion:1,alertMode:"immediate",groups:[group("A",["a1","a2"],[{type:"groupAttacked"}]),group("B",["b1"],[{type:"groupAttacked"}],1)]});
+ const attack=(defenderId,extra={})=>({type:"attackStarted",attackerSide:"ally",defenderSide:"enemy",accepted:true,defenderId,...extra});
+ let inc=incoming.initial();
+ ck("incoming groups initially dormant",!inc.facts.A.active&&!inc.facts.B.active);
+ ck("ordinary turn cannot wake attacked group",!incoming.advance(inc,{type:"round",round:2}).facts.A.active);
+ ck("cancelled attack ignored",!incoming.advance(inc,attack("a1",{accepted:false})).facts.A.attacked);
+ ck("unknown defender ignored",!incoming.advance(inc,attack("unknown")).facts.A.attacked);
+ ck("same side attack ignored",!incoming.advance(inc,attack("a1",{attackerSide:"enemy"})).facts.A.attacked);
+ inc=incoming.advance(inc,attack("a2",{hit:false,damage:0}));
+ ck("miss activates all members of A",incoming.eligible(inc,{id:"a1",hp:10})&&incoming.eligible(inc,{id:"a2",hp:10}));
+ ck("only attacked group wakes",!inc.facts.B.attacked&&!inc.facts.B.active);
+ inc=incoming.advance(inc,attack("b1",{hit:false,damage:0}));ck("incoming delay applies",inc.facts.B.attacked&&!inc.facts.B.active&&inc.facts.B.readyRound===1);
+ inc=incoming.advance(inc,{type:"round",round:2});ck("delayed incoming activates",inc.facts.B.active);
+ ck("repeated attack idempotent",JSON.stringify(incoming.advance(inc,attack("b1")))===JSON.stringify(inc));
+ ck("incoming state saved",incoming.restore(JSON.parse(JSON.stringify(inc))).facts.A.attacked);
+ const legacy=JSON.parse(JSON.stringify(inc));delete legacy.facts.A.attacked;ck("old state defaults attacked false",incoming.restore(legacy).facts.A.attacked===false);
+ const ambush=S.create({schemaVersion:1,alertMode:"firstAttack",groups:[group("A",["a1","a2"],[{type:"groupAttacked"}])]});
+ const awake=ambush.advance(ambush.initial(),attack("a1",{hit:false,damage:0}));ck("first attack opens gate and wakes A",awake.alerted&&awake.facts.A.active);
+ ck("incoming still respects sight gate",!S.create({schemaVersion:1,alertMode:"sight",groups:[group("A",["a1"],[{type:"groupAttacked"}])]}).initial().facts.A.active);
+ const alphabet=S.authoringGroupIds;ck("authoring A-Z",alphabet.length===26&&alphabet[0]==="A"&&alphabet[25]==="Z");
+ const many=Array.from({length:100},(_,i)=>group("g"+i,["u"+i],[{type:"immediate"}]));
+ ck("100 internal groups supported",S.create({schemaVersion:1,alertMode:"immediate",groups:many}).config.groups.length===100);
+ bad("101 internal groups rejected",()=>S.create({schemaVersion:1,alertMode:"immediate",groups:[...many,group("extra",["extra"],[{type:"immediate"}])]}));
  return passed
 };
 const checks=runSquadTests(S);console.log(checks.length+' PASS');for(const n of checks)console.log('PASS '+n);
