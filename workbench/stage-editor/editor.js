@@ -2,13 +2,13 @@
 "use strict";
 (async function(){
 const $=id=>document.getElementById(id),M=window.ValdiaStage,S=window.ValdiaSquadAI,copy=x=>JSON.parse(JSON.stringify(x)),ctx=$("board").getContext("2d"),key="valdia-stage-authoring-draft-v1";
-let rules,versions=[],chars={},data,opened,zoneCells=new Set(),selected=null,dirty=false,serial=1;
+let rules,versions=[],chars={},data,opened,zoneCells=new Set(),selected=null,dirty=false,serial=1,playerChoices=[];
 const msg=s=>$("status").textContent=s,option=(id,name)=>{const o=document.createElement("option");o.value=id;o.textContent=name;return o},node=(tag,s)=>{const n=document.createElement(tag);n.textContent=s;return n},btn=(s,fn)=>{const n=node("button",s);n.onclick=guard(fn);return n};
 const movement=root=>({ "heavy-armor":"heavy",cavalry:"cavalry",mage:"mage"}[root]||"infantry");
 function roster(version){const v=versions.find(x=>x.id===version);return Object.fromEntries(Object.entries(v?.design?.characters??{}).map(([id,p])=>[id,{name:p.name,faction:p.faction??"ally",movementClass:movement(p.rootClassId)}]))}
 function guard(fn){return async()=>{try{await fn()}catch(e){msg(e.message)}}}
 function check(next,nextRules=rules){return M.open(next,nextRules,roster(next.designVersion))}
-function install(next,nextRules=rules,changed=true){const result=check(next,nextRules);data=result.data;opened=result;rules=nextRules;chars=roster(data.designVersion);dirty=changed;render();msg("反映しました")}
+function install(next,nextRules=rules,changed=true){const result=check(next,nextRules);data=result.data;opened=result;rules=nextRules;chars=roster(data.designVersion);dirty=changed;playerChoices=[];render();msg("反映しました")}
 function edit(fn){const d=copy(data);fn(d);install(d)}
 function replaceAllowed(){return !dirty||confirm("未保存のステージ編集を置き換えますか？")}
 function sample(){const cells={};for(let y=0;y<6;y++)for(let x=0;x<10;x++)cells[x+","+y]="plain-grass-day-master-no-tufts-560x440";return {format:"valdia-hex-map",version:3,name:"配置確認用",cols:10,rows:6,geometry:{type:"regular-hex-flat-side",oddRowOffsetX:256.7},cells,objects:[]}}
@@ -21,6 +21,7 @@ function render(){
  if(!versions.some(v=>v.id===data.designVersion)){$("design").append(option(data.designVersion,"未登録版: "+data.designVersion));$("design").value=data.designVersion}
  const people=charOptions(),manual=[["","IDを入力する"],...people];for(const id of ["person","first","second"])setOptions(id,manual);
  setOptions("class",Object.entries(rules.movementClasses));
+ setOptions("playerPerson",Object.entries(chars).filter(([id,p])=>p.faction==="ally"&&!data.placements.some(u=>u.side==="ally"&&u.characterId===id)).map(([id,p])=>[id,p.name]));renderPlayer();
  setOptions("groupId",S.authoringGroupIds.map(x=>[x,x]));
  setOptions("unitGroup",[["","未所属"],...data.groups.map(g=>[g.id,g.name])]);
  $("min").value=data.deployment.min;$("max").value=data.deployment.max;$("required").value=data.deployment.required.join(" ");$("alert").value=data.alertMode;
@@ -32,18 +33,19 @@ function render(){
  $("deployCount").textContent="固定味方 "+data.placements.filter(p=>p.side==="ally").length+"人 ／ 自由出撃 "+data.deployment.cells.length+"マス";
  $("warnings").textContent=opened.warnings.length?opened.warnings.join("\n"):"データ形式の検証OK（正式実行・参照ファイル存在は未確認）";draw()
 }
+function renderPlayer(){ $("playerList").replaceChildren();for(const p of playerChoices)item("playerList",(chars[p.characterId]?.name??p.characterId)+"｜"+p.cell,[btn("解除",()=>{playerChoices=playerChoices.filter(x=>x.characterId!==p.characterId);renderPlayer();draw()})]);$("playerStatus").textContent="固定 "+data.placements.filter(u=>u.side==="ally").length+"人 ＋ 自由配置 "+playerChoices.length+"人"; }
 function geometry(){const r=Number($("zoom").value)||25,w=Math.sqrt(3)*r;return {r,w}}
 function center(k){const [c,r]=k.split(",").map(Number),g=geometry();return [g.w*(c+.5+(r%2)*.5)+5,g.r*(1+1.5*r)+5]}
 function path(k){const [x,y]=center(k),{r}=geometry();ctx.beginPath();for(let i=0;i<6;i++){const a=(i*60-90)*Math.PI/180,px=x+r*Math.cos(a),py=y+r*Math.sin(a);i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath()}
 function draw(){
  if(!data)return;const {r,w}=geometry(),map=opened.map;const canvas=$("board");canvas.width=Math.ceil(w*(map.cols+.5)+10);canvas.height=Math.ceil(r*(2+1.5*(map.rows-1))+10);
- const deploy=new Set(data.deployment.cells),occupied=new Map(data.placements.map(p=>[p.cell,p]));
+ const deploy=new Set(data.deployment.cells),occupied=new Map([...data.placements,...playerChoices.map(p=>({...p,id:"試験配置",side:"ally"}))].map(p=>[p.cell,p]));
  for(let y=0;y<map.rows;y++)for(let x=0;x<map.cols;x++){const k=x+","+y,e=map.effect(k,$("class").value||"infantry");path(k);ctx.fillStyle=!e.canEnter?"#59616b":e.moveCost>1?"#586a48":"#394e43";ctx.fill();ctx.lineWidth=1;ctx.strokeStyle="#87948a";ctx.stroke();if(deploy.has(k)){ctx.fillStyle="#3c7cbd77";ctx.fill();ctx.strokeStyle="#6cb1ff";ctx.lineWidth=2;ctx.stroke()}if(zoneCells.has(k)){ctx.strokeStyle="#c191fa";ctx.lineWidth=3;ctx.stroke()}if(selected===k){ctx.strokeStyle="#efca77";ctx.lineWidth=3;ctx.stroke()}const p=occupied.get(k);if(p){const [cx,cy]=center(k);ctx.beginPath();ctx.arc(cx,cy,r*.68,0,Math.PI*2);ctx.fillStyle=p.side==="enemy"?"#b64e4e":p.side==="ally"?"#3679be":"#9c884a";ctx.fill();ctx.fillStyle="#fff";ctx.font="bold "+Math.max(9,r*.46)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText((p.group??(chars[p.characterId]?.name??p.characterId).slice(0,3)),cx,cy)}}
  if(selected){const e=map.effect(selected,$("class").value||"infantry");$("cellInfo").textContent=selected+" ｜ "+(e.canEnter?"移動コスト "+e.moveCost:"進入不可")+" ｜ "+(occupied.get(selected)?.id??"未配置")+(e.warnings.length?" ｜ "+e.warnings.join(" / "):"")}
 }
 function cellAt(ev){const b=$("board"),rect=b.getBoundingClientRect(),x=(ev.clientX-rect.left)*b.width/rect.width,y=(ev.clientY-rect.top)*b.height/rect.height,{r,w}=geometry();let best=null,dist=Infinity;const row=Math.round((y-5-r)/(r*1.5));for(let j=Math.max(0,row-1);j<=Math.min(opened.map.rows-1,row+1);j++){const c=Math.round((x-5)/w-.5-(j%2)*.5);for(let i=Math.max(0,c-1);i<=Math.min(opened.map.cols-1,c+1);i++){const k=i+","+j,[a,b]=center(k),d=Math.hypot(a-x,b-y);if(d<dist){best=k;dist=d}}}return dist<=r?best:null}
 const person=(select,manual)=>$(manual).value.trim()||$(select).value;
-function place(k){selected=k;const mode=$("mode").value;if(mode==="zone"){zoneCells.has(k)?zoneCells.delete(k):zoneCells.add(k);draw();return}if(mode==="deploy"){edit(d=>{d.deployment.cells=d.deployment.cells.includes(k)?d.deployment.cells.filter(x=>x!==k):[...d.deployment.cells,k]});return}if(mode==="erase"){edit(d=>{d.placements=d.placements.filter(p=>p.cell!==k)});return}
+function place(k){selected=k;const mode=$("mode").value;if(mode==="player"){const cid=$("playerPerson").value;if(!cid||!chars[cid])throw Error("出撃人物を選択してください");if(!data.deployment.cells.includes(k)||data.placements.some(p=>p.cell===k)||playerChoices.some(p=>p.cell===k&&p.characterId!==cid))throw Error("出撃範囲外または配置済み");if(!opened.map.effect(k,chars[cid].movementClass).canEnter)throw Error("この兵種は進入できません");const next=[...playerChoices.filter(p=>p.characterId!==cid),{characterId:cid,cell:k}];if(next.length+data.placements.filter(p=>p.side==="ally").length>data.deployment.max)throw Error("最大出撃人数を超えています");playerChoices=next;renderPlayer();draw();return}if(mode==="zone"){zoneCells.has(k)?zoneCells.delete(k):zoneCells.add(k);draw();return}if(mode==="deploy"){edit(d=>{d.deployment.cells=d.deployment.cells.includes(k)?d.deployment.cells.filter(x=>x!==k):[...d.deployment.cells,k]});return}if(mode==="erase"){edit(d=>{d.placements=d.placements.filter(p=>p.cell!==k)});return}
  const cid=person("person","manualPerson");if(!cid)throw Error("配置する人物IDを選んでください");let id=$("unitId").value.trim();if(!id){do{id="unit-"+serial++}while(data.placements.some(p=>p.id===id))}
  const side=$("side").value,p={id,characterId:cid,side,cell:k,level:Number($("level").value),movementClass:$("class").value,group:side==="enemy"?$("unitGroup").value||null:null};
  edit(d=>{d.placements=[...d.placements.filter(x=>x.id!==id),p]});$("unitId").value="";
@@ -65,6 +67,7 @@ try{
  $("localLoad").onclick=guard(()=>{if(!replaceAllowed())return;const x=localStorage.getItem(key);if(!x)throw Error("仮保存なし");zoneCells.clear();selected=null;install(JSON.parse(x),rules,false)});
  $("board").onclick=guard(()=>{});$("board").onclick=ev=>{try{const k=cellAt(ev);if(k)place(k)}catch(e){msg(e.message);draw()}};
  $("zoom").onchange=$("class").onchange=draw;
+ $("playerMode").onclick=guard(()=>{$("mode").value="player";msg("青い出撃範囲をタップしてください")});$("playerClear").onclick=guard(()=>{playerChoices=[];renderPlayer();draw()});$("playerCheck").onclick=guard(()=>{try{M.validateDeployment(data,playerChoices,rules,chars,Object.keys(chars).filter(k=>chars[k].faction==="ally"));$("playerStatus").textContent="出撃決定可能（試験）"}catch(e){$("playerStatus").textContent="出撃不可: "+e.message}});
  $("deployApply").onclick=guard(()=>edit(d=>{d.deployment.min=Number($("min").value);d.deployment.max=Number($("max").value);d.deployment.required=$("required").value.trim().split(/\s+/).filter(Boolean)}));
  $("alertApply").onclick=guard(()=>edit(d=>{d.alertMode=$("alert").value}));
  $("groupApply").onclick=guard(()=>edit(d=>{const id=$("groupId").value,p=$("profile").value,g={id,name:$("groupName").value.trim()||id+"部隊",start:{mode:"all",delayRounds:Number($("delay").value),conditions:[condition()]},mission:p?{profile:p}:{}};d.groups=[...d.groups.filter(x=>x.id!==id),g]}));
