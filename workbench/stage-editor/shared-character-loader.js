@@ -1,0 +1,25 @@
+// 既存正式育成エディタのモジュールを読み取り専用で使用。
+import {engine} from "../../tools/character-build-v2/model.js";
+import {growthRules} from "../../tools/character-build-v2/growth-rules.js";
+import {designer} from "../../tools/character-build-v2/designer.js";
+import {registrationRuntime} from "../../tools/character-build-v2/registration-runtime.js";
+export async function loadShared(){
+ const get=async path=>{const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw Error("取得失敗: "+path);return r.json()};
+ const [catalog,skillData,library]=await Promise.all([get("../../tools/class-equipment/catalog.json"),get("../../tools/character-skills/catalog.json"),get("../../tools/character-build-v2/design-library.json")]);
+ const G=growthRules(),D=designer(catalog,skillData.skills,engine,G),R=registrationRuntime(catalog,skillData.skills,engine,G);
+ const entry=library.entries.find(e=>e.id==="initial-five-v1");if(!entry)throw Error("初期5人制作版がありません");
+ return {D,R,entry};
+}
+export function sampleFromShared(shared,rules,mode){
+ const {D,R,entry}=shared,I=window.ValdiaStageTrial,B=window.ValdiaStageCharacters;
+ // In-memory trial enemy; never persist to the shared design library.
+ const design=D.addCharacter(entry.design,"trial-enemy","試験敵","mobile-infantry","enemy");
+ const bridge=B.create({designer:D,registrationRuntime:R,entry:{...entry,design},seed:42});
+ const stage=I.sample(rules,mode).stage,ids={leader:"mira",partner:"gareth",soldier:"trial-enemy",reserve:"trial-enemy"};
+ stage.designVersion=entry.id;
+ for(const u of stage.placements){u.characterId=ids[u.characterId];u.movementClass=bridge.characters[u.characterId].movementClass}
+ stage.deployment.required=["mira","gareth"];stage.defeat.characterId="mira";
+ stage.events[0].trigger.first="mira";stage.events[0].trigger.second="trial-enemy";
+ const input=bridge.prepare(stage,rules,["mira","gareth"],{mira:5,gareth:3});
+ return {input,spawn:bridge.spawn,partner:"gareth"};
+}
