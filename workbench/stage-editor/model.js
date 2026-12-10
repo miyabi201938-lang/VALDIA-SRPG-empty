@@ -1,0 +1,83 @@
+// 作業中／未採用／公開機能から未接続。
+(function(root){const T=typeof module!=="undefined"&&module.exports?require('../terrain-effects/map-adapter.js'):root.ValdiaTerrainMap,S=typeof module!=="undefined"&&module.exports?require('../enemy-ai/squad.js'):root.ValdiaSquadAI;const api=(function createStageModel(T,S){
+"use strict";
+const clone=x=>JSON.parse(JSON.stringify(x)),need=(x,m)=>{if(!x)throw Error(m)},id=x=>typeof x==="string"&&/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(x)&&!["constructor","prototype","__proto__"].includes(x),int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,own=(o,k)=>Object.hasOwn(o,k),unique=a=>new Set(a).size===a.length,arr=x=>Array.isArray(x),str=(x,n=100)=>typeof x==="string"&&x.trim().length>0&&x.length<=n;
+const safePath=x=>typeof x==="string"&&/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/[A-Za-z0-9_.-]+\.json$/.test(x)&&!x.includes("..");
+const triggerTypes=["stageStart","round","enterZone","beforeBattle","defeated","hpBelow","adjacent","victory","defeat"];
+function fresh(map,designVersion){return {schema:"valdia-stage-draft",version:1,status:"draft",id:"stage-draft",title:"新規ステージ",map:clone(map),designVersion,placements:[],deployment:{cells:[],min:0,max:5,required:[]},alertMode:"immediate",groups:[],zones:[],events:[],victory:{type:"allEnemies"},defeat:{type:"allAllies"}}}
+function open(raw,rules,characters){
+ need(raw?.schema==="valdia-stage-draft"&&raw.version===1&&raw.status==="draft"&&id(raw.id)&&str(raw.title)&&id(raw.designVersion),"ステージ形式が不正");
+ need(JSON.stringify(raw).length<=4000000,"ステージデータが大きすぎます");
+ const d=clone(raw),map=T.createMapAdapter(d.map,rules),warnings=[];
+ const coord=k=>{map.getCell(k);return k},pass=(k,cls)=>map.effect(coord(k),cls).canEnter;
+ const chars=characters??{},known=k=>own(chars,k),character=k=>{need(id(k),"人物IDが不正");if(!known(k))warnings.push("人物未登録: "+k)};
+ const ids=new Set(),occupied=new Set(),fixedNames=new Set();
+ need(arr(d.placements)&&d.placements.length<=500,"配置件数が不正");
+ for(const p of d.placements){
+  need(p&&id(p.id)&&!ids.has(p.id)&&["ally","enemy","neutral"].includes(p.side)&&int(p.level,1,50)&&own(rules.movementClasses,p.movementClass),"配置設定が不正");ids.add(p.id);character(p.characterId);
+  if(known(p.characterId)&&chars[p.characterId].faction&&chars[p.characterId].faction!==p.side)warnings.push("人物マスターと陣営が異なる: "+p.id);
+  need(!occupied.has(p.cell)&&pass(p.cell,p.movementClass),"重複配置または進入不可: "+p.cell);occupied.add(p.cell);
+  if(p.side==="ally"){need(!fixedNames.has(p.characterId),"味方固定人物の重複");fixedNames.add(p.characterId)}
+  need(p.group==null||(p.side==="enemy"&&S.authoringGroupIds.includes(p.group)),"部隊IDが不正");
+ }
+ const p=d.deployment;need(p&&arr(p.cells)&&unique(p.cells)&&int(p.min,0,500)&&int(p.max,p.min,500)&&arr(p.required)&&unique(p.required),"出撃設定不正");
+ for(const k of p.cells){coord(k);need(!occupied.has(k),"固定配置と自由出撃セルが重複");need(Object.keys(rules.movementClasses).some(cls=>pass(k,cls)),"自由出撃セルは進入不可")}
+ for(const k of p.required)character(k);
+ const fixed=d.placements.filter(x=>x.side==="ally");
+ if(fixed.length>p.max)warnings.push("固定人数が最大出撃人数を超えています");
+ if(p.max>fixed.length+p.cells.length)warnings.push("自由出撃セルが最大出撃人数に対して不足");
+ if(p.required.length>p.max)warnings.push("必須人物数が上限を超えています");
+ need(arr(d.groups)&&d.groups.length<=26&&d.groups.every(g=>S.authoringGroupIds.includes(g.id))&&unique(d.groups.map(g=>g.id)),"部隊はA〜Zの26種");
+ const groupIds=new Set(d.groups.map(g=>g.id));for(const u of d.placements)need(u.group==null||groupIds.has(u.group),"存在しない部隊: "+u.group);
+ const squadGroups=d.groups.map(g=>({...g,members:d.placements.filter(u=>u.group===g.id).map(u=>u.id)}));
+ // Empty authoring groups are allowed but not runnable; validate through a temporary unique member.
+ const nonempty=squadGroups.map(g=>g.members.length?g:{...g,members:["draft-empty-"+g.id]});
+ for(const g of squadGroups){if(!g.members.length)warnings.push(g.id+"部隊に配置なし");for(const k of ["anchor","fallback","objective"])if(g.mission?.[k]!=null)coord(g.mission[k])}
+ const normalized=S.normalize({schemaVersion:1,alertMode:d.alertMode,groups:nonempty});
+ const squad=normalized.groups.some(g=>!squadGroups.find(x=>x.id===g.id).members.length)?null:normalized;
+ need(arr(d.zones)&&d.zones.length<=100&&unique(d.zones.map(z=>z.id)),"区域が不正");
+ for(const z of d.zones){need(id(z.id)&&str(z.name)&&arr(z.cells)&&z.cells.length>0&&unique(z.cells),"区域が不正");z.cells.forEach(coord)}
+ const zoneIds=new Set(d.zones.map(z=>z.id));
+ for(const g of normalized.groups)for(const c of g.start.conditions)if(c.type==="proximity"&&!zoneIds.has(c.zoneId))warnings.push("部隊の警戒区域未登録: "+c.zoneId);
+ function condition(c){
+  need(c&&triggerTypes.includes(c.type),"イベント条件が不正");
+  if(c.type==="round")need(int(c.round,1,9999),"ターンが不正");
+  if(c.type==="enterZone"){need(zoneIds.has(c.zoneId)&&["ally","enemy","any"].includes(c.side),"区域条件が不正")}
+  if(["beforeBattle","adjacent"].includes(c.type)){character(c.first);character(c.second);need(c.first!==c.second&&typeof c.directional==="boolean","人物組合せ不正")}
+  if(["defeated","hpBelow"].includes(c.type))character(c.characterId);
+  if(c.type==="hpBelow")need(int(c.percent,1,100),"HP率不正")
+ }
+ need(arr(d.events)&&d.events.length<=200&&unique(d.events.map(e=>e.id)),"イベント件数・ID不正");
+ for(const e of d.events){
+  need(id(e.id)&&str(e.name)&&typeof e.once==="boolean"&&arr(e.actions)&&e.actions.length>=1&&e.actions.length<=20,"イベント形式不正");condition(e.trigger);
+  for(const a of e.actions){need(a&&["dialogue","movie","signal","reinforcement","recruit"].includes(a.type),"実行内容不正");
+   if(["dialogue","movie","reinforcement"].includes(a.type)){need(safePath(a.path),"リポジトリ相対JSONパスが不正");if(a.type==="reinforcement")warnings.push("増援実行は未接続: "+e.id)}
+   if(a.type==="signal")need(id(a.signalId),"合図ID不正");
+   if(a.type==="recruit"){character(a.characterId);warnings.push("加入実行は未接続: "+e.id)}
+  }
+ }
+ function goal(g,side){need(g&&["allEnemies","allAllies","defeatCharacter","reachCell","surviveRounds"].includes(g.type),"勝敗条件不正");if(g.type==="defeatCharacter")character(g.characterId);if(g.type==="reachCell"){coord(g.cell);need(["ally","enemy"].includes(g.side),"到達陣営不正")}if(g.type==="surviveRounds")need(int(g.round,1,9999),"生存ターン不正")}
+ goal(d.victory);goal(d.defeat);
+ return {data:d,map,warnings:[...new Set(warnings)],squad}
+}
+function validateDeployment(stage,choices,rules,characters,availableIds){
+ const {data:d,map}=open(stage,rules,characters);need(arr(choices)&&arr(availableIds),"出撃選択不正");
+ const fixed=d.placements.filter(u=>u.side==="ally"),names=new Set(fixed.map(u=>u.characterId)),cells=new Set(d.placements.map(u=>u.cell)),avail=new Set(availableIds);
+ for(const u of choices){need(u&&id(u.characterId)&&avail.has(u.characterId)&&own(characters,u.characterId)&&characters[u.characterId].faction==="ally"&&!names.has(u.characterId),"出撃人物不正・重複");need(d.deployment.cells.includes(u.cell)&&!cells.has(u.cell),"出撃範囲外・重複");const cls=characters[u.characterId].movementClass;need(own(rules.movementClasses,cls)&&map.effect(u.cell,cls).canEnter,"兵種が進入不可");names.add(u.characterId);cells.add(u.cell)}
+ need(names.size>=d.deployment.min&&names.size<=d.deployment.max,"出撃人数が範囲外");need(d.deployment.required.every(k=>names.has(k)),"必須人物が未出撃");return true
+}
+function matchingEvents(events,notice,history=[]){
+ need(arr(events)&&arr(history)&&notice&&typeof notice.type==="string","イベント通知不正");if(notice.confirmed!==true)return [];
+ const seen=new Set(history);
+ return events.filter(e=>{
+  if(e.once&&seen.has(e.id))return false;const t=e.trigger;if(t.type!==notice.type)return false;
+  if(t.type==="round")return t.round===notice.round;
+  if(t.type==="enterZone")return notice.zoneId===t.zoneId&&(t.side==="any"||t.side===notice.side);
+  if(["beforeBattle","adjacent"].includes(t.type))return (notice.first===t.first&&notice.second===t.second)||(!t.directional&&notice.first===t.second&&notice.second===t.first);
+  if(t.type==="defeated")return t.characterId===notice.characterId;
+  if(t.type==="hpBelow")return t.characterId===notice.characterId&&Number.isFinite(notice.previousPercent)&&Number.isFinite(notice.percent)&&notice.previousPercent>t.percent&&notice.percent<=t.percent;
+  return true
+ }).map(clone)
+}
+return {fresh,open,validateDeployment,matchingEvents,triggerTypes};
+})(T,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStage=api;})(typeof globalThis!=="undefined"?globalThis:this);
