@@ -670,6 +670,7 @@ function activatePalette(kind){enginePaletteOnly=false;state.activePalette=kind;
  const tile=state.tiles.find(t=>t.id===id);
  if(!tile){toast("選択したマスターが見つからないよ");return}
  if(isEngineMaster(tile)){toast("接続エンジン専用素材は削除保護されています");return}
+ if(Object.values(state.cells).includes(id)||state.objects.some(o=>o.tileId===id||o.id===id||o.masterId===id)){toast("作業中マップで使用中の素材は削除できないよ");return}
  if(state.tiles.some(v=>v.compositeParts?.some(p=>p.id===id))){toast("複合素材が参照中のため削除できないよ");return}
  if(!confirm("「"+tile.name+"」をこの端末から削除する？\\n共通保管庫の原本は削除されないよ。"))return;
  const affected=state.objects.filter(o=>o.tileId===id||o.id===id||o.masterId===id).length;
@@ -679,7 +680,7 @@ function activatePalette(kind){enginePaletteOnly=false;state.activePalette=kind;
   if(affected){pushHistory();state.objects=state.objects.filter(o=>o.tileId!==id&&o.id!==id&&o.masterId!==id)}
   state.selected=null;state.mode="paint";renderPalette();renderBoard();updateStatus();scheduleDraftSave();
   $("masterActionStatus").textContent="削除したよ。共通保管庫の原本は残っているよ。";
-  toast("この端末からマスターを削除したよ");
+  toast("この端末からマスターを削除したよ");if($("imageLibraryDialog").open)drawBatch();
  }catch(e){toast("削除できなかった："+e.message)}
 };
 $("restoreMasterRemote").onclick=async()=>{
@@ -692,7 +693,7 @@ $("restoreMasterRemote").onclick=async()=>{
   $("masterActionStatus").textContent="共通保管庫から"+count+"件を読み込んだよ。";
   toast("共通保管庫から取り寄せたよ");
  }catch(e){$("masterActionStatus").textContent="取り寄せ失敗："+e.message;toast("保管庫から取り寄せできなかった")}
- finally{b.disabled=false;b.textContent="保管庫から取り寄せ"}
+ finally{b.disabled=false;b.textContent="保管庫から取り寄せ";if($("imageLibraryDialog").open)drawBatch()}
 };
 $("saveMasterRemote").onclick=async()=>{
  const id=state.selected,tile=state.tiles.find(t=>t.id===id);
@@ -879,7 +880,7 @@ $("cancelTile").onclick=()=>$("tileDialog").close();
 $("confirmTile").onclick=async()=>{const id=$("tileId").value.trim(),name=$("tileName").value.trim();if(!pendingImage||!id||!name)return;if(!/^[a-z0-9-]+$/.test(id)){toast("IDは英小文字・数字・ハイフンで入力してね");return}if(state.tiles.some(t=>t.id===id)){toast("同じIDが登録済みだよ");return}const dims=await imageDimensions(pendingImage);let animation;try{animation=await readSecondFrame($("tileFrame2").files[0],pendingKind,dims)}catch(e){toast(e.message);return}const type=$("tileType").value;const isLightSource=pendingKind==="object"&&type==="light";let t={id,name,type,size:$("tileSize").value,kind:pendingKind,width:pendingKind==="ground"?560:dims[0],height:pendingKind==="ground"?440:dims[1],dataUrl:pendingImage,sourceName:pendingFileName,addedAt:new Date().toISOString(),color:"#66765e",...(animation?{animation}:{}),...(isLightSource?{lightSource:true,glowColor:"#ff9a3c",glowRadius:1.35,glowIntensity:0.72}:{})};try{t=window.ValdiaMasterEffects.applyChoice(t,$("tileTerrainEffect").value,terrainRules);await dbPut(t)}catch(e){toast("端末内への登録に失敗したよ: "+e.message);return}state.tiles.push(t);state.selected=id;pendingImage=null;$("tileDialog").close();renderPalette();renderBoard();updateStatus();toast("この端末のマスターに登録したよ")};
 $("exportLibrary").onclick=async()=>{try{const tiles=await Promise.all(state.tiles.map(async t=>{const out={...t};if(!out.dataUrl&&out.src){const response=await fetch(out.src);if(!response.ok)throw new Error("画像取得失敗");out.dataUrl=await fileData(await response.blob())}if(frame2Source(t)){let second=frame2Source(t);if(!second.startsWith("data:")){const res=await fetch(second);if(!res.ok)throw Error("2枚目の画像取得失敗");second=await fileData(await res.blob())}out.animation={frameMs:t.animation.frameMs,frame2DataUrl:second}}delete out.src;return out}));const data={format:"valdia-hex-tile-library",version:2,tiles};download("valdia-tile-library.json",new Blob([JSON.stringify(data)],{type:"application/json"}));toast("画像を含むマスター一覧JSONを書き出したよ")}catch(e){toast("マスター画像の取得に失敗したよ")}};
 $("importLibraryBtn").onclick=()=>$("importLibraryFile").click();
-$("importLibraryFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=="valdia-hex-tile-library"||!Array.isArray(d.tiles))throw Error("形式違い");for(const t of d.tiles){if(!t.id||!t.name||!t.dataUrl)continue;await dbPut(t)}state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));renderPalette();renderBoard();updateStatus();toast("マスター一覧を読み込んだよ")}catch(err){toast("マスター一覧を読み込めなかった")}e.target.value=""};
+$("importLibraryFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=="valdia-hex-tile-library"||!Array.isArray(d.tiles))throw Error("形式違い");for(const t of d.tiles){if(!t.id||!t.name||!t.dataUrl||isEngineMaster(t)||state.tiles.some(v=>v.id===t.id&&isEngineMaster(v)))continue;await dbPut(t)}state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));renderPalette();renderBoard();updateStatus();toast("マスター一覧を読み込んだよ");if($("imageLibraryDialog").open)drawBatch()}catch(err){toast("マスター一覧を読み込めなかった")}e.target.value=""};
 // SVGs used as image sources cannot reliably load external image references.
 // Embed each distinct source once in a private snapshot; never mutate the live board.
 async function makeExportSvg(board){
@@ -1021,13 +1022,13 @@ $("imageLibraryDialog").addEventListener("cancel",e=>{if(batchBusy)e.preventDefa
 $("batchAction").onchange=()=>{batchSelection.clear();$("batchStatus").textContent="";drawBatch()};
 $("batchSelectAll").onclick=()=>{batchSelection=new Set(window.ValdiaMasterBatch.eligible(state.tiles,$("batchAction").value).map(t=>t.id));drawBatch()};
 $("batchClear").onclick=()=>{batchSelection.clear();drawBatch()};
-$("restoreMasterRemote").addEventListener("click",()=>{const b=$("restoreMasterRemote");const check=()=>{if(b.disabled)setTimeout(check,100);else if($("imageLibraryDialog").open)drawBatch()};setTimeout(check,100)});
+
 $("batchExport").onclick=async()=>{
  if(batchBusy||!batchSelection.size)return;
  const action=$("batchAction").value,api=window.ValdiaMasterBatch,tiles=api.eligible(state.tiles,action).filter(t=>batchSelection.has(t.id));
  if(tiles.length!==batchSelection.size){drawBatch();return toast("素材一覧が変わったよ。選び直してね")}
  if(!confirm(tiles.length+"件の"+({save:"登録",archive:"退避",restore:"復元"}[action])+"依頼ファイルを作る？ GitHubはまだ変更されないよ。"))return;
- batchBusy=true;drawBatch();$("restoreMasterRemote").disabled=true;$("deleteMasterLocal").disabled=true;
+ batchBusy=true;drawBatch();for(const id of ["restoreMasterRemote","deleteMasterLocal","exportLibrary","importLibraryBtn"])$(id).disabled=true;
  try{
   const res=await fetch("../../maps/terrain/masters/library-index.json",{cache:"no-cache"});if(!res.ok)throw Error("共有一覧を取得できない");const index=await res.json();
   const request={format:"valdia-master-batch-request",version:1,action,requestedAt:new Date().toISOString(),nonce:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10),items:[]};
@@ -1037,7 +1038,7 @@ $("batchExport").onclick=async()=>{
   download("valdia-master-batch-"+action+"-"+request.nonce+".json",new Blob([data],{type:"application/json"}));
   $("batchStatus").textContent=tiles.length+"件を1つの依頼ファイルにしたよ。このファイルをチャットに添付してね。共有保管庫はまだ未変更。";
  }catch(e){$("batchStatus").textContent="出力できなかった："+e.message}
- finally{batchBusy=false;$("restoreMasterRemote").disabled=false;updateStatus();drawBatch()}
+ finally{batchBusy=false;for(const id of ["restoreMasterRemote","exportLibrary","importLibraryBtn"])$(id).disabled=false;updateStatus();drawBatch()}
 };
 
 init().catch(e=>{console.error(e);toast("ブラウザ内保存を初期化できなかった")});
