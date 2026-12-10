@@ -60,6 +60,13 @@ function terrainUpdatePlan(index,id,choice,rules,expected){
  else throw Error("地形効果IDが不明");
  return {index:next,files:[],record};
 }
+// Validate exported metadata-only change requests against the current shared index.
+function terrainRequestPlan(index,request,rules){
+ if(!request||request.format!=="valdia-master-terrain-update-request"||request.version!==1||typeof request.id!=="string"||!request.id||!request.expected||typeof request.expected.present!=="boolean"||typeof request.choice!=="string")throw Error("地形効果変更依頼の形式が違う");
+ const e=request.expected;
+ if(e.present?(e.value!==null&&typeof e.value!=="string"):e.value!==null)throw Error("変更前の値が不正");
+ return terrainUpdatePlan(index,request.id,request.choice,rules,e.present?e.value:undefined);
+}
 function archivePlan(index,id,when){
  const next=checkIndex(index),record=next.tiles.find(t=>t.id===id);
  if(!record)throw Error("保管庫に登録されていないマスターだよ");
@@ -100,7 +107,7 @@ function client(token,request=root.fetch?.bind(root)){
  }
  return {read,write};
 }
-const api=Object.freeze({savePlan,archivePlan,terrainUpdatePlan,client});
+const api=Object.freeze({savePlan,archivePlan,terrainUpdatePlan,terrainRequestPlan,client});
 if(typeof module==="object"&&module.exports)module.exports=api;
 if(root)root.ValdiaMasterStorage=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
