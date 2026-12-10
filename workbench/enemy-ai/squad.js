@@ -79,7 +79,7 @@ function create(config){
   if(s.ended)return s;
   if(e.type==="battleEnded"&&e.confirmed===true){s.ended=true;return s}
   if(e.type==="round"){need(integer(e.round,s.round,9999),"ターン逆行・不正");s.round=e.round}
-  else if(e.type==="alert"&&e.confirmed===true&&e.mode===c.alertMode)s.alerted=true;
+  else if(e.type==="alert"&&e.confirmed===true&&c.alertMode==="immediate")s.alerted=true;
   else if(e.type==="attackStarted"&&e.accepted===true){
    if(c.alertMode==="firstAttack"&&e.attackerSide==="ally"&&e.defenderSide==="enemy")s.alerted=true;
    const group=own(memberGroup,e.actorId)?memberGroup[e.actorId]:null;
