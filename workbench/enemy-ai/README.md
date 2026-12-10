@@ -13,3 +13,12 @@ stage-01-profile.json は第1章の初撃まで敵停止を反映した仮の設
 
 ## 確認
 同一関数をJS実行環境で32項目実行PASS。保存したテストは Node.js で node enemy-ai.test.js として再実行可能。GitHub再取得一致。実盤面・ブラウザ・速度・戦闘予測の接続・敵ターン抑止・セーブは未確認。次は既存地形エンジンv3と戦闘処理のアダプター、警戒状態の敵ターンゲートと試験戦闘への接続。専用エディタ新設は避ける。
+
+
+## v0.2 個人AIと部隊AI
+- 人物マスターのAIは workbench/character-build-v2/ の制作タブで陣営「敵」を選んだ場合に指定。AIタイプ8種、練度・士気、未指定=ステージ既定。ai={profile,training,morale} は任意。既存版の保存キー維持、旧データ互換。設定は共有制作版・登録JSON・生成ユニットへ引き継ぐ。部隊IDは人物マスターに入れない。旧正式版で登録用JSONを出力すると未対応AI項目は含まれないため、採用まで候補版を使う。同時編集は避け、JSONバックアップ推奨。
+- squad.js の create(config): ステージの配置個体IDを部隊に割当、同じ人物マスターの複数兵も別個体。normalize は schemaVersion:1,alertMode,groups を検証。groupsは id,name,members,commander(任意),start={mode:"all"|"any",delayRounds,conditions},mission={profile,anchor,guardRadius,objective,fallback}。guardRadius は anchor と guard 方針が必要。部隊既定AIは個人未指定時、守備制限は個人方針より優先。
+- 条件: immediate / round(round) / groupEngaged(groupId) / groupLoss(groupId,percent) / proximity(zoneId) / commanderDefeated(groupId) / signal(signalId)。全部またはいずれか成立後の待機ターンを指定。活性化は一度。groupEngaged は活動中の部隊が実際に攻撃を開始した時（被攻撃だけではない）、損害は初期配置人数に対する確認済みの撃破人数。増援・蘇生は未対応。自己/不明参照、配置重複、交戦依存の循環を拒否。
+- initial/advance/restore/eligible/missionFor/groupFor。advanceにはホストが共有可能と確認したイベントのみ渡す。敵軍の共通警戒を先に判定、第1章初撃ゲートは汎用alertやターン進行では解除しない。roundは単調増加のステージターン、行動ごとに状態を再評価。同じターンの追加行動はホストの未行動チェックで管理。状態はJSON化可能。本体との実セーブ統合は未実装。
+- squad-preview.html は画像なしの確認画面。Bの開始条件・遅延・警戒方式を選び、A攻撃/次ターン等を押して確認。任意部隊・複数条件はJSON検証/適用、設定JSON出力。テストのA/B/Cは第1章の正式編成ではない。ステージ制作画面へ配置個体・部隊を選ぶUIは後続（既存正式メニューへ候補直リンクしない）。
+- 実行検査: 部隊37、プレビューDOM模擬6、個人AI定義11、実取得の育成/共有/登録データ12（旧版読込、生成、出力、非敵への出力なしを含む）。ブラウザ/PC/iPhoneの実機、地形・個人評価・敵ターン実行の統合、ステージ配置UI、本体・正式育成版への採用は未実施。次は部隊/個人AIを地形・戦闘アダプターと一つの試験戦闘に接続し、ステージ配置UIで割り当てる。
