@@ -180,3 +180,5 @@
 - [共通モーション保管庫 v0.2](tools/character-graphics-editor/README.md) — `assets/character-library/motion-index.json`、`tools/character-graphics-editor/motion-storage.js`。匿名読取・新IDコピー・登録依頼JSON・遅延画像参照。画像索引は既存のものを利用。
 
 - [戦闘演出エディタ v0.3](tools/battle-presentation-editor/README.md) — 武器共通モーション・人物ID/動作選択・端末/共有定義・画像遅延参照統合。旧JSON互換、ゲーム未接続。
+
+- [マップ戦闘演出接続試作 v0.1](workbench/battle-map-adapter/README.md) — 現行計算と演出を接続する独立アダプター、試験用マップ、終了/スキップ/失敗の一度だけ反映。正式本体未接続。
