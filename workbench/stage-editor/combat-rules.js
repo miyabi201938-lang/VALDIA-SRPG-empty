@@ -1,4 +1,4 @@
-// 共通通常戦闘候補 v0.20。正式本体未接続。予測は純粋・乱数非消費。
+// 共通通常戦闘候補 v0.21。正式本体未接続。予測は純粋・乱数非消費。
 (function(root){const api=(function combatRules(){
 "use strict";
 const need=(v,m)=>{if(!v)throw Error(m)},clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),finite=(x,d=0)=>Number.isFinite(x)?x:d;
@@ -54,11 +54,11 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
  }
  function draw(){const x=rng();need(Number.isFinite(x)&&x>=0&&x<1,"乱数が不正");return x*100}
  function roll(s,hp,miss){
-   if(miss&&!s.guaranteedHit)return {hit:false,critical:false,reason:"forcedMiss",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{})};
-   if(s.evade>0&&draw()<s.evade)return {hit:false,critical:false,reason:"evade",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{})};
-   if(draw()>=s.hit)return {hit:false,critical:false,reason:"miss",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{})};
+   if(miss&&!s.guaranteedHit)return {hit:false,critical:false,reason:"forcedMiss",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{}),...(s.extraFatigue?.veteranOnMiss?{veteranUsed:true}:{})};
+   if(s.evade>0&&draw()<s.evade)return {hit:false,critical:false,reason:"evade",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{}),...(s.extraFatigue?.veteranOnMiss?{veteranUsed:true}:{})};
+   if(draw()>=s.hit)return {hit:false,critical:false,reason:"miss",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{}),...(s.extraFatigue?.veteranOnMiss?{veteranUsed:true}:{})};
    const critical=draw()<s.criticalRate,damage=Math.min(hp,critical?s.criticalDamage:s.damage);
-   return {hit:true,critical,reason:"hit",damage,hpAfter:hp-damage,gritUsed:critical?s.gritCritical:s.gritNormal,...(s.extraFatigue?.onHit?{extraFatigue:s.extraFatigue.onHit}:{})}
+   return {hit:true,critical,reason:"hit",damage,hpAfter:hp-damage,gritUsed:critical?s.gritCritical:s.gritNormal,...(s.extraFatigue?.onHit?{extraFatigue:s.extraFatigue.onHit}:{}),...(s.extraFatigue?.veteranOnHit?{veteranUsed:true}:{})}
   }
  function resolvePrimary(a,b,response=chooseReaction(a,b),{forceMiss=false,modifiers={}}={}){const prediction=forecast(a,b,response,modifiers);return {prediction,first:roll(prediction,b.hp,forceMiss)}}
  function resolveOpening(a,b,response=chooseReaction(a,b),{forceMiss=false,modifiers={}}={}){
