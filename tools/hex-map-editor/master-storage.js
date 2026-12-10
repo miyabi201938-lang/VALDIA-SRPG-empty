@@ -36,7 +36,7 @@ function savePlan(index,tile,first,second,nonce){
    const source=[...next.tiles,...(next.archivedTiles||[])].find(t=>t.id===p.id);
    if(!source||source.compositeParts||source.lightSource||source.connection||!["object","decal"].includes(source.kind))throw Error("元素材を先に共同保管庫へ登録してね："+p.id);
    if(![p.x,p.y,p.w,p.h,p.phase].every(Number.isFinite)||p.x<0||p.y<0||p.w<=0||p.h<=0||p.x+p.w>1.000001||p.y+p.h>1.000001||p.phase<0||p.phase>100)throw Error("複合素材の位置が不正だよ");
-   return {id:p.id,x:p.x,y:p.y,w:p.w,h:p.h,flipX:!!p.flipX,flipY:!!p.flipY,phase:p.phase};
+   return {id:p.id,x:p.x,y:p.y,w:p.w,h:p.h,flipX:!!p.flipX,flipY:!!p.flipY,rotation:[0,60,120,180,240,300].includes(p.rotation)?p.rotation:0,phase:p.phase};
   });
  }
  const files=[{path:DIR+"/"+record.image,base64:pngBase64(first)}];

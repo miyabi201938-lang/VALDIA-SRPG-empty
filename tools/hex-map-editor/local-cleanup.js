@@ -23,5 +23,14 @@ function plan(tiles,maps,ids,index){
  for(const id of ids){const why=reason(byId.get(id),refs,remote);if(why)throw Error((byId.get(id)?.name||id)+"： "+why);}
  return [...ids];
 }
-const api=Object.freeze({references,reason,plan});if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.ValdiaLocalCleanup=api;
+function trialPlan(tiles,map,ids){
+ if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)throw Error("選択が不正");
+ const removed=new Set(ids),byId=new Map(tiles.map(t=>[t.id,t]));
+ for(const id of ids){const t=byId.get(id);if(!t||t.connection)throw Error("存在しない素材またはエンジン専用素材は削除できない");}
+ for(const t of tiles)if(!removed.has(t.id)&&(t.compositeParts||[]).some(p=>removed.has(p.id)))throw Error("複合素材「"+t.name+"」も一緒に選んでね");
+ const cells=Object.fromEntries(Object.entries(map.cells||{}).filter(([_,id])=>!removed.has(id)));
+ const objects=(map.objects||[]).filter(o=>![o.id,o.tileId,o.masterId].some(id=>removed.has(id)));
+ return {ids:[...ids],map:{...map,cells,objects},placements:Object.keys(map.cells||{}).length-Object.keys(cells).length+(map.objects||[]).length-objects.length};
+}
+const api=Object.freeze({references,reason,plan,trialPlan});if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.ValdiaLocalCleanup=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
