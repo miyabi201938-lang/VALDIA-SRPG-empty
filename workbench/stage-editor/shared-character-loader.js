@@ -21,5 +21,5 @@ export function sampleFromShared(shared,rules,mode,miraLevel=5,partnerId="gareth
  if(!["gareth","lucas","gina"].includes(partnerId))throw Error("試験同行者不正");stage.deployment.required=["mira",partnerId];stage.defeat.characterId="mira";
  stage.events[0].trigger.first="mira";stage.events[0].trigger.second="trial-enemy";
  const input=bridge.prepare(stage,rules,["mira",partnerId],{mira:miraLevel,[partnerId]:3});
- return {input,spawn:bridge.spawn,partner:partnerId};
+ return {input,spawn:bridge.spawn,partner:partnerId,bridge};
 }
