@@ -1,0 +1,66 @@
+/* 作業中／未採用：node workbench/battle-presentation/editor.test.js
+ DOM/APIモックによるUI配線テスト。実ブラウザ描画・音声・画像デコードの試験ではない。 */
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),E=require("./engine.js");
+const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8"),editor=fs.readFileSync(path.join(__dirname,"editor.js"),"utf8");
+class Node {
+ constructor(tag="div"){this.tagName=tag.toUpperCase();this.children=[];this.parentNode=null;this.style={};this.dataset={};this.listeners={};this.className="";this._value=undefined;this.textContent="";this.hidden=false;this.disabled=false;this.checked=false;this.classList={toggle:(s,on)=>{const a=new Set(this.className.split(/\s+/).filter(Boolean));if(on)a.add(s);else a.delete(s);this.className=[...a].join(" ")}}}
+ get value(){return this._value??(this.tagName==="SELECT"?(this.children[0]?.value??""):"")}
+ set value(v){this._value=String(v)}
+ append(...nodes){for(const n of nodes){n.parentNode=this;this.children.push(n)}}
+ replaceChildren(...nodes){this.children=[];if(this.tagName==="SELECT")this._value=undefined;this.append(...nodes)}
+ remove(){if(this.parentNode)this.parentNode.children=this.parentNode.children.filter(n=>n!==this)}
+ removeAttribute(k){delete this[k]}
+ addEventListener(k,f){(this.listeners[k]??=[]).push(f)}
+ async fire(k,extra={}){const event={target:this,stopPropagation(){},clientX:0,...extra};if(this["on"+k])await this["on"+k](event);for(const f of this.listeners[k]||[])await f(event)}
+ click(){return this.fire("click")}
+ matches(sel){return sel.startsWith(".")?this.className.split(/\s+/).includes(sel.slice(1)):this.tagName===sel.toUpperCase()}
+ querySelectorAll(sel){const parts=sel.split(/\s+/),out=[];function walk(n){for(const c of n.children){if(c.matches(parts.at(-1))&&(parts.length===1||c.parentNode?.matches(parts[0])))out.push(c);walk(c)}}walk(this);return out}
+ querySelector(sel){return this.querySelectorAll(sel)[0]||null}
+ closest(sel){return this.matches(sel)?this:this.parentNode?.closest(sel)||null}
+ getBoundingClientRect(){return {left:0,width:600}}
+}
+async function test(){
+ const ids={};for(const m of html.matchAll(/<([a-z][a-z0-9]*)\b[^>]*\bid="([^"]+)"/g)){if(ids[m[2]])throw Error("duplicate id "+m[2]);ids[m[2]]=new Node(m[1]);}
+ const $=id=>{if(!ids[id])throw Error("missing DOM id "+id);return ids[id]};
+ for(const [id,v] of [["speed","1"],["assetSide","ally"],["night","false"]])$(id).value=v;
+ for(const side of E.SIDES){const actor=$(side+"Actor"),hud=$(side+"Hud"),d=new Node();d.className="dummy";const pose=new Node();pose.className="pose";actor.append(new Node("img"),d,pose);hud.append(new Node("strong"));for(let i=0;i<2;i++){const meter=new Node();meter.className="meter";meter.append(new Node("i"));hud.append(meter)}hud.append(new Node("small"))}
+ const document={getElementById:$,createElement:tag=>new Node(tag),body:new Node("body"),hidden:false,addEventListener(){}};
+ const window={ValdiaBattlePresentation:E,addEventListener(){}};
+ const store=new Map(),storage={setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)||null};
+ let seq=0,stamp=1,urls=0,downloaded=null;const frames=new Map(),raf=f=>{frames.set(++seq,f);return seq},cancel=id=>frames.delete(id);
+ const step=ms=>{stamp+=ms;const f=[...frames.values()];frames.clear();for(const cb of f)cb(stamp)};
+ const url={createObjectURL(obj){if(obj instanceof TestBlob)downloaded=obj.parts.join("");return "blob:mock-"+(++urls)},revokeObjectURL(){}};
+ class TestBlob{constructor(parts){this.parts=parts}}
+ class TestAudio{play(){return Promise.resolve()}pause(){}}
+ new Function("window","document","localStorage","requestAnimationFrame","cancelAnimationFrame","performance","confirm","URL","Blob","Audio","setTimeout",editor)(window,document,storage,raf,cancel,{now:()=>stamp},()=>true,url,TestBlob,TestAudio,fn=>fn());
+ let count=0;function ok(v,label){if(!v)throw Error("FAIL: "+label);count++}
+ ok(!$("error").textContent,"valid initial scene");
+ ok($("strikeList").children.length===3,"initial three strikes");
+ ok($("timeline").children.length===6,"six timeline tracks");
+ ok($("allyActor").style.left==="24%"&&$("enemyActor").style.left==="76%","fixed sides");
+ ok($("allyHud").querySelector("small").textContent.includes("HP 30/30"),"initial HP");
+ await $("play").click();for(let i=0;i<6;i++)step(200);
+ ok(Number($("seek").value)>0,"play advances");await $("pause").click();const paused=$("seek").value;step(200);ok($("seek").value===paused,"pause stops");
+ await $("skip").click();ok($("enemyHud").querySelector("small").textContent.includes("HP 0/30"),"skip final enemy HP");ok($("allyHud").querySelector("small").textContent.includes("SP 8/10"),"skip final SP");
+ await $("rewind").click();ok(Number($("seek").value)===0,"rewind");
+ $("seek").value="1.2";await $("seek").fire("input");ok($("enemyHud").querySelector("small").textContent.includes("HP 18/30"),"seek shows hit");
+ await $("addStrike").click();ok($("strikeList").children.length===4&&!$("error").textContent,"add strike");
+ await $("removeStrike").click();ok($("strikeList").children.length===3,"remove strike");
+ $("terrain").value="city";await $("terrain").fire("change");$("night").value="true";await $("night").fire("change");
+ ok($("backgroundLabel").textContent==="都市／夜","terrain and night");
+ $("title").value="UIテスト";await $("title").fire("change");await $("draftSave").click();
+ ok(JSON.parse([...store.values()][0]).title==="UIテスト","draft saved");
+ await $("reset").click();ok($("title").value!=="UIテスト","reset");
+ await $("draftLoad").click();ok($("title").value==="UIテスト"&&$("terrain").value==="city","draft restored");
+ await $("download").click();ok(JSON.parse(downloaded).terrain==="city","JSON exported");
+ $("importFile").files=[{size:100,text:async()=>downloaded}];await $("importFile").fire("change");ok($("fileStatus").textContent.includes("読み込みました"),"JSON imported");
+ $("importFile").files=[{size:10,text:async()=>"{bad"}];await $("importFile").fire("change");ok($("fileStatus").textContent.includes("読込失敗")&&$("title").value==="UIテスト","invalid import preserves work");
+ $("assetPose").value="attack";await $("assetPose").fire("change");$("poseRefs").value="assets/a.png\nassets/b.png";$("frameMs").value="200";await $("applyPose").click();
+ await $("draftSave").click();ok(JSON.parse([...store.values()][0]).assets.ally.poses.attack.frames.length===2,"pose references saved");
+ $("poseFiles").files=[{name:"a.png"},{name:"b.png"}];await $("poseFiles").fire("change");ok($("localAssetStatus").textContent.includes("2枚"),"local pose preview");
+ $("frameMs").value="350";await $("posePreview").click();step(200);ok($("phase").textContent.includes("ポーズ確認"),"pose preview");
+ await $("pause").click();await $("clearPose").click();ok($("localAssetStatus").textContent.includes("未登録"),"local preview cleared");
+ console.log("Battle editor mock: "+count+" assertions passed");
+}
+test().catch(e=>{console.error(e);process.exitCode=1});
