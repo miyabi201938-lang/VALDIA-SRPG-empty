@@ -2,7 +2,7 @@
 (function(root){const A=typeof module!=="undefined"&&module.exports?require('./engine.js'):root.ValdiaEnemyAI,S=typeof module!=="undefined"&&module.exports?require('./squad.js'):root.ValdiaSquadAI;const createRuntimeAPI=function createRuntimeAPI(A,S){
 "use strict";
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},own=(o,k)=>Object.hasOwn(o,k),integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
-function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],routeDistance=null,isBlocked=()=>false,battleEnded=()=>false,defaults={}}){
+function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={}}){
  need(map&&typeof map.reachable==="function"&&typeof map.neighbors==="function"&&typeof map.effect==="function","地形アダプターが必要");
  need([readUnits,visibleIds,canAttack,forecast,execute,danger,supportOptions,isBlocked,battleEnded].every(x=>typeof x==="function"),"実行側の処理が不足");
  const ctl=S.create(config),groupMembers=new Set(ctl.config.groups.flatMap(g=>g.members));let state=ctl.initial(),phase="ally",spent=new Set(),busy=false;
@@ -41,7 +41,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   spent=new Set();phase="enemy";return true
  }
  function planFor(actor,us){
-  const cls=actor.movementClass??"infantry",dist=distanceFor(),blocked=k=>us.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===k)||isBlocked(k,actor,us),reach=map.reachable(actor.cell,actor.moved?0:actor.move,cls,blocked,actor.moveCostDiscount??0);
+  const cls=actor.movementClass??"infantry",dist=distanceFor(),blocked=k=>us.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===k)||isBlocked(k,actor,us),reach=map.reachable(actor.cell,actor.moved?0:actor.move,cls,blocked,actor.moveCostDiscount??0,k=>stopsAt(k,actor,us));
   const visible=visibleIds(actor,us);need(Array.isArray(visible),"可視対象一覧が不正");
   const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})};
   const result=A.plan({...settings,actor,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,routeDistance});
