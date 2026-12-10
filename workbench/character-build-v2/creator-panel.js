@@ -47,7 +47,7 @@ export function creatorPanel(D,P,host,onSelect=null){
   source.effects.forEach((e,i)=>{const title=labels[e.type]||e.type;if(typeof e.value==="boolean")add(label(title,select([["true","有効"],["false","無効"]],String(draft.effects[i]),v=>edit("skill",skillId,x=>{x.effects[i]=v==="true"}))));else add(label(title,input(draft.effects[i],"number",v=>edit("skill",skillId,x=>{x.effects[i]=v}),e.type==="damage_multiplier"?.1:/_pt$/.test(e.type)?-100:0,e.type==="damage_multiplier"?10:/percent$|_pt$/.test(e.type)?100:999,e.type==="damage_multiplier"?.1:1)))});
   add(node("h2","制作データの保存・出力"),button("制作JSON保存",()=>download(data,"valdia-character-design.json")),button("ゲーム登録用下書きJSON",()=>download(D.registration(data),"valdia-character-registration-draft.json")));
   const file=node("input");file.type="file";file.accept=".json,application/json";file.hidden=true;file.onchange=async()=>{try{const f=file.files[0];if(!f)return;const next=D.load(JSON.parse(await f.text()));if(!confirm("制作データを読み込んで置き換える？ 育成試算データは変更しない。"))return;P.allowRecovery(next);write(next)}catch(e){feedback(e.message)}finally{file.value=""}};
-  add(button("制作JSON読込",()=>file.click()),file,button("前回制作保存を復元",()=>{try{const next=P.previousData();if(!confirm("前回保存した制作データに戻す？"))return;P.allowRecovery(next);write(next)}catch(e){feedback(e.message)}}),node("p","ゲーム登録用JSONは未採用の下書き。実加入Lv・正式スキル・ゲーム側の読込は別工程。共同保管庫は現在、育成試算のみ対応。"));
+  add(button("制作JSON読込",()=>file.click()),file,button("前回制作保存を復元",()=>{try{const next=P.previousData();if(!confirm("前回保存した制作データに戻す？"))return;P.allowRecovery(next);write(next)}catch(e){feedback(e.message)}}),node("p","ゲーム登録用JSONは未採用の下書き。実加入Lv・正式スキル・ゲーム側の読込は別工程。制作設定はキャラクター設定共同保管庫で共有できる。"));
  }
- return {render,getData:()=>clone(data)};
+ return {render,getData:()=>clone(data),replaceDesign:next=>{try{const validated=D.load(next);P.allowRecovery(validated);return write(validated)}catch(e){feedback(e.message);return false}}};
 }
