@@ -20,13 +20,26 @@ function normalizeEntry(e){
  return {...out,weapon:e.weapon,cue:e.cue,frames}
 }
 function empty(){return {schema,version:1,entries:[]}}
-function normalize(v){need(v?.schema===schema&&v.version===1&&Array.isArray(v.entries)&&v.entries.length<=3000,"素材索引の形式が不正です");const seen=new Set();const entries=v.entries.map(e=>{const a=normalizeEntry(e);need(!seen.has(a.id),"素材ID重複");seen.add(a.id);return a});return {schema,version:1,entries}}
+function paths(e){return e.type==="background"?[e.image.path]:e.type==="se"?[e.path]:e.frames.map(f=>f.path)}
+function purpose(e){return e.type==="background"?[e.type,e.terrain,e.time].join(":"):[e.type,e.weapon,e.cue].join(":")}
+function normalize(v){need(v?.schema===schema&&v.version===1&&Array.isArray(v.entries)&&v.entries.length<=3000,"素材索引の形式が不正です");const seen=new Set();const entries=v.entries.map(e=>{const a=normalizeEntry(e);need(!seen.has(a.id),"素材ID重複");seen.add(a.id);return a});const out={schema,version:1,entries};
+ if(v.history!==undefined){need(Array.isArray(v.history)&&v.history.length<=10000,"旧版履歴が不正です");out.history=v.history.map(h=>{need(h&&num(h.revision,1,10000),"旧版番号が不正です");return {revision:h.revision,entry:normalizeEntry(h.entry)}});const used=new Set();for(const h of out.history){const k=h.entry.id+":"+h.revision;need(!used.has(k),"旧版番号重複");used.add(k);need(entries.some(e=>e.id===h.entry.id&&purpose(e)===purpose(h.entry)),"旧版の用途が不一致")}}
+ return out}
+function replaceRequest(index,id,next){const x=normalize(index),previous=x.entries.find(e=>e.id===id),entry=normalizeEntry(next);need(previous&&entry.id===id,"既存素材IDを選択してください");need(purpose(previous)===purpose(entry),"差替え時は地形・時間帯・武器・演出位置を変更できません");
+ const occupied=new Set([...x.entries,...(x.history||[]).map(h=>h.entry)].flatMap(paths));const newPaths=paths(entry);need(new Set(newPaths).size===newPaths.length&&newPaths.every(p=>!occupied.has(p)),"旧版とは別の未使用パスが必要です");
+ const revision=Math.max(0,...(x.history||[]).filter(h=>h.entry.id===id).map(h=>h.revision))+1;
+ return {schema:requestSchema,version:1,operation:"replace",expected:previous,revision,entry}
+}
+function nextRevision(index,id){const x=normalize(index);need(x.entries.some(e=>e.id===id),"既存IDがありません");return Math.max(0,...(x.history||[]).filter(h=>h.entry.id===id).map(h=>h.revision))+2}
 function request(e,index=empty()){const entry=normalizeEntry(e);need(!normalize(index).entries.some(x=>x.id===entry.id),"同一IDは登録済みです");return {schema:requestSchema,version:1,operation:"add",entry}}
-function apply(index,r){need(r?.schema===requestSchema&&r.version===1&&r.operation==="add","登録依頼形式が不正です");const x=normalize(index),q=request(r.entry,x);return normalize({...x,entries:[...x.entries,q.entry]})}
+function apply(index,r){need(r?.schema===requestSchema&&r.version===1&&["add","replace"].includes(r.operation),"登録依頼形式が不正です");const x=normalize(index);if(r.operation==="add"){const q=request(r.entry,x);return normalize({...x,entries:[...x.entries,q.entry]})}
+ const q=replaceRequest(x,r.entry?.id,r.entry);need(q.revision===r.revision&&JSON.stringify(q.expected)===JSON.stringify(normalizeEntry(r.expected)),"索引が更新されています。最新版を取得して再依頼してください");
+ return normalize({...x,entries:x.entries.map(e=>e.id===q.entry.id?q.entry:e),history:[...(x.history||[]),{revision:q.revision,entry:q.expected}]})
+}
 function pickBackground(index,terrain,night,preferred){const t=night?"night":"day",a=normalize(index).entries.filter(e=>e.type==="background"&&e.terrain===terrain&&(e.time===t||e.time==="both"));return a.find(e=>e.id===preferred)||a.find(e=>e.time===t)||a[0]||null}
 function pickCue(index,type,weapon,cue,preferred){need(["se","effect"].includes(type),"演出素材分類が不正です");const a=normalize(index).entries.filter(e=>e.type===type&&e.cue===cue&&(e.weapon===weapon||e.weapon==="common"));return a.find(e=>e.id===preferred)||a.find(e=>e.weapon===weapon)||a[0]||null}
 function frameAt(effect,ms){const a=normalizeEntry(effect);need(a.type==="effect","エフェクトが必要です");let t=Math.max(0,Number.isFinite(ms)?ms:0);for(const f of a.frames){if(t<f.ms)return f;t-=f.ms}return null}
 function urlFor(path){const valid=file(path,"backgrounds",/\.png$/i);return "https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/"+valid.split("/").map(encodeURIComponent).join("/")}
 function assetURL(entry,frame=0){const a=normalizeEntry(entry),p=a.type==="background"?a.image.path:a.type==="se"?a.path:a.frames[frame]?.path;return p?"https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/"+p.split("/").map(encodeURIComponent).join("/"):""}
-return {schema,requestSchema,rootPath,terrains,weapons,cues,types,empty,normalize,normalizeEntry,request,apply,pickBackground,pickCue,frameAt,assetURL}
+return {schema,requestSchema,rootPath,terrains,weapons,cues,types,empty,normalize,normalizeEntry,request,replaceRequest,nextRevision,apply,pickBackground,pickCue,frameAt,assetURL}
 });
