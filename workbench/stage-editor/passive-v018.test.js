@@ -2,7 +2,7 @@ const P=require("./passive-rules.js"),C=require("./combat-rules.js"),I=require("
 async function tests(){
  const checks=[],ck=(v,n)=>{if(!v)throw Error("FAIL "+n);checks.push(n)},S=C.stamina;
  function build(ids){let s=P.initial("mobile-infantry",50);for(const id of ids){const t=P.change(s,{type:"learn",id});ck(t.ok,"learn "+id);s=t.state}return s}
- ck(P.definitions.filter(d=>d.implemented).length===51,"implemented count");ck(P.definitions.filter(d=>d.trialPrice).length===14,"provisional costs distinct");
+ ck(P.definitions.filter(d=>d.implemented).length===53,"implemented count");ck(P.definitions.filter(d=>d.trialPrice).length===14,"provisional costs distinct");
  const a={id:"a",side:"ally",cell:"0,0",hp:100,maxHp:100,atk:25,def:5,dex:5,agi:5,range:3,sp:3,maxSp:10},b={...a,id:"b",side:"enemy",cell:"2,0"};
  const staminaBuild=build(["endurance_1","endurance_2","endurance_3","stamina_recovery_1","stamina_recovery_2","composure_1","composure_2","composure_3","rest_mastery"]);
  P.attach(a,staminaBuild);S.init(a);ck(a.sta===16&&a.maxSta===16,"endurance upper only");S.adjust(a,-8);ck(S.read(a).penalty===16,"composure upper only");ck(S.recover(a)===3&&a.sta===11,"recovery upper only");ck(S.rest(a)===5&&a.sta===16,"rest mastery capped");
