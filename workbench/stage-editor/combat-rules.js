@@ -29,19 +29,19 @@ function create({distance,terrain,rng=Math.random}){
   return {...first,response,counter,canCounter:canAttack(b,a),counterExpected:counter?survival*expected(counter,a.hp):0,expectedDamage:expected(first,b.hp),killChance:1-survival}
  }
  function draw(){const x=rng();need(Number.isFinite(x)&&x>=0&&x<1,"乱数が不正");return x*100}
- function resolve(a,b,response=chooseReaction(a,b),{forceMiss=false,modifiers={}}={}){
-  const p=forecast(a,b,response,modifiers);
-  function roll(s,hp,miss){
+ function roll(s,hp,miss){
    if(miss)return {hit:false,critical:false,reason:"forcedMiss",damage:0,hpAfter:hp};
    if(s.evade>0&&draw()<s.evade)return {hit:false,critical:false,reason:"evade",damage:0,hpAfter:hp};
    if(draw()>=s.hit)return {hit:false,critical:false,reason:"miss",damage:0,hpAfter:hp};
    const critical=draw()<s.criticalRate,damage=Math.min(hp,critical?s.criticalDamage:s.damage);
    return {hit:true,critical,reason:"hit",damage,hpAfter:hp-damage}
   }
-  const first=roll(p,b.hp,forceMiss),counter=p.counter&&first.hpAfter>0?roll(p.counter,a.hp,false):null;
+ function resolvePrimary(a,b,response=chooseReaction(a,b),{forceMiss=false,modifiers={}}={}){const prediction=forecast(a,b,response,modifiers);return {prediction,first:roll(prediction,b.hp,forceMiss)}}
+ function resolve(a,b,response=chooseReaction(a,b),opts={}){
+  const {prediction:p,first}=resolvePrimary(a,b,response,opts),counter=p.counter&&first.hpAfter>0?roll(p.counter,a.hp,false):null;
   return {prediction:p,first,counter}
  }
- return {canAttack,chooseReaction,forecast,resolve}
+ return {canAttack,chooseReaction,forecast,resolvePrimary,resolve}
 }
 return {create,config};
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCombat=api;})(typeof globalThis!=="undefined"?globalThis:this);
