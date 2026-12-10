@@ -10,6 +10,7 @@ function create(rules){
   const next=new Map();
   for(const [k,id] of Object.entries(state.cells))next.set(k,{ground:id,middle:[],objects:[]});
   for(const o of state.objects){const k=o.c+","+o.r;if(!next.has(k))next.set(k,{ground:null,middle:[],objects:[]});next.get(k)[o.layer==="decoration"?"middle":"objects"].push(o.id);}
+  for(const [k,v] of Object.entries(state.terrainOverrides||{})){if(!next.has(k))next.set(k,{ground:null,middle:[],objects:[]});next.get(k).override=v;}
   const b=M.bindings(state.tiles,rules);
   if(JSON.stringify(b)!==JSON.stringify(bindings)){bindings=b;cache.replaceRules(b,rules.definitions);}
   for(const [k,v] of next)if(JSON.stringify(v)!==JSON.stringify(cells.get(k)))cache.invalidate(k);
@@ -28,7 +29,7 @@ function create(rules){
    if(!own(rules.definitions,effectId))return "未解決（"+effectId+"）";
    return rules.definitions[effectId].displayName||effectId;
   };
-  return {ground:label(cell?.ground),middle:(cell?.middle||[]).map(label),objects:(cell?.objects||[]).map(label),effect:effect(k,cls)};
+  return {ground:label(cell?.ground),middle:(cell?.middle||[]).map(label),objects:(cell?.objects||[]).map(label),override:cell?.override||null,effect:effect(k,cls)};
  }
  return {sync,effect,color,describe,stats:cache.stats};
 }
