@@ -68,12 +68,12 @@ function renderFrame(frame,override=null){
  const units=frame.units;
  $("preview").classList.toggle("night",scene.night);
  $("background").dataset.terrain=scene.terrain;
- const auto=mediaPlan?media.frame(mediaPlan,frame):null;const common=mediaPlan?.backgrounds.common;
- setImage($("bgImg"),localBackground||scene.assets.background||common?.url||"");$("bgImg").style.filter=!localBackground&&!scene.assets.background&&scene.night&&common?.time==="night"?"brightness(1)":"";
+ const common=mediaPlan?.backgrounds.common;
+ setImage($("bgImg"),localBackground||scene.assets.background||common?.url||"");$("background").style.filter=!localBackground&&!scene.assets.background&&scene.night&&common?.time==="night"?"none":"";
  const layout=frame.layout||E.layoutAt(compiled,frame.time);
  $("background").hidden=layout.split;
  for(const side of E.SIDES){const b=$(side+"Background"),im=$(side+"BgImg"),a=scene.layout.sides[side];b.hidden=!layout.split;b.style.clipPath=layout[side];b.dataset.terrain=a.terrain==="inherit"?scene.terrain:a.terrain;
-  const manual=localSplit[side]||a.background||(a.terrain==="inherit"?(localBackground||scene.assets.background):"");const item=mediaPlan?.backgrounds[side];const source=manual||item?.url||"";im.style.filter=!manual&&scene.night&&item?.time==="night"?"brightness(1)":"";
+  const manual=localSplit[side]||a.background||(a.terrain==="inherit"?(localBackground||scene.assets.background):"");const item=mediaPlan?.backgrounds[side];const source=manual||item?.url||"";b.style.filter=!manual&&scene.night&&item?.time==="night"?"none":"";
   setImage(im,source);im.style.objectPosition=a.x+"% "+a.y+"%";im.style.transformOrigin=a.x+"% "+a.y+"%";im.style.transform="scale("+a.zoom+")";
  }
  const divider=$("splitDivider");divider.hidden=!layout.split;divider.style.clipPath=layout.divider;divider.style.background=scene.layout.color;
@@ -106,8 +106,9 @@ function showTime(){
 }
 function seekTo(seconds){stop();if(!compiled)return;t=clamp(Number(seconds)||0,0,compiled.duration);if(mediaCursor){mediaCursor.reset();mediaCursor.seek(t)}showTime()}
 function cueSound(from,to){
- if(!$("soundOn").checked||document.hidden||!compiled)return;
- if(mediaCursor){for(const c of mediaCursor.advance(to)){try{const a=new Audio(c.sound);a.volume=.5;a.playbackRate=clamp(Number($("speed").value)||1,.5,4);mediaSounds.add(a);a.onended=()=>mediaSounds.delete(a);a.play().catch(()=>mediaSounds.delete(a))}catch(_){}}return}
+ if(!compiled)return;
+ const due=mediaCursor?.advance(to);if(!$("soundOn").checked||document.hidden)return;
+ if(mediaCursor){for(const c of due){try{const a=new Audio(c.sound);a.volume=.5;a.playbackRate=clamp(Number($("speed").value)||1,.5,4);mediaSounds.add(a);a.onended=()=>mediaSounds.delete(a);a.play().catch(()=>mediaSounds.delete(a))}catch(_){}}return}
  for(const c of compiled.cues)if(c.time>from&&c.time<=to&&c.sound){
   try{stopAudio();audio=new Audio(c.sound);audio.volume=.5;audio.playbackRate=clamp(Number($("speed").value)||1,.5,4);audio.play().catch(()=>{});}catch(_){audio=null}
  }
@@ -242,4 +243,5 @@ if(E.setLibraries&&M&&S){
  try{const saved=localStorage.getItem("valdia-character-motion-library-v1");if(saved)localLibrary=M.normalize(JSON.parse(saved));E.setLibraries(localLibrary,sharedLibrary);motionMessage("端末定義 "+localLibrary.motions.length+"件／共有未取得")}catch(e){motionMessage("端末モーション読込失敗："+e.message)}
 }else if($("motionPanel"))$("motionPanel").hidden=true;
 renderAll();
+loadMedia();
 })();
