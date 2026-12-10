@@ -138,14 +138,14 @@ function editUnit(side){
 }
 function renderStrikes(){
  const root=$("strikeList");root.replaceChildren();selected=clamp(selected,0,Math.max(0,scene.strikes.length-1));
- scene.strikes.forEach((s,i)=>{const b=el("button",{type:"button",class:i===selected?"selected":"",text:(i+1)+". "+sideLabel(s.actor)+" ／ "+labels[s.style]+"・"+labels[s.outcome]+" ／ "+s.damage+"ダメージ"});b.addEventListener("click",()=>{selected=i;renderStrikes();renderTimeline();if(compiled)seekTo(compiled.segments[i].start)});root.append(b)});
+ scene.strikes.forEach((s,i)=>{const b=el("button",{type:"button",class:i===selected?"selected":"",text:(i+1)+". "+sideLabel(s.actor)+" ／ "+(scene.motion?.enabled?E.templates[scene.motion.sides[s.actor].weapon].label:labels[s.style])+"・"+labels[s.outcome]+" ／ "+s.damage+"ダメージ"});b.addEventListener("click",()=>{selected=i;renderStrikes();renderTimeline();if(compiled)seekTo(compiled.segments[i].start)});root.append(b)});
  if(!scene.strikes.length)root.append(el("div",{class:"muted",text:"攻撃がありません。＋攻撃追加で作成できます。"}));
  $("removeStrike").disabled=!scene.strikes.length;$("upStrike").disabled=selected===0||!scene.strikes.length;$("downStrike").disabled=selected>=scene.strikes.length-1;$("addStrike").disabled=scene.strikes.length>=32;
  const form=$("strikeFields");form.replaceChildren();if(!scene.strikes.length)return;
  const s=scene.strikes[selected],g=el("div",{class:"grid2",style:{marginTop:"8px"}});form.append(g);
  function f(label,key,opts={}){field(g,label,s[key],opts,v=>{const a=scene.strikes[selected];a[key]=v;if(key==="outcome"&&v==="miss")a.damage=0;rebuild();renderStrikes()})}
  f("攻撃側","actor",{items:E.SIDES.map(v=>[v,sideLabel(v)])});f("攻撃方式","style",{items:E.STYLES.map(v=>[v,labels[v]])});f("判定結果","outcome",{items:E.OUTCOMES.map(v=>[v,labels[v]])});f("確定ダメージ","damage",{type:"number",min:0,max:9999});f("消費SP","spCost",{type:"number",min:0,max:9999});f("カメラ強度","camera",{type:"number",min:0,max:2,step:.1});
- form.append(el("h3",{text:"動作の時間（秒）"}));const times=el("div",{class:"grid2"});form.append(times);
+ form.append(el("h3",{text:scene.motion?.enabled?"手動方式用の動作時間（共通方式では未使用）":"動作の時間（秒）"}));const times=el("div",{class:"grid2"});form.append(times);
  for(const [k,label] of Object.entries(timingLabels))field(times,label,s.timing[k],{type:"number",min:.05,max:10,step:.05},v=>{scene.strikes[selected].timing[k]=v;rebuild();renderStrikes()});
  field(form,"効果音の参照パス",s.sound||"",{placeholder:"assets/sword-hit.ogg"},v=>{scene.strikes[selected].sound=v.trim();rebuild();renderStrikes()});
 }
