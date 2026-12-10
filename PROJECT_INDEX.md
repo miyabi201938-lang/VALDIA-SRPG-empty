@@ -199,3 +199,5 @@
 
 ## 制作用キャラクター辞典
 - [試作画面](workbench/character-encyclopedia/index.html)・[README](workbench/character-encyclopedia/README.md) — 人物原文・共有画像・共有育成設定のID参照、項目別制作メモ・状態・変更履歴。未採用。総合開発ツールv2候補・育成v2.11候補・画像工房比較候補から接続。正式画面保全。
+
+- [総合開発メニュー v2（正式入口）](tools/index.html) — 従来URLのまま用途別・検索・直接リンク。既存11リンク保持、未採用4項目は準備中。旧原本保全。正式ツール移行は別工程。
