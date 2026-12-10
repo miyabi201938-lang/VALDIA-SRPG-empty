@@ -21,6 +21,24 @@ function create({bridge,storage,slot="default"}){
   const roster=Object.fromEntries(Object.entries(levels).map(([k,level])=>{const c=bridge.characters[k];need(c?.faction==="ally"&&int(level,1,50),"初期人物不正");return [k,record(bridge.spawn({id:"campaign-"+k,characterId:k,side:"ally",level,movementClass:c.movementClass}))]}));
   return write({schema,version:1,designVersion:bridge.designVersion,campaignId,revision:0,roster,completed:[]})
  }
+ function parseBackup(json){
+  need(typeof json==="string"&&json.length>0&&json.length<=2000000,"保存JSONのサイズ不正");
+  const s=validate(JSON.parse(json));
+  need(s.revision<Number.MAX_SAFE_INTEGER&&s.completed.length<=10000&&new Set(s.completed.map(x=>x.revision)).size===s.completed.length&&s.completed.every(x=>x.token===s.campaignId+":"+(x.revision-1)+":"+x.stageId),"精算履歴・保存版不正");
+  return s
+ }
+ function previewImport(json){
+  const s=parseBackup(json);
+  return {campaignId:s.campaignId,designVersion:s.designVersion,revision:s.revision,completed:s.completed.length,roster:Object.entries(s.roster).map(([id,v])=>({id,name:bridge.characters[id]?.name??id,level:v.state.lv,experience:v.experience}))}
+ }
+ function restoreJson(json,{replace=false,expectedCurrent=null}={}){
+  const s=parseBackup(json),prior=read();
+  if(prior){
+   need(replace&&expectedCurrent===JSON.stringify(prior,null,2),"既存保存があります／確認後に保存が変更されました");
+   const revision=Math.max(prior.revision,s.revision)+1;need(Number.isSafeInteger(revision)&&revision<Number.MAX_SAFE_INTEGER,"保存版上限");s.revision=revision
+  }
+  return write(s)
+ }
  function current(){const s=read();need(s,"保存がありません");return s}
  function prepare(stage,rules,availableIds=null){
   const s=current(),ids=availableIds??Object.keys(s.roster);need(id(stage.id)&&Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length&&ids.every(k=>own(s.roster,k)),"出撃編成不正");
@@ -55,7 +73,7 @@ function create({bridge,storage,slot="default"}){
  const raise=(characterId,stat,revision)=>edit(characterId,{type:"raise",key:stat},revision);
  function equipmentOptions(characterId){const s=current();need(own(s.roster,characterId),"人物ID不正");return bridge.equipmentOptions(characterId,s.roster[characterId])}
  function inspect(){const s=current();return Object.entries(s.roster).map(([id,v])=>({characterId:id,...bridge.inspectSaved(id,v)}))}
- return {storageKey,initialize,read,prepare,finish,raise,edit,equipmentOptions,inspect,exportJson:()=>JSON.stringify(current(),null,2)}
+ return {storageKey,initialize,read,prepare,finish,raise,edit,equipmentOptions,inspect,previewImport,restoreJson,exportJson:()=>JSON.stringify(current(),null,2)}
 }
 return {create,key,schema}
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCampaignTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
