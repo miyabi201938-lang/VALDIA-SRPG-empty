@@ -47,12 +47,14 @@ function create({bridge,storage,slot="default"}){
   next.revision++;next.completed.push({token:ticket.token,stageId:ticket.stageId,revision:next.revision});
   return {status:"settled",save:write(next),summary}
  }
- function raise(characterId,stat,revision){
+ function edit(characterId,op,revision){
   const s=current();need(revision===s.revision&&own(s.roster,characterId),"育成対象または保存版不正");
-  const next=clone(s);next.roster[characterId]=record(bridge.raise(characterId,s.roster[characterId],stat));next.revision++;return write(next)
+  const next=clone(s);next.roster[characterId]=record(bridge.edit(characterId,s.roster[characterId],op));next.revision++;return write(next)
  }
+ const raise=(characterId,stat,revision)=>edit(characterId,{type:"raise",key:stat},revision);
+ function equipmentOptions(characterId){const s=current();need(own(s.roster,characterId),"人物ID不正");return bridge.equipmentOptions(characterId,s.roster[characterId])}
  function inspect(){const s=current();return Object.entries(s.roster).map(([id,v])=>({characterId:id,...bridge.inspectSaved(id,v)}))}
- return {storageKey,initialize,read,prepare,finish,raise,inspect,exportJson:()=>JSON.stringify(current(),null,2)}
+ return {storageKey,initialize,read,prepare,finish,raise,edit,equipmentOptions,inspect,exportJson:()=>JSON.stringify(current(),null,2)}
 }
 return {create,key,schema}
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCampaignTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
