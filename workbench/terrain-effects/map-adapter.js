@@ -3,6 +3,10 @@
 "use strict";
 const E=typeof module!=="undefined"&&module.exports?require("./engine.js"):root.ValdiaTerrainEffects;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+function zocSources(side,cell,units,neighbors){
+ if(!["ally","enemy"].includes(side))return [];
+ const adjacent=new Set(neighbors(cell));return [...new Set(units.filter(u=>u.side!==side&&["ally","enemy"].includes(u.side)&&u.hp>0&&u.range>=1&&(u.minRange??1)<=1&&adjacent.has(u.cell)).map(u=>u.id))];
+}
 function createMapAdapter(map,rules,overrides=map?.terrainOverrides??{}){
  if(!map||map.format!=="valdia-hex-map"||map.version!==3||!map.geometry||map.geometry.type!=="regular-hex-flat-side"||!Number.isFinite(map.geometry.oddRowOffsetX)||map.geometry.oddRowOffsetX<=0)throw Error("現行のマップJSON v3を指定してください");
  const {cols,rows}=map;
@@ -34,15 +38,15 @@ function createMapAdapter(map,rules,overrides=map?.terrainOverrides??{}){
   const [c,r]=coords(k),s=r%2?1:-1;
   return [[c-1,r],[c+1,r],[c,r-1],[c+s,r-1],[c,r+1],[c+s,r+1]].filter(([a,b])=>inside(a,b)).map(([a,b])=>key(a,b));
  }
- function reachable(start,budget,cls="infantry",isOccupied=()=>false,moveCostDiscount=0){
+ function reachable(start,budget,cls="infantry",isOccupied=()=>false,moveCostDiscount=0,stopsAt=()=>false){
   if(!Number.isSafeInteger(moveCostDiscount)||moveCostDiscount<0)throw Error("移動コスト補正不正");
   coords(start);if(!classes.has(cls))throw Error("不明な移動クラス");
-  return E.reachable({start,budget,neighbors,getEffect:k=>{const e=effect(k,cls);return moveCostDiscount&&e.canEnter?{...e,moveCost:Math.max(1,e.moveCost-moveCostDiscount)}:e},isOccupied});
+  return E.reachable({start,budget,neighbors,getEffect:k=>{const e=effect(k,cls);return moveCostDiscount&&e.canEnter?{...e,moveCost:Math.max(1,e.moveCost-moveCostDiscount)}:e},isOccupied,stopsAt});
  }
  function setOverride(k,v){coords(k);if(v!==null)E.validate(v);getOrCreate(k).override=v===null?null:JSON.parse(JSON.stringify(v));cache.invalidate(k)}
  function exportOverrides(){return Object.fromEntries([...data].filter(([,v])=>v.override!==null).map(([k,v])=>[k,JSON.parse(JSON.stringify(v.override))]))}
- return {cols,rows,getCell,neighbors,effect,reachable,setOverride,exportOverrides,stats:cache.stats};
+ return {cols,rows,getCell,neighbors,effect,reachable,zocSources:(side,cell,units)=>zocSources(side,cell,units,neighbors),setOverride,exportOverrides,stats:cache.stats};
 }
-const api={createMapAdapter};
+const api={createMapAdapter,zocSources};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaTerrainMap=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
