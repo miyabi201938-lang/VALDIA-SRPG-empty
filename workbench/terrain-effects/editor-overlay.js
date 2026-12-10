@@ -18,7 +18,19 @@ function create(rules){
  }
  function effect(k,cls){if(!cells.get(k)?.ground)return {canEnter:false,moveCost:1,defenseBonus:0,avoidBonus:0,elevation:0,warnings:["地面未配置"]};return cache.get(k,cls);}
  function color(e,mode){if(e.warnings.length)return "#d28a36";if(mode==="pass")return !e.canEnter?"#d44343":e.moveCost===1?"#47ae63":"#d3be38";const v=mode==="defense"?e.defenseBonus:e.avoidBonus;return v>0?"#3c8fe5":v<0?"#d44343":"#87909b";}
- return {sync,effect,color,stats:cache.stats};
+ function describe(k,cls){
+  const cell=cells.get(k),own=(o,id)=>Object.prototype.hasOwnProperty.call(o,id);
+  const label=id=>{
+   if(id==null)return "未配置";
+   if(!own(bindings,id))return "未設定（"+id+"）";
+   const effectId=bindings[id];
+   if(effectId===null)return "効果なし";
+   if(!own(rules.definitions,effectId))return "未解決（"+effectId+"）";
+   return rules.definitions[effectId].displayName||effectId;
+  };
+  return {ground:label(cell?.ground),middle:(cell?.middle||[]).map(label),objects:(cell?.objects||[]).map(label),effect:effect(k,cls)};
+ }
+ return {sync,effect,color,describe,stats:cache.stats};
 }
 const api={create};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaTerrainOverlay=api;
