@@ -46,3 +46,5 @@ scene: format="valdia-battle-presentation", version=1, title, terrain, night, un
 ## 工程4着手（2026-12-10）
 - 既存の人物画像索引 assets/character-library/index.json は変更せず、別の軽量モーション索引 assets/character-library/motion-index.json を新設する。画像なしの共有下書き（draft）と正式素材参照可能（ready）を区別。readyには全フレームの同人物・戦闘/アニメPNG・寸法/透過検査済みメタデータを要求。local参照は端末間共有不可、公開画像IDを明示的に選び直す。参考画像の転用禁止。
 - キャラクター工房から匿名取り寄せ、共有定義の端末コピー、登録依頼JSON出力を追加する。既存認証方針に従い直接書込はしない。依頼の反映は確認後のGitHub操作、同ID変更/削除なし。画像本体を索引や依頼に埋め込まない。必要フレームだけ参照し、次工程用の遅延画像取得・キャッシュAPIを用意。正式背景/SE索引と実画像検証は後続。
+
+- 2026-12-10 工程4初版：`assets/character-library/motion-index.json`（空）新設。既存画像索引は変更なし。キャラクター工房v0.2に匿名索引取得、共有定義の新ID編集コピー、登録依頼JSON（draft/ready）、同人物/分類/PNG/寸法/透過メタデータ照合、端末ID・重複拒否を追加。motion-storage.js に追加専用 applyRequest、遅延取得/上限付きキャッシュAPI。45保管庫・33モデル・27 DOM模擬項目PASS。main再取得一致。実画像は未登録、登録依頼の実反映・実機/Pages未確認、直接書込/削除なし。背景/SE共有索引は別工程。次は工程5：武器共通モーション試作を正式戦闘演出エディタに接続し、人物ID・武器・共有/端末モーション選択、個別時間・命中同期・斜め分割・旧JSON互換を統合。ゲーム本体は工程6まで保全。
