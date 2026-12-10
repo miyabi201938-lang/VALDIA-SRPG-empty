@@ -2269,5 +2269,13 @@
         "encirclement_mastery"
       ]
     }
-  ]
+  ],
+  "passiveLearningPolicy": {
+    "minimumLevel": null,
+    "requiresPoints": true,
+    "requiresPrerequisites": true,
+    "requiresClassEligibility": true,
+    "legacyMinimumLevelFields": "historical_only",
+    "status": "user_confirmed_2026-12-10"
+  }
 }
