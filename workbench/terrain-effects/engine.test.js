@@ -1,0 +1,22 @@
+// 作業中／未採用／公開機能から未接続
+const assert=require("node:assert/strict");
+const {resolve,resolveAssets,reachable}=require("./engine.js");
+const d={plain:{moveCost:1,elevation:2},river:{canEnter:false,blocksMovement:true},bridge:{canEnter:true,blocksMovement:false,moveCost:1},forest:{moveCost:2,movementCosts:{cavalry:4},defenseBonus:1,avoidBonus:10},road:{moveCost:1},wall:{blocksMovement:true}};
+assert.equal(resolve({ground:"plain",middle:["river"]},d).canEnter,false);
+assert.equal(resolve({ground:"plain",middle:["river"],objects:["bridge"]},d).canEnter,true);
+assert.equal(resolve({ground:"plain",objects:["forest",null]},d,"cavalry").moveCost,4);
+assert.equal(resolve({ground:"plain",objects:["forest",null]},d).elevation,2);
+assert.equal(resolve({ground:"forest",middle:["road"]},d,"cavalry").moveCost,1);
+assert.equal(resolve({ground:"plain",objects:["wall"],override:{canEnter:true}},d).canEnter,false);
+assert.equal(resolve({ground:"plain",objects:["wall"],override:{blocksMovement:false}},d).canEnter,true);
+assert.equal(resolveAssets({ground:"grass",objects:["torch"]},{grass:"plain",torch:null},d).canEnter,true);
+assert.equal(resolveAssets({ground:"unknown"},{},d).canEnter,false);
+assert.equal(resolve({ground:"missing"},d).canEnter,false);
+assert.throws(()=>resolve({override:{moveCost:0}},d));
+const edges={a:["b","c"],b:["d"],c:["d"],d:[]};
+const effects={b:{canEnter:true,moveCost:3},c:{canEnter:true,moveCost:1},d:{canEnter:true,moveCost:1}};
+const options={start:"a",budget:3,neighbors:k=>edges[k],getEffect:k=>effects[k]};
+assert.equal(reachable(options).distance.get("d"),2);
+assert.equal(reachable(options).previous.get("d"),"c");
+assert.equal(reachable({...options,isOccupied:k=>k==="c"}).distance.has("d"),false);
+console.log("14 terrain engine assertions passed");
