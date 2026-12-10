@@ -18,7 +18,7 @@ function create(rules){
   cells=next;
  }
  function effect(k,cls){if(!cells.get(k)?.ground)return {canEnter:false,moveCost:1,defenseBonus:0,avoidBonus:0,elevation:0,warnings:["地面未配置"]};return cache.get(k,cls);}
- function color(e,mode){if(e.warnings.length)return "#d28a36";if(mode==="pass")return !e.canEnter?"#d44343":e.moveCost===1?"#47ae63":"#d3be38";const v=mode==="defense"?e.defenseBonus:e.avoidBonus;return v>0?"#3c8fe5":v<0?"#d44343":"#87909b";}
+ function color(e,mode){if(e.warnings.length)return "#d28a36";if(mode==="pass")return !e.canEnter?"#d44343":e.moveCost===1?"#47ae63":"#d3be38";const v=mode==="defense"?(e.defensePercent||e.defenseBonus):mode==="hit"?e.hitBonus:e.avoidBonus;return v>0?"#3c8fe5":v<0?"#d44343":"#87909b";}
  function describe(k,cls){
   const cell=cells.get(k),own=(o,id)=>Object.prototype.hasOwnProperty.call(o,id);
   const label=id=>{
