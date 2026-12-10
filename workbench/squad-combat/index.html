@@ -72,7 +72,7 @@
 })();(function browser(E){
  const $=id=>document.getElementById(id);
  let sp=E.initial(),turn=1,log=[];
- const names={mira:"渾身",lucas:"突撃",gina:"精密射撃"};
+ const names={mira:"渾身：ダメージ＋4",lucas:"突撃：3ヘックス以上移動後ダメージ＋6",gina:"精密射撃：命中＋20pt"};
  const options=()=>({mode:$("mode").value,id:$("member").value,distance:Number($("distance").value),moved:Number($("moved").value),zoc:Number($("zoc").value),reaction:$("reaction").value,personal:$("personal").checked&&!$("personalRow").hidden,march:$("march").checked&&!$("marchRow").hidden,guard:$("guard").checked&&!$("guardRow").hidden,command:$("command").checked&&!$("commandRow").hidden,aid:$("aid").checked&&!$("aidRow").hidden,aidDistance:Number($("aidDistance").value)});
  function show(id,visible){$(id).hidden=!visible}
  function resetChecks(){for(const key of ["personal","march","guard","command","aid"])$(key).checked=false}
@@ -80,7 +80,7 @@
   const id=$("member").value,incoming=$("mode").value==="in",reaction=$("reaction").value;
   show("guardRow",incoming&&id!=="gares");
   const actual=incoming&&id!=="gares"&&$("guard").checked?"gares":id;
-  const label=incoming?(actual==="mira"&&reaction==="evade"?"見切り（SP2）":actual==="gares"&&reaction==="defend"?"堅守（SP2）":""):names[id]||"";
+  const label=incoming?(actual==="mira"&&reaction==="evade"?"見切り：回避判定＋20pt（SP2）":actual==="gares"&&reaction==="defend"?"堅守：75%軽減（SP2）":""):names[id]||"";
   show("personalRow",!!label);$("personalText").textContent=incoming?label:label?label+"（SP"+({mira:3,lucas:4,gina:2}[id])+"）":"";
   show("marchRow",!incoming&&id==="lucas");show("movedRow",!incoming);
   show("commandRow",incoming?actual!=="felix":id!=="felix");$("commandText").textContent=(incoming?"防御指揮":"攻撃指揮")+"（フェリックスSP3・支援可能と仮定）";
@@ -99,7 +99,8 @@
  $("member").replaceChildren(...E.ids.map(k=>{let o=document.createElement("option");o.value=k;o.textContent=E.units[k].name+"／"+E.units[k].role;return o}));
  function reset(){turn=1;log=[];sp=E.initial(Number($("startSP").value),Number($("maxSP").value));resetChecks();render()}
  for(const k of ["member","mode"])$(k).addEventListener("change",()=>{resetChecks();$("moved").value="0";$("distance").value=$("mode").value==="out"&&$("member").value==="gina"?"2":"1";render()});
- for(const k of ["distance","moved","zoc","reaction","personal","march","guard","command","aid","aidDistance"])$(k).addEventListener("input",render);
+ for(const k of ["distance","moved","zoc","personal","march","command","aid","aidDistance"])$(k).addEventListener("input",render);
+ for(const k of ["guard","reaction"])$(k).addEventListener("input",()=>{$("personal").checked=false;render()});
  for(const k of ["maxSP","startSP","regen"])$(k).addEventListener("change",reset);
  $("next").onclick=()=>{turn++;sp=E.recover(sp,Number($("regen").value),Number($("maxSP").value));render()};
  $("reset").onclick=reset;
