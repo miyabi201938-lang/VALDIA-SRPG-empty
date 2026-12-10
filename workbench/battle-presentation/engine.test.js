@@ -1,0 +1,67 @@
+/* 作業中／未採用：node workbench/battle-presentation/engine.test.js */
+"use strict";
+const E=require("./engine.js");
+let count=0;
+function ok(condition,label){if(!condition)throw Error("FAIL: "+label);count++}
+function equal(a,b,label){ok(JSON.stringify(a)===JSON.stringify(b),label)}
+function reject(fn,label){let rejected=false;try{fn()}catch(_){rejected=true}ok(rejected,label)}
+const ex=E.example(),before=JSON.stringify(ex),c=E.compile(ex),f=(t)=>E.evaluate(c,t);
+equal(JSON.stringify(ex),before,"input unchanged");
+equal(c.final,{hp:{ally:26,enemy:0},sp:{ally:8,enemy:10}},"resolved final HP/SP");
+equal([f(0).units.ally.x,f(0).units.enemy.x],[.24,.76],"ally left, enemy right");
+equal(f(0).units.ally.hp,30,"initial HP");
+equal(f(0).units.ally.sp,10,"initial SP");
+const [a,b,d]=c.segments;
+equal(f(a.impact-.001).units.enemy.hp,30,"no damage before impact");
+equal(f(a.impact).units.enemy.hp,18,"damage exactly on impact");
+equal(f(a.impact+.01).units.enemy.pose,"hit","hit pose");
+ok(f(a.launch+.2).units.ally.x>.24,"ally advances");
+equal(f(b.impact).units.ally.hp,26,"enemy counterattack damages ally");
+equal(f(b.impact+.01).units.ally.pose,"guard","guard pose");
+ok(f(b.launch+.2).units.enemy.x<.76,"enemy advances from right");
+equal(f(d.start).units.ally.sp,8,"SP at action start");
+equal(f(d.impact).units.enemy.hp,0,"lethal impact");
+equal(f(c.duration).units.enemy.pose,"defeat","defeat retained at end");
+equal(f(c.duration).units.enemy.opacity,.42,"defeat opacity");
+equal(f(c.duration).done,true,"done");
+equal(f(999).time,c.duration,"skip clamps to end");
+equal(f(-1).time,0,"negative seek clamps to start");
+equal(f(a.impact),f(a.impact),"seek deterministic");
+for(let t=0;t<c.duration;t+=.017)f(t);
+equal(f(c.duration),E.evaluate(E.compile(JSON.parse(JSON.stringify(c.scene))),c.duration),"roundtrip and traversal yield same final frame");
+const miss=E.example();miss.strikes=[{actor:"enemy",outcome:"miss",style:"ranged",damage:0,spCost:1,sound:"assets/arrow.ogg"}];
+const m=E.compile(miss),ms=m.segments[0];
+equal(E.evaluate(m,ms.impact+.01).units.ally.pose,"evade","miss evasion");
+equal(E.evaluate(m,m.duration).units.ally.hp,30,"miss leaves HP");
+equal(E.evaluate(m,m.duration).units.enemy.sp,9,"miss still spends SP");
+equal(E.evaluate(m,(ms.launch+ms.impact)/2).effect.kind,"projectile","ranged projectile");
+equal(m.cues[0].sound,"assets/arrow.ogg","sound cue");
+equal(m.cues[0].time,ms.impact,"sound timing");
+const magic=E.copy(miss);magic.strikes[0].style="magic";magic.strikes[0].outcome="hit";magic.strikes[0].damage=5;
+const g=E.compile(magic),gs=g.segments[0];
+equal(E.evaluate(g,(gs.launch+gs.impact)/2).effect.style,"magic","magic projectile");
+const empty=E.example();empty.strikes=[];equal(E.compile(empty).final.hp,{ally:30,enemy:30},"empty timeline");
+const over=E.example();over.strikes=[{actor:"enemy",outcome:"critical",style:"melee",damage:100}];equal(E.compile(over).final.hp.ally,0,"overkill clamps");
+function invalid(change,label){const x=E.example();change(x);reject(()=>E.compile(x),label)}
+invalid(x=>x.strikes.push(x.strikes[0]),"attack after defeat rejected");
+invalid(x=>x.strikes[0].spCost=11,"insufficient SP rejected");
+invalid(x=>x.strikes[0].damage=-1,"negative damage rejected");
+invalid(x=>x.strikes[0].outcome="miss","miss with damage rejected");
+invalid(x=>x.strikes[0].actor="third","invalid actor rejected");
+invalid(x=>x.strikes[0].timing.travel=0,"invalid timing rejected");
+invalid(x=>x.units.ally.hp=31,"HP overflow rejected");
+invalid(x=>x.units.enemy.maxSp=-1,"invalid max SP");
+invalid(x=>x.version=2,"wrong version rejected");
+invalid(x=>x.terrain="unknown","unknown terrain rejected");
+invalid(x=>x.night="false","nonboolean night rejected");
+invalid(x=>x.assets.background="javascript:alert(1)","unsafe asset scheme rejected");
+invalid(x=>x.assets.background="blob:temporary","temporary URL not serializable");
+invalid(x=>x.assets.ally.poses.attack={frames:[],frameMs:120},"empty frame set rejected");
+invalid(x=>x.assets.ally.poses.attack={frames:["x.png"],frameMs:5},"invalid frame interval");
+invalid(x=>x.assets.ally.anchorX=1.5,"invalid anchor");
+const asset={poses:{idle:{frames:["a","b"],frameMs:100},attack:{frames:["x","y"],frameMs:100}}};
+equal(E.frameAt(asset,"idle",.21),"a","idle loops");
+equal(E.frameAt(asset,"attack",.5),"y","attack holds last frame");
+equal(E.frameAt(asset,"hit",.11),"b","missing pose falls back to idle");
+equal(E.frameAt({poses:{}},"idle",1),"","missing image fallback");
+console.log("Battle presentation: "+count+" assertions passed");
