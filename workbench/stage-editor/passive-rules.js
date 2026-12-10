@@ -1,0 +1,895 @@
+// v0.16 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
+(function(root){const api=(function passiveRules(definitions){
+"use strict";
+ const need=(v,m)=>{if(!v)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),own=(o,k)=>Object.hasOwn(o,k),keys=["HP","ATK","DEF","AGI","DEX"];
+ const by=Object.fromEntries(definitions.map(d=>[d.id,d]));
+ const budget=lv=>Array.from({length:lv-1},(_,i)=>Math.ceil((i+2)/10)).reduce((a,b)=>a+b,0);
+ const cost=n=>Array.from({length:n},(_,i)=>Math.min(5,1+Math.floor(i/5))).reduce((a,b)=>a+b,0);
+ function initial(classId,level=30){return {classId,level,alloc:Object.fromEntries(keys.map(k=>[k,0])),owned:{}}}
+ function inspect(s){
+  const errors=[];if(!s||typeof s.classId!=="string"||!Number.isInteger(s.level)||s.level<1||s.level>50||!s.alloc||!s.owned||typeof s.owned!=="object"||Array.isArray(s.owned)||!keys.every(k=>Number.isInteger(s.alloc[k])&&s.alloc[k]>=0&&s.alloc[k]<=149))return {ok:false,errors:["育成データ不正"]};
+  let spent=keys.reduce((n,k)=>n+cost(s.alloc[k]),0);const ids=Object.keys(s.owned);
+  for(const id of ids){const d=own(by,id)?by[id]:null,paid=s.owned[id];if(!d||!d.implemented||!Number.isInteger(paid)||paid<=0||![d.pointCost,d.legacyCost].includes(paid)){errors.push("不正な習得記録 "+id);continue}spent+=paid;if(s.level<d.minLevel||d.classIds&&!d.classIds.includes(s.classId))errors.push(d.name+"：兵科/Lv不足");if(d.requires.some(k=>!own(s.owned,k)))errors.push(d.name+"：前提不足")}
+  const total=budget(s.level);if(spent>total)errors.push("ポイント不足");return {ok:!errors.length,errors,total,spent,remaining:total-spent};
+ }
+ function change(s,op){const before=inspect(s);if(!before.ok)return {ok:false,state:s,error:before.errors.join("／")};let next=clone(s);
+  if(op.type==="learn"){const d=own(by,op.id)?by[op.id]:null;if(!d?.implemented||!Number.isInteger(d.pointCost)||own(next.owned,op.id))return {ok:false,state:s,error:"未対応・取得済み"};next.owned[d.id]=d.pointCost}
+  else if(op.type==="raise"&&keys.includes(op.key))next.alloc[op.key]++;
+  else if(op.type==="reset")next=initial(s.classId,s.level);
+  else if(op.type==="level")next.level=op.level;
+  else return {ok:false,state:s,error:"操作不正"};
+  const summary=inspect(next);return summary.ok?{ok:true,state:next,summary}:{ok:false,state:s,error:summary.errors.join("／")};
+ }
+ function active(s){need(inspect(s).ok,"不正なパッシブビルド");const highest=new Map();for(const id of Object.keys(s.owned)){const d=by[id],prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()].map(d=>d.id)}
+ function attach(u,s){need(inspect(s).ok,"パッシブビルド不正");u.passiveIds=active(s);return u}
+ function has(u,id){return Array.isArray(u?.passiveIds)&&u.passiveIds.includes(id)}
+ function effective(u){const highest=new Map();for(const id of u?.passiveIds??[]){const d=own(by,id)?by[id]:null;if(!d?.implemented)continue;const prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()]}
+ function modifiers(a,b,response,{units=[],distance=()=>Infinity}={}){
+  const m={hitAdd:0,evadeAdd:0,criticalAdd:0,criticalMultiplier:1.5,defendReduction:50,names:[]};
+  const adjacent=u=>units.some(v=>v.id!==u.id&&v.hp>0&&v.side===u.side&&distance(u.cell,v.cell)===1);
+  function apply(u,offense){for(const d of effective(u)){let used=false;
+   if(offense&&d.hitPt!==undefined){m.hitAdd+=d.hitPt;used=true}
+   if(!offense&&response==="evade"&&d.evadePt!==undefined){m.evadeAdd+=d.evadePt;used=true}
+   if(offense&&d.criticalPt!==undefined){m.criticalAdd+=d.criticalPt;used=true}
+   if(offense&&d.criticalMultiplier!==undefined){m.criticalMultiplier=Math.max(m.criticalMultiplier,d.criticalMultiplier);used=true}
+   if((d.id==="solidarity"&&adjacent(u))||(d.id==="skirmish"&&!adjacent(u))){if(offense){m.hitAdd+=d.id==="solidarity"?5:10;used=true}else if(response==="evade"){m.evadeAdd+=d.id==="solidarity"?5:10;used=true}}
+   if(!offense&&response==="defend"&&d.id==="ironwall"){m.defendReduction=65;used=true}
+   if(used)m.names.push({id:d.id,name:d.name,side:offense?"attacker":"defender"});
+  }}
+  apply(a,true);apply(b,false);return m
+ }
+ function start(u){if(has(u,"focus")&&Number.isInteger(u.sp)&&Number.isInteger(u.maxSp)){const before=u.sp;u.sp=Math.min(u.maxSp,u.sp+2);return u.sp-before}return 0}
+ function recoverSp(u){if(u.hp<=0||!has(u,"discipline")||!Number.isInteger(u.sp)||!Number.isInteger(u.maxSp))return 0;const before=u.sp;u.sp=Math.min(u.maxSp,u.sp+1);return u.sp-before}
+ function recoverHp(u){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0)return 0;const rate=has(u,"natural_heal")?.1:has(u,"self_heal")?.05:0;if(!rate)return 0;const prior=u.hp;u.hp=Math.min(u.maxHp,u.hp+Math.max(1,Math.floor(u.maxHp*rate)));return u.hp-prior}
+ return {definitions:clone(definitions),keys,budget,cost,initial,inspect,change,active,attach,modifiers,start,recoverSp,recoverHp}
+})([
+  {
+    "id": "focus",
+    "name": "精神集中",
+    "series": "focus",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 5,
+    "pointCost": 3,
+    "legacyCost": 3,
+    "requires": [],
+    "implemented": true,
+    "effect": "start_sp_add 2"
+  },
+  {
+    "id": "discipline",
+    "name": "精神統制",
+    "series": "discipline",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 15,
+    "pointCost": 6,
+    "legacyCost": 6,
+    "requires": [
+      "focus"
+    ],
+    "implemented": true,
+    "effect": "regen_sp_add 1"
+  },
+  {
+    "id": "precision",
+    "name": "精密攻撃Ⅰ",
+    "series": "precision",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 5,
+    "pointCost": 3,
+    "legacyCost": 4,
+    "requires": [],
+    "implemented": true,
+    "effect": "hit_pt 10",
+    "hitPt": 10
+  },
+  {
+    "id": "vital",
+    "name": "急所狙いⅠ",
+    "series": "vital",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 5,
+    "pointCost": 2,
+    "legacyCost": 4,
+    "requires": [],
+    "implemented": true,
+    "effect": "crit_pt 5",
+    "criticalPt": 5
+  },
+  {
+    "id": "grit",
+    "name": "底力",
+    "series": "grit",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 15,
+    "pointCost": 8,
+    "legacyCost": 5,
+    "requires": [],
+    "implemented": false,
+    "effect": "攻撃直前HP30%以上で致死ダメージをHP1で耐える"
+  },
+  {
+    "id": "solidarity",
+    "name": "連帯",
+    "series": "solidarity",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 5,
+    "pointCost": 4,
+    "legacyCost": 4,
+    "requires": [],
+    "implemented": true,
+    "effect": "hit_pt 5 / evade_check_pt 5"
+  },
+  {
+    "id": "encirclement",
+    "name": "包囲戦術",
+    "series": "encirclement",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 10,
+    "pointCost": 5,
+    "legacyCost": 5,
+    "requires": [],
+    "implemented": false,
+    "effect": "ZOC包囲成立時、基本包囲補正とは別にダメージ1.15倍"
+  },
+  {
+    "id": "duel",
+    "name": "一騎打ち",
+    "series": "duel",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 10,
+    "pointCost": 5,
+    "legacyCost": 5,
+    "requires": [],
+    "implemented": false,
+    "effect": "両当事者に他ユニットが隣接しない場合ダメージ1.15倍"
+  },
+  {
+    "id": "skirmish",
+    "name": "遊撃戦術",
+    "series": "skirmish",
+    "rank": 1,
+    "classIds": [
+      "mobile-infantry"
+    ],
+    "minLevel": 10,
+    "pointCost": 5,
+    "legacyCost": 5,
+    "requires": [],
+    "implemented": true,
+    "effect": "hit_pt 10 / evade_check_pt 10"
+  },
+  {
+    "id": "ironwall",
+    "name": "鉄壁",
+    "series": "ironwall",
+    "rank": 1,
+    "classIds": [
+      "heavy-armor"
+    ],
+    "minLevel": 10,
+    "pointCost": 5,
+    "legacyCost": 5,
+    "requires": [],
+    "implemented": true,
+    "effect": "defend_reduction_set_percent 65"
+  },
+  {
+    "id": "charge",
+    "name": "疾風迅雷",
+    "series": "charge",
+    "rank": 1,
+    "classIds": [
+      "cavalry"
+    ],
+    "minLevel": 10,
+    "pointCost": 6,
+    "legacyCost": 5,
+    "requires": [],
+    "implemented": false,
+    "effect": "実移動3ヘックス以上の最初の攻撃1.2倍"
+  },
+  {
+    "id": "snipe",
+    "name": "狙撃",
+    "series": "snipe",
+    "rank": 1,
+    "classIds": [
+      "archer"
+    ],
+    "minLevel": 10,
+    "pointCost": 5,
+    "legacyCost": 5,
+    "requires": [],
+    "implemented": false,
+    "effect": "hit_pt 15"
+  },
+  {
+    "id": "command",
+    "name": "戦術指揮",
+    "series": "command",
+    "rank": 1,
+    "classIds": [
+      "tactician"
+    ],
+    "minLevel": 10,
+    "pointCost": 6,
+    "legacyCost": 6,
+    "requires": [],
+    "implemented": false,
+    "effect": "ally_hit_pt 10"
+  },
+  {
+    "id": "precision_2",
+    "name": "精密攻撃Ⅱ",
+    "series": "precision",
+    "rank": 2,
+    "classIds": null,
+    "minLevel": 15,
+    "pointCost": 5,
+    "legacyCost": null,
+    "requires": [
+      "precision"
+    ],
+    "implemented": true,
+    "effect": "命中+20pt",
+    "hitPt": 20
+  },
+  {
+    "id": "precision_3",
+    "name": "精密攻撃Ⅲ",
+    "series": "precision",
+    "rank": 3,
+    "classIds": null,
+    "minLevel": 25,
+    "pointCost": 8,
+    "legacyCost": null,
+    "requires": [
+      "precision_2"
+    ],
+    "implemented": true,
+    "effect": "命中+30pt",
+    "hitPt": 30
+  },
+  {
+    "id": "evade_1",
+    "name": "回避術Ⅰ",
+    "series": "evade",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 5,
+    "pointCost": 3,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": true,
+    "effect": "回避選択判定+10pt",
+    "evadePt": 10
+  },
+  {
+    "id": "evade_2",
+    "name": "回避術Ⅱ",
+    "series": "evade",
+    "rank": 2,
+    "classIds": null,
+    "minLevel": 15,
+    "pointCost": 5,
+    "legacyCost": null,
+    "requires": [
+      "evade_1"
+    ],
+    "implemented": true,
+    "effect": "回避選択判定+20pt",
+    "evadePt": 20
+  },
+  {
+    "id": "evade_3",
+    "name": "回避術Ⅲ",
+    "series": "evade",
+    "rank": 3,
+    "classIds": null,
+    "minLevel": 25,
+    "pointCost": 8,
+    "legacyCost": null,
+    "requires": [
+      "evade_2"
+    ],
+    "implemented": true,
+    "effect": "回避選択判定+30pt",
+    "evadePt": 30
+  },
+  {
+    "id": "vital_2",
+    "name": "急所狙いⅡ",
+    "series": "vital",
+    "rank": 2,
+    "classIds": null,
+    "minLevel": 15,
+    "pointCost": 4,
+    "legacyCost": null,
+    "requires": [
+      "vital"
+    ],
+    "implemented": true,
+    "effect": "会心率+10pt",
+    "criticalPt": 10
+  },
+  {
+    "id": "vital_3",
+    "name": "急所狙いⅢ",
+    "series": "vital",
+    "rank": 3,
+    "classIds": null,
+    "minLevel": 25,
+    "pointCost": 7,
+    "legacyCost": null,
+    "requires": [
+      "vital_2"
+    ],
+    "implemented": true,
+    "effect": "会心率+20pt",
+    "criticalPt": 20
+  },
+  {
+    "id": "critical_power_1",
+    "name": "会心強撃Ⅰ",
+    "series": "critical_power",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 10,
+    "pointCost": 3,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": true,
+    "effect": "会心威力1.6倍（基本1.5倍案）",
+    "criticalMultiplier": 1.6
+  },
+  {
+    "id": "critical_power_2",
+    "name": "会心強撃Ⅱ",
+    "series": "critical_power",
+    "rank": 2,
+    "classIds": null,
+    "minLevel": 20,
+    "pointCost": 5,
+    "legacyCost": null,
+    "requires": [
+      "critical_power_1"
+    ],
+    "implemented": true,
+    "effect": "会心威力1.8倍（基本1.5倍案）",
+    "criticalMultiplier": 1.8
+  },
+  {
+    "id": "critical_power_3",
+    "name": "会心強撃Ⅲ",
+    "series": "critical_power",
+    "rank": 3,
+    "classIds": null,
+    "minLevel": 30,
+    "pointCost": 8,
+    "legacyCost": null,
+    "requires": [
+      "critical_power_2"
+    ],
+    "implemented": true,
+    "effect": "会心威力2倍（基本1.5倍案）",
+    "criticalMultiplier": 2
+  },
+  {
+    "id": "fleet",
+    "name": "健脚",
+    "series": "fleet",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 15,
+    "pointCost": 10,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "MOV+1"
+  },
+  {
+    "id": "long_range",
+    "name": "遠距離射撃",
+    "series": "long_range",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 20,
+    "pointCost": 12,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "弓・弩の最大射程+1"
+  },
+  {
+    "id": "self_heal",
+    "name": "自己治癒",
+    "series": "healing",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 10,
+    "pointCost": 5,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": true,
+    "effect": "自軍ターン開始時最大HP5%回復、最低1"
+  },
+  {
+    "id": "natural_heal",
+    "name": "自然治癒",
+    "series": "healing",
+    "rank": 2,
+    "classIds": null,
+    "minLevel": 25,
+    "pointCost": 8,
+    "legacyCost": null,
+    "requires": [
+      "self_heal"
+    ],
+    "implemented": true,
+    "effect": "自己治癒を最大HP10%回復へ置換"
+  },
+  {
+    "id": "counter_mastery",
+    "name": "反撃の心得",
+    "series": "counter_mastery",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 10,
+    "pointCost": 5,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "反撃ダメージ1.15倍"
+  },
+  {
+    "id": "desperation",
+    "name": "背水の陣",
+    "series": "desperation",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 15,
+    "pointCost": 6,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "HP30%以下で攻撃1.2倍"
+  },
+  {
+    "id": "terrain_mastery",
+    "name": "地形適応",
+    "series": "terrain_mastery",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 10,
+    "pointCost": 6,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "悪路移動コスト-1、最低1"
+  },
+  {
+    "id": "defensive_formation",
+    "name": "防御陣形",
+    "series": "defensive_formation",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 10,
+    "pointCost": 5,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "味方隣接時被ダメージ10%軽減"
+  },
+  {
+    "id": "battle_morale",
+    "name": "戦意高揚",
+    "series": "battle_morale",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 15,
+    "pointCost": 5,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "敵撃破時SP+1、自軍周期1回"
+  },
+  {
+    "id": "opening_attack",
+    "name": "先制戦術",
+    "series": "opening_attack",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 10,
+    "pointCost": 5,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "満HPの敵への主攻撃1.15倍"
+  },
+  {
+    "id": "finishing_attack",
+    "name": "追撃戦術",
+    "series": "finishing_attack",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 10,
+    "pointCost": 5,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "HP30%以下の敵への主攻撃1.15倍"
+  },
+  {
+    "id": "healing_mastery",
+    "name": "救護の心得",
+    "series": "healing_mastery",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 10,
+    "pointCost": 4,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "被HP回復量1.25倍"
+  },
+  {
+    "id": "support_shot_mastery",
+    "name": "援護の心得",
+    "series": "support_shot_mastery",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 15,
+    "pointCost": 6,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "援護射撃威力50→65%"
+  },
+  {
+    "id": "support_mastery",
+    "name": "戦術熟練",
+    "series": "support_mastery",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 20,
+    "pointCost": 10,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "連携アクティブ消費SP-1、最低1"
+  },
+  {
+    "id": "canto",
+    "name": "再移動",
+    "series": "canto",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 15,
+    "pointCost": 8,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "攻撃後残MOVで移動、通常地形/ZOC適用、再攻撃/アイテム/休息不可、強行軍残量も候補"
+  },
+  {
+    "id": "preemptive_counter",
+    "name": "先制反撃",
+    "series": "preemptive_counter",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": 20,
+    "pointCost": 10,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "合法反撃選択時50%先に反撃、撃破時敵攻撃なし、反撃二重なし、疲労通常蓄積"
+  },
+  {
+    "id": "rest_mastery",
+    "name": "休息術",
+    "series": "rest_mastery",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "休息時STA回復+2"
+  },
+  {
+    "id": "veteran",
+    "name": "百戦錬磨",
+    "series": "veteran",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "25%の確率でSTA消費なし案。先制反撃でも疲労する原則と要調整"
+  },
+  {
+    "id": "intimidation",
+    "name": "威圧",
+    "series": "intimidation",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "主攻撃した敵のSTA追加-1、ミスでも"
+  },
+  {
+    "id": "suppressive_shot",
+    "name": "牽制射撃",
+    "series": "suppressive_shot",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "遠隔攻撃命中時敵STA追加-1"
+  },
+  {
+    "id": "psychological_warfare",
+    "name": "心理戦",
+    "series": "psychological_warfare",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "疲労付与アクティブ効果+1"
+  },
+  {
+    "id": "fatigue_exploit",
+    "name": "疲労看破",
+    "series": "fatigue_exploit",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "敵STA欠損1につきダメージ+5%、最大+25%"
+  },
+  {
+    "id": "leadership",
+    "name": "統率力",
+    "series": "leadership",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "隣接味方の疲労補正30%軽減"
+  },
+  {
+    "id": "demoralize",
+    "name": "戦意喪失",
+    "series": "demoralize",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "敵撃破時その敵に隣接する敵STA-1"
+  },
+  {
+    "id": "armor_slayer",
+    "name": "重装兵特効",
+    "series": "armor_slayer",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "対重装兵ダメージ1.25倍"
+  },
+  {
+    "id": "defense_insight",
+    "name": "防御看破",
+    "series": "defense_insight",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "防御選択中の敵へのダメージ1.2倍"
+  },
+  {
+    "id": "encirclement_mastery",
+    "name": "包囲熟練",
+    "series": "encirclement_mastery",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "包囲成立時敵DEF20%無視"
+  },
+  {
+    "id": "endurance_1",
+    "name": "持久力Ⅰ",
+    "series": "endurance",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "最大STA+2"
+  },
+  {
+    "id": "endurance_2",
+    "name": "持久力Ⅱ",
+    "series": "endurance",
+    "rank": 2,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [
+      "endurance_1"
+    ],
+    "implemented": false,
+    "effect": "最大STA+4"
+  },
+  {
+    "id": "endurance_3",
+    "name": "持久力Ⅲ",
+    "series": "endurance",
+    "rank": 3,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [
+      "endurance_2"
+    ],
+    "implemented": false,
+    "effect": "最大STA+6"
+  },
+  {
+    "id": "stamina_recovery_1",
+    "name": "回復力Ⅰ",
+    "series": "stamina_recovery",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "自然STA回復+1"
+  },
+  {
+    "id": "stamina_recovery_2",
+    "name": "回復力Ⅱ",
+    "series": "stamina_recovery",
+    "rank": 2,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [
+      "stamina_recovery_1"
+    ],
+    "implemented": false,
+    "effect": "自然STA回復+2"
+  },
+  {
+    "id": "composure_1",
+    "name": "冷静Ⅰ",
+    "series": "composure",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "疲労補正軽減%25"
+  },
+  {
+    "id": "composure_2",
+    "name": "冷静Ⅱ",
+    "series": "composure",
+    "rank": 2,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [
+      "composure_1"
+    ],
+    "implemented": false,
+    "effect": "疲労補正軽減%50"
+  },
+  {
+    "id": "composure_3",
+    "name": "冷静Ⅲ",
+    "series": "composure",
+    "rank": 3,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [
+      "composure_2"
+    ],
+    "implemented": false,
+    "effect": "疲労補正軽減%75"
+  },
+  {
+    "id": "penetration_1",
+    "name": "貫通術Ⅰ",
+    "series": "penetration",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": false,
+    "effect": "敵DEF無視%10"
+  },
+  {
+    "id": "penetration_2",
+    "name": "貫通術Ⅱ",
+    "series": "penetration",
+    "rank": 2,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [
+      "penetration_1"
+    ],
+    "implemented": false,
+    "effect": "敵DEF無視%20"
+  },
+  {
+    "id": "penetration_3",
+    "name": "貫通術Ⅲ",
+    "series": "penetration",
+    "rank": 3,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": null,
+    "legacyCost": null,
+    "requires": [
+      "penetration_2"
+    ],
+    "implemented": false,
+    "effect": "敵DEF無視%30"
+  }
+]);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaPassives=api;})(typeof globalThis!=="undefined"?globalThis:this);
