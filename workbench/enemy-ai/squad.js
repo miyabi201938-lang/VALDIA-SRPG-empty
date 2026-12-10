@@ -35,6 +35,8 @@ function normalize(config){
   });
   const r=raw.mission??{},mission={};
   for(const k of ["objective","anchor","fallback"]){if(r[k]!=null){need(cell(r[k]),"任務セルが不正");mission[k]=r[k]}}
+  if(r.reliefGroupId!=null){need(id(r.reliefGroupId)&&integer(r.reliefRadius??2,1,8),"救援先・合流距離不正");mission.reliefGroupId=r.reliefGroupId;mission.reliefRadius=r.reliefRadius??2}
+  else need(r.reliefRadius==null,"救援先なしの合流距離");
   if(r.guardRadius!=null){need(integer(r.guardRadius,0,80)&&mission.anchor,"守備範囲には陣地指定が必要");mission.guardRadius=r.guardRadius}
   if(r.profile!=null){need(profiles.includes(r.profile),"部隊既定AIが不正");mission.profile=r.profile}
   if(r.guardRadius!=null){need(r.profile==="guard","守備範囲を指定する部隊は防衛型にする");}
@@ -45,6 +47,8 @@ function normalize(config){
   need(own(byId,c.groupId)&&c.groupId!==g.id,"部隊の自己参照または不明ID: "+c.groupId);
   if(c.type==="commanderDefeated")need(byId[c.groupId].commander!==null,"参照部隊の指揮官が未指定");
  }
+ for(const g of groups)if(g.mission.reliefGroupId)need(own(byId,g.mission.reliefGroupId)&&g.mission.reliefGroupId!==g.id,"救援先の自己参照または不明ID");
+ const rescueDone=new Set(),rescueStack=new Set();function rescueVisit(k){need(!rescueStack.has(k),"救援任務の循環");if(rescueDone.has(k))return;rescueStack.add(k);const next=byId[k].mission.reliefGroupId;if(next)rescueVisit(next);rescueStack.delete(k);rescueDone.add(k)}for(const g of groups)rescueVisit(g.id);
  // Active offensive engagement can only be recorded after activation. Reject cycles
  // conservatively, even if an OR branch might eventually break them.
  const done=new Set(),stack=new Set();function visit(k){need(!stack.has(k),"交戦開始依存の循環: "+k);if(done.has(k))return;stack.add(k);for(const c of byId[k].start.conditions)if(c.type==="groupEngaged")visit(c.groupId);stack.delete(k);done.add(k)}
@@ -103,7 +107,7 @@ function create(config){
  function missionFor(actorId,individual={}){
   const g=own(memberGroup,actorId)?byId[memberGroup[actorId]]:null,m=g?.mission??{};
   const out={...individual};
-  for(const k of ["anchor","guardRadius","fallback","objective"])if(own(m,k))out[k]=m[k];
+  for(const k of ["anchor","guardRadius","fallback","objective","reliefGroupId","reliefRadius"])if(own(m,k))out[k]=m[k];
   if(m.guardRadius!=null)out.profile="guard";
   else if(out.profile==null&&m.profile!=null)out.profile=m.profile;
   return out
