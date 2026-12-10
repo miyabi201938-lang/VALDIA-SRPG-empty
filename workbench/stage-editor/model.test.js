@@ -1,0 +1,30 @@
+const M=require('./model.js'),rules=require('../terrain-effects/terrain-draft.json'),design=require('../../tools/character-build-v2/design-library.json').entries[0];
+const runTests=function runTests(M,rules,design){
+ const checks=[],ck=(b,n)=>{if(!b)throw Error("FAIL "+n);checks.push(n)},bad=(fn,n)=>{let ok=false;try{fn()}catch(e){ok=true}ck(ok,n)},clone=x=>JSON.parse(JSON.stringify(x));
+ const chars=Object.fromEntries(Object.entries(design.design.characters).map(([id,c])=>[id,{...c,movementClass:id==="gareth"?"heavy":id==="lucas"?"cavalry":"infantry"}]));chars.soldier={name:"仮兵",faction:"enemy",movementClass:"infantry"};
+ const cells={};for(let y=0;y<4;y++)for(let x=0;x<6;x++)cells[x+","+y]="plain-grass-day-master-no-tufts-560x440";
+ const map={format:"valdia-hex-map",version:3,geometry:{type:"regular-hex-flat-side",oddRowOffsetX:256.7},cols:6,rows:4,cells,objects:[{c:2,r:1,id:"decal-river-straight-composite",layer:"decoration"}],terrainOverrides:{"3,1":{canEnter:false}}};
+ const d=M.fresh(map,design.id);d.placements=[{id:"mira-fixed",characterId:"mira",side:"ally",cell:"5,0",level:1,movementClass:"infantry",group:null},{id:"e1",characterId:"soldier",side:"enemy",cell:"0,0",level:1,movementClass:"infantry",group:"A"},{id:"e2",characterId:"soldier",side:"enemy",cell:"0,1",level:1,movementClass:"infantry",group:"A"}];d.deployment={cells:["5,1","5,2"],min:2,max:3,required:["mira","gareth"]};d.groups=[{id:"A",name:"駐屯部隊",start:{mode:"all",conditions:[{type:"groupAttacked"}],delayRounds:0}}];d.alertMode="firstAttack";d.zones=[{id:"gate",name:"警戒区域",cells:["4,1"]}];d.events=[{id:"battle",name:"戦闘前",once:true,trigger:{type:"beforeBattle",first:"mira",second:"soldier",directional:false},actions:[{type:"dialogue",path:"stages/demo/dialogue.json"}]},{id:"hp",name:"HP",once:false,trigger:{type:"hpBelow",characterId:"mira",percent:50},actions:[{type:"signal",signalId:"help"}]}];
+ const open=x=>M.open(x,rules,chars),v=open(d);
+ ck(v.squad.groups[0].members.join(",")==="e1,e2","squad from placement IDs");ck(v.squad.alertMode==="firstAttack","first attack");ck(v.warnings.length===0,"valid stage");ck(JSON.stringify(d)===JSON.stringify(v.data),"no mutation");ck(v.data.map.terrainOverrides["3,1"].canEnter===false,"preserve overrides");
+ const change=fn=>{const x=clone(d);fn(x);return x};
+ bad(()=>open(change(x=>x.placements[2].cell="0,0")),"overlap");bad(()=>open(change(x=>x.placements[2].cell="2,1")),"river blocked");bad(()=>open(change(x=>x.placements[2].cell="3,1")),"override blocked");bad(()=>open(change(x=>x.placements[2].cell="9,9")),"outside");bad(()=>open(change(x=>x.placements[2].group="B")),"unknown group");bad(()=>open(change(x=>x.placements[2].group="AA")),"A-Z only");bad(()=>open(change(x=>x.deployment.cells.push("0,0"))),"deployment occupied");bad(()=>open(change(x=>x.deployment.cells.push("2,1"))),"deployment blocked");
+ ck(M.validateDeployment(d,[{characterId:"gareth",cell:"5,1"}],rules,chars,["gareth","lucas"]),"player valid deployment");
+ bad(()=>M.validateDeployment(d,[{characterId:"lucas",cell:"5,1"}],rules,chars,["gareth","lucas"]),"required character");
+ bad(()=>M.validateDeployment(d,[{characterId:"gareth",cell:"4,1"}],rules,chars,["gareth"]),"outside deployment zone");
+ bad(()=>M.validateDeployment(d,[{characterId:"gareth",cell:"5,1"},{characterId:"lucas",cell:"5,1"}],rules,chars,["gareth","lucas"]),"duplicate deployment");
+ bad(()=>M.validateDeployment(d,[{characterId:"mira",cell:"5,1"}],rules,chars,["mira"]),"fixed character cannot duplicate");
+ bad(()=>M.validateDeployment(d,[{characterId:"gareth",cell:"5,1"}],rules,chars,[]),"unavailable character");
+ const notice={type:"beforeBattle",first:"soldier",second:"mira",confirmed:true};
+ ck(M.matchingEvents(d.events,notice).map(e=>e.id).join()==="battle","battle both directions");
+ ck(!M.matchingEvents(d.events,notice,["battle"]).length,"once history");
+ ck(!M.matchingEvents(d.events,{...notice,confirmed:false}).length,"cancel not fired");
+ ck(!M.matchingEvents([{...d.events[0],trigger:{...d.events[0].trigger,directional:true}}],notice).length,"direction limited");
+ ck(M.matchingEvents(d.events,{type:"hpBelow",characterId:"mira",previousPercent:60,percent:50,confirmed:true},["hp"]).length===1,"repeat HP threshold crossing");
+ ck(!M.matchingEvents(d.events,{type:"hpBelow",characterId:"mira",previousPercent:40,percent:30,confirmed:true}).length,"no duplicate HP threshold");
+ bad(()=>open(change(x=>x.events[0].actions[0].path="../bad.json")),"unsafe reference");
+ ck(open(change(x=>x.placements[2].characterId="unknown")).warnings.some(w=>w.includes("人物未登録")),"unregistered warning");
+ ck(open(change(x=>x.groups.push({id:"Z",name:"空",start:{mode:"all",conditions:[{type:"immediate"}]}}))).squad===null,"empty group not runnable");
+ return checks
+};
+const checks=runTests(M,rules,design);console.log(checks.length+' PASS');for(const c of checks)console.log('PASS '+c);
