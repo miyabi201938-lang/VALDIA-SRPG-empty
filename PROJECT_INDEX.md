@@ -201,3 +201,8 @@
 - [試作画面](workbench/character-encyclopedia/index.html)・[README](workbench/character-encyclopedia/README.md) — 人物原文・共有画像・共有育成設定のID参照、項目別制作メモ・状態・変更履歴。未採用。総合開発ツールv2候補・育成v2.11候補・画像工房比較候補から接続。正式画面保全。
 
 - [総合開発メニュー v2（正式入口）](tools/index.html) — 従来URLのまま用途別・検索・直接リンク。既存11リンク保持、未採用4項目は準備中。旧原本保全。正式ツール移行は別工程。
+
+
+## 人物プロフィール・世界年表（制作候補）
+- [人物辞典 v0.2](workbench/character-encyclopedia/index.html)・[整理プロフィール](workbench/character-encyclopedia/profiles.json) — 初期5人＋重要人物3人、出典・未決定・要照合付き。
+- [世界年表 v0.1](workbench/world-timeline/index.html) — world.mdの順序、年号仮案、年齢・空白期間、時系列要確認。正式年号未確定。候補総合メニュー・辞典から接続。
