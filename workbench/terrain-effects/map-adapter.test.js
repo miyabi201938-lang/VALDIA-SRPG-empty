@@ -1,0 +1,26 @@
+// 作業中／未採用／公開機能から未接続
+const assert=require("node:assert/strict");
+const {createMapAdapter}=require("./map-adapter.js");
+const map={format:"valdia-hex-map",version:3,geometry:{type:"regular-hex-flat-side",oddRowOffsetX:256.7},cols:3,rows:3,cells:{"0,0":"grass","1,0":"grass","0,1":"grass","1,1":"grass","2,1":"grass"},objects:[{id:"river",c:1,r:0,layer:"decoration"},{id:"bridge",c:1,r:0},{id:"trees",c:1,r:1}]};
+const rules={schemaVersion:1,movementClasses:{infantry:"歩兵",cavalry:"騎兵"},bindings:{grass:"plain",river:"river",bridge:"bridge",trees:"forest"},definitions:{plain:{moveCost:1},river:{blocksMovement:true,canEnter:false},bridge:{blocksMovement:false,canEnter:true,moveCost:1},forest:{moveCost:2,movementCosts:{cavalry:4}}}};
+const original=JSON.stringify(map);
+const a=createMapAdapter(map,rules);
+assert.equal(a.effect("1,0").canEnter,true);
+assert.equal(a.effect("1,1","cavalry").moveCost,4);
+assert.equal(a.effect("2,2").canEnter,false);
+assert.deepEqual(a.neighbors("1,1").sort(),["0,1","1,0","1,2","2,0","2,1","2,2"]);
+assert.ok(a.neighbors("2,0").includes("1,1"));
+assert.equal(a.reachable("0,0",2).distance.get("1,0"),1);
+assert.equal(a.reachable("0,0",2, "infantry",k=>k==="1,0").distance.has("1,0"),false);
+const before=a.effect("1,0");
+a.setOverride("1,1",{moveCost:1});
+assert.equal(a.effect("1,1","cavalry").moveCost,1);
+assert.equal(a.effect("1,0"),before);
+assert.deepEqual(a.exportOverrides(),{"1,1":{moveCost:1}});
+a.setOverride("1,1",null);
+assert.equal(a.effect("1,1","cavalry").moveCost,4);
+assert.equal(JSON.stringify(map),original);
+assert.throws(()=>createMapAdapter({...map,version:2},rules));
+assert.throws(()=>createMapAdapter({...map,objects:[...map.objects,map.objects[0]]},rules));
+assert.throws(()=>a.effect("8,8"));
+console.log("15 map adapter assertions passed");
