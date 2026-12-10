@@ -1,0 +1,661 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "scope": "initial-five",
+  "classIds": [
+    "mobile-infantry",
+    "heavy-armor",
+    "cavalry",
+    "archer",
+    "tactician"
+  ],
+  "notes": [
+    "作業中・未採用・正式ゲーム/公開エディタ未接続",
+    "アクティブのminLevel=nullは初期クラスで利用する比較用。実加入Lvと習得Lvは未確定。normalActionCost=nullは主行動の一部で独立した行動消費未確定。",
+    "包囲戦術・一騎打ちのLv10・5点は今回の試算用新規仮値。固有パッシブは現在兵科で発動する比較案。",
+    "同名効果非重複。鉄壁と堅守は軽減率の大きい方を採用する比較案。その他の演算順は実戦統合時に確定。",
+    "支援4種は各スキルごとに自軍ターン周期1回、通常行動非消費、連鎖なし。反撃と援護の順は未確定。"
+  ],
+  "skills": [
+    {
+      "id": "power_strike",
+      "name": "渾身",
+      "kind": "active",
+      "classIds": [
+        "mobile-infantry"
+      ],
+      "unlock": {
+        "type": "class",
+        "minLevel": null
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "damage_add",
+          "value": 4
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": null,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": false
+    },
+    {
+      "id": "foresight",
+      "name": "見切り",
+      "kind": "active",
+      "classIds": [
+        "mobile-infantry"
+      ],
+      "unlock": {
+        "type": "class",
+        "minLevel": null
+      },
+      "spCost": 2,
+      "pointCost": 0,
+      "timing": "self_attacked",
+      "target": "self",
+      "conditions": {
+        "reaction": "evade"
+      },
+      "effects": [
+        {
+          "type": "evade_check_pt",
+          "value": 20
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": null,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": false
+    },
+    {
+      "id": "bodyguard",
+      "name": "守護",
+      "kind": "active",
+      "classIds": [
+        "heavy-armor"
+      ],
+      "unlock": {
+        "type": "class",
+        "minLevel": null
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "ally_attacked_before_reaction",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 1,
+        "bothAlive": true
+      },
+      "effects": [
+        {
+          "type": "redirect_to_self",
+          "value": true
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": 1,
+      "allowAfterAction": true,
+      "noChain": true
+    },
+    {
+      "id": "fortify",
+      "name": "堅守",
+      "kind": "active",
+      "classIds": [
+        "heavy-armor"
+      ],
+      "unlock": {
+        "type": "class",
+        "minLevel": null
+      },
+      "spCost": 2,
+      "pointCost": 0,
+      "timing": "self_attacked",
+      "target": "self",
+      "conditions": {
+        "reaction": "defend"
+      },
+      "effects": [
+        {
+          "type": "defend_reduction_set_percent",
+          "value": 75
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": null,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": false
+    },
+    {
+      "id": "cavalry_charge",
+      "name": "突撃",
+      "kind": "active",
+      "classIds": [
+        "cavalry"
+      ],
+      "unlock": {
+        "type": "class",
+        "minLevel": null
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {
+        "movedMin": 3
+      },
+      "effects": [
+        {
+          "type": "damage_add",
+          "value": 6
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": null,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": false
+    },
+    {
+      "id": "forced_march",
+      "name": "強行軍",
+      "kind": "active",
+      "classIds": [
+        "cavalry"
+      ],
+      "unlock": {
+        "type": "class",
+        "minLevel": null
+      },
+      "spCost": 2,
+      "pointCost": 0,
+      "timing": "before_move",
+      "target": "self",
+      "conditions": {
+        "movedMax": 0
+      },
+      "effects": [
+        {
+          "type": "mov_add",
+          "value": 2
+        }
+      ],
+      "duration": "current_move",
+      "normalActionCost": null,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": false
+    },
+    {
+      "id": "long_shot",
+      "name": "遠射",
+      "kind": "active",
+      "classIds": [
+        "archer"
+      ],
+      "unlock": {
+        "type": "class",
+        "minLevel": null
+      },
+      "spCost": 2,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {
+        "movedMax": 0
+      },
+      "effects": [
+        {
+          "type": "max_range_add",
+          "value": 1
+        },
+        {
+          "type": "hit_pt",
+          "value": 10
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": null,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": false
+    },
+    {
+      "id": "cover_shot",
+      "name": "援護射撃",
+      "kind": "active",
+      "classIds": [
+        "archer"
+      ],
+      "unlock": {
+        "type": "class",
+        "minLevel": null
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "after_ally_primary_attack",
+      "target": "enemy",
+      "conditions": {
+        "normalWeaponRange": true,
+        "bothAlive": true,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "additional_strike_percent",
+          "value": 50
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": 1,
+      "allowAfterAction": true,
+      "noChain": true
+    },
+    {
+      "id": "attack_order",
+      "name": "攻撃指揮",
+      "kind": "active",
+      "classIds": [
+        "tactician"
+      ],
+      "unlock": {
+        "type": "class",
+        "minLevel": null
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "before_ally_primary_attack",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 2,
+        "bothAlive": true,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "damage_add",
+          "value": 2
+        },
+        {
+          "type": "hit_pt",
+          "value": 10
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": 1,
+      "allowAfterAction": true,
+      "noChain": true
+    },
+    {
+      "id": "defense_order",
+      "name": "防御指揮",
+      "kind": "active",
+      "classIds": [
+        "tactician"
+      ],
+      "unlock": {
+        "type": "class",
+        "minLevel": null
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "ally_attacked_after_redirect",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 2,
+        "bothAlive": true,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "incoming_reduction_percent",
+          "value": 30
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": 1,
+      "allowAfterAction": true,
+      "noChain": true
+    },
+    {
+      "id": "focus",
+      "name": "精神集中",
+      "kind": "passive",
+      "classIds": null,
+      "unlock": {
+        "type": "points",
+        "minLevel": 5,
+        "requires": []
+      },
+      "spCost": 0,
+      "pointCost": 3,
+      "timing": "automatic",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "start_sp_add",
+          "value": 2
+        }
+      ],
+      "maxRank": 1
+    },
+    {
+      "id": "discipline",
+      "name": "精神統制",
+      "kind": "passive",
+      "classIds": null,
+      "unlock": {
+        "type": "points",
+        "minLevel": 15,
+        "requires": [
+          "focus"
+        ]
+      },
+      "spCost": 0,
+      "pointCost": 6,
+      "timing": "automatic",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "regen_sp_add",
+          "value": 1
+        }
+      ],
+      "maxRank": 1
+    },
+    {
+      "id": "precision",
+      "name": "精密攻撃",
+      "kind": "passive",
+      "classIds": null,
+      "unlock": {
+        "type": "points",
+        "minLevel": 5,
+        "requires": []
+      },
+      "spCost": 0,
+      "pointCost": 4,
+      "timing": "automatic",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "hit_pt",
+          "value": 10
+        }
+      ],
+      "maxRank": 1
+    },
+    {
+      "id": "vital",
+      "name": "急所狙い",
+      "kind": "passive",
+      "classIds": null,
+      "unlock": {
+        "type": "points",
+        "minLevel": 5,
+        "requires": []
+      },
+      "spCost": 0,
+      "pointCost": 4,
+      "timing": "automatic",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "crit_pt",
+          "value": 5
+        }
+      ],
+      "maxRank": 1
+    },
+    {
+      "id": "grit",
+      "name": "底力",
+      "kind": "passive",
+      "classIds": null,
+      "unlock": {
+        "type": "points",
+        "minLevel": 10,
+        "requires": []
+      },
+      "spCost": 0,
+      "pointCost": 5,
+      "timing": "automatic",
+      "conditions": {
+        "hpPercentMax": 30
+      },
+      "effects": [
+        {
+          "type": "incoming_reduction_percent",
+          "value": 20
+        }
+      ],
+      "maxRank": 1
+    },
+    {
+      "id": "solidarity",
+      "name": "連帯",
+      "kind": "passive",
+      "classIds": null,
+      "unlock": {
+        "type": "points",
+        "minLevel": 5,
+        "requires": []
+      },
+      "spCost": 0,
+      "pointCost": 4,
+      "timing": "automatic",
+      "conditions": {
+        "adjacentAlliesMin": 1
+      },
+      "effects": [
+        {
+          "type": "hit_pt",
+          "value": 5
+        },
+        {
+          "type": "evade_check_pt",
+          "value": 5
+        }
+      ],
+      "maxRank": 1
+    },
+    {
+      "id": "encirclement",
+      "name": "包囲戦術",
+      "kind": "passive",
+      "classIds": null,
+      "unlock": {
+        "type": "points",
+        "minLevel": 10,
+        "requires": []
+      },
+      "spCost": 0,
+      "pointCost": 5,
+      "timing": "automatic",
+      "conditions": {
+        "targetZocSourcesMin": 2
+      },
+      "effects": [
+        {
+          "type": "damage_add",
+          "value": 2
+        }
+      ],
+      "maxRank": 1
+    },
+    {
+      "id": "duel",
+      "name": "一騎打ち",
+      "kind": "passive",
+      "classIds": null,
+      "unlock": {
+        "type": "points",
+        "minLevel": 10,
+        "requires": []
+      },
+      "spCost": 0,
+      "pointCost": 5,
+      "timing": "automatic",
+      "conditions": {
+        "otherAdjacentUnitsMax": 0
+      },
+      "effects": [
+        {
+          "type": "damage_add",
+          "value": 2
+        }
+      ],
+      "maxRank": 1
+    },
+    {
+      "id": "skirmish",
+      "name": "遊撃戦術",
+      "kind": "passive",
+      "classIds": [
+        "mobile-infantry"
+      ],
+      "unlock": {
+        "type": "points",
+        "minLevel": 10,
+        "requires": []
+      },
+      "spCost": 0,
+      "pointCost": 5,
+      "timing": "automatic",
+      "conditions": {
+        "adjacentAlliesMax": 0
+      },
+      "effects": [
+        {
+          "type": "hit_pt",
+          "value": 10
+        },
+        {
+          "type": "evade_check_pt",
+          "value": 10
+        }
+      ],
+      "maxRank": 1
+    },
+    {
+      "id": "ironwall",
+      "name": "鉄壁",
+      "kind": "passive",
+      "classIds": [
+        "heavy-armor"
+      ],
+      "unlock": {
+        "type": "points",
+        "minLevel": 10,
+        "requires": []
+      },
+      "spCost": 0,
+      "pointCost": 5,
+      "timing": "automatic",
+      "conditions": {
+        "reaction": "defend"
+      },
+      "effects": [
+        {
+          "type": "defend_reduction_set_percent",
+          "value": 65
+        }
+      ],
+      "maxRank": 1
+    },
+    {
+      "id": "charge",
+      "name": "疾風迅雷",
+      "kind": "passive",
+      "classIds": [
+        "cavalry"
+      ],
+      "unlock": {
+        "type": "points",
+        "minLevel": 10,
+        "requires": []
+      },
+      "spCost": 0,
+      "pointCost": 5,
+      "timing": "automatic",
+      "conditions": {
+        "movedMin": 3,
+        "firstAttackAfterMove": true
+      },
+      "effects": [
+        {
+          "type": "damage_add",
+          "value": 3
+        }
+      ],
+      "maxRank": 1
+    },
+    {
+      "id": "snipe",
+      "name": "狙撃",
+      "kind": "passive",
+      "classIds": [
+        "archer"
+      ],
+      "unlock": {
+        "type": "points",
+        "minLevel": 10,
+        "requires": []
+      },
+      "spCost": 0,
+      "pointCost": 5,
+      "timing": "automatic",
+      "conditions": {
+        "movedMax": 0,
+        "ownAction": true
+      },
+      "effects": [
+        {
+          "type": "hit_pt",
+          "value": 15
+        }
+      ],
+      "maxRank": 1
+    },
+    {
+      "id": "command",
+      "name": "戦術指揮",
+      "kind": "passive",
+      "classIds": [
+        "tactician"
+      ],
+      "unlock": {
+        "type": "points",
+        "minLevel": 10,
+        "requires": []
+      },
+      "spCost": 0,
+      "pointCost": 6,
+      "timing": "automatic",
+      "conditions": {
+        "allyDistanceMax": 1,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "ally_hit_pt",
+          "value": 10
+        }
+      ],
+      "maxRank": 1
+    }
+  ]
+}
