@@ -32,7 +32,7 @@ function advanceAlert(state,event){
  return {...state,alerted:hitTrigger||sightTrigger};
 }
 function plan(input){
- const {actor,units,visibleIds,reachable,distance,canAttack,forecast,alert,profile="assault",anchor=null,guardRadius=2,fallback=null,objective=null,training=.5,morale=1,terrain=()=>({}),danger=()=>0,supportOptions=()=>[],routeDistance=null}=input??{};
+ const {actor,units,visibleIds,reachable,distance,canAttack,forecast,alert,profile="assault",anchor=null,guardRadius=2,fallback=null,objective=null,training=.5,morale=1,terrain=()=>({}),danger=()=>0,supportOptions=()=>[],routeDistance=null,recovery=null}=input??{};
  if(!validUnit(actor))throw Error("行動者データが不正");
  const stay=reason=>({actorId:actor.id,moveTo:actor.cell,path:[actor.cell],moveCost:0,action:"wait",targetId:null,reason,score:0});
  if(actor.hp<=0||actor.acted||actor.waited)return stay("行動不可");
@@ -50,7 +50,14 @@ function plan(input){
  const nearest=(a,us)=>us.length?Math.min(...us.map(u=>dist(a,u.cell))):0;
  const approachMetric=a=>enemies.length?Math.min(...enemies.map(u=>route(a,u.cell))):0;
  const delta=(old,n)=>Number.isFinite(old)&&Number.isFinite(n)?clamp(old-n,-20,20):Number.isFinite(n)?5:Number.isFinite(old)?-5:0;
- const retreatAt=w.retreat*(1+(1-morale)*.6),retreating=w.retreat>0&&actor.hp/actor.maxHp<=retreatAt&&enemies.length>0;
+ const retreatAt=w.retreat*(1+(1-morale)*.6),oldRetreat=w.retreat>0&&actor.hp/actor.maxHp<=retreatAt&&enemies.length>0;
+ // Recovery is opt-in from the common battle host; the old API keeps its behavior.
+ if(recovery!==null&&(!finite(recovery.staRatio,0,1)||!finite(recovery.restGain,0,1)))throw Error("回復判断不正");
+ const tired=!!recovery&&(recovery.staRatio<=.3||(actor.aiWithdrawal==="fatigue"&&recovery.staRatio<.65));
+ const wounded=!!recovery&&enemies.length>0&&!w.stationary&&(oldRetreat||actor.hp/actor.maxHp<=.15);
+ const recoveryMode=tired?"fatigue":wounded?"injury":null,retreating=oldRetreat||!!recoveryMode;
+ const threats=k=>enemies.filter(u=>canAttack(u,{...actor,cell:k}));
+ const exposureAt=k=>threats(k).reduce((sum,u)=>{const f=forecast(u,{...actor,cell:k});return sum+(finite(f?.expectedDamage,0,1e9)?f.expectedDamage:finite(f?.damage,0,1e9)&&finite(f?.hitChance,0,1)?f.damage*f.hitChance:0)},0);
  const home=anchor??actor.cell,originHome=dist(actor.cell,home),startMetric=approachMetric(actor.cell),startThreat=nearest(actor.cell,enemies);
  function pathTo(k){
   const path=[k],seen=new Set(path);
@@ -64,7 +71,16 @@ function plan(input){
   let s=w.terrain*(clamp(def,-10,10)*.5+clamp(avoid,-50,50)*.04)-w.risk*(.6+training)*exposure*8+w.cohesion*Math.min(3,nearFriends)*(.4+training);
   if(w.guard)s-=dist(k,home)*.8;
   if(objective&&!retreating)s+=delta(dist(actor.cell,objective),dist(k,objective))*1.3;
-  if(retreating){s+=delta(nearest(k,enemies),startThreat)*4;if(fallback)s+=delta(route(actor.cell,fallback),route(k,fallback))*3.5}
+  if(retreating){
+   if(recoveryMode){
+    // Immediate attack exposure, cover and friendly proximity matter more than distance alone.
+    const count=threats(k).length,exposure=exposureAt(k)/Math.max(1,actor.hp);
+    s-=count*4+Math.min(5,exposure)*8;
+    s+=Math.min(3,nearFriends)*1.5+clamp(d.defensePercent??0,0,100)*.20+clamp(def,0,10)*.35;
+    s+=delta(nearest(k,enemies),startThreat)*.7;
+    if(fallback)s+=delta(route(actor.cell,fallback),route(k,fallback))*3.5+(k===fallback?2:0);
+   }else{s+=delta(nearest(k,enemies),startThreat)*4;if(fallback)s+=delta(route(actor.cell,fallback),route(k,fallback))*3.5}
+  }
   else s+=w.approach*delta(startMetric,approachMetric(k));
   return s-cost*.08;
  }
@@ -73,8 +89,9 @@ function plan(input){
   if(!cell(k)||!finite(cost,0,1e9)||(!actor.moved&&finite(actor.move,0,1e9)&&cost>actor.move)||occupied.has(k)||(k!==actor.cell&&(cost<=0||w.stationary||actor.moved)))continue;
   if(w.guard&&dist(k,home)>Math.max(guardRadius,originHome))continue;
   const path=pathTo(k);if(!path)continue;
-  const b=baseScore(k,cost),add=(action,targetId,score,reason,abilityId=null)=>candidates.push({actorId:actor.id,moveTo:k,path,moveCost:cost,action,targetId,abilityId,score,reason});
-  add("wait",null,b,retreating?"後退・危険回避":k===actor.cell?"位置維持":"任務・接近");
+  const b=baseScore(k,cost),add=(action,targetId,score,reason,abilityId=null)=>candidates.push({actorId:actor.id,moveTo:k,path,moveCost:cost,action,targetId,abilityId,score,reason,...(recovery?{recoveryMode}: {})});
+  add("wait",null,b,recoveryMode?"戦術的後退（"+(tired?"疲労":"負傷")+"）":retreating?"後退・危険回避":k===actor.cell?"位置維持":"任務・接近");
+  if(recoveryMode&&tired&&recovery.restGain>0&&threats(k).length===0)add("rest",null,b+3+5*recovery.restGain,"安全地点で休息");
   if(retreating)continue;
   const placed={...actor,cell:k,moved:!!actor.moved||k!==actor.cell};
   for(const target of enemies){
