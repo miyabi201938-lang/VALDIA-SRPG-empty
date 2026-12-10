@@ -16,6 +16,29 @@ function sample(rules,mode="split"){
  d.events=[{id:"trial-talk",name:"戦闘前会話",once:true,trigger:{type:"beforeBattle",first:"leader",second:"soldier",directional:false},actions:[{type:"dialogue",path:"workbench/stage-editor/trial-dialogue.json"}]}];
  return {stage:d,characters:chars,rules:clone(rules),availableIds:["leader","partner"],levels:{partner:1}}
 }
+// v0.23: pure post-movement policy. Does not mutate units, spend SP or draw RNG.
+function chooseEnemyAction({actor,target=null,units,combat,skills,stamina,planAction}){
+ const normal=()=>({action:planAction,skillIds:[]});
+ if(!combat||!stamina||!actor||actor.hp<=0||actor.acted)return normal();
+ const state=stamina.read(actor);
+ const threatened=units.some(u=>u.hp>0&&u.side==="ally"&&combat.canAttack(u,actor));
+ if(planAction==="wait"&&state.current/state.max<=.3&&!threatened)return {action:"rest",skillIds:[]};
+ if(planAction!=="attack"||!target||!skills||!combat.canAttack(actor,target))return normal();
+ const reaction=combat.chooseReaction(actor,target),base=combat.forecast(actor,target,reaction);
+ // Weigh actual capped damage, kills, counter risk, and new debuffs. Preserve SP unless useful.
+ const value=f=>f.expectedDamage+f.killChance*target.maxHp*.6-f.counterExpected*.7+
+  f.hitChance*((f.extraFatigue?.onHit??0)-(f.extraFatigue?.onMiss??0))*.6+
+  (f.extraFatigue?.onMiss??0)*.6+
+  f.hitChance*Math.max(0,(f.armorBreakOnHit??0)-(target.armorBreakPercent??0))*Math.max(0,target.def)*.01;
+ const baseline=value(base);let best={action:"attack",skillIds:[],gain:0};
+ for(const def of skills.available(actor,"before_attack")){
+  const p=skills.plan(actor,[def.id],"before_attack"),view=p.modifiers.rangeAdd&&actor.range>0?{...actor,range:actor.range+p.modifiers.rangeAdd}:actor;
+  if(!combat.canAttack(view,target))continue;
+  const f=combat.forecast(view,target,combat.chooseReaction(view,target),p.modifiers),gain=value(f)-baseline-p.cost*Math.max(.65,target.maxHp*.015);
+  if(gain>best.gain+.000001)best={action:"attack",skillIds:[def.id],gain};
+ }
+ return best
+}
 function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={}}={}){
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[],confirmedAttack=null;
@@ -217,7 +240,11 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
    phase="enemy";support?.reset("enemy",units);const start=runtime.beginEnemyTurn();recoverSta("enemy");if(start&&completedRounds>0)recover("enemy");recoverPassiveHp("enemy");say(start?"敵ターン":"未警戒：敵行動なし");
    if(start){let steps=0;while(runtime.snapshot().phase==="enemy"&&!result){need(++steps<=units.length+1,"敵ターンのループ");await runtime.stepAsync(async plan=>{
     const a=find(plan.actorId),old=a.cell;a.cell=plan.moveTo;a.moved=old!==a.cell;a.movedSteps=a.moved?Math.max(0,plan.path.length-1):0;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
-    if(result)return {accepted:false};if(plan.action==="attack")return attack(a,find(plan.targetId),false);a.acted=true;say(a.name+" 待機");return {accepted:true,damage:0}
+    if(result)return {accepted:false};
+    const decision=chooseEnemyAction({actor:a,target:plan.action==="attack"?find(plan.targetId):null,units,combat,skills,stamina:sta,planAction:plan.action});
+    if(plan.action==="attack")return attack(a,find(plan.targetId),false,decision.skillIds);
+    a.acted=true;if(decision.action==="rest"){const n=sta.rest(a);say(a.name+" 休息（STA +"+n+"）");return {accepted:true,damage:0,action:"rest"}}
+    say(a.name+" 待機");return {accepted:true,damage:0}
    });changed()}}
    if(!result){completedRounds++;for(const u of units.filter(u=>u.side==="ally")){u.acted=false;u.moved=false;u.movedSteps=0;u.moveCostUsed=0;delete u.moveBudgetUsed;u.cantoPending=false}phase="ally";support?.reset("ally",units);recover("ally");recoverSta("ally");recoverPassiveHp("ally");await notice("round",{round:runtime.snapshot().state.round});await checkEnd()}
    return snapshot()
@@ -225,5 +252,5 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  }
  return {battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,characters:clone(characters),snapshot,start,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
 }
-return {sample,create};
+return {sample,create,chooseEnemyAction};
 })(M,R,A);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
