@@ -1,4 +1,4 @@
-// v0.19 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
+// v0.20 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
 (function(root){const api=(function passiveRules(definitions,categories){
 "use strict";
  const need=(v,m)=>{if(!v)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),own=(o,k)=>Object.hasOwn(o,k),keys=["HP","ATK","DEF","AGI","DEX"];
@@ -64,7 +64,7 @@
  function coverPercent(u,percent){return has(u,"support_shot_mastery")?Math.max(65,percent):percent}
  function heal(u,amount){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0||!Number.isFinite(amount)||amount<=0)return 0;const prior=u.hp;u.hp=Math.min(u.maxHp,u.hp+Math.floor(amount*(has(u,"healing_mastery")?1.25:1)));return u.hp-prior}
  function recoverHp(u){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0)return 0;const rate=has(u,"natural_heal")?.1:has(u,"self_heal")?.05:0;if(!rate)return 0;return heal(u,Math.max(1,Math.floor(u.maxHp*rate)))}
- return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,active,attach,modifiers,staminaProfile,fatiguePenalty,extraFatigue,onKill,resetCycle,canGrit,applyMobility,start,recoverSp,recoverHp,heal,supportCost,coverPercent}
+ return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,active,attach,modifiers,has,staminaProfile,fatiguePenalty,extraFatigue,onKill,resetCycle,canGrit,applyMobility,start,recoverSp,recoverHp,heal,supportCost,coverPercent}
 })([
   {
     "id": "focus",
@@ -673,7 +673,7 @@
     "pointCost": 8,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "攻撃後残MOVで移動、通常地形/ZOC適用、再攻撃/アイテム/休息不可、強行軍残量も候補",
     "uiCategory": "mobility",
     "historicalMinLevel": 15
@@ -688,7 +688,7 @@
     "pointCost": 10,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "合法反撃選択時50%先に反撃、撃破時敵攻撃なし、反撃二重なし、疲労通常蓄積",
     "uiCategory": "offense",
     "historicalMinLevel": 20
