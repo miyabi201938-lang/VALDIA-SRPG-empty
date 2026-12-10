@@ -18,8 +18,8 @@ export function sampleFromShared(shared,rules,mode,miraLevel=5,partnerId="gareth
  const stage=I.sample(rules,mode).stage,ids={leader:"mira",partner:partnerId,soldier:"trial-enemy",reserve:"trial-enemy"};
  stage.designVersion=entry.id;
  for(const u of stage.placements){u.characterId=ids[u.characterId];u.movementClass=bridge.characters[u.characterId].movementClass}
- if(!["gareth","lucas","gina"].includes(partnerId))throw Error("試験同行者不正");stage.deployment.required=["mira",partnerId];stage.defeat.characterId="mira";
+ if(!["gareth","lucas","gina","felix"].includes(partnerId))throw Error("試験同行者不正");stage.deployment.required=["mira",partnerId];stage.defeat.characterId="mira";
  stage.events[0].trigger.first="mira";stage.events[0].trigger.second="trial-enemy";
- const input=bridge.prepare(stage,rules,["mira",partnerId],{mira:miraLevel,[partnerId]:3});
+ const input=bridge.prepare(stage,rules,["mira",partnerId],{mira:miraLevel,[partnerId]:partnerId==="felix"?5:3});
  return {input,spawn:bridge.spawn,partner:partnerId,bridge};
 }
