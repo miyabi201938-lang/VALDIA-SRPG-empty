@@ -1756,7 +1756,17 @@
         "category": "armor_counter",
         "multiplier": 1.25
       },
-      "uiCategory": "armor"
+      "uiCategory": "armor",
+      "trialUnlock": {
+        "minLevel": null,
+        "pointCost": 6,
+        "status": "provisional-v0.22"
+      },
+      "trialImplementation": {
+        "status": "workbench_connected_v0.22",
+        "formalIntegration": false,
+        "notes": "設計値適用、貫通は最大値、パッシブ倍率加算上限40%"
+      }
     },
     {
       "id": "defense_insight",
@@ -1771,7 +1781,17 @@
         "category": "armor_counter",
         "multiplier": 1.2
       },
-      "uiCategory": "armor"
+      "uiCategory": "armor",
+      "trialUnlock": {
+        "minLevel": null,
+        "pointCost": 5,
+        "status": "provisional-v0.22"
+      },
+      "trialImplementation": {
+        "status": "workbench_connected_v0.22",
+        "formalIntegration": false,
+        "notes": "設計値適用、貫通は最大値、パッシブ倍率加算上限40%"
+      }
     },
     {
       "id": "encirclement_mastery",
@@ -1786,7 +1806,17 @@
         "category": "armor_counter",
         "ignoreDefPercent": 20
       },
-      "uiCategory": "armor"
+      "uiCategory": "armor",
+      "trialUnlock": {
+        "minLevel": null,
+        "pointCost": 6,
+        "status": "provisional-v0.22"
+      },
+      "trialImplementation": {
+        "status": "workbench_connected_v0.22",
+        "formalIntegration": false,
+        "notes": "設計値適用、貫通は最大値、パッシブ倍率加算上限40%"
+      }
     },
     {
       "id": "endurance_1",
@@ -2000,7 +2030,17 @@
         "category": "armor_counter",
         "ignoreDefPercent": 10
       },
-      "uiCategory": "armor"
+      "uiCategory": "armor",
+      "trialUnlock": {
+        "minLevel": null,
+        "pointCost": 3,
+        "status": "provisional-v0.22"
+      },
+      "trialImplementation": {
+        "status": "workbench_connected_v0.22",
+        "formalIntegration": false,
+        "notes": "設計値適用、貫通は最大値、パッシブ倍率加算上限40%"
+      }
     },
     {
       "id": "penetration_2",
@@ -2022,7 +2062,17 @@
         "category": "armor_counter",
         "ignoreDefPercent": 20
       },
-      "uiCategory": "armor"
+      "uiCategory": "armor",
+      "trialUnlock": {
+        "minLevel": null,
+        "pointCost": 5,
+        "status": "provisional-v0.22"
+      },
+      "trialImplementation": {
+        "status": "workbench_connected_v0.22",
+        "formalIntegration": false,
+        "notes": "設計値適用、貫通は最大値、パッシブ倍率加算上限40%"
+      }
     },
     {
       "id": "penetration_3",
@@ -2044,7 +2094,17 @@
         "category": "armor_counter",
         "ignoreDefPercent": 30
       },
-      "uiCategory": "armor"
+      "uiCategory": "armor",
+      "trialUnlock": {
+        "minLevel": null,
+        "pointCost": 8,
+        "status": "provisional-v0.22"
+      },
+      "trialImplementation": {
+        "status": "workbench_connected_v0.22",
+        "formalIntegration": false,
+        "notes": "設計値適用、貫通は最大値、パッシブ倍率加算上限40%"
+      }
     },
     {
       "id": "disrupt_order",
@@ -2144,6 +2204,11 @@
         "classCandidate": "弩兵",
         "ignoreDefPercent": 50,
         "stacking": "貫通術との併用は最大値案"
+      },
+      "trialImplementation": {
+        "status": "workbench_connected_v0.22",
+        "formalIntegration": false,
+        "notes": "設計値適用、貫通は最大値、パッシブ倍率加算上限40%"
       }
     },
     {
@@ -2157,6 +2222,11 @@
         "minLevel": null,
         "category": "armor_counter",
         "defReductionPercent": 25
+      },
+      "trialImplementation": {
+        "status": "workbench_connected_v0.22",
+        "formalIntegration": false,
+        "notes": "命中後DEF25%低下、対象の次陣営ターン開始で解除、同名非重複"
       }
     },
     {
@@ -2171,6 +2241,11 @@
         "category": "armor_counter",
         "classCandidate": "機動歩兵",
         "reductionPenaltyPt": 25
+      },
+      "trialImplementation": {
+        "status": "workbench_connected_v0.22",
+        "formalIntegration": false,
+        "notes": "通常防御・鉄壁-25pt、SP防御・不屈は保護"
       }
     },
     {
@@ -2185,6 +2260,11 @@
         "category": "armor_counter",
         "classCandidate": "重装兵にも候補",
         "staminaDamage": 2
+      },
+      "trialImplementation": {
+        "status": "workbench_connected_v0.22",
+        "formalIntegration": false,
+        "notes": "命中時追加STA-2、他追加疲労との最大値、百戦錬磨適用"
       }
     }
   ],
