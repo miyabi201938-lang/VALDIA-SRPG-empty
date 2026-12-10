@@ -14,6 +14,7 @@ const runSquadTests=function runSquadTests(S){
  let s=ctl.initial();
  ck("initial ambush all dormant",!s.alerted&&config.groups.every(g=>!s.facts[g.id].active));
  ck("no ungrouped action before alert",!eligible(s,"other"));
+ ck("generic alert cannot bypass first attack",!ctl.advance(s,{type:"alert",confirmed:true,mode:"firstAttack"}).alerted);
  s=ctl.advance(s,{type:"round",round:2});ck("turn does not bypass ambush",!s.facts.A.active);
  s=ctl.advance(s,{type:"detected",observerSide:"enemy",detectedSide:"ally",confirmed:true});ck("detection does not bypass first attack",!s.alerted);
  s=ctl.advance(s,{type:"attackStarted",attackerSide:"ally",defenderSide:"enemy",accepted:false});ck("rejected attack no alert",!s.alerted);
