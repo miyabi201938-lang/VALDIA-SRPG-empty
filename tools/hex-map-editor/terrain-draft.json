@@ -207,6 +207,11 @@
           "defensePercent": 5,
           "avoidBonus": 5,
           "hitBonus": 5
+        },
+        "tactician": {
+          "defensePercent": 5,
+          "avoidBonus": 5,
+          "hitBonus": 5
         }
       }
     },
@@ -236,6 +241,11 @@
           "hitBonus": -5
         },
         "archer": {
+          "defensePercent": 15,
+          "avoidBonus": 10,
+          "hitBonus": 5
+        },
+        "tactician": {
           "defensePercent": 15,
           "avoidBonus": 10,
           "hitBonus": 5
