@@ -26,15 +26,14 @@ function chooseEnemyAction({actor,target=null,units,combat,skills,stamina,planAc
  if(planAction!=="attack"||!target||!skills||!combat.canAttack(actor,target))return normal();
  const reaction=combat.chooseReaction(actor,target),base=combat.forecast(actor,target,reaction);
  // Weigh actual capped damage, kills, counter risk, and new debuffs. Preserve SP unless useful.
- const value=f=>f.expectedDamage+f.killChance*target.maxHp*.6-f.counterExpected*.7+
-  f.hitChance*((f.extraFatigue?.onHit??0)-(f.extraFatigue?.onMiss??0))*.6+
-  (f.extraFatigue?.onMiss??0)*.6+
-  f.hitChance*Math.max(0,(f.armorBreakOnHit??0)-(target.armorBreakPercent??0))*Math.max(0,target.def)*.01;
+ const value=f=>{const hitSurvives=Math.max(0,f.hitChance-f.killChance);return f.expectedDamage+f.killChance*target.maxHp*.6-f.counterExpected*.7+
+  (hitSurvives*(f.extraFatigue?.onHit??0)+(1-f.hitChance)*(f.extraFatigue?.onMiss??0))*.6+
+  hitSurvives*Math.max(0,(f.armorBreakOnHit??0)-(target.armorBreakPercent??0))*Math.max(0,target.def)*.01};
  const baseline=value(base);let best={action:"attack",skillIds:[],gain:0};
  for(const def of skills.available(actor,"before_attack")){
   const p=skills.plan(actor,[def.id],"before_attack"),view=p.modifiers.rangeAdd&&actor.range>0?{...actor,range:actor.range+p.modifiers.rangeAdd}:actor;
   if(!combat.canAttack(view,target))continue;
-  const f=combat.forecast(view,target,combat.chooseReaction(view,target),p.modifiers),gain=value(f)-baseline-p.cost*Math.max(.65,target.maxHp*.015);
+  const f=combat.forecast(view,target,combat.chooseReaction(view,target),p.modifiers),gain=value(f)-baseline-p.cost*Math.min(1.5,Math.max(.65,target.maxHp*.015));
   if(gain>best.gain+.000001)best={action:"attack",skillIds:[def.id],gain};
  }
  return best
