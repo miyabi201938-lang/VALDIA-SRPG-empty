@@ -3,9 +3,12 @@
   "status": "draft",
   "movementClasses": {
     "infantry": "歩兵",
+    "mobile": "機動歩兵",
     "heavy": "重装兵",
-    "mage": "魔道士",
-    "cavalry": "騎兵"
+    "cavalry": "騎兵",
+    "archer": "弓兵",
+    "tactician": "戦術兵",
+    "mage": "魔道士（旧互換）"
   },
   "definitions": {
     "plain": {
@@ -13,41 +16,119 @@
       "moveCost": 1,
       "canEnter": true,
       "defenseBonus": 0,
-      "avoidBonus": 0
+      "avoidBonus": 0,
+      "defensePercent": 0,
+      "hitBonus": 0
     },
     "road": {
       "displayName": "道路",
       "moveCost": 1,
       "canEnter": true,
       "defenseBonus": 0,
-      "avoidBonus": 0
+      "avoidBonus": 0,
+      "defensePercent": 0,
+      "hitBonus": 0
     },
     "shrub": {
       "displayName": "低木・茂み",
       "moveCost": 1,
       "canEnter": true,
       "defenseBonus": 0,
-      "avoidBonus": 5
+      "avoidBonus": 5,
+      "defensePercent": 0,
+      "hitBonus": -5,
+      "classEffects": {
+        "mobile": {
+          "defensePercent": 0,
+          "avoidBonus": 10,
+          "hitBonus": 0
+        },
+        "heavy": {
+          "defensePercent": 0,
+          "avoidBonus": 0,
+          "hitBonus": -5
+        },
+        "cavalry": {
+          "defensePercent": 0,
+          "avoidBonus": 0,
+          "hitBonus": -5
+        },
+        "archer": {
+          "defensePercent": 0,
+          "avoidBonus": 5,
+          "hitBonus": -5
+        }
+      }
     },
     "forest": {
       "displayName": "浅い森",
       "moveCost": 2,
+      "defenseBonus": 0,
+      "avoidBonus": 10,
+      "defensePercent": 5,
+      "hitBonus": -5,
       "movementCosts": {
+        "mobile": 1,
         "heavy": 3,
         "cavalry": 3
       },
-      "defenseBonus": 1,
-      "avoidBonus": 10
+      "classEffects": {
+        "mobile": {
+          "defensePercent": 5,
+          "avoidBonus": 15,
+          "hitBonus": 0
+        },
+        "heavy": {
+          "defensePercent": 5,
+          "avoidBonus": 5,
+          "hitBonus": -5
+        },
+        "cavalry": {
+          "defensePercent": 0,
+          "avoidBonus": -5,
+          "hitBonus": -10
+        },
+        "archer": {
+          "defensePercent": 5,
+          "avoidBonus": 10,
+          "hitBonus": -10
+        }
+      }
     },
     "deepForest": {
       "displayName": "深い森",
       "moveCost": 3,
+      "defenseBonus": 0,
+      "avoidBonus": 15,
+      "defensePercent": 10,
+      "hitBonus": -10,
       "movementCosts": {
+        "mobile": 2,
         "heavy": 4,
         "cavalry": 5
       },
-      "defenseBonus": 2,
-      "avoidBonus": 20
+      "classEffects": {
+        "mobile": {
+          "defensePercent": 10,
+          "avoidBonus": 20,
+          "hitBonus": -5
+        },
+        "heavy": {
+          "defensePercent": 10,
+          "avoidBonus": 5,
+          "hitBonus": -10
+        },
+        "cavalry": {
+          "defensePercent": 0,
+          "avoidBonus": -10,
+          "hitBonus": -15
+        },
+        "archer": {
+          "defensePercent": 10,
+          "avoidBonus": 15,
+          "hitBonus": -15
+        }
+      }
     },
     "river": {
       "displayName": "河川",
@@ -60,22 +141,74 @@
       "canEnter": true,
       "blocksMovement": false,
       "defenseBonus": 0,
-      "avoidBonus": 0
+      "avoidBonus": 0,
+      "defensePercent": 0,
+      "hitBonus": 0
     },
     "ford": {
       "displayName": "浅瀬",
-      "moveCost": 3,
+      "moveCost": 2,
       "canEnter": true,
       "blocksMovement": false,
       "defenseBonus": 0,
-      "avoidBonus": -15
+      "avoidBonus": -5,
+      "defensePercent": 0,
+      "hitBonus": -5,
+      "movementCosts": {
+        "heavy": 3
+      },
+      "classEffects": {
+        "mobile": {
+          "defensePercent": 0,
+          "avoidBonus": 0,
+          "hitBonus": -5
+        },
+        "heavy": {
+          "defensePercent": 0,
+          "avoidBonus": -10,
+          "hitBonus": -5
+        },
+        "cavalry": {
+          "defensePercent": 0,
+          "avoidBonus": -5,
+          "hitBonus": -5
+        }
+      }
     },
     "hill": {
       "displayName": "丘陵",
       "moveCost": 2,
       "elevation": 1,
-      "defenseBonus": 1,
-      "avoidBonus": 5
+      "defenseBonus": 0,
+      "avoidBonus": 5,
+      "defensePercent": 5,
+      "hitBonus": 0,
+      "movementCosts": {
+        "mobile": 1,
+        "heavy": 3
+      },
+      "classEffects": {
+        "mobile": {
+          "defensePercent": 5,
+          "avoidBonus": 5,
+          "hitBonus": 0
+        },
+        "heavy": {
+          "defensePercent": 5,
+          "avoidBonus": 0,
+          "hitBonus": 0
+        },
+        "cavalry": {
+          "defensePercent": 0,
+          "avoidBonus": 0,
+          "hitBonus": 0
+        },
+        "archer": {
+          "defensePercent": 5,
+          "avoidBonus": 5,
+          "hitBonus": 5
+        }
+      }
     },
     "wall": {
       "displayName": "城壁",
@@ -83,8 +216,31 @@
     },
     "fort": {
       "displayName": "砦",
-      "defenseBonus": 3,
-      "avoidBonus": 15
+      "defenseBonus": 0,
+      "avoidBonus": 10,
+      "moveCost": 1,
+      "defensePercent": 15,
+      "hitBonus": 0,
+      "movementCosts": {
+        "cavalry": 2
+      },
+      "classEffects": {
+        "heavy": {
+          "defensePercent": 15,
+          "avoidBonus": 5,
+          "hitBonus": 0
+        },
+        "cavalry": {
+          "defensePercent": 5,
+          "avoidBonus": 0,
+          "hitBonus": -5
+        },
+        "archer": {
+          "defensePercent": 15,
+          "avoidBonus": 10,
+          "hitBonus": 5
+        }
+      }
     },
     "building": {
       "displayName": "建造物（テントなど）",
@@ -99,12 +255,101 @@
     "rubble": {
       "displayName": "瓦礫",
       "moveCost": 2,
+      "defenseBonus": 0,
+      "avoidBonus": 0,
+      "defensePercent": 5,
+      "hitBonus": -5,
+      "movementCosts": {
+        "mobile": 1,
+        "heavy": 3,
+        "cavalry": 3
+      },
+      "classEffects": {
+        "mobile": {
+          "defensePercent": 5,
+          "avoidBonus": 5,
+          "hitBonus": -5
+        },
+        "heavy": {
+          "defensePercent": 5,
+          "avoidBonus": -5,
+          "hitBonus": -5
+        },
+        "cavalry": {
+          "defensePercent": 0,
+          "avoidBonus": -10,
+          "hitBonus": -10
+        },
+        "archer": {
+          "defensePercent": 5,
+          "avoidBonus": 0,
+          "hitBonus": -5
+        }
+      }
+    },
+    "rocky": {
+      "displayName": "岩場",
+      "moveCost": 2,
+      "defenseBonus": 0,
+      "defensePercent": 5,
+      "avoidBonus": 5,
+      "hitBonus": -5,
+      "movementCosts": {
+        "mobile": 1,
+        "heavy": 3,
+        "cavalry": 3
+      },
+      "classEffects": {
+        "mobile": {
+          "defensePercent": 5,
+          "avoidBonus": 10,
+          "hitBonus": -5
+        },
+        "heavy": {
+          "defensePercent": 5,
+          "avoidBonus": 0,
+          "hitBonus": -5
+        },
+        "cavalry": {
+          "defensePercent": 0,
+          "avoidBonus": -10,
+          "hitBonus": -10
+        },
+        "archer": {
+          "defensePercent": 5,
+          "avoidBonus": 5,
+          "hitBonus": -5
+        }
+      }
+    },
+    "mud": {
+      "displayName": "泥地",
+      "moveCost": 2,
+      "defenseBonus": 0,
+      "defensePercent": 0,
+      "avoidBonus": -5,
+      "hitBonus": -5,
       "movementCosts": {
         "heavy": 3,
         "cavalry": 3
       },
-      "defenseBonus": 0,
-      "avoidBonus": 0
+      "classEffects": {
+        "mobile": {
+          "defensePercent": 0,
+          "avoidBonus": 0,
+          "hitBonus": -5
+        },
+        "heavy": {
+          "defensePercent": 0,
+          "avoidBonus": -10,
+          "hitBonus": -5
+        },
+        "cavalry": {
+          "defensePercent": 0,
+          "avoidBonus": -10,
+          "hitBonus": -10
+        }
+      }
     }
   },
   "bindings": {
@@ -115,5 +360,6 @@
     "decal-river-straight-composite": "river",
     "decal-river-curve-w-se": "river",
     "decal-river-junction-3way": "river"
-  }
+  },
+  "balanceRevision": 2
 }
