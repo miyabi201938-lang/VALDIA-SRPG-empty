@@ -174,3 +174,5 @@
 - [戦闘演出エディタ v0.2](tools/battle-presentation-editor/README.md) — 総合開発ツール TOOL 10、左右別背景と斜め分割、正式作業パス `tools/battle-presentation-editor/`。ゲーム未接続、旧workbench v0.1保全。
 
 - [キャラクター戦闘モーション管理 v0.1](tools/character-graphics-editor/README.md) — キャラクター工房内のモーション登録、個別フレーム時間・命中マーカー・画像ID、端末保存とJSON。モデル `tools/character-graphics-editor/motion-model.js`、パネル `motion-panel.js`。ゲーム未接続。
+
+- [武器共通モーションエンジン v0.1](workbench/weapon-motion/README.md) — 画像なし比較試作、武器テンプレート・個別フレーム時間・発射/命中同期、未採用。
