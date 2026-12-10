@@ -17,3 +17,5 @@ scene: format="valdia-battle-presentation", version=1, title, terrain, night, un
 純粋な時間評価の自動テスト（命中/回避/反撃/撃破/左右固定/シーク/スキップ/入力不変/不正JSON）。エディタは編集・再生・保存再読込のテスト。模擬と実ブラウザを区別。素材制作は透過PNGルールに従う。
 ## 進捗
 - 2026-12-10: 設計・工程を先に記録。次は工程1〜3の独立MVP。未着手。
+
+- 2026-12-10: 工程1〜3の独立MVP v0.1を実装。engine.js・editor.js・index.html・自動テスト2本をmainに保存、再取得一致確認。エンジン50項目・DOMモック24項目PASS。操作説明は workbench/battle-presentation/README.md。端末仮画像はJSONに埋め込まない。実機表示/音声/公開環境は未確認。工程4〜6は未着手。次はポーズ/武器動作の再利用テンプレートと共通保管庫参照の設計・実装。
