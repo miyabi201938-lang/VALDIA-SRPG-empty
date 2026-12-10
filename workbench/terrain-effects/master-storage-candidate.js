@@ -47,6 +47,19 @@ function savePlan(index,tile,first,second,nonce){
  }
  next.tiles.push(record);return {index:next,files,record};
 }
+// Only metadata changes; expected current value protects against stale edits.
+function terrainUpdatePlan(index,id,choice,rules,expected){
+ const next=checkIndex(index),record=next.tiles.find(t=>t.id===id);
+ if(!record)throw Error("共有保管庫の素材が見つからない");
+ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ const current=own(record,"terrainEffectId")?record.terrainEffectId:undefined;
+ if(current!==expected)throw Error("地形効果が別の端末で変更されました。再取得してください");
+ if(choice===""){delete record.terrainEffectId;}
+ else if(choice==="@none"){record.terrainEffectId=null;}
+ else if(typeof choice==="string"&&own(rules.definitions,choice)){record.terrainEffectId=choice;}
+ else throw Error("地形効果IDが不明");
+ return {index:next,files:[],record};
+}
 function archivePlan(index,id,when){
  const next=checkIndex(index),record=next.tiles.find(t=>t.id===id);
  if(!record)throw Error("保管庫に登録されていないマスターだよ");
@@ -87,7 +100,7 @@ function client(token,request=root.fetch?.bind(root)){
  }
  return {read,write};
 }
-const api=Object.freeze({savePlan,archivePlan,client});
+const api=Object.freeze({savePlan,archivePlan,terrainUpdatePlan,client});
 if(typeof module==="object"&&module.exports)module.exports=api;
 if(root)root.ValdiaMasterStorage=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
