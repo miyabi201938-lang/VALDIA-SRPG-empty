@@ -21,7 +21,7 @@ function plan(u,ids,timing,reaction=""){
  const cost=chosen.reduce((n,s)=>n+s.spCost,0);need(!cost||cost<=u.sp,"SP不足");
  const modifiers={moveAdd:0,rangeAdd:0,damageAdd:0,powerMinimum:0,powerMultiplier:1,damageMultiplier:1,hitAdd:0,evadeAdd:0,defendReduction:50,incomingReduction:0,guaranteedHit:false,guaranteedCritical:false};
  for(const s of chosen)for(const e of effectsFor(s,timing,reaction)){
-  if(e.type==="damage_add"){if((s.sourceSkillId??s.id)==="power_strike"){modifiers.powerMinimum+=e.value;modifiers.powerMultiplier*=1.3}else modifiers.damageAdd+=e.value}
+  if(e.type==="damage_add"){if((s.sourceSkillId??s.id)==="power_strike"){modifiers.powerMinimum+=e.value;modifiers.powerMultiplier*=1.3}else if((s.sourceSkillId??s.id)==="cavalry_charge"){modifiers.powerMinimum+=e.value;modifiers.powerMultiplier*=Math.min(18,14+Math.max(0,u.movedSteps-3))/10}else modifiers.damageAdd+=e.value}
   else if(e.type==="mov_add")modifiers.moveAdd+=e.value;
   else if(e.type==="max_range_add")modifiers.rangeAdd+=e.value;
   else if(e.type==="damage_multiplier")modifiers.damageMultiplier*=e.value;
