@@ -13,7 +13,7 @@ function create({designer,registrationRuntime,entry,seed=12345}){
   const u=runtime.spawn(p.characterId,seedFor(p.id),p.level),v=u.stats,c=classes[u.state.classId],w=u.state.activeWeapon?weapons[u.state.activeWeapon]:null;
   need(c&&p.movementClass===movement(c.rootId),"配置兵種と人物の兵科が不一致: "+p.id);
   need(int(v.HP,1,100000)&&["ATK","DEF","AGI","DEX","MOV","SP"].every(k=>int(v[k],0,100000))&&v.MOV<=80,"戦闘能力値が不正");
-  return {name:u.name,hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,move:v.MOV,range:w?w.range[1]:0,minRange:w?w.range[0]:0,hitPt:v.hitPt,weaponId:w?.id??null,weaponType:w?.type??null,sp:u.SP,maxSp:v.SP,characterState:clone(u.state),growthLedger:clone(u.growthLedger),seed:u.seed,freePoints:u.freePoints,skills:clone(u.skills),...(u.ai?{ai:clone(u.ai)}:{})}
+  return {name:u.name,hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,move:v.MOV,range:w?w.range[1]:0,minRange:w?w.range[0]:0,hitPt:v.hitPt,weaponId:w?.id??null,weaponType:w?.type??null,sp:u.SP,maxSp:v.SP,characterState:clone(u.state),growthLedger:clone(u.growthLedger),seed:u.seed,freePoints:u.freePoints,skills:clone(u.skills),skillDefinitions:clone(registration.skills.filter(s=>s.kind==="active"&&u.skills.includes(s.id)&&(!s.classIds||s.classIds.includes(u.state.classId))&&(!s.characterIds||s.characterIds.includes(p.characterId))&&(s.unlock.minLevel===null||u.level>=s.unlock.minLevel))),...(u.ai?{ai:clone(u.ai)}:{})}
  }
  function prepare(stage,rules,availableIds,levels){
   need(stage.designVersion===entry.id,"ステージと人物制作版が一致しません");
