@@ -189,3 +189,5 @@
 - [戦闘素材自動合成 v0.2](workbench/battle-media/README.md) — [独立確認画面](workbench/battle-media/composition.html)、composer.js、実ゲーム接続試作への自動背景/SE/エフェクト。組合せ個別保存不要。未採用。
 
 - [戦闘演出エディタ v0.4 採用候補](workbench/battle-editor-v04/README.md) — [画面](workbench/battle-editor-v04/index.html)。共通素材合成、ゲーム試作と同一エンジン、制作ツール間導線、旧操作/JSON互換、未採用。
+
+- [キャラクター工房・基準画像比較 v0.1](workbench/character-graphics-compare/README.md) — [確認画面](workbench/character-graphics-compare/index.html)。同人物の元絵・候補比較、明示基準ID、修正メモ、戦闘演出v0.4候補と連携。未採用。
