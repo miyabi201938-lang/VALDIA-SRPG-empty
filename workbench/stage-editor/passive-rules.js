@@ -1,4 +1,4 @@
-// v0.16 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
+// v0.17 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
 (function(root){const api=(function passiveRules(definitions,categories){
 "use strict";
  const need=(v,m)=>{if(!v)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),own=(o,k)=>Object.hasOwn(o,k),keys=["HP","ATK","DEF","AGI","DEX"];
@@ -21,12 +21,15 @@
   const summary=inspect(next);return summary.ok?{ok:true,state:next,summary}:{ok:false,state:s,error:summary.errors.join("／")};
  }
  function active(s){need(inspect(s).ok,"不正なパッシブビルド");const highest=new Map();for(const id of Object.keys(s.owned)){const d=by[id],prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()].map(d=>d.id)}
- function attach(u,s){need(inspect(s).ok,"パッシブビルド不正");u.passiveIds=active(s);return u}
+ function attach(u,s){need(inspect(s).ok,"パッシブビルド不正");u.passiveIds=active(s);u.gritUsed=false;return u}
  function has(u,id){return Array.isArray(u?.passiveIds)&&u.passiveIds.includes(id)}
  function effective(u){const highest=new Map();for(const id of u?.passiveIds??[]){const d=own(by,id)?by[id]:null;if(!d?.implemented)continue;const prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()]}
- function modifiers(a,b,response,{units=[],distance=()=>Infinity}={}){
-  const m={hitAdd:0,evadeAdd:0,criticalAdd:0,criticalMultiplier:1.5,defendReduction:50,names:[]};
-  const adjacent=u=>units.some(v=>v.id!==u.id&&v.hp>0&&v.side===u.side&&distance(u.cell,v.cell)===1);
+ function modifiers(a,b,response,{units=[],distance=()=>Infinity,kind="primary",firstTarget=true}={}){
+  const m={hitAdd:0,evadeAdd:0,criticalAdd:0,criticalMultiplier:1.5,defendReduction:50,damageBonus:0,incomingReduction:0,names:[]};
+  const living=units.filter(v=>v.hp>0),adjacent=u=>living.some(v=>v.id!==u.id&&v.side===u.side&&distance(u.cell,v.cell)===1);
+  const third= living.some(v=>v.id!==a.id&&v.id!==b.id&&(distance(a.cell,v.cell)===1||distance(b.cell,v.cell)===1));
+  const zocSources=new Set([a,...living.filter(v=>v.id!==a.id)].filter(v=>v.side===a.side&&v.hp>0&&v.range>=1&&(v.minRange??1)<=1&&distance(v.cell,b.cell)===1).map(v=>v.id)).size;
+  const hpRatio=u=>u.maxHp>0?u.hp/u.maxHp:1;
   function apply(u,offense){for(const d of effective(u)){let used=false;
    if(offense&&d.hitPt!==undefined){m.hitAdd+=d.hitPt;used=true}
    if(!offense&&response==="evade"&&d.evadePt!==undefined){m.evadeAdd+=d.evadePt;used=true}
@@ -34,14 +37,25 @@
    if(offense&&d.criticalMultiplier!==undefined){m.criticalMultiplier=Math.max(m.criticalMultiplier,d.criticalMultiplier);used=true}
    if((d.id==="solidarity"&&adjacent(u))||(d.id==="skirmish"&&!adjacent(u))){if(offense){m.hitAdd+=d.id==="solidarity"?5:10;used=true}else if(response==="evade"){m.evadeAdd+=d.id==="solidarity"?5:10;used=true}}
    if(!offense&&response==="defend"&&d.id==="ironwall"){m.defendReduction=65;used=true}
+   if(offense){
+    const bonus=d.id==="duel"&&!third?.15:d.id==="encirclement"&&zocSources>=2?.15:d.id==="desperation"&&hpRatio(a)<=.3?.2:d.id==="counter_mastery"&&kind==="counter"?.15:d.id==="opening_attack"&&kind==="primary"&&hpRatio(b)===1?.15:d.id==="finishing_attack"&&kind==="primary"&&hpRatio(b)<=.3?.15:d.id==="charge"&&kind==="primary"&&firstTarget&&(a.movedSteps??0)>=3?.2:0;
+    if(bonus){m.damageBonus+=bonus;used=true}
+    if(d.id==="snipe"&&kind==="primary"&&!a.moved&&(a.movedSteps??0)===0){m.hitAdd+=15;used=true}
+   }
+   if(!offense&&d.id==="defensive_formation"&&adjacent(u)){m.incomingReduction=10;used=true}
    if(used)m.names.push({id:d.id,name:d.name,side:offense?"attacker":"defender"});
   }}
-  apply(a,true);apply(b,false);return m
+  apply(a,true);apply(b,false);
+  const commander=living.find(u=>u.id!==a.id&&u.side===a.side&&distance(u.cell,a.cell)===1&&has(u,"command"));
+  if(commander){m.hitAdd+=10;m.names.push({id:"command",name:by.command.name,side:"attacker",sourceId:commander.id})}
+  m.damageBonus=Math.min(.4,m.damageBonus);return m
  }
+ function canGrit(u){return has(u,"grit")&&!u.gritUsed&&u.maxHp>0&&u.hp>0&&u.hp/u.maxHp>=.3}
+ function applyMobility(u){if(has(u,"fleet"))u.move=Math.min(80,u.move+1);if(has(u,"long_range")&&["bow","longbow","crossbow"].includes(u.weaponType)&&u.range>0)u.range++;return u}
  function start(u){if(has(u,"focus")&&Number.isInteger(u.sp)&&Number.isInteger(u.maxSp)){const before=u.sp;u.sp=Math.min(u.maxSp,u.sp+2);return u.sp-before}return 0}
  function recoverSp(u){if(u.hp<=0||!has(u,"discipline")||!Number.isInteger(u.sp)||!Number.isInteger(u.maxSp))return 0;const before=u.sp;u.sp=Math.min(u.maxSp,u.sp+1);return u.sp-before}
  function recoverHp(u){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0)return 0;const rate=has(u,"natural_heal")?.1:has(u,"self_heal")?.05:0;if(!rate)return 0;const prior=u.hp;u.hp=Math.min(u.maxHp,u.hp+Math.max(1,Math.floor(u.maxHp*rate)));return u.hp-prior}
- return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,active,attach,modifiers,start,recoverSp,recoverHp}
+ return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,active,attach,modifiers,canGrit,applyMobility,start,recoverSp,recoverHp}
 })([
   {
     "id": "focus",
@@ -113,7 +127,7 @@
     "pointCost": 8,
     "legacyCost": 5,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "攻撃直前HP30%以上で致死ダメージをHP1で耐える",
     "uiCategory": "defense"
   },
@@ -141,7 +155,7 @@
     "pointCost": 5,
     "legacyCost": 5,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "ZOC包囲成立時、基本包囲補正とは別にダメージ1.15倍",
     "uiCategory": "teamwork"
   },
@@ -155,7 +169,7 @@
     "pointCost": 5,
     "legacyCost": 5,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "両当事者に他ユニットが隣接しない場合ダメージ1.15倍",
     "uiCategory": "offense"
   },
@@ -203,7 +217,7 @@
     "pointCost": 6,
     "legacyCost": 5,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "実移動3ヘックス以上の最初の攻撃1.2倍",
     "uiCategory": "offense"
   },
@@ -219,7 +233,7 @@
     "pointCost": 5,
     "legacyCost": 5,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "移動なしの主攻撃で命中+15pt",
     "uiCategory": "accuracy"
   },
@@ -235,7 +249,7 @@
     "pointCost": 6,
     "legacyCost": 6,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "隣接味方の命中+10pt（自身除外・重複なし）",
     "uiCategory": "teamwork"
   },
@@ -415,7 +429,7 @@
     "pointCost": 10,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "MOV+1",
     "uiCategory": "mobility"
   },
@@ -429,7 +443,7 @@
     "pointCost": 12,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "弓・弩の最大射程+1",
     "uiCategory": "mobility"
   },
@@ -473,7 +487,7 @@
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "反撃ダメージ1.15倍",
     "uiCategory": "offense"
   },
@@ -487,7 +501,7 @@
     "pointCost": 6,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "HP30%以下で攻撃1.2倍",
     "uiCategory": "offense"
   },
@@ -515,7 +529,7 @@
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "味方隣接時被ダメージ10%軽減",
     "uiCategory": "defense"
   },
@@ -543,7 +557,7 @@
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "満HPの敵への主攻撃1.15倍",
     "uiCategory": "offense"
   },
@@ -557,7 +571,7 @@
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "HP30%以下の敵への主攻撃1.15倍",
     "uiCategory": "offense"
   },
