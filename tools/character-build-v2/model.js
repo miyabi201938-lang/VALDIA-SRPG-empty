@@ -12,12 +12,12 @@ export function engine(catalog,skills,design=null){
  function missing(t,id){const c=C[id],v=intrinsic(t);if(!c||c.rootId!==initials[t.id].classId)return ["分岐対象外"];if(!c.requirements)return [];const r=c.requirements;return [...(t.lv<r.minLevel?["Lv"+r.minLevel+"が必要"]:[]),...Object.entries(r.stats).filter(([k,n])=>v[k]<n).map(([k,n])=>`${k} ${v[k]}/${n}`)]}
  const weaponOK=(id,c)=>!!W[id]&&c.weaponTypes.includes(W[id].type);
  const armorOK=(id,c,slot)=>!!A[id]&&A[id].slot===slot&&(A[id].type==="accessory"||c.armorTypes.includes(A[id].type));
- function combat(t){const v=intrinsic(t),c=C[t.classId],w=t.activeWeapon&&W[t.activeWeapon];v.MOV=c.mov;v.SP=10+Math.floor(t.lv/5);if(w)v.ATK+=w.atk;for(const id of Object.values(t.armor))for(const [k,n] of Object.entries(A[id].stats))v[k]=(v[k]||0)+n;return {...v,RNG:w?w.range.join("～"):"攻撃不可",hitPt:w?w.hitPt:0}}
+ function combat(t){const v=intrinsic(t),c=C[t.classId],w=t.activeWeapon&&W[t.activeWeapon];v.MOV=c.mov;v.SP=10+Math.floor(t.lv/5);if(w)v.ATK+=w.atk;for(const id of Object.values(t.armor))for(const [k,n] of Object.entries(A[id].stats))v[k]=(v[k]||0)+n;return {...v,RNG:w?w.range.join("～"):"攻撃不可",hitPt:w?w.hitPt:0,criticalPt:w?.criticalPt??0}}
  const fail=(t,error)=>({ok:false,state:t,error});
  function validate(t){
   if(!t||!Object.hasOwn(people,t.id)||!Object.hasOwn(C,t.classId)||C[t.classId].rootId!==initials[t.id].classId||!Number.isInteger(t.lv)||t.lv<1||t.lv>50||!Array.isArray(t.auto)||t.auto.length!==5||!t.auto.every(x=>Number.isInteger(x)&&x>=0&&x<=100*(t.lv-1))||!Array.isArray(t.alloc)||t.alloc.length!==5||!t.alloc.every(x=>Number.isInteger(x)&&x>=0&&x<=149)||!Array.isArray(t.weapons)||t.weapons.length>2||new Set(t.weapons).size!==t.weapons.length||!t.armor||!t.owned||!Array.isArray(t.history)||!Array.isArray(t.returned))return false;
   if(t.weapons.some(w=>!weaponOK(w,C[t.classId]))||!(t.activeWeapon===null&&!t.weapons.length||t.weapons.includes(t.activeWeapon))||Object.entries(t.armor).some(([k,w])=>!slots.includes(k)||!armorOK(w,C[t.classId],k)))return false;
-  if(Object.entries(t.owned).some(([id,p])=>!S[id]||S[id].kind!=="passive"||p!==S[id].pointCost||!eligible(S[id],t)||(S[id].unlock.requires||[]).some(k=>!Object.hasOwn(t.owned,k))))return false;
+  if(Object.entries(t.owned).some(([id,p])=>!S[id]||S[id].kind!=="passive"||!(Number.isInteger(p)&&p>0&&(p===S[id].pointCost||p===S[id].legacyCost))||!eligible(S[id],t)||(S[id].unlock.requires||[]).some(k=>!Object.hasOwn(t.owned,k))))return false;
   return remain(t)>=0&&!missing(t,t.classId).length;
  }
  function transition(t,id){
