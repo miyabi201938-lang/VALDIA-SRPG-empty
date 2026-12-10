@@ -2,9 +2,15 @@
 (function(root){const api=(function skillRules(){
 "use strict";
 const need=(v,m)=>{if(!v)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
-const allowed={before_move:new Set(["mov_add"]),before_attack:new Set(["max_range_add","damage_add","damage_multiplier","hit_pt","guaranteed_hit","guaranteed_critical"]),self_attacked:new Set(["evade_check_pt","defend_reduction_set_percent","incoming_reduction_percent"])};
+const allowed={before_move:new Set(["mov_add"]),before_attack:new Set(["max_range_add","damage_add","damage_multiplier","hit_pt","guaranteed_hit","guaranteed_critical","ignore_def_percent","armor_break_percent","guard_break_pt","stamina_damage"]),self_attacked:new Set(["evade_check_pt","defend_reduction_set_percent","incoming_reduction_percent"])};
 function effectOK(e){if(!e)return false;if(["guaranteed_hit","guaranteed_critical"].includes(e.type))return typeof e.value==="boolean";if(e.type==="damage_multiplier")return Number.isFinite(e.value)&&e.value>=.1&&e.value<=10;return int(e.value,0,e.type==="damage_add"?999:100)||(e.type==="hit_pt"&&int(e.value,-100,100))}
 function effectsFor(s,timing,reaction){return s.effects.filter(e=>allowed[timing]?.has(e.type)&&(e.type!=="evade_check_pt"||reaction==="evade")&&(e.type!=="defend_reduction_set_percent"||reaction==="defend"))}
+const armorCandidates=()=>[
+ ["armor_piercing","装甲貫通",4,"ignore_def_percent",50],
+ ["armor_break","崩し",3,"armor_break_percent",25],
+ ["guard_break","防御崩し",3,"guard_break_pt",25],
+ ["heavy_blow","強打",3,"stamina_damage",2]
+].map(([id,name,spCost,type,value])=>({id,name,kind:"active",duration:"current_strike",target:"self",timing:"before_attack",spCost,effects:[{type,value}]}));
 function available(u,timing,reaction=""){
  if(!u||u.hp<=0||!int(u.sp,0,u.maxSp)||!Array.isArray(u.skillDefinitions)||!allowed[timing])return [];
  return u.skillDefinitions.filter(s=>{
@@ -31,10 +37,14 @@ function plan(u,ids,timing,reaction=""){
   else if(e.type==="incoming_reduction_percent")modifiers.incomingReduction=Math.max(modifiers.incomingReduction,e.value);
   else if(e.type==="guaranteed_hit")modifiers.guaranteedHit||=e.value;
   else if(e.type==="guaranteed_critical")modifiers.guaranteedCritical||=e.value;
+  else if(e.type==="ignore_def_percent")modifiers.ignoreDefPercent=Math.max(modifiers.ignoreDefPercent??0,e.value);
+  else if(e.type==="armor_break_percent")modifiers.armorBreakPercent=Math.max(modifiers.armorBreakPercent??0,e.value);
+  else if(e.type==="guard_break_pt")modifiers.guardBreakPt=Math.max(modifiers.guardBreakPt??0,e.value);
+  else if(e.type==="stamina_damage")modifiers.staminaDamage=Math.max(modifiers.staminaDamage??0,e.value);
  }
  return {ids:[...ids],names:chosen.map(s=>s.name),cost,modifiers}
 }
 function spend(u,p){need(p.cost===0||int(u.sp,p.cost,u.maxSp),"SP不足");if(p.cost)u.sp-=p.cost}
 function recover(u){if(u.hp<=0||!int(u.sp,0,u.maxSp))return 0;const prior=u.sp;u.sp=Math.min(u.maxSp,u.sp+2);return u.sp-prior}
-return {available,plan,spend,recover}
+return {available,plan,spend,recover,armorCandidates}
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageSkills=api;})(typeof globalThis!=="undefined"?globalThis:this);
