@@ -218,3 +218,5 @@
 - [設計・実装手順](docs/ENEMY_AI_PLAN.md)・[エンジンv0.1契約](workbench/enemy-ai/README.md) — 8方針、警戒遷移、共通移動候補・戦闘予測による行動選択。第1章初撃ゲートの仮設定。未採用、本体未接続。
 
 - [部隊AI v0.2 確認画面](workbench/enemy-ai/squad-preview.html)・[部隊エンジン](workbench/enemy-ai/squad.js)・[個人AI設定候補](workbench/character-build-v2/index.html) — 個人設定とステージ配置部隊ID、開始条件AND/OR、遅延、任務制限。未採用。
+
+- [敵AI v0.4 試験戦闘](workbench/enemy-ai/battle-trial.html)・[共通実行候補](workbench/enemy-ai/battle-adapter.js) — 実地形v3/個人/部隊AI接続、全A・B遅延、画像なし。未採用。
