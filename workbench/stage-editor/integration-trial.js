@@ -16,7 +16,7 @@ function sample(rules,mode="split"){
  d.events=[{id:"trial-talk",name:"戦闘前会話",once:true,trigger:{type:"beforeBattle",first:"leader",second:"soldier",directional:false},actions:[{type:"dialogue",path:"workbench/stage-editor/trial-dialogue.json"}]}];
  return {stage:d,characters:chars,rules:clone(rules),availableIds:["leader","partner"],levels:{partner:1}}
 }
-function create(input,{dialogue=async()=>true,onChange=()=>{}}={}){
+function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null}={}){
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[];
  const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
@@ -25,7 +25,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{}}={}){
  async function run(fn){need(!busy&&!fault,"処理中または試験停止中");busy=true;changed();try{return await fn()}catch(e){fault=String(e.message??e);phase="fault";say("試験停止: "+fault);throw e}finally{busy=false;changed()}}
  function find(id){return units.find(u=>u.id===id)}
  function distance(a,b){const d=new Map([[a,0]]),q=[a];for(let i=0;i<q.length;i++){if(q[i]===b)return d.get(b);for(const k of map.neighbors(q[i]))if(!d.has(k)){d.set(k,d.get(q[i])+1);q.push(k)}}return Infinity}
- const canAttack=(a,b)=>!!a&&!!b&&a.hp>0&&b.hp>0&&a.side!==b.side&&a.side!=="neutral"&&b.side!=="neutral"&&distance(a.cell,b.cell)>=1&&distance(a.cell,b.cell)<=a.range;
+ const canAttack=(a,b)=>!!a&&!!b&&a.hp>0&&b.hp>0&&a.side!==b.side&&a.side!=="neutral"&&b.side!=="neutral"&&a.range>0&&distance(a.cell,b.cell)>=Math.max(1,a.minRange??1)&&distance(a.cell,b.cell)<=a.range;
  const damage=(a,b)=>Math.max(1,a.atk-b.def-map.effect(b.cell,b.movementClass).defenseBonus);
  const forecast=(a,b)=>({damage:damage(a,b),hitChance:1,counterExpected:0});
  const reach=a=>map.reachable(a.cell,a.moved?0:a.move,a.movementClass,k=>units.some(u=>u.id!==a.id&&u.hp>0&&u.cell===k));
@@ -57,7 +57,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{}}={}){
   const final=R.finalizeDeployment(stage,choices,rules,characters,availableIds,levels);
   need(final.events.every(e=>e.actions.every(a=>["dialogue","signal"].includes(a.type))),"試験未接続のイベントがあります");
   return run(async()=>{
-   units=final.placements.map(p=>{const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,acted:false,moved:false}});
+   units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,acted:false,moved:false}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,acted:false,moved:false}});
    runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack,forecast,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
    events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true}});
    phase="ally";say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
