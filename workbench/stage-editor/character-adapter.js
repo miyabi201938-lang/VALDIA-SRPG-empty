@@ -1,0 +1,29 @@
+// 作業中／未採用。育成登録生成をステージ配置へ変換。
+(function(root){const api=(function characterBridge(){
+"use strict";
+const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},own=(o,k)=>Object.hasOwn(o,k),int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+const movement=root=>({"heavy-armor":"heavy",cavalry:"cavalry",mage:"mage"}[root]??"infantry");
+function create({designer,registrationRuntime,entry,seed=12345}){
+ need(entry&&typeof entry.id==="string"&&entry.design&&int(seed,0,4294967295),"人物制作版・シードが不正");
+ const registration=designer.registration(entry.design),runtime=registrationRuntime.open(registration),classes=Object.fromEntries(registration.classes.map(c=>[c.id,c])),weapons=Object.fromEntries(registration.weapons.map(w=>[w.id,w]));
+ const characters=Object.fromEntries(runtime.characters.map(p=>[p.id,{name:p.name,faction:p.faction,movementClass:movement(p.rootClassId)}]));
+ function seedFor(id){let x=seed>>>0;for(let i=0;i<id.length;i++){x^=id.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x}
+ function spawn(p){
+  need(p&&typeof p.id==="string"&&own(characters,p.characterId)&&p.side===characters[p.characterId].faction&&int(p.level,1,50),"人物生成の配置条件が不正");
+  const u=runtime.spawn(p.characterId,seedFor(p.id),p.level),v=u.stats,c=classes[u.state.classId],w=u.state.activeWeapon?weapons[u.state.activeWeapon]:null;
+  need(c&&p.movementClass===movement(c.rootId),"配置兵種と人物の兵科が不一致: "+p.id);
+  need(int(v.HP,1,100000)&&["ATK","DEF","AGI","DEX","MOV","SP"].every(k=>int(v[k],0,100000))&&v.MOV<=80,"戦闘能力値が不正");
+  return {name:u.name,hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,move:v.MOV,range:w?w.range[1]:0,minRange:w?w.range[0]:0,hitPt:v.hitPt,weaponId:w?.id??null,weaponType:w?.type??null,sp:u.SP,maxSp:v.SP,characterState:clone(u.state),growthLedger:clone(u.growthLedger),seed:u.seed,freePoints:u.freePoints,skills:clone(u.skills),...(u.ai?{ai:clone(u.ai)}:{})}
+ }
+ function prepare(stage,rules,availableIds,levels){
+  need(stage.designVersion===entry.id,"ステージと人物制作版が一致しません");
+  need(Array.isArray(availableIds)&&availableIds.every(id=>own(characters,id)&&characters[id].faction==="ally"),"出撃可能人物が不正");
+  need(levels&&availableIds.every(id=>int(levels[id],1,50)),"現在Lvを指定してください");
+  const d=clone(stage);
+  for(const p of d.placements){need(own(characters,p.characterId),"人物未登録: "+p.characterId);if(p.side==="ally"){need(availableIds.includes(p.characterId),"固定人物が出撃不可");p.level=levels[p.characterId]}need(p.movementClass===characters[p.characterId].movementClass,"配置兵種と人物兵科が不一致: "+p.id)}
+  return {stage:d,rules:clone(rules),characters:clone(characters),availableIds:[...availableIds],levels:clone(levels)}
+ }
+ return {characters:clone(characters),spawn,prepare};
+}
+return {create,movement};
+})();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageCharacters=api;})(typeof globalThis!=="undefined"?globalThis:this);
