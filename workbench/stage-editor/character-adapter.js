@@ -14,7 +14,11 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
   const u=saved?{...runtime.advance(saved,p.level),name:characters[p.characterId].name,SP:null}:runtime.spawn(p.characterId,seedFor(p.id),p.level),v=u.stats,c=classes[u.state.classId],w=u.state.activeWeapon?weapons[u.state.activeWeapon]:null;
   need(c&&p.movementClass===movement(c.rootId),"配置兵種と人物の兵科が不一致: "+p.id);
   need(int(v.HP,1,100000)&&["ATK","DEF","AGI","DEX","MOV","SP"].every(k=>int(v[k],0,100000))&&v.MOV<=80,"戦闘能力値が不正");
-  return {name:u.name,hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,move:v.MOV,range:w?w.range[1]:0,minRange:w?w.range[0]:0,hitPt:v.hitPt,criticalPt:v.criticalPt??0,weaponId:w?.id??null,weaponType:w?.type??null,sp:u.SP??Math.min(v.SP,3),maxSp:v.SP,experience:saved?.experience??0,characterState:clone(u.state),growthLedger:clone(u.growthLedger),seed:u.seed,freePoints:u.freePoints,...(passiveRules?{passiveBuild:passiveRules.fromCharacter(u.state)}:{}),skills:clone(u.skills),skillDefinitions:clone(registration.skills.filter(s=>s.kind==="active"&&u.skills.includes(s.id)&&(!s.classIds||s.classIds.includes(u.state.classId))&&(!s.characterIds||s.characterIds.includes(p.characterId))&&(s.unlock.minLevel===null||u.level>=s.unlock.minLevel))),...(u.ai?{ai:clone(u.ai)}:{})}
+  const weaponProfiles=u.state.weapons.map(id=>{
+   const s=runtime.edit({state:u.state,growthLedger:u.growthLedger,seed:u.seed},{type:"switch",id}),w=weapons[id];
+   return {id,name:w.name,weaponType:w.type,atk:s.stats.ATK,minRange:w.range[0],range:w.range[1],hitPt:s.stats.hitPt,criticalPt:s.stats.criticalPt??0}
+  });
+  return {weaponProfiles,name:u.name,hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,move:v.MOV,range:w?w.range[1]:0,minRange:w?w.range[0]:0,hitPt:v.hitPt,criticalPt:v.criticalPt??0,weaponId:w?.id??null,weaponType:w?.type??null,sp:u.SP??Math.min(v.SP,3),maxSp:v.SP,experience:saved?.experience??0,characterState:clone(u.state),growthLedger:clone(u.growthLedger),seed:u.seed,freePoints:u.freePoints,...(passiveRules?{passiveBuild:passiveRules.fromCharacter(u.state)}:{}),skills:clone(u.skills),skillDefinitions:clone(registration.skills.filter(s=>s.kind==="active"&&u.skills.includes(s.id)&&(!s.classIds||s.classIds.includes(u.state.classId))&&(!s.characterIds||s.characterIds.includes(p.characterId))&&(s.unlock.minLevel===null||u.level>=s.unlock.minLevel))),...(u.ai?{ai:clone(u.ai)}:{})}
  }
  function prepare(stage,rules,availableIds,levels){
   need(stage.designVersion===entry.id,"ステージと人物制作版が一致しません");
