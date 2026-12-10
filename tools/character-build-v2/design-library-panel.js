@@ -1,0 +1,14 @@
+// 作業中・未採用・公開機能から未接続
+export function designLibraryPanel(L,getDesign,replaceDesign,host){
+ let index=null,selected="",shareId="",shareName="",status="",busy=false;
+ const node=(tag,t="")=>{const n=document.createElement(tag);n.textContent=t;return n},button=(t,fn,disabled=false)=>{const n=node("button",t);n.onclick=fn;n.disabled=disabled;return n},label=(t,n)=>{const l=node("label",t+" ");l.append(n);return l},input=(v,fn)=>{const n=node("input");n.value=v;n.maxLength=80;n.oninput=()=>fn(n.value);return n};
+ async function refresh(){if(busy)return;busy=true;status="取得中";render();try{const next=await L.fetchIndex(fetch);index=next;if(!next.entries.some(e=>e.id===selected))selected=next.entries[0]?.id??"";status="制作共同保管庫を取得したよ。"}catch(e){index=null;selected="";status=e.message}finally{busy=false;if(active)render()}}
+ let active=false;
+ function render(){active=true;host.replaceChildren();const add=(...v)=>host.append(...v);add(node("h2","キャラクター設定共同保管庫"),node("p","能力・兵科・スキル・装備の設定だけを共有する。画像、モーション、端末の育成試算やメモは含めない。登録済みの版はPCとスマホから取得できる。"),button("共有制作一覧を取得・更新",refresh,busy),node("p",status));if(!index)return;
+ const s=node("select");for(const e of index.entries){const o=node("option",e.name+"（"+e.id+"）");o.value=e.id;s.append(o)}s.value=selected;s.onchange=()=>{selected=s.value;render()};add(label("共有版",s));
+ const e=index.entries.find(e=>e.id===selected);
+ if(e){try{const d=L.preview(getDesign(),e);add(node("p",`人物 ${Object.keys(e.design.characters).length} ／ 武器 ${Object.keys(e.design.masters.weapons).length} ／ 防具 ${Object.keys(e.design.masters.armor).length} ／ スキル ${Object.keys(e.design.skills).length}`),node("p","追加人物："+(d.added.join("、")||"なし")),node("p","取り込み後にいなくなる人物："+(d.removed.join("、")||"なし")),node("p","変更人物："+(d.changed.join("、")||"なし")),node("p","装備・スキルマスター："+(d.masterChanged?"変更あり":"変更なし")),node("p","取り込みは制作設定一式の置き換え。現在の端末制作版は直前保存に残る。"),button("共有版を制作設定に取り込む",()=>{try{if(!confirm("制作設定一式を「"+e.name+"」に置き換える？ 新規人物・装備・スキルを含む。現在の保存は直前版に残し、画像・育成試算は変更しない。"))return;const ok=replaceDesign(L.copyInto(e));status=ok?"共有版を端末制作データに取り込んだよ。":"取り込みできなかった。制作画面の保存状態を確認してね。";render()}catch(err){status=err.message;render()}}))}catch(err){add(node("p","差分確認失敗："+err.message))}}
+ add(node("h2","新しい制作版の登録依頼"),label("共有ID（半角英数字・ハイフン）",input(shareId,v=>{shareId=v})),label("共有名称",input(shareName,v=>{shareName=v})),node("p","公開共有用のJSONを出力する。GitHubへの登録は別途必要。既存IDの上書きはしない。"),button("制作版の登録依頼JSONを出力",()=>{try{const r=L.request(getDesign(),shareId.trim(),shareName,index);if(!confirm("現在の制作設定を公開共有するための登録依頼を出力する？"))return;const u=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:"application/json"}));const a=node("a");a.href=u;a.download="valdia-design-request-"+r.entry.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status="登録依頼を出力したよ。まだ共有庫には反映されていない。";render()}catch(err){status=err.message;render()}}));
+ }
+ return {render,deactivate:()=>{active=false},getIndex:()=>index};
+}

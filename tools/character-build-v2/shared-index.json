@@ -1,0 +1,185 @@
+{
+  "schema": "valdia-shared-build-index",
+  "version": 1,
+  "entries": [
+    {
+      "id": "initial-five-v1",
+      "name": "初期5人・比較Lv1",
+      "status": "draft",
+      "build": {
+        "kind": "valdia-character-build-draft",
+        "version": 2,
+        "states": {
+          "mira": {
+            "id": "mira",
+            "lv": 1,
+            "classId": "mobile-infantry",
+            "auto": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "alloc": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "weapons": [
+              "iron_sword"
+            ],
+            "activeWeapon": "iron_sword",
+            "armor": {
+              "body": "mail"
+            },
+            "owned": {},
+            "history": [
+              "power_strike",
+              "foresight"
+            ],
+            "returned": []
+          },
+          "gareth": {
+            "id": "gareth",
+            "lv": 1,
+            "classId": "heavy-armor",
+            "auto": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "alloc": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "weapons": [
+              "iron_sword"
+            ],
+            "activeWeapon": "iron_sword",
+            "armor": {
+              "body": "plate"
+            },
+            "owned": {},
+            "history": [
+              "bodyguard",
+              "fortify"
+            ],
+            "returned": []
+          },
+          "lucas": {
+            "id": "lucas",
+            "lv": 1,
+            "classId": "cavalry",
+            "auto": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "alloc": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "weapons": [
+              "cavalry_lance"
+            ],
+            "activeWeapon": "cavalry_lance",
+            "armor": {
+              "body": "leather"
+            },
+            "owned": {},
+            "history": [
+              "cavalry_charge",
+              "forced_march"
+            ],
+            "returned": []
+          },
+          "gina": {
+            "id": "gina",
+            "lv": 1,
+            "classId": "archer",
+            "auto": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "alloc": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "weapons": [
+              "short_bow"
+            ],
+            "activeWeapon": "short_bow",
+            "armor": {
+              "body": "cloth"
+            },
+            "owned": {},
+            "history": [
+              "long_shot",
+              "cover_shot"
+            ],
+            "returned": []
+          },
+          "felix": {
+            "id": "felix",
+            "lv": 1,
+            "classId": "tactician",
+            "auto": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "alloc": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "weapons": [
+              "short_sword"
+            ],
+            "activeWeapon": "short_sword",
+            "armor": {
+              "body": "leather"
+            },
+            "owned": {},
+            "history": [
+              "attack_order",
+              "defense_order"
+            ],
+            "returned": []
+          }
+        },
+        "notes": {
+          "mira": "",
+          "gareth": "",
+          "lucas": "",
+          "gina": "",
+          "felix": ""
+        },
+        "legacy": null
+      }
+    }
+  ]
+}
