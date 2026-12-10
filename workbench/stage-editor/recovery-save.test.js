@@ -1,0 +1,14 @@
+const S=require("./campaign-save.js");
+const checks=[],ck=(x,n)=>{if(!x)throw Error("FAIL "+n);checks.push(n)},bad=(f,n)=>{let fail=false;try{f()}catch{fail=true}ck(fail,n)};
+const state={id:"mira",lv:5,alloc:[0,0,0,0,0]},growthLedger={steps:4},seed=42;
+const bridge={designVersion:"test",characters:{mira:{faction:"ally",movementClass:"infantry"}},spawn:()=>({characterState:state,growthLedger,seed,experience:0}),inspectSaved:()=>({}),settle:(u,row)=>({state:u.characterState,growthLedger:u.growthLedger,seed:u.seed,experience:row.exp,freePoints:4,steps:[]}),raise:()=>{},prepare:stage=>({stage})};
+const data=new Map();let failure=false;const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>{if(failure)throw Error("quota");data.set(k,v)}};
+const game=S.create({bridge,storage}),initial=game.initialize({campaignId:"test",levels:{mira:5},items:{medicine:2}}),stage={id:"stage-one"};
+ck(initial.items.medicine===2,"initial stock");const start=game.prepare(stage,{});ck(start.input.items.medicine===2,"deployment carries stock");
+const snap={stageId:stage.id,designVersion:"test",phase:"ended",result:"victory",busy:false,fault:null,items:{medicine:1},units:[{id:"a",characterId:"mira",side:"ally",hp:10,characterState:state,growthLedger,seed}],experience:{units:[{id:"a",startExp:0,startLevel:5,level:5,exp:5,earned:5}]}};
+ck(game.finish(start.ticket,{...snap,result:"defeat"}).status==="defeat"&&game.read().items.medicine===2,"defeat retains stock");
+bad(()=>game.finish(start.ticket,{...snap,items:{medicine:3}}),"stock creation rejected");bad(()=>game.finish(start.ticket,{...snap,items:{}}),"missing stock rejected");
+failure=true;bad(()=>game.finish(start.ticket,snap),"write failure");failure=false;ck(game.read().items.medicine===2,"failed write retains stock");
+ck(game.finish(start.ticket,snap).save.items.medicine===1,"victory commits stock");const reload=S.create({bridge,storage});ck(reload.prepare({id:"stage-two"},{}).input.items.medicine===1,"reload and next deployment");
+ck(reload.finish(start.ticket,snap).status==="already-settled"&&reload.read().items.medicine===1,"duplicate settlement no consume");
+const legacy=reload.read();delete legacy.items;storage.setItem(reload.storageKey,JSON.stringify(legacy));ck(Object.keys(reload.prepare({id:"legacy-stage"},{}).input.items).length===0,"old save compatible without free refill");console.log(checks.length+" PASS",checks);
