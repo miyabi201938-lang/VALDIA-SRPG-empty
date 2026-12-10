@@ -1,14 +1,15 @@
 /* 独立モーション管理パネル v0.1 / ゲーム未接続 */
 (function(root){
 "use strict";
-const M=root.ValdiaMotionModel;
+const M=root.ValdiaMotionModel,S=root.ValdiaMotionStorage;
 const storageKey="valdia-character-motion-library-v1";
 function mount(api){
  const host=document.getElementById("motionPanel");if(!host||!M)return;
  const $=id=>host.querySelector("#"+id);
  const h=(tag,props={},children=[])=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==="text")e.textContent=v;else if(k==="class")e.className=v;else e[k]=v}for(const c of children)e.append(c);return e};
- let data=M.empty(),draft=null,assets=[],charId="",selected=-1,raf=0,playing=false,objectUrls=new Map(),refreshToken=0,dirty=false;
+ let data=M.empty(),draft=null,assets=[],charId="",selected=-1,raf=0,playing=false,objectUrls=new Map(),refreshToken=0,dirty=false,catalog=null,sharedToken=0;
  function message(s){$("motionStatus").textContent=s}
+ function sharedMessage(s){$("motionSharedStatus").textContent=s}
  try{const raw=localStorage.getItem(storageKey);if(raw)data=M.normalize(JSON.parse(raw))}catch(e){message("端末モーションを読めません。元の保存内容は上書きしません。"+e.message);return}
  function opt(select,items,value){select.replaceChildren(...items.map(([v,t])=>h("option",{value:v,text:t})));if(items.some(a=>a[0]===value))select.value=value}
  function persist(next){const valid=M.normalize(next);localStorage.setItem(storageKey,JSON.stringify(valid));data=valid}
@@ -25,6 +26,32 @@ function mount(api){
  }
  function syncFields(){if(!draft)return;for(const [id,key] of [["motionName","name"],["motionWeapon","weapon"],["motionPose","pose"],["motionWidth","width"],["motionHeight","height"],["motionX","anchorX"],["motionY","anchorY"],["motionFacing","facing"]])$(id).value=draft[key];$("motionLoop").checked=draft.loop}
  function renderList(){opt($("motionList"),[["","新規モーション"],...data.motions.filter(m=>m.character===charId).map(m=>[m.id,(m.name||M.poses[m.pose])+"｜"+M.weapons[m.weapon]])],data.motions.some(m=>m.id===draft?.id)?draft.id:"")}
+ function renderSharedList(){
+ if(!S)return;
+ const entries=catalog?.shared.entries.filter(e=>e.motion.character===charId)||[];
+ const prev=$("motionSharedList").value;
+ opt($("motionSharedList"),[["","共有モーションを選択"],...entries.map(e=>[e.motion.id,(e.status==="ready"?"画像参照準備済み":"下書き")+"｜"+(e.motion.name||M.poses[e.motion.pose])+"｜"+M.weapons[e.motion.weapon]])],prev);
+ $("motionSharedCopy").disabled=!catalog||!$("motionSharedList").value;
+ $("motionSharedRequest").disabled=!catalog;
+ }
+ async function fetchShared(){
+  const token=++sharedToken;$("motionSharedFetch").disabled=true;
+  try{sharedMessage("共通索引を取得中…");const next=await S.fetchCatalog(api.fetch||root.fetch.bind(root));if(token!==sharedToken)return;catalog=next;renderSharedList();await refresh();sharedMessage("共有モーション "+catalog.shared.entries.length+"件／戦闘用共有画像 "+catalog.images.size+"件。画像本体は必要時に読み込みます。")}
+  catch(e){if(token===sharedToken){catalog=null;renderSharedList();sharedMessage("取得できません："+e.message+"。端末保存は変更していません。")}}
+  finally{if(token===sharedToken)$("motionSharedFetch").disabled=false}
+ }
+ function copyShared(){
+  if(!catalog)return;const entry=catalog.shared.entries.find(e=>e.motion.id===$("motionSharedList").value&&e.motion.character===charId);
+  if(!entry||!allowed())return;
+  choose(S.copyForEdit(entry));mark();sharedMessage("新しいIDで編集用コピーを作成しました。元の共有定義は変更しません。")
+ }
+ function requestShared(){
+  try{if(!catalog||!draft)throw Error("先に共通保管庫を取り寄せてください");readFields();
+   const req=S.buildRequest(draft,$("motionSharedMode").value,catalog.images,catalog.shared);
+   const u=URL.createObjectURL(new Blob([JSON.stringify(req,null,2)],{type:"application/json"})),a=h("a",{href:u,download:"valdia-motion-registration-request.json"});a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+   sharedMessage("登録依頼JSONを出力しました。GitHubにはまだ書き込んでいません。ChatGPTに渡して確認してください。")
+  }catch(e){sharedMessage("登録依頼を作れません："+e.message)}
+ }
  function readFields(){if(!draft)return;for(const [id,key] of [["motionName","name"],["motionWeapon","weapon"],["motionPose","pose"],["motionFacing","facing"]])draft[key]=$(id).value;for(const [id,key] of [["motionWidth","width"],["motionHeight","height"],["motionX","anchorX"],["motionY","anchorY"]])draft[key]=Number($(id).value);draft.loop=$("motionLoop").checked}
  function renderFrames(){
   const list=$("motionFrames");list.replaceChildren();
@@ -39,8 +66,8 @@ function mount(api){
   $("motionDuration").textContent="合計 "+M.duration(draft)+"ms ／ 命中 "+(M.impactTime(draft)===null?"未設定":M.impactTime(draft)+"ms");
  }
  function refreshPreview(){renderFrames();draw(selected)}
- function choose(m){stop();draft=m?JSON.parse(JSON.stringify(m)):M.blank(charId);dirty=false;selected=draft.frames.length?0:-1;syncFields();renderList();refreshPreview();message(m?"モーションを読み込みました":"新規モーション（画像なしで編集可能）")}
- async function refresh(){const token=++refreshToken;try{const list=await api.local();if(token!==refreshToken)return;stop();release();assets=M.candidates(charId,list,api.shared());refreshPreview();message(dirty?"編集中・未保存":"素材一覧を更新しました（"+assets.length+"件）")}catch(e){message("素材一覧を取得できません："+e.message)}}
+ function choose(m){stop();draft=m?JSON.parse(JSON.stringify(m)):M.blank(charId);dirty=false;selected=draft.frames.length?0:-1;syncFields();renderList();renderSharedList();refreshPreview();message(m?"モーションを読み込みました":"新規モーション（画像なしで編集可能）")}
+ async function refresh(){const token=++refreshToken;try{const list=await api.local();if(token!==refreshToken)return;stop();release();assets=M.candidates(charId,list,catalog?[...catalog.images.values()].map(a=>({...a,category:"battle"})):api.shared());refreshPreview();message(dirty?"編集中・未保存":"素材一覧を更新しました（"+assets.length+"件）")}catch(e){message("素材一覧を取得できません："+e.message)}}
  function chooseChar(){const next=$("motionCharacter").value;if(next===charId)return;if(!allowed()){$("motionCharacter").value=charId;return}charId=next;assets=[];release();choose(null);refresh()}
  function syncCharacters(){const chars=api.characters();if(!chars.length)return;const selectedChar=api.selected();const next=chars.some(c=>c.id===charId)?charId:(chars.some(c=>c.id===selectedChar)?selectedChar:chars[0].id);opt($("motionCharacter"),chars.map(c=>[c.id,c.name]),next);if(next!==charId){charId=next;choose(null);refresh()}}
  function save(){try{readFields();const m=M.normalizeMotion(draft);const next=JSON.parse(JSON.stringify(data));const index=next.motions.findIndex(x=>x.id===m.id);if(index<0)next.motions.push(m);else next.motions[index]=m;persist(next);draft=JSON.parse(JSON.stringify(m));dirty=false;renderList();refreshPreview();message("端末に保存しました。共有にはJSON出力が必要です。")}catch(e){message("保存できません："+e.message)}}
@@ -56,6 +83,7 @@ function mount(api){
  $("motionMatch").onclick=()=>{const a=getAsset(draft.frames[selected]);if(!a||!Number.isInteger(a.width)||!Number.isInteger(a.height)){message("寸法が確認済みのフレームを選択してください");return}draft.width=a.width;draft.height=a.height;syncFields();mark();refreshPreview()};
  $("motionSave").onclick=save;$("motionDelete").onclick=()=>{if(!data.motions.some(m=>m.id===draft?.id)){message("保存済みのモーションを選んでください");return}if(!confirm("モーション定義だけを削除します。元画像は保持されます。よいですか？"))return;try{persist({...data,motions:data.motions.filter(m=>m.id!==draft.id)});choose(null);message("モーション定義を削除しました。")}catch(e){message(e.message)}};
  $("motionExport").onclick=download;$("motionImport").onclick=()=>$("motionImportFile").click();$("motionImportFile").onchange=async()=>{await importFile($("motionImportFile").files[0]);$("motionImportFile").value=""};
+ if(S){$("motionSharedFetch").onclick=fetchShared;$("motionSharedList").onchange=renderSharedList;$("motionSharedCopy").onclick=copyShared;$("motionSharedRequest").onclick=requestShared;renderSharedList()}else if($("motionSharedFetch")){$("motionSharedFetch").disabled=true;sharedMessage("共通保管庫モジュールを読み込めません。端末編集は引き続き利用できます。")}
  $("motionRefresh").onclick=()=>{syncCharacters();refresh()};$("motionPlay").onclick=play;$("motionStop").onclick=()=>{stop();draw(selected)};$("motionOnion").onchange=()=>draw(selected);
  root.addEventListener("pagehide",()=>{stop();release()});document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
  syncCharacters();
