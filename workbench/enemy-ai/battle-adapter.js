@@ -5,7 +5,7 @@ const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},
 function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={},skillVariants=()=>[],recoveryInfo=()=>null}){
  need(map&&typeof map.reachable==="function"&&typeof map.neighbors==="function"&&typeof map.effect==="function","地形アダプターが必要");
  need([readUnits,visibleIds,canAttack,forecast,execute,danger,supportOptions,isBlocked,battleEnded].every(x=>typeof x==="function"),"実行側の処理が不足");
- const ctl=S.create(config),groupMembers=new Set(ctl.config.groups.flatMap(g=>g.members));let state=ctl.initial(),phase="ally",spent=new Set(),busy=false;
+ const ctl=S.create(config),groupMembers=new Set(ctl.config.groups.flatMap(g=>g.members));let state=ctl.initial(),phase="ally",spent=new Set(),busy=false;const relieved=new Set(),hasRelief=ctl.config.groups.some(g=>g.mission.reliefGroupId);
  function units(){
   const us=clone(readUnits());need(Array.isArray(us)&&new Set(us.map(u=>u.id)).size===us.length,"配置IDが重複");
   const occupied=new Set();for(const u of us){
@@ -34,22 +34,29 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   }else if(["detected","proximity","signal"].includes(e?.type)){state=ctl.advance(state,e)}
   return snapshot()
  }
- function snapshot(){return {state:clone(state),phase,spent:[...spent]}}
+ function snapshot(){return {state:clone(state),phase,spent:[...spent],...(hasRelief?{relieved:[...relieved]}:{})}}
  function beginEnemyTurn(){
   need(!busy,"行動処理中");syncEnd();if(phase==="ended")return false;need(phase==="ally","敵ターンは開始済み");
   if(!state.alerted){state=ctl.advance(state,{type:"round",round:state.round+1});return false}
   spent=new Set();phase="enemy";return true
  }
+ function reliefFor(actor,us,settings){
+  if(!settings.reliefGroupId||relieved.has(actor.id))return null;
+  const group=ctl.config.groups.find(g=>g.id===settings.reliefGroupId);need(group,"救援部隊参照不正");
+  const cells=us.filter(u=>u.side===actor.side&&u.hp>0&&group.members.includes(u.id)).map(u=>u.cell);
+  return cells.length?{groupId:group.id,cells,radius:settings.reliefRadius??2,mode:"relief"}:{groupId:group.id,cells:settings.fallback?[settings.fallback]:[],radius:0,mode:"fallback"};
+ }
  function planFor(actor,us){
   const cls=actor.terrainClassId??actor.movementClass??"infantry",dist=distanceFor(),blocked=k=>us.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===k)||isBlocked(k,actor,us),stop=k=>stopsAt(k,actor,us);
   const visible=visibleIds(actor,us);need(Array.isArray(visible),"可視対象一覧が不正");
   const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})};
+  const relief=reliefFor(actor,us,settings);
   function candidate(v=null){
    const budget=v?.kind==="range"?0:actor.moved?0:Math.min(80,actor.move+(v?.moveAdd??0));
    const reach=map.reachable(actor.cell,budget,cls,blocked,actor.moveCostDiscount??0,stop),view={...actor,move:v?.kind==="range"?actor.move:budget,sp:(actor.sp??0)-(v?.kind==="move"?v.cost:0)};
    if(v?.kind==="range")view.range=actor.range+v.rangeAdd;
    const forecastHere=v?.kind==="range"?v.forecast:forecast;
-   const result=A.plan({...settings,actor:view,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast:forecastHere,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,routeDistance,recovery:recoveryInfo(actor)});
+   const result=A.plan({...settings,actor:view,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast:forecastHere,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,routeDistance,recovery:recoveryInfo(actor),relief:relief?.cells.length?relief:null});
    need(result.path[0]===actor.cell&&result.path.at(-1)===result.moveTo&&reach.distance.get(result.moveTo)===result.moveCost,"AIの移動先が不正");
    for(let j=1;j<result.path.length;j++){const k=result.path[j],p=result.path[j-1];need(!blocked(k)&&map.neighbors(p).includes(k)&&map.effect(k,cls).canEnter&&reach.previous.get(k)===p,"AIの移動経路が不正")}
    const target=us.find(u=>u.id===result.targetId&&u.side==="ally"&&u.hp>0);
@@ -68,7 +75,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
     const p=candidate(v);if(p&&p.score>best.score+1e-6)best=p
    }
   }
-  return best
+  return relief?{...best,reliefGroupId:relief.groupId,reliefMode:relief.mode}:best
  }
  // Read-only context after movement: use the current visibility and original mission's personality.
  function attackContext(actorId){
@@ -87,7 +94,12 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
  function complete(plan,actor,result){
   need(result&&typeof result.accepted==="boolean"&&typeof result.then!=="function","確定した実行結果が必要");
   if(result.accepted&&plan.action==="attack"&&(!result.action||result.action==="attack"))state=ctl.advance(state,{type:"attackStarted",actorId:actor.id,defenderId:result.targetId??plan.targetId,attackerSide:"enemy",defenderSide:"ally",accepted:true});
-  for(const u of units())if(u.hp===0&&groupMembers.has(u.id))state=ctl.advance(state,{type:"loss",actorId:u.id,confirmed:true});
+  const current=units(),actual=current.find(u=>u.id===actor.id);
+  if(result.accepted&&actual?.hp>0&&plan.reliefGroupId&&!plan.recoveryMode){
+   const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})},relief=reliefFor(actual,current,settings),dist=distanceFor();
+   if(relief&&(!relief.cells.length||relief.cells.some(k=>dist(actual.cell,k)<=relief.radius)))relieved.add(actor.id)
+  }
+  for(const u of current)if(u.hp===0&&groupMembers.has(u.id))state=ctl.advance(state,{type:"loss",actorId:u.id,confirmed:true});
   syncEnd();return {plan,result:clone(result),phase}
  }
  function step(){
