@@ -26,7 +26,7 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   need(["normal","counter","defend","evade"].includes(response),"対応が不正");
   need([a.atk,a.dex,b.def,b.agi].every(Number.isFinite),"戦闘能力不正");
   const t=terrain(b.cell,b.movementClass??"infantry"),avoid=finite(t.avoidBonus),def=finite(t.defenseBonus);
-  const count=zocCount?zocCount(a,b):0,encirclement=count>=4?{count,damage:3,hit:20}:count===3?{count,damage:2,hit:15}:count===2?{count,damage:1,hit:10}:{count,damage:0,hit:0};
+  const count=zocCount?zocCount(a,b):0,encirclement=count>=4?{count,damagePercent:15,hit:20}:count===3?{count,damagePercent:10,hit:15}:count===2?{count,damagePercent:5,hit:10}:{count,damagePercent:0,hit:0};
   const passive=passiveRules?.modifiers(a,b,response,{units:readUnits(),distance,kind:mods.attackKind??"primary",firstTarget:mods.firstTarget!==false,zocCount:zocCount?count:null})??{};
   const guaranteedHit=mods.guaranteedHit===true;
   const fatigue=u=>{const s=stamina.read(u);return passiveRules?passiveRules.fatiguePenalty(u,readUnits(),distance,(s.max-s.current)*stamina.config.penaltyPerMissing):s.penalty};
@@ -37,7 +37,7 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   const rawEvade=response==="evade"?30+(b.agi-a.dex)*5+finite(mods.evadeAdd)+finite(passive.evadeAdd)-defenderFatigue:0;
   const hit=guaranteedHit?100:clamp(rawHit,config.minHit,config.maxHit);
   const evade=guaranteedHit?0:clamp(rawEvade,config.minEvade,config.maxEvade);
-  const normal=Math.max(1,Math.floor((Math.max(1,a.atk-effectiveDef-def)+encirclement.damage)*(1+finite(passive.damageBonus))+1e-9));const power=Math.max(finite(mods.powerMinimum),Math.floor(normal*finite(mods.powerMultiplier,1)+1e-9)-normal);const personal=Math.max(1,Math.floor((normal+power+finite(mods.damageAdd))*finite(mods.damageMultiplier,1)+1e-9));const base=Math.max(personal+finite(mods.orderMinimum),Math.floor(personal*finite(mods.orderMultiplier,1)+1e-9));const s=stamina.read(b),ratio=s.current/s.max,guardFatiguePenalty=ratio<.2?20:ratio<.4?10:0;
+  const normal=Math.max(1,Math.floor(Math.max(1,a.atk-effectiveDef-def)*(1+encirclement.damagePercent/100)*(1+finite(passive.damageBonus))+1e-9));const power=Math.max(finite(mods.powerMinimum),Math.floor(normal*finite(mods.powerMultiplier,1)+1e-9)-normal);const personal=Math.max(1,Math.floor((normal+power+finite(mods.damageAdd))*finite(mods.damageMultiplier,1)+1e-9));const base=Math.max(personal+finite(mods.orderMinimum),Math.floor(personal*finite(mods.orderMultiplier,1)+1e-9));const s=stamina.read(b),ratio=s.current/s.max,guardFatiguePenalty=ratio<.2?20:ratio<.4?10:0;
   const normalGuard=response==="defend"?Math.max(0,Math.max(50,finite(passive.defendReduction,50))-guardFatiguePenalty-finite(mods.guardBreakPt)):0;
   const specialGuard=response==="defend"&&finite(mods.defendReduction,50)>50?clamp(mods.defendReduction,50,100):0;
   const reduction=Math.max(normalGuard,specialGuard,clamp(Math.max(finite(mods.incomingReduction),finite(passive.incomingReduction)),0,100));const rawDamage=Math.max(1,Math.floor(base*(100-reduction)/100));
