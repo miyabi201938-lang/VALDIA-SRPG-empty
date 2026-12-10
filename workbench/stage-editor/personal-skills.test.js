@@ -8,8 +8,8 @@ const tests=function tests(K,C,catalog){
  for(const [atk,damage] of [[1,5],[8,12],[12,16],[20,26],[30,39],[40,52]])ck(c.forecast({...a,atk},b,"counter",power).damage===damage,"power strike "+atk+"→"+damage);
  ck(c.forecast(a,b,"counter",awaken).damage===60,"awakening");ck(c.forecast(a,b,"counter",soul).damage===80,"soul strike");
  ck(c.forecast(a,b,"counter",plan(["power_strike","awakening"])).damage===78,"distinct skill stacking");ck(K.plan(u,["power_strike","awakening"],"before_attack").cost===8,"combined SP");bad(()=>K.plan({...u,sp:7},["power_strike","awakening"],"before_attack"),"combined SP insufficient");
- ck(c.forecast(a,b,"counter",plan(["sure_hit"])).hit===100,"guaranteed normal hit");ck(c.forecast(a,b,"evade",plan(["sure_hit"])).hitChance===.7,"independent evade retained");
- ck(c.forecast(a,b,"counter",plan(["fighting_spirit"])).criticalRate===100,"guaranteed critical");ck(c.resolve(a,b,"counter",{modifiers:plan(["sure_hit","fighting_spirit"])}).first.damage===80,"actual guaranteed critical");
+ ck(c.forecast(a,b,"counter",plan(["sure_hit"])).hit===100,"guaranteed normal hit");ck(c.forecast(a,b,"evade",plan(["sure_hit"])).hitChance===1,"guaranteed hit bypasses independent evade");
+ ck(c.forecast(a,b,"counter",plan(["fighting_spirit"])).criticalRate===100,"guaranteed critical");ck(c.resolve(a,b,"counter",{modifiers:plan(["sure_hit","fighting_spirit"])}).first.damage===60,"actual guaranteed critical");
  ck(c.forecast(a,b,"counter",plan(["level_focus"])).hit===95,"focus attack");
  const focus=K.plan(u,["level_focus"],"self_attacked","evade").modifiers;ck(c.forecast(a,b,"evade",focus).evade===50,"focus evade");
  const ind=K.plan(u,["indomitable"],"self_attacked","defend").modifiers;ck(c.forecast(a,b,"defend",ind).damage===4,"indomitable strongest reduction");
