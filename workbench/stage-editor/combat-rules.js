@@ -3,17 +3,28 @@
 "use strict";
 const need=(v,m)=>{if(!v)throw Error(m)},clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),finite=(x,d=0)=>Number.isFinite(x)?x:d;
 const config=Object.freeze({criticalRate:10,criticalMultiplier:1.5,minHit:0,maxHit:100,minEvade:0,maxEvade:100,defendReduction:50});
-// STA候補：旧ユニットの未定義値は満タン扱い。計算は純粋、状態更新はホストのみ。
+// 武器特性 v1 暫定値。旧武器は standard と同等。ステータスではなく最終戦闘計算に適用。
+const weaponTraits=Object.freeze(Object.fromEntries(Object.entries({
+ standard:{name:"標準",power:1},fatigue:{name:"疲労",power:.8,fatigue:.4},light:{name:"軽量",power:.8,cost:.5},
+ pierce:{name:"貫通",power:.85,ignoreDef:30},critical:{name:"必殺",power:1,critical:20,hit:-15},
+ precision:{name:"精密",power:.85,hit:20},guard:{name:"守備",power:.8,incoming:.85},
+ counter:{name:"反撃",power:.8,counterPower:1.3},heavy:{name:"重撃",power:1.25,cost:1.5},
+ break:{name:"崩し",power:.9,guardBreak:15}
+}).map(([id,v])=>[id,Object.freeze(v)])));
+function weaponTrait(u){const id=u?.weaponTrait??"standard";need(Object.hasOwn(weaponTraits,id),"未知の武器特性："+id);return weaponTraits[id]}
+const roundSta=x=>Math.round(x*100)/100;
+// STA候補：最大10の表示を維持し、内部は小数2桁。旧ユニットの未定義値は満タン扱い。
 const stamina=Object.freeze((()=>{
  const config=Object.freeze({max:10,combatCost:1,turnRecovery:1,restRecovery:3,penaltyPerMissing:8});
- function read(u){const max=Number.isInteger(u.maxSta)&&u.maxSta>0?u.maxSta:config.max;const current=Number.isInteger(u.sta)?clamp(u.sta,0,max):max;return {max,current,penalty:Math.ceil((max-current)*config.penaltyPerMissing*(100-(u.staminaTraits?.penaltyReduction??0))/100)}}
+ function read(u){const max=Number.isInteger(u.maxSta)&&u.maxSta>0?u.maxSta:config.max;const current=Number.isFinite(u.sta)?roundSta(clamp(u.sta,0,max)):max;return {max,current,penalty:Math.ceil(roundSta(max-current)*config.penaltyPerMissing*(100-(u.staminaTraits?.penaltyReduction??0))/100-1e-9)}}
  function init(u){u.maxSta=config.max+(u.staminaTraits?.maxBonus??0);u.sta=u.maxSta;return u}
- function adjust(u,delta){const s=read(u);need(Number.isInteger(delta),"STA増減不正");u.maxSta=s.max;u.sta=clamp(s.current+delta,0,s.max);return u.sta-s.current}
- function project(u,delta){const s=read(u);return {...u,maxSta:s.max,sta:clamp(s.current+delta,0,s.max)}}
- function exchange(participants){const unique=new Map();for(const u of participants){need(u&&typeof u.id==="string"&&u.id.length,"STA参加個体不正");unique.set(u.id,u)}return [...unique.values()].map(u=>({id:u.id,delta:adjust(u,-config.combatCost),sta:u.sta,maxSta:u.maxSta}))}
+ function adjust(u,delta){const s=read(u);need(Number.isFinite(delta),"STA増減不正");u.maxSta=s.max;u.sta=roundSta(clamp(s.current+delta,0,s.max));return roundSta(u.sta-s.current)}
+ function project(u,delta){const s=read(u);return {...u,maxSta:s.max,sta:roundSta(clamp(s.current+delta,0,s.max))}}
+ function cost(u,attacking=true){return roundSta(config.combatCost*(attacking?(weaponTrait(u).cost??1):1))}
+ function exchange(participants,attackerIds=null){const unique=new Map();for(const u of participants){need(u&&typeof u.id==="string"&&u.id.length,"STA参加個体不正");unique.set(u.id,u)}return [...unique.values()].map(u=>({id:u.id,delta:adjust(u,-cost(u,attackerIds===null||attackerIds.includes(u.id))),sta:u.sta,maxSta:u.maxSta}))}
  function recover(u){return u.hp>0?adjust(u,config.turnRecovery+(u.staminaTraits?.recoveryBonus??0)):0}
  function rest(u){return u.hp>0?adjust(u,config.restRecovery+(u.staminaTraits?.restBonus??0)):0}
- return {config,read,init,adjust,project,exchange,recover,rest}
+ return {config,read,init,adjust,project,cost,exchange,recover,rest}
 })());
 function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()=>[],zocCount=null}){
  need(typeof distance==="function"&&typeof terrain==="function"&&typeof rng==="function","戦闘依存処理が不足");
@@ -28,25 +39,26 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   const t=terrain(b.cell,b.terrainClassId??b.movementClass??"infantry"),attackTerrain=terrain(a.cell,a.terrainClassId??a.movementClass??"infantry"),avoid=finite(t.avoidBonus),def=finite(t.defenseBonus),defPercent=finite(t.defensePercent),terrainHit=finite(attackTerrain.hitBonus);
   const count=zocCount?zocCount(a,b):0,encirclement=count>=4?{count,damagePercent:15,hit:20}:count===3?{count,damagePercent:10,hit:15}:count===2?{count,damagePercent:5,hit:10}:{count,damagePercent:0,hit:0};
   const passive=passiveRules?.modifiers(a,b,response,{units:readUnits(),distance,kind:mods.attackKind??"primary",firstTarget:mods.firstTarget!==false,zocCount:zocCount?count:null})??{};
-  const guaranteedHit=mods.guaranteedHit===true;
-  const fatigue=u=>{const s=stamina.read(u);return passiveRules?passiveRules.fatiguePenalty(u,readUnits(),distance,(s.max-s.current)*stamina.config.penaltyPerMissing):s.penalty};
+  const guaranteedHit=mods.guaranteedHit===true,weapon=weaponTrait(a),defenderWeapon=weaponTrait(b),kind=mods.attackKind??"primary",weaponPower=kind==="counter"?(weapon.counterPower??weapon.power):weapon.power;
+  const fatigue=u=>{const s=stamina.read(u);return passiveRules?passiveRules.fatiguePenalty(u,readUnits(),distance,roundSta(s.max-s.current)*stamina.config.penaltyPerMissing):s.penalty};
   const attackerFatigue=fatigue(a),defenderFatigue=fatigue(b),extraFatigue=passiveRules?.extraFatigue(a,b,mods.attackKind??"primary",distance)??{onHit:0,onMiss:0};
   if(finite(mods.staminaDamage)>0){const resisted=passiveRules?.reduceExtra(b,mods.staminaDamage)??{amount:mods.staminaDamage,prevented:0};extraFatigue.onHit=Math.max(extraFatigue.onHit,resisted.amount);if(resisted.prevented)extraFatigue.veteranOnHit=true}
-  const ignoreDefPercent=clamp(Math.max(finite(passive.ignoreDefPercent),finite(mods.ignoreDefPercent)),0,100),effectiveDef=Math.max(0,b.def*(1+defPercent/100)*(1-clamp(finite(b.armorBreakPercent),0,100)/100)*(1-ignoreDefPercent/100));
-  const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(mods.hitAdd)+finite(passive.hitAdd)+encirclement.hit+terrainHit-avoid-attackerFatigue;
+  const weaponFatigueOnHit=roundSta(stamina.config.combatCost*(weapon.fatigue??0));
+  const ignoreDefPercent=clamp(Math.max(finite(passive.ignoreDefPercent),finite(mods.ignoreDefPercent),finite(weapon.ignoreDef)),0,100),effectiveDef=Math.max(0,b.def*(1+defPercent/100)*(1-clamp(finite(b.armorBreakPercent),0,100)/100)*(1-ignoreDefPercent/100));
+  const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(weapon.hit)+finite(mods.hitAdd)+finite(passive.hitAdd)+encirclement.hit+terrainHit-avoid-attackerFatigue;
   const rawEvade=response==="evade"?30+(b.agi-a.dex)*5+finite(mods.evadeAdd)+finite(passive.evadeAdd)-defenderFatigue:0;
   const hit=guaranteedHit?100:clamp(rawHit,config.minHit,config.maxHit);
   const evade=guaranteedHit?0:clamp(rawEvade,config.minEvade,config.maxEvade);
-  const normal=Math.max(1,Math.floor(Math.max(1,a.atk-effectiveDef-def)*(1+encirclement.damagePercent/100)*(1+finite(passive.damageBonus))+1e-9));const power=Math.max(finite(mods.powerMinimum),Math.floor(normal*finite(mods.powerMultiplier,1)+1e-9)-normal);const personal=Math.max(1,Math.floor((normal+power+finite(mods.damageAdd))*finite(mods.damageMultiplier,1)+1e-9));const base=Math.max(personal+finite(mods.orderMinimum),Math.floor(personal*finite(mods.orderMultiplier,1)+1e-9));const s=stamina.read(b),ratio=s.current/s.max,guardFatiguePenalty=ratio<.2?20:ratio<.4?10:0;
-  const normalGuard=response==="defend"?Math.max(0,Math.max(50,finite(passive.defendReduction,50))-guardFatiguePenalty-finite(mods.guardBreakPt)):0;
+  const normal=Math.max(1,Math.floor(Math.max(1,a.atk-effectiveDef-def)*weaponPower*(1+encirclement.damagePercent/100)*(1+finite(passive.damageBonus))+1e-9));const power=Math.max(finite(mods.powerMinimum),Math.floor(normal*finite(mods.powerMultiplier,1)+1e-9)-normal);const personal=Math.max(1,Math.floor((normal+power+finite(mods.damageAdd))*finite(mods.damageMultiplier,1)+1e-9));const base=Math.max(personal+finite(mods.orderMinimum),Math.floor(personal*finite(mods.orderMultiplier,1)+1e-9));const s=stamina.read(b),ratio=s.current/s.max,guardFatiguePenalty=ratio<.2?20:ratio<.4?10:0;
+  const normalGuard=response==="defend"?Math.max(0,Math.max(50,finite(passive.defendReduction,50))-guardFatiguePenalty-Math.max(finite(mods.guardBreakPt),finite(weapon.guardBreak))):0;
   const specialGuard=response==="defend"&&finite(mods.defendReduction,50)>50?clamp(mods.defendReduction,50,100):0;
-  const reduction=Math.max(normalGuard,specialGuard,clamp(Math.max(finite(mods.incomingReduction),finite(passive.incomingReduction)),0,100));const rawDamage=Math.max(1,Math.floor(base*(100-reduction)/100));
-  const criticalRate=mods.guaranteedCritical?100:clamp(config.criticalRate+finite(a.criticalPt)+finite(mods.criticalAdd)+finite(passive.criticalAdd),0,100);
+  const reduction=Math.max(normalGuard,specialGuard,clamp(Math.max(finite(mods.incomingReduction),finite(passive.incomingReduction)),0,100));const rawDamage=Math.max(1,Math.floor(base*(100-reduction)/100*finite(defenderWeapon.incoming,1)+1e-9));
+  const criticalRate=mods.guaranteedCritical?100:clamp(config.criticalRate+finite(a.criticalPt)+finite(weapon.critical)+finite(mods.criticalAdd)+finite(passive.criticalAdd),0,100);
   const criticalMultiplier=Math.max(1,finite(mods.criticalMultiplier,config.criticalMultiplier),finite(passive.criticalMultiplier,config.criticalMultiplier));
   const rawCriticalDamage=Math.max(1,Math.floor(rawDamage*criticalMultiplier+1e-9));
   const gritAvailable=passiveRules?.canGrit(b)??false,gritNormal=gritAvailable&&rawDamage>=b.hp,gritCritical=gritAvailable&&rawCriticalDamage>=b.hp;
   const damage=gritNormal?b.hp-1:rawDamage,criticalDamage=gritCritical?b.hp-1:rawCriticalDamage;
-  return {encirclement,hit,evade,rawHit,rawEvade,guaranteedHit,gritNormal,gritCritical,extraFatigue,ignoreDefPercent,effectiveDef,guardFatiguePenalty:response==="defend"?guardFatiguePenalty:0,guardReduction:reduction,armorBreakOnHit:clamp(finite(mods.armorBreakPercent),0,100),passiveEffects:[...(passive.names??[]),...(gritNormal||gritCritical?[{id:"grit",name:"底力（致死時）",side:"defender"}]:[])],attackerFatigue,defenderFatigue,attackerSta:stamina.read(a),defenderSta:stamina.read(b),hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainDefensePercent:defPercent,terrainAvoid:avoid,terrainHit}
+  return {weaponTrait:a.weaponTrait??"standard",weaponPower,weaponFatigueOnHit,attackStaCost:stamina.cost(a),defendStaCost:stamina.cost(b,response==="counter"),encirclement,hit,evade,rawHit,rawEvade,guaranteedHit,gritNormal,gritCritical,extraFatigue,ignoreDefPercent,effectiveDef,guardFatiguePenalty:response==="defend"?guardFatiguePenalty:0,guardReduction:reduction,armorBreakOnHit:clamp(finite(mods.armorBreakPercent),0,100),passiveEffects:[...(passive.names??[]),...(gritNormal||gritCritical?[{id:"grit",name:"底力（致死時）",side:"defender"}]:[])],attackerFatigue,defenderFatigue,attackerSta:stamina.read(a),defenderSta:stamina.read(b),hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainDefensePercent:defPercent,terrainAvoid:avoid,terrainHit}
  }
  function chooseReaction(a,b){if(canAttack(b,a))return "counter";return strike(a,b,"evade").evade>=40?"evade":"defend"}
  function forecast(a,b,response=chooseReaction(a,b),mods={}){
@@ -64,7 +76,7 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
    if(s.evade>0&&draw()<s.evade)return {hit:false,critical:false,reason:"evade",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{}),...(s.extraFatigue?.veteranOnMiss?{veteranUsed:true}:{})};
    if(draw()>=s.hit)return {hit:false,critical:false,reason:"miss",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{}),...(s.extraFatigue?.veteranOnMiss?{veteranUsed:true}:{})};
    const critical=draw()<s.criticalRate,damage=Math.min(hp,critical?s.criticalDamage:s.damage);
-   return {hit:true,critical,reason:"hit",damage,hpAfter:hp-damage,gritUsed:critical?s.gritCritical:s.gritNormal,...(s.armorBreakOnHit?{armorBreakPercent:s.armorBreakOnHit}:{}),...(s.extraFatigue?.onHit?{extraFatigue:s.extraFatigue.onHit}:{}),...(s.extraFatigue?.veteranOnHit?{veteranUsed:true}:{})}
+   return {hit:true,critical,reason:"hit",damage,hpAfter:hp-damage,gritUsed:critical?s.gritCritical:s.gritNormal,...(s.armorBreakOnHit?{armorBreakPercent:s.armorBreakOnHit}:{}),...((s.extraFatigue?.onHit??0)+(s.weaponFatigueOnHit??0)>0?{extraFatigue:roundSta((s.extraFatigue?.onHit??0)+(s.weaponFatigueOnHit??0))}:{}),...(s.extraFatigue?.veteranOnHit?{veteranUsed:true}:{})}
   }
  function resolvePrimary(a,b,response=chooseReaction(a,b),{forceMiss=false,modifiers={}}={}){const prediction=forecast(a,b,response,modifiers);return {prediction,first:roll(prediction,b.hp,forceMiss)}}
  function resolveOpening(a,b,response=chooseReaction(a,b),{forceMiss=false,modifiers={}}={}){
@@ -80,5 +92,5 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
  }
  return {canAttack,chooseReaction,forecast,resolvePrimary,resolveOpening,resolve}
 }
-return {create,config,stamina};
+return {create,config,stamina,weaponTraits,weaponTrait};
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCombat=api;})(typeof globalThis!=="undefined"?globalThis:this);
