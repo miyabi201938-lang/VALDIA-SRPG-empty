@@ -152,6 +152,22 @@ function recoveryPlan(actor,target,kind,id,{distance,passiveFactory=null,items=a
  need(amount>0,"回復効果なし");
  return {kind,id,name,revive,actorId:actor.id,targetId:target.id,targetName:target.name,before:target.hp,after:target.hp+amount,amount,base,cost,remaining:kind==="item"?items[id]:null}
 }
+// v0.34: evaluate learned healing skills with the same recovery rules as the player.
+function enemyRecoveryOptions(actor,allies,{distance,passiveFactory=null}){
+ if(actor?.side!=="enemy"||actor.hp<=0||actor.acted)return [];
+ const result=[];
+ for(const d of actor.skillDefinitions??[]){
+  if(d.kind!=="active"||d.timing!=="own_action"||d.effects?.length!==1||d.effects[0].type!=="heal_max_hp_percent")continue;
+  for(const target of allies){
+   if(target.side!==actor.side||target.hp<=0||target.hp>=target.maxHp)continue;
+   let p;try{p=recoveryPlan(actor,target,"skill",d.id,{distance,passiveFactory})}catch{continue}
+   // Favor substantial healing and threatened low HP, conserve SP for tiny wounds.
+   const utility=Math.max(0,Math.min(1,p.amount/target.maxHp*(1+1.5*(1-target.hp/target.maxHp))-.025*p.cost));
+   if(utility>0)result.push({abilityId:d.id,targetId:target.id,utility})
+  }
+ }
+ return result
+}
 function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({})}={}){
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[],confirmedAttack=null,xp=null,xpSerial=0,xpAreaGroup=null;
@@ -306,7 +322,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
     const bonus=validateItems(itemCapacity(clone(u)));u.itemCapacity=Object.fromEntries(Object.keys(recoveryItems).map(k=>[k,1+(bonus[k]??0)]));u.items=clone(u.itemCapacity);
    }
    xp=createExperience(units,initialExperience);
-   runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a.side,k,us).length>0,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
+   runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,supportOptions:(a,friends)=>combat?enemyRecoveryOptions(a,friends,{distance,passiveFactory}):[],skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a.side,k,us).length>0,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
    events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true}});
    phase="ally";say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
   })
@@ -372,15 +388,18 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   return choices
  }
  function recoveryPreview(id,kind,k,target){need(combat&&available(id)&&!busy&&!fault,"回復行動不可");return recoveryPlan(find(id),find(target),kind,k,recoveryContext(find(id)))}
+ function commitRecovery(a,b,p){
+  // Revalidate immediately before resource consumption; previews never mutate state.
+  p=recoveryPlan(a,b,p.kind,p.id,recoveryContext(a));
+  if(p.kind==="skill")a.sp-=p.cost;else a.items[p.id]--;
+  b.hp=p.after;a.acted=true;a.cantoPending=false;if(p.revive){b.acted=true;b.moved=true;b.cantoPending=false;b.zocStopped=false;}
+  const earned=a.side==="ally"?xp.credit({eventId:xpId(),actorId:a.id,kind:p.revive?"revive":"heal",amount:Math.ceil(xpPolicy.healWeight*p.amount/b.maxHp),targetId:b.id}):0;
+  say(a.name+" "+p.name+" → "+b.name+" HP "+p.before+"→"+p.after+(p.kind==="skill"?"（SP -"+p.cost+"）":"（残り "+a.items[p.id]+"）")+(a.side==="ally"?" EXP +"+earned:""));
+  return {...p,earned}
+ }
  function recoveryAction(id,kind,k,target){
   const p=recoveryPreview(id,kind,k,target),a=find(id),b=find(target);
-  return run(async()=>{
-   if(kind==="skill")a.sp-=p.cost;else a.items[k]--;
-   b.hp=p.after;a.acted=true;a.cantoPending=false;if(p.revive){b.acted=true;b.moved=true;b.cantoPending=false;b.zocStopped=false;}
-   const earned=xp.credit({eventId:xpId(),actorId:a.id,kind:p.revive?"revive":"heal",amount:Math.ceil(xpPolicy.healWeight*p.amount/b.maxHp),targetId:b.id});
-   say(a.name+" "+p.name+" → "+b.name+" HP "+p.before+"→"+p.after+(kind==="skill"?"（SP -"+p.cost+"）":"（残り "+a.items[k]+"）")+" EXP +"+earned);
-   await checkEnd();return {...p,earned}
-  })
+  return run(async()=>{const done=commitRecovery(a,b,p);await checkEnd();return done})
  }
  function weaponOptions(id){
   const a=find(id);
@@ -415,7 +434,11 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
      }
      a.acted=true;say(a.name+" 攻撃対象なし・待機");return {accepted:true,damage:0,action:"wait"}
     }
-    const decision=chooseEnemyAction({actor:a,units,combat,skills,stamina:sta,planAction:plan.action});
+    if(plan.action==="support"){
+     const legal=enemyRecoveryOptions(a,units.filter(u=>u.id!==a.id&&u.side===a.side),{distance,passiveFactory}).find(p=>p.abilityId===plan.abilityId&&p.targetId===plan.targetId);
+     if(legal){commitRecovery(a,find(legal.targetId),{kind:"skill",id:legal.abilityId});await checkEnd();return {accepted:true,damage:0,action:"support",targetId:legal.targetId}}
+    }
+    const decision=chooseEnemyAction({actor:a,units,combat,skills,stamina:sta,planAction:"wait"});
     if(decision.action==="rest"){a.acted=true;const n=sta.rest(a);say(a.name+" 休息（STA +"+n+"）");return {accepted:true,damage:0,action:"rest"}}
     const fatigue=chooseEnemyFatigue({actor:a,units,distance,stamina:sta,passiveFactory,cells:fatigueCells});
     if(fatigue){commitFatigue(a,fatigue);return {accepted:true,damage:0,action:"fatigue"}}
@@ -427,5 +450,5 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  }
  return {battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,zocSources:(side,cell)=>zoc(side,cell),characters:clone(characters),snapshot,start,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,recoveryOptions,recoveryPreview,recoveryAction,weaponOptions,switchWeapon,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
 }
-return {sample,create,chooseEnemyAction,chooseEnemyTarget,enemySkillVariants,chooseEnemyFatigue,chooseEnemyCanto,createExperience,xpPolicy,recoveryPlan,recoveryItems,validateItems};
+return {sample,create,chooseEnemyAction,chooseEnemyTarget,enemySkillVariants,enemyRecoveryOptions,chooseEnemyFatigue,chooseEnemyCanto,createExperience,xpPolicy,recoveryPlan,recoveryItems,validateItems};
 })(M,R,A);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
