@@ -3,7 +3,7 @@
 "use strict";
 const E=typeof module!=="undefined"&&module.exports?require("./engine.js"):root.ValdiaTerrainEffects;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-function createMapAdapter(map,rules,overrides={}){
+function createMapAdapter(map,rules,overrides=map?.terrainOverrides??{}){
  if(!map||map.format!=="valdia-hex-map"||map.version!==3||!map.geometry||map.geometry.type!=="regular-hex-flat-side"||!Number.isFinite(map.geometry.oddRowOffsetX)||map.geometry.oddRowOffsetX<=0)throw Error("現行のマップJSON v3を指定してください");
  const {cols,rows}=map;
  if(!Number.isInteger(cols)||!Number.isInteger(rows)||cols<1||rows<1||cols>80||rows>80)throw Error("不正なマップサイズ");
