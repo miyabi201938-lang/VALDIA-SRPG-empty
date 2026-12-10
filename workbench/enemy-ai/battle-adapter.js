@@ -41,7 +41,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   spent=new Set();phase="enemy";return true
  }
  function planFor(actor,us){
-  const cls=actor.movementClass??"infantry",dist=distanceFor(),blocked=k=>us.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===k)||isBlocked(k,actor,us),reach=map.reachable(actor.cell,actor.moved?0:actor.move,cls,blocked);
+  const cls=actor.movementClass??"infantry",dist=distanceFor(),blocked=k=>us.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===k)||isBlocked(k,actor,us),reach=map.reachable(actor.cell,actor.moved?0:actor.move,cls,blocked,actor.moveCostDiscount??0);
   const visible=visibleIds(actor,us);need(Array.isArray(visible),"可視対象一覧が不正");
   const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})};
   const result=A.plan({...settings,actor,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,routeDistance});
