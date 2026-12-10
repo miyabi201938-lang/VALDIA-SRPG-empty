@@ -7,6 +7,20 @@
   "initialProfile": "assault",
   "training": 0.25,
   "morale": 0.35,
-  "notes": "初撃で全体警戒。仮の駐屯兵方針と練度・士気。人数・配置・能力は未確定。",
-  "groups": []
+  "notes": "初撃で全体警戒。仮の駐屯兵方針と練度・士気。人数・配置・能力は未確定。 A部隊に全敵配置個体を割り当てるテンプレート。実配置未作成。",
+  "groups": [],
+  "groupTemplate": {
+    "id": "A",
+    "name": "駐屯部隊",
+    "memberAssignment": "allEnemyPlacements",
+    "start": {
+      "mode": "all",
+      "delayRounds": 0,
+      "conditions": [
+        {
+          "type": "groupAttacked"
+        }
+      ]
+    }
+  }
 }
