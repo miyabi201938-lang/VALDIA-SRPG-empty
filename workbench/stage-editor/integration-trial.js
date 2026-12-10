@@ -38,6 +38,34 @@ function chooseEnemyAction({actor,target=null,units,combat,skills,stamina,planAc
  }
  return best
 }
+// v0.24: wait-only fatigue policy and conservative post-attack retreat.
+function chooseEnemyFatigue({actor,units,distance,stamina,passiveFactory,cells}){
+ if(!stamina||!passiveFactory||!actor||actor.hp<=0||actor.acted)return null;
+ const defs=passiveFactory.fatigueSkills(actor);if(!defs.length)return null;
+ const anchors=cells.filter(k=>distance(actor.cell,k)<=3);let best=null,bestGain=0;
+ for(const def of defs)for(const anchor of anchors){
+  const p=passiveFactory.fatiguePlan(actor,def.id,anchor,{units,distance,stamina,cells});
+  const benefit=p.targets.reduce((sum,t)=>{
+   const u=units.find(v=>v.id===t.id),max=stamina.read(u).max;
+   const tier=n=>n/max<.2?2:n/max<.4?1:0;
+   return sum+Math.abs(t.after-t.before)*1.5+Math.abs(tier(t.after)-tier(t.before));
+  },0);
+  const gain=benefit-p.spCost*.8;
+  if(gain>bestGain+1e-6){best=p;bestGain=gain}
+ }
+ return best
+}
+function chooseEnemyCanto({actor,units,combat,route}){
+ if(!actor||actor.hp<=0||!combat||!route)return null;
+ const risk=cell=>units.filter(u=>u.side==="ally"&&u.hp>0&&combat.canAttack(u,{...actor,cell})).length;
+ let best=null,bestRisk=risk(actor.cell),bestCost=Infinity;
+ for(const [cell,cost] of route.distance){
+  if(cell===actor.cell||units.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===cell))continue;
+  const n=risk(cell);
+  if(n<bestRisk||(best!==null&&n===bestRisk&&cost<bestCost)){best=cell;bestRisk=n;bestCost=cost}
+ }
+ return best
+}
 function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={}}={}){
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[],confirmedAttack=null;
@@ -228,7 +256,15 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  const fatigueCells=Array.from({length:map.cols*map.rows},(_,i)=>(i%map.cols)+","+Math.floor(i/map.cols));
  function fatiguePreview(id,skillId,anchor){need(sta&&passiveFactory&&available(id)&&!busy&&!fault,"疲労スキル使用不可");return passiveFactory.fatiguePlan(find(id),skillId,anchor,{units,distance,stamina:sta,cells:fatigueCells})}
  function fatigueAnchors(id,skillId){if(!sta||!passiveFactory||!available(id)||busy||fault||!passiveFactory.fatigueSkills(find(id)).some(s=>s.id===skillId))return [];const a=find(id);return fatigueCells.filter(k=>distance(a.cell,k)<=3&&fatiguePreview(id,skillId,k).targets.length)}
- function fatigueAction(id,skillId,anchor){const p=fatiguePreview(id,skillId,anchor);need(p.targets.length,"効果対象なし");const a=find(id);return run(async()=>{a.sp-=p.spCost;a.acted=true;for(const t of p.targets){const u=find(t.id);if(t.prevented)u.veteranUsed=true;sta.adjust(u,t.after-t.before)}say(a.name+" "+p.name+"（SP -"+p.spCost+"）");for(const t of p.targets)say(t.name+" STA "+t.before+"→"+t.after+(t.prevented?"（百戦錬磨）":""));return clone(p)})}
+ function commitFatigue(a,p){need(!a.acted&&a.hp>0&&a.sp>=p.spCost&&p.targets.length,"疲労スキル確定不可");a.sp-=p.spCost;a.acted=true;for(const t of p.targets){const u=find(t.id);if(t.prevented)u.veteranUsed=true;sta.adjust(u,t.after-t.before)}say(a.name+" "+p.name+"（SP -"+p.spCost+"）");for(const t of p.targets)say(t.name+" STA "+t.before+"→"+t.after+(t.prevented?"（百戦錬磨）":""));return clone(p)}
+ function fatigueAction(id,skillId,anchor){const p=fatiguePreview(id,skillId,anchor);need(p.targets.length,"効果対象なし");const a=find(id);return run(async()=>commitFatigue(a,p))}
+ async function enemyCanto(a){
+  if(result||a.hp<=0||!a.acted||!passiveFactory?.has(a,"canto")||remainingMove(a)<=0)return;
+  const route=routeFor(a,remainingMove(a)),cell=chooseEnemyCanto({actor:a,units,combat,route});
+  if(cell===null)return;
+  const old=a.cell;a.moveCostUsed=(a.moveCostUsed??0)+route.distance.get(cell);a.cell=cell;a.moved=true;
+  say(a.name+" 再移動 "+cell);await afterMove(a,old);await checkEnd()
+ }
  function rest(id){need(sta&&available(id)&&!busy&&!fault,"休息不可");const u=find(id);const n=sta.rest(u);u.acted=true;say(u.name+" 休息（STA +"+n+"）");return n}
  function cantoMove(id,cell){const a=find(id);need(canCanto(a)&&!busy&&!fault,"再移動不可");const route=routeFor(a,remainingMove(a));need(cell!==a.cell&&route.distance.has(cell),"再移動範囲外");return run(async()=>{const old=a.cell;a.cantoPending=false;a.moveCostUsed=(a.moveCostUsed??0)+route.distance.get(cell);a.cell=cell;a.moved=true;say(a.name+" 再移動 "+cell);await afterMove(a,old);await checkEnd()})}
  function wait(id){const a=find(id);need((available(id)||canCanto(a))&&!busy&&!fault,"待機不可");a.cantoPending=false;a.acted=true;say(a.name+" 待機")}
@@ -238,12 +274,14 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
    for(const u of units)u.cantoPending=false;
    phase="enemy";support?.reset("enemy",units);const start=runtime.beginEnemyTurn();recoverSta("enemy");if(start&&completedRounds>0)recover("enemy");recoverPassiveHp("enemy");say(start?"敵ターン":"未警戒：敵行動なし");
    if(start){let steps=0;while(runtime.snapshot().phase==="enemy"&&!result){need(++steps<=units.length+1,"敵ターンのループ");await runtime.stepAsync(async plan=>{
-    const a=find(plan.actorId),old=a.cell;a.cell=plan.moveTo;a.moved=old!==a.cell;a.movedSteps=a.moved?Math.max(0,plan.path.length-1):0;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
+    const a=find(plan.actorId),old=a.cell;a.moveBudgetUsed=a.move;a.moveCostUsed=plan.moveCost;a.cell=plan.moveTo;a.moved=old!==a.cell;a.movedSteps=a.moved?Math.max(0,plan.path.length-1):0;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
     if(result)return {accepted:false};
     const decision=chooseEnemyAction({actor:a,target:plan.action==="attack"?find(plan.targetId):null,units,combat,skills,stamina:sta,planAction:plan.action});
-    if(plan.action==="attack")return attack(a,find(plan.targetId),false,decision.skillIds);
-    a.acted=true;if(decision.action==="rest"){const n=sta.rest(a);say(a.name+" 休息（STA +"+n+"）");return {accepted:true,damage:0,action:"rest"}}
-    say(a.name+" 待機");return {accepted:true,damage:0}
+    if(plan.action==="attack"){const outcome=await attack(a,find(plan.targetId),false,decision.skillIds);if(outcome.accepted)await enemyCanto(a);return outcome}
+    if(decision.action==="rest"){a.acted=true;const n=sta.rest(a);say(a.name+" 休息（STA +"+n+"）");return {accepted:true,damage:0,action:"rest"}}
+    const fatigue=chooseEnemyFatigue({actor:a,units,distance,stamina:sta,passiveFactory,cells:fatigueCells});
+    if(fatigue){commitFatigue(a,fatigue);return {accepted:true,damage:0,action:"fatigue"}}
+    a.acted=true;say(a.name+" 待機");return {accepted:true,damage:0}
    });changed()}}
    if(!result){completedRounds++;for(const u of units.filter(u=>u.side==="ally")){u.acted=false;u.moved=false;u.movedSteps=0;u.moveCostUsed=0;delete u.moveBudgetUsed;u.cantoPending=false}phase="ally";support?.reset("ally",units);recover("ally");recoverSta("ally");recoverPassiveHp("ally");await notice("round",{round:runtime.snapshot().state.round});await checkEnd()}
    return snapshot()
@@ -251,5 +289,5 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  }
  return {battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,characters:clone(characters),snapshot,start,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
 }
-return {sample,create,chooseEnemyAction};
+return {sample,create,chooseEnemyAction,chooseEnemyFatigue,chooseEnemyCanto};
 })(M,R,A);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
