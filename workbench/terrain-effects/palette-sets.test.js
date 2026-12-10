@@ -1,0 +1,22 @@
+// 作業中／未採用。node workbench/terrain-effects/palette-sets.test.js
+const assert=require("node:assert/strict");
+const sets=require("./palette-sets.js"),engine=require("./engine.js"),rules=require("./terrain-draft.json");
+const tiles=[{id:"tree"},{id:"tent"},{id:"road",connection:{}}];
+let d=sets.put(sets.empty(),{id:"forest",name:"夜の森",ids:["tree","tree"]});
+d=sets.put(d,{id:"camp",name:"野営地",ids:["tree","tent","future"]});
+d=sets.normalize({...d,active:"forest"});
+assert.deepEqual(d.sets[0].ids,["tree"]);
+assert.deepEqual(sets.visible(d,tiles).map(t=>t.id),["tree","road"]);
+assert.equal(sets.visible({...d,active:null},tiles).length,3);
+assert.equal(sets.remove(d,"forest").active,null);
+assert.equal(d.sets.length,2);
+let raw;const storage={getItem:()=>raw,setItem:(_,v)=>raw=v};sets.save(storage,d);assert.deepEqual(sets.load(storage),d);
+assert.ok(sets.load(storage).sets[1].ids.includes("future"));
+assert.throws(()=>sets.normalize({...d,sets:[d.sets[0],d.sets[0]]}));
+for(const id of ["building","obstacle","rubble"])engine.validate(rules.definitions[id]);
+const resolve=(id,cls)=>engine.resolve({ground:"plain",objects:[id]},rules.definitions,cls);
+assert.equal(resolve("building","infantry").canEnter,false);
+assert.equal(resolve("obstacle","cavalry").canEnter,false);
+assert.equal(resolve("rubble","infantry").moveCost,2);
+assert.equal(resolve("rubble","cavalry").moveCost,3);
+console.log("palette sets and terrain presets: PASS");
