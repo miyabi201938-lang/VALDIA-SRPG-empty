@@ -16,7 +16,7 @@ function sample(rules,mode="split"){
  d.events=[{id:"trial-talk",name:"戦闘前会話",once:true,trigger:{type:"beforeBattle",first:"leader",second:"soldier",directional:false},actions:[{type:"dialogue",path:"workbench/stage-editor/trial-dialogue.json"}]}];
  return {stage:d,characters:chars,rules:clone(rules),availableIds:["leader","partner"],levels:{partner:1}}
 }
-function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null}={}){
+function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={}}={}){
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[],confirmedAttack=null;
  const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
@@ -25,7 +25,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  async function run(fn){need(!busy&&!fault,"処理中または試験停止中");busy=true;changed();try{return await fn()}catch(e){fault=String(e.message??e);phase="fault";say("試験停止: "+fault);throw e}finally{busy=false;changed()}}
  function find(id){return units.find(u=>u.id===id)}
  function distance(a,b){const d=new Map([[a,0]]),q=[a];for(let i=0;i<q.length;i++){if(q[i]===b)return d.get(b);for(const k of map.neighbors(q[i]))if(!d.has(k)){d.set(k,d.get(q[i])+1);q.push(k)}}return Infinity}
- const combat=combatFactory?combatFactory.create({distance,terrain:(k,cls)=>map.effect(k,cls),rng}):null;
+ const combat=combatFactory?combatFactory.create({distance,terrain:(k,cls)=>map.effect(k,cls),rng,passiveRules:passiveFactory,readUnits:()=>units}):null;
  const areaBattle=combat&&areaFactory&&areaGeometry?areaFactory.create({area:areaGeometry.create(map),combat,definitions:clone(areaDefinitions)}):null;
  const simpleCanAttack=(a,b)=>!!a&&!!b&&a.hp>0&&b.hp>0&&a.side!==b.side&&a.side!=="neutral"&&b.side!=="neutral"&&a.range>0&&distance(a.cell,b.cell)>=Math.max(1,a.minRange??1)&&distance(a.cell,b.cell)<=a.range;
  const canAttack=combat?combat.canAttack:simpleCanAttack;
@@ -36,7 +36,8 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  const afterExchange=u=>sta?sta.project(u,-sta.config.combatCost):u;
  const support=combat&&supportFactory?supportFactory.create({distance,canAttack}):null;
  const skillPlan=(u,ids,timing,reaction="")=>{if(skills)return skills.plan(u,ids,timing,reaction);need(!ids.length,"スキル未接続");return {cost:0,names:[],modifiers:{}}};
- const recover=side=>{if(skills)for(const u of units.filter(u=>u.side===side)){const n=skills.recover(u);if(n)say(u.name+" SP +"+n)}};
+ const recover=side=>{for(const u of units.filter(u=>u.side===side)){const n=(skills?skills.recover(u):0)+(combat&&passiveFactory?passiveFactory.recoverSp(u):0);if(n)say(u.name+" SP +"+n)}};
+ const recoverPassiveHp=side=>{if(combat&&passiveFactory)for(const u of units.filter(u=>u.side===side)){const n=passiveFactory.recoverHp(u);if(n)say(u.name+" HP +"+n+"（自己治癒系）")}};
  const damage=(a,b)=>Math.max(1,a.atk-b.def-map.effect(b.cell,b.movementClass).defenseBonus);
  const forecast=(a,b)=>combat?combat.forecast(a,b):({damage:damage(a,b),hitChance:1,counterExpected:0});
  const attackView=(a,p)=>p.modifiers.rangeAdd&&a.range>0?{...a,range:a.range+p.modifiers.rangeAdd}:a;
@@ -152,6 +153,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   return run(async()=>{
    units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,sp:3,maxSp:10,skillDefinitions:clone(skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order"]}[p.characterId]??[]).includes(s.id))),acted:false,moved:false,movedSteps:0}});
    if(sta)for(const u of units)sta.init(u);
+   if(combat&&passiveFactory)for(const u of units){const build=Object.hasOwn(passiveLoadouts,u.characterId)?passiveLoadouts[u.characterId]:null;if(build){need(build.level===u.level,"試作パッシブLv不一致");passiveFactory.attach(u,build);passiveFactory.start(u)}}
    runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
    events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true}});
    phase="ally";say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
@@ -198,12 +200,12 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  async function enemyTurn(){
   need(phase==="ally"&&!busy&&!fault,"ターン終了不可");return run(async()=>{
    for(const u of units.filter(u=>u.side==="enemy")){u.acted=false;u.moved=false;u.movedSteps=0}
-   phase="enemy";support?.reset("enemy",units);const start=runtime.beginEnemyTurn();recoverSta("enemy");if(start&&completedRounds>0)recover("enemy");say(start?"敵ターン":"未警戒：敵行動なし");
+   phase="enemy";support?.reset("enemy",units);const start=runtime.beginEnemyTurn();recoverSta("enemy");if(start&&completedRounds>0)recover("enemy");recoverPassiveHp("enemy");say(start?"敵ターン":"未警戒：敵行動なし");
    if(start){let steps=0;while(runtime.snapshot().phase==="enemy"&&!result){need(++steps<=units.length+1,"敵ターンのループ");await runtime.stepAsync(async plan=>{
     const a=find(plan.actorId),old=a.cell;a.cell=plan.moveTo;a.moved=old!==a.cell;a.movedSteps=a.moved?Math.max(0,plan.path.length-1):0;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
     if(result)return {accepted:false};if(plan.action==="attack")return attack(a,find(plan.targetId),false);a.acted=true;say(a.name+" 待機");return {accepted:true,damage:0}
    });changed()}}
-   if(!result){completedRounds++;for(const u of units.filter(u=>u.side==="ally")){u.acted=false;u.moved=false;u.movedSteps=0}phase="ally";support?.reset("ally",units);recover("ally");recoverSta("ally");await notice("round",{round:runtime.snapshot().state.round});await checkEnd()}
+   if(!result){completedRounds++;for(const u of units.filter(u=>u.side==="ally")){u.acted=false;u.moved=false;u.movedSteps=0}phase="ally";support?.reset("ally",units);recover("ally");recoverSta("ally");recoverPassiveHp("ally");await notice("round",{round:runtime.snapshot().state.round});await checkEnd()}
    return snapshot()
   })
  }
