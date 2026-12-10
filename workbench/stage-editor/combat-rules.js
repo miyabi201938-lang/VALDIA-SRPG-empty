@@ -25,15 +25,15 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   need(canAttack(a,b),"攻撃範囲外");
   need(["normal","counter","defend","evade"].includes(response),"対応が不正");
   need([a.atk,a.dex,b.def,b.agi].every(Number.isFinite),"戦闘能力不正");
-  const t=terrain(b.cell,b.movementClass??"infantry"),avoid=finite(t.avoidBonus),def=finite(t.defenseBonus);
+  const t=terrain(b.cell,b.terrainClassId??b.movementClass??"infantry"),attackTerrain=terrain(a.cell,a.terrainClassId??a.movementClass??"infantry"),avoid=finite(t.avoidBonus),def=finite(t.defenseBonus),defPercent=finite(t.defensePercent),terrainHit=finite(attackTerrain.hitBonus);
   const count=zocCount?zocCount(a,b):0,encirclement=count>=4?{count,damagePercent:15,hit:20}:count===3?{count,damagePercent:10,hit:15}:count===2?{count,damagePercent:5,hit:10}:{count,damagePercent:0,hit:0};
   const passive=passiveRules?.modifiers(a,b,response,{units:readUnits(),distance,kind:mods.attackKind??"primary",firstTarget:mods.firstTarget!==false,zocCount:zocCount?count:null})??{};
   const guaranteedHit=mods.guaranteedHit===true;
   const fatigue=u=>{const s=stamina.read(u);return passiveRules?passiveRules.fatiguePenalty(u,readUnits(),distance,(s.max-s.current)*stamina.config.penaltyPerMissing):s.penalty};
   const attackerFatigue=fatigue(a),defenderFatigue=fatigue(b),extraFatigue=passiveRules?.extraFatigue(a,b,mods.attackKind??"primary",distance)??{onHit:0,onMiss:0};
   if(finite(mods.staminaDamage)>0){const resisted=passiveRules?.reduceExtra(b,mods.staminaDamage)??{amount:mods.staminaDamage,prevented:0};extraFatigue.onHit=Math.max(extraFatigue.onHit,resisted.amount);if(resisted.prevented)extraFatigue.veteranOnHit=true}
-  const ignoreDefPercent=clamp(Math.max(finite(passive.ignoreDefPercent),finite(mods.ignoreDefPercent)),0,100),effectiveDef=Math.max(0,b.def*(1-clamp(finite(b.armorBreakPercent),0,100)/100)*(1-ignoreDefPercent/100));
-  const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(mods.hitAdd)+finite(passive.hitAdd)+encirclement.hit-avoid-attackerFatigue;
+  const ignoreDefPercent=clamp(Math.max(finite(passive.ignoreDefPercent),finite(mods.ignoreDefPercent)),0,100),effectiveDef=Math.max(0,b.def*(1+defPercent/100)*(1-clamp(finite(b.armorBreakPercent),0,100)/100)*(1-ignoreDefPercent/100));
+  const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(mods.hitAdd)+finite(passive.hitAdd)+encirclement.hit+terrainHit-avoid-attackerFatigue;
   const rawEvade=response==="evade"?30+(b.agi-a.dex)*5+finite(mods.evadeAdd)+finite(passive.evadeAdd)-defenderFatigue:0;
   const hit=guaranteedHit?100:clamp(rawHit,config.minHit,config.maxHit);
   const evade=guaranteedHit?0:clamp(rawEvade,config.minEvade,config.maxEvade);
@@ -46,7 +46,7 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   const rawCriticalDamage=Math.max(1,Math.floor(rawDamage*criticalMultiplier+1e-9));
   const gritAvailable=passiveRules?.canGrit(b)??false,gritNormal=gritAvailable&&rawDamage>=b.hp,gritCritical=gritAvailable&&rawCriticalDamage>=b.hp;
   const damage=gritNormal?b.hp-1:rawDamage,criticalDamage=gritCritical?b.hp-1:rawCriticalDamage;
-  return {encirclement,hit,evade,rawHit,rawEvade,guaranteedHit,gritNormal,gritCritical,extraFatigue,ignoreDefPercent,effectiveDef,guardFatiguePenalty:response==="defend"?guardFatiguePenalty:0,guardReduction:reduction,armorBreakOnHit:clamp(finite(mods.armorBreakPercent),0,100),passiveEffects:[...(passive.names??[]),...(gritNormal||gritCritical?[{id:"grit",name:"底力（致死時）",side:"defender"}]:[])],attackerFatigue,defenderFatigue,attackerSta:stamina.read(a),defenderSta:stamina.read(b),hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainAvoid:avoid}
+  return {encirclement,hit,evade,rawHit,rawEvade,guaranteedHit,gritNormal,gritCritical,extraFatigue,ignoreDefPercent,effectiveDef,guardFatiguePenalty:response==="defend"?guardFatiguePenalty:0,guardReduction:reduction,armorBreakOnHit:clamp(finite(mods.armorBreakPercent),0,100),passiveEffects:[...(passive.names??[]),...(gritNormal||gritCritical?[{id:"grit",name:"底力（致死時）",side:"defender"}]:[])],attackerFatigue,defenderFatigue,attackerSta:stamina.read(a),defenderSta:stamina.read(b),hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainDefensePercent:defPercent,terrainAvoid:avoid,terrainHit}
  }
  function chooseReaction(a,b){if(canAttack(b,a))return "counter";return strike(a,b,"evade").evade>=40?"evade":"defend"}
  function forecast(a,b,response=chooseReaction(a,b),mods={}){
