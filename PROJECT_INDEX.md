@@ -187,3 +187,5 @@
 - [戦闘背景・SE・エフェクト管理 v0.1](workbench/battle-media/README.md) — 空の共同索引 `assets/battle-library/index.json`、端末検査・登録依頼・素材選択API、独立試作。
 
 - [戦闘素材自動合成 v0.2](workbench/battle-media/README.md) — [独立確認画面](workbench/battle-media/composition.html)、composer.js、実ゲーム接続試作への自動背景/SE/エフェクト。組合せ個別保存不要。未採用。
+
+- [戦闘演出エディタ v0.4 採用候補](workbench/battle-editor-v04/README.md) — [画面](workbench/battle-editor-v04/index.html)。共通素材合成、ゲーム試作と同一エンジン、制作ツール間導線、旧操作/JSON互換、未採用。
