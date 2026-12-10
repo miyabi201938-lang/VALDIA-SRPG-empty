@@ -1,0 +1,38 @@
+// 作業中／未採用／正式画面から未接続。制作データを仮データに置換せず戦闘へ渡す。
+(function(root){const M=typeof module!=="undefined"&&module.exports?require("./model.js"):root.ValdiaStage,R=typeof module!=="undefined"&&module.exports?require("./runtime.js"):root.ValdiaStageRuntime;const api=(function(){
+"use strict";
+const need=(x,m)=>{if(!x)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),own=(o,k)=>Object.hasOwn(o,k),id=x=>typeof x==="string"&&/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(x);
+function validateDialogue(d,path){
+ need(d?.schema==="valdia-adv-dialogue"&&d.version===1&&Array.isArray(d.lines)&&d.lines.length>0&&d.lines.every(l=>typeof l.name==="string"&&typeof l.text==="string"),"会話形式不正: "+path);return clone(d)
+}
+async function prepare({stage,rules,bridge,levels,readJson}){
+ need(bridge&&stage?.designVersion===bridge.designVersion,"人物制作版不一致");
+ need(levels&&Object.keys(levels).length>0&&Object.entries(levels).every(([k,v])=>own(bridge.characters,k)&&bridge.characters[k].faction==="ally"&&Number.isInteger(v)&&v>=1&&v<=50),"出撃人物・Lv不正");
+ const input=bridge.prepare(stage,rules,Object.keys(levels),levels),opened=M.open(input.stage,rules,bridge.characters),d=opened.data;
+ need(opened.squad!==null&&!opened.warnings.length,"未解決のステージ設定: "+opened.warnings.join("／"));
+ need(d.placements.some(u=>u.side==="enemy")&&d.placements.filter(u=>u.side==="enemy").every(u=>u.group!==null&&u.group!==undefined),"敵配置・部隊未登録");
+ need(d.placements.every(u=>own(bridge.characters,u.characterId)&&bridge.characters[u.characterId].faction===u.side),"未登録人物・陣営不一致");
+ need(d.deployment.required.every(k=>own(levels,k)),"必須人物の現在Lvがありません");
+ need(d.deployment.min>0&&d.deployment.min<=Object.keys(levels).length,"出撃可能人数不足");
+ const dialogues={};
+ for(const e of d.events)for(const a of e.actions){
+  need(["dialogue","signal"].includes(a.type),"未接続イベント: "+a.type+"（"+e.name+"）");
+  if(a.type==="dialogue"&&!own(dialogues,a.path)){need(typeof readJson==="function","会話取得未接続");dialogues[a.path]=validateDialogue(await readJson(a.path),a.path)}
+ }
+ return {input,dialogues,spawn:bridge.spawn};
+}
+function deployment(input){
+ const {stage,rules,characters,availableIds,levels}=input,{map}=M.open(stage,rules,characters),fixed=new Set(stage.placements.map(u=>u.characterId)),choices=new Map(),allowed=availableIds.filter(k=>!fixed.has(k)&&characters[k]?.faction==="ally");
+ function select(characterId,cell){
+  need(allowed.includes(characterId),"自由出撃人物ではありません");
+  need(stage.deployment.cells.includes(cell)&&map.effect(cell,characters[characterId].movementClass).canEnter,"出撃不可セル");
+  need(![...choices].some(([id,k])=>id!==characterId&&k===cell),"他の人物の出撃位置です");
+  need(choices.has(characterId)||stage.placements.filter(u=>u.side==="ally").length+choices.size<stage.deployment.max,"最大出撃人数です");
+  choices.set(characterId,cell);return list()
+ }
+ const list=()=>[...choices].map(([characterId,cell])=>({characterId,cell}));
+ function ready(){try{R.finalizeDeployment(stage,list(),rules,characters,availableIds,levels);return true}catch{return false}}
+ return {allowed:[...allowed],select,remove:id=>choices.delete(id),list,ready};
+}
+return {prepare,deployment,validateDialogue};
+})();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaChapterHost=api;})(typeof globalThis!=="undefined"?globalThis:this);
