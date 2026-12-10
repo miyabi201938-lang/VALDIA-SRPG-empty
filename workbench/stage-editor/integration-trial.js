@@ -142,11 +142,12 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  const skillPlan=(u,ids,timing,reaction="")=>{if(skills)return skills.plan(u,ids,timing,reaction);need(!ids.length,"スキル未接続");return {cost:0,names:[],modifiers:{}}};
  const recover=side=>{for(const u of units.filter(u=>u.side===side)){const n=(skills?skills.recover(u):0)+(combat&&passiveFactory?passiveFactory.recoverSp(u):0);if(n)say(u.name+" SP +"+n)}};
  const recoverPassiveHp=side=>{if(combat&&passiveFactory)for(const u of units.filter(u=>u.side===side)){const n=passiveFactory.recoverHp(u);if(n)say(u.name+" HP +"+n+"（自己治癒系）")}};
- const damage=(a,b)=>Math.max(1,a.atk-b.def-map.effect(b.cell,b.movementClass).defenseBonus);
+ const terrainClass=u=>u.terrainClassId??u.movementClass??"infantry";
+  const damage=(a,b)=>{const t=map.effect(b.cell,terrainClass(b));return Math.max(1,Math.floor(a.atk-b.def*(1+(t.defensePercent??0)/100)-t.defenseBonus+1e-9))};
  const forecast=(a,b)=>combat?combat.forecast(a,b):({damage:damage(a,b),hitChance:1,counterExpected:0});
  const attackView=(a,p)=>p.modifiers.rangeAdd&&a.range>0?{...a,range:a.range+p.modifiers.rangeAdd}:a;
  const moveBudget=(a,p={modifiers:{}})=>Math.min(80,a.move+(p.modifiers.moveAdd??0));
- const routeFor=(a,budget)=>map.reachable(a.cell,budget,a.movementClass,k=>units.some(u=>u.id!==a.id&&u.hp>0&&u.cell===k),a.moveCostDiscount??0,k=>zoc(a.side,k).length>0);
+ const routeFor=(a,budget)=>map.reachable(a.cell,budget,terrainClass(a),k=>units.some(u=>u.id!==a.id&&u.hp>0&&u.cell===k),a.moveCostDiscount??0,k=>zoc(a.side,k).length>0);
  const reach=(a,p={modifiers:{}})=>routeFor(a,a.moved?0:moveBudget(a,p));
  const remainingMove=a=>a.zocStopped?0:Math.max(0,(a.moveBudgetUsed??a.move)-(a.moveCostUsed??0));
  const canCanto=a=>phase==="ally"&&!result&&a?.side==="ally"&&a.hp>0&&a.acted&&a.cantoPending===true;
@@ -262,7 +263,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   const final=R.finalizeDeployment(stage,choices,rules,characters,availableIds,levels);
   need(final.events.every(e=>e.actions.every(a=>["dialogue","signal"].includes(a.type))),"試験未接続のイベントがあります");
   return run(async()=>{
-   units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,weaponType:c.weaponType??null,sp:3,maxSp:10,skillDefinitions:clone([...skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order","first_aid"]}[p.characterId]??[]).includes(s.id)),...(skills?.armorCandidates?.()??[]).filter(s=>(c.trialArmorSkills??[]).includes(s.id))]),acted:false,moved:false,movedSteps:0}});
+   units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,terrainClassId:Object.hasOwn(rules.movementClasses,u.terrainClassId)?u.terrainClassId:p.movementClass,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,terrainClassId:Object.hasOwn(rules.movementClasses,c.terrainClassId)?c.terrainClassId:p.movementClass,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,weaponType:c.weaponType??null,sp:3,maxSp:10,skillDefinitions:clone([...skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order","first_aid"]}[p.characterId]??[]).includes(s.id)),...(skills?.armorCandidates?.()??[]).filter(s=>(c.trialArmorSkills??[]).includes(s.id))]),acted:false,moved:false,movedSteps:0}});
    if(combat&&passiveFactory)for(const u of units){const explicit=Object.hasOwn(passiveLoadouts,u.characterId)?passiveLoadouts[u.characterId]:null;need(!(explicit&&u.passiveBuild),"パッシブ二重指定");const build=explicit??u.passiveBuild??null;if(build){need(build.level===u.level,"試作パッシブLv不一致");passiveFactory.attach(u,build);passiveFactory.applyMobility(u);passiveFactory.start(u)}}
    if(sta)for(const u of units)sta.init(u);
    for(const u of units.filter(u=>u.side==="ally")){
@@ -325,7 +326,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   const old=a.cell;a.moveCostUsed=(a.moveCostUsed??0)+route.distance.get(cell);a.cell=cell;a.moved=true;
   say(a.name+" 再移動 "+cell);await afterMove(a,old);await checkEnd()
  }
- const recoveryContext=a=>({distance,passiveFactory,items:a?.items??{},units,canRevive:u=>map.effect(u.cell,u.movementClass).canEnter});
+ const recoveryContext=a=>({distance,passiveFactory,items:a?.items??{},units,canRevive:u=>map.effect(u.cell,terrainClass(u)).canEnter});
  function recoveryOptions(id){
   if(!combat||!available(id)||busy||fault)return [];
   const actor=find(id),choices=[];
