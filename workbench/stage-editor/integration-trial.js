@@ -72,7 +72,7 @@ function createExperience(units,initial={}){
  const rows=new Map(),seen=new Set(),groups=new Map(),events=[];
  const int=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
  for(const u of units.filter(u=>u.side==="ally")){
-  const lv=u.level??1,exp=Object.hasOwn(initial,u.id)?initial[u.id]:0;
+  const lv=u.level??1,exp=Object.hasOwn(initial,u.id)?initial[u.id]:(u.experience??0);
   need(int(lv,1,50)&&int(exp,0,99)&&(lv<50||exp===0),"経験値初期値不正");
   rows.set(u.id,{id:u.id,characterId:u.characterId,startLevel:lv,startExp:exp,level:lv,exp,earned:0});
  }
@@ -98,7 +98,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[],confirmedAttack=null,xp=null,xpSerial=0,xpAreaGroup=null;
  const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
- const snapshot=()=>({phase,busy,fault,result,round:runtime?.snapshot().state.round??1,completedRounds,squads:runtime?.snapshot().state.facts??{},alerted:runtime?.snapshot().state.alerted??false,units:clone(units),logs:[...logs],experience:xp?.snapshot()??null});
+ const snapshot=()=>({stageId:stage.id,designVersion:stage.designVersion,phase,busy,fault,result,round:runtime?.snapshot().state.round??1,completedRounds,squads:runtime?.snapshot().state.facts??{},alerted:runtime?.snapshot().state.alerted??false,units:clone(units),logs:[...logs],experience:xp?.snapshot()??null});
  function changed(){onChange()}
  async function run(fn){need(!busy&&!fault,"処理中または試験停止中");busy=true;changed();try{return await fn()}catch(e){fault=String(e.message??e);phase="fault";say("試験停止: "+fault);throw e}finally{busy=false;changed()}}
  function find(id){return units.find(u=>u.id===id)}
