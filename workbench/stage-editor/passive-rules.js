@@ -20,6 +20,14 @@
   else return {ok:false,state:s,error:"操作不正"};
   const summary=inspect(next);return summary.ok?{ok:true,state:next,summary}:{ok:false,state:s,error:summary.errors.join("／")};
  }
+ // Canonical passive definitions for the existing character point/state engine.
+ function catalogSkills(activeSkills=[]){
+  return [...activeSkills.filter(s=>s.kind==="active").map(clone),...definitions.filter(d=>d.implemented).map(d=>({id:d.id,name:d.name,kind:"passive",pointCost:d.pointCost,legacyCost:d.legacyCost,spCost:0,classIds:clone(d.classIds),characterIds:null,unlock:{type:"points",minLevel:null,requires:[...d.requires]},effects:[],description:d.effect,uiCategory:d.uiCategory}))];
+ }
+ function fromCharacter(t){
+  const s={classId:t.classId,level:t.lv,alloc:Object.fromEntries(keys.map((k,i)=>[k,t.alloc[i]])),owned:clone(t.owned)};
+  need(inspect(s).ok,"人物パッシブ・育成ポイント不正");return s
+ }
  function active(s){need(inspect(s).ok,"不正なパッシブビルド");const highest=new Map();for(const id of Object.keys(s.owned)){const d=by[id],prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()].map(d=>d.id)}
  function attach(u,s){need(inspect(s).ok,"パッシブビルド不正");u.passiveIds=active(s);u.gritUsed=false;u.moraleUsed=false;u.veteranUsed=false;u.passiveClassId=s.classId;u.staminaTraits=staminaProfile(u);u.moveCostDiscount=has(u,"terrain_mastery")?1:0;return u}
  function has(u,id){return Array.isArray(u?.passiveIds)&&u.passiveIds.includes(id)}
@@ -84,7 +92,7 @@
  function coverPercent(u,percent){return has(u,"support_shot_mastery")?Math.max(65,percent):percent}
  function heal(u,amount){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0||!Number.isFinite(amount)||amount<=0)return 0;const prior=u.hp;u.hp=Math.min(u.maxHp,u.hp+Math.floor(amount*(has(u,"healing_mastery")?1.25:1)));return u.hp-prior}
  function recoverHp(u){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0)return 0;const rate=has(u,"natural_heal")?.1:has(u,"self_heal")?.05:0;if(!rate)return 0;return heal(u,Math.max(1,Math.floor(u.maxHp*rate)))}
- return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,active,attach,modifiers,has,staminaProfile,fatiguePenalty,extraFatigue,reduceExtra,fatigueSkills,fatiguePlan,onKill,resetCycle,canGrit,applyMobility,start,recoverSp,recoverHp,heal,supportCost,coverPercent}
+ return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,catalogSkills,fromCharacter,active,attach,modifiers,has,staminaProfile,fatiguePenalty,extraFatigue,reduceExtra,fatigueSkills,fatiguePlan,onKill,resetCycle,canGrit,applyMobility,start,recoverSp,recoverHp,heal,supportCost,coverPercent}
 })([
   {
     "id": "focus",
