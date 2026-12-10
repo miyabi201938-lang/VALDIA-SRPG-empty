@@ -1,3 +1,4 @@
+import { AI } from "./ai-settings.js";
 // 作業中・未採用・公開機能から未接続
 export function registrationRuntime(catalog,templates,engine,G){
  const keys=catalog.statOrder,slots=catalog.equipmentSlots,clone=x=>JSON.parse(JSON.stringify(x)),obj=x=>x&&typeof x==="object"&&!Array.isArray(x),int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,name=x=>typeof x==="string"&&x.trim().length>0&&x.length<=80,id=x=>typeof x==="string"&&/^[a-z][a-z0-9_-]{0,99}$/.test(x)&&!["constructor","prototype","__proto__"].includes(x),own=(x,k)=>Object.hasOwn(x,k);
@@ -23,6 +24,7 @@ export function registrationRuntime(catalog,templates,engine,G){
  }
  for(const p of Object.values(P)){const c=own(C,p.rootClassId)?C[p.rootClassId]:null,b=p.baseStats,g=p.growthByClass,e=p.initialEquipment;
  add(name(p.name)&&["ally","enemy","neutral"].includes(p.faction)&&p.baseLevel===1&&(p.joinLevel===null||int(p.joinLevel,1,50)),"人物 "+p.id+" の基本設定が不正");
+ add(AI.valid(p.ai)&&(p.ai==null||p.faction==="enemy"),"人物 "+p.id+" のAI設定が不正");
  if(p.joinLevel===null)warnings.push(p.name+"：加入Lv未設定");
  add(obj(b)&&Object.keys(b).length===5&&keys.every((k,i)=>int(b[k],i===0?1:0,999)),"人物 "+p.id+" の基礎能力が不正");
  if(!c||c.rootId!==c.id){errors.push(p.id+" の基礎兵科が不正");continue}
@@ -34,7 +36,7 @@ export function registrationRuntime(catalog,templates,engine,G){
  }catch(e){errors.push("登録データ解析失敗："+e.message)}
  return result()}
  function open(input){const d=clone(input),report=check(d);if(!report.ok)throw Error(report.errors.join("／"));const people=Object.fromEntries(d.characters.map(p=>[p.id,[p.name,...keys.map(k=>p.baseStats[k])]])),growth=Object.fromEntries(d.characters.map(p=>[p.id,p.growthByClass])),E=engine({...catalog,classes:d.classes,weapons:d.weapons,armor:d.armor,initial:d.characters.map(p=>p.initialEquipment)},d.skills,{people,growth});
- function spawn(id,seed,stageLevel){const p=d.characters.find(p=>p.id===id);if(!p)throw Error("人物ID不明");const lv=stageLevel??p.joinLevel;if(!int(lv,1,50)||!int(seed,0,4294967295))throw Error("加入/配置Lvと乱数シードを明示してね");let t=E.initial(id),ledger=G.initial();while(t.lv<lv){const r=E.apply(t,{type:"level"});if(!r.ok)throw Error(r.error);ledger=G.advance(ledger,growth[id][t.classId],G.seeded((seed+Math.imul(t.lv,2654435761))>>>0)).state;t=r.state;t.auto=ledger.gained.map(v=>v*100)}if(!E.validate(t))throw Error("初期状態不正");const v=E.combat(t);return {id,name:p.name,faction:p.faction,level:t.lv,state:t,growthLedger:ledger,seed,stats:v,HP:v.HP,SP:Math.min(v.SP,3),freePoints:E.remain(t),skills:[...t.history]}}
+ function spawn(id,seed,stageLevel){const p=d.characters.find(p=>p.id===id);if(!p)throw Error("人物ID不明");const lv=stageLevel??p.joinLevel;if(!int(lv,1,50)||!int(seed,0,4294967295))throw Error("加入/配置Lvと乱数シードを明示してね");let t=E.initial(id),ledger=G.initial();while(t.lv<lv){const r=E.apply(t,{type:"level"});if(!r.ok)throw Error(r.error);ledger=G.advance(ledger,growth[id][t.classId],G.seeded((seed+Math.imul(t.lv,2654435761))>>>0)).state;t=r.state;t.auto=ledger.gained.map(v=>v*100)}if(!E.validate(t))throw Error("初期状態不正");const v=E.combat(t);return {id,name:p.name,faction:p.faction,...(p.ai?{ai:AI.copy(p.ai)}:{}),level:t.lv,state:t,growthLedger:ledger,seed,stats:v,HP:v.HP,SP:Math.min(v.SP,3),freePoints:E.remain(t),skills:[...t.history]}}
  return {report,characters:clone(d.characters),spawn};
  }
  return {check,open};

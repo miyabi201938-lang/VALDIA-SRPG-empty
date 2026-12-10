@@ -1,3 +1,4 @@
+import { AI } from "./ai-settings.js";
 // 作業中・未採用・公開機能から未接続
 export function creatorPanel(D,P,host,onSelect=null){
  const opened=P.start();let data=D.load(opened.data),error=opened.error,level=10,growthClass="",skillId=D.skills[0].id,currentId=null,seed=1,newId="",newName="",newRoot=D.roots[0].id,newFaction="ally",masterKind="weapons",masterId="",masterNewId="",masterNewName="";
@@ -16,6 +17,11 @@ export function creatorPanel(D,P,host,onSelect=null){
   const factionNames={ally:"味方",enemy:"敵",neutral:"中立"};
   const newText=(value,fn)=>{const n=node("input");n.value=value;n.oninput=()=>fn(n.value);return n};
   add(node("h2","新規キャラクター追加"),label("新規ID（半角英小文字・数字・_-）",newText(newId,v=>{newId=v})),label("新規の名前",newText(newName,v=>{newName=v})),label("基礎兵科",select(D.roots.map(c=>[c.id,c.name]),newRoot,v=>{newRoot=v})),label("初期陣営",select(D.factions.map(k=>[k,factionNames[k]]),newFaction,v=>{newFaction=v})),button("キャラクターを追加",()=>{try{const next=D.addCharacter(data,newId.trim(),newName.trim(),newRoot,newFaction),chosen=newId.trim();if(write(next,chosen)){newId="";newName="";if(onSelect)onSelect(chosen);else render(chosen);feedback("キャラクターを追加したよ。")}}catch(e){feedback(e.message)}}),node("h2","選択中のキャラクター設定"),node("p","ID："+id+" ／ 基礎兵科："+D.base.C[p.rootClassId].name),label("陣営",select(D.factions.map(k=>[k,factionNames[k]]),p.faction,v=>edit("character",id,x=>{x.faction=v}))));
+  if(p.faction==="enemy"){
+   const ai=p.ai??null;
+   add(node("h2","敵の個人AI"),node("p","未指定はステージの既定AI。部隊A/B/Cはステージ内の配置ごとに指定する。"),label("AIタイプ",select([["","ステージ既定"],...Object.entries(AI.labels)],ai?.profile??"",v=>edit("character",id,x=>{if(!v)delete x.ai;else x.ai={...(x.ai??AI.initial(v)),profile:v}}))));
+   if(ai){add(label("練度（0〜100%）",input(Math.round(ai.training*100),"number",v=>{if(!Number.isInteger(v)||v<0||v>100){feedback("練度は0〜100の整数");return}edit("character",id,x=>{x.ai.training=v/100})},0,100,1)),label("士気（0〜100%）",input(Math.round(ai.morale*100),"number",v=>{if(!Number.isInteger(v)||v<0||v>100){feedback("士気は0〜100の整数");return}edit("character",id,x=>{x.ai.morale=v/100})},0,100,1)));}
+  }
   add(label("表示名",input(p.name,"text",v=>edit("character",id,x=>{x.name=v}))),label("加入Lv（空欄＝未定）",input(p.joinLevel,"number",v=>edit("character",id,x=>{x.joinLevel=v}),1,50,1)),node("h2","Lv1基礎能力（装備なし）"));
   for(let i=0;i<D.keys.length;i++)add(label(D.keys[i],input(p.base[i],"number",v=>edit("character",id,x=>{x.base[i]=v}),i===0?1:0,999,1)));
   const M=data.masters,defs=D.definitions(data),root=D.base.C[p.rootClassId],ws=[["","なし"],...Object.values(M.weapons).filter(w=>root.weaponTypes.includes(w.type)).map(w=>[w.id,w.name])];
