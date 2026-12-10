@@ -1,0 +1,32 @@
+// 作業中／未採用。支援の条件・SP・自軍ターン周期管理。
+(function(root){const api=(function supportRules(){
+"use strict";
+const need=(x,m)=>{if(!x)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x));
+const types={attack_order:["before_ally_primary_attack","ally",["damage_add","hit_pt"]],bodyguard:["ally_attacked_before_reaction","ally",["redirect_to_self"]],defense_order:["ally_attacked_after_redirect","ally",["incoming_reduction_percent"]],cover_shot:["after_ally_primary_attack","enemy",["additional_strike_percent"]]};
+function create({distance,canAttack}){
+ const used=new Map(),key=(u,s)=>u.id+"|"+s.id;
+ function reset(side,units){for(const u of units.filter(x=>x.side===side))for(const k of used.keys())if(k.startsWith(u.id+"|"))used.delete(k)}
+ function options(type,{actor,target,units}){
+  const spec=types[type];need(spec,"支援種別不正");if(!actor||!target||actor.hp<=0||target.hp<=0)return [];
+  const side=type==="bodyguard"||type==="defense_order"?target.side:actor.side;
+  if(actor.side===target.side||!["ally","enemy"].includes(side))return [];
+  const out=[];
+  for(const u of units){if(u.side!==side||u.hp<=0||u.id===actor.id||u.id===target.id||!Number.isInteger(u.sp))continue;
+   for(const s of u.skillDefinitions??[]){if((s.sourceSkillId??s.id)!==type||s.kind!=="active"||s.timing!==spec[0]||s.target!==spec[1]||s.duration!=="current_strike"||s.roundLimit!==1||s.normalActionCost!==0||s.noChain!==true||u.acted&&!s.allowAfterAction||!Number.isInteger(s.spCost)||s.spCost<0||u.sp<s.spCost||used.has(key(u,s)))continue;
+    if(!Array.isArray(s.effects)||s.effects.length!==spec[2].length||!spec[2].every(t=>s.effects.some(e=>e.type===t)))continue;
+    const e=Object.fromEntries(s.effects.map(e=>[e.type,e.value])),c=s.conditions??{};
+    if(type==="cover_shot"){if(c.normalWeaponRange!==true||!canAttack(u,target)||!Number.isInteger(e.additional_strike_percent)||e.additional_strike_percent<1||e.additional_strike_percent>100)continue}
+    else {const recipient=type==="attack_order"?actor:target;if(!Number.isInteger(c.allyDistanceMax)||c.allyDistanceMax<0||distance(u.cell,recipient.cell)>c.allyDistanceMax)continue;
+     if(type==="bodyguard"&&e.redirect_to_self!==true)continue;
+     if(type==="attack_order"&&(!Number.isInteger(e.damage_add)||e.damage_add<0||!Number.isInteger(e.hit_pt)))continue;
+     if(type==="defense_order"&&(!Number.isInteger(e.incoming_reduction_percent)||e.incoming_reduction_percent<0||e.incoming_reduction_percent>100))continue}
+    out.push({id:u.id+"|"+s.id,unitId:u.id,skillId:s.id,unitName:u.name,skillName:s.name,cost:s.spCost,effects:e,targetId:target.id})
+   }
+  }
+  return out.sort((a,b)=>a.id.localeCompare(b.id))
+ }
+ function commit(type,context,id){const o=options(type,context).find(o=>o.id===id);need(o,"支援使用不可");const u=context.units.find(u=>u.id===o.unitId);u.sp-=o.cost;used.set(key(u,{id:o.skillId}),true);return clone(o)}
+ return {options,commit,reset}
+}
+return {create}
+})();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaSupport=api;})(typeof globalThis!=="undefined"?globalThis:this);
