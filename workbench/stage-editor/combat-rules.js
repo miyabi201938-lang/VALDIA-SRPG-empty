@@ -1,8 +1,20 @@
-// 共通通常戦闘候補 v0.14。正式本体未接続。予測は純粋・乱数非消費。
+// 共通通常戦闘候補 v0.15。正式本体未接続。予測は純粋・乱数非消費。
 (function(root){const api=(function combatRules(){
 "use strict";
 const need=(v,m)=>{if(!v)throw Error(m)},clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),finite=(x,d=0)=>Number.isFinite(x)?x:d;
 const config=Object.freeze({criticalRate:10,criticalMultiplier:1.5,minHit:0,maxHit:100,minEvade:0,maxEvade:100,defendReduction:50});
+// STA候補：旧ユニットの未定義値は満タン扱い。計算は純粋、状態更新はホストのみ。
+const stamina=Object.freeze((()=>{
+ const config=Object.freeze({max:10,combatCost:1,turnRecovery:1,restRecovery:3,penaltyPerMissing:8});
+ function read(u){const max=Number.isInteger(u.maxSta)&&u.maxSta>0?u.maxSta:config.max;const current=Number.isInteger(u.sta)?clamp(u.sta,0,max):max;return {max,current,penalty:(max-current)*config.penaltyPerMissing}}
+ function init(u){u.maxSta=config.max;u.sta=config.max;return u}
+ function adjust(u,delta){const s=read(u);need(Number.isInteger(delta),"STA増減不正");u.maxSta=s.max;u.sta=clamp(s.current+delta,0,s.max);return u.sta-s.current}
+ function project(u,delta){const s=read(u);return {...u,maxSta:s.max,sta:clamp(s.current+delta,0,s.max)}}
+ function exchange(participants){const unique=new Map();for(const u of participants){need(u&&typeof u.id==="string"&&u.id.length,"STA参加個体不正");unique.set(u.id,u)}return [...unique.values()].map(u=>({id:u.id,delta:adjust(u,-config.combatCost),sta:u.sta,maxSta:u.maxSta}))}
+ function recover(u){return u.hp>0?adjust(u,config.turnRecovery):0}
+ function rest(u){return u.hp>0?adjust(u,config.restRecovery):0}
+ return {config,read,init,adjust,project,exchange,recover,rest}
+})());
 function create({distance,terrain,rng=Math.random}){
  need(typeof distance==="function"&&typeof terrain==="function"&&typeof rng==="function","戦闘依存処理が不足");
  function canAttack(a,b){
@@ -15,15 +27,16 @@ function create({distance,terrain,rng=Math.random}){
   need([a.atk,a.dex,b.def,b.agi].every(Number.isFinite),"戦闘能力不正");
   const t=terrain(b.cell,b.movementClass??"infantry"),avoid=finite(t.avoidBonus),def=finite(t.defenseBonus);
   const guaranteedHit=mods.guaranteedHit===true;
-  const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(mods.hitAdd)-avoid;
-  const rawEvade=response==="evade"?30+(b.agi-a.dex)*5+finite(mods.evadeAdd):0;
+  const attackerFatigue=stamina.read(a).penalty,defenderFatigue=stamina.read(b).penalty;
+  const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(mods.hitAdd)-avoid-attackerFatigue;
+  const rawEvade=response==="evade"?30+(b.agi-a.dex)*5+finite(mods.evadeAdd)-defenderFatigue:0;
   const hit=guaranteedHit?100:clamp(rawHit,config.minHit,config.maxHit);
   const evade=guaranteedHit?0:clamp(rawEvade,config.minEvade,config.maxEvade);
   const normal=Math.max(1,Math.floor(a.atk-b.def-def));const power=Math.max(finite(mods.powerMinimum),Math.floor(normal*finite(mods.powerMultiplier,1)+1e-9)-normal);const personal=Math.max(1,Math.floor((normal+power+finite(mods.damageAdd))*finite(mods.damageMultiplier,1)+1e-9));const base=Math.max(personal+finite(mods.orderMinimum),Math.floor(personal*finite(mods.orderMultiplier,1)+1e-9));const reduction=Math.max(response==="defend"?clamp(finite(mods.defendReduction,50),50,100):0,clamp(finite(mods.incomingReduction),0,100));const damage=Math.max(1,Math.floor(base*(100-reduction)/100));
   const criticalRate=mods.guaranteedCritical?100:clamp(config.criticalRate+finite(a.criticalPt)+finite(mods.criticalAdd),0,100);
   const criticalMultiplier=Math.max(1,finite(mods.criticalMultiplier,config.criticalMultiplier));
   const criticalDamage=Math.max(1,Math.floor(damage*criticalMultiplier+1e-9));
-  return {hit,evade,rawHit,rawEvade,guaranteedHit,hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainAvoid:avoid}
+  return {hit,evade,rawHit,rawEvade,guaranteedHit,attackerFatigue,defenderFatigue,attackerSta:stamina.read(a),defenderSta:stamina.read(b),hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainAvoid:avoid}
  }
  function chooseReaction(a,b){if(canAttack(b,a))return "counter";return strike(a,b,"evade").evade>=40?"evade":"defend"}
  function forecast(a,b,response=chooseReaction(a,b),mods={}){
@@ -49,5 +62,5 @@ function create({distance,terrain,rng=Math.random}){
  }
  return {canAttack,chooseReaction,forecast,resolvePrimary,resolve}
 }
-return {create,config};
+return {create,config,stamina};
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCombat=api;})(typeof globalThis!=="undefined"?globalThis:this);
