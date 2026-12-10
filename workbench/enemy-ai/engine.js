@@ -32,7 +32,7 @@ function advanceAlert(state,event){
  return {...state,alerted:hitTrigger||sightTrigger};
 }
 function plan(input){
- const {actor,units,visibleIds,reachable,distance,canAttack,forecast,alert,profile="assault",anchor=null,guardRadius=2,fallback=null,objective=null,training=.5,morale=1,terrain=()=>({}),danger=()=>0,supportOptions=()=>[],routeDistance=null,recovery=null}=input??{};
+ const {actor,units,visibleIds,reachable,distance,canAttack,forecast,alert,profile="assault",anchor=null,guardRadius=2,fallback=null,objective=null,training=.5,morale=1,terrain=()=>({}),danger=()=>0,supportOptions=()=>[],routeDistance=null,recovery=null,relief=null}=input??{};
  if(!validUnit(actor))throw Error("行動者データが不正");
  const stay=reason=>({actorId:actor.id,moveTo:actor.cell,path:[actor.cell],moveCost:0,action:"wait",targetId:null,reason,score:0});
  if(actor.hp<=0||actor.acted||actor.waited)return stay("行動不可");
@@ -58,6 +58,9 @@ function plan(input){
  const recoveryMode=tired?"fatigue":wounded?"injury":null,retreating=oldRetreat||!!recoveryMode;
  const threats=k=>enemies.filter(u=>canAttack(u,{...actor,cell:k}));
  const exposureAt=k=>threats(k).reduce((sum,u)=>{const f=forecast(u,{...actor,cell:k});return sum+(finite(f?.expectedDamage,0,1e9)?f.expectedDamage:finite(f?.damage,0,1e9)&&finite(f?.hitChance,0,1)?f.damage*f.hitChance:0)},0);
+ if(relief!==null&&(!Array.isArray(relief.cells)||!relief.cells.length||!relief.cells.every(cell)||!Number.isInteger(relief.radius)||relief.radius<0||relief.radius>8))throw Error("救援目標不正");
+ const reliefMetric=k=>relief?Math.max(0,Math.min(...relief.cells.map(t=>dist(k,t)))-relief.radius):0;
+ const rescue=!!relief&&reliefMetric(actor.cell)>0;
  const home=anchor??actor.cell,originHome=dist(actor.cell,home),startMetric=approachMetric(actor.cell),startThreat=nearest(actor.cell,enemies);
  function pathTo(k){
   const path=[k],seen=new Set(path);
@@ -70,7 +73,7 @@ function plan(input){
   const nearFriends=allies.filter(u=>dist(k,u.cell)<=2).length;
   let s=w.terrain*(clamp(def,-10,10)*.5+clamp(avoid,-50,50)*.04)-w.risk*(.6+training)*exposure*8+w.cohesion*Math.min(3,nearFriends)*(.4+training);
   if(w.guard)s-=dist(k,home)*.8;
-  if(objective&&!retreating)s+=delta(dist(actor.cell,objective),dist(k,objective))*1.3;
+  if(objective&&!retreating&&!rescue)s+=delta(dist(actor.cell,objective),dist(k,objective))*1.3;
   if(retreating){
    if(recoveryMode){
     // Immediate attack exposure, cover and friendly proximity matter more than distance alone.
@@ -81,6 +84,7 @@ function plan(input){
     if(fallback)s+=delta(route(actor.cell,fallback),route(k,fallback))*3.5+(k===fallback?2:0);
    }else{s+=delta(nearest(k,enemies),startThreat)*4;if(fallback)s+=delta(route(actor.cell,fallback),route(k,fallback))*3.5}
   }
+  else if(rescue)s+=(4.5+w.approach*.5)*delta(reliefMetric(actor.cell),reliefMetric(k))+(reliefMetric(k)===0?3:0);
   else s+=w.approach*delta(startMetric,approachMetric(k));
   return s-cost*.08;
  }
@@ -90,7 +94,7 @@ function plan(input){
   if(w.guard&&dist(k,home)>Math.max(guardRadius,originHome))continue;
   const path=pathTo(k);if(!path)continue;
   const b=baseScore(k,cost),add=(action,targetId,score,reason,abilityId=null)=>candidates.push({actorId:actor.id,moveTo:k,path,moveCost:cost,action,targetId,abilityId,score,reason,...(recovery?{recoveryMode}: {})});
-  add("wait",null,b,recoveryMode?"戦術的後退（"+(tired?"疲労":"負傷")+"）":retreating?"後退・危険回避":k===actor.cell?"位置維持":"任務・接近");
+  add("wait",null,b,recoveryMode?"戦術的後退（"+(tired?"疲労":"負傷")+"）":retreating?"後退・危険回避":rescue?"部隊救援へ移動":k===actor.cell?"位置維持":"任務・接近");
   if(recoveryMode&&tired&&recovery.restGain>0&&threats(k).length===0)add("rest",null,b+3+5*recovery.restGain,"安全地点で休息");
   if(retreating)continue;
   const placed={...actor,cell:k,moved:!!actor.moved||k!==actor.cell};
