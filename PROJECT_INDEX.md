@@ -206,3 +206,9 @@
 ## 人物プロフィール・世界年表（制作候補）
 - [人物辞典 v0.2](workbench/character-encyclopedia/index.html)・[整理プロフィール](workbench/character-encyclopedia/profiles.json) — 初期5人＋重要人物3人、出典・未決定・要照合付き。
 - [世界年表 v0.1](workbench/world-timeline/index.html) — world.mdの順序、年号仮案、年齢・空白期間、時系列要確認。正式年号未確定。候補総合メニュー・辞典から接続。
+
+
+## 現行制作環境統合（2026-12-10、実機確認待ち）
+- [総合開発ツール](tools/index.html)・[統合版の参照先/確認手順](tools/INTEGRATION.md)。以下を現行更新先として優先し、旧workbenchは履歴保全。
+- [育成エディタv2.11](tools/character-build-v2/index.html)・[設定共有索引](tools/character-build-v2/design-library.json)・[人物辞典](tools/character-encyclopedia/index.html)・[人物プロフィール](tools/character-encyclopedia/profiles.json)・[世界年表](tools/world-timeline/index.html)。
+- [画像工房・基準比較](tools/character-graphics-compare/index.html)・[戦闘演出v0.4](tools/battle-editor-v04/index.html)・[戦闘素材管理](tools/battle-media/index.html)・[簡易自動合成](tools/battle-media/composition.html)。ゲーム本体接続は別工程。
