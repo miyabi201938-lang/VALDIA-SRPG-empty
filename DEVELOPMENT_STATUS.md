@@ -1,3 +1,6 @@
+## 2026-12-10 育成エディタ v2.8 新規人物と初期装備
+- designer.js（3fafa7089aba2f72f2a0c7a99e45c3b45d336a68）、creator-panel.js（4068dfd96743700fdae5da9e158485faa438ebeb）、trial-panel.js（157f993df9099b4be0c4b68aa43766b4ad7f4c0e）、index.html（b22f674a92efce8f4bf50f42ed3106b220a6366f）。新規人物ID/名前/基礎兵科/味方敵中立、既存テンプレート仮値、初期装備設定、動的人物選択・試算・登録JSON。旧制作v1互換/固定5人育成保存保全。32モデル＋20 DOM模擬PASS、再取得一致。実機/正式ゲーム未接続。次は装備・スキルマスター新規作成/編集、登録検証。基礎兵科再設定/削除/制作共有/正式採用未完。
+
 ## 2026-12-10 戦闘素材自動合成 v0.2
 - workbench/battle-media/composer.js・composition.html、workbench/battle-map-adapter/game-preview.html/game-runtime.jsを連携。地形/昼夜・左右分割背景、武器/結果別SE/エフェクト、発射/着弾同期、共通代替、手動SE優先、個別フレーム、非同期索引・仮表示・重複防止/終了停止。組合せ個別保存不要。composer33・DOM模擬20項目PASS、構文/再取得一致。正式素材索引空、正式本体・既存エディタ保全。実PNG/SE/実機速度/Pages未確認、地形/装備ID仮分類、特殊技個別指定は後続。手順/索引/README更新。次は基準画像比較・正式エディタへの採用準備と実機QA。
 
