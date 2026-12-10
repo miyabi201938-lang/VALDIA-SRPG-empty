@@ -1,0 +1,66 @@
+{
+  "schema": "valdia-adv-dialogue",
+  "version": 1,
+  "title": "戦闘前会話の確認用（仮台詞）",
+  "assets": {},
+  "lines": [
+    {
+      "name": "試験味方",
+      "position": "left",
+      "text": "（確認用）ここで戦闘前会話を開始します。",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "試験敵",
+      "position": "right",
+      "text": "（確認用）会話終了後に戦闘へ進みます。",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  ]
+}
