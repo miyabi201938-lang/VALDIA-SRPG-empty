@@ -1,7 +1,7 @@
 // 作業中・未採用・公開機能から未接続
-export function engine(catalog,skills){
+export function engine(catalog,skills,design=null){
  const by=(xs)=>Object.fromEntries(xs.map(x=>[x.id,x])),C=by(catalog.classes),W=by(catalog.weapons),A=by(catalog.armor),S=by(skills),K=catalog.statOrder,slots=catalog.equipmentSlots,initials=Object.fromEntries(catalog.initial.map(x=>[x.characterId,x]));
- const people={mira:["ミラ",24,12,3,8,8],gareth:["ガレス",26,11,3,3,6],lucas:["ルーカス",23,12,3,8,6],gina:["ジーナ",20,10,2,7,9],felix:["フェリックス",22,10,3,6,7]};
+ const people=design?.people??{mira:["ミラ",24,12,3,8,8],gareth:["ガレス",26,11,3,3,6],lucas:["ルーカス",23,12,3,8,6],gina:["ジーナ",20,10,2,7,9],felix:["フェリックス",22,10,3,6,7]};
  const clone=x=>JSON.parse(JSON.stringify(x)),budget=l=>Array.from({length:l-1},(_,i)=>Math.ceil((i+2)/10)).reduce((a,b)=>a+b,0),nextCost=n=>Math.min(5,1+Math.floor(n/5)),cost=n=>Array.from({length:n},(_,i)=>nextCost(i)).reduce((a,b)=>a+b,0);
  const eligible=(s,t)=> (!s.classIds||s.classIds.includes(t.classId))&&(!s.characterIds||s.characterIds.includes(t.id))&&(s.unlock.minLevel===null||t.lv>=s.unlock.minLevel);
  const learnHistory=t=>{t.history=[...new Set([...t.history,...skills.filter(s=>s.kind==="active"&&eligible(s,t)).map(s=>s.id)])];return t};
@@ -34,7 +34,7 @@ export function engine(catalog,skills){
   if(!validate(t))return fail(t,"元データ不正");
   const n=clone(t),c=C[n.classId];
   if(o.type==="restart_growth"){const fresh=initial(t.id);fresh.weapons=t.weapons.filter(w=>weaponOK(w,C[fresh.classId]));fresh.activeWeapon=fresh.weapons.includes(t.activeWeapon)?t.activeWeapon:fresh.weapons[0]??null;fresh.armor=Object.fromEntries(Object.entries(t.armor).filter(([slot,w])=>armorOK(w,C[fresh.classId],slot)));fresh.returned=[...t.returned,...t.weapons.filter(w=>!fresh.weapons.includes(w)),...Object.entries(t.armor).filter(([slot,w])=>fresh.armor[slot]!==w).map(([,w])=>w)];return validate(fresh)?{ok:true,state:fresh}:fail(t,"初期化失敗")}
-  else if(o.type==="level"){if(n.lv>=50)return fail(t,"最大Lv");n.lv++;n.auto=n.auto.map((v,i)=>v+c.growth[i]);learnHistory(n)}
+  else if(o.type==="level"){if(n.lv>=50)return fail(t,"最大Lv");n.lv++;n.auto=n.auto.map((v,i)=>v+(design?.growth?.[n.id]?.[c.id]?.[i]??c.growth[i]));learnHistory(n)}
   else if(o.type==="raise"){const i=K.indexOf(o.key);if(i<0)return fail(t,"能力不正");n.alloc[i]++}
   else if(o.type==="learn"){const s=S[o.id];if(!s||s.kind!=="passive"||!eligible(s,n)||Object.hasOwn(n.owned,s.id)||(s.unlock.requires||[]).some(k=>!Object.hasOwn(n.owned,k)))return fail(t,"習得条件未達");n.owned[s.id]=s.pointCost}
   else if(o.type==="reset"){n.alloc=K.map(()=>0);n.owned={};if(missing(n,n.classId).length){if(!o.returnRoot)return fail(t,"現兵科条件が失効。基礎兵科へ戻るか配分を維持してね。");return transition(n,initials[n.id].classId)}}
