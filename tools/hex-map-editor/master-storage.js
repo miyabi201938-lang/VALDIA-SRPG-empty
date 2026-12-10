@@ -25,6 +25,7 @@ function savePlan(index,tile,first,second,nonce){
  if(!/^[a-z0-9-]+$/.test(nonce))throw Error("登録識別子が正しくない");
  const folder={ground:"ground",decal:"decoration",object:"objects"}[tile.kind],stem=folder+"/"+tile.id+"-"+nonce;
  const record={id:tile.id,name:tile.name,type:tile.type||"other",size:tile.size||"medium",kind:tile.kind,width:tile.width,height:tile.height,image:stem+".png",addedAt:tile.addedAt||new Date().toISOString()};
+ if(Object.prototype.hasOwnProperty.call(tile,"terrainEffectId")){const v=tile.terrainEffectId;if(v!==null&&(typeof v!=="string"||!v||v.length>80))throw Error("不正な地形効果ID");record.terrainEffectId=v;}
  if(tile.kind!=="ground"){if(Number.isFinite(tile.baseScalePercent))record.baseScalePercent=Math.max(10,Math.min(250,tile.baseScalePercent));for(const key of ["defaultOffsetX","defaultOffsetY"]){if(Number.isFinite(tile[key]))record[key]=Math.max(-1536,Math.min(1536,tile[key]))}}
  if(tile.sourceName)record.sourceName=String(tile.sourceName);
  if(tile.color)record.color=String(tile.color);
@@ -44,6 +45,26 @@ function savePlan(index,tile,first,second,nonce){
   files.push({path:DIR+"/"+record.animation.frame2Image,base64:pngBase64(second)});
  }
  next.tiles.push(record);return {index:next,files,record};
+}
+// Only metadata changes; expected current value protects against stale edits.
+function terrainUpdatePlan(index,id,choice,rules,expected){
+ const next=checkIndex(index),record=next.tiles.find(t=>t.id===id);
+ if(!record)throw Error("共有保管庫の素材が見つからない");
+ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ const current=own(record,"terrainEffectId")?record.terrainEffectId:undefined;
+ if(current!==expected)throw Error("地形効果が別の端末で変更されました。再取得してください");
+ if(choice===""){delete record.terrainEffectId;}
+ else if(choice==="@none"){record.terrainEffectId=null;}
+ else if(typeof choice==="string"&&own(rules.definitions,choice)){record.terrainEffectId=choice;}
+ else throw Error("地形効果IDが不明");
+ return {index:next,files:[],record};
+}
+// Validate exported metadata-only change requests against the current shared index.
+function terrainRequestPlan(index,request,rules){
+ if(!request||request.format!=="valdia-master-terrain-update-request"||request.version!==1||typeof request.id!=="string"||!request.id||!request.expected||typeof request.expected.present!=="boolean"||typeof request.choice!=="string")throw Error("地形効果変更依頼の形式が違う");
+ const e=request.expected;
+ if(e.present?(e.value!==null&&typeof e.value!=="string"):e.value!==null)throw Error("変更前の値が不正");
+ return terrainUpdatePlan(index,request.id,request.choice,rules,e.present?e.value:undefined);
 }
 function archivePlan(index,id,when){
  const next=checkIndex(index),record=next.tiles.find(t=>t.id===id);
@@ -70,6 +91,16 @@ function client(token,request=root.fetch?.bind(root)){
   const bytes=Uint8Array.from(root.atob(response.content.replace(/\s/g,"")),c=>c.charCodeAt(0));
   return {head,tree:commit.tree.sha,index:checkIndex(JSON.parse(new TextDecoder().decode(bytes)))};
  }
+ async function readSets(snapshot){
+  const response=await api("GET","/contents/tools/hex-map-editor/shared-palette-sets.json?ref="+encodeURIComponent(snapshot.head));
+  if(response.encoding!=="base64"||typeof response.content!=="string")throw Error("共有セット一覧を取得できない");
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(root.atob(response.content.replace(/\s/g,"")),c=>c.charCodeAt(0))));
+ }
+ async function writeSets(snapshot,sets,message){
+  const tree=await api("POST","/git/trees",{base_tree:snapshot.tree,tree:[{path:"tools/hex-map-editor/shared-palette-sets.json",mode:"100644",type:"blob",content:JSON.stringify(sets,null,2)+"\n"}]});
+  const commit=await api("POST","/git/commits",{message,tree:tree.sha,parents:[snapshot.head]});
+  await api("PATCH","/git/refs/heads/"+BRANCH,{sha:commit.sha,force:false});return {sha:commit.sha};
+ }
  async function write(snapshot,plan,message){
   const entries=[];
   for(const f of plan.files){
@@ -83,9 +114,9 @@ function client(token,request=root.fetch?.bind(root)){
   await api("PATCH","/git/refs/heads/"+BRANCH,{sha:commit.sha,force:false});
   return {sha:commit.sha,record:plan.record};
  }
- return {read,write};
+ return {read,write,readSets,writeSets};
 }
-const api=Object.freeze({savePlan,archivePlan,client});
+const api=Object.freeze({savePlan,archivePlan,terrainUpdatePlan,terrainRequestPlan,client});
 if(typeof module==="object"&&module.exports)module.exports=api;
 if(root)root.ValdiaMasterStorage=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
