@@ -2,13 +2,14 @@
 (function(root){const api=(function skillRules(){
 "use strict";
 const need=(v,m)=>{if(!v)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
-const allowed={before_attack:new Set(["damage_add","damage_multiplier","hit_pt","guaranteed_hit","guaranteed_critical"]),self_attacked:new Set(["evade_check_pt","defend_reduction_set_percent","incoming_reduction_percent"])};
+const allowed={before_move:new Set(["mov_add"]),before_attack:new Set(["max_range_add","damage_add","damage_multiplier","hit_pt","guaranteed_hit","guaranteed_critical"]),self_attacked:new Set(["evade_check_pt","defend_reduction_set_percent","incoming_reduction_percent"])};
 function effectOK(e){if(!e)return false;if(["guaranteed_hit","guaranteed_critical"].includes(e.type))return typeof e.value==="boolean";if(e.type==="damage_multiplier")return Number.isFinite(e.value)&&e.value>=.1&&e.value<=10;return int(e.value,0,e.type==="damage_add"?999:100)||(e.type==="hit_pt"&&int(e.value,-100,100))}
 function effectsFor(s,timing,reaction){return s.effects.filter(e=>allowed[timing]?.has(e.type)&&(e.type!=="evade_check_pt"||reaction==="evade")&&(e.type!=="defend_reduction_set_percent"||reaction==="defend"))}
 function available(u,timing,reaction=""){
  if(!u||u.hp<=0||!int(u.sp,0,u.maxSp)||!Array.isArray(u.skillDefinitions)||!allowed[timing])return [];
  return u.skillDefinitions.filter(s=>{
-  if(s.kind!=="active"||s.duration!=="current_strike"||s.target!=="self"||u.acted&&s.allowAfterAction!==true||timing==="before_attack"&&u.acted||!int(s.spCost,0,149)||s.spCost>u.sp||!Array.isArray(s.effects)||!s.effects.length||!s.effects.every(effectOK)||!Object.keys(s.conditions??{}).every(k=>k==="reaction")||s.conditions?.reaction&&s.conditions.reaction!==reaction)return false;
+  if(s.kind!=="active"||s.duration!==(timing==="before_move"?"current_move":"current_strike")||s.target!=="self"||u.acted&&s.allowAfterAction!==true||["before_attack","before_move"].includes(timing)&&u.acted||timing==="before_move"&&u.moved||!int(s.spCost,0,149)||s.spCost>u.sp||!Array.isArray(s.effects)||!s.effects.length||!s.effects.every(effectOK)||!Object.keys(s.conditions??{}).every(k=>["reaction","movedMin","movedMax"].includes(k))||s.conditions?.reaction&&s.conditions.reaction!==reaction)return false;
+  const cond=s.conditions??{};if((cond.movedMin!==undefined||cond.movedMax!==undefined)&&(!Number.isInteger(u.movedSteps)||u.movedSteps<(cond.movedMin??0)||u.movedSteps>(cond.movedMax??Infinity)))return false;
   const flexible=s.timing==="before_strike_or_evade"&&s.effects.every(e=>["hit_pt","evade_check_pt"].includes(e.type))&&(timing==="before_attack"||timing==="self_attacked"&&reaction==="evade");
   if(!flexible&&s.timing!==timing)return false;
   const effects=effectsFor(s,timing,reaction);return effects.length>0&&(flexible||effects.length===s.effects.length)
@@ -18,9 +19,11 @@ function plan(u,ids,timing,reaction=""){
  need(Array.isArray(ids)&&new Set(ids).size===ids.length,"スキルの重複指定");
  const choices=available(u,timing,reaction),chosen=ids.map(id=>{const s=choices.find(s=>s.id===id);need(s,"使用できないスキル: "+id);return s});
  const cost=chosen.reduce((n,s)=>n+s.spCost,0);need(!cost||cost<=u.sp,"SP不足");
- const modifiers={damageAdd:0,powerMinimum:0,powerMultiplier:1,damageMultiplier:1,hitAdd:0,evadeAdd:0,defendReduction:50,incomingReduction:0,guaranteedHit:false,guaranteedCritical:false};
+ const modifiers={moveAdd:0,rangeAdd:0,damageAdd:0,powerMinimum:0,powerMultiplier:1,damageMultiplier:1,hitAdd:0,evadeAdd:0,defendReduction:50,incomingReduction:0,guaranteedHit:false,guaranteedCritical:false};
  for(const s of chosen)for(const e of effectsFor(s,timing,reaction)){
   if(e.type==="damage_add"){if((s.sourceSkillId??s.id)==="power_strike"){modifiers.powerMinimum+=e.value;modifiers.powerMultiplier*=1.3}else modifiers.damageAdd+=e.value}
+  else if(e.type==="mov_add")modifiers.moveAdd+=e.value;
+  else if(e.type==="max_range_add")modifiers.rangeAdd+=e.value;
   else if(e.type==="damage_multiplier")modifiers.damageMultiplier*=e.value;
   else if(e.type==="hit_pt")modifiers.hitAdd+=e.value;
   else if(e.type==="evade_check_pt")modifiers.evadeAdd+=e.value;
