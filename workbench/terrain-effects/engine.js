@@ -100,13 +100,14 @@ function createQueue(){
  }};
 }
 // Callers supply existing hex neighbors and occupancy; no geometry assumptions.
-function reachable({start,budget,neighbors,getEffect,isOccupied=()=>false}){
+function reachable({start,budget,neighbors,getEffect,isOccupied=()=>false,stopsAt=()=>false}){
  if(!Number.isSafeInteger(budget)||budget<0)throw Error("Invalid budget");
  const distance=new Map([[start,0]]),previous=new Map(),queue=createQueue();
  queue.push([start,0]);
  while(queue.length){
   const [key,cost]=queue.pop();
   if(distance.get(key)!==cost)continue;
+  if(key!==start&&stopsAt(key))continue;
   for(const next of neighbors(key)){
    if(isOccupied(next))continue;
    const effect=getEffect(next);
