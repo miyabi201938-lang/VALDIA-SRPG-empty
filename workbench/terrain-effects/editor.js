@@ -75,7 +75,7 @@ function preview(){
 }
 try{
  initial=validate(await read("terrain-draft.json"));data=clone(initial);
- try{const saved=localStorage.getItem(key);if(saved)data=validate(JSON.parse(saved))}catch(e){storageError="端末保存を読み込めません（原本は保持）: "+e.message}
+ try{const saved=localStorage.getItem(key);if(saved){data=validate(JSON.parse(saved));for(const id of ["building","obstacle","rubble"])if(!Object.prototype.hasOwnProperty.call(data.definitions,id))data.definitions[id]=clone(initial.definitions[id])}}catch(e){storageError="端末保存を読み込めません（原本は保持）: "+e.message}
  try{const lib=await read("../../maps/terrain/masters/library-index.json");if(!Array.isArray(lib.tiles))throw Error("索引形式");tiles=lib.tiles}catch(e){storageError+=" 素材索引未取得: "+e.message}
  $("terrain").onchange=()=>{selected=$("terrain").value;renderFields()};
  $("displayName").onchange=()=>{change(()=>data.definitions[selected].displayName=$("displayName").value.trim());refresh()};
