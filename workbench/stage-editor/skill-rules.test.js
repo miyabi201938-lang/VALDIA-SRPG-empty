@@ -8,7 +8,7 @@ const tests=async function tests(K,C,I,rules,catalog){
  ck(K.available(unit,"self_attacked","counter").length===0,"reaction mismatch");
  ck(K.available({...unit,sp:1},"before_attack").length===0,"insufficient SP hidden");
  ck(K.available({...unit,hp:0},"self_attacked","defend").length===0,"dead unit blocked");
- const p=K.plan(unit,["power_strike"],"before_attack");ck(p.cost===3&&p.modifiers.damageAdd===4&&unit.sp===3,"pure skill plan");bad(()=>K.plan(unit,["power_strike","power_strike"],"before_attack"),"duplicate blocked");
+ const p=K.plan(unit,["power_strike"],"before_attack");ck(p.cost===3&&p.modifiers.powerMinimum===4&&p.modifiers.powerMultiplier===1.3&&unit.sp===3,"pure skill plan");bad(()=>K.plan(unit,["power_strike","power_strike"],"before_attack"),"duplicate blocked");
  bad(()=>K.plan(unit,["fortify"],"before_attack"),"wrong timing");
  const alt={...unit,skillDefinitions:[...unit.skillDefinitions,{...unit.skillDefinitions[0],id:"extra-power"}]};bad(()=>K.plan(alt,["power_strike","extra-power"],"before_attack"),"sum SP");
  const x={...unit};K.spend(x,p);ck(x.sp===0,"confirmed spend");ck(K.recover(x)===2&&x.sp===2,"recover");ck(K.recover({...x,sp:9})===1,"max SP cap");
