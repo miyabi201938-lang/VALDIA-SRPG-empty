@@ -1,5 +1,5 @@
 // v0.16 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
-(function(root){const api=(function passiveRules(definitions){
+(function(root){const api=(function passiveRules(definitions,categories){
 "use strict";
  const need=(v,m)=>{if(!v)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),own=(o,k)=>Object.hasOwn(o,k),keys=["HP","ATK","DEF","AGI","DEX"];
  const by=Object.fromEntries(definitions.map(d=>[d.id,d]));
@@ -41,7 +41,7 @@
  function start(u){if(has(u,"focus")&&Number.isInteger(u.sp)&&Number.isInteger(u.maxSp)){const before=u.sp;u.sp=Math.min(u.maxSp,u.sp+2);return u.sp-before}return 0}
  function recoverSp(u){if(u.hp<=0||!has(u,"discipline")||!Number.isInteger(u.sp)||!Number.isInteger(u.maxSp))return 0;const before=u.sp;u.sp=Math.min(u.maxSp,u.sp+1);return u.sp-before}
  function recoverHp(u){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0)return 0;const rate=has(u,"natural_heal")?.1:has(u,"self_heal")?.05:0;if(!rate)return 0;const prior=u.hp;u.hp=Math.min(u.maxHp,u.hp+Math.max(1,Math.floor(u.maxHp*rate)));return u.hp-prior}
- return {definitions:clone(definitions),keys,budget,cost,initial,inspect,change,active,attach,modifiers,start,recoverSp,recoverHp}
+ return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,active,attach,modifiers,start,recoverSp,recoverHp}
 })([
   {
     "id": "focus",
@@ -54,7 +54,8 @@
     "legacyCost": 3,
     "requires": [],
     "implemented": true,
-    "effect": "ステージ開始時SP+2"
+    "effect": "ステージ開始時SP+2",
+    "uiCategory": "recovery"
   },
   {
     "id": "discipline",
@@ -69,7 +70,8 @@
       "focus"
     ],
     "implemented": true,
-    "effect": "自陣営ターン開始時SP回復+1"
+    "effect": "自陣営ターン開始時SP回復+1",
+    "uiCategory": "recovery"
   },
   {
     "id": "precision",
@@ -83,7 +85,8 @@
     "requires": [],
     "implemented": true,
     "effect": "命中+10pt",
-    "hitPt": 10
+    "hitPt": 10,
+    "uiCategory": "accuracy"
   },
   {
     "id": "vital",
@@ -97,7 +100,8 @@
     "requires": [],
     "implemented": true,
     "effect": "会心率+5pt",
-    "criticalPt": 5
+    "criticalPt": 5,
+    "uiCategory": "critical"
   },
   {
     "id": "grit",
@@ -110,7 +114,8 @@
     "legacyCost": 5,
     "requires": [],
     "implemented": false,
-    "effect": "攻撃直前HP30%以上で致死ダメージをHP1で耐える"
+    "effect": "攻撃直前HP30%以上で致死ダメージをHP1で耐える",
+    "uiCategory": "defense"
   },
   {
     "id": "solidarity",
@@ -123,7 +128,8 @@
     "legacyCost": 4,
     "requires": [],
     "implemented": true,
-    "effect": "味方隣接時、命中・回避+5pt"
+    "effect": "味方隣接時、命中・回避+5pt",
+    "uiCategory": "teamwork"
   },
   {
     "id": "encirclement",
@@ -136,7 +142,8 @@
     "legacyCost": 5,
     "requires": [],
     "implemented": false,
-    "effect": "ZOC包囲成立時、基本包囲補正とは別にダメージ1.15倍"
+    "effect": "ZOC包囲成立時、基本包囲補正とは別にダメージ1.15倍",
+    "uiCategory": "teamwork"
   },
   {
     "id": "duel",
@@ -149,7 +156,8 @@
     "legacyCost": 5,
     "requires": [],
     "implemented": false,
-    "effect": "両当事者に他ユニットが隣接しない場合ダメージ1.15倍"
+    "effect": "両当事者に他ユニットが隣接しない場合ダメージ1.15倍",
+    "uiCategory": "offense"
   },
   {
     "id": "skirmish",
@@ -164,7 +172,8 @@
     "legacyCost": 5,
     "requires": [],
     "implemented": true,
-    "effect": "味方非隣接時、命中・回避+10pt"
+    "effect": "味方非隣接時、命中・回避+10pt",
+    "uiCategory": "teamwork"
   },
   {
     "id": "ironwall",
@@ -179,7 +188,8 @@
     "legacyCost": 5,
     "requires": [],
     "implemented": true,
-    "effect": "防御時の軽減率65%"
+    "effect": "防御時の軽減率65%",
+    "uiCategory": "defense"
   },
   {
     "id": "charge",
@@ -194,7 +204,8 @@
     "legacyCost": 5,
     "requires": [],
     "implemented": false,
-    "effect": "実移動3ヘックス以上の最初の攻撃1.2倍"
+    "effect": "実移動3ヘックス以上の最初の攻撃1.2倍",
+    "uiCategory": "offense"
   },
   {
     "id": "snipe",
@@ -209,7 +220,8 @@
     "legacyCost": 5,
     "requires": [],
     "implemented": false,
-    "effect": "移動なしの主攻撃で命中+15pt"
+    "effect": "移動なしの主攻撃で命中+15pt",
+    "uiCategory": "accuracy"
   },
   {
     "id": "command",
@@ -224,7 +236,8 @@
     "legacyCost": 6,
     "requires": [],
     "implemented": false,
-    "effect": "隣接味方の命中+10pt（自身除外・重複なし）"
+    "effect": "隣接味方の命中+10pt（自身除外・重複なし）",
+    "uiCategory": "teamwork"
   },
   {
     "id": "precision_2",
@@ -240,7 +253,8 @@
     ],
     "implemented": true,
     "effect": "命中+20pt",
-    "hitPt": 20
+    "hitPt": 20,
+    "uiCategory": "accuracy"
   },
   {
     "id": "precision_3",
@@ -256,7 +270,8 @@
     ],
     "implemented": true,
     "effect": "命中+30pt",
-    "hitPt": 30
+    "hitPt": 30,
+    "uiCategory": "accuracy"
   },
   {
     "id": "evade_1",
@@ -270,7 +285,8 @@
     "requires": [],
     "implemented": true,
     "effect": "回避選択判定+10pt",
-    "evadePt": 10
+    "evadePt": 10,
+    "uiCategory": "accuracy"
   },
   {
     "id": "evade_2",
@@ -286,7 +302,8 @@
     ],
     "implemented": true,
     "effect": "回避選択判定+20pt",
-    "evadePt": 20
+    "evadePt": 20,
+    "uiCategory": "accuracy"
   },
   {
     "id": "evade_3",
@@ -302,7 +319,8 @@
     ],
     "implemented": true,
     "effect": "回避選択判定+30pt",
-    "evadePt": 30
+    "evadePt": 30,
+    "uiCategory": "accuracy"
   },
   {
     "id": "vital_2",
@@ -318,7 +336,8 @@
     ],
     "implemented": true,
     "effect": "会心率+10pt",
-    "criticalPt": 10
+    "criticalPt": 10,
+    "uiCategory": "critical"
   },
   {
     "id": "vital_3",
@@ -334,7 +353,8 @@
     ],
     "implemented": true,
     "effect": "会心率+20pt",
-    "criticalPt": 20
+    "criticalPt": 20,
+    "uiCategory": "critical"
   },
   {
     "id": "critical_power_1",
@@ -348,7 +368,8 @@
     "requires": [],
     "implemented": true,
     "effect": "会心威力1.6倍（基本1.5倍案）",
-    "criticalMultiplier": 1.6
+    "criticalMultiplier": 1.6,
+    "uiCategory": "critical"
   },
   {
     "id": "critical_power_2",
@@ -364,7 +385,8 @@
     ],
     "implemented": true,
     "effect": "会心威力1.8倍（基本1.5倍案）",
-    "criticalMultiplier": 1.8
+    "criticalMultiplier": 1.8,
+    "uiCategory": "critical"
   },
   {
     "id": "critical_power_3",
@@ -380,7 +402,8 @@
     ],
     "implemented": true,
     "effect": "会心威力2倍（基本1.5倍案）",
-    "criticalMultiplier": 2
+    "criticalMultiplier": 2,
+    "uiCategory": "critical"
   },
   {
     "id": "fleet",
@@ -393,7 +416,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "MOV+1"
+    "effect": "MOV+1",
+    "uiCategory": "mobility"
   },
   {
     "id": "long_range",
@@ -406,7 +430,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "弓・弩の最大射程+1"
+    "effect": "弓・弩の最大射程+1",
+    "uiCategory": "mobility"
   },
   {
     "id": "self_heal",
@@ -419,7 +444,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": true,
-    "effect": "自軍ターン開始時最大HP5%回復、最低1"
+    "effect": "自軍ターン開始時最大HP5%回復、最低1",
+    "uiCategory": "recovery"
   },
   {
     "id": "natural_heal",
@@ -434,7 +460,8 @@
       "self_heal"
     ],
     "implemented": true,
-    "effect": "自己治癒を最大HP10%回復へ置換"
+    "effect": "自己治癒を最大HP10%回復へ置換",
+    "uiCategory": "recovery"
   },
   {
     "id": "counter_mastery",
@@ -447,7 +474,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "反撃ダメージ1.15倍"
+    "effect": "反撃ダメージ1.15倍",
+    "uiCategory": "offense"
   },
   {
     "id": "desperation",
@@ -460,7 +488,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "HP30%以下で攻撃1.2倍"
+    "effect": "HP30%以下で攻撃1.2倍",
+    "uiCategory": "offense"
   },
   {
     "id": "terrain_mastery",
@@ -473,7 +502,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "悪路移動コスト-1、最低1"
+    "effect": "悪路移動コスト-1、最低1",
+    "uiCategory": "mobility"
   },
   {
     "id": "defensive_formation",
@@ -486,7 +516,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "味方隣接時被ダメージ10%軽減"
+    "effect": "味方隣接時被ダメージ10%軽減",
+    "uiCategory": "defense"
   },
   {
     "id": "battle_morale",
@@ -499,7 +530,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "敵撃破時SP+1、自軍周期1回"
+    "effect": "敵撃破時SP+1、自軍周期1回",
+    "uiCategory": "recovery"
   },
   {
     "id": "opening_attack",
@@ -512,7 +544,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "満HPの敵への主攻撃1.15倍"
+    "effect": "満HPの敵への主攻撃1.15倍",
+    "uiCategory": "offense"
   },
   {
     "id": "finishing_attack",
@@ -525,7 +558,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "HP30%以下の敵への主攻撃1.15倍"
+    "effect": "HP30%以下の敵への主攻撃1.15倍",
+    "uiCategory": "offense"
   },
   {
     "id": "healing_mastery",
@@ -538,7 +572,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "被HP回復量1.25倍"
+    "effect": "被HP回復量1.25倍",
+    "uiCategory": "recovery"
   },
   {
     "id": "support_shot_mastery",
@@ -551,7 +586,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "援護射撃威力50→65%"
+    "effect": "援護射撃威力50→65%",
+    "uiCategory": "teamwork"
   },
   {
     "id": "support_mastery",
@@ -564,7 +600,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "連携アクティブ消費SP-1、最低1"
+    "effect": "連携アクティブ消費SP-1、最低1",
+    "uiCategory": "teamwork"
   },
   {
     "id": "canto",
@@ -577,7 +614,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "攻撃後残MOVで移動、通常地形/ZOC適用、再攻撃/アイテム/休息不可、強行軍残量も候補"
+    "effect": "攻撃後残MOVで移動、通常地形/ZOC適用、再攻撃/アイテム/休息不可、強行軍残量も候補",
+    "uiCategory": "mobility"
   },
   {
     "id": "preemptive_counter",
@@ -590,7 +628,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "合法反撃選択時50%先に反撃、撃破時敵攻撃なし、反撃二重なし、疲労通常蓄積"
+    "effect": "合法反撃選択時50%先に反撃、撃破時敵攻撃なし、反撃二重なし、疲労通常蓄積",
+    "uiCategory": "offense"
   },
   {
     "id": "rest_mastery",
@@ -603,7 +642,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "休息時STA回復+2"
+    "effect": "休息時STA回復+2",
+    "uiCategory": "stamina"
   },
   {
     "id": "veteran",
@@ -616,7 +656,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "25%の確率でSTA消費なし案。先制反撃でも疲労する原則と要調整"
+    "effect": "25%の確率でSTA消費なし案。先制反撃でも疲労する原則と要調整",
+    "uiCategory": "stamina"
   },
   {
     "id": "intimidation",
@@ -629,7 +670,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "主攻撃した敵のSTA追加-1、ミスでも"
+    "effect": "主攻撃した敵のSTA追加-1、ミスでも",
+    "uiCategory": "stamina"
   },
   {
     "id": "suppressive_shot",
@@ -642,7 +684,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "遠隔攻撃命中時敵STA追加-1"
+    "effect": "遠隔攻撃命中時敵STA追加-1",
+    "uiCategory": "stamina"
   },
   {
     "id": "psychological_warfare",
@@ -655,7 +698,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "疲労付与アクティブ効果+1"
+    "effect": "疲労付与アクティブ効果+1",
+    "uiCategory": "stamina"
   },
   {
     "id": "fatigue_exploit",
@@ -668,7 +712,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "敵STA欠損1につきダメージ+5%、最大+25%"
+    "effect": "敵STA欠損1につきダメージ+5%、最大+25%",
+    "uiCategory": "stamina"
   },
   {
     "id": "leadership",
@@ -681,7 +726,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "隣接味方の疲労補正30%軽減"
+    "effect": "隣接味方の疲労補正30%軽減",
+    "uiCategory": "teamwork"
   },
   {
     "id": "demoralize",
@@ -694,7 +740,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "敵撃破時その敵に隣接する敵STA-1"
+    "effect": "敵撃破時その敵に隣接する敵STA-1",
+    "uiCategory": "stamina"
   },
   {
     "id": "armor_slayer",
@@ -707,7 +754,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "対重装兵ダメージ1.25倍"
+    "effect": "対重装兵ダメージ1.25倍",
+    "uiCategory": "armor"
   },
   {
     "id": "defense_insight",
@@ -720,7 +768,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "防御選択中の敵へのダメージ1.2倍"
+    "effect": "防御選択中の敵へのダメージ1.2倍",
+    "uiCategory": "armor"
   },
   {
     "id": "encirclement_mastery",
@@ -733,7 +782,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "包囲成立時敵DEF20%無視"
+    "effect": "包囲成立時敵DEF20%無視",
+    "uiCategory": "armor"
   },
   {
     "id": "endurance_1",
@@ -746,7 +796,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "最大STA+2"
+    "effect": "最大STA+2",
+    "uiCategory": "stamina"
   },
   {
     "id": "endurance_2",
@@ -761,7 +812,8 @@
       "endurance_1"
     ],
     "implemented": false,
-    "effect": "最大STA+4"
+    "effect": "最大STA+4",
+    "uiCategory": "stamina"
   },
   {
     "id": "endurance_3",
@@ -776,7 +828,8 @@
       "endurance_2"
     ],
     "implemented": false,
-    "effect": "最大STA+6"
+    "effect": "最大STA+6",
+    "uiCategory": "stamina"
   },
   {
     "id": "stamina_recovery_1",
@@ -789,7 +842,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "自然STA回復+1"
+    "effect": "自然STA回復+1",
+    "uiCategory": "stamina"
   },
   {
     "id": "stamina_recovery_2",
@@ -804,7 +858,8 @@
       "stamina_recovery_1"
     ],
     "implemented": false,
-    "effect": "自然STA回復+2"
+    "effect": "自然STA回復+2",
+    "uiCategory": "stamina"
   },
   {
     "id": "composure_1",
@@ -817,7 +872,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "疲労補正軽減%25"
+    "effect": "疲労補正軽減%25",
+    "uiCategory": "stamina"
   },
   {
     "id": "composure_2",
@@ -832,7 +888,8 @@
       "composure_1"
     ],
     "implemented": false,
-    "effect": "疲労補正軽減%50"
+    "effect": "疲労補正軽減%50",
+    "uiCategory": "stamina"
   },
   {
     "id": "composure_3",
@@ -847,7 +904,8 @@
       "composure_2"
     ],
     "implemented": false,
-    "effect": "疲労補正軽減%75"
+    "effect": "疲労補正軽減%75",
+    "uiCategory": "stamina"
   },
   {
     "id": "penetration_1",
@@ -860,7 +918,8 @@
     "legacyCost": null,
     "requires": [],
     "implemented": false,
-    "effect": "敵DEF無視%10"
+    "effect": "敵DEF無視%10",
+    "uiCategory": "armor"
   },
   {
     "id": "penetration_2",
@@ -875,7 +934,8 @@
       "penetration_1"
     ],
     "implemented": false,
-    "effect": "敵DEF無視%20"
+    "effect": "敵DEF無視%20",
+    "uiCategory": "armor"
   },
   {
     "id": "penetration_3",
@@ -890,6 +950,7 @@
       "penetration_2"
     ],
     "implemented": false,
-    "effect": "敵DEF無視%30"
+    "effect": "敵DEF無視%30",
+    "uiCategory": "armor"
   }
-]);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaPassives=api;})(typeof globalThis!=="undefined"?globalThis:this);
+],[{"id":"accuracy","name":"命中・回避","skillIds":["precision","precision_2","precision_3","evade_1","evade_2","evade_3","snipe"]},{"id":"critical","name":"会心","skillIds":["vital","vital_2","vital_3","critical_power_1","critical_power_2","critical_power_3"]},{"id":"offense","name":"攻撃・反撃","skillIds":["duel","charge","counter_mastery","desperation","opening_attack","finishing_attack","preemptive_counter"]},{"id":"defense","name":"防御・生存","skillIds":["grit","ironwall","defensive_formation"]},{"id":"mobility","name":"移動・射程","skillIds":["fleet","long_range","terrain_mastery","canto"]},{"id":"recovery","name":"HP・SP回復","skillIds":["focus","discipline","self_heal","natural_heal","battle_morale","healing_mastery"]},{"id":"stamina","name":"疲労・持久力","skillIds":["endurance_1","endurance_2","endurance_3","stamina_recovery_1","stamina_recovery_2","composure_1","composure_2","composure_3","rest_mastery","veteran","intimidation","suppressive_shot","psychological_warfare","fatigue_exploit","demoralize"]},{"id":"teamwork","name":"連携・指揮","skillIds":["solidarity","encirclement","skirmish","command","support_shot_mastery","support_mastery","leadership"]},{"id":"armor","name":"装甲・防御対策","skillIds":["penetration_1","penetration_2","penetration_3","armor_slayer","defense_insight","encirclement_mastery"]}]);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaPassives=api;})(typeof globalThis!=="undefined"?globalThis:this);
