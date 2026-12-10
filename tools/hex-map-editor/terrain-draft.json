@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "movementClasses": {
+    "infantry": "歩兵",
+    "heavy": "重装兵",
+    "mage": "魔道士",
+    "cavalry": "騎兵"
+  },
+  "definitions": {
+    "plain": {
+      "displayName": "平地",
+      "moveCost": 1,
+      "canEnter": true,
+      "defenseBonus": 0,
+      "avoidBonus": 0
+    },
+    "road": {
+      "displayName": "道路",
+      "moveCost": 1,
+      "canEnter": true,
+      "defenseBonus": 0,
+      "avoidBonus": 0
+    },
+    "forest": {
+      "displayName": "浅い森",
+      "moveCost": 2,
+      "movementCosts": {
+        "heavy": 3,
+        "cavalry": 3
+      },
+      "defenseBonus": 1,
+      "avoidBonus": 10
+    },
+    "deepForest": {
+      "displayName": "深い森",
+      "moveCost": 3,
+      "movementCosts": {
+        "heavy": 4,
+        "cavalry": 5
+      },
+      "defenseBonus": 2,
+      "avoidBonus": 20
+    },
+    "river": {
+      "displayName": "河川",
+      "canEnter": false,
+      "blocksMovement": true
+    },
+    "bridge": {
+      "displayName": "橋",
+      "moveCost": 1,
+      "canEnter": true,
+      "blocksMovement": false,
+      "defenseBonus": 0,
+      "avoidBonus": 0
+    },
+    "ford": {
+      "displayName": "浅瀬",
+      "moveCost": 3,
+      "canEnter": true,
+      "blocksMovement": false,
+      "defenseBonus": 0,
+      "avoidBonus": -15
+    },
+    "hill": {
+      "displayName": "丘陵",
+      "moveCost": 2,
+      "elevation": 1,
+      "defenseBonus": 1,
+      "avoidBonus": 5
+    },
+    "wall": {
+      "displayName": "城壁",
+      "blocksMovement": true
+    },
+    "fort": {
+      "displayName": "砦",
+      "defenseBonus": 3,
+      "avoidBonus": 15
+    },
+    "building": {
+      "displayName": "建造物（テントなど）",
+      "canEnter": false,
+      "blocksMovement": true
+    },
+    "obstacle": {
+      "displayName": "障害物",
+      "canEnter": false,
+      "blocksMovement": true
+    },
+    "rubble": {
+      "displayName": "瓦礫",
+      "moveCost": 2,
+      "movementCosts": {
+        "heavy": 3,
+        "cavalry": 3
+      },
+      "defenseBonus": 0,
+      "avoidBonus": 0
+    }
+  },
+  "bindings": {
+    "plain-grass-day-master-no-tufts-560x440": "plain",
+    "decal-road-reference-440x560": "road",
+    "decal-road-curve-w-se-provisional": "road",
+    "decal-road-junction-3way": "road",
+    "decal-river-straight-composite": "river",
+    "decal-river-curve-w-se": "river",
+    "decal-river-junction-3way": "river"
+  }
+}
