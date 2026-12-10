@@ -1,0 +1,24 @@
+// 作業中／未採用。node workbench/terrain-effects/archive-audit.test.js
+const assert=require("node:assert/strict"),a=require("./archive-audit.js"),r=require("./repository-reference-audit.js");
+const tile=id=>({id,name:id,image:"objects/"+id+".png"});
+const active=[tile("live"),{...tile("combined"),compositeParts:[{id:"part"}]},{...tile("alias"),image:"objects/shared.png"}];
+const archived=["free","map","history","draft","part","local","shared","terrain","edited","engine","sharedPath","bad"].map(tile);
+Object.assign(archived.find(t=>t.id==="engine"),{connection:{}});
+Object.assign(archived.find(t=>t.id==="sharedPath"),{image:"objects/shared.png"});
+Object.assign(archived.find(t=>t.id==="bad"),{image:"../bad.png"});
+const index={format:"valdia-hex-tile-library",version:3,tiles:active,archivedTiles:archived};
+const sets=(id)=>({format:"valdia-palette-sets",version:1,sets:[{id:"set",name:"セット",ids:[id]}]});
+const maps=[{label:"作業中",map:{cells:{"0,0":"map"},objects:[]}},{label:"履歴",map:JSON.stringify({cells:{},objects:[{id:"history"}]})},{label:"仮保存",map:{cells:{},objects:[{masterId:"draft"}]}}];
+const input={index,localTiles:[{id:"edited",terrainEffectEdited:true}],maps,localSets:sets("local"),sharedSets:sets("shared"),rules:{bindings:{terrain:"plain"}}};
+const before=JSON.stringify(input),report=a.audit(input);
+assert.equal(report.records.length,12);assert.equal(report.protectedCount,11);assert.equal(report.reviewCount,1);assert.equal(report.records.find(t=>!t.protected).id,"free");
+assert.equal(report.complete,false);assert.equal(report.canDelete,false);assert.equal(JSON.stringify(input),before);
+for(const id of ["map","history","draft","part","local","shared","terrain","edited","engine","sharedPath","bad"])assert.ok(report.records.find(t=>t.id===id).reasons.length);
+assert.throws(()=>a.audit({...input,maps:[{label:"不正",map:{}}]}));
+assert.throws(()=>a.audit({...input,sharedSets:{}}));
+assert.throws(()=>a.audit({...input,index:{...index,archivedTiles:[tile("live")]}}));
+const scan=r.scan(index,[{path:"maps/example.json",content:'{"id":"free"}'},{path:"script.js",content:"objects/map.png"},{path:"unreadable"}]);
+assert.deepEqual(scan.records.find(t=>t.id==="free").hits,["maps/example.json"]);
+assert.deepEqual(scan.records.find(t=>t.id==="map").hits,["script.js"]);
+assert.deepEqual(scan.skipped,["unreadable"]);assert.equal(scan.canDelete,false);
+console.log("archive audit: PASS");
