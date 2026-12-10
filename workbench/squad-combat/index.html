@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ヴァルディア 初期5人 戦闘試作</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#181b20;color:#f2eee5;font:16px/1.6 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:18px}h1{font-size:1.45rem;margin:0}h2{font-size:1.1rem;color:#ddc48f;margin:0 0 10px}p{margin:7px 0}section{border:1px solid #4d4b46;border-radius:10px;background:#23272d;padding:15px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}label{display:block;font-size:14px}select,button{font:inherit;min-height:42px;border-radius:6px;border:1px solid #777063;background:#353b43;color:inherit;padding:6px 10px}select{width:100%}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:#c2a36c;color:#171a1f;font-weight:bold}input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:#c2a36c}label.check{padding:7px 0}.spitem{display:flex;flex-direction:column;font-size:14px}progress{width:100%;accent-color:#c2a36c}small,.muted{color:#b7b6b0}#errors{color:#ffac9f}#preview{font-size:1.15rem;font-weight:bold}#history{white-space:pre-wrap;font-size:14px;max-height:230px;overflow:auto}[hidden]{display:none!important}a{color:#e0c68e}</style></head>
+<body><main><h1>興亡のヴァルディア｜初期5人 戦闘試作 v0.1</h1><p class="muted">調整用・正式ゲーム未接続。盤面のない単発戦闘とSPの試算。HPは試算ごとに全快、行動回数制限・反撃実行・地形は未実装。</p>
+<section><h2>SP運用 <span id="turn"></span></h2><div class="grid"><label>初期SP<select id="startSP"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label><label>最大SP<select id="maxSP"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option><option>12</option><option>15</option><option>20</option></select></label><label>ターン回復<select id="regen"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label></div><p class="muted">設定変更でSPと履歴をリセット。</p><div class="grid" id="spBoard"></div><p><button id="next">次の自軍ターン</button> <button id="reset">リセット</button></p></section>
+<section><h2>戦闘条件</h2><div class="grid"><label>メンバー<select id="member"></select></label><label>状況<select id="mode"><option value="out">味方の攻撃</option><option value="in">一般兵の攻撃</option></select></label><label>攻撃距離（ヘックス）<select id="distance"><option>1</option><option>2</option><option>3</option></select></label><label id="movedRow">移動したヘックス数<select id="moved"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label><label>対象を囲むZOC人数<select id="zoc"><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><label><span id="reactionLabel"></span><select id="reaction"><option value="counter">通常／反撃選択</option><option value="defend">防御</option><option value="evade">回避</option></select></label></div><p class="muted">ZOC人数は手入力。守護・指揮・援護の配置条件はチェックで成立と仮定。反撃のダメージはここでは計算しない。</p>
+<label class="check" id="guardRow"><input type="checkbox" id="guard">守護（ガレスSP3・隣接と仮定）</label><label class="check" id="marchRow"><input type="checkbox" id="march">強行軍（SP2・MOV＋2）</label><label class="check" id="personalRow"><input type="checkbox" id="personal"><span id="personalText"></span></label><label class="check" id="commandRow"><input type="checkbox" id="command"><span id="commandText"></span></label><label class="check" id="aidRow"><input type="checkbox" id="aid">援護射撃（ジーナSP3・味方攻撃後）</label><label id="aidDistanceRow">ジーナから敵への距離<select id="aidDistance"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label></section>
+<section><h2>戦闘予測</h2><p id="preview"></p><p id="detail"></p><p id="aidPreview"></p><p id="costs"></p><p id="errors" role="alert"></p><button class="primary" id="execute">1回試行（SPを消費）</button><p class="muted">命中・必殺はランダム。試算では通常ダメージに軽減を適用後、必殺時2倍。援護は敵が生存時のみ、別の射撃として半威力・防御回避なし。守護ではZOC人数はガレスに対する値として扱う。いずれも仮ルール。</p></section>
+<section><h2>試行履歴</h2><div id="history" aria-live="polite"></div></section>
+<section><h2>基準能力値（装備込みの仮値）</h2><div style="overflow:auto"><table><thead><tr><th style="padding:5px">名前</th><th style="padding:5px">HP</th><th style="padding:5px">ATK</th><th style="padding:5px">DEF</th><th style="padding:5px">AGI</th><th style="padding:5px">DEX</th><th style="padding:5px">MOV</th><th style="padding:5px">RNG</th></tr></thead><tbody><tr><td style="padding:5px;text-align:center">ミラ</td><td style="padding:5px;text-align:center">24</td><td style="padding:5px;text-align:center">16</td><td style="padding:5px;text-align:center">6</td><td style="padding:5px;text-align:center">8</td><td style="padding:5px;text-align:center">8</td><td style="padding:5px;text-align:center">3</td><td style="padding:5px;text-align:center">1</td></tr><tr><td style="padding:5px;text-align:center">ガレス</td><td style="padding:5px;text-align:center">26</td><td style="padding:5px;text-align:center">15</td><td style="padding:5px;text-align:center">7</td><td style="padding:5px;text-align:center">3</td><td style="padding:5px;text-align:center">6</td><td style="padding:5px;text-align:center">2</td><td style="padding:5px;text-align:center">1</td></tr><tr><td style="padding:5px;text-align:center">ルーカス</td><td style="padding:5px;text-align:center">23</td><td style="padding:5px;text-align:center">17</td><td style="padding:5px;text-align:center">5</td><td style="padding:5px;text-align:center">8</td><td style="padding:5px;text-align:center">6</td><td style="padding:5px;text-align:center">5</td><td style="padding:5px;text-align:center">1</td></tr><tr><td style="padding:5px;text-align:center">ジーナ</td><td style="padding:5px;text-align:center">20</td><td style="padding:5px;text-align:center">15</td><td style="padding:5px;text-align:center">3</td><td style="padding:5px;text-align:center">7</td><td style="padding:5px;text-align:center">9</td><td style="padding:5px;text-align:center">3</td><td style="padding:5px;text-align:center">2～3</td></tr><tr><td style="padding:5px;text-align:center">フェリックス</td><td style="padding:5px;text-align:center">22</td><td style="padding:5px;text-align:center">13</td><td style="padding:5px;text-align:center">5</td><td style="padding:5px;text-align:center">6</td><td style="padding:5px;text-align:center">7</td><td style="padding:5px;text-align:center">3</td><td style="padding:5px;text-align:center">1</td></tr><tr><td style="padding:5px;text-align:center">一般兵</td><td style="padding:5px;text-align:center">20</td><td style="padding:5px;text-align:center">13</td><td style="padding:5px;text-align:center">5</td><td style="padding:5px;text-align:center">5</td><td style="padding:5px;text-align:center">5</td><td style="padding:5px;text-align:center">3</td><td style="padding:5px;text-align:center">1</td></tr></tbody></table></div></section></main><script>const E=(function makeEngine(){
+ const units={
+ mira:{name:"ミラ",role:"機動歩兵",hp:24,atk:16,def:6,agi:8,dex:8,mov:3,min:1,max:1},
+ gares:{name:"ガレス",role:"重装兵",hp:26,atk:15,def:7,agi:3,dex:6,mov:2,min:1,max:1},
+ lucas:{name:"ルーカス",role:"騎兵",hp:23,atk:17,def:5,agi:8,dex:6,mov:5,min:1,max:1},
+ gina:{name:"ジーナ",role:"弓兵",hp:20,atk:15,def:3,agi:7,dex:9,mov:3,min:2,max:3},
+ felix:{name:"フェリックス",role:"戦術兵",hp:22,atk:13,def:5,agi:6,dex:7,mov:3,min:1,max:1},
+ enemy:{name:"一般兵",role:"一般歩兵",hp:20,atk:13,def:5,agi:5,dex:5,mov:3,min:1,max:1}};
+ const ids=Object.keys(units).filter(k=>k!=="enemy");
+ const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+ const initial=(start=3,max=10)=>Object.fromEntries(ids.map(k=>[k,Math.min(start,max)]));
+ const recover=(sp,amount,max)=>Object.fromEntries(ids.map(k=>[k,Math.min(max,sp[k]+amount)]));
+ function strike(a,b,{bonus=0,hit=0,zoc=0,reaction="counter",evade=0,guard=false,protect=false,half=false}={}){
+  const z=clamp(zoc-1,0,3), zb=[0,10,15,20][z];
+  const raw=Math.max(1,a.atk-b.def+bonus+z);
+  const h=clamp(75+(a.dex-b.agi)*3+hit+zb,20,95);
+  const ev=reaction==="evade"?clamp(30+(b.agi-a.dex)*5+evade,10,70):0;
+  const mult=(reaction==="defend"?(guard?.25:.5):1)*(protect?.7:1)*(half?.5:1);
+  const damage=Math.max(1,Math.floor(raw*mult));
+  return {damage,critDamage:damage*2,hit:h,evade:ev,finalHit:h*(1-ev/100),zBonus:z,hitBonus:zb};
+ }
+ function evaluate(o,sp){
+  const incoming=o.mode==="in",id=o.id,unit=units[id];
+  if(!ids.includes(id))throw Error("未知のメンバー");
+  const errors=[],costs={},notes=[];
+  const cost=(key,n,label)=>{costs[key]=(costs[key]||0)+n;notes.push(units[key].name+"："+label+" −"+n+"SP")};
+  let a=incoming?units.enemy:unit,b=incoming?unit:units.enemy,recipient=id,bonus=0,hit=0,evade=0,guard=false,protect=false;
+  if(incoming&&o.guard&&id!=="gares"){recipient="gares";b=units.gares;cost("gares",3,"守護");}
+  if(o.distance<a.min||o.distance>a.max)errors.push("攻撃距離が武器の仮射程外");
+  if(!incoming){
+   if(o.march&&id==="lucas")cost(id,2,"強行軍");
+   const mov=unit.mov+(o.march&&id==="lucas"?2:0);
+   if(o.moved>mov)errors.push("移動距離がMOVを超えている");
+   if(o.personal&&id==="mira"){bonus+=4;cost(id,3,"渾身")}
+   if(o.personal&&id==="lucas"){if(o.moved<3)errors.push("突撃には3ヘックス以上の移動が必要");bonus+=6;cost(id,4,"突撃")}
+   if(o.personal&&id==="gina"){hit+=20;cost(id,2,"精密射撃")}
+   if(o.command&&id!=="felix"){bonus+=2;hit+=10;cost("felix",3,"攻撃指揮")}
+  }else{
+   if(o.personal&&recipient==="mira"&&o.reaction==="evade"){evade=20;cost("mira",2,"見切り")}
+   if(o.personal&&recipient==="gares"&&o.reaction==="defend"){guard=true;cost("gares",2,"堅守")}
+   if(o.command&&recipient!=="felix"){protect=true;cost("felix",3,"防御指揮")}
+  }
+  const primary=strike(a,b,{bonus,hit,zoc:o.zoc,reaction:o.reaction,evade,guard,protect});
+  let aid=null;
+  if(!incoming&&o.aid&&id!=="gina"){
+   if(o.aidDistance<2||o.aidDistance>3)errors.push("援護射撃が仮射程外");
+   aid=strike(units.gina,b,{zoc:o.zoc,reaction:"counter",half:true});
+   // 支援は独立攻撃。敵が生存する時だけ実行する。予算確認は事前に行う。
+   if(sp.gina<3)errors.push("ジーナのSPが不足（援護射撃）");
+  }
+  for(const [key,n] of Object.entries(costs))if(sp[key]<n)errors.push(units[key].name+"のSPが不足");
+  return {primary,aid,a,b,recipient,costs,errors,notes,incoming};
+ }
+ function resolve(p,sp,random=Math.random){
+  if(p.errors.length)throw Error(p.errors.join("／"));
+  const next={...sp};for(const [k,n] of Object.entries(p.costs))next[k]-=n;
+  const roll=s=>{const hit=random()*100<s.finalHit;if(!hit)return {damage:0,critical:false};const critical=random()<.1;return {damage:critical?s.critDamage:s.damage,critical}};
+  const main=roll(p.primary);let hp=Math.max(0,p.b.hp-main.damage),follow=null;
+  if(p.aid&&hp>0){next.gina-=3;follow=roll(p.aid);hp=Math.max(0,hp-follow.damage)}
+  return {sp:next,main,follow,hp};
+ }
+ return {units,ids,initial,recover,strike,evaluate,resolve};
+})();(function browser(E){
+ const $=id=>document.getElementById(id);
+ let sp=E.initial(),turn=1,log=[];
+ const names={mira:"渾身",lucas:"突撃",gina:"精密射撃"};
+ const options=()=>({mode:$("mode").value,id:$("member").value,distance:Number($("distance").value),moved:Number($("moved").value),zoc:Number($("zoc").value),reaction:$("reaction").value,personal:$("personal").checked&&!$("personalRow").hidden,march:$("march").checked&&!$("marchRow").hidden,guard:$("guard").checked&&!$("guardRow").hidden,command:$("command").checked&&!$("commandRow").hidden,aid:$("aid").checked&&!$("aidRow").hidden,aidDistance:Number($("aidDistance").value)});
+ function show(id,visible){$(id).hidden=!visible}
+ function resetChecks(){for(const key of ["personal","march","guard","command","aid"])$(key).checked=false}
+ function render(){
+  const id=$("member").value,incoming=$("mode").value==="in",reaction=$("reaction").value;
+  show("guardRow",incoming&&id!=="gares");
+  const actual=incoming&&id!=="gares"&&$("guard").checked?"gares":id;
+  const label=incoming?(actual==="mira"&&reaction==="evade"?"見切り（SP2）":actual==="gares"&&reaction==="defend"?"堅守（SP2）":""):names[id]||"";
+  show("personalRow",!!label);$("personalText").textContent=incoming?label:label?label+"（SP"+({mira:3,lucas:4,gina:2}[id])+"）":"";
+  show("marchRow",!incoming&&id==="lucas");show("movedRow",!incoming);
+  show("commandRow",incoming?actual!=="felix":id!=="felix");$("commandText").textContent=(incoming?"防御指揮":"攻撃指揮")+"（フェリックスSP3・支援可能と仮定）";
+  show("aidRow",!incoming&&id!=="gina");show("aidDistanceRow",!$("aidRow").hidden&&$("aid").checked);
+  $("reactionLabel").textContent=incoming?"味方の反応":"敵の反応";
+  $("spBoard").replaceChildren(...E.ids.map(k=>{const d=document.createElement("div");d.className="spitem";const b=document.createElement("strong");b.textContent=E.units[k].name+" "+sp[k]+"/"+$("maxSP").value;const bar=document.createElement("progress");bar.max=Number($("maxSP").value);bar.value=sp[k];d.append(b,bar);return d}));
+  $("turn").textContent=turn+"ターン";
+  const p=E.evaluate(options(),sp),f=n=>Number(n.toFixed(1));
+  $("preview").textContent=p.a.name+" → "+p.b.name+"　通常 "+p.primary.damage+"／必殺 "+p.primary.critDamage+"　実効命中 "+f(p.primary.finalHit)+"%";
+  $("detail").textContent="基本命中 "+p.primary.hit+"%　回避判定 "+p.primary.evade+"%　包囲 +"+p.primary.zBonus+"ダメージ／+"+p.primary.hitBonus+"pt　対象HP "+p.b.hp;
+  $("aidPreview").textContent=p.aid?"援護射撃：通常 "+p.aid.damage+"／必殺 "+p.aid.critDamage+"　命中 "+f(p.aid.finalHit)+"%（敵生存時のみSP3）":"";
+  $("costs").textContent=p.notes.length?p.notes.join(" ／ "):"基本攻撃・反応のSP消費なし";
+  $("errors").textContent=p.errors.join(" ／ ");$("execute").disabled=!!p.errors.length;
+  $("history").textContent=log.join("\n");
+ }
+ $("member").replaceChildren(...E.ids.map(k=>{let o=document.createElement("option");o.value=k;o.textContent=E.units[k].name+"／"+E.units[k].role;return o}));
+ function reset(){turn=1;log=[];sp=E.initial(Number($("startSP").value),Number($("maxSP").value));resetChecks();render()}
+ for(const k of ["member","mode"])$(k).addEventListener("change",()=>{resetChecks();$("moved").value="0";$("distance").value=$("mode").value==="out"&&$("member").value==="gina"?"2":"1";render()});
+ for(const k of ["distance","moved","zoc","reaction","personal","march","guard","command","aid","aidDistance"])$(k).addEventListener("input",render);
+ for(const k of ["maxSP","startSP","regen"])$(k).addEventListener("change",reset);
+ $("next").onclick=()=>{turn++;sp=E.recover(sp,Number($("regen").value),Number($("maxSP").value));render()};
+ $("reset").onclick=reset;
+ $("execute").onclick=()=>{const p=E.evaluate(options(),sp);if(p.errors.length)return;const r=E.resolve(p,sp);sp=r.sp;log.unshift("T"+turn+" "+p.a.name+" → "+p.b.name+"："+(r.main.damage?(r.main.critical?"必殺 ":"命中 ")+r.main.damage:"回避・外れ")+(r.follow?"／援護 "+r.follow.damage:"")+"／残HP "+r.hp);log=log.slice(0,15);render()};
+ reset();
+})(E);</script></body></html>
