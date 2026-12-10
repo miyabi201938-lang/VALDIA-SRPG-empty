@@ -1,4 +1,4 @@
-// 共通通常戦闘候補 v0.18。正式本体未接続。予測は純粋・乱数非消費。
+// 共通通常戦闘候補 v0.20。正式本体未接続。予測は純粋・乱数非消費。
 (function(root){const api=(function combatRules(){
 "use strict";
 const need=(v,m)=>{if(!v)throw Error(m)},clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),finite=(x,d=0)=>Number.isFinite(x)?x:d;
@@ -46,10 +46,11 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
  function forecast(a,b,response=chooseReaction(a,b),mods={}){
   need(response!=="counter"||canAttack(b,a),"反撃不可");
   const first=strike(a,b,response,mods),counter=response==="counter"?strike(b,a,"normal",{attackKind:"counter"}):null;
-  const p=first.hitChance,c=first.criticalRate/100;
-  const survival=1-p*((first.damage>=b.hp?1-c:0)+(first.criticalDamage>=b.hp?c:0));
+  const lethal=(s,hp)=>s.hitChance*((s.damage>=hp?1-s.criticalRate/100:0)+(s.criticalDamage>=hp?s.criticalRate/100:0));
+  const survival=1-lethal(first,b.hp),preemptiveChance=counter&&(mods.attackKind??"primary")==="primary"&&passiveRules?.has(b,"preemptive_counter")?.5:0;
+  const interruptedChance=preemptiveChance*lethal(counter??first,a.hp);
   const expected=(s,hp)=>s.hitChance*((1-s.criticalRate/100)*Math.min(s.damage,hp)+s.criticalRate/100*Math.min(s.criticalDamage,hp));
-  return {...first,response,counter,canCounter:canAttack(b,a),counterExpected:counter?survival*expected(counter,a.hp):0,expectedDamage:expected(first,b.hp),killChance:1-survival}
+  return {...first,response,counter,canCounter:canAttack(b,a),preemptiveChance,interruptedChance,counterExpected:counter?(preemptiveChance+(1-preemptiveChance)*survival)*expected(counter,a.hp):0,expectedDamage:(1-interruptedChance)*expected(first,b.hp),killChance:(1-interruptedChance)*(1-survival)}
  }
  function draw(){const x=rng();need(Number.isFinite(x)&&x>=0&&x<1,"乱数が不正");return x*100}
  function roll(s,hp,miss){
@@ -60,11 +61,18 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
    return {hit:true,critical,reason:"hit",damage,hpAfter:hp-damage,gritUsed:critical?s.gritCritical:s.gritNormal,...(s.extraFatigue?.onHit?{extraFatigue:s.extraFatigue.onHit}:{})}
   }
  function resolvePrimary(a,b,response=chooseReaction(a,b),{forceMiss=false,modifiers={}}={}){const prediction=forecast(a,b,response,modifiers);return {prediction,first:roll(prediction,b.hp,forceMiss)}}
- function resolve(a,b,response=chooseReaction(a,b),opts={}){
-  const {prediction:p,first}=resolvePrimary(a,b,response,opts),counter=p.counter&&first.hpAfter>0?roll(p.counter,a.hp,false):null;
-  return {prediction:p,first,counter}
+ function resolveOpening(a,b,response=chooseReaction(a,b),{forceMiss=false,modifiers={}}={}){
+  const prediction=forecast(a,b,response,modifiers),preemptive=prediction.preemptiveChance>0&&draw()<prediction.preemptiveChance*100;
+  const counter=preemptive?roll(prediction.counter,a.hp,false):null;
+  const first=counter&&counter.hpAfter<=0?null:roll(prediction,b.hp,forceMiss);
+  return {prediction,first,counter,preemptive}
  }
- return {canAttack,chooseReaction,forecast,resolvePrimary,resolve}
+ function resolve(a,b,response=chooseReaction(a,b),opts={}){
+  const opening=resolveOpening(a,b,response,opts),p=opening.prediction;
+  const counter=opening.preemptive?opening.counter:p.counter&&opening.first.hpAfter>0?roll(p.counter,a.hp,false):null;
+  return {...opening,counter}
+ }
+ return {canAttack,chooseReaction,forecast,resolvePrimary,resolveOpening,resolve}
 }
 return {create,config,stamina};
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCombat=api;})(typeof globalThis!=="undefined"?globalThis:this);
