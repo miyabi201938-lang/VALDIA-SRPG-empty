@@ -32,7 +32,7 @@ function drawCampaign(s){
  const select=$("campaignCharacter"),previous=select.value,ids=rows.map(r=>r.characterId);
  if(Array.from(select.options).map(o=>o.value).join()!==ids.join()){select.replaceChildren(...ids.map(id=>{const o=document.createElement("option");o.value=id;o.textContent=game.characters[id]?.name??id;return o}));if(ids.includes(previous))select.value=previous}
  renderCampaignBuild(rows.find(r=>r.characterId===select.value),canRaise);
- $("campaignSettle").disabled=!unsettled;$("campaignNext").disabled=!ended||unsettled||!!(deployment&&s.result==="victory");$("campaignRaise").disabled=!canRaise;$("campaignCharacter").disabled=$("campaignStat").disabled=!canRaise;
+ $("campaignSettle").disabled=!unsettled;$("campaignNext").disabled=!ended||unsettled||!!(deployment&&s.result==="victory");$("campaignRaise").disabled=!canRaise;const restoreAllowed=!deployment&&!loading&&!s.busy&&(s.phase==="deploy"||ended&&!unsettled);$("campaignRestoreLabel").hidden=$("campaignRestore").hidden=!!deployment;$("campaignRestoreFile").disabled=$("campaignRestore").disabled=!restoreAllowed;$("campaignCharacter").disabled=$("campaignStat").disabled=!canRaise;
  if(unsettled){$("reset").disabled=$("source").disabled=$("mode").disabled=$("trialPartner").disabled=true}
 }
 function renderCampaignBuild(person,enabled){
@@ -146,6 +146,7 @@ try{
  $("campaignNext").onclick=guard(reset);
  $("campaignCharacter").onchange=$("campaignCategory").onchange=guard(()=>{});
  $("campaignRaise").onclick=guard(()=>editCampaign($("campaignCharacter").value,{type:"raise",key:$("campaignStat").value}));
+ $("campaignRestore").onclick=guard(async()=>{const s=game.snapshot();if(deployment||s.busy||!(s.phase==="deploy"||s.phase==="ended"&&(s.result==="defeat"||campaignResult)))throw Error("出撃前または戦闘精算後のみ復元できます");const file=$("campaignRestoreFile").files[0];if(!file||file.size>2000000)throw Error("2MB以下の保存JSONを選択してください");const target=campaign,expectedCurrent=target.exportJson(),json=await file.text(),p=target.previewImport(json);if(target!==campaign||game.snapshot().busy||game.snapshot().phase!==s.phase)throw Error("画面が変更されました。もう一度選択してください");if(!window.confirm("復元する保存："+p.campaignId+"／精算 "+p.completed+"件\n"+p.roster.map(r=>r.name+" Lv"+r.level+" EXP "+r.experience).join("\n")+"\n現在の保存を上書きします。必要なら先に保存JSONを出力してください。復元しますか？"))return;target.restoreJson(json,{replace:true,expectedCurrent});$("campaignRestoreFile").value="";await reset();campaignNotice="バックアップから復元しました";status(campaignNotice)});
  $("campaignExport").onclick=guard(()=>{const url=URL.createObjectURL(new Blob([campaign.exportJson()],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="valdia-campaign-trial.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
  $("authoredLoad").onclick=guard(importAuthored);$("deployCharacter").onchange=guard(()=>{});$("deployRemove").onclick=guard(()=>deployment?.remove($("deployCharacter").value));
  $("reset").onclick=guard(reset);$("mode").onchange=guard(reset);$("source").onchange=guard(reset);$("combatMode").onchange=guard(reset);$("trialLevel").onchange=guard(reset);$("trialPartner").onchange=guard(reset);
