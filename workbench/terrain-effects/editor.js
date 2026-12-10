@@ -13,13 +13,13 @@ function validate(d){
  for(const [id,p] of Object.entries(d.definitions)){
   if(!validId(id)||!p||typeof p.displayName!=="string"||!p.displayName.trim())throw Error("地形ID/名称: "+id);
   E.validate(p);
-  for(const k of ["movementCosts","canEnterByClass"])for(const c of Object.keys(p[k]||{}))if(!own(d.movementClasses,c))throw Error("不明な兵種: "+c);
+  for(const k of ["movementCosts","canEnterByClass","classEffects"])for(const c of Object.keys(p[k]||{}))if(!own(d.movementClasses,c))throw Error("不明な兵種: "+c);
  }
  for(const [id,name] of Object.entries(d.movementClasses))if(!validId(id)||typeof name!=="string"||!name.trim())throw Error("兵種ID/名称");
  for(const [id,v] of Object.entries(d.bindings))if(!validId(id)||(v!==null&&(typeof v!=="string"||!own(d.definitions,v))))throw Error("素材関連付け: "+id);
  return d;
 }
-const fields={moveCost:"移動コスト",defenseBonus:"防御補正",avoidBonus:"回避補正（%）",elevation:"高さ（将来用）",canEnter:"進入可否",blocksMovement:"物理的通行遮断",blocksVision:"視界遮断（将来用）"};
+const fields={moveCost:"移動コスト",defenseBonus:"旧固定防御補正",defensePercent:"防御倍率の増減（%）",avoidBonus:"回避補正（pt）",hitBonus:"命中補正（pt）",elevation:"高さ（将来用）",canEnter:"進入可否",blocksMovement:"物理的通行遮断",blocksVision:"視界遮断（将来用）"};
 let initial,data,tiles=[],selected,storageError="";
 const node=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
 function options(el,items,value){
@@ -54,6 +54,7 @@ function renderFields(){
  for(const [id,name] of Object.entries(data.movementClasses)){
   const group=node("div");group.append(node("strong",name));$("classes").append(group);
   for(const [k,label,kind] of [["movementCosts","移動コスト","number"],["canEnterByClass","進入可否","boolean"]])control(group,label,p[k]?.[id],kind,v=>{const o=data.definitions[selected];o[k]??={};assign(o[k],id,v);if(!Object.keys(o[k]).length)delete o[k]});
+  for(const [k,label] of [["defensePercent","防御倍率の増減（%）"],["avoidBonus","回避（pt）"],["hitBonus","命中（pt）"]])control(group,label,p.classEffects?.[id]?.[k],"number",v=>{const o=data.definitions[selected];o.classEffects??={};o.classEffects[id]??={};assign(o.classEffects[id],k,v);if(!Object.keys(o.classEffects[id]).length)delete o.classEffects[id];if(!Object.keys(o.classEffects).length)delete o.classEffects});
  }
 }
 function renderAssets(){
@@ -70,12 +71,12 @@ function renderAssets(){
 function preview(){
  try{const id=k=>$(k).value||null, raw=$("override").value.trim(), override=raw?JSON.parse(raw):null;
  const r=E.resolve({ground:id("ground"),middle:[id("middle")],objects:[id("object")],override},data.definitions,$("movement").value);
- $("result").textContent=["進入: "+(r.canEnter?"可能":"不可"),"移動コスト: "+r.moveCost,"防御補正: "+r.defenseBonus,"回避補正: "+r.avoidBonus+"%","高さ: "+r.elevation,"上書き: "+r.conflicts.map(c=>c.field+" ("+c.previous+" → "+c.next+")").join(", "),...r.warnings].join("\n")
+ $("result").textContent=["進入: "+(r.canEnter?"可能":"不可"),"移動コスト: "+r.moveCost,"防御倍率: "+(1+r.defensePercent/100).toFixed(2)+"倍（旧固定 "+r.defenseBonus+"）","回避補正: "+r.avoidBonus+"pt","命中補正: "+r.hitBonus+"pt","高さ: "+r.elevation,"上書き: "+r.conflicts.map(c=>c.field+" ("+c.previous+" → "+c.next+")").join(", "),...r.warnings].join("\n")
  }catch(e){$("result").textContent="入力エラー: "+e.message}
 }
 try{
  initial=validate(await read("terrain-draft.json"));data=clone(initial);
- try{const saved=localStorage.getItem(key);if(saved){data=validate(JSON.parse(saved));for(const id of ["building","obstacle","rubble"])if(!Object.prototype.hasOwnProperty.call(data.definitions,id))data.definitions[id]=clone(initial.definitions[id])}}catch(e){storageError="端末保存を読み込めません（原本は保持）: "+e.message}
+ try{const saved=localStorage.getItem(key);if(saved){const local=validate(JSON.parse(saved));data=validate({...clone(initial),definitions:{...local.definitions,...clone(initial.definitions)},movementClasses:{...local.movementClasses,...initial.movementClasses},bindings:{...initial.bindings,...local.bindings}})}}catch(e){storageError="端末保存を読み込めません（原本は保持）: "+e.message}
  try{const lib=await read("../../maps/terrain/masters/library-index.json");if(!Array.isArray(lib.tiles))throw Error("索引形式");tiles=lib.tiles}catch(e){storageError+=" 素材索引未取得: "+e.message}
  $("terrain").onchange=()=>{selected=$("terrain").value;renderFields()};
  $("displayName").onchange=()=>{change(()=>data.definitions[selected].displayName=$("displayName").value.trim());refresh()};
