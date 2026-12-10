@@ -13,10 +13,12 @@ async function tests(){
  ck(map.zocSources("ally",a.cell,[target,a]).includes("e"),"both sides");
  let units=[target,a],count=(x,y)=>map.zocSources(y.side,y.cell,[...units.filter(u=>u.id!==x.id&&u.id!==y.id),x,y]).length;
  const combat=C.create({distance:(x,y)=>x===y?0:map.neighbors(x).includes(y)?1:2,terrain:()=>({}),passiveRules:P,readUnits:()=>units,zocCount:count,rng:()=>.5});
- const baseline=combat.forecast(a,target,"normal");ck(baseline.encirclement.count===1&&baseline.encirclement.damage===0,"one source no bonus");
- for(const n of [2,3,4]){units=[target,...allies.slice(0,n)];const f=combat.forecast(a,target,"normal");ck(f.damage-baseline.damage===n-1&&f.rawHit-baseline.rawHit===(n===2?10:n===3?15:20),"base bonus "+n)}
- const f=combat.forecast({...bow,cell:"6,2"},target,"normal");ck(f.encirclement.count===4&&f.encirclement.damage===3,"ranged attack benefits without creating ZOC"); // replaces no other ally, fourth source remains
- const withPassive=combat.forecast({...a,passiveIds:["encirclement","encirclement_mastery"]},target,"normal");ck(withPassive.passiveEffects.some(x=>x.id==="encirclement")&&withPassive.ignoreDefPercent===20,"shared passive condition");
+ const baseline=combat.forecast(a,target,"normal");ck(baseline.encirclement.count===1&&baseline.encirclement.damagePercent===0,"one source no bonus");
+ for(const n of [2,3,4]){units=[target,...allies.slice(0,n)];const f=combat.forecast(a,target,"normal");const percent=(n-1)*5;ck(f.encirclement.damagePercent===percent&&f.damage===Math.floor(baseline.damage*(1+percent/100)+1e-9)&&f.rawHit-baseline.rawHit===(n===2?10:n===3?15:20),"base percentage "+n)}
+ const f=combat.forecast({...bow,cell:"6,2"},target,"normal");ck(f.encirclement.count===4&&f.encirclement.damagePercent===15,"ranged attack benefits without creating ZOC"); // replaces no other ally, fourth source remains
+ const weak=combat.forecast({...a,atk:3},target,"normal"),strong=combat.forecast({...a,atk:102},target,"normal");ck(weak.damage===1&&strong.damage===115,"percentage scales and minimum damage preserved");
+ const fifth={...a,id:"fifth",cell:adj[5]};units=[...units,fifth];ck(combat.forecast(a,target,"normal").encirclement.damagePercent===15,"four or more cap");
+ const withPassive=combat.forecast({...a,passiveIds:["encirclement","encirclement_mastery"]},target,"normal");ck(withPassive.passiveEffects.some(x=>x.id==="encirclement")&&withPassive.ignoreDefPercent===20&&withPassive.damage===Math.floor((a.atk-target.def*.8)*1.15*1.15+1e-9),"shared passive condition and independent multiplier");
  units=[target,a,{...a,id:"other",cell:adj[1],hp:0}];ck(combat.forecast(a,target,"normal").encirclement.count===1,"dead source removed");
  units=[target,...allies.slice(1,3),a];ck(combat.forecast({...a,cell:"6,2",range:3},target,"normal").encirclement.count===2,"hypothetical position replaces old actor");
  const sample=I.sample(rules,"allA");sample.stage.events=[];sample.characters.leader.move=5;sample.stage.placements[0].level=30;
