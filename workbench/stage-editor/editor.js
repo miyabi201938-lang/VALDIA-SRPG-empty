@@ -15,6 +15,11 @@ function sample(){const cells={};for(let y=0;y<6;y++)for(let x=0;x<10;x++)cells[
 function setOptions(id,items,preferred){const e=$(id),old=preferred??e.value;e.replaceChildren(...items.map(([k,n])=>option(k,n)));if(items.some(x=>x[0]===old))e.value=old;else if(items.length)e.value=items[0][0]}
 function charOptions(){return Object.entries(chars).map(([id,p])=>[id,p.name+" / "+id])}
 function item(parent,text,actions){const row=node("div","");row.className="item";row.append(node("span",text),...actions);$(parent).append(row)}
+function renderRelief(){
+ const opts=data.groups.map(g=>[g.id,g.id+"｜"+g.name]);setOptions("reliefActor",opts);
+ const g=data.groups.find(g=>g.id===$("reliefActor").value);setOptions("reliefTarget",[["","救援先なし"],...opts.filter(([k])=>k!==g?.id)]);
+ $("reliefTarget").value=g?.mission?.reliefGroupId??"";$("reliefRadius").value=g?.mission?.reliefRadius??2;$("reliefApply").disabled=!g;
+}
 function render(){
  $("stageId").value=data.id;$("title").value=data.title;
  setOptions("design",versions.map(v=>[v.id,v.name]),data.designVersion);
@@ -25,9 +30,9 @@ function render(){
  setOptions("groupId",S.authoringGroupIds.map(x=>[x,x]));
  setOptions("unitGroup",[["","未所属"],...data.groups.map(g=>[g.id,g.name])]);
  $("min").value=data.deployment.min;$("max").value=data.deployment.max;$("required").value=data.deployment.required.join(" ");$("alert").value=data.alertMode;
- $("groupJson").value=JSON.stringify(data.groups,null,2);$("eventJson").value=JSON.stringify(data.events,null,2);$("goals").value=JSON.stringify({victory:data.victory,defeat:data.defeat},null,2);
+ renderRelief();$("groupJson").value=JSON.stringify(data.groups,null,2);$("eventJson").value=JSON.stringify(data.events,null,2);$("goals").value=JSON.stringify({victory:data.victory,defeat:data.defeat},null,2);
  $("placements").replaceChildren();for(const p of data.placements)item("placements",p.id+"｜"+(chars[p.characterId]?.name??p.characterId)+"｜"+p.side+" Lv"+p.level+"｜"+p.cell+(p.group?"｜"+p.group:""),[btn("選択",()=>{selected=p.cell;$("person").value=chars[p.characterId]?p.characterId:"";$("manualPerson").value=chars[p.characterId]?"":p.characterId;$("side").value=p.side;$("unitId").value=p.id;$("level").value=p.level;$("class").value=p.movementClass;$("unitGroup").value=p.group??"";draw()}),btn("削除",()=>edit(d=>{d.placements=d.placements.filter(x=>x.id!==p.id)}))]);
- $("groups").replaceChildren();for(const g of data.groups)item("groups",g.id+"｜"+g.name+"｜"+data.placements.filter(u=>u.group===g.id).length+"人｜"+g.start.conditions.map(c=>c.type).join(g.start.mode==="any"?" / ":" + "),[btn("削除",()=>edit(d=>{d.groups=d.groups.filter(x=>x.id!==g.id)}))]);
+ $("groups").replaceChildren();for(const g of data.groups)item("groups",g.id+"｜"+g.name+"｜"+data.placements.filter(u=>u.group===g.id).length+"人｜"+g.start.conditions.map(c=>c.type).join(g.start.mode==="any"?" / ":" + ")+(g.mission?.reliefGroupId?"｜救援→"+g.mission.reliefGroupId:""),[btn("削除",()=>edit(d=>{d.groups=d.groups.filter(x=>x.id!==g.id)}))]);
  $("zones").replaceChildren();for(const z of data.zones)item("zones",z.id+"｜"+z.name+"｜"+z.cells.length+"マス",[btn("編集",()=>{$("zoneId").value=z.id;$("zoneName").value=z.name;zoneCells=new Set(z.cells);$("mode").value="zone";draw()}),btn("削除",()=>edit(d=>{d.zones=d.zones.filter(x=>x.id!==z.id)}))]);
  $("events").replaceChildren();for(const e of data.events)item("events",e.id+"｜"+e.name+"｜"+e.trigger.type+"｜"+(e.once?"一度":"毎回")+"｜"+e.actions.map(a=>a.type).join(" / "),[btn("削除",()=>edit(d=>{d.events=d.events.filter(x=>x.id!==e.id)}))]);
  $("deployCount").textContent="固定味方 "+data.placements.filter(p=>p.side==="ally").length+"人 ／ 自由出撃 "+data.deployment.cells.length+"マス";
@@ -70,7 +75,8 @@ try{
  $("playerMode").onclick=guard(()=>{$("mode").value="player";msg("青い出撃範囲をタップしてください")});$("playerClear").onclick=guard(()=>{playerChoices=[];renderPlayer();draw()});$("playerCheck").onclick=guard(()=>{try{M.validateDeployment(data,playerChoices,rules,chars,Object.keys(chars).filter(k=>chars[k].faction==="ally"));$("playerStatus").textContent="出撃決定可能（試験）"}catch(e){$("playerStatus").textContent="出撃不可: "+e.message}});
  $("deployApply").onclick=guard(()=>edit(d=>{d.deployment.min=Number($("min").value);d.deployment.max=Number($("max").value);d.deployment.required=$("required").value.trim().split(/\s+/).filter(Boolean)}));
  $("alertApply").onclick=guard(()=>edit(d=>{d.alertMode=$("alert").value}));
- $("groupApply").onclick=guard(()=>edit(d=>{const id=$("groupId").value,p=$("profile").value,g={id,name:$("groupName").value.trim()||id+"部隊",start:{mode:"all",delayRounds:Number($("delay").value),conditions:[condition()]},mission:p?{profile:p}:{}};d.groups=[...d.groups.filter(x=>x.id!==id),g]}));
+ $("groupApply").onclick=guard(()=>edit(d=>{const id=$("groupId").value,p=$("profile").value,g={id,name:$("groupName").value.trim()||id+"部隊",start:{mode:"all",delayRounds:Number($("delay").value),conditions:[condition()]},mission:{...(d.groups.find(x=>x.id===id)?.mission??{})}};if(p)g.mission.profile=p;else delete g.mission.profile;d.groups=[...d.groups.filter(x=>x.id!==id),g]}));
+ $("reliefActor").onchange=renderRelief;$("reliefApply").onclick=guard(()=>edit(d=>{const g=d.groups.find(g=>g.id===$("reliefActor").value);if(!g)throw Error("救援する部隊を選択");g.mission??={};const target=$("reliefTarget").value;if(target){g.mission.reliefGroupId=target;g.mission.reliefRadius=Number($("reliefRadius").value)}else{delete g.mission.reliefGroupId;delete g.mission.reliefRadius}}));
  $("groupJsonApply").onclick=guard(()=>edit(d=>{d.groups=JSON.parse($("groupJson").value)}));
  $("zoneApply").onclick=guard(()=>{const z={id:$("zoneId").value.trim(),name:$("zoneName").value.trim(),cells:[...zoneCells]};edit(d=>{d.zones=[...d.zones.filter(x=>x.id!==z.id),z]});zoneCells.clear();draw()});
  $("goalApply").onclick=guard(()=>{const g=JSON.parse($("goals").value);edit(d=>{d.victory=g.victory;d.defeat=g.defeat})});
