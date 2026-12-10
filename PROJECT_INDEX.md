@@ -230,3 +230,6 @@
 - [設計案v0.2](docs/PASSIVE_SKILL_DESIGN_DRAFT.md)・[会話履歴（ユーザー原文、提案の詳細記録）](docs/COMBAT_PASSIVE_DISCUSSION_2026-12-10.md)・[キャラクター設定正本](character-settings.txt)・[改訂実装手順](docs/STAGE_EDITOR_PLAN.md)。旧13パッシブ単純接続より優先。設計段階、実装未着手。
 
 - [個別スキル候補カタログ v0.2](workbench/character-skills/catalog-v02-draft.json) — アクティブ25・パッシブ61、将来兵科旧候補3件、重装兵対策10件。設計データ、未実装。旧実行カタログ保全。
+
+## 武器システム（2026-12-11）
+- [武器仕様・実装手順・進捗](docs/WEAPON_SYSTEM_PLAN.md) — 標準固定/同武器種副武器、全初期解放、10特性、小数STA、旧装備保全、既存戦闘/キャンペーン試作接続。正式ゲーム未接続。
