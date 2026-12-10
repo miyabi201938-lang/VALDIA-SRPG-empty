@@ -1,4 +1,4 @@
-// v0.20 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
+// v0.21 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
 (function(root){const api=(function passiveRules(definitions,categories){
 "use strict";
  const need=(v,m)=>{if(!v)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),own=(o,k)=>Object.hasOwn(o,k),keys=["HP","ATK","DEF","AGI","DEX"];
@@ -21,14 +21,30 @@
   const summary=inspect(next);return summary.ok?{ok:true,state:next,summary}:{ok:false,state:s,error:summary.errors.join("／")};
  }
  function active(s){need(inspect(s).ok,"不正なパッシブビルド");const highest=new Map();for(const id of Object.keys(s.owned)){const d=by[id],prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()].map(d=>d.id)}
- function attach(u,s){need(inspect(s).ok,"パッシブビルド不正");u.passiveIds=active(s);u.gritUsed=false;u.moraleUsed=false;u.staminaTraits=staminaProfile(u);u.moveCostDiscount=has(u,"terrain_mastery")?1:0;return u}
+ function attach(u,s){need(inspect(s).ok,"パッシブビルド不正");u.passiveIds=active(s);u.gritUsed=false;u.moraleUsed=false;u.veteranUsed=false;u.passiveClassId=s.classId;u.staminaTraits=staminaProfile(u);u.moveCostDiscount=has(u,"terrain_mastery")?1:0;return u}
  function has(u,id){return Array.isArray(u?.passiveIds)&&u.passiveIds.includes(id)}
  function effective(u){const highest=new Map();for(const id of u?.passiveIds??[]){const d=own(by,id)?by[id]:null;if(!d?.implemented)continue;const prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()]}
  function staminaProfile(u){const ds=effective(u),rank=series=>ds.find(d=>d.series===series)?.rank??0;return {maxBonus:rank('endurance')*2,recoveryBonus:rank('stamina_recovery'),penaltyReduction:rank('composure')*25,restBonus:has(u,'rest_mastery')?2:0}}
  function fatiguePenalty(u,units,distance,raw){const leader=units.find(v=>v.id!==u.id&&v.side===u.side&&v.hp>0&&distance(u.cell,v.cell)===1&&has(v,'leadership'));const reduction=Math.max(u.staminaTraits?.penaltyReduction??staminaProfile(u).penaltyReduction,leader?30:0);return Math.ceil(raw*(100-reduction)/100)}
- function extraFatigue(a,b,kind,distance){const intimidation=kind==='primary'&&has(a,'intimidation'),suppression=kind==='primary'&&distance(a.cell,b.cell)>=2&&has(a,'suppressive_shot');return {onHit:intimidation||suppression?1:0,onMiss:intimidation?1:0}}
+ function reduceExtra(u,amount){const prevented=amount>0&&has(u,"veteran")&&!u.veteranUsed?1:0;return {amount:amount-prevented,prevented}}
+ function extraFatigue(a,b,kind,distance){const intimidation=kind==='primary'&&has(a,'intimidation'),suppression=kind==='primary'&&distance(a.cell,b.cell)>=2&&has(a,'suppressive_shot'),hit=reduceExtra(b,intimidation||suppression?1:0),miss=reduceExtra(b,intimidation?1:0);return {onHit:hit.amount,onMiss:miss.amount,...(hit.prevented?{veteranOnHit:true}:{}),...(miss.prevented?{veteranOnMiss:true}:{})}}
+ const fatigueDefinitions=[
+ {id:"disrupt_order",name:"撹乱指令",spCost:3,side:"enemy",radius:0,amount:-2},
+ {id:"disrupt_line",name:"戦線撹乱",spCost:5,side:"enemy",radius:1,amount:-1},
+ {id:"encourage",name:"激励",spCost:3,side:"ally",radius:0,amount:3},
+ {id:"reorganize_line",name:"戦線再編",spCost:5,side:"ally",radius:1,amount:2}];
+ function fatigueSkills(u){return u&&u.hp>0&&!u.acted&&u.passiveClassId==="tactician"?fatigueDefinitions.filter(d=>u.sp>=d.spCost).map(clone):[]}
+ function fatiguePlan(a,id,anchor,{units,distance,stamina,cells}){
+  const d=fatigueSkills(a).find(x=>x.id===id);need(d,"疲労スキル使用不可");need(cells.includes(anchor)&&distance(a.cell,anchor)<=3,"疲労スキル射程外");
+  const amount=d.amount<0?d.amount-(has(a,"psychological_warfare")?1:0):d.amount;
+  const targets=units.filter(u=>u.hp>0&&u.id!==a.id&&["ally","enemy"].includes(u.side)&&(d.side==="ally"?u.side===a.side:u.side!==a.side)&&distance(anchor,u.cell)<=d.radius).map(u=>{
+   const s=stamina.read(u),r=amount<0?reduceExtra(u,-amount):{amount,prevented:0},delta=amount<0?-r.amount:r.amount;
+   return {id:u.id,name:u.name,before:s.current,after:Math.max(0,Math.min(s.max,s.current+delta)),prevented:r.prevented}
+  }).filter(t=>t.before!==t.after||t.prevented);
+  return {...d,anchor,amount,targets}
+ }
  function onKill(a,b,units,distance){const morale=has(a,'battle_morale')&&!a.moraleUsed&&a.hp>0&&a.sp<a.maxSp;if(morale){a.sp++;a.moraleUsed=true}const targets=has(a,'demoralize')?units.filter(u=>u.id!==b.id&&u.side===b.side&&u.hp>0&&distance(u.cell,b.cell)===1):[];return {morale,targets}}
- function resetCycle(u){u.moraleUsed=false}
+ function resetCycle(u){u.moraleUsed=false;u.veteranUsed=false}
  function modifiers(a,b,response,{units=[],distance=()=>Infinity,kind="primary",firstTarget=true}={}){
   const m={hitAdd:0,evadeAdd:0,criticalAdd:0,criticalMultiplier:1.5,defendReduction:50,damageBonus:0,incomingReduction:0,names:[]};
   const living=units.filter(v=>v.hp>0),adjacent=u=>living.some(v=>v.id!==u.id&&v.side===u.side&&distance(u.cell,v.cell)===1);
@@ -64,7 +80,7 @@
  function coverPercent(u,percent){return has(u,"support_shot_mastery")?Math.max(65,percent):percent}
  function heal(u,amount){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0||!Number.isFinite(amount)||amount<=0)return 0;const prior=u.hp;u.hp=Math.min(u.maxHp,u.hp+Math.floor(amount*(has(u,"healing_mastery")?1.25:1)));return u.hp-prior}
  function recoverHp(u){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0)return 0;const rate=has(u,"natural_heal")?.1:has(u,"self_heal")?.05:0;if(!rate)return 0;return heal(u,Math.max(1,Math.floor(u.maxHp*rate)))}
- return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,active,attach,modifiers,has,staminaProfile,fatiguePenalty,extraFatigue,onKill,resetCycle,canGrit,applyMobility,start,recoverSp,recoverHp,heal,supportCost,coverPercent}
+ return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,active,attach,modifiers,has,staminaProfile,fatiguePenalty,extraFatigue,reduceExtra,fatigueSkills,fatiguePlan,onKill,resetCycle,canGrit,applyMobility,start,recoverSp,recoverHp,heal,supportCost,coverPercent}
 })([
   {
     "id": "focus",
@@ -716,12 +732,13 @@
     "rank": 1,
     "classIds": null,
     "minLevel": null,
-    "pointCost": null,
+    "pointCost": 8,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
-    "effect": "25%の確率でSTA消費なし案。先制反撃でも疲労する原則と要調整",
-    "uiCategory": "stamina"
+    "implemented": true,
+    "effect": "自陣営1周期につき最初の追加疲労を1軽減。通常戦闘消費は必ず発生（試作）",
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "intimidation",
@@ -762,12 +779,13 @@
     "rank": 1,
     "classIds": null,
     "minLevel": null,
-    "pointCost": null,
+    "pointCost": 6,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "疲労付与アクティブ効果+1",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "fatigue_exploit",
