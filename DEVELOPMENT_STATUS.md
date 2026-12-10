@@ -1,3 +1,6 @@
+## 2026-12-10 育成エディタ v2.5 キャラクター制作
+- workbench/character-build-v2/model.js（21af4b245cd95e569ef3e9068eaa8f4d4c082b88）、designer.js（47e9946102540450f612e35b1d0d65f453838887）、creator-panel.js（fd3c54126c98f634486d272cce0b582de59b7bfd）、index.html（11bb307d05d0865f1dba4021a54924d12dc45006、291cea756204d0839f1f33e9770826b04c6ea164）。制作初期タブ、初期5人名前/加入Lv/素能力/兵科別成長/個人習得予定、既存スキル名称・費用・効果値編集、制作内平均成長比較、専用保存/復元/JSON・登録用下書き出力。既存育成試算/共有/旧v1分離。モデル29・DOM模擬20項目PASS、構文/再取得一致。新規人物・スキル種類・条件・装備編集・制作共有・育成試算明示反映・ゲーム読込・実機・正式採用未完。次は制作設定の反映とマスター編集、登録データ検証。旧正式エディタ/本体未変更。
+
 ## 2026-12-10 戦闘演出実ゲーム接続候補・戦闘素材管理 v0.1
 - workbench/battle-map-adapter/ の採用候補画面 game-preview.html（1d28d9a68519759d81ca494b2ff0652f5541e4a7）、game-runtime.js（f0189faa4d8ee8d5710421bac823de5d79c7af4a）、game-bootstrap.js（ff228b80aa2c86c087a2624540a5e61bc10bedd7）、game-patch.js。現行game.js/audio-manager.js監査ハッシュ照合・限定フック、セーブ/音声隔離、ON/OFF・速度・スキップ/失敗試験、人物素材読取、既存finishCombat/勝敗/敵AI継続。実関数抽出25＋DOM模擬12項目PASS。正式本体変更なし、実ブラウザ/実機/音声・ハッシュ照合実行未確認、Pages DNS制約。
 - workbench/battle-media/ の独立背景/SE/エフェクト管理、空の assets/battle-library/index.json、端末素材検査・プレビュー・登録依頼JSON・個別時間・地形/昼夜/武器/演出位置の選択API、25カタログ項目PASS。登録依頼は直接書込なし、正式画像0・正式ツール/ゲーム接続未実施。全ファイル構文/再取得確認、手順/索引/README更新。次は基準画像比較機能・素材索引の戦闘演出エディタ接続と実機QA。正式ゲーム・既存保存・画像庫保全。
