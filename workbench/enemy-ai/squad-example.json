@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "alertMode": "immediate",
+  "groups": [
+    {
+      "id": "A",
+      "name": "先行部隊",
+      "members": [
+        "soldier-a1",
+        "soldier-a2"
+      ],
+      "commander": "soldier-a1",
+      "start": {
+        "mode": "all",
+        "delayRounds": 0,
+        "conditions": [
+          {
+            "type": "immediate"
+          }
+        ]
+      },
+      "mission": {
+        "profile": "assault"
+      }
+    },
+    {
+      "id": "B",
+      "name": "時間差攻撃部隊",
+      "members": [
+        "soldier-b1",
+        "soldier-b2"
+      ],
+      "start": {
+        "mode": "all",
+        "delayRounds": 1,
+        "conditions": [
+          {
+            "type": "groupEngaged",
+            "groupId": "A"
+          }
+        ]
+      },
+      "mission": {
+        "profile": "cooperate",
+        "objective": "6,4"
+      }
+    },
+    {
+      "id": "C",
+      "name": "防衛部隊",
+      "members": [
+        "soldier-c1"
+      ],
+      "start": {
+        "mode": "all",
+        "delayRounds": 0,
+        "conditions": [
+          {
+            "type": "immediate"
+          }
+        ]
+      },
+      "mission": {
+        "profile": "guard",
+        "anchor": "4,4",
+        "guardRadius": 2
+      }
+    }
+  ]
+}
