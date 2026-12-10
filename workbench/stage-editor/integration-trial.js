@@ -56,12 +56,12 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
    const offensive=skillPlan(a,attackIds,"before_attack");
    const defaultResponse=combat.chooseReaction(a,b);
    const options=["defend","evade",...(combat.canAttack(b,a)?["counter"]:[])];
-   const predict=(response,ids=[])=>{const defensive=skillPlan(b,ids,"self_attacked",response);return combat.forecast(a,b,response,{...offensive.modifiers,evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction})};
+   const predict=(response,ids=[])=>{const defensive=skillPlan(b,ids,"self_attacked",response);return combat.forecast(a,b,response,{...offensive.modifiers,evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:defensive.modifiers.incomingReduction})};
    const variants=Object.fromEntries(options.map(k=>[k,skills?skills.available(b,"self_attacked",k).map(v=>({id:v.id,name:v.name,spCost:v.spCost,prediction:predict(k,[v.id])})):[]]));
    const choice=chooseResponse&&b.side==="ally"?await chooseResponse({attacker:clone(a),defender:clone(b),options,predictions:Object.fromEntries(options.map(k=>[k,predict(k)])),variants,defaultResponse}):defaultResponse;
    const response=typeof choice==="string"?choice:choice?.response,ids=typeof choice==="string"?[]:choice?.skills??[];
    need(options.includes(response),"反応選択不正");const defensive=skillPlan(b,ids,"self_attacked",response);
-   exchange=combat.resolve(a,b,response,{forceMiss:miss,modifiers:{...offensive.modifiers,evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction}});
+   exchange=combat.resolve(a,b,response,{forceMiss:miss,modifiers:{...offensive.modifiers,evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:defensive.modifiers.incomingReduction}});
    if(skills){skills.spend(a,offensive);skills.spend(b,defensive);for(const [u,p] of [[a,offensive],[b,defensive]])if(p.names.length)say(u.name+" "+p.names.join("・")+"（SP -"+p.cost+"）")}
 
   }else{const n=miss?0:Math.min(b.hp,damage(a,b));exchange={first:{hit:!miss,critical:false,damage:n,hpAfter:b.hp-n},counter:null}}
