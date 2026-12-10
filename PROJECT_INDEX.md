@@ -169,4 +169,4 @@
 
 
 ## 戦闘演出エンジン・エディタ
-- [開発手順・データ仕様](docs/BATTLE_PRESENTATION_PLAN.md) — 左味方・右敵、地形背景、リアル等身、戦闘計算と演出の分離。独立試作先 `workbench/battle-presentation/`（未採用）。
+- [開発手順・データ仕様](docs/BATTLE_PRESENTATION_PLAN.md) — 左味方・右敵、地形背景、リアル等身、戦闘計算と演出の分離。独立試作先 `workbench/battle-presentation/`（v0.1・未採用）。[操作説明・テスト](workbench/battle-presentation/README.md)。
