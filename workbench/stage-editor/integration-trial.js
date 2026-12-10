@@ -34,14 +34,14 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  const exchangeSta=(...us)=>{if(sta)sta.exchange(us)};
  const recoverSta=side=>{if(sta)for(const u of units.filter(u=>u.side===side)){passiveFactory?.resetCycle(u);const n=sta.recover(u);if(n)say(u.name+" STA +"+n)}};
  const afterExchange=(u,prediction)=>sta?sta.project(u,-sta.config.combatCost-(prediction?.extraFatigue?.onMiss??0)):u;
- const support=combat&&supportFactory?supportFactory.create({distance,canAttack}):null;
+ const support=combat&&supportFactory?supportFactory.create({distance,canAttack,passiveRules:passiveFactory}):null;
  const skillPlan=(u,ids,timing,reaction="")=>{if(skills)return skills.plan(u,ids,timing,reaction);need(!ids.length,"スキル未接続");return {cost:0,names:[],modifiers:{}}};
  const recover=side=>{for(const u of units.filter(u=>u.side===side)){const n=(skills?skills.recover(u):0)+(combat&&passiveFactory?passiveFactory.recoverSp(u):0);if(n)say(u.name+" SP +"+n)}};
  const recoverPassiveHp=side=>{if(combat&&passiveFactory)for(const u of units.filter(u=>u.side===side)){const n=passiveFactory.recoverHp(u);if(n)say(u.name+" HP +"+n+"（自己治癒系）")}};
  const damage=(a,b)=>Math.max(1,a.atk-b.def-map.effect(b.cell,b.movementClass).defenseBonus);
  const forecast=(a,b)=>combat?combat.forecast(a,b):({damage:damage(a,b),hitChance:1,counterExpected:0});
  const attackView=(a,p)=>p.modifiers.rangeAdd&&a.range>0?{...a,range:a.range+p.modifiers.rangeAdd}:a;
- const reach=(a,p={modifiers:{}})=>map.reachable(a.cell,a.moved?0:Math.min(80,a.move+(p.modifiers.moveAdd??0)),a.movementClass,k=>units.some(u=>u.id!==a.id&&u.hp>0&&u.cell===k));
+ const reach=(a,p={modifiers:{}})=>map.reachable(a.cell,a.moved?0:Math.min(80,a.move+(p.modifiers.moveAdd??0)),a.movementClass,k=>units.some(u=>u.id!==a.id&&u.hp>0&&u.cell===k),a.moveCostDiscount??0);
  function pathLength(route,start,end){let n=0,k=end;while(k!==start){k=route.previous.get(k);need(k&&++n<=map.cols*map.rows,"移動経路不正")}return n}
  const available=id=>{const a=find(id);return phase==="ally"&&a?.side==="ally"&&a.hp>0&&!a.acted};
  const notice=async(type,extra={})=>events.dispatch({type,noticeId:"n-"+(++serial),confirmed:true,...extra});
