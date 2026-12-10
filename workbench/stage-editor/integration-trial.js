@@ -1,0 +1,84 @@
+// 仮設定・正式本体未接続。統合試験ホスト。
+(function(root){const M=typeof module!=="undefined"&&module.exports?require('./model.js'):root.ValdiaStage,R=typeof module!=="undefined"&&module.exports?require('./runtime.js'):root.ValdiaStageRuntime,A=typeof module!=="undefined"&&module.exports?require('../enemy-ai/battle-adapter.js'):root.ValdiaEnemyRuntime;const api=(function integration(M,R,A){
+"use strict";
+const clone=x=>JSON.parse(JSON.stringify(x)),need=(x,m)=>{if(!x)throw Error(m)};
+function sample(rules,mode="split"){
+ const cells={},objects=[];for(let r=0;r<5;r++)for(let c=0;c<8;c++){cells[c+","+r]="plain-grass-day-master-no-tufts-560x440";if(c===3&&r!==2)objects.push({id:"decal-river-straight-composite",c,r,layer:"decoration"})}
+ const map={format:"valdia-hex-map",version:3,geometry:{type:"regular-hex-flat-side",oddRowOffsetX:256.7},cols:8,rows:5,cells,objects,terrainOverrides:{"4,2":{moveCost:2,defenseBonus:1,avoidBonus:10}}};
+ const chars={leader:{name:"試験隊長",faction:"ally",movementClass:"infantry",hp:40,move:4,range:1,atk:14,def:4,dex:8,agi:6},partner:{name:"試験重装兵",faction:"ally",movementClass:"heavy",hp:35,move:3,range:1,atk:12,def:6,dex:6,agi:4},soldier:{name:"試験兵",faction:"enemy",movementClass:"infantry",hp:18,move:3,range:1,atk:7,def:2,dex:5,agi:4},reserve:{name:"試験予備兵",faction:"enemy",movementClass:"infantry",hp:15,move:4,range:1,atk:6,def:2,dex:5,agi:4}};
+ const d=M.fresh(map,"trial-v1");d.id="integration-trial";d.title="統合試験（仮設定）";d.alertMode="firstAttack";
+ const p=(id,characterId,cell,group=null)=>({id,characterId,cell,side:chars[characterId].faction,level:1,movementClass:chars[characterId].movementClass,group});
+ d.placements=[p("leader-fixed","leader","5,2"),p("a1","soldier","4,2","A"),p("a2","soldier","2,2","A"),p("b1","reserve","1,3",mode==="allA"?"A":"B")];
+ d.deployment={cells:["5,1","6,1","5,3","6,3"],min:2,max:2,required:["leader","partner"]};
+ const g=(id,conditions,delayRounds)=>({id,name:id+"部隊",start:{mode:"all",conditions,delayRounds},mission:{profile:"assault"}});
+ d.groups=[g("A",[{type:"groupAttacked"}],0)];if(mode!=="allA")d.groups.push(g("B",[{type:"groupEngaged",groupId:"A"}],1));
+ d.defeat={type:"defeatCharacter",characterId:"leader"};
+ d.events=[{id:"trial-talk",name:"戦闘前会話",once:true,trigger:{type:"beforeBattle",first:"leader",second:"soldier",directional:false},actions:[{type:"dialogue",path:"workbench/stage-editor/trial-dialogue.json"}]}];
+ return {stage:d,characters:chars,rules:clone(rules),availableIds:["leader","partner"],levels:{partner:1}}
+}
+function create(input,{dialogue=async()=>true,onChange=()=>{}}={}){
+ const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
+ let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[];
+ const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
+ const snapshot=()=>({phase,busy,fault,result,round:runtime?.snapshot().state.round??1,completedRounds,squads:runtime?.snapshot().state.facts??{},alerted:runtime?.snapshot().state.alerted??false,units:clone(units),logs:[...logs]});
+ function changed(){onChange()}
+ async function run(fn){need(!busy&&!fault,"処理中または試験停止中");busy=true;changed();try{return await fn()}catch(e){fault=String(e.message??e);phase="fault";say("試験停止: "+fault);throw e}finally{busy=false;changed()}}
+ function find(id){return units.find(u=>u.id===id)}
+ function distance(a,b){const d=new Map([[a,0]]),q=[a];for(let i=0;i<q.length;i++){if(q[i]===b)return d.get(b);for(const k of map.neighbors(q[i]))if(!d.has(k)){d.set(k,d.get(q[i])+1);q.push(k)}}return Infinity}
+ const canAttack=(a,b)=>!!a&&!!b&&a.hp>0&&b.hp>0&&a.side!==b.side&&a.side!=="neutral"&&b.side!=="neutral"&&distance(a.cell,b.cell)>=1&&distance(a.cell,b.cell)<=a.range;
+ const damage=(a,b)=>Math.max(1,a.atk-b.def-map.effect(b.cell,b.movementClass).defenseBonus);
+ const forecast=(a,b)=>({damage:damage(a,b),hitChance:1,counterExpected:0});
+ const reach=a=>map.reachable(a.cell,a.moved?0:a.move,a.movementClass,k=>units.some(u=>u.id!==a.id&&u.hp>0&&u.cell===k));
+ const available=id=>{const a=find(id);return phase==="ally"&&a?.side==="ally"&&a.hp>0&&!a.acted};
+ const notice=async(type,extra={})=>events.dispatch({type,noticeId:"n-"+(++serial),confirmed:true,...extra});
+ async function afterMove(a,oldCell){
+  if(oldCell===a.cell)return;
+  for(const z of stage.zones)if(!z.cells.includes(oldCell)&&z.cells.includes(a.cell)){await notice("enterZone",{zoneId:z.id,side:a.side});if(a.side==="ally")for(const g of stage.groups)if(g.start.conditions.some(c=>c.type==="proximity"&&c.zoneId===z.id))runtime.notify({type:"proximity",groupId:g.id,zoneId:z.id,confirmed:true})}
+  for(const b of units.filter(b=>b.id!==a.id&&b.hp>0&&b.side!==a.side&&b.characterId!==a.characterId))if(distance(a.cell,b.cell)===1&&distance(oldCell,b.cell)!==1)await notice("adjacent",{first:a.characterId,second:b.characterId});
+ }
+ async function checkEnd(){
+  if(result)return;
+  const o=R.outcome(stage,{units,completedRounds,defeatedCharacterIds:defeated,pendingEnemyReinforcement:false});
+  if(o){await notice(o);result=o;phase="ended";say(o==="victory"?"勝利":"敗北")}
+ }
+ async function attack(a,b,miss){
+  need(canAttack(a,b),"射程外");
+  await notice("beforeBattle",{first:a.characterId,second:b.characterId});
+  need(canAttack(a,b),"会話後の攻撃対象不正");
+  if(a.side==="ally")runtime.notify({type:"attackStarted",actorId:a.id,defenderId:b.id,accepted:true});
+  const old=b.hp,n=miss?0:damage(a,b);b.hp=Math.max(0,old-n);a.acted=true;
+  say(a.name+" → "+b.name+(miss?"：ミス":"："+n+"ダメージ"));
+  if(b.hp<old)await notice("hpBelow",{characterId:b.characterId,previousPercent:100*old/b.maxHp,percent:100*b.hp/b.maxHp});
+  if(b.hp===0){if(!defeated.includes(b.characterId))defeated.push(b.characterId);runtime.notify({type:"loss",actorId:b.id,confirmed:true});await notice("defeated",{characterId:b.characterId});say(b.name+" 撃破")}
+  await checkEnd();return {accepted:true,damage:n}
+ }
+ async function start(choices){
+  need(phase==="deploy"&&!busy&&!fault,"出撃済み");
+  const final=R.finalizeDeployment(stage,choices,rules,characters,availableIds,levels);
+  need(final.events.every(e=>e.actions.every(a=>["dialogue","signal"].includes(a.type))),"試験未接続のイベントがあります");
+  return run(async()=>{
+   units=final.placements.map(p=>{const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,acted:false,moved:false}});
+   runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack,forecast,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
+   events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true}});
+   phase="ally";say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
+  })
+ }
+ function move(id,cell){need(available(id)&&!busy&&!fault,"移動不可");const a=find(id);need(!a.moved&&cell!==a.cell&&reach(a).distance.has(cell),"移動範囲外");return run(async()=>{const old=a.cell;a.cell=cell;a.moved=true;say(a.name+" 移動 "+cell);await afterMove(a,old);await checkEnd()})}
+ function allyAttack(id,target,miss=false){need(available(id)&&!busy&&!fault&&canAttack(find(id),find(target))&&find(target).side==="enemy","攻撃不可");return run(()=>attack(find(id),find(target),miss))}
+ function wait(id){need(available(id)&&!busy&&!fault,"待機不可");find(id).acted=true;say(find(id).name+" 待機")}
+ async function enemyTurn(){
+  need(phase==="ally"&&!busy&&!fault,"ターン終了不可");return run(async()=>{
+   for(const u of units.filter(u=>u.side==="enemy")){u.acted=false;u.moved=false}
+   phase="enemy";const start=runtime.beginEnemyTurn();say(start?"敵ターン":"未警戒：敵行動なし");
+   if(start){let steps=0;while(runtime.snapshot().phase==="enemy"&&!result){need(++steps<=units.length+1,"敵ターンのループ");await runtime.stepAsync(async plan=>{
+    const a=find(plan.actorId),old=a.cell;a.cell=plan.moveTo;a.moved=old!==a.cell;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
+    if(result)return {accepted:false};if(plan.action==="attack")return attack(a,find(plan.targetId),false);a.acted=true;say(a.name+" 待機");return {accepted:true,damage:0}
+   });changed()}}
+   if(!result){completedRounds++;for(const u of units.filter(u=>u.side==="ally")){u.acted=false;u.moved=false}phase="ally";await notice("round",{round:runtime.snapshot().state.round});await checkEnd()}
+   return snapshot()
+  })
+ }
+ return {stage:clone(stage),map,characters:clone(characters),snapshot,start,move,allyAttack,wait,enemyTurn,reachable:id=>available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id)).distance.keys()]:[],targets:id=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(find(id),u)).map(u=>u.id):[]}
+}
+return {sample,create};
+})(M,R,A);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
