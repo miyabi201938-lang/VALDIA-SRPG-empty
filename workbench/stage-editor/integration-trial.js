@@ -424,6 +424,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
    if(start){let steps=0;while(runtime.snapshot().phase==="enemy"&&!result){need(++steps<=units.length+1,"敵ターンのループ");await runtime.stepAsync(async plan=>{
     const a=find(plan.actorId),old=a.cell,mp=skillPlan(a,plan.moveSkillIds??[],"before_move");
     if(mp.cost){need(plan.moveTo!==old&&plan.moveCost>a.move&&reach(a,mp).distance.get(plan.moveTo)===plan.moveCost,"敵移動スキル経路不正");skills.spend(a,mp);say(a.name+" "+mp.names.join("・")+"（SP -"+mp.cost+"）")}
+    if(plan.reliefGroupId&&!plan.recoveryMode)say(a.name+(plan.reliefMode==="fallback"?" 救援先全滅・代替任務":" "+plan.reliefGroupId+"部隊救援"));
     a.moveBudgetUsed=moveBudget(a,mp);a.moveCostUsed=plan.moveCost;a.cell=plan.moveTo;a.moved=old!==a.cell;a.zocStopped=a.moved&&zoc(a.side,a.cell).length>0;a.movedSteps=a.moved?Math.max(0,plan.path.length-1):0;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
     if(result)return {accepted:false};
     if(combat&&Object.hasOwn(plan,"recoveryMode")){const prior=a.aiWithdrawal??null;a.aiWithdrawal=plan.recoveryMode;if(prior!==a.aiWithdrawal)say(a.name+(a.aiWithdrawal?" 戦術的後退（"+(a.aiWithdrawal==="fatigue"?"疲労":"負傷")+"）":" 戦線復帰"))}
