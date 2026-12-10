@@ -83,6 +83,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  #board .stroke-preview{fill:#ff4d4d;fill-opacity:.22;stroke:#ff7272;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}
 }
 @media(max-width:760px){.pc-fold summary{display:none}#selectedMasterDetail{display:none}}
+#enginePaletteControls[hidden]{display:none!important}
 </style>
 </head>
 <body><div style="padding:8px;background:#634c27;color:white">地形効果登録の確認候補・独立端末保存・共同保管庫書込なし</div>
@@ -210,7 +211,7 @@ async function readSecondFrame(file,kind,dims){
 }
 function key(c,r){return c+","+r}
 function pushHistory(){state.history.push(JSON.stringify({cells:state.cells,objects:state.objects,terrainOverrides:state.terrainOverrides,cols:state.cols,rows:state.rows}));if(state.history.length>80)state.history.shift();state.future=[];state.dirty=true;updateStatus()}
-function updateStatus(){updateLayerIndicator();$("saveStatus").textContent=state.draftSaved?(state.dirty?"変更あり・自動仮保存済み":"自動仮保存済み"):"未保存の変更あり";$("mapSizeLabel").textContent=state.cols+"×"+state.rows;$("selectedTileLabel").textContent=state.tiles.find(t=>t.id===state.selected)?.name||"なし";$("undo").disabled=!state.history.length;$("redo").disabled=!state.future.length}
+function updateStatus(){const protectedMaster=isEngineMaster(state.tiles.find(t=>t.id===state.selected));$("deleteMasterLocal").disabled=protectedMaster;$("deleteMasterRemote").disabled=protectedMaster;updateLayerIndicator();$("saveStatus").textContent=state.draftSaved?(state.dirty?"変更あり・自動仮保存済み":"自動仮保存済み"):"未保存の変更あり";$("mapSizeLabel").textContent=state.cols+"×"+state.rows;$("selectedTileLabel").textContent=state.tiles.find(t=>t.id===state.selected)?.name||"なし";$("undo").disabled=!state.history.length;$("redo").disabled=!state.future.length}
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,2);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:"id"});if(!d.objectStoreNames.contains(DRAFT_STORE))d.createObjectStore(DRAFT_STORE,{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function dbSaveDraft(data){return new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,"readwrite");tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||Error("仮保存エラー"));tx.onabort=()=>reject(tx.error||Error("仮保存中断"));tx.objectStore(DRAFT_STORE).put({id:"current",data,savedAt:new Date().toISOString()})})}
 function dbLoadDraft(){return new Promise((resolve,reject)=>{const q=db.transaction(DRAFT_STORE).objectStore(DRAFT_STORE).get("current");q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error)})}
@@ -242,6 +243,7 @@ $("groundTab").classList.toggle("active",kind==="ground");$("decalTab").classLis
 $("addTile").hidden=kind!=="ground";$("addDecoration").hidden=!decal;$("addObject").hidden=!obj;
 $("paletteHelp").textContent=(obj?"透過PNG対応。画像の実寸と透明部分を保持するよ。":decal?"道路・河川はここに配置。接続ポートが隣り合うと自動接続するよ。↻60°で回転、↔で左右反転。地面と通常オブジェクトの間に表示するよ。":"地面は560×440px・全画素不透明のPNG。")+" 地面装飾タブでは装飾だけ、オブジェクトタブでは通常オブジェクトだけを選択・編集するよ。同じ画像は同一ヘックスに1個まで。";
 const engineView=decal&&enginePaletteOnly;
+$("addDecoration").hidden=!decal||engineView;
 $("enginePaletteControls").hidden=!decal;$("enginePaletteToggle").textContent=engineView?"通常素材に戻る":"道路・河川ツール";$("enginePaletteToggle").setAttribute("aria-pressed",String(engineView));$("enginePaletteToggle").classList.toggle("active",engineView);
 let list=state.tiles.filter(t=>!t.archived&&(t.kind||"ground")===kind&&(isEngineMaster(t)===engineView));
 if(obj&&state.tiles.some(t=>t.id==="obj-tent-a"))list=list.filter(t=>t.id!=="obj-a-detailed-pixel-art-illustration-on-a-transparent");
