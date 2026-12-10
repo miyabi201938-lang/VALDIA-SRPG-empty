@@ -193,3 +193,5 @@
 - [キャラクター工房・基準画像比較 v0.1](workbench/character-graphics-compare/README.md) — [確認画面](workbench/character-graphics-compare/index.html)。同人物の元絵・候補比較、明示基準ID、修正メモ、戦闘演出v0.4候補と連携。未採用。
 
 - [戦闘制作環境・正式採用準備](workbench/battle-production/README.md) — [統合入口](workbench/battle-production/index.html)。人物/素材/演出/実ゲーム試験、素材ID維持の新版差替え、移行手順。未採用。
+
+- [総合開発ツール v2 採用候補](workbench/tools-dashboard/README.md) — [確認画面](workbench/tools-dashboard/index.html)。用途別一画面・検索・直リンク、戦闘制作統合候補。未採用。
