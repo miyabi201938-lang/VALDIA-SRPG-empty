@@ -15,7 +15,8 @@
     "包囲戦術・一騎打ちのLv10・5点は今回の試算用新規仮値。固有パッシブは現在兵科で発動する比較案。",
     "同名効果非重複。鉄壁と堅守は軽減率の大きい方を採用する比較案。その他の演算順は実戦統合時に確定。",
     "支援4種は各スキルごとに自軍ターン周期1回、通常行動非消費、連鎖なし。反撃と援護の順は未確定。",
-    "応急処置は今回の追加候補、採用・数値未確定。移動後可、通常行動消費、隣接した生存味方（自身除外）、実回復量のみ経験値対象。見切り・堅守は反応技として行動済みでも利用可。"
+    "応急処置は今回の追加候補、採用・数値未確定。移動後可、通常行動消費、隣接した生存味方（自身除外）、実回復量のみ経験値対象。見切り・堅守は反応技として行動済みでも利用可。",
+    "レベル習得型6種はミラの表示・検証用仮割当。他4人の習得予定と各クラス分岐先は未確定。未習得の名称・Lv・SP・効果を事前表示する。異なるスキルはSP合算で重ね掛け、同IDの重複は禁止。実戦での発動順・必中と回避の優先関係・軽減・必殺の演算順は未確定。"
   ],
   "skills": [
     {
@@ -691,6 +692,196 @@
       "roundLimit": null,
       "allowAfterAction": false,
       "noChain": true
+    },
+    {
+      "id": "level_focus",
+      "name": "集中",
+      "kind": "active",
+      "status": "candidate",
+      "classIds": null,
+      "characterIds": [
+        "mira"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 5
+      },
+      "spCost": 2,
+      "pointCost": 0,
+      "timing": "before_strike_or_evade",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "hit_pt",
+          "value": 20
+        },
+        {
+          "type": "evade_check_pt",
+          "value": 20
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "allowAfterAction": true,
+      "roundLimit": null,
+      "noChain": true,
+      "stacking": "different_skill_ids_only"
+    },
+    {
+      "id": "sure_hit",
+      "name": "必中",
+      "kind": "active",
+      "status": "candidate",
+      "classIds": null,
+      "characterIds": [
+        "mira"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 10
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "guaranteed_hit",
+          "value": true
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "allowAfterAction": false,
+      "roundLimit": null,
+      "noChain": true,
+      "stacking": "different_skill_ids_only"
+    },
+    {
+      "id": "indomitable",
+      "name": "不屈",
+      "kind": "active",
+      "status": "candidate",
+      "classIds": null,
+      "characterIds": [
+        "mira"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 15
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "self_attacked",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "incoming_reduction_percent",
+          "value": 90
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "allowAfterAction": true,
+      "roundLimit": null,
+      "noChain": true,
+      "stacking": "different_skill_ids_only"
+    },
+    {
+      "id": "fighting_spirit",
+      "name": "闘志",
+      "kind": "active",
+      "status": "candidate",
+      "classIds": null,
+      "characterIds": [
+        "mira"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 20
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "guaranteed_critical",
+          "value": true
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "allowAfterAction": false,
+      "roundLimit": null,
+      "noChain": true,
+      "stacking": "different_skill_ids_only"
+    },
+    {
+      "id": "awakening",
+      "name": "覚醒",
+      "kind": "active",
+      "status": "candidate",
+      "classIds": null,
+      "characterIds": [
+        "mira"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 30
+      },
+      "spCost": 5,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "value": 1.5
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "allowAfterAction": false,
+      "roundLimit": null,
+      "noChain": true,
+      "stacking": "different_skill_ids_only"
+    },
+    {
+      "id": "soul_strike",
+      "name": "魂撃",
+      "kind": "active",
+      "status": "candidate",
+      "classIds": null,
+      "characterIds": [
+        "mira"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 40
+      },
+      "spCost": 7,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "value": 2
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "allowAfterAction": false,
+      "roundLimit": null,
+      "noChain": true,
+      "stacking": "different_skill_ids_only"
     }
   ]
 }
