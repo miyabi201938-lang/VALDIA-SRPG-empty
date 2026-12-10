@@ -1,0 +1,47 @@
+// 作業中／未採用／公開機能から未接続
+(function(root){
+"use strict";
+const E=typeof module!=="undefined"&&module.exports?require("./engine.js"):root.ValdiaTerrainEffects;
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+function createMapAdapter(map,rules,overrides={}){
+ if(!map||map.format!=="valdia-hex-map"||map.version!==3||!map.geometry||map.geometry.type!=="regular-hex-flat-side"||!Number.isFinite(map.geometry.oddRowOffsetX)||map.geometry.oddRowOffsetX<=0)throw Error("現行のマップJSON v3を指定してください");
+ const {cols,rows}=map;
+ if(!Number.isInteger(cols)||!Number.isInteger(rows)||cols<1||rows<1||cols>80||rows>80)throw Error("不正なマップサイズ");
+ if(!map.cells||typeof map.cells!=="object"||Array.isArray(map.cells)||!Array.isArray(map.objects))throw Error("不正な配置データ");
+ if(!rules||rules.schemaVersion!==1||!rules.bindings||!rules.definitions||!rules.movementClasses)throw Error("不正な地形定義");
+ const inside=(c,r)=>Number.isInteger(c)&&Number.isInteger(r)&&c>=0&&r>=0&&c<cols&&r<rows;
+ const key=(c,r)=>c+","+r;
+ function coords(k){if(typeof k!=="string"||!/^\d+,\d+$/.test(k))throw Error("不正なセルID");const [c,r]=k.split(",").map(Number);if(!inside(c,r)||key(c,r)!==k)throw Error("範囲外セル: "+k);return [c,r]}
+ const data=new Map(),seen=new Set();
+ const getOrCreate=k=>{if(!data.has(k))data.set(k,{ground:null,middle:[],objects:[],override:null});return data.get(k)};
+ for(const [k,id] of Object.entries(map.cells)){coords(k);if(typeof id!=="string"||!id)throw Error("不正な地面ID");getOrCreate(k).ground=id}
+ for(const o of map.objects){
+  if(!o||!inside(o.c,o.r)||typeof o.id!=="string"||!o.id)throw Error("不正なオブジェクト配置");
+  const k=key(o.c,o.r),layer=o.layer==="decoration"?"middle":"objects",sig=JSON.stringify([k,layer,o.id]);
+  if(seen.has(sig))throw Error("重複配置: "+sig);seen.add(sig);getOrCreate(k)[layer].push(o.id);
+ }
+ for(const [k,v] of Object.entries(overrides)){coords(k);E.validate(v);getOrCreate(k).override=JSON.parse(JSON.stringify(v))}
+ let classes=new Set(Object.keys(rules.movementClasses));
+ function getCell(k){coords(k);const v=data.get(k);return v?{...v,middle:[...v.middle],objects:[...v.objects]}:{ground:null,middle:[],objects:[],override:null}}
+ const cache=E.createCache({getCell,bindings:rules.bindings,definitions:rules.definitions});
+ function effect(k,cls="infantry"){
+  if(!classes.has(cls))throw Error("不明な移動クラス: "+cls);
+  const cell=getCell(k);
+  if(cell.ground===null)return {canEnter:false,moveCost:1,defenseBonus:0,avoidBonus:0,elevation:0,warnings:["地面未配置: "+k],conflicts:[]};
+  return cache.get(k,cls);
+ }
+ function neighbors(k){
+  const [c,r]=coords(k),s=r%2?1:-1;
+  return [[c-1,r],[c+1,r],[c,r-1],[c+s,r-1],[c,r+1],[c+s,r+1]].filter(([a,b])=>inside(a,b)).map(([a,b])=>key(a,b));
+ }
+ function reachable(start,budget,cls="infantry",isOccupied=()=>false){
+  coords(start);if(!classes.has(cls))throw Error("不明な移動クラス");
+  return E.reachable({start,budget,neighbors,getEffect:k=>effect(k,cls),isOccupied});
+ }
+ function setOverride(k,v){coords(k);if(v!==null)E.validate(v);getOrCreate(k).override=v===null?null:JSON.parse(JSON.stringify(v));cache.invalidate(k)}
+ function exportOverrides(){return Object.fromEntries([...data].filter(([,v])=>v.override!==null).map(([k,v])=>[k,JSON.parse(JSON.stringify(v.override))]))}
+ return {cols,rows,getCell,neighbors,effect,reachable,setOverride,exportOverrides,stats:cache.stats};
+}
+const api={createMapAdapter};
+if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaTerrainMap=api;
+})(typeof globalThis!=="undefined"?globalThis:this);
