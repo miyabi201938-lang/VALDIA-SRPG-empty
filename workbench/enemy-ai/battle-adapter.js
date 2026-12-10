@@ -2,7 +2,7 @@
 (function(root){const A=typeof module!=="undefined"&&module.exports?require('./engine.js'):root.ValdiaEnemyAI,S=typeof module!=="undefined"&&module.exports?require('./squad.js'):root.ValdiaSquadAI;const createRuntimeAPI=function createRuntimeAPI(A,S){
 "use strict";
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},own=(o,k)=>Object.hasOwn(o,k),integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
-function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={}}){
+function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={},skillVariants=()=>[]}){
  need(map&&typeof map.reachable==="function"&&typeof map.neighbors==="function"&&typeof map.effect==="function","地形アダプターが必要");
  need([readUnits,visibleIds,canAttack,forecast,execute,danger,supportOptions,isBlocked,battleEnded].every(x=>typeof x==="function"),"実行側の処理が不足");
  const ctl=S.create(config),groupMembers=new Set(ctl.config.groups.flatMap(g=>g.members));let state=ctl.initial(),phase="ally",spent=new Set(),busy=false;
@@ -41,15 +41,34 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   spent=new Set();phase="enemy";return true
  }
  function planFor(actor,us){
-  const cls=actor.terrainClassId??actor.movementClass??"infantry",dist=distanceFor(),blocked=k=>us.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===k)||isBlocked(k,actor,us),reach=map.reachable(actor.cell,actor.moved?0:actor.move,cls,blocked,actor.moveCostDiscount??0,k=>stopsAt(k,actor,us));
+  const cls=actor.terrainClassId??actor.movementClass??"infantry",dist=distanceFor(),blocked=k=>us.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===k)||isBlocked(k,actor,us),stop=k=>stopsAt(k,actor,us);
   const visible=visibleIds(actor,us);need(Array.isArray(visible),"可視対象一覧が不正");
   const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})};
-  const result=A.plan({...settings,actor,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,routeDistance});
-  // Validate path against current weighted reachability and actual occupancy.
-  need(result.path[0]===actor.cell&&result.path.at(-1)===result.moveTo&&reach.distance.get(result.moveTo)===result.moveCost,"AIの移動先が不正");
-  for(let i=1;i<result.path.length;i++){const k=result.path[i],p=result.path[i-1];need(!blocked(k)&&map.neighbors(p).includes(k)&&map.effect(k,cls).canEnter&&reach.previous.get(k)===p,"AIの移動経路が不正")}
-  if(result.action==="attack"){const d=us.find(u=>u.id===result.targetId&&u.side==="ally"&&u.hp>0);need(d&&visible.includes(d.id)&&canAttack({...actor,cell:result.moveTo,moved:actor.moved||result.moveTo!==actor.cell},d),"攻撃対象が不正")}
-  return result
+  function candidate(v=null){
+   const budget=v?.kind==="range"?0:actor.moved?0:Math.min(80,actor.move+(v?.moveAdd??0));
+   const reach=map.reachable(actor.cell,budget,cls,blocked,actor.moveCostDiscount??0,stop),view={...actor,move:v?.kind==="range"?actor.move:budget,sp:(actor.sp??0)-(v?.kind==="move"?v.cost:0)};
+   if(v?.kind==="range")view.range=actor.range+v.rangeAdd;
+   const forecastHere=v?.kind==="range"?v.forecast:forecast;
+   const result=A.plan({...settings,actor:view,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast:forecastHere,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,routeDistance});
+   need(result.path[0]===actor.cell&&result.path.at(-1)===result.moveTo&&reach.distance.get(result.moveTo)===result.moveCost,"AIの移動先が不正");
+   for(let j=1;j<result.path.length;j++){const k=result.path[j],p=result.path[j-1];need(!blocked(k)&&map.neighbors(p).includes(k)&&map.effect(k,cls).canEnter&&reach.previous.get(k)===p,"AIの移動経路が不正")}
+   const target=us.find(u=>u.id===result.targetId&&u.side==="ally"&&u.hp>0);
+   if(result.action==="attack")need(target&&visible.includes(target.id)&&canAttack({...view,cell:result.moveTo,moved:actor.moved||result.moveTo!==actor.cell},target),"攻撃対象が不正");
+   if(!v)return result;
+   if(v.kind==="move"&&result.moveCost<=actor.move)return null;
+   if(v.kind==="range"&&(result.action!=="attack"||result.moveTo!==actor.cell||canAttack(actor,target)))return null;
+   // A skill must beat the existing mission score after accounting for SP.
+   return {...result,score:result.score-.8*v.cost,moveSkillIds:v.kind==="move"?[v.id]:[],rangeSkillId:v.kind==="range"?v.id:null};
+  }
+  let best=candidate();
+  if(!actor.moved&&!actor.acted){
+   const variants=skillVariants(actor);need(Array.isArray(variants),"AIスキル候補不正");
+   for(const v of variants){
+    need(v&&typeof v.id==="string"&&integer(v.cost,0,actor.sp??0)&&((v.kind==="move"&&integer(v.moveAdd,1,80))||(v.kind==="range"&&actor.range>0&&integer(v.rangeAdd,1,80)&&typeof v.forecast==="function")),"AIスキル候補不正");
+    const p=candidate(v);if(p&&p.score>best.score+1e-6)best=p
+   }
+  }
+  return best
  }
  // Read-only context after movement: use the current visibility and original mission's personality.
  function attackContext(actorId){
