@@ -1619,7 +1619,17 @@
         "pointCost": null,
         "spCost": 0
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": null,
+        "pointCost": 8,
+        "status": "provisional-v0.21"
+      },
+      "trialEffect": {
+        "effect": "自陣営1周期につき最初の追加疲労を1軽減。通常戦闘STA消費は必ず維持",
+        "status": "provisional-v0.21",
+        "replacesTrialOnly": "25%消費免除案"
+      }
     },
     {
       "id": "intimidation",
@@ -1668,7 +1678,16 @@
         "pointCost": null,
         "spCost": 0
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": null,
+        "pointCost": 6,
+        "status": "provisional-v0.21"
+      },
+      "trialEffect": {
+        "effect": "敵への疲労付与アクティブの減少量+1、味方回復には不適用",
+        "status": "provisional-v0.21"
+      }
     },
     {
       "id": "fatigue_exploit",
@@ -2037,6 +2056,15 @@
         "spCost": 3,
         "minLevel": null,
         "classCandidate": "戦術兵"
+      },
+      "trialEffect": {
+        "status": "provisional-v0.21",
+        "range": 3,
+        "radius": 0,
+        "consumesMainAction": true,
+        "excludesSelf": true,
+        "noHitRoll": true,
+        "combatCost": 0
       }
     },
     {
@@ -2049,6 +2077,15 @@
         "spCost": 5,
         "minLevel": null,
         "classCandidate": "戦術兵"
+      },
+      "trialEffect": {
+        "status": "provisional-v0.21",
+        "range": 3,
+        "radius": 1,
+        "consumesMainAction": true,
+        "excludesSelf": true,
+        "noHitRoll": true,
+        "combatCost": 0
       }
     },
     {
@@ -2062,6 +2099,15 @@
         "minLevel": null,
         "classCandidate": "戦術兵",
         "previousName": "士気回復"
+      },
+      "trialEffect": {
+        "status": "provisional-v0.21",
+        "range": 3,
+        "radius": 0,
+        "consumesMainAction": true,
+        "excludesSelf": true,
+        "noHitRoll": true,
+        "combatCost": 0
       }
     },
     {
@@ -2074,6 +2120,15 @@
         "spCost": 5,
         "minLevel": null,
         "classCandidate": "戦術兵"
+      },
+      "trialEffect": {
+        "status": "provisional-v0.21",
+        "range": 3,
+        "radius": 1,
+        "consumesMainAction": true,
+        "excludesSelf": true,
+        "noHitRoll": true,
+        "combatCost": 0
       }
     },
     {
