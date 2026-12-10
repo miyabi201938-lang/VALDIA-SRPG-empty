@@ -6,7 +6,7 @@ const tests=async function tests(K,C,I,rules,catalog){
  ck(!K.available({...u,moved:true,movedSteps:2},"before_move").some(s=>s.id==="forced_march"),"march after move blocked");
  ck(K.plan(u,["forced_march"],"before_move").modifiers.moveAdd===2,"march bonus");
  ck(!K.available({...u,movedSteps:2},"before_attack").some(s=>s.id==="cavalry_charge"),"two steps not charge");
- ck(K.plan({...u,movedSteps:3},["cavalry_charge"],"before_attack").modifiers.damageAdd===6,"three steps charge");
+ ck(K.plan({...u,movedSteps:3},["cavalry_charge"],"before_attack").modifiers.powerMinimum===6&&K.plan({...u,movedSteps:3},["cavalry_charge"],"before_attack").modifiers.powerMultiplier===1.4,"three steps charge");
  ck(K.plan(u,["long_shot"],"before_attack").modifiers.rangeAdd===1,"long shot range");
  ck(K.plan(u,["long_shot"],"before_attack").modifiers.hitAdd===10,"long shot accuracy");
  ck(!K.available({...u,moved:true,movedSteps:1},"before_attack").some(s=>s.id==="long_shot"),"after move long shot blocked");
