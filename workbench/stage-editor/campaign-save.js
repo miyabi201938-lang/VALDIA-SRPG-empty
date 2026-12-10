@@ -16,16 +16,16 @@ function create({bridge,storage,slot="default"}){
  }
  function read(){const raw=storage.getItem(storageKey);return raw===null?null:validate(JSON.parse(raw))}
  function write(s){validate(s);storage.setItem(storageKey,JSON.stringify(s));return clone(s)}
- function initialize({campaignId,levels,items={}}){
+ function initialize({campaignId,levels}){
   need(read()===null,"既存保存があります");need(id(campaignId)&&levels&&typeof levels==="object"&&!Array.isArray(levels)&&Object.keys(levels).length>0,"初期編成不正");
   const roster=Object.fromEntries(Object.entries(levels).map(([k,level])=>{const c=bridge.characters[k];need(c?.faction==="ally"&&int(level,1,50),"初期人物不正");return [k,record(bridge.spawn({id:"campaign-"+k,characterId:k,side:"ally",level,movementClass:c.movementClass}))]}));
-  return write({schema,version:1,designVersion:bridge.designVersion,campaignId,revision:0,roster,items:itemStock(items),completed:[]})
+  return write({schema,version:1,designVersion:bridge.designVersion,campaignId,revision:0,roster,completed:[]})
  }
  function current(){const s=read();need(s,"保存がありません");return s}
  function prepare(stage,rules,availableIds=null){
   const s=current(),ids=availableIds??Object.keys(s.roster);need(id(stage.id)&&Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length&&ids.every(k=>own(s.roster,k)),"出撃編成不正");
   const levels=Object.fromEntries(ids.map(k=>[k,s.roster[k].state.lv]));
-  const input=bridge.prepare(stage,rules,ids,levels);input.items=itemStock(s.items);
+  const input=bridge.prepare(stage,rules,ids,levels);
   const ticket={campaignId:s.campaignId,revision:s.revision,stageId:stage.id,designVersion:s.designVersion,token:s.campaignId+":"+s.revision+":"+stage.id,availableIds:[...ids]};
   return {input,ticket,spawn:p=>bridge.spawn(p,p.side==="ally"?s.roster[p.characterId]:null)}
  }
@@ -38,8 +38,7 @@ function create({bridge,storage,slot="default"}){
   need(Array.isArray(snapshot.units)&&Array.isArray(snapshot.experience?.units)&&Array.isArray(ticket.availableIds),"戦闘精算情報不足");
   const allies=snapshot.units.filter(u=>u.side==="ally"),rows=snapshot.experience.units;
   need(allies.length>0&&new Set(allies.map(u=>u.characterId)).size===allies.length&&new Set(allies.map(u=>u.id)).size===allies.length&&rows.length===allies.length&&new Set(rows.map(r=>r.id)).size===rows.length,"味方・経験値記録重複");
-  const next=clone(s),summary=[],priorItems=itemStock(s.items),remaining=itemStock(snapshot.items);
-  need(Object.keys(priorItems).every(k=>own(remaining,k)&&remaining[k]<=priorItems[k])&&Object.keys(remaining).every(k=>own(priorItems,k)),"戦闘後アイテム在庫不一致");next.items=remaining;
+  const next=clone(s),summary=[];delete next.items; // Legacy shared stock is obsolete; fresh personal kits at every deployment.
   for(const u of allies){
    const prev=s.roster[u.characterId],row=rows.find(r=>r.id===u.id);
    need(own(s.roster,u.characterId)&&ticket.availableIds.includes(u.characterId)&&row&&row.startExp===prev.experience&&JSON.stringify(u.characterState)===JSON.stringify(prev.state)&&JSON.stringify(u.growthLedger)===JSON.stringify(prev.growthLedger)&&u.seed===prev.seed,"出撃元の人物状態不一致");
