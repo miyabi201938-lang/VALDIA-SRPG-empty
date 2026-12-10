@@ -14,7 +14,7 @@ export function sampleFromShared(shared,rules,mode,miraLevel=5,partnerId="gareth
  const {D,R,entry}=shared,I=window.ValdiaStageTrial,B=window.ValdiaStageCharacters;
  // In-memory trial enemy; never persist to the shared design library.
  const design=D.addCharacter(entry.design,"trial-enemy","試験敵","mobile-infantry","enemy");
- const bridge=B.create({designer:D,registrationRuntime:R,entry:{...entry,design},seed:42,passiveRules:window.ValdiaPassives});
+ const bridge=B.create({designer:D,registrationRuntime:R,entry:{...entry,design},seed:42,passiveRules:window.ValdiaPassives,weaponTraits:window.ValdiaCombat.weaponTraits});
  const stage=I.sample(rules,mode).stage,ids={leader:"mira",partner:partnerId,soldier:"trial-enemy",reserve:"trial-enemy"};
  stage.designVersion=entry.id;
  for(const u of stage.placements){u.characterId=ids[u.characterId];u.movementClass=bridge.characters[u.characterId].movementClass}
@@ -25,4 +25,4 @@ export function sampleFromShared(shared,rules,mode,miraLevel=5,partnerId="gareth
 }
 
 // 実制作データ用：仮敵を追加せず、指定制作版そのものを使用。
-export function authoredBridge(shared){return window.ValdiaStageCharacters.create({designer:shared.D,registrationRuntime:shared.R,entry:shared.entry,seed:42,passiveRules:window.ValdiaPassives})}
+export function authoredBridge(shared){return window.ValdiaStageCharacters.create({designer:shared.D,registrationRuntime:shared.R,entry:shared.entry,seed:42,passiveRules:window.ValdiaPassives,weaponTraits:window.ValdiaCombat.weaponTraits})}
