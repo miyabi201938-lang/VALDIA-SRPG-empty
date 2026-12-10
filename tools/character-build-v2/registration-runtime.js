@@ -9,7 +9,7 @@ export function registrationRuntime(catalog,templates,engine,G){
  add(eq(input.classes,catalog.classes),"兵科定義が対応版と一致しない");
  const maps={};for(const [k,max] of [["characters",500],["weapons",500],["armor",500],["skills",20000]]){const a=input[k];if(!Array.isArray(a)||a.length>max||!a.every(v=>obj(v)&&id(v.id))||new Set(a.map(v=>v.id)).size!==a.length){errors.push(k+" のID・件数が不正");return result()}maps[k]=Object.fromEntries(a.map(v=>[v.id,v]))}
  const {characters:P,weapons:W,armor:A,skills:S}=maps,C=Object.fromEntries(catalog.classes.map(c=>[c.id,c]));add(Object.keys(P).length>0,"人物がいない");
- for(const w of Object.values(W))add(name(w.name)&&types.includes(w.type)&&int(w.atk,0,999)&&int(w.hitPt,-100,100)&&Array.isArray(w.range)&&w.range.length===2&&int(w.range[0],1,20)&&int(w.range[1],w.range[0],20),"武器 "+w.id+" の性能が不正");
+ for(const w of Object.values(W))add(name(w.name)&&types.includes(w.type)&&int(w.atk,0,999)&&int(w.hitPt,-100,100)&&(w.criticalPt===undefined||int(w.criticalPt,-100,100))&&Array.isArray(w.range)&&w.range.length===2&&int(w.range[0],1,20)&&int(w.range[1],w.range[0],20),"武器 "+w.id+" の性能が不正");
  for(const a of Object.values(A))add(!own(W,a.id)&&name(a.name)&&armorTypes.includes(a.type)&&slots.includes(a.slot)&&(a.type==="accessory")===(a.slot==="accessory")&&obj(a.stats)&&Object.entries(a.stats).every(([k,v])=>[...keys,"SP"].includes(k)&&int(v,0,999)),"防具 "+a.id+" の性能が不正");
  const effectOK=(e,t)=>obj(e)&&e.type===t.type&&(typeof t.value==="boolean"?typeof e.value==="boolean":t.type==="damage_multiplier"?typeof e.value==="number"&&e.value>=.1&&e.value<=10:/percent$/.test(t.type)?int(e.value,0,100):/_pt$/.test(t.type)?int(e.value,-100,100):int(e.value,0,999));
  const shape=s=>{const n=clone(s);delete n.id;delete n.name;delete n.spCost;delete n.pointCost;delete n.sourceSkillId;n.effects=n.effects.map(e=>{const x={...e};delete x.value;return x});if(n.unlock.type==="character_level"){delete n.characterIds;delete n.unlock.minLevel}return n};
@@ -33,7 +33,7 @@ export function registrationRuntime(catalog,templates,engine,G){
  }
  }catch(e){errors.push("登録データ解析失敗："+e.message)}
  return result()}
- function open(input){const d=clone(input),report=check(d);if(!report.ok)throw Error(report.errors.join("／"));const people=Object.fromEntries(d.characters.map(p=>[p.id,[p.name,...keys.map(k=>p.baseStats[k])]])),growth=Object.fromEntries(d.characters.map(p=>[p.id,p.growthByClass])),E=engine({...catalog,classes:d.classes,weapons:d.weapons,armor:d.armor,initial:d.characters.map(p=>p.initialEquipment)},d.skills,{people,growth});
+ function open(input,{passiveRules=null}={}){const d=clone(input),report=check(d);if(!report.ok)throw Error(report.errors.join("／"));const people=Object.fromEntries(d.characters.map(p=>[p.id,[p.name,...keys.map(k=>p.baseStats[k])]])),growth=Object.fromEntries(d.characters.map(p=>[p.id,p.growthByClass])),E=engine({...catalog,classes:d.classes,weapons:d.weapons,armor:d.armor,initial:d.characters.map(p=>p.initialEquipment)},passiveRules?passiveRules.catalogSkills(d.skills):d.skills,{people,growth});
  function spawn(id,seed,stageLevel){const p=d.characters.find(p=>p.id===id);if(!p)throw Error("人物ID不明");const lv=stageLevel??p.joinLevel;if(!int(lv,1,50)||!int(seed,0,4294967295))throw Error("加入/配置Lvと乱数シードを明示してね");let t=E.initial(id),ledger=G.initial();while(t.lv<lv){const r=E.apply(t,{type:"level"});if(!r.ok)throw Error(r.error);ledger=G.advance(ledger,growth[id][t.classId],G.seeded((seed+Math.imul(t.lv,2654435761))>>>0)).state;t=r.state;t.auto=ledger.gained.map(v=>v*100)}if(!E.validate(t))throw Error("初期状態不正");const v=E.combat(t);return {id,name:p.name,faction:p.faction,level:t.lv,state:t,growthLedger:ledger,seed,stats:v,HP:v.HP,SP:Math.min(v.SP,3),freePoints:E.remain(t),skills:[...t.history]}}
  // Resume existing growth without rerolling prior levels.
  function advance({state,growthLedger,seed},targetLevel){
@@ -48,12 +48,14 @@ export function registrationRuntime(catalog,templates,engine,G){
   }
   return {id:t.id,level:t.lv,state:t,growthLedger:ledger,seed,stats:E.combat(t),freePoints:E.remain(t),skills:[...t.history],steps};
  }
- function raise(saved,key){
-  const current=advance(saved,saved.state.lv),changed=E.apply(current.state,{type:"raise",key});
+ function edit(saved,op){
+  if(!op||!["raise","learn","weapons","switch","armor"].includes(op.type))throw Error("育成・装備操作未対応");
+  const current=advance(saved,saved.state.lv),changed=E.apply(current.state,op);
   if(!changed.ok)throw Error(changed.error);
   return advance({...saved,state:changed.state},changed.state.lv)
  }
- return {report,characters:clone(d.characters),spawn,advance,raise};
+ const raise=(saved,key)=>edit(saved,{type:"raise",key});
+ return {report,characters:clone(d.characters),spawn,advance,raise,edit};
  }
  return {check,open};
 }
