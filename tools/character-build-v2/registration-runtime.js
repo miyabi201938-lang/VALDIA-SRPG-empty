@@ -35,7 +35,20 @@ export function registrationRuntime(catalog,templates,engine,G){
  return result()}
  function open(input){const d=clone(input),report=check(d);if(!report.ok)throw Error(report.errors.join("／"));const people=Object.fromEntries(d.characters.map(p=>[p.id,[p.name,...keys.map(k=>p.baseStats[k])]])),growth=Object.fromEntries(d.characters.map(p=>[p.id,p.growthByClass])),E=engine({...catalog,classes:d.classes,weapons:d.weapons,armor:d.armor,initial:d.characters.map(p=>p.initialEquipment)},d.skills,{people,growth});
  function spawn(id,seed,stageLevel){const p=d.characters.find(p=>p.id===id);if(!p)throw Error("人物ID不明");const lv=stageLevel??p.joinLevel;if(!int(lv,1,50)||!int(seed,0,4294967295))throw Error("加入/配置Lvと乱数シードを明示してね");let t=E.initial(id),ledger=G.initial();while(t.lv<lv){const r=E.apply(t,{type:"level"});if(!r.ok)throw Error(r.error);ledger=G.advance(ledger,growth[id][t.classId],G.seeded((seed+Math.imul(t.lv,2654435761))>>>0)).state;t=r.state;t.auto=ledger.gained.map(v=>v*100)}if(!E.validate(t))throw Error("初期状態不正");const v=E.combat(t);return {id,name:p.name,faction:p.faction,level:t.lv,state:t,growthLedger:ledger,seed,stats:v,HP:v.HP,SP:Math.min(v.SP,3),freePoints:E.remain(t),skills:[...t.history]}}
- return {report,characters:clone(d.characters),spawn};
+ // Resume existing growth without rerolling prior levels.
+ function advance({state,growthLedger,seed},targetLevel){
+  if(!E.validate(state)||!G.check(growthLedger)||growthLedger.steps!==state.lv-1||!state.auto.every((v,i)=>v===growthLedger.gained[i]*100)||!int(seed,0,4294967295)||!int(targetLevel,state.lv,50))throw Error("成長引継ぎデータ不正");
+  let t=clone(state),ledger=clone(growthLedger);const steps=[];
+  while(t.lv<targetLevel){
+   const applied=E.apply(t,{type:"level"});if(!applied.ok)throw Error(applied.error);
+   const g=G.advance(ledger,growth[t.id][t.classId],G.seeded((seed+Math.imul(t.lv,2654435761))>>>0));
+   t=applied.state;ledger=g.state;t.auto=ledger.gained.map(v=>v*100);
+   if(!E.validate(t))throw Error("成長後状態不正");
+   steps.push({level:t.lv,gain:g.gain,bonus:g.bonus,empty:g.empty});
+  }
+  return {id:t.id,level:t.lv,state:t,growthLedger:ledger,seed,stats:E.combat(t),freePoints:E.remain(t),skills:[...t.history],steps};
+ }
+ return {report,characters:clone(d.characters),spawn,advance};
  }
  return {check,open};
 }
