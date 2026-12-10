@@ -176,3 +176,5 @@
 - [キャラクター戦闘モーション管理 v0.1](tools/character-graphics-editor/README.md) — キャラクター工房内のモーション登録、個別フレーム時間・命中マーカー・画像ID、端末保存とJSON。モデル `tools/character-graphics-editor/motion-model.js`、パネル `motion-panel.js`。ゲーム未接続。
 
 - [武器共通モーションエンジン v0.1](workbench/weapon-motion/README.md) — 画像なし比較試作、武器テンプレート・個別フレーム時間・発射/命中同期、未採用。
+
+- [共通モーション保管庫 v0.2](tools/character-graphics-editor/README.md) — `assets/character-library/motion-index.json`、`tools/character-graphics-editor/motion-storage.js`。匿名読取・新IDコピー・登録依頼JSON・遅延画像参照。画像索引は既存のものを利用。
