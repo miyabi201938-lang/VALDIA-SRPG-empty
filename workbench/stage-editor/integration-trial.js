@@ -32,7 +32,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  const skills=combat?skillFactory:null;
  const sta=combat?combatFactory.stamina:null;
  const exchangeSta=(...us)=>{if(sta)sta.exchange(us)};
- const recoverSta=side=>{if(sta)for(const u of units.filter(u=>u.side===side)){passiveFactory?.resetCycle(u);const n=sta.recover(u);if(n)say(u.name+" STA +"+n)}};
+ const recoverSta=side=>{if(sta)for(const u of units.filter(u=>u.side===side)){passiveFactory?.resetCycle(u);delete u.armorBreakPercent;const n=sta.recover(u);if(n)say(u.name+" STA +"+n)}};
  const afterExchange=(u,prediction)=>sta?sta.project(u,-sta.config.combatCost-(prediction?.extraFatigue?.onMiss??0)):u;
  const support=combat&&supportFactory?supportFactory.create({distance,canAttack,passiveRules:passiveFactory}):null;
  const skillPlan=(u,ids,timing,reaction="")=>{if(skills)return skills.plan(u,ids,timing,reaction);need(!ids.length,"スキル未接続");return {cost:0,names:[],modifiers:{}}};
@@ -64,7 +64,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   async function applyStrike(attacker,defender,strike,kind){
    const old=defender.hp;defender.hp=strike.hpAfter;if(strike.gritUsed){defender.gritUsed=true;say(defender.name+" 底力発動（HP1で生存）")}
    say(kind+attacker.name+" → "+defender.name+(strike.hit?"："+strike.damage+"ダメージ"+(strike.critical?"（必殺）":""):strike.reason==="evade"?"：回避":"：ミス"));
-   if(sta&&strike.veteranUsed){defender.veteranUsed=true;say(defender.name+" 百戦錬磨（追加疲労1軽減）")}if(sta&&strike.extraFatigue){const n=sta.adjust(defender,-strike.extraFatigue);if(n)say(defender.name+" 追加疲労（STA "+n+"）")}
+   if(strike.armorBreakPercent&&defender.hp>0){defender.armorBreakPercent=Math.max(defender.armorBreakPercent??0,strike.armorBreakPercent);say(defender.name+" 崩し（DEF −"+defender.armorBreakPercent+"%）")}if(sta&&strike.veteranUsed){defender.veteranUsed=true;say(defender.name+" 百戦錬磨（追加疲労1軽減）")}if(sta&&strike.extraFatigue){const n=sta.adjust(defender,-strike.extraFatigue);if(n)say(defender.name+" 追加疲労（STA "+n+"）")}
    if(sta&&passiveFactory&&old>0&&defender.hp===0){const v=passiveFactory.onKill(attacker,defender,units,distance);if(v.morale)say(attacker.name+" 戦意高揚（SP +1）");for(const u of v.targets){const r=passiveFactory.reduceExtra(u,1);if(r.prevented){u.veteranUsed=true;say(u.name+" 百戦錬磨（追加疲労1軽減）")}const n=sta.adjust(u,-r.amount);if(n)say(u.name+" 戦意喪失（STA "+n+"）")}}
    if(defender.hp<old)await notice("hpBelow",{characterId:defender.characterId,previousPercent:100*old/defender.maxHp,percent:100*defender.hp/defender.maxHp});
    if(defender.hp===0){if(!defeated.includes(defender.characterId))defeated.push(defender.characterId);runtime.notify({type:"loss",actorId:defender.id,confirmed:true});await notice("defeated",{characterId:defender.characterId});say(defender.name+" 撃破")}
@@ -156,7 +156,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   const final=R.finalizeDeployment(stage,choices,rules,characters,availableIds,levels);
   need(final.events.every(e=>e.actions.every(a=>["dialogue","signal"].includes(a.type))),"試験未接続のイベントがあります");
   return run(async()=>{
-   units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,weaponType:c.weaponType??null,sp:3,maxSp:10,skillDefinitions:clone(skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order"]}[p.characterId]??[]).includes(s.id))),acted:false,moved:false,movedSteps:0}});
+   units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,weaponType:c.weaponType??null,sp:3,maxSp:10,skillDefinitions:clone([...skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order"]}[p.characterId]??[]).includes(s.id)),...(skills?.armorCandidates?.()??[]).filter(s=>(c.trialArmorSkills??[]).includes(s.id))]),acted:false,moved:false,movedSteps:0}});
    if(combat&&passiveFactory)for(const u of units){const build=Object.hasOwn(passiveLoadouts,u.characterId)?passiveLoadouts[u.characterId]:null;if(build){need(build.level===u.level,"試作パッシブLv不一致");passiveFactory.attach(u,build);passiveFactory.applyMobility(u);passiveFactory.start(u)}}
    if(sta)for(const u of units)sta.init(u);
    runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
