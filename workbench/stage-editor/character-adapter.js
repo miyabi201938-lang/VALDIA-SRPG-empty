@@ -23,7 +23,13 @@ function create({designer,registrationRuntime,entry,seed=12345}){
   for(const p of d.placements){need(own(characters,p.characterId),"人物未登録: "+p.characterId);if(p.side==="ally"){need(availableIds.includes(p.characterId),"固定人物が出撃不可");p.level=levels[p.characterId]}need(p.movementClass===characters[p.characterId].movementClass,"配置兵種と人物兵科が不一致: "+p.id)}
   return {stage:d,rules:clone(rules),characters:clone(characters),availableIds:[...availableIds],levels:clone(levels)}
  }
- return {characters:clone(characters),spawn,prepare};
+ // Post-battle draft; the eventual save transaction is a separate step.
+ function settle(unit,row){
+  need(unit&&row&&unit.side==="ally"&&row.id===unit.id&&row.characterId===unit.characterId&&row.startLevel===unit.characterState?.lv&&int(row.startExp,0,99)&&int(row.exp,0,99)&&int(row.level,row.startLevel,50)&&Number.isSafeInteger(row.earned)&&row.earned>=0&&row.startLevel*100+row.startExp+row.earned===row.level*100+row.exp&&(row.level<50||row.exp===0),"経験値引継ぎ不正");
+  const next=runtime.advance({state:unit.characterState,growthLedger:unit.growthLedger,seed:unit.seed},row.level);
+  return {...next,characterId:unit.characterId,experience:row.exp,earnedExperience:row.earned};
+ }
+ return {characters:clone(characters),spawn,prepare,settle};
 }
 return {create,movement};
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageCharacters=api;})(typeof globalThis!=="undefined"?globalThis:this);
