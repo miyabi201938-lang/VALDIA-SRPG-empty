@@ -14,7 +14,7 @@ export function sampleFromShared(shared,rules,mode,miraLevel=5,partnerId="gareth
  const {D,R,entry}=shared,I=window.ValdiaStageTrial,B=window.ValdiaStageCharacters;
  // In-memory trial enemy; never persist to the shared design library.
  const design=D.addCharacter(entry.design,"trial-enemy","試験敵","mobile-infantry","enemy");
- const bridge=B.create({designer:D,registrationRuntime:R,entry:{...entry,design},seed:42});
+ const bridge=B.create({designer:D,registrationRuntime:R,entry:{...entry,design},seed:42,passiveRules:window.ValdiaPassives});
  const stage=I.sample(rules,mode).stage,ids={leader:"mira",partner:partnerId,soldier:"trial-enemy",reserve:"trial-enemy"};
  stage.designVersion=entry.id;
  for(const u of stage.placements){u.characterId=ids[u.characterId];u.movementClass=bridge.characters[u.characterId].movementClass}
