@@ -31,8 +31,31 @@ function drawCampaign(s){
  }).join("\n");
  const select=$("campaignCharacter"),previous=select.value,ids=rows.map(r=>r.characterId);
  if(Array.from(select.options).map(o=>o.value).join()!==ids.join()){select.replaceChildren(...ids.map(id=>{const o=document.createElement("option");o.value=id;o.textContent=game.characters[id]?.name??id;return o}));if(ids.includes(previous))select.value=previous}
+ renderCampaignBuild(rows.find(r=>r.characterId===select.value),canRaise);
  $("campaignSettle").disabled=!unsettled;$("campaignNext").disabled=!ended||unsettled;$("campaignRaise").disabled=!canRaise;$("campaignCharacter").disabled=$("campaignStat").disabled=!canRaise;
  if(unsettled){$("reset").disabled=$("source").disabled=$("mode").disabled=$("trialPartner").disabled=true}
+}
+function renderCampaignBuild(person,enabled){
+ const P=window.ValdiaPassives,category=$("campaignCategory");
+ if(!category.options.length)for(const c of P.categories){const o=document.createElement("option");o.value=c.id;o.textContent=c.name;category.append(o)}
+ const list=$("campaignPassives"),gear=$("campaignGear");list.replaceChildren();gear.replaceChildren();if(!person)return;
+ const t=person.state,build=P.fromCharacter(t),group=P.categories.find(c=>c.id===category.value)??P.categories[0];
+ const addButton=(parent,label,disabled,op)=>{const b=document.createElement("button");b.textContent=label;b.disabled=disabled;b.onclick=guard(()=>editCampaign(person.characterId,op));parent.append(b)};
+ for(const d of P.definitions.filter(d=>d.uiCategory===group.id&&(!d.classIds||d.classIds.includes(t.classId)))){
+  const box=document.createElement("p"),learned=Object.hasOwn(t.owned,d.id),check=P.change(build,{type:"learn",id:d.id});
+  box.textContent=d.name+" / "+d.pointCost+" Pt / "+d.effect+(d.requires.length?" / 前提："+d.requires.map(id=>P.definitions.find(x=>x.id===id)?.name??id).join("・"):"")+" ";
+  addButton(box,learned?"習得済み":check.ok?"習得":"条件未達",!enabled||learned||!check.ok,{type:"learn",id:d.id});list.append(box)
+ }
+ const options=campaign.equipmentOptions(person.characterId);
+ const select=(label,choices,value,action)=>{const row=document.createElement("label"),s=document.createElement("select");row.textContent=label+" ";for(const [id,name] of choices){const o=document.createElement("option");o.value=id;o.textContent=name;s.append(o)}s.value=value??"";s.disabled=!enabled;s.onchange=guard(()=>editCampaign(person.characterId,action(s.value)));row.append(s);gear.append(row,document.createElement("br"))};
+ const ws=[["","なし"],...options.weapons.map(w=>[w.id,w.name+" ATK+"+w.atk+" 射程"+w.range.join("～")])];
+ for(let n=0;n<2;n++)select("武器"+(n+1),ws,t.weapons[n]??"",value=>{const a=[t.weapons[0]??"",t.weapons[1]??""];a[n]=value;return {type:"weapons",ids:[...new Set(a.filter(Boolean))]}});
+ if(t.weapons.length)select("使用武器",ws.filter(([id])=>t.weapons.includes(id)),t.activeWeapon,id=>({type:"switch",id}));
+ for(const slot of options.slots)select(({head:"頭",body:"胴",hands:"手",feet:"足",accessory:"装飾"})[slot]??slot,[["","なし"],...options.armor.filter(a=>a.slot===slot).map(a=>[a.id,a.name])],t.armor[slot]??"",id=>({type:"armor",slot,id}));
+}
+async function editCampaign(id,op){
+ const snap=game.snapshot();if(snap.busy||!(snap.phase==="deploy"||campaignResult==="settled"||campaignResult==="already-settled"))throw Error("戦闘中の育成・装備変更は不可");
+ campaign.edit(id,op,campaign.read().revision);if(snap.phase==="deploy")await reset();campaignNotice="育成・装備を保存しました";
 }
 function show(){const l=project.lines[lineIndex];$("speaker").textContent=l.name;$("line").textContent=l.text;$("position").textContent=(lineIndex+1)+"/"+project.lines.length;$("next").textContent=lineIndex===project.lines.length-1?"会話終了・戦闘へ":"次の台詞"}
 function dialogue(){return new Promise(resolve=>{resolveLine=resolve;lineIndex=0;$("dialogue").hidden=false;show();$("next").focus()})}
@@ -75,7 +98,8 @@ try{
  const [rr,dd,ss]=await Promise.all([fetch("../terrain-effects/terrain-draft.json"),fetch("trial-dialogue.json"),fetch("../../tools/character-skills/catalog.json")]);if(!rr.ok||!dd.ok||!ss.ok)throw Error("試験データ取得失敗");rules=await rr.json();project=await dd.json();skillCatalog=(await ss.json()).skills;await reset();
  $("campaignSettle").onclick=guard(()=>{const r=campaign.finish(campaignTicket,game.snapshot());campaignResult=r.status;campaignNotice=r.status==="already-settled"?"精算済み":r.summary.map(x=>(game.characters[x.characterId]?.name??x.characterId)+" EXP +"+x.earned+" / Lv"+x.levelBefore+"→"+x.levelAfter+" / 残Pt "+x.freePoints).join("\n");status("戦闘結果を保存しました")});
  $("campaignNext").onclick=guard(reset);
- $("campaignRaise").onclick=guard(async()=>{const snap=game.snapshot();campaign.raise($("campaignCharacter").value,$("campaignStat").value,campaign.read().revision);if(snap.phase==="deploy")await reset();campaignNotice="能力強化を保存しました"});
+ $("campaignCharacter").onchange=$("campaignCategory").onchange=guard(()=>{});
+ $("campaignRaise").onclick=guard(()=>editCampaign($("campaignCharacter").value,{type:"raise",key:$("campaignStat").value}));
  $("campaignExport").onclick=guard(()=>{const url=URL.createObjectURL(new Blob([campaign.exportJson()],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="valdia-campaign-trial.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
  $("reset").onclick=guard(reset);$("mode").onchange=guard(reset);$("source").onchange=guard(reset);$("combatMode").onchange=guard(reset);$("trialLevel").onchange=guard(reset);$("trialPartner").onchange=guard(reset);
  $("canvas").onclick=guard(async ev=>{const s=game.snapshot();if(s.busy||loading)return;const k=pick(ev);if(!k)return;if(s.phase==="deploy"){if(game.stage.deployment.cells.includes(k))chosen=k;return}if(s.phase!=="ally")return;const u=s.units.find(u=>u.hp>0&&u.cell===k);if(selected&&$("areaSkill").value&&game.areaAnchors(selected,$("areaSkill").value).includes(k)){if(pendingArea!==k)clearOffense();pendingArea=k;pendingTarget=null;refreshArea();return}if(u?.side==="ally"){selected=u.id;pendingTarget=pendingArea=null;clearOffense();$("attackSkill").value=$("moveSkill").value=$("areaSkill").value="";return}if($("areaSkill").value)return;if(!selected)return;if(u?.side==="enemy"){if(game.targets(selected,selectedSkills()).includes(u.id)){if(pendingTarget!==u.id)clearOffense();pendingTarget=u.id;refreshPrediction()}return}if(game.reachable(selected,selectedMoveSkills()).includes(k)&&s.units.find(u=>u.id===selected)?.cell!==k){pendingTarget=null;clearOffense();if(game.cantoRemaining(selected)>0)await game.cantoMove(selected,k);else await game.move(selected,k,selectedMoveSkills())}});
