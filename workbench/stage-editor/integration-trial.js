@@ -153,14 +153,25 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  }
  function move(id,cell,ids=[]){need(available(id)&&!busy&&!fault,"移動不可");const a=find(id),p=skillPlan(a,ids,"before_move"),route=reach(a,p);need(!a.moved&&cell!==a.cell&&route.distance.has(cell),"移動範囲外");const steps=pathLength(route,a.cell,cell);return run(async()=>{const old=a.cell;if(skills){skills.spend(a,p);if(p.names.length)say(a.name+" "+p.names.join("・")+"（SP -"+p.cost+"）")}a.cell=cell;a.moved=true;a.movedSteps=steps;say(a.name+" 移動 "+cell+"（"+steps+"ヘックス）");await afterMove(a,old);await checkEnd()})}
  function allyAttack(id,target,miss=false,attackIds=[],selection=null){need(available(id)&&!busy&&!fault&&find(target)?.side==="enemy","攻撃不可");const a=find(id),p=skillPlan(a,attackIds,"before_attack");need(canAttack(attackView(a,p),find(target)),"射程外");if(selection!==null){const plan=singlePlan(a,find(target),attackIds,selection);validateSelection(plan,selection)}return run(()=>attack(find(id),find(target),miss,attackIds,selection))}
- function areaPlan(id,skillId,anchor){need(areaBattle&&available(id)&&!busy&&!fault,"範囲攻撃不可");return areaBattle.prepare(find(id),skillId,anchor,units)}
- function areaAttack(id,skillId,anchor,miss=false){
-  const a=find(id),p=areaPlan(id,skillId,anchor);need(p.targets.length>0,"範囲内に対象がいません");
+ function projectArea(a,skillId,anchor,selection={}){
+  const p=areaBattle.prepare(a,skillId,anchor,units),targets=p.targets.map(t=>find(t.id)),first=targets[0];
+  const orders=support&&first?support.options("attack_order",{actor:a,target:first,units}):[];
+  const covers=support?targets.flatMap(b=>support.options("cover_shot",{actor:a,target:b,units}).map(o=>({...o,choiceId:o.id+"@"+b.id,targetName:b.name}))):[];
+  const order=orders.find(o=>o.id===selection.order)??null,cover=covers.find(o=>o.choiceId===selection.cover)??null;
+  if(order)Object.assign(p.modifiers,support.orderModifiers(order));
+  p.targets=p.targets.map(t=>({...t,prediction:combat.forecast(p.view,find(t.id),t.response,p.modifiers)}));
+  const coverPrediction=cover?combat.forecast(find(cover.unitId),find(cover.targetId),combat.chooseReaction(find(cover.unitId),find(cover.targetId)),{damageMultiplier:cover.effects.additional_strike_percent/100}):null;
+  return {...p,orders,covers,order,cover,coverPrediction,selection:{order:order?.id??"",cover:cover?.choiceId??""}}
+ }
+ function areaPlan(id,skillId,anchor,selection={}){need(areaBattle&&available(id)&&!busy&&!fault,"範囲攻撃不可");return clone(projectArea(find(id),skillId,anchor,selection))}
+ function validateAreaSelection(p,selection){for(const k of ["order","cover"])need((selection[k]??"")===p.selection[k],"範囲支援選択が無効: "+k)}
+ function areaAttack(id,skillId,anchor,miss=false,selection=null){
+  const a=find(id),p=areaPlan(id,skillId,anchor,selection??{});need(p.targets.length>0,"範囲内に対象がいません");if(selection!==null)validateAreaSelection(p,selection);
   return run(async()=>{
    for(const t of p.targets){const b=find(t.id);await notice("beforeBattle",{first:a.characterId,second:b.characterId})}
-   const confirmed=areaBattle.prepare(a,skillId,anchor,units);need(confirmed.targets.map(t=>t.id).join()===p.targets.map(t=>t.id).join(),"会話後の対象変更");
+   const confirmed=projectArea(a,skillId,anchor,selection??{});need(confirmed.targets.map(t=>t.id).join()===p.targets.map(t=>t.id).join(),"会話後の対象変更");if(selection!==null)validateAreaSelection(confirmed,selection);
    for(const t of confirmed.targets){const b=find(t.id);confirmedAttack={actor:a.id,target:b.id,view:confirmed.view};try{runtime.notify({type:"attackStarted",actorId:a.id,defenderId:b.id,accepted:true})}finally{confirmedAttack=null}}
-   const order=await supportChoice("attack_order",a,find(confirmed.targets[0].id));if(order){Object.assign(confirmed.modifiers,support.orderModifiers(order))}
+   if(selection!==null){commitSupport("attack_order",a,find(confirmed.targets[0].id),confirmed.order)}else{const order=await supportChoice("attack_order",a,find(confirmed.targets[0].id));if(order)Object.assign(confirmed.modifiers,support.orderModifiers(order))}
    a.sp-=confirmed.cost;a.acted=true;say(a.name+" "+confirmed.name+"（SP -"+confirmed.cost+"）");
    const hits=[],counters=[];
    for(const t of confirmed.targets){
@@ -170,7 +181,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
    }
    await checkEnd();
    for(const id of counters){if(result||a.hp<=0)break;const b=find(id);if(!combat.canAttack(b,a))continue;const {first}=combat.resolvePrimary(b,a,"normal");await applyStrike(b,a,first,"反撃：");await checkEnd()}
-   await cover(a,confirmed.targets.map(t=>find(t.id)));
+   if(selection===null){await cover(a,confirmed.targets.map(t=>find(t.id)))}else if(!result&&a.hp>0&&confirmed.cover){const b=find(confirmed.cover.targetId),o=support.options("cover_shot",{actor:a,target:b,units}).find(o=>o.id===confirmed.cover.id);if(o){commitSupport("cover_shot",a,b,o);const u=find(o.unitId),{first}=combat.resolvePrimary(u,b,combat.chooseReaction(u,b),{modifiers:{damageMultiplier:o.effects.additional_strike_percent/100}});await applyStrike(u,b,first,"援護：");await checkEnd()}}
    return {accepted:true,targets:hits,spCost:confirmed.cost}
   })
  }
