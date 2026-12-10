@@ -9,7 +9,7 @@ export function designer(catalog,skills,engine,G=null){
  function definitions(x){return [...skills,...Object.entries(masters(x).extraSkills).map(([id,templateId])=>{const s=skills.find(s=>s.id===templateId);return {...clone(s),id}})]}
  function masterOK(x){const m=masters(x);if(!plain(m.weapons)||!plain(m.armor)||!plain(m.extraSkills)||Object.keys(m.weapons).length>500||Object.keys(m.armor).length>500||Object.keys(m.extraSkills).length>300)return false;
  if(!catalog.weapons.every(w=>Object.hasOwn(m.weapons,w.id))||!catalog.armor.every(a=>Object.hasOwn(m.armor,a.id)))return false;
- if(!Object.entries(m.weapons).every(([id,w])=>safeId(id)&&w?.id===id&&nameOK(w.name)&&weaponTypes.includes(w.type)&&int(w.atk,0,999)&&int(w.hitPt,-100,100)&&Array.isArray(w.range)&&w.range.length===2&&int(w.range[0],1,20)&&int(w.range[1],w.range[0],20)))return false;
+ if(!Object.entries(m.weapons).every(([id,w])=>safeId(id)&&w?.id===id&&nameOK(w.name)&&weaponTypes.includes(w.type)&&int(w.atk,0,999)&&int(w.hitPt,-100,100)&&(w.criticalPt===undefined||int(w.criticalPt,-100,100))&&Array.isArray(w.range)&&w.range.length===2&&int(w.range[0],1,20)&&int(w.range[1],w.range[0],20)))return false;
  if(!Object.entries(m.armor).every(([id,a])=>safeId(id)&&!Object.hasOwn(m.weapons,id)&&a?.id===id&&nameOK(a.name)&&armorTypes.includes(a.type)&&base.slots.includes(a.slot)&&(a.type==="accessory")===(a.slot==="accessory")&&plain(a.stats)&&Object.entries(a.stats).every(([k,v])=>[...keys,"SP"].includes(k)&&int(v,0,999))))return false;
  return Object.entries(m.extraSkills).every(([id,t])=>safeId(id)&&!skills.some(s=>s.id===id)&&skills.some(s=>s.id===t));
  }
