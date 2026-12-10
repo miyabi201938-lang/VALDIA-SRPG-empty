@@ -3,17 +3,25 @@
 (function(root){
 "use strict";
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-const keys=["moveCost","canEnter","blocksMovement","defenseBonus","avoidBonus","elevation","blocksVision"];
-const defaults={moveCost:1,canEnter:true,blocksMovement:false,defenseBonus:0,avoidBonus:0,elevation:0,blocksVision:false};
+const keys=["moveCost","canEnter","blocksMovement","defenseBonus","defensePercent","avoidBonus","hitBonus","elevation","blocksVision"];
+const defaults={moveCost:1,canEnter:true,blocksMovement:false,defenseBonus:0,defensePercent:0,avoidBonus:0,hitBonus:0,elevation:0,blocksVision:false};
 function validate(p){
  if(!p||typeof p!=="object"||Array.isArray(p))throw Error("Invalid terrain effect");
  for(const k of keys)if(own(p,k)){
   const v=p[k];
-  if(typeof defaults[k]==="boolean"?typeof v!=="boolean":!Number.isSafeInteger(v)||(k==="moveCost"&&v<1))throw Error("Invalid "+k);
+  if(typeof defaults[k]==="boolean"?typeof v!=="boolean":!Number.isSafeInteger(v)||(k==="moveCost"&&v<1)||(k==="defensePercent"&&(v< -100||v>100)))throw Error("Invalid "+k);
  }
  for(const k of ["movementCosts","canEnterByClass"])if(own(p,k)){
   if(!p[k]||typeof p[k]!=="object"||Array.isArray(p[k]))throw Error("Invalid "+k);
   for(const v of Object.values(p[k]))if(k==="movementCosts"?(!Number.isSafeInteger(v)||v<1):typeof v!=="boolean")throw Error("Invalid "+k);
+ }
+ if(own(p,"classEffects")){
+  const fields=["defensePercent","avoidBonus","hitBonus"];
+  if(!p.classEffects||typeof p.classEffects!=="object"||Array.isArray(p.classEffects))throw Error("Invalid classEffects");
+  for(const value of Object.values(p.classEffects)){
+   if(!value||typeof value!=="object"||Array.isArray(value)||Object.keys(value).some(k=>!fields.includes(k)))throw Error("Invalid class effect");
+   validate(value);
+  }
  }
  return p;
 }
@@ -22,6 +30,12 @@ function resolve({ground=null,middle=[],objects=[],override=null}={},definitions
  let costs=Object.create(null), entries=Object.create(null);
  const apply=(p,label)=>{
   validate(p);
+  // Resolve the selected class within each layer, not after cell overrides.
+  const cls=p.classEffects&&own(p.classEffects,movementClassId)?p.classEffects[movementClassId]:{};
+  p={...p,...cls};
+  // An old fixed DEF override replaces percentage rather than stacking it.
+  if(own(p,"defenseBonus")&&!own(p,"defensePercent"))p.defensePercent=0;
+  if(own(p,"defensePercent")&&!own(p,"defenseBonus"))p.defenseBonus=0;
   for(const k of keys)if(own(p,k)){
    if(own(source,k)&&result[k]!==p[k])conflicts.push({field:k,previous:source[k],next:label});
    result[k]=p[k];source[k]=label;
