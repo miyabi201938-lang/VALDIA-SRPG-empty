@@ -43,7 +43,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
  function planFor(actor,us){
   const cls=actor.movementClass??"infantry",dist=distanceFor(),blocked=k=>us.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===k)||isBlocked(k,actor,us),reach=map.reachable(actor.cell,actor.moved?0:actor.move,cls,blocked);
   const visible=visibleIds(actor,us);need(Array.isArray(visible),"可視対象一覧が不正");
-  const settings=ctl.missionFor(actor.id,{...defaults,...actor.ai});
+  const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})};
   const result=A.plan({...settings,actor,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,routeDistance});
   // Validate path against current weighted reachability and actual occupancy.
   need(result.path[0]===actor.cell&&result.path.at(-1)===result.moveTo&&reach.distance.get(result.moveTo)===result.moveCost,"AIの移動先が不正");
