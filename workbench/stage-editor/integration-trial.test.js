@@ -1,0 +1,32 @@
+const I=require('./integration-trial.js'),rules=require('../terrain-effects/terrain-draft.json');
+const tests=async function tests(I,rules){
+ const checks=[],ck=(v,n)=>{if(!v)throw Error("FAIL "+n);checks.push(n)},bad=async(fn,n)=>{let failed=false;try{await fn()}catch{failed=true}ck(failed,n)};
+ const input=I.sample(rules);let release,called=0;
+ const game=I.create(input,{dialogue:()=>{called++;return new Promise(r=>{release=r})}});
+ ck(game.snapshot().phase==="deploy","deployment phase");
+ await bad(()=>game.start([]),"required ally missing");
+ await bad(()=>game.start([{characterId:"partner",cell:"0,0"}]),"outside deployment rejected");
+ await game.start([{characterId:"partner",cell:"5,1"}]);
+ ck(game.snapshot().units.length===5&&game.snapshot().phase==="ally","confirmed deployment");
+ ck(!game.reachable("a1").length,"enemy not player controllable");
+ await game.enemyTurn();ck(game.snapshot().round===2&&!game.snapshot().alerted&&game.snapshot().units.find(u=>u.id==="a1").cell==="4,2","unalerted enemy waits");
+ await bad(()=>game.move("deploy-partner","3,1"),"river cannot enter");
+ ck(game.reachable("deploy-partner").length>1,"terrain reachable");
+ const before=game.snapshot();const p=game.allyAttack("leader-fixed","a1",true);
+ ck(called===1&&game.snapshot().busy&&!game.snapshot().alerted,"dialogue before attack and alarm");
+ ck(game.snapshot().units.find(u=>u.id==="a1").hp===18,"HP unchanged during dialogue");
+ await bad(()=>game.enemyTurn(),"turn locked while dialogue");
+ release(true);await p;ck(game.snapshot().alerted&&game.snapshot().squads.A.active&&!game.snapshot().squads.B.active,"miss wakes A only");
+ ck(game.snapshot().units.find(u=>u.id==="a1").hp===18,"miss no damage");
+ await bad(()=>game.allyAttack("leader-fixed","a1"),"ally cannot attack twice");
+ await game.enemyTurn();ck(game.snapshot().squads.B.active&&game.snapshot().units.find(u=>u.id==="b1").cell==="1,3","B delay");
+ ck(called===1,"same conversation not repeated on enemy attack");
+ await game.enemyTurn();ck(game.snapshot().units.find(u=>u.id==="b1").cell!=="1,3"||game.snapshot().units.find(u=>u.id==="b1").acted,"B acts");
+ ck(new Set(game.snapshot().units.filter(u=>u.hp>0).map(u=>u.cell)).size===game.snapshot().units.filter(u=>u.hp>0).length,"no overlap");
+ const all=I.create(I.sample(rules,"allA"));await all.start([{characterId:"partner",cell:"5,3"}]);await all.allyAttack("leader-fixed","a1");ck(all.snapshot().squads.A.active&&Object.keys(all.snapshot().squads).length===1,"all A");
+ const v=I.sample(rules);v.stage.placements=v.stage.placements.filter(u=>u.id==="leader-fixed"||u.id==="a1");v.stage.groups=v.stage.groups.filter(g=>g.id==="A");v.characters.leader.atk=99;let endCount=0;v.stage.events.push({id:"end",name:"勝利",once:true,trigger:{type:"victory"},actions:[{type:"dialogue",path:"workbench/stage-editor/trial-dialogue.json"}]});const win=I.create(v,{dialogue:async()=>{endCount++;return true}});await win.start([{characterId:"partner",cell:"5,1"}]);await win.allyAttack("leader-fixed","a1");ck(win.snapshot().result==="victory"&&win.snapshot().phase==="ended"&&endCount===2,"victory event before end");
+ const lose=I.sample(rules,"allA");lose.characters.leader.hp=1;lose.stage.events=[];const l=I.create(lose);await l.start([{characterId:"partner",cell:"5,3"}]);await l.allyAttack("leader-fixed","a1",true);await l.enemyTurn();ck(l.snapshot().result==="defeat","leader defeat");
+ const enemyInput=I.sample(rules,"allA");enemyInput.stage.events[0].trigger.directional=true;enemyInput.stage.events[0].trigger.first="soldier";enemyInput.stage.events[0].trigger.second="leader";let enemyRelease;const en=I.create(enemyInput,{dialogue:()=>new Promise(r=>{enemyRelease=r})});await en.start([{characterId:"partner",cell:"5,1"}]);await en.allyAttack("leader-fixed","a1",true);const turn=en.enemyTurn();for(let i=0;i<30&&!enemyRelease;i++)await Promise.resolve();ck(typeof enemyRelease==="function"&&en.snapshot().units.find(u=>u.id==="leader-fixed").hp===40,"enemy dialogue pauses damage");enemyRelease(true);await turn;ck(en.snapshot().units.find(u=>u.id==="leader-fixed").hp<40,"enemy attack follows dialogue");
+ return checks
+};
+tests(I,rules).then(c=>console.log(c.length+' PASS',c)).catch(e=>{console.error(e);process.exitCode=1});
