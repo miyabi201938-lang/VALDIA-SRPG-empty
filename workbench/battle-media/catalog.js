@@ -31,7 +31,7 @@ function replaceRequest(index,id,next){const x=normalize(index),previous=x.entri
  return {schema:requestSchema,version:1,operation:"replace",expected:previous,revision,entry}
 }
 function nextRevision(index,id){const x=normalize(index);need(x.entries.some(e=>e.id===id),"既存IDがありません");return Math.max(0,...(x.history||[]).filter(h=>h.entry.id===id).map(h=>h.revision))+2}
-function request(e,index=empty()){const entry=normalizeEntry(e),x=normalize(index);need(!x.entries.some(e=>e.id===entry.id),"同一IDは登録済みです");const occupied=new Set([...x.entries,...(x.history||[]).map(h=>h.entry)].flatMap(paths));const p=paths(entry);need(new Set(p).size===p.length&&p.every(v=>!occupied.has(v)),"登録済み・旧版素材と同じパスは使用できません");return {schema:requestSchema,version:1,operation:"add",entry}}
+function request(e,index=empty()){const entry=normalizeEntry(e),x=normalize(index);need(!x.entries.some(e=>e.id===entry.id),"同一IDは登録済みです");const archived=new Set((x.history||[]).flatMap(h=>paths(h.entry)));const p=paths(entry);need(p.every(v=>!archived.has(v)),"旧版の素材パスは使用できません");return {schema:requestSchema,version:1,operation:"add",entry}}
 function apply(index,r){need(r?.schema===requestSchema&&r.version===1&&["add","replace"].includes(r.operation),"登録依頼形式が不正です");const x=normalize(index);if(r.operation==="add"){const q=request(r.entry,x);return normalize({...x,entries:[...x.entries,q.entry]})}
  const q=replaceRequest(x,r.entry?.id,r.entry);need(q.revision===r.revision&&JSON.stringify(q.expected)===JSON.stringify(normalizeEntry(r.expected)),"索引が更新されています。最新版を取得して再依頼してください");
  return normalize({...x,entries:x.entries.map(e=>e.id===q.entry.id?q.entry:e),history:[...(x.history||[]),{revision:q.revision,entry:q.expected}]})
