@@ -3,6 +3,9 @@
 "use strict";
 const $=id=>document.getElementById(id),E=root.ValdiaBattleMotion.create(),M=root.ValdiaMotionModel,S=root.ValdiaMotionStorage,A=root.ValdiaBattleMotionAssets;
 let running=null,local=M.empty(),shared=M.empty(),catalog=null,loading=false;
+const Composer=root.ValdiaBattleComposer;let media=Composer?.create(),mediaLoading=false;
+async function loadMedia(){if(!Composer||mediaLoading)return;mediaLoading=true;$("qaMedia").disabled=true;try{const next=await Composer.load(root.fetch.bind(root),new URL("assets/battle-library/index.json",document.baseURI).href);media=next;$("qaMediaStatus").textContent="共有戦闘素材 "+media.count+"件"}catch(e){$("qaMediaStatus").textContent="素材取得失敗・仮表示を継続"}finally{mediaLoading=false;$("qaMedia").disabled=false}}
+
 const assets=A.create({read:id=>A.readLocal(root.indexedDB,id),makeURL:b=>URL.createObjectURL(b),revokeURL:u=>URL.revokeObjectURL(u),notify:()=>{if(running)running.draw()}});
 function note(s){$("qaNote").textContent=String(s)}
 function enabled(){return $("qaEnabled").checked}
@@ -18,15 +21,20 @@ async function loadShared(){if(loading||running)return;loading=true;$("qaShared"
 function sound(cue){
  if(!cue.sound||!root.ValdiaAudio?.getSeEnabled(true))return;
  // 正式SE参照が設定された場合のみ再生。BGMと設定値は変更しない。
- try{const a=new Audio(cue.sound);a.volume=.5;root.ValdiaAudio.registerAudio(a,"se");running?.sounds.add(a);a.play().catch(()=>{})}catch(_){}
+ try{const a=new Audio(cue.sound);a.volume=.5;running?.sounds.add(a);a.onended=()=>running?.sounds.delete(a);a.play().catch(()=>running?.sounds.delete(a))}catch(_){}
 }
 function play(scene,h){
  if(running)throw Error("演出はすでに表示中");
  if($("qaFail").checked){$("qaFail").checked=false;throw Error("試験用演出失敗")}
- const c=E.compile(scene),overlay=$("qaOverlay"),prior=document.activeElement,game=$("test");
+ const c=E.compile(scene),plan=media?.compile(c),soundCursor=plan?media.soundCursor(plan):null,composition=media,overlay=$("qaOverlay"),prior=document.activeElement,game=$("test");
  let t=0,last=null,raf=0,live=true;
+ const imageCache=new Map(),fxNodes=new Map();
+ function obtain(url){if(!url)return null;if(imageCache.has(url))return imageCache.get(url);const a=new Image(),entry={img:a,ready:false};imageCache.set(url,entry);a.onload=()=>{entry.ready=true;if(live&&running===state)draw()};a.onerror=()=>{entry.ready=false};a.src=url;return entry}
+ function drawMedia(f){if(!plan)return;const m=composition.frame(plan,f);for(const side of ["ally","enemy"]){const b=$("qaBg"+side),item=m.backgrounds[side],a=obtain(item?.url);b.style.backgroundImage=a?.ready?'url("'+item.url+'")':"";b.style.backgroundSize="cover";b.style.backgroundPosition="center";b.style.filter=scene.night&&item?.time==="night"?"none":""}
+ const seen=new Set();for(const e of m.effects){seen.add(e.id);let n=fxNodes.get(e.id);if(!n){n=document.createElement("img");n.alt="";$("qaMediaFx").append(n);fxNodes.set(e.id,n)}const a=obtain(e.url);n.hidden=!a?.ready;if(a?.ready&&n.src!==a.img.src)n.src=a.img.src;n.style.left=e.x*100+"%";n.style.top=e.y*100+"%";n.style.transform="translate(-50%,-50%) scaleX("+(e.mirror?-1:1)+")"}for(const [id,n] of fxNodes)if(!seen.has(id)){n.remove();fxNodes.delete(id)}
+ }
  const previousInert=game.inert;const previousOverflow=document.body.style.overflow;
- function stop(){if(!live)return;live=false;cancelAnimationFrame(raf);for(const a of state.sounds)try{a.pause()}catch(_){}state.sounds.clear();running=null;assets.clear();overlay.hidden=true;game.inert=previousInert;document.body.style.overflow=previousOverflow;for(const side of ["ally","enemy"])setImage($("qaArt"+side),"",$("qaDummy"+side));try{prior?.focus()}catch(_){}}
+ function stop(){if(!live)return;live=false;cancelAnimationFrame(raf);for(const a of state.sounds)try{a.pause()}catch(_){}state.sounds.clear();running=null;assets.clear();for(const e of imageCache.values()){e.img.onload=null;e.img.onerror=null}imageCache.clear();for(const n of fxNodes.values())n.remove();fxNodes.clear();for(const side of ["ally","enemy"]){$("qaBg"+side).style.backgroundImage="";$("qaBg"+side).style.filter=""}overlay.hidden=true;game.inert=previousInert;document.body.style.overflow=previousOverflow;for(const side of ["ally","enemy"])setImage($("qaArt"+side),"",$("qaDummy"+side));try{prior?.focus()}catch(_){}}
  function draw(){const f=E.evaluate(c,t);$("qaPhase").textContent=f.phase;const split=f.layout.split;
   $("qaStage").classList.toggle("night",scene.night);$("qaWorld").style.transform="translateX("+f.camera.shake+"px) scale("+f.camera.zoom+")";
   for(const side of ["ally","enemy"]){const u=f.units[side],cfg=c.scene.units[side],b=$("qaBg"+side),node=$("qaActor"+side),img=$("qaArt"+side),dummy=$("qaDummy"+side),mf=u.motionFrame,src=assets.resolve(mf);
@@ -37,11 +45,11 @@ function play(scene,h){
   }
   const d=$("qaDivider");d.hidden=!split;d.style.clipPath=f.layout.divider;d.style.background=c.scene.layout.color;
   const fx=$("qaFx");fx.hidden=!f.effect;if(f.effect){const p=f.effect;fx.style.left=p.x*100+"%";fx.style.top=p.y*100+"%";fx.style.opacity=p.opacity;fx.textContent=p.kind==="projectile"?"◆":p.kind==="miss"?"MISS":p.kind==="critical"?"必殺 "+p.damage:p.kind==="guard"?"GUARD "+p.damage:String(p.damage)}
-  $("qaTime").textContent=t.toFixed(2)+" / "+c.duration.toFixed(2)+" 秒";
+  drawMedia(f);$("qaTime").textContent=t.toFixed(2)+" / "+c.duration.toFixed(2)+" 秒";
  }
  const state={stop,draw,handle:h,sounds:new Set()};running=state;
- try{game.inert=true;document.body.style.overflow="hidden";overlay.hidden=false;$("qaSkip").focus();draw();
- function tick(now){if(!live)return;try{const old=t;if(last!==null)t=Math.min(c.duration,t+Math.min(.25,Math.max(0,(now-last)/1000))*Number($("qaSpeed").value));last=now;for(const cue of c.cues)if(cue.time>old&&cue.time<=t)sound(cue);draw();if(t>=c.duration){h.complete();return}raf=requestAnimationFrame(tick)}catch(e){note("描画失敗："+e.message);h.fail()}}
+ try{game.inert=true;document.body.style.overflow="hidden";overlay.hidden=false;$("qaSkip").focus();for(const url of plan?.preload||[])obtain(url);draw();
+ function tick(now){if(!live)return;try{const old=t;if(last!==null)t=Math.min(c.duration,t+Math.min(.25,Math.max(0,(now-last)/1000))*Number($("qaSpeed").value));last=now;if(soundCursor){for(const cue of soundCursor.advance(t))sound(cue)}else for(const cue of c.cues)if(cue.time>old&&cue.time<=t)sound(cue);draw();if(t>=c.duration){h.complete();return}raf=requestAnimationFrame(tick)}catch(e){note("描画失敗："+e.message);h.fail()}}
  raf=requestAnimationFrame(tick);return stop;
  }catch(e){stop();throw e}
 }
@@ -49,5 +57,6 @@ $("qaSkip").onclick=()=>running?.handle.skip();$("qaShared").onclick=loadShared;
 document.addEventListener("keydown",e=>{if(running&&e.key==="Escape"){e.preventDefault();e.stopPropagation();running.handle.skip()}},true);
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&running)running.handle.skip()});
 root.addEventListener("valdiaaudiochange",e=>{if(e.detail?.kind==="se"&&!e.detail.enabled&&running)for(const a of running.sounds)a.pause()});
-root.ValdiaGamePresentation={play,enabled,note,loadLocal,loadShared};
+if(Composer&&$("qaMedia")){$("qaMedia").onclick=loadMedia;loadMedia()}
+root.ValdiaGamePresentation={play,enabled,note,loadLocal,loadShared,loadMedia};
 })(window);
