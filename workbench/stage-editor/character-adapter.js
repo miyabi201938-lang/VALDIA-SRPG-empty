@@ -4,9 +4,27 @@
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},own=(o,k)=>Object.hasOwn(o,k),int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
 const movement=root=>({"heavy-armor":"heavy",cavalry:"cavalry",mage:"mage"}[root]??"infantry");
 const terrainClass=root=>({"mobile-infantry":"mobile","heavy-armor":"heavy",cavalry:"cavalry",archer:"archer",tactician:"tactician",mage:"mage"}[root]??"infantry");
-function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null}){
+function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null,weaponTraits=null}){
  need(entry&&typeof entry.id==="string"&&entry.design&&int(seed,0,4294967295),"人物制作版・シードが不正");
- const registration=designer.registration(entry.design),runtime=registrationRuntime.open(registration,{passiveRules}),classes=Object.fromEntries(registration.classes.map(c=>[c.id,c])),weapons=Object.fromEntries(registration.weapons.map(w=>[w.id,w]));
+ const registration=designer.registration(entry.design),policies={};
+ // Derived weapon variants only: keep shared creation records and existing weapon IDs untouched.
+ if(weaponTraits){
+  const originals=new Map(registration.weapons.map(w=>[w.id,w])),occupied=new Set([...registration.weapons,...registration.armor].map(w=>w.id)),variants=new Map();
+  for(const person of registration.characters.filter(p=>p.faction==="ally")){
+   const standard=originals.get(person.initialEquipment.weapons[0]);
+   if(!standard)continue;
+   const secondaryIds=[];
+   for(const [traitId,trait] of Object.entries(weaponTraits)){
+    if(traitId==="standard")continue;
+    const id=standard.id+"--"+traitId;
+    need(id.length<=100,"派生武器IDが長すぎる");
+    if(!variants.has(id)){need(!occupied.has(id),"派生武器IDが既存装備と衝突："+id);const w={...clone(standard),id,name:standard.name.slice(0,65)+"（"+trait.name+"型）",traitId};variants.set(id,w);occupied.add(id);registration.weapons.push(w)}
+    secondaryIds.push(id);
+   }
+   policies[person.id]={standardId:standard.id,secondaryIds,weaponType:standard.type};
+  }
+ }
+ const runtime=registrationRuntime.open(registration,{passiveRules}),classes=Object.fromEntries(registration.classes.map(c=>[c.id,c])),weapons=Object.fromEntries(registration.weapons.map(w=>[w.id,w]));
  const characters=Object.fromEntries(runtime.characters.map(p=>[p.id,{name:p.name,faction:p.faction,movementClass:movement(p.rootClassId),terrainClassId:terrainClass(p.rootClassId)}]));
  function seedFor(id){let x=seed>>>0;for(let i=0;i<id.length;i++){x^=id.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x}
  function spawn(p,saved=null){
@@ -17,9 +35,9 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
   need(int(v.HP,1,100000)&&["ATK","DEF","AGI","DEX","MOV","SP"].every(k=>int(v[k],0,100000))&&v.MOV<=80,"戦闘能力値が不正");
   const weaponProfiles=u.state.weapons.map(id=>{
    const s=runtime.edit({state:u.state,growthLedger:u.growthLedger,seed:u.seed},{type:"switch",id}),w=weapons[id];
-   return {id,name:w.name,weaponType:w.type,atk:s.stats.ATK,minRange:w.range[0],range:w.range[1],hitPt:s.stats.hitPt,criticalPt:s.stats.criticalPt??0}
+   return {id,name:w.name,weaponType:w.type,atk:s.stats.ATK,minRange:w.range[0],range:w.range[1],hitPt:s.stats.hitPt,criticalPt:s.stats.criticalPt??0,weaponTrait:w.traitId??"standard"}
   });
-  return {terrainClassId:terrainClass(c.rootId),weaponProfiles,name:u.name,hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,move:v.MOV,range:w?w.range[1]:0,minRange:w?w.range[0]:0,hitPt:v.hitPt,criticalPt:v.criticalPt??0,weaponId:w?.id??null,weaponType:w?.type??null,sp:u.SP??Math.min(v.SP,3),maxSp:v.SP,experience:saved?.experience??0,characterState:clone(u.state),growthLedger:clone(u.growthLedger),seed:u.seed,freePoints:u.freePoints,...(passiveRules?{passiveBuild:passiveRules.fromCharacter(u.state)}:{}),skills:clone(u.skills),skillDefinitions:clone(registration.skills.filter(s=>s.kind==="active"&&u.skills.includes(s.id)&&(!s.classIds||s.classIds.includes(u.state.classId))&&(!s.characterIds||s.characterIds.includes(p.characterId))&&(s.unlock.minLevel===null||u.level>=s.unlock.minLevel))),...(u.ai?{ai:clone(u.ai)}:{})}
+  return {terrainClassId:terrainClass(c.rootId),weaponProfiles,name:u.name,hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,move:v.MOV,range:w?w.range[1]:0,minRange:w?w.range[0]:0,hitPt:v.hitPt,criticalPt:v.criticalPt??0,weaponId:w?.id??null,weaponType:w?.type??null,weaponTrait:w?.traitId??"standard",sp:u.SP??Math.min(v.SP,3),maxSp:v.SP,experience:saved?.experience??0,characterState:clone(u.state),growthLedger:clone(u.growthLedger),seed:u.seed,freePoints:u.freePoints,...(passiveRules?{passiveBuild:passiveRules.fromCharacter(u.state)}:{}),skills:clone(u.skills),skillDefinitions:clone(registration.skills.filter(s=>s.kind==="active"&&u.skills.includes(s.id)&&(!s.classIds||s.classIds.includes(u.state.classId))&&(!s.characterIds||s.characterIds.includes(p.characterId))&&(s.unlock.minLevel===null||u.level>=s.unlock.minLevel))),...(u.ai?{ai:clone(u.ai)}:{})}
  }
  function prepare(stage,rules,availableIds,levels){
   need(stage.designVersion===entry.id,"ステージと人物制作版が一致しません");
@@ -42,13 +60,15 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
  function edit(id,saved,op){
   inspectSaved(id,saved);
   need(op?.type!=="learn"||passiveRules,"共通パッシブ未接続");
-  const next=runtime.edit(saved,op);if(passiveRules)passiveRules.fromCharacter(next.state);
+  const policy=policies[id];if(policy&&op?.type==="weapons")need(Array.isArray(op.ids)&&op.ids.length>=1&&op.ids.length<=2&&op.ids[0]===policy.standardId&&(op.ids.length===1||policy.secondaryIds.includes(op.ids[1])),"標準武器固定・同一武器種の副武器のみ選択できます");
+  let next=runtime.edit(saved,op);if(policy&&op?.type==="weapons"&&next.state.activeWeapon!==policy.standardId)next=runtime.edit(next,{type:"switch",id:policy.standardId});if(passiveRules)passiveRules.fromCharacter(next.state);
   return {...next,experience:saved.experience}
  }
  const raise=(id,saved,key)=>edit(id,saved,{type:"raise",key});
  function equipmentOptions(id,saved){
   const t=inspectSaved(id,saved).state,c=classes[t.classId];
-  return {weapons:clone(registration.weapons.filter(w=>c.weaponTypes.includes(w.type))),armor:clone(registration.armor.filter(a=>a.type==="accessory"||c.armorTypes.includes(a.type))),slots:[...new Set(registration.armor.map(a=>a.slot))]}
+  const policy=policies[id];
+  return {weaponPolicy:policy?clone(policy):null,weapons:clone(registration.weapons.filter(w=>c.weaponTypes.includes(w.type)&&(!policy||w.id===policy.standardId||policy.secondaryIds.includes(w.id)))),armor:clone(registration.armor.filter(a=>a.type==="accessory"||c.armorTypes.includes(a.type))),slots:[...new Set(registration.armor.map(a=>a.slot))]}
  }
  return {designVersion:entry.id,characters:clone(characters),spawn,prepare,settle,inspectSaved,raise,edit,equipmentOptions};
 }
