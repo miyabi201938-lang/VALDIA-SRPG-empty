@@ -1,0 +1,68 @@
+/* 作業中／未採用／公開機能から未接続 */
+(function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory(require("../../tools/character-graphics-editor/motion-model.js"));else root.ValdiaWeaponMotion=factory(root.ValdiaMotionModel)})(typeof globalThis!=="undefined"?globalThis:this,function(M){
+"use strict";
+if(!M)throw Error("Motion model required");
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,p)=>a+(b-a)*clamp(p,0,1),smooth=p=>{p=clamp(p,0,1);return p*p*(3-2*p)};
+const templates={
+ common:{label:"共通",style:"melee",ready:240,move:350,attack:340,marker:150,flight:0,recover:420,reach:.15,projectile:null},
+ sword:{label:"剣",style:"melee",ready:220,move:360,attack:340,marker:130,flight:0,recover:400,reach:.13,projectile:null},
+ axe:{label:"斧",style:"melee",ready:340,move:390,attack:430,marker:230,flight:0,recover:500,reach:.14,projectile:null},
+ spear:{label:"槍",style:"melee",ready:270,move:300,attack:360,marker:160,flight:0,recover:390,reach:.22,projectile:null},
+ bow:{label:"弓",style:"ranged",ready:420,move:0,attack:320,marker:160,flight:550,recover:360,reach:.0,projectile:"arrow"},
+ magic:{label:"魔法",style:"magic",ready:650,move:0,attack:430,marker:220,flight:650,recover:460,reach:.0,projectile:"magic"},
+ cavalry:{label:"騎兵",style:"melee",ready:250,move:700,attack:300,marker:125,flight:0,recover:650,reach:.16,projectile:null},
+ unarmed:{label:"素手",style:"melee",ready:180,move:290,attack:260,marker:110,flight:0,recover:340,reach:.11,projectile:null}
+};
+for(const t of Object.values(templates))Object.freeze(t);Object.freeze(templates);
+const poses=["idle","ready","move","attack","critical","guard","evade","hit","defeat","recover"];
+function library(raw){return M.normalize(raw??M.empty())}
+function pick(data,character,weapon,pose,preferredId=null){
+ const list=data.motions.filter(m=>m.character===character&&m.frames.length);
+ const order=pose==="critical"?[[weapon,"critical"],["common","critical"],[weapon,"attack"],["common","attack"]]:[[weapon,pose],["common",pose]];
+ for(const [w,p] of order){
+  const choices=list.filter(m=>m.weapon===w&&m.pose===p).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  if(choices.length){const m=choices.find(m=>m.id===preferredId)||choices[0];return {motion:m,level:w===weapon?"weapon":"common",fallbackPose:p!==pose,alternatives:choices.map(x=>x.id)}}
+ }
+ return {motion:null,level:"placeholder",fallbackPose:false,alternatives:[]};
+}
+function chooseSet(data,character,weapon,preferred={}){
+ const set={};for(const pose of poses)set[pose]=pick(data,character,weapon,pose,preferred[pose]);return set
+}
+function checkWeapon(w){if(!Object.hasOwn(templates,w))throw Error("Unknown weapon");return templates[w]}
+function length(choice,fallback){return choice.motion?M.duration(choice.motion):fallback}
+function marker(choice,fallback,total){if(!choice.motion)return fallback;const explicit=M.impactTime(choice.motion);return explicit===null?Math.floor(total*.45):explicit}
+function compile(raw,request){
+ const data=library(raw),actor=request.actor??"ally",weapon=request.weapon??"common",outcome=request.outcome??"hit";
+ if(!["ally","enemy"].includes(actor)||!["hit","miss","guard","critical","defeat"].includes(outcome))throw Error("Invalid actor/outcome");
+ if(typeof request.character!=="string"||!request.character||typeof request.targetCharacter!=="string"||!request.targetCharacter)throw Error("Character IDs required");
+ const base=checkWeapon(weapon),targetWeapon=request.targetWeapon??"common";checkWeapon(targetWeapon);
+ const range=request.range??(base.flight?2:1);if(!Number.isInteger(range)||range<1||range>20)throw Error("Invalid range");
+ const actorSet=chooseSet(data,request.character,weapon,request.preferred),targetSet=chooseSet(data,request.targetCharacter,targetWeapon,request.targetPreferred);
+ const attackPose=outcome==="critical"?"critical":"attack",atk=actorSet[attackPose];
+ const reactionPose={miss:"evade",guard:"guard",defeat:"defeat",hit:"hit",critical:"hit"}[outcome];
+ const ready=length(actorSet.ready,base.ready),move=base.flight?0:length(actorSet.move,base.move),attack=length(atk,base.attack),at=marker(atk,base.marker,attack),flight=base.flight?base.flight+Math.min(8,Math.max(0,range-2))*90:0;
+ const attackStart=ready+move,release=attackStart+at,impact=release+flight,reaction=length(targetSet[reactionPose],360);
+ const recoverStart=Math.max(attackStart+attack,impact+reaction),recover=length(actorSet.recover,base.recover),end=recoverStart+recover;
+ return {weapon,actor,outcome,range,base,actorSet,targetSet,attackPose,reactionPose,ready,move,attack,attackStart,release,impact,flight,recoverStart,recover,end,split:base.style!=="melee"&&range>1};
+}
+function sample(choice,pose,ms,side,hold=false){
+ const m=choice.motion,frame=m?M.frameAt(hold?{...m,loop:false}:m,ms):-1,f=frame>=0?m.frames[frame]:null;
+ return {pose,motionId:m?.id??null,source:f?.source??"pending",assetId:f?.assetId??"",frameId:f?.id??null,frameIndex:frame,level:choice.level,placeholder:!f||f.source==="pending",anchorX:m?(m.facing===(side==="ally"?"right":"left")?m.anchorX:1-m.anchorX):.5,anchorY:m?.anchorY??.95,mirror:m?m.facing!==(side==="ally"?"right":"left"):false,width:m?.width??1024,height:m?.height??1024};
+}
+function evaluate(c,time){
+ const t=clamp(Number.isFinite(time)?time:0,0,c.end),side=c.actor,other=side==="ally"?"enemy":"ally",dir=side==="ally"?1:-1,start=side==="ally"?.24:.76,target=side==="ally"?.76:.24;
+ const distance=c.base.flight?0:Math.max(0,Math.abs(target-start)-c.base.reach);
+ let ax=start,bx=target,pose="idle",local=t,phase="待機";
+ if(t<c.ready){pose="ready";phase="構え"}
+ else if(t<c.attackStart){pose="move";phase=c.weapon==="cavalry"?"騎兵突撃":"踏み込み";local=t-c.ready;ax+=dir*distance*smooth(local/Math.max(1,c.move))}
+ else if(t<c.recoverStart){pose=c.attackPose;local=t-c.attackStart;ax+=dir*distance;phase=t<c.release?"攻撃":t<c.impact?"飛翔":"命中・反応"}
+ else if(t<c.end){pose="recover";phase="復帰";local=t-c.recoverStart;ax+=dir*distance*(1-smooth(local/Math.max(1,c.recover)))}
+ else{phase="終了"}
+ const hit=t>=c.impact,elapsed=Math.max(0,t-c.impact),reactDuration=length(c.targetSet[c.reactionPose],360),react=hit&&(c.outcome==="defeat"||elapsed<reactDuration),bp=react?c.reactionPose:"idle";
+ if(react&&c.outcome!=="defeat")bx+=dir*(c.outcome==="miss"?.06:.025)*Math.sin(Math.PI*clamp(elapsed/reactDuration,0,1));
+ const a={...sample(c.actorSet[pose],pose,local,side,pose===c.attackPose),x:ax,y:.80},b={...sample(c.targetSet[bp],bp,react?elapsed:t,other,bp==="defeat"),x:bx,y:.80};
+ const projectile=c.flight&&t>=c.release&&t<c.impact?{type:c.base.projectile,x:lerp(start,target,(t-c.release)/c.flight),y:.55,direction:dir}:null;
+ return {time:t,phase,split:c.split,units:{[side]:a,[other]:b},projectile,impact:hit,done:t>=c.end};
+}
+return {templates,library,pick,chooseSet,compile,evaluate,sample}
+});
