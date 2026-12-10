@@ -170,3 +170,5 @@
 
 ## 戦闘演出エンジン・エディタ
 - [開発手順・データ仕様](docs/BATTLE_PRESENTATION_PLAN.md) — 左味方・右敵、地形背景、リアル等身、戦闘計算と演出の分離。独立試作先 `workbench/battle-presentation/`（v0.1・未採用）。[操作説明・テスト](workbench/battle-presentation/README.md)。
+
+- [戦闘演出エディタ v0.2](tools/battle-presentation-editor/README.md) — 総合開発ツール TOOL 10、左右別背景と斜め分割、正式作業パス `tools/battle-presentation-editor/`。ゲーム未接続、旧workbench v0.1保全。
