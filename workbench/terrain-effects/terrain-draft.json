@@ -78,6 +78,26 @@
       "displayName": "砦",
       "defenseBonus": 3,
       "avoidBonus": 15
+    },
+    "building": {
+      "displayName": "建造物（テントなど）",
+      "canEnter": false,
+      "blocksMovement": true
+    },
+    "obstacle": {
+      "displayName": "障害物",
+      "canEnter": false,
+      "blocksMovement": true
+    },
+    "rubble": {
+      "displayName": "瓦礫",
+      "moveCost": 2,
+      "movementCosts": {
+        "heavy": 3,
+        "cavalry": 3
+      },
+      "defenseBonus": 0,
+      "avoidBonus": 0
     }
   },
   "bindings": {
