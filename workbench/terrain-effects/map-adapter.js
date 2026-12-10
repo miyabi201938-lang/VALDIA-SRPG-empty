@@ -34,9 +34,10 @@ function createMapAdapter(map,rules,overrides=map?.terrainOverrides??{}){
   const [c,r]=coords(k),s=r%2?1:-1;
   return [[c-1,r],[c+1,r],[c,r-1],[c+s,r-1],[c,r+1],[c+s,r+1]].filter(([a,b])=>inside(a,b)).map(([a,b])=>key(a,b));
  }
- function reachable(start,budget,cls="infantry",isOccupied=()=>false){
+ function reachable(start,budget,cls="infantry",isOccupied=()=>false,moveCostDiscount=0){
+  if(!Number.isSafeInteger(moveCostDiscount)||moveCostDiscount<0)throw Error("移動コスト補正不正");
   coords(start);if(!classes.has(cls))throw Error("不明な移動クラス");
-  return E.reachable({start,budget,neighbors,getEffect:k=>effect(k,cls),isOccupied});
+  return E.reachable({start,budget,neighbors,getEffect:k=>{const e=effect(k,cls);return moveCostDiscount&&e.canEnter?{...e,moveCost:Math.max(1,e.moveCost-moveCostDiscount)}:e},isOccupied});
  }
  function setOverride(k,v){coords(k);if(v!==null)E.validate(v);getOrCreate(k).override=v===null?null:JSON.parse(JSON.stringify(v));cache.invalidate(k)}
  function exportOverrides(){return Object.fromEntries([...data].filter(([,v])=>v.override!==null).map(([k,v])=>[k,JSON.parse(JSON.stringify(v.override))]))}
