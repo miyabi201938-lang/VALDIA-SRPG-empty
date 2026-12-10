@@ -51,6 +51,14 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   if(result.action==="attack"){const d=us.find(u=>u.id===result.targetId&&u.side==="ally"&&u.hp>0);need(d&&visible.includes(d.id)&&canAttack({...actor,cell:result.moveTo,moved:actor.moved||result.moveTo!==actor.cell},d),"攻撃対象が不正")}
   return result
  }
+ // Read-only context after movement: use the current visibility and original mission's personality.
+ function attackContext(actorId){
+  const us=units(),actor=us.find(u=>u.id===actorId&&u.side==="enemy"&&u.hp>0);
+  if(!actor||phase!=="enemy"||!ctl.eligible(state,actor))return null;
+  const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})},w=A.presets[settings.profile??"assault"];
+  need(w,"AI設定が不正");const visible=visibleIds(actor,us);need(Array.isArray(visible),"可視対象一覧が不正");
+  return {visibleIds:visible.filter(id=>us.some(u=>u.id===id&&u.side==="ally"&&u.hp>0)),attack:w.attack,risk:w.risk,flank:w.flank,training:settings.training??.5}
+ }
  function nextPlan(){
   syncEnd();if(phase!=="enemy")return null;
   const us=units(),actor=us.find(u=>u.side==="enemy"&&!spent.has(u.id)&&ctl.eligible(state,u));
@@ -59,7 +67,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
  }
  function complete(plan,actor,result){
   need(result&&typeof result.accepted==="boolean"&&typeof result.then!=="function","確定した実行結果が必要");
-  if(result.accepted&&plan.action==="attack")state=ctl.advance(state,{type:"attackStarted",actorId:actor.id,defenderId:plan.targetId,attackerSide:"enemy",defenderSide:"ally",accepted:true});
+  if(result.accepted&&plan.action==="attack"&&(!result.action||result.action==="attack"))state=ctl.advance(state,{type:"attackStarted",actorId:actor.id,defenderId:result.targetId??plan.targetId,attackerSide:"enemy",defenderSide:"ally",accepted:true});
   for(const u of units())if(u.hp===0&&groupMembers.has(u.id))state=ctl.advance(state,{type:"loss",actorId:u.id,confirmed:true});
   syncEnd();return {plan,result:clone(result),phase}
  }
@@ -74,7 +82,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   try{return complete(plan,actor,await executeAsync(plan,clone(actor)))}
   finally{busy=false}
  }
- return {snapshot,notify,beginEnemyTurn,step,stepAsync,groupFor:ctl.groupFor};
+ return {snapshot,notify,beginEnemyTurn,step,stepAsync,attackContext,groupFor:ctl.groupFor};
 }
 return {create};
 };const api=createRuntimeAPI(A,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaEnemyRuntime=api;})(typeof globalThis!=="undefined"?globalThis:this);
