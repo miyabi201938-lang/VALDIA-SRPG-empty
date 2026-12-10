@@ -56,7 +56,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   if(o){await notice(o);result=o;phase="ended";say(o==="victory"?"勝利":"敗北")}
  }
   async function applyStrike(attacker,defender,strike,kind){
-   const old=defender.hp;defender.hp=strike.hpAfter;
+   const old=defender.hp;defender.hp=strike.hpAfter;if(strike.gritUsed){defender.gritUsed=true;say(defender.name+" 底力発動（HP1で生存）")}
    say(kind+attacker.name+" → "+defender.name+(strike.hit?"："+strike.damage+"ダメージ"+(strike.critical?"（必殺）":""):strike.reason==="evade"?"：回避":"：ミス"));
    if(defender.hp<old)await notice("hpBelow",{characterId:defender.characterId,previousPercent:100*old/defender.maxHp,percent:100*defender.hp/defender.maxHp});
    if(defender.hp===0){if(!defeated.includes(defender.characterId))defeated.push(defender.characterId);runtime.notify({type:"loss",actorId:defender.id,confirmed:true});await notice("defeated",{characterId:defender.characterId});say(defender.name+" 撃破")}
@@ -76,7 +76,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   const live=targets.filter(b=>b.hp>0);if(!live.length)return;
   const o=await supportChoice("cover_shot",a,live[0],live);if(!o)return;
   const u=find(o.unitId),b=find(o.targetId),response=combat.chooseReaction(u,b);
-  const {first}=combat.resolvePrimary(u,b,response,{modifiers:{damageMultiplier:o.effects.additional_strike_percent/100}});
+  const {first}=combat.resolvePrimary(u,b,response,{modifiers:{damageMultiplier:o.effects.additional_strike_percent/100,attackKind:"cover"}});
   exchangeSta(u,b);await applyStrike(u,b,first,"援護：");await checkEnd()
  }
  function singlePlan(a,original,attackIds=[],selection={},response=null,reactionIds=[]){
@@ -91,7 +91,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   const order=support.orderModifiers(p.order),modifiers={...offensive.modifiers,...order,hitAdd:(offensive.modifiers.hitAdd??0)+(order.hitAdd??0),evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:Math.max(defensive.modifiers.incomingReduction??0,p.defense?.effects.incoming_reduction_percent??0)};
   const prediction=combat.forecast(view,b,chosen,modifiers);
   const coverTarget=afterExchange(b),coverActor=p.cover?find(p.cover.unitId):null;
-  const coverPrediction=coverActor?combat.forecast(coverActor,coverTarget,combat.chooseReaction(coverActor,coverTarget),{damageMultiplier:p.cover.effects.additional_strike_percent/100}):null;
+  const coverPrediction=coverActor?combat.forecast(coverActor,coverTarget,combat.chooseReaction(coverActor,coverTarget),{damageMultiplier:p.cover.effects.additional_strike_percent/100,attackKind:"cover"}):null;
   return {...p,view,offensive,defensive,options,response:chosen,reactionChoices:choices,reactionIds:defensive.ids??[],modifiers,prediction,coverPrediction}
  }
  function validateSelection(p,selection){for(const k of ["guard","defense","order","cover"])need((selection[k]??"")===p.selection[k],"支援選択が無効: "+k)}
@@ -107,7 +107,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   if(skills){skills.spend(a,confirmed.offensive);skills.spend(b,confirmed.defensive);for(const [u,q] of [[a,confirmed.offensive],[b,confirmed.defensive]])if(q.names.length)say(u.name+" "+q.names.join("・")+"（SP -"+q.cost+"）")}
   a.acted=true;exchangeSta(a,b);await applyStrike(a,b,exchange.first,"");await checkEnd();
   if(!result&&exchange.counter){await applyStrike(b,a,exchange.counter,"反撃：");await checkEnd()}
-  if(!result&&a.hp>0&&b.hp>0&&confirmed.cover){const o=support.options("cover_shot",{actor:a,target:b,units}).find(o=>o.id===confirmed.cover.id);if(o){commitSupport("cover_shot",a,b,o);const u=find(o.unitId),{first}=combat.resolvePrimary(u,b,combat.chooseReaction(u,b),{modifiers:{damageMultiplier:o.effects.additional_strike_percent/100}});exchangeSta(u,b);await applyStrike(u,b,first,"援護：");await checkEnd()}}
+  if(!result&&a.hp>0&&b.hp>0&&confirmed.cover){const o=support.options("cover_shot",{actor:a,target:b,units}).find(o=>o.id===confirmed.cover.id);if(o){commitSupport("cover_shot",a,b,o);const u=find(o.unitId),{first}=combat.resolvePrimary(u,b,combat.chooseReaction(u,b),{modifiers:{damageMultiplier:o.effects.additional_strike_percent/100,attackKind:"cover"}});exchangeSta(u,b);await applyStrike(u,b,first,"援護：");await checkEnd()}}
   return {accepted:true,damage:exchange.first.damage,counterDamage:exchange.counter?.damage??0,targetId:b.id}
  }
  async function attack(a,b,miss,attackIds=[],selection=null){
@@ -151,9 +151,9 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   const final=R.finalizeDeployment(stage,choices,rules,characters,availableIds,levels);
   need(final.events.every(e=>e.actions.every(a=>["dialogue","signal"].includes(a.type))),"試験未接続のイベントがあります");
   return run(async()=>{
-   units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,sp:3,maxSp:10,skillDefinitions:clone(skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order"]}[p.characterId]??[]).includes(s.id))),acted:false,moved:false,movedSteps:0}});
+   units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,weaponType:c.weaponType??null,sp:3,maxSp:10,skillDefinitions:clone(skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order"]}[p.characterId]??[]).includes(s.id))),acted:false,moved:false,movedSteps:0}});
    if(sta)for(const u of units)sta.init(u);
-   if(combat&&passiveFactory)for(const u of units){const build=Object.hasOwn(passiveLoadouts,u.characterId)?passiveLoadouts[u.characterId]:null;if(build){need(build.level===u.level,"試作パッシブLv不一致");passiveFactory.attach(u,build);passiveFactory.start(u)}}
+   if(combat&&passiveFactory)for(const u of units){const build=Object.hasOwn(passiveLoadouts,u.characterId)?passiveLoadouts[u.characterId]:null;if(build){need(build.level===u.level,"試作パッシブLv不一致");passiveFactory.attach(u,build);passiveFactory.applyMobility(u);passiveFactory.start(u)}}
    runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
    events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true}});
    phase="ally";say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
@@ -167,9 +167,9 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   const covers=support?targets.flatMap(b=>support.options("cover_shot",{actor:a,target:b,units}).map(o=>({...o,choiceId:o.id+"@"+b.id,targetName:b.name}))):[];
   const order=orders.find(o=>o.id===selection.order)??null,cover=covers.find(o=>o.choiceId===selection.cover)??null;
   if(order)Object.assign(p.modifiers,support.orderModifiers(order));
-  p.targets=p.targets.map(t=>({...t,prediction:combat.forecast(p.view,find(t.id),t.response,p.modifiers)}));
+  p.targets=p.targets.map((t,i)=>({...t,prediction:combat.forecast(p.view,find(t.id),t.response,{...p.modifiers,firstTarget:i===0})}));
   const coverTarget=cover?afterExchange(find(cover.targetId)):null,coverActor=cover?find(cover.unitId):null;
-  const coverPrediction=cover?combat.forecast(coverActor,coverTarget,combat.chooseReaction(coverActor,coverTarget),{damageMultiplier:cover.effects.additional_strike_percent/100}):null;
+  const coverPrediction=cover?combat.forecast(coverActor,coverTarget,combat.chooseReaction(coverActor,coverTarget),{damageMultiplier:cover.effects.additional_strike_percent/100,attackKind:"cover"}):null;
   return {...p,orders,covers,order,cover,coverPrediction,selection:{order:order?.id??"",cover:cover?.choiceId??""}}
  }
  function areaPlan(id,skillId,anchor,selection={}){need(areaBattle&&available(id)&&!busy&&!fault,"範囲攻撃不可");return clone(projectArea(find(id),skillId,anchor,selection))}
@@ -184,14 +184,14 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
    a.sp-=confirmed.cost;a.acted=true;say(a.name+" "+confirmed.name+"（SP -"+confirmed.cost+"）");
    const hits=[],counters=[];
    for(const t of confirmed.targets){
-    const b=find(t.id),{first}=combat.resolvePrimary(confirmed.view,b,t.response,{forceMiss:miss,modifiers:confirmed.modifiers});
+    const b=find(t.id),{first}=combat.resolvePrimary(confirmed.view,b,t.response,{forceMiss:miss,modifiers:{...confirmed.modifiers,firstTarget:hits.length===0}});
     await applyStrike(a,b,first,"範囲：");hits.push({targetId:b.id,damage:first.damage,hit:first.hit,critical:first.critical});
     if(b.hp>0&&t.response==="counter")counters.push(b.id)
    }
    await checkEnd();
-   for(const id of counters){if(result||a.hp<=0)break;const b=find(id);if(!combat.canAttack(b,a))continue;const {first}=combat.resolvePrimary(b,a,"normal");await applyStrike(b,a,first,"反撃：");await checkEnd()}
+   for(const id of counters){if(result||a.hp<=0)break;const b=find(id);if(!combat.canAttack(b,a))continue;const {first}=combat.resolvePrimary(b,a,"normal",{modifiers:{attackKind:"counter"}});await applyStrike(b,a,first,"反撃：");await checkEnd()}
    exchangeSta(a,...confirmed.targets.map(t=>find(t.id)));
-   if(selection===null){await cover(a,confirmed.targets.map(t=>find(t.id)))}else if(!result&&a.hp>0&&confirmed.cover){const b=find(confirmed.cover.targetId),o=support.options("cover_shot",{actor:a,target:b,units}).find(o=>o.id===confirmed.cover.id);if(o){commitSupport("cover_shot",a,b,o);const u=find(o.unitId),{first}=combat.resolvePrimary(u,b,combat.chooseReaction(u,b),{modifiers:{damageMultiplier:o.effects.additional_strike_percent/100}});exchangeSta(u,b);await applyStrike(u,b,first,"援護：");await checkEnd()}}
+   if(selection===null){await cover(a,confirmed.targets.map(t=>find(t.id)))}else if(!result&&a.hp>0&&confirmed.cover){const b=find(confirmed.cover.targetId),o=support.options("cover_shot",{actor:a,target:b,units}).find(o=>o.id===confirmed.cover.id);if(o){commitSupport("cover_shot",a,b,o);const u=find(o.unitId),{first}=combat.resolvePrimary(u,b,combat.chooseReaction(u,b),{modifiers:{damageMultiplier:o.effects.additional_strike_percent/100,attackKind:"cover"}});exchangeSta(u,b);await applyStrike(u,b,first,"援護：");await checkEnd()}}
    return {accepted:true,targets:hits,spCost:confirmed.cost}
   })
  }
