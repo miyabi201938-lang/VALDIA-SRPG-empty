@@ -54,7 +54,7 @@
     "legacyCost": 3,
     "requires": [],
     "implemented": true,
-    "effect": "start_sp_add 2"
+    "effect": "ステージ開始時SP+2"
   },
   {
     "id": "discipline",
@@ -69,7 +69,7 @@
       "focus"
     ],
     "implemented": true,
-    "effect": "regen_sp_add 1"
+    "effect": "自陣営ターン開始時SP回復+1"
   },
   {
     "id": "precision",
@@ -82,7 +82,7 @@
     "legacyCost": 4,
     "requires": [],
     "implemented": true,
-    "effect": "hit_pt 10",
+    "effect": "命中+10pt",
     "hitPt": 10
   },
   {
@@ -96,7 +96,7 @@
     "legacyCost": 4,
     "requires": [],
     "implemented": true,
-    "effect": "crit_pt 5",
+    "effect": "会心率+5pt",
     "criticalPt": 5
   },
   {
@@ -123,7 +123,7 @@
     "legacyCost": 4,
     "requires": [],
     "implemented": true,
-    "effect": "hit_pt 5 / evade_check_pt 5"
+    "effect": "味方隣接時、命中・回避+5pt"
   },
   {
     "id": "encirclement",
@@ -164,7 +164,7 @@
     "legacyCost": 5,
     "requires": [],
     "implemented": true,
-    "effect": "hit_pt 10 / evade_check_pt 10"
+    "effect": "味方非隣接時、命中・回避+10pt"
   },
   {
     "id": "ironwall",
@@ -179,7 +179,7 @@
     "legacyCost": 5,
     "requires": [],
     "implemented": true,
-    "effect": "defend_reduction_set_percent 65"
+    "effect": "防御時の軽減率65%"
   },
   {
     "id": "charge",
@@ -209,7 +209,7 @@
     "legacyCost": 5,
     "requires": [],
     "implemented": false,
-    "effect": "hit_pt 15"
+    "effect": "移動なしの主攻撃で命中+15pt"
   },
   {
     "id": "command",
@@ -224,7 +224,7 @@
     "legacyCost": 6,
     "requires": [],
     "implemented": false,
-    "effect": "ally_hit_pt 10"
+    "effect": "隣接味方の命中+10pt（自身除外・重複なし）"
   },
   {
     "id": "precision_2",
