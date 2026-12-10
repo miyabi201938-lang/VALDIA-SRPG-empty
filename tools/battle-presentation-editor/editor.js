@@ -1,7 +1,7 @@
 /* 独立開発ツール v0.2／ゲーム本体未接続 */
 (function(){
 "use strict";
-const E=window.ValdiaBattlePresentation,$=id=>document.getElementById(id);
+const M=window.ValdiaMotionModel,S=window.ValdiaMotionStorage,A=window.ValdiaBattleMotionAssets,E=window.ValdiaBattleMotion?.create()||window.ValdiaBattlePresentation,$=id=>document.getElementById(id);
 if(!E)throw Error("戦闘演出エンジンを読み込めません");
 const labels={ally:"味方",enemy:"敵",hit:"命中",miss:"回避",guard:"防御",critical:"必殺",melee:"近接",ranged:"遠距離",magic:"魔法",idle:"待機",ready:"構え",attack:"攻撃",evade:"回避",defeat:"撃破"};
 const timingLabels={windup:"構え",travel:"突撃／発射",impact:"命中・反応",recover:"復帰"};
@@ -10,6 +10,22 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let scene=E.normalize(E.example()),compiled=null,selected=0,t=0,playing=false,raf=0,lastStamp=0,poseMode=null;
 let localBackground="",localSplit={ally:"",enemy:""},localPoses={ally:{},enemy:{}},localFrameMs={ally:{},enemy:{}},audio=null;
 const draftKey="valdia-battle-presentation-draft-v1";
+let localLibrary=M?.empty(),sharedLibrary=M?.empty(),catalog=null,loadToken=0;
+const motionAssets=A?.create({read:id=>A.readLocal(window.indexedDB,id),makeURL:b=>URL.createObjectURL(b),revokeURL:u=>URL.revokeObjectURL(u),notify:()=>{if(compiled&&!poseMode)showTime()}});
+function motionMessage(s){$text("motionStatus",s)}
+function refreshMotionLibraries(){if(!M||!E.setLibraries)return;sharedLibrary=catalog?S.asLibrary(catalog.shared,catalog.images,$("motionDrafts").checked):M.empty();E.setLibraries(localLibrary,sharedLibrary);renderMotionFields();rebuild();renderStrikes();motionMessage("端末・読込 "+localLibrary.motions.length+"件／共有 "+sharedLibrary.motions.length+"件。未登録は仮表示。")}
+function loadLocalMotion(){try{const raw=localStorage.getItem("valdia-character-motion-library-v1");localLibrary=raw?M.normalize(JSON.parse(raw)):M.empty();motionAssets?.clear();refreshMotionLibraries()}catch(e){motionMessage("端末モーション読込失敗："+e.message)}}
+async function loadSharedMotion(){const token=++loadToken;$("motionShared").disabled=true;try{const next=await S.fetchCatalog(window.fetch.bind(window));if(token!==loadToken)return;catalog=next;motionAssets?.setIndex(next.images);refreshMotionLibraries()}catch(e){if(token===loadToken)motionMessage("共有読込失敗："+e.message+"（現在の定義は保持）")}finally{if(token===loadToken)$("motionShared").disabled=false}}
+async function importMotion(file){if(!file)return;try{if(file.size>5*1024*1024)throw Error("5MB以内のJSONを指定してください");const next=M.normalize(JSON.parse(await file.text()));const merge=M.merge(localLibrary,next);localLibrary=merge.data;refreshMotionLibraries();motionMessage("追加 "+merge.added+"件／既存ID "+merge.skipped+"件を保持。画像本体は含みません。")}catch(e){motionMessage("モーションJSON読込失敗："+e.message)}}
+function motionSide(){return $("motionSide").value||"ally"}
+function motionPose(){return $("motionPose").value||"attack"}
+function renderMotionFields(){if(!scene.motion||!E.choices)return;const v=scene.motion,a=v.sides[motionSide()];
+ $("motionEnabled").value=String(v.enabled);$("motionRange").value=v.range;$("motionCharacter").value=a.character;$("motionWeapon").value=a.weapon;$("motionSource").value=a.source;
+ const known=new Set(["mira","gareth","gina","lucas","felix","enemy",...localLibrary.motions.map(m=>m.character),...sharedLibrary.motions.map(m=>m.character)]);options($("motionCharacters"),[...known].map(x=>[x,x]));
+ const pose=motionPose(),choices=E.choices(a,pose),wanted=a.preferred[pose]||"",items=[["","自動選択"],...choices.map(m=>[m.id,(m.name||M.poses[m.pose])+"｜"+M.weapons[m.weapon]])];if(wanted&&!items.some(x=>x[0]===wanted))items.push([wanted,"未取得ID｜"+wanted]);options($("motionChoice"),items);$("motionChoice").value=wanted;
+}
+function changeMotion(fn){if(!scene.motion)return;fn(scene.motion);rebuild();renderMotionFields();renderStrikes()}
+
 function el(tag,props={},children=[]){const n=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==="class")n.className=v;else if(k==="text")n.textContent=v;else if(k==="htmlFor")n.htmlFor=v;else if(k==="style")Object.assign(n.style,v);else n[k]=v}for(const c of children)n.append(c);return n}
 function options(select,items){select.replaceChildren(...items.map(([value,text])=>el("option",{value,text})));}
 function field(parent,label,value,opts,onChange){
@@ -53,12 +69,13 @@ function renderFrame(frame,override=null){
  for(const side of E.SIDES){
   const u=scene.units[side],v=override?.side===side?{...units[side],pose:override.pose,poseTime:override.seconds}:units[side],a=scene.assets[side],actor=$(side+"Actor"),hud=$(side+"Hud"),img=actor.querySelector("img"),dummy=actor.querySelector(".dummy");
   actor.style.left=(v.x*100)+"%";actor.style.top=(v.y*100)+"%";actor.style.opacity=String(v.opacity);actor.dataset.pose=v.pose;
-  const mirror=a.facing!==(side==="ally"?"right":"left"),anchor=mirror?1-a.anchorX:a.anchorX,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
-  Object.assign(img.style,{left:"50%",top:"100%",bottom:"auto",height:(78*scale)+"%",width:"auto",maxWidth:"none",objectFit:"contain",transformOrigin:"center center",transform:"translate("+(-anchor*100)+"%,"+(-a.anchorY*100)+"%) scaleX("+(mirror?-1:1)+")"});
+  const mf=override?null:v.motionFrame,source=motionAssets?.resolve(mf)||"",registered=!!source;
+  const mirror=registered?mf.mirror:a.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-a.anchorX:a.anchorX,anchorY=registered?mf.anchorY:a.anchorY,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
+  Object.assign(img.style,{left:"50%",top:"100%",bottom:"auto",height:(78*scale)+"%",width:"auto",maxWidth:"none",objectFit:"contain",transformOrigin:"center center",transform:"translate("+(-anchor*100)+"%,"+(-anchorY*100)+"%) scaleX("+(mirror?-1:1)+")"});
   dummy.style.height=(78*clamp(scale,.3,2))+"%";dummy.textContent=sideLabel(side);
-  setImage(img,unitImage(side,u,v),dummy);
+  setImage(img,source||unitImage(side,u,v),dummy);
   actor.querySelector(".pose").textContent=poseLabel(v.pose);
-  hud.querySelector("strong").textContent=u.name+" ｜ "+u.weapon;
+  hud.querySelector("strong").textContent=u.name+" ｜ "+(scene.motion?.enabled?E.templates[scene.motion.sides[side].weapon].label:u.weapon);
   const bars=hud.querySelectorAll(".meter i");bars[0].style.width=(v.hp/u.maxHp*100)+"%";bars[1].style.width=(u.maxSp?v.sp/u.maxSp*100:0)+"%";
   hud.querySelector("small").textContent="HP "+v.hp+"/"+u.maxHp+"　SP "+v.sp+"/"+u.maxSp;
  }
@@ -99,9 +116,9 @@ function renderTimeline(){
   const lane=lanes[track],w=Math.max(.25,(end-start)/compiled.duration*100),b=el("button",{type:"button",class:"clip "+extra+(selected===s.index?" chosen":""),text:name,title:(s.index+1)+". "+name+" "+start.toFixed(2)+"–"+end.toFixed(2)+"秒",style:{left:(start/compiled.duration*100)+"%",width:w+"%"}});
   b.addEventListener("click",e=>{e.stopPropagation();selected=s.index;renderStrikes();renderTimeline();seekTo(start)});lane.append(b)
  }
- for(const s of compiled.segments){const style=s.actor==="enemy"?"enemyclip":"";clip(s.actor,s.start,s.launch,"構え",s,style);clip(s.actor,s.launch,s.impact,s.style==="melee"?"突撃":"発射",s,style);clip(s.actor,s.impact,s.settle,"攻撃",s,style);clip(s.actor,s.settle,s.end,"復帰",s,style);
+ for(const s of compiled.segments){const style=s.actor==="enemy"?"enemyclip":"";if(s.weaponMotion){const w=s.weaponMotion,readyEnd=s.start+w.ready/1000;clip(s.actor,s.start,readyEnd,"構え",s,style);if(s.launch>readyEnd)clip(s.actor,readyEnd,s.launch,"踏込",s,style);if(s.release>s.launch)clip(s.actor,s.launch,s.release,"攻撃",s,style);clip(s.actor,s.release,s.settle,s.style==="melee"?"攻撃・反応":"発射後",s,style)}else{clip(s.actor,s.start,s.launch,"構え",s,style);clip(s.actor,s.launch,s.impact,s.style==="melee"?"突撃":"発射",s,style);clip(s.actor,s.impact,s.settle,"攻撃",s,style)}clip(s.actor,s.settle,s.end,"復帰",s,style);
   clip(s.target,s.impact,s.settle,!s.after.hp[s.target]?"撃破":s.outcome==="miss"?"回避":s.outcome==="guard"?"防御":"被弾",s,s.target==="enemy"?"enemyclip":"");
-  if(s.style!=="melee")clip("fx",s.launch,s.impact,"飛翔",s,"fx");
+  if(s.style!=="melee")clip("fx",s.release??s.launch,s.impact,"飛翔",s,"fx");
   clip("fx",s.impact,s.settle,labels[s.outcome],s,"fx");if(s.camera>0)clip("camera",s.impact,s.settle,"ズーム・振動",s,"sfx");
   if(s.sound)clip("sound",s.impact,Math.min(s.end,s.impact+.3),"SE",s,"sfx");
   if(s.spCost)clip("hp",s.start,Math.min(s.launch,s.start+.3),"SP -"+s.spCost,s,"hp");
@@ -143,13 +160,13 @@ function renderSplitFields(){
  $text("splitStatus",localSplit[side]?"選択側の仮背景あり（JSON保存対象外）":"選択側の仮背景なし");
 }
 function renderAll(){
- renderSplitFields();
+ renderSplitFields();renderMotionFields();
  $("title").value=scene.title;$("terrain").value=scene.terrain;$("night").value=String(scene.night);
  for(const side of E.SIDES)editUnit(side);
  renderStrikes();renderAssetFields();rebuild()
 }
 function revokeLocal(){for(const side of E.SIDES){if(localSplit[side])URL.revokeObjectURL(localSplit[side]);localSplit[side]=""}if(localBackground)URL.revokeObjectURL(localBackground);localBackground="";for(const side of E.SIDES)for(const arr of Object.values(localPoses[side]))for(const url of arr)URL.revokeObjectURL(url);localPoses={ally:{},enemy:{}};localFrameMs={ally:{},enemy:{}}}
-function acceptScene(raw){const valid=E.compile(raw);stop();revokeLocal();scene=valid.scene;selected=0;t=0;renderAll()}
+function acceptScene(raw){const valid=E.compile(raw);stop();revokeLocal();motionAssets?.clear();scene=valid.scene;selected=0;t=0;renderAll()}
 function download(){if(!compiled)return;const blob=new Blob([JSON.stringify(compiled.scene,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a",{href:url,download:"valdia-battle-presentation.json"});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("シーンJSONを書き出しました。端末の仮画像は含みません。")}
 async function importFile(file){if(!file)return;try{if(file.size>1024*1024)throw Error("JSONは1MB以内にしてください");const raw=JSON.parse(await file.text());acceptScene(raw);status("JSONを読み込みました。")}catch(e){status("読込失敗： "+e.message)}}
 function addStrike(){
@@ -197,6 +214,16 @@ $("assetSide").addEventListener("change",renderAssetFields);$("assetPose").addEv
 $("poseFiles").addEventListener("change",e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;const side=$("assetSide").value,pose=$("assetPose").value;if(files.length>16||files.some(f=>!f.name.toLowerCase().endsWith(".png"))){$text("localAssetStatus","PNGを1〜16枚選んでください。");e.target.value="";return}clearLocalPose(side,pose);localPoses[side][pose]=files.map(f=>URL.createObjectURL(f));localFrameMs[side][pose]=clamp(Math.round(Number($("frameMs").value)||120),40,3000);renderAssetFields();showTime();e.target.value=""});
 $("clearPose").onclick=()=>{clearLocalPose($("assetSide").value,$("assetPose").value);renderAssetFields();showTime()};$("posePreview").onclick=previewPose;
 document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();showTime()}});
-window.addEventListener("pagehide",()=>{stop();revokeLocal()});
+window.addEventListener("pagehide",()=>{stop();revokeLocal();motionAssets?.clear()});
+if(E.setLibraries&&M&&S){
+ options($("motionWeapon"),Object.entries(E.templates).map(([k,v])=>[k,v.label]));options($("motionPose"),Object.entries(M.poses));$("motionPose").value="attack";
+ $("motionEnabled").addEventListener("change",()=>changeMotion(v=>v.enabled=$("motionEnabled").value==="true"));$("motionRange").addEventListener("change",()=>changeMotion(v=>v.range=Number($("motionRange").value)));
+ $("motionSide").addEventListener("change",renderMotionFields);$("motionPose").addEventListener("change",renderMotionFields);
+ for(const [id,key] of [["motionCharacter","character"],["motionWeapon","weapon"],["motionSource","source"]])$(id).addEventListener("change",()=>changeMotion(v=>{v.sides[motionSide()][key]=$(id).value.trim();if(key!=="source")v.sides[motionSide()].preferred={}}));
+ $("motionChoice").addEventListener("change",()=>changeMotion(v=>v.sides[motionSide()].preferred[motionPose()]=$("motionChoice").value));
+ $("motionLocal").onclick=loadLocalMotion;$("motionShared").onclick=loadSharedMotion;$("motionDrafts").addEventListener("change",refreshMotionLibraries);
+ $("motionImportBtn").onclick=()=>$("motionImportFile").click();$("motionImportFile").addEventListener("change",async e=>{await importMotion(e.target.files[0]);e.target.value=""});
+ try{const saved=localStorage.getItem("valdia-character-motion-library-v1");if(saved)localLibrary=M.normalize(JSON.parse(saved));E.setLibraries(localLibrary,sharedLibrary);motionMessage("端末定義 "+localLibrary.motions.length+"件／共有未取得")}catch(e){motionMessage("端末モーション読込失敗："+e.message)}
+}else if($("motionPanel"))$("motionPanel").hidden=true;
 renderAll();
 })();
