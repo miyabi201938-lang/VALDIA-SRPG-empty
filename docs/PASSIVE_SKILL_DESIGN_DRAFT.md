@@ -126,3 +126,7 @@ workbench/character-skills/catalog.json にアクティブ10種・共通パッ�
 
 ## 参照：設計会話の履歴
 [2026-12-10 戦闘・パッシブ・疲労設計の会話履歴](COMBAT_PASSIVE_DISCUSSION_2026-12-10.md)。ユーザー原文とAI回答の詳細な再構成を時系列で保存。上記v0.2の根拠と旧案の変更経緯を確認する。逐語的な全回答エクスポートではない。
+
+
+## 個別スキル候補カタログ v0.2
+[個別データ台帳](../workbench/character-skills/catalog-v02-draft.json)。旧30定義をsourceDefinitionに保持し、変更はdesign、新規はnew_candidateとして記録。86件（active25、passive61）と将来兵科旧候補3件。重装兵対策10件（装甲貫通、崩し、防御崩し、強打、貫通術Ⅰ/Ⅱ/Ⅲ、重装兵特効、防御看破、包囲熟練）を個別IDで収録。未決定価格/Lvはnull。実行用catalog.jsonと異なる設計用形式で未接続、既存エディタや保存の互換性を守る。実装前に効果型・解放条件・適用順を決定する。
