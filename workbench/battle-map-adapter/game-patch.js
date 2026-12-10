@@ -9,7 +9,7 @@ function patchAudio(source){
 function hook(){
  const previewBattleSession=window.ValdiaBattleMapAdapter.createSession({
  lock(on){combatAnimating=on;if(on){menuOpen=true;refresh()}},
- commit(result){window.ValdiaBattleMapAdapter.applyToUnits(units,result);refresh()},
+ commit(result){window.ValdiaBattleMapAdapter.applyToUnits(units,result)},
  finish(result,reason){const a=units.find(u=>u.id===result.attackerId),b=units.find(u=>u.id===result.defenderId);window.ValdiaGamePresentation.note("復帰："+reason);finishCombat(a,b,result.isEnemyAttack)},
  play(scene,h){return window.ValdiaGamePresentation.play(scene,h)},
  report(e){window.ValdiaGamePresentation.note("演出接続："+e.message);console.warn(e)}
