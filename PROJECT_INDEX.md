@@ -195,3 +195,7 @@
 - [戦闘制作環境・正式採用準備](workbench/battle-production/README.md) — [統合入口](workbench/battle-production/index.html)。人物/素材/演出/実ゲーム試験、素材ID維持の新版差替え、移行手順。未採用。
 
 - [総合開発ツール v2 採用候補](workbench/tools-dashboard/README.md) — [確認画面](workbench/tools-dashboard/index.html)。用途別一画面・検索・直リンク、戦闘制作統合候補。未採用。
+
+
+## 制作用キャラクター辞典
+- [試作画面](workbench/character-encyclopedia/index.html)・[README](workbench/character-encyclopedia/README.md) — 人物原文・共有画像・共有育成設定のID参照、項目別制作メモ・状態・変更履歴。未採用。総合開発ツールv2候補・育成v2.11候補・画像工房比較候補から接続。正式画面保全。
