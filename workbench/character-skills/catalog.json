@@ -14,7 +14,8 @@
     "アクティブのminLevel=nullは初期クラスで利用する比較用。実加入Lvと習得Lvは未確定。normalActionCost=nullは主行動の一部で独立した行動消費未確定。",
     "包囲戦術・一騎打ちのLv10・5点は今回の試算用新規仮値。固有パッシブは現在兵科で発動する比較案。",
     "同名効果非重複。鉄壁と堅守は軽減率の大きい方を採用する比較案。その他の演算順は実戦統合時に確定。",
-    "支援4種は各スキルごとに自軍ターン周期1回、通常行動非消費、連鎖なし。反撃と援護の順は未確定。"
+    "支援4種は各スキルごとに自軍ターン周期1回、通常行動非消費、連鎖なし。反撃と援護の順は未確定。",
+    "応急処置は今回の追加候補、採用・数値未確定。移動後可、通常行動消費、隣接した生存味方（自身除外）、実回復量のみ経験値対象。見切り・堅守は反応技として行動済みでも利用可。"
   ],
   "skills": [
     {
@@ -70,9 +71,9 @@
         }
       ],
       "duration": "current_strike",
-      "normalActionCost": null,
+      "normalActionCost": 0,
       "roundLimit": null,
-      "allowAfterAction": false,
+      "allowAfterAction": true,
       "noChain": false
     },
     {
@@ -131,9 +132,9 @@
         }
       ],
       "duration": "current_strike",
-      "normalActionCost": null,
+      "normalActionCost": 0,
       "roundLimit": null,
-      "allowAfterAction": false,
+      "allowAfterAction": true,
       "noChain": false
     },
     {
@@ -656,6 +657,40 @@
         }
       ],
       "maxRank": 1
+    },
+    {
+      "id": "first_aid",
+      "name": "応急処置",
+      "kind": "active",
+      "status": "candidate",
+      "classIds": [
+        "tactician"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 5
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 1,
+        "bothAlive": true,
+        "excludeSelf": true,
+        "targetInjured": true
+      },
+      "effects": [
+        {
+          "type": "heal_max_hp_percent",
+          "value": 25
+        }
+      ],
+      "duration": "instant",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true
     }
   ]
 }
