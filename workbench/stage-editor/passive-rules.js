@@ -1,4 +1,4 @@
-// v0.21 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
+// v0.22 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
 (function(root){const api=(function passiveRules(definitions,categories){
 "use strict";
  const need=(v,m)=>{if(!v)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),own=(o,k)=>Object.hasOwn(o,k),keys=["HP","ATK","DEF","AGI","DEX"];
@@ -46,7 +46,7 @@
  function onKill(a,b,units,distance){const morale=has(a,'battle_morale')&&!a.moraleUsed&&a.hp>0&&a.sp<a.maxSp;if(morale){a.sp++;a.moraleUsed=true}const targets=has(a,'demoralize')?units.filter(u=>u.id!==b.id&&u.side===b.side&&u.hp>0&&distance(u.cell,b.cell)===1):[];return {morale,targets}}
  function resetCycle(u){u.moraleUsed=false;u.veteranUsed=false}
  function modifiers(a,b,response,{units=[],distance=()=>Infinity,kind="primary",firstTarget=true}={}){
-  const m={hitAdd:0,evadeAdd:0,criticalAdd:0,criticalMultiplier:1.5,defendReduction:50,damageBonus:0,incomingReduction:0,names:[]};
+  const m={hitAdd:0,evadeAdd:0,criticalAdd:0,criticalMultiplier:1.5,defendReduction:50,damageBonus:0,incomingReduction:0,ignoreDefPercent:0,names:[]};
   const living=units.filter(v=>v.hp>0),adjacent=u=>living.some(v=>v.id!==u.id&&v.side===u.side&&distance(u.cell,v.cell)===1);
   const third= living.some(v=>v.id!==a.id&&v.id!==b.id&&(distance(a.cell,v.cell)===1||distance(b.cell,v.cell)===1));
   const zocSources=new Set([a,...living.filter(v=>v.id!==a.id)].filter(v=>v.side===a.side&&v.hp>0&&v.range>=1&&(v.minRange??1)<=1&&distance(v.cell,b.cell)===1).map(v=>v.id)).size;
@@ -61,6 +61,10 @@
    if(offense){
     const bonus=d.id==="duel"&&!third?.15:d.id==="encirclement"&&zocSources>=2?.15:d.id==="desperation"&&hpRatio(a)<=.3?.2:d.id==="counter_mastery"&&kind==="counter"?.15:d.id==="opening_attack"&&kind==="primary"&&hpRatio(b)===1?.15:d.id==="finishing_attack"&&kind==="primary"&&hpRatio(b)<=.3?.15:d.id==="charge"&&kind==="primary"&&firstTarget&&(a.movedSteps??0)>=3?.2:0;
     if(bonus){m.damageBonus+=bonus;used=true}
+    if(d.id==="armor_slayer"&&(b.passiveClassId==="heavy-armor"||b.classId==="heavy-armor"||b.movementClass==="heavy")){m.damageBonus+=.25;used=true}
+    if(d.id==="defense_insight"&&response==="defend"){m.damageBonus+=.2;used=true}
+    if(d.series==="penetration"){m.ignoreDefPercent=Math.max(m.ignoreDefPercent,d.rank*10);used=true}
+    if(d.id==="encirclement_mastery"&&zocSources>=2){m.ignoreDefPercent=Math.max(m.ignoreDefPercent,20);used=true}
     if(d.id==="fatigue_exploit"){const n=Math.min(.25,Math.max(0,(b.maxSta??10)-(b.sta??b.maxSta??10))*.05);if(n){m.damageBonus+=n;used=true}}
     if(d.id==="snipe"&&kind==="primary"&&!a.moved&&(a.movedSteps??0)===0){m.hitAdd+=15;used=true}
    }
@@ -842,12 +846,13 @@
     "rank": 1,
     "classIds": null,
     "minLevel": null,
-    "pointCost": null,
+    "pointCost": 6,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "対重装兵ダメージ1.25倍",
-    "uiCategory": "armor"
+    "uiCategory": "armor",
+    "trialPrice": true
   },
   {
     "id": "defense_insight",
@@ -856,12 +861,13 @@
     "rank": 1,
     "classIds": null,
     "minLevel": null,
-    "pointCost": null,
+    "pointCost": 5,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "防御選択中の敵へのダメージ1.2倍",
-    "uiCategory": "armor"
+    "uiCategory": "armor",
+    "trialPrice": true
   },
   {
     "id": "encirclement_mastery",
@@ -870,12 +876,13 @@
     "rank": 1,
     "classIds": null,
     "minLevel": null,
-    "pointCost": null,
+    "pointCost": 6,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "包囲成立時敵DEF20%無視",
-    "uiCategory": "armor"
+    "uiCategory": "armor",
+    "trialPrice": true
   },
   {
     "id": "endurance_1",
@@ -1022,12 +1029,13 @@
     "rank": 1,
     "classIds": null,
     "minLevel": null,
-    "pointCost": null,
+    "pointCost": 3,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "敵DEF無視%10",
-    "uiCategory": "armor"
+    "uiCategory": "armor",
+    "trialPrice": true
   },
   {
     "id": "penetration_2",
@@ -1036,14 +1044,15 @@
     "rank": 2,
     "classIds": null,
     "minLevel": null,
-    "pointCost": null,
+    "pointCost": 5,
     "legacyCost": null,
     "requires": [
       "penetration_1"
     ],
-    "implemented": false,
+    "implemented": true,
     "effect": "敵DEF無視%20",
-    "uiCategory": "armor"
+    "uiCategory": "armor",
+    "trialPrice": true
   },
   {
     "id": "penetration_3",
@@ -1052,13 +1061,14 @@
     "rank": 3,
     "classIds": null,
     "minLevel": null,
-    "pointCost": null,
+    "pointCost": 8,
     "legacyCost": null,
     "requires": [
       "penetration_2"
     ],
-    "implemented": false,
+    "implemented": true,
     "effect": "敵DEF無視%30",
-    "uiCategory": "armor"
+    "uiCategory": "armor",
+    "trialPrice": true
   }
 ],[{"id":"accuracy","name":"命中・回避","skillIds":["precision","precision_2","precision_3","evade_1","evade_2","evade_3","snipe"]},{"id":"critical","name":"会心","skillIds":["vital","vital_2","vital_3","critical_power_1","critical_power_2","critical_power_3"]},{"id":"offense","name":"攻撃・反撃","skillIds":["duel","charge","counter_mastery","desperation","opening_attack","finishing_attack","preemptive_counter"]},{"id":"defense","name":"防御・生存","skillIds":["grit","ironwall","defensive_formation"]},{"id":"mobility","name":"移動・射程","skillIds":["fleet","long_range","terrain_mastery","canto"]},{"id":"recovery","name":"HP・SP回復","skillIds":["focus","discipline","self_heal","natural_heal","battle_morale","healing_mastery"]},{"id":"stamina","name":"疲労・持久力","skillIds":["endurance_1","endurance_2","endurance_3","stamina_recovery_1","stamina_recovery_2","composure_1","composure_2","composure_3","rest_mastery","veteran","intimidation","suppressive_shot","psychological_warfare","fatigue_exploit","demoralize"]},{"id":"teamwork","name":"連携・指揮","skillIds":["solidarity","encirclement","skirmish","command","support_shot_mastery","support_mastery","leadership"]},{"id":"armor","name":"装甲・防御対策","skillIds":["penetration_1","penetration_2","penetration_3","armor_slayer","defense_insight","encirclement_mastery"]}]);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaPassives=api;})(typeof globalThis!=="undefined"?globalThis:this);
