@@ -1,0 +1,7 @@
+"use strict";
+const D=require("./dashboard.js");let n=0;const ok=(x,m)=>{if(!x)throw Error("FAIL "+m);n++};
+ok(D.matches("能力値 成長率 キャラクター","成長率"),"Japanese");ok(D.matches("戦闘 SE 武器","ｓｅ　武器"),"width/case/space");ok(!D.matches("戦闘 SE 武器","戦闘 会話"),"AND");ok(D.matches("全部",""),"empty all");
+function node(){return {value:"",hidden:false,textContent:"",dataset:{},events:{},addEventListener(k,f){this.events[k]=f},focus(){this.focused=true}}}
+const cards=["人物 画像 透過","戦闘 背景 SE","マップ テント","戦闘 演出"].map(text=>({...node(),dataset:{search:text}}));const groups=[[cards[0]],[cards[1],cards[3]],[cards[2]]].map(a=>({...node(),querySelectorAll:()=>a}));
+const ids={search:node(),clear:node(),count:node(),empty:node()},nav=node();const doc={getElementById:id=>ids[id],querySelectorAll:s=>s==="[data-tool]"?cards:s==="[data-group]"?groups:[nav]};
+D.mount(doc);ok(ids.count.textContent==="4件"&&cards.every(c=>!c.hidden),"all visible on start");ids.search.value="戦闘";ids.search.events.input();ok(ids.count.textContent==="2件"&&!groups[1].hidden&&groups[0].hidden&&groups[2].hidden,"cross-group search");ids.search.value="該当なし";ids.search.events.input();ok(!ids.empty.hidden&&groups.every(g=>g.hidden),"empty state");ids.clear.events.click();ok(cards.every(c=>!c.hidden)&&ids.empty.hidden&&ids.search.focused,"clear");ids.search.value="画像";ids.search.events.input();nav.events.click();ok(ids.search.value===""&&groups.every(g=>!g.hidden),"category restores full list before jump");console.log("Dashboard: "+n+" assertions passed");
