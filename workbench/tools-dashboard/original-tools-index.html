@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14191e">
+<title>VALDIA 開発ツール</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#14191e;color:#e9e5db;font:16px/1.65 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:clamp(20px,5vw,60px) 20px}header{border-bottom:1px solid #625641;padding-bottom:24px;margin-bottom:24px}.eyebrow{color:#cdb17c;letter-spacing:.16em;font-size:12px;font-weight:700}h1{font-size:clamp(26px,5vw,42px);line-height:1.25;margin:8px 0}p{margin:8px 0;color:#c3c7ca}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}a.tool{display:flex;flex-direction:column;min-height:166px;padding:20px;border:1px solid #535b62;border-radius:12px;background:#20272d;color:inherit;text-decoration:none;transition:background .15s,border-color .15s}.tool:hover,.tool:focus-visible{background:#2a333b;border-color:#d4b37b}.tool:focus-visible{outline:3px solid #e6c68e;outline-offset:3px}.meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.04em;color:#d7bc8b}.tool h2{font-size:19px;margin:12px 0 4px;line-height:1.4}.tool p{font-size:14px;margin:0 0 12px}.launch{margin-top:auto;font-weight:700;color:#e3c28d;font-size:14px}footer{margin-top:25px;color:#bfc3c5;font-size:13px}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">RISE AND FALL OF VALDIA</div><h1>興亡のヴァルディア<br>開発ツール</h1><p>使用するエディタを選んでください。</p><p><a href="./shared-auth/" style="color:#e3c28d">共通保管庫・かんたんマニュアル（スマホ・PC・ゲストPC対応）</a></p></header>
+<section class="grid" aria-label="開発ツール一覧">
+<a class="tool" href="./character-graphics-editor/"><span class="meta"><span>TOOL 01</span><span>人物制作</span></span><h2>キャラクター画像エディタ</h2><p>立ち絵・顔グラフィック・戦闘用画像の制作と管理</p><span class="launch">開く →</span></a>
+<a class="tool" href="./character-build-editor/"><span class="meta"><span>TOOL 02</span><span>人物制作</span></span><h2>キャラクタービルドエディタ</h2><p>能力値・兵科・クラス・スキル・装備の設定</p><span class="launch">開く →</span></a>
+<a class="tool" href="./hex-map-editor/"><span class="meta"><span>TOOL 03</span><span>マップ制作</span></span><h2>ヘックスマップエディタ</h2><p>地形・道路・河川・オブジェクトの配置とマップ制作</p><span class="launch">開く →</span></a>
+<a class="tool" href="./asset-duplicate-audit/"><span class="meta"><span>TOOL 04</span><span>素材管理</span></span><h2>画像重複監査ツール</h2><p>登録済み素材との重複確認・登録準備</p><span class="launch">開く →</span></a>
+<a class="tool" href="./movie-editor/"><span class="meta"><span>TOOL 05</span><span>映像制作</span></span><h2>ムービー制作エディタ</h2><p>既存MV・新規カットの編集、再生、JSON保存</p><span class="launch">開く →</span></a>
+<a class="tool" href="./dialogue-editor/"><span class="meta"><span>TOOL 06</span><span>物語制作</span></span><h2>ADV会話エディタ</h2><p>背景・バストアップ・表情・台詞を組み合わせて会話シーンを制作</p><span class="launch">開く →</span></a>
+<a class="tool" href="../workbench/hex-engine/palette-authoring/"><span class="meta"><span>TOOL 07</span><span>地形素材制作・試作</span></span><h2>道路パレット制作</h2><p>道路の絵柄から直線・カーブ・三方向分岐を作り、マップ用JSONを出力。</p><span class="launch">開く →</span></a>
+<a class="tool" href="../workbench/hex-engine/palette-authoring/river.html"><span class="meta"><span>TOOL 08</span><span>地形素材制作・試作</span></span><h2>河川パレット制作</h2><p>水面・両岸の幅を設定し、河川の素材を作る。</p><span class="launch">開く →</span></a>
+<a class="tool" href="./object-asset-editor/"><span class="meta"><span>TOOL 09</span><span>地形素材制作</span></span><h2>オブジェクト制作工房</h2><p>透過PNGの軽量化・2フレーム再生・複合素材（2〜3枚の合成）・マスターパレット直接登録。</p><span class="launch">開く →</span></a>
+<a class="tool" href="./battle-presentation-editor/"><span class="meta"><span>TOOL 10</span><span>戦闘演出・試作</span></span><h2>戦闘演出エディタ</h2><p>味方・敵の戦闘モーション、斜め分割背景、効果音、タイムライン制作。</p><span class="launch">開く →</span></a>
+</section>
+<footer>各画面の上部の「エディタ選択（ホーム）」でここへ戻れます。マップから道路・河川制作へ移動するときは仮保存を行います。制作した素材はJSON出力し、マップエディタで取り込んでください。ほかのエディタも移動前に必要なデータを保存してください。</footer>
+</main></body></html>
