@@ -16,7 +16,7 @@ function sample(rules,mode="split"){
  d.events=[{id:"trial-talk",name:"戦闘前会話",once:true,trigger:{type:"beforeBattle",first:"leader",second:"soldier",directional:false},actions:[{type:"dialogue",path:"workbench/stage-editor/trial-dialogue.json"}]}];
  return {stage:d,characters:chars,rules:clone(rules),availableIds:["leader","partner"],levels:{partner:1}}
 }
-function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null}={}){
+function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null}={}){
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[];
  const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
@@ -25,9 +25,11 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null}={}){
  async function run(fn){need(!busy&&!fault,"処理中または試験停止中");busy=true;changed();try{return await fn()}catch(e){fault=String(e.message??e);phase="fault";say("試験停止: "+fault);throw e}finally{busy=false;changed()}}
  function find(id){return units.find(u=>u.id===id)}
  function distance(a,b){const d=new Map([[a,0]]),q=[a];for(let i=0;i<q.length;i++){if(q[i]===b)return d.get(b);for(const k of map.neighbors(q[i]))if(!d.has(k)){d.set(k,d.get(q[i])+1);q.push(k)}}return Infinity}
- const canAttack=(a,b)=>!!a&&!!b&&a.hp>0&&b.hp>0&&a.side!==b.side&&a.side!=="neutral"&&b.side!=="neutral"&&a.range>0&&distance(a.cell,b.cell)>=Math.max(1,a.minRange??1)&&distance(a.cell,b.cell)<=a.range;
+ const combat=combatFactory?combatFactory.create({distance,terrain:(k,cls)=>map.effect(k,cls),rng}):null;
+ const simpleCanAttack=(a,b)=>!!a&&!!b&&a.hp>0&&b.hp>0&&a.side!==b.side&&a.side!=="neutral"&&b.side!=="neutral"&&a.range>0&&distance(a.cell,b.cell)>=Math.max(1,a.minRange??1)&&distance(a.cell,b.cell)<=a.range;
+ const canAttack=combat?combat.canAttack:simpleCanAttack;
  const damage=(a,b)=>Math.max(1,a.atk-b.def-map.effect(b.cell,b.movementClass).defenseBonus);
- const forecast=(a,b)=>({damage:damage(a,b),hitChance:1,counterExpected:0});
+ const forecast=(a,b)=>combat?combat.forecast(a,b):({damage:damage(a,b),hitChance:1,counterExpected:0});
  const reach=a=>map.reachable(a.cell,a.moved?0:a.move,a.movementClass,k=>units.some(u=>u.id!==a.id&&u.hp>0&&u.cell===k));
  const available=id=>{const a=find(id);return phase==="ally"&&a?.side==="ally"&&a.hp>0&&!a.acted};
  const notice=async(type,extra={})=>events.dispatch({type,noticeId:"n-"+(++serial),confirmed:true,...extra});
@@ -46,11 +48,23 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null}={}){
   await notice("beforeBattle",{first:a.characterId,second:b.characterId});
   need(canAttack(a,b),"会話後の攻撃対象不正");
   if(a.side==="ally")runtime.notify({type:"attackStarted",actorId:a.id,defenderId:b.id,accepted:true});
-  const old=b.hp,n=miss?0:damage(a,b);b.hp=Math.max(0,old-n);a.acted=true;
-  say(a.name+" → "+b.name+(miss?"：ミス":"："+n+"ダメージ"));
-  if(b.hp<old)await notice("hpBelow",{characterId:b.characterId,previousPercent:100*old/b.maxHp,percent:100*b.hp/b.maxHp});
-  if(b.hp===0){if(!defeated.includes(b.characterId))defeated.push(b.characterId);runtime.notify({type:"loss",actorId:b.id,confirmed:true});await notice("defeated",{characterId:b.characterId});say(b.name+" 撃破")}
-  await checkEnd();return {accepted:true,damage:n}
+  let exchange;
+  if(combat){
+   const defaultResponse=combat.chooseReaction(a,b);
+   const response=chooseResponse&&b.side==="ally"?await chooseResponse({attacker:clone(a),defender:clone(b),options:["defend","evade",...(combat.canAttack(b,a)?["counter"]:[])],predictions:Object.fromEntries(["defend","evade",...(combat.canAttack(b,a)?["counter"]:[])].map(k=>[k,combat.forecast(a,b,k)])),defaultResponse}):defaultResponse;
+   exchange=combat.resolve(a,b,response,{forceMiss:miss});
+  }else{const n=miss?0:Math.min(b.hp,damage(a,b));exchange={first:{hit:!miss,critical:false,damage:n,hpAfter:b.hp-n},counter:null}}
+  async function applyStrike(attacker,defender,strike,kind){
+   const old=defender.hp;defender.hp=strike.hpAfter;
+   say(kind+attacker.name+" → "+defender.name+(strike.hit?"："+strike.damage+"ダメージ"+(strike.critical?"（必殺）":""):strike.reason==="evade"?"：回避":"：ミス"));
+   if(defender.hp<old)await notice("hpBelow",{characterId:defender.characterId,previousPercent:100*old/defender.maxHp,percent:100*defender.hp/defender.maxHp});
+   if(defender.hp===0){if(!defeated.includes(defender.characterId))defeated.push(defender.characterId);runtime.notify({type:"loss",actorId:defender.id,confirmed:true});await notice("defeated",{characterId:defender.characterId});say(defender.name+" 撃破")}
+  }
+  a.acted=true;await applyStrike(a,b,exchange.first,"");
+  await checkEnd();
+  if(!result&&exchange.counter){await applyStrike(b,a,exchange.counter,"反撃：");await checkEnd()}
+  return {accepted:true,damage:exchange.first.damage,counterDamage:exchange.counter?.damage??0}
+
  }
  async function start(choices){
   need(phase==="deploy"&&!busy&&!fault,"出撃済み");
@@ -78,7 +92,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null}={}){
    return snapshot()
   })
  }
- return {stage:clone(stage),map,characters:clone(characters),snapshot,start,move,allyAttack,wait,enemyTurn,reachable:id=>available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id)).distance.keys()]:[],targets:id=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(find(id),u)).map(u=>u.id):[]}
+ return {prediction:(id,target)=>{const a=find(id),b=find(target);return canAttack(a,b)?forecast(a,b):null},stage:clone(stage),map,characters:clone(characters),snapshot,start,move,allyAttack,wait,enemyTurn,reachable:id=>available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id)).distance.keys()]:[],targets:id=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(find(id),u)).map(u=>u.id):[]}
 }
 return {sample,create};
 })(M,R,A);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
