@@ -12,7 +12,7 @@ function create({area,combat,definitions={}}){
  function prepare(a,id,anchor,units){
   const d=definition(a,id),selected=area.select(a,anchor,d.area,units);
   const view={...a,minRange:1,range:Math.max(1,...selected.targetIds.map(id=>area.distance(a.cell,units.find(u=>u.id===id).cell)))};
-  const modifiers={damageMultiplier:d.multiplier},targets=selected.targetIds.slice().sort().map(id=>{const b=units.find(u=>u.id===id),response=combat.chooseReaction(view,b);return {id,name:b.name,response,prediction:combat.forecast(view,b,response,modifiers)}});
+  const modifiers={damageMultiplier:d.multiplier},targets=selected.targetIds.slice().sort().map((id,i)=>{const b=units.find(u=>u.id===id),response=combat.chooseReaction(view,b);return {id,name:b.name,response,prediction:combat.forecast(view,b,response,{...modifiers,firstTarget:i===0})}});
   return {id:d.id,name:d.name,cost:d.spCost,anchor,cells:selected.cells,targets,view,modifiers}
  }
  return {list,anchors,prepare};
