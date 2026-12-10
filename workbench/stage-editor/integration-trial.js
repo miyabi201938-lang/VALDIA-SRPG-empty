@@ -18,7 +18,7 @@ function sample(rules,mode="split"){
 }
 function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null,skillFactory=null,skillCatalog=[]}={}){
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
- let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[];
+ let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[],confirmedAttack=null;
  const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
  const snapshot=()=>({phase,busy,fault,result,round:runtime?.snapshot().state.round??1,completedRounds,squads:runtime?.snapshot().state.facts??{},alerted:runtime?.snapshot().state.alerted??false,units:clone(units),logs:[...logs]});
  function changed(){onChange()}
@@ -33,7 +33,9 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  const recover=side=>{if(skills)for(const u of units.filter(u=>u.side===side)){const n=skills.recover(u);if(n)say(u.name+" SP +"+n)}};
  const damage=(a,b)=>Math.max(1,a.atk-b.def-map.effect(b.cell,b.movementClass).defenseBonus);
  const forecast=(a,b)=>combat?combat.forecast(a,b):({damage:damage(a,b),hitChance:1,counterExpected:0});
- const reach=a=>map.reachable(a.cell,a.moved?0:a.move,a.movementClass,k=>units.some(u=>u.id!==a.id&&u.hp>0&&u.cell===k));
+ const attackView=(a,p)=>p.modifiers.rangeAdd&&a.range>0?{...a,range:a.range+p.modifiers.rangeAdd}:a;
+ const reach=(a,p={modifiers:{}})=>map.reachable(a.cell,a.moved?0:Math.min(80,a.move+(p.modifiers.moveAdd??0)),a.movementClass,k=>units.some(u=>u.id!==a.id&&u.hp>0&&u.cell===k));
+ function pathLength(route,start,end){let n=0,k=end;while(k!==start){k=route.previous.get(k);need(k&&++n<=map.cols*map.rows,"移動経路不正")}return n}
  const available=id=>{const a=find(id);return phase==="ally"&&a?.side==="ally"&&a.hp>0&&!a.acted};
  const notice=async(type,extra={})=>events.dispatch({type,noticeId:"n-"+(++serial),confirmed:true,...extra});
  async function afterMove(a,oldCell){
@@ -47,21 +49,21 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   if(o){await notice(o);result=o;phase="ended";say(o==="victory"?"勝利":"敗北")}
  }
  async function attack(a,b,miss,attackIds=[]){
-  need(canAttack(a,b),"射程外");
+  const offensive=skillPlan(a,attackIds,"before_attack"),view=attackView(a,offensive);
+  need(canAttack(view,b),"射程外");
   await notice("beforeBattle",{first:a.characterId,second:b.characterId});
-  need(canAttack(a,b),"会話後の攻撃対象不正");
-  if(a.side==="ally")runtime.notify({type:"attackStarted",actorId:a.id,defenderId:b.id,accepted:true});
+  need(canAttack(view,b),"会話後の攻撃対象不正");
+  if(a.side==="ally"){confirmedAttack={actor:a.id,target:b.id,view};try{runtime.notify({type:"attackStarted",actorId:a.id,defenderId:b.id,accepted:true})}finally{confirmedAttack=null}}
   let exchange;
   if(combat){
-   const offensive=skillPlan(a,attackIds,"before_attack");
-   const defaultResponse=combat.chooseReaction(a,b);
+   const defaultResponse=combat.chooseReaction(view,b);
    const options=["defend","evade",...(combat.canAttack(b,a)?["counter"]:[])];
-   const predict=(response,ids=[])=>{const defensive=skillPlan(b,ids,"self_attacked",response);return combat.forecast(a,b,response,{...offensive.modifiers,evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:defensive.modifiers.incomingReduction})};
+   const predict=(response,ids=[])=>{const defensive=skillPlan(b,ids,"self_attacked",response);return combat.forecast(view,b,response,{...offensive.modifiers,evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:defensive.modifiers.incomingReduction})};
    const variants=Object.fromEntries(options.map(k=>[k,skills?skills.available(b,"self_attacked",k).map(v=>({id:v.id,name:v.name,spCost:v.spCost,prediction:predict(k,[v.id])})):[]]));
    const choice=chooseResponse&&b.side==="ally"?await chooseResponse({attacker:clone(a),defender:clone(b),options,predictions:Object.fromEntries(options.map(k=>[k,predict(k)])),variants,defaultResponse}):defaultResponse;
    const response=typeof choice==="string"?choice:choice?.response,ids=typeof choice==="string"?[]:choice?.skills??[];
    need(options.includes(response),"反応選択不正");const defensive=skillPlan(b,ids,"self_attacked",response);
-   exchange=combat.resolve(a,b,response,{forceMiss:miss,modifiers:{...offensive.modifiers,evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:defensive.modifiers.incomingReduction}});
+   exchange=combat.resolve(view,b,response,{forceMiss:miss,modifiers:{...offensive.modifiers,evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:defensive.modifiers.incomingReduction}});
    if(skills){skills.spend(a,offensive);skills.spend(b,defensive);for(const [u,p] of [[a,offensive],[b,defensive]])if(p.names.length)say(u.name+" "+p.names.join("・")+"（SP -"+p.cost+"）")}
 
   }else{const n=miss?0:Math.min(b.hp,damage(a,b));exchange={first:{hit:!miss,critical:false,damage:n,hpAfter:b.hp-n},counter:null}}
@@ -82,28 +84,28 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   const final=R.finalizeDeployment(stage,choices,rules,characters,availableIds,levels);
   need(final.events.every(e=>e.actions.every(a=>["dialogue","signal"].includes(a.type))),"試験未接続のイベントがあります");
   return run(async()=>{
-   units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,acted:false,moved:false}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,sp:3,maxSp:10,skillDefinitions:clone(skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify"]}[p.characterId]??[]).includes(s.id))),acted:false,moved:false}});
-   runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack,forecast,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
+   units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,sp:3,maxSp:10,skillDefinitions:clone(skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify"]}[p.characterId]??[]).includes(s.id))),acted:false,moved:false,movedSteps:0}});
+   runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
    events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true}});
    phase="ally";say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
   })
  }
- function move(id,cell){need(available(id)&&!busy&&!fault,"移動不可");const a=find(id);need(!a.moved&&cell!==a.cell&&reach(a).distance.has(cell),"移動範囲外");return run(async()=>{const old=a.cell;a.cell=cell;a.moved=true;say(a.name+" 移動 "+cell);await afterMove(a,old);await checkEnd()})}
- function allyAttack(id,target,miss=false,attackIds=[]){need(available(id)&&!busy&&!fault&&canAttack(find(id),find(target))&&find(target).side==="enemy","攻撃不可");skillPlan(find(id),attackIds,"before_attack");return run(()=>attack(find(id),find(target),miss,attackIds))}
+ function move(id,cell,ids=[]){need(available(id)&&!busy&&!fault,"移動不可");const a=find(id),p=skillPlan(a,ids,"before_move"),route=reach(a,p);need(!a.moved&&cell!==a.cell&&route.distance.has(cell),"移動範囲外");const steps=pathLength(route,a.cell,cell);return run(async()=>{const old=a.cell;if(skills){skills.spend(a,p);if(p.names.length)say(a.name+" "+p.names.join("・")+"（SP -"+p.cost+"）")}a.cell=cell;a.moved=true;a.movedSteps=steps;say(a.name+" 移動 "+cell+"（"+steps+"ヘックス）");await afterMove(a,old);await checkEnd()})}
+ function allyAttack(id,target,miss=false,attackIds=[]){need(available(id)&&!busy&&!fault&&find(target)?.side==="enemy","攻撃不可");const a=find(id),p=skillPlan(a,attackIds,"before_attack");need(canAttack(attackView(a,p),find(target)),"射程外");return run(()=>attack(find(id),find(target),miss,attackIds))}
  function wait(id){need(available(id)&&!busy&&!fault,"待機不可");find(id).acted=true;say(find(id).name+" 待機")}
  async function enemyTurn(){
   need(phase==="ally"&&!busy&&!fault,"ターン終了不可");return run(async()=>{
-   for(const u of units.filter(u=>u.side==="enemy")){u.acted=false;u.moved=false}
+   for(const u of units.filter(u=>u.side==="enemy")){u.acted=false;u.moved=false;u.movedSteps=0}
    phase="enemy";const start=runtime.beginEnemyTurn();if(start&&completedRounds>0)recover("enemy");say(start?"敵ターン":"未警戒：敵行動なし");
    if(start){let steps=0;while(runtime.snapshot().phase==="enemy"&&!result){need(++steps<=units.length+1,"敵ターンのループ");await runtime.stepAsync(async plan=>{
-    const a=find(plan.actorId),old=a.cell;a.cell=plan.moveTo;a.moved=old!==a.cell;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
+    const a=find(plan.actorId),old=a.cell;a.cell=plan.moveTo;a.moved=old!==a.cell;a.movedSteps=a.moved?Math.max(0,plan.path.length-1):0;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
     if(result)return {accepted:false};if(plan.action==="attack")return attack(a,find(plan.targetId),false);a.acted=true;say(a.name+" 待機");return {accepted:true,damage:0}
    });changed()}}
-   if(!result){completedRounds++;for(const u of units.filter(u=>u.side==="ally")){u.acted=false;u.moved=false}phase="ally";recover("ally");await notice("round",{round:runtime.snapshot().state.round});await checkEnd()}
+   if(!result){completedRounds++;for(const u of units.filter(u=>u.side==="ally")){u.acted=false;u.moved=false;u.movedSteps=0}phase="ally";recover("ally");await notice("round",{round:runtime.snapshot().state.round});await checkEnd()}
    return snapshot()
   })
  }
- return {attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);if(!canAttack(a,b))return null;const p=skillPlan(a,ids,"before_attack");return combat?combat.forecast(a,b,combat.chooseReaction(a,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,characters:clone(characters),snapshot,start,move,allyAttack,wait,enemyTurn,reachable:id=>available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id)).distance.keys()]:[],targets:id=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(find(id),u)).map(u=>u.id):[]}
+ return {moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,characters:clone(characters),snapshot,start,move,allyAttack,wait,enemyTurn,reachable:(id,ids=[])=>available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
 }
 return {sample,create};
 })(M,R,A);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
