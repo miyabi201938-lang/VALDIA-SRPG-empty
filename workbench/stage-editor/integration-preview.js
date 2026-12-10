@@ -48,9 +48,17 @@ function renderCampaignBuild(person,enabled){
  }
  const options=campaign.equipmentOptions(person.characterId);
  const select=(label,choices,value,action)=>{const row=document.createElement("label"),s=document.createElement("select");row.textContent=label+" ";for(const [id,name] of choices){const o=document.createElement("option");o.value=id;o.textContent=name;s.append(o)}s.value=value??"";s.disabled=!enabled;s.onchange=guard(()=>editCampaign(person.characterId,action(s.value)));row.append(s);gear.append(row,document.createElement("br"))};
- const ws=[["","なし"],...options.weapons.map(w=>[w.id,w.name+" ATK+"+w.atk+" 射程"+w.range.join("～")])];
- for(let n=0;n<2;n++)select("武器"+(n+1),ws,t.weapons[n]??"",value=>{const a=[t.weapons[0]??"",t.weapons[1]??""];a[n]=value;return {type:"weapons",ids:[...new Set(a.filter(Boolean))]}});
- if(t.weapons.length)select("使用武器",ws.filter(([id])=>t.weapons.includes(id)),t.activeWeapon,id=>({type:"switch",id}));
+ const ws=[["","なし"],...options.weapons.map(w=>[w.id,w.name+" ATK+"+w.atk+" 射程"+w.range.join("～")+weaponDescription(w.traitId)])];
+ if(options.weaponPolicy){
+  const p=options.weaponPolicy,standard=options.weapons.find(w=>w.id===p.standardId),current=t.weapons.find(id=>p.secondaryIds.includes(id))??"";
+  const note=document.createElement("p");note.textContent="武器1（固定）："+(standard?.name??p.standardId)+" ／ 全副武器は初期解放・購入不要";gear.append(note);
+  const legacy=t.weapons[0]!==p.standardId||t.weapons.some(id=>id!==p.standardId&&!p.secondaryIds.includes(id));
+  if(legacy){const msg=document.createElement("p");msg.textContent="旧装備を維持中。副武器を選択すると新方式に変更します。";gear.append(msg);addButton(gear,"標準武器へ変更",!enabled,{type:"weapons",ids:[p.standardId]})}
+  select("武器2（副武器）",[["","未選択"],...ws.filter(([id])=>p.secondaryIds.includes(id))],current,value=>({type:"weapons",ids:[p.standardId,...(value?[value]:[])]}));
+ }else{
+  for(let n=0;n<2;n++)select("武器"+(n+1),ws,t.weapons[n]??"",value=>{const a=[t.weapons[0]??"",t.weapons[1]??""];a[n]=value;return {type:"weapons",ids:[...new Set(a.filter(Boolean))]}});
+  if(t.weapons.length)select("使用武器",ws.filter(([id])=>t.weapons.includes(id)),t.activeWeapon,id=>({type:"switch",id}));
+ }
  for(const slot of options.slots)select(({head:"頭",body:"胴",hands:"手",feet:"足",accessory:"装飾"})[slot]??slot,[["","なし"],...options.armor.filter(a=>a.slot===slot).map(a=>[a.id,a.name])],t.armor[slot]??"",id=>({type:"armor",slot,id}));
 }
 async function editCampaign(id,op){
@@ -61,7 +69,8 @@ function show(){const l=project.lines[lineIndex];$("speaker").textContent=l.name
 function dialogue(action){project=dialogues?dialogues[action.path]:trialProject;if(!project)throw Error("会話データ未登録: "+action?.path);return new Promise(resolve=>{resolveLine=resolve;lineIndex=0;$("dialogue").hidden=false;show();$("next").focus()})}
 $("next").onclick=()=>{if(!resolveLine)return;if(lineIndex<project.lines.length-1){lineIndex++;show();return}const r=resolveLine;resolveLine=null;$("dialogue").hidden=true;r(true)};
 const reactionNames={counter:"反撃",defend:"防御",evade:"回避"};
-function fatigueNote(p){if(p.extraFatigue?.veteranOnHit)return " ／ 百戦錬磨：追加疲労1軽減";return p.extraFatigue?.onHit?" ／ 追加疲労 STA −"+p.extraFatigue.onHit+(p.extraFatigue.onMiss?"（命中不問）":"（命中時）"):""}
+function weaponDescription(id){const w=window.ValdiaCombat.weaponTraits[id??"standard"];if(!w||id==="standard"||!id)return "";const pct=v=>Math.round((v-1)*100),signed=n=>(n>0?"+":"")+n;return " ／ "+[w.power!==1?"威力"+signed(pct(w.power))+"%":"",w.cost?"消費STA"+signed(pct(w.cost))+"%":"",w.fatigue?"命中時追加STA −"+w.fatigue:"",w.ignoreDef?"防御"+w.ignoreDef+"%無視":"",w.hit?"命中"+signed(w.hit)+"pt":"",w.critical?"会心+"+w.critical+"pt":"",w.incoming?"被ダメージ"+signed(pct(w.incoming))+"%":"",w.counterPower?"反撃威力+"+pct(w.counterPower)+"%":"",w.guardBreak?"通常防御軽減−"+w.guardBreak+"pt":""].filter(Boolean).join("・")}
+function fatigueNote(p){const extra=(p.extraFatigue?.onHit??0)+(p.weaponFatigueOnHit??0),notes=[];if(p.extraFatigue?.veteranOnHit)notes.push("百戦錬磨：追加疲労1軽減");if(extra>0)notes.push("命中時追加疲労 STA −"+Math.round(extra*100)/100);if(p.extraFatigue?.onMiss)notes.push("ミス時 STA −"+p.extraFatigue.onMiss);return notes.length?" ／ "+notes.join("・"):""}
 function zocNote(p){const e=p.encirclement;return e?.damagePercent?" ／ 包囲"+e.count+"人：命中+"+e.hit+"pt・基本威力+"+e.damagePercent+"%":""}
 function preemptNote(p){return p.preemptiveChance?"\n先制反撃 "+Math.round(p.preemptiveChance*100)+"% ／ 主攻撃中断 "+Math.round(p.interruptedChance*100)+"%":""}
 function describe(p){const fatigue=p.attackerSta?"\nSTA 攻撃側 "+p.attackerSta.current+"/"+p.attackerSta.max+"（命中 −"+p.attackerFatigue+"pt）／ 防御側 "+p.defenderSta.current+"/"+p.defenderSta.max+"（回避 −"+p.defenderFatigue+"pt）":"",critical=s=>s.criticalRate!==undefined?" ／ 必殺 "+s.criticalRate+"%（"+s.criticalDamage+"）":"";return "対応："+(reactionNames[p.response]??"通常")+"\n通常ダメージ "+p.damage+" ／ 命中 "+Math.round(p.hitChance*100)+"%"+(p.guaranteedHit?"（必中）":"")+critical(p)+(p.counter?"\n反撃 "+p.counter.damage+" ／ 命中 "+Math.round(p.counter.hitChance*100)+"%"+critical(p.counter) :"\n反撃なし")+fatigue+(p.terrainDefensePercent!==undefined?"\n地形：攻撃側命中 "+(p.terrainHit??0)+"pt／防御側回避 "+(p.terrainAvoid??0)+"pt・DEF "+(1+p.terrainDefensePercent/100).toFixed(2)+"倍"+(p.terrainDefense?"（旧固定 "+p.terrainDefense+"）":""):"")+(p.ignoreDefPercent?" ／ DEF無視 "+p.ignoreDefPercent+"%":"")+(p.guardFatiguePenalty?" ／ 防御疲労 −"+p.guardFatiguePenalty+"pt":"")+(p.armorBreakOnHit?" ／ 命中時DEF −"+p.armorBreakOnHit+"%":"")+zocNote(p)+preemptNote(p)+fatigueNote(p)+(p.passiveEffects?.length?"\n発動パッシブ："+p.passiveEffects.map(e=>e.name).join("・"):"")+(p.counter?.passiveEffects?.length?"\n反撃パッシブ："+p.counter.passiveEffects.map(e=>e.name).join("・"):"")}
@@ -74,7 +83,7 @@ function updateWeaponOptions(s){
  const all=choices.length?choices:u?.weaponProfiles??[],ids=all.map(w=>w.id);
  if(Array.from(select.options).map(o=>o.value).join()!==ids.join())select.replaceChildren(...all.map(w=>{const o=document.createElement("option");o.value=w.id;o.textContent=w.name;return o}));
  select.value=u?.weaponId??"";select.disabled=choices.length<2;
- $("weaponText").textContent=u?"ATK "+u.atk+" ／ 射程 "+u.minRange+"–"+u.range+" ／ 命中補正 "+(u.hitPt??0)+"pt ／ 会心補正 "+(u.criticalPt??0)+"pt"+(!choices.length?"（持ち替え不可）":""):"";
+ $("weaponText").textContent=u?"ATK "+u.atk+" ／ 射程 "+u.minRange+"–"+u.range+" ／ 命中補正 "+(u.hitPt??0)+"pt ／ 会心補正 "+(u.criticalPt??0)+"pt"+weaponDescription(u.weaponTrait)+" ／ 攻撃STA消費 "+window.ValdiaCombat.stamina.cost(u)+(!choices.length?"（持ち替え不可）":""):"";
 }
 function updateRecoveryOptions(s){
  const list=selected?game.recoveryOptions(selected):[],select=$("recoveryChoice"),old=select.value,key=p=>JSON.stringify([p.actorId,p.kind,p.id,p.targetId]);
