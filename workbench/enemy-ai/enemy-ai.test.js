@@ -1,0 +1,47 @@
+// Node.js: node enemy-ai.test.js
+const A=require('./engine.js');
+const runEnemyAITests=function runEnemyAITests(A){
+ const checks=[];function check(name,condition){if(!condition)throw Error("FAIL "+name);checks.push(name)}
+ const actor={id:"e",side:"enemy",cell:"0,0",hp:20,maxHp:20,move:3,range:1};
+ const target={id:"a",side:"ally",cell:"3,0",hp:10,maxHp:10,range:1};
+ const friend={id:"f",side:"enemy",cell:"1,1",hp:8,maxHp:20};
+ const d=(a,b)=>{const [x,y]=a.split(",").map(Number),[u,v]=b.split(",").map(Number);return Math.abs(x-u)+Math.abs(y-v)};
+ const reach={distance:new Map([["0,0",0],["1,0",1],["2,0",2],["3,0",3]]),previous:new Map([["1,0","0,0"],["2,0","1,0"],["3,0","2,0"]])};
+ const base={actor,units:[actor,target,friend],visibleIds:["a"],reachable:reach,distance:d,canAttack:(a,t)=>d(a.cell,t.cell)<=a.range&&d(a.cell,t.cell)>0,forecast:()=>({damage:8,hitChance:.9,counterExpected:2}),alert:A.alertState(),training:.5,morale:1};
+ const plan=over=>A.plan({...base,...over});
+ check("eight profiles",Object.keys(A.presets).length===8);
+ check("immediate alert",A.alertState().alerted);
+ const sleeping=A.alertState("firstAttack");
+ check("first attack starts asleep",!sleeping.alerted);
+ check("no detection before first attack",!A.advanceAlert(sleeping,{type:"detected",observerSide:"enemy",detectedSide:"ally",confirmed:true}).alerted);
+ check("invalid attack does not trigger",!A.advanceAlert(sleeping,{type:"attackStarted",attackerSide:"ally",defenderSide:"enemy",accepted:false}).alerted);
+ check("enemy attack does not trigger",!A.advanceAlert(sleeping,{type:"attackStarted",attackerSide:"enemy",defenderSide:"ally",accepted:true}).alerted);
+ check("accepted first attack triggers",A.advanceAlert(sleeping,{type:"attackStarted",attackerSide:"ally",defenderSide:"enemy",accepted:true}).alerted);
+ check("alert immutable",!sleeping.alerted);
+ check("sight confirmed only",!A.advanceAlert(A.alertState("sight"),{type:"detected",observerSide:"enemy",detectedSide:"ally",confirmed:false}).alerted&&A.advanceAlert(A.alertState("sight"),{type:"detected",observerSide:"enemy",detectedSide:"ally",confirmed:true}).alerted);
+ check("no callbacks before alert",A.plan({actor,alert:sleeping}).reason==="未警戒");
+ check("spent unit stops",A.plan({actor:{...actor,acted:true}}).reason==="行動不可");
+ check("dead unit stops",A.plan({actor:{...actor,hp:0}}).action==="wait");
+ const a=plan({});check("assault moves and attacks",a.action==="attack"&&a.moveTo==="2,0"&&a.targetId==="a");
+ check("path reconstructs",a.path.join("|")==="0,0|1,0|2,0");
+ check("occupied target not destination",a.moveTo!==target.cell);
+ check("stationary policy",plan({profile:"wait"}).moveTo===actor.cell);
+ check("guard radius",plan({profile:"guard",anchor:"0,0",guardRadius:1}).moveTo!=="2,0");
+ check("hidden hostile not targeted",plan({visibleIds:[]}).targetId===null);
+ check("moved unit cannot move again",plan({actor:{...actor,moved:true}}).moveTo==="0,0");
+ check("movement budget enforced",plan({actor:{...actor,move:1}}).moveCost<=1);
+ check("invalid forecast no attack",plan({forecast:()=>({damage:NaN,hitChance:1,counterExpected:0})}).action!=="attack");
+ check("cautious can decline high counter",plan({profile:"cautious",forecast:()=>({damage:1,hitChance:.5,counterExpected:100})}).action!=="attack");
+ check("support selects legal action",plan({profile:"support",supportOptions:()=>[{abilityId:"heal",targetId:"f",utility:1}]}).action==="support");
+ check("invalid support target rejected",plan({profile:"support",supportOptions:()=>[{abilityId:"heal",targetId:"a",utility:1}]}).action!=="support");
+ check("retreat under low health",plan({profile:"retreat",actor:{...actor,hp:5},fallback:"0,0"}).action==="wait"&&plan({profile:"retreat",actor:{...actor,hp:5},fallback:"0,0"}).moveTo==="0,0");
+ check("guard may return to anchor",plan({profile:"guard",anchor:"2,0",guardRadius:0,visibleIds:[]}).moveTo==="2,0");
+ const badReach={distance:new Map([["0,0",0],["2,0",2]]),previous:new Map([["2,0","2,0"]])};check("cyclic path rejected",plan({reachable:badReach}).moveTo==="0,0");
+ check("blocked path rejected",plan({units:[actor,target,{...friend,cell:"1,0"}]}).moveTo==="0,0");
+ check("deterministic order",JSON.stringify(a)===JSON.stringify(plan({units:[friend,target,actor],reachable:{distance:new Map([...reach.distance].reverse()),previous:reach.previous}})));
+ check("input not mutated",actor.cell==="0,0"&&target.hp===10&&reach.distance.size===4);
+ check("route distance used",plan({routeDistance:(a,b)=>a==="1,0"?0:20,canAttack:()=>false}).moveTo==="1,0");
+ check("terrain defense affects guard",plan({profile:"guard",visibleIds:[],anchor:"0,0",terrain:k=>({defenseBonus:k==="1,0"?8:0})}).moveTo==="1,0");
+ return checks;
+};
+const checks=runEnemyAITests(A);console.log(checks.length+' PASS');for(const name of checks)console.log('PASS '+name);
