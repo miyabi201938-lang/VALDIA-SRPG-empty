@@ -1,4 +1,4 @@
-// 共通通常戦闘候補 v0.21。正式本体未接続。予測は純粋・乱数非消費。
+// 共通通常戦闘候補 v0.22。正式本体未接続。予測は純粋・乱数非消費。
 (function(root){const api=(function combatRules(){
 "use strict";
 const need=(v,m)=>{if(!v)throw Error(m)},clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),finite=(x,d=0)=>Number.isFinite(x)?x:d;
@@ -30,17 +30,22 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   const guaranteedHit=mods.guaranteedHit===true;
   const fatigue=u=>{const s=stamina.read(u);return passiveRules?passiveRules.fatiguePenalty(u,readUnits(),distance,(s.max-s.current)*stamina.config.penaltyPerMissing):s.penalty};
   const attackerFatigue=fatigue(a),defenderFatigue=fatigue(b),extraFatigue=passiveRules?.extraFatigue(a,b,mods.attackKind??"primary",distance)??{onHit:0,onMiss:0};
+  if(finite(mods.staminaDamage)>0){const resisted=passiveRules?.reduceExtra(b,mods.staminaDamage)??{amount:mods.staminaDamage,prevented:0};extraFatigue.onHit=Math.max(extraFatigue.onHit,resisted.amount);if(resisted.prevented)extraFatigue.veteranOnHit=true}
+  const ignoreDefPercent=clamp(Math.max(finite(passive.ignoreDefPercent),finite(mods.ignoreDefPercent)),0,100),effectiveDef=Math.max(0,b.def*(1-clamp(finite(b.armorBreakPercent),0,100)/100)*(1-ignoreDefPercent/100));
   const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(mods.hitAdd)+finite(passive.hitAdd)-avoid-attackerFatigue;
   const rawEvade=response==="evade"?30+(b.agi-a.dex)*5+finite(mods.evadeAdd)+finite(passive.evadeAdd)-defenderFatigue:0;
   const hit=guaranteedHit?100:clamp(rawHit,config.minHit,config.maxHit);
   const evade=guaranteedHit?0:clamp(rawEvade,config.minEvade,config.maxEvade);
-  const normal=Math.max(1,Math.floor(Math.max(1,a.atk-b.def-def)*(1+finite(passive.damageBonus))+1e-9));const power=Math.max(finite(mods.powerMinimum),Math.floor(normal*finite(mods.powerMultiplier,1)+1e-9)-normal);const personal=Math.max(1,Math.floor((normal+power+finite(mods.damageAdd))*finite(mods.damageMultiplier,1)+1e-9));const base=Math.max(personal+finite(mods.orderMinimum),Math.floor(personal*finite(mods.orderMultiplier,1)+1e-9));const reduction=Math.max(response==="defend"?clamp(Math.max(finite(mods.defendReduction,50),finite(passive.defendReduction,50)),50,100):0,clamp(Math.max(finite(mods.incomingReduction),finite(passive.incomingReduction)),0,100));const rawDamage=Math.max(1,Math.floor(base*(100-reduction)/100));
+  const normal=Math.max(1,Math.floor(Math.max(1,a.atk-effectiveDef-def)*(1+finite(passive.damageBonus))+1e-9));const power=Math.max(finite(mods.powerMinimum),Math.floor(normal*finite(mods.powerMultiplier,1)+1e-9)-normal);const personal=Math.max(1,Math.floor((normal+power+finite(mods.damageAdd))*finite(mods.damageMultiplier,1)+1e-9));const base=Math.max(personal+finite(mods.orderMinimum),Math.floor(personal*finite(mods.orderMultiplier,1)+1e-9));const s=stamina.read(b),ratio=s.current/s.max,guardFatiguePenalty=ratio<.2?20:ratio<.4?10:0;
+  const normalGuard=response==="defend"?Math.max(0,Math.max(50,finite(passive.defendReduction,50))-guardFatiguePenalty-finite(mods.guardBreakPt)):0;
+  const specialGuard=response==="defend"&&finite(mods.defendReduction,50)>50?clamp(mods.defendReduction,50,100):0;
+  const reduction=Math.max(normalGuard,specialGuard,clamp(Math.max(finite(mods.incomingReduction),finite(passive.incomingReduction)),0,100));const rawDamage=Math.max(1,Math.floor(base*(100-reduction)/100));
   const criticalRate=mods.guaranteedCritical?100:clamp(config.criticalRate+finite(a.criticalPt)+finite(mods.criticalAdd)+finite(passive.criticalAdd),0,100);
   const criticalMultiplier=Math.max(1,finite(mods.criticalMultiplier,config.criticalMultiplier),finite(passive.criticalMultiplier,config.criticalMultiplier));
   const rawCriticalDamage=Math.max(1,Math.floor(rawDamage*criticalMultiplier+1e-9));
   const gritAvailable=passiveRules?.canGrit(b)??false,gritNormal=gritAvailable&&rawDamage>=b.hp,gritCritical=gritAvailable&&rawCriticalDamage>=b.hp;
   const damage=gritNormal?b.hp-1:rawDamage,criticalDamage=gritCritical?b.hp-1:rawCriticalDamage;
-  return {hit,evade,rawHit,rawEvade,guaranteedHit,gritNormal,gritCritical,extraFatigue,passiveEffects:[...(passive.names??[]),...(gritNormal||gritCritical?[{id:"grit",name:"底力（致死時）",side:"defender"}]:[])],attackerFatigue,defenderFatigue,attackerSta:stamina.read(a),defenderSta:stamina.read(b),hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainAvoid:avoid}
+  return {hit,evade,rawHit,rawEvade,guaranteedHit,gritNormal,gritCritical,extraFatigue,ignoreDefPercent,effectiveDef,guardFatiguePenalty:response==="defend"?guardFatiguePenalty:0,guardReduction:reduction,armorBreakOnHit:clamp(finite(mods.armorBreakPercent),0,100),passiveEffects:[...(passive.names??[]),...(gritNormal||gritCritical?[{id:"grit",name:"底力（致死時）",side:"defender"}]:[])],attackerFatigue,defenderFatigue,attackerSta:stamina.read(a),defenderSta:stamina.read(b),hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainAvoid:avoid}
  }
  function chooseReaction(a,b){if(canAttack(b,a))return "counter";return strike(a,b,"evade").evade>=40?"evade":"defend"}
  function forecast(a,b,response=chooseReaction(a,b),mods={}){
@@ -58,7 +63,7 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
    if(s.evade>0&&draw()<s.evade)return {hit:false,critical:false,reason:"evade",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{}),...(s.extraFatigue?.veteranOnMiss?{veteranUsed:true}:{})};
    if(draw()>=s.hit)return {hit:false,critical:false,reason:"miss",damage:0,hpAfter:hp,...(s.extraFatigue?.onMiss?{extraFatigue:s.extraFatigue.onMiss}:{}),...(s.extraFatigue?.veteranOnMiss?{veteranUsed:true}:{})};
    const critical=draw()<s.criticalRate,damage=Math.min(hp,critical?s.criticalDamage:s.damage);
-   return {hit:true,critical,reason:"hit",damage,hpAfter:hp-damage,gritUsed:critical?s.gritCritical:s.gritNormal,...(s.extraFatigue?.onHit?{extraFatigue:s.extraFatigue.onHit}:{}),...(s.extraFatigue?.veteranOnHit?{veteranUsed:true}:{})}
+   return {hit:true,critical,reason:"hit",damage,hpAfter:hp-damage,gritUsed:critical?s.gritCritical:s.gritNormal,...(s.armorBreakOnHit?{armorBreakPercent:s.armorBreakOnHit}:{}),...(s.extraFatigue?.onHit?{extraFatigue:s.extraFatigue.onHit}:{}),...(s.extraFatigue?.veteranOnHit?{veteranUsed:true}:{})}
   }
  function resolvePrimary(a,b,response=chooseReaction(a,b),{forceMiss=false,modifiers={}}={}){const prediction=forecast(a,b,response,modifiers);return {prediction,first:roll(prediction,b.hp,forceMiss)}}
  function resolveOpening(a,b,response=chooseReaction(a,b),{forceMiss=false,modifiers={}}={}){
