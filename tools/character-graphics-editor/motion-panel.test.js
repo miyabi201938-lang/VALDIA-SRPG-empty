@@ -1,6 +1,6 @@
 /* DOM mock only, not actual browser rendering. node tools/character-graphics-editor/motion-panel.test.js */
 "use strict";
-const fs=require("node:fs"),path=require("node:path"),M=require("./motion-model.js");
+const fs=require("node:fs"),path=require("node:path"),M=require("./motion-model.js"),S=require("./motion-storage.js");
 const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8"),js=fs.readFileSync(path.join(__dirname,"motion-panel.js"),"utf8");
 class Node{
  constructor(tag="div"){this.tagName=tag;this.children=[];this.style={};this._value=undefined;this.checked=false;this.hidden=false;this.textContent=""}
@@ -16,14 +16,15 @@ class Node{
 const ids={};for(const m of html.matchAll(/<([a-z][a-z0-9]*)\b[^>]*\bid="([^"]+)"/g))ids[m[2]]=new Node(m[1]);
 const $=id=>{if(!ids[id])throw Error("Missing "+id);return ids[id]};
 async function test(){
- const store=new Map(),window={ValdiaMotionModel:M,addEventListener(){}},document={getElementById:$,createElement:tag=>new Node(tag),addEventListener(){},hidden:false};
+ const store=new Map(),window={ValdiaMotionModel:M,ValdiaMotionStorage:S,addEventListener(){}},document={getElementById:$,createElement:tag=>new Node(tag),addEventListener(){},hidden:false};
  let tick=0,seq=0;const rafs=new Map(),raf=f=>{rafs.set(++seq,f);return seq},cancel=id=>rafs.delete(id);
  let exported="";class TestBlob{constructor(parts){this.parts=parts}}
  const url={createObjectURL:o=>{if(o instanceof TestBlob)exported=o.parts.join("");return "blob:mock"},revokeObjectURL(){}};
  const local=[{id:"frame-a",character:"mira",category:"battle",mime:"image/png",name:"A",width:1024,height:1024,hasAlpha:true,blob:new TestBlob([])}];
  new Function("window","document","localStorage","confirm","requestAnimationFrame","cancelAnimationFrame","performance","URL","Blob","setTimeout",js)(window,document,{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},()=>true,raf,cancel,{now:()=>tick},url,TestBlob,f=>f());
  $("motionSpeed").value="1";
- const api=window.ValdiaMotionPanel.mount({characters:()=>[{id:"mira",name:"ミラ"},{id:"gina",name:"ジーナ"}],selected:()=>"mira",local:async()=>local,shared:()=>[]});
+ const sharedMotion=M.blank("mira","sword","attack",()=>"shared-mira-attack");sharedMotion.frames=[{...M.frame(()=>"shared-frame-1"),source:"github",assetId:"shared-image"}];const sharedIndex={...S.empty(),entries:[{status:"ready",motion:sharedMotion}]};const sharedImages={schema:"valdia-github-character-library",version:1,mode:"read-only",assets:[{id:"shared-image",character:"mira",category:"battle",path:"characters/mira/battle/attack.png",width:1024,height:1024,hasAlpha:true}]};let fetchCount=0;
+ const api=window.ValdiaMotionPanel.mount({fetch:async u=>{fetchCount++;return {ok:true,json:async()=>u.endsWith("motion-index.json")?sharedIndex:sharedImages}},characters:()=>[{id:"mira",name:"ミラ"},{id:"gina",name:"ジーナ"}],selected:()=>"mira",local:async()=>local,shared:()=>[]});
  await api.refreshAssets();
  let count=0;function ok(v,l){if(!v)throw Error("FAIL "+l);count++}
  ok($("motionCharacter").value==="mira","initial character");ok($("motionFrames").children.length===0,"empty draft");
@@ -44,6 +45,12 @@ async function test(){
  $("motionCharacter").value="gina";$("motionCharacter").onchange();await api.refreshAssets();ok($("motionFrames").children.length===0,"character isolation");
  $("motionImportFile").files=[{size:100,text:async()=>exported}];await $("motionImportFile").onchange();ok(JSON.parse([...store.values()][0]).motions.length===1,"no duplicate overwrite");
  $("motionCharacter").value="mira";$("motionCharacter").onchange();await api.refreshAssets();$("motionList").value=saved.motions[0].id;$("motionList").onchange();$("motionRemove").click();ok($("motionDuration").textContent.includes("未設定"),"remove marked frame clears impact");
+ await $("motionSharedFetch").click();
+ ok(fetchCount===2,"shared metadata only");ok($("motionSharedStatus").textContent.includes("共有モーション 1件"),"catalog shown");
+ $("motionSharedList").value="shared-mira-attack";$("motionSharedList").onchange();ok(!$("motionSharedCopy").disabled,"shared copy available");$("motionSharedCopy").click();
+ ok($("motionFrames").children.length===1,"shared motion copied");ok($("motionFrames").children[0].children[1].value==="github:shared-image","shared asset selectable");
+ $("motionSharedMode").value="ready";$("motionSharedRequest").click();const req=JSON.parse(exported);ok(req.schema===S.requestSchema&&req.entry.status==="ready","request JSON");ok(req.entry.motion.id!==sharedMotion.id,"copy has unique ID");ok(sharedIndex.entries.length===1,"source shared index unchanged");ok(JSON.parse([...store.values()][0]).motions.length===1,"request does not write local saved library");
+ $("motionCharacter").value="gina";$("motionCharacter").onchange();await api.refreshAssets();ok($("motionSharedList").children.length===1,"shared character isolation");
  console.log("Motion panel mock: "+count+" assertions passed");
 }
 test().catch(e=>{console.error(e);process.exitCode=1});
