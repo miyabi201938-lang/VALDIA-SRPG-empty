@@ -212,3 +212,7 @@
 - [総合開発ツール](tools/index.html)・[統合版の参照先/確認手順](tools/INTEGRATION.md)。以下を現行更新先として優先し、旧workbenchは履歴保全。
 - [育成エディタv2.11](tools/character-build-v2/index.html)・[設定共有索引](tools/character-build-v2/design-library.json)・[人物辞典](tools/character-encyclopedia/index.html)・[人物プロフィール](tools/character-encyclopedia/profiles.json)・[世界年表](tools/world-timeline/index.html)。
 - [画像工房・基準比較](tools/character-graphics-compare/index.html)・[戦闘演出v0.4](tools/battle-editor-v04/index.html)・[戦闘素材管理](tools/battle-media/index.html)・[簡易自動合成](tools/battle-media/composition.html)。ゲーム本体接続は別工程。
+
+
+## 敵AI共通エンジン
+- [設計・実装手順](docs/ENEMY_AI_PLAN.md)・[エンジンv0.1契約](workbench/enemy-ai/README.md) — 8方針、警戒遷移、共通移動候補・戦闘予測による行動選択。第1章初撃ゲートの仮設定。未採用、本体未接続。
