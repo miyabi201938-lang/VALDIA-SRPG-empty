@@ -22,12 +22,12 @@ function createMapAdapter(map,rules,overrides={}){
  }
  for(const [k,v] of Object.entries(overrides)){coords(k);E.validate(v);getOrCreate(k).override=JSON.parse(JSON.stringify(v))}
  let classes=new Set(Object.keys(rules.movementClasses));
- function getCell(k){coords(k);const v=data.get(k);return v?{...v,middle:[...v.middle],objects:[...v.objects]}:{ground:null,middle:[],objects:[],override:null}}
+ function getCell(k){coords(k);const v=data.get(k);return v?{...v,middle:[...v.middle],objects:[...v.objects],override:v.override===null?null:JSON.parse(JSON.stringify(v.override))}:{ground:null,middle:[],objects:[],override:null}}
  const cache=E.createCache({getCell,bindings:rules.bindings,definitions:rules.definitions});
  function effect(k,cls="infantry"){
   if(!classes.has(cls))throw Error("不明な移動クラス: "+cls);
-  const cell=getCell(k);
-  if(cell.ground===null)return {canEnter:false,moveCost:1,defenseBonus:0,avoidBonus:0,elevation:0,warnings:["地面未配置: "+k],conflicts:[]};
+  coords(k);
+  if(data.get(k)?.ground==null)return {canEnter:false,moveCost:1,defenseBonus:0,avoidBonus:0,elevation:0,warnings:["地面未配置: "+k],conflicts:[]};
   return cache.get(k,cls);
  }
  function neighbors(k){
