@@ -11,7 +11,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   const occupied=new Set();for(const u of us){
    need(u&&typeof u.id==="string"&&["ally","enemy","neutral"].includes(u.side)&&typeof u.cell==="string"&&Number.isFinite(u.hp)&&Number.isFinite(u.maxHp)&&u.hp>=0&&u.hp<=u.maxHp&&u.maxHp>0&&integer(u.move,0,80),"配置データ不正");
    map.getCell(u.cell);
-   if(u.hp>0){need(!occupied.has(u.cell),"生存個体の重複配置");occupied.add(u.cell);need(map.effect(u.cell,u.movementClass??"infantry").canEnter,"進入不可マスに配置: "+u.id)}
+   if(u.hp>0){need(!occupied.has(u.cell),"生存個体の重複配置");occupied.add(u.cell);need(map.effect(u.cell,u.terrainClassId??u.movementClass??"infantry").canEnter,"進入不可マスに配置: "+u.id)}
   }
   return us
  }
@@ -41,7 +41,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   spent=new Set();phase="enemy";return true
  }
  function planFor(actor,us){
-  const cls=actor.movementClass??"infantry",dist=distanceFor(),blocked=k=>us.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===k)||isBlocked(k,actor,us),reach=map.reachable(actor.cell,actor.moved?0:actor.move,cls,blocked,actor.moveCostDiscount??0,k=>stopsAt(k,actor,us));
+  const cls=actor.terrainClassId??actor.movementClass??"infantry",dist=distanceFor(),blocked=k=>us.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===k)||isBlocked(k,actor,us),reach=map.reachable(actor.cell,actor.moved?0:actor.move,cls,blocked,actor.moveCostDiscount??0,k=>stopsAt(k,actor,us));
   const visible=visibleIds(actor,us);need(Array.isArray(visible),"可視対象一覧が不正");
   const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})};
   const result=A.plan({...settings,actor,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,routeDistance});
