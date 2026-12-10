@@ -48,7 +48,12 @@ export function registrationRuntime(catalog,templates,engine,G){
   }
   return {id:t.id,level:t.lv,state:t,growthLedger:ledger,seed,stats:E.combat(t),freePoints:E.remain(t),skills:[...t.history],steps};
  }
- return {report,characters:clone(d.characters),spawn,advance};
+ function raise(saved,key){
+  const current=advance(saved,saved.state.lv),changed=E.apply(current.state,{type:"raise",key});
+  if(!changed.ok)throw Error(changed.error);
+  return advance({...saved,state:changed.state},changed.state.lv)
+ }
+ return {report,characters:clone(d.characters),spawn,advance,raise};
  }
  return {check,open};
 }
