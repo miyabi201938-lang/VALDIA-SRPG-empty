@@ -1,0 +1,51 @@
+/* 戦闘演出モーション統合 v0.3 / ゲーム未接続 */
+(function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory(require("./engine.js"),require("./weapon-motion.js"),require("../character-graphics-editor/motion-model.js"));else root.ValdiaBattleMotion=factory(root.ValdiaBattlePresentation,root.ValdiaWeaponMotion,root.ValdiaMotionModel)})(typeof globalThis!=="undefined"?globalThis:this,function(B,W,M){
+"use strict";
+const clone=x=>JSON.parse(JSON.stringify(x)),id=v=>typeof v==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(v);
+function settings(raw){
+ const v=raw??{},sides={};if(v.enabled!==undefined&&typeof v.enabled!=="boolean")throw Error("モーション方式が不正です");
+ const range=v.range??2;if(!Number.isInteger(range)||range<1||range>20)throw Error("距離は1〜20");
+ for(const side of B.SIDES){const a=v.sides?.[side]??{},character=a.character??(side==="ally"?"mira":"enemy"),weapon=a.weapon??"sword",source=a.source??"auto",preferred={};if(!id(character)||!Object.hasOwn(W.templates,weapon)||!["auto","local","shared"].includes(source))throw Error("人物・武器・保管先が不正です");for(const p of Object.keys(M.poses)){const value=a.preferred?.[p];if(value!==undefined&&value!==""){if(!id(value))throw Error("モーションIDが不正です");preferred[p]=value}}sides[side]={character,weapon,source,preferred}}
+ return {enabled:v.enabled??false,range,sides}
+}
+function normalize(input){return {...B.normalize(input),motion:settings(input.motion)}}
+function create(){
+ let local=M.empty(),shared=M.empty();
+ function setLibraries(l,s){const a=M.normalize(l??M.empty()),b=M.normalize(s??M.empty());local=a;shared=b}
+ function getLibrary(a){if(a.source==="local")return local;if(a.source==="shared")return shared;return M.merge(local,shared).data}
+ function compile(input){
+  const scene=normalize(input),c=B.compile(scene);c.scene=scene;if(!scene.motion.enabled)return c;
+  let cursor=.35;const segments=[],cues=[];
+  for(const s of c.segments){const a=scene.motion.sides[s.actor],b=scene.motion.sides[s.target],w=W.compile(getLibrary(a),{actor:s.actor,character:a.character,targetCharacter:b.character,weapon:a.weapon,targetWeapon:b.weapon,range:scene.motion.range,outcome:s.outcome,defeated:s.after.hp[s.target]===0,preferred:a.preferred,targetPreferred:b.preferred,targetLibrary:getLibrary(b)});
+   const start=cursor,launch=start+w.attackStart/1000,release=start+w.release/1000,impact=start+w.impact/1000,settle=start+w.recoverStart/1000,end=start+w.end/1000;
+   segments.push({...s,style:w.base.style,start,launch,release,impact,settle,end,timing:{windup:launch-start,travel:impact-launch,impact:settle-impact,recover:end-settle},weaponMotion:w});
+   cues.push({time:impact,kind:"impact",index:s.index,actor:s.actor,target:s.target,outcome:s.outcome,damage:s.damage,sound:s.sound});cursor=end+.18
+  }
+  return {...c,segments,cues,duration:cursor+.65}
+ }
+ function segmentAt(c,t){return c.segments.find(s=>t<s.end)||c.segments[c.segments.length-1]}
+ function layoutAt(c,t){
+  if(!c.scene.motion?.enabled)return B.layoutAt(c,t);
+  const s=segmentAt(c,t),l=c.scene.layout;return {split:l.mode!=="shared"&&!!s?.weaponMotion?.split,...B.splitGeometry(l)}
+ }
+ function evaluate(c,t){
+  const f=B.evaluate(c,t);if(!c.scene.motion?.enabled)return f;
+  const s=segmentAt(c,f.time);f.layout=layoutAt(c,f.time);
+  if(!s)return f;
+  const w=s.weaponMotion;let motion;
+  if(f.time<s.start){
+   motion={units:{}};for(const side of B.SIDES){const isActor=side===s.actor;motion.units[side]={...W.sample((isActor?w.actorSet:w.targetSet).idle,"idle",f.time*1000,side),x:side==="ally"?.24:.76,y:.8}}
+  }else motion=W.evaluate(w,Math.min(w.end,(f.time-s.start)*1000+1e-7));
+  for(const side of B.SIDES){const u=motion.units[side];f.units[side]={...f.units[side],x:u.x,y:u.y,pose:u.pose,poseTime:f.units[side].poseTime,motionFrame:{...u,character:c.scene.motion.sides[side].character}}}
+  if(f.time>=s.start&&f.time<s.end){
+   f.phase=motion.phase;const p=motion.projectile;
+   if(p)f.effect={kind:"projectile",style:s.style,x:p.x,y:p.y,opacity:1};
+   else if(f.effect?.kind==="projectile")f.effect=null;
+  }
+  return f
+ }
+ function choices(sideConfig,pose){const a=sideConfig,l=getLibrary(a);return l.motions.filter(m=>m.character===a.character&&(m.weapon===a.weapon||m.weapon==="common")&&(m.pose===pose||(pose==="critical"&&m.pose==="attack"))&&m.frames.length)}
+ return {...B,normalize,compile,evaluate,layoutAt,setLibraries,choices,templates:W.templates,motionPoses:M.poses,settings}
+}
+return {create,settings}
+});
