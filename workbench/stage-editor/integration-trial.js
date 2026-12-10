@@ -77,9 +77,9 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  async function attack(a,b,miss,attackIds=[]){
   const offensive=skillPlan(a,attackIds,"before_attack");let view=attackView(a,offensive);
   need(canAttack(view,b),"射程外");
-  const order=await supportChoice("attack_order",a,b);if(order){offensive.modifiers.damageAdd=(offensive.modifiers.damageAdd??0)+order.effects.damage_add;offensive.modifiers.hitAdd=(offensive.modifiers.hitAdd??0)+order.effects.hit_pt}
-  const original=b,guard=await supportChoice("bodyguard",a,b);if(guard){b=find(guard.unitId);const d=distance(a.cell,b.cell);view={...view,minRange:Math.min(view.minRange??1,d),range:Math.max(view.range,d)};say(b.name+" が "+original.name+" を守護")}
-  const defense=await supportChoice("defense_order",a,b);
+  const order=support&&chooseSupport?await supportChoice("attack_order",a,b):null;if(order){offensive.modifiers.damageAdd=(offensive.modifiers.damageAdd??0)+order.effects.damage_add;offensive.modifiers.hitAdd=(offensive.modifiers.hitAdd??0)+order.effects.hit_pt}
+  const original=b,guard=support&&chooseSupport?await supportChoice("bodyguard",a,b):null;if(guard){b=find(guard.unitId);const d=distance(a.cell,b.cell);view={...view,minRange:Math.min(view.minRange??1,d),range:Math.max(view.range,d)};say(b.name+" が "+original.name+" を守護")}
+  const defense=support&&chooseSupport?await supportChoice("defense_order",a,b):null;
   await notice("beforeBattle",{first:a.characterId,second:b.characterId});
   need(canAttack(view,b),"会話後の攻撃対象不正");
   if(a.side==="ally"){confirmedAttack={actor:a.id,target:b.id,view};try{runtime.notify({type:"attackStarted",actorId:a.id,defenderId:b.id,accepted:true})}finally{confirmedAttack=null}}
