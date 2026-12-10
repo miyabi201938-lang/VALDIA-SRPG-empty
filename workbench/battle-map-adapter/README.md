@@ -17,3 +17,8 @@ index.html で攻撃側・武器・距離・反応・試験判定を選んで戦
 - node workbench/battle-map-adapter/adapter.test.js : 59 assertions PASS。
 - 現行game.jsの実際のcalculateHit/calculateDamage/getCombatPrediction/applyDamageを抽出して、5反応×5乱数系列×敵味方先攻×2HP条件の100ケースで比較し、最終HP・乱数消費回数全一致（関数抽出テスト、DOM/タイマー・敵AI全体は未実行）。
 - index.htmlのJS構文チェック、GitHub再取得一致。ブラウザ描画、Pages公開反映、実PNG/SE、ゲーム本体接続は未確認/未実装。
+
+## 2026-12-10 現行ゲーム接続プレビュー（採用候補）
+- game-preview.html：試作ゲームを起動→隣接戦闘/敵ターン試験/隊長撃破試験、演出ON/OFF、失敗試験、速度、スキップ。隊長撃破試験はHP1設定のみで命中は乱数に従う。ゲームの既存マップ/操作/勝敗/敵AI/セーブを利用する候補。
+- game-bootstrap.js は監査済みgame.js/audio-manager.jsのGit blob SHA-1をブラウザで照合し、一致時のみ実行。game-patch.jsで限定フック適用、実ファイルは変更なし。試作セーブ/音声設定は valdia-battle-qa: プレフィックスの別保存。人物素材は既存庫を読み取るだけ。game-runtime.js はオーバーレイ・分割画面・画像ID参照・入力ロック・フォーカス復帰・スキップ・BGM非変更、SEは参照がある場合に既存設定を尊重（正式SE未接続）。
+- game-patch.test.js 25項目（実game.jsのfinishCombat/checkBattleEnd抽出＋模擬状態、敵AI次回呼出・勝敗分岐・保存隔離）、game-runtime.test.js DOM模擬12項目PASS。既存59＋100ケースは前工程。構文・参照ID・main再取得確認。実ブラウザ/実機は未実行、Pages直接通信はDNS制約で不可。ソースのハッシュ検査の実ブラウザ実行、正式敵AI全体・実セーブ/音声再生・実画像未確認。ゲーム本体には未採用。
