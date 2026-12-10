@@ -1,0 +1,30 @@
+const K=require('./skill-rules.js'),C=require('./combat-rules.js'),I=require('./integration-trial.js'),rules=require('../terrain-effects/terrain-draft.json'),catalog=require('../../tools/character-skills/catalog.json').skills;
+const tests=async function tests(K,C,I,rules,catalog){
+ const checks=[],ck=(v,n)=>{if(!v)throw Error("FAIL "+n);checks.push(n)},bad=(f,n)=>{let ok=false;try{f()}catch{ok=true}ck(ok,n)},reject=async(f,n)=>{let ok=false;try{await f()}catch{ok=true}ck(ok,n)};
+ const unit={hp:20,sp:3,maxSp:10,acted:false,skillDefinitions:catalog.filter(s=>["power_strike","foresight","fortify"].includes(s.id))};
+ ck(K.available(unit,"before_attack").map(s=>s.id).join()==="power_strike","attack skill from catalog");
+ ck(K.available({...unit,acted:true},"before_attack").length===0,"acted attack blocked");
+ ck(K.available({...unit,acted:true},"self_attacked","evade")[0]?.id==="foresight","reaction after action");
+ ck(K.available(unit,"self_attacked","counter").length===0,"reaction mismatch");
+ ck(K.available({...unit,sp:1},"before_attack").length===0,"insufficient SP hidden");
+ ck(K.available({...unit,hp:0},"self_attacked","defend").length===0,"dead unit blocked");
+ const p=K.plan(unit,["power_strike"],"before_attack");ck(p.cost===3&&p.modifiers.damageAdd===4&&unit.sp===3,"pure skill plan");bad(()=>K.plan(unit,["power_strike","power_strike"],"before_attack"),"duplicate blocked");
+ bad(()=>K.plan(unit,["fortify"],"before_attack"),"wrong timing");
+ const alt={...unit,skillDefinitions:[...unit.skillDefinitions,{...unit.skillDefinitions[0],id:"extra-power"}]};bad(()=>K.plan(alt,["power_strike","extra-power"],"before_attack"),"sum SP");
+ const x={...unit};K.spend(x,p);ck(x.sp===0,"confirmed spend");ck(K.recover(x)===2&&x.sp===2,"recover");ck(K.recover({...x,sp:9})===1,"max SP cap");
+ const a={side:"ally",cell:"0",hp:20,atk:12,dex:8,agi:5,def:3,range:1},b={side:"enemy",cell:"1",hp:20,atk:8,dex:5,agi:5,def:4,range:1};const c=C.create({distance:()=>1,terrain:()=>({}),rng:()=>.5});
+ ck(c.forecast(a,b,"counter",p.modifiers).damage===12,"power damage");
+ ck(c.forecast(a,b,"evade",K.plan(unit,["foresight"],"self_attacked","evade").modifiers).evade===35,"foresight bonus");
+ ck(c.forecast(a,b,"defend",K.plan(unit,["fortify"],"self_attacked","defend").modifiers).damage===2,"fortify reduction");
+ const input=I.sample(rules,"allA"),g=I.create(input,{combatFactory:C,skillFactory:K,skillCatalog:catalog,rng:()=>.5});
+ await g.start([{characterId:"partner",cell:"5,1"}]);const leader=()=>g.snapshot().units.find(u=>u.id==="leader-fixed");
+ ck(leader().sp===3&&g.attackSkills("leader-fixed")[0]?.id==="power_strike","initial SP and skill");
+ const base=g.prediction("leader-fixed","a1"),boost=g.prediction("leader-fixed","a1",["power_strike"]);ck(boost.damage===base.damage+4&&leader().sp===3&&!g.snapshot().alerted,"prediction no spend or alarm");
+ await reject(()=>g.allyAttack("leader-fixed","a1",false,["fortify"]),"invalid skill rejected before combat");ck(leader().sp===3&&!g.snapshot().alerted,"invalid no effect");
+ await g.allyAttack("leader-fixed","a1",true,["power_strike"]);ck(leader().sp===0&&g.snapshot().alerted&&g.snapshot().units.find(u=>u.id==="a1").hp===18,"miss consumes SP and wakes enemy");
+ await g.enemyTurn();ck(leader().sp===2||g.snapshot().phase==="ended","next ally turn recovers");
+ const reactive=I.create(input,{combatFactory:C,skillFactory:K,skillCatalog:catalog,rng:()=>.5,chooseResponse:info=>{const v=info.variants.evade.find(s=>s.id==="foresight");return v?{response:"evade",skills:["foresight"]}:"defend"}});
+ await reactive.start([{characterId:"partner",cell:"5,1"}]);await reactive.allyAttack("leader-fixed","a1",true);await reactive.enemyTurn();ck(reactive.snapshot().logs.some(l=>l.includes("見切り（SP -2）")),"reaction skill logged");ck(reactive.snapshot().units.find(u=>u.id==="leader-fixed").sp===3,"reaction spend and own recovery");
+ return checks
+};
+tests(K,C,I,rules,catalog).then(t=>console.log(t.length+' PASS',t)).catch(e=>{console.error(e);process.exitCode=1});
