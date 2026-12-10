@@ -1,0 +1,50 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ヴァルディア｜部隊AI確認</title><style>
+*{box-sizing:border-box}body{margin:0;background:#161d26;color:#eee9df;font:15px/1.6 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:16px}section{background:#232e3a;border:1px solid #526276;border-radius:8px;padding:14px;margin:12px 0}h1,h2,h3,a{color:#dfc58e}h1{font-size:25px}h2{font-size:20px}button,input,select,textarea{font:inherit;color:inherit;background:#303e4c;border:1px solid #7c8996;border-radius:5px;padding:7px}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:7px 0}input[type=number]{width:90px}input:not([type=number]){max-width:100%}textarea{width:100%;min-height:140px}p{margin:7px 0}.actions{display:flex;flex-wrap:wrap;gap:7px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.card{border:1px solid #687687;border-radius:6px;padding:9px}.active{border-color:#8cbd9b}.waiting{border-color:#d4ad73}small{color:#c3cad2}#status{white-space:pre-wrap}#log{max-height:210px;overflow:auto;white-space:pre-wrap}a{margin-right:12px}</style></head><body><main>
+<a href="../../tools/">総合開発ツール</a><a href="../character-build-v2/">個人AI設定候補</a>
+<h1>部隊AI v0.2｜動作確認</h1><p>画像を使わない確認用。A/B/Cの部隊編成は架空のテストデータで、第1章の設定ではない。実ゲームには未接続。</p>
+<section><h2>部隊設定</h2><p>開始条件を変更し、部隊ごとの行動可能状態を試せる。配置個体IDは、同じキャラクターマスターを使っていても一人ずつ別にする。</p>
+<label>警戒方式 <select id="alert"><option value="immediate">即時</option><option value="firstAttack">味方の初撃</option><option value="sight">索敵確認</option></select></label>
+<label>B部隊の開始条件 <select id="condition"><option value="groupEngaged">A部隊が攻撃開始</option><option value="round">指定ターン</option><option value="groupLoss">A部隊の損害率</option><option value="commanderDefeated">A部隊の指揮官撃破</option><option value="proximity">指定区域へ接近</option><option value="signal">シナリオの合図</option></select></label>
+<label>指定ターン／損害率% <input id="value" type="number" min="1" max="100" value="50"></label><label>条件成立後の待機ターン <input id="delay" type="number" min="0" max="99" value="1"></label>
+<div class="actions"><button id="apply">設定を適用して最初から</button><button id="export">設定JSONを保存</button></div>
+<details><summary>部隊設定JSON（任意の部隊・複数条件を指定）</summary><textarea id="json" spellcheck="false"></textarea><div class="actions"><button id="applyJson">JSONを検証・適用</button></div><small>複数条件の all=すべて、any=いずれか。部隊IDの重複、自己参照、交戦依存の循環、配置個体の重複は拒否。</small></details>
+</section><section><h2>行動開始の試験</h2><p id="round"></p><div id="cards" class="cards"></div><h3>確認イベント</h3><div class="actions">
+<button id="next">次のターン</button><button id="attack">味方が最初の攻撃</button><button id="sight">索敵を確認</button><button id="engage">A部隊が攻撃</button><button id="loss">A部隊の一般兵が撃破される</button><button id="commander">A部隊の指揮官が撃破される</button><button id="zone">B部隊の警戒区域に接近</button><button id="signal">シナリオの合図</button></div><p id="status" role="status"></p><h3>経過</h3><div id="log"></div></section></main>
+<script src="squad.js"></script><script>
+"use strict";
+const $=id=>document.getElementById(id),S=window.ValdiaSquadAI;
+let ctl,state,config,logs=[];
+function sample(){
+ const type=$("condition").value,n=Number($("value").value),delayRounds=Number($("delay").value);
+ const conditions={groupEngaged:{type,groupId:"A"},round:{type,round:n},groupLoss:{type,groupId:"A",percent:n},commanderDefeated:{type,groupId:"A"},proximity:{type,zoneId:"gate"},signal:{type,signalId:"go"}};
+ return {schemaVersion:1,alertMode:$("alert").value,groups:[
+ {id:"A",name:"先行部隊",members:["a1","a2"],commander:"a1",mission:{profile:"assault"}},
+ {id:"B",name:"時間差攻撃部隊",members:["b1","b2"],mission:{profile:"cooperate",objective:"6,4"},start:{mode:"all",delayRounds,conditions:[conditions[type]]}},
+ {id:"C",name:"防衛部隊",members:["c1"],mission:{profile:"guard",anchor:"4,4",guardRadius:2}}]};
+}
+function install(raw){
+ const next=S.create(raw),st=next.initial();ctl=next;state=st;config=next.config;logs=["設定を適用"]; $("json").value=JSON.stringify(config,null,2);render();$("status").textContent="設定を検証しました。";
+}
+const labels={immediate:"即時",round:"ターン",groupEngaged:"交戦開始",groupLoss:"損害率",commanderDefeated:"指揮官撃破",proximity:"接近",signal:"合図"};
+function render(){
+ $("round").textContent="ターン "+state.round+" ｜ "+(state.alerted?"警戒中":"未警戒（全敵停止）");
+ $("cards").replaceChildren();
+ for(const g of config.groups){const f=state.facts[g.id],n=document.createElement("div");n.className="card "+(f.active?"active":"waiting");const h=document.createElement("strong");h.textContent=g.id+"｜"+g.name;n.append(h);const p=document.createElement("p");p.textContent=f.active?"行動可能":f.readyRound!==null?"開始待ち（"+(f.readyRound+g.start.delayRounds)+"ターン）":"待機中";n.append(p);const q=document.createElement("small");q.textContent="損害 "+f.lost.length+"/"+g.members.length+" ｜ "+(f.engaged?"交戦開始済":"未交戦")+" ｜ "+g.start.conditions.map(x=>labels[x.type]).join(g.start.mode==="all"?" ＋ ":" または ");n.append(q);$("cards").append(n)}
+ $("log").textContent=logs.join("\n");
+ $("engage").disabled=!ctl.eligible(state,{id:"a1",hp:10})||ctl.groupFor("a1")!=="A";$("loss").disabled=ctl.groupFor("a2")!=="A";$("commander").disabled=ctl.groupFor("a1")!=="A";$("zone").disabled=!config.groups.some(g=>g.id==="B");
+}
+function send(event,label){try{const old=state;state=ctl.advance(state,event);const activated=config.groups.filter(g=>!old.facts[g.id].active&&state.facts[g.id].active).map(g=>g.id);logs.push("T"+state.round+" "+label+(activated.length?" → "+activated.join("・")+"部隊 行動開始":""));render();$("status").textContent=""}catch(e){$("status").textContent=e.message}}
+$("apply").onclick=()=>{try{install(sample())}catch(e){$("status").textContent=e.message}};
+$("applyJson").onclick=()=>{try{install(JSON.parse($("json").value))}catch(e){$("status").textContent=e.message}};
+$("export").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(config,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="valdia-squad-draft.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$("next").onclick=()=>send({type:"round",round:state.round+1},"次のターン");
+$("attack").onclick=()=>send({type:"attackStarted",attackerSide:"ally",defenderSide:"enemy",accepted:true},"味方の初撃");
+$("sight").onclick=()=>send({type:"detected",observerSide:"enemy",detectedSide:"ally",confirmed:true},"索敵確認");
+$("engage").onclick=()=>send({type:"attackStarted",actorId:"a1",attackerSide:"enemy",defenderSide:"ally",accepted:true},"Aの攻撃開始");
+$("loss").onclick=()=>send({type:"loss",actorId:"a2",confirmed:true},"A一般兵の撃破");
+$("commander").onclick=()=>send({type:"loss",actorId:"a1",confirmed:true},"A指揮官の撃破");
+$("zone").onclick=()=>send({type:"proximity",groupId:"B",zoneId:"gate",confirmed:true},"B警戒区域への接近");
+$("signal").onclick=()=>send({type:"signal",signalId:"go",confirmed:true},"合図");
+$("condition").onchange=()=>{if($("condition").value==="round")$("value").value=3;else if($("condition").value==="groupLoss")$("value").value=50};
+install(sample());
+</script></body></html>
