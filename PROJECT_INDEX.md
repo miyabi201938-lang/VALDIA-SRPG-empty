@@ -182,3 +182,6 @@
 - [戦闘演出エディタ v0.3](tools/battle-presentation-editor/README.md) — 武器共通モーション・人物ID/動作選択・端末/共有定義・画像遅延参照統合。旧JSON互換、ゲーム未接続。
 
 - [マップ戦闘演出接続試作 v0.1](workbench/battle-map-adapter/README.md) — 現行計算と演出を接続する独立アダプター、試験用マップ、終了/スキップ/失敗の一度だけ反映。正式本体未接続。
+
+- [現行ゲーム接続プレビュー](workbench/battle-map-adapter/game-preview.html) — 監査ソース照合、別セーブ領域、戦闘演出ON/OFF・失敗・スキップ、正式ゲーム未採用。
+- [戦闘背景・SE・エフェクト管理 v0.1](workbench/battle-media/README.md) — 空の共同索引 `assets/battle-library/index.json`、端末検査・登録依頼・素材選択API、独立試作。
