@@ -1,0 +1,21 @@
+// 作業中／未採用／公開機能から未接続
+const assert=require("node:assert/strict");
+const M=require("./master-effects.js");
+const rules={bindings:{a:"plain"},definitions:{plain:{displayName:"平地"},forest:{displayName:"森"}}};
+const tile={id:"a",image:"a.png"};
+assert.equal(M.selectedEffect(tile,rules),"plain");
+assert.equal(M.selectedEffect({id:"b"},rules),undefined);
+assert.equal(M.applyChoice(tile,"forest",rules).terrainEffectId,"forest");
+assert.equal(M.selectedEffect(M.applyChoice(tile,"@none",rules),rules),null);
+assert.equal(M.selectedEffect(M.applyChoice({...tile,terrainEffectId:"forest"},"",rules),rules),"plain");
+assert.deepEqual(M.metadata(tile),{});
+assert.deepEqual(M.metadata({terrainEffectId:null}),{terrainEffectId:null});
+assert.equal(M.bindings([{id:"a",terrainEffectId:null}],rules).a,null);
+assert.throws(()=>M.applyChoice(tile,"missing",rules));
+assert.equal(tile.terrainEffectId,undefined);
+const storage=require("./master-storage-candidate.js");
+const index={format:"valdia-hex-tile-library",version:3,tiles:[]};
+const plan=storage.savePlan(index,{id:"new",name:"新規",kind:"object",width:10,height:10,terrainEffectId:"forest"},"data:image/png;base64,iVBORw0KGgo=" ,null,"test");
+assert.equal(plan.record.terrainEffectId,"forest");
+assert.equal(index.tiles.length,0);
+console.log("12 master terrain metadata assertions passed");
