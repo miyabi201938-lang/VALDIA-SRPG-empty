@@ -51,22 +51,30 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   if(result.action==="attack"){const d=us.find(u=>u.id===result.targetId&&u.side==="ally"&&u.hp>0);need(d&&visible.includes(d.id)&&canAttack({...actor,cell:result.moveTo,moved:actor.moved||result.moveTo!==actor.cell},d),"攻撃対象が不正")}
   return result
  }
- function step(){
-  need(!busy,"行動処理中");syncEnd();if(phase!=="enemy")return null;
+ function nextPlan(){
+  syncEnd();if(phase!=="enemy")return null;
   const us=units(),actor=us.find(u=>u.side==="enemy"&&!spent.has(u.id)&&ctl.eligible(state,u));
   if(!actor){phase="ally";state=ctl.advance(state,{type:"round",round:state.round+1});return null}
-  const plan=planFor(actor,us);busy=true;spent.add(actor.id);
-  try{
-   // Synchronous trial host only. Production host must await animation/response exactly once.
-   const result=execute(plan,clone(actor));need(result&&typeof result.accepted==="boolean"&&typeof result.then!=="function","同期実行結果が必要");
-   if(result.accepted&&plan.action==="attack"){
-    state=ctl.advance(state,{type:"attackStarted",actorId:actor.id,defenderId:plan.targetId,attackerSide:"enemy",defenderSide:"ally",accepted:true});
-   }
-   for(const u of units())if(u.hp===0&&groupMembers.has(u.id))state=ctl.advance(state,{type:"loss",actorId:u.id,confirmed:true});
-   syncEnd();return {plan,result:clone(result),phase}
-  }finally{busy=false}
+  return {actor,plan:planFor(actor,us)}
  }
- return {snapshot,notify,beginEnemyTurn,step,groupFor:ctl.groupFor};
+ function complete(plan,actor,result){
+  need(result&&typeof result.accepted==="boolean"&&typeof result.then!=="function","確定した実行結果が必要");
+  if(result.accepted&&plan.action==="attack")state=ctl.advance(state,{type:"attackStarted",actorId:actor.id,defenderId:plan.targetId,attackerSide:"enemy",defenderSide:"ally",accepted:true});
+  for(const u of units())if(u.hp===0&&groupMembers.has(u.id))state=ctl.advance(state,{type:"loss",actorId:u.id,confirmed:true});
+  syncEnd();return {plan,result:clone(result),phase}
+ }
+ function step(){
+  need(!busy,"行動処理中");const next=nextPlan();if(!next)return null;
+  const {actor,plan}=next;busy=true;spent.add(actor.id);
+  try{return complete(plan,actor,execute(plan,clone(actor)))}finally{busy=false}
+ }
+ async function stepAsync(executeAsync){
+  need(!busy&&typeof executeAsync==="function","行動処理中または非同期実行処理不足");const next=nextPlan();if(!next)return null;
+  const {actor,plan}=next;busy=true;spent.add(actor.id);
+  try{return complete(plan,actor,await executeAsync(plan,clone(actor)))}
+  finally{busy=false}
+ }
+ return {snapshot,notify,beginEnemyTurn,step,stepAsync,groupFor:ctl.groupFor};
 }
 return {create};
 };const api=createRuntimeAPI(A,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaEnemyRuntime=api;})(typeof globalThis!=="undefined"?globalThis:this);
