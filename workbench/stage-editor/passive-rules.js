@@ -1,4 +1,4 @@
-// v0.18 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
+// v0.19 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
 (function(root){const api=(function passiveRules(definitions,categories){
 "use strict";
  const need=(v,m)=>{if(!v)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),own=(o,k)=>Object.hasOwn(o,k),keys=["HP","ATK","DEF","AGI","DEX"];
@@ -9,7 +9,7 @@
  function inspect(s){
   const errors=[];if(!s||typeof s.classId!=="string"||!Number.isInteger(s.level)||s.level<1||s.level>50||!s.alloc||!s.owned||typeof s.owned!=="object"||Array.isArray(s.owned)||!keys.every(k=>Number.isInteger(s.alloc[k])&&s.alloc[k]>=0&&s.alloc[k]<=149))return {ok:false,errors:["育成データ不正"]};
   let spent=keys.reduce((n,k)=>n+cost(s.alloc[k]),0);const ids=Object.keys(s.owned);
-  for(const id of ids){const d=own(by,id)?by[id]:null,paid=s.owned[id];if(!d||!d.implemented||!Number.isInteger(paid)||paid<=0||![d.pointCost,d.legacyCost].includes(paid)){errors.push("不正な習得記録 "+id);continue}spent+=paid;if(s.level<d.minLevel||d.classIds&&!d.classIds.includes(s.classId))errors.push(d.name+"：兵科/Lv不足");if(d.requires.some(k=>!own(s.owned,k)))errors.push(d.name+"：前提不足")}
+  for(const id of ids){const d=own(by,id)?by[id]:null,paid=s.owned[id];if(!d||!d.implemented||!Number.isInteger(paid)||paid<=0||![d.pointCost,d.legacyCost].includes(paid)){errors.push("不正な習得記録 "+id);continue}spent+=paid;if(d.classIds&&!d.classIds.includes(s.classId))errors.push(d.name+"：兵科制限");if(d.requires.some(k=>!own(s.owned,k)))errors.push(d.name+"：前提不足")}
   const total=budget(s.level);if(spent>total)errors.push("ポイント不足");return {ok:!errors.length,errors,total,spent,remaining:total-spent};
  }
  function change(s,op){const before=inspect(s);if(!before.ok)return {ok:false,state:s,error:before.errors.join("／")};let next=clone(s);
@@ -21,7 +21,7 @@
   const summary=inspect(next);return summary.ok?{ok:true,state:next,summary}:{ok:false,state:s,error:summary.errors.join("／")};
  }
  function active(s){need(inspect(s).ok,"不正なパッシブビルド");const highest=new Map();for(const id of Object.keys(s.owned)){const d=by[id],prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()].map(d=>d.id)}
- function attach(u,s){need(inspect(s).ok,"パッシブビルド不正");u.passiveIds=active(s);u.gritUsed=false;u.moraleUsed=false;u.staminaTraits=staminaProfile(u);return u}
+ function attach(u,s){need(inspect(s).ok,"パッシブビルド不正");u.passiveIds=active(s);u.gritUsed=false;u.moraleUsed=false;u.staminaTraits=staminaProfile(u);u.moveCostDiscount=has(u,"terrain_mastery")?1:0;return u}
  function has(u,id){return Array.isArray(u?.passiveIds)&&u.passiveIds.includes(id)}
  function effective(u){const highest=new Map();for(const id of u?.passiveIds??[]){const d=own(by,id)?by[id]:null;if(!d?.implemented)continue;const prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()]}
  function staminaProfile(u){const ds=effective(u),rank=series=>ds.find(d=>d.series===series)?.rank??0;return {maxBonus:rank('endurance')*2,recoveryBonus:rank('stamina_recovery'),penaltyReduction:rank('composure')*25,restBonus:has(u,'rest_mastery')?2:0}}
@@ -60,8 +60,11 @@
  function applyMobility(u){if(has(u,"fleet"))u.move=Math.min(80,u.move+1);if(has(u,"long_range")&&["bow","longbow","crossbow"].includes(u.weaponType)&&u.range>0)u.range++;return u}
  function start(u){if(has(u,"focus")&&Number.isInteger(u.sp)&&Number.isInteger(u.maxSp)){const before=u.sp;u.sp=Math.min(u.maxSp,u.sp+2);return u.sp-before}return 0}
  function recoverSp(u){if(u.hp<=0||!has(u,"discipline")||!Number.isInteger(u.sp)||!Number.isInteger(u.maxSp))return 0;const before=u.sp;u.sp=Math.min(u.maxSp,u.sp+1);return u.sp-before}
- function recoverHp(u){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0)return 0;const rate=has(u,"natural_heal")?.1:has(u,"self_heal")?.05:0;if(!rate)return 0;const prior=u.hp;u.hp=Math.min(u.maxHp,u.hp+Math.max(1,Math.floor(u.maxHp*rate)));return u.hp-prior}
- return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,active,attach,modifiers,staminaProfile,fatiguePenalty,extraFatigue,onKill,resetCycle,canGrit,applyMobility,start,recoverSp,recoverHp}
+ function supportCost(u,cost){return has(u,"support_mastery")&&cost>0?Math.max(1,cost-1):cost}
+ function coverPercent(u,percent){return has(u,"support_shot_mastery")?Math.max(65,percent):percent}
+ function heal(u,amount){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0||!Number.isFinite(amount)||amount<=0)return 0;const prior=u.hp;u.hp=Math.min(u.maxHp,u.hp+Math.floor(amount*(has(u,"healing_mastery")?1.25:1)));return u.hp-prior}
+ function recoverHp(u){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0)return 0;const rate=has(u,"natural_heal")?.1:has(u,"self_heal")?.05:0;if(!rate)return 0;return heal(u,Math.max(1,Math.floor(u.maxHp*rate)))}
+ return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,active,attach,modifiers,staminaProfile,fatiguePenalty,extraFatigue,onKill,resetCycle,canGrit,applyMobility,start,recoverSp,recoverHp,heal,supportCost,coverPercent}
 })([
   {
     "id": "focus",
@@ -69,13 +72,14 @@
     "series": "focus",
     "rank": 1,
     "classIds": null,
-    "minLevel": 5,
+    "minLevel": null,
     "pointCost": 3,
     "legacyCost": 3,
     "requires": [],
     "implemented": true,
     "effect": "ステージ開始時SP+2",
-    "uiCategory": "recovery"
+    "uiCategory": "recovery",
+    "historicalMinLevel": 5
   },
   {
     "id": "discipline",
@@ -83,7 +87,7 @@
     "series": "discipline",
     "rank": 1,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 6,
     "legacyCost": 6,
     "requires": [
@@ -91,7 +95,8 @@
     ],
     "implemented": true,
     "effect": "自陣営ターン開始時SP回復+1",
-    "uiCategory": "recovery"
+    "uiCategory": "recovery",
+    "historicalMinLevel": 15
   },
   {
     "id": "precision",
@@ -99,14 +104,15 @@
     "series": "precision",
     "rank": 1,
     "classIds": null,
-    "minLevel": 5,
+    "minLevel": null,
     "pointCost": 3,
     "legacyCost": 4,
     "requires": [],
     "implemented": true,
     "effect": "命中+10pt",
     "hitPt": 10,
-    "uiCategory": "accuracy"
+    "uiCategory": "accuracy",
+    "historicalMinLevel": 5
   },
   {
     "id": "vital",
@@ -114,14 +120,15 @@
     "series": "vital",
     "rank": 1,
     "classIds": null,
-    "minLevel": 5,
+    "minLevel": null,
     "pointCost": 2,
     "legacyCost": 4,
     "requires": [],
     "implemented": true,
     "effect": "会心率+5pt",
     "criticalPt": 5,
-    "uiCategory": "critical"
+    "uiCategory": "critical",
+    "historicalMinLevel": 5
   },
   {
     "id": "grit",
@@ -129,13 +136,14 @@
     "series": "grit",
     "rank": 1,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 8,
     "legacyCost": 5,
     "requires": [],
     "implemented": true,
     "effect": "攻撃直前HP30%以上で致死ダメージをHP1で耐える",
-    "uiCategory": "defense"
+    "uiCategory": "defense",
+    "historicalMinLevel": 15
   },
   {
     "id": "solidarity",
@@ -143,13 +151,14 @@
     "series": "solidarity",
     "rank": 1,
     "classIds": null,
-    "minLevel": 5,
+    "minLevel": null,
     "pointCost": 4,
     "legacyCost": 4,
     "requires": [],
     "implemented": true,
     "effect": "味方隣接時、命中・回避+5pt",
-    "uiCategory": "teamwork"
+    "uiCategory": "teamwork",
+    "historicalMinLevel": 5
   },
   {
     "id": "encirclement",
@@ -157,13 +166,14 @@
     "series": "encirclement",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": 5,
     "requires": [],
     "implemented": true,
     "effect": "ZOC包囲成立時、基本包囲補正とは別にダメージ1.15倍",
-    "uiCategory": "teamwork"
+    "uiCategory": "teamwork",
+    "historicalMinLevel": 10
   },
   {
     "id": "duel",
@@ -171,13 +181,14 @@
     "series": "duel",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": 5,
     "requires": [],
     "implemented": true,
     "effect": "両当事者に他ユニットが隣接しない場合ダメージ1.15倍",
-    "uiCategory": "offense"
+    "uiCategory": "offense",
+    "historicalMinLevel": 10
   },
   {
     "id": "skirmish",
@@ -187,13 +198,14 @@
     "classIds": [
       "mobile-infantry"
     ],
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": 5,
     "requires": [],
     "implemented": true,
     "effect": "味方非隣接時、命中・回避+10pt",
-    "uiCategory": "teamwork"
+    "uiCategory": "teamwork",
+    "historicalMinLevel": 10
   },
   {
     "id": "ironwall",
@@ -203,13 +215,14 @@
     "classIds": [
       "heavy-armor"
     ],
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": 5,
     "requires": [],
     "implemented": true,
     "effect": "防御時の軽減率65%",
-    "uiCategory": "defense"
+    "uiCategory": "defense",
+    "historicalMinLevel": 10
   },
   {
     "id": "charge",
@@ -219,13 +232,14 @@
     "classIds": [
       "cavalry"
     ],
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 6,
     "legacyCost": 5,
     "requires": [],
     "implemented": true,
     "effect": "実移動3ヘックス以上の最初の攻撃1.2倍",
-    "uiCategory": "offense"
+    "uiCategory": "offense",
+    "historicalMinLevel": 10
   },
   {
     "id": "snipe",
@@ -235,13 +249,14 @@
     "classIds": [
       "archer"
     ],
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": 5,
     "requires": [],
     "implemented": true,
     "effect": "移動なしの主攻撃で命中+15pt",
-    "uiCategory": "accuracy"
+    "uiCategory": "accuracy",
+    "historicalMinLevel": 10
   },
   {
     "id": "command",
@@ -251,13 +266,14 @@
     "classIds": [
       "tactician"
     ],
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 6,
     "legacyCost": 6,
     "requires": [],
     "implemented": true,
     "effect": "隣接味方の命中+10pt（自身除外・重複なし）",
-    "uiCategory": "teamwork"
+    "uiCategory": "teamwork",
+    "historicalMinLevel": 10
   },
   {
     "id": "precision_2",
@@ -265,7 +281,7 @@
     "series": "precision",
     "rank": 2,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [
@@ -274,7 +290,8 @@
     "implemented": true,
     "effect": "命中+20pt",
     "hitPt": 20,
-    "uiCategory": "accuracy"
+    "uiCategory": "accuracy",
+    "historicalMinLevel": 15
   },
   {
     "id": "precision_3",
@@ -282,7 +299,7 @@
     "series": "precision",
     "rank": 3,
     "classIds": null,
-    "minLevel": 25,
+    "minLevel": null,
     "pointCost": 8,
     "legacyCost": null,
     "requires": [
@@ -291,7 +308,8 @@
     "implemented": true,
     "effect": "命中+30pt",
     "hitPt": 30,
-    "uiCategory": "accuracy"
+    "uiCategory": "accuracy",
+    "historicalMinLevel": 25
   },
   {
     "id": "evade_1",
@@ -299,14 +317,15 @@
     "series": "evade",
     "rank": 1,
     "classIds": null,
-    "minLevel": 5,
+    "minLevel": null,
     "pointCost": 3,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "回避選択判定+10pt",
     "evadePt": 10,
-    "uiCategory": "accuracy"
+    "uiCategory": "accuracy",
+    "historicalMinLevel": 5
   },
   {
     "id": "evade_2",
@@ -314,7 +333,7 @@
     "series": "evade",
     "rank": 2,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [
@@ -323,7 +342,8 @@
     "implemented": true,
     "effect": "回避選択判定+20pt",
     "evadePt": 20,
-    "uiCategory": "accuracy"
+    "uiCategory": "accuracy",
+    "historicalMinLevel": 15
   },
   {
     "id": "evade_3",
@@ -331,7 +351,7 @@
     "series": "evade",
     "rank": 3,
     "classIds": null,
-    "minLevel": 25,
+    "minLevel": null,
     "pointCost": 8,
     "legacyCost": null,
     "requires": [
@@ -340,7 +360,8 @@
     "implemented": true,
     "effect": "回避選択判定+30pt",
     "evadePt": 30,
-    "uiCategory": "accuracy"
+    "uiCategory": "accuracy",
+    "historicalMinLevel": 25
   },
   {
     "id": "vital_2",
@@ -348,7 +369,7 @@
     "series": "vital",
     "rank": 2,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 4,
     "legacyCost": null,
     "requires": [
@@ -357,7 +378,8 @@
     "implemented": true,
     "effect": "会心率+10pt",
     "criticalPt": 10,
-    "uiCategory": "critical"
+    "uiCategory": "critical",
+    "historicalMinLevel": 15
   },
   {
     "id": "vital_3",
@@ -365,7 +387,7 @@
     "series": "vital",
     "rank": 3,
     "classIds": null,
-    "minLevel": 25,
+    "minLevel": null,
     "pointCost": 7,
     "legacyCost": null,
     "requires": [
@@ -374,7 +396,8 @@
     "implemented": true,
     "effect": "会心率+20pt",
     "criticalPt": 20,
-    "uiCategory": "critical"
+    "uiCategory": "critical",
+    "historicalMinLevel": 25
   },
   {
     "id": "critical_power_1",
@@ -382,14 +405,15 @@
     "series": "critical_power",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 3,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "会心威力1.6倍（基本1.5倍案）",
     "criticalMultiplier": 1.6,
-    "uiCategory": "critical"
+    "uiCategory": "critical",
+    "historicalMinLevel": 10
   },
   {
     "id": "critical_power_2",
@@ -397,7 +421,7 @@
     "series": "critical_power",
     "rank": 2,
     "classIds": null,
-    "minLevel": 20,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [
@@ -406,7 +430,8 @@
     "implemented": true,
     "effect": "会心威力1.8倍（基本1.5倍案）",
     "criticalMultiplier": 1.8,
-    "uiCategory": "critical"
+    "uiCategory": "critical",
+    "historicalMinLevel": 20
   },
   {
     "id": "critical_power_3",
@@ -414,7 +439,7 @@
     "series": "critical_power",
     "rank": 3,
     "classIds": null,
-    "minLevel": 30,
+    "minLevel": null,
     "pointCost": 8,
     "legacyCost": null,
     "requires": [
@@ -423,7 +448,8 @@
     "implemented": true,
     "effect": "会心威力2倍（基本1.5倍案）",
     "criticalMultiplier": 2,
-    "uiCategory": "critical"
+    "uiCategory": "critical",
+    "historicalMinLevel": 30
   },
   {
     "id": "fleet",
@@ -431,13 +457,14 @@
     "series": "fleet",
     "rank": 1,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 10,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "MOV+1",
-    "uiCategory": "mobility"
+    "uiCategory": "mobility",
+    "historicalMinLevel": 15
   },
   {
     "id": "long_range",
@@ -445,13 +472,14 @@
     "series": "long_range",
     "rank": 1,
     "classIds": null,
-    "minLevel": 20,
+    "minLevel": null,
     "pointCost": 12,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "弓・弩の最大射程+1",
-    "uiCategory": "mobility"
+    "uiCategory": "mobility",
+    "historicalMinLevel": 20
   },
   {
     "id": "self_heal",
@@ -459,13 +487,14 @@
     "series": "healing",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "自軍ターン開始時最大HP5%回復、最低1",
-    "uiCategory": "recovery"
+    "uiCategory": "recovery",
+    "historicalMinLevel": 10
   },
   {
     "id": "natural_heal",
@@ -473,7 +502,7 @@
     "series": "healing",
     "rank": 2,
     "classIds": null,
-    "minLevel": 25,
+    "minLevel": null,
     "pointCost": 8,
     "legacyCost": null,
     "requires": [
@@ -481,7 +510,8 @@
     ],
     "implemented": true,
     "effect": "自己治癒を最大HP10%回復へ置換",
-    "uiCategory": "recovery"
+    "uiCategory": "recovery",
+    "historicalMinLevel": 25
   },
   {
     "id": "counter_mastery",
@@ -489,13 +519,14 @@
     "series": "counter_mastery",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "反撃ダメージ1.15倍",
-    "uiCategory": "offense"
+    "uiCategory": "offense",
+    "historicalMinLevel": 10
   },
   {
     "id": "desperation",
@@ -503,13 +534,14 @@
     "series": "desperation",
     "rank": 1,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 6,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "HP30%以下で攻撃1.2倍",
-    "uiCategory": "offense"
+    "uiCategory": "offense",
+    "historicalMinLevel": 15
   },
   {
     "id": "terrain_mastery",
@@ -517,13 +549,14 @@
     "series": "terrain_mastery",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 6,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "悪路移動コスト-1、最低1",
-    "uiCategory": "mobility"
+    "uiCategory": "mobility",
+    "historicalMinLevel": 10
   },
   {
     "id": "defensive_formation",
@@ -531,13 +564,14 @@
     "series": "defensive_formation",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "味方隣接時被ダメージ10%軽減",
-    "uiCategory": "defense"
+    "uiCategory": "defense",
+    "historicalMinLevel": 10
   },
   {
     "id": "battle_morale",
@@ -545,13 +579,14 @@
     "series": "battle_morale",
     "rank": 1,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "敵撃破時SP+1、自軍周期1回",
-    "uiCategory": "recovery"
+    "uiCategory": "recovery",
+    "historicalMinLevel": 15
   },
   {
     "id": "opening_attack",
@@ -559,13 +594,14 @@
     "series": "opening_attack",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "満HPの敵への主攻撃1.15倍",
-    "uiCategory": "offense"
+    "uiCategory": "offense",
+    "historicalMinLevel": 10
   },
   {
     "id": "finishing_attack",
@@ -573,13 +609,14 @@
     "series": "finishing_attack",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "HP30%以下の敵への主攻撃1.15倍",
-    "uiCategory": "offense"
+    "uiCategory": "offense",
+    "historicalMinLevel": 10
   },
   {
     "id": "healing_mastery",
@@ -587,13 +624,14 @@
     "series": "healing_mastery",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 4,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "被HP回復量1.25倍",
-    "uiCategory": "recovery"
+    "uiCategory": "recovery",
+    "historicalMinLevel": 10
   },
   {
     "id": "support_shot_mastery",
@@ -601,13 +639,14 @@
     "series": "support_shot_mastery",
     "rank": 1,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 6,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "援護射撃威力50→65%",
-    "uiCategory": "teamwork"
+    "uiCategory": "teamwork",
+    "historicalMinLevel": 15
   },
   {
     "id": "support_mastery",
@@ -615,13 +654,14 @@
     "series": "support_mastery",
     "rank": 1,
     "classIds": null,
-    "minLevel": 20,
+    "minLevel": null,
     "pointCost": 10,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "連携アクティブ消費SP-1、最低1",
-    "uiCategory": "teamwork"
+    "uiCategory": "teamwork",
+    "historicalMinLevel": 20
   },
   {
     "id": "canto",
@@ -629,13 +669,14 @@
     "series": "canto",
     "rank": 1,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 8,
     "legacyCost": null,
     "requires": [],
     "implemented": false,
     "effect": "攻撃後残MOVで移動、通常地形/ZOC適用、再攻撃/アイテム/休息不可、強行軍残量も候補",
-    "uiCategory": "mobility"
+    "uiCategory": "mobility",
+    "historicalMinLevel": 15
   },
   {
     "id": "preemptive_counter",
@@ -643,13 +684,14 @@
     "series": "preemptive_counter",
     "rank": 1,
     "classIds": null,
-    "minLevel": 20,
+    "minLevel": null,
     "pointCost": 10,
     "legacyCost": null,
     "requires": [],
     "implemented": false,
     "effect": "合法反撃選択時50%先に反撃、撃破時敵攻撃なし、反撃二重なし、疲労通常蓄積",
-    "uiCategory": "offense"
+    "uiCategory": "offense",
+    "historicalMinLevel": 20
   },
   {
     "id": "rest_mastery",
@@ -657,14 +699,15 @@
     "series": "rest_mastery",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 4,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "休息時STA回復+2",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 10
   },
   {
     "id": "veteran",
@@ -686,14 +729,15 @@
     "series": "intimidation",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "主攻撃した敵のSTA追加-1、ミスでも",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 10
   },
   {
     "id": "suppressive_shot",
@@ -701,14 +745,15 @@
     "series": "suppressive_shot",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "遠隔攻撃命中時敵STA追加-1",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 10
   },
   {
     "id": "psychological_warfare",
@@ -730,14 +775,15 @@
     "series": "fatigue_exploit",
     "rank": 1,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 6,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "敵STA欠損1につきダメージ+5%、最大+25%",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 15
   },
   {
     "id": "leadership",
@@ -745,14 +791,15 @@
     "series": "leadership",
     "rank": 1,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 6,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "隣接味方の疲労補正30%軽減",
     "uiCategory": "teamwork",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 15
   },
   {
     "id": "demoralize",
@@ -760,14 +807,15 @@
     "series": "demoralize",
     "rank": 1,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 6,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "敵撃破時その敵に隣接する敵STA-1",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 15
   },
   {
     "id": "armor_slayer",
@@ -817,14 +865,15 @@
     "series": "endurance",
     "rank": 1,
     "classIds": null,
-    "minLevel": 5,
+    "minLevel": null,
     "pointCost": 3,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "最大STA+2",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 5
   },
   {
     "id": "endurance_2",
@@ -832,7 +881,7 @@
     "series": "endurance",
     "rank": 2,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [
@@ -841,7 +890,8 @@
     "implemented": true,
     "effect": "最大STA+4",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 15
   },
   {
     "id": "endurance_3",
@@ -849,7 +899,7 @@
     "series": "endurance",
     "rank": 3,
     "classIds": null,
-    "minLevel": 25,
+    "minLevel": null,
     "pointCost": 8,
     "legacyCost": null,
     "requires": [
@@ -858,7 +908,8 @@
     "implemented": true,
     "effect": "最大STA+6",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 25
   },
   {
     "id": "stamina_recovery_1",
@@ -866,14 +917,15 @@
     "series": "stamina_recovery",
     "rank": 1,
     "classIds": null,
-    "minLevel": 10,
+    "minLevel": null,
     "pointCost": 6,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "自然STA回復+1",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 10
   },
   {
     "id": "stamina_recovery_2",
@@ -881,7 +933,7 @@
     "series": "stamina_recovery",
     "rank": 2,
     "classIds": null,
-    "minLevel": 20,
+    "minLevel": null,
     "pointCost": 10,
     "legacyCost": null,
     "requires": [
@@ -890,7 +942,8 @@
     "implemented": true,
     "effect": "自然STA回復+2",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 20
   },
   {
     "id": "composure_1",
@@ -898,14 +951,15 @@
     "series": "composure",
     "rank": 1,
     "classIds": null,
-    "minLevel": 5,
+    "minLevel": null,
     "pointCost": 3,
     "legacyCost": null,
     "requires": [],
     "implemented": true,
     "effect": "疲労補正軽減%25",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 5
   },
   {
     "id": "composure_2",
@@ -913,7 +967,7 @@
     "series": "composure",
     "rank": 2,
     "classIds": null,
-    "minLevel": 15,
+    "minLevel": null,
     "pointCost": 5,
     "legacyCost": null,
     "requires": [
@@ -922,7 +976,8 @@
     "implemented": true,
     "effect": "疲労補正軽減%50",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 15
   },
   {
     "id": "composure_3",
@@ -930,7 +985,7 @@
     "series": "composure",
     "rank": 3,
     "classIds": null,
-    "minLevel": 25,
+    "minLevel": null,
     "pointCost": 8,
     "legacyCost": null,
     "requires": [
@@ -939,7 +994,8 @@
     "implemented": true,
     "effect": "疲労補正軽減%75",
     "uiCategory": "stamina",
-    "trialPrice": true
+    "trialPrice": true,
+    "historicalMinLevel": 25
   },
   {
     "id": "penetration_1",
