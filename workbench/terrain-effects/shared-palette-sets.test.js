@@ -1,0 +1,20 @@
+// 作業中／未採用。node workbench/terrain-effects/shared-palette-sets.test.js
+const assert=require("node:assert/strict"),s=require("./palette-sets.js"),api=require("./shared-palette-sets.js");
+const index={format:"valdia-hex-tile-library",version:3,tiles:[{id:"tree"},{id:"tent"},{id:"river",connection:{}}],archivedTiles:[{id:"old"}]};
+const local=s.put(s.empty(),{id:"camp",name:"野営地",ids:["tent","tree"]}),empty=s.empty();
+const req=api.makeRequest(local,"camp",empty,index,s),remote=api.plan(empty,req,index,s);
+assert.equal(req.expected,null);assert.equal(remote.sets.length,1);assert.equal(remote.active,null);assert.equal(empty.sets.length,0);
+assert.deepEqual(api.merge(s.empty(),remote,s).added,["camp"]);
+assert.equal(api.merge(local,remote,s).conflicts.length,0);
+assert.equal(api.equal(remote.sets[0],{id:"camp",name:"野営地",ids:["tree","tent"]}),true);
+const changed=s.put(local,{id:"camp",name:"夜の野営地",ids:["tent"]});
+assert.deepEqual(api.merge(changed,remote,s).conflicts,["camp"]);
+assert.deepEqual(api.merge(changed,remote,s).data,changed);
+assert.throws(()=>api.take(changed,remote,"camp",false,s));
+assert.deepEqual(api.take(changed,remote,"camp",true,s).sets,remote.sets);
+assert.throws(()=>api.plan(remote,req,index,s));
+const update=api.makeRequest(changed,"camp",remote,index,s),next=api.plan(remote,update,index,s);
+assert.equal(next.sets[0].name,"夜の野営地");assert.throws(()=>api.plan(next,update,index,s));
+for(const id of ["missing","river","old"])assert.throws(()=>api.makeRequest(s.put(s.empty(),{id:"bad",name:"不可",ids:[id]}),"bad",empty,index,s));
+assert.throws(()=>api.makeRequest(s.put(s.empty(),{id:"bad",name:"空",ids:[]}),"bad",empty,index,s));
+console.log("shared palette sets: PASS");
