@@ -1,0 +1,72 @@
+// 作業中／未採用／公開機能から未接続。地形v3＋部隊/個人AIの同期試験実行。
+(function(root){const A=typeof module!=="undefined"&&module.exports?require('./engine.js'):root.ValdiaEnemyAI,S=typeof module!=="undefined"&&module.exports?require('./squad.js'):root.ValdiaSquadAI;const createRuntimeAPI=function createRuntimeAPI(A,S){
+"use strict";
+const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},own=(o,k)=>Object.hasOwn(o,k),integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],routeDistance=null,isBlocked=()=>false,battleEnded=()=>false,defaults={}}){
+ need(map&&typeof map.reachable==="function"&&typeof map.neighbors==="function"&&typeof map.effect==="function","地形アダプターが必要");
+ need([readUnits,visibleIds,canAttack,forecast,execute,danger,supportOptions,isBlocked,battleEnded].every(x=>typeof x==="function"),"実行側の処理が不足");
+ const ctl=S.create(config),groupMembers=new Set(ctl.config.groups.flatMap(g=>g.members));let state=ctl.initial(),phase="ally",spent=new Set(),busy=false;
+ function units(){
+  const us=clone(readUnits());need(Array.isArray(us)&&new Set(us.map(u=>u.id)).size===us.length,"配置IDが重複");
+  const occupied=new Set();for(const u of us){
+   need(u&&typeof u.id==="string"&&["ally","enemy","neutral"].includes(u.side)&&typeof u.cell==="string"&&Number.isFinite(u.hp)&&Number.isFinite(u.maxHp)&&u.hp>=0&&u.hp<=u.maxHp&&u.maxHp>0&&integer(u.move,0,80),"配置データ不正");
+   map.getCell(u.cell);
+   if(u.hp>0){need(!occupied.has(u.cell),"生存個体の重複配置");occupied.add(u.cell);need(map.effect(u.cell,u.movementClass??"infantry").canEnter,"進入不可マスに配置: "+u.id)}
+  }
+  return us
+ }
+ const initial=units();for(const id of groupMembers)need(initial.some(u=>u.id===id&&u.side==="enemy"),"部隊の配置IDが存在しない: "+id);
+ // Geometry comes from the same v3 map adapter; geometric distance ignores terrain.
+ // Cache only target-centered distance maps, for one planning step.
+ function distanceFor(){
+  const cache=new Map();
+  return (a,b)=>{if(!cache.has(b)){const ds=new Map([[b,0]]),q=[b];for(let i=0;i<q.length;i++)for(const n of map.neighbors(q[i]))if(!ds.has(n)){ds.set(n,ds.get(q[i])+1);q.push(n)}cache.set(b,ds)}return cache.get(b).get(a)??Infinity}
+ }
+ function syncEnd(){if(battleEnded()&&!state.ended)state=ctl.advance(state,{type:"battleEnded",confirmed:true});if(state.ended)phase="ended"}
+ function notify(e){
+  syncEnd();if(state.ended)return snapshot();
+  if(e?.type==="attackStarted"){
+   const us=units(),a=us.find(u=>u.id===e.actorId),d=us.find(u=>u.id===e.defenderId);
+   if(!a||!d||a.hp<=0||d.hp<=0||a.side===d.side||a.side==="neutral"||d.side==="neutral"||e.accepted!==true||!canAttack(a,d))return snapshot();
+   state=ctl.advance(state,{type:"attackStarted",actorId:a.id,defenderId:d.id,attackerSide:a.side,defenderSide:d.side,accepted:true})
+  }else if(e?.type==="loss"){
+   const d=units().find(u=>u.id===e.actorId);if(d&&d.hp===0)state=ctl.advance(state,{type:"loss",actorId:d.id,confirmed:true})
+  }else if(["detected","proximity","signal"].includes(e?.type)){state=ctl.advance(state,e)}
+  return snapshot()
+ }
+ function snapshot(){return {state:clone(state),phase,spent:[...spent]}}
+ function beginEnemyTurn(){
+  need(!busy,"行動処理中");syncEnd();if(phase==="ended")return false;need(phase==="ally","敵ターンは開始済み");
+  if(!state.alerted){state=ctl.advance(state,{type:"round",round:state.round+1});return false}
+  spent=new Set();phase="enemy";return true
+ }
+ function planFor(actor,us){
+  const cls=actor.movementClass??"infantry",dist=distanceFor(),blocked=k=>us.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===k)||isBlocked(k,actor,us),reach=map.reachable(actor.cell,actor.moved?0:actor.move,cls,blocked);
+  const visible=visibleIds(actor,us);need(Array.isArray(visible),"可視対象一覧が不正");
+  const settings=ctl.missionFor(actor.id,{...defaults,...actor.ai});
+  const result=A.plan({...settings,actor,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,routeDistance});
+  // Validate path against current weighted reachability and actual occupancy.
+  need(result.path[0]===actor.cell&&result.path.at(-1)===result.moveTo&&reach.distance.get(result.moveTo)===result.moveCost,"AIの移動先が不正");
+  for(let i=1;i<result.path.length;i++){const k=result.path[i],p=result.path[i-1];need(!blocked(k)&&map.neighbors(p).includes(k)&&map.effect(k,cls).canEnter&&reach.previous.get(k)===p,"AIの移動経路が不正")}
+  if(result.action==="attack"){const d=us.find(u=>u.id===result.targetId&&u.side==="ally"&&u.hp>0);need(d&&visible.includes(d.id)&&canAttack({...actor,cell:result.moveTo,moved:actor.moved||result.moveTo!==actor.cell},d),"攻撃対象が不正")}
+  return result
+ }
+ function step(){
+  need(!busy,"行動処理中");syncEnd();if(phase!=="enemy")return null;
+  const us=units(),actor=us.find(u=>u.side==="enemy"&&!spent.has(u.id)&&ctl.eligible(state,u));
+  if(!actor){phase="ally";state=ctl.advance(state,{type:"round",round:state.round+1});return null}
+  const plan=planFor(actor,us);busy=true;spent.add(actor.id);
+  try{
+   // Synchronous trial host only. Production host must await animation/response exactly once.
+   const result=execute(plan,clone(actor));need(result&&typeof result.accepted==="boolean"&&typeof result.then!=="function","同期実行結果が必要");
+   if(result.accepted&&plan.action==="attack"){
+    state=ctl.advance(state,{type:"attackStarted",actorId:actor.id,defenderId:plan.targetId,attackerSide:"enemy",defenderSide:"ally",accepted:true});
+   }
+   for(const u of units())if(u.hp===0&&groupMembers.has(u.id))state=ctl.advance(state,{type:"loss",actorId:u.id,confirmed:true});
+   syncEnd();return {plan,result:clone(result),phase}
+  }finally{busy=false}
+ }
+ return {snapshot,notify,beginEnemyTurn,step,groupFor:ctl.groupFor};
+}
+return {create};
+};const api=createRuntimeAPI(A,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaEnemyRuntime=api;})(typeof globalThis!=="undefined"?globalThis:this);
