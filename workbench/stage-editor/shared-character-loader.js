@@ -10,7 +10,7 @@ export async function loadShared(){
  const entry=library.entries.find(e=>e.id==="initial-five-v1");if(!entry)throw Error("初期5人制作版がありません");
  return {D,R,entry};
 }
-export function sampleFromShared(shared,rules,mode){
+export function sampleFromShared(shared,rules,mode,miraLevel=5){
  const {D,R,entry}=shared,I=window.ValdiaStageTrial,B=window.ValdiaStageCharacters;
  // In-memory trial enemy; never persist to the shared design library.
  const design=D.addCharacter(entry.design,"trial-enemy","試験敵","mobile-infantry","enemy");
@@ -20,6 +20,6 @@ export function sampleFromShared(shared,rules,mode){
  for(const u of stage.placements){u.characterId=ids[u.characterId];u.movementClass=bridge.characters[u.characterId].movementClass}
  stage.deployment.required=["mira","gareth"];stage.defeat.characterId="mira";
  stage.events[0].trigger.first="mira";stage.events[0].trigger.second="trial-enemy";
- const input=bridge.prepare(stage,rules,["mira","gareth"],{mira:5,gareth:3});
+ const input=bridge.prepare(stage,rules,["mira","gareth"],{mira:miraLevel,gareth:3});
  return {input,spawn:bridge.spawn,partner:"gareth"};
 }
