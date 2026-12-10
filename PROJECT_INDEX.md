@@ -185,3 +185,5 @@
 
 - [現行ゲーム接続プレビュー](workbench/battle-map-adapter/game-preview.html) — 監査ソース照合、別セーブ領域、戦闘演出ON/OFF・失敗・スキップ、正式ゲーム未採用。
 - [戦闘背景・SE・エフェクト管理 v0.1](workbench/battle-media/README.md) — 空の共同索引 `assets/battle-library/index.json`、端末検査・登録依頼・素材選択API、独立試作。
+
+- [戦闘素材自動合成 v0.2](workbench/battle-media/README.md) — [独立確認画面](workbench/battle-media/composition.html)、composer.js、実ゲーム接続試作への自動背景/SE/エフェクト。組合せ個別保存不要。未採用。
