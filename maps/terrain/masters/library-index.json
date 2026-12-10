@@ -4,58 +4,6 @@
   "imageStorage": "external-png",
   "tiles": [
     {
-      "id": "obj-dense-tree-cluster-a",
-      "name": "dense_tree_cluster_a",
-      "type": "tree",
-      "size": "medium",
-      "kind": "object",
-      "width": 1433,
-      "height": 1098,
-      "sourceName": "dense_tree_cluster_a.png",
-      "addedAt": "2026-12-04T00:41:35.972Z",
-      "color": "#66765e",
-      "image": "objects/dense_tree_cluster_a.png"
-    },
-    {
-      "id": "obj-shrub-a-transparent-fixed2",
-      "name": "shrub_a_transparent_fixed2",
-      "type": "tree",
-      "size": "medium",
-      "kind": "object",
-      "width": 809,
-      "height": 522,
-      "sourceName": "shrub_a_transparent_fixed2.png",
-      "addedAt": "2026-12-03T23:11:01.799Z",
-      "color": "#66765e",
-      "image": "objects/shrub_a_transparent_fixed2.png"
-    },
-    {
-      "id": "obj-tree-large-a",
-      "name": "tree_large_a",
-      "type": "tree",
-      "size": "medium",
-      "kind": "object",
-      "width": 1285,
-      "height": 1185,
-      "sourceName": "tree_large_a.png",
-      "addedAt": "2026-12-03T23:13:50.003Z",
-      "color": "#66765e",
-      "image": "objects/tree_large_a.png"
-    },
-    {
-      "id": "obj-tree-small-a-transparent-fixed",
-      "name": "tree_small_a_transparent_fixed",
-      "type": "tree",
-      "size": "medium",
-      "kind": "object",
-      "width": 635,
-      "height": 556,
-      "sourceName": "tree_small_a_transparent_fixed.png",
-      "addedAt": "2026-12-03T23:13:56.509Z",
-      "color": "#66765e",
-      "image": "objects/tree_small_a_transparent_fixed.png"
-    },
-    {
       "id": "plain-grass-day-master-no-tufts-560x440",
       "name": "plain-grass-day-master-no-tufts-560x440",
       "type": "plain",
@@ -67,67 +15,6 @@
       "addedAt": "2026-12-03T23:13:43.573Z",
       "color": "#66765e",
       "image": "ground/plain-grass-day-master-no-tufts-560x440.png"
-    },
-    {
-      "id": "obj-valdia-campfire-extinguished-matched",
-      "name": "campfire_extinguished",
-      "type": "prop",
-      "size": "medium",
-      "kind": "object",
-      "width": 1278,
-      "height": 1230,
-      "sourceName": "campfire_extinguished.png",
-      "addedAt": "2026-12-05T11:46:40.639Z",
-      "color": "#66765e",
-      "image": "objects/obj-valdia-campfire-extinguished-matched.png",
-      "lightSource": false
-    },
-    {
-      "id": "obj-a-high-detail-pixel-art-sprite-on-a-transparent-ba",
-      "name": "a_high_detail_pixel_art_sprite_on_a_transparent_ba",
-      "type": "structure",
-      "size": "medium",
-      "kind": "object",
-      "width": 1536,
-      "height": 1024,
-      "sourceName": "a_high_detail_pixel_art_sprite_on_a_transparent_ba.png",
-      "addedAt": "2026-12-05T12:37:02.343Z",
-      "color": "#66765e",
-      "image": "objects/obj-a-high-detail-pixel-art-sprite-on-a-transparent-ba.png"
-    },
-    {
-      "id": "obj-bonfire-large-alpha",
-      "name": "bonfire_large_alpha",
-      "type": "light",
-      "size": "medium",
-      "kind": "object",
-      "width": 1278,
-      "height": 1230,
-      "sourceName": "bonfire_large_alpha.png",
-      "addedAt": "2026-12-05T12:37:36.742Z",
-      "color": "#66765e",
-      "image": "objects/obj-bonfire-large-alpha.png",
-      "lightSource": true,
-      "glowColor": "#ff9a3c",
-      "glowRadius": 1.35,
-      "glowIntensity": 0.72
-    },
-    {
-      "id": "obj-a-clean-crisp-pixel-art-sprite-on-transparent-bac",
-      "name": "a_clean_crisp_pixel_art_sprite_on_transparent_bac",
-      "type": "light",
-      "size": "medium",
-      "kind": "object",
-      "width": 1247,
-      "height": 1261,
-      "sourceName": "a_clean_crisp_pixel_art_sprite_on_transparent_bac.png",
-      "addedAt": "2026-12-05T12:36:42.994Z",
-      "color": "#66765e",
-      "image": "objects/obj-a-clean-crisp-pixel-art-sprite-on-transparent-bac.png",
-      "lightSource": true,
-      "glowColor": "#ff9a3c",
-      "glowRadius": 1.35,
-      "glowIntensity": 0.72
     },
     {
       "id": "decal-road-reference-440x560",
@@ -2738,5 +2625,16 @@
         "riverMouth": true
       }
     }
+  ],
+  "archivedTiles": [],
+  "purgedIds": [
+    "obj-a-clean-crisp-pixel-art-sprite-on-transparent-bac",
+    "obj-a-high-detail-pixel-art-sprite-on-a-transparent-ba",
+    "obj-bonfire-large-alpha",
+    "obj-dense-tree-cluster-a",
+    "obj-shrub-a-transparent-fixed2",
+    "obj-tree-large-a",
+    "obj-tree-small-a-transparent-fixed",
+    "obj-valdia-campfire-extinguished-matched"
   ]
 }

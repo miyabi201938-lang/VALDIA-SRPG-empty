@@ -47,6 +47,9 @@ def load_index() -> dict:
     ids = [item.get("id") for item in data["tiles"] + data.get("archivedTiles", [])]
     if len(ids) != len(set(ids)):
         fail("Existing library index contains duplicate IDs")
+    purged = data.get("purgedIds", [])
+    if not isinstance(purged, list) or any(not isinstance(v, str) or not v or v in ids for v in purged) or len(purged) != len(set(purged)):
+        fail("Invalid purged master IDs")
     return data
 
 
@@ -118,6 +121,7 @@ def main() -> int:
     index = load_index()
     by_id = {tile["id"]: tile for tile in index["tiles"]}
     archived_ids = {tile["id"] for tile in index.get("archivedTiles", [])}
+    purged_ids = set(index.get("purgedIds", []))
     seen_ids: set[str] = set()
     # Detect identical decoded artwork even when PNG compression or filenames differ.
     known_pixels: dict[str, str] = {}
@@ -153,6 +157,9 @@ def main() -> int:
             if tile_id in seen_ids:
                 fail(f"Duplicate incoming ID: {tile_id}")
             seen_ids.add(tile_id)
+            if tile_id in purged_ids:
+                report.append((tile_id, source.stat().st_size, 0, "purged; skipped"))
+                continue
             if tile_id in archived_ids:
                 report.append((tile_id, source.stat().st_size, 0, "archived; skipped"))
                 continue

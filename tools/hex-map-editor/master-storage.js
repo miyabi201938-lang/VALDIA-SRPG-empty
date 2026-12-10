@@ -14,6 +14,7 @@ const pngBase64=data=>{
 function checkIndex(index){
  if(!index||index.format!=="valdia-hex-tile-library"||index.version!==3||!Array.isArray(index.tiles))throw Error("保管庫の一覧形式が違うよ");
  if(index.archivedTiles!==undefined&&!Array.isArray(index.archivedTiles))throw Error("削除済み一覧の形式が違うよ");
+ if(index.purgedIds!==undefined&&(!Array.isArray(index.purgedIds)||index.purgedIds.some(id=>typeof id!=="string"||!id||[...index.tiles,...(index.archivedTiles||[])].some(t=>t.id===id))||new Set(index.purgedIds).size!==index.purgedIds.length))throw Error("完全削除済みID一覧が不正");
  return copy(index);
 }
 function savePlan(index,tile,first,second,nonce){
@@ -21,6 +22,7 @@ function savePlan(index,tile,first,second,nonce){
  if(!tile||!(/^[a-z0-9-]{1,120}$/).test(tile.id)||typeof tile.name!=="string"||!tile.name.trim()||!["ground","decal","object"].includes(tile.kind))throw Error("マスター情報が正しくないよ");
  if(![tile.width,tile.height].every(v=>Number.isFinite(v)&&v>0))throw Error("画像サイズが正しくないよ");
  if(next.tiles.some(t=>t.id===tile.id)||(next.archivedTiles||[]).some(t=>t.id===tile.id))throw Error("このIDは保管庫に登録済みだよ。上書きせず、別IDを使ってね");
+ if((next.purgedIds||[]).includes(tile.id))throw Error("完全削除済みID。新しい素材IDを使ってね");
  if(tile.connection)throw Error("接続エンジン用マスターは開発手順に沿って登録してね");
  if(!/^[a-z0-9-]+$/.test(nonce))throw Error("登録識別子が正しくない");
  const folder={ground:"ground",decal:"decoration",object:"objects"}[tile.kind],stem=folder+"/"+tile.id+"-"+nonce;

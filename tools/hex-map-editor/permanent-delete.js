@@ -1,7 +1,7 @@
 // Permanent deletion request only; this module never writes or deletes files.
 (function(root){"use strict";
 const FORMAT="valdia-master-permanent-delete-request",DIR="maps/terrain/masters/";
-function eligible(tiles){return tiles.filter(t=>t.remoteRegistered&&t.remoteImage&&!t.connection)}
+function eligible(tiles){return tiles.filter(t=>t.remoteRegistered&&t.remoteImage&&!t.connection&&!t.purged)}
 function candidates(index,ids,localTiles=[]){
  if(!index||index.format!=="valdia-hex-tile-library"||index.version!==3||!Array.isArray(index.tiles)||!Array.isArray(index.archivedTiles||[]))throw Error("共有一覧が不正");
  if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)throw Error("選択が不正");
