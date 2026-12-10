@@ -224,3 +224,7 @@
 
 ## ステージ制作エディタ
 - [設計・実装手順](docs/STAGE_EDITOR_PLAN.md)・[候補画面](workbench/stage-editor/index.html)・[操作と契約](workbench/stage-editor/README.md) — マップv3/人物制作版/配置/自由出撃/部隊AI/イベント/勝敗条件・JSON。正式本体未接続。
+
+
+## 戦闘・パッシブ再設計（2026-12-10）
+- [設計案v0.2](docs/PASSIVE_SKILL_DESIGN_DRAFT.md)・[会話履歴（ユーザー原文、提案の詳細記録）](docs/COMBAT_PASSIVE_DISCUSSION_2026-12-10.md)・[キャラクター設定正本](character-settings.txt)・[改訂実装手順](docs/STAGE_EDITOR_PLAN.md)。旧13パッシブ単純接続より優先。設計段階、実装未着手。
