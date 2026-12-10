@@ -1,4 +1,4 @@
-// v0.17 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
+// v0.18 試作・設計台帳由来。未対応効果は購入不可。既存共有保存未接続。
 (function(root){const api=(function passiveRules(definitions,categories){
 "use strict";
  const need=(v,m)=>{if(!v)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),own=(o,k)=>Object.hasOwn(o,k),keys=["HP","ATK","DEF","AGI","DEX"];
@@ -21,9 +21,14 @@
   const summary=inspect(next);return summary.ok?{ok:true,state:next,summary}:{ok:false,state:s,error:summary.errors.join("／")};
  }
  function active(s){need(inspect(s).ok,"不正なパッシブビルド");const highest=new Map();for(const id of Object.keys(s.owned)){const d=by[id],prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()].map(d=>d.id)}
- function attach(u,s){need(inspect(s).ok,"パッシブビルド不正");u.passiveIds=active(s);u.gritUsed=false;return u}
+ function attach(u,s){need(inspect(s).ok,"パッシブビルド不正");u.passiveIds=active(s);u.gritUsed=false;u.moraleUsed=false;u.staminaTraits=staminaProfile(u);return u}
  function has(u,id){return Array.isArray(u?.passiveIds)&&u.passiveIds.includes(id)}
  function effective(u){const highest=new Map();for(const id of u?.passiveIds??[]){const d=own(by,id)?by[id]:null;if(!d?.implemented)continue;const prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()]}
+ function staminaProfile(u){const ds=effective(u),rank=series=>ds.find(d=>d.series===series)?.rank??0;return {maxBonus:rank('endurance')*2,recoveryBonus:rank('stamina_recovery'),penaltyReduction:rank('composure')*25,restBonus:has(u,'rest_mastery')?2:0}}
+ function fatiguePenalty(u,units,distance,raw){const leader=units.find(v=>v.id!==u.id&&v.side===u.side&&v.hp>0&&distance(u.cell,v.cell)===1&&has(v,'leadership'));const reduction=Math.max(u.staminaTraits?.penaltyReduction??staminaProfile(u).penaltyReduction,leader?30:0);return Math.ceil(raw*(100-reduction)/100)}
+ function extraFatigue(a,b,kind,distance){const intimidation=kind==='primary'&&has(a,'intimidation'),suppression=kind==='primary'&&distance(a.cell,b.cell)>=2&&has(a,'suppressive_shot');return {onHit:intimidation||suppression?1:0,onMiss:intimidation?1:0}}
+ function onKill(a,b,units,distance){const morale=has(a,'battle_morale')&&!a.moraleUsed&&a.hp>0&&a.sp<a.maxSp;if(morale){a.sp++;a.moraleUsed=true}const targets=has(a,'demoralize')?units.filter(u=>u.id!==b.id&&u.side===b.side&&u.hp>0&&distance(u.cell,b.cell)===1):[];return {morale,targets}}
+ function resetCycle(u){u.moraleUsed=false}
  function modifiers(a,b,response,{units=[],distance=()=>Infinity,kind="primary",firstTarget=true}={}){
   const m={hitAdd:0,evadeAdd:0,criticalAdd:0,criticalMultiplier:1.5,defendReduction:50,damageBonus:0,incomingReduction:0,names:[]};
   const living=units.filter(v=>v.hp>0),adjacent=u=>living.some(v=>v.id!==u.id&&v.side===u.side&&distance(u.cell,v.cell)===1);
@@ -40,6 +45,7 @@
    if(offense){
     const bonus=d.id==="duel"&&!third?.15:d.id==="encirclement"&&zocSources>=2?.15:d.id==="desperation"&&hpRatio(a)<=.3?.2:d.id==="counter_mastery"&&kind==="counter"?.15:d.id==="opening_attack"&&kind==="primary"&&hpRatio(b)===1?.15:d.id==="finishing_attack"&&kind==="primary"&&hpRatio(b)<=.3?.15:d.id==="charge"&&kind==="primary"&&firstTarget&&(a.movedSteps??0)>=3?.2:0;
     if(bonus){m.damageBonus+=bonus;used=true}
+    if(d.id==="fatigue_exploit"){const n=Math.min(.25,Math.max(0,(b.maxSta??10)-(b.sta??b.maxSta??10))*.05);if(n){m.damageBonus+=n;used=true}}
     if(d.id==="snipe"&&kind==="primary"&&!a.moved&&(a.movedSteps??0)===0){m.hitAdd+=15;used=true}
    }
    if(!offense&&d.id==="defensive_formation"&&adjacent(u)){m.incomingReduction=10;used=true}
@@ -55,7 +61,7 @@
  function start(u){if(has(u,"focus")&&Number.isInteger(u.sp)&&Number.isInteger(u.maxSp)){const before=u.sp;u.sp=Math.min(u.maxSp,u.sp+2);return u.sp-before}return 0}
  function recoverSp(u){if(u.hp<=0||!has(u,"discipline")||!Number.isInteger(u.sp)||!Number.isInteger(u.maxSp))return 0;const before=u.sp;u.sp=Math.min(u.maxSp,u.sp+1);return u.sp-before}
  function recoverHp(u){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0)return 0;const rate=has(u,"natural_heal")?.1:has(u,"self_heal")?.05:0;if(!rate)return 0;const prior=u.hp;u.hp=Math.min(u.maxHp,u.hp+Math.max(1,Math.floor(u.maxHp*rate)));return u.hp-prior}
- return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,active,attach,modifiers,canGrit,applyMobility,start,recoverSp,recoverHp}
+ return {definitions:clone(definitions),categories:clone(categories),keys,budget,cost,initial,inspect,change,active,attach,modifiers,staminaProfile,fatiguePenalty,extraFatigue,onKill,resetCycle,canGrit,applyMobility,start,recoverSp,recoverHp}
 })([
   {
     "id": "focus",
@@ -543,7 +549,7 @@
     "pointCost": 5,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "敵撃破時SP+1、自軍周期1回",
     "uiCategory": "recovery"
   },
@@ -651,13 +657,14 @@
     "series": "rest_mastery",
     "rank": 1,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 10,
+    "pointCost": 4,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "休息時STA回復+2",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "veteran",
@@ -679,13 +686,14 @@
     "series": "intimidation",
     "rank": 1,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 10,
+    "pointCost": 5,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "主攻撃した敵のSTA追加-1、ミスでも",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "suppressive_shot",
@@ -693,13 +701,14 @@
     "series": "suppressive_shot",
     "rank": 1,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 10,
+    "pointCost": 5,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "遠隔攻撃命中時敵STA追加-1",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "psychological_warfare",
@@ -721,13 +730,14 @@
     "series": "fatigue_exploit",
     "rank": 1,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 15,
+    "pointCost": 6,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "敵STA欠損1につきダメージ+5%、最大+25%",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "leadership",
@@ -735,13 +745,14 @@
     "series": "leadership",
     "rank": 1,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 15,
+    "pointCost": 6,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "隣接味方の疲労補正30%軽減",
-    "uiCategory": "teamwork"
+    "uiCategory": "teamwork",
+    "trialPrice": true
   },
   {
     "id": "demoralize",
@@ -749,13 +760,14 @@
     "series": "demoralize",
     "rank": 1,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 15,
+    "pointCost": 6,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "敵撃破時その敵に隣接する敵STA-1",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "armor_slayer",
@@ -805,13 +817,14 @@
     "series": "endurance",
     "rank": 1,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 5,
+    "pointCost": 3,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "最大STA+2",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "endurance_2",
@@ -819,15 +832,16 @@
     "series": "endurance",
     "rank": 2,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 15,
+    "pointCost": 5,
     "legacyCost": null,
     "requires": [
       "endurance_1"
     ],
-    "implemented": false,
+    "implemented": true,
     "effect": "最大STA+4",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "endurance_3",
@@ -835,15 +849,16 @@
     "series": "endurance",
     "rank": 3,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 25,
+    "pointCost": 8,
     "legacyCost": null,
     "requires": [
       "endurance_2"
     ],
-    "implemented": false,
+    "implemented": true,
     "effect": "最大STA+6",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "stamina_recovery_1",
@@ -851,13 +866,14 @@
     "series": "stamina_recovery",
     "rank": 1,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 10,
+    "pointCost": 6,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "自然STA回復+1",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "stamina_recovery_2",
@@ -865,15 +881,16 @@
     "series": "stamina_recovery",
     "rank": 2,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 20,
+    "pointCost": 10,
     "legacyCost": null,
     "requires": [
       "stamina_recovery_1"
     ],
-    "implemented": false,
+    "implemented": true,
     "effect": "自然STA回復+2",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "composure_1",
@@ -881,13 +898,14 @@
     "series": "composure",
     "rank": 1,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 5,
+    "pointCost": 3,
     "legacyCost": null,
     "requires": [],
-    "implemented": false,
+    "implemented": true,
     "effect": "疲労補正軽減%25",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "composure_2",
@@ -895,15 +913,16 @@
     "series": "composure",
     "rank": 2,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 15,
+    "pointCost": 5,
     "legacyCost": null,
     "requires": [
       "composure_1"
     ],
-    "implemented": false,
+    "implemented": true,
     "effect": "疲労補正軽減%50",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "composure_3",
@@ -911,15 +930,16 @@
     "series": "composure",
     "rank": 3,
     "classIds": null,
-    "minLevel": null,
-    "pointCost": null,
+    "minLevel": 25,
+    "pointCost": 8,
     "legacyCost": null,
     "requires": [
       "composure_2"
     ],
-    "implemented": false,
+    "implemented": true,
     "effect": "疲労補正軽減%75",
-    "uiCategory": "stamina"
+    "uiCategory": "stamina",
+    "trialPrice": true
   },
   {
     "id": "penetration_1",
