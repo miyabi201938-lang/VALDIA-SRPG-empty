@@ -467,7 +467,8 @@
         "maxRank": 1
       },
       "proposalStatus": "existing_trial",
-      "design": null
+      "design": null,
+      "uiCategory": "recovery"
     },
     {
       "id": "discipline",
@@ -498,7 +499,8 @@
         "maxRank": 1
       },
       "proposalStatus": "existing_trial",
-      "design": null
+      "design": null,
+      "uiCategory": "recovery"
     },
     {
       "id": "precision",
@@ -535,7 +537,8 @@
         "minLevel": 5,
         "pointCost": 3,
         "spCost": 0
-      }
+      },
+      "uiCategory": "accuracy"
     },
     {
       "id": "vital",
@@ -572,7 +575,8 @@
         "minLevel": 5,
         "pointCost": 2,
         "spCost": 0
-      }
+      },
+      "uiCategory": "critical"
     },
     {
       "id": "grit",
@@ -609,7 +613,8 @@
         "pointCost": 8,
         "stageLimit": 1,
         "spCost": 0
-      }
+      },
+      "uiCategory": "defense"
     },
     {
       "id": "solidarity",
@@ -644,7 +649,8 @@
         "maxRank": 1
       },
       "proposalStatus": "existing_trial",
-      "design": null
+      "design": null,
+      "uiCategory": "teamwork"
     },
     {
       "id": "encirclement",
@@ -679,7 +685,8 @@
         "effect": "ZOC包囲成立時、基本包囲補正とは別にダメージ1.15倍",
         "multiplier": 1.15,
         "pointCost": 5
-      }
+      },
+      "uiCategory": "teamwork"
     },
     {
       "id": "duel",
@@ -714,7 +721,8 @@
         "effect": "両当事者に他ユニットが隣接しない場合ダメージ1.15倍",
         "multiplier": 1.15,
         "pointCost": 5
-      }
+      },
+      "uiCategory": "offense"
     },
     {
       "id": "skirmish",
@@ -751,7 +759,8 @@
         "maxRank": 1
       },
       "proposalStatus": "existing_trial",
-      "design": null
+      "design": null,
+      "uiCategory": "teamwork"
     },
     {
       "id": "ironwall",
@@ -784,7 +793,8 @@
         "maxRank": 1
       },
       "proposalStatus": "existing_trial",
-      "design": null
+      "design": null,
+      "uiCategory": "defense"
     },
     {
       "id": "charge",
@@ -822,7 +832,8 @@
         "effect": "実移動3ヘックス以上の最初の攻撃1.2倍",
         "multiplier": 1.2,
         "pointCost": 6
-      }
+      },
+      "uiCategory": "offense"
     },
     {
       "id": "snipe",
@@ -856,7 +867,8 @@
         "maxRank": 1
       },
       "proposalStatus": "existing_trial",
-      "design": null
+      "design": null,
+      "uiCategory": "accuracy"
     },
     {
       "id": "command",
@@ -890,7 +902,8 @@
         "maxRank": 1
       },
       "proposalStatus": "existing_trial",
-      "design": null
+      "design": null,
+      "uiCategory": "teamwork"
     },
     {
       "id": "first_aid",
@@ -1186,7 +1199,8 @@
           "precision"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "accuracy"
     },
     {
       "id": "precision_3",
@@ -1205,7 +1219,8 @@
           "precision_2"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "accuracy"
     },
     {
       "id": "evade_1",
@@ -1222,7 +1237,8 @@
         "evadePt": 10,
         "requires": [],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "accuracy"
     },
     {
       "id": "evade_2",
@@ -1241,7 +1257,8 @@
           "evade_1"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "accuracy"
     },
     {
       "id": "evade_3",
@@ -1260,7 +1277,8 @@
           "evade_2"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "accuracy"
     },
     {
       "id": "vital_2",
@@ -1279,7 +1297,8 @@
           "vital"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "critical"
     },
     {
       "id": "vital_3",
@@ -1298,7 +1317,8 @@
           "vital_2"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "critical"
     },
     {
       "id": "critical_power_1",
@@ -1315,7 +1335,8 @@
         "criticalMultiplier": 1.6,
         "requires": [],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "critical"
     },
     {
       "id": "critical_power_2",
@@ -1334,7 +1355,8 @@
           "critical_power_1"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "critical"
     },
     {
       "id": "critical_power_3",
@@ -1353,7 +1375,8 @@
           "critical_power_2"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "critical"
     },
     {
       "id": "fleet",
@@ -1365,7 +1388,8 @@
         "minLevel": 15,
         "pointCost": 10,
         "spCost": 0
-      }
+      },
+      "uiCategory": "mobility"
     },
     {
       "id": "long_range",
@@ -1377,7 +1401,8 @@
         "minLevel": 20,
         "pointCost": 12,
         "spCost": 0
-      }
+      },
+      "uiCategory": "mobility"
     },
     {
       "id": "self_heal",
@@ -1389,7 +1414,8 @@
         "minLevel": 10,
         "pointCost": 5,
         "spCost": 0
-      }
+      },
+      "uiCategory": "recovery"
     },
     {
       "id": "natural_heal",
@@ -1405,7 +1431,8 @@
           "self_heal"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "recovery"
     },
     {
       "id": "counter_mastery",
@@ -1417,7 +1444,8 @@
         "minLevel": 10,
         "pointCost": 5,
         "spCost": 0
-      }
+      },
+      "uiCategory": "offense"
     },
     {
       "id": "desperation",
@@ -1429,7 +1457,8 @@
         "minLevel": 15,
         "pointCost": 6,
         "spCost": 0
-      }
+      },
+      "uiCategory": "offense"
     },
     {
       "id": "terrain_mastery",
@@ -1441,7 +1470,8 @@
         "minLevel": 10,
         "pointCost": 6,
         "spCost": 0
-      }
+      },
+      "uiCategory": "mobility"
     },
     {
       "id": "defensive_formation",
@@ -1453,7 +1483,8 @@
         "minLevel": 10,
         "pointCost": 5,
         "spCost": 0
-      }
+      },
+      "uiCategory": "defense"
     },
     {
       "id": "battle_morale",
@@ -1465,7 +1496,8 @@
         "minLevel": 15,
         "pointCost": 5,
         "spCost": 0
-      }
+      },
+      "uiCategory": "recovery"
     },
     {
       "id": "opening_attack",
@@ -1477,7 +1509,8 @@
         "minLevel": 10,
         "pointCost": 5,
         "spCost": 0
-      }
+      },
+      "uiCategory": "offense"
     },
     {
       "id": "finishing_attack",
@@ -1489,7 +1522,8 @@
         "minLevel": 10,
         "pointCost": 5,
         "spCost": 0
-      }
+      },
+      "uiCategory": "offense"
     },
     {
       "id": "healing_mastery",
@@ -1501,7 +1535,8 @@
         "minLevel": 10,
         "pointCost": 4,
         "spCost": 0
-      }
+      },
+      "uiCategory": "recovery"
     },
     {
       "id": "support_shot_mastery",
@@ -1513,7 +1548,8 @@
         "minLevel": 15,
         "pointCost": 6,
         "spCost": 0
-      }
+      },
+      "uiCategory": "teamwork"
     },
     {
       "id": "support_mastery",
@@ -1525,7 +1561,8 @@
         "minLevel": 20,
         "pointCost": 10,
         "spCost": 0
-      }
+      },
+      "uiCategory": "teamwork"
     },
     {
       "id": "canto",
@@ -1537,7 +1574,8 @@
         "minLevel": 15,
         "pointCost": 8,
         "spCost": 0
-      }
+      },
+      "uiCategory": "mobility"
     },
     {
       "id": "preemptive_counter",
@@ -1549,7 +1587,8 @@
         "minLevel": 20,
         "pointCost": 10,
         "spCost": 0
-      }
+      },
+      "uiCategory": "offense"
     },
     {
       "id": "rest_mastery",
@@ -1561,7 +1600,8 @@
         "minLevel": null,
         "pointCost": null,
         "spCost": 0
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "veteran",
@@ -1573,7 +1613,8 @@
         "minLevel": null,
         "pointCost": null,
         "spCost": 0
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "intimidation",
@@ -1585,7 +1626,8 @@
         "minLevel": null,
         "pointCost": null,
         "spCost": 0
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "suppressive_shot",
@@ -1597,7 +1639,8 @@
         "minLevel": null,
         "pointCost": null,
         "spCost": 0
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "psychological_warfare",
@@ -1609,7 +1652,8 @@
         "minLevel": null,
         "pointCost": null,
         "spCost": 0
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "fatigue_exploit",
@@ -1621,7 +1665,8 @@
         "minLevel": null,
         "pointCost": null,
         "spCost": 0
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "leadership",
@@ -1633,7 +1678,8 @@
         "minLevel": null,
         "pointCost": null,
         "spCost": 0
-      }
+      },
+      "uiCategory": "teamwork"
     },
     {
       "id": "demoralize",
@@ -1645,7 +1691,8 @@
         "minLevel": null,
         "pointCost": null,
         "spCost": 0
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "armor_slayer",
@@ -1659,7 +1706,8 @@
         "spCost": 0,
         "category": "armor_counter",
         "multiplier": 1.25
-      }
+      },
+      "uiCategory": "armor"
     },
     {
       "id": "defense_insight",
@@ -1673,7 +1721,8 @@
         "spCost": 0,
         "category": "armor_counter",
         "multiplier": 1.2
-      }
+      },
+      "uiCategory": "armor"
     },
     {
       "id": "encirclement_mastery",
@@ -1687,7 +1736,8 @@
         "spCost": 0,
         "category": "armor_counter",
         "ignoreDefPercent": 20
-      }
+      },
+      "uiCategory": "armor"
     },
     {
       "id": "endurance_1",
@@ -1704,7 +1754,8 @@
         "value": 2,
         "requires": [],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "endurance_2",
@@ -1723,7 +1774,8 @@
           "endurance_1"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "endurance_3",
@@ -1742,7 +1794,8 @@
           "endurance_2"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "stamina_recovery_1",
@@ -1759,7 +1812,8 @@
         "value": 1,
         "requires": [],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "stamina_recovery_2",
@@ -1778,7 +1832,8 @@
           "stamina_recovery_1"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "composure_1",
@@ -1795,7 +1850,8 @@
         "value": 25,
         "requires": [],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "composure_2",
@@ -1814,7 +1870,8 @@
           "composure_1"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "composure_3",
@@ -1833,7 +1890,8 @@
           "composure_2"
         ],
         "replaceLower": true
-      }
+      },
+      "uiCategory": "stamina"
     },
     {
       "id": "penetration_1",
@@ -1852,7 +1910,8 @@
         "replaceLower": true,
         "category": "armor_counter",
         "ignoreDefPercent": 10
-      }
+      },
+      "uiCategory": "armor"
     },
     {
       "id": "penetration_2",
@@ -1873,7 +1932,8 @@
         "replaceLower": true,
         "category": "armor_counter",
         "ignoreDefPercent": 20
-      }
+      },
+      "uiCategory": "armor"
     },
     {
       "id": "penetration_3",
@@ -1894,7 +1954,8 @@
         "replaceLower": true,
         "category": "armor_counter",
         "ignoreDefPercent": 30
-      }
+      },
+      "uiCategory": "armor"
     },
     {
       "id": "disrupt_order",
@@ -2020,6 +2081,123 @@
       "name": "魔力制御",
       "kind": "passive",
       "effect": "魔導兵、魔導系アクティブSP-1、最低1"
+    }
+  ],
+  "passiveCategories": [
+    {
+      "id": "accuracy",
+      "name": "命中・回避",
+      "skillIds": [
+        "precision",
+        "precision_2",
+        "precision_3",
+        "evade_1",
+        "evade_2",
+        "evade_3",
+        "snipe"
+      ]
+    },
+    {
+      "id": "critical",
+      "name": "会心",
+      "skillIds": [
+        "vital",
+        "vital_2",
+        "vital_3",
+        "critical_power_1",
+        "critical_power_2",
+        "critical_power_3"
+      ]
+    },
+    {
+      "id": "offense",
+      "name": "攻撃・反撃",
+      "skillIds": [
+        "duel",
+        "charge",
+        "counter_mastery",
+        "desperation",
+        "opening_attack",
+        "finishing_attack",
+        "preemptive_counter"
+      ]
+    },
+    {
+      "id": "defense",
+      "name": "防御・生存",
+      "skillIds": [
+        "grit",
+        "ironwall",
+        "defensive_formation"
+      ]
+    },
+    {
+      "id": "mobility",
+      "name": "移動・射程",
+      "skillIds": [
+        "fleet",
+        "long_range",
+        "terrain_mastery",
+        "canto"
+      ]
+    },
+    {
+      "id": "recovery",
+      "name": "HP・SP回復",
+      "skillIds": [
+        "focus",
+        "discipline",
+        "self_heal",
+        "natural_heal",
+        "battle_morale",
+        "healing_mastery"
+      ]
+    },
+    {
+      "id": "stamina",
+      "name": "疲労・持久力",
+      "skillIds": [
+        "endurance_1",
+        "endurance_2",
+        "endurance_3",
+        "stamina_recovery_1",
+        "stamina_recovery_2",
+        "composure_1",
+        "composure_2",
+        "composure_3",
+        "rest_mastery",
+        "veteran",
+        "intimidation",
+        "suppressive_shot",
+        "psychological_warfare",
+        "fatigue_exploit",
+        "demoralize"
+      ]
+    },
+    {
+      "id": "teamwork",
+      "name": "連携・指揮",
+      "skillIds": [
+        "solidarity",
+        "encirclement",
+        "skirmish",
+        "command",
+        "support_shot_mastery",
+        "support_mastery",
+        "leadership"
+      ]
+    },
+    {
+      "id": "armor",
+      "name": "装甲・防御対策",
+      "skillIds": [
+        "penetration_1",
+        "penetration_2",
+        "penetration_3",
+        "armor_slayer",
+        "defense_insight",
+        "encirclement_mastery"
+      ]
     }
   ]
 }
