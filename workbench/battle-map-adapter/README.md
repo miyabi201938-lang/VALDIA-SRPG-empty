@@ -22,3 +22,6 @@ index.html で攻撃側・武器・距離・反応・試験判定を選んで戦
 - game-preview.html：試作ゲームを起動→隣接戦闘/敵ターン試験/隊長撃破試験、演出ON/OFF、失敗試験、速度、スキップ。隊長撃破試験はHP1設定のみで命中は乱数に従う。ゲームの既存マップ/操作/勝敗/敵AI/セーブを利用する候補。
 - game-bootstrap.js は監査済みgame.js/audio-manager.jsのGit blob SHA-1をブラウザで照合し、一致時のみ実行。game-patch.jsで限定フック適用、実ファイルは変更なし。試作セーブ/音声設定は valdia-battle-qa: プレフィックスの別保存。人物素材は既存庫を読み取るだけ。game-runtime.js はオーバーレイ・分割画面・画像ID参照・入力ロック・フォーカス復帰・スキップ・BGM非変更、SEは参照がある場合に既存設定を尊重（正式SE未接続）。
 - game-patch.test.js 25項目（実game.jsのfinishCombat/checkBattleEnd抽出＋模擬状態、敵AI次回呼出・勝敗分岐・保存隔離）、game-runtime.test.js DOM模擬12項目PASS。既存59＋100ケースは前工程。構文・参照ID・main再取得確認。実ブラウザ/実機は未実行、Pages直接通信はDNS制約で不可。ソースのハッシュ検査の実ブラウザ実行、正式敵AI全体・実セーブ/音声再生・実画像未確認。ゲーム本体には未採用。
+
+## 2026-12-10 素材自動合成接続
+- game-preview.html/game-runtime.jsにworkbench/battle-media/catalog.js・composer.jsを接続（試作同士のみ）。素材索引は非同期取得、手動更新可能。地形/昼夜・左右背景、SE/エフェクトの自動選択、選択数の表示、素材欠損時仮表示、終了/スキップで停止。実ゲームの地形/装備IDはまだ仮分類。正式素材空、ゲーム本体・セーブ保全。DOM模擬20項目PASS、実素材/公開反映/速度未確認。
