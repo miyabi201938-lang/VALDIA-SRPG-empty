@@ -1601,7 +1601,12 @@
         "pointCost": null,
         "spCost": 0
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 10,
+        "pointCost": 4,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "veteran",
@@ -1627,7 +1632,12 @@
         "pointCost": null,
         "spCost": 0
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 10,
+        "pointCost": 5,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "suppressive_shot",
@@ -1640,7 +1650,12 @@
         "pointCost": null,
         "spCost": 0
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 10,
+        "pointCost": 5,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "psychological_warfare",
@@ -1666,7 +1681,12 @@
         "pointCost": null,
         "spCost": 0
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 15,
+        "pointCost": 6,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "leadership",
@@ -1679,7 +1699,12 @@
         "pointCost": null,
         "spCost": 0
       },
-      "uiCategory": "teamwork"
+      "uiCategory": "teamwork",
+      "trialUnlock": {
+        "minLevel": 15,
+        "pointCost": 6,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "demoralize",
@@ -1692,7 +1717,12 @@
         "pointCost": null,
         "spCost": 0
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 15,
+        "pointCost": 6,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "armor_slayer",
@@ -1755,7 +1785,12 @@
         "requires": [],
         "replaceLower": true
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 5,
+        "pointCost": 3,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "endurance_2",
@@ -1775,7 +1810,12 @@
         ],
         "replaceLower": true
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 15,
+        "pointCost": 5,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "endurance_3",
@@ -1795,7 +1835,12 @@
         ],
         "replaceLower": true
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 25,
+        "pointCost": 8,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "stamina_recovery_1",
@@ -1813,7 +1858,12 @@
         "requires": [],
         "replaceLower": true
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 10,
+        "pointCost": 6,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "stamina_recovery_2",
@@ -1833,7 +1883,12 @@
         ],
         "replaceLower": true
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 20,
+        "pointCost": 10,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "composure_1",
@@ -1851,7 +1906,12 @@
         "requires": [],
         "replaceLower": true
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 5,
+        "pointCost": 3,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "composure_2",
@@ -1871,7 +1931,12 @@
         ],
         "replaceLower": true
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 15,
+        "pointCost": 5,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "composure_3",
@@ -1891,7 +1956,12 @@
         ],
         "replaceLower": true
       },
-      "uiCategory": "stamina"
+      "uiCategory": "stamina",
+      "trialUnlock": {
+        "minLevel": 25,
+        "pointCost": 8,
+        "status": "provisional-v0.18"
+      }
     },
     {
       "id": "penetration_1",
