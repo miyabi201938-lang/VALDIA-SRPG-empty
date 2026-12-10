@@ -9,28 +9,28 @@ function create({distance,terrain,rng=Math.random}){
   if(!a||!b||a.hp<=0||b.hp<=0||a.side===b.side||!["ally","enemy"].includes(a.side)||!["ally","enemy"].includes(b.side)||!Number.isInteger(a.range)||a.range<1)return false;
   const d=distance(a.cell,b.cell);return d>=Math.max(1,a.minRange??1)&&d<=a.range
  }
- function strike(a,b,response="normal"){
+ function strike(a,b,response="normal",mods={}){
   need(canAttack(a,b),"攻撃範囲外");
   need(["normal","counter","defend","evade"].includes(response),"対応が不正");
   need([a.atk,a.dex,b.def,b.agi].every(Number.isFinite),"戦闘能力不正");
   const t=terrain(b.cell,b.movementClass??"infantry"),avoid=finite(t.avoidBonus),def=finite(t.defenseBonus);
   const hit=clamp(75+(a.dex-b.agi)*3+finite(a.hitPt)-avoid,config.minHit,config.maxHit);
-  const evade=response==="evade"?clamp(30+(b.agi-a.dex)*5,10,70):0;
-  const base=Math.max(1,Math.floor(a.atk-b.def-def)),damage=response==="defend"?Math.max(1,Math.floor(base/2)):base;
+  const evade=response==="evade"?clamp(30+(b.agi-a.dex)*5+finite(mods.evadeAdd),10,70):0;
+  const base=Math.max(1,Math.floor(a.atk-b.def-def+finite(mods.damageAdd))),damage=response==="defend"?Math.max(1,Math.floor(base*(100-clamp(finite(mods.defendReduction,50),50,100))/100)):base;
   return {hit,evade,hitChance:hit/100*(1-evade/100),damage,criticalDamage:damage*config.criticalMultiplier,criticalRate:config.criticalRate,terrainDefense:def,terrainAvoid:avoid}
  }
  function chooseReaction(a,b){if(canAttack(b,a))return "counter";return strike(a,b,"evade").evade>=40?"evade":"defend"}
- function forecast(a,b,response=chooseReaction(a,b)){
+ function forecast(a,b,response=chooseReaction(a,b),mods={}){
   need(response!=="counter"||canAttack(b,a),"反撃不可");
-  const first=strike(a,b,response),counter=response==="counter"?strike(b,a,"normal"):null;
+  const first=strike(a,b,response,mods),counter=response==="counter"?strike(b,a,"normal"):null;
   const p=first.hitChance,c=first.criticalRate/100;
   const survival=1-p*((first.damage>=b.hp?1-c:0)+(first.criticalDamage>=b.hp?c:0));
   const expected=(s,hp)=>s.hitChance*((1-s.criticalRate/100)*Math.min(s.damage,hp)+s.criticalRate/100*Math.min(s.criticalDamage,hp));
   return {...first,response,counter,canCounter:canAttack(b,a),counterExpected:counter?survival*expected(counter,a.hp):0,expectedDamage:expected(first,b.hp),killChance:1-survival}
  }
  function draw(){const x=rng();need(Number.isFinite(x)&&x>=0&&x<1,"乱数が不正");return x*100}
- function resolve(a,b,response=chooseReaction(a,b),{forceMiss=false}={}){
-  const p=forecast(a,b,response);
+ function resolve(a,b,response=chooseReaction(a,b),{forceMiss=false,modifiers={}}={}){
+  const p=forecast(a,b,response,modifiers);
   function roll(s,hp,miss){
    if(miss)return {hit:false,critical:false,reason:"forcedMiss",damage:0,hpAfter:hp};
    if(s.evade>0&&draw()<s.evade)return {hit:false,critical:false,reason:"evade",damage:0,hpAfter:hp};
