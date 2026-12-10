@@ -14,10 +14,10 @@ function create({distance,terrain,rng=Math.random}){
   need(["normal","counter","defend","evade"].includes(response),"対応が不正");
   need([a.atk,a.dex,b.def,b.agi].every(Number.isFinite),"戦闘能力不正");
   const t=terrain(b.cell,b.movementClass??"infantry"),avoid=finite(t.avoidBonus),def=finite(t.defenseBonus);
-  const hit=clamp(75+(a.dex-b.agi)*3+finite(a.hitPt)-avoid,config.minHit,config.maxHit);
+  const hit=mods.guaranteedHit?100:clamp(75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(mods.hitAdd)-avoid,config.minHit,config.maxHit);
   const evade=response==="evade"?clamp(30+(b.agi-a.dex)*5+finite(mods.evadeAdd),10,70):0;
-  const base=Math.max(1,Math.floor(a.atk-b.def-def+finite(mods.damageAdd))),damage=response==="defend"?Math.max(1,Math.floor(base*(100-clamp(finite(mods.defendReduction,50),50,100))/100)):base;
-  return {hit,evade,hitChance:hit/100*(1-evade/100),damage,criticalDamage:damage*config.criticalMultiplier,criticalRate:config.criticalRate,terrainDefense:def,terrainAvoid:avoid}
+  const normal=Math.max(1,Math.floor(a.atk-b.def-def));const power=Math.max(finite(mods.powerMinimum),Math.floor(normal*finite(mods.powerMultiplier,1)+1e-9)-normal);const base=Math.max(1,Math.floor((normal+power+finite(mods.damageAdd))*finite(mods.damageMultiplier,1)+1e-9));const reduction=Math.max(response==="defend"?clamp(finite(mods.defendReduction,50),50,100):0,clamp(finite(mods.incomingReduction),0,100));const damage=Math.max(1,Math.floor(base*(100-reduction)/100));
+  return {hit,evade,hitChance:hit/100*(1-evade/100),damage,criticalDamage:damage*config.criticalMultiplier,criticalRate:mods.guaranteedCritical?100:config.criticalRate,terrainDefense:def,terrainAvoid:avoid}
  }
  function chooseReaction(a,b){if(canAttack(b,a))return "counter";return strike(a,b,"evade").evade>=40?"evade":"defend"}
  function forecast(a,b,response=chooseReaction(a,b),mods={}){
