@@ -1,3 +1,7 @@
+## 2026-12-10 戦闘演出実ゲーム接続候補・戦闘素材管理 v0.1
+- workbench/battle-map-adapter/ の採用候補画面 game-preview.html（1d28d9a68519759d81ca494b2ff0652f5541e4a7）、game-runtime.js（f0189faa4d8ee8d5710421bac823de5d79c7af4a）、game-bootstrap.js（ff228b80aa2c86c087a2624540a5e61bc10bedd7）、game-patch.js。現行game.js/audio-manager.js監査ハッシュ照合・限定フック、セーブ/音声隔離、ON/OFF・速度・スキップ/失敗試験、人物素材読取、既存finishCombat/勝敗/敵AI継続。実関数抽出25＋DOM模擬12項目PASS。正式本体変更なし、実ブラウザ/実機/音声・ハッシュ照合実行未確認、Pages DNS制約。
+- workbench/battle-media/ の独立背景/SE/エフェクト管理、空の assets/battle-library/index.json、端末素材検査・プレビュー・登録依頼JSON・個別時間・地形/昼夜/武器/演出位置の選択API、25カタログ項目PASS。登録依頼は直接書込なし、正式画像0・正式ツール/ゲーム接続未実施。全ファイル構文/再取得確認、手順/索引/README更新。次は基準画像比較機能・素材索引の戦闘演出エディタ接続と実機QA。正式ゲーム・既存保存・画像庫保全。
+
 ## 2026-12-10 育成エディタ v2.4 開発用Lv1リセット
 - 選択中の人物のみ確認付きでLv1・基礎兵科に戻す。成長/自由強化/習得を初期化、適性内装備・メモ・他人物保持。model.js 4c69ec470760e58188010e2dad87a10eb68fb8eb、index.html 9e4a18c17f6a125ba78475d280d79e1d3efde6a4。モデル51・DOM模擬7項目PASS、構文/再取得一致。自動保存/前回復元維持。制作・比較用とプレイヤー画面を区別。実機・正式採用未確認、本体/旧エディタ未変更。次は制作機能とゲーム登録データの整理・正式採用。
 
