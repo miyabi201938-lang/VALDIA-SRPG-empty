@@ -27,3 +27,17 @@ assert.throws(()=>S.terrainUpdatePlan(index,"tree","plain",rules,null));
 assert.throws(()=>S.terrainUpdatePlan(index,"tree","unknown",rules,"forest"));
 assert.equal(S.terrainUpdatePlan(index,"tree","",rules,"forest").record.terrainEffectId,undefined);
 console.log("15 overlay and metadata update assertions passed");
+
+const namedRules={bindings:{grass:"plain",road:"road",lamp:null,bad:"missing"},definitions:{plain:{displayName:"平地",moveCost:1},road:{displayName:"道路",moveCost:1},forest:{displayName:"浅い森",defenseBonus:1,avoidBonus:10}}};
+const n=O.create(namedRules);
+n.sync({cells:{"0,0":"grass"},objects:[{id:"road",c:0,r:0,layer:"decoration"},{id:"tree",c:0,r:0},{id:"lamp",c:0,r:0},{id:"unknown",c:1,r:0},{id:"bad",c:1,r:0}],tiles:[{id:"tree",terrainEffectId:"forest"}]});
+const detail=n.describe("0,0","infantry");
+assert.equal(detail.ground,"平地");
+assert.deepEqual(detail.middle,["道路"]);
+assert.deepEqual(detail.objects,["浅い森","効果なし"]);
+assert.equal(detail.effect.defenseBonus,1);
+assert.equal(detail.effect.avoidBonus,10);
+assert.deepEqual(n.describe("1,0","infantry").objects,["未設定（unknown）","未解決（missing）"]);
+assert.equal(n.describe("2,0","infantry").ground,"未配置");
+assert.equal(n.describe("0,0","infantry").effect,detail.effect);
+console.log("8 selected terrain detail assertions passed");
