@@ -48,6 +48,7 @@ function play(scene,h){
   drawMedia(f);$("qaTime").textContent=t.toFixed(2)+" / "+c.duration.toFixed(2)+" 秒";
  }
  const state={stop,draw,handle:h,sounds:new Set()};running=state;
+ if($("qaMediaSelection"))$("qaMediaSelection").textContent=plan?"背景 "+Object.values(plan.backgrounds).filter(Boolean).map(x=>x.id).filter((x,i,a)=>a.indexOf(x)===i).join(" / ")+" ｜ SE "+new Set(plan.events.filter(e=>e.sound).map(e=>e.sound)).size+"種 ｜ エフェクト "+new Set(plan.events.filter(e=>e.effectId).map(e=>e.effectId)).size+"種":"素材索引なし";
  try{game.inert=true;document.body.style.overflow="hidden";overlay.hidden=false;$("qaSkip").focus();for(const url of plan?.preload||[])obtain(url);draw();
  function tick(now){if(!live)return;try{const old=t;if(last!==null)t=Math.min(c.duration,t+Math.min(.25,Math.max(0,(now-last)/1000))*Number($("qaSpeed").value));last=now;if(soundCursor){for(const cue of soundCursor.advance(t))sound(cue)}else for(const cue of c.cues)if(cue.time>old&&cue.time<=t)sound(cue);draw();if(t>=c.duration){h.complete();return}raf=requestAnimationFrame(tick)}catch(e){note("描画失敗："+e.message);h.fail()}}
  raf=requestAnimationFrame(tick);return stop;
