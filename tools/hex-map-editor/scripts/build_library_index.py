@@ -42,7 +42,9 @@ def load_index() -> dict:
         fail("Expected library-index version 3 with external-png storage")
     if not isinstance(data.get("tiles"), list):
         fail("library-index.json must contain a tiles array")
-    ids = [item.get("id") for item in data["tiles"]]
+    if not isinstance(data.get("archivedTiles", []), list):
+        fail("Archived library list is invalid")
+    ids = [item.get("id") for item in data["tiles"] + data.get("archivedTiles", [])]
     if len(ids) != len(set(ids)):
         fail("Existing library index contains duplicate IDs")
     return data
@@ -61,6 +63,11 @@ def validate_metadata(meta: dict, expected_kind: str, source: Path) -> None:
         fail(f"{source}: kind must be '{expected_kind}'")
     if not isinstance(meta["color"], str) or not COLOR_RE.fullmatch(meta["color"]):
         fail(f"{source}: color must be a six-digit hex color such as #66765e")
+    if "terrainEffectId" in meta and meta["terrainEffectId"] is not None:
+        rules_path = Path(__file__).resolve().parents[1] / "terrain-draft.json"
+        definitions = json.loads(rules_path.read_text(encoding="utf-8"))["definitions"]
+        if not isinstance(meta["terrainEffectId"], str) or meta["terrainEffectId"] not in definitions:
+            fail(f"{source}: unknown shared terrainEffectId")
     if "addedAt" in meta and (not isinstance(meta["addedAt"], str) or not meta["addedAt"].strip()):
         fail(f"{source}: addedAt must be a non-empty ISO date string")
 
@@ -110,11 +117,15 @@ def pixel_fingerprint(image: Image.Image) -> str:
 def main() -> int:
     index = load_index()
     by_id = {tile["id"]: tile for tile in index["tiles"]}
+    archived_ids = {tile["id"] for tile in index.get("archivedTiles", [])}
     seen_ids: set[str] = set()
     # Detect identical decoded artwork even when PNG compression or filenames differ.
     known_pixels: dict[str, str] = {}
     for existing in index["tiles"]:
         existing_path = ROOT / existing.get("image", "")
+        if existing.get("connection"):
+            # Connection engine masters may be SVG composites, not incoming PNGs.
+            continue
         if not existing_path.is_file():
             continue
         existing_kind = existing.get("kind", "object")
@@ -142,6 +153,9 @@ def main() -> int:
             if tile_id in seen_ids:
                 fail(f"Duplicate incoming ID: {tile_id}")
             seen_ids.add(tile_id)
+            if tile_id in archived_ids:
+                report.append((tile_id, source.stat().st_size, 0, "archived; skipped"))
+                continue
 
             original_image = read_png(source, kind)
             fingerprint = pixel_fingerprint(original_image)
@@ -211,6 +225,9 @@ def main() -> int:
                 "color": meta["color"],
                 "image": relative_image,
             }
+            # Only apply incoming terrain metadata to new entries. Never overwrite edited shared values.
+            if "terrainEffectId" in meta:
+                entry["terrainEffectId"] = meta["terrainEffectId"]
             # Optional rendering behavior is metadata, not baked into the PNG.
             if meta.get("lightSource") is True:
                 entry["lightSource"] = True
