@@ -53,11 +53,11 @@
  }
  function onKill(a,b,units,distance){const morale=has(a,'battle_morale')&&!a.moraleUsed&&a.hp>0&&a.sp<a.maxSp;if(morale){a.sp++;a.moraleUsed=true}const targets=has(a,'demoralize')?units.filter(u=>u.id!==b.id&&u.side===b.side&&u.hp>0&&distance(u.cell,b.cell)===1):[];return {morale,targets}}
  function resetCycle(u){u.moraleUsed=false;u.veteranUsed=false}
- function modifiers(a,b,response,{units=[],distance=()=>Infinity,kind="primary",firstTarget=true}={}){
+ function modifiers(a,b,response,{units=[],distance=()=>Infinity,kind="primary",firstTarget=true,zocCount=null}={}){
   const m={hitAdd:0,evadeAdd:0,criticalAdd:0,criticalMultiplier:1.5,defendReduction:50,damageBonus:0,incomingReduction:0,ignoreDefPercent:0,names:[]};
   const living=units.filter(v=>v.hp>0),adjacent=u=>living.some(v=>v.id!==u.id&&v.side===u.side&&distance(u.cell,v.cell)===1);
   const third= living.some(v=>v.id!==a.id&&v.id!==b.id&&(distance(a.cell,v.cell)===1||distance(b.cell,v.cell)===1));
-  const zocSources=new Set([a,...living.filter(v=>v.id!==a.id)].filter(v=>v.side===a.side&&v.hp>0&&v.range>=1&&(v.minRange??1)<=1&&distance(v.cell,b.cell)===1).map(v=>v.id)).size;
+  const zocSources=zocCount??new Set([a,...living.filter(v=>v.id!==a.id)].filter(v=>v.side===a.side&&v.hp>0&&v.range>=1&&(v.minRange??1)<=1&&distance(v.cell,b.cell)===1).map(v=>v.id)).size;
   const hpRatio=u=>u.maxHp>0?u.hp/u.maxHp:1;
   function apply(u,offense){for(const d of effective(u)){let used=false;
    if(offense&&d.hitPt!==undefined){m.hitAdd+=d.hitPt;used=true}
