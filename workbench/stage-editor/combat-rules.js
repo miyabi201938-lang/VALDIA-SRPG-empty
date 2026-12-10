@@ -15,7 +15,7 @@ const stamina=Object.freeze((()=>{
  function rest(u){return u.hp>0?adjust(u,config.restRecovery):0}
  return {config,read,init,adjust,project,exchange,recover,rest}
 })());
-function create({distance,terrain,rng=Math.random}){
+function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()=>[]}){
  need(typeof distance==="function"&&typeof terrain==="function"&&typeof rng==="function","戦闘依存処理が不足");
  function canAttack(a,b){
   if(!a||!b||a.hp<=0||b.hp<=0||a.side===b.side||!["ally","enemy"].includes(a.side)||!["ally","enemy"].includes(b.side)||!Number.isInteger(a.range)||a.range<1)return false;
@@ -26,17 +26,18 @@ function create({distance,terrain,rng=Math.random}){
   need(["normal","counter","defend","evade"].includes(response),"対応が不正");
   need([a.atk,a.dex,b.def,b.agi].every(Number.isFinite),"戦闘能力不正");
   const t=terrain(b.cell,b.movementClass??"infantry"),avoid=finite(t.avoidBonus),def=finite(t.defenseBonus);
+  const passive=passiveRules?.modifiers(a,b,response,{units:readUnits(),distance})??{};
   const guaranteedHit=mods.guaranteedHit===true;
   const attackerFatigue=stamina.read(a).penalty,defenderFatigue=stamina.read(b).penalty;
-  const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(mods.hitAdd)-avoid-attackerFatigue;
-  const rawEvade=response==="evade"?30+(b.agi-a.dex)*5+finite(mods.evadeAdd)-defenderFatigue:0;
+  const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(mods.hitAdd)+finite(passive.hitAdd)-avoid-attackerFatigue;
+  const rawEvade=response==="evade"?30+(b.agi-a.dex)*5+finite(mods.evadeAdd)+finite(passive.evadeAdd)-defenderFatigue:0;
   const hit=guaranteedHit?100:clamp(rawHit,config.minHit,config.maxHit);
   const evade=guaranteedHit?0:clamp(rawEvade,config.minEvade,config.maxEvade);
-  const normal=Math.max(1,Math.floor(a.atk-b.def-def));const power=Math.max(finite(mods.powerMinimum),Math.floor(normal*finite(mods.powerMultiplier,1)+1e-9)-normal);const personal=Math.max(1,Math.floor((normal+power+finite(mods.damageAdd))*finite(mods.damageMultiplier,1)+1e-9));const base=Math.max(personal+finite(mods.orderMinimum),Math.floor(personal*finite(mods.orderMultiplier,1)+1e-9));const reduction=Math.max(response==="defend"?clamp(finite(mods.defendReduction,50),50,100):0,clamp(finite(mods.incomingReduction),0,100));const damage=Math.max(1,Math.floor(base*(100-reduction)/100));
-  const criticalRate=mods.guaranteedCritical?100:clamp(config.criticalRate+finite(a.criticalPt)+finite(mods.criticalAdd),0,100);
-  const criticalMultiplier=Math.max(1,finite(mods.criticalMultiplier,config.criticalMultiplier));
+  const normal=Math.max(1,Math.floor(a.atk-b.def-def));const power=Math.max(finite(mods.powerMinimum),Math.floor(normal*finite(mods.powerMultiplier,1)+1e-9)-normal);const personal=Math.max(1,Math.floor((normal+power+finite(mods.damageAdd))*finite(mods.damageMultiplier,1)+1e-9));const base=Math.max(personal+finite(mods.orderMinimum),Math.floor(personal*finite(mods.orderMultiplier,1)+1e-9));const reduction=Math.max(response==="defend"?clamp(Math.max(finite(mods.defendReduction,50),finite(passive.defendReduction,50)),50,100):0,clamp(finite(mods.incomingReduction),0,100));const damage=Math.max(1,Math.floor(base*(100-reduction)/100));
+  const criticalRate=mods.guaranteedCritical?100:clamp(config.criticalRate+finite(a.criticalPt)+finite(mods.criticalAdd)+finite(passive.criticalAdd),0,100);
+  const criticalMultiplier=Math.max(1,finite(mods.criticalMultiplier,config.criticalMultiplier),finite(passive.criticalMultiplier,config.criticalMultiplier));
   const criticalDamage=Math.max(1,Math.floor(damage*criticalMultiplier+1e-9));
-  return {hit,evade,rawHit,rawEvade,guaranteedHit,attackerFatigue,defenderFatigue,attackerSta:stamina.read(a),defenderSta:stamina.read(b),hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainAvoid:avoid}
+  return {hit,evade,rawHit,rawEvade,guaranteedHit,passiveEffects:passive.names??[],attackerFatigue,defenderFatigue,attackerSta:stamina.read(a),defenderSta:stamina.read(b),hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainAvoid:avoid}
  }
  function chooseReaction(a,b){if(canAttack(b,a))return "counter";return strike(a,b,"evade").evade>=40?"evade":"defend"}
  function forecast(a,b,response=chooseReaction(a,b),mods={}){
