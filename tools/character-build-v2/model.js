@@ -1,5 +1,5 @@
 // 作業中・未採用・公開機能から未接続
-export function engine(catalog,skills,design=null){
+export function engine(catalog,skills,design=null,weaponPolicies=null){
  const by=(xs)=>Object.fromEntries(xs.map(x=>[x.id,x])),C=by(catalog.classes),W=by(catalog.weapons),A=by(catalog.armor),S=by(skills),K=catalog.statOrder,slots=catalog.equipmentSlots,initials=Object.fromEntries(catalog.initial.map(x=>[x.characterId,x]));
  const people=design?.people??{mira:["ミラ",24,12,3,8,8],gareth:["ガレス",26,11,3,3,6],lucas:["ルーカス",23,12,3,8,6],gina:["ジーナ",20,10,2,7,9],felix:["フェリックス",22,10,3,6,7]};
  const clone=x=>JSON.parse(JSON.stringify(x)),budget=l=>Array.from({length:l-1},(_,i)=>Math.ceil((i+2)/10)).reduce((a,b)=>a+b,0),nextCost=n=>Math.min(5,1+Math.floor(n/5)),cost=n=>Array.from({length:n},(_,i)=>nextCost(i)).reduce((a,b)=>a+b,0);
@@ -11,17 +11,21 @@ export function engine(catalog,skills,design=null){
  const remain=t=>budget(t.lv)-spent(t);
  function missing(t,id){const c=C[id],v=intrinsic(t);if(!c||c.rootId!==initials[t.id].classId)return ["分岐対象外"];if(!c.requirements)return [];const r=c.requirements;return [...(t.lv<r.minLevel?["Lv"+r.minLevel+"が必要"]:[]),...Object.entries(r.stats).filter(([k,n])=>v[k]<n).map(([k,n])=>`${k} ${v[k]}/${n}`)]}
  const weaponOK=(id,c)=>!!W[id]&&c.weaponTypes.includes(W[id].type);
+ const policyFor=id=>weaponPolicies&&Object.hasOwn(weaponPolicies,id)?weaponPolicies[id]:null;
+ const policyGear=(p,ids)=>Array.isArray(ids)&&ids.length>=1&&ids.length<=2&&ids[0]===p.standardId&&(ids.length===1||p.secondaryIds.includes(ids[1]));
  const armorOK=(id,c,slot)=>!!A[id]&&A[id].slot===slot&&(A[id].type==="accessory"||c.armorTypes.includes(A[id].type));
  function combat(t){const v=intrinsic(t),c=C[t.classId],w=t.activeWeapon&&W[t.activeWeapon];v.MOV=c.mov;v.SP=10+Math.floor(t.lv/5);if(w)v.ATK+=w.atk;for(const id of Object.values(t.armor))for(const [k,n] of Object.entries(A[id].stats))v[k]=(v[k]||0)+n;return {...v,RNG:w?w.range.join("～"):"攻撃不可",hitPt:w?w.hitPt:0,criticalPt:w?.criticalPt??0}}
  const fail=(t,error)=>({ok:false,state:t,error});
  function validate(t){
   if(!t||!Object.hasOwn(people,t.id)||!Object.hasOwn(C,t.classId)||C[t.classId].rootId!==initials[t.id].classId||!Number.isInteger(t.lv)||t.lv<1||t.lv>50||!Array.isArray(t.auto)||t.auto.length!==5||!t.auto.every(x=>Number.isInteger(x)&&x>=0&&x<=100*(t.lv-1))||!Array.isArray(t.alloc)||t.alloc.length!==5||!t.alloc.every(x=>Number.isInteger(x)&&x>=0&&x<=149)||!Array.isArray(t.weapons)||t.weapons.length>2||new Set(t.weapons).size!==t.weapons.length||!t.armor||!t.owned||!Array.isArray(t.history)||!Array.isArray(t.returned))return false;
+  if(policyFor(t.id)&&t.weapons.some(w=>W[w]?.traitId&&W[w].traitId!=="standard")&&!policyGear(policyFor(t.id),t.weapons))return false;
   if(t.weapons.some(w=>!weaponOK(w,C[t.classId]))||!(t.activeWeapon===null&&!t.weapons.length||t.weapons.includes(t.activeWeapon))||Object.entries(t.armor).some(([k,w])=>!slots.includes(k)||!armorOK(w,C[t.classId],k)))return false;
   if(Object.entries(t.owned).some(([id,p])=>!S[id]||S[id].kind!=="passive"||!(Number.isInteger(p)&&p>0&&(p===S[id].pointCost||p===S[id].legacyCost))||!eligible(S[id],t)||(S[id].unlock.requires||[]).some(k=>!Object.hasOwn(t.owned,k))))return false;
   return remain(t)>=0&&!missing(t,t.classId).length;
  }
  function transition(t,id){
   const errors=missing(t,id);if(errors.length)return fail(t,errors.join("／"));
+  const policy=policyFor(t.id);if(policy&&id!==t.classId&&!weaponOK(policy.standardId,C[id]))return fail(t,"固定武器種に対応しない兵科です（兵科適性の再設計待ち）");
   const n=clone(t),c=C[id];n.classId=id;const removed=[],refunded=[];
   n.weapons=n.weapons.filter(w=>{if(weaponOK(w,c))return true;removed.push(w);return false});
   if(!n.weapons.includes(n.activeWeapon))n.activeWeapon=n.weapons[0]??null;
@@ -39,12 +43,12 @@ export function engine(catalog,skills,design=null){
   else if(o.type==="learn"){const s=S[o.id];if(!s||s.kind!=="passive"||!eligible(s,n)||Object.hasOwn(n.owned,s.id)||(s.unlock.requires||[]).some(k=>!Object.hasOwn(n.owned,k)))return fail(t,"習得条件未達");n.owned[s.id]=s.pointCost}
   else if(o.type==="reset"){n.alloc=K.map(()=>0);n.owned={};if(missing(n,n.classId).length){if(!o.returnRoot)return fail(t,"現兵科条件が失効。基礎兵科へ戻るか配分を維持してね。");return transition(n,initials[n.id].classId)}}
   else if(o.type==="class")return transition(t,o.id);
-  else if(o.type==="weapons"){if(!Array.isArray(o.ids)||o.ids.length>2||new Set(o.ids).size!==o.ids.length||o.ids.some(id=>!weaponOK(id,c)))return fail(t,"武器適性・所持数条件");n.weapons=[...o.ids];if(!n.weapons.includes(n.activeWeapon))n.activeWeapon=n.weapons[0]??null}
+  else if(o.type==="weapons"){const policy=policyFor(t.id);if(policy&&!policyGear(policy,o.ids))return fail(t,"標準武器固定・同種の副武器を選んでね");if(!Array.isArray(o.ids)||o.ids.length>2||new Set(o.ids).size!==o.ids.length||o.ids.some(id=>!weaponOK(id,c)))return fail(t,"武器適性・所持数条件");n.weapons=[...o.ids];if(policy)n.activeWeapon=policy.standardId;else if(!n.weapons.includes(n.activeWeapon))n.activeWeapon=n.weapons[0]??null}
   else if(o.type==="switch"){if(o.moved||o.acted||o.enemyTurn||!n.weapons.includes(o.id))return fail(t,"持ち替えは自軍の移動前・行動前のみ");n.activeWeapon=o.id}
   else if(o.type==="armor"){if(!slots.includes(o.slot)||o.id&&!armorOK(o.id,c,o.slot))return fail(t,"防具適性・部位条件");if(o.id)n.armor[o.slot]=o.id;else delete n.armor[o.slot]}
   else return fail(t,"操作不正");
   return validate(n)?{ok:true,state:n}:fail(t,"ポイント不足・条件未達");
  }
  const schedule=(t,id)=>skills.filter(s=>s.kind==="active"&&(!s.classIds||s.classIds.includes(id))&&(!s.characterIds||s.characterIds.includes(t.id))).sort((a,b)=>(a.unlock.minLevel??0)-(b.unlock.minLevel??0));
- return {C,W,A,S,K,slots,people,initials,initial,intrinsic,combat,missing,spent,remain,nextCost,validate,transition,apply,schedule,budget};
+ return {C,W,A,S,K,slots,people,initials,policyFor,initial,intrinsic,combat,missing,spent,remain,nextCost,validate,transition,apply,schedule,budget};
 }
