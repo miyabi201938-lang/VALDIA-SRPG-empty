@@ -60,6 +60,19 @@ const tests=async function tests(I,rules){
  ck(JSON.stringify(rg.snapshot())===rs,"range inspection does not mutate battle");
  rg.wait("leader-fixed");ck(rg.displayRanges("leader-fixed").attack.length===0&&rg.displayRanges("leader-fixed").move.length===0,"acted ally cannot display actionable range");
 
+
+ // Projected move queries must not commit movement, SP, events or battle RNG.
+ const pg=I.create(I.sample(rules));await pg.start([{characterId:"partner",cell:"5,1"}]);
+ const baseline=JSON.stringify(pg.snapshot()),pid="leader-fixed",dest=pg.reachable(pid).find(k=>k!=="5,2");
+ const projection=pg.previewMove(pid,dest);
+ ck(projection.ranges.move.length===0,"tentative move uses post-move attack range");
+ ck(JSON.stringify(pg.snapshot())===baseline,"tentative forecast is read only");
+ await bad(()=>pg.previewMove(pid,"4,2"),"occupied tentative move rejected");
+ ck(JSON.stringify(pg.snapshot())===baseline,"invalid projection preserves state");
+ await pg.move(pid,dest);
+ ck(JSON.stringify(pg.targets(pid))===JSON.stringify(projection.targets),"projected targets agree with committed move");
+ pg.wait(pid);ck(pg.snapshot().units.find(u=>u.id===pid).acted,"move then wait ends action");
+
  return checks
 };
 tests(I,rules).then(c=>console.log(c.length+' PASS',c)).catch(e=>{console.error(e);process.exitCode=1});
