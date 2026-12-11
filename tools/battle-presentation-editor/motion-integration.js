@@ -25,6 +25,25 @@ function fromStrike({attacker,defender,strike,range=1,terrain="plain",night=fals
  return normalize(scene);
 }
 
+
+function fromExchange(events){
+ if(!Array.isArray(events)||events.length<1||events.length>2)throw Error("攻防イベント数が不正です");
+ const scene=fromStrike(events[0]);
+ const hp=Object.fromEntries(B.SIDES.map(s=>[s,scene.units[s].hp]));
+ const ids=Object.fromEntries([events[0].attacker,events[0].defender].map(u=>[u.side,u.id]));
+ for(const [i,event] of events.entries()){
+  const next=fromStrike(event);
+  for(const u of [event.attacker,event.defender]){
+   if(u.id!==ids[u.side]||u.hp!==hp[u.side])throw Error("攻防参加者・HPの連続性が不正です");
+   const a=scene.motion.sides[u.side],b=next.motion.sides[u.side];
+   if(a.character!==b.character||a.weapon!==b.weapon||a.classId!==b.classId||a.baseClassId!==b.baseClassId)throw Error("攻防中の外見条件が変化しました");
+  }
+  hp[event.defender.side]=event.strike.hpAfter;
+  if(i)scene.strikes.push(next.strikes[0]);
+ }
+ return normalize(scene);
+}
+
 function create(){
  let local=M.empty(),shared=M.empty();
  function setLibraries(l,s){const a=M.normalize(l??M.empty()),b=M.normalize(s??M.empty());local=a;shared=b}
@@ -63,5 +82,5 @@ function create(){
  function choices(sideConfig,pose){const a=sideConfig,l=getLibrary(a);const choice=W.pick(l,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId);return l.motions.filter(m=>choice.alternatives.includes(m.id))}
  return {...B,normalize,compile,evaluate,layoutAt,setLibraries,choices,templates:W.templates,motionPoses:M.poses,settings}
 }
-return {create,settings,fromStrike}
+return {create,settings,fromStrike,fromExchange}
 });
