@@ -26,11 +26,11 @@ function pickSpeech(rows,context,seed=0){
  const best=Math.max(...choices.map(score)),pool=choices.filter(r=>score(r)===best),v=pool[Math.abs(Math.trunc(Number.isFinite(seed)?seed:0))%pool.length];
  return {text:v.text,portrait:v.portrait??""};
 }
-function selectSpeech(event,profiles,seed=0){
+function selectSpeech(event,profiles,seed=0,faces=[],base=""){
  const {attacker:a,defender:b,strike:s,kind}=event;
  const action=kind==="先制反撃："?"preemptive":kind==="反撃："?"counter":kind==="援護："?"cover":kind==="範囲："?"area":"attack";
  const reaction=s.hpAfter===0?"defeat":!s.hit?"evade":s.reason==="guard"?"guard":"hit";
- const choose=(u,v,h,actions)=>{const rows=Object.hasOwn(profiles??{},u.characterId)?profiles[u.characterId]:[];for(const action of actions){const line=pickSpeech(rows,speechContext(u,v,h,action),seed);if(line)return line}};
+ const choose=(u,v,h,actions)=>{const rows=Object.hasOwn(profiles??{},u.characterId)?profiles[u.characterId]:[];for(const action of actions){const line=pickSpeech(rows,speechContext(u,v,h,action),seed);if(line)return {...line,portrait:line.portrait||faceURL(faces,u.characterId,action,base)}}};
  const attack=choose(a,b,a.hp,[...(s.critical?["critical"]:[]),action,"attack"]),reply=choose(b,a,s.hpAfter,[reaction,...(reaction==="guard"?["hit"]:[])]);
  return {...(attack?{attack}:{}),...(reply?{reaction:reply}:{})};
 }
@@ -55,6 +55,26 @@ function normalizeSpeech(raw){
   });
  }
  return {schema:raw.schema,version:1,profiles};
+}
+
+// Existing character image index only; reference/unapproved art is excluded.
+function faceIndex(raw){
+ if(raw?.schema!=="valdia-github-character-library"||raw.version!==1||!Array.isArray(raw.assets))throw Error("人物画像索引が不正です");
+ const faces=[];
+ for(const x of raw.assets){
+  if(!x||!id(x.id)||!id(x.character)||x.category!=="face"||!["ready","adopted","採用済み","正式採用"].includes(x.status))continue;
+  if(typeof x.path!=="string"||!x.path.startsWith("characters/")||!/[.]png$/i.test(x.path)||/[\\?#%\u0000-\u001f]/.test(x.path)||x.path.split("/").some(s=>!s||s==="."||s===".."))continue;
+  faces.push({id:x.id,character:x.character,expression:x.expression??"normal",path:x.path});
+ }
+ return faces;
+}
+function faceURL(faces,character,action,base){
+ const expression=({attack:"attack",counter:"attack",preemptive:"attack",cover:"attack",area:"attack",critical:"attack",hit:"hurt",guard:"guard",evade:"evade",defeat:"defeat"})[action]??"normal";
+ const own=faces.filter(x=>x.character===character),x=own.find(v=>v.expression===expression)||own.find(v=>v.expression==="normal");
+ return x?base+x.path.split("/").map(encodeURIComponent).join("/"):"";
+}
+function speechProfiles(shared,local){
+ return {...normalizeSpeech(shared).profiles,...normalizeSpeech(local).profiles};
 }
 
 // Read-only bridge from a confirmed stage strike. Combat remains authoritative.
@@ -129,5 +149,5 @@ function create(){
  function choices(sideConfig,pose){const a=sideConfig,l=getLibrary(a);const choice=W.pick(l,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId);return l.motions.filter(m=>choice.alternatives.includes(m.id))}
  return {...B,normalize,compile,evaluate,layoutAt,setLibraries,choices,templates:W.templates,motionPoses:M.poses,settings}
 }
-return {create,settings,fromStrike,fromExchange,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank,emptySpeech,normalizeSpeech,speechStorageKey}
+return {create,settings,fromStrike,fromExchange,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank,emptySpeech,normalizeSpeech,speechStorageKey,faceIndex,faceURL,speechProfiles}
 });
