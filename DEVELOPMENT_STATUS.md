@@ -1,3 +1,8 @@
+## 2026-12-11 共通戦闘マップUI第2段（素材接続・キャンセル）
+- [ステージ設計](docs/STAGE_EDITOR_PLAN.md) にユーザー指定の旧版キャンセル継承を追記。攻撃選択→仮移動→選択解除→システム（未実装）の順。仮移動は見た目のみでSP/イベント未確定、再タップ/移動確定で既存move/cantoMoveを呼ぶ。空白/取消/Escで破棄、他操作をロック。確定済み状態は巻き戻さない。移動後攻撃/待機一体確定は後続。
+- 既存軽量マスター索引を読み取り、地面/中間/物体・静的昼夜・変形・複合参照、既存道路河川SVGエンジンへ委譲（441d3df76f440991c5c047deaef911305f8d9aab、7ccc2b45c5b94ce02a7a4cf6a9448ad58a07a354、29085d3dacd0aea3ef2cec51de8c47c8ce0e4da1、e0eb826ce9745bfcba41a66eb3a6c1691372dbb7）。追加試験d3626d87c0d15eebe32379037330a175bb9fda1f、CI 48712460983 success。最新UI修正CI 48712518040 success。旧ゲーム/正式入口/素材/保存不変。実機/実画像/Pages未確認。
+- 次：既存アニメ・夜間光源・地面継ぎ目の描画契約、実機接続検証。行動メニューと仮移動からの攻撃/待機確定・キャンセル、未選択時システムメニュー、カメラ/パンを継承。その後育成/装備/キャンペーン/重要会話・複数ステージ汎用起動。未完AI/地形工程を保全。
+
 ## 2026-12-11 共通戦闘マップUI第1段（幾何・範囲・タップ）
 - 旧game.jsの交互点滅/攻撃対象再タップ仕様を照合。既存readonly-editor-adapter.GEOMETRYを使う表示専用integration-map-view.jsを追加（2536ff493850783cbbebcb9b085a7c6e8675a2c1）。正六角形座標とポリゴン内判定を共通化、既存integration-trialのcanAttack/reach/routeForから表示専用displayRangesを取得（69064799d7d2937388e5add1a0bf9fcaca172fd7）。表示独自の戦闘計算・乱数なし。青赤交互点滅、移動後赤固定、敵範囲確認、対象再タップは既存攻撃確定へ、空白選択解除、ズーム/ネイティブスクロール（13e033e490d4f2f29d6415a3b5b98efd11eac82c、848817e32abf3bd2140cbad72e707fefd6ef2d05、65c4eaa25c0e685eb4e8768c86bf0d1b6d3629b9、712139aee7b70426bfaf7192f1a2b631b36a09eb、6fc6cf48528d4c3d24c8bbbf554dfd30c68390df）。実戦はworkbenchの既存統合試験のみ。地形画像・中間/物体・既存道路河川SVG接続描画はまだ未接続、canvas仮表示のまま。
 - 範囲7項目追加試験48b8f9347793717a1b67c6346c38ef2dfb919002 CI 48710409727 success。幾何テストfc206d4872ebb6df72a2a2318f16a7d2a385e0d4・既存CIに組込dbd732fcb473f3a69c45fdf797bedf7c0249cc27（48710454538 success）。最新UI修正CIは確認時 success。実ブラウザ/PC/iPhone・Pages未確認。旧ゲーム/正式入口/エディタ原本/セーブ/画像不変。
