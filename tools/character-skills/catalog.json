@@ -1081,6 +1081,84 @@
       "characterIds": [
         "lucas"
       ]
+    },
+    {
+      "id": "area_sweep",
+      "name": "薙ぎ払い",
+      "kind": "active",
+      "classIds": [
+        "heavy-armor",
+        "shield-guard",
+        "assault-armor"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 5
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "enemy",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "value": 0.7
+        }
+      ],
+      "duration": "instant",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true,
+      "area": {
+        "shape": "fan",
+        "minRange": 1,
+        "maxRange": 1,
+        "size": 1,
+        "targetSide": "enemy",
+        "includeSelf": false
+      }
+    },
+    {
+      "id": "area_volley",
+      "name": "一斉射撃",
+      "kind": "active",
+      "classIds": [
+        "archer",
+        "longbow-archer",
+        "mobile-archer"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 5
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "enemy",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "value": 0.6
+        }
+      ],
+      "duration": "instant",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true,
+      "area": {
+        "shape": "targetRadius",
+        "minRange": 2,
+        "maxRange": 5,
+        "size": 1,
+        "targetSide": "enemy",
+        "includeSelf": false
+      }
     }
   ]
 }
