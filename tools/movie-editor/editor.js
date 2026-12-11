@@ -9,7 +9,15 @@ function defaults(){const s=m.swordClash,a=m.archerVolley;return [
 ...["05 逃げる人々","06 戦場に倒れた人","07 人形を持って泣く子供","08 戦乱の大地・遠景","09 タイトル演出"].map(name=>({name,clips:[]}))];}
 let scenes=defaults(),selected=0,token=0;const layers=[$("a"),$("b")];
 function status(s){$("status").textContent=s;}
-const player=window.ValdiaMovie.create({baseUrl:root.href,layers,empty:$("empty"),onStatus:status}),url=player.url;
+const audio=window.ValdiaAudio,mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);audio.configureSession({mobile});
+let bgm=null,previewTrack=null;
+function previewMusic(m){audio.stopBgm();if(!m)return;if(!previewTrack)previewTrack=new Audio();previewTrack.src=m.src;audio.registerBgm("movie-editor-preview",previewTrack,{volume:m.volume,loop:m.loop,managedVolume:true,preload:"none"});audio.setBgmScene("movie-editor-preview").catch(e=>status("BGM再生不可："+e.message))}
+const player=window.ValdiaMovie.create({baseUrl:root.href,layers,empty:$("empty"),onStatus:status,onMusic:previewMusic}),url=player.url;
+function renderBgm(){$("bgmPath").value=bgm?.src??"";$("bgmVolume").value=Math.round((bgm?.volume??.8)*100);$("bgmValue").textContent=$("bgmVolume").value+"%";$("bgmLoop").checked=bgm?.loop??false}
+function readBgm(){const src=$("bgmPath").value.trim(),next=src?{src,volume:Number($("bgmVolume").value)/100,loop:$("bgmLoop").checked}:null;player.bgm(next);return next}
+for(const id of ["bgmPath","bgmVolume","bgmLoop"])$(id).onchange=()=>{try{const next=readBgm();stop();bgm=next;renderBgm();showFirst()}catch(e){status(e.message);renderBgm()}};
+$("bgmVolume").oninput=()=>{$("bgmValue").textContent=$("bgmVolume").value+"%"};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)audio.pauseBgm();else audio.resumeBgm().catch(()=>{})});window.addEventListener("pagehide",()=>stop());
 function stop(){token++;player.stop();$("play").disabled=$("all").disabled=false;}
 function btn(t,fn){const b=document.createElement("button");b.textContent=t;b.onclick=fn;return b;}
 function field(label,value,type,change){const l=document.createElement("label"),i=document.createElement("input");l.append(label,i);i.type=type;i.value=value;i.onchange=()=>change(i.value);return l;}
@@ -18,13 +26,13 @@ sc.clips.forEach((c,i)=>{const d=document.createElement("div");d.className="clip
 function move(i,delta){const a=scenes[selected].clips,j=i+delta;if(j<0||j>=a.length)return;stop();[a[i],a[j]]=[a[j],a[i]];render();showFirst();}
 const show=c=>player.show(c);
 function showFirst(){const c=scenes[selected].clips[0];if(c)show({...c,fade:0}).catch(e=>status(e.message));else status("未制作のシーンです。素材を追加できます。");}
-async function play(all){stop();const t=token;$("play").disabled=$("all").disabled=true;try{const result=await player.play(all?scenes:[scenes[selected]]);if(t===token&&result==="completed")status("再生終了");}catch(e){if(t===token)status(e.message)}finally{if(t===token)$("play").disabled=$("all").disabled=false;}}
+async function play(all){stop();audio.resumeFromGesture().catch(()=>{});const t=token;$("play").disabled=$("all").disabled=true;try{const result=await player.play(all?scenes:[scenes[selected]],{bgm});if(t===token&&result==="completed")status("再生終了");}catch(e){if(t===token)status(e.message)}finally{if(t===token)$("play").disabled=$("all").disabled=false;}}
 $("play").onclick=()=>play(false);$("all").onclick=()=>play(true);$("stop").onclick=()=>{stop();status("停止");};$("name").onchange=()=>{scenes[selected].name=$("name").value.trim()||"無題";render();};
-$("reset").onclick=()=>{if(!confirm("編集中の内容を破棄して既存MVを読み直しますか？"))return;stop();scenes=defaults();selected=0;render();showFirst();};
+$("reset").onclick=()=>{if(!confirm("編集中の内容を破棄して既存MVを読み直しますか？"))return;stop();scenes=defaults();bgm=null;renderBgm();selected=0;render();showFirst();};
 $("addScene").onclick=()=>{stop();scenes.push({name:"新規シーン "+(scenes.length+1),clips:[]});selected=scenes.length-1;render();showFirst();};
 $("add").onclick=()=>{const p=prompt("画像パス（リポジトリのルートから）","opening-mv/");if(!p)return;try{url(p);stop();scenes[selected].clips.push(clip(p));render();showFirst();}catch(e){status(e.message);}};
 $("imageAdd").onclick=()=>$("images").click();$("images").onchange=async()=>{const target=scenes[selected];try{for(const f of $("images").files){if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)||f.size>10*1024*1024)throw Error("PNG/JPEG/WebP/GIF・1枚10MB以内");const data=await new Promise((r,j)=>{const a=new FileReader();a.onload=()=>r(a.result);a.onerror=j;a.readAsDataURL(f);});url(data);target.clips.push(clip(data));}stop();render();showFirst();}catch(e){status(e.message);}finally{$("images").value="";}};
-$("save").onclick=()=>{const blob=new Blob([JSON.stringify({version:1,scenes},null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="valdia-movie-project.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
-$("load").onclick=()=>$("json").click();$("json").onchange=async()=>{try{const f=$("json").files[0];if(!f)return;const d=JSON.parse(await f.text());player.validate(d);stop();scenes=d.scenes;selected=0;render();showFirst();status("読み込み完了");}catch(e){status(e.message);}finally{$("json").value="";}};
-render();showFirst();
+$("save").onclick=()=>{const blob=new Blob([JSON.stringify({version:1,scenes,bgm},null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="valdia-movie-project.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+$("load").onclick=()=>$("json").click();$("json").onchange=async()=>{try{const f=$("json").files[0];if(!f)return;const d=JSON.parse(await f.text());player.validate(d);stop();scenes=d.scenes;bgm=d.bgm??null;renderBgm();selected=0;render();showFirst();status("読み込み完了");}catch(e){status(e.message);}finally{$("json").value="";}};
+renderBgm();render();showFirst();
 })();
