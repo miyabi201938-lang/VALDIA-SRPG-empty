@@ -73,3 +73,21 @@ assert.throws(invalidProfile({action:"attack",text:"x",portrait:"javascript:aler
 assert.throws(invalidProfile({action:"attack",text:"x",rank:"unknown"}));
 assert.throws(()=>I.normalizeSpeech({...I.emptySpeech(),profiles:JSON.parse('{"__proto__":[]}')}));
 console.log("Character speech library: 11 assertions passed");
+
+const faceRaw={schema:"valdia-github-character-library",version:1,assets:[
+{id:"face-a",character:"mira",category:"face",status:"ready",path:"characters/mira/normal.png"},
+{id:"face-b",character:"mira",category:"face",status:"ready",expression:"attack",path:"characters/mira/attack.png"},
+{id:"face-c",character:"enemy",category:"face",status:"参考画像",path:"characters/enemy/ref.png"},
+{id:"face-d",character:"gareth",category:"face",status:"ready",path:"characters/gareth/face.png"},
+{id:"face-e",character:"mira",category:"face",status:"ready",path:"characters/../bad.png"}]};
+const faces=I.faceIndex(faceRaw),base="https://example.test/";
+assert.equal(faces.length,3);
+assert.equal(I.faceURL(faces,"mira","attack",base),base+"characters/mira/attack.png");
+assert.equal(I.faceURL(faces,"mira","hit",base),base+"characters/mira/normal.png");
+assert.equal(I.faceURL(faces,"enemy","attack",base),"");
+assert.equal(I.selectSpeech(ev,lines,0,faces,base).attack.portrait,base+"characters/mira/attack.png");
+assert.equal(I.selectSpeech(ev,lines,0,[],base).attack.portrait,"");
+assert.equal(I.selectSpeech(ev,{mira:[{action:"attack",text:"手動",portrait:"https://example.test/manual.png"}]},0,faces,base).attack.portrait,"https://example.test/manual.png");
+assert.equal(I.speechProfiles(profile,I.emptySpeech()).mira.length,2);
+assert.deepEqual(I.speechProfiles(profile,{...I.emptySpeech(),profiles:{mira:[]}}).mira,[]);
+console.log("Portrait and shared speech: 9 assertions passed");
