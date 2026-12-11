@@ -3,7 +3,7 @@
 "use strict";
 function once(source,a,b){const i=source.indexOf(a);if(i<0||source.indexOf(a,i+a.length)>=0)throw Error("現行ソース差分を再確認してください："+a.slice(0,90));return source.slice(0,i)+b+source.slice(i+a.length)}
 function patchAudio(source){
- if((source.match(/\blocalStorage\./g)||[]).length!==2)throw Error("音声設定の保存箇所が変更されています");
+ if((source.match(/\blocalStorage\./g)||[]).length!==4)throw Error("音声設定の保存箇所が変更されています");
  return source.replace(/\blocalStorage\./g,"window.ValdiaPreviewStorage.")
 }
 function hook(){
