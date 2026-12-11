@@ -506,6 +506,18 @@
         3,
         4
       ]
+    },
+    {
+      "id": "gareth_axe",
+      "name": "標準斧",
+      "type": "axe",
+      "atk": 4,
+      "hitPt": 0,
+      "range": [
+        1,
+        1
+      ],
+      "compatibilityOptional": true
     }
   ],
   "armor": [
@@ -598,9 +610,9 @@
       "characterId": "gareth",
       "classId": "heavy-armor",
       "weapons": [
-        "iron_sword"
+        "gareth_axe"
       ],
-      "activeWeapon": "iron_sword",
+      "activeWeapon": "gareth_axe",
       "armor": {
         "body": "plate"
       }
@@ -638,5 +650,16 @@
         "body": "leather"
       }
     }
-  ]
+  ],
+  "fixedWeaponLegacyStandards": {
+    "gareth": [
+      "iron_sword"
+    ]
+  },
+  "weaponRangeBonusByClass": {
+    "longbow-archer": {
+      "type": "bow",
+      "max": 1
+    }
+  }
 }
