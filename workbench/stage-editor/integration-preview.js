@@ -25,7 +25,8 @@ function drawStoryFlow(s){
  $("storySlots").hidden=session;$("storyRouteFile").disabled=$("storyRead").disabled=session||loading||!canImportAuthored(s);
  $("storyExit").hidden=!(title||intermission);$("storyExit").textContent=title?"開発試験へ戻る":"タイトルへ戻る";
  if(title||session&&storyScreen==="battle"&&s.phase!=="ended")$("campaignPanel").hidden=true;
- if(intermission){$("campaignHeading").textContent="インターミッション";const p=campaign.progress();$("campaignNext").textContent=p.cleared?"全章クリア":s.phase==="deploy"?"出撃準備へ":s.result==="defeat"?"再挑戦へ":"次の章へ";$("campaignNext").disabled=!!p.cleared||loading||s.busy;}
+ if(title){$("optionSaveControls").hidden=true;$("optionSaveUnavailable").hidden=false;$("campaignPlayRecord").textContent="セーブデータ未選択";}
+ if(intermission&&campaign){$("campaignHeading").textContent="インターミッション";const p=campaign.progress();$("campaignNext").textContent=p.cleared?"全章クリア":s.phase==="deploy"?"出撃準備へ":s.result==="defeat"?"再挑戦へ":"次の章へ";$("campaignNext").disabled=!!p.cleared||loading||s.busy;}
 }
 async function readStoryRoute(){
  if(storySession||!canImportAuthored(game?.snapshot()))throw Error("戦闘中・未精算時は章順を変更できません");
@@ -37,7 +38,7 @@ async function readStoryRoute(){
 }
 async function openStoryChapter(config,slot,mode){
  if(!config||loading||!canImportAuthored(game?.snapshot()))throw Error("現在は章を開けません");
- const target=storyStore(config,slot),saved=target.read();if(mode==="new"&&saved||mode!=="new"&&!saved)throw Error("保存状態が変わりました。タイトルから選び直してください");
+ const target=storyStore(config,slot),saved=target.read();if(mode==="new"&&saved||mode!=="new"&&!saved){renderStorySlots();throw Error("保存状態が変わりました。タイトルから選び直してください");}
  const chapter=target.chapterFile();if(!chapter)throw Error("全章クリア済み");
  const oldAuthored=authored,oldSource=$("source").value;loading=true;
  try{
@@ -54,15 +55,15 @@ async function openStoryChapter(config,slot,mode){
 async function storyNext(){
  if(!storySession)return reset();
  const s=game.snapshot();if(storyScreen!=="intermission"||s.busy)throw Error("インターミッションから出撃してください");
- if(s.phase==="deploy"){storyScreen="battle";return}
- if(s.result==="defeat"&&campaignResult){await reset();storyScreen="battle";return}
+ if(s.phase==="deploy"){storyScreen="battle";$("storyBattleView").hidden=$("mapCommands").hidden=false;return}
+ if(s.result==="defeat"&&campaignResult){await reset();storyScreen="battle";$("storyBattleView").hidden=$("mapCommands").hidden=false;return}
  if(s.result==="victory"&&campaignResult){await openStoryChapter(storySession.config,storySession.slot,"load");return}
  throw Error("戦闘結果未精算")
 }
 async function exitStory(){
  if(storySession&&storyScreen!=="intermission")throw Error("戦闘中はタイトルへ戻れません");
  if(storyScreen==="title"){storyScreen="trial";return}
- $("source").value="sample";await reset();storySession=null;authored=null;storyScreen="title";renderStorySlots();$("storyInfo").textContent="保存スロットを選択してください";
+ storySession=null;authored=null;storyScreen="title";$("source").value="sample";await reset();renderStorySlots();$("storyInfo").textContent="保存スロットを選択してください";
 }
 
 const MapView=window.ValdiaStageMapView;let actionOpen=false,systemOpen=false,attackMode=false,moveAttackMode=false,moveTarget=null,infoOpen=false,committing=false;let mapZoom=1,pendingMove=null,terrainTiles=null,terrainOwner=null,terrainReady=false;
