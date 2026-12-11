@@ -64,3 +64,22 @@ assert.equal(nodes(svg).filter(n=>n.tag==="image"&&n.attrs.href==="fire.png").le
 svg.querySelectorAll=sel=>nodes(svg).filter(n=>n.attrs[sel.slice(1,-1)]!==undefined);
 V.applyGroundBleed(svg,.1);assert.equal(nodes(svg).find(n=>n.attrs["data-trial-ground-image"]).attrs.x,"-4");
 console.log("Map frame timing, preload, single timer, pause, night glow, firefly and bleed passed");
+
+assert.deepEqual(V.cameraOffset([500,300],1000,600,320,240,1),{x:340,y:180});
+assert.deepEqual(V.cameraOffset([0,0],1000,600,320,240,1),{x:0,y:0});
+assert.deepEqual(V.cameraOffset([1000,600],1000,600,320,240,1),{x:680,y:360});
+assert.deepEqual(V.cameraOffset([500,300],1000,600,320,240,.2),{x:0,y:0});
+assert.equal(V.overviewZoom(1000,600,320,240,1000),.32);
+assert.equal(V.introFrame(0),0);assert.equal(V.introFrame(1250),1);assert.equal(V.introFrame(3000),0);
+const pan=V.createPan();
+assert.equal(pan.down(1,"touch",0,10,10),false);
+assert.equal(pan.move(1,12,12),null);pan.up(1);assert.equal(pan.blocked(),false);
+pan.down(1,"touch",0,10,10);assert.equal(pan.down(2,"touch",0,30,10),true);
+assert.deepEqual(pan.move(1,20,20),{dx:5,dy:5});
+assert.deepEqual(pan.move(2,40,20),{dx:5,dy:5});
+pan.up(1);assert.equal(pan.move(2,50,20),null);pan.up(2);assert.equal(pan.blocked(),true);
+pan.down(3,"touch",0,5,5);assert.equal(pan.blocked(),false);pan.move(3,30,5);pan.up(3);assert.equal(pan.blocked(),true);
+pan.clearClick();assert.equal(pan.down(4,"mouse",0,10,10),false);
+assert.equal(pan.down(5,"mouse",1,10,10),true);assert.deepEqual(pan.move(5,40,25),{dx:30,dy:15});pan.up(5);assert.equal(pan.active(),false);assert.equal(pan.blocked(),true);
+pan.reset();assert.equal(pan.active(),false);
+console.log("Camera bounds, intro and touch/middle-button gesture state passed");
