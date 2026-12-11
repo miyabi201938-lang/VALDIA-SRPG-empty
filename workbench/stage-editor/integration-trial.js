@@ -323,7 +323,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
    const attack=skills?skills.available(a,"before_attack"):[];
    const area=areaBattle?areaBattle.list(a).map(s=>({...s,anchors:areaBattle.anchors(a,s.id)})):[];
    const fatigue=sta&&passiveFactory?passiveFactory.fatigueSkills(a).map(s=>({...s,anchors:fatigueAnchors(id,s.id)})):[];
-   return clone({attack,move:skills?skills.available(a,"before_move"):[],area,fatigue,recovery:recoveryOptions(id),taunt:tauntOptions(id),rest:!!sta&&a.sta<a.maxSta,sp:a.sp})
+   return clone({attack,move:skills?skills.available(a,"before_move"):[],area,fatigue,recovery:recoveryOptions(id),taunt:tauntOptions(id),sp:a.sp})
  }
  function moveActionOptions(id,cell,moveIds=[]){return withProjectedMove(id,cell,moveIds,()=>actionOptions(id))}
  function actionPreview(id,command,selection={}){
@@ -334,7 +334,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
    case "recovery":return recoveryPreview(id,command.source,command.id,command.target);
    case "fatigue":{const p=fatiguePreview(id,command.id,command.target);need(p.targets.length,"効果対象なし");return p}
    case "taunt":return tauntPreview(id,command.target);
-   case "rest":need(sta&&a.sta<a.maxSta,"休息不要");return {kind:"rest",before:a.sta,after:sta.project(a,sta.config.restRecovery+(a.staminaTraits?.restBonus??0)).sta};
+   case "rest":case "wait":return {kind:"wait",before:a.sta??null,after:sta?sta.project(a,sta.config.restRecovery+(a.staminaTraits?.restBonus??0)).sta:null};
    default:throw Error("未対応行動")
   }
  }
@@ -348,7 +348,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
    case "recovery":return recoveryAction(id,command.source,command.id,command.target);
    case "fatigue":return fatigueAction(id,command.id,command.target);
    case "taunt":return tauntAction(id,command.target);
-   case "rest":return rest(id);
+   case "rest":case "wait":return wait(id);
   }
  }
  function pathLength(route,start,end){let n=0,k=end;while(k!==start){k=route.previous.get(k);need(k&&++n<=map.cols*map.rows,"移動経路不正")}return n}
@@ -585,9 +585,9 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   Object.assign(a,{weaponId:w.id,weaponType:w.weaponType,atk:w.atk,minRange:w.minRange,range:w.effectiveRange,hitPt:w.hitPt,criticalPt:w.criticalPt,weaponTrait:w.weaponTrait??"standard"});
   say(a.name+" 武器持ち替え："+w.name);return {changed:true,weaponId}
  }
- function rest(id){need(sta&&available(id)&&!busy&&!fault,"休息不可");const u=find(id);const n=sta.rest(u);u.acted=true;say(u.name+" 休息（STA +"+n+"）");return n}
+ function rest(id){need(sta&&available(id)&&!busy&&!fault,"休息不可");return wait(id)} // Compatibility alias for existing tests/callers.
  function cantoMove(id,cell){const a=find(id);need(canCanto(a)&&!busy&&!fault,"再移動不可");const route=routeFor(a,remainingMove(a));need(cell!==a.cell&&route.distance.has(cell),"再移動範囲外");return run(async()=>{const old=a.cell;a.cantoPending=false;a.moveCostUsed=(a.moveCostUsed??0)+route.distance.get(cell);a.cell=cell;a.moved=true;say(a.name+" 再移動 "+cell);await afterMove(a,old);await checkEnd()})}
- function wait(id){const a=find(id);need((available(id)||canCanto(a))&&!busy&&!fault,"待機不可");a.cantoPending=false;a.acted=true;say(a.name+" 待機")}
+ function wait(id){const a=find(id);need((available(id)||canCanto(a))&&!busy&&!fault,"待機不可");const n=!a.acted&&sta?sta.rest(a):0;a.cantoPending=false;a.acted=true;say(a.name+" 待機"+(n?"（STA +"+n+"）":""));return n}
  async function enemyTurn(){
   need(phase==="ally"&&!busy&&!fault,"ターン終了不可");return run(async()=>{
    for(const u of units.filter(u=>u.side==="enemy")){u.acted=false;u.moved=false;u.movedSteps=0;u.moveCostUsed=0;u.zocStopped=false;delete u.moveBudgetUsed;u.cantoPending=false}
