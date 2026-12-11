@@ -68,7 +68,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
    return {...result,score:result.score-.8*v.cost,moveSkillIds:v.kind==="move"?[v.id]:[],rangeSkillId:v.kind==="range"?v.id:null};
   }
   let best=candidate();
-  if(!actor.moved&&!actor.acted){
+  if(!best.panic&&!actor.moved&&!actor.acted){
    const variants=skillVariants(actor);need(Array.isArray(variants),"AIスキル候補不正");
    for(const v of variants){
     need(v&&typeof v.id==="string"&&integer(v.cost,0,actor.sp??0)&&((v.kind==="move"&&integer(v.moveAdd,1,80))||(v.kind==="range"&&actor.range>0&&integer(v.rangeAdd,1,80)&&typeof v.forecast==="function")),"AIスキル候補不正");
@@ -95,7 +95,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   need(result&&typeof result.accepted==="boolean"&&typeof result.then!=="function","確定した実行結果が必要");
   if(result.accepted&&plan.action==="attack"&&(!result.action||result.action==="attack"))state=ctl.advance(state,{type:"attackStarted",actorId:actor.id,defenderId:result.targetId??plan.targetId,attackerSide:"enemy",defenderSide:"ally",accepted:true});
   const current=units(),actual=current.find(u=>u.id===actor.id);
-  if(result.accepted&&actual?.hp>0&&plan.reliefGroupId&&!plan.recoveryMode){
+  if(result.accepted&&actual?.hp>0&&plan.reliefGroupId&&!plan.recoveryMode&&!plan.panic&&!plan.tauntTargetId){
    const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})},relief=reliefFor(actual,current,settings),dist=distanceFor();
    if(relief&&(!relief.cells.length||relief.cells.some(k=>dist(actual.cell,k)<=relief.radius))){
     relieved.add(actor.id);if(relief.mode==="relief"&&!reliefBoosted.has(relief.groupId)){reliefBoosted.add(relief.groupId);onRelief({actorId:actor.id,groupId:relief.groupId})}
