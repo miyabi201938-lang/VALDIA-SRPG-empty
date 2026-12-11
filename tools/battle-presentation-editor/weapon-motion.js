@@ -16,8 +16,15 @@ const templates={
 for(const t of Object.values(templates))Object.freeze(t);Object.freeze(templates);
 const poses=["idle","ready","move","attack","critical","guard","evade","hit","defeat","recover"];
 function library(raw){return M.normalize(raw??M.empty())}
-function pick(data,character,weapon,pose,preferredId=null){
- const list=data.motions.filter(m=>m.character===character&&m.frames.length);
+function pick(data,character,weapon,pose,preferredId=null,classId=null,baseClassId=null){
+ const all=data.motions.filter(m=>m.character===character&&m.frames.length);
+ // No class specified: legacy/basic motions only. Class-specific incomplete frames fall back.
+ const scopes=[...new Set([classId||null,baseClassId||null,null])].filter((v,i,a)=>v!==null||i===a.length-1);
+ const eligible=m=>!m.classId||m.frames.every(f=>f.source!=="pending");
+ const orderFor=pose==="critical"?[[weapon,"critical"],["common","critical"],[weapon,"attack"],["common","attack"]]:[[weapon,pose],["common",pose]];
+ let list=[];
+ for(const scope of scopes){const candidates=all.filter(m=>(m.classId??null)===scope&&eligible(m)&&orderFor.some(([w,p])=>m.weapon===w&&m.pose===p));if(candidates.length){list=candidates;break}}
+
  const order=pose==="critical"?[[weapon,"critical"],["common","critical"],[weapon,"attack"],["common","attack"]]:[[weapon,pose],["common",pose]];
  if(preferredId){const chosen=list.find(m=>m.id===preferredId&&order.some(([w,p])=>m.weapon===w&&m.pose===p));if(chosen)return {motion:chosen,level:chosen.weapon===weapon?"weapon":"common",fallbackPose:chosen.pose!==pose,alternatives:list.filter(m=>order.some(([w,p])=>m.weapon===w&&m.pose===p)).map(m=>m.id)}}
  for(const [w,p] of order){
@@ -26,8 +33,8 @@ function pick(data,character,weapon,pose,preferredId=null){
  }
  return {motion:null,level:"placeholder",fallbackPose:false,alternatives:[]};
 }
-function chooseSet(data,character,weapon,preferred={}){
- const set={};for(const pose of poses)set[pose]=pick(data,character,weapon,pose,preferred[pose]);return set
+function chooseSet(data,character,weapon,preferred={},classId=null,baseClassId=null){
+ const set={};for(const pose of poses)set[pose]=pick(data,character,weapon,pose,preferred[pose],classId,baseClassId);return set
 }
 function checkWeapon(w){if(!Object.hasOwn(templates,w))throw Error("Unknown weapon");return templates[w]}
 function length(choice,fallback){return choice.motion?M.duration(choice.motion):fallback}
@@ -38,7 +45,7 @@ function compile(raw,request){
  if(typeof request.character!=="string"||!request.character||typeof request.targetCharacter!=="string"||!request.targetCharacter)throw Error("Character IDs required");
  const base=checkWeapon(weapon),targetWeapon=request.targetWeapon??"common";checkWeapon(targetWeapon);
  const range=request.range??(base.flight?2:1);if(!Number.isInteger(range)||range<1||range>20)throw Error("Invalid range");
- const actorSet=chooseSet(data,request.character,weapon,request.preferred),targetSet=chooseSet(request.targetLibrary?library(request.targetLibrary):data,request.targetCharacter,targetWeapon,request.targetPreferred);
+ const actorSet=chooseSet(data,request.character,weapon,request.preferred,request.classId,request.baseClassId),targetSet=chooseSet(request.targetLibrary?library(request.targetLibrary):data,request.targetCharacter,targetWeapon,request.targetPreferred,request.targetClassId,request.targetBaseClassId);
  const attackPose=outcome==="critical"?"critical":"attack",atk=actorSet[attackPose];
  const reactionPose=request.defeated?"defeat":({miss:"evade",guard:"guard",defeat:"defeat",hit:"hit",critical:"hit"}[outcome]);
  const ready=length(actorSet.ready,base.ready),move=base.flight?0:length(actorSet.move,base.move),attack=length(atk,base.attack),at=marker(atk,base.marker,attack),flight=base.flight?base.flight+Math.min(8,Math.max(0,range-2))*90:0;
@@ -48,7 +55,7 @@ function compile(raw,request){
 }
 function sample(choice,pose,ms,side,hold=false){
  const m=choice.motion,frame=m?M.frameAt(hold?{...m,loop:false}:m,ms):-1,f=frame>=0?m.frames[frame]:null;
- return {pose,motionId:m?.id??null,source:f?.source??"pending",assetId:f?.assetId??"",frameId:f?.id??null,frameIndex:frame,level:choice.level,placeholder:!f||f.source==="pending",anchorX:m?(m.facing===(side==="ally"?"right":"left")?m.anchorX:1-m.anchorX):.5,anchorY:m?.anchorY??.95,mirror:m?m.facing!==(side==="ally"?"right":"left"):false,width:m?.width??1024,height:m?.height??1024};
+ return {pose,motionId:m?.id??null,appearanceClassId:m?.classId??null,source:f?.source??"pending",assetId:f?.assetId??"",frameId:f?.id??null,frameIndex:frame,level:choice.level,placeholder:!f||f.source==="pending",anchorX:m?(m.facing===(side==="ally"?"right":"left")?m.anchorX:1-m.anchorX):.5,anchorY:m?.anchorY??.95,mirror:m?m.facing!==(side==="ally"?"right":"left"):false,width:m?.width??1024,height:m?.height??1024};
 }
 function evaluate(c,time){
  const t=clamp(Number.isFinite(time)?time:0,0,c.end),side=c.actor,other=side==="ally"?"enemy":"ally",dir=side==="ally"?1:-1,start=side==="ally"?.24:.76,target=side==="ally"?.76:.24;
