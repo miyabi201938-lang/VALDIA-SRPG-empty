@@ -78,9 +78,9 @@ function speechProfiles(shared,local){
 }
 
 // Read-only bridge from a confirmed stage strike. Combat remains authoritative.
-function fromStrike({attacker,defender,strike,range=1,terrain="plain",night=false,dialogue}){
+function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=null,night=false,dialogue}){
  if(!attacker||!defender||attacker.side===defender.side||!B.SIDES.includes(attacker.side)||!B.SIDES.includes(defender.side))throw Error("戦闘参加者が不正です");
- const scene={format:"valdia-battle-presentation",version:1,title:attacker.name+" → "+defender.name,terrain,night,units:{},strikes:[],motion:{enabled:true,range,sides:{}}};
+ const scene={format:"valdia-battle-presentation",version:1,title:attacker.name+" → "+defender.name,terrain,night,...(terrains?{layout:{sides:Object.fromEntries(B.SIDES.map(side=>[side,{terrain:terrains[side]??terrain}]))}}:{}),units:{},strikes:[],motion:{enabled:true,range,sides:{}}};
  const types={lance:"spear",dagger:"sword",crossbow:"bow"};
  for(const u of [attacker,defender]){
   const mapped=types[u.weaponType]??u.weaponType,weapon=Object.hasOwn(W.templates,mapped)?mapped:u.weaponType==null?"unarmed":"common";
