@@ -220,6 +220,20 @@ function moraleTacticPlan(a,b,skillId,distance){
  need(delta!==0,"士気変化なし");
  return {kind:"morale",id:d.id,name:d.name,actorId:a.id,targetId:b.id,targetName:b.name,cost:d.spCost,before:b.currentMorale,after:projected.currentMorale,delta,amount}
 }
+// Personal morale commands use battle-local morale, not a second consumable resource.
+function personalMoralePlan(a,skillId,units,distance){
+ need(a?.side==="ally"&&a.hp>0&&!a.acted&&Number.isFinite(a.currentMorale),"固有士気技能使用不可");
+ const d=a.skillDefinitions?.find(s=>s.id===skillId),e=d?.effects?.[0],cond=d?.conditions??{},source=d?.sourceSkillId??d?.id;
+ const self=source==="mira_resolve",group=source==="lucas_courage";
+ need((self||group)&&d.kind==="active"&&d.timing==="own_action"&&d.duration==="instant"&&d.normalActionCost===1&&d.target==="self"&&d.unlock?.type==="character_level"&&d.characterIds?.includes(a.characterId)&&d.effects.length===1&&e?.type==="personal_morale_gain_percent"&&Number.isInteger(e.value)&&e.value>=0&&e.value<=100&&Number.isInteger(d.spCost)&&d.spCost>=0&&a.sp>=d.spCost,"固有士気技能未習得・SP不足");
+ need(self?a.characterId==="mira":a.characterId==="lucas","固有技能対象人物不正");
+ if(self)need(Number.isInteger(cond.selfMoraleMaxPercent)&&a.currentMorale*100<=cond.selfMoraleMaxPercent+1e-9,"士気が高いため使用不可");
+ if(group)need(Number.isInteger(cond.selfMoraleMinPercent)&&a.currentMorale*100+1e-9>=cond.selfMoraleMinPercent&&Number.isInteger(cond.allyDistanceMax)&&cond.allyDistanceMax>=1,"士気不足・範囲不正");
+ const candidates=self?[a]:units.filter(b=>b.id!==a.id&&b.side===a.side&&b.hp>0&&distance(a.cell,b.cell)<=cond.allyDistanceMax);
+ const amount=e.value/100,targets=candidates.map(b=>{const view={...b},delta=moraleChange(view,amount);return {id:b.id,name:b.name,before:b.currentMorale,after:view.currentMorale,delta}}).filter(b=>b.delta!==0);
+ need(targets.length>0,"士気変化なし");
+ return {kind:"personal_morale",id:d.id,name:d.name,actorId:a.id,targetId:a.id,cost:d.spCost,amount,targets}
+}
 function moraleLoss(attacker,defender,units,groups,distance){
  const group=groups.find(g=>g.id===defender.group),rows=[];
  const add=(u,amount)=>{const delta=moraleChange(u,amount);if(delta)rows.push({id:u.id,delta})};
@@ -392,7 +406,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    const attack=skills?skills.available(a,"before_attack"):[];
    const area=areaBattle?areaBattle.list(a).map(s=>({...s,anchors:areaBattle.anchors(a,s.id)})):[];
    const fatigue=sta&&passiveFactory?passiveFactory.fatigueSkills(a).map(s=>({...s,anchors:fatigueAnchors(id,s.id)})):[];
-   return clone({attack,move:skills?skills.available(a,"before_move"):[],area,fatigue,recovery:recoveryOptions(id),taunt:tauntOptions(id),morale:moraleTacticOptions(id),falseReport:falseReportOptions(id),bridge:bridgeSkillOptions(id),sp:a.sp})
+   return clone({attack,move:skills?skills.available(a,"before_move"):[],area,fatigue,recovery:recoveryOptions(id),taunt:tauntOptions(id),morale:moraleTacticOptions(id),falseReport:falseReportOptions(id),personalMorale:personalMoraleOptions(id),bridge:bridgeSkillOptions(id),sp:a.sp})
  }
  function moveActionOptions(id,cell,moveIds=[]){return withProjectedMove(id,cell,moveIds,()=>actionOptions(id))}
  function actionPreview(id,command,selection={}){
@@ -405,6 +419,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    case "taunt":return tauntPreview(id,command.target);
    case "morale":return moraleTacticPreview(id,command.id,command.target);
    case "false_report":return falseReportPreview(id,command.target);
+   case "personal_morale":return personalMoralePreview(id,command.id);
    case "bridge":return bridgePreview(id,command.id,command.target);
    case "rest":case "wait":return {kind:"wait",before:a.sta??null,after:sta?sta.project(a,sta.config.restRecovery+(a.staminaTraits?.restBonus??0)).sta:null};
    default:throw Error("未対応行動")
@@ -422,6 +437,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    case "taunt":return tauntAction(id,command.target);
    case "morale":return moraleTacticAction(id,command.id,command.target);
    case "false_report":return falseReportAction(id,command.target);
+   case "personal_morale":return personalMoraleAction(id,command.id);
    case "bridge":return bridgeAction(id,command.id,command.target);
    case "rest":case "wait":return wait(id);
   }
@@ -651,6 +667,17 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   const p=falseReportPreview(id,target),a=find(id),b=find(target);
   return run(async()=>{const roll=rng();need(Number.isFinite(roll)&&roll>=0&&roll<1,"乱数不正");a.sp-=p.cost;a.acted=true;a.cantoPending=false;const success=roll*100<p.chance;if(success)b.falseReport=true;say(a.name+" "+p.name+" → "+b.name+" "+(success?"成功":"失敗")+"（SP -"+p.cost+"）");await checkEnd();return {...p,success}})
  }
+ function personalMoralePreview(id,skillId){
+  need(combat&&available(id)&&!busy&&!fault,"固有士気技能使用不可");return personalMoralePlan(find(id),skillId,units,distance)
+ }
+ function personalMoraleOptions(id){
+  if(!combat||!available(id)||busy||fault)return [];
+  return (find(id).skillDefinitions??[]).filter(s=>s.effects?.some(e=>e.type==="personal_morale_gain_percent")).flatMap(d=>{try{return [personalMoralePreview(id,d.id)]}catch{return []}})
+ }
+ function personalMoraleAction(id,skillId){
+  const p=personalMoralePreview(id,skillId),a=find(id);
+  return run(async()=>{a.sp-=p.cost;a.acted=true;a.cantoPending=false;for(const t of p.targets)moraleOne(find(t.id),p.amount,p.name);say(a.name+" "+p.name+"（SP -"+p.cost+"）");await checkEnd();return p})
+ }
  function moraleTacticPreview(id,skillId,target){
   need(combat&&available(id)&&!busy&&!fault,"士気計略使用不可");
   const a=find(id),b=find(target),p=moraleTacticPlan(a,b,skillId,distance);
@@ -758,7 +785,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    return snapshot()
   })
  }
- return {battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,displayRanges,previewMove,actionOptions,moveActionOptions,previewMoveAction,actionPreview,executeAction,zocSources:(side,cell)=>zoc(side,cell),characters:clone(characters),snapshot,start,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,tauntOptions,tauntPreview,tauntAction,falseReportOptions,falseReportPreview,falseReportAction,moraleTacticOptions,moraleTacticPreview,moraleTacticAction,bridgeSkillOptions,bridgePreview,bridgeAction,recoveryOptions,recoveryPreview,recoveryAction,weaponOptions,switchWeapon,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
+ return {battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,displayRanges,previewMove,actionOptions,moveActionOptions,previewMoveAction,actionPreview,executeAction,zocSources:(side,cell)=>zoc(side,cell),characters:clone(characters),snapshot,start,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,tauntOptions,tauntPreview,tauntAction,falseReportOptions,falseReportPreview,falseReportAction,personalMoraleOptions,personalMoralePreview,personalMoraleAction,moraleTacticOptions,moraleTacticPreview,moraleTacticAction,bridgeSkillOptions,bridgePreview,bridgeAction,recoveryOptions,recoveryPreview,recoveryAction,weaponOptions,switchWeapon,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
 }
-return {sample,create,bridgeSkillSettings,chooseEnemyAction,chooseEnemyTarget,enemySkillVariants,enemyRecoveryOptions,chooseEnemyReaction,tauntCandidate,tauntPlan,falseReportPlan,tacticChance,moraleTacticPlan,moralePolicy,initMorale,moraleChange,moraleLoss,chooseEnemyFatigue,chooseEnemyCanto,createExperience,xpPolicy,recoveryPlan,recoveryItems,validateItems};
+return {sample,create,bridgeSkillSettings,chooseEnemyAction,chooseEnemyTarget,enemySkillVariants,enemyRecoveryOptions,chooseEnemyReaction,tauntCandidate,tauntPlan,falseReportPlan,tacticChance,moraleTacticPlan,personalMoralePlan,moralePolicy,initMorale,moraleChange,moraleLoss,chooseEnemyFatigue,chooseEnemyCanto,createExperience,xpPolicy,recoveryPlan,recoveryItems,validateItems};
 })(M,R,A);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
