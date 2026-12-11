@@ -2,49 +2,11 @@
 (async function(){
 const $=id=>document.getElementById(id),ctx=$("canvas").getContext("2d"),I=window.ValdiaStageTrial;let rules,project,game,chosen=null,selected=null,miss=false,resolveLine=null,lineIndex=0,partner="partner",shared=null,loader=null,loading=false,pendingTarget=null,common=true,skillCatalog=[],pendingArea=null,campaign=null,campaignTicket=null,campaignResult=null,campaignNotice="",authored=null,deployment=null,dialogues=null,trialProject=null,inspectedEnemy=null;
 
-// Optional playback of the confirmed strike; no combat or save mutation.
-let presentationEngine=null,presentationAssets=null,presentationLoad=null;
-async function preparePresentation(){
- if(presentationLoad)return presentationLoad;
- presentationLoad=(async()=>{
- const M=window.ValdiaMotionModel,S=window.ValdiaMotionStorage,A=window.ValdiaBattleMotionAssets;
- presentationEngine=window.ValdiaBattleMotion.create();
- presentationAssets=A.create({read:id=>A.readLocal(window.indexedDB,id),makeURL:b=>URL.createObjectURL(b),revokeURL:u=>URL.revokeObjectURL(u)});
- let local=M.empty(),shared=M.empty();
- try{const raw=localStorage.getItem("valdia-character-motion-library-v1");if(raw)local=M.normalize(JSON.parse(raw))}catch(e){console.warn(e)}
- presentationEngine.setLibraries(local,shared);
- // Network load is bounded and never blocks combat indefinitely.
- try{const catalog=await S.fetchCatalog((url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(4000)}));shared=S.asLibrary(catalog.shared,catalog.images,false);presentationAssets.setIndex(catalog.images);presentationEngine.setLibraries(local,shared)}catch(e){console.warn(e)}
- })();return presentationLoad;
-}
-async function playConfirmedStrike(event){
- if(!$("showBattleMotion")?.checked||document.hidden)return;
- await preparePresentation();
- const E=presentationEngine,c=E.compile(Array.isArray(event)?window.ValdiaBattleMotion.fromExchange(event):window.ValdiaBattleMotion.fromStrike(event)),panel=$("battlePlayback"),world=$("battlePlaybackWorld");
- let raf=0,timer=0,done=false;
- const actors={};
- for(const side of E.SIDES){
- const node=document.createElement("div"),img=document.createElement("img"),label=document.createElement("span");
- node.className="playbackActor";img.hidden=true;node.append(img,label);actors[side]={node,img,label,src:""}; 
- }
- world.replaceChildren(...E.SIDES.map(s=>actors[s].node));panel.hidden=false;
- const start=performance.now();
- await new Promise(resolve=>{
- function finish(){if(done)return;done=true;cancelAnimationFrame(raf);clearTimeout(timer);$("battlePlaybackSkip").onclick=null;panel.hidden=true;world.replaceChildren();resolve()}
- function tick(now){try{
- const f=E.evaluate(c,Math.max(0,(now-start)/1000));
- for(const side of E.SIDES){const u=f.units[side],a=actors[side],v=c.scene.units[side],mf=u.motionFrame,src=presentationAssets.resolve(mf);
- a.node.style.left=(u.x*100)+"%";a.node.style.top=(u.y*100)+"%";a.node.style.opacity=String(u.opacity);
- a.label.textContent=v.name+" HP "+u.hp+"/"+v.maxHp;
- if(src!==a.src){a.src=src;a.img.hidden=true;a.img.onload=()=>{if(a.src===src)a.img.hidden=false};a.img.onerror=()=>{if(a.src===src)a.img.hidden=true};if(src)a.img.src=src;else a.img.removeAttribute("src")}
- a.img.style.transform="translate(-50%,-100%) scaleX("+(mf?.mirror?-1:1)+")";
- }
- $("battlePlaybackPhase").textContent=f.phase+(f.effect&&f.effect.kind!=="projectile"?" / "+(f.effect.kind==="miss"?"MISS":f.effect.damage):"");
- if(f.done||document.hidden)finish();else raf=requestAnimationFrame(tick)
- }catch(e){console.warn(e);finish()}}
- $("battlePlaybackSkip").onclick=finish;timer=setTimeout(finish,(c.duration+1)*1000);raf=requestAnimationFrame(tick);
- });
-}
+// Reuse the existing full presentation runtime. No legacy game logic.
+const presentation=window.ValdiaGamePresentation;
+presentation.loadLocal();
+presentation.loadShared().catch(e=>console.warn(e));
+async function playConfirmedStrike(event){return presentation.playConfirmed(event)}
 
 const status=s=>$("status").textContent=s;
 function center(k){const [x,y]=k.split(",").map(Number),r=36;return [45+Math.sqrt(3)*r*(x+(y%2)*.5),45+1.5*r*y]}
