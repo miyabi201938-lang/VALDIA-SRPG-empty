@@ -16,12 +16,13 @@ async function prepare({stage,rules,bridge,levels,readJson}){
  need(d.placements.every(u=>own(bridge.characters,u.characterId)&&bridge.characters[u.characterId].faction===u.side),"未登録人物・陣営不一致");
  need(d.deployment.required.every(k=>own(levels,k)),"必須人物の現在Lvがありません");
  need(d.deployment.min>0&&d.deployment.min<=Object.keys(levels).length,"出撃可能人数不足");
- const dialogues={};
+ const dialogues={},movies={};
  for(const e of d.events)for(const a of e.actions){
-  need(["dialogue","signal"].includes(a.type),"未接続イベント: "+a.type+"（"+e.name+"）");
+  need(["dialogue","movie","signal"].includes(a.type),"未接続イベント: "+a.type+"（"+e.name+"）");
   if(a.type==="dialogue"&&!own(dialogues,a.path)){need(typeof readJson==="function","会話取得未接続");dialogues[a.path]=validateDialogue(await readJson(a.path),a.path)}
+  if(a.type==="movie"&&!own(movies,a.path)){need(typeof readJson==="function","MV取得未接続");const V=typeof module!=="undefined"&&module.exports?require("../../tools/movie-editor/runtime.js"):root.ValdiaMovie;const baseUrl=typeof location!=="undefined"?new URL("../../",location.href).href:"https://example.invalid/valdia/";movies[a.path]=clone(V.create({baseUrl}).validate(await readJson(a.path),{requireClips:true}))}
  }
- return {input,dialogues,spawn:bridge.spawn};
+ return {input,dialogues,movies,spawn:bridge.spawn};
 }
 function deployment(input){
  const {stage,rules,characters,availableIds,levels}=input,{map}=M.open(stage,rules,characters),fixed=new Set(stage.placements.map(u=>u.characterId)),choices=new Map(),allowed=availableIds.filter(k=>!fixed.has(k)&&characters[k]?.faction==="ally");
