@@ -212,7 +212,16 @@ async function exitStory(){
 const MapView=window.ValdiaStageMapView;let actionOpen=false,systemOpen=false,attackMode=false,moveAttackMode=false,moveTarget=null,infoOpen=false,committing=false;let mapZoom=1,pendingMove=null,terrainTiles=null,terrainOwner=null,terrainReady=false,terrainRevision=-1;
 const terrainAnimator=MapView.createAnimator({loadImage:src=>{const image=new Image();image.src=src;return image},visible:()=>!document.hidden&&$("qaOverlay").hidden&&$("mapSurface").getClientRects().length>0});
 const assetBase=new URL("../../maps/terrain/masters/",document.baseURI).href;
-fetch(assetBase+"library-index.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(raw=>{terrainTiles=MapView.masterTiles(raw,assetBase);terrainOwner=null;draw()}).catch(()=>{$("mapAssetStatus").textContent="素材索引取得失敗・仮表示"});
+const verifiedBridgeMasters={};
+function bridgeImageSize(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve([im.naturalWidth,im.naturalHeight]);im.onerror=()=>reject(Error("橋画像を取得できない"));im.src=src})}
+const terrainAssetsReady=fetch(assetBase+"library-index.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(async raw=>{
+ terrainTiles=MapView.masterTiles(raw,assetBase);
+ await Promise.all([...terrainTiles.values()].filter(t=>t.kind==="object"&&t.type==="bridge"&&t.destruction?.kind==="bridge"&&t.destruction.repairable===true&&t.destruction.image&&!t.animation&&!t.compositeParts&&!t.lightSource).map(async t=>{
+  try{const [a,b]=await Promise.all([bridgeImageSize(t.image),bridgeImageSize(t.destruction.image)]);if(a[0]!==t.width||a[1]!==t.height||a[0]!==b[0]||a[1]!==b[1])throw Error("橋の画像寸法不一致");verifiedBridgeMasters[t.id]={kind:t.kind,type:t.type,name:t.name,destruction:{...t.destruction}}}catch(e){console.warn("破壊後画像を検証できないため操作対象外",t.id,e)}
+ }));
+ terrainOwner=null;draw()
+}).catch(()=>{$("mapAssetStatus").textContent="素材索引取得失敗・仮表示"});
+function bridgeRules(base){const bindings={...base.bindings};for(const t of terrainTiles?.values()??[]){if(t.kind==="object"&&t.type==="bridge"&&t.terrainEffectId==="bridge"&&base.definitions?.bridge)bindings[t.id]="bridge"}return {...base,bindings,bridgeMasters:{...verifiedBridgeMasters}}}
 const center=MapView.center;
 function path(k){ctx.beginPath();MapView.vertices(k).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath()}
 let cameraBusy=false,cameraOwner=null,cameraRAF=0,cameraCell=null;
@@ -264,14 +273,15 @@ function clearMoveSkills(){moveSkillsOpen=false;moveSkillOptions=[];moveSkillCom
 function openMoveSkills(category="skill"){
  const m=pendingMove;if(!selected||m?.canto)return;clearMoveAttack();clearMoveSkills();actionOpen=false;attackMode=false;pendingTarget=pendingArea=null;clearOffense();$("attackSkill").value=$("areaSkill").value="";
  const p=m?game.moveActionOptions(m.id,m.cell,m.ids):game.actionOptions(selected);
- moveSkillOptions=[...p.attack.map(s=>({kind:"attack",id:s.id,label:"【攻撃】"+s.name+"（SP "+s.spCost+"）"})),...p.move.map(s=>({kind:"move",id:s.id,label:"【移動】"+s.name+"（SP "+s.spCost+"）"})),...p.area.map(s=>({kind:"area",id:s.id,label:"【範囲】"+s.name+"（SP "+s.spCost+"）",anchors:s.anchors})),...p.fatigue.map(s=>({kind:"fatigue",id:s.id,label:"【疲労】"+s.name+"（SP "+s.spCost+"）",anchors:s.anchors})),...p.recovery.map(s=>({kind:"recovery",source:s.kind,id:s.id,target:s.targetId,label:(s.kind==="skill"?"【回復】":"")+s.name+" → "+s.targetName+"（HP +"+s.amount+"）"})),...p.taunt.map(s=>({kind:"taunt",target:s.targetId,label:"【計略】"+s.name+" → "+s.targetName+"（"+s.chance+"%）"}))];
+ moveSkillOptions=[...p.attack.map(s=>({kind:"attack",id:s.id,label:"【攻撃】"+s.name+"（SP "+s.spCost+"）"})),...p.move.map(s=>({kind:"move",id:s.id,label:"【移動】"+s.name+"（SP "+s.spCost+"）"})),...p.area.map(s=>({kind:"area",id:s.id,label:"【範囲】"+s.name+"（SP "+s.spCost+"）",anchors:s.anchors})),...p.fatigue.map(s=>({kind:"fatigue",id:s.id,label:"【疲労】"+s.name+"（SP "+s.spCost+"）",anchors:s.anchors})),...p.recovery.map(s=>({kind:"recovery",source:s.kind,id:s.id,target:s.targetId,label:(s.kind==="skill"?"【回復】":"")+s.name+" → "+s.targetName+"（HP +"+s.amount+"）"})),...p.taunt.map(s=>({kind:"taunt",target:s.targetId,label:"【計略】"+s.name+" → "+s.targetName+"（"+s.chance+"%）"})),...(p.bridge??[]).map(s=>({kind:"bridge",id:s.id,label:"【橋】"+s.name+"（SP "+s.spCost+"／残 "+s.remaining+"）"+(s.anchors.length?"":"・使用不可"),anchors:s.anchors,disabled:!s.anchors.length}))];
  moveSkillOptions=moveSkillOptions.filter(o=>category==="item"?o.kind==="recovery"&&o.source==="item":o.source!=="item");$("mapSkillTitle").textContent=category==="item"?"アイテム":"スキル";
- fillSelect("mapSkillChoice",moveSkillOptions.map((s,i)=>[String(i),s.label]));moveSkillsOpen=true;refreshMoveSkill(true)
+ fillSelect("mapSkillChoice",moveSkillOptions.map((s,i)=>[String(i),s.label]));for(const opt of $("mapSkillChoice").options)if(opt.value!==""&&moveSkillOptions[Number(opt.value)]?.disabled)opt.disabled=true;moveSkillsOpen=true;refreshMoveSkill(true)
 }
 function skillSelection(){return {order:$("mapSkillOrder").value,cover:$("mapSkillCover").value}}
 function refreshMoveSkill(reset=false){
  moveSkillCommand=moveSkillPlan=null;const value=$("mapSkillChoice").value,o=value===""?null:moveSkillOptions[Number(value)],m=pendingMove;
  $("mapSkillAnchorLabel").hidden=!o?.anchors;$("mapSkillSupport").hidden=true;$("mapSkillConfirm").disabled=true;$("mapSkillPreview").textContent="";
+ if(o?.disabled)return;
  if(!o||!selected){$("mapSkillPreview").textContent=moveSkillOptions.length?"":"使用可能な項目がありません";return}
  if(reset){fillSelect("mapSkillAnchor",(o.anchors??[]).map(k=>[k,k]));$("mapSkillOrder").replaceChildren();$("mapSkillCover").replaceChildren()}
  if(o.kind==="move"){const cells=game.reachable(selected,[o.id]),u=game.snapshot().units.find(v=>v.id===selected);$("mapSkillPreview").textContent="移動先を選択してください（未確定）";$("mapSkillConfirm").disabled=!cells.some(k=>k!==u.cell);moveSkillCommand=o;return}
@@ -283,7 +293,7 @@ function refreshMoveSkill(reset=false){
   if(o.kind==="area"){
    $("mapSkillSupport").hidden=false;fillSelect("mapSkillOrder",supportLabels(p.orders),p.selection.order);fillSelect("mapSkillCover",p.covers.map(v=>[v.choiceId,v.unitName+" → "+v.targetName]),p.selection.cover)
   }
-  $("mapSkillPreview").textContent=o.kind==="area"?p.targets.map(t=>t.name+"：通常 "+t.prediction.damage+"／命中 "+Math.round(t.prediction.hitChance*100)+"%").join("\n")+"\nSP "+p.cost:o.kind==="recovery"?"HP "+p.before+" → "+p.after+(p.kind==="skill"?"／SP "+p.cost:"／アイテム1個"):o.kind==="fatigue"?p.targets.map(t=>t.name+" STA "+t.before+" → "+t.after).join("\n")+"\nSP "+p.spCost:o.kind==="taunt"?"成功率 "+p.chance+"%／SP "+p.cost:"STA "+p.before+" → "+p.after;
+  $("mapSkillPreview").textContent=o.kind==="area"?p.targets.map(t=>t.name+"：通常 "+t.prediction.damage+"／命中 "+Math.round(t.prediction.hitChance*100)+"%").join("\n")+"\nSP "+p.cost:o.kind==="recovery"?"HP "+p.before+" → "+p.after+(p.kind==="skill"?"／SP "+p.cost:"／アイテム1個"):o.kind==="fatigue"?p.targets.map(t=>t.name+" STA "+t.before+" → "+t.after).join("\n")+"\nSP "+p.spCost:o.kind==="taunt"?"成功率 "+p.chance+"%／SP "+p.cost:o.kind==="bridge"?p.targetName+"／"+(p.action==="destroy"?"通行可能 → 通行不可":"通行不可 → 通行可能")+"／SP "+p.cost+"／実行後行動終了":"STA "+p.before+" → "+p.after;
   moveSkillCommand=cmd;moveSkillPlan=p;$("mapSkillConfirm").disabled=false
  }catch(e){$("mapSkillPreview").textContent=e.message}
 }
@@ -502,7 +512,7 @@ function guard(fn,allowPending=false){return async(...a)=>{if(loading||committin
 function canImportAuthored(s){return !s||!s.busy&&(!campaign||s.phase==="deploy"||s.phase==="ended"&&(["defeat","victory"].includes(s.result)&&!!campaignResult))}
 async function openAuthored(){
  if(!authored)throw Error("制作ステージを先に読み込んでください");
- const {stage,rules:rr,bridge,levels,story=null,slot=null}=authored,host=window.ValdiaChapterHost;
+ await terrainAssetsReady;const {stage,rules:rawRules,bridge,levels,story=null,slot=null}=authored,host=window.ValdiaChapterHost,rr=bridgeRules(rawRules);
  const nextCampaign=window.ValdiaCampaignTrial.create({bridge,storage:window.localStorage,slot:story?slot:"authored-"+bridge.designVersion,story});
  const saved=nextCampaign.read(),currentLevels=saved?Object.fromEntries(Object.entries(saved.roster).map(([k,v])=>[k,v.state.lv])):levels;
  if(story){const expected=story.stageIds[saved?.completed.length??0];if(expected!==stage.id)throw Error(expected?"スロット"+slot+"の次の章："+expected:"この章順の全ステージをクリア済みです");}
@@ -538,7 +548,7 @@ async function importAuthored(){
 }
 function pick(ev){const b=$("canvas"),rect=b.getBoundingClientRect();return MapView.pick(game.map.cols,game.map.rows,(ev.clientX-rect.left)*b.width/rect.width,(ev.clientY-rect.top)*b.height/rect.height)}
 try{
- const [rr,dd,ss]=await Promise.all([fetch("../terrain-effects/terrain-draft.json"),fetch("trial-dialogue.json"),fetch("../../tools/character-skills/catalog.json")]);if(!rr.ok||!dd.ok||!ss.ok)throw Error("試験データ取得失敗");rules=await rr.json();project=trialProject=await dd.json();skillCatalog=(await ss.json()).skills;await reset();
+ const [rr,dd,ss]=await Promise.all([fetch("../terrain-effects/terrain-draft.json"),fetch("trial-dialogue.json"),fetch("../../tools/character-skills/catalog.json")]);if(!rr.ok||!dd.ok||!ss.ok)throw Error("試験データ取得失敗");await terrainAssetsReady;rules=bridgeRules(await rr.json());project=trialProject=await dd.json();skillCatalog=(await ss.json()).skills;await reset();
  $("campaignSettle").onclick=guard(async()=>{const s=game.snapshot();if(s.phase!=="ended"||s.busy||s.fault||campaignResult)throw Error("未確定または精算済み");await runChapterScene(s.result);checkpointPlayClock(true);const r=campaign.finish(campaignTicket,game.snapshot());if(storySession)playClock.adopt(campaign,r.save);campaignResult=r.status;if(storySession)storyScreen="intermission";campaignNotice=r.status==="already-settled"?"精算済み":r.summary.map(x=>(game.characters[x.characterId]?.name??x.characterId)+" EXP +"+x.earned+" / Lv"+x.levelBefore+"→"+x.levelAfter+" / 残Pt "+x.freePoints).join("\n");status(game.snapshot().result==="defeat"?"敗北時の育成結果を保存しました。同じ章へ再挑戦できます。":"戦闘結果を保存しました");if(game.snapshot().result==="defeat")$("campaignPanel").scrollIntoView?.({block:"start"})});
  $("campaignNext").onclick=guard(storyNext);
  $("storyDeployBack").onclick=guard(()=>{if(storySession&&game.snapshot().phase==="deploy"&&!game.snapshot().busy)storyScreen="intermission"});
