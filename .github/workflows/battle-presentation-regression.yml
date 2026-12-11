@@ -1,0 +1,28 @@
+name: Battle presentation regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/battle-presentation-editor/**'
+      - 'tools/character-graphics-editor/**'
+      - 'workbench/stage-editor/integration-*.js'
+      - '.github/workflows/battle-presentation-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: |
+          node --check workbench/stage-editor/integration-preview.js
+          node --check workbench/stage-editor/integration-trial.js
+          node tools/battle-presentation-editor/engine.test.js
+          node tools/battle-presentation-editor/class-appearance.test.js
+          node tools/battle-presentation-editor/motion-integration.test.js
+          node tools/battle-presentation-editor/confirmed-exchange.test.js
+          node workbench/stage-editor/integration-trial.test.js
