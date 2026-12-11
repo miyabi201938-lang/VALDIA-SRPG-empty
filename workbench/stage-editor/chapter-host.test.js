@@ -31,6 +31,20 @@ async function tests(){
  dep.select("third","6,1");dep.select("fourth","5,3");dep.select("fifth","21,15");ck(dep.ready()&&dep.list().length===4,"five total deployment valid");dep.remove("fifth");ck(!dep.ready(),"removal checks required");dep.select("fifth","21,15");
  const events=[],g=I.create(p.input,{spawn:p.spawn,combatFactory:C,passiveFactory:P,dialogue:async a=>{events.push(a.path);return true},rng:()=>.5,zocEnabled:true});
  await g.start(dep.list());ck(g.snapshot().units.filter(u=>u.side==="ally").length===5,"live all five start");ck(g.snapshot().units.some(u=>u.characterId==="fifth"&&u.cell==="21,15"),"large map placement preserved");ck(!g.snapshot().alerted,"initial surprise");await g.allyAttack("leader-fixed","a1",true);ck(events.length===1&&events[0]===d.events[0].actions[0].path,"authored event dispatched");ck(g.snapshot().alerted,"first attack alerts");await g.move("deploy-third","6,2");ck(g.snapshot().result==="victory","authored objective completes");
+ const S=require("./campaign-save.js"),scenes={before:[{type:"dialogue",path:"stages/test/before.json"},{type:"movie",path:"stages/test/movie.json"}],victory:[{type:"dialogue",path:"stages/test/win.json"}],defeat:[{type:"dialogue",path:"stages/test/loss.json"}]},route={id:"test",designVersion:d.designVersion,stageIds:[d.id],stageScenes:{[d.id]:scenes}};
+ ck(S.validateStory(route).stageScenes[d.id].before.length===2,"story scene manifest accepted");
+ await bad(async()=>S.validateStory({...route,stageScenes:{wrong:scenes}}),"unknown chapter rejected");
+ await bad(async()=>S.validateStory({...route,stageScenes:{[d.id]:{before:[{type:"movie",path:"../outside.json"}]}}}),"unsafe chapter scene reference rejected");
+ await bad(async()=>S.validateStory({...route,stageScenes:{[d.id]:{other:[]}}}),"unknown scene phase rejected");
+ const preparedScenes=await H.prepare({...args,chapterScenes:scenes,readJson:async p=>p.endsWith("movie.json")?movie:talk});
+ ck(preparedScenes.sceneEvents.length===3&&preparedScenes.movies["stages/test/movie.json"]&&preparedScenes.dialogues["stages/test/win.json"],"all chapter scenes preloaded");
+ const calls=[];let fail=true;const handler={dialogue:async a=>{calls.push(a.path);return true},movie:async a=>{calls.push(a.path);if(fail){fail=false;throw Error("asset failure")}return true}};
+ const play=H.createChapterScenes(preparedScenes,handler);
+ await bad(()=>play.run("before"),"failed movie does not complete prelude");await play.run("before");await play.run("before");
+ ck(calls.join(",")==="stages/test/before.json,stages/test/movie.json,stages/test/movie.json","prelude resumes failed action without replaying completed dialogue");
+ await play.run("victory");await play.run("victory");ck(calls.filter(x=>x.endsWith("win.json")).length===1&&!calls.some(x=>x.endsWith("loss.json")),"victory scene once and no defeat scene");
+ const retry=H.createChapterScenes(preparedScenes,handler);await retry.run("defeat");ck(calls.at(-1)==="stages/test/loss.json","defeat branch separate");
+ await bad(()=>H.prepare({...args,chapterScenes:scenes,readJson:async p=>{if(p.endsWith("win.json"))throw Error("missing");return p.endsWith("movie.json")?movie:talk}}),"missing result scene rejected before deployment");
  return checks
 }
 tests().then(t=>console.log(t.length+" PASS",t)).catch(e=>{console.error(e);process.exitCode=1});
