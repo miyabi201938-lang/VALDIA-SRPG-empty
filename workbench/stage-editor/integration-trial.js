@@ -205,7 +205,7 @@ function tauntPlan(a,b,distance){
  const chance=Math.max(20,Math.min(90,Math.round(d.effects[0].value+40*(.5-morale)+30*(.5-training))));
  return {actorId:a.id,targetId:b.id,targetName:b.name,name:d.name,cost:d.spCost,chance,morale,training}
 }
-function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null}={}){
+function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null}={}){
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[],confirmedAttack=null,xp=null,xpSerial=0,xpAreaGroup=null;
  const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
@@ -250,7 +250,14 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  const remainingMove=a=>a.zocStopped?0:Math.max(0,(a.moveBudgetUsed??a.move)-(a.moveCostUsed??0));
  const canCanto=a=>phase==="ally"&&!result&&a?.side==="ally"&&a.hp>0&&a.acted&&a.cantoPending===true;
  function offerCanto(a){if(phase==="ally"&&!result&&a.hp>0&&passiveFactory?.has(a,"canto")&&remainingMove(a)>0&&routeFor(a,remainingMove(a)).distance.size>1){a.cantoPending=true;say(a.name+" 再移動可能（残りMOV "+remainingMove(a)+"）")}}
- async function applyExchange(a,b,exchange){exchangeSta([a,b],[...(exchange.first?[a.id]:[]),...(exchange.counter?[b.id]:[])]);if(exchange.preemptive){say(b.name+" 先制反撃発動");await applyStrike(b,a,exchange.counter,"先制反撃：");await checkEnd()}if(!result&&exchange.first&&a.hp>0&&b.hp>0){await applyStrike(a,b,exchange.first,"");await checkEnd()}if(!result&&!exchange.preemptive&&exchange.counter){await applyStrike(b,a,exchange.counter,"反撃：");await checkEnd()}}
+ async function applyExchange(a,b,exchange){
+  const events=onConfirmedExchange?[]:null;
+  exchangeSta([a,b],[...(exchange.first?[a.id]:[]),...(exchange.counter?[b.id]:[])]);
+  if(exchange.preemptive){say(b.name+" 先制反撃発動");await applyStrike(b,a,exchange.counter,"先制反撃：",events);await checkEnd()}
+  if(!result&&exchange.first&&a.hp>0&&b.hp>0){await applyStrike(a,b,exchange.first,"",events);await checkEnd()}
+  if(!result&&!exchange.preemptive&&exchange.counter){await applyStrike(b,a,exchange.counter,"反撃：",events);await checkEnd()}
+  if(events?.length){try{await onConfirmedExchange(events)}catch(e){console.warn("Battle presentation failed",e)}}
+ }
  function pathLength(route,start,end){let n=0,k=end;while(k!==start){k=route.previous.get(k);need(k&&++n<=map.cols*map.rows,"移動経路不正")}return n}
  const available=id=>{const a=find(id);return phase==="ally"&&a?.side==="ally"&&a.hp>0&&!a.acted};
  const notice=async(type,extra={})=>events.dispatch({type,noticeId:"n-"+(++serial),confirmed:true,...extra});
@@ -264,10 +271,10 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   const o=R.outcome(stage,{units,completedRounds,defeatedCharacterIds:defeated,pendingEnemyReinforcement:false});
   if(o){await notice(o);result=o;phase="ended";say(o==="victory"?"勝利":"敗北")}
  }
-  async function applyStrike(attacker,defender,strike,kind){
+  async function applyStrike(attacker,defender,strike,kind,events=null){
    const old=defender.hp;
    // Presentation is observational; failure must not interrupt confirmed combat.
-   if(onConfirmedStrike){try{await onConfirmedStrike({attacker:clone(attacker),defender:clone(defender),strike:clone(strike),range:distance(attacker.cell,defender.cell),kind})}catch(e){console.warn("Battle presentation failed",e)}}
+   if(events||onConfirmedStrike){try{const event={attacker:clone(attacker),defender:clone(defender),strike:clone(strike),range:distance(attacker.cell,defender.cell),kind};if(events)events.push(event);else await onConfirmedStrike(event)}catch(e){console.warn("Battle presentation failed",e)}}
    defender.hp=strike.hpAfter;
    if(xp){const eventId=xpId(),category=kind==="範囲："?"area":kind==="援護："?"cover":kind.includes("反撃")?"counter":"attack";xp.strike({eventId,groupId:category==="area"?(xpAreaGroup??eventId):eventId,actor:attacker,target:defender,before:old,after:defender.hp,hit:strike.hit,kind:category})}
    if(strike.gritUsed){defender.gritUsed=true;say(defender.name+" 底力発動（HP1で生存）")}
