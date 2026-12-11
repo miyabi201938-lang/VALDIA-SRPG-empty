@@ -66,7 +66,7 @@ function unitImage(side,u,v){
 }
 // Character speech library is independent of scene drafts and shared image data.
 const Speech=window.ValdiaBattleMotion;
-let speechLibrary=Speech.emptySpeech(),speechSeed=0,speechEditing=-1,speechPerson="mira",speechLoadFailed=false;
+let sharedSpeech=Speech.emptySpeech(),speechFaces=[],speechLibrary=Speech.emptySpeech(),speechSeed=0,speechEditing=-1,speechPerson="mira",speechLoadFailed=false;
 const speechLabels={attack:"通常攻撃",counter:"反撃",preemptive:"先制反撃",cover:"援護",area:"範囲攻撃",critical:"必殺攻撃",hit:"被弾",guard:"防御",evade:"回避",defeat:"撃破・撤退",healthy:"健康",wounded:"軽傷",heavy:"重傷",stronger:"格上",equal:"互角",weaker:"格下",defeated:"HP0%"};
 const speechNotice=t=>$text("speechStatus",t);
 function speechRows(){return speechLibrary.profiles[speechPerson]??[]}
@@ -92,6 +92,9 @@ function persistSpeech(next){
  localStorage.setItem(Speech.speechStorageKey,JSON.stringify(normalized));speechLibrary=normalized;speechLoadFailed=false;
 }
 function initSpeech(){
+ const read=async path=>{const res=await fetch(S.base+path,{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);return res.json()};
+ read("tools/battle-presentation-editor/speech-library.json").then(v=>{sharedSpeech=Speech.normalizeSpeech(v);showTime()}).catch(()=>{});
+ read(S.imagePath).then(v=>{speechFaces=Speech.faceIndex(v);showTime()}).catch(()=>{});
  options($("speechAction"),Speech.speechActions.map(x=>[x,speechLabels[x]]));
  options($("speechRank"),[["","指定なし"],...Speech.speechRank.map(x=>[x,speechLabels[x]])]);
  try{const raw=localStorage.getItem(Speech.speechStorageKey);if(raw)speechLibrary=Speech.normalizeSpeech(JSON.parse(raw))}catch(e){speechLoadFailed=true;speechNotice("保存データを読めません。バックアップJSONの読込で復元してください："+e.message)}
@@ -122,7 +125,7 @@ function automaticSpeech(frame){
  const make=side=>({characterId:scene.motion.sides[side].character,side,level:Number($("speech"+(side==="ally"?"Ally":"Enemy")+"Lv").value),hp:s.before.hp[side],maxHp:scene.units[side].maxHp});
  const prior=compiled.segments[s.index-1],kind=prior&&prior.actor!==s.actor?"反撃：":"";
  const event={attacker:make(s.actor),defender:make(s.target),kind,strike:{hpAfter:s.after.hp[s.target],hit:s.outcome!=="miss",critical:s.outcome==="critical",reason:s.outcome==="guard"?"guard":""}};
- const phase=frame.time<s.impact?"attack":"reaction",side=phase==="attack"?s.actor:s.target,line=Speech.selectSpeech(event,speechLibrary.profiles,speechSeed+s.index)[phase];
+ const phase=frame.time<s.impact?"attack":"reaction",side=phase==="attack"?s.actor:s.target,line=Speech.selectSpeech(event,Speech.speechProfiles(sharedSpeech,speechLibrary),speechSeed+s.index,speechFaces,S.base)[phase];
  return line?{...line,side,name:scene.units[side].name,phase}:null;
 }
 
