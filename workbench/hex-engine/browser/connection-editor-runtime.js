@@ -213,7 +213,13 @@ function drawPatternedLoops(parent,loops,material,bandWidth,center,angle,prefix,
  return 1;
 }
 function buildSource(state){
- const tiles=(state.tiles||[]).map(t=>({...t,image:t.dataUrl||t.src||t.image||("runtime/"+encodeURIComponent(t.id)+".png"),kind:t.kind||"ground",width:Number(t.width)||513.4,height:Number(t.height)||592.777}));
+ const tiles=(state.tiles||[]).map(t=>{
+  const image=t.dataUrl||t.src||t.image||("runtime/"+encodeURIComponent(t.id)+".png");
+  const record={...t,image,kind:t.kind||"ground",width:Number(t.width)||513.4,height:Number(t.height)||592.777};
+  if(record.connection?.textureStorage!=="master-relative-v1")return record;
+  // Both editor and player already supply their own resolved preview source.
+  return root.ValdiaReadonlyEditorAdapter.resolveSharedConnection(record,t.src||t.image||image,document.baseURI);
+ });
  return {library:{format:"valdia-hex-tile-library",version:3,tiles},map:{format:"valdia-hex-map",version:3,name:state.mapName||"",cols:state.cols,rows:state.rows,geometry:{type:"regular-hex-flat-side",cellWidth:513.4,cellHeight:592.777},cells:state.cells||{},objects:(state.objects||[]).map(o=>({...o}))}};
 }
 // One retained connection layer per persistent board. Never retain old maps,
