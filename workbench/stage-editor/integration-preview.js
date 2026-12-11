@@ -51,13 +51,21 @@ function drawStoryFlow(s){
  if(title){$("optionSaveControls").hidden=true;$("optionSaveUnavailable").hidden=false;$("campaignPlayRecord").textContent="セーブデータ未選択";}
  if(intermission&&campaign){$("campaignHeading").textContent="インターミッション";const p=campaign.progress();$("campaignNext").textContent=p.cleared?"全章クリア":s.phase==="deploy"?"出撃準備へ":s.result==="defeat"?"再挑戦へ":"次の章へ";$("campaignNext").disabled=!!p.cleared||loading||s.busy;}
 }
+async function selectStoryRoute(raw){
+ const story=window.ValdiaCampaignTrial.validateStory(raw);if(!story.stageFiles)throw Error("章ファイル参照 stageFiles が必要です");
+ loader??=await import("./shared-character-loader.js");const sharedVersion=await loader.loadShared(story.designVersion),bridge=loader.authoredBridge(sharedVersion);
+ storyConfig={story,bridge,sharedVersion};storyScreen="title";renderStorySlots();$("storyInfo").textContent="章順 "+story.id+" ／ "+story.stageIds.length+"章";
+}
 async function readStoryRoute(){
  if(storySession||!canImportAuthored(game?.snapshot()))throw Error("戦闘中・未精算時は章順を変更できません");
  const file=$("storyRouteFile").files[0];if(!file||file.size>2000000)throw Error("2MB以下の章順JSONを選択してください");
- loading=true;try{const story=window.ValdiaCampaignTrial.validateStory(JSON.parse(await file.text()));if(!story.stageFiles)throw Error("章ファイル参照 stageFiles が必要です");
- loader??=await import("./shared-character-loader.js");const sharedVersion=await loader.loadShared(story.designVersion),bridge=loader.authoredBridge(sharedVersion);
- storyConfig={story,bridge,sharedVersion};storyScreen="title";renderStorySlots();$("storyInfo").textContent="章順 "+story.id+" ／ "+story.stageIds.length+"章";
- }finally{loading=false}
+ loading=true;try{await selectStoryRoute(JSON.parse(await file.text()))}finally{loading=false}
+}
+async function loadDefaultStoryRoute(){
+ if(loading||storySession||!canImportAuthored(game?.snapshot()))return;
+ loading=true;try{const r=await fetch("../../stages/story-manifest.json",{cache:"no-store"});if(r.status===404){$("storyInfo").textContent="正式章順未登録・制作データを手動選択できます。";return}if(!r.ok)throw Error("HTTP "+r.status);const body=await r.text();if(body.length>2000000)throw Error("章順JSONが大きすぎます");await selectStoryRoute(JSON.parse(body))}
+ catch(e){$("storyInfo").textContent="正式章順の取得停止："+e.message+"／手動読込可能"}
+ finally{loading=false;draw()}
 }
 async function openStoryChapter(config,slot,mode){
  if(!config||loading||!canImportAuthored(game?.snapshot()))throw Error("現在は章を開けません");
@@ -455,5 +463,6 @@ try{
  $("tauntTarget").onchange=guard(()=>{});$("tauntConfirm").onclick=guard(async()=>{const [actor,target]=JSON.parse($("tauntTarget").value);if(actor!==selected)throw Error("挑発対象を選び直してください");pendingTarget=pendingArea=null;clearOffense();$("tauntTarget").value="";await game.tauntAction(actor,target)});
  $("recoveryChoice").onchange=guard(()=>{});$("recoveryConfirm").onclick=guard(async()=>{const [actor,kind,k,target]=JSON.parse($("recoveryChoice").value);if(actor!==selected)throw Error("回復選択をやり直してください");pendingTarget=pendingArea=null;clearOffense();$("recoveryChoice").value="";await game.recoveryAction(selected,kind,k,target)});
  $("fatigueSkill").onchange=guard(()=>{$("fatigueTarget").value="";pendingTarget=pendingArea=null;clearOffense()});$("fatigueTarget").onchange=guard(()=>{});$("fatigueConfirm").onclick=guard(async()=>{const id=$("fatigueSkill").value,k=$("fatigueTarget").value;pendingTarget=pendingArea=null;clearOffense();await game.fatigueAction(selected,id,k)});$("start").onclick=guard(()=>{if(campaign&&campaignTicket&&campaign.read().revision!==campaignTicket.revision)throw Error("装備・育成の保存が更新されました。出撃画面を開き直してください");return game.start(deployment?deployment.list():[{characterId:partner,cell:chosen}]).then(()=>{draw();startCamera()})});$("wait").onclick=guard(()=>{pendingTarget=pendingArea=null;clearOffense();game.wait(selected)});$("miss").onclick=guard(()=>{miss=!miss;if(pendingTarget)refreshPrediction();if(pendingArea)refreshArea()});$("turn").onclick=guard(async()=>{selected=pendingTarget=pendingArea=null;clearOffense();miss=false;await game.enemyTurn()});$("confirmAttack").onclick=guard(async()=>{if(pendingArea){const anchor=pendingArea,id=$("areaSkill").value,m=miss,sel=offenseSelection();pendingArea=null;clearOffense();miss=false;await game.areaAttack(selected,id,anchor,m,sel);return}if(!pendingTarget)return;const target=pendingTarget,m=miss,ids=selectedSkills(),sel=common?offenseSelection():null;pendingTarget=null;attackMode=false;clearOffense();miss=false;await game.allyAttack(selected,target,m,ids,sel)});$("orderChoice").onchange=$("coverChoice").onchange=guard(()=>pendingArea?refreshArea():refreshPrediction());$("attackSkill").onchange=guard(()=>{$("areaSkill").value="";if(pendingArea)clearOffense();pendingArea=null;refreshPrediction()});$("moveSkill").onchange=guard(()=>{$("areaSkill").value="";pendingTarget=pendingArea=null;clearOffense()});$("areaSkill").onchange=guard(()=>{pendingArea=pendingTarget=null;clearOffense();$("attackSkill").value=$("moveSkill").value=""});$("cancelAttack").onclick=guard(cancelMap,true);
+ await loadDefaultStoryRoute();
 }catch(e){status("起動失敗: "+e.message)}
 })();
