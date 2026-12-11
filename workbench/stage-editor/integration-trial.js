@@ -363,6 +363,11 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   need(final.events.every(e=>e.actions.every(a=>["dialogue","signal"].includes(a.type))),"試験未接続のイベントがあります");
   return run(async()=>{
    units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,terrainClassId:Object.hasOwn(rules.movementClasses,u.terrainClassId)?u.terrainClassId:p.movementClass,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,terrainClassId:Object.hasOwn(rules.movementClasses,c.terrainClassId)?c.terrainClassId:p.movementClass,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,weaponType:c.weaponType??null,sp:3,maxSp:10,skillDefinitions:clone([...skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order","first_aid"]}[p.characterId]??[]).includes(s.id)),...(skills?.armorCandidates?.()??[]).filter(s=>(c.trialArmorSkills??[]).includes(s.id))]),acted:false,moved:false,movedSteps:0}});
+   for(const u of units.filter(u=>u.side==="enemy")){
+    const trait=u.enemyWeaponTrait??"standard";need(M.enemyWeaponTraitIds.includes(trait),"敵武器特性不正");
+    need(trait==="standard"||combat&&u.range>0,"特殊武器は共通戦闘・武器ありの敵のみ");
+    u.weaponTrait=trait;if(Array.isArray(u.weaponProfiles))u.weaponProfiles=u.weaponProfiles.filter(w=>w.id===u.weaponId).map(w=>({...w,weaponTrait:trait}));
+   }
    if(combat&&passiveFactory)for(const u of units){const explicit=Object.hasOwn(passiveLoadouts,u.characterId)?passiveLoadouts[u.characterId]:null;need(!(explicit&&u.passiveBuild),"パッシブ二重指定");const build=explicit??u.passiveBuild??null;if(build){need(build.level===u.level,"試作パッシブLv不一致");passiveFactory.attach(u,build);passiveFactory.applyMobility(u);passiveFactory.start(u)}}
    if(trialTaunt&&combat)for(const u of units.filter(u=>u.characterId==="supportTactician"||u.id==="deploy-partner"&&u.passiveClassId==="tactician"))if(!u.skillDefinitions?.some(s=>s.id==="taunt"))u.skillDefinitions=[...(u.skillDefinitions??[]),tauntCandidate()];
    if(sta)for(const u of units)sta.init(u);
@@ -466,7 +471,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  }
  function weaponOptions(id){
   const a=find(id);
-  if(!combat||!available(id)||busy||fault||a.moved||!Array.isArray(a.weaponProfiles))return [];
+  if(!combat||a?.side!=="ally"||!available(id)||busy||fault||a.moved||!Array.isArray(a.weaponProfiles))return [];
   return clone(a.weaponProfiles.map(w=>({...w,active:w.id===a.weaponId,effectiveRange:w.range+(passiveFactory?.has(a,"long_range")&&["bow","longbow","crossbow"].includes(w.weaponType)&&w.range>0?1:0)})))
  }
  function switchWeapon(id,weaponId){
