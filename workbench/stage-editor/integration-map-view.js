@@ -96,5 +96,38 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null}={}){
  return {missing:[...missing],connections:connected.size,frames}
 }
 
-return {origin,center,vertices,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
+
+// Camera math and gesture policy are independent from combat state.
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+function cameraOffset(point,boardWidth,boardHeight,viewportWidth,viewportHeight,ratio){
+ return {x:clamp(point[0]*ratio-viewportWidth/2,0,Math.max(0,boardWidth*ratio-viewportWidth)),y:clamp(point[1]*ratio-viewportHeight/2,0,Math.max(0,boardHeight*ratio-viewportHeight))}
+}
+function overviewZoom(width,height,vw,vh,base){return Math.min(1,vw/base,vh/(height*base/width))}
+function introFrame(ms){const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};return ms<450?0:ms<1250?ease((ms-450)/800):ms<2150?1:1-ease((ms-2150)/850)}
+function createPan(){
+ const points=new Map();let mouse=null,blocked=false,center=null,active=false;
+ const midpoint=()=>{const [a,b]=points.values();return a&&b?[(a.x+b.x)/2,(a.y+b.y)/2]:null};
+ function down(id,type,button,x,y){
+  if(type==="mouse"){if(button!==1)return false;mouse={id,x,y};blocked=true;active=true;return true}
+  if(type!=="touch")return false;
+  if(!points.size){blocked=false;center=null}points.set(id,{x,y,startX:x,startY:y});
+  if(points.size>=2){blocked=true;active=true;center=midpoint();return true}return false
+ }
+ function move(id,x,y){
+  if(mouse?.id===id){const delta={dx:x-mouse.x,dy:y-mouse.y};mouse={id,x,y};return delta}
+  const p=points.get(id);if(!p)return null;
+  if(Math.hypot(x-p.startX,y-p.startY)>8)blocked=true;
+  Object.assign(p,{x,y});if(points.size!==2){center=null;return null}
+  const next=midpoint(),delta=center?{dx:next[0]-center[0],dy:next[1]-center[1]}:null;center=next;return delta
+ }
+ function up(id,cancel=false){
+  if(mouse?.id===id)mouse=null;
+  if(points.has(id)){if(cancel)blocked=true;points.delete(id)}
+  center=points.size===2?midpoint():null;active=!!mouse||points.size>=2;
+ }
+ function reset(){points.clear();mouse=null;center=null;active=false;blocked=true}
+ return {down,move,up,reset,active:()=>active,blocked:()=>blocked,clearClick(){if(!points.size&&!mouse)blocked=false}}
+}
+
+return {cameraOffset,overviewZoom,introFrame,createPan,origin,center,vertices,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
 });
