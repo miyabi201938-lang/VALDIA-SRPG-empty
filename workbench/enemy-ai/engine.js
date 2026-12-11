@@ -59,6 +59,7 @@ function plan(input){
  const threats=k=>enemies.filter(u=>canAttack(u,{...actor,cell:k}));
  const exposureAt=k=>threats(k).reduce((sum,u)=>{const f=forecast(u,{...actor,cell:k});return sum+(finite(f?.expectedDamage,0,1e9)?f.expectedDamage:finite(f?.damage,0,1e9)&&finite(f?.hitChance,0,1)?f.damage*f.hitChance:0)},0);
  if(relief!==null&&(!Array.isArray(relief.cells)||!relief.cells.length||!relief.cells.every(cell)||!Number.isInteger(relief.radius)||relief.radius<0||relief.radius>8))throw Error("救援目標不正");
+ const lure=!retreating?enemies.find(u=>u.id===actor.tauntedBy):null;
  const reliefMetric=k=>relief?Math.max(0,Math.min(...relief.cells.map(t=>dist(k,t)))-relief.radius):0;
  const rescue=!!relief&&reliefMetric(actor.cell)>0;
  const home=anchor??actor.cell,originHome=dist(actor.cell,home),startMetric=approachMetric(actor.cell),startThreat=nearest(actor.cell,enemies);
@@ -73,7 +74,7 @@ function plan(input){
   const nearFriends=allies.filter(u=>dist(k,u.cell)<=2).length;
   let s=w.terrain*(clamp(def,-10,10)*.5+clamp(avoid,-50,50)*.04)-w.risk*(.6+training)*exposure*8+w.cohesion*Math.min(3,nearFriends)*(.4+training);
   if(w.guard)s-=dist(k,home)*.8;
-  if(objective&&!retreating&&!rescue)s+=delta(dist(actor.cell,objective),dist(k,objective))*1.3;
+  if(objective&&!retreating&&!rescue&&!lure)s+=delta(dist(actor.cell,objective),dist(k,objective))*1.3;
   if(retreating){
    if(recoveryMode){
     // Immediate attack exposure, cover and friendly proximity matter more than distance alone.
@@ -84,6 +85,7 @@ function plan(input){
     if(fallback)s+=delta(route(actor.cell,fallback),route(k,fallback))*3.5+(k===fallback?2:0);
    }else{s+=delta(nearest(k,enemies),startThreat)*4;if(fallback)s+=delta(route(actor.cell,fallback),route(k,fallback))*3.5}
   }
+  else if(lure)s+=6*delta(route(actor.cell,lure.cell),route(k,lure.cell));
   else if(rescue)s+=(4.5+w.approach*.5)*delta(reliefMetric(actor.cell),reliefMetric(k))+(reliefMetric(k)===0?3:0);
   else s+=w.approach*delta(startMetric,approachMetric(k));
   return s-cost*.08;
@@ -93,21 +95,21 @@ function plan(input){
   if(!cell(k)||!finite(cost,0,1e9)||(!actor.moved&&finite(actor.move,0,1e9)&&cost>actor.move)||occupied.has(k)||(k!==actor.cell&&(cost<=0||w.stationary||actor.moved)))continue;
   if(w.guard&&dist(k,home)>Math.max(guardRadius,originHome))continue;
   const path=pathTo(k);if(!path)continue;
-  const b=baseScore(k,cost),add=(action,targetId,score,reason,abilityId=null)=>candidates.push({actorId:actor.id,moveTo:k,path,moveCost:cost,action,targetId,abilityId,score,reason,...(recovery?{recoveryMode}: {})});
-  add("wait",null,b,recoveryMode?"戦術的後退（"+(tired?"疲労":"負傷")+"）":retreating?"後退・危険回避":rescue?"部隊救援へ移動":k===actor.cell?"位置維持":"任務・接近");
+  const b=baseScore(k,cost),add=(action,targetId,score,reason,abilityId=null)=>candidates.push({actorId:actor.id,moveTo:k,path,moveCost:cost,action,targetId,abilityId,score,reason,...(recovery?{recoveryMode}: {}),...(lure?{tauntTargetId:lure.id}:{})});
+  add("wait",null,b,recoveryMode?"戦術的後退（"+(tired?"疲労":"負傷")+"）":retreating?"後退・危険回避":lure?"挑発への反応":rescue?"部隊救援へ移動":k===actor.cell?"位置維持":"任務・接近");
   if(recoveryMode&&tired&&recovery.restGain>0&&threats(k).length===0)add("rest",null,b+3+5*recovery.restGain,"安全地点で休息");
   if(retreating)continue;
   const placed={...actor,cell:k,moved:!!actor.moved||k!==actor.cell};
-  for(const target of enemies){
+  for(const target of (lure?[lure]:enemies)){
    if(!canAttack(placed,target))continue;
    const f=forecast(placed,target);
    if(!f||!finite(f.hitChance,0,1)||!finite(f.damage,0,1e9)||!finite(f.counterExpected,0,1e9))continue;
    const kill=f.damage>=target.hp?f.hitChance:0,expected=Math.min(f.damage,target.hp)*f.hitChance;
    const flank=allies.filter(u=>dist(u.cell,target.cell)===1&&u.cell!==k).length;
-   const s=b+w.attack*(2+expected/target.maxHp*12+kill*8)-w.risk*(.6+training)*f.counterExpected/actor.maxHp*13+w.flank*Math.min(3,flank)*(.4+training);
+   const s=b+(lure?10:0)+w.attack*(2+expected/target.maxHp*12+kill*8)-w.risk*(.6+training)*f.counterExpected/actor.maxHp*13+w.flank*Math.min(3,flank)*(.4+training);
    add("attack",target.id,s,kill>0?"撃破候補":"攻撃予測");
   }
-  const support=supportOptions(placed,allies);
+  const support=lure?[]:supportOptions(placed,allies);
   if(!Array.isArray(support))throw Error("支援候補が不正");
   for(const a of support){
    if(!a||!id(a.abilityId)||!allies.some(u=>u.id===a.targetId)||!finite(a.utility,0,1)||a.utility===0)continue;
