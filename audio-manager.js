@@ -3,12 +3,18 @@
  "use strict";
  const KEY_BGM="valdia_audio_bgm_enabled_v1";
  const KEY_SE="valdia_audio_se_enabled_v1";
+ const volumeKeys={bgm:"valdia_audio_bgm_volume_v1",se:"valdia_audio_se_volume_v1"},volumes={bgm:null,se:null},managed=new WeakMap();
  const tracks={bgm:new Set(),se:new Set()};
  const guardedBgmAudio=new WeakSet();
  let bgmEnabled=null,seEnabled=null;
  let sharedContext=null,seBus=null;
  function read(key,fallback){try{const v=localStorage.getItem(key);return v===null?fallback:v==="1";}catch(e){return fallback;}}
  function write(key,value){try{localStorage.setItem(key,value?"1":"0");}catch(e){}}
+ function clampVolume(v){const n=Number(v);if(!Number.isFinite(n))throw new TypeError("音量不正");return Math.max(0,Math.min(1,n))}
+ function getVolume(kind){if(volumes[kind]===null){try{const raw=localStorage.getItem(volumeKeys[kind]);volumes[kind]=raw===null?1:clampVolume(raw)}catch(e){volumes[kind]=1}}return volumes[kind]}
+ function applyVolume(audio,kind){const m=managed.get(audio);if(!m)return;const value=m.base*getVolume(kind);try{if(m.gain)m.gain.gain.value=value;else audio.volume=value}catch(e){}}
+ function setVolume(kind,value,persist=true){const v=clampVolume(value);volumes[kind]=v;tracks[kind].forEach(a=>applyVolume(a,kind));if(kind==="se")updateSeBus();if(persist)try{localStorage.setItem(volumeKeys[kind],String(v))}catch(e){}window.dispatchEvent(new CustomEvent("valdiaaudiovolumechange",{detail:{kind,volume:v}}));return v}
+ function updateSeBus(){if(seBus&&sharedContext){const now=sharedContext.currentTime;seBus.gain.cancelScheduledValues(now);seBus.gain.setTargetAtTime(getSeEnabled(true)?getVolume("se"):0,now,.012)}}
  function apply(set,enabled){set.forEach(audio=>{try{audio.muted=!enabled;}catch(e){}});}
  // Legacy code may still call audio.play() directly. Registered BGM must never
  // start while the shared BGM setting is OFF, even if an old caller bypasses the manager.
@@ -30,16 +36,17 @@
  }
  function getSeDestination(context){
   const ctx=context||getAudioContext();if(!ctx)return null;
-  if(ctx===sharedContext){if(!seBus){seBus=ctx.createGain();seBus.gain.value=getSeEnabled(true)?1:0;seBus.connect(ctx.destination);}return seBus;}
+  if(ctx===sharedContext){if(!seBus){seBus=ctx.createGain();seBus.gain.value=getSeEnabled(true)?getVolume("se"):0;seBus.connect(ctx.destination);}return seBus;}
   return ctx.destination;
  }
  function resumeFromGesture(){const ctx=getAudioContext();if(ctx&&ctx.state==="suspended")return ctx.resume();return Promise.resolve();}
- function registerAudio(audio,kind){
+ function registerAudio(audio,kind,options={}){
   if(!audio)return audio;
   const group=kind==="se"?tracks.se:tracks.bgm;
   group.add(audio);
   if(kind!=="se")guardBgmPlayback(audio);
-  try{audio.preload="auto";if(audio.readyState===0)audio.load();}catch(e){}
+  if(options.managedVolume){const k=kind==="se"?"se":"bgm";let m=managed.get(audio);if(!m){m={kind:k,base:clampVolume(options.volume??audio.volume??1),gain:null,source:null};managed.set(audio,m);try{const ctx=getAudioContext();if(options.webAudio!==false&&ctx?.createMediaElementSource){m.source=ctx.createMediaElementSource(audio);m.gain=ctx.createGain();audio.volume=1;m.source.connect(m.gain);m.gain.connect(ctx.destination)}}catch(e){m.source?.disconnect();m.gain=null;m.source=null}}else if(options.volume!==undefined)m.base=clampVolume(options.volume);applyVolume(audio,k)}
+  try{audio.preload=options.preload??"auto";if(audio.preload!=="none"&&audio.readyState===0)audio.load();}catch(e){}
   const enabled=kind==="se"?getSeEnabled(true):getBgmEnabled(true);
   audio.muted=!enabled;
   return audio;
@@ -52,7 +59,7 @@
  }
  function setSeEnabled(value,persist=true){
   seEnabled=!!value;apply(tracks.se,seEnabled);
-  if(seBus&&sharedContext){const now=sharedContext.currentTime;seBus.gain.cancelScheduledValues(now);seBus.gain.setTargetAtTime(seEnabled?1:0,now,.012);}
+  updateSeBus();
   notify("se",seEnabled);
   if(persist)write(KEY_SE,seEnabled);
   return seEnabled;
@@ -63,6 +70,7 @@
  window.addEventListener("storage",event=>{
   if(event.key===KEY_BGM&&event.newValue!==null)setBgmEnabled(event.newValue==="1",false);
   if(event.key===KEY_SE&&event.newValue!==null)setSeEnabled(event.newValue==="1",false);
+  for(const k of ["bgm","se"])if(event.key===volumeKeys[k])try{setVolume(k,event.newValue===null?1:event.newValue,false)}catch(e){}
  });
  // Central BGM registry. Screen code selects a logical track; this manager
  // owns playback permission and the active track reference.
@@ -71,9 +79,9 @@
  let lifecyclePaused=false;
  function registerBgm(id,audio,options={}){
   if(!id||!audio)throw new TypeError("[ValdiaAudio] registerBgm requires an id and audio element");
-  registerAudio(audio,"bgm");
+  registerAudio(audio,"bgm",options);
   if(options.loop!==undefined)audio.loop=!!options.loop;
-  if(options.volume!==undefined)audio.volume=Math.max(0,Math.min(1,Number(options.volume)||0));
+  if(options.volume!==undefined){const m=managed.get(audio);if(m){m.base=clampVolume(options.volume);applyVolume(audio,"bgm")}else audio.volume=clampVolume(options.volume)}
   bgmTracks.set(String(id),audio);
   return audio;
  }
@@ -83,7 +91,7 @@
   if(!audio)return Promise.reject(new Error("[ValdiaAudio] Unknown BGM: "+id));
   if(!getBgmEnabled(true)||lifecyclePaused){try{audio.muted=true;}catch(e){}return Promise.resolve(false);}
   if(options.from!==undefined){try{audio.currentTime=Math.max(0,Number(options.from)||0);}catch(e){}}
-  if(options.volume!==undefined)audio.volume=Math.max(0,Math.min(1,Number(options.volume)||0));
+  if(options.volume!==undefined){const m=managed.get(audio);if(m){m.base=clampVolume(options.volume);applyVolume(audio,"bgm")}else audio.volume=clampVolume(options.volume)}
   if(options.loop!==undefined)audio.loop=!!options.loop;
   activeBgmId=String(id);
   return Promise.resolve(audio.play()).then(()=>true);
@@ -118,7 +126,7 @@
   return key===null?Promise.resolve(false):playBgm(key,options);
  }
  window.ValdiaAudio={
-  registerAudio,registerMany,setBgmEnabled,setSeEnabled,getBgmEnabled,getSeEnabled,getAudioContext,getSeDestination,resumeFromGesture,
+  registerAudio,registerMany,unregisterAudio(audio){tracks.bgm.delete(audio);tracks.se.delete(audio);const m=managed.get(audio);if(m){try{m.source?.disconnect();m.gain?.disconnect()}catch(e){}managed.delete(audio)}},getBgmVolume:()=>getVolume("bgm"),getSeVolume:()=>getVolume("se"),setBgmVolume:(v,p=true)=>setVolume("bgm",v,p),setSeVolume:(v,p=true)=>setVolume("se",v,p),setBgmEnabled,setSeEnabled,getBgmEnabled,getSeEnabled,getAudioContext,getSeDestination,resumeFromGesture,
   registerBgm,getBgm,playBgm,stopBgm,pauseBgm,resumeBgm,setBgmScene,
   isBgmEnabled:()=>getBgmEnabled(true),isSeEnabled:()=>getSeEnabled(true),
   keys:{bgm:KEY_BGM,se:KEY_SE}
