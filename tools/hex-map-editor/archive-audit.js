@@ -21,11 +21,11 @@ function audit({index,localTiles=[],maps=[],localSets,sharedSets,rules}){
  for(const id of Object.keys(rules.bindings))ref(id,"地形関連付け");
  for(const t of [...all,...localTiles]){for(const p of t.compositeParts||[])if(p.id)ref(p.id,"複合素材："+(t.name||t.id));if(t.terrainEffectEdited)ref(t.id,"未共有の地形編集")}
  const pathUsers=new Map();
- for(const t of all)for(const path of [t.image,t.animation?.frame2Image,...textures(t)]){if(!path)continue;if(!pathUsers.has(path))pathUsers.set(path,new Set());pathUsers.get(path).add(t.id)}
+ for(const t of all)for(const path of [t.image,t.animation?.frame2Image,t.destruction?.image,...textures(t)]){if(!path)continue;if(!pathUsers.has(path))pathUsers.set(path,new Set());pathUsers.get(path).add(t.id)}
  const records=archived.map(t=>{
   const reasons=[...(references.get(t.id)||[])];
   if(t.connection&&!custom(t))reasons.push("基本・未対応接続素材");
-  const paths=[t.image,t.animation?.frame2Image,...textures(t)].filter(Boolean);
+  const paths=[t.image,t.animation?.frame2Image,t.destruction?.image,...textures(t)].filter(Boolean);
   if(!t.image||paths.some(p=>typeof p!=="string"||! /^(ground|decoration|objects)\/[a-zA-Z0-9][a-zA-Z0-9_.-]*\.png$/.test(p)))reasons.push("画像パス要確認");
   const retainedTextures=textures(t).filter(p=>(pathUsers.get(p)?.size||0)>1);for(const path of paths)if((pathUsers.get(path)?.size||0)>1&&!retainedTextures.includes(path))reasons.push("他素材と画像ファイルを共有");
   if(index.tiles.some(v=>v.id===t.id))reasons.push("通常一覧にも存在");
