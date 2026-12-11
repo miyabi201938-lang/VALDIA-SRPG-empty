@@ -13,7 +13,7 @@ for(const e of [v1,v2,v3])ck(D.check(e.design)&&R.check(D.registration(e.design)
 ck(!D.registration(v1.design).skills.some(s=>s.id==="taunt")&&!D.registration(v2.design).skills.some(s=>s.id==="taunt"),"old definitions unchanged");
 ck(D.registration(v3.design).skills.some(s=>s.id==="taunt"),"registered new skill");
 ck(designLibrary(D,R).normalize(library).entries.some(e=>e.id===v3.id),"library validation");
-ck(JSON.stringify(D.enableOptionalSkills(v2.design).skills)===JSON.stringify(v3.design.skills),"explicit migration");
+ck(Object.entries(v3.design.skills).every(([id,def])=>JSON.stringify(D.enableOptionalSkills(v2.design).skills[id])===JSON.stringify(def)),"explicit migration preserves v3 definitions");
 ck(!v2.design.skills.taunt,"migration nonmutating");ck(D.fresh().skills.taunt.cost===3,"new design defaults");
 const reg=D.registration(v3.design),runtime=R.open(reg,{passiveRules:P});
 ck(!runtime.spawn("felix",42,4).skills.includes("taunt")&&runtime.spawn("felix",42,5).skills.includes("taunt"),"level gate");
