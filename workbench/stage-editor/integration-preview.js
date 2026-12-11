@@ -11,17 +11,17 @@ async function playConfirmedStrike(event){terrainAnimator.toggle(false);$("mapTe
 const status=s=>$("status").textContent=s;
 let storyConfig=null,storySession=null,storyScreen="trial",chapterScenes=null,chapterSceneOwner=null,storyMenuMode="all";
 const playClock=window.ValdiaPlayTime.create({onError:m=>{ $("playTimeNotice").textContent=m;console.warn(m)}});
-let clockPageHidden=document.hidden;
+let clockPageHidden=document.hidden,chapterScenePlaying=false;
 function syncPlayClock(){playClock.setActive(!!storySession&&!clockPageHidden&&!document.hidden)}
 function checkpointPlayClock(required=false){if(!playClock.isBound())return true;const ok=playClock.flush();if(required&&!ok)throw Error("プレイ時間を保存できません。保存状態を確認してください");return ok}
 function refreshPlayRecord(){if(!storySession||!campaign||!playClock.isBound())return;try{const p=playClock.view(campaign.playRecord());$("campaignPlayRecord").textContent=formatPlayRecord(p)}catch(e){$("playTimeNotice").textContent="プレイ記録取得不可："+e.message}}
 function formatPlayRecord(p){return "全滅回数："+p.defeatCount+"回"+(p.defeatCountExact?"":"以上（旧保存の記録不足）")+" ／ プレイ時間："+window.ValdiaPlayTime.format(p)}
-setInterval(()=>{if(!loading&&!committing&&storySession){checkpointPlayClock();if($("playerOptions").open)refreshPlayRecord()}},10000);
-document.addEventListener("visibilitychange",()=>{clockPageHidden=document.hidden;syncPlayClock();if(!loading)checkpointPlayClock()});
-window.addEventListener("pagehide",()=>{clockPageHidden=true;syncPlayClock();if(!loading)checkpointPlayClock()});
+setInterval(()=>{if(storySession){syncPlayClock();if((!loading||chapterScenePlaying)&&!committing)checkpointPlayClock();if($("playerOptions").open)refreshPlayRecord()}},10000);
+document.addEventListener("visibilitychange",()=>{clockPageHidden=document.hidden;syncPlayClock();if(!loading||chapterScenePlaying)checkpointPlayClock()});
+window.addEventListener("pagehide",()=>{clockPageHidden=true;syncPlayClock();if(!loading||chapterScenePlaying)checkpointPlayClock()});
 window.addEventListener("pageshow",()=>{clockPageHidden=document.hidden;syncPlayClock()});
 
-async function runChapterScene(kind){if(!storySession||!chapterScenes)return;loading=true;const panel=$("dialogue"),prior=document.activeElement;panel.classList.add("chapter-scene");panel.setAttribute("aria-modal","true");try{await chapterScenes.run(kind)}finally{panel.classList.remove("chapter-scene");panel.removeAttribute("aria-modal");loading=false;prior?.focus?.()}}
+async function runChapterScene(kind){if(!storySession||!chapterScenes)return;loading=true;chapterScenePlaying=true;const panel=$("dialogue"),prior=document.activeElement;panel.classList.add("chapter-scene");panel.setAttribute("aria-modal","true");try{await chapterScenes.run(kind)}finally{panel.classList.remove("chapter-scene");panel.removeAttribute("aria-modal");chapterScenePlaying=false;loading=false;prior?.focus?.()}}
 const audio=window.ValdiaAudio,sceneTracks={title:["帝国の黄昏.mp3",.55],story:["興亡のレクイエム.mp3",.5],intermission:["インターミッション.mp3",.5],battle:["Iron & Dust - Instrumental Take 2.mp3",.5],opening:["music/鉄と灰 - Chant Take 2.mp3",.82,false]};
 let audioScene=null,audioUnlocked=false,audioOverride=null,audioBackground=document.hidden;
 const mobileAudio=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);audio.configureSession({mobile:mobileAudio});
