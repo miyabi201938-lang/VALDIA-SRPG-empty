@@ -147,4 +147,14 @@ const failRemote=new Map(),failStorage={getItem:k=>failRemote.get(k)??null,setIt
 bad(()=>failed.apply(packed,{},fp.before),"failed bulk write reported");ck(failRemote.size===0,"failed bulk write rolls back earlier slot");
 const pref=JSON.parse(packed);pref.options.valdia_audio_bgm_volume_v1="0.25";pref.options.valdia_option_hex_v1="0";pref.options.valdia_audio_master_mute_v1="1";const opt=dst.plan(JSON.stringify(pref));dst.apply(JSON.stringify(pref),{},opt.before);ck(remote.get("valdia_audio_bgm_volume_v1")==="0.25"&&remote.get("valdia_option_hex_v1")==="0"&&remote.get("valdia_audio_master_mute_v1")==="1"&&remote.get("unrelated")==="keep","only explicit option keys imported");
 ck(srcTransfer.pack()===packed,"export and import leave source unchanged");
+// Time metadata must not invalidate battle tickets or overwrite progression.
+const clockStore=S.create({bridge,storage:remoteStorage,story,slot:"4"}),clockBefore=clockStore.read(),clockExpected=JSON.stringify(clockBefore);
+const timed=clockStore.addPlayTime(3723000,clockExpected);ck(timed.revision===clockBefore.revision&&timed.playTimeMs===3723000,"time metadata retains battle revision");
+bad(()=>clockStore.addPlayTime(1000,clockExpected),"stale time write rejected");
+const oldClock=JSON.parse(clockStore.exportJson());delete oldClock.playTimeMs;delete oldClock.playTimeExact;
+const legacyClock=S.create({bridge,storage:remoteStorage,story,slot:"5"});legacyClock.restoreSlot(JSON.stringify(oldClock),legacyClock.managementSnapshot().raw);
+ck(legacyClock.playRecord().playTimeMs===0&&!legacyClock.playRecord().playTimeExact,"legacy time is unknown lower bound");legacyClock.addPlayTime(1000,JSON.stringify(legacyClock.read()));ck(legacyClock.playRecord().playTimeMs===1000&&!legacyClock.playRecord().playTimeExact,"legacy time lower bound preserved");
+const invalidTime=JSON.parse(clockStore.exportJson());invalidTime.playTimeMs=-1;bad(()=>clockStore.previewImport(JSON.stringify(invalidTime)),"negative time rejected");
+const transferTime=JSON.parse(dst.pack());ck(transferTime.slots["4"].playTimeMs===3723000,"bulk migration includes play time");
+const timePlan=clockStore.prepare(stage,rules);clockStore.addPlayTime(1000,JSON.stringify(clockStore.read()));const timeBattle=I.create(timePlan.input,{spawn:timePlan.spawn,combatFactory:C,rng:()=>.5});await timeBattle.start([{characterId:"gareth",cell:"5,1"}]);await timeBattle.move("deploy-gareth","6,2");ck(clockStore.finish(timePlan.ticket,timeBattle.snapshot()).save.playTimeMs===3724000,"battle ticket survives checkpoint and victory preserves time");
 console.log(checks.length+" PASS",checks);
