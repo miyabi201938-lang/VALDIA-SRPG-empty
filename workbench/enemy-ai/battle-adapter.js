@@ -2,10 +2,10 @@
 (function(root){const A=typeof module!=="undefined"&&module.exports?require('./engine.js'):root.ValdiaEnemyAI,S=typeof module!=="undefined"&&module.exports?require('./squad.js'):root.ValdiaSquadAI;const createRuntimeAPI=function createRuntimeAPI(A,S){
 "use strict";
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},own=(o,k)=>Object.hasOwn(o,k),integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
-function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={},skillVariants=()=>[],recoveryInfo=()=>null}){
+function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={},skillVariants=()=>[],recoveryInfo=()=>null,onRelief=()=>{}}){
  need(map&&typeof map.reachable==="function"&&typeof map.neighbors==="function"&&typeof map.effect==="function","地形アダプターが必要");
  need([readUnits,visibleIds,canAttack,forecast,execute,danger,supportOptions,isBlocked,battleEnded].every(x=>typeof x==="function"),"実行側の処理が不足");
- const ctl=S.create(config),groupMembers=new Set(ctl.config.groups.flatMap(g=>g.members));let state=ctl.initial(),phase="ally",spent=new Set(),busy=false;const relieved=new Set(),hasRelief=ctl.config.groups.some(g=>g.mission.reliefGroupId);
+ const ctl=S.create(config),groupMembers=new Set(ctl.config.groups.flatMap(g=>g.members));let state=ctl.initial(),phase="ally",spent=new Set(),busy=false;const relieved=new Set(),reliefBoosted=new Set(),hasRelief=ctl.config.groups.some(g=>g.mission.reliefGroupId);
  function units(){
   const us=clone(readUnits());need(Array.isArray(us)&&new Set(us.map(u=>u.id)).size===us.length,"配置IDが重複");
   const occupied=new Set();for(const u of us){
@@ -56,7 +56,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
    const reach=map.reachable(actor.cell,budget,cls,blocked,actor.moveCostDiscount??0,stop),view={...actor,move:v?.kind==="range"?actor.move:budget,sp:(actor.sp??0)-(v?.kind==="move"?v.cost:0)};
    if(v?.kind==="range")view.range=actor.range+v.rangeAdd;
    const forecastHere=v?.kind==="range"?v.forecast:forecast;
-   const result=A.plan({...settings,actor:view,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast:forecastHere,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,routeDistance,recovery:recoveryInfo(actor),relief:relief?.cells.length?relief:null});
+   const result=A.plan({...settings,...(Number.isFinite(actor.currentMorale)?{morale:actor.currentMorale}:{}),actor:view,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast:forecastHere,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,routeDistance,recovery:recoveryInfo(actor),relief:relief?.cells.length?relief:null});
    need(result.path[0]===actor.cell&&result.path.at(-1)===result.moveTo&&reach.distance.get(result.moveTo)===result.moveCost,"AIの移動先が不正");
    for(let j=1;j<result.path.length;j++){const k=result.path[j],p=result.path[j-1];need(!blocked(k)&&map.neighbors(p).includes(k)&&map.effect(k,cls).canEnter&&reach.previous.get(k)===p,"AIの移動経路が不正")}
    const target=us.find(u=>u.id===result.targetId&&u.side==="ally"&&u.hp>0);
@@ -97,7 +97,9 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   const current=units(),actual=current.find(u=>u.id===actor.id);
   if(result.accepted&&actual?.hp>0&&plan.reliefGroupId&&!plan.recoveryMode){
    const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})},relief=reliefFor(actual,current,settings),dist=distanceFor();
-   if(relief&&(!relief.cells.length||relief.cells.some(k=>dist(actual.cell,k)<=relief.radius)))relieved.add(actor.id)
+   if(relief&&(!relief.cells.length||relief.cells.some(k=>dist(actual.cell,k)<=relief.radius))){
+    relieved.add(actor.id);if(relief.mode==="relief"&&!reliefBoosted.has(relief.groupId)){reliefBoosted.add(relief.groupId);onRelief({actorId:actor.id,groupId:relief.groupId})}
+   }
   }
   for(const u of current)if(u.hp===0&&groupMembers.has(u.id))state=ctl.advance(state,{type:"loss",actorId:u.id,confirmed:true});
   syncEnd();return {plan,result:clone(result),phase}
