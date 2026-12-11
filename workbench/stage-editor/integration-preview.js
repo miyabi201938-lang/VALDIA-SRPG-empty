@@ -10,6 +10,17 @@ async function playConfirmedStrike(event){terrainAnimator.toggle(false);$("mapTe
 
 const status=s=>$("status").textContent=s;
 let storyConfig=null,storySession=null,storyScreen="trial",chapterScenes=null,chapterSceneOwner=null,storyMenuMode="all";
+const playClock=window.ValdiaPlayTime.create({onError:m=>{ $("playTimeNotice").textContent=m;console.warn(m)}});
+let clockPageHidden=document.hidden;
+function syncPlayClock(){playClock.setActive(!!storySession&&!clockPageHidden&&!document.hidden)}
+function checkpointPlayClock(required=false){if(!playClock.isBound())return true;const ok=playClock.flush();if(required&&!ok)throw Error("プレイ時間を保存できません。保存状態を確認してください");return ok}
+function refreshPlayRecord(){if(!storySession||!campaign||!playClock.isBound())return;try{const p=playClock.view(campaign.playRecord());$("campaignPlayRecord").textContent=formatPlayRecord(p)}catch(e){$("playTimeNotice").textContent="プレイ記録取得不可："+e.message}}
+function formatPlayRecord(p){return "全滅回数："+p.defeatCount+"回"+(p.defeatCountExact?"":"以上（旧保存の記録不足）")+" ／ プレイ時間："+window.ValdiaPlayTime.format(p)}
+setInterval(()=>{if(!loading&&!committing&&storySession){checkpointPlayClock();if($("playerOptions").open)refreshPlayRecord()}},10000);
+document.addEventListener("visibilitychange",()=>{clockPageHidden=document.hidden;syncPlayClock();if(!loading)checkpointPlayClock()});
+window.addEventListener("pagehide",()=>{clockPageHidden=true;syncPlayClock();if(!loading)checkpointPlayClock()});
+window.addEventListener("pageshow",()=>{clockPageHidden=document.hidden;syncPlayClock()});
+
 async function runChapterScene(kind){if(!storySession||!chapterScenes)return;loading=true;const panel=$("dialogue"),prior=document.activeElement;panel.classList.add("chapter-scene");panel.setAttribute("aria-modal","true");try{await chapterScenes.run(kind)}finally{panel.classList.remove("chapter-scene");panel.removeAttribute("aria-modal");loading=false;prior?.focus?.()}}
 const audio=window.ValdiaAudio,sceneTracks={title:["帝国の黄昏.mp3",.55],story:["興亡のレクイエム.mp3",.5],intermission:["インターミッション.mp3",.5],battle:["Iron & Dust - Instrumental Take 2.mp3",.5],opening:["music/鉄と灰 - Chant Take 2.mp3",.82,false]};
 let audioScene=null,audioUnlocked=false,audioOverride=null,audioBackground=document.hidden;
@@ -100,7 +111,7 @@ function renderStoryManager(){
   }
  }
  const record=slots.find(x=>x.slot===managerRecordSlot)?.s;
- if(record?.valid){const p=record.playRecord;$("campaignPlayRecord").textContent="スロット"+managerRecordSlot+" ／ クリア済み "+record.progress.completed+"章 ／ 全滅回数："+p.defeatCount+"回"+(p.defeatCountExact?"":"以上（旧保存）")+" ／ プレイ時間：未接続"}
+ if(record?.valid){const p=record.playRecord;$("campaignPlayRecord").textContent="スロット"+managerRecordSlot+" ／ クリア済み "+record.progress.completed+"章 ／ "+formatPlayRecord(p)}
  else $("campaignPlayRecord").textContent="セーブデータ管理からプレイ記録を選択できます。";
 }
 $("storySaveImport").onchange=async()=>{
@@ -156,7 +167,7 @@ async function loadDefaultStoryRoute(){
 }
 async function openStoryChapter(config,slot,mode){
  if(!config||loading||!canImportAuthored(game?.snapshot()))throw Error("現在は章を開けません");
- const target=storyStore(config,slot),saved=target.read();if(mode==="new"&&saved||mode!=="new"&&!saved){renderStorySlots();throw Error("保存状態が変わりました。タイトルから選び直してください");}
+ checkpointPlayClock(true);const target=storyStore(config,slot),saved=target.read();if(mode==="new"&&saved||mode!=="new"&&!saved){renderStorySlots();throw Error("保存状態が変わりました。タイトルから選び直してください");}
  const chapter=target.chapterFile();if(!chapter)throw Error("全章クリア済み");
  const oldAuthored=authored,oldSource=$("source").value;loading=true;
  try{
@@ -169,7 +180,7 @@ async function openStoryChapter(config,slot,mode){
  if(JSON.stringify(target.read())!==JSON.stringify(saved))throw Error("演出中に保存が変更されました");
  authored={stage,rules,bridge:config.bridge,levels,story:config.story,slot};
  await openAuthored();const o=[...$("source").options].find(o=>o.value==="authored");o.disabled=false;$("source").value="authored";
- storySession={config,slot};storyScreen="intermission";$("storyInfo").textContent="スロット"+slot+" ／ "+stage.title;
+ playClock.bind(campaign,campaign.read());storySession={config,slot};storyScreen="intermission";syncPlayClock();$("storyInfo").textContent="スロット"+slot+" ／ "+stage.title;
  }catch(e){authored=oldAuthored;$("source").value=oldSource;throw e}finally{loading=false}
 }
 async function storyNext(){
@@ -183,7 +194,7 @@ async function storyNext(){
 async function exitStory(){
  if(storySession&&storyScreen!=="intermission")throw Error("戦闘中はタイトルへ戻れません");
  if(storyScreen==="title"){storyScreen="trial";return}
- storySession=null;authored=null;chapterScenes=null;chapterSceneOwner=null;storyMenuMode="all";storyScreen="title";$("source").value="sample";await reset();renderStorySlots();$("storyInfo").textContent="保存スロットを選択してください";
+ checkpointPlayClock(true);playClock.detach();$("playTimeNotice").textContent="";storySession=null;authored=null;chapterScenes=null;chapterSceneOwner=null;storyMenuMode="all";storyScreen="title";$("source").value="sample";await reset();renderStorySlots();$("storyInfo").textContent="保存スロットを選択してください";
 }
 
 const MapView=window.ValdiaStageMapView;let actionOpen=false,systemOpen=false,attackMode=false,moveAttackMode=false,moveTarget=null,infoOpen=false,committing=false;let mapZoom=1,pendingMove=null,terrainTiles=null,terrainOwner=null,terrainReady=false;
@@ -353,7 +364,7 @@ function drawCampaign(s){
  $("campaignHeading").textContent=ended&&campaignResult?"インターミッション（採用候補）":"戦闘後育成・保存（採用候補）";
  $("campaignStatus").textContent=campaignNotice|| (unsettled?(s.result==="defeat"?"敗北：獲得経験値・成長を引き継いでインターミッションへ。章は進みません。":"勝利：結果を確定して経験値・成長を保存してください。"):ended&&s.result==="defeat"&&campaignResult?"敗北精算済み。育成・装備を変更して同じ章へ再挑戦できます。":campaignResult?(deployment?"精算済み。育成後、次の制作ステージを読み込んでください。":"精算済み。育成して次の試験出撃へ。"):"保存版 "+saved.revision+" ／ 戦闘中の経験値は未精算");
  const progress=campaign.progress();if(progress)$("campaignStatus").textContent="保存スロット "+campaign.storageKey.split(":").at(-1)+" ／ "+progress.completed+"/"+progress.total+"章クリア ／ "+(progress.cleared?"全章クリア":"次の章："+progress.nextStageId)+"\n"+$("campaignStatus").textContent;
- const record=campaign.playRecord();$("campaignPlayRecord").textContent="全滅回数："+record.defeatCount+"回"+(record.defeatCountExact?"":"以上（旧保存の記録不足）")+" ／ プレイ時間：未接続";
+ const record=campaign.playRecord();$("campaignPlayRecord").textContent=storySession?formatPlayRecord(playClock.view(record)):"全滅回数："+record.defeatCount+"回"+(record.defeatCountExact?"":"以上（旧保存の記録不足）")+" ／ プレイ時間：試作対象外";
  const xp=s.experience?.units??[];
  $("campaignRoster").textContent="出撃ごとに傷薬・蘇生キット自動補充\n"+rows.map(r=>{
   const name=game.characters[r.characterId]?.name??r.characterId,earned=xp.find(x=>x.characterId===r.characterId)?.earned??0;
@@ -401,7 +412,7 @@ function renderCampaignBuild(person,enabled,revision){
 }
 async function editCampaign(id,op,revision=campaign.read().revision){
  const snap=game.snapshot();if(snap.busy||!(snap.phase==="deploy"||campaignResult==="settled"||campaignResult==="already-settled"))throw Error("戦闘中の育成・装備変更は不可");
- campaign.edit(id,op,revision);if(snap.phase==="deploy")await reset();campaignNotice="育成・装備を保存しました";
+ checkpointPlayClock(true);const edited=campaign.edit(id,op,revision);if(storySession)playClock.adopt(campaign,edited);if(snap.phase==="deploy")await reset();campaignNotice="育成・装備を保存しました";
 }
 const moviePlayer=window.ValdiaMovie.create({baseUrl:new URL("../../",document.baseURI).href,layers:[$("movieA"),$("movieB")],onStatus:t=>$("movieStatus").textContent=t});
 $("movieSkip").onclick=()=>moviePlayer.skip();
@@ -489,7 +500,7 @@ async function openAuthored(){
  const sceneOwner=story?nextCampaign.storageKey+":"+plan.ticket.campaignId+":"+stage.id:null;
  const nextScenes=sceneOwner&&chapterSceneOwner===sceneOwner&&game?.snapshot().phase==="deploy"?chapterScenes:story?host.createChapterScenes(prepared,{dialogue,movie:playMovie}):null;
  const next=I.create(plan.input,{spawn:plan.spawn,combatFactory:window.ValdiaCombat,skillFactory:window.ValdiaStageSkills,skillCatalog,passiveFactory:window.ValdiaPassives,areaFactory:window.ValdiaAreaBattle,areaGeometry:window.ValdiaSkillArea,supportFactory:window.ValdiaSupport,chooseDefense,chooseResponse,dialogue,movie:playMovie,onConfirmedStrike:playConfirmedStrike,onConfirmedExchange:playConfirmedStrike,onChange:draw,zocEnabled:true});
- campaign=nextCampaign;campaignTicket=plan.ticket;campaignResult=null;campaignNotice="";deployment=nextDeployment;dialogues=prepared.dialogues;movies=prepared.movies;chapterScenes=nextScenes;chapterSceneOwner=sceneOwner;
+ if(storySession&&story)playClock.bind(nextCampaign,nextCampaign.read());campaign=nextCampaign;campaignTicket=plan.ticket;campaignResult=null;campaignNotice="";deployment=nextDeployment;dialogues=prepared.dialogues;movies=prepared.movies;chapterScenes=nextScenes;chapterSceneOwner=sceneOwner;
  common=true;game=next;actionOpen=systemOpen=attackMode=infoOpen=false;clearMoveSkills();clearMoveAttack();chosen=selected=pendingTarget=pendingArea=null;clearOffense();miss=false;$("combatMode").value="common";
  status("制作データ接続："+stage.title+"（正式UI採用前）");
 }
@@ -513,7 +524,7 @@ async function importAuthored(){
 function pick(ev){const b=$("canvas"),rect=b.getBoundingClientRect();return MapView.pick(game.map.cols,game.map.rows,(ev.clientX-rect.left)*b.width/rect.width,(ev.clientY-rect.top)*b.height/rect.height)}
 try{
  const [rr,dd,ss]=await Promise.all([fetch("../terrain-effects/terrain-draft.json"),fetch("trial-dialogue.json"),fetch("../../tools/character-skills/catalog.json")]);if(!rr.ok||!dd.ok||!ss.ok)throw Error("試験データ取得失敗");rules=await rr.json();project=trialProject=await dd.json();skillCatalog=(await ss.json()).skills;await reset();
- $("campaignSettle").onclick=guard(async()=>{const s=game.snapshot();if(s.phase!=="ended"||s.busy||s.fault||campaignResult)throw Error("未確定または精算済み");await runChapterScene(s.result);const r=campaign.finish(campaignTicket,game.snapshot());campaignResult=r.status;if(storySession)storyScreen="intermission";campaignNotice=r.status==="already-settled"?"精算済み":r.summary.map(x=>(game.characters[x.characterId]?.name??x.characterId)+" EXP +"+x.earned+" / Lv"+x.levelBefore+"→"+x.levelAfter+" / 残Pt "+x.freePoints).join("\n");status(game.snapshot().result==="defeat"?"敗北時の育成結果を保存しました。同じ章へ再挑戦できます。":"戦闘結果を保存しました");if(game.snapshot().result==="defeat")$("campaignPanel").scrollIntoView?.({block:"start"})});
+ $("campaignSettle").onclick=guard(async()=>{const s=game.snapshot();if(s.phase!=="ended"||s.busy||s.fault||campaignResult)throw Error("未確定または精算済み");await runChapterScene(s.result);checkpointPlayClock(true);const r=campaign.finish(campaignTicket,game.snapshot());if(storySession)playClock.adopt(campaign,r.save);campaignResult=r.status;if(storySession)storyScreen="intermission";campaignNotice=r.status==="already-settled"?"精算済み":r.summary.map(x=>(game.characters[x.characterId]?.name??x.characterId)+" EXP +"+x.earned+" / Lv"+x.levelBefore+"→"+x.levelAfter+" / 残Pt "+x.freePoints).join("\n");status(game.snapshot().result==="defeat"?"敗北時の育成結果を保存しました。同じ章へ再挑戦できます。":"戦闘結果を保存しました");if(game.snapshot().result==="defeat")$("campaignPanel").scrollIntoView?.({block:"start"})});
  $("campaignNext").onclick=guard(storyNext);
  $("storyDeployBack").onclick=guard(()=>{if(storySession&&game.snapshot().phase==="deploy"&&!game.snapshot().busy)storyScreen="intermission"});
  $("storyNewArt").onclick=guard(()=>{storyMenuMode="new";renderStorySlots();$("storySlots").scrollIntoView?.({block:"nearest"})});$("storyLoadArt").onclick=guard(()=>{storyMenuMode="load";renderStorySlots();$("storySlots").scrollIntoView?.({block:"nearest"})});$("storyOptionsArt").onclick=()=>{$("playerOptions").open=true;$("playerOptions").scrollIntoView?.({block:"start"})};
@@ -521,7 +532,7 @@ try{
  $("campaignCharacter").onchange=$("campaignCategory").onchange=guard(()=>{});
  $("campaignRaise").onclick=guard(()=>editCampaign($("campaignCharacter").value,{type:"raise",key:$("campaignStat").value}));
  $("campaignRestore").onclick=guard(async()=>{const s=game.snapshot();if(deployment||s.busy||!(s.phase==="deploy"||s.phase==="ended"&&!!campaignResult))throw Error("出撃前または戦闘精算後のみ復元できます");const file=$("campaignRestoreFile").files[0];if(!file||file.size>2000000)throw Error("2MB以下の保存JSONを選択してください");const target=campaign,expectedCurrent=target.exportJson(),json=await file.text(),p=target.previewImport(json);if(target!==campaign||game.snapshot().busy||game.snapshot().phase!==s.phase)throw Error("画面が変更されました。もう一度選択してください");if(!window.confirm("復元する保存："+p.campaignId+"／精算 "+p.completed+"件／全滅 "+p.playRecord.defeatCount+"回"+(p.playRecord.defeatCountExact?"":"以上")+"\n"+p.roster.map(r=>r.name+" Lv"+r.level+" EXP "+r.experience+" ／ 武器 "+r.weapons.join("・")).join("\n")+"\n現在の保存を上書きします。必要なら先に保存JSONを出力してください。復元しますか？"))return;target.restoreJson(json,{replace:true,expectedCurrent});$("campaignRestoreFile").value="";await reset();campaignNotice="バックアップから復元しました";status(campaignNotice)});
- $("campaignExport").onclick=guard(()=>{if(!campaign)throw Error("保存未選択");downloadSave(campaign.exportJson(),storySession?"valdia-slot-"+storySession.slot+".json":"valdia-campaign-trial.json")});
+ $("campaignExport").onclick=guard(()=>{if(!campaign)throw Error("保存未選択");checkpointPlayClock(true);downloadSave(campaign.exportJson(),storySession?"valdia-slot-"+storySession.slot+".json":"valdia-campaign-trial.json")});
  $("authoredLoad").onclick=guard(importAuthored);$("deployCharacter").onchange=guard(()=>{});$("deployRemove").onclick=guard(()=>deployment?.remove($("deployCharacter").value));
  $("reset").onclick=guard(reset);$("mode").onchange=guard(reset);$("source").onchange=guard(reset);$("combatMode").onchange=guard(reset);$("trialLevel").onchange=guard(reset);$("trialPartner").onchange=guard(reset);$("trialDesignVersion").onchange=guard(reset);
  installMapPan();
