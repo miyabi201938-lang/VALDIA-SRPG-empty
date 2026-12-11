@@ -11,11 +11,11 @@ function candidates(index,ids,localTiles=[]){
  if(byId.size!==all.length)throw Error("共有IDが重複");
  const targets=ids.map(id=>{const t=byId.get(id);if(!t||(t.connection&&!custom(t)))throw Error("保護素材または共有素材が存在しない："+id);return t});
  const files=new Set(),textureFiles=new Set(),retained=new Set();
- for(const t of targets)for(const path of [t.image,...(t.animation?[t.animation.frame2Image]:[])]){if(typeof path!=="string"||! /^(ground|decoration|decals|objects)\/[a-zA-Z0-9][a-zA-Z0-9_.-]*\.png$/.test(path))throw Error("画像パスを確認できない："+t.id);files.add(path)}
+ for(const t of targets)for(const path of [t.image,...(t.animation?[t.animation.frame2Image]:[]),...(t.destruction?[t.destruction.image]:[])]){if(typeof path!=="string"||! /^(ground|decoration|decals|objects)\/[a-zA-Z0-9][a-zA-Z0-9_.-]*\.png$/.test(path))throw Error("画像パスを確認できない："+t.id);files.add(path)}
  for(const t of targets)for(const p of textures(t)){files.add(p);textureFiles.add(p)}
  for(const t of [...all,...localTiles])if(!selected.has(t.id)){
  if((t.compositeParts||[]).some(part=>selected.has(part.id)))throw Error("残す複合素材「"+(t.name||t.id)+"」が参照中");
- for(const p of [t.image,t.remoteImage,t.animation?.frame2Image,...textures(t)])if(files.has(p)){if(!textureFiles.has(p))throw Error("他の素材と画像を共有："+t.id);retained.add(p)}
+ for(const p of [t.image,t.remoteImage,t.animation?.frame2Image,t.destruction?.image,...textures(t)])if(files.has(p)){if(!textureFiles.has(p))throw Error("他の素材と画像を共有："+t.id);retained.add(p)}
  }
  return {targets,deletePaths:[...files].filter(p=>!retained.has(p)).sort().map(path=>DIR+path),retainedPaths:[...retained].sort().map(path=>DIR+path)};
 }
@@ -29,14 +29,14 @@ function makeRequest(index,ids,context,when){
  if(!context.rules||!context.rules.bindings||typeof context.rules.bindings!=="object")throw Error("地形設定を確認できない");
  for(const id of Object.keys(context.rules.bindings))add(id,"地形関連付け");
  for(const t of context.localTiles)if(t.terrainEffectEdited||t.dataUrl)add(t.id,"端末独自編集");
- return {format:FORMAT,version:1,action:"purge",requestedAt:when,items:targets.map(t=>({id:t.id,name:t.name,image:t.image,frame2Image:t.animation?.frame2Image||null,archived:t.archived,...(custom(t)?{texturePaths:textures(t)}:{})})),warnings:[...warnings].filter(([id,reasons])=>reasons.size).map(([id,reasons])=>({id,reasons:[...reasons]})),requiresRepositoryAudit:true};
+ return {format:FORMAT,version:1,action:"purge",requestedAt:when,items:targets.map(t=>({id:t.id,name:t.name,image:t.image,frame2Image:t.animation?.frame2Image||null,...(t.destruction?{destroyedImage:t.destruction.image}:{}),archived:t.archived,...(custom(t)?{texturePaths:textures(t)}:{})})),warnings:[...warnings].filter(([id,reasons])=>reasons.size).map(([id,reasons])=>({id,reasons:[...reasons]})),requiresRepositoryAudit:true};
 }
 // Candidate plan only; never authorization to delete. Check current repository,
 // incoming sources, shared metadata, other devices and saved maps before commit.
 function previewPlan(index,request){
  if(!request||request.format!==FORMAT||request.version!==1||request.action!=="purge"||request.requiresRepositoryAudit!==true||!Array.isArray(request.items)||!Array.isArray(request.warnings))throw Error("依頼形式が不正");
  const ids=request.items.map(t=>t.id),{targets,deletePaths,retainedPaths}=candidates(index,ids);
- for(let i=0;i<targets.length;i++){const t=targets[i],e=request.items[i];if(t.name!==e.name||t.image!==e.image||(t.animation?.frame2Image||null)!==e.frame2Image||t.archived!==e.archived||JSON.stringify(textures(t))!==JSON.stringify(e.texturePaths||[]))throw Error("対象が更新されたよ："+t.id)}
+ for(let i=0;i<targets.length;i++){const t=targets[i],e=request.items[i];if(t.name!==e.name||t.image!==e.image||(t.animation?.frame2Image||null)!==e.frame2Image||(t.destruction?.image||null)!==(e.destroyedImage||null)||t.archived!==e.archived||JSON.stringify(textures(t))!==JSON.stringify(e.texturePaths||[]))throw Error("対象が更新されたよ："+t.id)}
  const chosen=new Set(ids),next=JSON.parse(JSON.stringify(index));next.tiles=next.tiles.filter(t=>!chosen.has(t.id));next.archivedTiles=(next.archivedTiles||[]).filter(t=>!chosen.has(t.id));
  return {index:next,deletePaths,retainedPaths,requiresRepositoryAudit:true};
 }
