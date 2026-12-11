@@ -17,6 +17,9 @@
 
 このファイルをプロジェクトの資料入口とする。既存ファイルは整理のために移動・削除せず、まず分類と参照先を明記する。
 
+## キャラクター画像制作共通ルール
+- [CHARACTER_IMAGE_RULES.md](characters/CHARACTER_IMAGE_RULES.md) — 2026-12-11確定。全人物の画像制作前に必読。承認済み原画固定、局所差分、RGBA一致検査、髪色基準、透過PNGと市松確認画像。
+
 ## キャラクター設定
 - [character-settings.txt](character-settings.txt) — キャラクター統合設定。人物像・関係性・制作指針の参照元。
 - `characters/` — キャラクターごとの素材置き場（準備済み）。
