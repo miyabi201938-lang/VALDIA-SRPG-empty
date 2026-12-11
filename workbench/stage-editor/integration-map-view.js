@@ -22,7 +22,7 @@ function masterTiles(index,base){
  const path=v=>typeof v==="string"&&!/[:\\?#%]/.test(v)&&!v.startsWith("/")&&v.split("/").every(s=>s&&s!=="."&&s!=="..")?new URL(v,base).href:"";
  const out=new Map();for(const t of [...index.tiles,...(index.archivedTiles??[])]){
   if(!t?.id||!["ground","decal","object"].includes(t.kind)||!path(t.image)||out.has(t.id))continue;
-  out.set(t.id,{...t,image:path(t.image),...(t.animation?{animation:{...t.animation,frame2Src:path(t.animation.frame2Image)}}:{})})
+  out.set(t.id,{...t,image:path(t.image),...(t.destruction?{destruction:{...t.destruction,image:path(t.destruction.image)}}:{}),...(t.animation?{animation:{...t.animation,frame2Src:path(t.animation.frame2Image)}}:{})})
  }return out
 }
 function placementBox(o,t){
@@ -71,7 +71,8 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null}={}){
  let connected=new Set();
  try{const report=connection?.render(connections,{cols:map.cols,rows:map.rows,cells:map.cells,objects:map.objects,tiles:[...tiles.values()],night},{boundedRiverJunctions:true,meshTolerance:1});if(report?.ok)connected=new Set(report.report.placements.map(p=>p.masterId+"@"+p.col+","+p.row));else connections.replaceChildren()}catch(_){connections.replaceChildren()}
  function placed(o,i,parent){
-  const t=tiles.get(o.id);if(!t){missing.add(o.id);return}
+  let t=tiles.get(o.id);if(!t){missing.add(o.id);return}
+  if(o.bridgeState==="destroyed"&&t.kind==="object"&&t.type==="bridge"&&t.destruction?.kind==="bridge"&&t.destruction?.repairable===true){if(!t.destruction.image){missing.add(o.id+" (破壊後)");return}t={...t,image:t.destruction.image,animation:null}}
   if(o.layer==="decoration"&&connected.has(o.id+"@"+o.c+","+o.r))return;
   const {x,y,w,h,road}=placementBox(o,t),cx=x+w/2,cy=y+h/2;
   const holder=el("g",{},parent);
