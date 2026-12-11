@@ -169,7 +169,7 @@ function enemyRecoveryOptions(actor,allies,{distance,passiveFactory=null}){
  return result
 }
 // Battle-local morale, independent of HP/SP/STA. All changes occur on committed events.
-const moralePolicy=Object.freeze({allyInitial:.85,enemyInitial:1,kill:.04,nearLoss:.08,groupLoss:.08,commanderLoss:.16,revive:.08,relief:.08,recover:.03,nearRadius:2});
+const moralePolicy=Object.freeze({allyInitial:.85,enemyInitial:1,kill:.04,nearLoss:.08,groupLoss:.08,commanderLoss:.16,revive:.08,relief:.08,recover:.03,nearRadius:2,rallyAlone:.04,rallyAlly:.08,rallyCommander:.12,rallyFloor:.45});
 const moraleClamp=v=>Math.round(Math.max(0,Math.min(1,v))*1000)/1000;
 function initMorale(u){
  if(!["ally","enemy"].includes(u.side))return;
@@ -217,7 +217,7 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
  function moraleOne(u,amount,reason){const delta=moraleChange(u,amount);if(delta)moraleLog([{id:u.id,delta}],reason)}
  function moraleRecover(side){
   if(!combat)return;
-  for(const u of units.filter(u=>u.side===side&&u.hp>0&&u.currentMorale<u.initialMorale)){
+  for(const u of units.filter(u=>u.side===side&&u.hp>0&&u.currentMorale<u.initialMorale&&!u.aiPanic)){
    if(side==="enemy"){const g=runtime.groupFor(u.id),s=runtime.snapshot().state;if(!s.alerted||g&&!s.facts[g]?.active)continue}
    if(units.some(v=>v.side===side&&v.id!==u.id&&v.hp>0&&distance(v.cell,u.cell)<=2)&&!units.some(v=>v.side!==side&&v.side!=="neutral"&&v.hp>0&&canAttack(v,u)))moraleOne(u,Math.min(moralePolicy.recover,u.initialMorale-u.currentMorale),"再集結")
   }
@@ -492,10 +492,23 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
    if(start){let steps=0;while(runtime.snapshot().phase==="enemy"&&!result){need(++steps<=units.length+1,"敵ターンのループ");await runtime.stepAsync(async plan=>{
     const a=find(plan.actorId),old=a.cell,mp=skillPlan(a,plan.moveSkillIds??[],"before_move");
     if(mp.cost){need(plan.moveTo!==old&&plan.moveCost>a.move&&reach(a,mp).distance.get(plan.moveTo)===plan.moveCost,"敵移動スキル経路不正");skills.spend(a,mp);say(a.name+" "+mp.names.join("・")+"（SP -"+mp.cost+"）")}
+    if(combat&&Object.hasOwn(plan,"panic")){
+     const was=a.aiPanic===true;a.aiPanic=plan.panic;
+     if(was!==a.aiPanic)say(a.name+(a.aiPanic?" パニック発生":" 統制回復"))
+    }
     if(plan.tauntTargetId)say(a.name+" 挑発に反応");
-    if(plan.reliefGroupId&&!plan.recoveryMode&&!plan.tauntTargetId)say(a.name+(plan.reliefMode==="fallback"?" 救援先全滅・代替任務":" "+plan.reliefGroupId+"部隊救援"));
+    if(plan.reliefGroupId&&!plan.recoveryMode&&!plan.tauntTargetId&&!plan.panic)say(a.name+(plan.reliefMode==="fallback"?" 救援先全滅・代替任務":" "+plan.reliefGroupId+"部隊救援"));
     a.moveBudgetUsed=moveBudget(a,mp);a.moveCostUsed=plan.moveCost;a.cell=plan.moveTo;a.moved=old!==a.cell;a.zocStopped=a.moved&&zoc(a.side,a.cell).length>0;a.movedSteps=a.moved?Math.max(0,plan.path.length-1):0;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
     if(result)return {accepted:false};
+    if(plan.panic){
+     a.acted=true;a.cantoPending=false;
+     if(plan.action==="rally"&&!units.some(u=>u.side==="ally"&&u.hp>0&&canAttack(u,a))){
+      const comrades=units.filter(u=>u.id!==a.id&&u.side==="enemy"&&u.hp>0&&!u.aiPanic&&u.currentMorale>=moralePolicy.rallyFloor&&distance(u.cell,a.cell)<=2);
+      const commanders=new Set(stage.groups.map(g=>g.commander).filter(Boolean)),gain=comrades.some(u=>commanders.has(u.id)&&u.group===a.group)?moralePolicy.rallyCommander:comrades.length?moralePolicy.rallyAlly:moralePolicy.rallyAlone;
+      moraleOne(a,Math.max(0,Math.min(gain,Math.max(a.initialMorale,moralePolicy.rallyFloor)-a.currentMorale)),"統制立て直し");say(a.name+" 態勢を整える");
+     }else say(a.name+" パニック・危険回避");
+     return {accepted:true,damage:0,action:plan.action==="rally"?"rally":"wait"}
+    }
     if(combat&&Object.hasOwn(plan,"recoveryMode")){const prior=a.aiWithdrawal??null;a.aiWithdrawal=plan.recoveryMode;if(prior!==a.aiWithdrawal)say(a.name+(a.aiWithdrawal?" 戦術的後退（"+(a.aiWithdrawal==="fatigue"?"疲労":"負傷")+"）":" 戦線復帰"))}
     if(plan.action==="medicine"&&combat&&!units.some(u=>u.side==="ally"&&u.hp>0&&canAttack(u,a))){
      let p=null;try{p=recoveryPlan(a,a,"item","medicine",recoveryContext(a))}catch{}
