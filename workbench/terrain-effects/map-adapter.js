@@ -30,11 +30,30 @@ function createMapAdapter(map,rules,overrides=map?.terrainOverrides??{}){
  let classes=new Set(Object.keys(rules.movementClasses));
  function getCell(k){coords(k);const v=data.get(k);return v?{...v,middle:[...v.middle],objects:[...v.objects],override:v.override===null?null:JSON.parse(JSON.stringify(v.override))}:{ground:null,middle:[],objects:[],override:null}}
  const cache=E.createCache({getCell,bindings:rules.bindings,definitions:rules.definitions});
+ // Only verified shared bridge pairs supplied by the host are eligible.
+ const bridgeMasters=new Map(Object.entries(rules.bridgeMasters??{}).filter(([id,t])=>t?.kind==="object"&&t.type==="bridge"&&t.destruction?.kind==="bridge"&&t.destruction.repairable===true&&typeof t.destruction.image==="string"&&t.destruction.image&&own(rules.bindings,id)&&rules.bindings[id]==="bridge"));
+ const bridges=new Map(),brokenCells=new Set();
+ for(const o of renderMap.objects){
+  if(o.layer==="decoration"||!bridgeMasters.has(o.id))continue;
+  const k=key(o.c,o.r);if(!bridges.has(k))bridges.set(k,[]);bridges.get(k).push(o);
+ }
+ for(const [k,os] of bridges){
+  // Ambiguous stacked bridges cannot be manipulated.
+  if(os.length!==1||!data.get(k)?.ground||[...classes].some(cls=>!cache.get(k,cls).canEnter))continue;
+  if(os[0].bridgeState==="destroyed")brokenCells.add(k);
+ }
+ function bridgeAt(k){coords(k);const os=bridges.get(k);if(os?.length!==1||!data.get(k)?.ground||[...classes].some(cls=>!cache.get(k,cls).canEnter))return null;const o=os[0];return {cell:k,id:o.id,name:bridgeMasters.get(o.id).name??"木橋",state:brokenCells.has(k)?"destroyed":"intact"}}
+ function setBridgeState({cell,action,isOccupied}={}){
+  const b=bridgeAt(cell);
+  if(!b||!["destroy","repair"].includes(action)||typeof isOccupied!=="function"||isOccupied(cell)||b.state!==(action==="destroy"?"intact":"destroyed"))throw Error("操作可能な空き木橋ではない");
+  const o=bridges.get(cell)[0];if(action==="destroy"){brokenCells.add(cell);o.bridgeState="destroyed"}else{brokenCells.delete(cell);delete o.bridgeState}
+  cache.invalidate(cell);placementRevision++;return {...bridgeAt(cell),revision:placementRevision};
+ }
  function effect(k,cls="infantry"){
   if(!classes.has(cls))throw Error("不明な移動クラス: "+cls);
   coords(k);
   if(data.get(k)?.ground==null)return {canEnter:false,moveCost:1,defenseBonus:0,avoidBonus:0,elevation:0,warnings:["地面未配置: "+k],conflicts:[]};
-  return cache.get(k,cls);
+  const e=cache.get(k,cls);return brokenCells.has(k)?{...e,canEnter:false,blocksMovement:true}:e;
  }
  function neighbors(k){
   const [c,r]=coords(k),s=r%2?1:-1;
@@ -68,7 +87,7 @@ function createMapAdapter(map,rules,overrides=map?.terrainOverrides??{}){
   return {cell,from,to,action,revision:placementRevision};
  }
  function exportOverrides(){return Object.fromEntries([...data].filter(([,v])=>v.override!==null).map(([k,v])=>[k,JSON.parse(JSON.stringify(v.override))]))}
- return {cols,rows,getCell,neighbors,effect,reachable,zocSources:(side,cell,units)=>zocSources(side,cell,units,neighbors),setOverride,exportOverrides,changeBridge,placementRevision:()=>placementRevision,renderMap:()=>JSON.parse(JSON.stringify(renderMap)),stats:cache.stats};
+ return {cols,rows,getCell,neighbors,effect,reachable,zocSources:(side,cell,units)=>zocSources(side,cell,units,neighbors),setOverride,exportOverrides,changeBridge,bridgeAt,setBridgeState,placementRevision:()=>placementRevision,renderMap:()=>JSON.parse(JSON.stringify(renderMap)),stats:cache.stats};
 }
 const api={createMapAdapter,zocSources};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaTerrainMap=api;
