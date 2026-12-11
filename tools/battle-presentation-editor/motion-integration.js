@@ -9,6 +9,22 @@ function settings(raw){
  return {enabled:v.enabled??false,range,sides}
 }
 function normalize(input){return {...B.normalize(input),motion:settings(input.motion)}}
+
+// Read-only bridge from a confirmed stage strike. Combat remains authoritative.
+function fromStrike({attacker,defender,strike,range=1,terrain="plain",night=false}){
+ if(!attacker||!defender||attacker.side===defender.side||!B.SIDES.includes(attacker.side)||!B.SIDES.includes(defender.side))throw Error("戦闘参加者が不正です");
+ const scene={format:"valdia-battle-presentation",version:1,title:attacker.name+" → "+defender.name,terrain,night,units:{},strikes:[],motion:{enabled:true,range,sides:{}}};
+ const types={lance:"spear",dagger:"sword",crossbow:"bow"};
+ for(const u of [attacker,defender]){
+  const mapped=types[u.weaponType]??u.weaponType,weapon=Object.hasOwn(W.templates,mapped)?mapped:u.weaponType==null?"unarmed":"common";
+  scene.units[u.side]={name:u.name,weapon:W.templates[weapon].label,hp:u.hp,maxHp:u.maxHp,sp:u.sp??0,maxSp:u.maxSp??0,heightCm:u.heightCm??175};
+  scene.motion.sides[u.side]={character:u.characterId,weapon,source:"auto",classId:u.classId,baseClassId:u.baseClassId};
+ }
+ if(!strike||!Number.isInteger(strike.hpAfter)||strike.hpAfter<0||strike.hpAfter>defender.hp||(!strike.hit&&strike.hpAfter!==defender.hp))throw Error("確定戦闘結果が不正です");
+ scene.strikes.push({actor:attacker.side,outcome:!strike.hit?"miss":strike.critical?"critical":"hit",style:W.templates[scene.motion.sides[attacker.side].weapon].style,damage:defender.hp-strike.hpAfter,spCost:0});
+ return normalize(scene);
+}
+
 function create(){
  let local=M.empty(),shared=M.empty();
  function setLibraries(l,s){const a=M.normalize(l??M.empty()),b=M.normalize(s??M.empty());local=a;shared=b}
@@ -47,5 +63,5 @@ function create(){
  function choices(sideConfig,pose){const a=sideConfig,l=getLibrary(a);const choice=W.pick(l,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId);return l.motions.filter(m=>choice.alternatives.includes(m.id))}
  return {...B,normalize,compile,evaluate,layoutAt,setLibraries,choices,templates:W.templates,motionPoses:M.poses,settings}
 }
-return {create,settings}
+return {create,settings,fromStrike}
 });
