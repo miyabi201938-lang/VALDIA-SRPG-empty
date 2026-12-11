@@ -17,6 +17,7 @@ import {designLibraryPanel} from "./design-library-panel.js";
 const $=id=>document.getElementById(id),key="valdia-character-build-draft-v2",legacyKey="valdia-character-build-editor-v1";
 const [catalog,skillCatalog]=await Promise.all(["../class-equipment/catalog.json","../character-skills/catalog.json"].map(async p=>{const r=await fetch(p);if(!r.ok)throw Error("カタログ読み込み失敗");return r.json()})).catch(e=>{$("error").textContent=e.message;throw e});
 const PS=window.ValdiaPassives,CR=window.ValdiaCombat,weaponCatalog=CR.expandWeaponCatalog({weapons:catalog.weapons,armor:catalog.armor,people:catalog.initial.map(p=>({id:p.characterId,standardId:p.weapons[0]}))}),E=engine({...catalog,weapons:weaponCatalog.weapons},PS.catalogSkills(skillCatalog.skills),null,weaponCatalog.policies),D=workspace(E,PS,CR),B=sharedStore(E,D);
+for(const [person,ids] of Object.entries(catalog.fixedWeaponLegacyStandards??{})){if(weaponCatalog.policies[person])weaponCatalog.policies[person].legacyStandardIds=[...ids]}
 let shared=null,sharedId="",shareName="",shareId="",sharedError="";
 let data=D.fresh(),id="mira",tab="creator",branch=null,enemyLv=1,goal=10,passiveCategory=PS.categories[0].id;
 $("encyclopediaLink").addEventListener("click",()=>{$("encyclopediaLink").href="../character-encyclopedia/?id="+encodeURIComponent(id)});
@@ -54,7 +55,7 @@ function render(){LP.deactivate();const designMode=tab==="creator"||tab==="desig
  if(tab==="gear"){add(node("h2","武器・防具"));const p=E.policyFor(id),standard=p&&E.W[p.standardId],compatible=standard&&c.weaponTypes.includes(standard.type),selectedSecondary=p&&t.weapons.find(w=>p.secondaryIds.includes(w)),legacy=p&&(t.weapons[0]!==p.standardId||t.weapons.some(w=>w!==p.standardId&&!p.secondaryIds.includes(w)));
  if(p){add(txt("武器1（固定）："+standard.name+" ／ 全副武器を初期解放・購入不要"));
  if(!compatible)add(txt("現在の兵科は固定武器種に非対応。旧装備はそのまま保持し、兵科適性の再設計まで副武器の変更はできないよ。"));
- else{if(legacy)add(txt("旧装備を保持中。新方式への変更は副武器選択時に確認するよ。"),button("標準武器のみへ変更",()=>{if(confirm("旧装備を標準武器へ変更する？"))apply({type:"weapons",ids:[p.standardId]})}));
+ else{if(legacy)add(txt("旧装備を保持中。標準武器への変更は確認してから行うよ。"),button("固定武器へ変更（特性を引き継ぐ）",()=>{if(!confirm("旧装備を固定標準武器へ変更する？ 旧副武器の特性があれば引き継ぐよ。"))return;const trait=t.weapons.map(w=>E.W[w]?.traitId).find(x=>x&&x!=="standard"),secondary=trait?p.secondaryIds.find(w=>E.W[w].traitId===trait):null;apply({type:"weapons",ids:[p.standardId,...(secondary?[secondary]:[])]})}));
  add(label("武器2（副武器）",select([["","未選択"],...p.secondaryIds.map(w=>[w,E.W[w].name])],selectedSecondary??"",w=>{if(legacy&&!confirm("旧装備から標準固定＋副武器へ変更する？")){render();return}if(!apply({type:"weapons",ids:[p.standardId,...(w?[w]:[])]}))render()})));
  if(selectedSecondary)add(txt("副武器の特性： "+CR.describeWeapon(E.W[selectedSecondary].traitId)));
  add(table(["武器特性","効果（暫定）"],p.secondaryIds.map(w=>[CR.weaponTraits[E.W[w].traitId].name,CR.describeWeapon(E.W[w].traitId)])));
