@@ -2,9 +2,9 @@
 (function(root){
 "use strict";
 const copy=v=>JSON.parse(JSON.stringify(v));
-const protectedMaster=t=>!!t?.connection;
+const protectedMaster=t=>!!t?.connection&&!root.ValdiaSharedConnectionPlan?.isSharedCustom(t);
 // Only current local custom sets can use the additional save route.
-// Archive/restore remain protected until their lifecycle is integrated.
+// Validated shared custom records use the ordinary archive/restore route.
 function customLocal(t){
  const api=root.ValdiaSharedConnectionPlan,i=api?.identity(t?.id);
  return !!(i&&t.connection&&!api.protectedConnection(t)&&t.kind==="decal"&&t.connection.schemaVersion==="valdia-connection-overlay-v1"&&!t.remoteRegistered&&!t.remoteImage&&!t.archived&&!t.purged&&t.dataUrl);
@@ -16,8 +16,8 @@ function customSaveGroup(tiles,t){
  return group.length===3&&new Set(group.map(v=>api.identity(v.id).shape)).size===3?group:[];
 }
 const keys=["id","name","kind","type","size","width","height","addedAt","terrainEffectId","baseScalePercent","defaultOffsetX","defaultOffsetY","sourceName","color","lightSource","lightEffect","fireflyCount","fireflyDotSize","glowColor","glowRadius","glowIntensity","compositeParts"];
-function record(tile){if(!tile||(protectedMaster(tile)&&!customLocal(tile)))throw Error("基本・共有接続素材は対象外");const r={};for(const k of keys)if(Object.prototype.hasOwnProperty.call(tile,k))r[k]=copy(tile[k]);r.kind=r.kind||"ground";if(tile.connection)r.connection=copy(tile.connection);if(tile.animation)r.animation={frameMs:tile.animation.frameMs};return r;}
-function eligible(tiles,action){return tiles.filter(t=>protectedMaster(t)?action==="save"&&customSaveGroup(tiles,t).length===3:(action==="save"?!t.archived&&!t.remoteRegistered:action==="archive"?!!t.remoteRegistered&&!t.archived:action==="restore"?!!t.remoteRegistered&&!!t.archived:false));}
+function record(tile){if(!tile||(tile.connection&&!customLocal(tile)))throw Error("基本・共有接続素材は対象外");const r={};for(const k of keys)if(Object.prototype.hasOwnProperty.call(tile,k))r[k]=copy(tile[k]);r.kind=r.kind||"ground";if(tile.connection)r.connection=copy(tile.connection);if(tile.animation)r.animation={frameMs:tile.animation.frameMs};return r;}
+function eligible(tiles,action){return tiles.filter(t=>t.connection&&action==="save"?customSaveGroup(tiles,t).length===3:!protectedMaster(t)&&((action==="save"?!t.archived&&!t.remoteRegistered:action==="archive"?!!t.remoteRegistered&&!t.archived:action==="restore"?!!t.remoteRegistered&&!!t.archived:false)));}
 function plan(index,request,storage){
  if(!request||request.format!=="valdia-master-batch-request"||request.version!==1||!["save","archive","restore"].includes(request.action)||!Array.isArray(request.items)||!request.items.length)throw Error("一括依頼の形式が違う");
  if(!index||index.format!=="valdia-hex-tile-library"||index.version!==3||!Array.isArray(index.tiles))throw Error("共有一覧の形式が違う");
