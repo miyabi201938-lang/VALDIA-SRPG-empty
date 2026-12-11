@@ -66,6 +66,10 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
   inspectSaved(id,saved);
   need(op?.type!=="learn"||passiveRules,"共通パッシブ未接続");
   const policy=policies[id];if(policy&&op?.type==="weapons")need(Array.isArray(op.ids)&&op.ids.length>=1&&op.ids.length<=2&&op.ids[0]===policy.standardId&&(op.ids.length===1||policy.secondaryIds.includes(op.ids[1])),"標準武器固定・同一武器種の副武器のみ選択できます");
+  if(policy&&op?.type==="class"&&op.id!==saved.state.classId){
+   need(classes[op.id]?.weaponTypes.includes(weapons[policy.standardId]?.type),"固定武器種に対応しない兵科です");
+   need(fixedGear(id,saved.state),"先に標準武器へ変更してください");
+  }
   if(policy&&op?.type==="switch")need(op.id===policy.standardId,"出撃時は標準武器。副武器は戦闘中に持ち替えてね");
   let next=runtime.edit(saved,op);if(policy&&op?.type==="weapons"&&next.state.activeWeapon!==policy.standardId)next=runtime.edit(next,{type:"switch",id:policy.standardId});checkSavedGear(id,next.state);if(passiveRules)passiveRules.fromCharacter(next.state);
   return {...next,experience:saved.experience}
@@ -74,7 +78,11 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
  function equipmentOptions(id,saved){
   const t=inspectSaved(id,saved).state,c=classes[t.classId];
   const policy=policies[id];
-  return {weaponPolicy:policy?clone(policy):null,weapons:clone(registration.weapons.filter(w=>c.weaponTypes.includes(w.type)&&(!policy||w.id===policy.standardId||policy.secondaryIds.includes(w.id)))),armor:clone(registration.armor.filter(a=>a.type==="accessory"||c.armorTypes.includes(a.type))),slots:[...new Set(registration.armor.map(a=>a.slot))]}
+  const classOptions=registration.classes.filter(x=>x.rootId===c.rootId).map(x=>{
+   const option={id:x.id,name:x.name,current:x.id===t.classId};if(option.current)return {...option,ok:true};
+   try{const next=edit(id,saved,{type:"class",id:x.id});return {...option,ok:true,stats:next.stats,removed:[...t.weapons.filter(k=>!next.state.weapons.includes(k)),...Object.entries(t.armor).filter(([k,v])=>next.state.armor[k]!==v).map(([,v])=>v)].map(k=>weapons[k]?.name??registration.armor.find(a=>a.id===k)?.name??k),refunded:next.freePoints-inspectSaved(id,saved).freePoints};}catch(e){return {...option,ok:false,reason:e.message}}
+  });
+  return {classOptions,weaponPolicy:policy?clone(policy):null,weapons:clone(registration.weapons.filter(w=>c.weaponTypes.includes(w.type)&&(!policy||w.id===policy.standardId||policy.secondaryIds.includes(w.id)))),armor:clone(registration.armor.filter(a=>a.type==="accessory"||c.armorTypes.includes(a.type))),slots:[...new Set(registration.armor.map(a=>a.slot))]}
  }
  return {designVersion:entry.id,characters:clone(characters),spawn,prepare,settle,inspectSaved,raise,edit,equipmentOptions};
 }
