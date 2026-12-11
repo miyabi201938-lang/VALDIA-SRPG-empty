@@ -95,6 +95,9 @@ function renderFrame(frame,override=null){
  }
  const fx=$("effect"),f=override?null:frame.effect;fx.hidden=!f;fx.style.display=f?"block":"none";
  if(f){fx.className="effect "+f.kind;fx.style.left=(f.x*100)+"%";fx.style.top=(f.y*100)+"%";fx.style.opacity=String(f.opacity);fx.textContent=f.kind==="projectile"?"":f.kind==="miss"?"MISS":f.kind==="guard"?"GUARD "+f.damage:f.kind==="critical"?"必殺 "+f.damage:String(f.damage);if(f.kind==="projectile")fx.style.background=f.style==="magic"?"#b8c6ff":"#fff1a9";else fx.style.background=""}
+ const line=override?null:E.dialogueAt(compiled,frame.time);
+ $("battleLine").hidden=!line;
+ if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);setImage($("battleLinePortrait"),line.portrait,$("battleLinePlaceholder"))}else{setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
  drawMedia(frame,override);$text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
 }
 function showTime(){
@@ -163,6 +166,13 @@ function renderStrikes(){
  f("攻撃側","actor",{items:E.SIDES.map(v=>[v,sideLabel(v)])});f("攻撃方式","style",{items:E.STYLES.map(v=>[v,labels[v]])});f("判定結果","outcome",{items:E.OUTCOMES.map(v=>[v,labels[v]])});f("確定ダメージ","damage",{type:"number",min:0,max:9999});f("消費SP","spCost",{type:"number",min:0,max:9999});f("カメラ強度","camera",{type:"number",min:0,max:2,step:.1});
  form.append(el("h3",{text:scene.motion?.enabled?"手動方式用の動作時間（共通方式では未使用）":"動作の時間（秒）"}));const times=el("div",{class:"grid2"});form.append(times);
  for(const [k,label] of Object.entries(timingLabels))field(times,label,s.timing[k],{type:"number",min:.05,max:10,step:.05},v=>{scene.strikes[selected].timing[k]=v;rebuild();renderStrikes()});
+ form.append(el("h3",{text:"戦闘セリフ・顔画像（任意）"}));
+ for(const [phase,label] of [["attack","攻撃開始・反撃側"],["reaction","被弾・防御・回避側"]]){
+  const line=s.dialogue?.[phase]??{};
+  for(const [key,title,maxLength] of [["text",label+"のセリフ",240],["portrait",label+"の顔画像参照",1024]]){
+   field(form,title,line[key]??"",{maxLength,placeholder:key==="portrait"?"相対パスまたはHTTPS":""},v=>{const a=scene.strikes[selected];a.dialogue??={};a.dialogue[phase]??={};a.dialogue[phase][key]=v;rebuild();renderStrikes()});
+  }
+ }
  field(form,"効果音の参照パス",s.sound||"",{placeholder:"assets/sword-hit.ogg"},v=>{scene.strikes[selected].sound=v.trim();rebuild();renderStrikes()});
 }
 function renderAssetFields(){
