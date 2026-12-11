@@ -7,6 +7,8 @@ on:
       - 'tools/battle-editor-v04/**'
       - 'tools/character-graphics-editor/**'
       - 'workbench/stage-editor/integration-*.js'
+      - 'workbench/stage-editor/integration-preview.html'
+      - 'workbench/hex-engine/adapters/readonly-editor-adapter.js'
       - 'workbench/battle-map-adapter/**'
       - 'game.js'
       - 'audio-manager.js'
@@ -31,6 +33,7 @@ jobs:
           node tools/battle-presentation-editor/motion-integration.test.js
           node tools/battle-presentation-editor/confirmed-exchange.test.js
           node workbench/stage-editor/integration-trial.test.js
+          node workbench/stage-editor/integration-map-view.test.js
           node workbench/battle-map-adapter/adapter.test.js
           node workbench/battle-map-adapter/game-patch.test.js
           node workbench/battle-map-adapter/game-runtime.test.js
