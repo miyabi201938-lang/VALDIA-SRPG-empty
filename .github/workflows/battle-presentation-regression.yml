@@ -6,6 +6,9 @@ on:
       - 'tools/battle-presentation-editor/**'
       - 'tools/character-graphics-editor/**'
       - 'workbench/stage-editor/integration-*.js'
+      - 'workbench/battle-map-adapter/**'
+      - 'game.js'
+      - 'audio-manager.js'
       - '.github/workflows/battle-presentation-regression.yml'
   workflow_dispatch:
 permissions:
@@ -26,3 +29,6 @@ jobs:
           node tools/battle-presentation-editor/motion-integration.test.js
           node tools/battle-presentation-editor/confirmed-exchange.test.js
           node workbench/stage-editor/integration-trial.test.js
+          node workbench/battle-map-adapter/adapter.test.js
+          node workbench/battle-map-adapter/game-patch.test.js
+          node workbench/battle-map-adapter/game-runtime.test.js
