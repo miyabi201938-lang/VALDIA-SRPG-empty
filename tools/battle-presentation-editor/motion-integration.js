@@ -10,8 +10,33 @@ function settings(raw){
 }
 function normalize(input){return {...B.normalize(input),motion:settings(input.motion)}}
 
+// Optional character-owned dialogue rules. Specific matches override generic lines.
+const speechActions=["attack","counter","preemptive","cover","area","critical","hit","guard","evade","defeat"];
+const speechHp=["healthy","wounded","heavy","critical"],speechRank=["stronger","equal","weaker"];
+function speechContext(unit,opponent,hp,action){
+ const ratio=hp/unit.maxHp,health=ratio<=.2?"critical":ratio<=.4?"heavy":ratio<.75?"wounded":"healthy";
+ const rank=Number.isFinite(unit.level)&&Number.isFinite(opponent.level)?unit.level-opponent.level:null;
+ return {action,health,opponentId:opponent.characterId,rank:rank===null?null:rank>=5?"weaker":rank<=-5?"stronger":"equal"};
+}
+function pickSpeech(rows,context,seed=0){
+ if(!Array.isArray(rows))return undefined;
+ const choices=rows.filter(r=>r&&typeof r.text==="string"&&r.text.trim()&&r.action===context.action&&(!r.health||r.health===context.health)&&(!r.rank||r.rank===context.rank)&&(!r.opponentId||r.opponentId===context.opponentId));
+ if(!choices.length)return undefined;
+ const score=r=>(r.opponentId?4:0)+(r.health?1:0)+(r.rank?1:0);
+ const best=Math.max(...choices.map(score)),pool=choices.filter(r=>score(r)===best),v=pool[Math.abs(Math.trunc(Number.isFinite(seed)?seed:0))%pool.length];
+ return {text:v.text,portrait:v.portrait??""};
+}
+function selectSpeech(event,profiles,seed=0){
+ const {attacker:a,defender:b,strike:s,kind}=event;
+ const action=kind==="先制反撃："?"preemptive":kind==="反撃："?"counter":kind==="援護："?"cover":kind==="範囲："?"area":"attack";
+ const reaction=s.hpAfter===0?"defeat":!s.hit?"evade":s.reason==="guard"?"guard":"hit";
+ const choose=(u,v,h,actions)=>{const rows=Object.hasOwn(profiles??{},u.characterId)?profiles[u.characterId]:[];for(const action of actions){const line=pickSpeech(rows,speechContext(u,v,h,action),seed);if(line)return line}};
+ const attack=choose(a,b,a.hp,[...(s.critical?["critical"]:[]),action,"attack"]),reply=choose(b,a,s.hpAfter,[reaction,...(reaction==="defeat"||reaction==="guard"?["hit"]:[])]);
+ return {...(attack?{attack}:{}),...(reply?{reaction:reply}:{})};
+}
+
 // Read-only bridge from a confirmed stage strike. Combat remains authoritative.
-function fromStrike({attacker,defender,strike,range=1,terrain="plain",night=false}){
+function fromStrike({attacker,defender,strike,range=1,terrain="plain",night=false,dialogue}){
  if(!attacker||!defender||attacker.side===defender.side||!B.SIDES.includes(attacker.side)||!B.SIDES.includes(defender.side))throw Error("戦闘参加者が不正です");
  const scene={format:"valdia-battle-presentation",version:1,title:attacker.name+" → "+defender.name,terrain,night,units:{},strikes:[],motion:{enabled:true,range,sides:{}}};
  const types={lance:"spear",dagger:"sword",crossbow:"bow"};
@@ -21,7 +46,7 @@ function fromStrike({attacker,defender,strike,range=1,terrain="plain",night=fals
   scene.motion.sides[u.side]={character:u.characterId,weapon,source:"auto",classId:u.classId,baseClassId:u.baseClassId};
  }
  if(!strike||!Number.isInteger(strike.hpAfter)||strike.hpAfter<0||strike.hpAfter>defender.hp||(!strike.hit&&strike.hpAfter!==defender.hp))throw Error("確定戦闘結果が不正です");
- scene.strikes.push({actor:attacker.side,outcome:!strike.hit?"miss":strike.critical?"critical":"hit",style:W.templates[scene.motion.sides[attacker.side].weapon].style,damage:defender.hp-strike.hpAfter,spCost:0});
+ scene.strikes.push({actor:attacker.side,outcome:!strike.hit?"miss":strike.critical?"critical":"hit",style:W.templates[scene.motion.sides[attacker.side].weapon].style,damage:defender.hp-strike.hpAfter,spCost:0,...(dialogue===undefined?{}:{dialogue})});
  return normalize(scene);
 }
 
@@ -82,5 +107,5 @@ function create(){
  function choices(sideConfig,pose){const a=sideConfig,l=getLibrary(a);const choice=W.pick(l,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId);return l.motions.filter(m=>choice.alternatives.includes(m.id))}
  return {...B,normalize,compile,evaluate,layoutAt,setLibraries,choices,templates:W.templates,motionPoses:M.poses,settings}
 }
-return {create,settings,fromStrike,fromExchange}
+return {create,settings,fromStrike,fromExchange,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank}
 });
