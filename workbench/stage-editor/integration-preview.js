@@ -194,7 +194,7 @@ async function storyNext(){
 async function exitStory(){
  if(storySession&&storyScreen!=="intermission")throw Error("戦闘中はタイトルへ戻れません");
  if(storyScreen==="title"){storyScreen="trial";return}
- checkpointPlayClock(true);playClock.detach();$("playTimeNotice").textContent="";storySession=null;authored=null;chapterScenes=null;chapterSceneOwner=null;storyMenuMode="all";storyScreen="title";$("source").value="sample";await reset();renderStorySlots();$("storyInfo").textContent="保存スロットを選択してください";
+ if(!checkpointPlayClock()&&!window.confirm("プレイ時間の未保存分を破棄してタイトルへ戻りますか？ 育成・戦闘結果の保存済みデータは残ります。"))return;playClock.detach();$("playTimeNotice").textContent="";storySession=null;authored=null;chapterScenes=null;chapterSceneOwner=null;storyMenuMode="all";storyScreen="title";$("source").value="sample";await reset();renderStorySlots();$("storyInfo").textContent="保存スロットを選択してください";
 }
 
 const MapView=window.ValdiaStageMapView;let actionOpen=false,systemOpen=false,attackMode=false,moveAttackMode=false,moveTarget=null,infoOpen=false,committing=false;let mapZoom=1,pendingMove=null,terrainTiles=null,terrainOwner=null,terrainReady=false;
