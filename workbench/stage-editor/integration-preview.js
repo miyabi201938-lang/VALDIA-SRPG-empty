@@ -47,11 +47,44 @@ let managerConfig=null,managerSignature=null,managerImport=null,managerRecordSlo
 function canManageStorySlots(){return !!storyConfig&&!storySession&&storyScreen==="title"&&!loading&&!game?.snapshot().busy}
 function downloadSave(json,name){const url=URL.createObjectURL(new Blob([json],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 const saveMessage=t=>$("storySaveStatus").textContent=t;
+const transferStatus=t=>$("deviceStatus").textContent=t;
+const transfer=()=>{if(!canManageStorySlots())throw Error("タイトル画面で操作してください");return window.ValdiaDeviceTransfer.create({storage:localStorage,bridge:storyConfig.bridge,story:storyConfig.story})};
+function transferFile(){return transfer().pack()}
+$("deviceShare").onclick=guard(async()=>{try{
+ const json=transferFile(),name="valdia-device-transfer.json";
+ if(typeof File!=="undefined"&&typeof navigator.share==="function"&&typeof navigator.canShare==="function"){
+ const file=new File([json],name,{type:"application/json"});if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"興亡のヴァルディア 引き継ぎデータ"});transferStatus("共有メニューへ渡しました。元のデータは残っています。")}catch(e){transferStatus(e.name==="AbortError"?"共有を中止しました。":"共有できません。「ファイルに保存」を使ってください。")}return}}
+ downloadSave(json,name);transferStatus("共有非対応のため、引き継ぎファイルを出力しました。");
+ }catch(e){transferStatus(e.message)}});
+$("deviceDownload").onclick=guard(()=>{try{downloadSave(transferFile(),"valdia-device-transfer.json");transferStatus("引き継ぎファイルを出力しました。")}catch(e){transferStatus(e.message)}});
+let transferPick=null;
+$("deviceReceive").onclick=guard(()=>{if(!canManageStorySlots())return;transferPick=storyConfig;$("deviceFile").value="";$("deviceFile").click()});
+function applyTransferredOptions(o){if(!o)return;
+ // Prevent a momentary audible state while applying the settings in this document.
+ audio.setMasterMute(true,false);audio.setRespectSilent(o.valdia_audio_respect_silent_v1==="1",false);audio.setBgmVolume(Number(o.valdia_audio_bgm_volume_v1),false);audio.setSeVolume(Number(o.valdia_audio_se_volume_v1),false);audio.setBgmEnabled(o.valdia_audio_bgm_enabled_v1==="1",false);audio.setSeEnabled(o.valdia_audio_se_enabled_v1==="1",false);
+ $("optionHex").checked=o.valdia_option_hex_v1==="1";$("mapAnimation").checked=o.valdia_option_map_animation_v1==="1";terrainAnimator.toggle($("mapAnimation").checked);if($("mapAnimation").checked&&!document.hidden)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.();audio.setMasterMute(o.valdia_audio_master_mute_v1==="1",false);
+}
+$("deviceFile").onchange=async()=>{
+ const cfg=transferPick,file=$("deviceFile").files[0];transferPick=null;$("deviceFile").value="";
+ if(!file||!cfg)return;
+ if(cfg!==storyConfig||!canManageStorySlots()){transferStatus("画面が変わりました。やり直してください。");return}
+ const t=transfer(),settings={overwrite:$("deviceOverwrite").checked,includeOptions:$("deviceOptions").checked};loading=true;
+ try{if(file.size>window.ValdiaDeviceTransfer.maxSize)throw Error("ファイルが大きすぎます");const json=await file.text();if(cfg!==storyConfig||storySession||storyScreen!=="title")throw Error("画面が変わりました");
+ const p=t.plan(json,settings),names={keep:"維持",conflict:"既存データを維持（重複）",unreadable:"読込不可データを維持",replace:"上書き",restore:"復元"};
+ const message=p.rows.map(r=>"スロット"+r.slot+"："+names[r.action]+(r.completed===null?"":"（移行元 "+r.completed+"章クリア）")).join("\n")+"\n設定："+(settings.includeOptions?"引き継ぐ":"変更しない")+(p.options?.valdia_audio_respect_silent_v1==="0"?"\n注意：マナーモードに従う設定がOFFになります。":"")+"\nこの内容で引き継ぎますか？";
+ if(!window.confirm(message)){transferStatus("引き継ぎを中止しました。");return}
+ const result=t.apply(json,settings,p.before);applyTransferredOptions(result.options);renderStorySlots();managerRecordSlot=null;transferStatus("引き継ぎ完了："+result.rows.filter(r=>r.action==="restore"||r.action==="replace").length+"枠を復元。既存枠の保護設定に従いました。")
+ }catch(e){transferStatus("引き継ぎできません："+e.message)}finally{loading=false;draw()}
+};
+function readDisplayOption(key){try{return localStorage.getItem(key)!=="0"}catch(e){return true}}
+function saveDisplayOption(key,value){try{localStorage.setItem(key,value?"1":"0")}catch(e){}}
+$("optionHex").checked=readDisplayOption("valdia_option_hex_v1");$("mapAnimation").checked=readDisplayOption("valdia_option_map_animation_v1");
+
 function renderStoryManager(){
  const title=!!storyConfig&&!storySession&&storyScreen==="title",panel=$("storySaveManager");panel.hidden=!title;
  if(!title){managerConfig=null;managerSignature=null;managerImport=null;managerRecordSlot=null;return}
  $("optionSaveUnavailable").hidden=true;
- $("storySaveHelp").textContent="5枠の保存を管理します。上書き・削除の前にJSONバックアップを保存できます。";
+ $("storySaveHelp").textContent="5枠の保存を管理します。上書き・削除の前にJSONバックアップを保存できます。";for(const id of ["deviceShare","deviceDownload","deviceReceive","deviceOverwrite","deviceOptions"])$(id).disabled=loading;
  const cfg=storyConfig,slots=Array.from({length:5},(_,i)=>{const slot=String(i+1),target=storyStore(cfg,slot);try{return {slot,target,s:target.managementSnapshot()}}catch(e){return {slot,target,s:{occupied:true,valid:false,error:e.message,raw:null}}}});
  const signature=JSON.stringify([loading,...slots.map(x=>x.s)]);
  if(managerConfig!==cfg||managerSignature!==signature){
@@ -493,7 +526,7 @@ try{
  $("reset").onclick=guard(reset);$("mode").onchange=guard(reset);$("source").onchange=guard(reset);$("combatMode").onchange=guard(reset);$("trialLevel").onchange=guard(reset);$("trialPartner").onchange=guard(reset);$("trialDesignVersion").onchange=guard(reset);
  installMapPan();
  window.addEventListener("resize",()=>{if(cameraBusy)finishCamera();resizeMap()});
- $("mapAnimation").onchange=()=>{const on=$("mapAnimation").checked;terrainAnimator.toggle(on);if(on&&!document.hidden)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()};
+ $("mapAnimation").onchange=()=>{const on=$("mapAnimation").checked;saveDisplayOption("valdia_option_map_animation_v1",on);terrainAnimator.toggle(on);if(on&&!document.hidden)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()};
  document.addEventListener("visibilitychange",()=>{terrainAnimator.refresh();if(document.hidden||!$("mapAnimation").checked)$("mapTerrain").pauseAnimations?.();else $("mapTerrain").unpauseAnimations?.()});
  window.addEventListener("pagehide",()=>terrainAnimator.toggle(false));window.addEventListener("pageshow",()=>terrainAnimator.toggle($("mapAnimation").checked));
  $("mapZoomOut").onclick=()=>changeZoom(mapZoom-.2);$("mapZoomIn").onclick=()=>changeZoom(mapZoom+.2);$("mapZoomReset").onclick=()=>changeZoom(1);$("mapFocus").onclick=()=>{if(!cameraBusy)centerCamera(captainCell())};$("mapCancel").onclick=guard(cancelMap,true);$("mapConfirmMove").onclick=guard(()=>finishPending("move"),true);
@@ -512,7 +545,7 @@ try{
  $("mapMoveAttackCancel").onclick=guard(()=>{clearMoveAttack();if(pendingMove)pendingMove.attackIds=[];actionOpen=true},true);
  $("mapMoveOrder").onchange=$("mapMoveCover").onchange=guard(refreshMovePrediction,true);
  $("mapSystemTurn").onclick=guard(async()=>{systemOpen=false;clearMapSelection();await game.enemyTurn()});
- $("optionHex").onchange=()=>draw();
+ $("optionHex").onchange=()=>{saveDisplayOption("valdia_option_hex_v1",$("optionHex").checked);draw()};
  $("mapSystemOptions").onclick=guard(()=>{systemOpen=false;$("playerOptions").open=true;$("playerOptions").scrollIntoView?.({block:"start"})});
  $("mapSystemClose").onclick=()=>{systemOpen=false;draw()};
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cameraBusy){e.preventDefault();finishCamera();return}if(e.key==="Escape"&&game&&!game.snapshot().busy&&game.snapshot().phase==="ally"&&!e.defaultPrevented){cancelMap();draw()}});
