@@ -48,6 +48,18 @@ const tests=async function tests(I,rules){
  await fg.start([{characterId:"partner",cell:"5,1"}]);await fg.allyAttack("leader-fixed","a1");
  ck(failedOrder.join(",")==="beforeBattle,motion,hpBelow,defeated,victory"&&fg.snapshot().result==="victory","presentation failure still dispatches events");
 
+ // Read-only player range queries must agree with command eligibility and preserve state.
+ const rg=I.create(I.sample(rules));
+ ck(rg.displayRanges("leader-fixed").move.length===0,"no battle ranges during deployment");
+ await rg.start([{characterId:"partner",cell:"5,1"}]);
+ const rs=JSON.stringify(rg.snapshot()),rr=rg.displayRanges("leader-fixed"),er=rg.displayRanges("a1");
+ ck(rr.move.length>0&&rr.move.every(k=>rg.reachable("leader-fixed").includes(k))&&!rr.move.includes("5,2"),"move overlay follows common movement eligibility");
+ ck(rr.attack.includes("4,2")&&!rr.attack.includes("5,1"),"attack overlay excludes friendly occupied cells");
+ ck(rg.targets("leader-fixed").every(id=>rr.attack.includes(rg.snapshot().units.find(u=>u.id===id).cell)),"attack targets match overlay");
+ ck(er.attack.includes("5,2"),"enemy inspection shows threat cells");
+ ck(JSON.stringify(rg.snapshot())===rs,"range inspection does not mutate battle");
+ rg.wait("leader-fixed");ck(rg.displayRanges("leader-fixed").attack.length===0&&rg.displayRanges("leader-fixed").move.length===0,"acted ally cannot display actionable range");
+
  return checks
 };
 tests(I,rules).then(c=>console.log(c.length+' PASS',c)).catch(e=>{console.error(e);process.exitCode=1});
