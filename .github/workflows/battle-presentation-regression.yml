@@ -24,6 +24,9 @@ on:
       - 'audio-manager.js'
       - 'workbench/stage-editor/audio-manager.test.js'
       - 'workbench/stage-editor/story-route-loader.test.js'
+      - 'workbench/stage-editor/opening-host*'
+      - 'opening-mv-player.js'
+      - 'opening-mv/**'
       - '.github/workflows/battle-presentation-regression.yml'
   workflow_dispatch:
 permissions:
@@ -40,6 +43,7 @@ jobs:
           node --check tools/battle-editor-v04/editor.js
           node workbench/stage-editor/audio-manager.test.js
           node workbench/stage-editor/story-route-loader.test.js
+          node workbench/stage-editor/opening-host.test.js
           node --check workbench/stage-editor/integration-preview.js
           node --check workbench/stage-editor/integration-trial.js
           node tools/battle-presentation-editor/engine.test.js
