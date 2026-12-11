@@ -31,19 +31,42 @@ function placementBox(o,t){
  const x=o.c*G.pitchX+(o.r%2)*G.oddRowOffsetX+(G.width-w)/2+(Number(o.offsetX)||0),y=o.r*G.pitchY+(road?(G.height-h)/2:G.height-h)+(Number(o.offsetY)||0);
  return {x,y,w,h,road}
 }
-function renderTerrain(svg,map,tiles,connection,w,h){
+// Match editor phase and timing; one scheduler for all ordinary and river frames.
+function frameRecord(node,t,c,r,extraPhase=0){
+ const first=t.image,second=t.animation?.frame2Src;
+ if(!first||!second||t.connection)return null;
+ const ms=Math.max(200,Math.min(5000,Number(t.animation.frameMs)||800));
+ return {node,first,second,ms,phase:t.type==="water"?0:((c*137+r*79)%ms+ms)%ms+extraPhase*ms*2/100,current:first}
+}
+function frameAt(a,elapsed,ready,enabled=true){return enabled&&ready&&Math.floor((elapsed+a.phase)/a.ms)%2?a.second:a.first}
+function createAnimator({loadImage,now=Date.now,setTimer=setInterval,clearTimer=clearInterval,visible=()=>true}){
+ let rows=[],timer=null,enabled=true,preloads=new Map(),start=now();
+ function tick(){if(!visible())return;for(const a of rows){const p=preloads.get(a.second),href=frameAt(a,now()-start,!!(p?.complete&&p.naturalWidth),enabled);if(href!==a.current){a.node.setAttribute("href",href);a.current=href}}}
+ function stop(){if(timer!==null)clearTimer(timer);timer=null}
+ function refresh(){stop();tick();if(enabled&&rows.length&&visible())timer=setTimer(tick,100)}
+ function replace(next){stop();rows=next.slice();const used=new Set(rows.map(a=>a.second));for(const k of preloads.keys())if(!used.has(k))preloads.delete(k);for(const k of used)if(!preloads.has(k))preloads.set(k,loadImage(k));refresh()}
+ function toggle(v){enabled=!!v;refresh()}
+ return {replace,refresh,toggle,tick,dispose(){stop();rows=[];preloads.clear()}}
+}
+function applyGroundBleed(svg,zoom=1){
+ const b=Math.min(4,Math.max(.5,.75/Math.max(.01,zoom))),sx=(G.width+2*b)/G.width,sy=(G.height+2*b)/G.height;
+ for(const p of svg.querySelectorAll("[data-trial-ground-clip]"))p.setAttribute("transform","translate("+(-b)+" "+(-b)+") scale("+sx+" "+sy+")");
+ for(const n of svg.querySelectorAll("[data-trial-ground-image]"))for(const [k,v] of Object.entries({x:-b,y:-b,width:G.width+2*b,height:G.height+2*b}))n.setAttribute(k,String(v));
+}
+
+function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null}={}){
  const ns="http://www.w3.org/2000/svg",el=(name,attrs={},parent)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent?.append(n);return n};
  svg.setAttribute("viewBox","0 0 "+w+" "+h);
  const defs=el("defs"),world=el("g",{transform:"translate("+margin+" "+margin+") scale("+scale+")"}),night=map.view?.night===true,points=G.vertices.map(v=>v.join(",")).join(" ");
- const clip=el("clipPath",{id:"boardClip",clipPathUnits:"userSpaceOnUse"},defs),cellClip=el("clipPath",{id:"trialGroundClip"},defs);el("polygon",{points},cellClip);
+ const clip=el("clipPath",{id:"boardClip",clipPathUnits:"userSpaceOnUse"},defs),cellClip=el("clipPath",{id:"trialGroundClip"},defs);el("polygon",{points,"data-trial-ground-clip":"true"},cellClip);
  for(const [id,values] of [["nightTone","0.42 0 0 0 0  0 0.47 0 0 0  0 0 0.70 0.035 0  0 0 0 1 0"],["riverMoonTone","0.87 0 0 0 0.059137255  0 0.87 0 0 0.096352941  0 0 0.87 0 0.114196078  0 0 0 1 0"],["riverBankTone","0.48 0 0 0 0.014274510  0 0.48 0 0 0.042823529  0 0 0.48 0 0.071372549  0 0 0 1 0"]])el("feColorMatrix",{type:"matrix",values},el("filter",{id,"color-interpolation-filters":"sRGB"},defs));
- const ground=el("g",{},world),middle=el("g",{"clip-path":"url(#boardClip)"},world),connections=el("g",{},world),objects=el("g",{"clip-path":"url(#boardClip)"},world),missing=new Set();
+ const ground=el("g",{},world),middle=el("g",{"clip-path":"url(#boardClip)"},world),connections=el("g",{},world),objects=el("g",{"clip-path":"url(#boardClip)"},world),missing=new Set(),frames=[];
  const tone=(n,t)=>{if(night&&!t?.lightSource)n.setAttribute("filter","url(#nightTone)");return n};
- function image(parent,t,x,y,w,h){const n=el("image",{href:t.image,x,y,width:w,height:h,preserveAspectRatio:t.kind==="ground"?"none":"xMidYMid meet"},parent);return tone(n,t)}
+ function image(parent,t,x,y,w,h,c,r,phase=0){const n=el("image",{href:t.image,x,y,width:w,height:h,preserveAspectRatio:t.kind==="ground"?"none":"xMidYMid meet"},parent);const a=frameRecord(n,t,c,r,phase);if(a)frames.push(a);return tone(n,t)}
  for(let r=0;r<map.rows;r++)for(let c=0;c<map.cols;c++){
   const x=c*G.pitchX+(r%2)*G.oddRowOffsetX,y=r*G.pitchY,transform="translate("+x+" "+y+")",t=tiles.get(map.cells[c+","+r]),g=el("g",{transform},ground);
   el("polygon",{points,transform},clip);tone(el("polygon",{points,fill:t?.color||"#38473e"},g),t);
-  if(t?.kind==="ground"){const layer=el("g",{"clip-path":"url(#trialGroundClip)"},g);image(layer,t,0,0,G.width,G.height)}else if(map.cells[c+","+r])missing.add(map.cells[c+","+r])
+  if(t?.kind==="ground"){const layer=el("g",{"clip-path":"url(#trialGroundClip)"},g);image(layer,t,0,0,G.width,G.height,c,r).setAttribute("data-trial-ground-image","true")}else if(map.cells[c+","+r])missing.add(map.cells[c+","+r])
  }
  let connected=new Set();
  try{const report=connection?.render(connections,{cols:map.cols,rows:map.rows,cells:map.cells,objects:map.objects,tiles:[...tiles.values()],night},{boundedRiverJunctions:true,meshTolerance:1});if(report?.ok)connected=new Set(report.report.placements.map(p=>p.masterId+"@"+p.col+","+p.row));else connections.replaceChildren()}catch(_){connections.replaceChildren()}
@@ -55,12 +78,23 @@ function renderTerrain(svg,map,tiles,connection,w,h){
   if(road){const cp=el("clipPath",{id:"trialRoad"+i,clipPathUnits:"userSpaceOnUse"},defs);el("polygon",{points,transform:"translate("+(o.c*G.pitchX+(o.r%2)*G.oddRowOffsetX)+" "+o.r*G.pitchY+")"},cp);holder.setAttribute("clip-path","url(#trialRoad"+i+")")}
   const g=el("g",{transform:"translate("+cx+" "+cy+") rotate("+(Number(o.rotation)||0)+") scale("+(o.flipX?-1:1)+" "+(o.flipY?-1:1)+") translate("+(-cx)+" "+(-cy)+")"},holder);
   if(t.lightEffect==="firefly"&&!night)return;
-  if(Array.isArray(t.compositeParts)&&t.compositeParts.every(p=>tiles.has(p.id))){for(const p of t.compositeParts){const xx=x+p.x*w,yy=y+p.y*h,ww=p.w*w,hh=p.h*h,px=xx+ww/2,py=yy+hh/2,part=el("g",{transform:"translate("+px+" "+py+") rotate("+(Number(p.rotation)||0)+") scale("+(p.flipX?-1:1)+" "+(p.flipY?-1:1)+") translate("+(-px)+" "+(-py)+")"},g);image(part,tiles.get(p.id),xx,yy,ww,hh)}}else image(g,t,x,y,w,h)
+  if(t.lightSource&&night){
+   const gradientId="trialGlow"+i,color=/^#[0-9a-f]{6}$/i.test(t.glowColor||"")?t.glowColor:"#ff9a3c",gradient=el("radialGradient",{id:gradientId},defs);
+   for(const [offset,opacity] of [["0%",.95],["38%",.58],["100%",0]])el("stop",{offset,"stop-color":color,"stop-opacity":opacity},gradient);
+   const phase=(o.c*137+o.r*79)%3000;
+   if(t.lightEffect==="firefly"&&firefly){g.append(firefly.render(document,t,{x,y,w,h},phase,gradientId));return}
+   const radius=Math.max(.5,Math.min(3,Number(t.glowRadius)||1.35)),intensity=Math.max(.1,Math.min(1,Number(t.glowIntensity)||.72)),glow=el("ellipse",{cx:x+w/2,cy:y+h*.8,rx:w*radius,ry:h*.68*radius,fill:"url(#"+gradientId+")",opacity:intensity,"data-night-glow":"true"},g);
+   el("animate",{attributeName:"opacity",values:[intensity*.78,intensity,intensity*.86,intensity*.96,intensity*.78].join(";"),dur:"2.6s",repeatCount:"indefinite"},glow)
+  }
+
+  if(Array.isArray(t.compositeParts)&&t.compositeParts.every(p=>tiles.has(p.id))){for(const p of t.compositeParts){const xx=x+p.x*w,yy=y+p.y*h,ww=p.w*w,hh=p.h*h,px=xx+ww/2,py=yy+hh/2,part=el("g",{transform:"translate("+px+" "+py+") rotate("+(Number(p.rotation)||0)+") scale("+(p.flipX?-1:1)+" "+(p.flipY?-1:1)+") translate("+(-px)+" "+(-py)+")"},g);image(part,tiles.get(p.id),xx,yy,ww,hh,o.c,o.r,Number(p.phase)||0).setAttribute("preserveAspectRatio","none")}}else image(g,t,x,y,w,h,o.c,o.r)
  }
  (map.objects??[]).forEach((o,i)=>{if(o.layer==="decoration")placed(o,i,middle)});
  (map.objects??[]).forEach((o,i)=>{if(o.layer!=="decoration")placed(o,i,objects)});
- svg.replaceChildren(defs,world);return {missing:[...missing],connections:connected.size}
+ svg.replaceChildren(defs,world);
+ for(const node of svg.querySelectorAll?.("[data-river-animation]")??[]){const a=node.valdiaRiverAnimation;if(a)frames.push({node,...a,phase:0,current:a.first})}
+ return {missing:[...missing],connections:connected.size,frames}
 }
 
-return {origin,center,vertices,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,renderTerrain};
+return {origin,center,vertices,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
 });
