@@ -70,7 +70,7 @@ function chooseEnemyReaction({defender,defaultResponse,options,skills,predict}){
  return best
 }
 // v0.32: re-evaluate only planned attacks at the committed cell, preserving retreat/wait missions.
-function chooseEnemyTarget({actor,units,combat,skills,stamina,distance,context,plannedTargetId,allowRange=false,tauntTargetId=null}){
+function chooseEnemyTarget({actor,units,combat,skills,stamina,distance,context,plannedTargetId,allowRange=false,tauntTargetId=null,supportValue=()=>0}){
  if(!actor||actor.side!=="enemy"||actor.hp<=0||actor.acted||!combat||!context)return null;
  const visible=new Set(context.visibleIds),friends=units.filter(u=>u.side===actor.side&&u.id!==actor.id&&u.hp>0);
  const {attack=1,risk=1,flank=0,training=.5}=context;
@@ -85,7 +85,7 @@ function chooseEnemyTarget({actor,units,combat,skills,stamina,distance,context,p
   const surround=friends.filter(u=>distance(u.cell,target.cell)===1).length;
   const hitSurvives=Math.max(0,f.hitChance-f.killChance);
   const debuff=(hitSurvives*(f.extraFatigue?.onHit??0)+(1-f.hitChance)*(f.extraFatigue?.onMiss??0))*.6+hitSurvives*Math.max(0,(f.armorBreakOnHit??0)-(target.armorBreakPercent??0))*Math.max(0,target.def)*.01;
-  const score=attack*(2+f.expectedDamage/target.maxHp*12+f.killChance*8)-risk*(.6+training)*f.counterExpected/actor.maxHp*13+flank*Math.min(3,surround)*(.4+training)+12*debuff/target.maxHp-12*p.cost*Math.min(1.5,Math.max(.65,target.maxHp*.015))/target.maxHp;
+  const score=attack*(2+f.expectedDamage/target.maxHp*12+f.killChance*8+supportValue(view,target,p.modifiers,f))-risk*(.6+training)*f.counterExpected/actor.maxHp*13+flank*Math.min(3,surround)*(.4+training)+12*debuff/target.maxHp-12*p.cost*Math.min(1.5,Math.max(.65,target.maxHp*.015))/target.maxHp;
   if(!Number.isFinite(score))continue;
   const tie=best&&Math.abs(score-best.score)<=1e-6,prefer=target.id===plannedTargetId||(best?.targetId!==plannedTargetId&&target.id<best?.targetId);
   if(!best||score>best.score+1e-6||tie&&prefer)best={targetId:target.id,skillIds:ids,score}
@@ -349,7 +349,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  const recoverPassiveHp=side=>{if(combat&&passiveFactory)for(const u of units.filter(u=>u.side===side)){const n=passiveFactory.recoverHp(u);if(n)say(u.name+" HP +"+n+"（自己治癒系）")}};
  const terrainClass=u=>u.terrainClassId??u.movementClass??"infantry";
   const damage=(a,b)=>{const t=map.effect(b.cell,terrainClass(b));return Math.max(1,Math.floor(a.atk-b.def*(1+(t.defensePercent??0)/100)-t.defenseBonus+1e-9))};
- const forecast=(a,b)=>combat?combat.forecast(a,b):({damage:damage(a,b),hitChance:1,counterExpected:0});
+ const forecast=(a,b)=>{if(!combat)return {damage:damage(a,b),hitChance:1,counterExpected:0};const f=combat.forecast(a,b);return {...f,supportBonus:enemyAttackSupportValue(a,b,{},f)}};
  const attackView=(a,p)=>p.modifiers.rangeAdd&&a.range>0?{...a,range:a.range+p.modifiers.rangeAdd}:a;
  const moveBudget=(a,p={modifiers:{}})=>Math.min(80,a.move+(p.modifiers.moveAdd??0));
  const routeFor=(a,budget)=>map.reachable(a.cell,budget,terrainClass(a),k=>units.some(u=>u.id!==a.id&&u.hp>0&&u.cell===k),a.moveCostDiscount??0,k=>zoc(a.side,k).length>0);
@@ -519,6 +519,21 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    if(defender.hp<old){const data={characterId:defender.characterId,previousPercent:100*old/defender.maxHp,percent:100*defender.hp/defender.maxHp};await post(()=>notice("hpBelow",data))}
    if(defender.hp===0){if(!defeated.includes(defender.characterId))defeated.push(defender.characterId);await post(async()=>{runtime.notify({type:"loss",actorId:defender.id,confirmed:true});await notice("defeated",{characterId:defender.characterId});say(defender.name+" 撃破")})}
   }
+ // Local, bounded bonus for actual eligible support at the proposed destination.
+ // No reservations or consumption during movement planning.
+ function enemyAttackSupportValue(a,b,modifiers={},base=null){
+  if(!support||!combat||!runtime||a.side!=="enemy"||b.side!=="ally"||!combat.canAttack(a,b))return 0;
+  const f=base??combat.forecast(a,b,combat.chooseReaction(a,b),modifiers),order=autoSupport("attack_order",a,b,[b],modifiers);
+  const om=order?support.orderModifiers(order):{},p=order?combat.forecast(a,b,combat.chooseReaction(a,b),{...modifiers,...om,hitAdd:(modifiers.hitAdd??0)+(om.hitAdd??0)}):f;
+  let bonus=order?12*Math.max(0,p.expectedDamage-f.expectedDamage)/b.maxHp+8*Math.max(0,p.killChance-f.killChance)-.2*order.cost:0;
+  if(p.killChance<1&&p.counterExpected<a.hp){
+   const shadow=units.map(u=>({...u}));if(order)shadow.find(u=>u.id===order.unitId).sp-=order.cost;
+   const coverOptions=enemySupportOptions(support.options("cover_shot",{actor:a,target:b,units:shadow}));
+   const cover=chooseEnemySupport({type:"cover_shot",actor:a,target:b,options:coverOptions,lookup:id=>shadow.find(u=>u.id===id),combat,distance});
+   if(cover){const u=shadow.find(u=>u.id===cover.unitId),q=combat.forecast(u,b,combat.chooseReaction(u,b),{damageMultiplier:cover.effects.additional_strike_percent/100,attackKind:"cover"});bonus+=(1-p.killChance)*Math.max(0,12*q.expectedDamage/b.maxHp+8*q.killChance-.2*cover.cost)}
+  }
+  return Math.max(0,Math.min(3,bonus))
+ }
  function enemySupportOptions(options){
   const state=runtime.snapshot().state;
   return options.filter(o=>{const u=find(o.unitId),g=runtime.groupFor(o.unitId),training=u.ai?.training??.5,morale=u.currentMorale??1;return u.side==="enemy"&&state.alerted&&(!g||state.facts[g]?.active)&&!u.aiPanic&&morale>.25-.1*training&&!u.aiWithdrawal&&!u.tauntedBy})
@@ -882,7 +897,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
     }
     if(plan.action==="rest"&&sta&&!units.some(u=>u.side==="ally"&&u.hp>0&&canAttack(u,a))){a.acted=true;const n=sta.rest(a);say(a.name+" 休息（STA +"+n+"）");return {accepted:true,damage:0,action:"rest"}}
     if(plan.action==="attack"){
-     const choice=combat?chooseEnemyTarget({actor:a,units,combat,skills,stamina:sta,distance,context:runtime.attackContext(a.id),plannedTargetId:plan.targetId,allowRange:!!plan.rangeSkillId,tauntTargetId:plan.tauntTargetId}):canAttack(a,find(plan.targetId))?{targetId:plan.targetId,skillIds:[]}:null;
+     const choice=combat?chooseEnemyTarget({actor:a,units,combat,skills,stamina:sta,distance,context:runtime.attackContext(a.id),plannedTargetId:plan.targetId,allowRange:!!plan.rangeSkillId,tauntTargetId:plan.tauntTargetId,supportValue:enemyAttackSupportValue}):canAttack(a,find(plan.targetId))?{targetId:plan.targetId,skillIds:[]}:null;
      if(choice){
       if(choice.targetId!==plan.targetId)say(a.name+" 攻撃対象再評価 → "+find(choice.targetId).name);
       const outcome=await attack(a,find(choice.targetId),false,choice.skillIds);if(outcome.accepted)await enemyCanto(a);return {...outcome,action:"attack"}
