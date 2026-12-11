@@ -20,8 +20,13 @@ export function creatorPanel(D,P,host,onSelect=null){
   for(let i=0;i<D.keys.length;i++)add(label(D.keys[i],input(p.base[i],"number",v=>edit("character",id,x=>{x.base[i]=v}),i===0?1:0,999,1)));
   const M=data.masters,defs=D.definitions(data),root=D.base.C[p.rootClassId],ws=[["","なし"],...Object.values(M.weapons).filter(w=>root.weaponTypes.includes(w.type)).map(w=>[w.id,w.name])];
   add(node("h2","初期装備"));
+  const fixed=p.faction==="ally"&&D.base.initials[id]?.weapons[0],standard=fixed&&M.weapons[fixed];
+  if(standard){add(node("p","固定標準武器："+standard.name+" ／ 副武器はゲームのインターミッションで選択"));
+   if(p.equipment.weapons.length!==1||p.equipment.weapons[0]!==fixed||p.equipment.activeWeapon!==fixed)add(node("p","旧制作設定の武器を保全中："+p.equipment.weapons.map(k=>M.weapons[k]?.name??k).join("・")),button("固定標準武器へ変更",()=>{if(confirm("この制作下書きの初期武器を "+standard.name+" に変更する？"))edit("character",id,x=>{x.equipment.weapons=[fixed];x.equipment.activeWeapon=fixed})}));
+  }else{
   for(let i=0;i<2;i++)add(label("初期武器"+(i+1),select(ws,p.equipment.weapons[i]||"",v=>edit("character",id,x=>{const list=[x.equipment.weapons[0]||"",x.equipment.weapons[1]||""];list[i]=v;x.equipment.weapons=list.filter(Boolean);if(!x.equipment.weapons.includes(x.equipment.activeWeapon))x.equipment.activeWeapon=x.equipment.weapons[0]??null}))));
   if(p.equipment.weapons.length)add(label("開始時の武器",select(p.equipment.weapons.map(k=>[k,M.weapons[k].name]),p.equipment.activeWeapon,v=>edit("character",id,x=>{x.equipment.activeWeapon=v}))));
+  }
   for(const slot of D.base.slots)add(label(({head:"頭",body:"胴",hands:"手",feet:"足",accessory:"装飾"})[slot],select([["","なし"],...Object.values(M.armor).filter(a=>a.slot===slot&&(a.type==="accessory"||root.armorTypes.includes(a.type))).map(a=>[a.id,a.name])],p.equipment.armor[slot]||"",v=>edit("character",id,x=>{if(v)x.equipment.armor[slot]=v;else delete x.equipment.armor[slot]}))));
   add(node("h2","成長率（兵科ごと）"),select(Object.keys(p.growth).map(k=>[k,D.base.C[k].name]),growthClass,v=>{growthClass=v;render(id)}));
   for(let i=0;i<D.keys.length;i++)add(label(D.keys[i]+" %",input(p.growth[growthClass][i],"number",v=>edit("character",id,x=>{x.growth[growthClass][i]=v}),0,100,1)));
