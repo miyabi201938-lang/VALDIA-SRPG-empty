@@ -8,7 +8,7 @@ const require=createRequire(import.meta.url),json=p=>JSON.parse(readFileSync(new
 const B=require("./character-adapter.js"),I=require("./integration-trial.js"),S=require("./campaign-save.js"),C=require("./combat-rules.js"),catalog=json("../../tools/class-equipment/catalog.json"),skills=json("../../tools/character-skills/catalog.json").skills,G=growthRules(),D=designer(catalog,skills,engine,G),R=registrationRuntime(catalog,skills,engine,G),entry=json("../../tools/character-build-v2/design-library.json").entries.find(e=>e.id==="initial-five-v2"),rules=json("../terrain-effects/terrain-draft.json");
 const checks=[],ck=(x,n)=>{if(!x)throw Error("FAIL "+n);checks.push(n)},bad=(f,n)=>{let failed=false;try{f()}catch{failed=true}ck(failed,n)};
 const design=D.addCharacter(entry.design,"trial-enemy","試験敵","mobile-infantry","enemy"),bridge=B.create({designer:D,registrationRuntime:R,entry:{...entry,design},seed:42,weaponTraits:C.weaponTraits});
-const data=new Map();let failWrite=false;const storage={getItem:k=>data.get(k)??null,setItem(k,v){if(failWrite)throw Error("storage quota");data.set(k,v)}};
+const data=new Map();let failWrite=false;const storage={getItem:k=>data.get(k)??null,setItem(k,v){if(failWrite)throw Error("storage quota");data.set(k,v)},removeItem(k){if(failWrite)throw Error("storage failure");data.delete(k)}};
 const stage=I.sample(rules,"allA").stage,ids={leader:"mira",partner:"gareth",soldier:"trial-enemy",reserve:"trial-enemy"};stage.id="chapter-one-trial";stage.designVersion=entry.id;for(const u of stage.placements){u.characterId=ids[u.characterId];u.movementClass=bridge.characters[u.characterId].movementClass}stage.deployment.required=["mira","gareth"];stage.defeat.characterId="mira";stage.events=[];stage.victory={type:"reachCell",side:"ally",cell:"6,2"};
 const campaign=S.create({bridge,storage}),initial=campaign.initialize({campaignId:"story",levels:{mira:5,gareth:3,gina:4}});
 ck(initial.revision===0&&Object.keys(initial.roster).length===3,"initialize");bad(()=>campaign.initialize({campaignId:"story",levels:{mira:1}}),"no overwrite");
@@ -116,4 +116,19 @@ ck(rescue.playRecord().defeatCount===2&&storyA.playRecord().defeatCount===0,"vic
 const legacyRecord=JSON.parse(rescue.exportJson());delete legacyRecord.defeatCount;delete legacyRecord.defeatCountExact;
 const legacyRescue=S.create({bridge,storage,slot:"5",story});legacyRescue.restoreJson(JSON.stringify(legacyRecord));ck(legacyRescue.playRecord().defeatCount===1&&!legacyRescue.playRecord().defeatCountExact,"old defeat history reports lower bound");
 const corruptRecord=JSON.parse(rescue.exportJson());corruptRecord.defeatCount=-1;bad(()=>rescue.previewImport(JSON.stringify(corruptRecord)),"negative defeat count rejected");
+// Five-slot management, including finished and damaged saves. Only the selected key changes.
+const clearedRaw=storyReload.managementSnapshot();ck(clearedRaw.valid&&clearedRaw.progress.cleared,"cleared save available for management");
+const old4=rescueCopy.managementSnapshot(),old5=legacyRescue.managementSnapshot(),other2=storyB.exportJson();
+bad(()=>rescueCopy.restoreSlot(clearedRaw.raw,null),"occupied slot cannot be restored from stale empty selection");
+failWrite=true;bad(()=>rescueCopy.deleteSlot(old4.raw),"delete failure reported");bad(()=>rescueCopy.restoreSlot(clearedRaw.raw,old4.raw),"restore write failure reported");failWrite=false;
+ck(rescueCopy.managementSnapshot().raw===old4.raw,"failed management leaves original intact");
+rescueCopy.deleteSlot(old4.raw);ck(!rescueCopy.managementSnapshot().occupied,"confirmed selected slot deleted");
+rescueCopy.restoreSlot(clearedRaw.raw,null);ck(rescueCopy.progress().cleared,"restore cleared campaign to empty slot");
+bad(()=>rescueCopy.deleteSlot(old4.raw),"stale delete rejected");bad(()=>rescueCopy.restoreSlot(old4.raw,null),"stale restore rejected");
+const replaced=rescueCopy.restoreSlot(old4.raw,rescueCopy.managementSnapshot().raw);ck(replaced.defeatCount===2&&rescueCopy.progress().completed===0,"confirmed replacement preserves defeat history");
+bad(()=>rescueCopy.restoreSlot(stable,rescueCopy.managementSnapshot().raw),"trial backup refused in story slot");
+data.set(legacyRescue.storageKey,"{damaged");const corrupt=legacyRescue.managementSnapshot();ck(corrupt.occupied&&!corrupt.valid&&corrupt.raw==="{damaged","damaged save can be exported without parsing");
+bad(()=>legacyRescue.restoreSlot(old5.raw,corrupt.raw),"damaged slot protected from overwrite");legacyRescue.deleteSlot(corrupt.raw);legacyRescue.restoreSlot(old5.raw,null);ck(legacyRescue.playRecord().defeatCount===1,"explicit deletion and recovery of damaged slot");
+ck(storyReload.managementSnapshot().raw===clearedRaw.raw&&storyB.exportJson()===other2&&campaign.exportJson()===stable,"other slots and old trial untouched");
+bad(()=>campaign.deleteSlot(campaign.exportJson()),"legacy trial is not a story slot");
 console.log(checks.length+" PASS",checks);
