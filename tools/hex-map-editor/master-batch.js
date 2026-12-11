@@ -16,7 +16,7 @@ function customSaveGroup(tiles,t){
  return group.length===3&&new Set(group.map(v=>api.identity(v.id).shape)).size===3?group:[];
 }
 const keys=["id","name","kind","type","size","width","height","addedAt","terrainEffectId","baseScalePercent","defaultOffsetX","defaultOffsetY","sourceName","color","lightSource","lightEffect","fireflyCount","fireflyDotSize","glowColor","glowRadius","glowIntensity","compositeParts"];
-function record(tile){if(!tile||(tile.connection&&!customLocal(tile)))throw Error("基本・共有接続素材は対象外");const r={};for(const k of keys)if(Object.prototype.hasOwnProperty.call(tile,k))r[k]=copy(tile[k]);r.kind=r.kind||"ground";if(tile.connection)r.connection=copy(tile.connection);if(tile.animation)r.animation={frameMs:tile.animation.frameMs};return r;}
+function record(tile){if(!tile||(tile.connection&&!customLocal(tile)))throw Error("基本・共有接続素材は対象外");const r={};for(const k of keys)if(Object.prototype.hasOwnProperty.call(tile,k))r[k]=copy(tile[k]);r.kind=r.kind||"ground";if(tile.connection)r.connection=copy(tile.connection);if(tile.animation)r.animation={frameMs:tile.animation.frameMs};if(tile.destruction)r.destruction={kind:tile.destruction.kind,repairable:tile.destruction.repairable};return r;}
 function eligible(tiles,action){return tiles.filter(t=>t.connection&&action==="save"?customSaveGroup(tiles,t).length===3:!protectedMaster(t)&&((action==="save"?!t.archived&&!t.remoteRegistered:action==="archive"?!!t.remoteRegistered&&!t.archived:action==="restore"?!!t.remoteRegistered&&!!t.archived:false)));}
 function plan(index,request,storage){
  if(!request||request.format!=="valdia-master-batch-request"||request.version!==1||!["save","archive","restore"].includes(request.action)||!Array.isArray(request.items)||!request.items.length)throw Error("一括依頼の形式が違う");
@@ -33,7 +33,7 @@ function plan(index,request,storage){
  const pending=request.action==="save"?request.items.filter(item=>!item.tile.connection).sort((a,b)=>Number(!!a.tile.compositeParts)-Number(!!b.tile.compositeParts)):request.items;
  for(const item of pending){
   let p;
-  if(request.action==="save")p=storage.savePlan(next,item.tile,item.first,item.second,request.nonce);
+  if(request.action==="save")p=storage.savePlan(next,item.tile,item.first,item.second,request.nonce,item.destroyed);
   else if(request.action==="archive")p=storage.archivePlan(next,item.id,request.requestedAt);
   else{const t=(next.archivedTiles||[]).find(t=>t.id===item.id);if(!t||protectedMaster(t)||next.tiles.some(v=>v.id===item.id))throw Error("復元対象が不正："+item.id);const r={...t};delete r.archivedAt;delete r.archived;next.archivedTiles=next.archivedTiles.filter(v=>v.id!==item.id);next.tiles.push(r);p={index:next,files:[],record:r};}
   next=p.index;files.push(...p.files);records.push(p.record);
