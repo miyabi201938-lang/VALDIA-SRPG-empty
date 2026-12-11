@@ -284,9 +284,11 @@ async function editCampaign(id,op,revision=campaign.read().revision){
  const snap=game.snapshot();if(snap.busy||!(snap.phase==="deploy"||campaignResult==="settled"||campaignResult==="already-settled"))throw Error("戦闘中の育成・装備変更は不可");
  campaign.edit(id,op,revision);if(snap.phase==="deploy")await reset();campaignNotice="育成・装備を保存しました";
 }
-function show(){const l=project.lines[lineIndex];$("speaker").textContent=l.name;$("line").textContent=l.text;$("position").textContent=(lineIndex+1)+"/"+project.lines.length;$("next").textContent=lineIndex===project.lines.length-1?"会話終了・戦闘へ":"次の台詞"}
-function dialogue(action){project=dialogues?dialogues[action.path]:trialProject;if(!project)throw Error("会話データ未登録: "+action?.path);return new Promise(resolve=>{resolveLine=resolve;lineIndex=0;$("dialogue").hidden=false;show();$("next").focus()})}
-$("next").onclick=()=>{if(!resolveLine)return;if(lineIndex<project.lines.length-1){lineIndex++;show();return}const r=resolveLine;resolveLine=null;$("dialogue").hidden=true;r(true)};
+const adv=window.ValdiaDialogue.create({baseUrl:new URL("../../",document.baseURI).href});
+function show(){const l=project.lines[lineIndex];adv.renderLine(l,{background:$("dialogueBg"),actors:{left:$("dialogueLeft"),center:$("dialogueCenter"),right:$("dialogueRight")},speaker:$("speaker"),text:$("line")},id=>adv.assetSrc(project,id));$("dialoguePrev").disabled=lineIndex===0;$("position").textContent=(lineIndex+1)+"/"+project.lines.length;$("next").textContent=lineIndex===project.lines.length-1?"会話終了":"次の台詞"}
+function dialogue(action){project=dialogues?dialogues[action.path]:trialProject;if(!project)throw Error("会話データ未登録: "+action?.path);adv.validate(project);if(resolveLine)throw Error("会話再生中");return new Promise(resolve=>{resolveLine=resolve;lineIndex=0;$("dialogue").hidden=false;show();$("next").focus()})}
+$("dialoguePrev").onclick=()=>{if(resolveLine&&lineIndex>0){lineIndex--;show()}};
+$("next").onclick=()=>{if(!resolveLine)return;if(lineIndex<project.lines.length-1){lineIndex++;show();return}const r=resolveLine;resolveLine=null;$("dialogue").hidden=true;for(const id of ["dialogueBg","dialogueLeft","dialogueCenter","dialogueRight"]){$(id).hidden=true;$(id).removeAttribute("src")}r(true)};
 const reactionNames={counter:"反撃",defend:"防御",evade:"回避"};
 function weaponDescription(id){return id&&id!=="standard"?" ／ "+window.ValdiaCombat.describeWeapon(id):""}
 function fatigueNote(p){const extra=(p.extraFatigue?.onHit??0)+(p.weaponFatigueOnHit??0),notes=[];if(p.extraFatigue?.veteranOnHit)notes.push("百戦錬磨：追加疲労1軽減");if(extra>0)notes.push("命中時追加疲労 STA −"+Math.round(extra*100)/100);if(p.extraFatigue?.onMiss)notes.push("ミス時 STA −"+p.extraFatigue.onMiss);return notes.length?" ／ "+notes.join("・"):""}
