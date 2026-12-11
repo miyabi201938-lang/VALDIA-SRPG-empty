@@ -8,6 +8,7 @@ on:
       - 'tools/character-graphics-editor/**'
       - 'workbench/stage-editor/integration-*.js'
       - 'workbench/stage-editor/integration-preview.html'
+      - 'tools/movie-editor/**'
       - 'tools/dialogue-editor/**'
       - 'workbench/stage-editor/chapter-host.js'
       - 'workbench/stage-editor/chapter-host.test.js'
@@ -43,6 +44,8 @@ jobs:
           node tools/battle-presentation-editor/confirmed-exchange.test.js
           node workbench/stage-editor/integration-trial.test.js
           node workbench/stage-editor/integration-map-view.test.js
+          node --check tools/movie-editor/editor.js
+          node tools/movie-editor/runtime.test.js
           node --check tools/dialogue-editor/runtime.js
           node --check tools/dialogue-editor/editor.js
           node workbench/stage-editor/chapter-host.test.js
