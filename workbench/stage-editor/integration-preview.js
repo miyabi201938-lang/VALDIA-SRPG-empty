@@ -197,6 +197,14 @@ function renderCampaignBuild(person,enabled,revision){
   addButton(box,learned?"習得済み":check.ok?"習得":"条件未達",!enabled||learned||!check.ok,{type:"learn",id:d.id});list.append(box)
  }
  const options=campaign.equipmentOptions(person.characterId);
+ const classTitle=document.createElement("h4");classTitle.textContent="兵科・クラスチェンジ";gear.append(classTitle);
+ for(const c of options.classOptions??[]){
+  const row=document.createElement("p"),b=document.createElement("button");
+  row.textContent=c.name+(c.current?"（現在）":c.ok?" ／ MOV "+c.stats.MOV+" ／ 射程 "+c.stats.RNG:" ／ "+c.reason)+" ";
+  b.textContent=c.current?"現在の兵科":c.ok?"変更":"条件未達";b.disabled=!enabled||c.current||!c.ok;
+  b.onclick=guard(async()=>{const details=[c.name+"にクラスチェンジします。",c.removed.length?"解除装備： "+c.removed.join("・"):"装備解除なし",c.refunded?"返還育成Pt： "+c.refunded:"", "これまでの成長・経験値は維持されます。"].filter(Boolean).join("\n");if(window.confirm(details))await editCampaign(person.characterId,{type:"class",id:c.id},revision)});
+  row.append(b);gear.append(row)
+ }
  const select=(label,choices,value,action)=>{const row=document.createElement("label"),s=document.createElement("select");row.textContent=label+" ";for(const [id,name] of choices){const o=document.createElement("option");o.value=id;o.textContent=name;s.append(o)}s.value=value??"";s.disabled=!enabled;s.onchange=guard(()=>editCampaign(person.characterId,action(s.value),revision));row.append(s);gear.append(row,document.createElement("br"))};
  const ws=[["","なし"],...options.weapons.map(w=>[w.id,w.name+" ATK+"+w.atk+" 射程"+w.range.join("～")+weaponDescription(w.traitId)])];
  if(options.weaponPolicy){
