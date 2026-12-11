@@ -3,7 +3,9 @@
 "use strict";
 const need=(x,m)=>{if(!x)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),own=(o,k)=>Object.hasOwn(o,k),id=x=>typeof x==="string"&&/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(x);
 function validateDialogue(d,path){
- need(d?.schema==="valdia-adv-dialogue"&&d.version===1&&Array.isArray(d.lines)&&d.lines.length>0&&d.lines.every(l=>typeof l.name==="string"&&typeof l.text==="string"),"会話形式不正: "+path);return clone(d)
+ const D=typeof module!=="undefined"&&module.exports?require("../../tools/dialogue-editor/runtime.js"):root.ValdiaDialogue;
+ const baseUrl=typeof location!=="undefined"?new URL("../../",location.href).href:"https://example.invalid/valdia/";
+ try{return clone(D.create({baseUrl}).validate(d))}catch(e){throw Error("会話形式不正: "+path+"／"+e.message)}
 }
 async function prepare({stage,rules,bridge,levels,readJson}){
  need(bridge&&stage?.designVersion===bridge.designVersion,"人物制作版不一致");
