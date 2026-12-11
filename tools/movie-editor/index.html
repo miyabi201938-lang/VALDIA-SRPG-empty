@@ -6,9 +6,9 @@
 </style></head><body><main>
 <a class="tool-home" href="../" onclick="return confirm('未保存の編集内容があれば、先に保存してね。エディタ選択へ戻る？')">⌂ エディタ選択（ホーム）</a><h1>ムービー制作エディタ</h1><p>既存のオープニングMVを素材として読み込み、カット・尺・切替・簡易カメラを編集する独立工房。原本は変更しません。</p>
 <div class="bar"><button id="reset">既存MVを読み直す</button><button id="addScene">＋ 新規シーン</button><button id="save" class="primary">プロジェクトJSON保存</button><button id="load">JSON読み込み</button><input type="file" id="json" accept=".json,application/json" hidden></div>
-<div class="scenes" id="scenes"></div><div class="layout">
+<details><summary>MV専用BGM（全シーン共通）</summary><label>音源 <input id="bgmPath" list="bgmChoices" placeholder="空欄は無音" style="width:100%"></label><datalist id="bgmChoices"><option value="music/鉄と灰 - Chant Take 2.mp3"><option value="帝国の黄昏.mp3"><option value="興亡のレクイエム.mp3"><option value="インターミッション.mp3"><option value="Iron &amp; Dust - Instrumental Take 2.mp3"></datalist><div class="bar"><label>基準音量 <input id="bgmVolume" type="range" min="0" max="100" step="1" value="80"> <output id="bgmValue">80%</output></label><label><input id="bgmLoop" type="checkbox"> ループ</label></div><small>リポジトリ内音源を指定。ゲームのBGM設定・マナーモードに従います。</small></details><div class="scenes" id="scenes"></div><div class="layout">
 <section class="panel"><h2>プレビュー</h2><div class="screen" id="screen"><span id="empty">素材を選択してください</span><img alt="" id="a"><img alt="" id="b"></div><div class="bar"><button id="play" class="primary">▶ シーン再生</button><button id="all">▶ 全シーン再生</button><button id="stop">■ 停止</button></div><p id="status" role="status"></p><div id="original"></div><p><small>編集プレビューは簡易再生です。既存の火の粉・黒幕・BGM同期などの固有演出は元のプレビュー／ゲーム本編に残ります。</small></p></section>
 <section class="panel"><h2>シーン編集</h2><label>シーン名 <input id="name" style="width:100%"></label><div class="bar"><button id="add">＋ 素材パス</button><button id="imageAdd">＋ 端末画像</button><input id="images" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></div><small>既存素材のパスはリポジトリのルートから指定。端末画像はJSONに内包されます。</small><div id="clips"></div></section>
 </div></main>
 <script src="../../opening-mv/scenes.js"></script>
-<script src="runtime.js"></script><script src="editor.js"></script></body></html>
+<script src="../../audio-manager.js"></script><script src="runtime.js"></script><script src="editor.js"></script></body></html>
