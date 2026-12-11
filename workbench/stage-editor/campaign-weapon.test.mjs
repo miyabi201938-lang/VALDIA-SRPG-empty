@@ -131,4 +131,20 @@ data.set(legacyRescue.storageKey,"{damaged");const corrupt=legacyRescue.manageme
 bad(()=>legacyRescue.restoreSlot(old5.raw,corrupt.raw),"damaged slot protected from overwrite");legacyRescue.deleteSlot(corrupt.raw);legacyRescue.restoreSlot(old5.raw,null);ck(legacyRescue.playRecord().defeatCount===1,"explicit deletion and recovery of damaged slot");
 ck(storyReload.managementSnapshot().raw===clearedRaw.raw&&storyB.exportJson()===other2&&campaign.exportJson()===stable,"other slots and old trial untouched");
 bad(()=>campaign.deleteSlot(campaign.exportJson()),"legacy trial is not a story slot");
+// Bulk device transfer uses the real campaign validator and keeps independent keys.
+const T=require("./device-transfer.js"),srcTransfer=T.create({storage,bridge,story}),packed=srcTransfer.pack();
+const remote=new Map(),remoteStorage={getItem:k=>remote.get(k)??null,setItem(k,v){if(k===failKey)throw Error("quota");remote.set(k,v)},removeItem:k=>remote.delete(k)};let failKey=null;
+const dst=T.create({storage:remoteStorage,bridge,story}),dst1=S.create({bridge,storage:remoteStorage,story,slot:"1"});
+dst1.restoreJson(old4.raw);remote.set("unrelated","keep");
+const prior1=dst1.exportJson(),p=dst.plan(packed);ck(p.rows[0].action==="conflict"&&p.rows[1].action==="restore","default transfer preserves existing slot");
+dst.apply(packed,{},p.before);ck(dst1.exportJson()===prior1&&S.create({bridge,storage:remoteStorage,story,slot:"2"}).progress().completed===1,"bulk transfer restores empty slots");
+const sourceEmpty=JSON.parse(packed);sourceEmpty.slots["1"]=null;const pEmpty=dst.plan(JSON.stringify(sourceEmpty),{overwrite:true});ck(pEmpty.rows[0].action==="keep","source empty never deletes destination");
+const replacement=dst.plan(packed,{overwrite:true,includeOptions:false});remote.set("valdia_audio_bgm_volume_v1","0.4");bad(()=>dst.apply(packed,{overwrite:true,includeOptions:false},replacement.before),"stale confirmation protects save and options");
+const fresh=dst.plan(packed,{overwrite:true,includeOptions:false});dst.apply(packed,{overwrite:true,includeOptions:false},fresh.before);ck(dst1.progress().cleared&&remote.get("valdia_audio_bgm_volume_v1")==="0.4","explicit overwrite restores cleared slot without changing options");
+const invalid=JSON.parse(packed);invalid.slots["5"].storyId="wrong";const stableRemote=JSON.stringify([...remote]);bad(()=>dst.plan(JSON.stringify(invalid)),"all incoming slots validated first");ck(JSON.stringify([...remote])===stableRemote,"invalid transfer leaves storage untouched");
+const invalidOptions=JSON.parse(packed);invalidOptions.options.unrelated="1";bad(()=>dst.plan(JSON.stringify(invalidOptions)),"unrecognized option rejected");
+const failRemote=new Map(),failStorage={getItem:k=>failRemote.get(k)??null,setItem(k,v){if(k===S.storyKey+":2")throw Error("quota");failRemote.set(k,v)},removeItem:k=>failRemote.delete(k)};const failed=T.create({storage:failStorage,bridge,story}),fp=failed.plan(packed);
+bad(()=>failed.apply(packed,{},fp.before),"failed bulk write reported");ck(failRemote.size===0,"failed bulk write rolls back earlier slot");
+const pref=JSON.parse(packed);pref.options.valdia_audio_bgm_volume_v1="0.25";pref.options.valdia_option_hex_v1="0";pref.options.valdia_audio_master_mute_v1="1";const opt=dst.plan(JSON.stringify(pref));dst.apply(JSON.stringify(pref),{},opt.before);ck(remote.get("valdia_audio_bgm_volume_v1")==="0.25"&&remote.get("valdia_option_hex_v1")==="0"&&remote.get("valdia_audio_master_mute_v1")==="1"&&remote.get("unrelated")==="keep","only explicit option keys imported");
+ck(srcTransfer.pack()===packed,"export and import leave source unchanged");
 console.log(checks.length+" PASS",checks);
