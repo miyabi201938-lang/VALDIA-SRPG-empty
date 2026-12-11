@@ -71,7 +71,7 @@ function terrainRequestPlan(index,request,rules){
 function archivePlan(index,id,when){
  const next=checkIndex(index),record=next.tiles.find(t=>t.id===id);
  if(!record)throw Error("保管庫に登録されていないマスターだよ");
- if(record.connection)throw Error("接続エンジン用マスターは開発手順に沿って変更してね");
+ if(record.connection&&!root.ValdiaSharedConnectionPlan?.isSharedCustom(record))throw Error("基本・未対応接続素材は保護");
  next.tiles=next.tiles.filter(t=>t.id!==id);
  next.archivedTiles=[...(next.archivedTiles||[]),{...record,archivedAt:when}];
  // Keep original images and metadata for existing maps; archive only palette visibility.
