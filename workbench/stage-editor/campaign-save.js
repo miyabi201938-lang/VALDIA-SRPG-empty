@@ -58,6 +58,23 @@ function create({bridge,storage,slot="default",story=null}){
   }
   return write(s)
  }
+ // Slot management uses the exact stored bytes, even for unreadable old data.
+ // No other key or slot may be touched. UI must not call these while a story is active.
+ function managementSnapshot(){
+  need(route,"物語保存専用");const raw=storage.getItem(storageKey);if(raw===null)return {raw:null,occupied:false};
+  try{const s=validate(JSON.parse(raw));return {raw,occupied:true,valid:true,campaignId:s.campaignId,revision:s.revision,progress:progress(s),playRecord:playRecord(s)}}
+  catch(e){return {raw,occupied:true,valid:false,error:e.message}}
+ }
+ function deleteSlot(expectedRaw){
+  need(route&&typeof storage.removeItem==="function","物語保存削除未接続");
+  need(typeof expectedRaw==="string"&&storage.getItem(storageKey)===expectedRaw,"確認後に保存が変更されました");
+  storage.removeItem(storageKey);need(storage.getItem(storageKey)===null,"削除できませんでした");return true
+ }
+ function restoreSlot(json,expectedRaw){
+  need(route,"物語保存専用");const before=managementSnapshot();need(before.raw===expectedRaw,"確認後に保存が変更されました");
+  need(!before.occupied||before.valid,"読込不可の保存は退避してから削除してください");
+  return restoreJson(json,{replace:before.occupied,expectedCurrent:before.occupied?JSON.stringify(JSON.parse(before.raw),null,2):null})
+ }
  function current(){const s=read();need(s,"保存がありません");return s}
  function slotSummary(){const s=read();return s?{occupied:true,revision:s.revision,campaignId:s.campaignId,progress:progress(s),playRecord:playRecord(s)}:{occupied:false}}
  function chapterFile(){need(route&&route.stageFiles,"章ファイル参照未登録");const s=read(),next=route.stageIds[s?.completed.length??0];return next?{stageId:next,path:route.stageFiles[next]}:null}
@@ -100,7 +117,7 @@ function create({bridge,storage,slot="default",story=null}){
  const raise=(characterId,stat,revision)=>edit(characterId,{type:"raise",key:stat},revision);
  function equipmentOptions(characterId){const s=current();need(own(s.roster,characterId),"人物ID不正");return bridge.equipmentOptions(characterId,s.roster[characterId])}
  function inspect(){const s=current();return Object.entries(s.roster).map(([id,v])=>({characterId:id,...bridge.inspectSaved(id,v)}))}
- return {storageKey,initialize,read,slotSummary,chapterFile,prepare,finish,raise,edit,equipmentOptions,inspect,previewImport,restoreJson,progress:()=>progress(current()),playRecord:()=>playRecord(current()),exportJson:()=>JSON.stringify(current(),null,2)}
+ return {storageKey,initialize,read,managementSnapshot,deleteSlot,restoreSlot,slotSummary,chapterFile,prepare,finish,raise,edit,equipmentOptions,inspect,previewImport,restoreJson,progress:()=>progress(current()),playRecord:()=>playRecord(current()),exportJson:()=>JSON.stringify(current(),null,2)}
 }
 return {create,key,schema,storyKey,storySchema,validateStory,validateChapterScenes}
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCampaignTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
