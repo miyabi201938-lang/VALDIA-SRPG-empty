@@ -118,7 +118,7 @@ function updateActionMenu(s){
  $("mapActionName").textContent=u?.name??"";
  $("mapActionMove").disabled=!can||!!pendingMove||!game.reachable(selected,selectedMoveSkills()).some(k=>k!==u.cell);
  $("mapActionAttack").disabled=!can||!!(pendingMove?.canto)||!(pendingMove?movedPreview()?.targets.length:game.targets(selected,selectedSkills()).length);
- $("mapActionWait").disabled=!can;$("mapActionSkills").disabled=!can||!!pendingMove?.canto;$("mapMoveSkills").hidden=!moveSkillsOpen||s.busy||committing;$("mapActionItems").disabled=!can||!!pendingMove?.canto;$("mapActionRest").disabled=!can||!!pendingMove?.canto||!common||!(u.sta<u.maxSta);$("mapActionInfo").disabled=!ready;
+ $("mapActionWait").disabled=!can;$("mapActionSkills").disabled=!can||!!u?.acted||!!pendingMove?.canto;$("mapMoveSkills").hidden=!moveSkillsOpen||s.busy||committing;$("mapActionItems").disabled=!can||!!u?.acted||!!pendingMove?.canto;$("mapActionRest").disabled=!can||!!u?.acted||!!pendingMove?.canto||!common||!(u.sta<u.maxSta);$("mapActionInfo").disabled=!ready;
  $("mapMovePrediction").hidden=!pendingMove||!moveTarget||!moveAttackMode||s.busy||committing;
  $("mapUnitInfo").hidden=!infoOpen||!u;$("mapUnitInfo").textContent=u?u.name+"　Lv "+(u.level??1)+"\nHP "+u.hp+"/"+u.maxHp+"　SP "+(u.sp??0)+"/"+(u.maxSp??0)+"\nATK "+u.atk+"　DEF "+u.def+"　DEX "+u.dex+"　AGI "+u.agi+"　MOV "+u.move:"";
 }
