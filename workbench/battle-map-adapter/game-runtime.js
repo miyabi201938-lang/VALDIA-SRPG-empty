@@ -47,7 +47,7 @@ loadSpeech().catch(()=>{});
 function sound(cue){
  if(!cue.sound||!root.ValdiaAudio?.getSeEnabled(true))return;
  // 正式SE参照が設定された場合のみ再生。BGMと設定値は変更しない。
- try{const a=new Audio(cue.sound);a.volume=.5;running?.sounds.add(a);a.onended=()=>running?.sounds.delete(a);a.play().catch(()=>running?.sounds.delete(a))}catch(_){}
+ try{const owner=running;if(!owner)return;const audio=root.ValdiaAudio,a=new Audio();const url=new URL(cue.sound,document.baseURI);const managed=url.origin===new URL(document.baseURI).origin||url.hostname==="raw.githubusercontent.com"||url.protocol==="data:"||url.protocol==="blob:";if(url.hostname==="raw.githubusercontent.com")a.crossOrigin="anonymous";a.src=cue.sound;a.volume=.5;audio.registerAudio?.(a,"se",{managedVolume:true,volume:.5,webAudio:managed,preload:"none"});owner.sounds.add(a);const release=()=>{owner.sounds.delete(a);audio.unregisterAudio?.(a)};a.onended=a.onerror=release;a.play().catch(release)}catch(_){}
 }
 function play(scene,h){
  if(running)throw Error("演出はすでに表示中");
@@ -60,7 +60,7 @@ function play(scene,h){
  const seen=new Set();for(const e of m.effects){seen.add(e.id);let n=fxNodes.get(e.id);if(!n){n=document.createElement("img");n.alt="";$("qaMediaFx").append(n);fxNodes.set(e.id,n)}const a=obtain(e.url);n.hidden=!a?.ready;if(a?.ready&&n.src!==a.img.src)n.src=a.img.src;n.style.left=e.x*100+"%";n.style.top=e.y*100+"%";n.style.transform="translate(-50%,-50%) scaleX("+(e.mirror?-1:1)+")"}for(const [id,n] of fxNodes)if(!seen.has(id)){n.remove();fxNodes.delete(id)}
  }
  const previousInert=game.inert;const previousOverflow=document.body.style.overflow;
- function stop(){if(!live)return;live=false;cancelAnimationFrame(raf);for(const a of state.sounds)try{a.pause()}catch(_){}state.sounds.clear();running=null;assets.clear();for(const e of imageCache.values()){e.img.onload=null;e.img.onerror=null}imageCache.clear();for(const n of fxNodes.values())n.remove();fxNodes.clear();for(const side of ["ally","enemy"]){$("qaBg"+side).style.backgroundImage="";$("qaBg"+side).style.filter=""}$("qaSpeech").hidden=true;setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));overlay.hidden=true;game.inert=previousInert;document.body.style.overflow=previousOverflow;for(const side of ["ally","enemy"])setImage($("qaArt"+side),"",$("qaDummy"+side));try{prior?.focus()}catch(_){}}
+ function stop(){if(!live)return;live=false;cancelAnimationFrame(raf);for(const a of state.sounds){try{a.pause()}catch(_){}root.ValdiaAudio?.unregisterAudio?.(a)}state.sounds.clear();running=null;assets.clear();for(const e of imageCache.values()){e.img.onload=null;e.img.onerror=null}imageCache.clear();for(const n of fxNodes.values())n.remove();fxNodes.clear();for(const side of ["ally","enemy"]){$("qaBg"+side).style.backgroundImage="";$("qaBg"+side).style.filter=""}$("qaSpeech").hidden=true;setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));overlay.hidden=true;game.inert=previousInert;document.body.style.overflow=previousOverflow;for(const side of ["ally","enemy"])setImage($("qaArt"+side),"",$("qaDummy"+side));try{prior?.focus()}catch(_){}}
  function draw(){const f=E.evaluate(c,t);$("qaPhase").textContent=f.phase;const split=f.layout.split;
   $("qaStage").classList.toggle("night",scene.night);$("qaWorld").style.transform="translateX("+f.camera.shake+"px) scale("+f.camera.zoom+")";
   for(const side of ["ally","enemy"]){const u=f.units[side],cfg=c.scene.units[side],b=$("qaBg"+side),node=$("qaActor"+side),img=$("qaArt"+side),dummy=$("qaDummy"+side),mf=u.motionFrame,src=assets.resolve(mf);
