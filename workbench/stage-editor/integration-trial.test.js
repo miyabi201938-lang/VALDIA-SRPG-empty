@@ -88,7 +88,7 @@ const tests=async function tests(I,rules){
  ck(!!areaChoice,"projected area target found");ck(JSON.stringify(sg.snapshot())===initial&&rolls===0,"skill choices and area forecast are read only");
  await bad(()=>sg.previewMoveAction(actor,areaChoice.cell,[],{kind:"area",id:"invalid",target:"0,0"}),"invalid projected skill rejected");
  ck(JSON.stringify(sg.snapshot())===initial,"invalid projected skill preserves state");
- await sg.move(actor,areaChoice.cell);const actualArea=sg.actionPreview(actor,areaChoice.cmd);
+ const projectedOptions=sg.moveActionOptions(actor,areaChoice.cell);await sg.move(actor,areaChoice.cell);ck(JSON.stringify(sg.actionOptions(actor))===JSON.stringify(projectedOptions),"unified skill menu matches actual position");ck(sg.actionOptions(actor).move.length===0,"move-only skills unavailable after movement");const actualArea=sg.actionPreview(actor,areaChoice.cmd);
  ck(JSON.stringify(actualArea)===JSON.stringify(areaChoice.plan),"projected and committed area forecast match");
  await sg.executeAction(actor,areaChoice.cmd,true,{});const sa=sg.snapshot().units.find(u=>u.id===actor);
  ck(sa.acted&&sa.sp===3-areaChoice.plan.cost,"area pays SP once after movement");
@@ -96,7 +96,7 @@ const tests=async function tests(I,rules){
  const ri=I.sample(rules,"allA");ri.stage.events=[];ri.characters.soldier.atk=18;ri.characters.leader.atk=5;
  const aid=catalog.find(s=>s.id==="first_aid"),heal=I.create(ri,{combatFactory:C,passiveFactory:P,spawn:p=>{const v=ri.characters[p.characterId];return {...v,name:v.name,maxHp:v.hp,sp:3,maxSp:10,skillDefinitions:p.characterId==="partner"?[aid]:[]}},rng:()=>.5});
  await heal.start([{characterId:"partner",cell:"5,1"}]);await heal.allyAttack(actor,"a1",true);
- const beforeHeal=JSON.stringify(heal.snapshot()),hid="deploy-partner";let healChoice=null;
+ const beforeHeal=JSON.stringify(heal.snapshot()),hid="deploy-partner";ck(heal.actionOptions(hid).recovery.some(x=>x.kind==="skill"&&x.targetId===actor),"normal skill menu includes recovery");ck(JSON.stringify(heal.snapshot())===beforeHeal,"normal skill options are read only");let healChoice=null;
  for(const cell of heal.reachable(hid).filter(k=>k!=="5,1")){const opt=heal.moveActionOptions(hid,cell).recovery.find(x=>x.kind==="skill"&&x.targetId===actor);if(opt){const cmd={kind:"recovery",source:opt.kind,id:opt.id,target:opt.targetId};healChoice={cell,cmd,plan:heal.previewMoveAction(hid,cell,[],cmd)};break}}
  ck(!!healChoice,"projected aid target found");ck(JSON.stringify(heal.snapshot())===beforeHeal,"projected healing does not consume SP or heal");
  await heal.move(hid,healChoice.cell);ck(JSON.stringify(heal.actionPreview(hid,healChoice.cmd))===JSON.stringify(healChoice.plan),"projected aid equals actual");
