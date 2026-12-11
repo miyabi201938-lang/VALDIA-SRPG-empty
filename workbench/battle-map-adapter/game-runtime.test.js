@@ -27,6 +27,16 @@ $("qaEnabled").checked=false;ok(!R.enabled(),"off flag");R.loadLocal();ok($("qaN
 await Promise.resolve();mediaIndex=sample;await R.loadMedia();ok($("qaMediaStatus").textContent.includes("3件"),"shared catalog loaded");soundOn=true;stop=R.play(scene,h);ok(!$("qaOverlay").hidden,"no wait for image");for(const a of pendingImages.splice(0))a.onload?.();ok($("qaBgally").style.backgroundImage.includes("forest.png"),"background displayed after load");ok($("qaMediaSelection").textContent.includes("SE 1種"),"automatic selection shown");
 for(let i=0;i<15&&played===0;i++)step(100);ok(played===1,"release sound once");$("qaSkip").onclick();ok(paused===1,"skip pauses sound");ok($("qaBgally").style.backgroundImage==="","background cleared");
 soundOn=false;stop=R.play(scene,h);for(let i=0;i<100&&frames.size;i++)step(250);ok(played===1,"SE off respected");
+const stageHtml=fs.readFileSync(path.join(__dirname,"../stage-editor/integration-preview.html"),"utf8");
+for(const match of html.matchAll(/\bid="(qa(?:Overlay|Battle|Stage|World|Bgally|Bgenemy|Divider|Actorally|Actorenemy|Artally|Artenemy|Dummyally|Dummyenemy|Poseally|Poseenemy|MediaFx|Fx|Phase|Hud|Nameally|Nameenemy|Hpally|Hpenemy|Meterally|Meterenemy|Skip|Speed|Time|MediaSelection|Enabled|Fail|Local|Shared|Media|MediaStatus|Note))"/g))ok(stageHtml.includes('id="'+match[1]+'"'),"stage overlay "+match[1]);
+const a={id:"a",characterId:"mira",side:"ally",name:"ミラ",hp:30,maxHp:30,sp:3,maxSp:10,weaponType:"sword",classId:"assault-infantry",baseClassId:"mobile-infantry"},b={id:"b",characterId:"enemy",side:"enemy",name:"敵",hp:30,maxHp:30,weaponType:"lance"};
+const events=[{attacker:a,defender:b,strike:{hit:true,hpAfter:20},range:1},{attacker:{...b,hp:20},defender:a,strike:{hit:true,hpAfter:25},range:1}],before=JSON.stringify(events);
+$( "qaEnabled").checked=true;
+let promise=R.playConfirmed(events);ok(!$( "qaOverlay").hidden,"confirmed exchange opens existing overlay");for(let i=0;i<100&&frames.size;i++)step(250);ok(await promise==="complete","confirmed exchange complete");ok($( "qaHpally").textContent==="HP 25/30"&&$( "qaHpenemy").textContent==="HP 20/30","confirmed final HP");ok(JSON.stringify(events)===before,"confirmed input unchanged");
+promise=R.playConfirmed(events);$( "qaSkip").onclick();ok(await promise==="skip"&&!$( "test").inert,"confirmed skip unlocks");
+$( "qaEnabled").checked=false;ok(await R.playConfirmed(events)==="disabled","confirmed off bypass");
+$( "qaEnabled").checked=true;$( "qaFail").checked=true;ok(await R.playConfirmed(events)==="failed"&&$( "qaOverlay").hidden,"confirmed failure continues");
+
 console.log("Game runtime mock: "+count+" assertions passed");
 }
 test().catch(e=>{console.error(e);process.exitCode=1});
