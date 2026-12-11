@@ -5,6 +5,12 @@ async function tests(){
  const u={id:"u",characterId:"gareth",classId:"heavy-armor",level:5,side:"ally",cell:"5,2",hp:100,maxHp:100,range:1,atk:40,dex:20,agi:5,def:5,sp:3,skillDefinitions:[sweep]};
  ck(battle.list(u)[0]?.id===sweep.id&&battle.list(u)[0].multiplier===.7,"registered sweep without fixture");
  ck(battle.list({...u,classId:"archer",skillDefinitions:[volley]})[0]?.id===volley.id,"registered volley");
+ const archer={...u,classId:"archer",skillDefinitions:[volley]};
+ ck(!battle.list({...archer,moved:true}).length&&!battle.list({...archer,movedSteps:1}).length,"volley stationary only");
+ ck(battle.list({...u,moved:true}).length===1,"sweep after movement");
+ ck(battle.list({...archer,moved:true,skillDefinitions:[{...volley,allowAfterMove:true}]}).length===1,"editor override");
+ ck(battle.list({...archer,skillDefinitions:[{...volley,allowAfterMove:undefined}]}).length===1&&!battle.list({...archer,moved:true,skillDefinitions:[{...volley,allowAfterMove:undefined}]}).length,"legacy volley default");
+
  ck(!battle.list({...u,level:4}).length&&!battle.list({...u,classId:"archer"}).length&&!battle.list({...u,skillDefinitions:[]}).length&&!battle.list({...u,sp:2}).length,"level class learned SP gates");
  ck(battle.list({...u,skillDefinitions:[{...sweep,spCost:2,effects:[{type:"damage_multiplier",value:.9}]}]})[0].multiplier===.9,"edited registration values");
  function fixture(enemy=false){
