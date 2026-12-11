@@ -1,0 +1,47 @@
+/* Opening MV: タイトル画面と同じ16:9ステージ内に収め、画面比率による拡大・切り取りを防ぐ */
+#openingMv{position:fixed;width:min(100vw,177.7778dvh);height:min(56.25vw,100dvh);left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;display:none;background:#000;overflow:hidden;align-items:center;justify-content:center;aspect-ratio:16/9}
+#openingMv.show{display:flex}
+#openingMvFaceReveal{position:absolute;inset:0;overflow:hidden;clip-path:inset(0);z-index:1}
+#openingMv img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;transform-origin:0 0;opacity:0;transition:opacity 100ms linear;filter:sepia(.72) saturate(.7) contrast(1.06);}
+#openingMvImageNext{z-index:2}
+#openingMvBlackCurtain{position:absolute;inset:0;z-index:4;background:#000;pointer-events:none;clip-path:inset(0)}
+/* 顔アップ：斜め境界で分けた黒い幕を、中央から左右の外へスライドして顔を見せる */
+.faceDuelLayer{position:absolute;inset:0;z-index:8;display:block;overflow:hidden;pointer-events:none}
+.faceDuelPanel{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000}
+.faceDuelPanel.left{clip-path:polygon(0 0,59.5% 0,41.5% 100%,0 100%)}
+.faceDuelPanel.right{clip-path:polygon(59.5% 0,100% 0,100% 100%,41.5% 100%)}
+#openingMv .faceDuelPanel img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;opacity:1;filter:none}
+/* 紙の質感・回転・折れ目は使わず、黒い領域だけを水平移動 */
+.faceDuelCurtain{position:absolute;inset:0;width:100%;height:100%;z-index:3;background:#000;box-shadow:none;transform:translateX(0);will-change:transform}
+/* 斜め境界のアンチエイリアスで下地が細く見えないよう、幕同士を境界の両側へ少し重ねる */
+.faceDuelCurtain.left{clip-path:polygon(0 0,60.2% 0,42.2% 100%,0 100%)}
+.faceDuelCurtain.right{clip-path:polygon(58.8% 0,100% 0,100% 100%,40.8% 100%)}
+.faceDuelCurtain::before,.faceDuelCurtain::after{display:none;content:none}
+.faceDuelCurtain.left.open{animation:faceCurtainSlideLeft var(--peel-duration,1100ms) cubic-bezier(.35,0,.2,1) forwards}
+.faceDuelCurtain.right.open{animation:faceCurtainSlideRight var(--peel-duration,1100ms) cubic-bezier(.35,0,.2,1) forwards}
+@keyframes faceCurtainSlideLeft{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes faceCurtainSlideRight{from{transform:translateX(0)}to{transform:translateX(100%)}}
+#swordImpactFlash{position:absolute;inset:0;z-index:20;background:#fff;opacity:0;pointer-events:none}
+@keyframes swordImpactFlash{0%{opacity:0}22%{opacity:.88}100%{opacity:0}}
+
+/* 旧式の左右横開き幕は廃止。新しい下から上への幕は上段の定義を使用。 */
+#openingMvPageEdge{position:absolute;z-index:5;left:-2%;top:100%;width:104%;height:10%;pointer-events:none;opacity:0;border-radius:50% 50% 0 0 / 35% 35% 0 0;background:linear-gradient(180deg,rgba(0,0,0,1) 0%,rgba(8,7,6,.98) 35%,rgba(18,14,11,.78) 58%,rgba(0,0,0,0) 100%);border-top:1px solid rgba(90,78,66,.55);filter:drop-shadow(0 -8px 12px rgba(0,0,0,.9))}
+#openingMv.pageLift #openingMvBlackCurtain{animation:openingBlackUnfold 1250ms cubic-bezier(.22,.61,.36,1) both}
+#openingMv.pageLift #openingMvPageEdge{animation:openingBlackEdge 1250ms cubic-bezier(.22,.61,.36,1) both}
+@keyframes openingBlackUnfold{from{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% 0,0 0)}}
+@keyframes openingBlackEdge{0%{top:100%;opacity:0}8%{opacity:1}84%{opacity:1}100%{top:-10%;opacity:0}}
+#openingMv.fadeBlack{animation:openingMvBlack 900ms ease forwards}
+@keyframes openingMvBlack{to{opacity:0}}
+
+
+#storyTitleArt{position:relative;aspect-ratio:16/9;background:#08090b;overflow:hidden;max-width:960px;margin:auto}
+#storyTitleBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.82)}
+#storyTitleLogo{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:105%;max-height:48%;object-fit:contain}
+#storyTitleMenu{position:absolute;left:50%;top:54%;transform:translate(-50%,-2%);width:33%;display:flex;flex-direction:column;align-items:center;gap:1%}
+#storyTitleMenu button{border:0;background:transparent;padding:0;width:100%;cursor:pointer;touch-action:manipulation}
+#storyTitleMenu img{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 6px #0009)}
+#storyTitleMenu button:focus-visible img,#storyTitleMenu button:hover img{filter:drop-shadow(0 0 9px #ffe6a6) drop-shadow(0 0 18px #c78625)}
+#openingPanel{position:fixed;inset:0;background:#08090b;z-index:100010;display:grid;place-items:center}
+#openingPanel .openingControls{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:25;display:flex;gap:8px;flex-wrap:wrap}
+#openingText{position:relative;z-index:15;max-width:90vw;padding:24px;text-align:center;color:#e0b95b;font:700 clamp(16px,3vw,32px)/1.8 Georgia,"Yu Mincho",serif}
+#openingContinue{display:block;margin:16px auto 0}
