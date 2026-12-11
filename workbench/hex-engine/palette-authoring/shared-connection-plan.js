@@ -42,8 +42,8 @@ function buildPlan(index,items,nonce,services){
  if(index?.format!=="valdia-hex-tile-library"||index.version!==3||!Array.isArray(index.tiles)||!Array.isArray(index.archivedTiles||[])||!Array.isArray(index.purgedIds||[]))throw Error("共有一覧が不正");
  if(!Array.isArray(items)||items.length!==3||!/^[a-z0-9-]{1,60}$/.test(nonce))throw Error("直線・カーブ・三方向分岐をまとめて登録してね");
  const first=items[0]?.tile,ident=identity(first?.id);
- if(!ident||protectedConnection(first)||first.kind!=="decal")throw Error("自作接続素材を選んでね");
- const byShape=new Map();for(const item of items){const t=item?.tile,i=identity(t?.id);if(!i||i.series!==ident.series||byShape.has(i.shape)||protectedConnection(t)||t.kind!=="decal"||t.archived||t.purged)throw Error("同じ自作セットの3種類を選んでね");byShape.set(i.shape,item);}
+ if(!ident||!first.connection||protectedConnection(first)||first.kind!=="decal")throw Error("自作接続素材を選んでね");
+ const byShape=new Map();for(const item of items){const t=item?.tile,i=identity(t?.id);if(!i||i.series!==ident.series||byShape.has(i.shape)||!t.connection||protectedConnection(t)||t.kind!=="decal"||t.archived||t.purged)throw Error("同じ自作セットの3種類を選んでね");byShape.set(i.shape,item);}
  const oldIds=[...index.tiles,...(index.archivedTiles||[])].map(t=>t.id).concat(index.purgedIds||[]);
  if(oldIds.some(id=>identity(id)?.series===ident.series))throw Error("セットIDは登録済みまたは削除済み。新しいIDを使ってね");
  const straight=byShape.get("straight").tile,m=straight.connection.material;
@@ -75,6 +75,22 @@ function buildPlan(index,items,nonce,services){
  }
  return {index:next,files,records};
 }
-const api=Object.freeze({BASE_IDS,identity,protectedConnection,dependencyPaths,resolveTile,buildPlan});
+// Candidate only: file ownership audit, not authorization to remove records/files.
+// Count active AND archived records; base/unknown connection records cannot be targets.
+function purgeDependencies(index,ids){
+ if(!Array.isArray(index?.tiles)||!Array.isArray(index.archivedTiles||[])||!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)throw Error("削除候補が不正");
+ const all=[...index.tiles,...(index.archivedTiles||[])],byId=new Map(all.map(t=>[t.id,t])),chosen=new Set(ids);
+ if(byId.size!==all.length)throw Error("共有IDが重複");
+ const imagePaths=t=>[t.image,t.animation?.frame2Image,...dependencyPaths(t)].filter(Boolean);
+ const targets=ids.map(id=>{const t=byId.get(id);if(!t?.connection||protectedConnection(t)||t.connection.textureStorage!==MARKER)throw Error("保護素材または未対応素材："+id);return t});
+ const candidates=new Set(targets.flatMap(imagePaths)),kept=new Set();
+ for(const t of all)if(!chosen.has(t.id)){
+  if((t.compositeParts||[]).some(p=>chosen.has(p.id)))throw Error("残す複合素材が参照中："+t.id);
+  for(const p of imagePaths(t))if(candidates.has(p))kept.add(p);
+ }
+ for(const p of candidates)if(!/^decoration\/[a-z0-9-]+\.png$/.test(p))throw Error("画像パスが不正");
+ return {deletePaths:[...candidates].filter(p=>!kept.has(p)).sort().map(p=>DIR+p),retainedPaths:[...kept].sort().map(p=>DIR+p),requiresRepositoryAudit:true};
+}
+const api=Object.freeze({BASE_IDS,identity,protectedConnection,dependencyPaths,resolveTile,buildPlan,purgeDependencies});
 if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.ValdiaSharedConnectionPlan=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
