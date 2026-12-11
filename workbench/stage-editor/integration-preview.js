@@ -10,7 +10,7 @@ async function playConfirmedStrike(event){terrainAnimator.toggle(false);$("mapTe
 
 const status=s=>$("status").textContent=s;
 let storyConfig=null,storySession=null,storyScreen="trial",chapterScenes=null,chapterSceneOwner=null;
-async function runChapterScene(kind){if(!storySession||!chapterScenes)return;loading=true;try{await chapterScenes.run(kind)}finally{loading=false}}
+async function runChapterScene(kind){if(!storySession||!chapterScenes)return;loading=true;const panel=$("dialogue"),prior=document.activeElement;panel.classList.add("chapter-scene");panel.setAttribute("aria-modal","true");try{await chapterScenes.run(kind)}finally{panel.classList.remove("chapter-scene");panel.removeAttribute("aria-modal");loading=false;prior?.focus?.()}}
 const audio=window.ValdiaAudio,sceneTracks={title:["帝国の黄昏.mp3",.55],story:["興亡のレクイエム.mp3",.5],intermission:["インターミッション.mp3",.5],battle:["Iron & Dust - Instrumental Take 2.mp3",.5]};
 let audioScene=null,audioUnlocked=false,audioOverride=null,audioBackground=document.hidden;
 const mobileAudio=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);audio.configureSession({mobile:mobileAudio});
