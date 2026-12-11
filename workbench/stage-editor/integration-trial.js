@@ -205,9 +205,15 @@ function tauntPlan(a,b,distance){
  const chance=Math.max(20,Math.min(90,Math.round(d.effects[0].value+40*(.5-morale)+30*(.5-training))));
  return {actorId:a.id,targetId:b.id,targetName:b.name,name:d.name,cost:d.spCost,chance,morale,training}
 }
+// Initial class skills; values are provisional and shared by all actors of a side.
+const bridgeSkillSettings=Object.freeze([
+ Object.freeze({id:"bridge_destroy",name:"橋梁破壊",action:"destroy",spCost:3,minLevel:5,range:1,battleLimit:1}),
+ Object.freeze({id:"bridge_repair",name:"応急修復",action:"repair",spCost:5,minLevel:5,range:1,battleLimit:1})
+]);
 function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null}={}){
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[],confirmedAttack=null,xp=null,xpSerial=0,xpAreaGroup=null;
+ const bridgeUses={bridge_destroy:0,bridge_repair:0};
  const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
  const snapshot=()=>({stageId:stage.id,designVersion:stage.designVersion,phase,busy,fault,result,round:runtime?.snapshot().state.round??1,completedRounds,squads:runtime?.snapshot().state.facts??{},alerted:runtime?.snapshot().state.alerted??false,units:clone(units),logs:[...logs],experience:xp?.snapshot()??null});
  function changed(){onChange()}
@@ -318,12 +324,37 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   })
  }
  // Same command eligibility and preview functions used before and after actual movement.
+ function bridgeSkillOptions(id){
+  if(!combat||!available(id)||busy||fault||stage.bridgeSkills?.allyEnabled===false)return [];
+  const a=find(id);
+  if((a.baseClassId??a.terrainClassId)!=="tactician"&&a.passiveClassId!=="tactician")return [];
+  return bridgeSkillSettings.filter(d=>a.level>=d.minLevel).map(d=>{
+   const anchors=bridgeUses[d.id]<d.battleLimit&&Number.isFinite(a.sp)&&a.sp>=d.spCost?map.neighbors(a.cell).filter(k=>{
+    const b=map.bridgeAt(k);
+    return b&&b.state===(d.action==="destroy"?"intact":"destroyed")&&!units.some(u=>u.hp>0&&u.cell===k)&&(!Array.isArray(stage.bridgeSkills?.allowedCells)||stage.bridgeSkills.allowedCells.includes(k))&&!(d.action==="destroy"&&[stage.victory,stage.defeat].some(g=>g?.type==="reachCell"&&g.cell===k));
+   }):[];
+   return {...d,anchors,remaining:d.battleLimit-bridgeUses[d.id]}
+  })
+ }
+ function bridgePreview(id,skillId,cell){
+  const d=bridgeSkillOptions(id).find(v=>v.id===skillId);
+  need(d?.anchors.includes(cell),"橋の操作対象外・SP不足・使用済み");
+  const b=map.bridgeAt(cell);return {kind:"bridge",id:d.id,name:d.name,target:cell,targetName:b.name,action:d.action,cost:d.spCost,before:b.state,after:d.action==="destroy"?"destroyed":"intact",remaining:d.remaining,cells:[cell]}
+ }
+ function bridgeAction(id,skillId,cell){
+  const p=bridgePreview(id,skillId,cell),a=find(id);
+  return run(async()=>{
+   map.setBridgeState({cell,action:p.action,isOccupied:k=>units.some(u=>u.hp>0&&u.cell===k)});
+   a.sp-=p.cost;a.acted=true;a.cantoPending=false;bridgeUses[p.id]++;
+   say(a.name+" "+p.name+" → "+p.targetName+"（SP -"+p.cost+"）");await checkEnd();return p
+  })
+ }
  function actionOptions(id){
   need(available(id)&&!busy&&!fault,"行動不可");const a=find(id);
    const attack=skills?skills.available(a,"before_attack"):[];
    const area=areaBattle?areaBattle.list(a).map(s=>({...s,anchors:areaBattle.anchors(a,s.id)})):[];
    const fatigue=sta&&passiveFactory?passiveFactory.fatigueSkills(a).map(s=>({...s,anchors:fatigueAnchors(id,s.id)})):[];
-   return clone({attack,move:skills?skills.available(a,"before_move"):[],area,fatigue,recovery:recoveryOptions(id),taunt:tauntOptions(id),sp:a.sp})
+   return clone({attack,move:skills?skills.available(a,"before_move"):[],area,fatigue,recovery:recoveryOptions(id),taunt:tauntOptions(id),bridge:bridgeSkillOptions(id),sp:a.sp})
  }
  function moveActionOptions(id,cell,moveIds=[]){return withProjectedMove(id,cell,moveIds,()=>actionOptions(id))}
  function actionPreview(id,command,selection={}){
@@ -334,6 +365,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    case "recovery":return recoveryPreview(id,command.source,command.id,command.target);
    case "fatigue":{const p=fatiguePreview(id,command.id,command.target);need(p.targets.length,"効果対象なし");return p}
    case "taunt":return tauntPreview(id,command.target);
+   case "bridge":return bridgePreview(id,command.id,command.target);
    case "rest":case "wait":return {kind:"wait",before:a.sta??null,after:sta?sta.project(a,sta.config.restRecovery+(a.staminaTraits?.restBonus??0)).sta:null};
    default:throw Error("未対応行動")
   }
@@ -348,6 +380,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    case "recovery":return recoveryAction(id,command.source,command.id,command.target);
    case "fatigue":return fatigueAction(id,command.id,command.target);
    case "taunt":return tauntAction(id,command.target);
+   case "bridge":return bridgeAction(id,command.id,command.target);
    case "rest":case "wait":return wait(id);
   }
  }
@@ -642,7 +675,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    return snapshot()
   })
  }
- return {battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,displayRanges,previewMove,actionOptions,moveActionOptions,previewMoveAction,actionPreview,executeAction,zocSources:(side,cell)=>zoc(side,cell),characters:clone(characters),snapshot,start,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,tauntOptions,tauntPreview,tauntAction,recoveryOptions,recoveryPreview,recoveryAction,weaponOptions,switchWeapon,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
+ return {battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,displayRanges,previewMove,actionOptions,moveActionOptions,previewMoveAction,actionPreview,executeAction,zocSources:(side,cell)=>zoc(side,cell),characters:clone(characters),snapshot,start,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,tauntOptions,tauntPreview,tauntAction,bridgeSkillOptions,bridgePreview,bridgeAction,recoveryOptions,recoveryPreview,recoveryAction,weaponOptions,switchWeapon,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
 }
-return {sample,create,chooseEnemyAction,chooseEnemyTarget,enemySkillVariants,enemyRecoveryOptions,tauntCandidate,tauntPlan,moralePolicy,initMorale,moraleChange,moraleLoss,chooseEnemyFatigue,chooseEnemyCanto,createExperience,xpPolicy,recoveryPlan,recoveryItems,validateItems};
+return {sample,create,bridgeSkillSettings,chooseEnemyAction,chooseEnemyTarget,enemySkillVariants,enemyRecoveryOptions,tauntCandidate,tauntPlan,moralePolicy,initMorale,moraleChange,moraleLoss,chooseEnemyFatigue,chooseEnemyCanto,createExperience,xpPolicy,recoveryPlan,recoveryItems,validateItems};
 })(M,R,A);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
