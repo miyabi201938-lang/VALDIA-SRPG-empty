@@ -22,7 +22,7 @@ window.addEventListener("pagehide",()=>{clockPageHidden=true;syncPlayClock();if(
 window.addEventListener("pageshow",()=>{clockPageHidden=document.hidden;syncPlayClock()});
 
 async function runChapterScene(kind){if(!storySession||!chapterScenes)return;loading=true;chapterScenePlaying=true;const panel=$("dialogue"),prior=document.activeElement;panel.classList.add("chapter-scene");panel.setAttribute("aria-modal","true");try{await chapterScenes.run(kind)}finally{panel.classList.remove("chapter-scene");panel.removeAttribute("aria-modal");chapterScenePlaying=false;loading=false;prior?.focus?.()}}
-const audio=window.ValdiaAudio,sceneTracks={title:["帝国の黄昏.mp3",.55],story:["興亡のレクイエム.mp3",.5],intermission:["インターミッション.mp3",.5],battle:["Iron & Dust - Instrumental Take 2.mp3",.5],opening:["music/鉄と灰 - Chant Take 2.mp3",.82,false]};
+const audio=window.ValdiaAudio,sceneTracks={title:["帝国の黄昏.mp3",.55],story:["興亡のレクイエム.mp3",.5],intermission:["インターミッション.mp3",.5],battle:["Iron & Dust - Instrumental Take 2.mp3",.5],opening:["music/鉄と灰 - Chant Take 2.mp3",.82,false],openingStory:["music/Storm Before the Battle.mp3",.62]};
 let audioScene=null,audioUnlocked=false,audioOverride=null,audioBackground=document.hidden;
 const mobileAudio=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);audio.configureSession({mobile:mobileAudio});
 function desiredAudio(){return audioOverride??(storyScreen==="trial"?"silent":storyScreen==="title"?"title":storyScreen==="intermission"?"intermission":"battle")}
@@ -45,12 +45,24 @@ document.addEventListener("visibilitychange",()=>{audioBackground=document.hidde
 window.addEventListener("pagehide",()=>{audioBackground=true;audio.pauseBgm()});window.addEventListener("pageshow",()=>{audioBackground=document.hidden;if(audioUnlocked&&!audioBackground){audio.resumeBgm().catch(()=>{});resumeAudio()}});
 
 const openingHost=window.ValdiaOpeningHost.create({mount:$("openingMount"),baseUrl:new URL("../../",document.baseURI).href,onMusic:scene=>{audioOverride=scene??"silent";syncAudio()}});
-let openingChoice=null;
-function openingText(text,label){$("openingLine").textContent=text;$("openingContinue").textContent=label;$("openingText").hidden=false;return new Promise(resolve=>{openingChoice=resolve;$("openingContinue").focus()})}
-$("openingContinue").onclick=()=>{openingChoice?.("next")};
-$("openingSkip").onclick=()=>{if(openingChoice)openingChoice("skipped");else openingHost.skip()};
-$("openingBack").onclick=()=>{if(openingChoice)openingChoice("aborted");else openingHost.abort()};
-async function playOpening(){const prior=document.activeElement;$("openingPanel").hidden=false;audioOverride="silent";syncAudio();try{let result=await openingText("誇りと信念に生きた者達への、鎮魂のために。","次へ");openingChoice=null;$("openingText").hidden=true;if(result==="next")result=await openingHost.play();if(result==="completed"){audioOverride="story";syncAudio();result=await openingText("戦乱続くエルノヴァ大陸に、いまだかつてない戦乱が起ころうとしていた。","インターミッションへ");openingChoice=null}return result!=="aborted"}finally{openingChoice=null;openingHost.abort();$("openingPanel").hidden=true;$("openingText").hidden=true;audioOverride=null;syncAudio();prior?.focus?.()}}
+let pencil=null,pencilTimer=null,pencilWanted=false,pencilGeneration=0;
+function stopOpeningPencil(){pencilGeneration++;if(pencilTimer!==null){clearInterval(pencilTimer);pencilTimer=null}if(pencil){pencil.pause();try{pencil.currentTime=1}catch(e){}}}
+function syncOpeningPencil(){
+ if(!pencilWanted||document.hidden||clockPageHidden||!audio.canPlaySe()){stopOpeningPencil();return}
+ if(!pencil){pencil=new Audio(new URL("../../se/pencil-writing.mp3",document.baseURI).href);audio.registerAudio(pencil,"se",{volume:.9,managedVolume:true,preload:"none"});pencil.playbackRate=.6;pencil.addEventListener("ended",()=>{if(pencilWanted&&!document.hidden&&!clockPageHidden&&audio.canPlaySe()){try{pencil.currentTime=1}catch(e){}pencil.play().catch(()=>{})}})}
+ if(pencilTimer!==null)return;const g=++pencilGeneration;
+ try{pencil.currentTime=1}catch(e){}pencil.play().then(()=>{if(g!==pencilGeneration&&!pencilWanted)pencil.pause()}).catch(()=>{});
+ pencilTimer=setInterval(()=>{if(pencil.currentTime>=4.2){try{pencil.currentTime=1}catch(e){}}},50)
+}
+function openingPencil(on){pencilWanted=on;syncOpeningPencil()}
+const openingTextPlayer=window.ValdiaOpeningText.create({line:$("openingLine"),button:$("openingContinue"),onPencil:openingPencil});
+window.addEventListener("valdiaaudiochange",syncOpeningPencil);document.addEventListener("visibilitychange",syncOpeningPencil);window.addEventListener("pagehide",()=>stopOpeningPencil());window.addEventListener("pageshow",syncOpeningPencil);
+$("openingContinue").onclick=()=>{openingTextPlayer.next()};
+$("openingLine").onclick=()=>{openingTextPlayer.next()};
+$("openingSkip").onclick=()=>{if(openingTextPlayer.active())openingTextPlayer.skip();else openingHost.skip()};
+$("openingBack").onclick=()=>{if(openingTextPlayer.active())openingTextPlayer.abort();else openingHost.abort()};
+async function openingText(kind){$("openingText").hidden=false;try{return await openingTextPlayer.play(kind)}finally{$("openingText").hidden=true}}
+async function playOpening(){const prior=document.activeElement;$("openingPanel").hidden=false;audioOverride="silent";syncAudio();try{let result=await openingText("prologue");if(result==="next")result=await openingHost.play();if(result==="completed"){audioOverride="openingStory";syncAudio();result=await openingText("world")}return result!=="aborted"}finally{openingTextPlayer.abort();openingPencil(false);openingHost.abort();$("openingPanel").hidden=true;$("openingText").hidden=true;audioOverride=null;syncAudio();prior?.focus?.()}}
 
 function storyStore(config,slot){return window.ValdiaCampaignTrial.create({bridge:config.bridge,storage:window.localStorage,slot,story:config.story})}
 // Management is intentionally title-only: never replace a live battle's save.
