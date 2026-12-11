@@ -982,6 +982,39 @@
       "allowAfterAction": false,
       "noChain": true,
       "compatibilityOptional": true
+    },
+    {
+      "id": "false_report",
+      "name": "偽報",
+      "kind": "active",
+      "classIds": [
+        "tactician",
+        "field-commander",
+        "signal-officer"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 5
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "enemy",
+      "conditions": {
+        "enemyDistanceMax": 3
+      },
+      "effects": [
+        {
+          "type": "false_report_percent",
+          "value": 65
+        }
+      ],
+      "duration": "next_enemy_turn",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
     }
   ]
 }
