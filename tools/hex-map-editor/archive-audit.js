@@ -1,6 +1,8 @@
 // ヘックスマップエディタ統合版（戦闘本体未接続）
 (function(root){"use strict";
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const custom=t=>!!root.ValdiaSharedConnectionPlan?.isSharedCustom(t);
+const textures=t=>custom(t)?root.ValdiaSharedConnectionPlan.dependencyPaths(t):[];
 function mapRefs(map,refs,label){
  if(typeof map==="string")map=JSON.parse(map);
  if(!map||typeof map.cells!=="object"||!map.cells||!Array.isArray(map.objects))throw Error(label+" のマップ形式を確認できない");
@@ -19,15 +21,15 @@ function audit({index,localTiles=[],maps=[],localSets,sharedSets,rules}){
  for(const id of Object.keys(rules.bindings))ref(id,"地形関連付け");
  for(const t of [...all,...localTiles]){for(const p of t.compositeParts||[])if(p.id)ref(p.id,"複合素材："+(t.name||t.id));if(t.terrainEffectEdited)ref(t.id,"未共有の地形編集")}
  const pathUsers=new Map();
- for(const t of all)for(const path of [t.image,t.animation?.frame2Image]){if(!path)continue;if(!pathUsers.has(path))pathUsers.set(path,new Set());pathUsers.get(path).add(t.id)}
+ for(const t of all)for(const path of [t.image,t.animation?.frame2Image,...textures(t)]){if(!path)continue;if(!pathUsers.has(path))pathUsers.set(path,new Set());pathUsers.get(path).add(t.id)}
  const records=archived.map(t=>{
   const reasons=[...(references.get(t.id)||[])];
-  if(t.connection)reasons.push("接続エンジン専用");
-  const paths=[t.image,t.animation?.frame2Image].filter(Boolean);
+  if(t.connection&&!custom(t))reasons.push("基本・未対応接続素材");
+  const paths=[t.image,t.animation?.frame2Image,...textures(t)].filter(Boolean);
   if(!t.image||paths.some(p=>typeof p!=="string"||! /^(ground|decoration|objects)\/[a-zA-Z0-9][a-zA-Z0-9_.-]*\.png$/.test(p)))reasons.push("画像パス要確認");
-  for(const path of paths)if((pathUsers.get(path)?.size||0)>1)reasons.push("他素材と画像ファイルを共有");
+  const retainedTextures=textures(t).filter(p=>(pathUsers.get(p)?.size||0)>1);for(const path of paths)if((pathUsers.get(path)?.size||0)>1&&!retainedTextures.includes(path))reasons.push("他素材と画像ファイルを共有");
   if(index.tiles.some(v=>v.id===t.id))reasons.push("通常一覧にも存在");
-  return {id:t.id,name:t.name||t.id,paths,protected:reasons.length>0,reasons:[...new Set(reasons)]};
+  return {id:t.id,name:t.name||t.id,paths,retainedTextures,protected:reasons.length>0,reasons:[...new Set(reasons)]};
  });
  return {records,protectedCount:records.filter(t=>t.protected).length,reviewCount:records.filter(t=>!t.protected).length,complete:false,missingScopes:["リポジトリ全体の参照","別端末・外部保存マップとバックアップ"],canDelete:false};
 }
