@@ -6,23 +6,12 @@ const movement=root=>({"heavy-armor":"heavy",cavalry:"cavalry",mage:"mage"}[root
 const terrainClass=root=>({"mobile-infantry":"mobile","heavy-armor":"heavy",cavalry:"cavalry",archer:"archer",tactician:"tactician",mage:"mage"}[root]??"infantry");
 function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null,weaponTraits=null}){
  need(entry&&typeof entry.id==="string"&&entry.design&&int(seed,0,4294967295),"人物制作版・シードが不正");
- const registration=designer.registration(entry.design),policies={};
- // Derived weapon variants only: keep shared creation records and existing weapon IDs untouched.
+ const registration=designer.registration(entry.design);let policies=Object.create(null);
+ // Both the equipment editor and stage registration use the same derived IDs and values.
  if(weaponTraits){
-  const originals=new Map(registration.weapons.map(w=>[w.id,w])),occupied=new Set([...registration.weapons,...registration.armor].map(w=>w.id)),variants=new Map();
-  for(const person of registration.characters.filter(p=>p.faction==="ally")){
-   const standard=originals.get(person.initialEquipment.weapons[0]);
-   if(!standard)continue;
-   const secondaryIds=[];
-   for(const [traitId,trait] of Object.entries(weaponTraits)){
-    if(traitId==="standard")continue;
-    const id=standard.id+"--"+traitId;
-    need(id.length<=100,"派生武器IDが長すぎる");
-    if(!variants.has(id)){need(!occupied.has(id),"派生武器IDが既存装備と衝突："+id);const w={...clone(standard),id,name:standard.name.slice(0,65)+"（"+trait.name+"型）",traitId};variants.set(id,w);occupied.add(id);registration.weapons.push(w)}
-    secondaryIds.push(id);
-   }
-   policies[person.id]={standardId:standard.id,secondaryIds,weaponType:standard.type};
-  }
+  const rules=typeof module!=="undefined"&&module.exports?require("./combat-rules.js"):root.ValdiaCombat;
+  const expanded=rules.expandWeaponCatalog({weapons:registration.weapons,armor:registration.armor,people:registration.characters.filter(p=>p.faction==="ally").map(p=>({id:p.id,standardId:p.initialEquipment.weapons[0]}))},weaponTraits);
+  registration.weapons=expanded.weapons;policies=expanded.policies;
  }
  const runtime=registrationRuntime.open(registration,{passiveRules}),classes=Object.fromEntries(registration.classes.map(c=>[c.id,c])),weapons=Object.fromEntries(registration.weapons.map(w=>[w.id,w]));
  const characters=Object.fromEntries(runtime.characters.map(p=>[p.id,{name:p.name,faction:p.faction,movementClass:movement(p.rootClassId),terrainClassId:terrainClass(p.rootClassId)}]));
