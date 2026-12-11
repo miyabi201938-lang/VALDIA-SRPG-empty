@@ -38,7 +38,7 @@ function panicState(actor,training=.5){
  return actor.aiPanic===true?actor.currentMorale<panicPolicy.exit:actor.currentMorale<=panicPolicy.enterBase-panicPolicy.trainingResistance*training+1e-9
 }
 function plan(input){
- const {actor,units,visibleIds,reachable,distance,canAttack,forecast,alert,profile="assault",anchor=null,guardRadius=2,fallback=null,objective=null,training=.5,morale=1,terrain=()=>({}),danger=()=>0,supportOptions=()=>[],routeDistance=null,recovery=null,relief=null}=input??{};
+ const {actor,units,visibleIds,reachable,distance,canAttack,forecast,alert,profile="assault",anchor=null,guardRadius=2,fallback=null,objective=null,training=.5,morale=1,terrain=()=>({}),danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],routeDistance=null,recovery=null,relief=null}=input??{};
  if(!validUnit(actor))throw Error("行動者データが不正");
  const stay=reason=>({actorId:actor.id,moveTo:actor.cell,path:[actor.cell],moveCost:0,action:"wait",targetId:null,reason,score:0});
  if(actor.hp<=0||actor.acted||actor.waited)return stay("行動不可");
@@ -128,6 +128,14 @@ function plan(input){
    const flank=allies.filter(u=>dist(u.cell,target.cell)===1&&u.cell!==k).length;
    const s=b+(lure?10:0)+w.attack*(2+expected/target.maxHp*12+kill*8)-w.risk*(.6+training)*f.counterExpected/actor.maxHp*13+w.flank*Math.min(3,flank)*(.4+training);
    add("attack",target.id,s,kill>0?"撃破候補":"攻撃予測");
+  }
+  // Tactics compete on the same legal movement/action candidates; never divert an active rescue or a lure.
+  if(!lure&&!rescue){
+   const tactics=tacticOptions(placed,allies,enemies);if(!Array.isArray(tactics))throw Error("計略候補不正");
+   for(const t of tactics){
+    if(!t||!id(t.abilityId)||![...allies,...enemies].some(u=>u.id===t.targetId)||!finite(t.utility,0,1)||t.utility===0)continue;
+    add("tactic",t.targetId,b+w.support*10*t.utility,"士気計略候補",t.abilityId)
+   }
   }
   const support=lure?[]:supportOptions(placed,allies);
   if(!Array.isArray(support))throw Error("支援候補が不正");
