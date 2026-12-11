@@ -173,6 +173,7 @@ function drawCampaign(s){
  const visible=!!campaign&&!!campaignTicket;$("campaignPanel").hidden=!visible;if(!visible)return;
  const saved=campaign.read(),rows=campaign.inspect(),ended=s.phase==="ended"&&!s.busy&&!s.fault,unsettled=ended&&["victory","defeat"].includes(s.result)&&!campaignResult;
  const canRaise=!s.busy&&(s.phase==="deploy"||campaignResult==="settled"||campaignResult==="already-settled");
+ $("campaignHeading").textContent=ended&&campaignResult?"インターミッション（採用候補）":"戦闘後育成・保存（採用候補）";
  $("campaignStatus").textContent=campaignNotice|| (unsettled?(s.result==="defeat"?"敗北：獲得経験値・成長を引き継いでインターミッションへ。章は進みません。":"勝利：結果を確定して経験値・成長を保存してください。"):ended&&s.result==="defeat"&&campaignResult?"敗北精算済み。育成・装備を変更して同じ章へ再挑戦できます。":campaignResult?(deployment?"精算済み。育成後、次の制作ステージを読み込んでください。":"精算済み。育成して次の試験出撃へ。"):"保存版 "+saved.revision+" ／ 戦闘中の経験値は未精算");
  const progress=campaign.progress();if(progress)$("campaignStatus").textContent="保存スロット "+campaign.storageKey.split(":").at(-1)+" ／ "+progress.completed+"/"+progress.total+"章クリア ／ "+(progress.cleared?"全章クリア":"次の章："+progress.nextStageId)+"\n"+$("campaignStatus").textContent;
  const xp=s.experience?.units??[];
