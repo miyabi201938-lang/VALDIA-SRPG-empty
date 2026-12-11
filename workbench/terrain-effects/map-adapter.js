@@ -34,15 +34,19 @@ function createMapAdapter(map,rules,overrides=map?.terrainOverrides??{}){
  const bridgeMasters=new Map(Object.entries(rules.bridgeMasters??{}).filter(([id,t])=>t?.kind==="object"&&t.type==="bridge"&&t.destruction?.kind==="bridge"&&t.destruction.repairable===true&&typeof t.destruction.image==="string"&&t.destruction.image&&own(rules.bindings,id)&&rules.bindings[id]==="bridge"));
  const bridges=new Map(),brokenCells=new Set();
  for(const o of renderMap.objects){
-  if(o.layer==="decoration"||!bridgeMasters.has(o.id))continue;
+  if(o.bridgeState!==undefined&&o.bridgeState!=="destroyed")throw Error("橋の初期状態不正");
+  if(o.layer==="decoration"||rules.bindings[o.id]!=="bridge"){if(o.bridgeState!==undefined)throw Error("破損橋の地形定義が不明");continue}
   const k=key(o.c,o.r);if(!bridges.has(k))bridges.set(k,[]);bridges.get(k).push(o);
  }
+ const eligibleBridge=(k,os)=>os?.length===1&&bridgeMasters.has(os[0].id)&&!!data.get(k)?.ground&&[...classes].every(cls=>cache.get(k,cls).canEnter);
  for(const [k,os] of bridges){
-  // Ambiguous stacked bridges cannot be manipulated.
-  if(os.length!==1||!data.get(k)?.ground||[...classes].some(cls=>!cache.get(k,cls).canEnter))continue;
-  if(os[0].bridgeState==="destroyed")brokenCells.add(k);
+  // A wooden bridge sharing a cell with any other bridge (including stone) is ambiguous.
+  if(os.some(o=>o.bridgeState==="destroyed")){
+   if(!eligibleBridge(k,os))throw Error("破損橋の画像・地形設定を確認できない: "+k);
+   brokenCells.add(k);
+  }
  }
- function bridgeAt(k){coords(k);const os=bridges.get(k);if(os?.length!==1||!data.get(k)?.ground||[...classes].some(cls=>!cache.get(k,cls).canEnter))return null;const o=os[0];return {cell:k,id:o.id,name:bridgeMasters.get(o.id).name??"木橋",state:brokenCells.has(k)?"destroyed":"intact"}}
+ function bridgeAt(k){coords(k);const os=bridges.get(k);if(!eligibleBridge(k,os))return null;const o=os[0];return {cell:k,id:o.id,name:bridgeMasters.get(o.id).name??"木橋",state:brokenCells.has(k)?"destroyed":"intact"}}
  function setBridgeState({cell,action,isOccupied}={}){
   const b=bridgeAt(cell);
   if(!b||!["destroy","repair"].includes(action)||typeof isOccupied!=="function"||isOccupied(cell)||b.state!==(action==="destroy"?"intact":"destroyed"))throw Error("操作可能な空き木橋ではない");
