@@ -205,7 +205,7 @@ function tauntPlan(a,b,distance){
  const chance=Math.max(20,Math.min(90,Math.round(d.effects[0].value+40*(.5-morale)+30*(.5-training))));
  return {actorId:a.id,targetId:b.id,targetName:b.name,name:d.name,cost:d.spCost,chance,morale,training}
 }
-function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false}={}){
+function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null}={}){
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[],confirmedAttack=null,xp=null,xpSerial=0,xpAreaGroup=null;
  const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
@@ -265,7 +265,10 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
   if(o){await notice(o);result=o;phase="ended";say(o==="victory"?"勝利":"敗北")}
  }
   async function applyStrike(attacker,defender,strike,kind){
-   const old=defender.hp;defender.hp=strike.hpAfter;
+   const old=defender.hp;
+   // Presentation is observational; failure must not interrupt confirmed combat.
+   if(onConfirmedStrike){try{await onConfirmedStrike({attacker:clone(attacker),defender:clone(defender),strike:clone(strike),range:distance(attacker.cell,defender.cell),kind})}catch(e){console.warn("Battle presentation failed",e)}}
+   defender.hp=strike.hpAfter;
    if(xp){const eventId=xpId(),category=kind==="範囲："?"area":kind==="援護："?"cover":kind.includes("反撃")?"counter":"attack";xp.strike({eventId,groupId:category==="area"?(xpAreaGroup??eventId):eventId,actor:attacker,target:defender,before:old,after:defender.hp,hit:strike.hit,kind:category})}
    if(strike.gritUsed){defender.gritUsed=true;say(defender.name+" 底力発動（HP1で生存）")}
    say(kind+attacker.name+" → "+defender.name+(strike.hit?"："+strike.damage+"ダメージ"+(strike.critical?"（必殺）":""):strike.reason==="evade"?"：回避":"：ミス"));
