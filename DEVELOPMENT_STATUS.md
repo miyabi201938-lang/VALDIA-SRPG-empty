@@ -1,3 +1,8 @@
+## 2026-12-11 共通戦闘マップUI第1段（幾何・範囲・タップ）
+- 旧game.jsの交互点滅/攻撃対象再タップ仕様を照合。既存readonly-editor-adapter.GEOMETRYを使う表示専用integration-map-view.jsを追加（2536ff493850783cbbebcb9b085a7c6e8675a2c1）。正六角形座標とポリゴン内判定を共通化、既存integration-trialのcanAttack/reach/routeForから表示専用displayRangesを取得（69064799d7d2937388e5add1a0bf9fcaca172fd7）。表示独自の戦闘計算・乱数なし。青赤交互点滅、移動後赤固定、敵範囲確認、対象再タップは既存攻撃確定へ、空白選択解除、ズーム/ネイティブスクロール（13e033e490d4f2f29d6415a3b5b98efd11eac82c、848817e32abf3bd2140cbad72e707fefd6ef2d05、65c4eaa25c0e685eb4e8768c86bf0d1b6d3629b9、712139aee7b70426bfaf7192f1a2b631b36a09eb、6fc6cf48528d4c3d24c8bbbf554dfd30c68390df）。実戦はworkbenchの既存統合試験のみ。地形画像・中間/物体・既存道路河川SVG接続描画はまだ未接続、canvas仮表示のまま。
+- 範囲7項目追加試験48b8f9347793717a1b67c6346c38ef2dfb919002 CI 48710409727 success。幾何テストfc206d4872ebb6df72a2a2318f16a7d2a385e0d4・既存CIに組込dbd732fcb473f3a69c45fdf797bedf7c0249cc27（48710454538 success）。最新UI修正CIは確認時 success。実ブラウザ/PC/iPhone・Pages未確認。旧ゲーム/正式入口/エディタ原本/セーブ/画像不変。
+- 次：既存ヘックスマスター軽量索引とValdiaHexConnectionRuntime（既存道路河川SVG描画）を読取専用で接続、静的3層/夜間/アニメ/合成の表示契約を共通化し仮表示を置換。続いて行動メニュー/敵詳細/カメラ/二本指パン・PC中ボタン等の継承。既存エディタの描画を丸ごと別実装せず共通化を優先。未完AI/育成/重要会話工程保全。
+ 
 ## 2026-12-11 地形・昼夜・撃破/勝敗会話順を共通戦闘へ接続
 - [戦闘演出設計](docs/BATTLE_PRESENTATION_PLAN.md) 更新。既存マップ地形バインド・view.nightを確定攻防通知に付与、背景分類/左右背景/昼夜を既存再生器へ渡す（9779616c5a44903f76a0cf24ce0f6e4119a48afb、923a1dbec83beea7fb84d29d70f1948b1c754793）。攻防一括では各打撃後の勝敗条件で後続打撃抑止、演出終了/失敗後にHP低下・撃破通知→勝敗イベント。戦闘計算・旧版・素材・保存不変。現行dialogue/signal対象、重要戦闘内会話停止・増援/加入は別工程。
 - 回帰8項目追加CI 48706759694 success、背景7項目追加CI 48706785038 success。前回画像なし会話DOM試験48705469071 success。main再取得確認、実機/Pages/正式採用/実素材未確認。次は既存ヘックス描画とプレイヤー操作UIを共通戦闘へ接続。既存未完AI/地形/スキル工程を保全、第1章素材待ち継続。
