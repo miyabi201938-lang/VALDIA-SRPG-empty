@@ -42,6 +42,30 @@ function validConnectionMetadata(tile){
   return true;
 }
 
+// Resolve only the new external texture contract, using the same library
+// location as the preview image (Pages or a commit-pinned raw GitHub URL).
+// The caller's canonical record is never modified.
+function resolveSharedConnection(tile,preview,documentBase,URLType=URL){
+ const c=tile?.connection;
+ if(c?.textureStorage!=="master-relative-v1")return tile;
+ if(!validConnectionMetadata(tile))throw Error("共有接続定義が不正");
+ const image=new URLType(preview,documentBase);
+ if(!/^https?:$/.test(image.protocol)||image.search||image.hash||!/\/maps\/terrain\/masters\/decoration\/[a-z0-9-]+\.png$/.test(image.pathname))throw Error("共有接続のプレビュー参照が不正");
+ const base=new URLType("../",image.href).href,out=JSON.parse(JSON.stringify(tile));
+ const m=out.connection.material,bands=c.assetType==="road"?[m]:["leftBankMaterial","waterMaterial","rightBankMaterial"].map(k=>m?.[k]);
+ const prefix="decoration/"+tile.id.replace(/-(straight|curve|junction)$/,"")+"-texture";
+ for(const b of bands){
+  if(!b||typeof b.textureImage!=="string")throw Error("テクスチャ参照が不足");
+  for(const k of ["textureImage","frame2TextureImage"]){
+   if(b[k]===undefined)continue;
+   const v=b[k];
+   if(typeof v!=="string"||!v.startsWith(prefix+"-")||!/^decoration\/decal-(road|river)-custom-[a-z0-9-]+-texture(?:-f2)?-[a-z0-9-]+\.png$/.test(v))throw Error("共有テクスチャパスが不正");
+   b[k]=new URLType(v,base).href;
+  }
+ }
+ delete out.connection.textureStorage;
+ return out;
+}
 function inspectLibrary(input){
   const errors=[],warnings=[],tiles=[];
   if(!isRecord(input))fail(errors,"LIBRARY_NOT_OBJECT","$","Library JSON must be an object.");
@@ -134,5 +158,5 @@ function roundTripSnapshot(input){
   return JSON.stringify(input);
 }
 
-return Object.freeze({DIRECTIONS,OPPOSITE,GEOMETRY,inspectLibrary,inspectMap,roundTripSnapshot});
+return Object.freeze({DIRECTIONS,OPPOSITE,GEOMETRY,inspectLibrary,inspectMap,roundTripSnapshot,resolveSharedConnection});
 });
