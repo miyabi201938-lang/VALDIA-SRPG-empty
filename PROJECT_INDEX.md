@@ -29,6 +29,8 @@
 - `music/` — BGM・音楽素材の整理先（準備済み）。現在の音楽ファイルはルートに残してある。
 
 ## ゲーム本体・実装
+- [正式開発方針（正本）](WORKSPACE_RULES.md) — 2026-12-11承認。以下の旧game.js系は保全対象のプロトタイプ。正式ゲームはエディタ出力・共通エンジンを採用し、既存の試作モジュールを検証後に正式パスへ移す。
+- [制作環境統合](tools/INTEGRATION.md)・[ステージ共通戦闘](docs/STAGE_EDITOR_PLAN.md)・[戦闘演出](docs/BATTLE_PRESENTATION_PLAN.md)・[武器](docs/WEAPON_SYSTEM_PLAN.md)・[敵AI](docs/ENEMY_AI_PLAN.md) — 正式統合の関連原本。
 - [index.html](index.html)
 - [game.js](game.js)
 - [style.css](style.css)
