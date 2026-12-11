@@ -12,6 +12,7 @@ const status=s=>$("status").textContent=s;
 let storyConfig=null,storySession=null,storyScreen="trial";
 const audio=window.ValdiaAudio,sceneTracks={title:["帝国の黄昏.mp3",.55],story:["興亡のレクイエム.mp3",.5],intermission:["インターミッション.mp3",.5],battle:["Iron & Dust - Instrumental Take 2.mp3",.5]};
 let audioScene=null,audioUnlocked=false,audioOverride=null,audioBackground=document.hidden;
+const mobileAudio=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);audio.configureSession({mobile:mobileAudio});
 function desiredAudio(){return audioOverride??(storyScreen==="trial"?"silent":storyScreen==="title"?"title":storyScreen==="intermission"?"intermission":"battle")}
 function syncAudio(force=false){
  const scene=desiredAudio();if(!force&&scene===audioScene)return;audioScene=scene;
@@ -19,10 +20,14 @@ function syncAudio(force=false){
  if(!audio.getBgm(scene)){const [path,volume]=sceneTracks[scene],track=new Audio(new URL("../../"+encodeURIComponent(path),document.baseURI).href);audio.registerBgm(scene,track,{volume,loop:true,managedVolume:true,preload:"none"})}
  if(audioUnlocked&&!audioBackground)audio.setBgmScene(scene).catch(e=>console.warn("BGM",e));else if(audioBackground)audio.stopBgm();
 }
-function resumeAudio(){audioUnlocked=true;audio.resumeFromGesture().catch(()=>{});if(audioBackground)return;const scene=desiredAudio();syncAudio();if(scene!=="silent"&&audio.getBgmEnabled(true)&&audio.getBgm(scene)?.paused){audio.setBgmScene(scene,{restart:false}).then(()=>{if(desiredAudio()===scene&&audio.getBgmEnabled(true)&&audio.getBgm(scene)?.paused)return audio.playBgm(scene)}).catch(e=>console.warn("BGM",e))}}
+function resumeAudio(){audioUnlocked=true;audio.resumeFromGesture().catch(()=>{});if(audioBackground)return;const scene=desiredAudio();syncAudio();if(scene!=="silent"&&audio.canPlayBgm()&&audio.getBgm(scene)?.paused){audio.setBgmScene(scene,{restart:false}).then(()=>{if(desiredAudio()===scene&&audio.canPlayBgm()&&audio.getBgm(scene)?.paused)return audio.playBgm(scene)}).catch(e=>console.warn("BGM",e))}}
 function syncAudioOptions(){for(const [kind,name] of [["Bgm","Bgm"],["Se","Se"]]){const v=Math.round(audio["get"+kind+"Volume"]()*100);$("option"+name).checked=audio["get"+kind+"Enabled"](true);$("option"+name+"Volume").value=v;$("option"+name+"Value").textContent=v+"%"}}
 for(const kind of ["Bgm","Se"]){$("option"+kind).onchange=()=>{audio["set"+kind+"Enabled"]($("option"+kind).checked);if(kind==="Bgm"&&$("optionBgm").checked&&!audioUnlocked)resumeAudio()};$("option"+kind+"Volume").oninput=()=>audio["set"+kind+"Volume"](Number($("option"+kind+"Volume").value)/100)}
-syncAudioOptions();window.addEventListener("valdiaaudiochange",e=>{syncAudioOptions();if(e.detail?.kind==="bgm"&&e.detail.enabled&&audioUnlocked&&!audioBackground)resumeAudio()});window.addEventListener("valdiaaudiovolumechange",syncAudioOptions);
+function syncAudioPolicy(){const p=audio.sessionState(),mute=audio.getMasterMute();$("optionRespectSilent").checked=p.respect;$("optionMasterMute").checked=mute;for(const id of ["titleMute","battleMute"]){$(id).textContent=mute?"全音声ミュート解除":"全音声ミュート";$(id).setAttribute("aria-pressed",String(mute))}$("optionAudioPolicy").textContent=p.fallbackMuted?"端末の消音連携に非対応のため、安全のため無音にしています。設定をOFFにすると再生を許可します。":p.supported?"端末の音声セッションに設定を適用しています。":"端末の消音状態は判別できません。必要に応じて一括ミュートを使ってください。"}
+$("optionRespectSilent").onchange=()=>audio.setRespectSilent($("optionRespectSilent").checked);
+$("optionMasterMute").onchange=()=>audio.setMasterMute($("optionMasterMute").checked);
+$("titleMute").onclick=$("battleMute").onclick=()=>audio.setMasterMute(!audio.getMasterMute());
+syncAudioOptions();syncAudioPolicy();window.addEventListener("valdiaaudiochange",e=>{syncAudioOptions();syncAudioPolicy();if(["bgm","master","policy"].includes(e.detail?.kind)&&audio.canPlayBgm()&&audioUnlocked&&!audioBackground)resumeAudio()});window.addEventListener("valdiaaudiovolumechange",syncAudioOptions);
 document.addEventListener("pointerdown",()=>{if(!audioUnlocked||audio.getAudioContext()?.state==="suspended")resumeAudio()},{capture:true});document.addEventListener("keydown",()=>{if(!audioUnlocked)resumeAudio()},{capture:true,once:true});
 document.addEventListener("visibilitychange",()=>{audioBackground=document.hidden;if(audioBackground)audio.pauseBgm();else if(audioUnlocked){audio.resumeBgm().catch(()=>{});resumeAudio()}});
 window.addEventListener("pagehide",()=>{audioBackground=true;audio.pauseBgm()});window.addEventListener("pageshow",()=>{audioBackground=document.hidden;if(audioUnlocked&&!audioBackground){audio.resumeBgm().catch(()=>{});resumeAudio()}});
