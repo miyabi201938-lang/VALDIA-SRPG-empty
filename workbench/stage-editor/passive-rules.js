@@ -1078,5 +1078,20 @@
     "effect": "敵DEF無視%30",
     "uiCategory": "armor",
     "trialPrice": true
+  },
+  {
+    "id": "tactic_resistance",
+    "name": "計略耐性",
+    "series": "tactic_resistance",
+    "rank": 1,
+    "classIds": null,
+    "minLevel": null,
+    "pointCost": 5,
+    "legacyCost": null,
+    "requires": [],
+    "implemented": true,
+    "effect": "挑発・偽報成功率-15pt、威嚇による士気低下25%軽減",
+    "uiCategory": "teamwork",
+    "trialPrice": true
   }
-],[{"id":"accuracy","name":"命中・回避","skillIds":["precision","precision_2","precision_3","evade_1","evade_2","evade_3","snipe"]},{"id":"critical","name":"会心","skillIds":["vital","vital_2","vital_3","critical_power_1","critical_power_2","critical_power_3"]},{"id":"offense","name":"攻撃・反撃","skillIds":["duel","charge","counter_mastery","desperation","opening_attack","finishing_attack","preemptive_counter"]},{"id":"defense","name":"防御・生存","skillIds":["grit","ironwall","defensive_formation"]},{"id":"mobility","name":"移動・射程","skillIds":["fleet","long_range","terrain_mastery","canto"]},{"id":"recovery","name":"HP・SP回復","skillIds":["focus","discipline","self_heal","natural_heal","battle_morale","healing_mastery"]},{"id":"stamina","name":"疲労・持久力","skillIds":["endurance_1","endurance_2","endurance_3","stamina_recovery_1","stamina_recovery_2","composure_1","composure_2","composure_3","rest_mastery","veteran","intimidation","suppressive_shot","psychological_warfare","fatigue_exploit","demoralize"]},{"id":"teamwork","name":"連携・指揮","skillIds":["solidarity","encirclement","skirmish","command","support_shot_mastery","support_mastery","leadership"]},{"id":"armor","name":"装甲・防御対策","skillIds":["penetration_1","penetration_2","penetration_3","armor_slayer","defense_insight","encirclement_mastery"]}]);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaPassives=api;})(typeof globalThis!=="undefined"?globalThis:this);
+],[{"id":"accuracy","name":"命中・回避","skillIds":["precision","precision_2","precision_3","evade_1","evade_2","evade_3","snipe"]},{"id":"critical","name":"会心","skillIds":["vital","vital_2","vital_3","critical_power_1","critical_power_2","critical_power_3"]},{"id":"offense","name":"攻撃・反撃","skillIds":["duel","charge","counter_mastery","desperation","opening_attack","finishing_attack","preemptive_counter"]},{"id":"defense","name":"防御・生存","skillIds":["grit","ironwall","defensive_formation"]},{"id":"mobility","name":"移動・射程","skillIds":["fleet","long_range","terrain_mastery","canto"]},{"id":"recovery","name":"HP・SP回復","skillIds":["focus","discipline","self_heal","natural_heal","battle_morale","healing_mastery"]},{"id":"stamina","name":"疲労・持久力","skillIds":["endurance_1","endurance_2","endurance_3","stamina_recovery_1","stamina_recovery_2","composure_1","composure_2","composure_3","rest_mastery","veteran","intimidation","suppressive_shot","psychological_warfare","fatigue_exploit","demoralize"]},{"id":"teamwork","name":"連携・指揮","skillIds":["solidarity","encirclement","skirmish","command","support_shot_mastery","support_mastery","leadership","tactic_resistance"]},{"id":"armor","name":"装甲・防御対策","skillIds":["penetration_1","penetration_2","penetration_3","armor_slayer","defense_insight","encirclement_mastery"]}]);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaPassives=api;})(typeof globalThis!=="undefined"?globalThis:this);
