@@ -11,12 +11,13 @@ export function registrationRuntime(catalog,templates,engine,G){
  const {characters:P,weapons:W,armor:A,skills:S}=maps,C=Object.fromEntries(catalog.classes.map(c=>[c.id,c]));add(Object.keys(P).length>0,"人物がいない");
  for(const w of Object.values(W))add(name(w.name)&&types.includes(w.type)&&int(w.atk,0,999)&&int(w.hitPt,-100,100)&&(w.criticalPt===undefined||int(w.criticalPt,-100,100))&&Array.isArray(w.range)&&w.range.length===2&&int(w.range[0],1,20)&&int(w.range[1],w.range[0],20),"武器 "+w.id+" の性能が不正");
  for(const a of Object.values(A))add(!own(W,a.id)&&name(a.name)&&armorTypes.includes(a.type)&&slots.includes(a.slot)&&(a.type==="accessory")===(a.slot==="accessory")&&obj(a.stats)&&Object.entries(a.stats).every(([k,v])=>[...keys,"SP"].includes(k)&&int(v,0,999)),"防具 "+a.id+" の性能が不正");
- const effectOK=(e,t)=>obj(e)&&e.type===t.type&&(typeof t.value==="boolean"?typeof e.value==="boolean":t.type==="damage_multiplier"?typeof e.value==="number"&&e.value>=.1&&e.value<=10:/percent$/.test(t.type)?int(e.value,0,100):/_pt$/.test(t.type)?int(e.value,-100,100):int(e.value,0,999));
+ const effectOK=(e,t)=>obj(e)&&e.type===t.type&&(typeof t.value==="boolean"?typeof e.value==="boolean":t.type==="damage_multiplier"?typeof e.value==="number"&&e.value>=.1&&e.value<=10:(t.type==="taunt"||/percent$/.test(t.type))?int(e.value,0,100):/_pt$/.test(t.type)?int(e.value,-100,100):int(e.value,0,999));
  const shape=s=>{const n=clone(s);delete n.id;delete n.name;delete n.spCost;delete n.pointCost;delete n.sourceSkillId;n.effects=n.effects.map(e=>{const x={...e};delete x.value;return x});if(n.unlock.type==="character_level"){delete n.characterIds;delete n.unlock.minLevel}return n};
  for(const s of Object.values(S)){
  const valid=Array.isArray(s.effects)&&obj(s.unlock)&&["active","passive"].includes(s.kind)&&name(s.name)&&int(s.spCost,0,149)&&int(s.pointCost,0,149)&& (s.kind==="active"?s.pointCost===0:s.spCost===0&&s.pointCost>=1);
  if(!valid){errors.push("スキル "+s.id+" の基本設定が不正");continue}
  add(templates.some(t=>eq(shape(s),shape(t))&&s.effects.length===t.effects.length&&s.effects.every((e,i)=>effectOK(e,t.effects[i]))),"スキル "+s.id+" の効果・条件が未対応");
+ if(s.effects.some(e=>e.type==="taunt"))add(s.id==="taunt","挑発は共通定義のみ");
  if(s.unlock.type==="character_level")add(id(s.sourceSkillId)&&Array.isArray(s.characterIds)&&s.characterIds.length===1&&own(P,s.characterIds[0])&&s.id===s.sourceSkillId+"--"+s.characterIds[0]&&int(s.unlock.minLevel,1,50),"個人スキル "+s.id+" の参照が不正");
  add((s.unlock.requires??[]).every(k=>own(S,k)&&S[k].kind==="passive"),"スキル "+s.id+" の前提が存在しない");
  if(s.kind==="active"&&s.spCost>20)warnings.push(s.name+"：消費SPが基本最大SP20を超える（装備等を考慮して確認）");
