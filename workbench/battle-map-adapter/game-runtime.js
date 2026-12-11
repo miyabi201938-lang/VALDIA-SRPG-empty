@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id),E=root.ValdiaBattleMotion.create(),M=root.ValdiaMotionModel,S=root.ValdiaMotionStorage,A=root.ValdiaBattleMotionAssets;
 let running=null,local=M.empty(),shared=M.empty(),catalog=null,loading=false;
 const Composer=root.ValdiaBattleComposer;let media=Composer?.create(),mediaLoading=false;
-async function loadMedia(){if(!Composer||mediaLoading)return;mediaLoading=true;$("qaMedia").disabled=true;try{const next=await Composer.load(root.fetch.bind(root),new URL("assets/battle-library/index.json",document.baseURI).href);media=next;$("qaMediaStatus").textContent="共有戦闘素材 "+media.count+"件"}catch(e){$("qaMediaStatus").textContent="素材取得失敗・仮表示を継続"}finally{mediaLoading=false;$("qaMedia").disabled=false}}
+async function loadMedia(){if(!Composer||mediaLoading)return;mediaLoading=true;$("qaMedia").disabled=true;try{const next=await Composer.load(root.fetch.bind(root),new URL(document.documentElement?.dataset.battleMediaIndex||"assets/battle-library/index.json",document.baseURI).href);media=next;$("qaMediaStatus").textContent="共有戦闘素材 "+media.count+"件"}catch(e){$("qaMediaStatus").textContent="素材取得失敗・仮表示を継続"}finally{mediaLoading=false;$("qaMedia").disabled=false}}
 
 const assets=A.create({read:id=>A.readLocal(root.indexedDB,id),makeURL:b=>URL.createObjectURL(b),revokeURL:u=>URL.revokeObjectURL(u),notify:()=>{if(running)running.draw()}});
 function note(s){$("qaNote").textContent=String(s)}
@@ -59,5 +59,19 @@ document.addEventListener("keydown",e=>{if(running&&e.key==="Escape"){e.preventD
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&running)running.handle.skip()});
 root.addEventListener("valdiaaudiochange",e=>{if(e.detail?.kind==="se"&&!e.detail.enabled&&running)for(const a of running.sounds)a.pause()});
 if(Composer&&$("qaMedia")){$("qaMedia").onclick=loadMedia;loadMedia()}
-root.ValdiaGamePresentation={play,enabled,note,loadLocal,loadShared,loadMedia};
+// Confirmed combat events are observational; never apply damage here.
+function playConfirmed(event){
+ if(!enabled()||document.hidden)return Promise.resolve("disabled");
+ return new Promise(resolve=>{
+  let stop=null,timer=null,finished=false;
+  function finish(reason){if(finished)return;finished=true;clearTimeout(timer);try{stop?.()}finally{resolve(reason)}}
+  try{
+   const scene=Array.isArray(event)?root.ValdiaBattleMotion.fromExchange(event):root.ValdiaBattleMotion.fromStrike(event);
+   const duration=E.compile(scene).duration;
+   stop=play(scene,{complete:()=>finish("complete"),skip:()=>finish("skip"),fail:()=>finish("failed")});
+   if(finished)stop?.();else timer=setTimeout(()=>finish("timeout"),Math.ceil(duration*1000)+3000);
+  }catch(e){note("演出失敗："+e.message);finish("failed")}
+ });
+}
+root.ValdiaGamePresentation={play,playConfirmed,enabled,note,loadLocal,loadShared,loadMedia};
 })(window);
