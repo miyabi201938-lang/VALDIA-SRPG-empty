@@ -1015,6 +1015,72 @@
       "allowAfterAction": false,
       "noChain": true,
       "compatibilityOptional": true
+    },
+    {
+      "id": "mira_resolve",
+      "name": "決意",
+      "kind": "active",
+      "classIds": null,
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 10
+      },
+      "spCost": 2,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "self",
+      "conditions": {
+        "selfMoraleMaxPercent": 60
+      },
+      "effects": [
+        {
+          "type": "personal_morale_gain_percent",
+          "value": 30
+        }
+      ],
+      "duration": "instant",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true,
+      "characterIds": [
+        "mira"
+      ]
+    },
+    {
+      "id": "lucas_courage",
+      "name": "勇気の伝播",
+      "kind": "active",
+      "classIds": null,
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 10
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "self",
+      "conditions": {
+        "selfMoraleMinPercent": 80,
+        "allyDistanceMax": 2,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "personal_morale_gain_percent",
+          "value": 15
+        }
+      ],
+      "duration": "instant",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true,
+      "characterIds": [
+        "lucas"
+      ]
     }
   ]
 }
