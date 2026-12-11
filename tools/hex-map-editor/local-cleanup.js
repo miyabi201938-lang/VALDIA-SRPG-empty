@@ -15,13 +15,14 @@ function isLocalCustomConnection(t){
 function isLocalDraftMaster(t){
  return !!(t&&!t.remoteRegistered&&!t.remoteImage&&!t.archived&&!t.purged&&typeof t.id==="string"&&t.id&&(!t.connection?!!t.dataUrl:isLocalCustomConnection(t)));
 }
+function isSharedCustom(t){return !!root.ValdiaSharedConnectionPlan?.isSharedCustom(t)}
 function reason(t,refs,remote){
  if(!t)return "素材が見つからない";
  if(isLocalDraftMaster(t)){if(refs.has(t.id))return "マップ・履歴・複合素材で使用中";if(remote?.has(t.id))return "共有原本と同じID";return ""}
- if(t.connection)return "エンジン専用";
+ if(t.connection&&!isSharedCustom(t))return "エンジン専用";
  if(!t.remoteRegistered||!t.remoteImage||t.dataUrl||t.terrainEffectEdited)return "端末固有データを保護";
  if(refs.has(t.id))return "マップ・履歴・複合素材で使用中";
- if(remote){const r=remote.get(t.id);if(!r||r.connection||r.image!==t.remoteImage)return "共有原本を確認できない";}
+ if(remote){const r=remote.get(t.id);if(!r||r.image!==t.remoteImage||(t.connection?(!isSharedCustom(r)||JSON.stringify(r.connection)!==JSON.stringify(t.connection)):!!r.connection))return "共有原本を確認できない";}
  return "";
 }
 function remoteIndex(index){if(!index||index.format!=="valdia-hex-tile-library"||index.version!==3||!Array.isArray(index.tiles)||!Array.isArray(index.archivedTiles||[]))throw Error("共有一覧が不正");return new Map([...index.tiles,...(index.archivedTiles||[])].map(t=>[t.id,t]));}
@@ -34,7 +35,7 @@ function plan(tiles,maps,ids,index){
 function trialPlan(tiles,map,ids){
  if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)throw Error("選択が不正");
  const removed=new Set(ids),byId=new Map(tiles.map(t=>[t.id,t]));
- for(const id of ids){const t=byId.get(id);if(!t||(t.connection&&!isLocalCustomConnection(t)))throw Error("存在しない素材または保護された接続素材は削除できない");}
+ for(const id of ids){const t=byId.get(id);if(!t||(t.connection&&!isLocalCustomConnection(t)&&!(isSharedCustom(t)&&t.remoteRegistered&&t.remoteImage&&!t.dataUrl&&!t.terrainEffectEdited&&!t.purged)))throw Error("存在しない素材または保護された接続素材は削除できない");}
  for(const t of tiles)if(!removed.has(t.id)&&(t.compositeParts||[]).some(p=>removed.has(p.id)))throw Error("複合素材「"+t.name+"」も一緒に選んでね");
  const cells=Object.fromEntries(Object.entries(map.cells||{}).filter(([_,id])=>!removed.has(id)));
  const objects=(map.objects||[]).filter(o=>![o.id,o.tileId,o.masterId].some(id=>removed.has(id)));
