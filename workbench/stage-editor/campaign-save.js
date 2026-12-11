@@ -3,9 +3,14 @@
 "use strict";
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},own=(o,k)=>Object.hasOwn(o,k),id=x=>typeof x==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(x),int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
 const key="valdia-campaign-trial-v1",schema="valdia-campaign-trial",storyKey="valdia-story-save-v1",storySchema="valdia-story-save";
+function validateChapterScenes(scenes){
+ need(scenes&&typeof scenes==="object"&&!Array.isArray(scenes)&&Object.keys(scenes).every(k=>["before","victory","defeat"].includes(k)),"章演出の区分不正");
+ for(const list of Object.values(scenes))need(Array.isArray(list)&&list.length<=100&&list.every(a=>a&&["dialogue","movie"].includes(a.type)&&typeof a.path==="string"&&/^stages\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.json$/.test(a.path)),"章演出の参照不正");return clone(scenes)
+}
 function validateStory(story){
  need(story&&id(story.id)&&id(story.designVersion)&&Array.isArray(story.stageIds)&&story.stageIds.length>0&&story.stageIds.length<=10000&&story.stageIds.every(id)&&new Set(story.stageIds).size===story.stageIds.length,"章進行定義が不正");
- if(own(story,"stageFiles"))need(story.stageFiles&&typeof story.stageFiles==="object"&&!Array.isArray(story.stageFiles)&&Object.keys(story.stageFiles).length===story.stageIds.length&&story.stageIds.every(k=>own(story.stageFiles,k)&&typeof story.stageFiles[k]==="string"&&/^stages\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.json$/.test(story.stageFiles[k])),"章ファイル参照不正");return clone(story)
+ if(own(story,"stageFiles"))need(story.stageFiles&&typeof story.stageFiles==="object"&&!Array.isArray(story.stageFiles)&&Object.keys(story.stageFiles).length===story.stageIds.length&&story.stageIds.every(k=>own(story.stageFiles,k)&&typeof story.stageFiles[k]==="string"&&/^stages\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.json$/.test(story.stageFiles[k])),"章ファイル参照不正");
+ if(own(story,"stageScenes")){need(story.stageScenes&&typeof story.stageScenes==="object"&&!Array.isArray(story.stageScenes)&&Object.keys(story.stageScenes).every(k=>story.stageIds.includes(k)),"章演出の章ID不正");for(const scenes of Object.values(story.stageScenes))validateChapterScenes(scenes)}return clone(story)
 }
 const itemStock=v=>{const x=v??{};need(x&&typeof x==="object"&&!Array.isArray(x)&&Object.entries(x).every(([k,n])=>k==="medicine"&&int(n,0,999)),"保存アイテム不正");return clone(x)};
 // Earlier saves only retained the most recent defeat; never invent a historical total.
@@ -97,5 +102,5 @@ function create({bridge,storage,slot="default",story=null}){
  function inspect(){const s=current();return Object.entries(s.roster).map(([id,v])=>({characterId:id,...bridge.inspectSaved(id,v)}))}
  return {storageKey,initialize,read,slotSummary,chapterFile,prepare,finish,raise,edit,equipmentOptions,inspect,previewImport,restoreJson,progress:()=>progress(current()),playRecord:()=>playRecord(current()),exportJson:()=>JSON.stringify(current(),null,2)}
 }
-return {create,key,schema,storyKey,storySchema,validateStory}
+return {create,key,schema,storyKey,storySchema,validateStory,validateChapterScenes}
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCampaignTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
