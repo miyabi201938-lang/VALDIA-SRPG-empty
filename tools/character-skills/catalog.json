@@ -915,6 +915,73 @@
       "allowAfterAction": false,
       "noChain": true,
       "compatibilityOptional": true
+    },
+    {
+      "id": "morale_intimidate",
+      "name": "威嚇",
+      "kind": "active",
+      "classIds": [
+        "tactician",
+        "field-commander",
+        "signal-officer"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 5
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "enemy",
+      "conditions": {
+        "enemyDistanceMax": 3
+      },
+      "effects": [
+        {
+          "type": "morale_loss_percent",
+          "value": 20
+        }
+      ],
+      "duration": "instant",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "morale_rally",
+      "name": "鼓舞",
+      "kind": "active",
+      "classIds": [
+        "tactician",
+        "field-commander",
+        "signal-officer"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 5
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 3,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "morale_gain_percent",
+          "value": 20
+        }
+      ],
+      "duration": "instant",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
     }
   ]
 }
