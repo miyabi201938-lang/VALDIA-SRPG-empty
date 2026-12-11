@@ -38,6 +38,19 @@ function chooseEnemyAction({actor,target=null,units,combat,skills,stamina,planAc
  }
  return best
 }
+// Enemy reaction skills: compare legal single-skill choices against the existing default reaction.
+function chooseEnemyReaction({defender,defaultResponse,options,skills,predict}){
+ const base={response:defaultResponse,skills:[]};
+ if(!skills||defender?.side!=="enemy"||defender.hp<=0)return base;
+ const risk=({cautious:1.3,retreat:1.5,guard:1.2,assault:.85,support:1.15,commander:1.2})[defender.ai?.profile]??1;
+ const score=(f,cost)=>risk*(f.expectedDamage+(f.killChance??0)*defender.hp*1.5)-(f.counterExpected??0)*.65+cost*.8;
+ const baseline=score(predict(defaultResponse,[]),0);let best=base,bestScore=baseline;
+ for(const response of options)for(const def of skills.available(defender,"self_attacked",response)){
+  const ids=[def.id],p=skills.plan(defender,ids,"self_attacked",response),value=score(predict(response,ids),p.cost);
+  if(Number.isFinite(value)&&value<bestScore-1e-6){best={response,skills:ids};bestScore=value}
+ }
+ return best
+}
 // v0.32: re-evaluate only planned attacks at the committed cell, preserving retreat/wait missions.
 function chooseEnemyTarget({actor,units,combat,skills,stamina,distance,context,plannedTargetId,allowRange=false,tauntTargetId=null}){
  if(!actor||actor.side!=="enemy"||actor.hp<=0||actor.acted||!combat||!context)return null;
@@ -436,8 +449,11 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   need(canAttack(baseView,original),"射程外");
   const p=support.preview({actor:a,target:original,units,selection}),b=p.actual;
   let view=baseView;if(p.guard){const d=distance(a.cell,b.cell);view={...view,minRange:Math.min(view.minRange??1,d),range:Math.max(view.range,d)}}
-  const options=["defend","evade",...(combat.canAttack(b,a)?["counter"]:[])],chosen=options.includes(response)?response:combat.chooseReaction(view,b);
-  const choices=skills?skills.available(b,"self_attacked",chosen):[],ids=reactionIds.filter(id=>choices.some(x=>x.id===id));
+  const options=["defend","evade",...(combat.canAttack(b,a)?["counter"]:[])],defaultResponse=combat.chooseReaction(view,b);
+  const predict=(r,ids)=>{const d=skillPlan(b,ids,"self_attacked",r),o=support.orderModifiers(p.order);return combat.forecast(view,b,r,{...offensive.modifiers,...o,hitAdd:(offensive.modifiers.hitAdd??0)+(o.hitAdd??0),evadeAdd:d.modifiers.evadeAdd,defendReduction:d.modifiers.defendReduction,incomingReduction:Math.max(d.modifiers.incomingReduction??0,p.defense?.effects.incoming_reduction_percent??0)})};
+  const auto=b.side==="enemy"?chooseEnemyReaction({defender:b,defaultResponse,options,skills,predict}):null;
+  const chosen=auto?.response??(options.includes(response)?response:defaultResponse);
+  const choices=skills?skills.available(b,"self_attacked",chosen):[],ids=(auto?.skills??reactionIds).filter(id=>choices.some(x=>x.id===id));
   let defensive;try{defensive=skillPlan(b,ids,"self_attacked",chosen)}catch{defensive=skillPlan(b,[],"self_attacked",chosen)}
   const order=support.orderModifiers(p.order),modifiers={...offensive.modifiers,...order,hitAdd:(offensive.modifiers.hitAdd??0)+(order.hitAdd??0),evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:Math.max(defensive.modifiers.incomingReduction??0,p.defense?.effects.incoming_reduction_percent??0)};
   const prediction=combat.forecast(view,b,chosen,modifiers);
@@ -448,7 +464,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  function validateSelection(p,selection){for(const k of ["guard","defense","order","cover"])need((selection[k]??"")===p.selection[k],"支援選択が無効: "+k)}
  function commitSupport(type,a,b,o){if(!o)return;const v=support.commit(type,{actor:a,target:b,units},o.id);xpSupport(type,v);say(v.unitName+" "+v.skillName+"（SP -"+v.cost+"）")}
  async function plannedAttack(a,original,miss,attackIds,selection,response=null,reactionIds=[]){
-  const p=singlePlan(a,original,attackIds,selection,response,reactionIds);validateSelection(p,selection);need(!response||p.response===response,"反応選択不正");need(p.reactionIds.join()===reactionIds.join(),"反応スキル不正");
+  const p=singlePlan(a,original,attackIds,selection,response,reactionIds);validateSelection(p,selection);if(p.actual.side!=="enemy"){need(!response||p.response===response,"反応選択不正");need(p.reactionIds.join()===reactionIds.join(),"反応スキル不正");}
   const b=find(p.actualId);await notice("beforeBattle",{first:a.characterId,second:b.characterId});
   const confirmed=singlePlan(a,original,attackIds,selection,response,reactionIds);validateSelection(confirmed,selection);need(confirmed.actualId===b.id&&confirmed.response===p.response&&confirmed.reactionIds.join()===reactionIds.join(),"戦闘条件変更");
   commitSupport("attack_order",a,original,confirmed.order);commitSupport("bodyguard",a,original,confirmed.guard);commitSupport("defense_order",a,b,confirmed.defense);
@@ -481,7 +497,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    const options=["defend","evade",...(combat.canAttack(b,a)?["counter"]:[])];
    const predict=(response,ids=[])=>{const defensive=skillPlan(b,ids,"self_attacked",response);return combat.forecast(view,b,response,{...offensive.modifiers,evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:Math.max(defensive.modifiers.incomingReduction??0,defense?.effects.incoming_reduction_percent??0)})};
    const variants=Object.fromEntries(options.map(k=>[k,skills?skills.available(b,"self_attacked",k).map(v=>({id:v.id,name:v.name,spCost:v.spCost,prediction:predict(k,[v.id])})):[]]));
-   const choice=chooseResponse&&b.side==="ally"?await chooseResponse({attacker:clone(a),defender:clone(b),options,predictions:Object.fromEntries(options.map(k=>[k,predict(k)])),variants,defaultResponse}):defaultResponse;
+   const choice=chooseResponse&&b.side==="ally"?await chooseResponse({attacker:clone(a),defender:clone(b),options,predictions:Object.fromEntries(options.map(k=>[k,predict(k)])),variants,defaultResponse}):b.side==="enemy"?chooseEnemyReaction({defender:b,defaultResponse,options,skills,predict}):defaultResponse;
    const response=typeof choice==="string"?choice:choice?.response,ids=typeof choice==="string"?[]:choice?.skills??[];
    need(options.includes(response),"反応選択不正");const defensive=skillPlan(b,ids,"self_attacked",response);
    exchange=combat.resolve(view,b,response,{forceMiss:miss,modifiers:{...offensive.modifiers,evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:Math.max(defensive.modifiers.incomingReduction??0,defense?.effects.incoming_reduction_percent??0)}});
@@ -677,5 +693,5 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  }
  return {battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,displayRanges,previewMove,actionOptions,moveActionOptions,previewMoveAction,actionPreview,executeAction,zocSources:(side,cell)=>zoc(side,cell),characters:clone(characters),snapshot,start,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,tauntOptions,tauntPreview,tauntAction,bridgeSkillOptions,bridgePreview,bridgeAction,recoveryOptions,recoveryPreview,recoveryAction,weaponOptions,switchWeapon,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
 }
-return {sample,create,bridgeSkillSettings,chooseEnemyAction,chooseEnemyTarget,enemySkillVariants,enemyRecoveryOptions,tauntCandidate,tauntPlan,moralePolicy,initMorale,moraleChange,moraleLoss,chooseEnemyFatigue,chooseEnemyCanto,createExperience,xpPolicy,recoveryPlan,recoveryItems,validateItems};
+return {sample,create,bridgeSkillSettings,chooseEnemyAction,chooseEnemyTarget,enemySkillVariants,enemyRecoveryOptions,chooseEnemyReaction,tauntCandidate,tauntPlan,moralePolicy,initMorale,moraleChange,moraleLoss,chooseEnemyFatigue,chooseEnemyCanto,createExperience,xpPolicy,recoveryPlan,recoveryItems,validateItems};
 })(M,R,A);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
