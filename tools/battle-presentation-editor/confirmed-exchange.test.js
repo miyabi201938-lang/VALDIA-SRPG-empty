@@ -58,3 +58,18 @@ assert.equal(I.selectSpeech(hit(a,b,1),fatalLines).reaction.text,"まだ戦え�
 fatalLines.enemy.push({action:"defeat",health:"defeated",text:"ここまでか"});
 assert.equal(I.selectSpeech(hit(a,b,0),fatalLines).reaction.text,"ここまでか");
 console.log("Zero HP dialogue: 7 assertions passed");
+
+const profile=I.normalizeSpeech({schema:"valdia-character-battle-speech",version:1,profiles:{mira:[{action:"attack",text:" 通常 "},{action:"attack",rank:"weaker",text:"格下",portrait:"../../characters/mira/face.png"}],enemy:[{action:"defeat",health:"defeated",text:"撤退"}]}});
+assert.equal(profile.profiles.mira[0].text,"通常");
+assert.equal(I.selectSpeech(ev,profile.profiles).attack.text,"格下");
+assert.equal(I.selectSpeech(hit(a,b,0),profile.profiles).reaction.text,"撤退");
+assert.deepEqual(I.normalizeSpeech(JSON.parse(JSON.stringify(profile))),profile);
+assert.deepEqual(Object.keys(I.normalizeSpeech(I.emptySpeech()).profiles),[]);
+const invalidProfile=row=>()=>I.normalizeSpeech({...I.emptySpeech(),profiles:{mira:[row]}});
+assert.throws(invalidProfile({action:"hit",health:"defeated",text:"禁止"}));
+assert.throws(invalidProfile({action:"defeat",health:"critical",text:"禁止"}));
+assert.throws(invalidProfile({action:"attack",text:" "}));
+assert.throws(invalidProfile({action:"attack",text:"x",portrait:"javascript:alert(1)"}));
+assert.throws(invalidProfile({action:"attack",text:"x",rank:"unknown"}));
+assert.throws(()=>I.normalizeSpeech({...I.emptySpeech(),profiles:JSON.parse('{"__proto__":[]}')}));
+console.log("Character speech library: 11 assertions passed");
