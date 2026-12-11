@@ -35,6 +35,28 @@ function selectSpeech(event,profiles,seed=0){
  return {...(attack?{attack}:{}),...(reply?{reaction:reply}:{})};
 }
 
+// Character-owned speech definitions, separate from individual scene JSON and images.
+const speechStorageKey="valdia-character-battle-speech-v1";
+function emptySpeech(){return {schema:"valdia-character-battle-speech",version:1,profiles:{}}}
+function normalizeSpeech(raw){
+ if(raw?.schema!=="valdia-character-battle-speech"||raw.version!==1||!raw.profiles||typeof raw.profiles!=="object"||Array.isArray(raw.profiles))throw Error("戦闘セリフJSONの形式が不正です");
+ const entries=Object.entries(raw.profiles);if(entries.length>500)throw Error("人物は最大500件");
+ const profiles=Object.create(null);let total=0;
+ for(const [character,rows] of entries){
+  if(!id(character)||["__proto__","constructor","prototype"].includes(character)||!Array.isArray(rows)||rows.length>200)throw Error("人物IDまたはセリフ件数が不正です");
+  total+=rows.length;if(total>10000)throw Error("セリフ件数が多すぎます");
+  profiles[character]=rows.map(r=>{
+   if(!r||!speechActions.includes(r.action)||typeof r.text!=="string"||!r.text.trim()||r.text.length>240)throw Error("行動分類・セリフが不正です");
+   const health=r.health??"",rank=r.rank??"",opponentId=r.opponentId??"",portrait=r.portrait??"";
+   if(health&&!speechHp.includes(health)||rank&&!speechRank.includes(rank)||opponentId&&!id(opponentId))throw Error("セリフ条件が不正です");
+   if(r.action==="defeat"&&health&&health!=="defeated"||r.action!=="defeat"&&health==="defeated")throw Error("HP0%は撃破専用です");
+   if(typeof portrait!=="string"||portrait.length>1024||/[\u0000-\u0020\\]/.test(portrait)||/^(?:\/\/|\/|[a-z][a-z0-9+.-]*:)/i.test(portrait)&&!/^https:\/\//i.test(portrait))throw Error("顔画像の参照が不正です");
+   return {action:r.action,health,rank,opponentId,text:r.text.trim(),portrait};
+  });
+ }
+ return {schema:raw.schema,version:1,profiles};
+}
+
 // Read-only bridge from a confirmed stage strike. Combat remains authoritative.
 function fromStrike({attacker,defender,strike,range=1,terrain="plain",night=false,dialogue}){
  if(!attacker||!defender||attacker.side===defender.side||!B.SIDES.includes(attacker.side)||!B.SIDES.includes(defender.side))throw Error("戦闘参加者が不正です");
@@ -107,5 +129,5 @@ function create(){
  function choices(sideConfig,pose){const a=sideConfig,l=getLibrary(a);const choice=W.pick(l,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId);return l.motions.filter(m=>choice.alternatives.includes(m.id))}
  return {...B,normalize,compile,evaluate,layoutAt,setLibraries,choices,templates:W.templates,motionPoses:M.poses,settings}
 }
-return {create,settings,fromStrike,fromExchange,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank}
+return {create,settings,fromStrike,fromExchange,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank,emptySpeech,normalizeSpeech,speechStorageKey}
 });
