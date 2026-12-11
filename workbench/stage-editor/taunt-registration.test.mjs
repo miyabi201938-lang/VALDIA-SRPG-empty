@@ -28,6 +28,11 @@ ck(Object.entries(v3.design.characters.mira.personal).every(([id,lv])=>moraleDes
 ck(moraleRuntime.spawn("mira",42,10).skills.includes("mira_resolve--mira")&&!moraleRuntime.spawn("mira",42,9).skills.includes("mira_resolve--mira"),"Mira personal level gate");
 ck(moraleRuntime.spawn("lucas",42,10).skills.includes("lucas_courage--lucas")&&!moraleRuntime.spawn("lucas",42,9).skills.includes("lucas_courage--lucas"),"Lucas personal level gate");
 ck(!moraleRuntime.spawn("felix",42,30).skills.some(s=>s.startsWith("mira_resolve")||s.startsWith("lucas_courage")),"personal skills not granted to others");
+ck(["area_sweep","area_volley"].every(id=>Object.hasOwn(moraleDesign.skills,id)&&!Object.hasOwn(v3.design.skills,id)),"optional area migration");
+ck(moraleRuntime.spawn("gareth",42,5).skills.includes("area_sweep")&&!moraleRuntime.spawn("gareth",42,4).skills.includes("area_sweep"),"sweep class level gate");
+ck(moraleRuntime.spawn("gina",42,5).skills.includes("area_volley")&&!moraleRuntime.spawn("gina",42,4).skills.includes("area_volley"),"volley class level gate");
+ck(!moraleRuntime.spawn("mira",42,30).skills.some(s=>s.startsWith("area_")),"area class gate");
+const badArea=JSON.parse(JSON.stringify(moraleDesign));badArea.skills.area_sweep.effects=[0];ck(!D.check(badArea),"area multiplier validation");
 const removedPersonal=JSON.parse(JSON.stringify(moraleDesign));delete removedPersonal.characters.mira.personal.mira_resolve;ck(!D.enableOptionalSkills(removedPersonal).characters.mira.personal.mira_resolve,"manual assignment removal preserved");
 const badMorale=JSON.parse(JSON.stringify(moraleDesign));badMorale.skills.morale_intimidate.effects=[101];ck(!D.check(badMorale),"morale percent validation");
 const badMoraleReg=JSON.parse(JSON.stringify(moraleReg));badMoraleReg.skills.find(s=>s.id===moraleIds[0]).effects[0].value=101;ck(!R.check(badMoraleReg).ok,"morale registration percent validation");
