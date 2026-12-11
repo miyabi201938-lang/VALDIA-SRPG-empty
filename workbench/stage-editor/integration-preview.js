@@ -24,7 +24,7 @@ function finishCamera(){cancelAnimationFrame(cameraRAF);cameraRAF=0;if(!cameraBu
 function startCamera(){
  if(!game||game.snapshot().phase!=="ally")return;
  if(cameraBusy)finishCamera();const b=$("canvas"),v=$("board");
- mapZoom=1;resizeMap();const mobile=matchMedia("(pointer: coarse)").matches||innerWidth<=760,cell=captainCell();
+ mapZoom=1;resizeMap();const mobile=matchMedia("(pointer: coarse)").matches,cell=captainCell();
  if(!mobile){centerCamera();return}centerCamera(cell);
  if(!cell||matchMedia("(prefers-reduced-motion: reduce)").matches||document.hidden)return;
  cameraBusy=true;cameraOwner=game;cameraCell=cell;$("mapCameraStatus").hidden=false;
@@ -48,6 +48,7 @@ function installMapPan(){
  board.addEventListener("pointermove",e=>{const d=pan.move(e.pointerId,e.clientX,e.clientY);if(d){board.scrollLeft-=d.dx;board.scrollTop-=d.dy;e.preventDefault()}});
  const release=(e,cancel)=>{pan.up(e.pointerId,cancel);if(!pan.active())board.classList.remove("panning")};
  board.addEventListener("pointerup",e=>release(e,false));board.addEventListener("pointercancel",e=>release(e,true));board.addEventListener("lostpointercapture",e=>release(e,false));
+ board.addEventListener("click",e=>{if(e.target===board&&game?.snapshot().phase==="ally"&&!cameraBusy&&!pan.blocked()&&!loading&&!committing){cancelMap();draw()}});
  board.addEventListener("auxclick",e=>{if(e.button===1)e.preventDefault()});
  board.addEventListener("click",e=>{if(pan.blocked()){e.preventDefault();e.stopImmediatePropagation()}},true);
  window.addEventListener("blur",()=>{pan.reset();board.classList.remove("panning")});
