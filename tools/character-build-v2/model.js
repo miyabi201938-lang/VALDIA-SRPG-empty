@@ -13,19 +13,22 @@ export function engine(catalog,skills,design=null,weaponPolicies=null){
  const weaponOK=(id,c)=>!!W[id]&&c.weaponTypes.includes(W[id].type);
  const policyFor=id=>weaponPolicies&&Object.hasOwn(weaponPolicies,id)?weaponPolicies[id]:null;
  const policyGear=(p,ids)=>Array.isArray(ids)&&ids.length>=1&&ids.length<=2&&ids[0]===p.standardId&&(ids.length===1||p.secondaryIds.includes(ids[1]));
+ const legacyGear=(p,ids)=>Array.isArray(ids)&&ids.length===2&&(p.legacyStandardIds??[]).some(id=>ids[0]===id&&W[ids[1]]?.traitId&&ids[1]===id+"--"+W[ids[1]].traitId);
+ function weaponRange(t,w){if(!w)return null;const bonus=catalog.weaponRangeBonusByClass?.[t.classId];return [w.range[0],w.range[1]+(bonus?.type===w.type?bonus.max:0)]}
  const armorOK=(id,c,slot)=>!!A[id]&&A[id].slot===slot&&(A[id].type==="accessory"||c.armorTypes.includes(A[id].type));
- function combat(t){const v=intrinsic(t),c=C[t.classId],w=t.activeWeapon&&W[t.activeWeapon];v.MOV=c.mov;v.SP=10+Math.floor(t.lv/5);if(w)v.ATK+=w.atk;for(const id of Object.values(t.armor))for(const [k,n] of Object.entries(A[id].stats))v[k]=(v[k]||0)+n;return {...v,RNG:w?w.range.join("～"):"攻撃不可",hitPt:w?w.hitPt:0,criticalPt:w?.criticalPt??0}}
+ function combat(t){const v=intrinsic(t),c=C[t.classId],w=t.activeWeapon&&W[t.activeWeapon];v.MOV=c.mov;v.SP=10+Math.floor(t.lv/5);if(w)v.ATK+=w.atk;for(const id of Object.values(t.armor))for(const [k,n] of Object.entries(A[id].stats))v[k]=(v[k]||0)+n;return {...v,RNG:w?weaponRange(t,w).join("～"):"攻撃不可",hitPt:w?w.hitPt:0,criticalPt:w?.criticalPt??0}}
  const fail=(t,error)=>({ok:false,state:t,error});
  function validate(t){
   if(!t||!Object.hasOwn(people,t.id)||!Object.hasOwn(C,t.classId)||C[t.classId].rootId!==initials[t.id].classId||!Number.isInteger(t.lv)||t.lv<1||t.lv>50||!Array.isArray(t.auto)||t.auto.length!==5||!t.auto.every(x=>Number.isInteger(x)&&x>=0&&x<=100*(t.lv-1))||!Array.isArray(t.alloc)||t.alloc.length!==5||!t.alloc.every(x=>Number.isInteger(x)&&x>=0&&x<=149)||!Array.isArray(t.weapons)||t.weapons.length>2||new Set(t.weapons).size!==t.weapons.length||!t.armor||!t.owned||!Array.isArray(t.history)||!Array.isArray(t.returned))return false;
-  if(policyFor(t.id)&&t.weapons.some(w=>W[w]?.traitId&&W[w].traitId!=="standard")&&!policyGear(policyFor(t.id),t.weapons))return false;
+  if(policyFor(t.id)&&t.weapons.some(w=>W[w]?.traitId&&W[w].traitId!=="standard")&&!policyGear(policyFor(t.id),t.weapons)&&!legacyGear(policyFor(t.id),t.weapons))return false;
   if(t.weapons.some(w=>!weaponOK(w,C[t.classId]))||!(t.activeWeapon===null&&!t.weapons.length||t.weapons.includes(t.activeWeapon))||Object.entries(t.armor).some(([k,w])=>!slots.includes(k)||!armorOK(w,C[t.classId],k)))return false;
   if(Object.entries(t.owned).some(([id,p])=>!S[id]||S[id].kind!=="passive"||!(Number.isInteger(p)&&p>0&&(p===S[id].pointCost||p===S[id].legacyCost))||!eligible(S[id],t)||(S[id].unlock.requires||[]).some(k=>!Object.hasOwn(t.owned,k))))return false;
   return remain(t)>=0&&!missing(t,t.classId).length;
  }
  function transition(t,id){
   const errors=missing(t,id);if(errors.length)return fail(t,errors.join("／"));
-  const policy=policyFor(t.id);if(policy&&id!==t.classId&&!weaponOK(policy.standardId,C[id]))return fail(t,"固定武器種に対応しない兵科です（兵科適性の再設計待ち）");
+  const policy=policyFor(t.id);if(policy&&id!==t.classId&&!weaponOK(policy.standardId,C[id]))return fail(t,"固定武器種に対応しない兵科です");
+  if(policy&&id!==t.classId&&!policyGear(policy,t.weapons))return fail(t,"先に装備タブで固定標準武器へ変更してね（旧装備を保全するため）");
   const n=clone(t),c=C[id];n.classId=id;const removed=[],refunded=[];
   n.weapons=n.weapons.filter(w=>{if(weaponOK(w,c))return true;removed.push(w);return false});
   if(!n.weapons.includes(n.activeWeapon))n.activeWeapon=n.weapons[0]??null;
@@ -50,5 +53,5 @@ export function engine(catalog,skills,design=null,weaponPolicies=null){
   return validate(n)?{ok:true,state:n}:fail(t,"ポイント不足・条件未達");
  }
  const schedule=(t,id)=>skills.filter(s=>s.kind==="active"&&(!s.classIds||s.classIds.includes(id))&&(!s.characterIds||s.characterIds.includes(t.id))).sort((a,b)=>(a.unlock.minLevel??0)-(b.unlock.minLevel??0));
- return {C,W,A,S,K,slots,people,initials,policyFor,initial,intrinsic,combat,missing,spent,remain,nextCost,validate,transition,apply,schedule,budget};
+ return {C,W,A,S,K,slots,people,initials,policyFor,weaponRange,initial,intrinsic,combat,missing,spent,remain,nextCost,validate,transition,apply,schedule,budget};
 }
