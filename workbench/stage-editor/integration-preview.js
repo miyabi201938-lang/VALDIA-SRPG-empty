@@ -14,7 +14,7 @@ function storyStore(config,slot){return window.ValdiaCampaignTrial.create({bridg
 function renderStorySlots(){
  const list=$("storySlots");list.replaceChildren();if(!storyConfig)return;
  for(let n=1;n<=5;n++){const slot=String(n),row=document.createElement("p"),button=document.createElement("button");let s;try{s=storyStore(storyConfig,slot).slotSummary()}catch(e){row.textContent="スロット"+slot+"：読込不可（"+e.message+"）";list.append(row);continue}
- row.textContent="スロット"+slot+"： "+(s.occupied?(s.progress.cleared?"全章クリア":s.progress.completed+"/"+s.progress.total+"章クリア")+" ／ 全滅 "+s.playRecord.defeatCount+"回"+(s.playRecord.defeatCountExact?"":"以上"):"空き")+" ";
+ row.textContent="スロット"+slot+"： "+(s.occupied?(s.progress.cleared?"全章クリア":s.progress.completed+"/"+s.progress.total+"章クリア"):"空き")+" ";
  button.textContent=s.occupied?"LOAD":"NEW GAME";button.disabled=!!s.progress?.cleared;button.onclick=guard(()=>openStoryChapter(storyConfig,slot,s.occupied?"load":"new"));row.append(button);list.append(row)
  }
 }
@@ -23,6 +23,7 @@ function drawStoryFlow(s){
  $("trialControls").hidden=storyScreen!=="trial";
  $("storyBattleView").hidden=$("mapCommands").hidden=title||intermission;
  $("storySlots").hidden=session;$("storyRouteFile").disabled=$("storyRead").disabled=session||loading||!canImportAuthored(s);
+ $("storyDeployBack").hidden=!(session&&storyScreen==="battle"&&s.phase==="deploy");$("storyDeployBack").disabled=s.busy||loading;
  $("storyExit").hidden=!(title||intermission);$("storyExit").textContent=title?"開発試験へ戻る":"タイトルへ戻る";
  if(title||session&&storyScreen==="battle"&&s.phase!=="ended")$("campaignPanel").hidden=true;
  if(title){$("optionSaveControls").hidden=true;$("optionSaveUnavailable").hidden=false;$("campaignPlayRecord").textContent="セーブデータ未選択";}
@@ -388,6 +389,7 @@ try{
  const [rr,dd,ss]=await Promise.all([fetch("../terrain-effects/terrain-draft.json"),fetch("trial-dialogue.json"),fetch("../../tools/character-skills/catalog.json")]);if(!rr.ok||!dd.ok||!ss.ok)throw Error("試験データ取得失敗");rules=await rr.json();project=trialProject=await dd.json();skillCatalog=(await ss.json()).skills;await reset();
  $("campaignSettle").onclick=guard(()=>{const r=campaign.finish(campaignTicket,game.snapshot());campaignResult=r.status;if(storySession)storyScreen="intermission";campaignNotice=r.status==="already-settled"?"精算済み":r.summary.map(x=>(game.characters[x.characterId]?.name??x.characterId)+" EXP +"+x.earned+" / Lv"+x.levelBefore+"→"+x.levelAfter+" / 残Pt "+x.freePoints).join("\n");status(game.snapshot().result==="defeat"?"敗北時の育成結果を保存しました。同じ章へ再挑戦できます。":"戦闘結果を保存しました");if(game.snapshot().result==="defeat")$("campaignPanel").scrollIntoView?.({block:"start"})});
  $("campaignNext").onclick=guard(storyNext);
+ $("storyDeployBack").onclick=guard(()=>{if(storySession&&game.snapshot().phase==="deploy"&&!game.snapshot().busy)storyScreen="intermission"});
  $("storyRead").onclick=guard(readStoryRoute);$("storyExit").onclick=guard(exitStory);$("storyOptions").onclick=()=>{$("playerOptions").open=true;$("playerOptions").scrollIntoView?.({block:"start"})};
  $("campaignCharacter").onchange=$("campaignCategory").onchange=guard(()=>{});
  $("campaignRaise").onclick=guard(()=>editCampaign($("campaignCharacter").value,{type:"raise",key:$("campaignStat").value}));
