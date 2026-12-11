@@ -91,3 +91,14 @@ assert.equal(I.selectSpeech(ev,{mira:[{action:"attack",text:"手動",portrait:"h
 assert.equal(I.speechProfiles(profile,I.emptySpeech()).mira.length,2);
 assert.deepEqual(I.speechProfiles(profile,{...I.emptySpeech(),profiles:{mira:[]}}).mira,[]);
 console.log("Portrait and shared speech: 9 assertions passed");
+
+const mapContext={night:true,terrain:"forest",terrains:{ally:"road",enemy:"forest"}};
+const terrainExchange=E.compile(I.fromExchange([{...first,...mapContext},{...counter,...mapContext,terrain:"road"}]));
+assert.equal(terrainExchange.scene.night,true);
+assert.equal(terrainExchange.scene.terrain,"forest");
+assert.equal(terrainExchange.scene.layout.sides.ally.terrain,"road");
+assert.equal(terrainExchange.scene.layout.sides.enemy.terrain,"forest");
+assert.deepEqual(terrainExchange.final.hp,c.final.hp);
+assert.equal(c.scene.night,false);
+assert.equal(c.scene.terrain,"plain");
+console.log("Battle map presentation context: 7 assertions passed");
