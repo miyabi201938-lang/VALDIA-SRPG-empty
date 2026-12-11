@@ -16,17 +16,30 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
  const runtime=registrationRuntime.open(registration,{passiveRules}),classes=Object.fromEntries(registration.classes.map(c=>[c.id,c])),weapons=Object.fromEntries(registration.weapons.map(w=>[w.id,w]));
  const characters=Object.fromEntries(runtime.characters.map(p=>[p.id,{name:p.name,faction:p.faction,movementClass:movement(p.rootClassId),terrainClassId:terrainClass(p.rootClassId)}]));
  function seedFor(id){let x=seed>>>0;for(let i=0;i<id.length;i++){x^=id.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x}
+ function fixedGear(id,state){
+  const policy=policies[id];if(!policy)return false;
+  const list=state.weapons;
+  return Array.isArray(list)&&list.length>=1&&list.length<=2&&list[0]===policy.standardId&&(list.length===1||policy.secondaryIds.includes(list[1]));
+ }
+ function checkSavedGear(id,state){
+  const policy=policies[id];
+  if(policy&&state.weapons.some(k=>weapons[k]?.traitId&&weapons[k].traitId!=="standard"))need(fixedGear(id,state),"保存副武器が人物の固定武器と一致しません");
+ }
  function spawn(p,saved=null){
   need(p&&typeof p.id==="string"&&own(characters,p.characterId)&&p.side===characters[p.characterId].faction&&int(p.level,1,50),"人物生成の配置条件が不正");
   if(saved)need(p.side==="ally"&&saved.state?.id===p.characterId&&saved.state.lv===p.level&&int(saved.experience,0,99)&&(p.level<50||saved.experience===0),"保存人物の配置条件不正");
-  const u=saved?{...runtime.advance(saved,p.level),name:characters[p.characterId].name,SP:null}:runtime.spawn(p.characterId,seedFor(p.id),p.level),v=u.stats,c=classes[u.state.classId],w=u.state.activeWeapon?weapons[u.state.activeWeapon]:null;
+  const u=saved?{...inspectSaved(p.characterId,saved),name:characters[p.characterId].name,SP:null}:runtime.spawn(p.characterId,seedFor(p.id),p.level);
+  // The permanent state remains unchanged for settlement; only the combat profile starts on standard.
+  const standard=fixedGear(p.characterId,u.state)?policies[p.characterId].standardId:null;
+  const initial=standard&&u.state.activeWeapon!==standard?runtime.edit({state:u.state,growthLedger:u.growthLedger,seed:u.seed},{type:"switch",id:standard}):u;
+  const v=initial.stats,c=classes[u.state.classId],w=initial.state.activeWeapon?weapons[initial.state.activeWeapon]:null;
   need(c&&[movement(c.rootId),terrainClass(c.rootId)].includes(p.movementClass),"配置兵種と人物の兵科が不一致: "+p.id);
   need(int(v.HP,1,100000)&&["ATK","DEF","AGI","DEX","MOV","SP"].every(k=>int(v[k],0,100000))&&v.MOV<=80,"戦闘能力値が不正");
   const weaponProfiles=u.state.weapons.map(id=>{
    const s=runtime.edit({state:u.state,growthLedger:u.growthLedger,seed:u.seed},{type:"switch",id}),w=weapons[id],range=s.stats.RNG.split("～").map(Number);need(range.length===2&&range.every(Number.isInteger),"武器射程不正");
    return {id,name:w.name,weaponType:w.type,atk:s.stats.ATK,minRange:range[0],range:range[1],hitPt:s.stats.hitPt,criticalPt:s.stats.criticalPt??0,weaponTrait:w.traitId??"standard"}
   });
-  return {terrainClassId:terrainClass(c.rootId),weaponProfiles,name:u.name,hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,move:v.MOV,range:w?Number(v.RNG.split("～")[1]):0,minRange:w?Number(v.RNG.split("～")[0]):0,hitPt:v.hitPt,criticalPt:v.criticalPt??0,weaponId:w?.id??null,weaponType:w?.type??null,weaponTrait:w?.traitId??"standard",sp:u.SP??Math.min(v.SP,3),maxSp:v.SP,experience:saved?.experience??0,characterState:clone(u.state),growthLedger:clone(u.growthLedger),seed:u.seed,freePoints:u.freePoints,...(passiveRules?{passiveBuild:passiveRules.fromCharacter(u.state)}:{}),skills:clone(u.skills),skillDefinitions:clone(registration.skills.filter(s=>s.kind==="active"&&u.skills.includes(s.id)&&(!s.classIds||s.classIds.includes(u.state.classId))&&(!s.characterIds||s.characterIds.includes(p.characterId))&&(s.unlock.minLevel===null||u.level>=s.unlock.minLevel))),...(u.ai?{ai:clone(u.ai)}:{})}
+  return {classId:c.id,baseClassId:c.rootId,terrainClassId:terrainClass(c.rootId),weaponProfiles,name:u.name,hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,move:v.MOV,range:w?Number(v.RNG.split("～")[1]):0,minRange:w?Number(v.RNG.split("～")[0]):0,hitPt:v.hitPt,criticalPt:v.criticalPt??0,weaponId:w?.id??null,weaponType:w?.type??null,weaponTrait:w?.traitId??"standard",sp:u.SP??Math.min(v.SP,3),maxSp:v.SP,experience:saved?.experience??0,characterState:clone(u.state),growthLedger:clone(u.growthLedger),seed:u.seed,freePoints:u.freePoints,...(passiveRules?{passiveBuild:passiveRules.fromCharacter(u.state)}:{}),skills:clone(u.skills),skillDefinitions:clone(registration.skills.filter(s=>s.kind==="active"&&u.skills.includes(s.id)&&(!s.classIds||s.classIds.includes(u.state.classId))&&(!s.characterIds||s.characterIds.includes(p.characterId))&&(s.unlock.minLevel===null||u.level>=s.unlock.minLevel))),...(u.ai?{ai:clone(u.ai)}:{})}
  }
  function prepare(stage,rules,availableIds,levels){
   need(stage.designVersion===entry.id,"ステージと人物制作版が一致しません");
@@ -44,13 +57,14 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
  }
  function inspectSaved(id,saved){
   need(own(characters,id)&&characters[id].faction==="ally"&&saved?.state?.id===id&&int(saved.experience,0,99)&&(saved.state.lv<50||saved.experience===0),"保存人物不正");
-  return {...runtime.advance(saved,saved.state.lv),experience:saved.experience}
+  const next=runtime.advance(saved,saved.state.lv);checkSavedGear(id,next.state);return {...next,experience:saved.experience}
  }
  function edit(id,saved,op){
   inspectSaved(id,saved);
   need(op?.type!=="learn"||passiveRules,"共通パッシブ未接続");
   const policy=policies[id];if(policy&&op?.type==="weapons")need(Array.isArray(op.ids)&&op.ids.length>=1&&op.ids.length<=2&&op.ids[0]===policy.standardId&&(op.ids.length===1||policy.secondaryIds.includes(op.ids[1])),"標準武器固定・同一武器種の副武器のみ選択できます");
-  let next=runtime.edit(saved,op);if(policy&&op?.type==="weapons"&&next.state.activeWeapon!==policy.standardId)next=runtime.edit(next,{type:"switch",id:policy.standardId});if(passiveRules)passiveRules.fromCharacter(next.state);
+  if(policy&&op?.type==="switch")need(op.id===policy.standardId,"出撃時は標準武器。副武器は戦闘中に持ち替えてね");
+  let next=runtime.edit(saved,op);if(policy&&op?.type==="weapons"&&next.state.activeWeapon!==policy.standardId)next=runtime.edit(next,{type:"switch",id:policy.standardId});checkSavedGear(id,next.state);if(passiveRules)passiveRules.fromCharacter(next.state);
   return {...next,experience:saved.experience}
  }
  const raise=(id,saved,key)=>edit(id,saved,{type:"raise",key});
