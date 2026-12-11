@@ -15,6 +15,7 @@ on:
       - 'workbench/stage-editor/campaign-weapon.test.mjs'
       - 'workbench/stage-editor/character-adapter.js'
       - 'workbench/stage-editor/campaign-save.js'
+      - 'workbench/stage-editor/play-time*'
       - 'workbench/stage-editor/device-transfer.js'
       - 'tools/character-build-v2/registration-runtime.js'
       - 'workbench/stage-editor/stamina.test.js'
@@ -59,6 +60,7 @@ jobs:
           node --check tools/dialogue-editor/editor.js
           node workbench/stage-editor/chapter-host.test.js
           node workbench/stage-editor/campaign-weapon.test.mjs
+          node workbench/stage-editor/play-time.test.js
           node workbench/stage-editor/stamina.test.js
           node workbench/stage-editor/passive-v020.test.js
           node workbench/battle-map-adapter/adapter.test.js
