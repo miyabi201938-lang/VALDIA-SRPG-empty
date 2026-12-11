@@ -19,7 +19,7 @@ function library(raw){return M.normalize(raw??M.empty())}
 function pick(data,character,weapon,pose,preferredId=null,classId=null,baseClassId=null){
  const all=data.motions.filter(m=>m.character===character&&m.frames.length);
  // No class specified: legacy/basic motions only. Class-specific incomplete frames fall back.
- const scopes=[...new Set([classId||null,baseClassId||null,null])].filter((v,i,a)=>v!==null||i===a.length-1);
+ const scopes=[...new Set([classId,baseClassId].filter(Boolean)),null];
  const eligible=m=>!m.classId||m.frames.every(f=>f.source!=="pending");
  const orderFor=pose==="critical"?[[weapon,"critical"],["common","critical"],[weapon,"attack"],["common","attack"]]:[[weapon,pose],["common",pose]];
  let list=[];
@@ -29,7 +29,7 @@ function pick(data,character,weapon,pose,preferredId=null,classId=null,baseClass
  if(preferredId){const chosen=list.find(m=>m.id===preferredId&&order.some(([w,p])=>m.weapon===w&&m.pose===p));if(chosen)return {motion:chosen,level:chosen.weapon===weapon?"weapon":"common",fallbackPose:chosen.pose!==pose,alternatives:list.filter(m=>order.some(([w,p])=>m.weapon===w&&m.pose===p)).map(m=>m.id)}}
  for(const [w,p] of order){
   const choices=list.filter(m=>m.weapon===w&&m.pose===p).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
-  if(choices.length){const m=choices.find(m=>m.id===preferredId)||choices[0];return {motion:m,level:w===weapon?"weapon":"common",fallbackPose:p!==pose,alternatives:choices.map(x=>x.id)}}
+  if(choices.length){const m=choices.find(m=>m.id===preferredId)||choices[0];return {motion:m,level:w===weapon?"weapon":"common",fallbackPose:p!==pose,alternatives:list.filter(m=>order.some(([w,p])=>m.weapon===w&&m.pose===p)).map(x=>x.id)}}
  }
  return {motion:null,level:"placeholder",fallbackPose:false,alternatives:[]};
 }
