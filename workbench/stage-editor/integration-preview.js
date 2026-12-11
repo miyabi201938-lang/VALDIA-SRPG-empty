@@ -10,6 +10,23 @@ async function playConfirmedStrike(event){terrainAnimator.toggle(false);$("mapTe
 
 const status=s=>$("status").textContent=s;
 let storyConfig=null,storySession=null,storyScreen="trial";
+const audio=window.ValdiaAudio,sceneTracks={title:["帝国の黄昏.mp3",.55],story:["興亡のレクイエム.mp3",.5],intermission:["インターミッション.mp3",.5],battle:["Iron & Dust - Instrumental Take 2.mp3",.5]};
+let audioScene=null,audioUnlocked=false,audioOverride=null,audioBackground=document.hidden;
+function desiredAudio(){return audioOverride??(storyScreen==="trial"?"silent":storyScreen==="title"?"title":storyScreen==="intermission"?"intermission":"battle")}
+function syncAudio(force=false){
+ const scene=desiredAudio();if(!force&&scene===audioScene)return;audioScene=scene;
+ if(scene==="silent"){audio.stopBgm();return}
+ if(!audio.getBgm(scene)){const [path,volume]=sceneTracks[scene],track=new Audio(new URL("../../"+encodeURIComponent(path),document.baseURI).href);audio.registerBgm(scene,track,{volume,loop:true,managedVolume:true,preload:"none"})}
+ if(audioUnlocked&&!audioBackground)audio.setBgmScene(scene).catch(e=>console.warn("BGM",e));
+}
+function resumeAudio(){audioUnlocked=true;audio.resumeFromGesture().catch(()=>{});if(audioBackground)return;const scene=desiredAudio();syncAudio();if(scene!=="silent"&&audio.getBgmEnabled(true)&&audio.getBgm(scene)?.paused){audio.setBgmScene(scene,{restart:false}).then(()=>{if(desiredAudio()===scene&&audio.getBgmEnabled(true)&&audio.getBgm(scene)?.paused)return audio.playBgm(scene)}).catch(e=>console.warn("BGM",e))}}
+function syncAudioOptions(){for(const [kind,name] of [["Bgm","Bgm"],["Se","Se"]]){const v=Math.round(audio["get"+kind+"Volume"]()*100);$("option"+name).checked=audio["get"+kind+"Enabled"](true);$("option"+name+"Volume").value=v;$("option"+name+"Value").textContent=v+"%"}}
+for(const kind of ["Bgm","Se"]){$("option"+kind).onchange=()=>{audio["set"+kind+"Enabled"]($("option"+kind).checked);if(kind==="Bgm"&&$("optionBgm").checked)resumeAudio()};$("option"+kind+"Volume").oninput=()=>audio["set"+kind+"Volume"](Number($("option"+kind+"Volume").value)/100)}
+syncAudioOptions();window.addEventListener("valdiaaudiochange",syncAudioOptions);window.addEventListener("valdiaaudiovolumechange",syncAudioOptions);
+document.addEventListener("pointerdown",()=>{if(!audioUnlocked)resumeAudio()},{capture:true,once:true});document.addEventListener("keydown",()=>{if(!audioUnlocked)resumeAudio()},{capture:true,once:true});
+document.addEventListener("visibilitychange",()=>{audioBackground=document.hidden;if(audioBackground)audio.pauseBgm();else if(audioUnlocked){audio.resumeBgm().catch(()=>{});resumeAudio()}});
+window.addEventListener("pagehide",()=>{audioBackground=true;audio.pauseBgm()});window.addEventListener("pageshow",()=>{audioBackground=document.hidden;if(audioUnlocked&&!audioBackground){audio.resumeBgm().catch(()=>{});resumeAudio()}});
+
 function storyStore(config,slot){return window.ValdiaCampaignTrial.create({bridge:config.bridge,storage:window.localStorage,slot,story:config.story})}
 function renderStorySlots(){
  const list=$("storySlots");list.replaceChildren();if(!storyConfig)return;
@@ -223,7 +240,7 @@ function draw(){
  $("start").hidden=!deploy;$("start").disabled=s.busy||(deployment?!deployment.ready():!chosen);$("authoredDeploy").hidden=!deploy||!deployment||!deployment.allowed.length;if(deployment&&deploy){const sel=$("deployCharacter"),old=sel.value;if([...sel.options].map(o=>o.value).join()!==deployment.allowed.join())sel.replaceChildren(...deployment.allowed.map(k=>{const o=document.createElement("option");o.value=k;o.textContent=game.characters[k].name;return o}));if(deployment.allowed.includes(old))sel.value=old;$("deployRemove").disabled=!deployment.list().some(p=>p.characterId===sel.value)}$("wait").hidden=$("miss").hidden=$("turn").hidden=deploy;if(deployment)$("miss").hidden=true;$("turn").disabled=s.busy||s.phase!=="ally";$("miss").disabled=s.busy||s.phase!=="ally"||!selected||!s.units.some(u=>u.id===selected&&u.hp>0&&!u.acted);$("wait").disabled=$("miss").disabled&&!(selected&&!s.busy&&game.cantoRemaining(selected)>0);$("wait").textContent=selected&&game.cantoRemaining(selected)>0?"再移動せず終了":"選択した味方を待機（STA回復）";$("miss").textContent=miss?"次の攻撃：ミス設定中":"次の攻撃をミスにする";$("reset").disabled=$("mode").disabled=$("source").disabled=$("combatMode").disabled=s.busy||loading||!!pendingMove;$("combatMode").disabled||=["area","support","passive","fatigue","canto","tactics","armor","campaign","authored"].includes($("source").value);$("trialLevel").disabled=s.busy||loading||!!pendingMove||$("source").value!=="shared";$("trialPartner").disabled=s.busy||loading||!!pendingMove||!["shared","campaign"].includes($("source").value);$("trialDesignVersion").disabled=$("trialPartner").disabled;$("log").textContent=s.logs.join("\n");$("authoredLoad").disabled=loading||!!pendingMove||!canImportAuthored(s);if(deployment){$("mode").disabled=true;$("state").textContent=game.stage.title+"\n"+$("state").textContent}
  $("offenseSupport").hidden=!common||(!pendingTarget&&!pendingArea)||s.busy; $("prediction").hidden=(!pendingTarget&&!pendingArea)||s.busy||s.phase!=="ally";$("confirmAttack").disabled=s.busy||(!pendingTarget&&!pendingArea)||!!p&&!p.targets.length;
  drawCampaign(s);
- updateActionMenu(s);drawStoryFlow(s);
+ updateActionMenu(s);drawStoryFlow(s);syncAudio();
  if(pendingMove)$("instruction").textContent=moveSkillsOpen?"仮移動中：スキル・アイテムを選択し、効果を確認して確定。":"仮移動中：攻撃・スキル・待機を選択。キャンセルで元の位置へ戻る。";
  if(s.fault)status(s.fault)
 }
@@ -286,12 +303,12 @@ async function editCampaign(id,op,revision=campaign.read().revision){
 }
 const moviePlayer=window.ValdiaMovie.create({baseUrl:new URL("../../",document.baseURI).href,layers:[$("movieA"),$("movieB")],onStatus:t=>$("movieStatus").textContent=t});
 $("movieSkip").onclick=()=>moviePlayer.skip();
-async function playMovie(action){const p=movies?.[action.path];if(!p)throw Error("ムービーデータ未登録: "+action.path);$("movieOverlay").hidden=false;$("movieStatus").textContent="ムービー読込中";terrainAnimator.toggle(false);$("mapTerrain").pauseAnimations?.();$("movieSkip").focus();try{const outcome=await moviePlayer.play(p.scenes);return outcome==="completed"||outcome==="skipped"}finally{moviePlayer.stop();$("movieOverlay").hidden=true;terrainAnimator.toggle($("mapAnimation").checked);if($("mapAnimation").checked&&!document.hidden)$("mapTerrain").unpauseAnimations?.()}}
+async function playMovie(action){const p=movies?.[action.path];if(!p)throw Error("ムービーデータ未登録: "+action.path);audioOverride="silent";syncAudio();$("movieOverlay").hidden=false;$("movieStatus").textContent="ムービー読込中";terrainAnimator.toggle(false);$("mapTerrain").pauseAnimations?.();$("movieSkip").focus();try{const outcome=await moviePlayer.play(p.scenes);return outcome==="completed"||outcome==="skipped"}finally{moviePlayer.stop();$("movieOverlay").hidden=true;audioOverride=null;syncAudio();terrainAnimator.toggle($("mapAnimation").checked);if($("mapAnimation").checked&&!document.hidden)$("mapTerrain").unpauseAnimations?.()}}
 const adv=window.ValdiaDialogue.create({baseUrl:new URL("../../",document.baseURI).href});
 function show(){const l=project.lines[lineIndex];adv.renderLine(l,{background:$("dialogueBg"),actors:{left:$("dialogueLeft"),center:$("dialogueCenter"),right:$("dialogueRight")},speaker:$("speaker"),text:$("line")},id=>adv.assetSrc(project,id));$("dialoguePrev").disabled=lineIndex===0;$("position").textContent=(lineIndex+1)+"/"+project.lines.length;$("next").textContent=lineIndex===project.lines.length-1?"会話終了":"次の台詞"}
-function dialogue(action){project=dialogues?dialogues[action.path]:trialProject;if(!project)throw Error("会話データ未登録: "+action?.path);adv.validate(project);if(resolveLine)throw Error("会話再生中");return new Promise(resolve=>{resolveLine=resolve;lineIndex=0;$("dialogue").hidden=false;show();$("next").focus()})}
+function dialogue(action){project=dialogues?dialogues[action.path]:trialProject;if(!project)throw Error("会話データ未登録: "+action?.path);adv.validate(project);if(resolveLine)throw Error("会話再生中");return new Promise(resolve=>{resolveLine=resolve;lineIndex=0;if(storySession){audioOverride="story";syncAudio()}$("dialogue").hidden=false;show();$("next").focus()})}
 $("dialoguePrev").onclick=()=>{if(resolveLine&&lineIndex>0){lineIndex--;show()}};
-$("next").onclick=()=>{if(!resolveLine)return;if(lineIndex<project.lines.length-1){lineIndex++;show();return}const r=resolveLine;resolveLine=null;$("dialogue").hidden=true;for(const id of ["dialogueBg","dialogueLeft","dialogueCenter","dialogueRight"]){$(id).hidden=true;$(id).removeAttribute("src")}r(true)};
+$("next").onclick=()=>{if(!resolveLine)return;if(lineIndex<project.lines.length-1){lineIndex++;show();return}const r=resolveLine;resolveLine=null;$("dialogue").hidden=true;for(const id of ["dialogueBg","dialogueLeft","dialogueCenter","dialogueRight"]){$(id).hidden=true;$(id).removeAttribute("src")}audioOverride=null;syncAudio();r(true)};
 const reactionNames={counter:"反撃",defend:"防御",evade:"回避"};
 function weaponDescription(id){return id&&id!=="standard"?" ／ "+window.ValdiaCombat.describeWeapon(id):""}
 function fatigueNote(p){const extra=(p.extraFatigue?.onHit??0)+(p.weaponFatigueOnHit??0),notes=[];if(p.extraFatigue?.veteranOnHit)notes.push("百戦錬磨：追加疲労1軽減");if(extra>0)notes.push("命中時追加疲労 STA −"+Math.round(extra*100)/100);if(p.extraFatigue?.onMiss)notes.push("ミス時 STA −"+p.extraFatigue.onMiss);return notes.length?" ／ "+notes.join("・"):""}
