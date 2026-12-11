@@ -18,6 +18,32 @@ function setImage(img,src,dummy){
 }
 function loadLocal(){try{const raw=root.localStorage.getItem("valdia-character-motion-library-v1");local=raw?M.normalize(JSON.parse(raw)):M.empty();E.setLibraries(local,shared);note("端末モーション "+local.motions.length+"件")}catch(e){note("端末読込失敗："+e.message)}}
 async function loadShared(){if(loading||running)return;loading=true;$("qaShared").disabled=true;try{catalog=await S.fetchCatalog(root.fetch.bind(root));shared=S.asLibrary(catalog.shared,catalog.images);E.setLibraries(local,shared);assets.setIndex(catalog.images);note("共有モーション "+shared.motions.length+"件")}catch(e){note("共有読込失敗："+e.message)}finally{loading=false;$("qaShared").disabled=false}}
+const Speech=root.ValdiaBattleMotion;
+let sharedSpeech=Speech.emptySpeech(),faces=[],speechSeed=0;
+async function loadSpeech(){
+ const read=async path=>{const res=await root.fetch(S.base+path,{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);return res.json()};
+ await Promise.allSettled([
+  read("tools/battle-presentation-editor/speech-library.json").then(v=>{sharedSpeech=Speech.normalizeSpeech(v)}),
+  read(S.imagePath).then(v=>{faces=Speech.faceIndex(v)})
+ ]);
+}
+function speechFor(event){
+ let localSpeech=Speech.emptySpeech();
+ try{const raw=root.localStorage.getItem(Speech.speechStorageKey);if(raw)localSpeech=Speech.normalizeSpeech(JSON.parse(raw))}catch(_){}
+ const profiles=Speech.speechProfiles(sharedSpeech,localSpeech);
+ const list=Array.isArray(event)?event:[event],seed=speechSeed++;
+ const result=list.map((e,i)=>{
+  try{
+   const d=Speech.selectSpeech(e,profiles,seed+i,faces,S.base);
+   // Legacy manual paths in the speech library are relative to the battle editor.
+   for(const line of Object.values(d))if(line.portrait&&!/^https:\/\//i.test(line.portrait))line.portrait=new URL(line.portrait,S.base+"tools/battle-editor-v04/").href;
+   return {...e,dialogue:{...d,...e.dialogue}};
+  }catch(_){return e}
+ });
+ return Array.isArray(event)?result:result[0];
+}
+loadSpeech().catch(()=>{});
+
 function sound(cue){
  if(!cue.sound||!root.ValdiaAudio?.getSeEnabled(true))return;
  // 正式SE参照が設定された場合のみ再生。BGMと設定値は変更しない。
@@ -34,7 +60,7 @@ function play(scene,h){
  const seen=new Set();for(const e of m.effects){seen.add(e.id);let n=fxNodes.get(e.id);if(!n){n=document.createElement("img");n.alt="";$("qaMediaFx").append(n);fxNodes.set(e.id,n)}const a=obtain(e.url);n.hidden=!a?.ready;if(a?.ready&&n.src!==a.img.src)n.src=a.img.src;n.style.left=e.x*100+"%";n.style.top=e.y*100+"%";n.style.transform="translate(-50%,-50%) scaleX("+(e.mirror?-1:1)+")"}for(const [id,n] of fxNodes)if(!seen.has(id)){n.remove();fxNodes.delete(id)}
  }
  const previousInert=game.inert;const previousOverflow=document.body.style.overflow;
- function stop(){if(!live)return;live=false;cancelAnimationFrame(raf);for(const a of state.sounds)try{a.pause()}catch(_){}state.sounds.clear();running=null;assets.clear();for(const e of imageCache.values()){e.img.onload=null;e.img.onerror=null}imageCache.clear();for(const n of fxNodes.values())n.remove();fxNodes.clear();for(const side of ["ally","enemy"]){$("qaBg"+side).style.backgroundImage="";$("qaBg"+side).style.filter=""}overlay.hidden=true;game.inert=previousInert;document.body.style.overflow=previousOverflow;for(const side of ["ally","enemy"])setImage($("qaArt"+side),"",$("qaDummy"+side));try{prior?.focus()}catch(_){}}
+ function stop(){if(!live)return;live=false;cancelAnimationFrame(raf);for(const a of state.sounds)try{a.pause()}catch(_){}state.sounds.clear();running=null;assets.clear();for(const e of imageCache.values()){e.img.onload=null;e.img.onerror=null}imageCache.clear();for(const n of fxNodes.values())n.remove();fxNodes.clear();for(const side of ["ally","enemy"]){$("qaBg"+side).style.backgroundImage="";$("qaBg"+side).style.filter=""}$("qaSpeech").hidden=true;setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));overlay.hidden=true;game.inert=previousInert;document.body.style.overflow=previousOverflow;for(const side of ["ally","enemy"])setImage($("qaArt"+side),"",$("qaDummy"+side));try{prior?.focus()}catch(_){}}
  function draw(){const f=E.evaluate(c,t);$("qaPhase").textContent=f.phase;const split=f.layout.split;
   $("qaStage").classList.toggle("night",scene.night);$("qaWorld").style.transform="translateX("+f.camera.shake+"px) scale("+f.camera.zoom+")";
   for(const side of ["ally","enemy"]){const u=f.units[side],cfg=c.scene.units[side],b=$("qaBg"+side),node=$("qaActor"+side),img=$("qaArt"+side),dummy=$("qaDummy"+side),mf=u.motionFrame,src=assets.resolve(mf);
@@ -45,6 +71,8 @@ function play(scene,h){
   }
   const d=$("qaDivider");d.hidden=!split;d.style.clipPath=f.layout.divider;d.style.background=c.scene.layout.color;
   const fx=$("qaFx");fx.hidden=!f.effect;if(f.effect){const p=f.effect;fx.style.left=p.x*100+"%";fx.style.top=p.y*100+"%";fx.style.opacity=p.opacity;fx.textContent=p.kind==="projectile"?"◆":p.kind==="miss"?"MISS":p.kind==="critical"?"必殺 "+p.damage:p.kind==="guard"?"GUARD "+p.damage:String(p.damage)}
+  const line=E.dialogueAt(c,t);$("qaSpeech").hidden=!line;
+  if(line){$("qaSpeechName").textContent=line.name;$("qaSpeechText").textContent=line.text;setImage($("qaSpeechPortrait"),line.portrait,$("qaSpeechDummy"))}else setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));
   drawMedia(f);$("qaTime").textContent=t.toFixed(2)+" / "+c.duration.toFixed(2)+" 秒";
  }
  const state={stop,draw,handle:h,sounds:new Set()};running=state;
@@ -66,12 +94,12 @@ function playConfirmed(event){
   let stop=null,timer=null,finished=false;
   function finish(reason){if(finished)return;finished=true;clearTimeout(timer);try{stop?.()}finally{resolve(reason)}}
   try{
-   const scene=Array.isArray(event)?root.ValdiaBattleMotion.fromExchange(event):root.ValdiaBattleMotion.fromStrike(event);
+   const enriched=speechFor(event),scene=Array.isArray(enriched)?Speech.fromExchange(enriched):Speech.fromStrike(enriched);
    const duration=E.compile(scene).duration;
    stop=play(scene,{complete:()=>finish("complete"),skip:()=>finish("skip"),fail:()=>finish("failed")});
    if(finished)stop?.();else timer=setTimeout(()=>finish("timeout"),Math.ceil(duration*1000)+3000);
   }catch(e){note("演出失敗："+e.message);finish("failed")}
  });
 }
-root.ValdiaGamePresentation={play,playConfirmed,enabled,note,loadLocal,loadShared,loadMedia};
+root.ValdiaGamePresentation={play,playConfirmed,enabled,note,loadLocal,loadShared,loadMedia,loadSpeech};
 })(window);
