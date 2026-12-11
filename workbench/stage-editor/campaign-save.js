@@ -29,7 +29,7 @@ function create({bridge,storage,slot="default"}){
  }
  function previewImport(json){
   const s=parseBackup(json);
-  return {campaignId:s.campaignId,designVersion:s.designVersion,revision:s.revision,completed:s.completed.length,roster:Object.entries(s.roster).map(([id,v])=>({id,name:bridge.characters[id]?.name??id,level:v.state.lv,experience:v.experience}))}
+  return {campaignId:s.campaignId,designVersion:s.designVersion,revision:s.revision,completed:s.completed.length,roster:Object.entries(s.roster).map(([id,v])=>({id,name:bridge.characters[id]?.name??id,level:v.state.lv,experience:v.experience,weapons:[...v.state.weapons],activeWeapon:v.state.activeWeapon}))}
  }
  function restoreJson(json,{replace=false,expectedCurrent=null}={}){
   const s=parseBackup(json),prior=read();
@@ -45,7 +45,7 @@ function create({bridge,storage,slot="default"}){
   const levels=Object.fromEntries(ids.map(k=>[k,s.roster[k].state.lv]));
   const input=bridge.prepare(stage,rules,ids,levels);
   const ticket={campaignId:s.campaignId,revision:s.revision,stageId:stage.id,designVersion:s.designVersion,token:s.campaignId+":"+s.revision+":"+stage.id,availableIds:[...ids]};
-  return {input,ticket,spawn:p=>bridge.spawn(p,p.side==="ally"?s.roster[p.characterId]:null)}
+  return {input,ticket,spawn:p=>{const live=current();need(live.campaignId===s.campaignId&&live.revision===s.revision,"出撃準備後に保存が変更されました。出撃画面を開き直してね");return bridge.spawn(p,p.side==="ally"?s.roster[p.characterId]:null)}}
  }
  function finish(ticket,snapshot){
   const s=current();need(ticket&&ticket.campaignId===s.campaignId&&ticket.designVersion===s.designVersion&&id(ticket.stageId)&&int(ticket.revision,0,s.revision)&&ticket.token===s.campaignId+":"+ticket.revision+":"+ticket.stageId,"戦闘識別不正");
@@ -60,7 +60,9 @@ function create({bridge,storage,slot="default"}){
   for(const u of allies){
    const prev=s.roster[u.characterId],row=rows.find(r=>r.id===u.id);
    need(own(s.roster,u.characterId)&&ticket.availableIds.includes(u.characterId)&&row&&row.startExp===prev.experience&&JSON.stringify(u.characterState)===JSON.stringify(prev.state)&&JSON.stringify(u.growthLedger)===JSON.stringify(prev.growthLedger)&&u.seed===prev.seed,"出撃元の人物状態不一致");
-   const settled=bridge.settle(u,row);next.roster[u.characterId]=record(settled);
+   const settled=bridge.settle(u,row);const savedRecord=record(settled);
+   need(JSON.stringify(savedRecord.state.weapons)===JSON.stringify(prev.state.weapons)&&savedRecord.state.activeWeapon===prev.state.activeWeapon&&JSON.stringify(savedRecord.state.armor)===JSON.stringify(prev.state.armor),"戦闘精算で恒久装備が変化しました");
+   next.roster[u.characterId]=savedRecord;
    summary.push({characterId:u.characterId,earned:row.earned,levelBefore:row.startLevel,levelAfter:row.level,experience:row.exp,freePoints:settled.freePoints,steps:settled.steps,knockedOut:u.hp<=0});
   }
   next.revision++;next.completed.push({token:ticket.token,stageId:ticket.stageId,revision:next.revision});
