@@ -18,6 +18,8 @@ function create({bridge,storage,slot="default",story=null}){
   need(s&&s.schema===format&&s.version===1&&s.designVersion===bridge.designVersion&&id(s.campaignId)&&int(s.revision,0,Number.MAX_SAFE_INTEGER)&&s.roster&&typeof s.roster==="object"&&!Array.isArray(s.roster)&&Object.keys(s.roster).length>0&&Object.keys(s.roster).length<=500&&Array.isArray(s.completed)&&new Set(s.completed.map(x=>x?.token)).size===s.completed.length,"キャンペーン保存形式不正");
   need(s.completed.every(x=>x&&typeof x.token==="string"&&id(x.stageId)&&int(x.revision,1,s.revision)),"戦闘精算履歴不正");
   if(route)need(s.storyId===route.id&&s.completed.length<=route.stageIds.length&&s.completed.every((x,i)=>x.stageId===route.stageIds[i]&&x.token===s.campaignId+":"+(x.revision-1)+":"+x.stageId&&(i===0||x.revision>s.completed[i-1].revision)),"物語の章進行・保存版不一致");
+  // Only the latest defeat receipt is needed; older tickets are rejected by revision.
+  if(own(s,"lastDefeat")){const d=s.lastDefeat;need(d&&id(d.stageId)&&int(d.revision,1,s.revision)&&d.token===s.campaignId+":"+(d.revision-1)+":"+d.stageId&&!s.completed.some(x=>x.revision===d.revision||x.token===d.token),"敗北精算履歴不正");if(route)need(route.stageIds.indexOf(d.stageId)>=0&&route.stageIds.indexOf(d.stageId)<=s.completed.length,"敗北章不正");}
   itemStock(s.items);for(const [k,v] of Object.entries(s.roster))bridge.inspectSaved(k,v);
   return s
  }
@@ -57,11 +59,11 @@ function create({bridge,storage,slot="default",story=null}){
  }
  function finish(ticket,snapshot){
   const s=current();need(ticket&&ticket.campaignId===s.campaignId&&ticket.designVersion===s.designVersion&&id(ticket.stageId)&&int(ticket.revision,0,s.revision)&&ticket.token===s.campaignId+":"+ticket.revision+":"+ticket.stageId,"戦闘識別不正");
-  if(s.completed.some(x=>x.token===ticket.token))return {status:"already-settled",save:clone(s)};
+  if(s.completed.some(x=>x.token===ticket.token)||s.lastDefeat?.token===ticket.token)return {status:"already-settled",save:clone(s)};
   need(ticket.revision===s.revision,"出撃後に保存が変更されています");
   if(route)need(progress(s).nextStageId===ticket.stageId,"次の章ではありません");
   need(snapshot&&snapshot.stageId===ticket.stageId&&snapshot.designVersion===ticket.designVersion&&snapshot.phase==="ended"&&!snapshot.busy&&!snapshot.fault&&["victory","defeat"].includes(snapshot.result),"未確定の戦闘");
-  if(snapshot.result==="defeat")return {status:"defeat",save:clone(s)};
+  const victory=snapshot.result==="victory";
   need(Array.isArray(snapshot.units)&&Array.isArray(snapshot.experience?.units)&&Array.isArray(ticket.availableIds),"戦闘精算情報不足");
   const allies=snapshot.units.filter(u=>u.side==="ally"),rows=snapshot.experience.units;
   need(allies.length>0&&new Set(allies.map(u=>u.characterId)).size===allies.length&&new Set(allies.map(u=>u.id)).size===allies.length&&rows.length===allies.length&&new Set(rows.map(r=>r.id)).size===rows.length,"味方・経験値記録重複");
@@ -74,8 +76,9 @@ function create({bridge,storage,slot="default",story=null}){
    next.roster[u.characterId]=savedRecord;
    summary.push({characterId:u.characterId,earned:row.earned,levelBefore:row.startLevel,levelAfter:row.level,experience:row.exp,freePoints:settled.freePoints,steps:settled.steps,knockedOut:u.hp<=0});
   }
-  next.revision++;next.completed.push({token:ticket.token,stageId:ticket.stageId,revision:next.revision});
-  return {status:"settled",save:write(next),summary}
+  next.revision++;const receipt={token:ticket.token,stageId:ticket.stageId,revision:next.revision};
+  if(victory)next.completed.push(receipt);else next.lastDefeat=receipt;
+  return {status:"settled",outcome:snapshot.result,save:write(next),summary}
  }
  function edit(characterId,op,revision){
   const s=current();need(revision===s.revision&&own(s.roster,characterId),"育成対象または保存版不正");
