@@ -174,6 +174,7 @@ function drawCampaign(s){
  const saved=campaign.read(),rows=campaign.inspect(),ended=s.phase==="ended"&&!s.busy&&!s.fault,unsettled=ended&&s.result==="victory"&&!campaignResult;
  const canRaise=!s.busy&&(s.phase==="deploy"||campaignResult==="settled"||campaignResult==="already-settled");
  $("campaignStatus").textContent=campaignNotice|| (unsettled?"勝利：結果を確定して経験値・成長を保存してください。":ended&&s.result==="defeat"?"敗北：保存は更新せず再挑戦できます。":campaignResult?(deployment?"精算済み。育成後、次の制作ステージを読み込んでください。":"精算済み。育成して次の試験出撃へ。"):"保存版 "+saved.revision+" ／ 戦闘中の経験値は未精算");
+ const progress=campaign.progress();if(progress)$("campaignStatus").textContent="保存スロット "+campaign.storageKey.split(":").at(-1)+" ／ "+progress.completed+"/"+progress.total+"章クリア ／ "+(progress.cleared?"全章クリア":"次の章："+progress.nextStageId)+"\n"+$("campaignStatus").textContent;
  const xp=s.experience?.units??[];
  $("campaignRoster").textContent="出撃ごとに傷薬・蘇生キット自動補充\n"+rows.map(r=>{
   const name=game.characters[r.characterId]?.name??r.characterId,earned=xp.find(x=>x.characterId===r.characterId)?.earned??0;
@@ -291,14 +292,15 @@ function guard(fn,allowPending=false){return async(...a)=>{if(loading||committin
 function canImportAuthored(s){return !s||!s.busy&&(!campaign||s.phase==="deploy"||s.phase==="ended"&&(s.result==="defeat"||s.result==="victory"&&!!campaignResult))}
 async function openAuthored(){
  if(!authored)throw Error("制作ステージを先に読み込んでください");
- const {stage,rules:rr,bridge,levels}=authored,host=window.ValdiaChapterHost;
- const nextCampaign=window.ValdiaCampaignTrial.create({bridge,storage:window.localStorage,slot:"authored-"+bridge.designVersion});
+ const {stage,rules:rr,bridge,levels,story=null,slot=null}=authored,host=window.ValdiaChapterHost;
+ const nextCampaign=window.ValdiaCampaignTrial.create({bridge,storage:window.localStorage,slot:story?slot:"authored-"+bridge.designVersion,story});
  const saved=nextCampaign.read(),currentLevels=saved?Object.fromEntries(Object.entries(saved.roster).map(([k,v])=>[k,v.state.lv])):levels;
+ if(story){const expected=story.stageIds[saved?.completed.length??0];if(expected!==stage.id)throw Error(expected?"スロット"+slot+"の次の章："+expected:"この章順の全ステージをクリア済みです");}
  if(saved?.completed.some(x=>x.stageId===stage.id))throw Error("この制作ステージは精算済みです。次のステージを読み込んでください");
  const prepared=await host.prepare({stage,rules:rr,bridge,levels:currentLevels,readJson:async path=>{const r=await fetch("../../"+path,{cache:"no-store"});if(!r.ok)throw Error("会話取得失敗: "+path);return r.json()}});
  const live=nextCampaign.read();
  if(JSON.stringify(live)!==JSON.stringify(saved))throw Error("ステージ読込中に保存が変更されました。もう一度読み込んでください");
- if(!saved)nextCampaign.initialize({campaignId:"authored-"+bridge.designVersion,levels});
+ if(!saved)nextCampaign.initialize({campaignId:story?"story-"+crypto.randomUUID():"authored-"+bridge.designVersion,levels});
  const plan=nextCampaign.prepare(prepared.input.stage,rr,Object.keys(currentLevels)),nextDeployment=host.deployment(plan.input);
  const next=I.create(plan.input,{spawn:plan.spawn,combatFactory:window.ValdiaCombat,skillFactory:window.ValdiaStageSkills,skillCatalog,passiveFactory:window.ValdiaPassives,areaFactory:window.ValdiaAreaBattle,areaGeometry:window.ValdiaSkillArea,supportFactory:window.ValdiaSupport,chooseDefense,chooseResponse,dialogue,onConfirmedStrike:playConfirmedStrike,onConfirmedExchange:playConfirmedStrike,onChange:draw,zocEnabled:true});
  campaign=nextCampaign;campaignTicket=plan.ticket;campaignResult=null;campaignNotice="";deployment=nextDeployment;dialogues=prepared.dialogues;
@@ -307,16 +309,17 @@ async function openAuthored(){
 }
 async function importAuthored(){
  if(!canImportAuthored(game?.snapshot()))throw Error("戦闘中または勝利未精算のため、制作ステージを変更できません");
- const file=$("authoredFile").files[0],rulesFile=$("authoredRules").files[0],levelText=$("authoredLevels").value;if(!file)throw Error("ステージJSONを選択してください");
+ const manifestFile=$("storyManifest").files[0],slot=$("storySlot").value,file=$("authoredFile").files[0],rulesFile=$("authoredRules").files[0],levelText=$("authoredLevels").value;if(!file)throw Error("ステージJSONを選択してください");
  const prev=authored,source=$("source").value;loading=true;
  try{
  $("authoredLoad").disabled=$("start").disabled=$("reset").disabled=$("source").disabled=true;
+ const story=manifestFile?window.ValdiaCampaignTrial.validateStory(JSON.parse(await manifestFile.text())):null;
  const stage=JSON.parse(await file.text()),rr=rulesFile?JSON.parse(await rulesFile.text()):rules;
  loader??=await import("./shared-character-loader.js");const sharedVersion=await loader.loadShared(stage.designVersion),bridge=loader.authoredBridge(sharedVersion),extra=JSON.parse(levelText||"{}");
  if(!extra||typeof extra!=="object"||Array.isArray(extra))throw Error("初期LvはJSONオブジェクトで指定");
  const levels=Object.fromEntries(Object.entries(sharedVersion.entry.design.characters).filter(([,c])=>c.faction==="ally"&&Number.isInteger(c.joinLevel)).map(([k,c])=>[k,c.joinLevel]));
  Object.assign(levels,extra);for(const p of stage.placements.filter(p=>p.side==="ally"))levels[p.characterId]=p.level;
- authored={stage,rules:rr,bridge,levels};
+ authored={stage,rules:rr,bridge,levels,story,slot};
  await openAuthored();const o=[...$("source").options].find(o=>o.value==="authored");o.disabled=false;$("source").value="authored";$("authoredStatus").textContent="読込済み："+stage.title}
  catch(e){authored=prev;$("source").value=source;$("authoredStatus").textContent="読込停止："+e.message;throw e}
  finally{loading=false}
