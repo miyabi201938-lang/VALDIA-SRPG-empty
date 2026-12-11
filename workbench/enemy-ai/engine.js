@@ -124,7 +124,10 @@ function plan(input){
    if(!canAttack(placed,target))continue;
    const f=forecast(placed,target);
    if(!f||!finite(f.hitChance,0,1)||!finite(f.damage,0,1e9)||!finite(f.counterExpected,0,1e9))continue;
-   const kill=f.damage>=target.hp?f.hitChance:0,expected=Math.min(f.damage,target.hp)*f.hitChance;
+   // Prefer the shared combat forecast (critical/preemptive effects included).
+   // Older adapters may still provide only normal damage and hit chance.
+   const kill=finite(f.killChance,0,1)?f.killChance:f.damage>=target.hp?f.hitChance:0,
+    expected=finite(f.expectedDamage,0,1e9)?Math.min(target.hp,f.expectedDamage):Math.min(f.damage,target.hp)*f.hitChance;
    const flank=allies.filter(u=>dist(u.cell,target.cell)===1&&u.cell!==k).length;
    const s=b+(lure?10:0)+w.attack*(2+expected/target.maxHp*12+kill*8+(finite(f.supportBonus,0,3)?f.supportBonus:0))-w.risk*(.6+training)*f.counterExpected/actor.maxHp*13+w.flank*Math.min(3,flank)*(.4+training);
    add("attack",target.id,s,kill>0?"撃破候補":"攻撃予測");
