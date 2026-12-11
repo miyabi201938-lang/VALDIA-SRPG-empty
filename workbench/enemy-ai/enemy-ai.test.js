@@ -42,6 +42,11 @@ const runEnemyAITests=function runEnemyAITests(A){
  check("input not mutated",actor.cell==="0,0"&&target.hp===10&&reach.distance.size===4);
  check("route distance used",plan({routeDistance:(a,b)=>a==="1,0"?0:20,canAttack:()=>false}).moveTo==="1,0");
  check("terrain defense affects guard",plan({profile:"guard",visibleIds:[],anchor:"0,0",terrain:k=>({defenseBonus:k==="1,0"?8:0})}).moveTo==="1,0");
+ // Both targets have equal geometry; only the actual shared forecast distinguishes them.
+ const a0={...actor,cell:"1,0",move:0},t1={...target,id:"a",cell:"0,0"},t2={...target,id:"b",cell:"2,0"},duel={actor:a0,units:[a0,t1,t2],visibleIds:["a","b"],reachable:{distance:new Map([["1,0",0]]),previous:new Map()},profile:"assault"};
+ check("shared critical kill probability beats normal damage",plan({...duel,forecast:(_a,t)=>t.id==="a"?{damage:8,hitChance:1,counterExpected:0,expectedDamage:8,killChance:0}:{damage:7,hitChance:1,counterExpected:0,expectedDamage:8.5,killChance:.5}}).targetId==="b");
+ check("preemptive interruption lowers attack priority",plan({...duel,forecast:(_a,t)=>t.id==="a"?{damage:20,hitChance:1,counterExpected:0,expectedDamage:0,killChance:0}:{damage:5,hitChance:1,counterExpected:0,expectedDamage:5,killChance:0}}).targetId==="b");
+ check("legacy normal forecast still valid",plan({...duel,forecast:(_a,t)=>({damage:t.id==="a"?9:4,hitChance:1,counterExpected:0})}).targetId==="a");
  return checks;
 };
 const checks=runEnemyAITests(A);console.log(checks.length+' PASS');for(const name of checks)console.log('PASS '+name);
