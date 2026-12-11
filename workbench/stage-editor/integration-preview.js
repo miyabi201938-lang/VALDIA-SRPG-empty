@@ -17,13 +17,13 @@ function syncAudio(force=false){
  const scene=desiredAudio();if(!force&&scene===audioScene)return;audioScene=scene;
  if(scene==="silent"){audio.stopBgm();return}
  if(!audio.getBgm(scene)){const [path,volume]=sceneTracks[scene],track=new Audio(new URL("../../"+encodeURIComponent(path),document.baseURI).href);audio.registerBgm(scene,track,{volume,loop:true,managedVolume:true,preload:"none"})}
- if(audioUnlocked&&!audioBackground)audio.setBgmScene(scene).catch(e=>console.warn("BGM",e));
+ if(audioUnlocked&&!audioBackground)audio.setBgmScene(scene).catch(e=>console.warn("BGM",e));else if(audioBackground)audio.stopBgm();
 }
 function resumeAudio(){audioUnlocked=true;audio.resumeFromGesture().catch(()=>{});if(audioBackground)return;const scene=desiredAudio();syncAudio();if(scene!=="silent"&&audio.getBgmEnabled(true)&&audio.getBgm(scene)?.paused){audio.setBgmScene(scene,{restart:false}).then(()=>{if(desiredAudio()===scene&&audio.getBgmEnabled(true)&&audio.getBgm(scene)?.paused)return audio.playBgm(scene)}).catch(e=>console.warn("BGM",e))}}
 function syncAudioOptions(){for(const [kind,name] of [["Bgm","Bgm"],["Se","Se"]]){const v=Math.round(audio["get"+kind+"Volume"]()*100);$("option"+name).checked=audio["get"+kind+"Enabled"](true);$("option"+name+"Volume").value=v;$("option"+name+"Value").textContent=v+"%"}}
-for(const kind of ["Bgm","Se"]){$("option"+kind).onchange=()=>{audio["set"+kind+"Enabled"]($("option"+kind).checked);if(kind==="Bgm"&&$("optionBgm").checked)resumeAudio()};$("option"+kind+"Volume").oninput=()=>audio["set"+kind+"Volume"](Number($("option"+kind+"Volume").value)/100)}
-syncAudioOptions();window.addEventListener("valdiaaudiochange",syncAudioOptions);window.addEventListener("valdiaaudiovolumechange",syncAudioOptions);
-document.addEventListener("pointerdown",()=>{if(!audioUnlocked)resumeAudio()},{capture:true,once:true});document.addEventListener("keydown",()=>{if(!audioUnlocked)resumeAudio()},{capture:true,once:true});
+for(const kind of ["Bgm","Se"]){$("option"+kind).onchange=()=>{audio["set"+kind+"Enabled"]($("option"+kind).checked);if(kind==="Bgm"&&$("optionBgm").checked&&!audioUnlocked)resumeAudio()};$("option"+kind+"Volume").oninput=()=>audio["set"+kind+"Volume"](Number($("option"+kind+"Volume").value)/100)}
+syncAudioOptions();window.addEventListener("valdiaaudiochange",e=>{syncAudioOptions();if(e.detail?.kind==="bgm"&&e.detail.enabled&&audioUnlocked&&!audioBackground)resumeAudio()});window.addEventListener("valdiaaudiovolumechange",syncAudioOptions);
+document.addEventListener("pointerdown",()=>{if(!audioUnlocked||audio.getAudioContext()?.state==="suspended")resumeAudio()},{capture:true});document.addEventListener("keydown",()=>{if(!audioUnlocked)resumeAudio()},{capture:true,once:true});
 document.addEventListener("visibilitychange",()=>{audioBackground=document.hidden;if(audioBackground)audio.pauseBgm();else if(audioUnlocked){audio.resumeBgm().catch(()=>{});resumeAudio()}});
 window.addEventListener("pagehide",()=>{audioBackground=true;audio.pauseBgm()});window.addEventListener("pageshow",()=>{audioBackground=document.hidden;if(audioUnlocked&&!audioBackground){audio.resumeBgm().catch(()=>{});resumeAudio()}});
 
