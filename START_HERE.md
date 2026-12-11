@@ -14,6 +14,9 @@
 - 日常の保存先：`main`
 - `baseline/test`、旧リポジトリ、本番公開リポジトリは保全対象。明示許可なしに変更しない。
 
+## キャラクター画像制作（必須）
+- キャラクター画像の新規作成・修正・表情差分の依頼時は、生成前に [キャラクター画像制作共通ルール](characters/CHARACTER_IMAGE_RULES.md) と対象人物の承認済みマスターを確認する。局所編集の画素一致検査・透過PNGと市松確認画像の提出までを一工程とする。
+
 ## 次に読むファイル（最小限）
 1. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) — 現在地と次の一手。毎回読むのはここまで。
 2. 作業対象が決まったら [PROJECT_INDEX.md](PROJECT_INDEX.md) から該当資料だけ読む。
