@@ -15,7 +15,7 @@ import {registrationPanel} from "./registration-panel.js";
 import {designLibrary} from "./design-library.js";
 import {designLibraryPanel} from "./design-library-panel.js";
 const $=id=>document.getElementById(id),key="valdia-character-build-draft-v2",legacyKey="valdia-character-build-editor-v1";
-const [catalog,skillCatalog]=await Promise.all(["../class-equipment/catalog.json","../character-skills/catalog.json?v=20261212-personal-morale"].map(async p=>{const r=await fetch(p);if(!r.ok)throw Error("カタログ読み込み失敗");return r.json()})).catch(e=>{$("error").textContent=e.message;throw e});
+const [catalog,skillCatalog]=await Promise.all(["../class-equipment/catalog.json","../character-skills/catalog.json?v=20261212-registered-area"].map(async p=>{const r=await fetch(p);if(!r.ok)throw Error("カタログ読み込み失敗");return r.json()})).catch(e=>{$("error").textContent=e.message;throw e});
 const PS=window.ValdiaPassives,CR=window.ValdiaCombat,weaponCatalog=CR.expandWeaponCatalog({weapons:catalog.weapons,armor:catalog.armor,people:catalog.initial.map(p=>({id:p.characterId,standardId:p.weapons[0]}))}),E=engine({...catalog,weapons:weaponCatalog.weapons},PS.catalogSkills(skillCatalog.skills),null,weaponCatalog.policies),D=workspace(E,PS,CR),B=sharedStore(E,D);
 for(const [person,ids] of Object.entries(catalog.fixedWeaponLegacyStandards??{})){if(weaponCatalog.policies[person])weaponCatalog.policies[person].legacyStandardIds=[...ids]}
 let shared=null,sharedId="",shareName="",shareId="",sharedError="";
