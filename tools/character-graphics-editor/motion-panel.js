@@ -6,6 +6,8 @@ const storageKey="valdia-character-motion-library-v1";
 function mount(api){
  const host=document.getElementById("motionPanel");if(!host||!M)return;
  const $=id=>host.querySelector("#"+id);
+ // Add the optional field in all existing hosts without changing their stored layout.
+ const classLabel=document.createElement("label");classLabel.className="field";classLabel.textContent="兵科ID（空欄＝基本外見）";const classInput=document.createElement("input");classInput.id="motionClassId";classInput.maxLength=160;classInput.placeholder="例：assault-infantry";classLabel.append(classInput);$("motionPose").closest("label").after(classLabel);
  const h=(tag,props={},children=[])=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==="text")e.textContent=v;else if(k==="class")e.className=v;else e[k]=v}for(const c of children)e.append(c);return e};
  let data=M.empty(),draft=null,assets=[],charId="",selected=-1,raf=0,playing=false,objectUrls=new Map(),refreshToken=0,dirty=false,catalog=null,sharedToken=0;
  function message(s){$("motionStatus").textContent=s}
@@ -24,13 +26,13 @@ function mount(api){
  $("motionAnchor").style.left=(draft?.anchorX??.5)*100+"%";$("motionAnchor").style.top=(draft?.anchorY??.95)*100+"%";$("motionCanvas").style.aspectRatio=(draft?.width??1024)+"/"+(draft?.height??1024);
  $("motionPlayLabel").textContent=f?(i+1)+"/"+draft.frames.length+"　"+f.ms+"ms"+(f.id===draft.impactFrameId?"　命中":""):"フレームなし";
  }
- function syncFields(){if(!draft)return;for(const [id,key] of [["motionName","name"],["motionWeapon","weapon"],["motionPose","pose"],["motionWidth","width"],["motionHeight","height"],["motionX","anchorX"],["motionY","anchorY"],["motionFacing","facing"]])$(id).value=draft[key];$("motionLoop").checked=draft.loop}
- function renderList(){opt($("motionList"),[["","新規モーション"],...data.motions.filter(m=>m.character===charId).map(m=>[m.id,(m.name||M.poses[m.pose])+"｜"+M.weapons[m.weapon]])],data.motions.some(m=>m.id===draft?.id)?draft.id:"")}
+ function syncFields(){if(!draft)return;for(const [id,key] of [["motionName","name"],["motionWeapon","weapon"],["motionPose","pose"],["motionWidth","width"],["motionHeight","height"],["motionX","anchorX"],["motionY","anchorY"],["motionFacing","facing"]])$(id).value=draft[key];$("motionClassId").value=draft.classId??"";$("motionLoop").checked=draft.loop}
+ function renderList(){opt($("motionList"),[["","新規モーション"],...data.motions.filter(m=>m.character===charId).map(m=>[m.id,(m.name||M.poses[m.pose])+"｜"+M.weapons[m.weapon]+"｜"+(m.classId??"基本外見")])],data.motions.some(m=>m.id===draft?.id)?draft.id:"")}
  function renderSharedList(){
  if(!S)return;
  const entries=catalog?.shared.entries.filter(e=>e.motion.character===charId)||[];
  const prev=$("motionSharedList").value;
- opt($("motionSharedList"),[["","共有モーションを選択"],...entries.map(e=>[e.motion.id,(e.status==="ready"?"画像参照準備済み":"下書き")+"｜"+(e.motion.name||M.poses[e.motion.pose])+"｜"+M.weapons[e.motion.weapon]])],prev);
+ opt($("motionSharedList"),[["","共有モーションを選択"],...entries.map(e=>[e.motion.id,(e.status==="ready"?"画像参照準備済み":"下書き")+"｜"+(e.motion.name||M.poses[e.motion.pose])+"｜"+M.weapons[e.motion.weapon]+"｜"+(e.motion.classId??"基本外見")])],prev);
  $("motionSharedCopy").disabled=!catalog||!$("motionSharedList").value;
  $("motionSharedRequest").disabled=!catalog;
  }
@@ -52,7 +54,7 @@ function mount(api){
    sharedMessage("登録依頼JSONを出力しました。GitHubにはまだ書き込んでいません。ChatGPTに渡して確認してください。")
   }catch(e){sharedMessage("登録依頼を作れません："+e.message)}
  }
- function readFields(){if(!draft)return;for(const [id,key] of [["motionName","name"],["motionWeapon","weapon"],["motionPose","pose"],["motionFacing","facing"]])draft[key]=$(id).value;for(const [id,key] of [["motionWidth","width"],["motionHeight","height"],["motionX","anchorX"],["motionY","anchorY"]])draft[key]=Number($(id).value);draft.loop=$("motionLoop").checked}
+ function readFields(){if(!draft)return;for(const [id,key] of [["motionName","name"],["motionWeapon","weapon"],["motionPose","pose"],["motionFacing","facing"]])draft[key]=$(id).value;for(const [id,key] of [["motionWidth","width"],["motionHeight","height"],["motionX","anchorX"],["motionY","anchorY"]])draft[key]=Number($(id).value);const classId=$("motionClassId").value.trim();if(classId)draft.classId=classId;else delete draft.classId;draft.loop=$("motionLoop").checked}
  function renderFrames(){
   const list=$("motionFrames");list.replaceChildren();
   if(!draft)return;selected=Math.min(Math.max(0,selected),draft.frames.length-1);
@@ -75,7 +77,7 @@ function mount(api){
  async function importFile(file){if(!file)return;try{if(file.size>5*1024*1024)throw Error("JSONは5MB以内");const raw=M.normalize(JSON.parse(await file.text())),r=M.merge(data,raw);if(!confirm("追加 "+r.added+"件、既存IDは上書きせず "+r.skipped+"件スキップ。読み込みますか？"))return;persist(r.data);renderList();message("追加 "+r.added+"件。画像は既存IDを参照します。")}catch(e){message("読み込み失敗："+e.message)}}
  function play(){try{readFields();M.normalizeMotion(draft);if(!draft.frames.length)throw Error("フレームを追加してください");stop();playing=true;const start=performance.now();function tick(now){if(!playing)return;const speed=Number($("motionSpeed").value),elapsed=(now-start)*speed,idx=M.frameAt(draft,elapsed);draw(idx);if(!draft.loop&&elapsed>=M.duration(draft)){playing=false;return}raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick)}catch(e){message(e.message)}}
  opt($("motionWeapon"),Object.entries(M.weapons));opt($("motionPose"),Object.entries(M.poses));$("motionCharacter").onchange=chooseChar;$("motionList").onchange=()=>{const id=$("motionList").value;if(!allowed()){renderList();return}choose(data.motions.find(m=>m.id===id))};$("motionNew").onclick=()=>{if(allowed())choose(null)};
- for(const id of ["motionName","motionWeapon","motionPose","motionWidth","motionHeight","motionX","motionY","motionFacing","motionLoop"])$(id).onchange=()=>{stop();readFields();mark();refreshPreview()};
+ for(const id of ["motionName","motionWeapon","motionPose","motionClassId","motionWidth","motionHeight","motionX","motionY","motionFacing","motionLoop"])$(id).onchange=()=>{stop();readFields();mark();refreshPreview()};
  $("motionAdd").onclick=()=>{if(draft.frames.length>=32)return;stop();draft.frames.push(M.frame());selected=draft.frames.length-1;mark();refreshPreview()};
  $("motionRemove").onclick=()=>{stop();if(M.remove(draft,selected)){mark();refreshPreview()}};
  for(const [id,d] of [["motionUp",-1],["motionDown",1]])$(id).onclick=()=>{stop();if(M.move(draft,selected,d)){selected+=d;mark();refreshPreview()}};
