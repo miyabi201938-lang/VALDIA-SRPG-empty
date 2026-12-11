@@ -10,8 +10,8 @@ function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{}}){
   const mv=host.querySelector("#openingMv"),img=host.querySelector("#openingMvImage"),imgNext=host.querySelector("#openingMvImageNext"),blackCurtain=host.querySelector("#openingMvBlackCurtain");
   const scenes=root.ValdiaOpeningScenes,swordScene=scenes.swordClash,frameUrls=swordScene.frames.map(p=>new URL(p,baseUrl).href);
   let finished=false;const cancelled=()=>finished||j.finished;
-  const wait=ms=>Promise.race([root.ValdiaMvPlayer.wait(ms),stop]);
-  const load=async(src)=>{await Promise.race([new Promise((ok,no)=>{let settled=false;const timer=setTimeout(()=>done(Error("オープニング画像読込タイムアウト")),10000);function done(e){if(settled)return;settled=true;clearTimeout(timer);img.onload=img.onerror=null;e?no(e):ok()}img.onload=()=>done();img.onerror=()=>done(Error("オープニング画像読込失敗"));img.src=src;if(img.complete&&img.naturalWidth)done()}),stop]);};
+  const wait=ms=>new Promise(r=>{const t=setTimeout(r,Math.max(0,ms));stop.then(()=>{clearTimeout(t);r()})});
+  const load=async(src)=>{await Promise.race([new Promise((ok,no)=>{let settled=false;const timer=setTimeout(()=>done(Error("オープニング画像読込タイムアウト")),10000);function done(e){if(settled)return;settled=true;clearTimeout(timer);img.onload=img.onerror=null;e?no(e):ok()}img.onload=()=>done();img.onerror=()=>done(Error("オープニング画像読込失敗"));img.src=src;if(img.complete&&img.naturalWidth)done();stop.then(()=>done())}),stop]);};
    const playSwordClashIntro=async()=>{
   let faceImage=null,duelLayer=null;
   try{
@@ -25,6 +25,7 @@ function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{}}){
     const onLoad=()=>{if(settled)return;settled=true;cleanup();if(faceImage.naturalWidth>0)resolve();else reject(new Error('顔アップ画像の幅が0です'));};
     const onError=()=>{if(settled)return;settled=true;cleanup();reject(new Error('顔アップ画像を読み込めません'));};
     faceImage.addEventListener('load',onLoad);faceImage.addEventListener('error',onError);
+    stop.then(()=>{if(!settled){settled=true;cleanup();resolve()}});
     faceImage.src=faceDuelUrl;
     if(faceImage.complete){if(faceImage.naturalWidth>0)onLoad();else onError();}
    });
@@ -68,7 +69,7 @@ function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{}}){
   imgNext.style.transition='none';imgNext.style.transform='none';imgNext.style.opacity='0';
   try{
    const flash=mv.querySelector('#swordImpactFlash');
-   await window.ValdiaMvPlayer.playFrameSequence({
+   await root.ValdiaMvPlayer.playFrameSequence({
     images:[img,imgNext],urls:frameUrls,order:swordScene.order,
     holdMs:swordScene.holdMs,finalHoldMs:swordScene.finalHoldMs,
     finalFlashDelayMs:swordScene.finalFlashDelayMs,
@@ -82,7 +83,7 @@ function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{}}){
     extraHoldAfterIndex:swordScene.extraHoldAfterIndex,extraHoldMs:swordScene.extraHoldMs
    });
    if(!cancelled()){
-    await window.ValdiaArcherVolley.play({
+    await root.ValdiaArcherVolley.play({
      image:img,imageNext:imgNext,mv,
      basePath:new URL('opening-mv/03_archer_volley/',baseUrl).href,
      isCancelled:cancelled
@@ -90,8 +91,7 @@ function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{}}){
    }
    
   }catch(sequenceError){
-   throw sequenceError;
-   if(!cancelled())finish();
+   if(!cancelled())throw sequenceError;
   }
  };
 
