@@ -11,9 +11,13 @@ function references(maps,tiles){
 function isLocalCustomConnection(t){
  return !!(t?.connection&&!t.remoteRegistered&&!t.remoteImage&&!t.archived&&!t.purged&&typeof t.id==="string"&&/^decal-(road|river)-custom-[a-z0-9-]{1,60}-(straight|curve|junction)$/.test(t.id)&&["road","river"].includes(t.connection.assetType)&&t.type===t.connection.assetType&&t.id.startsWith("decal-"+t.type+"-custom-"));
 }
+// A local draft has no shared original. Unknown connection formats remain protected.
+function isLocalDraftMaster(t){
+ return !!(t&&!t.remoteRegistered&&!t.remoteImage&&!t.archived&&!t.purged&&typeof t.id==="string"&&t.id&&(!t.connection?!!t.dataUrl:isLocalCustomConnection(t)));
+}
 function reason(t,refs,remote){
  if(!t)return "素材が見つからない";
- if(isLocalCustomConnection(t)){if(refs.has(t.id))return "マップ・履歴・複合素材で使用中";if(remote?.has(t.id))return "共有原本と同じID";return ""}
+ if(isLocalDraftMaster(t)){if(refs.has(t.id))return "マップ・履歴・複合素材で使用中";if(remote?.has(t.id))return "共有原本と同じID";return ""}
  if(t.connection)return "エンジン専用";
  if(!t.remoteRegistered||!t.remoteImage||t.dataUrl||t.terrainEffectEdited)return "端末固有データを保護";
  if(refs.has(t.id))return "マップ・履歴・複合素材で使用中";
@@ -23,7 +27,7 @@ function reason(t,refs,remote){
 function remoteIndex(index){if(!index||index.format!=="valdia-hex-tile-library"||index.version!==3||!Array.isArray(index.tiles)||!Array.isArray(index.archivedTiles||[]))throw Error("共有一覧が不正");return new Map([...index.tiles,...(index.archivedTiles||[])].map(t=>[t.id,t]));}
 function plan(tiles,maps,ids,index){
  if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)throw Error("選択が不正");
- const refs=references(maps,tiles),byId=new Map(tiles.map(t=>[t.id,t])),remote=index==null&&ids.every(id=>isLocalCustomConnection(byId.get(id)))?null:remoteIndex(index);
+ const refs=references(maps,tiles),byId=new Map(tiles.map(t=>[t.id,t])),remote=index==null&&ids.every(id=>isLocalDraftMaster(byId.get(id)))?null:remoteIndex(index);
  for(const id of ids){const why=reason(byId.get(id),refs,remote);if(why)throw Error((byId.get(id)?.name||id)+"： "+why);}
  return [...ids];
 }
@@ -36,5 +40,5 @@ function trialPlan(tiles,map,ids){
  const objects=(map.objects||[]).filter(o=>![o.id,o.tileId,o.masterId].some(id=>removed.has(id)));
  return {ids:[...ids],map:{...map,cells,objects},placements:Object.keys(map.cells||{}).length-Object.keys(cells).length+(map.objects||[]).length-objects.length};
 }
-const api=Object.freeze({references,reason,plan,trialPlan,isLocalCustomConnection});if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.ValdiaLocalCleanup=api;
+const api=Object.freeze({references,reason,plan,trialPlan,isLocalCustomConnection,isLocalDraftMaster});if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.ValdiaLocalCleanup=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
