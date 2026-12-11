@@ -15,6 +15,7 @@ on:
       - 'workbench/stage-editor/campaign-weapon.test.mjs'
       - 'workbench/stage-editor/character-adapter.js'
       - 'workbench/stage-editor/campaign-save.js'
+      - 'workbench/stage-editor/device-transfer.js'
       - 'tools/character-build-v2/registration-runtime.js'
       - 'workbench/stage-editor/stamina.test.js'
       - 'workbench/stage-editor/passive-v020.test.js'
