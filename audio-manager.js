@@ -21,10 +21,10 @@
  function setMasterMute(v,persist=true){masterMute=!!v;if(persist)write(KEY_MUTE,masterMute);applyPolicy();notify("master",!masterMute);return masterMute}
  function clampVolume(v){const n=Number(v);if(!Number.isFinite(n))throw new TypeError("音量不正");return Math.max(0,Math.min(1,n))}
  function getVolume(kind){if(volumes[kind]===null){try{const raw=localStorage.getItem(volumeKeys[kind]);volumes[kind]=raw===null?1:clampVolume(raw)}catch(e){volumes[kind]=1}}return volumes[kind]}
- function applyVolume(audio,kind){const m=managed.get(audio);if(!m)return;const value=m.base*getVolume(kind);try{if(m.gain)m.gain.gain.value=value;else audio.volume=value}catch(e){}}
+ function applyVolume(audio,kind){const m=managed.get(audio);if(!m)return;const value=allowed(kind)?m.base*getVolume(kind):0;try{if(m.gain)m.gain.gain.value=value;else audio.volume=value}catch(e){}}
  function setVolume(kind,value,persist=true){const v=clampVolume(value);volumes[kind]=v;tracks[kind].forEach(a=>applyVolume(a,kind));if(kind==="se")updateSeBus();if(persist)try{localStorage.setItem(volumeKeys[kind],String(v))}catch(e){}window.dispatchEvent(new CustomEvent("valdiaaudiovolumechange",{detail:{kind,volume:v}}));return v}
  function updateSeBus(){if(seBus&&sharedContext){const now=sharedContext.currentTime;seBus.gain.cancelScheduledValues(now);seBus.gain.setTargetAtTime(allowed("se")?getVolume("se"):0,now,.012)}}
- function apply(set,enabled){set.forEach(audio=>{try{audio.muted=!enabled;}catch(e){}});}
+ function apply(set,enabled){set.forEach(audio=>{try{audio.muted=!enabled;const m=managed.get(audio);if(m)applyVolume(audio,m.kind)}catch(e){}});}
  // Legacy code may still call audio.play() directly. Registered BGM must never
  // start while the shared BGM setting is OFF, even if an old caller bypasses the manager.
  function guardBgmPlayback(audio){
