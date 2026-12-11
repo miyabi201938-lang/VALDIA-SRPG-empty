@@ -54,7 +54,9 @@ function plan(input){
  // Recovery is opt-in from the common battle host; the old API keeps its behavior.
  if(recovery!==null&&(!finite(recovery.staRatio,0,1)||!finite(recovery.restGain,0,1)))throw Error("回復判断不正");
  const tired=!!recovery&&(recovery.staRatio<=.3||(actor.aiWithdrawal==="fatigue"&&recovery.staRatio<.65));
- const wounded=!!recovery&&enemies.length>0&&!w.stationary&&(oldRetreat||actor.hp/actor.maxHp<=.15);
+ const hpRatio=actor.hp/actor.maxHp,injuryEnter=Math.max(.15,retreatAt),injuryExit=Math.min(.9,injuryEnter+.15);
+ const medicineGain=recovery?.medicineGain??0;if(!finite(medicineGain,0,1))throw Error("傷薬回復量不正");
+ const wounded=!!recovery&&!w.stationary&&(enemies.length>0||medicineGain>0)&&(oldRetreat||hpRatio<=injuryEnter||(actor.aiWithdrawal==="injury"&&hpRatio<injuryExit));
  const recoveryMode=tired?"fatigue":wounded?"injury":null,retreating=oldRetreat||!!recoveryMode;
  const threats=k=>enemies.filter(u=>canAttack(u,{...actor,cell:k}));
  const exposureAt=k=>threats(k).reduce((sum,u)=>{const f=forecast(u,{...actor,cell:k});return sum+(finite(f?.expectedDamage,0,1e9)?f.expectedDamage:finite(f?.damage,0,1e9)&&finite(f?.hitChance,0,1)?f.damage*f.hitChance:0)},0);
@@ -98,6 +100,7 @@ function plan(input){
   const b=baseScore(k,cost),add=(action,targetId,score,reason,abilityId=null)=>candidates.push({actorId:actor.id,moveTo:k,path,moveCost:cost,action,targetId,abilityId,score,reason,...(recovery?{recoveryMode}: {}),...(lure?{tauntTargetId:lure.id}:{})});
   add("wait",null,b,recoveryMode?"戦術的後退（"+(tired?"疲労":"負傷")+"）":retreating?"後退・危険回避":lure?"挑発への反応":rescue?"部隊救援へ移動":k===actor.cell?"位置維持":"任務・接近");
   if(recoveryMode&&tired&&recovery.restGain>0&&threats(k).length===0)add("rest",null,b+3+5*recovery.restGain,"安全地点で休息");
+  if(recovery&&medicineGain>0&&(hpRatio<=.5||recoveryMode==="injury")&&threats(k).length===0&&!lure)add("medicine",actor.id,b+4+12*medicineGain,"安全地点で傷薬","medicine");
   if(retreating)continue;
   const placed={...actor,cell:k,moved:!!actor.moved||k!==actor.cell};
   for(const target of (lure?[lure]:enemies)){
