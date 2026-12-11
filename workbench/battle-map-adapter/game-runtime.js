@@ -45,7 +45,7 @@ function speechFor(event){
 loadSpeech().catch(()=>{});
 
 function sound(cue){
- if(!cue.sound||!root.ValdiaAudio?.getSeEnabled(true))return;
+ if(!cue.sound||!(root.ValdiaAudio?.canPlaySe?.()??root.ValdiaAudio?.getSeEnabled(true)))return;
  // 正式SE参照が設定された場合のみ再生。BGMと設定値は変更しない。
  try{const owner=running;if(!owner)return;const audio=root.ValdiaAudio,a=new Audio();const url=new URL(cue.sound,document.baseURI);const managed=url.origin===new URL(document.baseURI).origin||url.hostname==="raw.githubusercontent.com"||url.protocol==="data:"||url.protocol==="blob:";if(url.hostname==="raw.githubusercontent.com")a.crossOrigin="anonymous";a.src=cue.sound;a.volume=.5;audio.registerAudio?.(a,"se",{managedVolume:true,volume:.5,webAudio:managed,preload:"none"});owner.sounds.add(a);const release=()=>{owner.sounds.delete(a);audio.unregisterAudio?.(a)};a.onended=a.onerror=release;a.play().catch(release)}catch(_){}
 }
@@ -85,7 +85,7 @@ function play(scene,h){
 $("qaSkip").onclick=()=>running?.handle.skip();$("qaShared").onclick=loadShared;$("qaLocal").onclick=()=>{if(!running)loadLocal()};
 document.addEventListener("keydown",e=>{if(running&&e.key==="Escape"){e.preventDefault();e.stopPropagation();running.handle.skip()}},true);
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&running)running.handle.skip()});
-root.addEventListener("valdiaaudiochange",e=>{if(e.detail?.kind==="se"&&!e.detail.enabled&&running)for(const a of running.sounds)a.pause()});
+root.addEventListener("valdiaaudiochange",e=>{if(["se","master","policy"].includes(e.detail?.kind)&&!(root.ValdiaAudio?.canPlaySe?.()??root.ValdiaAudio?.getSeEnabled(true))&&running)for(const a of [...running.sounds]){a.pause();root.ValdiaAudio?.unregisterAudio?.(a);running.sounds.delete(a)}});
 if(Composer&&$("qaMedia")){$("qaMedia").onclick=loadMedia;loadMedia()}
 // Confirmed combat events are observational; never apply damage here.
 function playConfirmed(event){
