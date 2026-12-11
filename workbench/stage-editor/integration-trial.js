@@ -145,7 +145,7 @@ function recoveryPlan(actor,target,kind,id,{distance,passiveFactory=null,items=a
   name=s.name;percent=s.effects[0].value;cost=s.spCost
  }else{
   const item=Object.hasOwn(recoveryItems,id)?recoveryItems[id]:null;
-  need(kind==="item"&&item&&actor.side==="ally"&&(items[id]??0)>0&&(revive?actor.id!==target.id&&distance(actor.cell,target.cell)===1&&canRevive(target)&&!units.some(u=>u.id!==target.id&&u.hp>0&&u.cell===target.cell):actor.id===target.id),"アイテム不足・対象不正");name=item.name;percent=item.percent
+  need(kind==="item"&&item&&(actor.side==="ally"||actor.side==="enemy"&&id==="medicine")&&(items[id]??0)>0&&(revive?actor.id!==target.id&&distance(actor.cell,target.cell)===1&&canRevive(target)&&!units.some(u=>u.id!==target.id&&u.hp>0&&u.cell===target.cell):actor.id===target.id),"アイテム不足・対象不正");name=item.name;percent=item.percent
  }
  const base=Math.max(1,Math.floor(target.maxHp*percent/100)),copy=clone(target);
  const amount=revive?base:passiveFactory?passiveFactory.heal(copy,base):Math.min(copy.maxHp-copy.hp,base);
@@ -334,8 +334,9 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
    for(const u of units.filter(u=>u.side==="ally")){
     const bonus=validateItems(itemCapacity(clone(u)));u.itemCapacity=Object.fromEntries(Object.keys(recoveryItems).map(k=>[k,1+(bonus[k]??0)]));u.items=clone(u.itemCapacity);
    }
+   for(const u of units.filter(u=>u.side==="enemy"&&u.medicineCount!==undefined)){need(Number.isSafeInteger(u.medicineCount)&&u.medicineCount>=0&&u.medicineCount<=9,"敵傷薬数不正");u.items={medicine:u.medicineCount}}
    xp=createExperience(units,initialExperience);
-   runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,recoveryInfo:a=>sta?{staRatio:sta.read(a).current/sta.read(a).max,restGain:Math.min(sta.read(a).max-sta.read(a).current,sta.config.restRecovery+(a.staminaTraits?.restBonus??0))/sta.read(a).max}:null,supportOptions:(a,friends)=>combat?enemyRecoveryOptions(a,friends,{distance,passiveFactory}):[],skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a.side,k,us).length>0,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
+   runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,recoveryInfo:a=>{if(!sta)return null;const s=sta.read(a);let medicineGain=0;if((a.items?.medicine??0)>0&&a.hp<a.maxHp){try{medicineGain=recoveryPlan(a,a,"item","medicine",{distance,passiveFactory}).amount/a.maxHp}catch{}}return {staRatio:s.current/s.max,restGain:Math.min(s.max-s.current,sta.config.restRecovery+(a.staminaTraits?.restBonus??0))/s.max,medicineGain}},supportOptions:(a,friends)=>combat?enemyRecoveryOptions(a,friends,{distance,passiveFactory}):[],skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a.side,k,us).length>0,battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
    events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true}});
    phase="ally";say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
   })
@@ -455,6 +456,10 @@ function create(input,{dialogue=async()=>true,onChange=()=>{},spawn=null,combatF
     a.moveBudgetUsed=moveBudget(a,mp);a.moveCostUsed=plan.moveCost;a.cell=plan.moveTo;a.moved=old!==a.cell;a.zocStopped=a.moved&&zoc(a.side,a.cell).length>0;a.movedSteps=a.moved?Math.max(0,plan.path.length-1):0;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
     if(result)return {accepted:false};
     if(combat&&Object.hasOwn(plan,"recoveryMode")){const prior=a.aiWithdrawal??null;a.aiWithdrawal=plan.recoveryMode;if(prior!==a.aiWithdrawal)say(a.name+(a.aiWithdrawal?" 戦術的後退（"+(a.aiWithdrawal==="fatigue"?"疲労":"負傷")+"）":" 戦線復帰"))}
+    if(plan.action==="medicine"&&combat&&!units.some(u=>u.side==="ally"&&u.hp>0&&canAttack(u,a))){
+     let p=null;try{p=recoveryPlan(a,a,"item","medicine",recoveryContext(a))}catch{}
+     if(p){commitRecovery(a,a,p);await checkEnd();return {accepted:true,damage:0,action:"medicine"}}
+    }
     if(plan.action==="rest"&&sta&&!units.some(u=>u.side==="ally"&&u.hp>0&&canAttack(u,a))){a.acted=true;const n=sta.rest(a);say(a.name+" 休息（STA +"+n+"）");return {accepted:true,damage:0,action:"rest"}}
     if(plan.action==="attack"){
      const choice=combat?chooseEnemyTarget({actor:a,units,combat,skills,stamina:sta,distance,context:runtime.attackContext(a.id),plannedTargetId:plan.targetId,allowRange:!!plan.rangeSkillId,tauntTargetId:plan.tauntTargetId}):canAttack(a,find(plan.targetId))?{targetId:plan.targetId,skillIds:[]}:null;
