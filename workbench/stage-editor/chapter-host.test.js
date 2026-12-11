@@ -21,7 +21,11 @@ async function tests(){
  D.renderLine(rich.lines[0],view,id=>D.assetSrc(rich,id));ck(view.background.src.endsWith("/maps/forest.png")&&view.actors.left.src.endsWith("/characters/mira.png"),"shared renderer uses authored assets");ck(view.actors.left.style.transform==="translate(5%,-2%) scale(1.2) scaleX(-1)"&&view.actors.left.classList.speaking,"position zoom flip speaking state");
  D.renderLine(rich.lines[1],view,id=>D.assetSrc(rich,id));ck(view.background.hidden&&view.actors.left.hidden&&view.text.textContent===rich.lines[1].text,"next line clears previous images");
 
- await bad(()=>H.prepare({...args,stage:{...d,events:[{...d.events[0],actions:[{type:"movie",path:"movies/scene.json"}]}]}}),"unsupported movie not silently skipped");
+ const movie={version:1,scenes:[{name:"試験カット",clips:[{src:"opening-mv/test.png",ms:50,fade:0,zoom:1,x:0,y:0}]}]},movieStage={...d,events:[{...d.events[0],actions:[{type:"movie",path:"movies/scene.json"},...d.events[0].actions]}]};
+ await bad(()=>H.prepare({...args,stage:movieStage}),"wrong movie format rejected");
+ const mp=await H.prepare({...args,stage:movieStage,readJson:async path=>path==="movies/scene.json"?movie:talk});ck(mp.movies["movies/scene.json"].scenes.length===1,"movie loaded by reference");
+ const md=H.deployment(mp.input);for(const [id,cell] of [["partner","5,1"],["third","6,1"],["fourth","5,3"],["fifth","21,15"]])md.select(id,cell);
+ const order=[],mg=I.create(mp.input,{spawn:mp.spawn,combatFactory:C,movie:async()=>{order.push("movie");return true},dialogue:async()=>{order.push("dialogue");return true},rng:()=>.5});await mg.start(md.list());await mg.allyAttack("leader-fixed","a1",true);ck(order.join(",")==="movie,dialogue","movie completion precedes dialogue and battle");
  const dep=H.deployment(p.input);ck(dep.allowed.length===4&&!dep.ready(),"four free characters and not ready");await bad(()=>dep.select("leader","5,1"),"fixed not moved");
  dep.select("partner","5,1");await bad(()=>dep.select("third","5,1"),"duplicate cell rejected");await bad(()=>dep.select("third","0,0"),"out of deployment rejected");
  dep.select("third","6,1");dep.select("fourth","5,3");dep.select("fifth","21,15");ck(dep.ready()&&dep.list().length===4,"five total deployment valid");dep.remove("fifth");ck(!dep.ready(),"removal checks required");dep.select("fifth","21,15");
