@@ -12,6 +12,10 @@ function open(raw,rules,characters){
  need(JSON.stringify(raw).length<=4000000,"ステージデータが大きすぎます");
  const d=clone(raw),map=T.createMapAdapter(d.map,rules),warnings=[];
  const coord=k=>{map.getCell(k);return k},pass=(k,cls)=>map.effect(coord(k),cls).canEnter;
+ if(d.bridgeSkills!==undefined){
+  const b=d.bridgeSkills;need(b&&typeof b==="object"&&!Array.isArray(b)&&Object.keys(b).every(k=>["allyEnabled","allowedCells"].includes(k))&&typeof b.allyEnabled==="boolean","橋スキル設定不正");
+  if(b.allowedCells!==undefined){need(arr(b.allowedCells)&&b.allowedCells.length<=map.cols*map.rows&&unique(b.allowedCells),"橋スキル対象セル不正");b.allowedCells.forEach(coord)}
+ }
  const chars=characters??{},known=k=>own(chars,k),character=k=>{need(id(k),"人物IDが不正");if(!known(k))warnings.push("人物未登録: "+k)};
  const ids=new Set(),occupied=new Set(),fixedNames=new Set();
  need(arr(d.placements)&&d.placements.length<=500,"配置件数が不正");
