@@ -3,7 +3,7 @@ import {engine} from "../../tools/character-build-v2/model.js";
 import {growthRules} from "../../tools/character-build-v2/growth-rules.js";
 import {designer} from "../../tools/character-build-v2/designer.js";
 import {registrationRuntime} from "../../tools/character-build-v2/registration-runtime.js";
-export async function loadShared(designVersion="initial-five-v1"){
+export async function loadShared(designVersion="initial-five-v2"){
  const get=async path=>{const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw Error("取得失敗: "+path);return r.json()};
  const [catalog,skillData,library]=await Promise.all([get("../../tools/class-equipment/catalog.json"),get("../../tools/character-skills/catalog.json"),get("../../tools/character-build-v2/design-library.json")]);
  const G=growthRules(),D=designer(catalog,skillData.skills,engine,G),R=registrationRuntime(catalog,skillData.skills,engine,G);
