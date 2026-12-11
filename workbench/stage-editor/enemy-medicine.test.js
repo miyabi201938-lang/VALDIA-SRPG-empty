@@ -1,0 +1,17 @@
+const I=require("./integration-trial.js"),C=require("./combat-rules.js"),A=require("../enemy-ai/engine.js"),rules=require("../terrain-effects/terrain-draft.json");
+async function tests(){
+ const checks=[],ck=(x,n)=>{if(!x)throw Error("FAIL "+n);checks.push(n)},bad=(fn,n)=>{let fail=false;try{fn()}catch{fail=true}ck(fail,n)};
+ const a={id:"e",side:"enemy",cell:"2,0",hp:6,maxHp:20,move:2,range:1,items:{medicine:1}},b={id:"a",side:"ally",cell:"1,0",hp:20,maxHp:20,range:1},distance=(a,b)=>Math.abs(parseInt(a)-parseInt(b)),ctx={distance};
+ ck(I.recoveryPlan(a,a,"item","medicine",ctx).after===12&&a.items.medicine===1,"pure enemy medicine preview");bad(()=>I.recoveryPlan({...a,items:{medicine:0}},a,"item","medicine",ctx),"no stock");bad(()=>I.recoveryPlan(a,{...a,id:"f"},"item","medicine",ctx),"self only");bad(()=>I.recoveryPlan({...a,items:{revive_kit:1}},{...a,id:"f",hp:0,cell:"3,0"},"item","revive_kit",ctx),"enemy revive excluded");
+ const args={actor:a,units:[a,b],visibleIds:["a"],reachable:{distance:new Map([["2,0",0],["3,0",1],["4,0",2]]),previous:new Map([["3,0","2,0"],["4,0","3,0"]])},distance,canAttack:(a,b)=>distance(a.cell,b.cell)<=a.range,forecast:()=>({damage:4,hitChance:1,counterExpected:0,expectedDamage:4}),alert:{alerted:true},profile:"retreat",recovery:{staRatio:1,restGain:0,medicineGain:.3}};
+ const p=A.plan(args);ck(p.action==="medicine"&&p.moveTo!=="2,0"&&p.recoveryMode==="injury","safe self recovery");ck(A.plan({...args,profile:"wait"}).action!=="medicine","no healing while threatened");ck(A.plan({...args,actor:{...a,hp:12,aiWithdrawal:"injury"}}).recoveryMode==="injury","injury hysteresis");ck(A.plan({...args,actor:{...a,hp:14,aiWithdrawal:"injury"}}).recoveryMode===null,"resume above exit threshold");
+ function fixture(count){
+  const input=I.sample(rules,"allA");input.stage.events=[];input.characters.leader.hp=200;input.characters.leader.atk=16;input.characters.soldier.move=3;input.characters.soldier.ai={profile:"retreat",morale:1};input.characters.reserve.move=0;input.stage.placements.find(u=>u.id==="a1").medicineCount=count;
+  return I.create(input,{combatFactory:C,rng:()=>.5,chooseResponse:async()=>"defend"})
+ }
+ const g=fixture(2);await g.start([{characterId:"partner",cell:"6,1"}]);let s=g.snapshot();ck(s.units.find(u=>u.id==="a1").items.medicine===2&&!s.units.find(u=>u.id==="a2").items,"individual stock");await g.allyAttack("leader-fixed","a1",false);const hp=g.snapshot().units.find(u=>u.id==="a1").hp;ck(hp>0&&hp<=9,"live wound "+hp);await g.enemyTurn();s=g.snapshot();let u=s.units.find(u=>u.id==="a1");ck(!s.fault&&u.hp>hp&&u.items.medicine===1&&u.acted,"live medicine once "+s.logs.join("|"));ck(!s.experience.events.some(e=>e.actorId==="a1"),"no enemy EXP");await g.enemyTurn();s=g.snapshot();u=s.units.find(u=>u.id==="a1");ck(u.items.medicine===0&&u.hp>hp,"second medicine only next turn");await g.enemyTurn();s=g.snapshot();ck(s.logs.some(l=>l.includes("戦線復帰"))&&!s.fault,"live injury return");
+ const z=fixture(0);await z.start([{characterId:"partner",cell:"6,1"}]);await z.allyAttack("leader-fixed","a1",false);await z.enemyTurn();ck(!z.snapshot().logs.some(l=>l.includes("傷薬 →")),"no invented supplies");
+ bad(()=>fixture(-1),"invalid stage stock");
+ return checks
+}
+tests().then(t=>console.log(t.length+" PASS",t)).catch(e=>{console.error(e);process.exitCode=1});
