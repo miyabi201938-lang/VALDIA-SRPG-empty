@@ -17,6 +17,8 @@ function createMapAdapter(map,rules,overrides=map?.terrainOverrides??{}){
  const key=(c,r)=>c+","+r;
  function coords(k){if(typeof k!=="string"||!/^\d+,\d+$/.test(k))throw Error("不正なセルID");const [c,r]=k.split(",").map(Number);if(!inside(c,r)||key(c,r)!==k)throw Error("範囲外セル: "+k);return [c,r]}
  const data=new Map(),seen=new Set();
+ // Battle-local placement copy: never edit the editor map or shared masters.
+ const renderMap=JSON.parse(JSON.stringify(map));let placementRevision=0;
  const getOrCreate=k=>{if(!data.has(k))data.set(k,{ground:null,middle:[],objects:[],override:null});return data.get(k)};
  for(const [k,id] of Object.entries(map.cells)){coords(k);if(typeof id!=="string"||!id)throw Error("不正な地面ID");getOrCreate(k).ground=id}
  for(const o of map.objects){
@@ -44,8 +46,29 @@ function createMapAdapter(map,rules,overrides=map?.terrainOverrides??{}){
   return E.reachable({start,budget,neighbors,getEffect:k=>{const e=effect(k,cls);return moveCostDiscount&&e.canEnter?{...e,moveCost:Math.max(1,e.moveCost-moveCostDiscount)}:e},isOccupied,stopsAt});
  }
  function setOverride(k,v){coords(k);if(v!==null)E.validate(v);getOrCreate(k).override=v===null?null:JSON.parse(JSON.stringify(v));cache.invalidate(k)}
+ function changeBridge({cell,intactId,brokenId,action,isOccupied}={}){
+  coords(cell);
+  if(action!=="destroy"&&action!=="repair")throw Error("橋の操作が不正");
+  if(typeof intactId!=="string"||!intactId||typeof brokenId!=="string"||!brokenId||intactId===brokenId)throw Error("橋の素材対が不正");
+  if(typeof isOccupied!=="function")throw Error("橋の占有判定が必要");
+  if(action==="destroy"&&isOccupied(cell))throw Error("橋上にユニットがいる");
+  const [c,r]=coords(cell),v=data.get(cell),from=action==="destroy"?intactId:brokenId,to=action==="destroy"?brokenId:intactId;
+  if(!v?.ground)throw Error("橋の地面がない");
+  const matches=renderMap.objects.map((o,i)=>({o,i})).filter(({o})=>o.c===c&&o.r===r&&o.layer!=="decoration"&&(o.id===intactId||o.id===brokenId));
+  if(matches.length!==1||matches[0].o.id!==from)throw Error("橋の配置・状態が不一致");
+  const idx=v.objects.indexOf(from);if(idx<0||v.objects.includes(to))throw Error("橋の索引が不一致");
+  // Both assets must resolve to the promised traversal state under all current class rules.
+  for(const [id,enter] of [[intactId,true],[brokenId,false]]){
+   if(!own(rules.bindings,id)||!own(rules.definitions,rules.bindings[id]))throw Error("橋の地形定義が未登録: "+id);
+   const candidate=getCell(cell);candidate.objects[idx]=id;
+   for(const cls of classes){const result=E.resolveAssets(candidate,rules.bindings,rules.definitions,cls);if(result.warnings.length||result.canEnter!==enter)throw Error("橋の通行設定が不一致: "+id+" / "+cls)}
+  }
+  // Commit placement and terrain index together only after every check succeeds.
+  v.objects[idx]=to;renderMap.objects[matches[0].i]={...matches[0].o,id:to};cache.invalidate(cell);placementRevision++;
+  return {cell,from,to,action,revision:placementRevision};
+ }
  function exportOverrides(){return Object.fromEntries([...data].filter(([,v])=>v.override!==null).map(([k,v])=>[k,JSON.parse(JSON.stringify(v.override))]))}
- return {cols,rows,getCell,neighbors,effect,reachable,zocSources:(side,cell,units)=>zocSources(side,cell,units,neighbors),setOverride,exportOverrides,stats:cache.stats};
+ return {cols,rows,getCell,neighbors,effect,reachable,zocSources:(side,cell,units)=>zocSources(side,cell,units,neighbors),setOverride,exportOverrides,changeBridge,placementRevision:()=>placementRevision,renderMap:()=>JSON.parse(JSON.stringify(renderMap)),stats:cache.stats};
 }
 const api={createMapAdapter,zocSources};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaTerrainMap=api;
