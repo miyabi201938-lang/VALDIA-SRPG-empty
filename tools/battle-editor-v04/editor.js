@@ -33,7 +33,7 @@ async function importMotion(file){if(!file)return;try{if(file.size>5*1024*1024)t
 function motionSide(){return $("motionSide").value||"ally"}
 function motionPose(){return $("motionPose").value||"attack"}
 function renderMotionFields(){if(!scene.motion||!E.choices)return;const v=scene.motion,a=v.sides[motionSide()];
- $("motionEnabled").value=String(v.enabled);$("motionRange").value=v.range;$("motionCharacter").value=a.character;$("motionWeapon").value=a.weapon;$("motionSource").value=a.source;
+ $("motionEnabled").value=String(v.enabled);$("motionRange").value=v.range;$("motionCharacter").value=a.character;$("motionWeapon").value=a.weapon;$("motionSource").value=a.source;$("motionClassId").value=a.classId??"";$("motionBaseClassId").value=a.baseClassId??"";
  const known=new Set(["mira","gareth","gina","lucas","felix","enemy",...localLibrary.motions.map(m=>m.character),...sharedLibrary.motions.map(m=>m.character)]);options($("motionCharacters"),[...known].map(x=>[x,x]));
  const pose=motionPose(),choices=E.choices(a,pose),wanted=a.preferred[pose]||"",items=[["","自動選択"],...choices.map(m=>[m.id,(m.name||M.poses[m.pose])+"｜"+M.weapons[m.weapon]])];if(wanted&&!items.some(x=>x[0]===wanted))items.push([wanted,"未取得ID｜"+wanted]);options($("motionChoice"),items);$("motionChoice").value=wanted;
 }
@@ -236,7 +236,7 @@ if(E.setLibraries&&M&&S){
  options($("motionWeapon"),Object.entries(E.templates).map(([k,v])=>[k,v.label]));options($("motionPose"),Object.entries(M.poses));$("motionPose").value="attack";
  $("motionEnabled").addEventListener("change",()=>changeMotion(v=>v.enabled=$("motionEnabled").value==="true"));$("motionRange").addEventListener("change",()=>changeMotion(v=>v.range=Number($("motionRange").value)));
  $("motionSide").addEventListener("change",renderMotionFields);$("motionPose").addEventListener("change",renderMotionFields);
- for(const [id,key] of [["motionCharacter","character"],["motionWeapon","weapon"],["motionSource","source"]])$(id).addEventListener("change",()=>changeMotion(v=>{v.sides[motionSide()][key]=$(id).value.trim();if(key!=="source")v.sides[motionSide()].preferred={}}));
+ for(const [id,key] of [["motionCharacter","character"],["motionWeapon","weapon"],["motionSource","source"],["motionClassId","classId"],["motionBaseClassId","baseClassId"]])$(id).addEventListener("change",()=>changeMotion(v=>{const value=$(id).value.trim();if((key==="classId"||key==="baseClassId")&&!value)delete v.sides[motionSide()][key];else v.sides[motionSide()][key]=value;if(key!=="source")v.sides[motionSide()].preferred={}}));
  $("motionChoice").addEventListener("change",()=>changeMotion(v=>v.sides[motionSide()].preferred[motionPose()]=$("motionChoice").value));
  $("motionLocal").onclick=loadLocalMotion;$("motionShared").onclick=loadSharedMotion;$("motionDrafts").addEventListener("change",refreshMotionLibraries);
  $("motionImportBtn").onclick=()=>$("motionImportFile").click();$("motionImportFile").addEventListener("change",async e=>{await importMotion(e.target.files[0]);e.target.value=""});
