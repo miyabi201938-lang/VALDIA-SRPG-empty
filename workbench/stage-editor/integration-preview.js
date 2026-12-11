@@ -9,16 +9,16 @@ presentation.loadShared().catch(e=>console.warn(e));
 async function playConfirmedStrike(event){terrainAnimator.toggle(false);$("mapTerrain").pauseAnimations?.();try{return await presentation.playConfirmed(event)}finally{terrainAnimator.toggle($("mapAnimation").checked);if($("mapAnimation").checked&&!document.hidden)$("mapTerrain").unpauseAnimations?.()}}
 
 const status=s=>$("status").textContent=s;
-let storyConfig=null,storySession=null,storyScreen="trial",chapterScenes=null,chapterSceneOwner=null;
+let storyConfig=null,storySession=null,storyScreen="trial",chapterScenes=null,chapterSceneOwner=null,storyMenuMode="all";
 async function runChapterScene(kind){if(!storySession||!chapterScenes)return;loading=true;const panel=$("dialogue"),prior=document.activeElement;panel.classList.add("chapter-scene");panel.setAttribute("aria-modal","true");try{await chapterScenes.run(kind)}finally{panel.classList.remove("chapter-scene");panel.removeAttribute("aria-modal");loading=false;prior?.focus?.()}}
-const audio=window.ValdiaAudio,sceneTracks={title:["帝国の黄昏.mp3",.55],story:["興亡のレクイエム.mp3",.5],intermission:["インターミッション.mp3",.5],battle:["Iron & Dust - Instrumental Take 2.mp3",.5]};
+const audio=window.ValdiaAudio,sceneTracks={title:["帝国の黄昏.mp3",.55],story:["興亡のレクイエム.mp3",.5],intermission:["インターミッション.mp3",.5],battle:["Iron & Dust - Instrumental Take 2.mp3",.5],opening:["music/鉄と灰 - Chant Take 2.mp3",.82,false]};
 let audioScene=null,audioUnlocked=false,audioOverride=null,audioBackground=document.hidden;
 const mobileAudio=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);audio.configureSession({mobile:mobileAudio});
 function desiredAudio(){return audioOverride??(storyScreen==="trial"?"silent":storyScreen==="title"?"title":storyScreen==="intermission"?"intermission":"battle")}
 function syncAudio(force=false){
  const scene=desiredAudio();if(!force&&scene===audioScene)return;audioScene=scene;
  if(scene==="silent"){audio.stopBgm();return}
- if(!audio.getBgm(scene)){const [path,volume]=sceneTracks[scene],track=new Audio(new URL("../../"+encodeURIComponent(path),document.baseURI).href);audio.registerBgm(scene,track,{volume,loop:true,managedVolume:true,preload:"none"})}
+ if(!audio.getBgm(scene)){const [path,volume,loop=true]=sceneTracks[scene],track=new Audio(new URL("../../"+path.split("/").map(encodeURIComponent).join("/"),document.baseURI).href);audio.registerBgm(scene,track,{volume,loop,managedVolume:true,preload:"none"})}
  if(audioUnlocked&&!audioBackground)audio.setBgmScene(scene).catch(e=>console.warn("BGM",e));else if(audioBackground)audio.stopBgm();
 }
 function resumeAudio(){audioUnlocked=true;audio.resumeFromGesture().catch(()=>{});if(audioBackground)return;const scene=desiredAudio();syncAudio();if(scene!=="silent"&&audio.canPlayBgm()&&audio.getBgm(scene)?.paused){audio.setBgmScene(scene,{restart:false}).then(()=>{if(desiredAudio()===scene&&audio.canPlayBgm()&&audio.getBgm(scene)?.paused)return audio.playBgm(scene)}).catch(e=>console.warn("BGM",e))}}
@@ -33,16 +33,26 @@ document.addEventListener("pointerdown",()=>{if(!audioUnlocked||audio.getAudioCo
 document.addEventListener("visibilitychange",()=>{audioBackground=document.hidden;if(audioBackground)audio.pauseBgm();else if(audioUnlocked){audio.resumeBgm().catch(()=>{});resumeAudio()}});
 window.addEventListener("pagehide",()=>{audioBackground=true;audio.pauseBgm()});window.addEventListener("pageshow",()=>{audioBackground=document.hidden;if(audioUnlocked&&!audioBackground){audio.resumeBgm().catch(()=>{});resumeAudio()}});
 
+const openingHost=window.ValdiaOpeningHost.create({mount:$("openingMount"),baseUrl:new URL("../../",document.baseURI).href,onMusic:scene=>{audioOverride=scene??"silent";syncAudio()}});
+let openingChoice=null;
+function openingText(text,label){$("openingLine").textContent=text;$("openingContinue").textContent=label;$("openingText").hidden=false;return new Promise(resolve=>{openingChoice=resolve;$("openingContinue").focus()})}
+$("openingContinue").onclick=()=>{openingChoice?.("next")};
+$("openingSkip").onclick=()=>{if(openingChoice)openingChoice("skipped");else openingHost.skip()};
+$("openingBack").onclick=()=>{if(openingChoice)openingChoice("aborted");else openingHost.abort()};
+async function playOpening(){const prior=document.activeElement;$("openingPanel").hidden=false;audioOverride="silent";syncAudio();try{let result=await openingText("誇りと信念に生きた者達への、鎮魂のために。","次へ");openingChoice=null;$("openingText").hidden=true;if(result==="next")result=await openingHost.play();if(result==="completed"){audioOverride="story";syncAudio();result=await openingText("戦乱続くエルノヴァ大陸に、いまだかつてない戦乱が起ころうとしていた。","インターミッションへ");openingChoice=null}return result!=="aborted"}finally{openingChoice=null;openingHost.abort();$("openingPanel").hidden=true;$("openingText").hidden=true;audioOverride=null;syncAudio();prior?.focus?.()}}
+
 function storyStore(config,slot){return window.ValdiaCampaignTrial.create({bridge:config.bridge,storage:window.localStorage,slot,story:config.story})}
 function renderStorySlots(){
  const list=$("storySlots");list.replaceChildren();if(!storyConfig)return;
  for(let n=1;n<=5;n++){const slot=String(n),row=document.createElement("p"),button=document.createElement("button");let s;try{s=storyStore(storyConfig,slot).slotSummary()}catch(e){row.textContent="スロット"+slot+"：読込不可（"+e.message+"）";list.append(row);continue}
+ if(storyMenuMode==="new"&&s.occupied||storyMenuMode==="load"&&!s.occupied)continue;
  row.textContent="スロット"+slot+"： "+(s.occupied?(s.progress.cleared?"全章クリア":s.progress.completed+"/"+s.progress.total+"章クリア"):"空き")+" ";
  button.textContent=s.occupied?"LOAD":"NEW GAME";button.disabled=!!s.progress?.cleared;button.onclick=guard(()=>openStoryChapter(storyConfig,slot,s.occupied?"load":"new"));row.append(button);list.append(row)
  }
 }
 function drawStoryFlow(s){
  const session=!!storySession,intermission=storyScreen==="intermission",title=storyScreen==="title";
+ $("storyTitleArt").hidden=!title;$("storyNewArt").disabled=$("storyLoadArt").disabled=loading||!storyConfig;
  $("trialControls").hidden=storyScreen!=="trial";
  $("storyBattleView").hidden=$("mapCommands").hidden=title||intermission;
  $("storySlots").hidden=session;$("storyRouteFile").disabled=$("storyRead").disabled=session||loading||!canImportAuthored(s);
@@ -55,7 +65,7 @@ function drawStoryFlow(s){
 async function selectStoryRoute(raw){
  const story=window.ValdiaCampaignTrial.validateStory(raw);if(!story.stageFiles)throw Error("章ファイル参照 stageFiles が必要です");
  loader??=await import("./shared-character-loader.js");const sharedVersion=await loader.loadShared(story.designVersion),bridge=loader.authoredBridge(sharedVersion);
- storyConfig={story,bridge,sharedVersion};storyScreen="title";renderStorySlots();$("storyInfo").textContent="章順 "+story.id+" ／ "+story.stageIds.length+"章";
+ storyConfig={story,bridge,sharedVersion};storyMenuMode="all";storyScreen="title";renderStorySlots();$("storyInfo").textContent="章順 "+story.id+" ／ "+story.stageIds.length+"章";
 }
 async function readStoryRoute(){
  if(storySession||!canImportAuthored(game?.snapshot()))throw Error("戦闘中・未精算時は章順を変更できません");
@@ -79,6 +89,8 @@ async function openStoryChapter(config,slot,mode){
  if(JSON.stringify(target.read())!==JSON.stringify(saved))throw Error("章読込中に保存が変更されました");
  const levels=Object.fromEntries(Object.entries(config.sharedVersion.entry.design.characters).filter(([,c])=>c.faction==="ally"&&Number.isInteger(c.joinLevel)).map(([k,c])=>[k,c.joinLevel]));
  for(const p of stage.placements.filter(p=>p.side==="ally"))levels[p.characterId]=p.level;
+ if(mode==="new"&&!await playOpening())return;
+ if(JSON.stringify(target.read())!==JSON.stringify(saved))throw Error("演出中に保存が変更されました");
  authored={stage,rules,bridge:config.bridge,levels,story:config.story,slot};
  await openAuthored();const o=[...$("source").options].find(o=>o.value==="authored");o.disabled=false;$("source").value="authored";
  storySession={config,slot};storyScreen="intermission";$("storyInfo").textContent="スロット"+slot+" ／ "+stage.title;
@@ -428,6 +440,7 @@ try{
  $("campaignSettle").onclick=guard(async()=>{const s=game.snapshot();if(s.phase!=="ended"||s.busy||s.fault||campaignResult)throw Error("未確定または精算済み");await runChapterScene(s.result);const r=campaign.finish(campaignTicket,game.snapshot());campaignResult=r.status;if(storySession)storyScreen="intermission";campaignNotice=r.status==="already-settled"?"精算済み":r.summary.map(x=>(game.characters[x.characterId]?.name??x.characterId)+" EXP +"+x.earned+" / Lv"+x.levelBefore+"→"+x.levelAfter+" / 残Pt "+x.freePoints).join("\n");status(game.snapshot().result==="defeat"?"敗北時の育成結果を保存しました。同じ章へ再挑戦できます。":"戦闘結果を保存しました");if(game.snapshot().result==="defeat")$("campaignPanel").scrollIntoView?.({block:"start"})});
  $("campaignNext").onclick=guard(storyNext);
  $("storyDeployBack").onclick=guard(()=>{if(storySession&&game.snapshot().phase==="deploy"&&!game.snapshot().busy)storyScreen="intermission"});
+ $("storyNewArt").onclick=guard(()=>{storyMenuMode="new";renderStorySlots();$("storySlots").scrollIntoView?.({block:"nearest"})});$("storyLoadArt").onclick=guard(()=>{storyMenuMode="load";renderStorySlots();$("storySlots").scrollIntoView?.({block:"nearest"})});$("storyOptionsArt").onclick=()=>{$("playerOptions").open=true;$("playerOptions").scrollIntoView?.({block:"start"})};
  $("storyRead").onclick=guard(readStoryRoute);$("storyExit").onclick=guard(exitStory);$("storyOptions").onclick=()=>{$("playerOptions").open=true;$("playerOptions").scrollIntoView?.({block:"start"})};
  $("campaignCharacter").onchange=$("campaignCategory").onchange=guard(()=>{});
  $("campaignRaise").onclick=guard(()=>editCampaign($("campaignCharacter").value,{type:"raise",key:$("campaignStat").value}));
