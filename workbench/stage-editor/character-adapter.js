@@ -35,11 +35,14 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
   const v=initial.stats,c=classes[u.state.classId],w=initial.state.activeWeapon?weapons[initial.state.activeWeapon]:null;
   need(c&&[movement(c.rootId),terrainClass(c.rootId)].includes(p.movementClass),"配置兵種と人物の兵科が不一致: "+p.id);
   need(int(v.HP,1,100000)&&["ATK","DEF","AGI","DEX","MOV","SP"].every(k=>int(v[k],0,100000))&&v.MOV<=80,"戦闘能力値が不正");
-  const weaponProfiles=u.state.weapons.map(id=>{
+  const enemyTrait=p.side==="enemy"?(p.enemyWeaponTrait??"standard"):null;
+  if(enemyTrait!==null){need(typeof enemyTrait==="string"&&(enemyTrait==="standard"||weaponTraits&&Object.hasOwn(weaponTraits,enemyTrait)),"敵武器特性が不正");need(w||enemyTrait==="standard","武器なしの敵に武器特性は設定できません");}
+  const carried=p.side==="enemy"?(w?[w.id]:[]):u.state.weapons;
+  const weaponProfiles=carried.map(id=>{
    const s=runtime.edit({state:u.state,growthLedger:u.growthLedger,seed:u.seed},{type:"switch",id}),w=weapons[id],range=s.stats.RNG.split("～").map(Number);need(range.length===2&&range.every(Number.isInteger),"武器射程不正");
-   return {id,name:w.name,weaponType:w.type,atk:s.stats.ATK,minRange:range[0],range:range[1],hitPt:s.stats.hitPt,criticalPt:s.stats.criticalPt??0,weaponTrait:w.traitId??"standard"}
+   return {id,name:w.name,weaponType:w.type,atk:s.stats.ATK,minRange:range[0],range:range[1],hitPt:s.stats.hitPt,criticalPt:s.stats.criticalPt??0,weaponTrait:enemyTrait??w.traitId??"standard"}
   });
-  return {classId:c.id,baseClassId:c.rootId,terrainClassId:terrainClass(c.rootId),weaponProfiles,name:u.name,hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,move:v.MOV,range:w?Number(v.RNG.split("～")[1]):0,minRange:w?Number(v.RNG.split("～")[0]):0,hitPt:v.hitPt,criticalPt:v.criticalPt??0,weaponId:w?.id??null,weaponType:w?.type??null,weaponTrait:w?.traitId??"standard",sp:u.SP??Math.min(v.SP,3),maxSp:v.SP,experience:saved?.experience??0,characterState:clone(u.state),growthLedger:clone(u.growthLedger),seed:u.seed,freePoints:u.freePoints,...(passiveRules?{passiveBuild:passiveRules.fromCharacter(u.state)}:{}),skills:clone(u.skills),skillDefinitions:clone(registration.skills.filter(s=>s.kind==="active"&&u.skills.includes(s.id)&&(!s.classIds||s.classIds.includes(u.state.classId))&&(!s.characterIds||s.characterIds.includes(p.characterId))&&(s.unlock.minLevel===null||u.level>=s.unlock.minLevel))),...(u.ai?{ai:clone(u.ai)}:{})}
+  return {classId:c.id,baseClassId:c.rootId,terrainClassId:terrainClass(c.rootId),weaponProfiles,name:u.name,hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,move:v.MOV,range:w?Number(v.RNG.split("～")[1]):0,minRange:w?Number(v.RNG.split("～")[0]):0,hitPt:v.hitPt,criticalPt:v.criticalPt??0,weaponId:w?.id??null,weaponType:w?.type??null,weaponTrait:enemyTrait??w?.traitId??"standard",sp:u.SP??Math.min(v.SP,3),maxSp:v.SP,experience:saved?.experience??0,characterState:clone(u.state),growthLedger:clone(u.growthLedger),seed:u.seed,freePoints:u.freePoints,...(passiveRules?{passiveBuild:passiveRules.fromCharacter(u.state)}:{}),skills:clone(u.skills),skillDefinitions:clone(registration.skills.filter(s=>s.kind==="active"&&u.skills.includes(s.id)&&(!s.classIds||s.classIds.includes(u.state.classId))&&(!s.characterIds||s.characterIds.includes(p.characterId))&&(s.unlock.minLevel===null||u.level>=s.unlock.minLevel))),...(u.ai?{ai:clone(u.ai)}:{})}
  }
  function prepare(stage,rules,availableIds,levels){
   need(stage.designVersion===entry.id,"ステージと人物制作版が一致しません");
