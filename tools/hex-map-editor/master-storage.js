@@ -17,7 +17,7 @@ function checkIndex(index){
  if(index.purgedIds!==undefined&&(!Array.isArray(index.purgedIds)||index.purgedIds.some(id=>typeof id!=="string"||!id||[...index.tiles,...(index.archivedTiles||[])].some(t=>t.id===id))||new Set(index.purgedIds).size!==index.purgedIds.length))throw Error("完全削除済みID一覧が不正");
  return copy(index);
 }
-function savePlan(index,tile,first,second,nonce){
+function savePlan(index,tile,first,second,nonce,destroyed=null){
  const next=checkIndex(index);
  if(!tile||!(/^[a-z0-9-]{1,120}$/).test(tile.id)||typeof tile.name!=="string"||!tile.name.trim()||!["ground","decal","object"].includes(tile.kind))throw Error("マスター情報が正しくないよ");
  if(![tile.width,tile.height].every(v=>Number.isFinite(v)&&v>0))throw Error("画像サイズが正しくないよ");
@@ -45,6 +45,14 @@ function savePlan(index,tile,first,second,nonce){
  if(second){
   record.animation={frameMs:Math.max(200,Math.min(5000,Number(tile.animation?.frameMs)||800)),frame2Image:stem+"-f2.png"};
   files.push({path:DIR+"/"+record.animation.frame2Image,base64:pngBase64(second)});
+ }
+ if(tile.destruction||destroyed){
+  if(tile.kind!=="object"||tile.type!=="bridge"||tile.animation||second||tile.compositeParts||tile.lightSource||!destroyed||tile.destruction?.kind!=="bridge"||tile.destruction.repairable!==true)throw Error("破壊後画像は静止木橋専用");
+  const dims=data=>{const b=pngBase64(data),alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",bytes=[];let acc=0,bits=0;for(const c of b.slice(0,32)){acc=(acc<<6)|alphabet.indexOf(c);bits+=6;if(bits>=8){bits-=8;bytes.push((acc>>bits)&255)}}if(bytes.length<24||bytes.slice(12,16).join(",")!=="73,72,68,82")throw Error("PNG IHDRが不正");return [16,20].map(i=>bytes[i]*16777216+bytes[i+1]*65536+bytes[i+2]*256+bytes[i+3])};
+  const [w,h]=dims(first),[dw,dh]=dims(destroyed);
+  if(w!==dw||h!==dh||w!==tile.width||h!==tile.height||w<1||h<1)throw Error("通常と破壊後のPNG寸法を一致させてね");
+  record.destruction={kind:"bridge",repairable:true,image:stem+"-destroyed.png"};
+  files.push({path:DIR+"/"+record.destruction.image,base64:pngBase64(destroyed)});
  }
  next.tiles.push(record);return {index:next,files,record};
 }
