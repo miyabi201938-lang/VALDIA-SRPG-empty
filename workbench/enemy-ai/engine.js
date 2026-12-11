@@ -31,6 +31,12 @@ function advanceAlert(state,event){
  const sightTrigger=state.mode==="sight"&&e.type==="detected"&&e.observerSide==="enemy"&&e.detectedSide==="ally"&&e.confirmed===true;
  return {...state,alerted:hitTrigger||sightTrigger};
 }
+// Panic is a separate battle-local control state, not HP/STA withdrawal.
+const panicPolicy=Object.freeze({enterBase:.25,trainingResistance:.10,exit:.45});
+function panicState(actor,training=.5){
+ if(actor.side!=="enemy"||!finite(actor.currentMorale,0,1))return false;
+ return actor.aiPanic===true?actor.currentMorale<panicPolicy.exit:actor.currentMorale<=panicPolicy.enterBase-panicPolicy.trainingResistance*training+1e-9
+}
 function plan(input){
  const {actor,units,visibleIds,reachable,distance,canAttack,forecast,alert,profile="assault",anchor=null,guardRadius=2,fallback=null,objective=null,training=.5,morale=1,terrain=()=>({}),danger=()=>0,supportOptions=()=>[],routeDistance=null,recovery=null,relief=null}=input??{};
  if(!validUnit(actor))throw Error("行動者データが不正");
@@ -57,7 +63,7 @@ function plan(input){
  const hpRatio=actor.hp/actor.maxHp,injuryEnter=Math.max(.15,retreatAt),injuryExit=Math.min(.9,injuryEnter+.15);
  const medicineGain=recovery?.medicineGain??0;if(!finite(medicineGain,0,1))throw Error("傷薬回復量不正");
  const wounded=!!recovery&&!w.stationary&&(enemies.length>0||medicineGain>0)&&(oldRetreat||hpRatio<=injuryEnter||(actor.aiWithdrawal==="injury"&&hpRatio<injuryExit));
- const recoveryMode=tired?"fatigue":wounded?"injury":null,retreating=oldRetreat||!!recoveryMode;
+ const recoveryMode=tired?"fatigue":wounded?"injury":null,panic=panicState(actor,training),retreating=panic||oldRetreat||!!recoveryMode;
  const threats=k=>enemies.filter(u=>canAttack(u,{...actor,cell:k}));
  const exposureAt=k=>threats(k).reduce((sum,u)=>{const f=forecast(u,{...actor,cell:k});return sum+(finite(f?.expectedDamage,0,1e9)?f.expectedDamage:finite(f?.damage,0,1e9)&&finite(f?.hitChance,0,1)?f.damage*f.hitChance:0)},0);
  if(relief!==null&&(!Array.isArray(relief.cells)||!relief.cells.length||!relief.cells.every(cell)||!Number.isInteger(relief.radius)||relief.radius<0||relief.radius>8))throw Error("救援目標不正");
@@ -77,7 +83,13 @@ function plan(input){
   let s=w.terrain*(clamp(def,-10,10)*.5+clamp(avoid,-50,50)*.04)-w.risk*(.6+training)*exposure*8+w.cohesion*Math.min(3,nearFriends)*(.4+training);
   if(w.guard)s-=dist(k,home)*.8;
   if(objective&&!retreating&&!rescue&&!lure)s+=delta(dist(actor.cell,objective),dist(k,objective))*1.3;
-  if(retreating){
+  if(panic){
+   // Flee current danger; prefer regrouping but do not force a specific destination.
+   s-=threats(k).length*9+Math.min(5,exposureAt(k)/Math.max(1,actor.hp))*12;
+   s+=clamp(nearest(k,enemies)-startThreat,-20,20)*2;
+   s+=Math.min(3,allies.filter(u=>u.aiPanic!==true&&dist(k,u.cell)<=2).length)*3;
+   s+=clamp(d.defensePercent??0,0,100)*.15;
+  }else if(retreating){
    if(recoveryMode){
     // Immediate attack exposure, cover and friendly proximity matter more than distance alone.
     const count=threats(k).length,exposure=exposureAt(k)/Math.max(1,actor.hp);
@@ -97,7 +109,12 @@ function plan(input){
   if(!cell(k)||!finite(cost,0,1e9)||(!actor.moved&&finite(actor.move,0,1e9)&&cost>actor.move)||occupied.has(k)||(k!==actor.cell&&(cost<=0||w.stationary||actor.moved)))continue;
   if(w.guard&&dist(k,home)>Math.max(guardRadius,originHome))continue;
   const path=pathTo(k);if(!path)continue;
-  const b=baseScore(k,cost),add=(action,targetId,score,reason,abilityId=null)=>candidates.push({actorId:actor.id,moveTo:k,path,moveCost:cost,action,targetId,abilityId,score,reason,...(recovery?{recoveryMode}: {}),...(lure?{tauntTargetId:lure.id}:{})});
+  const b=baseScore(k,cost),add=(action,targetId,score,reason,abilityId=null)=>candidates.push({actorId:actor.id,moveTo:k,path,moveCost:cost,action,targetId,abilityId,score,reason,...(recovery?{recoveryMode}: {}),...(lure?{tauntTargetId:lure.id}:{}),...(finite(actor.currentMorale,0,1)?{panic}: {})});
+  if(panic){
+   add("wait",null,b,"パニック・危険回避");
+   if(threats(k).length===0)add("rally",null,b+4,"パニック・統制回復");
+   continue
+  }
   add("wait",null,b,recoveryMode?"戦術的後退（"+(tired?"疲労":"負傷")+"）":retreating?"後退・危険回避":lure?"挑発への反応":rescue?"部隊救援へ移動":k===actor.cell?"位置維持":"任務・接近");
   if(recoveryMode&&tired&&recovery.restGain>0&&threats(k).length===0)add("rest",null,b+3+5*recovery.restGain,"安全地点で休息");
   if(recovery&&medicineGain>0&&(hpRatio<=.5||recoveryMode==="injury")&&threats(k).length===0&&!lure)add("medicine",actor.id,b+4+12*medicineGain,"安全地点で傷薬","medicine");
@@ -123,7 +140,7 @@ function plan(input){
  candidates.sort((a,b)=>b.score-a.score||a.moveCost-b.moveCost||cmp(a.moveTo,b.moveTo)||cmp(a.action,b.action)||cmp(a.targetId??"",b.targetId??"")||cmp(a.abilityId??"",b.abilityId??""));
  return candidates[0];
 }
-return {presets,alertState,advanceAlert,plan};
+return {presets,alertState,advanceAlert,plan,panicPolicy,panicState};
 };
 const api=createEnemyAI();
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaEnemyAI=api;
