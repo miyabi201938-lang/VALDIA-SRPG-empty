@@ -32,3 +32,18 @@ assert.equal(old.scene.motion.sides.ally.classId,undefined);
 assert.equal(old.final.hp.enemy,20);
 assert.equal(I.fromStrike(hit({...a,weaponTrait:"critical"},b,20)).motion.sides.ally.weapon,"sword");
 console.log("Confirmed exchange: 21 assertions passed");
+
+const lines={mira:[{action:"attack",text:"基本"},{action:"attack",health:"heavy",text:"重傷"},{action:"attack",rank:"weaker",text:"格下"},{action:"attack",opponentId:"enemy",text:"固有"}],enemy:[{action:"hit",text:"被弾"},{action:"defeat",text:"撤退"}]};
+const ev=hit({...a,level:10,hp:10},{...b,level:2},18);
+assert.equal(I.speechContext(ev.attacker,ev.defender,10,"attack").rank,"weaker");
+assert.equal(I.selectSpeech(ev,lines).attack.text,"固有");
+assert.equal(I.selectSpeech(ev,lines).reaction.text,"被弾");
+assert.equal(I.selectSpeech(hit(a,b,0),lines).reaction.text,"撤退");
+assert.equal(I.selectSpeech(ev,{mira:[{action:"attack",text:"通常"}]}).attack.text,"通常");
+assert.deepEqual(I.selectSpeech(ev,{}),{});
+const speech=I.selectSpeech(ev,lines),spoken=E.compile(I.fromStrike({...ev,dialogue:speech}));
+assert.equal(E.dialogueAt(spoken,spoken.segments[0].start).text,"固有");
+assert.equal(E.dialogueAt(spoken,spoken.segments[0].impact).text,"被弾");
+assert.equal(spoken.final.hp.enemy,18);
+assert.equal(I.pickSpeech([{action:"attack",text:"A"},{action:"attack",text:"B"}],{action:"attack"},1).text,"B");
+console.log("Conditional speech: 10 assertions passed");
