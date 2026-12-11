@@ -3,6 +3,8 @@
 "use strict";
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(x,m)=>{if(!x)throw Error(m)},id=x=>typeof x==="string"&&/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(x)&&!["constructor","prototype","__proto__"].includes(x),int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,own=(o,k)=>Object.hasOwn(o,k),unique=a=>new Set(a).size===a.length,arr=x=>Array.isArray(x),str=(x,n=100)=>typeof x==="string"&&x.trim().length>0&&x.length<=n;
 const safePath=x=>typeof x==="string"&&/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/[A-Za-z0-9_.-]+\.json$/.test(x)&&!x.includes("..");
+// Optional per-placement trait; accepted IDs mirror the shared combat catalog (regression tested).
+const enemyWeaponTraitIds=Object.freeze(["standard","fatigue","light","pierce","critical","precision","guard","counter","heavy","break"]);
 const triggerTypes=["stageStart","round","enterZone","beforeBattle","defeated","hpBelow","adjacent","victory","defeat"];
 function fresh(map,designVersion){return {schema:"valdia-stage-draft",version:1,status:"draft",id:"stage-draft",title:"新規ステージ",map:clone(map),designVersion,placements:[],deployment:{cells:[],min:0,max:5,required:[]},alertMode:"immediate",groups:[],zones:[],events:[],victory:{type:"allEnemies"},defeat:{type:"allAllies"}}}
 function open(raw,rules,characters){
@@ -16,6 +18,7 @@ function open(raw,rules,characters){
  for(const p of d.placements){
   need(p&&id(p.id)&&!ids.has(p.id)&&["ally","enemy","neutral"].includes(p.side)&&int(p.level,1,50)&&own(rules.movementClasses,p.movementClass),"配置設定が不正");ids.add(p.id);character(p.characterId);
   if(p.medicineCount!==undefined)need(p.side==="enemy"&&int(p.medicineCount,0,9),"敵傷薬数は0〜9");
+  if(p.enemyWeaponTrait!==undefined)need(p.side==="enemy"&&enemyWeaponTraitIds.includes(p.enemyWeaponTrait),"敵武器特性が不正です");
   if(known(p.characterId)&&chars[p.characterId].faction&&chars[p.characterId].faction!==p.side)warnings.push("人物マスターと陣営が異なる: "+p.id);
   need(!occupied.has(p.cell)&&pass(p.cell,p.movementClass),"重複配置または進入不可: "+p.cell);occupied.add(p.cell);
   if(p.side==="ally"){need(!fixedNames.has(p.characterId),"味方固定人物の重複");fixedNames.add(p.characterId)}
@@ -80,5 +83,5 @@ function matchingEvents(events,notice,history=[]){
   return true
  }).map(clone)
 }
-return {fresh,open,validateDeployment,matchingEvents,triggerTypes};
+return {fresh,open,validateDeployment,matchingEvents,triggerTypes,enemyWeaponTraitIds};
 })(T,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStage=api;})(typeof globalThis!=="undefined"?globalThis:this);
