@@ -4,7 +4,8 @@
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},own=(o,k)=>Object.hasOwn(o,k),id=x=>typeof x==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(x),int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
 const key="valdia-campaign-trial-v1",schema="valdia-campaign-trial",storyKey="valdia-story-save-v1",storySchema="valdia-story-save";
 function validateStory(story){
- need(story&&id(story.id)&&id(story.designVersion)&&Array.isArray(story.stageIds)&&story.stageIds.length>0&&story.stageIds.length<=10000&&story.stageIds.every(id)&&new Set(story.stageIds).size===story.stageIds.length,"章進行定義が不正");return clone(story)
+ need(story&&id(story.id)&&id(story.designVersion)&&Array.isArray(story.stageIds)&&story.stageIds.length>0&&story.stageIds.length<=10000&&story.stageIds.every(id)&&new Set(story.stageIds).size===story.stageIds.length,"章進行定義が不正");
+ if(own(story,"stageFiles"))need(story.stageFiles&&typeof story.stageFiles==="object"&&!Array.isArray(story.stageFiles)&&Object.keys(story.stageFiles).length===story.stageIds.length&&story.stageIds.every(k=>own(story.stageFiles,k)&&typeof story.stageFiles[k]==="string"&&/^stages\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.json$/.test(story.stageFiles[k])),"章ファイル参照不正");return clone(story)
 }
 const itemStock=v=>{const x=v??{};need(x&&typeof x==="object"&&!Array.isArray(x)&&Object.entries(x).every(([k,n])=>k==="medicine"&&int(n,0,999)),"保存アイテム不正");return clone(x)};
 // Earlier saves only retained the most recent defeat; never invent a historical total.
@@ -53,6 +54,9 @@ function create({bridge,storage,slot="default",story=null}){
   return write(s)
  }
  function current(){const s=read();need(s,"保存がありません");return s}
+ function slotSummary(){const s=read();return s?{occupied:true,revision:s.revision,campaignId:s.campaignId,progress:progress(s),playRecord:playRecord(s)}:{occupied:false}}
+ function chapterFile(){need(route&&route.stageFiles,"章ファイル参照未登録");const s=read(),next=route.stageIds[s?.completed.length??0];return next?{stageId:next,path:route.stageFiles[next]}:null}
+
  function prepare(stage,rules,availableIds=null){
   const s=current(),ids=availableIds??Object.keys(s.roster);need(id(stage.id)&&Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length&&ids.every(k=>own(s.roster,k)),"出撃編成不正");
   if(route)need(progress(s).nextStageId===stage.id,"次の章ではありません／全章クリア済み");
@@ -91,7 +95,7 @@ function create({bridge,storage,slot="default",story=null}){
  const raise=(characterId,stat,revision)=>edit(characterId,{type:"raise",key:stat},revision);
  function equipmentOptions(characterId){const s=current();need(own(s.roster,characterId),"人物ID不正");return bridge.equipmentOptions(characterId,s.roster[characterId])}
  function inspect(){const s=current();return Object.entries(s.roster).map(([id,v])=>({characterId:id,...bridge.inspectSaved(id,v)}))}
- return {storageKey,initialize,read,prepare,finish,raise,edit,equipmentOptions,inspect,previewImport,restoreJson,progress:()=>progress(current()),playRecord:()=>playRecord(current()),exportJson:()=>JSON.stringify(current(),null,2)}
+ return {storageKey,initialize,read,slotSummary,chapterFile,prepare,finish,raise,edit,equipmentOptions,inspect,previewImport,restoreJson,progress:()=>progress(current()),playRecord:()=>playRecord(current()),exportJson:()=>JSON.stringify(current(),null,2)}
 }
 return {create,key,schema,storyKey,storySchema,validateStory}
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCampaignTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
