@@ -73,6 +73,35 @@ const tests=async function tests(I,rules){
  ck(JSON.stringify(pg.targets(pid))===JSON.stringify(projection.targets),"projected targets agree with committed move");
  pg.wait(pid);ck(pg.snapshot().units.find(u=>u.id===pid).acted,"move then wait ends action");
 
+
+ // Real common engine: projected skill eligibility, area preview and single resource commit.
+ const C=require("./combat-rules.js"),K=require("./skill-rules.js"),Q=require("./area-rules.js"),B=require("./area-battle.js"),U=require("./support-rules.js"),P=require("./passive-rules.js"),catalog=require("../../tools/character-skills/catalog.json").skills;
+ const si=I.sample(rules,"allA");si.stage.events=[];si.stage.placements.find(p=>p.id==="a2").cell="4,1";si.stage.placements.find(p=>p.id==="b1").cell="4,3";
+ let rolls=0;const sg=I.create(si,{combatFactory:C,skillFactory:K,skillCatalog:catalog,areaFactory:B,areaGeometry:Q,areaDefinitions:{leader:[B.candidates()[0]]},supportFactory:U,passiveFactory:P,rng:()=>{rolls++;return .5}});
+ await sg.start([{characterId:"partner",cell:"5,1"}]);const initial=JSON.stringify(sg.snapshot()),actor="leader-fixed";
+ let areaChoice=null;
+ for(const cell of sg.reachable(actor).filter(k=>k!=="5,2")){
+  const opts=sg.moveActionOptions(actor,cell);ck(opts.area.length===1,"projected area skill available");
+  for(const anchor of opts.area[0].anchors){try{const cmd={kind:"area",id:opts.area[0].id,target:anchor},plan=sg.previewMoveAction(actor,cell,[],cmd);areaChoice={cell,cmd,plan};break}catch{}}
+  if(areaChoice)break
+ }
+ ck(!!areaChoice,"projected area target found");ck(JSON.stringify(sg.snapshot())===initial&&rolls===0,"skill choices and area forecast are read only");
+ await bad(()=>sg.previewMoveAction(actor,areaChoice.cell,[],{kind:"area",id:"invalid",target:"0,0"}),"invalid projected skill rejected");
+ ck(JSON.stringify(sg.snapshot())===initial,"invalid projected skill preserves state");
+ await sg.move(actor,areaChoice.cell);const actualArea=sg.actionPreview(actor,areaChoice.cmd);
+ ck(JSON.stringify(actualArea)===JSON.stringify(areaChoice.plan),"projected and committed area forecast match");
+ await sg.executeAction(actor,areaChoice.cmd,true,{});const sa=sg.snapshot().units.find(u=>u.id===actor);
+ ck(sa.acted&&sa.sp===3-areaChoice.plan.cost,"area pays SP once after movement");
+ await bad(()=>sg.executeAction(actor,areaChoice.cmd),"repeat action rejected");
+ const ri=I.sample(rules,"allA");ri.stage.events=[];ri.characters.soldier.atk=18;ri.characters.leader.atk=5;
+ const aid=catalog.find(s=>s.id==="first_aid"),heal=I.create(ri,{combatFactory:C,passiveFactory:P,spawn:p=>{const v=ri.characters[p.characterId];return {...v,name:v.name,maxHp:v.hp,sp:3,maxSp:10,skillDefinitions:p.characterId==="partner"?[aid]:[]}},rng:()=>.5});
+ await heal.start([{characterId:"partner",cell:"5,1"}]);await heal.allyAttack(actor,"a1",true);
+ const beforeHeal=JSON.stringify(heal.snapshot()),hid="deploy-partner";let healChoice=null;
+ for(const cell of heal.reachable(hid).filter(k=>k!=="5,1")){const opt=heal.moveActionOptions(hid,cell).recovery.find(x=>x.kind==="skill"&&x.targetId===actor);if(opt){const cmd={kind:"recovery",source:opt.kind,id:opt.id,target:opt.targetId};healChoice={cell,cmd,plan:heal.previewMoveAction(hid,cell,[],cmd)};break}}
+ ck(!!healChoice,"projected aid target found");ck(JSON.stringify(heal.snapshot())===beforeHeal,"projected healing does not consume SP or heal");
+ await heal.move(hid,healChoice.cell);ck(JSON.stringify(heal.actionPreview(hid,healChoice.cmd))===JSON.stringify(healChoice.plan),"projected aid equals actual");
+ await heal.executeAction(hid,healChoice.cmd);ck(heal.snapshot().units.find(u=>u.id===hid).sp===0&&heal.snapshot().units.find(u=>u.id===hid).acted,"confirmed heal paid once");
+
  return checks
 };
 tests(I,rules).then(c=>console.log(c.length+' PASS',c)).catch(e=>{console.error(e);process.exitCode=1});
