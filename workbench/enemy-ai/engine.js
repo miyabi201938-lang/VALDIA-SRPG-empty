@@ -38,7 +38,7 @@ function panicState(actor,training=.5){
  return actor.aiPanic===true?actor.currentMorale<panicPolicy.exit:actor.currentMorale<=panicPolicy.enterBase-panicPolicy.trainingResistance*training+1e-9
 }
 function plan(input){
- const {actor,units,visibleIds,reachable,distance,canAttack,forecast,alert,profile="assault",anchor=null,guardRadius=2,fallback=null,objective=null,training=.5,morale=1,terrain=()=>({}),danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],routeDistance=null,recovery=null,relief=null}=input??{};
+ const {actor,units,visibleIds,reachable,distance,canAttack,forecast,alert,profile="assault",anchor=null,guardRadius=2,fallback=null,objective=null,training=.5,morale=1,terrain=()=>({}),danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],areaOptions=()=>[],routeDistance=null,recovery=null,relief=null}=input??{};
  if(!validUnit(actor))throw Error("行動者データが不正");
  const stay=reason=>({actorId:actor.id,moveTo:actor.cell,path:[actor.cell],moveCost:0,action:"wait",targetId:null,reason,score:0});
  if(actor.hp<=0||actor.acted||actor.waited)return stay("行動不可");
@@ -135,6 +135,14 @@ function plan(input){
    for(const t of tactics){
     if(!t||!id(t.abilityId)||![...allies,...enemies].some(u=>u.id===t.targetId)||!finite(t.utility,0,1)||t.utility===0)continue;
     add("tactic",t.targetId,b+w.support*10*t.utility,"士気計略候補",t.abilityId)
+   }
+  }
+  if(!lure&&!rescue){
+   const areas=areaOptions(placed,enemies);if(!Array.isArray(areas))throw Error("範囲攻撃候補不正");
+   for(const t of areas){
+    if(!t||!id(t.abilityId)||!cell(t.anchor)||!Number.isInteger(t.targetCount)||t.targetCount<2||!finite(t.damageRatio,0,t.targetCount)||!finite(t.kills,0,t.targetCount)||!finite(t.counterRatio,0,t.targetCount)||!finite(t.cost,0,149))continue;
+    const value=w.attack*(2+t.damageRatio*12+t.kills*8)-w.risk*(.6+training)*t.counterRatio*13-.8*t.cost;
+    if(value>0)candidates.push({actorId:actor.id,moveTo:k,path,moveCost:cost,action:"area",targetId:null,abilityId:t.abilityId,areaAnchor:t.anchor,score:b+value,reason:"範囲攻撃候補",...(recovery?{recoveryMode}:{}),...(finite(actor.currentMorale,0,1)?{panic}:{})})
    }
   }
   const support=lure?[]:supportOptions(placed,allies);
