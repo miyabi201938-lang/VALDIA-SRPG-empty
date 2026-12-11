@@ -29,8 +29,8 @@ ck(reload.inspect().find(x=>x.characterId==="mira").freePoints===inspect.freePoi
 bad(()=>reload.finish(plan.ticket,{...second.snapshot(),phase:"ended",result:"victory"}),"stale battle rejected");
 bad(()=>plan.spawn({...next.placements[0],level:6}),"stale deployment rejected");
 const defeatStage=JSON.parse(JSON.stringify(next));defeatStage.id="defeat-test";defeatStage.defeat={type:"reachCell",side:"ally",cell:"5,2"};const losing=reload.prepare(defeatStage,rules,["mira","gareth"]),lost=I.create(losing.input,{spawn:losing.spawn});
-await lost.start([{characterId:"gareth",cell:"5,1"}]);ck(lost.snapshot().result==="defeat","live defeat");const stable=reload.exportJson();ck(reload.finish(losing.ticket,lost.snapshot()).status==="defeat"&&reload.exportJson()===stable,"defeat leaves save unchanged");
-const corrupted=JSON.parse(stable);corrupted.roster.mira.growthLedger.steps=0;storage.setItem(campaign.storageKey,JSON.stringify(corrupted));bad(()=>reload.read(),"corrupt save rejected");storage.setItem(campaign.storageKey,stable);ck(reload.read().revision===3,"original save recoverable");
+await lost.start([{characterId:"gareth",cell:"5,1"}]);ck(lost.snapshot().result==="defeat","live defeat");const zeroDefeat=reload.finish(losing.ticket,lost.snapshot());ck(zeroDefeat.status==="settled"&&zeroDefeat.outcome==="defeat"&&reload.read().revision===4,"zero XP defeat still settles once");const stable=reload.exportJson();
+const corrupted=JSON.parse(stable);corrupted.roster.mira.growthLedger.steps=0;storage.setItem(campaign.storageKey,JSON.stringify(corrupted));bad(()=>reload.read(),"corrupt save rejected");storage.setItem(campaign.storageKey,stable);ck(reload.read().revision===4,"original save recoverable");
 const copy=S.create({bridge,storage,slot:"restore"}),preview=copy.previewImport(stable);ck(preview.roster.find(r=>r.id==="mira").weapons.includes("iron_sword--light"),"restore preview equipment");copy.restoreJson(stable);ck(copy.read().roster.mira.state.weapons.join()==="iron_sword,iron_sword--light","restore weapons");
 const wrong=JSON.parse(stable);wrong.roster.gareth.state.weapons=["gareth_axe","iron_sword--light"];bad(()=>copy.previewImport(JSON.stringify(wrong)),"reject other weapon trait in restore");
 const oldActive=JSON.parse(stable);oldActive.roster.mira.state.activeWeapon="iron_sword--light";const oldCopy=S.create({bridge,storage,slot:"legacy-active"});oldCopy.restoreJson(JSON.stringify(oldActive));const oldPlan=oldCopy.prepare(next,rules,["mira","gareth"]),oldUnit=oldPlan.spawn({...next.placements[0],level:6});ck(oldUnit.weaponId==="iron_sword"&&oldUnit.characterState.activeWeapon==="iron_sword--light","legacy active preserved, standard in battle");
@@ -89,4 +89,22 @@ ck(storyReload.finish(nextStoryPlan.ticket,nextStoryBattle.snapshot()).status===
 bad(()=>storyReload.prepare(next,rules),"cleared campaign cannot start another battle");
 ck(storyB.progress().completed===1,"other slot unchanged after victory");
 ck(campaign.exportJson()===stable,"original trial slot unchanged");
+// A real combat defeat with experience, then intermission and retry.
+const rescue=S.create({bridge,storage,slot:"3",story});rescue.initialize({campaignId:"rescue-story",levels:{mira:5,gareth:3,gina:4}});
+const rescueSeed=rescue.read();rescueSeed.roster.mira.experience=99;storage.setItem(rescue.storageKey,JSON.stringify(rescueSeed));
+const trap=JSON.parse(JSON.stringify(stage));trap.victory={type:"reachCell",side:"ally",cell:"7,2"};trap.defeat={type:"reachCell",side:"ally",cell:"6,2"};
+async function lose(){const p=rescue.prepare(trap,rules,["mira","gareth"]),g=I.create(p.input,{spawn:p.spawn,combatFactory:C,rng:()=>.5});await g.start([{characterId:"gareth",cell:"5,1"}]);await g.allyAttack("leader-fixed","a1",true);await g.move("deploy-gareth","6,2");ck(g.snapshot().result==="defeat","real combat defeat");return {p,g,s:g.snapshot()}}
+const loss=await lose(),earned=loss.s.experience.units.find(x=>x.characterId==="mira");ck(earned.earned>0&&earned.level===6,"defeat earned level");
+const rescueBefore=rescue.exportJson();failWrite=true;bad(()=>rescue.finish(loss.p.ticket,loss.s),"defeat write failure");failWrite=false;ck(rescue.exportJson()===rescueBefore,"failed defeat save unchanged");
+const rescued=rescue.finish(loss.p.ticket,loss.s);ck(rescued.outcome==="defeat"&&rescued.save.roster.mira.state.lv===earned.level&&rescued.save.roster.mira.experience===earned.exp,"defeat carries all earned XP and growth");
+ck(rescue.progress().completed===0&&rescue.progress().nextStageId===stage.id,"no chapter progress on defeat");ck(JSON.stringify(rescued.save.roster.gina)===JSON.stringify(rescueSeed.roster.gina),"undeployed unchanged on defeat");
+ck(rescue.finish(loss.p.ticket,loss.s).status==="already-settled"&&rescue.read().revision===1,"duplicate defeat blocked");
+rescue.edit("mira",{type:"weapons",ids:["iron_sword","iron_sword--light"]},1);rescue.raise("mira","ATK",2);
+const secondLoss=await lose();const retry=secondLoss.s.units.find(u=>u.characterId==="mira");ck(retry.characterState.lv===6&&retry.characterState.weapons.includes("iron_sword--light"),"retry uses intermission build");
+const secondEarned=secondLoss.s.experience.units.find(x=>x.characterId==="mira");const again=rescue.finish(secondLoss.p.ticket,secondLoss.s);ck(again.save.roster.mira.experience===secondEarned.exp&&again.save.revision===4,"repeated defeat carries new XP");
+bad(()=>rescue.finish(loss.p.ticket,loss.s),"older defeat receipt cannot be replayed");
+const rescueCopy=S.create({bridge,storage,slot:"4",story});rescueCopy.restoreJson(rescue.exportJson());ck(rescueCopy.progress().nextStageId===stage.id&&rescueCopy.read().roster.mira.experience===secondEarned.exp,"defeat backup and load");
+const retryPlan=rescue.prepare(stage,rules),retryGame=I.create(retryPlan.input,{spawn:retryPlan.spawn,combatFactory:C,rng:()=>.5});await retryGame.start([{characterId:"gareth",cell:"5,1"}]);
+ck(retryGame.snapshot().units.filter(u=>u.side==="ally").every(u=>u.hp===u.maxHp&&u.items.medicine===1&&u.items.revive_kit===1),"retry restores allies and items");
+await retryGame.move("deploy-gareth","6,2");ck(rescue.finish(retryPlan.ticket,retryGame.snapshot()).outcome==="victory"&&rescue.progress().nextStageId===next.id,"victory after repeated defeat advances chapter once");
 console.log(checks.length+" PASS",checks);
