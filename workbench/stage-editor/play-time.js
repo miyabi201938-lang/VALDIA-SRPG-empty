@@ -2,10 +2,10 @@
 (function(root){"use strict";
 function create({now=()=>performance.now(),maxGap=30000,onError=()=>{}}={}){
  let target=null,expected=null,last=null,pending=0,active=false,conflict=false;
- function sample(){const n=now();if(last!==null&&active){const d=Math.floor(n-last);if(d>=0&&d<=maxGap)pending+=d}last=n}
- function setActive(v){sample();active=!!v&&!!target&&!conflict;last=now()}
+ function sample(){const n=Math.floor(now());if(last!==null&&active){const d=Math.floor(n-last);if(d>=0&&d<=maxGap)pending+=d}last=n}
+ function setActive(v){sample();active=!!v&&!!target&&!conflict;last=Math.floor(now())}
  function bind(store,saved){sample();if(target&&target.storageKey===store.storageKey){if(!conflict&&expected!==JSON.stringify(saved))throw Error("プレイ時間保存元が変更されました");target=store;return}
-  target=store;expected=JSON.stringify(saved);pending=0;last=now();active=false;conflict=false}
+  target=store;expected=JSON.stringify(saved);pending=0;last=Math.floor(now());active=false;conflict=false}
  function adopt(store,saved){if(!target||target.storageKey!==store.storageKey||conflict)return;sample();target=store;expected=JSON.stringify(saved)}
  function flush(){sample();if(!target||conflict||!pending)return !conflict;try{
   const current=target.read();if(JSON.stringify(current)!==expected){conflict=true;active=false;onError("別の操作で保存が変更されたため、プレイ時間の記録を停止しました。");return false}
