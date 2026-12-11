@@ -44,7 +44,8 @@ function chooseEnemySupport({type,actor,target,options,lookup,combat,distance,mo
  const forecast=(a,b,m)=>combat.forecast(a,b,combat.chooseReaction(a,b),m);
  const attackValue=(f,b)=>f.expectedDamage+f.killChance*b.maxHp*.6-f.counterExpected*.5;
  const risk=(f,b)=>f.expectedDamage/Math.max(1,b.hp)*10+f.killChance*12;
- const base=forecast(actor,target,modifiers);let best=null,bestScore=.00001;
+ if(!options.length)return null;
+ const base=type==="cover_shot"?null:forecast(actor,target,modifiers);let best=null,bestScore=.00001;
  for(const o of options){
   const u=lookup(o.unitId),b=lookup(o.targetId);if(!u||!b||u.hp<=0||b.hp<=0)continue;
   let value=0;
