@@ -102,6 +102,14 @@ const tests=async function tests(I,rules){
  await heal.move(hid,healChoice.cell);ck(JSON.stringify(heal.actionPreview(hid,healChoice.cmd))===JSON.stringify(healChoice.plan),"projected aid equals actual");
  await heal.executeAction(hid,healChoice.cmd);ck(heal.snapshot().units.find(u=>u.id===hid).sp===0&&heal.snapshot().units.find(u=>u.id===hid).acted,"confirmed heal paid once");
 
+
+ await heal.enemyTurn();const injured=heal.snapshot().units.find(u=>u.id===actor);ck(injured.hp>0&&injured.hp<injured.maxHp,"item opportunity on next turn");
+ const beforeItem=JSON.stringify(heal.snapshot());let itemChoice=null;
+ for(const cell of heal.reachable(actor).filter(k=>k!==injured.cell)){const opt=heal.moveActionOptions(actor,cell).recovery.find(x=>x.kind==="item"&&x.targetId===actor&&x.id==="medicine");if(opt){const cmd={kind:"recovery",source:opt.kind,id:opt.id,target:opt.targetId};itemChoice={cell,cmd,plan:heal.previewMoveAction(actor,cell,[],cmd)};break}}
+ ck(!!itemChoice,"projected medicine available");ck(JSON.stringify(heal.snapshot())===beforeItem,"item preview leaves stock and HP untouched");
+ await heal.move(actor,itemChoice.cell);ck(JSON.stringify(heal.actionPreview(actor,itemChoice.cmd))===JSON.stringify(itemChoice.plan),"projected medicine equals actual");
+ await heal.executeAction(actor,itemChoice.cmd);const used=heal.snapshot().units.find(u=>u.id===actor);ck(used.items.medicine===injured.items.medicine-1&&used.acted&&used.hp===itemChoice.plan.after,"medicine consumed once after movement");
+
  return checks
 };
 tests(I,rules).then(c=>console.log(c.length+' PASS',c)).catch(e=>{console.error(e);process.exitCode=1});
