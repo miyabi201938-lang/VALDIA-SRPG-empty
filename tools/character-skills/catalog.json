@@ -882,6 +882,39 @@
       "roundLimit": null,
       "noChain": true,
       "stacking": "different_skill_ids_only"
+    },
+    {
+      "id": "taunt",
+      "name": "挑発",
+      "kind": "active",
+      "classIds": [
+        "tactician",
+        "field-commander",
+        "signal-officer"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 5
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "enemy",
+      "conditions": {
+        "enemyDistanceMax": 3
+      },
+      "effects": [
+        {
+          "type": "taunt",
+          "value": 65
+        }
+      ],
+      "duration": "next_enemy_turn",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
     }
   ]
 }
