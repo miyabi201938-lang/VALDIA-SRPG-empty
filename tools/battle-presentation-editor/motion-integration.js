@@ -12,9 +12,9 @@ function normalize(input){return {...B.normalize(input),motion:settings(input.mo
 
 // Optional character-owned dialogue rules. Specific matches override generic lines.
 const speechActions=["attack","counter","preemptive","cover","area","critical","hit","guard","evade","defeat"];
-const speechHp=["healthy","wounded","heavy","critical"],speechRank=["stronger","equal","weaker"];
+const speechHp=["healthy","wounded","heavy","critical","defeated"],speechRank=["stronger","equal","weaker"];
 function speechContext(unit,opponent,hp,action){
- const ratio=hp/unit.maxHp,health=ratio<=.2?"critical":ratio<=.4?"heavy":ratio<.75?"wounded":"healthy";
+ const ratio=hp/unit.maxHp,health=hp===0?"defeated":ratio<=.2?"critical":ratio<=.4?"heavy":ratio<.75?"wounded":"healthy";
  const rank=Number.isFinite(unit.level)&&Number.isFinite(opponent.level)?unit.level-opponent.level:null;
  return {action,health,opponentId:opponent.characterId,rank:rank===null?null:rank>=5?"weaker":rank<=-5?"stronger":"equal"};
 }
@@ -31,7 +31,7 @@ function selectSpeech(event,profiles,seed=0){
  const action=kind==="先制反撃："?"preemptive":kind==="反撃："?"counter":kind==="援護："?"cover":kind==="範囲："?"area":"attack";
  const reaction=s.hpAfter===0?"defeat":!s.hit?"evade":s.reason==="guard"?"guard":"hit";
  const choose=(u,v,h,actions)=>{const rows=Object.hasOwn(profiles??{},u.characterId)?profiles[u.characterId]:[];for(const action of actions){const line=pickSpeech(rows,speechContext(u,v,h,action),seed);if(line)return line}};
- const attack=choose(a,b,a.hp,[...(s.critical?["critical"]:[]),action,"attack"]),reply=choose(b,a,s.hpAfter,[reaction,...(reaction==="defeat"||reaction==="guard"?["hit"]:[])]);
+ const attack=choose(a,b,a.hp,[...(s.critical?["critical"]:[]),action,"attack"]),reply=choose(b,a,s.hpAfter,[reaction,...(reaction==="guard"?["hit"]:[])]);
  return {...(attack?{attack}:{}),...(reply?{reaction:reply}:{})};
 }
 
