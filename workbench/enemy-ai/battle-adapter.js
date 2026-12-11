@@ -50,7 +50,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   const cls=actor.terrainClassId??actor.movementClass??"infantry",dist=distanceFor(),blocked=k=>us.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===k)||isBlocked(k,actor,us),stop=k=>stopsAt(k,actor,us);
   const visible=visibleIds(actor,us);need(Array.isArray(visible),"可視対象一覧が不正");
   const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})};
-  const relief=reliefFor(actor,us,settings);
+  const relief=actor.falseReport===true?null:reliefFor(actor,us,settings);
   function candidate(v=null){
    const budget=v?.kind==="range"?0:actor.moved?0:Math.min(80,actor.move+(v?.moveAdd??0));
    const reach=map.reachable(actor.cell,budget,cls,blocked,actor.moveCostDiscount??0,stop),view={...actor,move:v?.kind==="range"?actor.move:budget,sp:(actor.sp??0)-(v?.kind==="move"?v.cost:0)};
@@ -85,6 +85,12 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   need(w,"AI設定が不正");const visible=visibleIds(actor,us);need(Array.isArray(visible),"可視対象一覧が不正");
   return {visibleIds:visible.filter(id=>us.some(u=>u.id===id&&u.side==="ally"&&u.hp>0)),attack:w.attack,risk:w.risk,flank:w.flank,training:settings.training??.5}
  }
+ function hasPendingRelief(id){
+  const us=units(),actor=us.find(u=>u.id===id&&u.side==="enemy"&&u.hp>0);
+  if(!actor)return false;
+  const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})};
+  return reliefFor(actor,us,settings)?.mode==="relief"
+ }
  function nextPlan(){
   syncEnd();if(phase!=="enemy")return null;
   const us=units(),actor=us.find(u=>u.side==="enemy"&&!spent.has(u.id)&&ctl.eligible(state,u));
@@ -115,7 +121,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   try{return complete(plan,actor,await executeAsync(plan,clone(actor)))}
   finally{busy=false}
  }
- return {snapshot,notify,beginEnemyTurn,step,stepAsync,attackContext,groupFor:ctl.groupFor};
+ return {snapshot,notify,beginEnemyTurn,step,stepAsync,attackContext,hasPendingRelief,groupFor:ctl.groupFor};
 }
 return {create};
 };const api=createRuntimeAPI(A,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaEnemyRuntime=api;})(typeof globalThis!=="undefined"?globalThis:this);
