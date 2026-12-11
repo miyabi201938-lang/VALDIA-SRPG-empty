@@ -13,6 +13,14 @@ async function tests(){
  await bad(()=>H.prepare({...args,stage:{...d,placements:d.placements.map(u=>u.id==="a1"?{...u,characterId:"missing"}:u)}}),"unregistered enemy rejected");
  await bad(()=>H.prepare({...args,readJson:async()=>{throw Error("missing")}}),"missing dialogue rejected");
  await bad(()=>H.prepare({...args,readJson:async()=>({lines:[]})}),"invalid dialogue rejected");
+ const rich=clone(talk);rich.assets={forest:{name:"森",kind:"background",path:"maps/forest.png"},mira:{name:"ミラ",kind:"portrait",path:"characters/mira.png"}};rich.lines[0].bg="forest";rich.lines[0].actors.left={asset:"mira",zoom:1.2,x:5,y:-2,flip:true};
+ const full=await H.prepare({...args,readJson:async()=>rich});ck(full.dialogues[d.events[0].actions[0].path].lines[0].actors.left.flip,"authored portrait transform preserved");
+ const invalid=clone(rich);invalid.lines[0].actors.left.asset="missing";await bad(()=>H.prepare({...args,readJson:async()=>invalid}),"unregistered portrait rejected");
+ const remote=clone(rich);remote.assets.forest.path="https://other.invalid/forest.png";await bad(()=>H.prepare({...args,readJson:async()=>remote}),"external image path rejected");
+ const D=require("../../tools/dialogue-editor/runtime.js").create({baseUrl:"https://example.invalid/valdia/"}),el=()=>({hidden:false,style:{},attrs:{},classList:{toggle(k,v){this[k]=v}},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k];delete this[k]}}),view={background:el(),actors:{left:el(),center:el(),right:el()},speaker:el(),text:el()};
+ D.renderLine(rich.lines[0],view,id=>D.assetSrc(rich,id));ck(view.background.src.endsWith("/maps/forest.png")&&view.actors.left.src.endsWith("/characters/mira.png"),"shared renderer uses authored assets");ck(view.actors.left.style.transform==="translate(5%,-2%) scale(1.2) scaleX(-1)"&&view.actors.left.classList.speaking,"position zoom flip speaking state");
+ D.renderLine(rich.lines[1],view,id=>D.assetSrc(rich,id));ck(view.background.hidden&&view.actors.left.hidden&&view.text.textContent===rich.lines[1].text,"next line clears previous images");
+
  await bad(()=>H.prepare({...args,stage:{...d,events:[{...d.events[0],actions:[{type:"movie",path:"movies/scene.json"}]}]}}),"unsupported movie not silently skipped");
  const dep=H.deployment(p.input);ck(dep.allowed.length===4&&!dep.ready(),"four free characters and not ready");await bad(()=>dep.select("leader","5,1"),"fixed not moved");
  dep.select("partner","5,1");await bad(()=>dep.select("third","5,1"),"duplicate cell rejected");await bad(()=>dep.select("third","0,0"),"out of deployment rejected");
