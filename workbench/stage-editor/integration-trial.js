@@ -654,11 +654,37 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  // Shared defensive reaction selection for each actual area target. No SP or RNG during prediction.
  function areaReaction(view,b,modifiers,defaultResponse,manual=null){
   const options=["defend","evade",...(combat.canAttack(b,view)?["counter"]:[])];
-  const predict=(response,ids)=>{const p=skillPlan(b,ids,"self_attacked",response);return combat.forecast(view,b,response,{...modifiers,evadeAdd:p.modifiers.evadeAdd,defendReduction:p.modifiers.defendReduction,incomingReduction:p.modifiers.incomingReduction})};
+  const predict=(response,ids)=>{const p=skillPlan(b,ids,"self_attacked",response);return combat.forecast(view,b,response,{...modifiers,evadeAdd:p.modifiers.evadeAdd,defendReduction:p.modifiers.defendReduction,incomingReduction:Math.max(modifiers.incomingReduction??0,p.modifiers.incomingReduction??0)})};
   const choice=manual??chooseEnemyReaction({defender:b,defaultResponse,options,skills,predict});
   need(options.includes(choice.response),"範囲防御反応不正");
   const plan=skillPlan(b,choice.skills,"self_attacked",choice.response);
-  return {response:choice.response,reactionIds:choice.skills,reactionCost:plan.cost,prediction:predict(choice.response,choice.skills),plan,modifiers:{...modifiers,evadeAdd:plan.modifiers.evadeAdd,defendReduction:plan.modifiers.defendReduction,incomingReduction:plan.modifiers.incomingReduction}}
+  return {response:choice.response,reactionIds:choice.skills,reactionCost:plan.cost,prediction:predict(choice.response,choice.skills),plan,modifiers:{...modifiers,evadeAdd:plan.modifiers.evadeAdd,defendReduction:plan.modifiers.defendReduction,incomingReduction:Math.max(modifiers.incomingReduction??0,plan.modifiers.incomingReduction??0)}}
+ }
+ // Area strikes never redirect: the geometric target list is fixed for both sides.
+ function areaDefenseModifiers(modifiers,defense){return {...modifiers,incomingReduction:Math.max(modifiers.incomingReduction??0,defense?.effects.incoming_reduction_percent??0)}}
+ function areaDefensePreview(view,b,modifiers,selection={},response=null,ids=[]){
+  const defenses=support.options("defense_order",{actor:view,target:b,units}),defense=defenses.find(o=>o.id===selection.defense)??null;
+  const m=areaDefenseModifiers(modifiers,defense),options=["defend","evade",...(combat.canAttack(b,view)?["counter"]:[])],chosen=options.includes(response)?response:combat.chooseReaction(view,b);
+  const reactionChoices=skills?skills.available(b,"self_attacked",chosen):[],legal=ids.filter(id=>reactionChoices.some(s=>s.id===id));
+  const reaction=areaReaction(view,b,m,chosen,{response:chosen,skills:legal});
+  return {...reaction,actual:clone(b),actualId:b.id,originalId:b.id,view,guards:[],guard:null,defenses,defense,options,reactionChoices,selection:{guard:"",defense:defense?.id??""}}
+ }
+ async function selectAreaDefense(view,b,modifiers,plannedDefense){
+  if(b.side==="enemy"){
+   const defense=plannedDefense&&support?enemySupportOptions(support.options("defense_order",{actor:view,target:b,units})).find(o=>o.id===plannedDefense.id):null;
+   if(defense)commitSupport("defense_order",view,b,defense);
+   return areaReaction(view,b,areaDefenseModifiers(modifiers,defense),combat.chooseReaction(view,b))
+  }
+  if(support&&chooseDefense&&support.options("defense_order",{actor:view,target:b,units}).length){
+   const preview=(sel={},response=null,ids=[])=>clone(areaDefensePreview(view,b,modifiers,sel,response,ids));
+   const choice=await chooseDefense({attacker:clone(view),original:clone(b),preview});need(choice&&typeof choice==="object","範囲防御選択不正");
+   const p=areaDefensePreview(view,b,modifiers,choice.selection??{},choice.response??null,choice.reactionIds??[]);
+   need(!choice.selection?.guard&&(choice.selection?.defense??"")===p.selection.defense&&(!choice.response||choice.response===p.response)&&(choice.reactionIds??[]).join()===p.reactionIds.join(),"範囲防御選択不正");
+   if(p.defense)commitSupport("defense_order",view,b,p.defense);
+   return p
+  }
+  const defense=support?await supportChoice("defense_order",view,b,[b],modifiers):null;
+  return selectAreaReaction(view,b,areaDefenseModifiers(modifiers,defense))
  }
  async function selectAreaReaction(view,b,modifiers){
   const defaultResponse=combat.chooseReaction(view,b);
@@ -674,9 +700,18 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   const p=areaBattle.prepare(a,skillId,anchor,units),targets=p.targets.map(t=>find(t.id)),first=targets[0];
   const orders=support&&first?support.options("attack_order",{actor:a,target:first,units}):[];
   const covers=support?targets.flatMap(b=>support.options("cover_shot",{actor:a,target:b,units}).map(o=>({...o,choiceId:o.id+"@"+b.id,targetName:b.name}))):[];
-  const order=orders.find(o=>o.id===selection.order)??null,cover=covers.find(o=>o.choiceId===selection.cover)??null;
+  const order=a.side==="enemy"&&first?autoSupport("attack_order",p.view,first,[first],p.modifiers):orders.find(o=>o.id===selection.order)??null,cover=covers.find(o=>o.choiceId===selection.cover)??null;
   if(order)Object.assign(p.modifiers,support.orderModifiers(order));
-  p.targets=p.targets.map((t,i)=>{const {response,reactionIds,reactionCost,prediction}=areaReaction(p.view,find(t.id),{...p.modifiers,firstTarget:i===0},t.response);return {...t,response,reactionIds,reactionCost,prediction}});
+  // A local SP ledger and reservation set make successive forecasts resource-safe.
+  const shadow=units.map(u=>({...u})),reserved=new Set(),lookup=id=>shadow.find(u=>u.id===id);
+  p.targets=p.targets.map((t,i)=>{
+   const b=lookup(t.id),mods={...p.modifiers,firstTarget:i===0};
+   const options=support&&b.side==="enemy"?enemySupportOptions(support.options("defense_order",{actor:p.view,target:b,units:shadow})).filter(o=>!reserved.has(o.id)):[];
+   const defense=chooseEnemySupport({type:"defense_order",actor:p.view,target:b,options,lookup,combat,distance,modifiers:mods});
+   if(defense){reserved.add(defense.id);lookup(defense.unitId).sp-=defense.cost}
+   const {response,reactionIds,reactionCost,prediction}=areaReaction(p.view,b,areaDefenseModifiers(mods,defense),t.response);b.sp-=reactionCost;
+   return {...t,response,reactionIds,reactionCost,prediction,defense}
+  });
   const coverTarget=cover?afterExchange(find(cover.targetId),p.targets.find(t=>t.id===cover.targetId)?.prediction):null,coverActor=cover?find(cover.unitId):null;
   const coverPrediction=cover?combat.forecast(coverActor,coverTarget,combat.chooseReaction(coverActor,coverTarget),{damageMultiplier:cover.effects.additional_strike_percent/100,attackKind:"cover"}):null;
   return {...p,orders,covers,order,cover,coverPrediction,selection:{order:order?.id??"",cover:cover?.choiceId??""}}
@@ -691,13 +726,13 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    for(const t of p.targets){const b=find(t.id);await notice("beforeBattle",{first:a.characterId,second:b.characterId})}
    const confirmed=projectArea(a,skillId,anchor,selection??{});need(confirmed.targets.map(t=>t.id).join()===p.targets.map(t=>t.id).join(),"会話後の対象変更");if(selection!==null)validateAreaSelection(confirmed,selection);
    if(a.side==="ally")for(const t of confirmed.targets){const b=find(t.id);confirmedAttack={actor:a.id,target:b.id,view:confirmed.view};try{runtime.notify({type:"attackStarted",actorId:a.id,defenderId:b.id,accepted:true})}finally{confirmedAttack=null}}
-   if(selection!==null){commitSupport("attack_order",a,find(confirmed.targets[0].id),confirmed.order)}else{const order=await supportChoice("attack_order",confirmed.view,find(confirmed.targets[0].id),[find(confirmed.targets[0].id)],confirmed.modifiers);if(order)Object.assign(confirmed.modifiers,support.orderModifiers(order))}
+   if(selection!==null||a.side==="enemy"){commitSupport("attack_order",a,find(confirmed.targets[0].id),confirmed.order)}else{const order=await supportChoice("attack_order",confirmed.view,find(confirmed.targets[0].id),[find(confirmed.targets[0].id)],confirmed.modifiers);if(order)Object.assign(confirmed.modifiers,support.orderModifiers(order))}
    a.sp-=confirmed.cost;a.acted=true;say(a.name+" "+confirmed.name+"（SP -"+confirmed.cost+"）");
    const hits=[],counters=[],engaged=[],attackingIds=new Set();xpAreaGroup=xpId();
    for(const t of confirmed.targets){
     if(result||a.hp<=0)break;
     const b=find(t.id);if(b.hp<=0)continue;engaged.push(b);
-    const view={...confirmed.view,hp:a.hp,gritUsed:a.gritUsed,sp:a.sp},reaction=await selectAreaReaction(view,b,{...confirmed.modifiers,firstTarget:engaged.length===1}),opening=combat.resolveOpening(view,b,reaction.response,{forceMiss:miss,modifiers:reaction.modifiers});
+    const view={...confirmed.view,hp:a.hp,gritUsed:a.gritUsed,sp:a.sp},reaction=await selectAreaDefense(view,b,{...confirmed.modifiers,firstTarget:engaged.length===1},t.defense),opening=combat.resolveOpening(view,b,reaction.response,{forceMiss:miss,modifiers:reaction.modifiers});
     if(skills){skills.spend(b,reaction.plan);if(reaction.plan.names.length)say(b.name+" "+reaction.plan.names.join("・")+"（SP -"+reaction.plan.cost+"）")}
     if(opening.preemptive){attackingIds.add(b.id);say(b.name+" 先制反撃発動");await applyStrike(b,a,opening.counter,"先制反撃：");await checkEnd()}
     const first=opening.first;if(!result&&a.hp>0&&first){attackingIds.add(a.id);await applyStrike(a,b,first,"範囲：");hits.push({targetId:b.id,damage:first.damage,hit:first.hit,critical:first.critical})}
