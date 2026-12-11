@@ -8,6 +8,9 @@ on:
       - 'tools/character-graphics-editor/**'
       - 'workbench/stage-editor/integration-*.js'
       - 'workbench/stage-editor/integration-preview.html'
+      - 'tools/dialogue-editor/**'
+      - 'workbench/stage-editor/chapter-host.js'
+      - 'workbench/stage-editor/chapter-host.test.js'
       - 'workbench/stage-editor/campaign-weapon.test.mjs'
       - 'workbench/stage-editor/character-adapter.js'
       - 'workbench/stage-editor/campaign-save.js'
@@ -40,6 +43,9 @@ jobs:
           node tools/battle-presentation-editor/confirmed-exchange.test.js
           node workbench/stage-editor/integration-trial.test.js
           node workbench/stage-editor/integration-map-view.test.js
+          node --check tools/dialogue-editor/runtime.js
+          node --check tools/dialogue-editor/editor.js
+          node workbench/stage-editor/chapter-host.test.js
           node workbench/stage-editor/campaign-weapon.test.mjs
           node workbench/stage-editor/stamina.test.js
           node workbench/stage-editor/passive-v020.test.js
