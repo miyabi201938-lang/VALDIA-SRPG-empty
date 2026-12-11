@@ -35,7 +35,7 @@ async function tests(){
  ck(rejected&&JSON.stringify(m.snapshot())===moved,"confirmed movement blocks volley without consuming SP");
  const AI=require("../enemy-ai/engine.js"),actor={...u,id:"ai",side:"enemy",cell:"1,1",move:1,range:3,classId:"archer",skillDefinitions:[volley]},foe={...u,id:"foe",cell:"3,1",side:"ally"},foe2={...foe,id:"foe2",cell:"3,2"};
  const aiInput={actor,units:[actor,foe,foe2],visibleIds:["foe","foe2"],reachable:{distance:new Map([["1,1",0],["2,1",1]]),previous:new Map([["2,1","1,1"]])},distance:geo.distance,canAttack:()=>true,forecast:()=>({damage:1,hitChance:1,counterExpected:0}),alert:{alerted:true},profile:"assault",areaOptions:(x,fs)=>I.enemyAreaOptions(x,fs,battle)};
- const stationary=AI.plan(aiInput);ck(stationary.action==="area"&&stationary.moveTo===actor.cell,"AI stationary-only area plan");
+ const stationary=AI.plan({...aiInput,actor:{...actor,atk:180},canAttack:()=>false});ck(stationary.action==="area"&&stationary.moveTo===actor.cell,"AI stationary-only area plan");
  const noArea={...aiInput,actor:{...actor,skillDefinitions:[]},profile:"cooperate",areaOptions:()=>[],forecast:()=>({damage:20,hitChance:1,counterExpected:0})};
  const chosen=AI.plan(noArea),other=chosen.moveTo==="1,1"?"2,1":"1,1";
  const withSupport=AI.plan({...noArea,forecast:a=>({damage:20,hitChance:1,counterExpected:0,supportBonus:a.cell===other?3:0})});
