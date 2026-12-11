@@ -2,7 +2,7 @@ const P=require("./passive-rules.js"),C=require("./combat-rules.js"),I=require("
 async function tests(){
  const checks=[],ck=(v,n)=>{if(!v)throw Error("FAIL "+n);checks.push(n)};
  function build(cls,lv,ids){let s=P.initial(cls,lv);for(const id of ids){const t=P.change(s,{type:"learn",id});ck(t.ok,"learn "+id);s=t.state}return s}
- let s=P.initial("mobile-infantry",30);ck(P.definitions.length===61&&P.definitions.filter(d=>d.implemented).length===61,"all candidates and supported subset");
+ let s=P.initial("mobile-infantry",30);ck(P.definitions.length===62&&P.definitions.filter(d=>d.implemented).length===62,"all candidates and supported subset");
  ck(!P.change(s,{type:"learn",id:"precision_3"}).ok,"prerequisite");ck(!P.change(s,{type:"learn",id:"ironwall"}).ok,"class gate");ck(!P.change(s,{type:"learn",id:"unknown-passive"}).ok,"unknown blocked");ck(P.change(P.initial("mobile-infantry",4),{type:"learn",id:"precision"}).ok,"no level gate");
  s=build("mobile-infantry",30,["precision","precision_2","precision_3","vital","vital_2","vital_3","critical_power_1","critical_power_2","critical_power_3","focus","discipline"]);
  ck(P.active(s).includes("precision_3")&&!P.active(s).includes("precision")&&!P.active(s).includes("precision_2"),"highest replaces lower");
