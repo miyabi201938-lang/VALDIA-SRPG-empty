@@ -27,6 +27,27 @@ const tests=async function tests(I,rules){
  const v=I.sample(rules);v.stage.placements=v.stage.placements.filter(u=>u.id==="leader-fixed"||u.id==="a1");v.stage.groups=v.stage.groups.filter(g=>g.id==="A");v.characters.leader.atk=99;let endCount=0;v.stage.events.push({id:"end",name:"勝利",once:true,trigger:{type:"victory"},actions:[{type:"dialogue",path:"workbench/stage-editor/trial-dialogue.json"}]});const win=I.create(v,{dialogue:async()=>{endCount++;return true}});await win.start([{characterId:"partner",cell:"5,1"}]);await win.allyAttack("leader-fixed","a1");ck(win.snapshot().result==="victory"&&win.snapshot().phase==="ended"&&endCount===2,"victory event before end");
  const lose=I.sample(rules,"allA");lose.characters.leader.hp=1;lose.stage.events=[];const l=I.create(lose);await l.start([{characterId:"partner",cell:"5,3"}]);await l.allyAttack("leader-fixed","a1",true);await l.enemyTurn();ck(l.snapshot().result==="defeat","leader defeat");
  const enemyInput=I.sample(rules,"allA");enemyInput.stage.events[0].trigger.directional=true;enemyInput.stage.events[0].trigger.first="soldier";enemyInput.stage.events[0].trigger.second="leader";let enemyRelease;const en=I.create(enemyInput,{dialogue:()=>new Promise(r=>{enemyRelease=r})});await en.start([{characterId:"partner",cell:"5,1"}]);await en.allyAttack("leader-fixed","a1",true);const turn=en.enemyTurn();for(let i=0;i<30&&!enemyRelease;i++)await Promise.resolve();ck(typeof enemyRelease==="function"&&en.snapshot().units.find(u=>u.id==="leader-fixed").hp===40,"enemy dialogue pauses damage");enemyRelease(true);await turn;ck(en.snapshot().units.find(u=>u.id==="leader-fixed").hp<40,"enemy attack follows dialogue");
+ // A lethal exchange must replay first; post-strike and victory notices remain ordered.
+ const visual=JSON.parse(JSON.stringify(v)),order=[];visual.stage.map.view={night:true};
+ visual.rules.bindings["test-forest"]="forest";
+ visual.stage.map.objects.push({id:"test-forest",c:4,r:2,layer:"object"});
+ visual.stage.events.push({id:"hp-test",name:"HP低下",once:true,trigger:{type:"hpBelow",characterId:"soldier",percent:50},actions:[{type:"dialogue",path:"workbench/stage-editor/trial-dialogue.json"}]},{id:"loss-test",name:"撃破",once:true,trigger:{type:"defeated",characterId:"soldier"},actions:[{type:"dialogue",path:"workbench/stage-editor/trial-dialogue.json"}]});
+ let captured=null,releaseMotion;
+ const vg=I.create(visual,{dialogue:async(a,ctx)=>{order.push(ctx.notice.type);return true},onConfirmedExchange:ev=>{captured=ev;order.push("motion");return new Promise(resolve=>{releaseMotion=resolve})}});
+ await vg.start([{characterId:"partner",cell:"5,1"}]);
+ const vp=vg.allyAttack("leader-fixed","a1");for(let i=0;i<100&&!releaseMotion;i++)await Promise.resolve();
+ ck(typeof releaseMotion==="function","confirmed motion invoked");
+ ck(order.join(",")==="beforeBattle,motion","post-strike dialogue waits for playback");
+ ck(vg.snapshot().busy&&vg.snapshot().result===null,"busy until presentation ends");
+ ck(captured.length===1&&captured[0].strike.hpAfter===0,"lethal result preserved");
+ ck(captured[0].night===true&&captured[0].terrain==="forest"&&captured[0].terrains.ally==="plain"&&captured[0].terrains.enemy==="forest","map night and each side terrain");
+ releaseMotion();await vp;
+ ck(order.join(",")==="beforeBattle,motion,hpBelow,defeated,victory","post-strike and outcome notice order");
+ ck(vg.snapshot().result==="victory"&&!vg.snapshot().busy,"victory after playback");
+ const failedOrder=[],fg=I.create(visual,{dialogue:async(a,ctx)=>{failedOrder.push(ctx.notice.type);return true},onConfirmedExchange:async()=>{failedOrder.push("motion");throw Error("test render failure")}});
+ await fg.start([{characterId:"partner",cell:"5,1"}]);await fg.allyAttack("leader-fixed","a1");
+ ck(failedOrder.join(",")==="beforeBattle,motion,hpBelow,defeated,victory"&&fg.snapshot().result==="victory","presentation failure still dispatches events");
+
  return checks
 };
 tests(I,rules).then(c=>console.log(c.length+' PASS',c)).catch(e=>{console.error(e);process.exitCode=1});
