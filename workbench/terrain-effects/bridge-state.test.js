@@ -1,0 +1,24 @@
+"use strict";
+// Isolated regression: synthetic asset IDs, no production data.
+const {createMapAdapter}=require("./map-adapter.js");
+const assert=require("node:assert/strict");
+const rules={schemaVersion:1,movementClasses:{infantry:{},cavalry:{}},bindings:{grass:"plain",river:"water",bridge:"cross",broken:"blocked"},definitions:{plain:{},water:{canEnter:false,blocksMovement:true},cross:{canEnter:true,blocksMovement:false},blocked:{canEnter:false,blocksMovement:true}}};
+const original={format:"valdia-hex-map",version:3,geometry:{type:"regular-hex-flat-side",oddRowOffsetX:1},cols:3,rows:3,cells:Object.fromEntries(Array.from({length:9},(_,i)=>[i%3+","+Math.floor(i/3),"grass"])),objects:[{id:"river",c:1,r:1,layer:"decoration"},{id:"bridge",c:1,r:1,layer:"object",rotation:0,scale:1.25},{id:"river",c:2,r:1,layer:"decoration"}]};
+const before=JSON.stringify(original),map=createMapAdapter(original,rules);
+const op={cell:"1,1",intactId:"bridge",brokenId:"broken",isOccupied:()=>false};
+assert.equal(map.effect("1,1","cavalry").canEnter,true);
+assert.equal(map.reachable("1,0",2,"cavalry").distance.has("1,1"),true);
+assert.throws(()=>map.changeBridge({...op,action:"destroy",isOccupied:()=>true}));
+assert.equal(map.placementRevision(),0);
+map.changeBridge({...op,action:"destroy"});
+assert.equal(map.effect("1,1","cavalry").canEnter,false);
+assert.equal(map.reachable("1,0",2,"cavalry").distance.has("1,1"),false);
+assert.deepEqual(map.renderMap().objects[1],{...original.objects[1],id:"broken"});
+assert.deepEqual(map.renderMap().objects[0],original.objects[0]);
+assert.equal(JSON.stringify(original),before);
+assert.throws(()=>map.changeBridge({...op,action:"destroy"}));
+map.changeBridge({...op,action:"repair"});
+assert.equal(map.effect("1,1","cavalry").canEnter,true);
+assert.equal(map.placementRevision(),2);
+assert.deepEqual(map.renderMap().objects[1],original.objects[1]);
+console.log("13 bridge-state assertions PASS");
