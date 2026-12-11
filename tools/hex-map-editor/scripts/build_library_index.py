@@ -50,10 +50,27 @@ def load_index() -> dict:
     purged = data.get("purgedIds", [])
     if not isinstance(purged, list) or any(not isinstance(v, str) or not v or v in ids for v in purged) or len(purged) != len(set(purged)):
         fail("Invalid purged master IDs")
+    # Bridge pairs are registered atomically through the editor, not incoming sidecars.
+    for tile in data["tiles"] + data.get("archivedTiles", []):
+        if "destruction" not in tile:
+            continue
+        d = tile["destruction"]
+        if (not isinstance(d, dict) or d.get("kind") != "bridge" or d.get("repairable") is not True
+                or tile.get("kind") != "object" or tile.get("type") != "bridge"
+                or tile.get("animation") or tile.get("compositeParts") or tile.get("lightSource")):
+            fail(f"{tile.get('id')}: invalid destroyed bridge metadata")
+        paths = [tile.get("image"), d.get("image")]
+        if paths[0] == paths[1] or any(not isinstance(p, str) or not re.fullmatch(r"objects/[a-z0-9-]+\.png", p) for p in paths):
+            fail(f"{tile.get('id')}: invalid destroyed bridge image paths")
+        sizes = [read_png(ROOT / p, "object").size for p in paths]
+        if sizes[0] != sizes[1] or sizes[0] != (tile.get("width"), tile.get("height")):
+            fail(f"{tile.get('id')}: destroyed bridge dimensions mismatch")
     return data
 
 
 def validate_metadata(meta: dict, expected_kind: str, source: Path) -> None:
+    if "destruction" in meta:
+        fail(f"{source}: use editor shared registration for destroyed bridge pairs")
     missing = [key for key in REQUIRED if key not in meta]
     if missing:
         fail(f"{source}: missing metadata fields: {', '.join(missing)}")
