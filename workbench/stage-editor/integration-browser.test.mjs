@@ -1,0 +1,46 @@
+// Browser end-to-end QA: fixture routes only in an isolated browser context.
+// No production manifest, character library, or actual user saves are changed.
+import {chromium} from "playwright";
+import {createServer} from "node:http";
+import {readFile,stat} from "node:fs/promises";
+import {readFileSync} from "node:fs";
+import {resolve,extname,sep} from "node:path";
+import {createRequire} from "node:module";
+import assert from "node:assert/strict";
+import {engine} from "../../tools/character-build-v2/model.js";
+import {growthRules} from "../../tools/character-build-v2/growth-rules.js";
+import {designer} from "../../tools/character-build-v2/designer.js";
+import {registrationRuntime} from "../../tools/character-build-v2/registration-runtime.js";
+const require=createRequire(import.meta.url),json=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),"utf8")),I=require("./integration-trial.js"),B=require("./character-adapter.js"),C=require("./combat-rules.js"),rules=json("../terrain-effects/terrain-draft.json"),library=json("../../tools/character-build-v2/design-library.json"),catalog=json("../../tools/class-equipment/catalog.json"),skills=json("../../tools/character-skills/catalog.json").skills,G=growthRules(),D=designer(catalog,skills,engine,G),R=registrationRuntime(catalog,skills,engine,G),entry=library.entries.find(e=>e.id==="initial-five-v2");
+const design=D.addCharacter(entry.design,"qa-only-enemy","通し試験専用敵","mobile-infantry","enemy"),fixtureEntry={...entry,design},bridge=B.create({designer:D,registrationRuntime:R,entry:fixtureEntry,seed:42,weaponTraits:C.weaponTraits});
+const stage=I.sample(rules,"allA").stage;stage.id="qa-only-one";stage.title="通し試験・第1面（本編ではない）";stage.designVersion=entry.id;
+const ids={leader:"mira",partner:"gareth",soldier:"qa-only-enemy",reserve:"qa-only-enemy"};for(const p of stage.placements){p.characterId=ids[p.characterId];p.movementClass=bridge.characters[p.characterId].movementClass}
+stage.deployment.required=["mira","gareth"];stage.victory={type:"reachCell",side:"ally",cell:"7,2"};stage.defeat={type:"reachCell",side:"ally",cell:"6,2"};stage.events=[];
+const stage2={...structuredClone(stage),id:"qa-only-two",title:"通し試験・第2面（本編ではない）",victory:{type:"reachCell",side:"ally",cell:"6,2"},defeat:{type:"defeatCharacter",characterId:"mira"}};
+const prefix="stages/qa-only/",talk=json("./trial-dialogue.json"),movie={version:1,scenes:[{name:"試験MV",clips:[{src:"assets/title-screen/Valdia_Title_Background_Master.png",ms:50,fade:0,zoom:1,x:0,y:0}]}]};
+const route={id:"qa-only",designVersion:entry.id,stageIds:[stage.id,stage2.id],stageFiles:{[stage.id]:prefix+"one.json",[stage2.id]:prefix+"two.json"},stageScenes:{[stage.id]:{before:[{type:"dialogue",path:prefix+"talk.json"},{type:"movie",path:prefix+"movie.json"}],victory:[{type:"dialogue",path:prefix+"talk.json"}],defeat:[{type:"dialogue",path:prefix+"talk.json"}]}}};
+const root=process.cwd(),mime={".js":"text/javascript",".mjs":"text/javascript",".json":"application/json",".html":"text/html",".css":"text/css",".png":"image/png",".gif":"image/gif",".webp":"image/webp",".svg":"image/svg+xml",".mp3":"audio/mpeg"};
+const server=createServer(async(req,res)=>{try{const p=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));if(!p.startsWith(root+sep))throw Error("path");const f=(await stat(p)).isDirectory()?resolve(p,"index.html"):p;res.setHeader("Content-Type",mime[extname(f)]??"application/octet-stream");res.end(await readFile(f))}catch(e){res.statusCode=404;res.end("not found")}});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));let browser;
+try{
+ browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
+ await context.addInitScript(()=>{localStorage.setItem("valdia_audio_master_mute_v1","1");localStorage.setItem("valdia_option_map_animation_v1","0")});
+ const fixtures={"stages/story-manifest.json":route,[prefix+"one.json"]:stage,[prefix+"two.json"]:stage2,[prefix+"talk.json"]:talk,[prefix+"movie.json"]:movie,"tools/character-build-v2/design-library.json":{...library,entries:library.entries.map(e=>e.id===entry.id?fixtureEntry:e)}};
+ await context.route("**/*",async r=>{const u=new URL(r.request().url()),key=decodeURIComponent(u.pathname).slice(1);if(Object.hasOwn(fixtures,key))return r.fulfill({json:fixtures[key]});if(u.hostname!=="127.0.0.1")return r.abort();return r.continue()});
+ const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("dialog",d=>d.accept());const url="http://127.0.0.1:"+server.address().port+"/workbench/stage-editor/integration-preview.html",q=id=>page.locator("#"+id),click=id=>q(id).click({timeout:15000});
+ const text=async(id,re)=>{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id)?.textContent??""),{id,source:re.source},{timeout:15000})};
+ const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("valdia-story-save-v1:1")));
+ async function cell(k){await q("canvas").evaluate((el,k)=>{const [x,y]=window.ValdiaStageMapView.center(k),b=el.getBoundingClientRect();el.dispatchEvent(new MouseEvent("click",{bubbles:true,clientX:b.left+x*b.width/el.width,clientY:b.top+y*b.height/el.height}))},k)}
+ async function dialogue(){await q("dialogue").waitFor({state:"visible",timeout:15000});for(let n=0;n<talk.lines.length;n++)await click("next");await q("dialogue").waitFor({state:"hidden"})}
+ async function depart(withScenes){await click("campaignNext");if(withScenes){await dialogue();await q("movieOverlay").waitFor({state:"hidden",timeout:15000})}await q("start").waitFor({state:"visible",timeout:15000});await q("deployCharacter").selectOption("gareth");await cell("5,1");await click("start");await text("state",/ally/);await q("mapCameraStatus").waitFor({state:"hidden",timeout:15000})}
+ async function move(to){await cell("5,1");await cell(to);await click("mapConfirmMove");await text("state",/ended/)}
+ await page.goto(url);await text("storyInfo",/qa-only/);await q("storyTitleArt").waitFor({state:"visible"});
+ await click("storyNewArt");await q("storySlots").getByRole("button",{name:"NEW GAME"}).first().click();await q("openingPanel").waitFor({state:"visible"});await click("openingBack");await q("openingPanel").waitFor({state:"hidden"});assert.equal(await saved(),null);
+ await q("storySlots").getByRole("button",{name:"NEW GAME"}).first().click();await q("openingPanel").waitFor({state:"visible"});await click("openingSkip");await text("campaignHeading",/インターミッション/);assert.equal((await saved()).storyId,"qa-only");
+ await depart(true);await move("6,2");await text("instruction",/敗北/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).defeatCount,1);assert.equal((await saved()).completed.length,0);
+ await depart(true);await move("7,2");await text("instruction",/勝利/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).completed.length,1);
+ await click("storyExit");await text("storyInfo",/保存スロット/);await click("storyLoadArt");await q("storySlots").getByRole("button",{name:"LOAD"}).first().click();await text("storyInfo",/第2面/);await depart(false);await move("6,2");await click("campaignSettle");await text("campaignNext",/全章クリア/);assert.equal((await saved()).completed.length,2);
+ await click("storyExit");await click("storyOptionsArt");await q("storySaveRows").waitFor({state:"visible"});assert.match(await q("storySaveRows").innerText(),/全章クリア/);const download=page.waitForEvent("download");await q("storySaveRows").getByRole("button",{name:"バックアップ"}).first().click();assert.match((await download).suggestedFilename(),/slot-1/);
+ assert.deepEqual(errors,[]);console.log("browser desktop PASS: new abort/skip, chapter dialogue/MV, defeat/retry, victory, load next, final clear, backup");
+ const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});await mobile.route("**/stages/story-manifest.json",r=>r.fulfill({status:404,body:"not registered"}));const mp=await mobile.newPage();await mp.goto(url);await mp.waitForFunction(()=>document.getElementById("storyInfo").textContent.includes("未登録"));assert.equal(await mp.locator("#openingPanel").isVisible(),false);console.log("browser mobile viewport PASS: missing manifest preserves trial entry");
+}finally{await browser?.close();server.close()}
