@@ -1,0 +1,13 @@
+// Shared ADV project validation and line rendering for editor and game.
+(function(root){"use strict";function create({baseUrl}){
+const root=new URL(baseUrl),positions=["left","center","right"];
+function safePath(path){if(typeof path!=="string")throw Error("画像パスが不正");const u=new URL(path,root);if(u.origin!==root.origin||!u.pathname.startsWith(root.pathname)||!/\.(png|jpe?g|webp|gif)$/i.test(u.pathname))throw Error("リポジトリ内の画像パスを指定してください");return u.href;}
+function safeData(s){return typeof s==="string"&&/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=\r\n]+$/.test(s);}
+function validate(d){if(!d||d.schema!=="valdia-adv-dialogue"||d.version!==1||typeof d.title!=="string"||!d.assets||typeof d.assets!=="object"||Array.isArray(d.assets)||!Array.isArray(d.lines)||!d.lines.length||d.lines.length>5000)throw Error("会話プロジェクト形式が不正");for(const [id,a] of Object.entries(d.assets)){if(!/^[a-zA-Z0-9_-]+$/.test(id)||!a||typeof a.name!=="string"||!["background","portrait"].includes(a.kind))throw Error("素材形式が不正");if(a.path)safePath(a.path);else if(!safeData(a.data))throw Error("画像データが不正");}const check=(id,kind)=>typeof id==="string"&&(!id||(Object.hasOwn(d.assets,id)&&d.assets[id].kind===kind));for(const l of d.lines){if(!l||typeof l.name!=="string"||typeof l.text!=="string"||!["",...positions].includes(l.position)||!check(l.bg,"background")||!l.actors)throw Error("台詞形式が不正");for(const p of positions){const a=l.actors[p];if(!a||!check(a.asset,"portrait")||typeof a.flip!=="boolean"||!Number.isFinite(a.zoom)||a.zoom<.2||a.zoom>3||!Number.isFinite(a.x)||Math.abs(a.x)>100||!Number.isFinite(a.y)||Math.abs(a.y)>100)throw Error("キャラクター配置が不正");}}return d;}
+function image(el,src){el.hidden=!src;if(!src){el.removeAttribute("src");return}if(el.getAttribute("src")!==src)el.src=src}
+function renderLine(line,{background,actors,speaker,text},resolve){
+ image(background,resolve(line.bg));for(const p of positions){const a=line.actors[p],el=actors[p];image(el,resolve(a.asset));el.classList.toggle("speaking",!line.position||p===line.position);el.style.transform="translate("+a.x+"%,"+a.y+"%) scale("+a.zoom+") scaleX("+(a.flip?-1:1)+")"}speaker.textContent=line.name;speaker.hidden=!line.name;text.textContent=line.text;
+}
+function assetSrc(project,id){if(!id)return "";const a=Object.hasOwn(project.assets,id)?project.assets[id]:null;if(!a)throw Error("素材未登録: "+id);return a.path?safePath(a.path):a.data;}
+return {validate,safePath,safeData,renderLine,assetSrc}
+}const api={create};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaDialogue=api})(typeof globalThis!=="undefined"?globalThis:this);
