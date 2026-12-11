@@ -50,7 +50,7 @@ export function registrationRuntime(catalog,templates,engine,G){
   return {id:t.id,level:t.lv,state:t,growthLedger:ledger,seed,stats:E.combat(t),freePoints:E.remain(t),skills:[...t.history],steps};
  }
  function edit(saved,op){
-  if(!op||!["raise","learn","weapons","switch","armor"].includes(op.type))throw Error("育成・装備操作未対応");
+  if(!op||!["raise","learn","weapons","switch","armor","class"].includes(op.type))throw Error("育成・装備操作未対応");
   const current=advance(saved,saved.state.lv),changed=E.apply(current.state,op);
   if(!changed.ok)throw Error(changed.error);
   return advance({...saved,state:changed.state},changed.state.lv)
