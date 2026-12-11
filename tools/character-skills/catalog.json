@@ -1084,6 +1084,7 @@
     },
     {
       "id": "area_sweep",
+      "allowAfterMove": true,
       "name": "薙ぎ払い",
       "kind": "active",
       "classIds": [
@@ -1123,6 +1124,7 @@
     },
     {
       "id": "area_volley",
+      "allowAfterMove": false,
       "name": "一斉射撃",
       "kind": "active",
       "classIds": [
