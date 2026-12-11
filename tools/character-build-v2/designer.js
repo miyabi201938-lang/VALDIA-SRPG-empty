@@ -5,7 +5,7 @@ export function designer(catalog,skills,engine,G=null){
  const rootFor=(id,p)=>p.rootClassId??base.initials[id]?.classId,defaultGear=(id,root)=>{const i=base.initials[id]??Object.values(base.initials).find(x=>x.classId===root);return {weapons:[...i.weapons],activeWeapon:i.activeWeapon,armor:{...i.armor}}};
  const roster=x=>Object.keys(x.characters),gearFor=(id,p)=>p.equipment??defaultGear(id,rootFor(id,p));
  const nameOK=v=>typeof v==="string"&&v.trim()&&v.length<=80,weaponTypes=[...new Set(catalog.weapons.map(w=>w.type))],armorTypes=[...new Set(catalog.armor.map(a=>a.type))];
- function masters(x){const m=x.masters??{};return {weapons:m.weapons??Object.fromEntries(catalog.weapons.map(w=>[w.id,w])),armor:m.armor??Object.fromEntries(catalog.armor.map(a=>[a.id,a])),extraSkills:m.extraSkills??{}}}
+ function masters(x){const m=x.masters??{};const defaults=Object.fromEntries(catalog.weapons.map(w=>[w.id,w]));const optional=Object.fromEntries(catalog.weapons.filter(w=>w.compatibilityOptional===true).map(w=>[w.id,w]));return {weapons:m.weapons===undefined?defaults:plain(m.weapons)?{...optional,...m.weapons}:m.weapons,armor:m.armor??Object.fromEntries(catalog.armor.map(a=>[a.id,a])),extraSkills:m.extraSkills??{}}}
  function definitions(x){return [...skills,...Object.entries(masters(x).extraSkills).map(([id,templateId])=>{const s=skills.find(s=>s.id===templateId);return {...clone(s),id}})]}
  function masterOK(x){const m=masters(x);if(!plain(m.weapons)||!plain(m.armor)||!plain(m.extraSkills)||Object.keys(m.weapons).length>500||Object.keys(m.armor).length>500||Object.keys(m.extraSkills).length>300)return false;
  if(!catalog.weapons.every(w=>Object.hasOwn(m.weapons,w.id))||!catalog.armor.every(a=>Object.hasOwn(m.armor,a.id)))return false;
