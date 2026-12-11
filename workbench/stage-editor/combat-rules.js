@@ -12,6 +12,26 @@ const weaponTraits=Object.freeze(Object.fromEntries(Object.entries({
  break:{name:"崩し",power:.9,guardBreak:15}
 }).map(([id,v])=>[id,Object.freeze(v)])));
 function weaponTrait(u){const id=u?.weaponTrait??"standard";need(Object.hasOwn(weaponTraits,id),"未知の武器特性："+id);return weaponTraits[id]}
+// Shared catalog derivation for the equipment UI and stage registration.
+function expandWeaponCatalog({weapons,armor=[],people},traits=weaponTraits){
+ const clone=x=>JSON.parse(JSON.stringify(x)),out=clone(weapons),originals=new Map(out.map(w=>[w.id,w])),occupied=new Set([...out,...armor].map(w=>w.id)),variants=new Map(),policies=Object.create(null);
+ for(const person of people){
+  const standard=originals.get(person.standardId);if(!standard)continue;
+  const secondaryIds=[];
+  for(const [traitId,trait] of Object.entries(traits)){
+   if(traitId==="standard")continue;
+   const id=standard.id+"--"+traitId;need(id.length<=100,"派生武器IDが長すぎる");
+   if(!variants.has(id)){need(!occupied.has(id),"派生武器IDが既存装備と衝突："+id);const w={...clone(standard),id,name:standard.name.slice(0,65)+"（"+trait.name+"型）",traitId};variants.set(id,w);occupied.add(id);out.push(w)}
+   secondaryIds.push(id);
+  }
+  policies[person.id]={standardId:standard.id,secondaryIds,weaponType:standard.type};
+ }
+ return {weapons:out,policies};
+}
+function describeWeapon(id="standard"){
+ const w=weaponTrait({weaponTrait:id}),pct=v=>Math.round((v-1)*100),signed=n=>(n>0?"+":"")+n;
+ return [w.power!==1?(w.counterPower?"自発・援護威力":"威力")+signed(pct(w.power))+"%":"",w.cost?"攻撃・反撃STA消費"+signed(pct(w.cost))+"%":"",w.fatigue?"命中時追加STA −"+w.fatigue:"",w.ignoreDef?"DEF "+w.ignoreDef+"%無視":"",w.hit?"命中"+signed(w.hit)+"pt":"",w.critical?"会心+"+w.critical+"pt":"",w.incoming?"被ダメージ"+signed(pct(w.incoming))+"%":"",w.counterPower?"反撃威力+"+pct(w.counterPower)+"%":"",w.guardBreak?"通常防御軽減−"+w.guardBreak+"pt":""].filter(Boolean).join("・")||"補正なし";
+}
 const roundSta=x=>Math.round(x*100)/100;
 // STA候補：最大10の表示を維持し、内部は小数2桁。旧ユニットの未定義値は満タン扱い。
 const stamina=Object.freeze((()=>{
@@ -92,5 +112,5 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
  }
  return {canAttack,chooseReaction,forecast,resolvePrimary,resolveOpening,resolve}
 }
-return {create,config,stamina,weaponTraits,weaponTrait};
+return {create,config,stamina,weaponTraits,weaponTrait,expandWeaponCatalog,describeWeapon};
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCombat=api;})(typeof globalThis!=="undefined"?globalThis:this);
