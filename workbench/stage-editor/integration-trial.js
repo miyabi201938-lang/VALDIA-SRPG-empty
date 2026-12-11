@@ -466,7 +466,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  async function plannedAttack(a,original,miss,attackIds,selection,response=null,reactionIds=[]){
   const p=singlePlan(a,original,attackIds,selection,response,reactionIds);validateSelection(p,selection);if(p.actual.side!=="enemy"){need(!response||p.response===response,"反応選択不正");need(p.reactionIds.join()===reactionIds.join(),"反応スキル不正");}
   const b=find(p.actualId);await notice("beforeBattle",{first:a.characterId,second:b.characterId});
-  const confirmed=singlePlan(a,original,attackIds,selection,response,reactionIds);validateSelection(confirmed,selection);need(confirmed.actualId===b.id&&confirmed.response===p.response&&confirmed.reactionIds.join()===reactionIds.join(),"戦闘条件変更");
+  const confirmed=singlePlan(a,original,attackIds,selection,response,reactionIds);validateSelection(confirmed,selection);need(confirmed.actualId===b.id&&confirmed.response===p.response&&confirmed.reactionIds.join()===p.reactionIds.join(),"戦闘条件変更");
   commitSupport("attack_order",a,original,confirmed.order);commitSupport("bodyguard",a,original,confirmed.guard);commitSupport("defense_order",a,b,confirmed.defense);
   if(confirmed.guard)say(b.name+" が "+original.name+" を守護");
   if(a.side==="ally"){confirmedAttack={actor:a.id,target:b.id,view:confirmed.view};try{runtime.notify({type:"attackStarted",actorId:a.id,defenderId:b.id,accepted:true})}finally{confirmedAttack=null}}
