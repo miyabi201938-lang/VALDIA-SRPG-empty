@@ -31,6 +31,32 @@ function dependencyPaths(t){
  const out=new Set();for(const b of bands(t.connection)){if(!b||!validPath(b.textureImage))throw Error("テクスチャ参照が不正");out.add(b.textureImage);if(b.frame2TextureImage!==undefined){if(!validPath(b.frame2TextureImage))throw Error("第2テクスチャ参照が不正");out.add(b.frame2TextureImage)}}
  return [...out].sort();
 }
+// Shared custom records are manageable only after validating the external contract.
+function isSharedCustom(t){
+ if(!t?.connection||protectedConnection(t)||t.kind!=="decal"||t.connection.schemaVersion!=="valdia-connection-overlay-v1"||t.connection.textureStorage!==MARKER)return false;
+ try{
+  const prefix="decoration/"+identity(t.id).series+"-texture-";
+  const paths=dependencyPaths(t);
+  return paths.length>=1&&paths.every(p=>p.startsWith(prefix));
+ }catch(_){return false;}
+}
+// External registration via a request JSON may leave an original local draft.
+// Adopt it only when all images and the complete connection metadata agree.
+async function matchesLocalDraft(local,remote,readPng){
+ if(!local||local.remoteRegistered||local.remoteImage||local.archived||local.purged||!isSharedCustom(remote)||local.id!==remote.id||!local.dataUrl||typeof readPng!=="function")return false;
+ try{
+  for(const k of ["id","name","kind","type","width","height"])if(local[k]!==remote[k])return false;
+  if((local.terrainEffectId??null)!==(remote.terrainEffectId??null)&&!local.terrainEffectEdited)return false;
+  const c=copy(remote.connection);delete c.textureStorage;
+  const memo=new Map(),read=async p=>{if(!memo.has(p))memo.set(p,Promise.resolve().then(()=>readPng(p)));return memo.get(p)};
+  for(const b of bands(c))for(const k of ["textureImage","frame2TextureImage"])if(b[k]!==undefined)b[k]=await read(b[k]);
+  if(canonical(c)!==canonical(local.connection))return false;
+  if(await read(remote.image)!==local.dataUrl)return false;
+  if(!!remote.animation!==!!local.animation)return false;
+  if(remote.animation&&(remote.animation.frameMs!==local.animation.frameMs||await read(remote.animation.frame2Image)!==local.animation.frame2DataUrl))return false;
+  return true;
+ }catch(_){return false;}
+}
 function resolveTile(t,assetBase){
  if(t?.connection?.textureStorage!==MARKER)return t;
  dependencyPaths(t);const out=copy(t),base=new URL(assetBase);if(!/^https?:$/.test(base.protocol)||!base.pathname.endsWith("/")||base.search||base.hash)throw Error("保管庫URLが不正");
@@ -91,6 +117,6 @@ function purgeDependencies(index,ids){
  for(const p of candidates)if(!/^decoration\/[a-z0-9-]+\.png$/.test(p))throw Error("画像パスが不正");
  return {deletePaths:[...candidates].filter(p=>!kept.has(p)).sort().map(p=>DIR+p),retainedPaths:[...kept].sort().map(p=>DIR+p),requiresRepositoryAudit:true};
 }
-const api=Object.freeze({BASE_IDS,identity,protectedConnection,dependencyPaths,resolveTile,buildPlan,purgeDependencies});
+const api=Object.freeze({BASE_IDS,identity,protectedConnection,dependencyPaths,resolveTile,buildPlan,purgeDependencies,isSharedCustom,matchesLocalDraft});
 if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.ValdiaSharedConnectionPlan=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
