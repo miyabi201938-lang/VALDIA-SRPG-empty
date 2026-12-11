@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'tools/battle-presentation-editor/**'
+      - 'tools/battle-editor-v04/**'
       - 'tools/character-graphics-editor/**'
       - 'workbench/stage-editor/integration-*.js'
       - 'workbench/battle-map-adapter/**'
@@ -22,6 +23,7 @@ jobs:
         with:
           node-version: '20'
       - run: |
+          node --check tools/battle-editor-v04/editor.js
           node --check workbench/stage-editor/integration-preview.js
           node --check workbench/stage-editor/integration-trial.js
           node tools/battle-presentation-editor/engine.test.js
