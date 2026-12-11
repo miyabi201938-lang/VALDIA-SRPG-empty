@@ -3,7 +3,7 @@ function tests(){
  const checks=[],ck=(v,n)=>{if(!v)throw Error("FAIL "+n);checks.push(n)};
  const a={id:"a",side:"ally",cell:"a",hp:100,maxHp:100,atk:30,def:5,dex:10,agi:5,range:1,sp:10,maxSp:10,skillDefinitions:K.armorCandidates()},b={...a,id:"b",side:"enemy",cell:"b",def:20,movementClass:"heavy"};
  let units=[a,b],draws=0;const c=C.create({distance:(x,y)=>x===y?0:1,terrain:()=>({}),passiveRules:P,readUnits:()=>units,rng:()=>{draws++;return .5}});
- ck(P.definitions.length===61&&P.definitions.every(d=>d.implemented&&d.minLevel===null),"all passives level free");
+ ck(P.definitions.length===62&&P.definitions.every(d=>d.implemented&&d.minLevel===null),"all passives level free");
  const f=(ids=[],target=b,mods={},response="normal")=>c.forecast({...a,passiveIds:ids},target,response,mods);
  ck(f().damage===10,"baseline");ck(f(["penetration_1"]).damage===12,"penetration I");ck(f(["penetration_1","penetration_2","penetration_3"]).damage===16,"highest rank only");
  ck(f(["armor_slayer"]).damage===12&&f(["armor_slayer"],{...b,movementClass:"infantry"}).damage===10,"heavy only");
