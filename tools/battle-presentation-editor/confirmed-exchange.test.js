@@ -47,3 +47,14 @@ assert.equal(E.dialogueAt(spoken,spoken.segments[0].impact).text,"被弾");
 assert.equal(spoken.final.hp.enemy,18);
 assert.equal(I.pickSpeech([{action:"attack",text:"A"},{action:"attack",text:"B"}],{action:"attack"},1).text,"B");
 console.log("Conditional speech: 10 assertions passed");
+
+assert.equal(I.speechContext(b,a,0,"defeat").health,"defeated");
+assert.equal(I.speechContext(b,a,1,"hit").health,"critical");
+assert.equal(I.speechContext(b,a,6,"hit").health,"critical");
+assert.equal(I.speechContext(b,a,7,"hit").health,"heavy");
+const fatalLines={enemy:[{action:"hit",health:"critical",text:"まだ戦える"},{action:"hit",text:"被弾"}]};
+assert.equal(I.selectSpeech(hit(a,b,0),fatalLines).reaction,undefined);
+assert.equal(I.selectSpeech(hit(a,b,1),fatalLines).reaction.text,"まだ戦える");
+fatalLines.enemy.push({action:"defeat",health:"defeated",text:"ここまでか"});
+assert.equal(I.selectSpeech(hit(a,b,0),fatalLines).reaction.text,"ここまでか");
+console.log("Zero HP dialogue: 7 assertions passed");
