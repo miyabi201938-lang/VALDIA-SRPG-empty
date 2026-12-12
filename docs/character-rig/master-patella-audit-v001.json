@@ -1,0 +1,320 @@
+{
+  "status": "experimental_patella_tendon_candidate",
+  "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3728417/",
+    "https://pubmed.ncbi.nlm.nih.gov/22492400/"
+  ],
+  "inputBlobs": {
+    "master-knee-compartment-trial-v001.html": "313452b1aa6a90a2de994ada1f15321584711c4e",
+    "master-knee-contact-audit-v001.json": "6bbea16cf83d4fb04db27b7bd410952b1496b53e",
+    "master-knee-compartment-audit-v001.json": "14846c2fed13c35d440f6f90e574e9cb2eb9cff3",
+    "master-knee-surface-fits-v001.json": "0557c1f94ec65d75df88d5341243380146e10cf3",
+    "master-knee-landmarks-v001.json": "74f286cc2bf84bb2874ccef64e3e6df29b04b1ea",
+    "reference-meshes-v001/femur.L.stl.json": "53f8ce56608c867b640557e7c0a108f38a72c1ad",
+    "reference-meshes-v001/tibia.L.stl.json": "85fff70e8725db280b65f119fabda166a9b9993c",
+    "reference-meshes-v001/fibula.L.stl.json": "320c5ff743f26130b80cf5eff953fc8d93374280",
+    "reference-meshes-v001/patella.L.stl.json": "6ac772e3dfe5233e2a8dcff9842f8dc088e05c51",
+    "reference-meshes-v001/femur.R.stl.json": "e7c321ece24f2d7f05f15f149da69d124da9ddc7",
+    "reference-meshes-v001/tibia.R.stl.json": "ec6e4c42262d7a8ebf86a9a2021c6d03494b9ae8",
+    "reference-meshes-v001/fibula.R.stl.json": "e308874a43dc2a82bbf6aaad3c0ef43acad667c6",
+    "reference-meshes-v001/patella.R.stl.json": "96bdbfeb2407e82af59c55efe70600d0dea42316"
+  },
+  "units": "unverified source units",
+  "method": "v0.46 saved poses, femoral arc rotation at 2/3 knee angle, radial/tangential bounded grid, rest bone clearance and candidate straight tendon length objective, geometric candidate anchors only; no continuous trajectory or clinical attachment",
+  "results": [
+    {
+      "side": "L",
+      "angle": 0,
+      "patellaRotation": 0,
+      "radialShift": 0,
+      "tangentialShift": 0,
+      "restGap": 1.9111755428081416,
+      "femurGap": 1.9111755428081552,
+      "tibiaGap": 6.244976753310278,
+      "femurIntersections": 0,
+      "tibiaIntersections": 0,
+      "inside": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "restTendonLength": 26.26546528110704,
+      "tendonLength": 26.26546528110704,
+      "quadricepsGuideLength": 65.12296062065973,
+      "rigidError": 2.1183055309847987e-13,
+      "clear": true,
+      "tries": 1,
+      "center": [
+        82.92179870605469,
+        -416.92750549316406,
+        105.04965209960939
+      ],
+      "tibiaAnchor": [
+        82.88169860839844,
+        -372.8340148925781,
+        102.83599853515626
+      ],
+      "patellaUpper": [
+        85.94964981079102,
+        -434.8580017089844,
+        105.7970008850098
+      ],
+      "patellaLower": [
+        83.95370101928711,
+        -399.07749938964844,
+        102.90670013427737
+      ],
+      "quadGuide": [
+        78.48932482956539,
+        -499.12476689194693,
+        113.22171933707585
+      ]
+    },
+    {
+      "side": "L",
+      "angle": 60,
+      "patellaRotation": 40,
+      "radialShift": 0,
+      "tangentialShift": 8,
+      "restGap": 1.9111755428081416,
+      "femurGap": 5.222013837681819,
+      "tibiaGap": 11.017187300037506,
+      "femurIntersections": 0,
+      "tibiaIntersections": 0,
+      "inside": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "restTendonLength": 26.26546528110704,
+      "tendonLength": 33.63089878687331,
+      "quadricepsGuideLength": 94.82514390995453,
+      "rigidError": 2.682298827494378e-13,
+      "clear": true,
+      "tries": 18,
+      "center": [
+        86.87515040379485,
+        -393.4911366436449,
+        81.92274947273597
+      ],
+      "tibiaAnchor": [
+        84.55792694627833,
+        -367.36639371546795,
+        38.34382598358229
+      ],
+      "patellaUpper": [
+        89.71477871418921,
+        -406.99301398987626,
+        93.7914025661232
+      ],
+      "patellaLower": [
+        87.96311899453647,
+        -381.1975839985696,
+        68.80921939446787
+      ],
+      "quadGuide": [
+        78.48932482956539,
+        -499.12476689194693,
+        113.22171933707585
+      ]
+    },
+    {
+      "side": "L",
+      "angle": 120,
+      "patellaRotation": 80,
+      "radialShift": -6,
+      "tangentialShift": 8,
+      "restGap": 1.9111755428081416,
+      "femurGap": 3.7185780003069433,
+      "tibiaGap": 17.990136514612182,
+      "femurIntersections": 0,
+      "tibiaIntersections": 0,
+      "inside": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "restTendonLength": 26.26546528110704,
+      "tendonLength": 46.47783375807862,
+      "quadricepsGuideLength": 104.15732269757532,
+      "rigidError": 3.064215547965432e-13,
+      "clear": true,
+      "tries": 18,
+      "center": [
+        87.6452110888378,
+        -400.29769695598793,
+        56.86648995440995
+      ],
+      "tibiaAnchor": [
+        82.57740622329493,
+        -422.2487965488173,
+        -1.1664190514880124
+      ],
+      "patellaUpper": [
+        91.28517777014032,
+        -403.3061100104393,
+        74.44287184938064
+      ],
+      "patellaLower": [
+        87.79866191852665,
+        -399.26035051200364,
+        38.88927802921585
+      ],
+      "quadGuide": [
+        78.48932482956539,
+        -499.12476689194693,
+        113.22171933707585
+      ]
+    },
+    {
+      "side": "R",
+      "angle": 0,
+      "patellaRotation": 0,
+      "radialShift": 0,
+      "tangentialShift": 0,
+      "restGap": 1.7471458528455106,
+      "femurGap": 1.7471458528455106,
+      "tibiaGap": 6.251857931052442,
+      "femurIntersections": 0,
+      "tibiaIntersections": 0,
+      "inside": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "restTendonLength": 27.346923445701815,
+      "tendonLength": 27.346923445701815,
+      "quadricepsGuideLength": 65.12296062065973,
+      "rigidError": 2.26929586233382e-13,
+      "clear": true,
+      "tries": 1,
+      "center": [
+        -84.23855018615723,
+        -416.92100524902344,
+        105.01174926757812
+      ],
+      "tibiaAnchor": [
+        -84.07080078125,
+        -371.7099914550781,
+        102.80500030517578
+      ],
+      "patellaUpper": [
+        -87.74369812011719,
+        -434.80799865722656,
+        105.87350082397461
+      ],
+      "patellaLower": [
+        -85.44179916381836,
+        -399.0225067138672,
+        102.77190017700195
+      ],
+      "quadGuide": [
+        -79.20138956708834,
+        -498.95658954808124,
+        113.15273507646334
+      ]
+    },
+    {
+      "side": "R",
+      "angle": 60,
+      "patellaRotation": 40,
+      "radialShift": 0,
+      "tangentialShift": 8,
+      "restGap": 1.7471458528455106,
+      "femurGap": 4.557378602601655,
+      "tibiaGap": 11.03893263070283,
+      "femurIntersections": 0,
+      "tibiaIntersections": 0,
+      "inside": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "restTendonLength": 27.346923445701815,
+      "tendonLength": 34.72423546566047,
+      "quadricepsGuideLength": 94.40922510978419,
+      "rigidError": 2.970956813896919e-13,
+      "clear": true,
+      "tries": 18,
+      "center": [
+        -88.61964312732158,
+        -394.00889768688694,
+        81.78444752157928
+      ],
+      "tibiaAnchor": [
+        -85.94623402609349,
+        -367.1922628227572,
+        37.27149887838136
+      ],
+      "patellaUpper": [
+        -91.97276385717319,
+        -407.4742650331784,
+        93.63407513469285
+      ],
+      "patellaLower": [
+        -89.82270337775688,
+        -381.73834069519916,
+        68.56298546130198
+      ],
+      "quadGuide": [
+        -79.20138956708834,
+        -498.95658954808124,
+        113.15273507646334
+      ]
+    },
+    {
+      "side": "R",
+      "angle": 120,
+      "patellaRotation": 80,
+      "radialShift": -6,
+      "tangentialShift": 8,
+      "restGap": 1.7471458528455106,
+      "femurGap": 2.808103771861051,
+      "tibiaGap": 17.50210448661372,
+      "femurIntersections": 0,
+      "tibiaIntersections": 0,
+      "inside": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "restTendonLength": 27.346923445701815,
+      "tendonLength": 46.9832448711512,
+      "quadricepsGuideLength": 103.30884329397622,
+      "rigidError": 2.948752353404416e-13,
+      "clear": true,
+      "tries": 18,
+      "center": [
+        -89.31494753744846,
+        -401.15634043938627,
+        57.05061469906563
+      ],
+      "tibiaAnchor": [
+        -83.06682033812247,
+        -423.2249144979585,
+        -1.4543283716384452
+      ],
+      "patellaUpper": [
+        -93.61315268154301,
+        -404.23500613571446,
+        74.51544968364333
+      ],
+      "patellaLower": [
+        -89.40731660063435,
+        -400.1863436170238,
+        38.99870189225868
+      ],
+      "quadGuide": [
+        -79.20138956708834,
+        -498.95658954808124,
+        113.15273507646334
+      ]
+    }
+  ]
+}
