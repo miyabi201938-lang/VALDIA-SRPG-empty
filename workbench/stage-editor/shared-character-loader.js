@@ -1,8 +1,8 @@
 // 既存正式育成エディタのモジュールを読み取り専用で使用。
-import {engine} from "../../tools/character-build-v2/model.js?v=20261212-promotion-guide";
+import {engine} from "../../tools/character-build-v2/model.js?v=20261212-armor-kit";
 import {growthRules} from "../../tools/character-build-v2/growth-rules.js";
 import {designer} from "../../tools/character-build-v2/designer.js";
-import {registrationRuntime} from "../../tools/character-build-v2/registration-runtime.js?v=20261212-promotion-guide";
+import {registrationRuntime} from "../../tools/character-build-v2/registration-runtime.js?v=20261212-armor-kit";
 export async function loadShared(designVersion="initial-five-v2"){
  const get=async path=>{const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw Error("取得失敗: "+path);return r.json()};
  const [catalog,skillData,library]=await Promise.all([get("../../tools/class-equipment/catalog.json"),get("../../tools/character-skills/catalog.json"),get("../../tools/character-build-v2/design-library.json")]);
