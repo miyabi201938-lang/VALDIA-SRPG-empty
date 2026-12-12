@@ -1695,6 +1695,108 @@
       "allowAfterAction": false,
       "noChain": true,
       "compatibilityOptional": true
+    },
+    {
+      "id": "felix_analysis",
+      "name": "戦況分析",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "felix"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 5
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "enemy",
+      "conditions": {
+        "distanceMax": 3,
+        "radius": 0,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "stamina_damage",
+          "value": 2
+        }
+      ],
+      "duration": "instant",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "felix_resupply",
+      "name": "予備の手配",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "felix"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 15
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "ally",
+      "conditions": {
+        "distanceMax": 3,
+        "radius": 0,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "stamina_restore",
+          "value": 4
+        }
+      ],
+      "duration": "instant",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "felix_logistics",
+      "name": "兵站整備",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "felix"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 20
+      },
+      "spCost": 6,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "ally",
+      "conditions": {
+        "distanceMax": 3,
+        "radius": 1,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "stamina_restore",
+          "value": 3
+        }
+      ],
+      "duration": "instant",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
     }
   ]
 }
