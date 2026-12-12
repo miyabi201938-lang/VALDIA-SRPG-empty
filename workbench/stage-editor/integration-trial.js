@@ -646,6 +646,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   return run(async()=>{
    units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,terrainClassId:Object.hasOwn(rules.movementClasses,u.terrainClassId)?u.terrainClassId:p.movementClass,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,terrainClassId:Object.hasOwn(rules.movementClasses,c.terrainClassId)?c.terrainClassId:p.movementClass,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,weaponType:c.weaponType??null,sp:3,maxSp:10,skillDefinitions:clone([...skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order","first_aid","taunt"]}[p.characterId]??[]).includes(s.id)),...(skills?.armorCandidates?.()??[]).filter(s=>(c.trialArmorSkills??[]).includes(s.id))]),acted:false,moved:false,movedSteps:0}});
    for(const u of units.filter(u=>u.side==="enemy")){
+    if(u.enemySkillsEnabled===false)u.skillDefinitions=[];
     const trait=u.enemyWeaponTrait??"standard";need(M.enemyWeaponTraitIds.includes(trait),"敵武器特性不正");
     need(trait==="standard"||combat&&u.range>0,"特殊武器は共通戦闘・武器ありの敵のみ");
     u.weaponTrait=trait;if(Array.isArray(u.weaponProfiles))u.weaponProfiles=u.weaponProfiles.filter(w=>w.id===u.weaponId).map(w=>({...w,weaponTrait:trait}));
