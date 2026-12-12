@@ -21,7 +21,7 @@ async function prepare({stage,rules,bridge,levels,readJson,chapterScenes=null}){
  const scenes=chapterScenes===null?{}:S.validateChapterScenes(chapterScenes);
  const sceneEvents=Object.entries(scenes).filter(([,actions])=>actions.length).map(([kind,actions])=>({id:"chapter-"+kind,name:"章演出 "+kind,once:true,trigger:{type:"chapter-"+kind},actions}));
  for(const e of [...d.events,...sceneEvents])for(const a of e.actions){
-  need(["dialogue","movie","signal","changeGoals"].includes(a.type),"未接続イベント: "+a.type+"（"+e.name+"）");
+  need((["dialogue","movie","signal","changeGoals"].includes(a.type)||a.type==="reinforcement"&&Array.isArray(a.units)),"未接続イベント: "+a.type+"（"+e.name+"）");
   if(a.type==="dialogue"&&!own(dialogues,a.path)){need(typeof readJson==="function","会話取得未接続");dialogues[a.path]=validateDialogue(await readJson(a.path),a.path)}
   if(a.type==="movie"&&!own(movies,a.path)){need(typeof readJson==="function","MV取得未接続");const V=typeof module!=="undefined"&&module.exports?require("../../tools/movie-editor/runtime.js"):root.ValdiaMovie;const baseUrl=typeof location!=="undefined"?new URL("../../",location.href).href:"https://example.invalid/valdia/";movies[a.path]=clone(V.create({baseUrl}).validate(await readJson(a.path),{requireClips:true}))}
  }
