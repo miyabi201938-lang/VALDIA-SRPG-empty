@@ -1161,6 +1161,190 @@
         "targetSide": "enemy",
         "includeSelf": false
       }
+    },
+    {
+      "id": "gareth_shatter",
+      "name": "砕鎧",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gareth"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 30
+      },
+      "spCost": 5,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "ignore_def_percent",
+          "value": 50
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "lucas_rider_instinct",
+      "name": "騎手の勘",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "lucas"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 5
+      },
+      "spCost": 2,
+      "pointCost": 0,
+      "timing": "self_attacked",
+      "target": "self",
+      "conditions": {
+        "reaction": "evade"
+      },
+      "effects": [
+        {
+          "type": "evade_check_pt",
+          "value": 20
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "lucas_gallop",
+      "name": "疾駆",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "lucas"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 25
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "before_move",
+      "target": "self",
+      "conditions": {
+        "movedMax": 0
+      },
+      "effects": [
+        {
+          "type": "mov_add",
+          "value": 3
+        }
+      ],
+      "duration": "current_move",
+      "normalActionCost": null,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "gina_hunter_instinct",
+      "name": "狩人の勘",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gina"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 5
+      },
+      "spCost": 2,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "hit_pt",
+          "value": 25
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "gina_leg_shot",
+      "name": "脚止め",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gina"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 15
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "stamina_damage",
+          "value": 2
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "gina_vital_shot",
+      "name": "急所射ち",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gina"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 30
+      },
+      "spCost": 5,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "guaranteed_critical",
+          "value": true
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
     }
   ]
 }
