@@ -1,0 +1,300 @@
+{
+  "schema": "valdia.knee.source-space-audit.v1",
+  "status": "source_bbox_only_not_anatomical_registration",
+  "date": "2026-12-13",
+  "sourceRegistry": "master-skeleton-v003.json",
+  "coordinateAssumption": "Raw STL source coordinate numbers; source units and axis directions not formally certified.",
+  "bones": [
+    {
+      "id": "femur.L",
+      "sourceMesh": "reference-meshes-v001/femur.L.stl.json",
+      "sourceBlob": "53f8ce56608c867b640557e7c0a108f38a72c1ad",
+      "sourceBoundingBox": {
+        "min": [
+          32.07400131225586,
+          -116.00299835205078,
+          402.8739929199219
+        ],
+        "max": [
+          143.35899353027344,
+          -40.41400146484375,
+          843.1110229492188
+        ]
+      },
+      "bboxCenter": [
+        87.71649742126465,
+        -78.20849990844727,
+        622.9925079345703
+      ],
+      "bboxSpan": [
+        111.28499221801758,
+        75.58899688720703,
+        440.2370300292969
+      ],
+      "surfaceLandmarks": "not_identified",
+      "anatomicalLandmarks": [],
+      "boneLocalTransform": null
+    },
+    {
+      "id": "femur.R",
+      "sourceMesh": "reference-meshes-v001/femur.R.stl.json",
+      "sourceBlob": "e7c321ece24f2d7f05f15f149da69d124da9ddc7",
+      "sourceBoundingBox": {
+        "min": [
+          -144.718994140625,
+          -116.02300262451172,
+          402.87799072265625
+        ],
+        "max": [
+          -33.397499084472656,
+          -40.40739822387695,
+          843.0989990234375
+        ]
+      },
+      "bboxCenter": [
+        -89.05824661254883,
+        -78.21520042419434,
+        622.9884948730469
+      ],
+      "bboxSpan": [
+        111.32149505615234,
+        75.61560440063477,
+        440.22100830078125
+      ],
+      "surfaceLandmarks": "not_identified",
+      "anatomicalLandmarks": [],
+      "boneLocalTransform": null
+    },
+    {
+      "id": "tibia.L",
+      "sourceMesh": "reference-meshes-v001/tibia.L.stl.json",
+      "sourceBlob": "85fff70e8725db280b65f119fabda166a9b9993c",
+      "sourceBoundingBox": {
+        "min": [
+          37.677398681640625,
+          -102.84500122070312,
+          59.5443000793457
+        ],
+        "max": [
+          113.6719970703125,
+          -36.86539840698242,
+          406.1419982910156
+        ]
+      },
+      "bboxCenter": [
+        75.67469787597656,
+        -69.85519981384277,
+        232.84314918518066
+      ],
+      "bboxSpan": [
+        75.99459838867188,
+        65.9796028137207,
+        346.5976982116699
+      ],
+      "surfaceLandmarks": "not_identified",
+      "anatomicalLandmarks": [],
+      "boneLocalTransform": null
+    },
+    {
+      "id": "tibia.R",
+      "sourceMesh": "reference-meshes-v001/tibia.R.stl.json",
+      "sourceBlob": "ec6e4c42262d7a8ebf86a9a2021c6d03494b9ae8",
+      "sourceBoundingBox": {
+        "min": [
+          -115.0530014038086,
+          -102.88400268554688,
+          59.489898681640625
+        ],
+        "max": [
+          -38.975101470947266,
+          -36.86320114135742,
+          406.1940002441406
+        ]
+      },
+      "bboxCenter": [
+        -77.01405143737793,
+        -69.87360191345215,
+        232.84194946289062
+      ],
+      "bboxSpan": [
+        76.07789993286133,
+        66.02080154418945,
+        346.7041015625
+      ],
+      "surfaceLandmarks": "not_identified",
+      "anatomicalLandmarks": [],
+      "boneLocalTransform": null
+    },
+    {
+      "id": "fibula.L",
+      "sourceMesh": "reference-meshes-v001/fibula.L.stl.json",
+      "sourceBlob": "320c5ff743f26130b80cf5eff953fc8d93374280",
+      "sourceBoundingBox": {
+        "min": [
+          91.65390014648438,
+          -71.98590087890625,
+          40.35089874267578
+        ],
+        "max": [
+          125.21600341796875,
+          -40.00040054321289,
+          391.3590087890625
+        ]
+      },
+      "bboxCenter": [
+        108.43495178222656,
+        -55.99315071105957,
+        215.85495376586914
+      ],
+      "bboxSpan": [
+        33.562103271484375,
+        31.98550033569336,
+        351.0081100463867
+      ],
+      "surfaceLandmarks": "not_identified",
+      "anatomicalLandmarks": [],
+      "boneLocalTransform": null
+    },
+    {
+      "id": "fibula.R",
+      "sourceMesh": "reference-meshes-v001/fibula.R.stl.json",
+      "sourceBlob": "e308874a43dc2a82bbf6aaad3c0ef43acad667c6",
+      "sourceBoundingBox": {
+        "min": [
+          -126.5479965209961,
+          -72.02729797363281,
+          40.347999572753906
+        ],
+        "max": [
+          -92.95680236816406,
+          -40.01969909667969,
+          391.3689880371094
+        ]
+      },
+      "bboxCenter": [
+        -109.75239944458008,
+        -56.02349853515625,
+        215.85849380493164
+      ],
+      "bboxSpan": [
+        33.59119415283203,
+        32.007598876953125,
+        351.02098846435547
+      ],
+      "surfaceLandmarks": "not_identified",
+      "anatomicalLandmarks": [],
+      "boneLocalTransform": null
+    },
+    {
+      "id": "patella.L",
+      "sourceMesh": "reference-meshes-v001/patella.L.stl.json",
+      "sourceBlob": "6ac772e3dfe5233e2a8dcff9842f8dc088e05c51",
+      "sourceBoundingBox": {
+        "min": [
+          61.952598571777344,
+          -116.2020034790039,
+          397.0989990234375
+        ],
+        "max": [
+          103.89099884033203,
+          -93.89730072021484,
+          436.7560119628906
+        ]
+      },
+      "bboxCenter": [
+        82.92179870605469,
+        -105.04965209960938,
+        416.92750549316406
+      ],
+      "bboxSpan": [
+        41.93840026855469,
+        22.304702758789062,
+        39.657012939453125
+      ],
+      "surfaceLandmarks": "not_identified",
+      "anatomicalLandmarks": [],
+      "boneLocalTransform": null
+    },
+    {
+      "id": "patella.R",
+      "sourceMesh": "reference-meshes-v001/patella.R.stl.json",
+      "sourceBlob": "96bdbfeb2407e82af59c55efe70600d0dea42316",
+      "sourceBoundingBox": {
+        "min": [
+          -105.23400115966797,
+          -116.16899871826172,
+          397.052001953125
+        ],
+        "max": [
+          -63.243099212646484,
+          -93.85449981689453,
+          436.7900085449219
+        ]
+      },
+      "bboxCenter": [
+        -84.23855018615723,
+        -105.01174926757812,
+        416.92100524902344
+      ],
+      "bboxSpan": [
+        41.990901947021484,
+        22.314498901367188,
+        39.738006591796875
+      ],
+      "surfaceLandmarks": "not_identified",
+      "anatomicalLandmarks": [],
+      "boneLocalTransform": null
+    }
+  ],
+  "comparisons": [
+    {
+      "type": "femur",
+      "mirrorPlaneXCandidate": -0.6708745956420898,
+      "mirrorResidualAtX0": 1.3417491912841797,
+      "heightSpanDifference": 0.016021728515625,
+      "heightCenterDifference": 0.0040130615234375,
+      "posteriorAnteriorCenterDifference": 0.0067005157470703125
+    },
+    {
+      "type": "tibia",
+      "mirrorPlaneXCandidate": -0.6696767807006836,
+      "mirrorResidualAtX0": 1.3393535614013672,
+      "heightSpanDifference": 0.10640335083007812,
+      "heightCenterDifference": 0.0011997222900390625,
+      "posteriorAnteriorCenterDifference": 0.018402099609375
+    },
+    {
+      "type": "fibula",
+      "mirrorPlaneXCandidate": -0.6587238311767578,
+      "mirrorResidualAtX0": 1.3174476623535156,
+      "heightSpanDifference": 0.01287841796875,
+      "heightCenterDifference": 0.0035400390625,
+      "posteriorAnteriorCenterDifference": 0.030347824096679688
+    },
+    {
+      "type": "patella",
+      "mirrorPlaneXCandidate": -0.6583757400512695,
+      "mirrorResidualAtX0": 1.316751480102539,
+      "heightSpanDifference": 0.08099365234375,
+      "heightCenterDifference": 0.006500244140625,
+      "posteriorAnteriorCenterDifference": 0.03790283203125
+    }
+  ],
+  "tests": {
+    "allEight": true,
+    "uniqueIds": true,
+    "allFinite": true,
+    "positiveSpan": true,
+    "sameSourceVersion": true,
+    "bilateralHeightSpanDifferenceBelowOneSourceUnit": true,
+    "noAnatomicalLandmarksInvented": true
+  },
+  "interpretation": "Paired bounding boxes show near bilateral symmetry of height, with a common X midplane candidate about -0.66 source units. Bounding-box centers are NOT bone centers, joint centers, muscle insertions, or actual measured symmetry plane. Do not use them to drive animation.",
+  "notTested": [
+    "official source axis/unit confirmation",
+    "rendered multi-view visual inspection",
+    "joint articular surfaces and anatomical landmark localization",
+    "legacy v0.9 zip and approved artwork comparison",
+    "both-body-type joint animation and equipment interference"
+  ]
+}
