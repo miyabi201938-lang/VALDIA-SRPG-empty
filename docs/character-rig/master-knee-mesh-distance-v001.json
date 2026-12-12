@@ -1,0 +1,124 @@
+{
+  "schema": "exploratory_mesh_distance_v001",
+  "sourceBridgeSha": "b3ddece313415a98b918879e0e27b435b8ab8b8a",
+  "sourceFitsSha": "0557c1f94ec65d75df88d5341243380146e10cf3",
+  "units": "BodyParts3D source units unverified",
+  "method": "Exact point-to-triangle Euclidean distance on sampled reference vertices and regional full triangles; not exhaustive mesh-mesh distance or collision test",
+  "samplePolicy": "Up to 220 source femur vertices near condyles; up to 220 moving tibia vertices near fixed knee region; regional triangle filters; 0/60/120 degrees, axial 0; independently each side",
+  "records": [
+    {
+      "side": "L",
+      "angle": 0,
+      "axial": 0,
+      "femurVerticesToTibia": {
+        "minimumDistance": 1.555495731785729,
+        "pointsTested": 220,
+        "pointsWithin4SourceUnits": 1,
+        "trianglesTested": 3918
+      },
+      "tibiaVerticesToFemur": {
+        "minimumDistance": 0.5188214813469137,
+        "pointsTested": 220,
+        "pointsWithin4SourceUnits": 2,
+        "trianglesTested": 6016
+      },
+      "warning": "unsigned vertex-to-triangle sampled distance; misses triangle-triangle interior crossing, and sampled regions vary with motion"
+    },
+    {
+      "side": "L",
+      "angle": 60,
+      "axial": 0,
+      "femurVerticesToTibia": {
+        "minimumDistance": 7.629569579766753,
+        "pointsTested": 220,
+        "pointsWithin4SourceUnits": 0,
+        "trianglesTested": 3978
+      },
+      "tibiaVerticesToFemur": {
+        "minimumDistance": 8.377597311856622,
+        "pointsTested": 220,
+        "pointsWithin4SourceUnits": 0,
+        "trianglesTested": 6016
+      },
+      "warning": "unsigned vertex-to-triangle sampled distance; misses triangle-triangle interior crossing, and sampled regions vary with motion"
+    },
+    {
+      "side": "L",
+      "angle": 120,
+      "axial": 0,
+      "femurVerticesToTibia": {
+        "minimumDistance": 32.23990624764918,
+        "pointsTested": 220,
+        "pointsWithin4SourceUnits": 0,
+        "trianglesTested": 3413
+      },
+      "tibiaVerticesToFemur": {
+        "minimumDistance": 32.872858899702166,
+        "pointsTested": 220,
+        "pointsWithin4SourceUnits": 0,
+        "trianglesTested": 6016
+      },
+      "warning": "unsigned vertex-to-triangle sampled distance; misses triangle-triangle interior crossing, and sampled regions vary with motion"
+    },
+    {
+      "side": "R",
+      "angle": 0,
+      "axial": 0,
+      "femurVerticesToTibia": {
+        "minimumDistance": 1.4339286564357063,
+        "pointsTested": 220,
+        "pointsWithin4SourceUnits": 2,
+        "trianglesTested": 4161
+      },
+      "tibiaVerticesToFemur": {
+        "minimumDistance": 0.4658571248402964,
+        "pointsTested": 220,
+        "pointsWithin4SourceUnits": 2,
+        "trianglesTested": 5937
+      },
+      "warning": "unsigned vertex-to-triangle sampled distance; misses triangle-triangle interior crossing, and sampled regions vary with motion"
+    },
+    {
+      "side": "R",
+      "angle": 60,
+      "axial": 0,
+      "femurVerticesToTibia": {
+        "minimumDistance": 7.060341559852008,
+        "pointsTested": 220,
+        "pointsWithin4SourceUnits": 0,
+        "trianglesTested": 4237
+      },
+      "tibiaVerticesToFemur": {
+        "minimumDistance": 7.103039294522511,
+        "pointsTested": 220,
+        "pointsWithin4SourceUnits": 0,
+        "trianglesTested": 5937
+      },
+      "warning": "unsigned vertex-to-triangle sampled distance; misses triangle-triangle interior crossing, and sampled regions vary with motion"
+    },
+    {
+      "side": "R",
+      "angle": 120,
+      "axial": 0,
+      "femurVerticesToTibia": {
+        "minimumDistance": 31.572874917723382,
+        "pointsTested": 220,
+        "pointsWithin4SourceUnits": 0,
+        "trianglesTested": 3596
+      },
+      "tibiaVerticesToFemur": {
+        "minimumDistance": 31.6289749302523,
+        "pointsTested": 220,
+        "pointsWithin4SourceUnits": 0,
+        "trianglesTested": 5937
+      },
+      "warning": "unsigned vertex-to-triangle sampled distance; misses triangle-triangle interior crossing, and sampled regions vary with motion"
+    }
+  ],
+  "limitations": [
+    "No signed distance or robust triangle-triangle intersection",
+    "Sampling misses internal triangle contacts and may underrepresent moving surface at high flexion",
+    "No cartilage or meniscus; no position correction or clinical axis registration",
+    "No mini-character/equipment/ground-contact validation"
+  ]
+}
