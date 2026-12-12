@@ -78,7 +78,23 @@ try{
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem("valdia-story-save-v1:1"))?.roster?.gareth?.state?.owned?.vital===2);
  assert.equal((await saved()).roster.gareth.state.owned.vital,2);
 
- await depart(true);await move("6,2");await text("instruction",/敗北/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).defeatCount,1);assert.equal((await saved()).deployment,undefined);assert.equal((await saved()).completed.length,0);
+ await depart(true);
+ // Confirm a real action before suspension; reload the entire browser page, not just the host.
+ await cell("5,2");await click("wait");await text("log",/待機/);
+ for(let i=0;i<4&&await q("mapSystemMenu").isHidden();i++)await click("mapCancel");
+ await q("mapSystemSuspend").waitFor({state:"visible"});assert.equal(await q("mapSystemSuspend").isDisabled(),false);
+ const beforeSuspend=await saved();await click("mapSystemSuspend");await text("storyInfo",/中断セーブしました/);
+ const firstSuspend=await saved();assert.equal(firstSuspend.revision,beforeSuspend.revision+1);assert.equal(firstSuspend.suspend.checkpoint.units.find(u=>u.id==="leader-fixed").acted,true);
+ assert.deepEqual(firstSuspend.roster,beforeSuspend.roster);
+ await page.reload();await text("storyInfo",/qa-only/);await click("storyLoadArt");assert.match(await q("storySlots").innerText(),/戦闘中断・第1ターン/);
+ await q("storySlots").getByRole("button",{name:"中断から再開",exact:true}).click();await text("status",/中断セーブから第1ターン/);assert.equal(await q("start").isHidden(),true);assert.equal(await q("dialogue").isHidden(),true);assert.equal(await q("movieOverlay").isHidden(),true);
+ assert.deepEqual((await saved()).suspend.checkpoint,firstSuspend.suspend.checkpoint);
+ await cell("5,2");assert.equal(await q("wait").isDisabled(),true);
+ for(let i=0;i<4&&await q("mapSystemMenu").isHidden();i++)await click("mapCancel");
+ await click("mapSystemSuspend");await text("storyInfo",/中断セーブしました/);
+ assert.equal((await saved()).revision,firstSuspend.revision+1);
+ await q("storySlots").getByRole("button",{name:"中断から再開",exact:true}).click();await text("status",/中断セーブから第1ターン/);
+ await move("6,2");await text("instruction",/敗北/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).defeatCount,1);assert.equal((await saved()).suspend,undefined);assert.equal((await saved()).deployment,undefined);assert.equal((await saved()).completed.length,0);
  await depart(true);await move("7,2");await text("instruction",/勝利/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).completed.length,1);
  await click("storyExit");await text("storyInfo",/保存スロット/);await click("storyLoadArt");await q("storySlots").getByRole("button",{name:"LOAD"}).first().click();await text("storyInfo",/第2面/);assert.equal((await saved()).roster.gareth.state.owned.vital,2);
  await q("campaignCharacter").selectOption("gareth");const beforeReset=(await saved()).roster.gareth;
