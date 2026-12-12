@@ -1277,7 +1277,7 @@ function head33(n,r,pose={yaw:0,pitch:0,roll:0,jaw:0}){
  rings.push(Array.from({length:49},(_,i)=>{const t=i*2*Math.PI/48;return W(.36*Math.sin(a)*Math.cos(t),-.06-.45*Math.cos(a),.39*Math.sin(a)*Math.sin(t));}));
  }
  // Jaw is a rigid proxy rotating about a bilateral condylar line, plus trial translation.
- const jc=[0,.16,-.045],theta=rad(pose.jaw),glide=.035*(pose.jaw/30);
+ const jc=[0,.16,-.045],theta=-rad(pose.jaw),glide=.035*(pose.jaw/30);
  const J=(x,y,z)=>{const a=rx([x-jc[0],y-jc[1],z-jc[2]],theta);return W(a[0]+jc[0],a[1]+jc[1]+glide*.3,a[2]+jc[2]+glide);};
  const mandible=[J(-.32,.16,-.045),J(-.29,.35,.03),J(-.20,.43,.24),J(0,.46,.33),J(.20,.43,.24),J(.29,.35,.03),J(.32,.16,-.045)];
  const muscles=[];
@@ -1300,10 +1300,10 @@ function head33(n,r,pose={yaw:0,pitch:0,roll:0,jaw:0}){
 }
 function augmented33(...args){const r=augmented32(...args);if(!r.ok)return r;r.headRig=head33(args[0],r,args[13]);return r;}
 function tests33(){
- let poses=0,neckError=0,skullError=0,jawError=0,points=0,paths=0,rigid=0;const zero={yaw:0,roll:0,pitch:0},refs={};
+ let poses=0,neckError=0,skullError=0,jawError=0,points=0,paths=0,minOpening=Infinity;const zero={yaw:0,roll:0,pitch:0},refs={};
  for(const n of Object.keys(torso))for(const yaw of [-60,0,60])for(const pitch of [-25,0,25])for(const roll of [-15,0,15])for(const jaw of [0,15,30]){
  const cfg={elevation:45,plane:45,flex:65,twist:0},r=full(n,1,'flat',.5,zero,{yaw:10,roll:4,pitch:8},{[-1]:cfg,[1]:cfg});
- const a=head33(n,r,{yaw,pitch,roll,jaw}),keys=Object.keys(a.skull);
+ const a=head33(n,r,{yaw,pitch,roll,jaw}),keys=Object.keys(a.skull);if(jaw>0){const closed=head33(n,r,{yaw,pitch,roll,jaw:0});const opening=dot(sub(a.mandible[3],closed.mandible[3]),a.headVec([0,1,0]));if(opening<=0)throw Error('jaw opening direction');minOpening=Math.min(minOpening,opening);}
  if(!refs[n])refs[n]={skull:keys.map(x=>keys.map(y=>len(sub(a.skull[x],a.skull[y])))),jaw:a.mandible.map(x=>a.mandible.map(y=>len(sub(x,y))))};
  for(let i=1;i<a.neck.length;i++)neckError=Math.max(neckError,Math.abs(len(sub(a.neck[i],a.neck[i-1]))-torso[n].neck/7));
  keys.forEach((x,i)=>keys.forEach((y,j)=>skullError=Math.max(skullError,Math.abs(len(sub(a.skull[x],a.skull[y]))-refs[n].skull[i][j]))));
@@ -1311,7 +1311,7 @@ function tests33(){
  const all=[...a.neck,...Object.values(a.skull),...a.rings.flat(),...a.neckRings.flat(),...a.mandible,...a.muscles.flatMap(m=>m.points)];
  if(!all.flat().every(Number.isFinite))throw Error('nonfinite');points+=all.length;paths+=a.muscles.length;poses++;
  }
- if(Math.max(neckError,skullError,jawError)>1e-8)throw Error('rigid lengths');return {poses,neckError,skullError,jawError,points,paths};
+ if(Math.max(neckError,skullError,jawError)>1e-8)throw Error('rigid lengths');return {poses,neckError,skullError,jawError,points,paths,minOpening};
 }
 
 const el=id=>document.getElementById(id),ctx=el('c').getContext('2d');
