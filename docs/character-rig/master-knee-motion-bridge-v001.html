@@ -1,0 +1,79 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VALDIA 膝参照骨・旧リグ接続試作 v0.01</title><style>body{background:#171d24;color:#eee;font:16px system-ui;margin:12px auto;max-width:920px;padding:0 12px}canvas{width:100%;height:auto}label{display:block;margin:12px 0}input[type=range]{width:100%}small{color:#c3cbd3}</style><h1>実骨形状と旧膝リグの接続試作</h1><p>旧リグの相対剛体運動を参照骨に適用。骨衝突の解決・生理的接触は未実装。膝蓋骨は静止参考で、可動時は非表示。</p><label>側 <select id="side"><option value="L">左</option><option value="R">右</option></select></label><label>屈曲 <span id="flexValue"></span><input id="flex" type="range" min="0" max="120" step="5" value="0"></label><label>軸回旋 <span id="axialValue"></span><input id="axial" type="range" min="-10" max="10" step="5" value="0"></label><label>視点<input id="viewAngle" type="range" min="0" max="360" value="90"></label><label><input type="checkbox" id="audit" checked>頂点の骨内判定を表示（負荷あり）</label><canvas id="view" width="900" height="650"></canvas><p id="status">読込中</p><small>BodyParts3D, © The Database Center for Life Science; STL conversion Kevin-Mattheus-Moerman/BodyParts3D; CC BY-SA 2.1 Japan per mirror README. 元データ未変更、絶対単位未登録。</small><script>
+const ids=["femur.L","femur.R","tibia.L","tibia.R","fibula.L","fibula.R","patella.L","patella.R"];
+const colors={femur:[225,207,174],tibia:[190,212,224],fibula:[217,169,116],patella:[226,146,151]};
+function parse(rec){const raw=atob(rec.stl),buf=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)buf[i]=raw.charCodeAt(i);const v=new DataView(buf.buffer),n=v.getUint32(80,true);if(buf.length!==84+50*n)throw Error('STL length');const faces=[];for(let i=0;i<n;i++){const t=[];for(let j=0;j<3;j++){const p=84+i*50+12+j*12,x=v.getFloat32(p,true),y=v.getFloat32(p+4,true),z=v.getFloat32(p+8,true);t.push([x,-z,-y]);}faces.push(t);}return {id:rec.boneId,faces,color:colors[rec.boneId.split('.')[0]]};}
+function render(parts,deg,W=900,H=650){
+ const pixels=new Uint8ClampedArray(W*H*4),depth=new Float32Array(W*H).fill(-Infinity);for(let i=0;i<pixels.length;i+=4)pixels.set([23,29,36,255],i);
+ const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a),proj=p=>[p[0]*c-p[2]*s,p[1],p[0]*s+p[2]*c];let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+ for(const part of parts)for(const face of part.faces)for(const p of face){const q=proj(p);xmin=Math.min(xmin,q[0]);xmax=Math.max(xmax,q[0]);ymin=Math.min(ymin,q[1]);ymax=Math.max(ymax,q[1]);}
+ const scale=Math.min((W-80)/(xmax-xmin),(H-80)/(ymax-ymin)),project=p=>{const q=proj(p);return [(q[0]-(xmin+xmax)/2)*scale+W/2,(q[1]-(ymin+ymax)/2)*scale+H/2,q[2]*scale];};
+ let visible=0;for(const part of parts)for(const face of part.faces){const [A,B,C]=face.map(project),u=B.map((x,i)=>x-A[i]),v=C.map((x,i)=>x-A[i]),normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],area=normal[2];if(Math.abs(area)<1e-10)continue;const sign=area>0?1:-1,n=Math.hypot(...normal),shade=.42+.58*Math.max(0,sign*(-.25*normal[0]-.45*normal[1]+.86*normal[2])/n),rgb=part.color.map(x=>Math.round(x*shade));
+ for(let y=Math.max(0,Math.floor(Math.min(A[1],B[1],C[1])));y<=Math.min(H-1,Math.ceil(Math.max(A[1],B[1],C[1])));y++)for(let x=Math.max(0,Math.floor(Math.min(A[0],B[0],C[0])));x<=Math.min(W-1,Math.ceil(Math.max(A[0],B[0],C[0])));x++){const dx=x+.5-A[0],dy=y+.5-A[1],q=(dx*v[1]-dy*v[0])/area,r=(u[0]*dy-u[1]*dx)/area;if(q<0||r<0||q+r>1)continue;const z=A[2]+q*u[2]+r*v[2],i=y*W+x;if(z>depth[i]){if(depth[i]===-Infinity)visible++;depth[i]=z;pixels.set(rgb,i*4);}}}
+ return {pixels,visible,scale};}
+
+
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.hypot(...a),unit=a=>mul(a,1/len(a)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],rad=a=>a*Math.PI/180;
+const rx=(v,a)=>[v[0],v[1]*Math.cos(a)-v[2]*Math.sin(a),v[1]*Math.sin(a)+v[2]*Math.cos(a)],ry=(v,a)=>[v[0]*Math.cos(a)+v[2]*Math.sin(a),v[1],-v[0]*Math.sin(a)+v[2]*Math.cos(a)],rz=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a),v[2]];
+const lower={profiles:{battle:{thigh:.43,shin:.42}}};
+function knee24(n,angle,axial=0){
+ const L=lower.profiles[n].thigh,gap=L*.004,ct=L*.008;
+ // Femoral local frame: x lateral, y distal, z anterior.
+ const shapes=[{id:'medial',c:[-L*.092,-L*.065,0],r:[L*.066,L*.102,L*.085]},{id:'lateral',c:[L*.092,-L*.063,-L*.005],r:[L*.062,L*.097,L*.079]}];
+ function frame(tilt){
+  const R=v=>rx(rz(ry(v,rad(axial)),rad(tilt)),rad(-angle));
+  return {x:R([1,0,0]),y:R([0,1,0]),z:R([0,0,1])};
+ }
+ function support(s,N){
+  const h=Math.hypot(...s.r.map((v,i)=>v*N[i]));
+  return add(s.c,s.r.map((v,i)=>v*v*N[i]/h));
+ }
+ function difference(tilt){const N=frame(tilt).y;return dot(sub(support(shapes[0],N),support(shapes[1],N)),N);}
+ let lo=-10,hi=10,dl=difference(lo),dh=difference(hi);
+ if(dl*dh>0)return {ok:false,reason:'no shared plane within trial tilt'};
+ for(let i=0;i<48;i++){const mid=(lo+hi)/2,d=difference(mid);if(dl*d<=0){hi=mid;dh=d;}else{lo=mid;dl=d;}}
+ const tilt=(lo+hi)/2,F=frame(tilt),N=F.y;
+ const contacts=shapes.map(s=>support(s,N));
+ const level=Math.max(...contacts.map(p=>dot(p,N)))+ct+gap;
+ const glide=L*.025*Math.sin(rad(angle)/2);
+ const origin=add(mul(N,level),mul(F.z,glide));
+ const toWorld=(x,y,z)=>add(origin,add(mul(F.x,x),add(mul(F.y,y),mul(F.z,z))));
+ const plates=shapes.map((s,i)=>{
+ const x=(i===0?-1:1)*L*.092;
+ const corners=[toWorld(x-L*.085,0,-L*.18),toWorld(x+L*.085,0,-L*.18),toWorld(x+L*.085,0,L*.18),toWorld(x-L*.085,0,L*.18)];
+ const bone=contacts[i],cart=add(bone,mul(N,ct)),distance=level-dot(cart,N),contact=add(cart,mul(N,distance));
+ const offset=sub(contact,origin);
+ return {id:s.id,bone,cart,contact,distance,corners,inside:Math.abs(dot(offset,F.x)-x)<=L*.085+1e-9&&Math.abs(dot(offset,F.z))<=L*.18+1e-9};
+ });
+ const shin=lower.profiles[n].shin;
+ const landmarks={tibiaProx:toWorld(0,ct,0),tibiaDist:toWorld(0,shin+ct,0),fibulaHead:toWorld(L*.19,L*.035,-L*.035),lateralMalleolus:toWorld(L*.10,shin+L*.035,-L*.015)};
+ const rings=shapes.map(s=>Array.from({length:49},(_,i)=>{const a=i*Math.PI/24;return add(s.c,[0,s.r[1]*Math.cos(a),s.r[2]*Math.sin(a)]);}));
+ return {ok:true,shapes,F,tilt,origin,plates,landmarks,rings,gap,angle,axial};
+}
+
+function bridgeFrame(fit){
+ const origin=fit.trialAxis.origin,x=unit(fit.trialAxis.lateral),d=sub(origin,fit.head.center),y=unit(sub(d,mul(x,dot(d,x))));let z=unit(cross(x,y));if(z[2]<0)z=mul(z,-1);
+ const axes=[x,y,z],scale=fit.trialAxis.headToKneeDistance/.43;
+ return {origin,axes,scale,toLocal:p=>axes.map(a=>dot(sub(p,origin),a)),toWorld:p=>add(origin,p.reduce((s,v,i)=>add(s,mul(axes[i],v)),[0,0,0]))};
+}
+function motion(parts,fit,angle,axial){
+ const frame=bridgeFrame(fit),base=knee24('battle',0,0),pose=knee24('battle',angle,axial);if(!pose.ok)throw Error(pose.reason);
+ const keys=['x','y','z'],a=keys.map(k=>base.F[k]),b=keys.map(k=>pose.F[k]),apply=(q,axes)=>q.reduce((s,v,i)=>add(s,mul(axes[i],v)),[0,0,0]);
+ const move=p=>{const local=frame.toLocal(p),relative=sub(local,mul(base.origin,frame.scale)),q=a.map(axis=>dot(relative,axis));return frame.toWorld(add(mul(pose.origin,frame.scale),apply(q,b)));};
+ // Femur fixed, tibia and fibula share a rigid transform. Patella remains a static reference and is excluded from collision audit.
+ return {parts:parts.map(p=>({...p,faces:/^(tibia|fibula)\./.test(p.id)?p.faces.map(t=>t.map(move)):p.faces})),frame,move,pose};
+}
+function unique(part){return [...new Map(part.faces.flat().map(p=>[p.join(','),p])).values()];}
+function rayIndex(part,step=8){
+ const buckets=new Map();for(const t of part.faces){const y=t.map(p=>p[1]),z=t.map(p=>p[2]);for(let j=Math.floor(Math.min(...y)/step);j<=Math.floor(Math.max(...y)/step);j++)for(let k=Math.floor(Math.min(...z)/step);k<=Math.floor(Math.max(...z)/step);k++){const key=j+':'+k;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(t);}}
+ return p=>{const y=p[1]+1.234567e-6,z=p[2]+2.345678e-6,list=buckets.get(Math.floor(y/step)+':'+Math.floor(z/step))||[];let crossings=0;for(const [a,b,c] of list){const u=sub(b,a),v=sub(c,a),det=u[1]*v[2]-u[2]*v[1];if(Math.abs(det)<1e-10)continue;const dy=y-a[1],dz=z-a[2],s=(dy*v[2]-dz*v[1])/det,t=(u[1]*dz-u[2]*dy)/det;if(s>=0&&t>=0&&s+t<=1&&a[0]+s*u[0]+t*v[0]>p[0]+1e-6)crossings++;}return crossings%2===1;};
+}
+function audit(parts){
+ const fem=parts.find(p=>p.id.startsWith('femur.')),tib=parts.find(p=>p.id.startsWith('tibia.')),fib=parts.find(p=>p.id.startsWith('fibula.'));
+ const check=(a,b)=>{const inside=rayIndex(b),pts=unique(a);return {tested:pts.length,inside:pts.filter(inside).length};};
+ return {tibiaInFemur:check(tib,fem),femurInTibia:check(fem,tib),fibulaInFemur:check(fib,fem),femurInFibula:check(fem,fib)};
+}
+function rigidAudit(original,moved){let error=0;for(let i=0;i<original.length;i++){const a=original[i],b=moved[i];for(let j=0;j<a.faces.length;j++)for(let k=0;k<3;k++)error=Math.max(error,Math.abs(len(sub(a.faces[j][k],a.faces[j][(k+1)%3]))-len(sub(b.faces[j][k],b.faces[j][(k+1)%3]))));}return error;}
+
+const e=id=>document.getElementById(id);let parts=[],fits=[];function draw(){const side=e('side').value,angle=+e('flex').value,axial=+e('axial').value;e('flexValue').textContent=angle+'°';e('axialValue').textContent=axial+'°';try{const original=parts.filter(p=>p.id.endsWith('.'+side)),f=fits.find(f=>f.side===side),q=motion(original,f,angle,axial),p=q.parts.filter(p=>!p.id.startsWith('patella.')||angle===0&&axial===0),r=render(p,+e('viewAngle').value),g=e('view').getContext('2d'),im=g.createImageData(900,650);im.data.set(r.pixels);g.putImageData(im,0,0);const a=e('audit').checked?audit(q.parts):null;e('status').textContent=a?'内部判定頂点: 脛骨→大腿骨 '+a.tibiaInFemur.inside+'/'+a.tibiaInFemur.tested+'、大腿骨→脛骨 '+a.femurInTibia.inside+'/'+a.femurInTibia.tested+'、腓骨→大腿骨 '+a.fibulaInFemur.inside+'、大腿骨→腓骨 '+a.femurInFibula.inside+'（近似検査・非衝突を保証しない）':'骨内判定停止';}catch(err){e('status').textContent=err.message;}}
+Promise.all([Promise.all(ids.map(id=>fetch('reference-meshes-v001/'+id+'.stl.json').then(r=>{if(!r.ok)throw Error(id+' HTTP '+r.status);return r.json()}).then(parse))),fetch('master-knee-surface-fits-v001.json').then(r=>{if(!r.ok)throw Error('fits HTTP '+r.status);return r.json()})]).then(([p,f])=>{parts=p;fits=f.sides;draw();document.querySelectorAll('input,select').forEach(x=>x.addEventListener('change',draw));}).catch(err=>e('status').textContent='読込失敗: '+err.message);
+</script></html>
