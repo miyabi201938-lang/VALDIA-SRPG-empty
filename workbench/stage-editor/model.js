@@ -38,7 +38,24 @@ function open(raw,rules,characters){
  if(p.required.length>p.max)warnings.push("必須人物数が上限を超えています");
  need(arr(d.groups)&&d.groups.length<=26&&d.groups.every(g=>S.authoringGroupIds.includes(g.id))&&unique(d.groups.map(g=>g.id)),"部隊はA〜Zの26種");
  const groupIds=new Set(d.groups.map(g=>g.id));for(const u of d.placements)need(u.group==null||groupIds.has(u.group),"存在しない部隊: "+u.group);
- const squadGroups=d.groups.map(g=>({...g,members:d.placements.filter(u=>u.group===g.id).map(u=>u.id)}));
+ const reinforcementWaves=[];
+ need(arr(d.events)&&d.events.length<=200,"イベント件数不正");
+ for(const e of d.events)for(const [i,a] of (e.actions??[]).entries())if(a?.type==="reinforcement"&&a.units!==undefined){
+  need(e.once===true&&!["victory","defeat"].includes(e.trigger?.type),"増援は勝敗確定前の一度限りのイベント");
+  need(Object.keys(a).every(k=>["type","units","required","retryRounds"].includes(k))&&typeof a.required==="boolean"&&int(a.retryRounds,0,5)&&arr(a.units)&&a.units.length>=1&&a.units.length<=50,"増援設定不正");
+  need(!a.required||["stageStart","round"].includes(e.trigger?.type),"必須増援は開始時または指定ターンのみ");
+  for(const u of a.units){
+   need(u&&Object.keys(u).every(k=>["id","characterId","side","level","movementClass","group","cells","medicineCount","enemySkillsEnabled","enemyWeaponTrait"].includes(k))&&id(u.id)&&!ids.has(u.id)&&u.side==="enemy"&&groupIds.has(u.group)&&int(u.level,1,50)&&own(rules.movementClasses,u.movementClass),"増援個体設定不正");ids.add(u.id);character(u.characterId);
+   need(!known(u.characterId)||chars[u.characterId].faction==="enemy","増援は敵人物のみ");
+   need(arr(u.cells)&&u.cells.length>=1&&u.cells.length<=20&&unique(u.cells)&&u.cells.every(k=>pass(k,u.movementClass)),"増援候補セル不正");
+   if(u.medicineCount!==undefined)need(int(u.medicineCount,0,9),"増援傷薬数不正");
+   if(u.enemySkillsEnabled!==undefined)need(typeof u.enemySkillsEnabled==="boolean","増援技能設定不正");
+   if(u.enemyWeaponTrait!==undefined)need(enemyWeaponTraitIds.includes(u.enemyWeaponTrait),"増援武器特性不正");
+  }
+  reinforcementWaves.push({key:e.id+"/"+i,eventId:e.id,action:a});
+ }
+ const future=reinforcementWaves.flatMap(w=>w.action.units);need(d.placements.length+future.length<=500,"初期配置と増援の合計上限500");
+ const squadGroups=d.groups.map(g=>({...g,members:[...d.placements,...future].filter(u=>u.group===g.id).map(u=>u.id)}));
  // Empty authoring groups are allowed but not runnable; validate through a temporary unique member.
  const nonempty=squadGroups.map(g=>g.members.length?g:{...g,members:["draft-empty-"+g.id]});
  for(const g of squadGroups){if(!g.members.length)warnings.push(g.id+"部隊に配置なし");for(const k of ["anchor","fallback","objective"])if(g.mission?.[k]!=null)coord(g.mission[k])}
@@ -60,7 +77,7 @@ function open(raw,rules,characters){
  for(const e of d.events){
   need(id(e.id)&&str(e.name)&&typeof e.once==="boolean"&&arr(e.actions)&&e.actions.length>=1&&e.actions.length<=20,"イベント形式不正");condition(e.trigger);
   for(const a of e.actions){need(a&&["dialogue","movie","signal","reinforcement","recruit","changeGoals"].includes(a.type),"実行内容不正");
-   if(["dialogue","movie","reinforcement"].includes(a.type)){need(safePath(a.path),"リポジトリ相対JSONパスが不正");if(a.type==="reinforcement")warnings.push("増援実行は未接続: "+e.id)}
+   if(["dialogue","movie"].includes(a.type)||a.type==="reinforcement"&&a.units===undefined){need(safePath(a.path),"リポジトリ相対JSONパスが不正");if(a.type==="reinforcement")warnings.push("旧参照型増援は未接続: "+e.id)}
    if(a.type==="changeGoals"){
     need(e.once&&!["victory","defeat"].includes(e.trigger.type),"目標変更は勝敗確定前の一度限りのイベントにしてください");
     need(Object.keys(a).every(k=>["type","victory","defeat"].includes(k))&&(own(a,"victory")||own(a,"defeat")),"変更する勝敗条件が必要");
@@ -84,7 +101,7 @@ function open(raw,rules,characters){
   if(["allOf","anyOf"].includes(g.type)){need(arr(g.goals)&&g.goals.length>=2&&g.goals.length<=8,"複合条件は2〜8件");g.goals.forEach(x=>goal(x,depth+1,relative))}
  }
  goal(d.victory);goal(d.defeat);
- return {data:d,map,warnings:[...new Set(warnings)],squad}
+ return {data:d,map,warnings:[...new Set(warnings)],squad,reinforcementWaves}
 }
 function validateDeployment(stage,choices,rules,characters,availableIds){
  const {data:d,map}=open(stage,rules,characters);need(arr(choices)&&arr(availableIds),"出撃選択不正");
