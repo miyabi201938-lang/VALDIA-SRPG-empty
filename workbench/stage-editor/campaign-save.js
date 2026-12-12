@@ -32,6 +32,7 @@ function create({bridge,storage,slot="default",story=null}){
   if(own(s,"defeatCountExact"))need(own(s,"defeatCount")&&typeof s.defeatCountExact==="boolean","全滅記録形式不正");
   if(own(s,"playTimeMs"))need(int(s.playTimeMs,0,Number.MAX_SAFE_INTEGER),"プレイ時間不正");
   if(own(s,"playTimeExact"))need(own(s,"playTimeMs")&&typeof s.playTimeExact==="boolean","プレイ時間記録形式不正");
+  if(own(s,"deployment")){const d=s.deployment;need(d&&id(d.stageId)&&Array.isArray(d.choices)&&d.choices.length<=500&&d.choices.every(p=>p&&id(p.characterId)&&own(s.roster,p.characterId)&&typeof p.cell==="string"&&/^\d{1,5},\d{1,5}$/.test(p.cell))&&new Set(d.choices.map(p=>p.characterId)).size===d.choices.length&&new Set(d.choices.map(p=>p.cell)).size===d.choices.length,"出撃配置保存不正");if(route)need(progress(s).nextStageId===d.stageId,"保存配置の章不一致");}
   itemStock(s.items);for(const [k,v] of Object.entries(s.roster))bridge.inspectSaved(k,v);
   return s
  }
@@ -96,6 +97,7 @@ function create({bridge,storage,slot="default",story=null}){
   const ticket={campaignId:s.campaignId,revision:s.revision,stageId:stage.id,designVersion:s.designVersion,token:s.campaignId+":"+s.revision+":"+stage.id,availableIds:[...ids]};
   return {input,ticket,spawn:p=>{const live=current();need(live.campaignId===s.campaignId&&live.revision===s.revision,"出撃準備後に保存が変更されました。出撃画面を開き直してね");return bridge.spawn(p,p.side==="ally"?s.roster[p.characterId]:null)}}
  }
+ function saveDeployment(ticket,choices){const s=current();need(ticket&&ticket.campaignId===s.campaignId&&ticket.revision===s.revision&&ticket.designVersion===s.designVersion&&id(ticket.stageId)&&ticket.token===s.campaignId+":"+s.revision+":"+ticket.stageId,"出撃準備の保存版不一致");need(Array.isArray(choices),"出撃配置不正");s.deployment={stageId:ticket.stageId,choices:choices.map(p=>({characterId:p.characterId,cell:p.cell}))};return write(s)}
  function finish(ticket,snapshot){
   const s=current();need(ticket&&ticket.campaignId===s.campaignId&&ticket.designVersion===s.designVersion&&id(ticket.stageId)&&int(ticket.revision,0,s.revision)&&ticket.token===s.campaignId+":"+ticket.revision+":"+ticket.stageId,"戦闘識別不正");
   if(s.completed.some(x=>x.token===ticket.token)||s.lastDefeat?.token===ticket.token)return {status:"already-settled",save:clone(s)};
@@ -115,7 +117,7 @@ function create({bridge,storage,slot="default",story=null}){
    next.roster[u.characterId]=savedRecord;
    summary.push({characterId:u.characterId,earned:row.earned,levelBefore:row.startLevel,levelAfter:row.level,experience:row.exp,freePoints:settled.freePoints,steps:settled.steps,knockedOut:u.hp<=0});
   }
-  next.revision++;const receipt={token:ticket.token,stageId:ticket.stageId,revision:next.revision};
+  delete next.deployment;next.revision++;const receipt={token:ticket.token,stageId:ticket.stageId,revision:next.revision};
   if(victory)next.completed.push(receipt);else {const p=playRecord(s);next.lastDefeat=receipt;next.defeatCount=p.defeatCount+1;next.defeatCountExact=p.defeatCountExact;}
   return {status:"settled",outcome:snapshot.result,save:write(next),summary}
  }
@@ -127,7 +129,7 @@ function create({bridge,storage,slot="default",story=null}){
  const raise=(characterId,stat,revision)=>edit(characterId,{type:"raise",key:stat},revision);
  function equipmentOptions(characterId){const s=current();need(own(s.roster,characterId),"人物ID不正");return bridge.equipmentOptions(characterId,s.roster[characterId])}
  function inspect(){const s=current();return Object.entries(s.roster).map(([id,v])=>({characterId:id,...bridge.inspectSaved(id,v)}))}
- return {storageKey,initialize,read,addPlayTime,managementSnapshot,deleteSlot,restoreSlot,slotSummary,chapterFile,prepare,finish,raise,edit,previewEdit,equipmentOptions,inspect,previewImport,restoreJson,progress:()=>progress(current()),playRecord:()=>playRecord(current()),exportJson:()=>JSON.stringify(current(),null,2)}
+ return {storageKey,initialize,read,addPlayTime,managementSnapshot,deleteSlot,restoreSlot,slotSummary,chapterFile,prepare,saveDeployment,finish,raise,edit,previewEdit,equipmentOptions,inspect,previewImport,restoreJson,progress:()=>progress(current()),playRecord:()=>playRecord(current()),exportJson:()=>JSON.stringify(current(),null,2)}
 }
 return {create,key,schema,storyKey,storySchema,validateStory,validateChapterScenes}
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCampaignTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
