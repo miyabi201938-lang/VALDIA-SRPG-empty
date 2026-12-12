@@ -3,6 +3,7 @@
 const {createPassiveTree}=await import("../../tools/character-build-v2/passive-tree.js?v=2");
 const renderPassiveTree=createPassiveTree();
 const {createDeploymentInspection}=await import("./deployment-inspection.js?v=20261213-goals");
+let goalDisplayOwner=null,goalDisplayRevision=0;
 let deployInspection=null,deployInspectOwner=null,deployInspectCell=null,deployInspectId=null,deployBuildOpen=false,deploySystemOpen=false,deploySlotMode=null;
 const $=id=>document.getElementById(id),ctx=$("canvas").getContext("2d"),I=window.ValdiaStageTrial;let rules,project,game,chosen=null,selected=null,miss=false,resolveLine=null,lineIndex=0,partner="partner",shared=null,loader=null,loading=false,pendingTarget=null,common=true,skillCatalog=[],pendingArea=null,campaign=null,campaignTicket=null,campaignResult=null,campaignNotice="",authored=null,deployment=null,dialogues=null,movies=null,trialProject=null,inspectedEnemy=null;
 
@@ -439,7 +440,7 @@ function drawDeploymentInspection(s){
 }
 function draw(){
  if(!game)return;if(pendingMove&&pendingMove.owner!==game){pendingMove=null;clearMoveSkills();clearMoveAttack();actionOpen=false}const s=game.snapshot(),deploy=s.phase==="deploy",units=deploy?[...game.stage.placements,...(deployment?deployment.list().map(p=>({...p,id:"deploy-"+p.characterId,side:"ally"})):chosen?[{id:"deploy-partner",characterId:partner,side:"ally",cell:chosen}]:[])]:s.units.filter(u=>u.hp>0);
- $("battleGoalsPanel").hidden=deploy;$("battleGoals").textContent="勝利： "+window.ValdiaStage.describeGoal(s.goals.victory,game.stage,game.characters)+"\n敗北： "+window.ValdiaStage.describeGoal(s.goals.defeat,game.stage,game.characters);
+ $("battleGoalsPanel").hidden=deploy;if(goalDisplayOwner!==game){goalDisplayOwner=game;goalDisplayRevision=0;$("battleGoalsPanel").open=false}if(s.goalRevision>goalDisplayRevision){goalDisplayRevision=s.goalRevision;$("battleGoalsPanel").open=true}$("battleGoals").textContent="勝利： "+window.ValdiaStage.describeGoal(s.goals.victory,game.stage,game.characters)+"\n敗北： "+window.ValdiaStage.describeGoal(s.goals.defeat,game.stage,game.characters);
  updateWeaponOptions(s);updateSkillOptions(s);updateFatigueOptions(s);updateRecoveryOptions(s);updateTauntOptions(s);const areaId=$("areaSkill").value,areaActive=!!areaId&&!!selected&&!s.busy&&s.phase==="ally",p=areaActive&&pendingArea?game.areaPrediction(selected,areaId,pendingArea,offenseSelection()):null,affected=new Set(p?.cells??[]);const possible=new Set(deploy?game.stage.deployment.cells:areaActive?game.areaAnchors(selected,areaId):selected&&!attackMode&&!pendingMove?game.reachable(selected,selectedMoveSkills()):[]),targets=new Set(areaActive?(p?.targets.map(t=>t.id)??[]):selected?game.targets(selected,selectedSkills()):[]),occupied=new Map(units.map(u=>[pendingMove?.id===u.id?pendingMove.cell:u.cell,u]));
  const canvas=$("canvas"),{width:w,height:h}=MapView.size(game.map.cols,game.map.rows);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}resizeMap();ctx.clearRect(0,0,w,h);
  const currentTerrainRevision=game.map.placementRevision?.()??0;
