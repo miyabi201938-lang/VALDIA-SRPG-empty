@@ -709,7 +709,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    if(u.armorBreakPercent!==undefined)need(Number.isFinite(u.armorBreakPercent)&&u.armorBreakPercent>=0&&u.armorBreakPercent<=100,"防御低下不正");
    if(base.items!==undefined){const stock=validateItems(u.items);need(same(Object.keys(stock).sort(),Object.keys(base.items).sort())&&Object.entries(stock).every(([k,n])=>n<=base.items[k]),"戦闘アイテム残数不正")}else need(u.items===undefined,"戦闘アイテム不正");
    let w=base;
-   if(u.weaponId!==base.weaponId){const p=base.weaponProfiles?.find(v=>v.id===u.weaponId);need(base.side==="ally"&&p,"戦闘武器不正");w={weaponId:p.id,weaponType:p.weaponType,atk:p.atk,minRange:p.minRange,range:p.effectiveRange,hitPt:p.hitPt,criticalPt:p.criticalPt,weaponTrait:p.weaponTrait??"standard"}}
+   if(u.weaponId!==base.weaponId){const p=base.weaponProfiles?.find(v=>v.id===u.weaponId);need(base.side==="ally"&&p,"戦闘武器不正");w={weaponId:p.id,weaponType:p.weaponType,atk:p.atk,minRange:p.minRange,range:p.range+(passiveFactory?.has(base,"long_range")&&["bow","longbow","crossbow"].includes(p.weaponType)&&p.range>0?1:0),hitPt:p.hitPt,criticalPt:p.criticalPt,weaponTrait:p.weaponTrait??"standard"}}
    need(weaponFields.every(k=>same(u[k],w[k])),"戦闘武器性能不一致");
    map.getCell(u.cell);if(u.hp>0){need(!occupied.has(u.cell)&&map.effect(u.cell,terrainClass(u)).canEnter,"生存個体の配置不正");occupied.add(u.cell)}
   }
