@@ -43,7 +43,7 @@
  {id:"reorganize_line",name:"戦線再編",spCost:5,side:"ally",radius:1,amount:2}];
  function fatigueSkills(u){
   if(!u||u.hp<=0||u.acted)return [];
-  const common=u.passiveClassId==="tactician"?fatigueDefinitions:[];
+  const common=(u.passiveClassId==="tactician"||u.baseClassId==="tactician"||["field-commander","signal-officer"].includes(u.passiveClassId))?fatigueDefinitions:[];
   const personal=u.characterId==="felix"?(u.skillDefinitions??[]).flatMap(s=>{
    const source=s.sourceSkillId??s.id,e=s.effects?.[0],c=s.conditions??{},enemy=source==="felix_analysis";
    if(!["felix_analysis","felix_resupply","felix_logistics"].includes(source)||s.kind!=="active"||s.timing!=="own_action"||s.duration!=="instant"||s.normalActionCost!==1||s.unlock?.type!=="character_level"||!s.characterIds?.includes("felix")||s.target!==(enemy?"enemy":"ally")||c.distanceMax!==3||c.radius!==(source==="felix_logistics"?1:0)||c.excludeSelf!==true||s.effects.length!==1||e?.type!==(enemy?"stamina_damage":"stamina_restore")||!Number.isInteger(e.value)||e.value<1||e.value>100||!Number.isInteger(s.spCost)||s.spCost<0)return [];
