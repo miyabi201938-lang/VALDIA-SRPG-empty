@@ -48,10 +48,11 @@ function compile(raw,request){
  const actorSet=chooseSet(data,request.character,weapon,request.preferred,request.classId,request.baseClassId),targetSet=chooseSet(request.targetLibrary?library(request.targetLibrary):data,request.targetCharacter,targetWeapon,request.targetPreferred,request.targetClassId,request.targetBaseClassId);
  const attackPose=outcome==="critical"?"critical":"attack",atk=actorSet[attackPose];
  const reactionPose=request.defeated?"defeat":({miss:"evade",guard:"guard",defeat:"defeat",hit:"hit",critical:"hit"}[outcome]);
- const ready=length(actorSet.ready,base.ready),move=base.flight?0:length(actorSet.move,base.move),attack=length(atk,base.attack),at=marker(atk,base.marker,attack),flight=base.flight?base.flight+Math.min(8,Math.max(0,range-2))*90:0;
+ const charge=request.approach==="charge"&&base.style==="melee";
+ const ready=charge?0:length(actorSet.ready,base.ready),move=charge?clamp(length(actorSet.move,700),650,950):base.flight?0:length(actorSet.move,base.move),attack=length(atk,base.attack),at=marker(atk,base.marker,attack),flight=base.flight?base.flight+Math.min(8,Math.max(0,range-2))*90:0;
  const attackStart=ready+move,release=attackStart+at,impact=release+flight,reaction=length(targetSet[reactionPose],360);
  const recoverStart=Math.max(attackStart+attack,impact+reaction),recover=length(actorSet.recover,base.recover),end=recoverStart+recover;
- return {weapon,actor,outcome,range,base,actorSet,targetSet,attackPose,reactionPose,ready,move,attack,attackStart,release,impact,flight,recoverStart,recover,end,split:base.style!=="melee"&&range>1};
+ return {weapon,actor,outcome,range,base,charge,actorSet,targetSet,attackPose,reactionPose,ready,move,attack,attackStart,release,impact,flight,recoverStart,recover,end,split:base.style!=="melee"&&range>1};
 }
 function sample(choice,pose,ms,side,hold=false){
  const m=choice.motion,frame=m?M.frameAt(hold?{...m,loop:false}:m,ms):-1,f=frame>=0?m.frames[frame]:null;
@@ -59,10 +60,10 @@ function sample(choice,pose,ms,side,hold=false){
 }
 function evaluate(c,time){
  const t=clamp(Number.isFinite(time)?time:0,0,c.end),side=c.actor,other=side==="ally"?"enemy":"ally",dir=side==="ally"?1:-1,start=side==="ally"?.24:.76,target=side==="ally"?.76:.24;
- const distance=c.base.flight?0:Math.max(0,Math.abs(target-start)-c.base.reach);
+ const origin=c.charge?start-dir*.15:start,distance=c.base.flight?0:Math.max(0,Math.abs(target-start)-c.base.reach);
  let ax=start,bx=target,pose="idle",local=t,phase="待機";
  if(t<c.ready){pose="ready";phase="構え"}
- else if(t<c.attackStart){pose="move";phase=c.weapon==="cavalry"?"騎兵突撃":"踏み込み";local=t-c.ready;ax+=dir*distance*smooth(local/Math.max(1,c.move))}
+ else if(t<c.attackStart){pose="move";phase=c.charge?"騎兵突撃":"踏み込み";local=t-c.ready;const p=clamp(local/Math.max(1,c.move),0,1);ax=c.charge?lerp(origin,start+dir*distance,.35*p+.65*p*p):start+dir*distance*smooth(p)}
  else if(t<c.recoverStart){pose=c.attackPose;local=t-c.attackStart;ax+=dir*distance;phase=t<c.release?"攻撃":t<c.impact?"飛翔":"命中・反応"}
  else if(t<c.end){pose="recover";phase="復帰";local=t-c.recoverStart;ax+=dir*distance*(1-smooth(local/Math.max(1,c.recover)))}
  else{phase="終了"}
