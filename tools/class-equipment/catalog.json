@@ -661,5 +661,27 @@
       "type": "bow",
       "max": 1
     }
-  }
+  },
+  "fieldActiveSkills": [
+    {
+      "id": "bridge_destroy",
+      "name": "橋梁破壊",
+      "rootClassId": "tactician",
+      "minLevel": 5,
+      "spCost": 3,
+      "range": 1,
+      "battleLimit": 1,
+      "description": "隣接する無人の破壊可能な橋を破壊。主行動消費、味方全体で1戦闘1回。ステージ指定で制限。敵使用不可。"
+    },
+    {
+      "id": "bridge_repair",
+      "name": "応急修復",
+      "rootClassId": "tactician",
+      "minLevel": 5,
+      "spCost": 5,
+      "range": 1,
+      "battleLimit": 1,
+      "description": "隣接する破損した橋を応急修復。主行動消費、味方全体で1戦闘1回。ステージ指定で制限。敵使用不可。"
+    }
+  ]
 }
