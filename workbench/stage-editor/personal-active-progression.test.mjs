@@ -280,3 +280,20 @@ assert.equal(sukit.options("cover_shot",{actor:target,target:actor,units:[actor,
 const tactic={...k.kit_felix_tactic,currentMorale:.85},enemyT={...opponent,currentMorale:.5,ai:{training:.5}};assert.equal(I.tauntPlan(tactic,enemyT,distance).chance,I.tacticChance(75,enemyT));assert.equal(I.falseReportPlan(tactic,enemyT,distance).chance,I.tacticChance(75,enemyT));
 const logistic={...k.kit_felix_logistics,cell:"0,0"},fp=P.fatiguePlan(logistic,"felix_resupply--felix","1,0",{units:[logistic,target],distance,stamina:C.stamina,cells:["0,0","1,0"]});assert.equal(fp.amount,5);
 console.log("Personal armor kits PASS: 15 selections, ownership, class persistence, legacy, combat and support effects");
+
+const kitSaveApi=require("./campaign-save.js"),kitData=new Map(),kitStorage={getItem:k=>kitData.get(k)??null,setItem:(k,v)=>kitData.set(k,v),removeItem:k=>kitData.delete(k)};
+const kitSave=kitSaveApi.create({bridge:kitBridge,storage:kitStorage,slot:"kit-test"});
+kitSave.initialize({campaignId:"kit-test",levels:{mira:40,felix:40}});
+kitSave.edit("mira",{type:"armor",slot:"body",id:"kit_mira_evade"},0);
+kitSave.edit("felix",{type:"armor",slot:"body",id:"kit_felix_logistics"},1);
+const kitRaw=kitSave.exportJson(),kitCopy=kitSaveApi.create({bridge:kitBridge,storage:kitStorage,slot:"kit-copy"});kitCopy.restoreJson(kitRaw);
+assert.deepEqual(kitCopy.read().roster.mira.state.armor,{body:"kit_mira_evade"});assert.deepEqual(kitCopy.read().roster.felix.state.armor,{body:"kit_felix_logistics"});
+const forged=JSON.parse(kitRaw);forged.roster.mira.state.armor={body:"kit_gareth_heavy"};assert.throws(()=>kitCopy.previewImport(JSON.stringify(forged)));
+const kitStage=JSON.parse(JSON.stringify(battlefield));kitStage.designVersion=v6.id;
+const kitRules=json("../terrain-effects/terrain-draft.json"),kitPlan=kitSave.prepare(kitStage,kitRules,["mira","felix"]),kitHost=I.create(kitPlan.input,{spawn:kitPlan.spawn,combatFactory:C,skillFactory:S,skillCatalog:skills,supportFactory:U,passiveFactory:P});
+await kitHost.start([{characterId:"felix",cell:"6,3"}]);const kitCP=kitHost.checkpoint();
+assert.equal(kitCP.units.find(u=>u.characterId==="mira").armorSetId,"kit_mira_evade");
+kitSave.saveSuspend(kitPlan.ticket,kitCP,kitSave.managementSnapshot().raw);
+const kitResume=kitSave.prepare(kitStage,kitRules,null,{resume:true}),kitReload=I.create(kitResume.input,{spawn:kitResume.spawn,combatFactory:C,skillFactory:S,skillCatalog:skills,supportFactory:U,passiveFactory:P});
+await kitReload.restore(kitResume.checkpoint);assert.deepEqual(kitReload.checkpoint(),kitCP);
+console.log("Personal armor campaign PASS: selection, backup, forged owner rejection and live suspend restoration");
