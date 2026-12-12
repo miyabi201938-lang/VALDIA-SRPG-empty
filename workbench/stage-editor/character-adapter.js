@@ -80,7 +80,7 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
   const t=inspectSaved(id,saved).state,c=classes[t.classId];
   const policy=policies[id];
   const classOptions=registration.classes.filter(x=>x.rootId===c.rootId).map(x=>{
-   const option={id:x.id,name:x.name,current:x.id===t.classId};if(option.current)return {...option,ok:true};
+   const option={id:x.id,name:x.name,current:x.id===t.classId,requirements:runtime.classRequirements(saved,x.id)};if(option.current)return {...option,ok:true};
    try{const next=edit(id,saved,{type:"class",id:x.id});return {...option,ok:true,stats:next.stats,removed:[...t.weapons.filter(k=>!next.state.weapons.includes(k)),...Object.entries(t.armor).filter(([k,v])=>next.state.armor[k]!==v).map(([,v])=>v)].map(k=>weapons[k]?.name??registration.armor.find(a=>a.id===k)?.name??k),refunded:next.freePoints-inspectSaved(id,saved).freePoints};}catch(e){return {...option,ok:false,reason:e.message}}
   });
   return {classOptions,weaponPolicy:policy?clone(policy):null,weapons:clone(registration.weapons.filter(w=>c.weaponTypes.includes(w.type)&&(!policy||w.id===policy.standardId||policy.secondaryIds.includes(w.id)))),armor:clone(registration.armor.filter(a=>a.type==="accessory"||c.armorTypes.includes(a.type))),slots:[...new Set(registration.armor.map(a=>a.slot))]}
