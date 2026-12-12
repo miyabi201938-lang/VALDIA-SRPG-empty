@@ -3,7 +3,9 @@ export function engine(catalog,skills,design=null,weaponPolicies=null){
  const by=(xs)=>Object.fromEntries(xs.map(x=>[x.id,x])),C=by(catalog.classes),W=by(catalog.weapons),A=by(catalog.armor),S=by(skills),K=catalog.statOrder,slots=catalog.equipmentSlots,initials=Object.fromEntries(catalog.initial.map(x=>[x.characterId,x]));
  const people=design?.people??{mira:["ミラ",24,12,3,8,8],gareth:["ガレス",26,11,3,3,6],lucas:["ルーカス",23,12,3,8,6],gina:["ジーナ",20,10,2,7,9],felix:["フェリックス",22,10,3,6,7]};
  const clone=x=>JSON.parse(JSON.stringify(x)),budget=l=>Array.from({length:l-1},(_,i)=>Math.ceil((i+2)/10)+1).reduce((a,b)=>a+b,0),nextCost=n=>Math.min(5,1+Math.floor(n/5)),cost=n=>Array.from({length:n},(_,i)=>nextCost(i)).reduce((a,b)=>a+b,0);
- const eligible=(s,t)=> (!s.classIds||s.classIds.includes(t.classId))&&(!s.characterIds||s.characterIds.includes(t.id))&&(s.unlock.minLevel===null||t.lv>=s.unlock.minLevel);
+ // Only active skills inherit the root class; passives and branch-only skills keep their restrictions.
+ const classEligible=(s,id)=>!s.classIds||s.classIds.includes(id)||(s.kind==="active"&&s.classIds.includes(C[id]?.rootId));
+ const eligible=(s,t)=> classEligible(s,t.classId)&&(!s.characterIds||s.characterIds.includes(t.id))&&(s.unlock.minLevel===null||t.lv>=s.unlock.minLevel);
  const learnHistory=t=>{t.history=[...new Set([...t.history,...skills.filter(s=>s.kind==="active"&&eligible(s,t)).map(s=>s.id)])];return t};
  function initial(id){const i=initials[id];return learnHistory({id,lv:1,classId:i.classId,auto:[0,0,0,0,0],alloc:[0,0,0,0,0],weapons:[...i.weapons],activeWeapon:i.activeWeapon,armor:{...i.armor},owned:{},history:[],returned:[]})}
  const intrinsic=t=>Object.fromEntries(K.map((k,i)=>[k,people[t.id][i+1]+Math.floor(t.auto[i]/100)+t.alloc[i]]));
@@ -52,6 +54,6 @@ export function engine(catalog,skills,design=null,weaponPolicies=null){
   else return fail(t,"操作不正");
   return validate(n)?{ok:true,state:n}:fail(t,"ポイント不足・条件未達");
  }
- const schedule=(t,id)=>skills.filter(s=>s.kind==="active"&&(!s.classIds||s.classIds.includes(id))&&(!s.characterIds||s.characterIds.includes(t.id))).sort((a,b)=>(a.unlock.minLevel??0)-(b.unlock.minLevel??0));
+ const schedule=(t,id)=>skills.filter(s=>s.kind==="active"&&classEligible(s,id)&&(!s.characterIds||s.characterIds.includes(t.id))).sort((a,b)=>(a.unlock.minLevel??0)-(b.unlock.minLevel??0));
  return {C,W,A,S,K,slots,people,initials,policyFor,weaponRange,initial,intrinsic,combat,missing,spent,remain,nextCost,validate,transition,apply,schedule,budget};
 }
