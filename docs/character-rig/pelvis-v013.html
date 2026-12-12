@@ -1,0 +1,73 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VALDIA v0.13 接地</title><style>body{background:#20252c;color:#eee;font:15px system-ui;max-width:850px;margin:12px auto;padding:0 12px}canvas{width:100%;height:auto;background:#151b22;border-radius:8px}label{display:block;margin:9px 0}input{width:100%}select{font:inherit}small{color:#bfc8d1}</style><h1>骨盤・3D膝IK・足接地 v0.13</h1><p>黄＝骨盤、白＝脚、青＝接地足、赤＝膝。仮体格による独立試作。</p><label>体格 <select id="n"><option value="battle">等身大</option><option value="field">ミニ</option></select></label><label>支持脚 <select id="s"><option value="1">左</option><option value="-1">右</option></select></label><label>接地 <select id="m"><option value="flat">足底</option><option value="heel">踵</option><option value="toe">つま先</option></select></label><label>遊脚位相<input id="phase" type="range" min="0" max="100" value="50"></label><label>骨盤回旋<input id="yaw" type="range" min="-15" max="15" value="0"></label><label>骨盤側傾<input id="roll" type="range" min="-6" max="6" value="0"></label><label>骨盤前後傾<input id="pitch" type="range" min="-6" max="6" value="0"></label><label>視点<input id="view" type="range" min="0" max="360" value="45"></label><canvas id="c" width="760" height="480"></canvas><p id="info"></p><small>地面は y=0。足底は線分近似。人体形状、関節面の滑り、足指関節、筋肉、重心・力学、装甲、承認原画は未接続。歩行/走行クリップではない。</small><script>
+const profiles={battle:{width:.18,thigh:.43,shin:.42,height:.78,foot:.22,heel:.065,ankle:.075},field:{width:.19,thigh:.25,shin:.24,height:.445,foot:.16,heel:.05,ankle:.05}};
+const rad=x=>x*Math.PI/180,add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.hypot(...a),unit=a=>mul(a,1/len(a)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rx=(v,a)=>[v[0],v[1]*Math.cos(a)-v[2]*Math.sin(a),v[1]*Math.sin(a)+v[2]*Math.cos(a)];
+const ry=(v,a)=>[v[0]*Math.cos(a)+v[2]*Math.sin(a),v[1],-v[0]*Math.sin(a)+v[2]*Math.cos(a)];
+const rz=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a),v[2]];
+function foot(p,target,mode,yaw=0){
+ const pitch=rad(mode==='heel'?15:mode==='toe'?-25:0);
+ const points={heel:[0,0,-p.heel],toe:[0,0,p.foot-p.heel],ankle:[0,-p.ankle,0]};
+ const pivot=mode==='heel'?points.heel:mode==='toe'?points.toe:[0,0,0];
+ return Object.fromEntries(Object.entries(points).map(([k,v])=>[k,add(target,ry(rx(sub(v,pivot),pitch),rad(yaw)))]));
+}
+function ik(hip,ankle,a,b,forward){
+ const delta=sub(ankle,hip),d=len(delta);
+ if(d> a+b-1e-8||d<Math.abs(a-b)+1e-8)return {ok:false,reason:'reach'};
+ const axis=unit(delta),pole=sub(forward,mul(axis,dot(forward,axis)));
+ if(len(pole)<1e-7)return {ok:false,reason:'pole'};
+ const bend=unit(pole),along=(a*a-b*b+d*d)/(2*d),out=Math.sqrt(Math.max(0,a*a-along*along));
+ const knee=add(hip,add(mul(axis,along),mul(bend,out)));
+ const flex=180-Math.acos(clamp(dot(unit(sub(hip,knee)),unit(sub(ankle,knee))),-1,1))*180/Math.PI;
+ if(flex>115)return {ok:false,reason:'flex limit'};
+ return {ok:true,knee,flex,bend,out};
+}
+function pose(name,side,mode,phase,yaw,roll,pitch){
+ const p=profiles[name],s=p.thigh+p.shin;
+ const rot=v=>ry(rx(rz(v,rad(roll)),rad(pitch)),rad(yaw));
+ const root=[side*p.width*.20,-p.height+.035*s*Math.sin(Math.PI*phase),.035*s*Math.sin(2*Math.PI*phase)];
+ const anchor=[side*p.width*.5,0,0],forward=rot([0,0,1]);
+ const hips={},legs={};
+ for(const k of [-1,1]){
+ const hip=add(root,rot([k*p.width*.5,0,0]));hips[k]=hip;
+ const target=k===side?anchor:[k*p.width*.5,-.09*s*Math.sin(Math.PI*phase),(.18*phase-.09)*s];
+ const f=foot(p,target,k===side?mode:'flat',k===side?0:yaw);
+ const leg=ik(hip,f.ankle,p.thigh,p.shin,forward);
+ legs[k]={...leg,...f,hip,target};
+ }
+ return {root,hips,legs,crest:[-1,1].map(k=>add(root,rot([k*p.width*.68,-.10*s,0]))),trunk:add(root,rot([0,-.32*s,0])),anchor,forward};
+}
+function tests(){
+ let total=0,pass=0,fail={},err=0,contact=0,penetration=0,minBend=Infinity;
+ for(const n of Object.keys(profiles))for(const side of [-1,1])for(const mode of ['flat','heel','toe'])for(const phase of [0,.25,.5,.75,1])for(const yaw of [-15,0,15])for(const roll of [-6,0,6])for(const pitch of [-6,0,6]){
+ total++;const p=profiles[n],r=pose(n,side,mode,phase,yaw,roll,pitch);
+ if(!Object.values(r.legs).every(l=>l.ok)){for(const l of Object.values(r.legs))if(!l.ok)fail[l.reason]=(fail[l.reason]||0)+1;continue;}
+ pass++;
+ for(const l of Object.values(r.legs)){
+ err=Math.max(err,Math.abs(len(sub(l.hip,l.knee))-p.thigh),Math.abs(len(sub(l.knee,l.ankle))-p.shin));
+ minBend=Math.min(minBend,l.out);
+ penetration=Math.max(penetration,l.heel[1],l.toe[1]);
+ }
+ const l=r.legs[side];
+ contact=Math.max(contact,len(sub(mode==='heel'?l.heel:mode==='toe'?l.toe:mul(add(l.heel,l.toe),.5),mode==='flat'?add(r.anchor,[0,0,(p.foot-2*p.heel)/2]):r.anchor)));
+ }
+ let rejection=ik([0,-2,0],[0,0,0],.43,.42,[0,0,1]).reason;
+ if(err>1e-9||contact>1e-9||penetration>1e-9||minBend<=0||rejection!=='reach')throw Error('test failed');
+ return {total,pass,fail,maxBoneError:err,maxContactError:contact,maxSoleEndpointPenetration:penetration,minKneeForwardOffset:minBend,unreachableRejected:rejection};
+}
+
+const el=id=>document.getElementById(id),ctx=el('c').getContext('2d');
+function draw(){
+ const n=el('n').value,s=+el('s').value,m=el('m').value,r=pose(n,s,m,+el('phase').value/100,+el('yaw').value,+el('roll').value,+el('pitch').value);
+ const a=rad(+el('view').value),scale=n==='field'?520:365;
+ const proj=v=>[380+scale*(v[0]*Math.cos(a)-v[2]*Math.sin(a)),422+scale*v[1]];
+ function line(vs,color,w){ctx.beginPath();vs.map(proj).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
+ function pt(v,color){const [x,y]=proj(v);ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
+ ctx.clearRect(0,0,760,480);
+ line([[-.8,0,0],[.8,0,0]],'#52616e',1);line([[0,0,-.8],[0,0,.8]],'#52616e',1);
+ line([r.hips[-1],r.crest[0],r.crest[1],r.hips[1],r.hips[-1]],'#ddb66c',5);line([r.root,r.trunk],'#ddb66c',5);
+ for(const k of [-1,1]){const l=r.legs[k];if(!l.ok)continue;line([l.hip,l.knee,l.ankle],'#ececec',7);line([l.heel,l.ankle,l.toe,l.heel],k===s?'#6ec7ff':'#a7aeb7',5);pt(l.knee,'#e98181');pt(l.hip,'#ddb66c');}
+ pt(r.anchor,'#79d4a1');
+ el('info').textContent=Object.entries(r.legs).map(([k,l])=>(+k===s?'支持脚':'遊脚')+'：'+(l.ok?'膝屈曲 '+l.flex.toFixed(1)+'°':l.reason)).join(' / ');
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',draw));draw();
+</script></html>
