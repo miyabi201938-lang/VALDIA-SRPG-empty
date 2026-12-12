@@ -7,6 +7,20 @@ const msg=s=>$("status").textContent=s,option=(id,name)=>{const o=document.creat
 const movement=root=>({ "heavy-armor":"heavy",cavalry:"cavalry",mage:"mage"}[root]||"infantry");
 function roster(version){const v=versions.find(x=>x.id===version);return Object.fromEntries(Object.entries(v?.design?.characters??{}).map(([id,p])=>[id,{name:p.name,faction:p.faction??"ally",movementClass:movement(p.rootClassId)}]))}
 function guard(fn){return async()=>{try{await fn()}catch(e){msg(e.message)}}}
+const sharedBridgeBindings=Object.create(null),sharedBridgeMasters=Object.create(null);
+async function loadSharedBridges(){
+ const base=new URL("../../maps/terrain/masters/",document.baseURI),res=await fetch(new URL("library-index.json",base),{cache:"no-cache"});if(!res.ok)throw Error("素材索引取得失敗");
+ const raw=await res.json();if(raw?.format!=="valdia-hex-tile-library"||raw.version!==3||!Array.isArray(raw.tiles))throw Error("素材索引形式不正");
+ const size=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve([im.naturalWidth,im.naturalHeight]);im.onerror=()=>reject(Error("橋画像取得失敗"));im.src=new URL(src,base).href});
+ const path=x=>typeof x==="string"&&/^objects\/[a-z0-9-]+\.png$/.test(x);
+ for(const t of [...raw.tiles,...(raw.archivedTiles??[])]){
+  if(t?.kind!=="object"||t.type!=="bridge"||t.terrainEffectId!=="bridge"||typeof t.id!=="string")continue;
+  sharedBridgeBindings[t.id]="bridge";
+  if(t.destruction?.kind!=="bridge"||t.destruction.repairable!==true||t.animation||t.compositeParts||t.lightSource||!path(t.image)||!path(t.destruction.image)||t.image===t.destruction.image)continue;
+  try{const [a,b]=await Promise.all([size(t.image),size(t.destruction.image)]);if(a[0]===t.width&&a[1]===t.height&&a[0]===b[0]&&a[1]===b[1])sharedBridgeMasters[t.id]={kind:t.kind,type:t.type,name:t.name,destruction:{...t.destruction}}}catch(e){console.warn("破損橋画像を確認できない",t.id,e)}
+ }
+}
+function withSharedBridges(base){return {...base,bindings:{...base.bindings,...sharedBridgeBindings},bridgeMasters:{...sharedBridgeMasters}}}
 function check(next,nextRules=rules){return M.open(next,nextRules,roster(next.designVersion))}
 function install(next,nextRules=rules,changed=true){const result=check(next,nextRules);data=result.data;opened=result;rules=nextRules;chars=roster(data.designVersion);dirty=changed;playerChoices=[];render();msg("反映しました")}
 function edit(fn){const d=copy(data);fn(d);install(d)}
@@ -62,12 +76,12 @@ function action(){const type=$("action").value,ref=$("actionRef").value.trim();r
 function download(x,name){const u=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function file(id,fn){$(id).onchange=guard(async()=>{const f=$(id).files[0];if(!f)return;try{if(f.size>4000000)throw Error("ファイルが大きすぎます");await fn(JSON.parse(await f.text()))}finally{$(id).value=""}})}
 try{
- const [r,c]=await Promise.all([fetch("../terrain-effects/terrain-draft.json"),fetch("../../tools/character-build-v2/design-library.json")]);if(!r.ok||!c.ok)throw Error("共通データ取得失敗");rules=await r.json();versions=(await c.json()).entries;if(!versions.length)throw Error("人物制作版なし");
+ const [r,c]=await Promise.all([fetch("../terrain-effects/terrain-draft.json"),fetch("../../tools/character-build-v2/design-library.json")]);if(!r.ok||!c.ok)throw Error("共通データ取得失敗");await loadSharedBridges().catch(e=>console.warn("橋の共有情報未取得",e));rules=withSharedBridges(await r.json());versions=(await c.json()).entries;if(!versions.length)throw Error("人物制作版なし");
  for(const [select,id] of [["person","manualPerson"],["first","manualFirst"],["second","manualSecond"]]){const input=document.createElement("input");input.id=id;input.placeholder="未登録IDを仮指定";input.setAttribute("aria-label","未登録人物ID");$(select).parentElement.append(input);$(select).onchange=()=>{input.value="";if(select==="person"&&chars[$(select).value]){$("side").value=chars[$(select).value].faction;$("class").value=chars[$(select).value].movementClass;$("enemyWeaponTrait").value="standard";enemyWeaponField();draw()}}}
  setOptions("enemyWeaponTrait",Object.entries(window.ValdiaCombat.weaponTraits).map(([id,v])=>[id,v.name]),"standard");$("enemyWeaponTrait").onchange=enemyWeaponField;$("side").onchange=enemyWeaponField;
  install(M.fresh(sample(),versions.find(v=>v.id==="initial-five-v2")?.id??versions[0].id),rules,false);
  $("demo").onclick=guard(()=>{if(replaceAllowed()){zoneCells.clear();selected=null;install(M.fresh(sample(),$("design").value))}});
- file("mapFile",x=>{if(replaceAllowed()){zoneCells.clear();selected=null;install(M.fresh(x,$("design").value))}});file("stageFile",x=>{if(replaceAllowed()){zoneCells.clear();selected=null;install(x)}});file("ruleFile",x=>install(data,x));
+ file("mapFile",x=>{if(replaceAllowed()){zoneCells.clear();selected=null;install(M.fresh(x,$("design").value))}});file("stageFile",x=>{if(replaceAllowed()){zoneCells.clear();selected=null;install(x)}});file("ruleFile",x=>install(data,withSharedBridges(x)));
  $("meta").onclick=guard(()=>edit(d=>{d.id=$("stageId").value.trim();d.title=$("title").value.trim();d.designVersion=$("design").value}));
  $("save").onclick=guard(()=>{check(data);download(data,data.id+".json");dirty=false;msg("ステージJSONを出力しました")});
  $("localSave").onclick=guard(()=>{check(data);localStorage.setItem(key,JSON.stringify(data));dirty=false;msg("このブラウザに仮保存しました")});
