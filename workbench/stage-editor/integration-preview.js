@@ -89,7 +89,7 @@ $("deviceReceive").onclick=guard(()=>{if(!canManageStorySlots())return;transferP
 function applyTransferredOptions(o){if(!o)return;
  // Prevent a momentary audible state while applying the settings in this document.
  audio.setMasterMute(true,false);audio.setRespectSilent(o.valdia_audio_respect_silent_v1==="1",false);audio.setBgmVolume(Number(o.valdia_audio_bgm_volume_v1),false);audio.setSeVolume(Number(o.valdia_audio_se_volume_v1),false);audio.setBgmEnabled(o.valdia_audio_bgm_enabled_v1==="1",false);audio.setSeEnabled(o.valdia_audio_se_enabled_v1==="1",false);
- $("optionHex").checked=o.valdia_option_hex_v1==="1";$("mapAnimation").checked=o.valdia_option_map_animation_v1==="1";terrainAnimator.toggle($("mapAnimation").checked);if($("mapAnimation").checked&&!document.hidden)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.();audio.setMasterMute(o.valdia_audio_master_mute_v1==="1",false);
+ applyBattleOption(o[battleOptionKey]??readBattleOption());$("optionHex").checked=o.valdia_option_hex_v1==="1";$("mapAnimation").checked=o.valdia_option_map_animation_v1==="1";terrainAnimator.toggle($("mapAnimation").checked);if($("mapAnimation").checked&&!document.hidden)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.();audio.setMasterMute(o.valdia_audio_master_mute_v1==="1",false);
 }
 $("deviceFile").onchange=async()=>{
  const cfg=transferPick,file=$("deviceFile").files[0];transferPick=null;$("deviceFile").value="";
@@ -103,8 +103,16 @@ $("deviceFile").onchange=async()=>{
  const result=t.apply(json,settings,p.before);applyTransferredOptions(result.options);renderStorySlots();managerRecordSlot=null;transferStatus("引き継ぎ完了："+result.rows.filter(r=>r.action==="restore"||r.action==="replace").length+"枠を復元。既存枠の保護設定に従いました。")
  }catch(e){transferStatus("引き継ぎできません："+e.message)}finally{loading=false;draw()}
 };
+const battleOptionKey="valdia_option_battle_animation_v1";
+function normalizeBattleOption(v){return ["0","1","2","4"].includes(v)?v:"1"}
+function readBattleOption(){try{return normalizeBattleOption(localStorage.getItem(battleOptionKey))}catch(_){return "1"}}
+function applyBattleOption(value,persist=false){const v=normalizeBattleOption(value);$("optionBattleAnimation").value=v;$("qaEnabled").checked=v!=="0";if(v!=="0")$("qaSpeed").value=v;if(persist)try{localStorage.setItem(battleOptionKey,v)}catch(_){}}
 function readDisplayOption(key){try{return localStorage.getItem(key)!=="0"}catch(e){return true}}
 function saveDisplayOption(key,value){try{localStorage.setItem(key,value?"1":"0")}catch(e){}}
+applyBattleOption(readBattleOption());
+$("optionBattleAnimation").onchange=()=>applyBattleOption($("optionBattleAnimation").value,true);
+$("qaSpeed").onchange=()=>applyBattleOption($("qaSpeed").value,true);
+$("qaEnabled").onchange=()=>applyBattleOption($("qaEnabled").checked?$("qaSpeed").value:"0",true);
 $("optionHex").checked=readDisplayOption("valdia_option_hex_v1");$("mapAnimation").checked=readDisplayOption("valdia_option_map_animation_v1");
 
 function renderStoryManager(){
