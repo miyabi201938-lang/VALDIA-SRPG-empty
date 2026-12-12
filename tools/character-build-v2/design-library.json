@@ -5466,6 +5466,1120 @@
           "extraSkills": {}
         }
       }
+    },
+    {
+      "id": "chapter-one-roster-v5",
+      "name": "第1章 ローデンの亡霊・上級兵科成長／専用技能候補 v5",
+      "status": "draft",
+      "design": {
+        "kind": "valdia-character-design",
+        "version": 1,
+        "characters": {
+          "mira": {
+            "name": "ミラ",
+            "base": [
+              24,
+              12,
+              3,
+              8,
+              8
+            ],
+            "joinLevel": 1,
+            "rootClassId": "mobile-infantry",
+            "faction": "ally",
+            "growth": {
+              "mobile-infantry": [
+                38,
+                34,
+                18,
+                14,
+                14
+              ],
+              "assault-infantry": [
+                40,
+                46,
+                16,
+                12,
+                12
+              ],
+              "scout-infantry": [
+                34,
+                30,
+                12,
+                28,
+                22
+              ]
+            },
+            "personal": {
+              "level_focus": 5,
+              "sure_hit": 10,
+              "indomitable": 15,
+              "fighting_spirit": 20,
+              "awakening": 30,
+              "soul_strike": 40,
+              "mira_resolve": 10
+            },
+            "equipment": {
+              "weapons": [
+                "iron_sword"
+              ],
+              "activeWeapon": "iron_sword",
+              "armor": {
+                "body": "mail"
+              }
+            }
+          },
+          "gareth": {
+            "name": "ガレス",
+            "base": [
+              26,
+              11,
+              3,
+              3,
+              6
+            ],
+            "joinLevel": 1,
+            "rootClassId": "heavy-armor",
+            "faction": "ally",
+            "growth": {
+              "heavy-armor": [
+                50,
+                30,
+                24,
+                6,
+                9
+              ],
+              "shield-guard": [
+                55,
+                22,
+                40,
+                5,
+                8
+              ],
+              "assault-armor": [
+                49,
+                44,
+                24,
+                5,
+                8
+              ]
+            },
+            "personal": {
+              "gareth_shatter": 30,
+              "gareth_parry": 10,
+              "gareth_break": 20,
+              "gareth_shock": 25,
+              "gareth_veteran_stance": 5,
+              "gareth_shield_resolve": 15,
+              "gareth_last_bastion": 40
+            },
+            "equipment": {
+              "weapons": [
+                "gareth_axe"
+              ],
+              "activeWeapon": "gareth_axe",
+              "armor": {
+                "body": "plate"
+              }
+            }
+          },
+          "lucas": {
+            "name": "ルーカス",
+            "base": [
+              23,
+              12,
+              3,
+              8,
+              6
+            ],
+            "joinLevel": 1,
+            "rootClassId": "cavalry",
+            "faction": "ally",
+            "growth": {
+              "cavalry": [
+                35,
+                38,
+                14,
+                14,
+                10
+              ],
+              "shock-cavalry": [
+                39,
+                45,
+                18,
+                10,
+                8
+              ],
+              "scout-cavalry": [
+                30,
+                31,
+                10,
+                30,
+                19
+              ]
+            },
+            "personal": {
+              "lucas_courage": 10,
+              "lucas_rider_instinct": 5,
+              "lucas_gallop": 25,
+              "lucas_lance_precision": 15,
+              "lucas_breakthrough": 20,
+              "lucas_saddle_mastery": 30,
+              "lucas_lone_charge": 40
+            },
+            "equipment": {
+              "weapons": [
+                "cavalry_lance"
+              ],
+              "activeWeapon": "cavalry_lance",
+              "armor": {
+                "body": "leather"
+              }
+            }
+          },
+          "gina": {
+            "name": "ジーナ",
+            "base": [
+              20,
+              10,
+              2,
+              7,
+              9
+            ],
+            "joinLevel": 1,
+            "rootClassId": "archer",
+            "faction": "ally",
+            "growth": {
+              "archer": [
+                30,
+                30,
+                10,
+                12,
+                17
+              ],
+              "longbow-archer": [
+                30,
+                37,
+                9,
+                8,
+                25
+              ],
+              "mobile-archer": [
+                28,
+                28,
+                10,
+                23,
+                20
+              ]
+            },
+            "personal": {
+              "gina_hunter_instinct": 5,
+              "gina_leg_shot": 15,
+              "gina_vital_shot": 30,
+              "gina_piercing_arrow": 10,
+              "gina_pursuit": 20,
+              "gina_ambush": 25,
+              "gina_hawk_eye": 40
+            },
+            "equipment": {
+              "weapons": [
+                "short_bow"
+              ],
+              "activeWeapon": "short_bow",
+              "armor": {
+                "body": "cloth"
+              }
+            }
+          },
+          "felix": {
+            "name": "フェリックス",
+            "base": [
+              22,
+              10,
+              3,
+              6,
+              7
+            ],
+            "joinLevel": 1,
+            "rootClassId": "tactician",
+            "faction": "ally",
+            "growth": {
+              "tactician": [
+                34,
+                25,
+                15,
+                10,
+                13
+              ],
+              "field-commander": [
+                35,
+                32,
+                18,
+                9,
+                13
+              ],
+              "signal-officer": [
+                30,
+                23,
+                12,
+                19,
+                23
+              ]
+            },
+            "personal": {
+              "felix_analysis": 5,
+              "felix_resupply": 15,
+              "felix_logistics": 20,
+              "felix_tactical_eye": 10,
+              "felix_foresight": 30,
+              "felix_evacuation": 35,
+              "felix_full_command": 40
+            },
+            "equipment": {
+              "weapons": [
+                "short_sword"
+              ],
+              "activeWeapon": "short_sword",
+              "armor": {
+                "body": "leather"
+              }
+            }
+          },
+          "almeria-garrison-infantry": {
+            "name": "アルメリア駐屯歩兵",
+            "base": [
+              14,
+              6,
+              2,
+              4,
+              4
+            ],
+            "joinLevel": 1,
+            "rootClassId": "mobile-infantry",
+            "faction": "enemy",
+            "growth": {
+              "mobile-infantry": [
+                38,
+                34,
+                18,
+                14,
+                14
+              ],
+              "assault-infantry": [
+                38,
+                40,
+                14,
+                15,
+                12
+              ],
+              "scout-infantry": [
+                33,
+                29,
+                12,
+                21,
+                18
+              ]
+            },
+            "personal": {},
+            "equipment": {
+              "weapons": [
+                "short_sword"
+              ],
+              "activeWeapon": "short_sword",
+              "armor": {
+                "body": "cloth"
+              }
+            }
+          },
+          "almeria-garrison-archer": {
+            "name": "アルメリア駐屯弓兵",
+            "base": [
+              12,
+              4,
+              1,
+              4,
+              5
+            ],
+            "joinLevel": 1,
+            "rootClassId": "archer",
+            "faction": "enemy",
+            "growth": {
+              "archer": [
+                30,
+                30,
+                10,
+                12,
+                17
+              ],
+              "longbow-archer": [
+                30,
+                32,
+                10,
+                9,
+                21
+              ],
+              "mobile-archer": [
+                30,
+                28,
+                9,
+                19,
+                17
+              ]
+            },
+            "personal": {},
+            "equipment": {
+              "weapons": [
+                "short_bow"
+              ],
+              "activeWeapon": "short_bow",
+              "armor": {
+                "body": "cloth"
+              }
+            }
+          },
+          "almeria-garrison-captain": {
+            "name": "アルメリア駐屯地隊長",
+            "base": [
+              20,
+              8,
+              2,
+              5,
+              5
+            ],
+            "joinLevel": 1,
+            "rootClassId": "mobile-infantry",
+            "faction": "enemy",
+            "growth": {
+              "mobile-infantry": [
+                38,
+                34,
+                18,
+                14,
+                14
+              ],
+              "assault-infantry": [
+                38,
+                40,
+                14,
+                15,
+                12
+              ],
+              "scout-infantry": [
+                33,
+                29,
+                12,
+                21,
+                18
+              ]
+            },
+            "personal": {},
+            "equipment": {
+              "weapons": [
+                "iron_sword"
+              ],
+              "activeWeapon": "iron_sword",
+              "armor": {
+                "body": "mail"
+              }
+            }
+          }
+        },
+        "skills": {
+          "power_strike": {
+            "name": "渾身",
+            "cost": 3,
+            "effects": [
+              4
+            ]
+          },
+          "foresight": {
+            "name": "見切り",
+            "cost": 2,
+            "effects": [
+              20
+            ]
+          },
+          "bodyguard": {
+            "name": "守護",
+            "cost": 3,
+            "effects": [
+              true
+            ]
+          },
+          "fortify": {
+            "name": "堅守",
+            "cost": 2,
+            "effects": [
+              75
+            ]
+          },
+          "cavalry_charge": {
+            "name": "突撃",
+            "cost": 4,
+            "effects": [
+              6
+            ]
+          },
+          "forced_march": {
+            "name": "強行軍",
+            "cost": 2,
+            "effects": [
+              2
+            ]
+          },
+          "long_shot": {
+            "name": "遠射",
+            "cost": 2,
+            "effects": [
+              1,
+              10
+            ]
+          },
+          "cover_shot": {
+            "name": "援護射撃",
+            "cost": 3,
+            "effects": [
+              50
+            ]
+          },
+          "attack_order": {
+            "name": "攻撃指揮",
+            "cost": 3,
+            "effects": [
+              2,
+              10
+            ]
+          },
+          "defense_order": {
+            "name": "防御指揮",
+            "cost": 3,
+            "effects": [
+              30
+            ]
+          },
+          "focus": {
+            "name": "精神集中",
+            "cost": 3,
+            "effects": [
+              2
+            ]
+          },
+          "discipline": {
+            "name": "精神統制",
+            "cost": 6,
+            "effects": [
+              1
+            ]
+          },
+          "precision": {
+            "name": "精密攻撃",
+            "cost": 4,
+            "effects": [
+              10
+            ]
+          },
+          "vital": {
+            "name": "急所狙い",
+            "cost": 4,
+            "effects": [
+              5
+            ]
+          },
+          "grit": {
+            "name": "底力",
+            "cost": 5,
+            "effects": [
+              20
+            ]
+          },
+          "solidarity": {
+            "name": "連帯",
+            "cost": 4,
+            "effects": [
+              5,
+              5
+            ]
+          },
+          "encirclement": {
+            "name": "包囲戦術",
+            "cost": 5,
+            "effects": [
+              2
+            ]
+          },
+          "duel": {
+            "name": "一騎打ち",
+            "cost": 5,
+            "effects": [
+              2
+            ]
+          },
+          "skirmish": {
+            "name": "遊撃戦術",
+            "cost": 5,
+            "effects": [
+              10,
+              10
+            ]
+          },
+          "ironwall": {
+            "name": "鉄壁",
+            "cost": 5,
+            "effects": [
+              65
+            ]
+          },
+          "charge": {
+            "name": "疾風迅雷",
+            "cost": 5,
+            "effects": [
+              3
+            ]
+          },
+          "snipe": {
+            "name": "狙撃",
+            "cost": 5,
+            "effects": [
+              15
+            ]
+          },
+          "command": {
+            "name": "戦術指揮",
+            "cost": 6,
+            "effects": [
+              10
+            ]
+          },
+          "first_aid": {
+            "name": "応急処置",
+            "cost": 3,
+            "effects": [
+              25
+            ]
+          },
+          "level_focus": {
+            "name": "集中",
+            "cost": 2,
+            "effects": [
+              20,
+              20
+            ]
+          },
+          "sure_hit": {
+            "name": "必中",
+            "cost": 3,
+            "effects": [
+              true
+            ]
+          },
+          "indomitable": {
+            "name": "不屈",
+            "cost": 3,
+            "effects": [
+              90
+            ]
+          },
+          "fighting_spirit": {
+            "name": "闘志",
+            "cost": 4,
+            "effects": [
+              true
+            ]
+          },
+          "awakening": {
+            "name": "覚醒",
+            "cost": 5,
+            "effects": [
+              1.5
+            ]
+          },
+          "soul_strike": {
+            "name": "魂撃",
+            "cost": 7,
+            "effects": [
+              2
+            ]
+          },
+          "taunt": {
+            "name": "挑発",
+            "cost": 3,
+            "effects": [
+              65
+            ]
+          },
+          "mira_resolve": {
+            "name": "決意",
+            "cost": 2,
+            "effects": [
+              30
+            ]
+          },
+          "lucas_courage": {
+            "name": "勇気の伝播",
+            "cost": 4,
+            "effects": [
+              15
+            ]
+          },
+          "gareth_shatter": {
+            "name": "砕鎧",
+            "cost": 5,
+            "effects": [
+              50
+            ]
+          },
+          "lucas_rider_instinct": {
+            "name": "騎手の勘",
+            "cost": 2,
+            "effects": [
+              20
+            ]
+          },
+          "lucas_gallop": {
+            "name": "疾駆",
+            "cost": 4,
+            "effects": [
+              3
+            ]
+          },
+          "gina_hunter_instinct": {
+            "name": "狩人の勘",
+            "cost": 2,
+            "effects": [
+              25
+            ]
+          },
+          "gina_leg_shot": {
+            "name": "脚止め",
+            "cost": 3,
+            "effects": [
+              2
+            ]
+          },
+          "gina_vital_shot": {
+            "name": "急所射ち",
+            "cost": 5,
+            "effects": [
+              true
+            ]
+          },
+          "gareth_parry": {
+            "name": "受け流し",
+            "cost": 3,
+            "effects": [
+              40
+            ]
+          },
+          "gareth_break": {
+            "name": "打ち崩し",
+            "cost": 3,
+            "effects": [
+              25
+            ]
+          },
+          "gareth_shock": {
+            "name": "震撃",
+            "cost": 4,
+            "effects": [
+              3
+            ]
+          },
+          "lucas_lance_precision": {
+            "name": "槍先の冴え",
+            "cost": 2,
+            "effects": [
+              20
+            ]
+          },
+          "lucas_breakthrough": {
+            "name": "突破の一槍",
+            "cost": 3,
+            "effects": [
+              25
+            ]
+          },
+          "lucas_saddle_mastery": {
+            "name": "馬上の妙技",
+            "cost": 3,
+            "effects": [
+              50
+            ]
+          },
+          "lucas_lone_charge": {
+            "name": "一騎駆け",
+            "cost": 7,
+            "effects": [
+              true,
+              1.5
+            ]
+          },
+          "gina_piercing_arrow": {
+            "name": "貫き矢",
+            "cost": 3,
+            "effects": [
+              30
+            ]
+          },
+          "gina_pursuit": {
+            "name": "追い込み",
+            "cost": 3,
+            "effects": [
+              25
+            ]
+          },
+          "gina_ambush": {
+            "name": "野伏せ",
+            "cost": 2,
+            "effects": [
+              25
+            ]
+          },
+          "gina_hawk_eye": {
+            "name": "鷹の眼",
+            "cost": 6,
+            "effects": [
+              true,
+              1.3
+            ]
+          },
+          "gareth_veteran_stance": {
+            "name": "歴戦の構え",
+            "cost": 2,
+            "effects": [
+              2
+            ]
+          },
+          "gareth_shield_resolve": {
+            "name": "盾となる覚悟",
+            "cost": 4,
+            "effects": [
+              true,
+              30
+            ]
+          },
+          "gareth_last_bastion": {
+            "name": "最後の砦",
+            "cost": 6,
+            "effects": [
+              true,
+              30
+            ]
+          },
+          "felix_analysis": {
+            "name": "戦況分析",
+            "cost": 3,
+            "effects": [
+              2
+            ]
+          },
+          "felix_resupply": {
+            "name": "予備の手配",
+            "cost": 4,
+            "effects": [
+              4
+            ]
+          },
+          "felix_logistics": {
+            "name": "兵站整備",
+            "cost": 6,
+            "effects": [
+              3
+            ]
+          },
+          "felix_tactical_eye": {
+            "name": "戦術眼",
+            "cost": 3,
+            "effects": [
+              25
+            ]
+          },
+          "felix_foresight": {
+            "name": "先読み",
+            "cost": 5,
+            "effects": [
+              30
+            ]
+          },
+          "felix_evacuation": {
+            "name": "退避指示",
+            "cost": 4,
+            "effects": [
+              25
+            ]
+          },
+          "felix_full_command": {
+            "name": "総力指揮",
+            "cost": 7,
+            "effects": [
+              1.5,
+              15
+            ]
+          },
+          "assault_breaker": {
+            "name": "断撃",
+            "cost": 4,
+            "effects": [
+              30,
+              1.2
+            ]
+          },
+          "scout_feint": {
+            "name": "翻弄",
+            "cost": 3,
+            "effects": [
+              30
+            ]
+          },
+          "shield_wall": {
+            "name": "鉄壁の陣",
+            "cost": 4,
+            "effects": [
+              85
+            ]
+          },
+          "siege_sweep": {
+            "name": "破城薙ぎ",
+            "cost": 4,
+            "effects": [
+              0.8
+            ]
+          },
+          "shock_charge": {
+            "name": "重突撃",
+            "cost": 5,
+            "effects": [
+              1.3,
+              2
+            ]
+          },
+          "light_skirmish": {
+            "name": "牽制突き",
+            "cost": 3,
+            "effects": [
+              25,
+              10
+            ]
+          },
+          "longbow_barrage": {
+            "name": "遠距離斉射",
+            "cost": 4,
+            "effects": [
+              0.7
+            ]
+          },
+          "mobile_shot": {
+            "name": "移動射撃",
+            "cost": 3,
+            "effects": [
+              1,
+              20
+            ]
+          },
+          "field_command": {
+            "name": "戦列指揮",
+            "cost": 4,
+            "effects": [
+              1.3,
+              20
+            ]
+          },
+          "signal_command": {
+            "name": "遠隔指令",
+            "cost": 4,
+            "effects": [
+              30
+            ]
+          },
+          "morale_intimidate": {
+            "name": "威嚇",
+            "cost": 3,
+            "effects": [
+              20
+            ]
+          },
+          "morale_rally": {
+            "name": "鼓舞",
+            "cost": 3,
+            "effects": [
+              20
+            ]
+          },
+          "false_report": {
+            "name": "偽報",
+            "cost": 3,
+            "effects": [
+              65
+            ]
+          }
+        },
+        "masters": {
+          "weapons": {
+            "gareth_axe": {
+              "id": "gareth_axe",
+              "name": "標準斧",
+              "type": "axe",
+              "atk": 4,
+              "hitPt": 0,
+              "range": [
+                1,
+                1
+              ]
+            },
+            "iron_sword": {
+              "id": "iron_sword",
+              "name": "鉄の剣",
+              "type": "sword",
+              "atk": 4,
+              "hitPt": 0,
+              "range": [
+                1,
+                1
+              ]
+            },
+            "short_sword": {
+              "id": "short_sword",
+              "name": "短剣",
+              "type": "sword",
+              "atk": 3,
+              "hitPt": 0,
+              "range": [
+                1,
+                1
+              ]
+            },
+            "iron_axe": {
+              "id": "iron_axe",
+              "name": "鉄の斧",
+              "type": "axe",
+              "atk": 6,
+              "hitPt": -10,
+              "range": [
+                1,
+                1
+              ]
+            },
+            "great_sword": {
+              "id": "great_sword",
+              "name": "大剣",
+              "type": "greatsword",
+              "atk": 7,
+              "hitPt": -5,
+              "range": [
+                1,
+                1
+              ]
+            },
+            "cavalry_lance": {
+              "id": "cavalry_lance",
+              "name": "騎兵槍",
+              "type": "lance",
+              "atk": 5,
+              "hitPt": 0,
+              "range": [
+                1,
+                1
+              ]
+            },
+            "short_bow": {
+              "id": "short_bow",
+              "name": "弓",
+              "type": "bow",
+              "atk": 5,
+              "hitPt": 0,
+              "range": [
+                2,
+                3
+              ]
+            },
+            "long_bow": {
+              "id": "long_bow",
+              "name": "長弓",
+              "type": "longbow",
+              "atk": 6,
+              "hitPt": -5,
+              "range": [
+                3,
+                4
+              ]
+            }
+          },
+          "armor": {
+            "cloth": {
+              "id": "cloth",
+              "name": "布の防具",
+              "type": "light",
+              "slot": "body",
+              "stats": {
+                "DEF": 1
+              }
+            },
+            "leather": {
+              "id": "leather",
+              "name": "革鎧",
+              "type": "light",
+              "slot": "body",
+              "stats": {
+                "DEF": 2
+              }
+            },
+            "mail": {
+              "id": "mail",
+              "name": "鎖帷子",
+              "type": "medium",
+              "slot": "body",
+              "stats": {
+                "DEF": 3
+              }
+            },
+            "plate": {
+              "id": "plate",
+              "name": "重装鎧",
+              "type": "heavy",
+              "slot": "body",
+              "stats": {
+                "DEF": 4
+              }
+            },
+            "helmet": {
+              "id": "helmet",
+              "name": "鉄兜",
+              "type": "medium",
+              "slot": "head",
+              "stats": {
+                "DEF": 1
+              }
+            },
+            "gloves": {
+              "id": "gloves",
+              "name": "手袋",
+              "type": "light",
+              "slot": "hands",
+              "stats": {
+                "DEX": 1
+              }
+            },
+            "boots": {
+              "id": "boots",
+              "name": "軽量ブーツ",
+              "type": "light",
+              "slot": "feet",
+              "stats": {
+                "AGI": 1
+              }
+            },
+            "sp_charm": {
+              "id": "sp_charm",
+              "name": "護符",
+              "type": "accessory",
+              "slot": "accessory",
+              "stats": {
+                "SP": 1
+              }
+            }
+          },
+          "extraSkills": {}
+        }
+      }
     }
   ]
 }
