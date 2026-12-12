@@ -240,3 +240,43 @@ assert.ok(evacuationCount>0,JSON.stringify(live.snapshot().logs));assert.ok(evac
 assert.ok(live.snapshot().logs.some(l=>String(l).includes("退避指示")));
 const cp=live.checkpoint(),reloaded=I.create(input,{spawn:fixtureSpawn,combatFactory:C,skillFactory:S,skillCatalog:skills,supportFactory:U,passiveFactory:P});await reloaded.restore(cp);assert.deepEqual(reloaded.checkpoint(),cp);
 console.log("Battle balance PASS: legal combinations, SP recovery caps, shared cycle reservation, live evacuation reaction and checkpoint");
+
+const v6=library.entries.find(e=>e.id==="chapter-one-roster-v6");
+assert.ok(D.check(v6.design));assert.ok(R.check(D.registration(v6.design)).ok);
+const kitBridge=B.create({designer:D,registrationRuntime:R,entry:v6,seed:42,weaponTraits:C.weaponTraits,passiveRules:P});
+const kitUnits={};
+for(const id of Object.keys(rootSkills)){
+ const u=spawn(kitBridge,id,40),saved={state:u.characterState,growthLedger:u.growthLedger,seed:u.seed,experience:0},options=kitBridge.equipmentOptions(id,saved);
+ assert.equal(options.armorPolicy,"personal-kit");assert.deepEqual(options.slots,["body"]);assert.equal(options.armor.length,3);
+ const original=JSON.stringify(saved);
+ for(const k of options.armor){
+  const next=kitBridge.edit(id,saved,{type:"armor",slot:"body",id:k.id});
+  assert.deepEqual(next.state.armor,{body:k.id});assert.deepEqual(next.state.weapons,saved.state.weapons);assert.deepEqual(next.growthLedger,saved.growthLedger);
+  const place={id:"kit-"+id,characterId:id,side:"ally",level:40,movementClass:kitBridge.characters[id].movementClass},unit=kitBridge.spawn(place,next);
+  assert.equal(unit.armorSetId,k.id);assert.deepEqual(unit.armorEffects,catalog.armorSets.find(a=>a.id===k.id).effects);
+  kitUnits[k.id]={...unit,...place,cell:"0,0",sp:20,maxSp:20,acted:false,movedSteps:3,sta:5,maxSta:10};
+  for(const cls of catalog.classes.filter(c=>c.rootId===u.baseClassId&&c.id!==u.baseClassId)){
+   const changed=kitBridge.edit(id,next,{type:"class",id:cls.id});assert.deepEqual(changed.state.armor,next.state.armor);
+   assert.deepEqual(kitBridge.edit(id,changed,{type:"class",id:u.baseClassId}).state.armor,next.state.armor)
+  }
+ }
+ assert.throws(()=>kitBridge.edit(id,saved,{type:"armor",slot:"body",id:"cloth"}));assert.throws(()=>kitBridge.edit(id,saved,{type:"armor",slot:"body",id:""}));assert.throws(()=>kitBridge.edit(id,saved,{type:"armor",slot:"head",id:"helmet"}));
+ assert.throws(()=>kitBridge.edit(id,saved,{type:"armor",slot:"body",id:catalog.armorSets.find(a=>a.characterId!==id).id}));assert.equal(JSON.stringify(saved),original);
+ const legacy=spawn(promotionBridge,id,40);assert.equal(promotionBridge.equipmentOptions(id,{state:legacy.characterState,growthLedger:legacy.growthLedger,seed:legacy.seed,experience:0}).armorPolicy,null);
+}
+const k=kitUnits,opponent={...en,id:"enemy-kit",cell:"1,0",side:"enemy",hp:100,maxHp:100,def:20,agi:5,dex:5,sta:10,maxSta:10};
+assert.equal(balance.forecast(k.kit_gareth_siege,opponent,"normal").ignoreDefPercent,20);
+assert.equal(balance.forecast(opponent,{...k.kit_mira_defense,cell:"0,0"},"normal").guardReduction,10);
+assert.equal(balance.forecast(opponent,k.kit_mira_evade,"evade").rawEvade-balance.forecast(opponent,k.kit_mira_standard,"evade").rawEvade,20);
+assert.equal(k.kit_lucas_mobile.move,k.kit_lucas_charge.move+1);
+assert.equal(C.stamina.cost(k.kit_lucas_endurance),.8);assert.equal(C.stamina.cost({...k.kit_lucas_endurance,weaponTrait:"light"}),.4);assert.equal(C.stamina.cost(k.kit_lucas_endurance,false),1);
+assert.ok(balance.forecast(k.kit_lucas_charge,opponent,"normal").damage>=balance.forecast({...k.kit_lucas_charge,movedSteps:0},opponent,"normal").damage);
+assert.equal(balance.forecast(k.kit_gina_precision,{...opponent,cell:"2,0"},"normal").rawHit-balance.forecast({...k.kit_gina_precision,armorEffects:{}},{...opponent,cell:"2,0"},"normal").rawHit,10);
+const hunt=balance.forecast(k.kit_gina_hunt,{...opponent,cell:"2,0"},"normal");assert.equal(hunt.criticalRate,20);assert.equal(hunt.extraFatigue.onHit,1);
+const sukit=U.create({distance,canAttack:()=>true}),target={...k.kit_mira_standard,id:"friend-kit",cell:"1,0"},actor={...opponent,cell:"2,0"},escort={...k.kit_gareth_escort,cell:"0,0"},commander={...k.kit_felix_command,cell:"0,0"},archer={...k.kit_gina_cover,cell:"0,0"};
+assert.equal(sukit.options("bodyguard",{actor,target,units:[actor,target,escort]}).find(o=>o.skillId==="bodyguard").cost,2);
+assert.equal(sukit.options("defense_order",{actor,target,units:[actor,target,commander]}).find(o=>o.skillId==="defense_order").cost,2);
+assert.equal(sukit.options("cover_shot",{actor:target,target:actor,units:[actor,target,archer]}).find(o=>o.skillId==="cover_shot").effects.additional_strike_percent,60);
+const tactic={...k.kit_felix_tactic,currentMorale:.85},enemyT={...opponent,currentMorale:.5,ai:{training:.5}};assert.equal(I.tauntPlan(tactic,enemyT,distance).chance,I.tacticChance(75,enemyT));assert.equal(I.falseReportPlan(tactic,enemyT,distance).chance,I.tacticChance(75,enemyT));
+const logistic={...k.kit_felix_logistics,cell:"0,0"},fp=P.fatiguePlan(logistic,"felix_resupply--felix","1,0",{units:[logistic,target],distance,stamina:C.stamina,cells:["0,0","1,0"]});assert.equal(fp.amount,5);
+console.log("Personal armor kits PASS: 15 selections, ownership, class persistence, legacy, combat and support effects");
