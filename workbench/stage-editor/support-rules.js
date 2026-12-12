@@ -5,6 +5,13 @@ const need=(x,m)=>{if(!x)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x));
 const types={attack_order:["before_ally_primary_attack","ally",["damage_add","hit_pt"]],bodyguard:["ally_attacked_before_reaction","ally",["redirect_to_self"]],defense_order:["ally_attacked_after_redirect","ally",["incoming_reduction_percent"]],cover_shot:["after_ally_primary_attack","enemy",["additional_strike_percent"]]};
 function create({distance,canAttack,passiveRules=null}){
  const used=new Map(),key=(u,s)=>u.id+"|"+s.id;
+ function checkpoint(){return {version:1,used:[...used.keys()]}}
+ function restore(saved,units){
+  need(saved&&saved.version===1&&Array.isArray(saved.used)&&new Set(saved.used).size===saved.used.length&&Array.isArray(units),"支援履歴不正");
+  const allowed=new Set(units.flatMap(u=>(u.skillDefinitions??[]).filter(s=>Object.hasOwn(types,s.sourceSkillId??s.id)&&s.kind==="active"&&s.roundLimit===1).map(s=>key(u,s))));
+  need(saved.used.every(k=>typeof k==="string"&&allowed.has(k)),"支援履歴の人物・技能不正");
+  used.clear();for(const k of saved.used)used.set(k,true)
+ }
  function reset(side,units){for(const u of units.filter(x=>x.side===side))for(const k of used.keys())if(k.startsWith(u.id+"|"))used.delete(k)}
  function options(type,{actor,target,units}){
   const spec=types[type];need(spec,"支援種別不正");if(!actor||!target||actor.hp<=0||target.hp<=0)return [];
@@ -38,7 +45,7 @@ function create({distance,canAttack,passiveRules=null}){
   return {originalId:original.id,actualId:actual.id,actual:projected,guards,defenses,orders,covers,guard,defense,order,cover,selection:{guard:actor.side==="enemy"?guard?.id??"":"",defense:actor.side==="enemy"?defense?.id??"":"",order:actor.side==="ally"?order?.id??"":"",cover:cover?.id??""}}
  }
  function orderModifiers(o){return o?{orderMinimum:o.effects.damage_add,orderMultiplier:1.2,hitAdd:o.effects.hit_pt}:{}}
- return {options,commit,reset,preview,orderModifiers}
+ return {options,commit,reset,preview,orderModifiers,checkpoint,restore}
 }
 return {create}
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaSupport=api;})(typeof globalThis!=="undefined"?globalThis:this);
