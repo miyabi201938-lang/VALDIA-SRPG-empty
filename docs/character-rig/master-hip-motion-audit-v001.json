@@ -1,0 +1,245 @@
+{
+  "status": "experimental_hip_rotation_collision_screen",
+  "sourceBlobs": {
+    "master-knee-compartment-trial-v001.html": "313452b1aa6a90a2de994ada1f15321584711c4e",
+    "master-hip-socket-audit-v001.json": "c68b295944f62565f2f42d988beaba3f7fdc06d9",
+    "reference-meshes-v001/hipbone.L.stl.json": "014a55b645badb8153de0bbcc2b448bf6a9f3a05",
+    "reference-meshes-v001/femur.L.stl.json": "53f8ce56608c867b640557e7c0a108f38a72c1ad",
+    "reference-meshes-v001/hipbone.R.stl.json": "9fe010973c0b2489d884b7ca042fc1bdec34c270",
+    "reference-meshes-v001/femur.R.stl.json": "e7c321ece24f2d7f05f15f149da69d124da9ddc7"
+  },
+  "units": "unverified source units",
+  "method": "femur rotation around fitted head center; fixed preview world axes X,Z,Y, not clinical joint axes; exact triangle distance screen and vertex ray tests inherited from v0.46; no collision correction",
+  "results": [
+    {
+      "side": "L",
+      "angle": 0,
+      "mode": "flex",
+      "distance": 0,
+      "intersections": 204,
+      "trianglePairsEvaluated": 4148,
+      "inside": [
+        119,
+        24
+      ],
+      "rigidError": 0,
+      "center": [
+        80.93130210162991,
+        -819.499423715285,
+        92.93960006275904
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "side": "L",
+      "angle": 45,
+      "mode": "flex",
+      "distance": 0,
+      "intersections": 248,
+      "trianglePairsEvaluated": 4190,
+      "inside": [
+        126,
+        27
+      ],
+      "rigidError": 1.8118839761882555e-13,
+      "center": [
+        80.93130210162991,
+        -819.499423715285,
+        92.93960006275904
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "side": "L",
+      "angle": 90,
+      "mode": "flex",
+      "distance": 0,
+      "intersections": 293,
+      "trianglePairsEvaluated": 4526,
+      "inside": [
+        89,
+        60
+      ],
+      "rigidError": 1.4210854715202004e-14,
+      "center": [
+        80.93130210162991,
+        -819.499423715285,
+        92.93960006275904
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "side": "L",
+      "angle": 30,
+      "mode": "abduct",
+      "distance": 0,
+      "intersections": 210,
+      "trianglePairsEvaluated": 3815,
+      "inside": [
+        93,
+        20
+      ],
+      "rigidError": 1.4566126083082054e-13,
+      "center": [
+        80.93130210162991,
+        -819.499423715285,
+        92.93960006275904
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "side": "L",
+      "angle": 30,
+      "mode": "twist",
+      "distance": 0,
+      "intersections": 189,
+      "trianglePairsEvaluated": 3721,
+      "inside": [
+        72,
+        14
+      ],
+      "rigidError": 1.8207657603852567e-14,
+      "center": [
+        80.93130210162991,
+        -819.499423715285,
+        92.93960006275904
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "side": "R",
+      "angle": 0,
+      "mode": "flex",
+      "distance": 0.37487775318975397,
+      "intersections": 0,
+      "trianglePairsEvaluated": 5492,
+      "inside": [
+        0,
+        0
+      ],
+      "rigidError": 0,
+      "center": [
+        -82.11247825552617,
+        -819.8500344611385,
+        93.05817019923772
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "side": "R",
+      "angle": 45,
+      "mode": "flex",
+      "distance": 0,
+      "intersections": 37,
+      "trianglePairsEvaluated": 5479,
+      "inside": [
+        6,
+        0
+      ],
+      "rigidError": 1.8429702208777599e-13,
+      "center": [
+        -82.11247825552617,
+        -819.8500344611385,
+        93.05817019923772
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "side": "R",
+      "angle": 90,
+      "mode": "flex",
+      "distance": 0,
+      "intersections": 122,
+      "trianglePairsEvaluated": 3941,
+      "inside": [
+        15,
+        44
+      ],
+      "rigidError": 2.1316282072803006e-14,
+      "center": [
+        -82.11247825552617,
+        -819.8500344611385,
+        93.05817019923772
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "side": "R",
+      "angle": 30,
+      "mode": "abduct",
+      "distance": 0.4291911292492334,
+      "intersections": 0,
+      "trianglePairsEvaluated": 6714,
+      "inside": [
+        0,
+        0
+      ],
+      "rigidError": 1.545430450278218e-13,
+      "center": [
+        -82.11247825552617,
+        -819.8500344611385,
+        93.05817019923772
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "side": "R",
+      "angle": 30,
+      "mode": "twist",
+      "distance": 0.2727748337788507,
+      "intersections": 0,
+      "trianglePairsEvaluated": 5211,
+      "inside": [
+        0,
+        0
+      ],
+      "rigidError": 2.9531932455029164e-14,
+      "center": [
+        -82.11247825552617,
+        -819.8500344611385,
+        93.05817019923772
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ]
+    }
+  ]
+}
