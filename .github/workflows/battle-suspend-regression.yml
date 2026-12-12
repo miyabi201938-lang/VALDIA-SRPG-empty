@@ -23,6 +23,8 @@ jobs:
       - name: Enemy AI, battle state and five-slot save checkpoints
         run: |
           node workbench/enemy-ai/checkpoint.test.js
+          node --check workbench/stage-editor/editor.js
+          node workbench/stage-editor/runtime.test.js
           node workbench/stage-editor/suspend-checkpoint.test.js
           node workbench/stage-editor/campaign-suspend.test.mjs
           node workbench/stage-editor/personal-active-progression.test.mjs
