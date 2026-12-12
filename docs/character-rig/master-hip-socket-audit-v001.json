@@ -1,0 +1,210 @@
+{
+  "status": "geometric_acetabulum_candidates_not_anatomical_registration",
+  "sourceFitBlob": "0557c1f94ec65d75df88d5341243380146e10cf3",
+  "coordinateSystem": "[x,-z,-y], units unverified",
+  "method": "unique STL vertices; select radius 19 to 30/33/36 around prior femoral head and lateral projection <=5; algebraic sphere fit; not a segmented acetabular articular surface; nearest vertex is not surface distance",
+  "sacrum": {
+    "sourceBlob": "d19b42e8ef3402a6b9683b785f82c7f9caf44556",
+    "status": "not_imported; segmentation and sacrum/coccyx provenance need review"
+  },
+  "sides": [
+    {
+      "side": "L",
+      "sourceBlob": "652e8e52967d6c74f4b9ec3b35009c50beefcaf3",
+      "audit": {
+        "bytes": 473584,
+        "triangles": 9470,
+        "min": [
+          4.176390171051025,
+          -152.23399353027344,
+          759.4180297851562
+        ],
+        "max": [
+          131.92799377441406,
+          -13.876999855041504,
+          967.2650146484375
+        ],
+        "uniqueVertices": 4735,
+        "degenerate": 0,
+        "boundaryEdges": 0,
+        "nonmanifoldEdges": 0
+      },
+      "head": {
+        "center": [
+          80.93130210162991,
+          -819.499423715285,
+          92.93960006275904
+        ],
+        "radius": 23.37283089000818,
+        "rms": 1.4189768589720557,
+        "max": 12.004531653380056,
+        "n": 1124,
+        "sensitivity": {
+          "centerShift": 0.3287961283625124,
+          "radiusShift": 0.18484454435566278
+        }
+      },
+      "nearestSurfaceVertex": {
+        "point": [
+          64.63980102539062,
+          -829.4390258789062,
+          80.1666030883789
+        ],
+        "distance": 22.964279875399818,
+        "deltaFromHeadRadius": -0.4085510146083635
+      },
+      "variants": [
+        {
+          "selection": {
+            "minRadius": 19,
+            "maxRadius": 30,
+            "maxLateral": 5
+          },
+          "n": 558,
+          "center": [
+            80.58640006263592,
+            -818.2755713949281,
+            93.14671450810201
+          ],
+          "radius": 26.64486688186358,
+          "headCenterDistance": 1.2882811463399628,
+          "rms": 1.646049798074889,
+          "maxAbs": 3.7542647293247953
+        },
+        {
+          "selection": {
+            "minRadius": 19,
+            "maxRadius": 33,
+            "maxLateral": 5
+          },
+          "n": 643,
+          "center": [
+            80.14493110736021,
+            -817.5081233625073,
+            92.78320353186514
+          ],
+          "radius": 27.142173391987317,
+          "headCenterDistance": 2.146652349701149,
+          "rms": 2.161927389373085,
+          "maxAbs": 6.506316577397538
+        },
+        {
+          "selection": {
+            "minRadius": 19,
+            "maxRadius": 36,
+            "maxLateral": 5
+          },
+          "n": 720,
+          "center": [
+            79.36631296472412,
+            -816.9849581832743,
+            92.29768381138715
+          ],
+          "radius": 27.585119228096215,
+          "headCenterDistance": 3.0304759335916693,
+          "rms": 2.9683635229232364,
+          "maxAbs": 10.58578058984121
+        }
+      ]
+    },
+    {
+      "side": "R",
+      "sourceBlob": "d4ca0b78c6ca6fbc54aafc1f3bb85085ed9bd62b",
+      "audit": {
+        "bytes": 485884,
+        "triangles": 9716,
+        "min": [
+          -131.2169952392578,
+          -152.28199768066406,
+          758.9169921875
+        ],
+        "max": [
+          -3.458470106124878,
+          -13.849599838256836,
+          966.7789916992188
+        ],
+        "uniqueVertices": 4858,
+        "degenerate": 0,
+        "boundaryEdges": 0,
+        "nonmanifoldEdges": 0
+      },
+      "head": {
+        "center": [
+          -82.11247825552617,
+          -819.8500344611385,
+          93.05817019923772
+        ],
+        "radius": 23.1693314841965,
+        "rms": 1.3881624329605755,
+        "max": 13.473162501265367,
+        "n": 1059,
+        "sensitivity": {
+          "centerShift": 0.19293475365911106,
+          "radiusShift": 0.08827273322766871
+        }
+      },
+      "nearestSurfaceVertex": {
+        "point": [
+          -64.25679779052734,
+          -829.0399780273438,
+          79.81060028076172
+        ],
+        "distance": 24.05781570224295,
+        "deltaFromHeadRadius": 0.8884842180464503
+      },
+      "variants": [
+        {
+          "selection": {
+            "minRadius": 19,
+            "maxRadius": 30,
+            "maxLateral": 5
+          },
+          "n": 513,
+          "center": [
+            -80.98030152442804,
+            -818.5954050778856,
+            93.15127514984496
+          ],
+          "radius": 26.760721493783613,
+          "headCenterDistance": 1.6925092530291452,
+          "rms": 1.4501295107228596,
+          "maxAbs": 3.608249482217879
+        },
+        {
+          "selection": {
+            "minRadius": 19,
+            "maxRadius": 33,
+            "maxLateral": 5
+          },
+          "n": 634,
+          "center": [
+            -80.66886916368043,
+            -817.7435795212348,
+            92.81899603075675
+          ],
+          "radius": 27.47287271023476,
+          "headCenterDistance": 2.564832140077211,
+          "rms": 1.9727337293818235,
+          "maxAbs": 6.46421744419024
+        },
+        {
+          "selection": {
+            "minRadius": 19,
+            "maxRadius": 36,
+            "maxLateral": 5
+          },
+          "n": 705,
+          "center": [
+            -80.3951765002638,
+            -817.4602298362279,
+            92.33345057542486
+          ],
+          "radius": 28.001652095537946,
+          "headCenterDistance": 3.0307606301077468,
+          "rms": 2.669334390521377,
+          "maxAbs": 9.478448159924067
+        }
+      ]
+    }
+  ]
+}
