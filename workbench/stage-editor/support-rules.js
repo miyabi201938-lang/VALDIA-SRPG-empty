@@ -45,6 +45,8 @@ function create({distance,canAttack,passiveRules=null}){
   }
   return out.sort((a,b)=>a.id.localeCompare(b.id))
  }
+ // Forecast reservations must share exactly the same family key as committed support.
+ function cycleKey(option,units){const u=units.find(v=>v.id===option.unitId),s=u?.skillDefinitions?.find(v=>v.id===option.skillId);need(u&&s,"支援履歴の人物・技能不正");return key(u,s)}
  function commit(type,context,id){const o=options(type,context).find(o=>o.id===id);need(o,"支援使用不可");const u=context.units.find(u=>u.id===o.unitId);u.sp-=o.cost;used.set(key(u,u.skillDefinitions.find(s=>s.id===o.skillId)),true);return clone(o)}
  function preview({actor,target,units,selection={},automatic={}}){
   const original=target,choices=(type,t)=>options(type,{actor,target:t,units}),pick=(list,id)=>id?list.find(o=>o.id===id)??null:null;
@@ -56,7 +58,7 @@ function create({distance,canAttack,passiveRules=null}){
   return {originalId:original.id,actualId:actual.id,actual:projected,guards,defenses,orders,covers,guard,defense,order,cover,selection:{guard:actor.side==="enemy"?guard?.id??"":"",defense:actor.side==="enemy"?defense?.id??"":"",order:actor.side==="ally"?order?.id??"":"",cover:cover?.id??""}}
  }
  function orderModifiers(o){return o?{orderMinimum:o.effects.damage_add??0,orderMultiplier:o.effects.damage_multiplier??(o.effects.damage_add!==undefined?1.2:1),hitAdd:o.effects.hit_pt??0}:{}}
- return {options,commit,reset,preview,orderModifiers,checkpoint,restore}
+ return {options,commit,reset,preview,orderModifiers,checkpoint,restore,cycleKey}
 }
 return {create}
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaSupport=api;})(typeof globalThis!=="undefined"?globalThis:this);
