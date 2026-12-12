@@ -8,6 +8,14 @@ export function workspace(E,passiveRules=null,combatRules=null){
  function attachLegacy(x,old){if(!check(x)||!legacyOK(old))throw Error("旧v1形式を確認できない");return {...clone(x),legacy:clone(old)}}
  function compare(t,lv){if(!Number.isInteger(lv)||lv<1||lv>50)throw Error("敵Lv不正");const enemy=[20,13,5,5,5].map((n,i)=>n+Math.floor((lv-1)*[35,32,16,10,10][i]/100)),v=E.combat(t),has=!!t.activeWeapon,hasP=id=>Object.hasOwn(t.owned,id),active=passiveRules?passiveRules.active(passiveRules.fromCharacter(t)):[],defs=passiveRules?passiveRules.definitions.filter(d=>active.includes(d.id)):[],hitBonus=passiveRules?defs.filter(d=>d.series==="precision").reduce((n,d)=>n+(d.hitPt??0),0):hasP("precision")?10:0,criticalBonus=passiveRules?defs.filter(d=>d.series==="vital").reduce((n,d)=>n+(d.criticalPt??0),0):hasP("vital")?5:0,hit=Math.max(passiveRules?0:20,Math.min(passiveRules?100:95,75+(v.DEX-enemy[3])*3+v.hitPt+hitBonus)),dmg=has?Math.max(1,v.ATK-enemy[2]):null,inc=Math.max(1,enemy[1]-v.DEF);
  let result={enemyHP:enemy[0],damage:dmg,hit:has?hit:null,kill:has?Math.ceil(enemy[0]/dmg):null,incoming:inc,survive:Math.ceil(v.HP/inc),startSP:Math.min(v.SP,3+(hasP("focus")?2:0)),maxSP:v.SP,regen:2+(hasP("discipline")?1:0),crit:Math.max(0,Math.min(100,10+(v.criticalPt??0)+criticalBonus))};
+ if(passiveRules&&combatRules){
+  const w=E.W[t.activeWeapon],range=w?E.weaponRange(t,w):[1,1],distance=(x,y)=>x===y?0:Math.max(1,range[0]);
+  const a=passiveRules.attach({id:"compare-ally",side:"ally",cell:"a",hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,range:w?range[1]:0,minRange:range[0],hitPt:v.hitPt,criticalPt:v.criticalPt??0,weaponTrait:w?.traitId??"standard",sp:Math.min(3,v.SP),maxSp:v.SP},passiveRules.fromCharacter(t));
+  combatRules.stamina.init(a);
+  const b=combatRules.stamina.init({id:"compare-enemy",side:"enemy",cell:"b",hp:enemy[0],maxHp:enemy[0],atk:enemy[1],def:enemy[2],agi:enemy[3],dex:enemy[4],range:Math.max(1,range[0]),minRange:1,passiveClassId:"infantry"});
+  const combat=combatRules.create({distance,terrain:()=>({}),passiveRules,readUnits:()=>[a,b]}),p=w?combat.forecast(a,b,"normal"):null,incoming=combat.forecast(b,a,"normal");
+  return {...result,damage:p?.damage??null,hit:p?.hit??null,kill:p?Math.ceil(enemy[0]/p.damage):null,incoming:incoming.damage,survive:Math.ceil(v.HP/incoming.damage),crit:p?.criticalRate??result.crit,attackStaCost:p?.attackStaCost,weaponTrait:w?.traitId??(w?"standard":null)};
+ }
  if(combatRules&&has){
   const weaponTrait=E.W[t.activeWeapon].traitId??"standard",a={id:"compare-ally",side:"ally",cell:"a",hp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,range:1,hitPt:v.hitPt+hitBonus,criticalPt:(v.criticalPt??0)+criticalBonus,weaponTrait},b={id:"compare-enemy",side:"enemy",cell:"b",hp:enemy[0],atk:enemy[1],def:enemy[2],agi:enemy[3],dex:enemy[4],range:1};
   const combat=combatRules.create({distance:()=>1,terrain:()=>({})}),p=combat.forecast(a,b,"normal"),incoming=combat.forecast(b,a,"normal");
