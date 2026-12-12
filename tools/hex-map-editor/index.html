@@ -157,7 +157,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <div class="field" style="margin-top:9px"><label for="tileTerrainEffect">地形効果（仮設定）</label><select id="tileTerrainEffect"></select><p id="tileTerrainPreview" class="note"></p></div><div class="field" style="margin-top:9px"><div id="tileDestroyedField" hidden><label for="tileDestroyed">破壊後画像（木橋専用・任意PNG）</label><input id="tileDestroyed" type="file" accept="image/png"><p class="note">通常画像と同じ寸法・向き。破壊後は通行不可、応急修復で通常に戻る予定。アニメーションとの併用不可。</p></div><label for="tileFrame2">アニメーション用2枚目のPNG（任意）</label><input id="tileFrame2" type="file" accept="image/png"><label for="tileFrameMs">1枚あたりの表示時間（秒）</label><input id="tileFrameMs" type="number" min="0.2" max="5" step="0.1" value="0.8"><p class="note"><strong>2フレームのおすすめ切替時間（1枚あたり）</strong><br>焚き火・炎：0.2〜0.3秒 ／ 川の流れ：0.4〜0.6秒 ／ 海・湖のゆらめき：0.6〜0.8秒 ／ 木・草の揺れ：0.8〜1.2秒。迷ったら0.8秒から試してね。0.8秒なら2枚で1.6秒の繰り返し。2枚目を選ばなければ静止画。2枚は同じ画像サイズにしてね。</p></div><p id="tileValidation" class="note"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="cancelTile">キャンセル</button><button id="confirmTile" class="active">マスター登録</button></div>
 </dialog>
 <dialog id="bridgePairDialog" aria-labelledby="bridgePairHeading"><h2 id="bridgePairHeading">橋の破壊前後を確認</h2><p id="bridgePairName" class="note" style="overflow-wrap:anywhere"></p><div class="bridge-pair-grid"><figure><figcaption>通常（破壊前）</figcaption><img id="bridgePairIntact" alt="通常の橋"><small id="bridgePairIntactSize"></small></figure><figure><figcaption>破壊後</figcaption><img id="bridgePairBroken" alt="破壊後の橋"><small id="bridgePairBrokenSize"></small></figure></div><p id="bridgePairStatus" class="note" role="status"></p><p class="note">同じ縮尺・市松模様で透過部分を確認できます。画像の確認のみ。マップや保管庫は変更しません。</p><div class="row" style="justify-content:flex-end"><button id="closeBridgePair" type="button">閉じる</button></div></dialog><dialog id="masterAuthDialog"><h2>共同保管庫への接続</h2><p id="masterAuthPurpose" class="note"></p><p class="note">すでに鍵を持っていれば下の入力欄へ。新しく作る場合は次の手順で設定すればいいよ。覚える必要はないよ。</p><p><a href="https://github.com/settings/personal-access-tokens/new?name=VALDIA-Editor&amp;target_name=miyabi201938-lang&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">GitHubで専用の鍵を作る（別タブ）</a></p><div id="masterAuthGuide"><strong>鍵を作る手順</strong><ol><li>上のリンクを開いてGitHubにログイン。</li><li>名前：VALDIA-Editor<br>期限：30 days（30日）<br>所有者：miyabi201938-lang</li><li>Repository access：<b>Only select repositories</b> を選び、VALDIA-SRPG-empty だけにチェック。All repositories は選ばない。</li><li>Permissions（権限）で Contents を <b>Read and write</b> にする。他の権限は追加しない。Metadata は自動の Read-only。</li><li>Generate token を押して鍵をコピーし、この画面へ戻って下の欄へ貼り付ける。</li></ol><p class="note">短期でも鍵はパスワードと同じ。チャット・画像・GitHubファイルに貼らないでね。このページを閉じると接続は解除されるよ。</p></div><div class="field"><label for="masterAuthToken">GitHubアクセストークン</label><input id="masterAuthToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div><p id="masterAuthStatus" class="note" aria-live="polite"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="masterAuthJson" type="button" hidden>鍵を使わず依頼ファイルを作る</button><button id="masterAuthCancel" type="button">キャンセル</button><button id="masterAuthConnect" type="button">接続</button></div></dialog><div id="toast"></div>
-<dialog id="cellTerrainDialog"><h2>ヘックス個別地形設定</h2><p id="cellTerrainTarget"></p><p class="note">空欄・自動は素材の効果を継承。入力値は加算ではなく上書き。個別設定はこの座標に残るよ。</p><div id="cellTerrainFields"></div><p class="note" id="cellTerrainError" role="status"></p><div class="row"><button id="saveCellTerrain" type="button">適用</button><button id="resetCellTerrain" type="button">すべて自動に戻す</button><button id="cancelCellTerrain" type="button">キャンセル</button></div></dialog><dialog id="effectEditDialog"><h2>素材の地形効果</h2><select id="editTerrainChoice"></select><p id="editTerrainPreview"></p><button id="cancelTerrainEdit">キャンセル</button><button id="saveTerrainEdit">端末に保存</button><button id="exportTerrainEdit" type="button">地形効果を共同保管庫へ</button><p class="note">共有登録済み素材の効果だけを変更する。接続済みなら直接反映、未接続なら依頼ファイル。画像の再登録は不要。</p></dialog><script src="engine.js"></script><script src="master-effects.js"></script><script src="editor-overlay.js?v=20261212-bridge"></script><script src="cell-overrides.js?v=1"></script><script src="master-storage.js?v=20261211-3"></script><script src="master-batch.js?v=4"></script><script src="palette-sets.js?v=1"></script><script src="shared-palette-sets.js?v=1"></script><script src="local-cleanup.js?v=5"></script><script src="archive-audit.js?v=3"></script><script src="permanent-delete.js?v=4"></script><script src="../object-asset-editor/firefly-layout.js?v=1"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
+<dialog id="cellTerrainDialog"><h2>ヘックス個別地形設定</h2><p id="cellTerrainTarget"></p><p class="note">空欄・自動は素材の効果を継承。入力値は加算ではなく上書き。個別設定はこの座標に残るよ。</p><label for="cellTerrainPreset">既存の地形効果から選ぶ</label><select id="cellTerrainPreset"></select><p class="note">選択すると既存の基本数値・兵科別補正をコピーします。適用するまでは保存されません。</p><div id="cellTerrainFields"></div><p class="note" id="cellTerrainPreview" style="white-space:pre-wrap"></p><p class="note" id="cellTerrainError" role="status"></p><div class="row"><button id="saveCellTerrain" type="button">適用</button><button id="resetCellTerrain" type="button">すべて自動に戻す</button><button id="cancelCellTerrain" type="button">キャンセル</button></div></dialog><dialog id="effectEditDialog"><h2>素材の地形効果</h2><select id="editTerrainChoice"></select><p id="editTerrainPreview"></p><button id="cancelTerrainEdit">キャンセル</button><button id="saveTerrainEdit">端末に保存</button><button id="exportTerrainEdit" type="button">地形効果を共同保管庫へ</button><p class="note">共有登録済み素材の効果だけを変更する。接続済みなら直接反映、未接続なら依頼ファイル。画像の再登録は不要。</p></dialog><script src="engine.js"></script><script src="master-effects.js"></script><script src="editor-overlay.js?v=20261212-bridge"></script><script src="cell-overrides.js?v=1"></script><script src="master-storage.js?v=20261211-3"></script><script src="master-batch.js?v=4"></script><script src="palette-sets.js?v=1"></script><script src="shared-palette-sets.js?v=1"></script><script src="local-cleanup.js?v=5"></script><script src="archive-audit.js?v=3"></script><script src="permanent-delete.js?v=4"></script><script src="../object-asset-editor/firefly-layout.js?v=1"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
 <script src="../../workbench/hex-engine/adapters/readonly-editor-adapter.js?v=20261211-1"></script><script src="../../workbench/hex-engine/palette-authoring/road-palette.js?v=20261211-1"></script><script src="../../workbench/hex-engine/palette-authoring/river-width.js?v=20261211-1"></script><script src="../../workbench/hex-engine/palette-authoring/river-palette.js?v=20261211-1"></script><script src="shared-connection-plan.js?v=2"></script>
 <script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js?v=20261209-10"></script>
 <script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261211-1"></script>
@@ -903,10 +903,42 @@ function updateTerrainOverlayDetail(){
  $("terrainOverlayDetail").textContent=["座標："+k+" ／ "+($("terrainOverlayClass").selectedOptions[0]?.textContent||""),"地面："+d.ground+" ／ 中間："+(d.middle.join("・")||"なし")+" ／ 物体："+(d.objects.join("・")||"なし"),e.warnings.length?"地形効果：未確定（未設定素材を確認）":"通行："+(e.canEnter?"可能 ／ 移動コスト "+e.moveCost:"不可")+" ／ 防御 "+(1+(e.defensePercent??0)/100).toFixed(2)+"倍"+(e.defenseBonus?"（旧固定 "+signed(e.defenseBonus)+"）":"")+" ／ 回避 "+signed(e.avoidBonus)+"pt ／ 命中 "+signed(e.hitBonus??0)+"pt ／ 高さ "+e.elevation,d.override?"個別設定あり（"+Object.keys(d.override).length+"項目）":"個別設定なし",...e.warnings].join("\n");
 }
 let cellTerrainTarget=null;
+let cellTerrainPresetData=null;
+function cellTerrainDraft(){
+ const values=Object.fromEntries(overrideFields.map(([id])=>[id,$("cellTerrain-"+id).value]));
+ return window.ValdiaCellOverrides.fromForm(values,cellTerrainPresetData??state.terrainOverrides[cellTerrainTarget]??{});
+}
+function previewCellTerrain(){
+ try{
+  const k=cellTerrainTarget, next=cellTerrainDraft(), preview=window.ValdiaTerrainOverlay.create(terrainRules);
+  preview.sync({...state,terrainOverrides:{...state.terrainOverrides,[k]:next}});
+  $("cellTerrainPreview").textContent="適用後の地形効果（兵科別）\n"+Object.entries(terrainRules.movementClasses).filter(([id])=>id!=="mage").map(([id,name])=>{
+   const e=preview.effect(k,id);
+   return name+"： "+(e.canEnter?"移動 "+e.moveCost:"通行不可")+" ／ 防御 "+(1+(e.defensePercent??0)/100).toFixed(2)+"倍"+(e.defenseBonus?"（固定 "+signed(e.defenseBonus)+"）":"")+" ／ 回避 "+signed(e.avoidBonus)+"pt ／ 命中 "+signed(e.hitBonus??0)+"pt"+(e.warnings.length?" ⚠ "+e.warnings.join("、"):"");
+  }).join("\n");
+ }catch(e){$("cellTerrainPreview").textContent="数値確認： "+e.message}
+}
+function setCellTerrainControls(data){
+ for(const [id] of overrideFields)$("cellTerrain-"+id).value=Object.prototype.hasOwnProperty.call(data,id)?String(data[id]):"";
+}
+$("cellTerrainPreset").onchange=()=>{
+ const id=$("cellTerrainPreset").value;
+ if(!id){cellTerrainPresetData=null;setCellTerrainControls(state.terrainOverrides[cellTerrainTarget]||{});}
+ else{
+  const definition=terrainRules.definitions[id];
+  if(!definition)return;
+  const base=window.ValdiaTerrainEffects.resolve({ground:id},terrainRules.definitions,"infantry");
+  cellTerrainPresetData=Object.fromEntries(overrideFields.map(([key])=>[key,Object.prototype.hasOwnProperty.call(definition,key)?definition[key]:base[key]]));
+  for(const key of ["movementCosts","canEnterByClass","classEffects"])if(definition[key])cellTerrainPresetData[key]=JSON.parse(JSON.stringify(definition[key]));
+  setCellTerrainControls(cellTerrainPresetData);
+ }
+ previewCellTerrain();
+};
+
 const overrideFields=[["moveCost","移動コスト","number"],["canEnter","進入可否","bool"],["blocksMovement","物理的な通行遮断","bool"],["defenseBonus","旧固定防御補正","number"],["defensePercent","防御倍率の増減（%）","number"],["avoidBonus","回避補正（pt）","number"],["hitBonus","命中補正（pt）","number"],["elevation","高さ","number"],["blocksVision","視線遮断","bool"]];
 $("editCellTerrain").onclick=()=>{
  const k=state.selectedCell;if(!k||$("editCellTerrain").disabled)return;
- cellTerrainTarget=k;$("cellTerrainTarget").textContent="座標："+k;$("cellTerrainError").textContent="";
+ cellTerrainPresetData=null;cellTerrainTarget=k;$("cellTerrainTarget").textContent="座標："+k;$("cellTerrainError").textContent="";
  const current=state.terrainOverrides[k]||{};
  $("cellTerrainFields").replaceChildren(...overrideFields.map(([id,name,type])=>{
   const label=document.createElement("label");label.style.display="block";label.textContent=name+" ";
@@ -914,13 +946,17 @@ $("editCellTerrain").onclick=()=>{
   if(type==="bool"){for(const [v,t] of [["","自動"],["true","はい"],["false","いいえ"]]){const o=document.createElement("option");o.value=v;o.textContent=t;control.append(o)}}else{control.type="number";control.step="1";control.placeholder="自動";if(id==="moveCost")control.min="1";}
   control.value=Object.prototype.hasOwnProperty.call(current,id)?String(current[id]):"";label.append(control);return label;
  }));
+ $("cellTerrainPreset").replaceChildren(...[["","現在の個別設定・素材継承"],...Object.entries(terrainRules.definitions).map(([id,d])=>[id,d.displayName||id])].map(([id,name])=>{const o=document.createElement("option");o.value=id;o.textContent=name;return o}));
+ $("cellTerrainFields").oninput=previewCellTerrain;
+ $("cellTerrainFields").onchange=previewCellTerrain;
+ previewCellTerrain();
  $("cellTerrainDialog").showModal();
 };
 function applyCellTerrainOverride(reset){
  try{
   const k=cellTerrainTarget;if(!k)throw Error("対象が未選択");
   const prior=state.terrainOverrides[k]||{},values=Object.fromEntries(overrideFields.map(([id])=>[id,$("cellTerrain-"+id).value]));
-  const next=reset?{}:window.ValdiaCellOverrides.fromForm(values,prior);
+  const next=reset?{}:cellTerrainDraft();
   const normalized=window.ValdiaCellOverrides.normalize({[k]:next},state.cols,state.rows);
   pushHistory();const all={...state.terrainOverrides};delete all[k];Object.assign(all,normalized);state.terrainOverrides=all;
   $("cellTerrainDialog").close();refreshTerrainOverlay();updateStatus();scheduleDraftSave();
