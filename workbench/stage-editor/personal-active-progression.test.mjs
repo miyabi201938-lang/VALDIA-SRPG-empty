@@ -75,3 +75,37 @@ const cb=C.create({distance,terrain:()=>({}),rng:()=>0});ga.cell="0,0";en.cell="
 const normal=cb.forecast(en,ga,"defend",{staminaDamage:3,guaranteedHit:true}),reduced=cb.forecast(en,ga,"defend",{staminaDamage:3,guaranteedHit:true,...stance.modifiers});
 assert.equal(normal.extraFatigue.onHit-reduced.extraFatigue.onHit,2);assert.equal(normal.defendStaCost,reduced.defendStaCost);
 console.log("Personal active progression v4 PASS: all 35 unlock boundaries, fatigue, support cycles, restore and defensive fatigue");
+
+const rootSkills={mira:["power_strike","foresight"],gareth:["bodyguard","fortify"],lucas:["cavalry_charge","forced_march"],gina:["long_shot","cover_shot"],felix:["attack_order","defense_order"]};
+let promotedCount=0;
+for(const id of Object.keys(rootSkills)){
+ const base=spawn(finalBridge,id,50),saved={state:base.characterState,growthLedger:base.growthLedger,seed:base.seed,experience:0};
+ const root=base.baseClassId;
+ const branches=catalog.classes.filter(c=>c.rootId===root&&c.id!==root);
+ assert.equal(branches.length,2);
+ for(const branch of branches){
+  const promoted=finalBridge.edit(id,saved,{type:"class",id:branch.id});
+  const placement={id:"promoted-"+id,characterId:id,side:"ally",level:50,movementClass:finalBridge.characters[id].movementClass};
+  const actual=finalBridge.spawn(placement,promoted);
+  assert.equal(actual.classId,branch.id);
+  assert.deepEqual(promoted.growthLedger,saved.growthLedger);
+  assert.equal(promoted.state.lv,saved.state.lv);
+  for(const k of rootSkills[id]){
+   assert.ok(actual.skillDefinitions.some(s=>s.id===k),branch.id+" lacks "+k);
+   assert.ok(actual.characterState.history.includes(k));
+  }
+  for(const skill of Object.keys(v4.design.characters[id].personal))assert.ok(actual.skillDefinitions.some(s=>s.id===skill+"--"+id));
+  for(const other of Object.keys(rootSkills).filter(x=>x!==id))for(const k of rootSkills[other])assert.ok(!actual.skillDefinitions.some(s=>s.id===k));
+  if(id==="felix")assert.ok(P.fatigueSkills({...actual,sp:20,acted:false}).some(s=>s.id==="disrupt_order"));
+  const returned=finalBridge.edit(id,promoted,{type:"class",id:root});
+  assert.equal(returned.state.classId,root);
+  const resumed=finalBridge.spawn(placement,returned);
+  for(const k of rootSkills[id])assert.ok(resumed.skillDefinitions.some(s=>s.id===k));
+  promotedCount++;
+ }
+}
+assert.equal(promotedCount,10);
+const I=require("./integration-trial.js");
+assert.deepEqual(catalog.fieldActiveSkills.map(s=>[s.id,s.name,s.minLevel,s.spCost,s.range,s.battleLimit]),I.bridgeSkillSettings.map(s=>[s.id,s.name,s.minLevel,s.spCost,s.range,s.battleLimit]));
+assert.ok(catalog.fieldActiveSkills.every(s=>s.rootClassId==="tactician"));
+console.log("Class active inheritance PASS: all ten branches, seven personal actives, base actives, field skill metadata");
