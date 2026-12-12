@@ -32,14 +32,14 @@ function create({distance,canAttack,passiveRules=null}){
   for(const u of units){if(u.side!==side||u.hp<=0||u.id===actor.id||u.id===target.id||!Number.isInteger(u.sp))continue;
    for(const s of u.skillDefinitions??[]){const personal=personalSupport[s.sourceSkillId??s.id],branch=classSupport[s.sourceSkillId??s.id],effectTypes=variant(s)?.effects??spec[2];if(family(s)!==type||personal&&(u.characterId!==personal.person||!s.characterIds?.includes(personal.person)||s.unlock?.type!=="character_level")||branch&&(u.classId!==branch.classId||!s.classIds?.includes(branch.classId)||s.unlock?.type!=="class_level"||u.level<s.unlock.minLevel)||s.kind!=="active"||s.timing!==spec[0]||s.target!==spec[1]||s.duration!=="current_strike"||s.roundLimit!==1||s.normalActionCost!==0||s.noChain!==true||u.acted&&!s.allowAfterAction||!Number.isInteger(s.spCost)||s.spCost<0||used.has(key(u,s)))continue;
     if(!Array.isArray(s.effects)||s.effects.length!==effectTypes.length||!effectTypes.every(t=>s.effects.some(e=>e.type===t)))continue;
-    const cost=passiveRules?.supportCost(u,s.spCost)??s.spCost;if(u.sp<cost)continue;
+    const passiveCost=passiveRules?.supportCost(u,s.spCost)??s.spCost,discount=type==="bodyguard"?u.armorEffects?.guardDiscount??0:["attack_order","defense_order"].includes(type)?u.armorEffects?.commandDiscount??0:0,cost=s.spCost>0?Math.max(1,Math.min(passiveCost,s.spCost-discount)):0;if(u.sp<cost)continue;
     const e=Object.fromEntries(s.effects.map(e=>[e.type,e.value])),c=s.conditions??{};
     if(type==="cover_shot"){if(c.normalWeaponRange!==true||!canAttack(u,target)||!Number.isInteger(e.additional_strike_percent)||e.additional_strike_percent<1||e.additional_strike_percent>100)continue}
     else {const recipient=type==="attack_order"?actor:target;if(!Number.isInteger(c.allyDistanceMax)||c.allyDistanceMax<0||distance(u.cell,recipient.cell)>c.allyDistanceMax)continue;
      if(type==="bodyguard"&&e.redirect_to_self!==true)continue;
      if(type==="attack_order"&&(!Number.isInteger(e.hit_pt)||e.hit_pt<0||e.hit_pt>100||e.damage_add!==undefined&&(!Number.isInteger(e.damage_add)||e.damage_add<0)||e.damage_multiplier!==undefined&&(!Number.isFinite(e.damage_multiplier)||e.damage_multiplier<.1||e.damage_multiplier>10)))continue;
      if((e.incoming_reduction_percent!==undefined&&(!Number.isInteger(e.incoming_reduction_percent)||e.incoming_reduction_percent<0||e.incoming_reduction_percent>100))||(e.evade_check_pt!==undefined&&(!Number.isInteger(e.evade_check_pt)||e.evade_check_pt<0||e.evade_check_pt>100)))continue}
-    if(type==="cover_shot")e.additional_strike_percent=passiveRules?.coverPercent(u,e.additional_strike_percent)??e.additional_strike_percent;
+    if(type==="cover_shot")e.additional_strike_percent=Math.min(100,(passiveRules?.coverPercent(u,e.additional_strike_percent)??e.additional_strike_percent)+(u.armorEffects?.coverAdd??0));
     out.push({id:u.id+"|"+s.id,unitId:u.id,skillId:s.id,unitName:u.name,skillName:s.name,cost,effects:e,targetId:target.id})
    }
   }
