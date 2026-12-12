@@ -175,3 +175,11 @@
 - 今回実際にWeb検索で確認: StatPearls Leg Bones https://www.ncbi.nlm.nih.gov/books/NBK537024/?report=classic 、Distal Tibiofibular Joint https://www.ncbi.nlm.nih.gov/books/NBK547655/ 、Anatomy, biomechanics, and clinical advances of proximal tibiofibular joint in pain management https://pmc.ncbi.nlm.nih.gov/articles/PMC12311852/ 、Knee Joint Biomechanics in Physiological Conditions and How Pathologies Can Affect It https://pmc.ncbi.nlm.nih.gov/articles/PMC7160724/ 。腓骨は足関節外側の構造と筋腱/靱帯付着に関わり、脛腓関節には微小運動がある。省略は制作上の簡略化であって解剖学的な不動を意味しない。
 - JS実行: 2体格×241屈曲角（0〜120度、0.5刻み）×3軸回旋（-10/0/+10度）=1446条件、全条件で共通平面解取得、2892接触点全て仮関節面板内。設定面間隔誤差最大4.793e-17、脛骨/腓骨指標間距離誤差最大2.776e-16、直交誤差2.221e-16、必要側傾の最大絶対値0.934215度。これは設定代理形状内の計算整合性であり、実人体への適合や動的安定性の検証ではない。GitHub保存・再取得一致確認。実ブラウザ・目視・原画照合未実施。
 - 次: 共通脛骨変換を全身下肢モデルへ接続する前に、軸回旋と並進で足接地を壊さない再解決方法を用意する。靱帯・半月板・膝蓋骨/腱は既存の仮構造を保持し今後拘束へ接続。下腿筋、大腿筋、足関節、人体表面を優先し、微小関節の完全再現に固執しない。従来55%は旧暫定値で測定完了率ではない。ゲーム、エディタ、正式素材は変更なし。
+
+
+## 2026-12-13 v0.25 実行記録 — 頭皮上の根元分布と連続毛束
+- ユーザー指摘: 髪を根元から毛先までつなげて描くため頭皮の発毛分布を理解する。既存MIRA_FIELD_UNIT_GUIDELINES.mdでは髪の接合/遮蔽・色を扱うが、頭皮上の毛根分布は未定義。ミラの承認髪型を推測で変更しない。
+- 参照確認: Elements of Morphology: Standard Terminology for the Head and Face https://pmc.ncbi.nlm.nih.gov/articles/PMC2778021/ 、The Ziering whorl classification of scalp hair https://pubmed.ncbi.nlm.nih.gov/12859380/ 、A novel concept for determining the direction of implanted hair in hairline correction surgery in East Asian women https://pmc.ncbi.nlm.nih.gov/articles/PMC5968325/ 、SideFX Guide Groom https://www.sidefx.com/docs/houdini/fur/groom 。つむじの位置/向きに個人差があること、発毛方向と毛の重力/曲率に影響される見かけの毛流を区別すること、CGでは根元固定の代表ガイドを使うことを確認。
+- 実装: [hair-v025.html](hair-v025.html) 独立試作。頭部の仮楕円体、方位別の仮生え際境界、頭皮領域内の48方位×9列=432根元、つむじ位置と左右回旋、接平面の毛流と外向き発毛成分、根元から29点/28区間の連続ガイド、重力方向への遷移と頭部外への投影補正を実装。正面/任意回転/頭頂投影、つむじ向き・毛束長入力、根元表示切替。根元分布は球面の方位別サンプルで、楕円体面積に厳密な均等密度でも実測毛包分布でもない。毛長は目標刻みであり補正後の正確な長さ拘束は未実装。分け目・前髪・結び目・襟足の具体的な形状、領域別密度/長さ・毛束厚、毛同士/首肩/装備/布との干渉、動力学、正確な遮蔽は未実装。
+- JS実行: 2つむじ方向×3目標長×432ガイド=2592毛束、72576線分。根元固定/頭皮面誤差最大4.441e-16、剛体回転時の区間長誤差4.164e-17、境界外根元0、仮楕円体と中心線の連続線分貫通0（閾値0.999999、二次式最小値）、目標区間長との差最大0.001152（仮単位、衝突補正による長さ変化が未解決）。毛束の幅や厚みを含む衝突試験ではない。GitHub保存・再取得一致確認。実ブラウザ・目視・原画照合未実施。
+- 次: 頭部形状と耳・額・襟足の境界、分け目とつむじの別制御、根元の面積補正/密度と毛長の分布、束の親子対応、正確な長さ拘束を追加。ミラ原画の取得と多方向照合後に正式髪型へ接続する。人体骨格v0.24・関節/筋肉研究は保全し、並行工程として扱う。ゲーム・エディタ・正式素材・他の開発ファイルは変更なし。総合55%は旧暫定値。
