@@ -231,7 +231,7 @@ function falseReportPlan(a,b,distance){
  const d=a.skillDefinitions?.find(s=>s.id==="false_report");
  need(d?.kind==="active"&&d.timing==="own_action"&&d.target==="enemy"&&d.duration==="next_enemy_turn"&&d.normalActionCost===1&&Number.isInteger(d.spCost)&&d.spCost>=0&&a.sp>=d.spCost&&d.effects?.length===1&&d.effects[0].type==="false_report_percent"&&Number.isInteger(d.effects[0].value)&&d.effects[0].value>=0&&d.effects[0].value<=100,"偽報未習得・SP不足");
  need(Number.isInteger(d.conditions?.enemyDistanceMax)&&d.conditions.enemyDistanceMax>=1&&distance(a.cell,b.cell)<=d.conditions.enemyDistanceMax,"偽報射程外");
- return {kind:"false_report",id:d.id,name:d.name,actorId:a.id,targetId:b.id,targetName:b.name,cost:d.spCost,chance:tacticChance(d.effects[0].value,b)}
+ return {kind:"false_report",id:d.id,name:d.name,actorId:a.id,targetId:b.id,targetName:b.name,cost:d.spCost,chance:tacticChance(Math.min(100,d.effects[0].value+(a.armorEffects?.tacticChance??0)),b)}
 }
 function moraleTacticPlan(a,b,skillId,distance){
  need(a&&b&&a.hp>0&&b.hp>0&&a.id!==b.id&&["ally","enemy"].includes(a.side)&&["ally","enemy"].includes(b.side)&&!a.acted,"計略対象・行動条件不正");
@@ -310,7 +310,7 @@ function tauntPlan(a,b,distance){
  need(Number.isInteger(d.conditions?.enemyDistanceMax)&&d.conditions.enemyDistanceMax>=1&&distance(a.cell,b.cell)<=d.conditions.enemyDistanceMax,"挑発射程外");
  const morale=b.currentMorale??b.ai?.morale??1,training=b.ai?.training??.5;
  need(Number.isFinite(morale)&&morale>=0&&morale<=1&&Number.isFinite(training)&&training>=0&&training<=1,"士気・練度不正");
- const chance=tacticChance(d.effects[0].value,b);
+ const chance=tacticChance(Math.min(100,d.effects[0].value+(a.armorEffects?.tacticChance??0)),b);
  return {actorId:a.id,targetId:b.id,targetName:b.name,name:d.name,cost:d.spCost,chance,morale,training}
 }
 // Initial class skills; values are provisional and shared by all actors of a side.
