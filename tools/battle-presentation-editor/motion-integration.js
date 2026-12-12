@@ -78,7 +78,7 @@ function speechProfiles(shared,local){
 }
 
 // Read-only bridge from a confirmed stage strike. Combat remains authoritative.
-function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=null,night=false,dialogue}){
+function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=null,night=false,dialogue,approach,kind}){
  if(!attacker||!defender||attacker.side===defender.side||!B.SIDES.includes(attacker.side)||!B.SIDES.includes(defender.side))throw Error("戦闘参加者が不正です");
  const scene={format:"valdia-battle-presentation",version:1,title:attacker.name+" → "+defender.name,terrain,night,...(terrains?{layout:{sides:Object.fromEntries(B.SIDES.map(side=>[side,{terrain:terrains[side]??terrain}]))}}:{}),units:{},strikes:[],motion:{enabled:true,range,sides:{}}};
  const types={lance:"spear",dagger:"sword",crossbow:"bow"};
@@ -88,7 +88,7 @@ function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=n
   scene.motion.sides[u.side]={character:u.characterId,weapon,source:"auto",classId:u.classId,baseClassId:u.baseClassId};
  }
  if(!strike||!Number.isInteger(strike.hpAfter)||strike.hpAfter<0||strike.hpAfter>defender.hp||(!strike.hit&&strike.hpAfter!==defender.hp))throw Error("確定戦闘結果が不正です");
- scene.strikes.push({actor:attacker.side,outcome:!strike.hit?"miss":strike.critical?"critical":"hit",style:W.templates[scene.motion.sides[attacker.side].weapon].style,damage:defender.hp-strike.hpAfter,spCost:0,...(dialogue===undefined?{}:{dialogue})});
+ scene.strikes.push({actor:attacker.side,outcome:!strike.hit?"miss":strike.critical?"critical":"hit",style:W.templates[scene.motion.sides[attacker.side].weapon].style,damage:defender.hp-strike.hpAfter,spCost:0,...(approach==="charge"&&!kind?{approach:"charge"}:{}),...(dialogue===undefined?{}:{dialogue})});
  return normalize(scene);
 }
 
