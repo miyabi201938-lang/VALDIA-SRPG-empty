@@ -1,0 +1,26 @@
+// Standalone regression: node workbench/enemy-ai/checkpoint.test.js
+"use strict";
+const assert=require("node:assert/strict"),A=require("./battle-adapter.js");
+const units=[{id:"ally",side:"ally",cell:"0,0",hp:10,maxHp:10,move:2},{id:"enemy",side:"enemy",cell:"1,0",hp:10,maxHp:10,move:2},{id:"reserve",side:"enemy",cell:"2,0",hp:10,maxHp:10,move:2}];
+const group=(id,member,mission={})=>({id,name:id,members:[member],start:{mode:"all",conditions:[{type:"groupAttacked"}]},mission});
+const config={schemaVersion:1,alertMode:"firstAttack",groups:[group("A","enemy"),group("B","reserve",{reliefGroupId:"A"})]};
+const map={reachable(){throw Error("unexpected plan")},neighbors(){return []},getCell(){},effect(){return {canEnter:true}}};
+let ended=false,reliefCalls=0;
+const make=(savedCheckpoint=null,override={})=>A.create({map,config,readUnits:()=>units,visibleIds:()=>["ally"],canAttack:()=>true,forecast:()=>({}),execute:()=>({accepted:true}),battleEnded:()=>ended,onRelief:()=>reliefCalls++,savedCheckpoint,...override});
+const original=make();
+assert.equal(original.checkpoint().state.alerted,false);
+original.notify({type:"attackStarted",actorId:"ally",defenderId:"enemy",accepted:true});
+original.notify({type:"signal",signalId:"test",confirmed:true});
+const saved=original.checkpoint();
+assert.equal(saved.state.alerted,true);assert.equal(saved.state.facts.A.active,true);
+assert.deepEqual(make(JSON.parse(JSON.stringify(saved))).checkpoint(),saved);
+const withRelief={...saved,spent:["enemy"],relieved:["reserve"],reliefBoosted:["A"]};
+const restored=make(withRelief);
+assert.deepEqual(restored.checkpoint(),withRelief);
+assert.equal(restored.hasPendingRelief("reserve"),false);assert.equal(reliefCalls,0);
+const isolated=restored.checkpoint();isolated.state.alerted=false;isolated.relieved.length=0;
+assert.deepEqual(restored.checkpoint(),withRelief);
+for(const invalid of [{version:2},{phase:"enemy"},{spent:["ally"]},{relieved:["reserve","reserve"]},{reliefBoosted:["missing"]},{config:{...saved.config,alertMode:"sight"}},{state:{...saved.state,ended:true}},{state:{...saved.state,round:0}}])assert.throws(()=>make({...saved,...invalid}));
+assert.equal(restored.beginEnemyTurn(),true);assert.throws(()=>restored.checkpoint());
+ended=true;assert.throws(()=>make(saved));assert.throws(()=>original.checkpoint());
+console.log("Enemy AI checkpoint regression PASS");
