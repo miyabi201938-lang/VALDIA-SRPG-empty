@@ -29,6 +29,11 @@ async function tests(){
  const dep=H.deployment(p.input);ck(dep.allowed.length===4&&!dep.ready(),"four free characters and not ready");await bad(()=>dep.select("leader","5,1"),"fixed not moved");
  dep.select("partner","5,1");await bad(()=>dep.select("third","5,1"),"duplicate cell rejected");await bad(()=>dep.select("third","0,0"),"out of deployment rejected");
  dep.select("third","6,1");dep.select("fourth","5,3");dep.select("fifth","21,15");ck(dep.ready()&&dep.list().length===4,"five total deployment valid");dep.remove("fifth");ck(!dep.ready(),"removal checks required");dep.select("fifth","21,15");
+ const kept=H.deployment(p.input),original=dep.list();
+ const restored=kept.restore(original);ck(restored.rejected.length===0&&JSON.stringify(restored.choices)===JSON.stringify(original)&&kept.ready(),"all legal deployment choices retained");
+ const partial=kept.restore([{characterId:"partner",cell:"5,1"},{characterId:"third",cell:"5,1"},{characterId:"fourth",cell:"0,0"},{characterId:"fifth",cell:"21,15"}]);
+ ck(partial.choices.length===2&&partial.rejected.length===2&&!kept.ready(),"invalid choices dropped individually and start blocked");
+ ck(partial.rejected.every(x=>x.reason)&&JSON.stringify(dep.list())===JSON.stringify(original),"rejection explained and original unchanged");
  const events=[],g=I.create(p.input,{spawn:p.spawn,combatFactory:C,passiveFactory:P,dialogue:async a=>{events.push(a.path);return true},rng:()=>.5,zocEnabled:true});
  await g.start(dep.list());ck(g.snapshot().units.filter(u=>u.side==="ally").length===5,"live all five start");ck(g.snapshot().units.some(u=>u.characterId==="fifth"&&u.cell==="21,15"),"large map placement preserved");ck(!g.snapshot().alerted,"initial surprise");await g.allyAttack("leader-fixed","a1",true);ck(events.length===1&&events[0]===d.events[0].actions[0].path,"authored event dispatched");ck(g.snapshot().alerted,"first attack alerts");await g.move("deploy-third","6,2");ck(g.snapshot().result==="victory","authored objective completes");
  const S=require("./campaign-save.js"),scenes={before:[{type:"dialogue",path:"stages/test/before.json"},{type:"movie",path:"stages/test/movie.json"}],victory:[{type:"dialogue",path:"stages/test/win.json"}],defeat:[{type:"dialogue",path:"stages/test/loss.json"}]},route={id:"test",designVersion:d.designVersion,stageIds:[d.id],stageScenes:{[d.id]:scenes}};
