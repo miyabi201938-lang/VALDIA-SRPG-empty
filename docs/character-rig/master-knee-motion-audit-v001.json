@@ -1,0 +1,669 @@
+{
+  "status": "experimental_legacy_motion_on_reference_mesh_not_collision_resolved",
+  "sourceLegacyBlob": "1ff7ac266bec60a3988d332b4b3d01fd815865f3",
+  "fitBlob": "0557c1f94ec65d75df88d5341243380146e10cf3",
+  "method": "relative knee24 transform; scale head-to-knee candidate distance / 0.43; femur fixed; tibia and fibula move as group; static patella excluded",
+  "audit": "vertex-in-solid parity rays along X; not exhaustive triangle intersection, no cartilage, no contact solution; source units unverified",
+  "results": [
+    {
+      "side": "L",
+      "angle": 0,
+      "axial": -10,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 5
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.282618538629322e-13
+    },
+    {
+      "side": "L",
+      "angle": 0,
+      "axial": 0,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.1183055309847987e-13
+    },
+    {
+      "side": "L",
+      "angle": 0,
+      "axial": 10,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.864375403532904e-13
+    },
+    {
+      "side": "L",
+      "angle": 30,
+      "axial": -10,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.3714363805993344e-13
+    },
+    {
+      "side": "L",
+      "angle": 30,
+      "axial": 0,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.4069635173873394e-13
+    },
+    {
+      "side": "L",
+      "angle": 30,
+      "axial": 10,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.255973186038318e-13
+    },
+    {
+      "side": "L",
+      "angle": 60,
+      "axial": -10,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.398081733190338e-13
+    },
+    {
+      "side": "L",
+      "angle": 60,
+      "axial": 0,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.5623947408348613e-13
+    },
+    {
+      "side": "L",
+      "angle": 60,
+      "axial": 10,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.9665159217984183e-13
+    },
+    {
+      "side": "L",
+      "angle": 90,
+      "axial": -10,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.5623947408348613e-13
+    },
+    {
+      "side": "L",
+      "angle": 90,
+      "axial": 0,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.277067423506196e-13
+    },
+    {
+      "side": "L",
+      "angle": 90,
+      "axial": 10,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.815525590449397e-13
+    },
+    {
+      "side": "L",
+      "angle": 120,
+      "axial": -10,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 3.1818991885756986e-13
+    },
+    {
+      "side": "L",
+      "angle": 120,
+      "axial": 0,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.824407374646398e-13
+    },
+    {
+      "side": "L",
+      "angle": 120,
+      "axial": 10,
+      "tibiaInFemur": {
+        "tested": 3413,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2274,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6603,
+        "inside": 0
+      },
+      "edgeError": 2.7711166694643907e-13
+    },
+    {
+      "side": "R",
+      "angle": 0,
+      "axial": -10,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 5
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 1
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.753353101070388e-13
+    },
+    {
+      "side": "R",
+      "angle": 0,
+      "axial": 0,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.26929586233382e-13
+    },
+    {
+      "side": "R",
+      "angle": 0,
+      "axial": 10,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.76667577736589e-13
+    },
+    {
+      "side": "R",
+      "angle": 30,
+      "axial": -10,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.362554596402333e-13
+    },
+    {
+      "side": "R",
+      "angle": 30,
+      "axial": 0,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.291500322826323e-13
+    },
+    {
+      "side": "R",
+      "angle": 30,
+      "axial": 10,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.1083135237631723e-13
+    },
+    {
+      "side": "R",
+      "angle": 60,
+      "axial": -10,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.686739719592879e-13
+    },
+    {
+      "side": "R",
+      "angle": 60,
+      "axial": 0,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.433608869978343e-13
+    },
+    {
+      "side": "R",
+      "angle": 60,
+      "axial": 10,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.5557334026871104e-13
+    },
+    {
+      "side": "R",
+      "angle": 90,
+      "axial": -10,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.715605518233133e-13
+    },
+    {
+      "side": "R",
+      "angle": 90,
+      "axial": 0,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 3.3573144264664734e-13
+    },
+    {
+      "side": "R",
+      "angle": 90,
+      "axial": 10,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.708944180085382e-13
+    },
+    {
+      "side": "R",
+      "angle": 120,
+      "axial": -10,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.8821389719269064e-13
+    },
+    {
+      "side": "R",
+      "angle": 120,
+      "axial": 0,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.90878432451791e-13
+    },
+    {
+      "side": "R",
+      "angle": 120,
+      "axial": 10,
+      "tibiaInFemur": {
+        "tested": 3427,
+        "inside": 0
+      },
+      "femurInTibia": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "fibulaInFemur": {
+        "tested": 2313,
+        "inside": 0
+      },
+      "femurInFibula": {
+        "tested": 6497,
+        "inside": 0
+      },
+      "edgeError": 2.8066438062523957e-13
+    }
+  ]
+}
