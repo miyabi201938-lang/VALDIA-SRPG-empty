@@ -63,7 +63,9 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   const fatigue=u=>{const s=stamina.read(u);return passiveRules?passiveRules.fatiguePenalty(u,readUnits(),distance,roundSta(s.max-s.current)*stamina.config.penaltyPerMissing):s.penalty};
   const attackerFatigue=fatigue(a),defenderFatigue=fatigue(b),extraFatigue=passiveRules?.extraFatigue(a,b,mods.attackKind??"primary",distance)??{onHit:0,onMiss:0};
   if(finite(mods.staminaDamage)>0){const resisted=passiveRules?.reduceExtra(b,mods.staminaDamage)??{amount:mods.staminaDamage,prevented:0};extraFatigue.onHit=Math.max(extraFatigue.onHit,resisted.amount);if(resisted.prevented)extraFatigue.veteranOnHit=true}
-  const weaponFatigueOnHit=roundSta(stamina.config.combatCost*(weapon.fatigue??0));
+  let weaponFatigueOnHit=roundSta(stamina.config.combatCost*(weapon.fatigue??0));
+  const extraReduction=response==="defend"?Math.max(0,finite(mods.extraFatigueReduction)):0;
+  if(extraReduction){const saved=Math.min(extraReduction,extraFatigue.onHit??0);extraFatigue.onHit=Math.max(0,(extraFatigue.onHit??0)-saved);weaponFatigueOnHit=roundSta(Math.max(0,weaponFatigueOnHit-(extraReduction-saved)))}
   const ignoreDefPercent=clamp(Math.max(finite(passive.ignoreDefPercent),finite(mods.ignoreDefPercent),finite(weapon.ignoreDef)),0,100),effectiveDef=Math.max(0,b.def*(1+defPercent/100)*(1-clamp(finite(b.armorBreakPercent),0,100)/100)*(1-ignoreDefPercent/100));
   const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(weapon.hit)+finite(mods.hitAdd)+finite(passive.hitAdd)+encirclement.hit+terrainHit-avoid-attackerFatigue;
   const rawEvade=response==="evade"?30+(b.agi-a.dex)*5+finite(mods.evadeAdd)+finite(passive.evadeAdd)-defenderFatigue:0;
