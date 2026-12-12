@@ -61,6 +61,9 @@ try{
  await click("start");await text("state",/ally/);await q("mapCameraStatus").waitFor({state:"hidden",timeout:15000})}
  async function move(to){await cell("5,1");await cell(to);await click("mapConfirmMove");await text("state",/ended/)}
  await page.goto(url);await text("storyInfo",/qa-only/);await q("storyTitleArt").waitFor({state:"visible"});
+ assert.equal(await q("optionBattleAnimation").inputValue(),"1");await click("storyOptionsArt");await q("optionBattleAnimation").selectOption("4");assert.equal(await q("qaSpeed").inputValue(),"4");assert.equal(await q("qaEnabled").isChecked(),true);
+ await page.reload();await text("storyInfo",/qa-only/);await q("storyTitleArt").waitFor({state:"visible"});assert.equal(await q("optionBattleAnimation").inputValue(),"4");assert.equal(await q("qaSpeed").inputValue(),"4");
+ await click("storyOptionsArt");await q("optionBattleAnimation").selectOption("0");assert.equal(await q("qaEnabled").isChecked(),false);assert.equal(await page.evaluate(()=>window.ValdiaGamePresentation.playConfirmed({})),"disabled");await q("optionBattleAnimation").selectOption("2");assert.equal(await q("qaSpeed").inputValue(),"2");assert.equal(await q("qaEnabled").isChecked(),true);await q("optionBattleAnimation").selectOption("1");await q("playerOptions").evaluate(el=>el.open=false);
  await click("storyNewArt");await q("storySlots").getByRole("button",{name:"NEW GAME"}).first().click();await q("openingPanel").waitFor({state:"visible"});await click("openingBack");await q("openingPanel").waitFor({state:"hidden"});assert.equal(await saved(),null);
  await q("storySlots").getByRole("button",{name:"NEW GAME"}).first().click();await q("openingPanel").waitFor({state:"visible"});await click("openingSkip");await text("campaignHeading",/インターミッション/);assert.equal((await saved()).storyId,"qa-only");
  // Use the fixture's Lv3 free points; this must not modify the real shared library.
