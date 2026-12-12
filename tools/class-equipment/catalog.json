@@ -683,5 +683,205 @@
       "battleLimit": 1,
       "description": "隣接する破損した橋を応急修復。主行動消費、味方全体で1戦闘1回。ステージ指定で制限。敵使用不可。"
     }
+  ],
+  "armorSets": [
+    {
+      "id": "kit_mira_standard",
+      "characterId": "mira",
+      "name": "標準型",
+      "stats": {
+        "DEF": 3
+      },
+      "statDelta": {},
+      "effects": {},
+      "description": "従来の攻守バランス"
+    },
+    {
+      "id": "kit_mira_defense",
+      "characterId": "mira",
+      "name": "防御型",
+      "stats": {
+        "DEF": 4
+      },
+      "statDelta": {
+        "AGI": -1
+      },
+      "effects": {
+        "incomingReduction": 10
+      },
+      "description": "DEF+1、AGI−1、被害10%軽減（既存防御と最大値）"
+    },
+    {
+      "id": "kit_mira_evade",
+      "characterId": "mira",
+      "name": "回避型",
+      "stats": {
+        "DEF": 1
+      },
+      "statDelta": {
+        "AGI": 1
+      },
+      "effects": {
+        "evadePt": 15
+      },
+      "description": "DEF−2、AGI+1、回避選択時+15pt"
+    },
+    {
+      "id": "kit_gareth_heavy",
+      "characterId": "gareth",
+      "name": "重装型",
+      "stats": {
+        "DEF": 4
+      },
+      "statDelta": {},
+      "effects": {},
+      "description": "従来の重装防御"
+    },
+    {
+      "id": "kit_gareth_escort",
+      "characterId": "gareth",
+      "name": "護衛型",
+      "stats": {
+        "DEF": 3
+      },
+      "statDelta": {},
+      "effects": {
+        "guardDiscount": 1
+      },
+      "description": "DEF−1、かばう系支援SP−1（最低1）"
+    },
+    {
+      "id": "kit_gareth_siege",
+      "characterId": "gareth",
+      "name": "攻城型",
+      "stats": {
+        "DEF": 2
+      },
+      "statDelta": {},
+      "effects": {
+        "ignoreDef": 20
+      },
+      "description": "DEF−2、攻撃時DEF20%無視（同系最大値）"
+    },
+    {
+      "id": "kit_lucas_charge",
+      "characterId": "lucas",
+      "name": "突撃型",
+      "stats": {
+        "DEF": 2
+      },
+      "statDelta": {},
+      "effects": {
+        "chargePower": 10
+      },
+      "description": "3歩以上移動した主攻撃威力+10%"
+    },
+    {
+      "id": "kit_lucas_mobile",
+      "characterId": "lucas",
+      "name": "機動型",
+      "stats": {
+        "DEF": 1
+      },
+      "statDelta": {
+        "AGI": 1
+      },
+      "effects": {
+        "moveAdd": 1
+      },
+      "description": "DEF−1、AGI+1、MOV+1"
+    },
+    {
+      "id": "kit_lucas_endurance",
+      "characterId": "lucas",
+      "name": "継戦型",
+      "stats": {
+        "DEF": 1
+      },
+      "statDelta": {},
+      "effects": {
+        "staCostPercent": 80
+      },
+      "description": "DEF−1、攻撃・反撃STA消費0.8倍"
+    },
+    {
+      "id": "kit_gina_precision",
+      "characterId": "gina",
+      "name": "精密型",
+      "stats": {
+        "DEF": 1
+      },
+      "statDelta": {},
+      "effects": {
+        "hitPt": 10
+      },
+      "description": "命中+10pt"
+    },
+    {
+      "id": "kit_gina_hunt",
+      "characterId": "gina",
+      "name": "狩猟型",
+      "stats": {
+        "DEF": 0
+      },
+      "statDelta": {},
+      "effects": {
+        "criticalPt": 10,
+        "hitFatigue": 1
+      },
+      "description": "DEF−1、会心+10pt、命中時追加STA損失1"
+    },
+    {
+      "id": "kit_gina_cover",
+      "characterId": "gina",
+      "name": "援護型",
+      "stats": {
+        "DEF": 0
+      },
+      "statDelta": {},
+      "effects": {
+        "coverAdd": 10
+      },
+      "description": "DEF−1、援護射撃威力+10pt"
+    },
+    {
+      "id": "kit_felix_command",
+      "characterId": "felix",
+      "name": "指揮型",
+      "stats": {
+        "DEF": 2
+      },
+      "statDelta": {},
+      "effects": {
+        "commandDiscount": 1
+      },
+      "description": "攻撃・防御指揮系SP−1（最低1）"
+    },
+    {
+      "id": "kit_felix_tactic",
+      "characterId": "felix",
+      "name": "計略型",
+      "stats": {
+        "DEF": 1
+      },
+      "statDelta": {},
+      "effects": {
+        "tacticChance": 10
+      },
+      "description": "DEF−1、挑発・偽報の基本成功率+10pt"
+    },
+    {
+      "id": "kit_felix_logistics",
+      "characterId": "felix",
+      "name": "兵站型",
+      "stats": {
+        "DEF": 1
+      },
+      "statDelta": {},
+      "effects": {
+        "fatigueRestore": 1
+      },
+      "description": "DEF−1、味方疲労回復技能のSTA回復+1"
+    }
   ]
 }
