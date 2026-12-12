@@ -20,7 +20,7 @@ async function main(){
  const moved=x.reachable("deploy-partner").find(k=>k!=="5,1");assert.ok(moved);
  await x.move("deploy-partner",moved);const mid=x.checkpoint(),z=I.create(input,commonOpts);await z.restore(copy(mid));
  assert.deepEqual(z.snapshot(),x.snapshot());assert.deepEqual(z.checkpoint(),mid);
- for(const mutate of [c=>c.version++,c=>c.inputId+="bad",c=>c.serial++,c=>c.units[0].hp=-1,c=>c.units[0].sp=999,c=>c.units[0].sta=-1,c=>c.units[0].cell=c.units[1].cell,c=>c.units[0].maxHp++,c=>c.experience.snapshot.units[0].earned++,c=>c.rngState=-1,c=>c.support=null]){
+ for(const mutate of [c=>c.version++,c=>c.inputId+="bad",c=>c.serial++,c=>c.units[0].hp=-1,c=>c.units[0].sp=999,c=>c.units[0].sta=-1,c=>c.units[0].cell=c.units.at(-1).cell,c=>c.units[0].maxHp++,c=>c.experience.snapshot.units[0].earned++,c=>c.rngState=-1,c=>c.support=null]){
   const invalid=copy(mid);mutate(invalid);await assert.rejects(()=>I.create(input,commonOpts).restore(invalid));
  }
  const changed=copy(input);changed.stage.title+=" changed";await assert.rejects(()=>I.create(changed,commonOpts).restore(mid));
