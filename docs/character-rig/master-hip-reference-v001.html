@@ -154,7 +154,7 @@ function balance46(parts,fit,angle,axial=0,saved=null){
 
 function hip49(parts,side,angle,mode){
  const hip=parts.find(p=>p.id.startsWith('hipbone.')),fem=parts.find(p=>p.id.startsWith('femur.')),H=side.head.center;
- const axes={flex:[1,0,0],abduct:[0,0,1],twist:[0,1,0]},a=axes[mode],signed=mode==='abduct'?(side.side==='L'?-angle:angle):mode==='flex'?-angle:angle;
+ const axes={flex:[1,0,0],abduct:[0,0,1],twist:[0,1,0]},a=axes[mode],signed=mode==='abduct'?(side.side==='L'?-angle:angle):angle;
  const move=p=>add(H,rotateAxis46(sub(p,H),a,rad(signed))),M={...fem,faces:fem.faces.map(t=>t.map(move))};
  const result=measure(tree(hip.faces),tree(M.faces)),inHip=rayIndex(hip),inFem=rayIndex(M),inside=[unique(M).filter(inHip).length,unique(hip).filter(inFem).length];
  return {parts:[hip,M],audit:{side:side.side,angle,mode,...result,inside,rigidError:rigidAudit([hip,fem],[hip,M]),center:H,axis:a}};
