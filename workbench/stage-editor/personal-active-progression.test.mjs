@@ -109,3 +109,41 @@ const I=require("./integration-trial.js");
 assert.deepEqual(catalog.fieldActiveSkills.map(s=>[s.id,s.name,s.minLevel,s.spCost,s.range,s.battleLimit]),I.bridgeSkillSettings.map(s=>[s.id,s.name,s.minLevel,s.spCost,s.range,s.battleLimit]));
 assert.ok(catalog.fieldActiveSkills.every(s=>s.rootClassId==="tactician"));
 console.log("Class active inheritance PASS: all ten branches, seven personal actives, base actives, field skill metadata");
+
+const v5=library.entries.find(e=>e.id==="chapter-one-roster-v5"),A=require("./area-battle.js");
+assert.ok(D.check(v5.design));assert.ok(R.check(D.registration(v5.design)).ok);
+const promotionBridge=B.create({designer:D,registrationRuntime:R,entry:v5,seed:42,weaponTraits:C.weaponTraits});
+const promotionIds={ "assault-infantry":"assault_breaker","scout-infantry":"scout_feint","shield-guard":"shield_wall","assault-armor":"siege_sweep","shock-cavalry":"shock_charge","scout-cavalry":"light_skirmish","longbow-archer":"longbow_barrage","mobile-archer":"mobile_shot","field-commander":"field_command","signal-officer":"signal_command"};
+const promoUnits={};
+for(const id of Object.keys(rootSkills)){
+ const base=spawn(promotionBridge,id,30),saved={state:base.characterState,growthLedger:base.growthLedger,seed:base.seed,experience:0},root=base.baseClassId;
+ assert.deepEqual(v5.design.characters[id].growth[root],v4.design.characters[id].growth[root]);
+ assert.deepEqual(v5.design.characters[id].personal,v4.design.characters[id].personal);
+ assert.ok(!base.skillDefinitions.some(s=>Object.values(promotionIds).includes(s.id)));
+ const branches=catalog.classes.filter(c=>c.rootId===root&&c.id!==root);
+ const totals=branches.map(c=>v5.design.characters[id].growth[c.id].reduce((a,b)=>a+b,0));assert.equal(totals[0],totals[1]);
+ for(const branch of branches){
+  const changed=promotionBridge.edit(id,saved,{type:"class",id:branch.id});
+  const placement={id:"promotion-"+id,characterId:id,side:"ally",level:30,movementClass:promotionBridge.characters[id].movementClass};
+  const actual=promotionBridge.spawn(placement,changed);
+  assert.deepEqual(changed.growthLedger,saved.growthLedger);
+  assert.equal(changed.state.lv,30);
+  assert.deepEqual(actual.skillDefinitions.filter(s=>Object.values(promotionIds).includes(s.id)).map(s=>s.id),[promotionIds[branch.id]]);
+  for(const k of rootSkills[id])assert.ok(actual.skillDefinitions.some(s=>s.id===k));
+  promoUnits[branch.id]={...actual,id:"promo-"+id,characterId:id,side:"ally",level:30,cell:"1,0",sp:20,maxSp:20,acted:false,moved:false,movedSteps:3};
+  const sibling=branches.find(c=>c.id!==branch.id),switched=promotionBridge.edit(id,changed,{type:"class",id:sibling.id});
+  assert.deepEqual(promotionBridge.spawn(placement,switched).skillDefinitions.filter(s=>Object.values(promotionIds).includes(s.id)).map(s=>s.id),[promotionIds[sibling.id]]);
+  const back=promotionBridge.edit(id,changed,{type:"class",id:root});
+  assert.ok(!promotionBridge.spawn(placement,back).skillDefinitions.some(s=>Object.values(promotionIds).includes(s.id)));
+ }
+}
+for(const [cls,timing,reaction,field,value] of [["assault-infantry","before_attack","","guardBreakPt",30],["scout-infantry","self_attacked","evade","evadeAdd",30],["shield-guard","self_attacked","defend","defendReduction",85],["shock-cavalry","before_attack","","damageMultiplier",1.3],["scout-cavalry","before_attack","","armorBreakPercent",25],["mobile-archer","before_attack","","rangeAdd",1]]){
+ const a=promoUnits[cls],key=promotionIds[cls];assert.equal(S.plan(a,[key],timing,reaction).modifiers[field],value);
+ const d=a.skillDefinitions.find(s=>s.id===key);if(d.conditions.movedMin)assert.throws(()=>S.plan({...a,movedSteps:0},[key],timing,reaction));
+}
+const ar=A.create({area:{},combat:{}});for(const cls of ["assault-armor","longbow-archer"]){const a={...promoUnits[cls],movedSteps:0};assert.ok(ar.list(a).some(s=>s.id===promotionIds[cls]));assert.equal(ar.list({...a,moved:true,movedSteps:1}).some(s=>s.id===promotionIds[cls]),cls==="assault-armor")}
+const cmd=promoUnits["field-commander"],sig=promoUnits["signal-officer"],friend={...mi,id:"friend",cell:"0,0"},foe={...en,id:"foe",cell:"0,1"};
+const ps=U.create({distance,canAttack:()=>true}),ac={actor:friend,target:foe,units:[friend,foe,cmd]};
+const order=ps.options("attack_order",ac).find(o=>o.skillId==="field_command");assert.ok(order);assert.equal(ps.orderModifiers(order).orderMultiplier,1.3);assert.equal(ps.orderModifiers(order).hitAdd,20);ps.commit("attack_order",ac,order.id);assert.equal(ps.options("attack_order",ac).length,0);
+sig.cell="4,0";const dc={actor:foe,target:friend,units:[friend,foe,sig]},def=ps.options("defense_order",dc).find(o=>o.skillId==="signal_command");assert.ok(def);assert.equal(def.effects.incoming_reduction_percent,30);assert.ok(!ps.options("defense_order",{...dc,units:[friend,foe,{...sig,cell:"5,0"}]}).length);
+console.log("Promotion v5 PASS: ten exclusive skills, branch switching, equal paired growth budgets, support and area conditions");
