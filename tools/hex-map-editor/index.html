@@ -53,14 +53,18 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  header button,main>.toolbar button,.zoom-controls button{padding:4px 8px;font-size:12px}
  .layout{grid-template-columns:clamp(235px,21vw,310px) minmax(0,1fr)}
  .layout.palette-collapsed{grid-template-columns:0 minmax(0,1fr)}.layout.palette-collapsed aside{visibility:hidden;padding:0;border:0}
- aside{padding:8px;gap:6px;overflow:hidden}
+ aside{padding:8px;gap:6px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+ aside>.panel:not(.palette-panel){flex:0 0 auto}
  aside .panel{padding:7px;border-radius:7px}
  aside .panel h2{margin-bottom:5px;font-size:13px}
  aside .panel button,aside input,aside select{padding:4px 6px;font-size:12px}
  aside .field{min-width:65px}
- .palette-panel{flex:1 1 0;min-height:120px;display:flex;flex-direction:column;overflow:hidden}
+ /* Keep the thumbnail viewport usable even when controls or other panels grow. */
+ .palette-panel{flex:1 0 auto;min-height:0;display:flex;flex-direction:column;overflow:visible}
+ .palette-panel>p,.palette-panel>.master-quick-actions{flex:0 0 auto}
+ .palette-panel>p{margin:3px 0}
  .palette-panel>h2,.palette-panel>.row,.palette-layer-tabs,.palette-panel>details,.palette-panel>#selectedMasterDetail{flex:0 0 auto}
- #palette{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-height:0;flex:1 1 0;overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-auto-rows:max-content;padding:3px}
+ #palette{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-height:240px;height:240px;flex:1 0 240px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-auto-rows:max-content;padding:3px}
  #palette .tile{padding:4px;gap:2px;cursor:grab}#palette .tile:active{cursor:grabbing}
  #palette .tile strong,#palette .tile small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}
  #palette .tile strong{font-size:11px}#palette .tile small{font-size:10px}
