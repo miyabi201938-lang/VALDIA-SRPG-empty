@@ -177,7 +177,9 @@ function draw(){
  const n=el('n').value,s=+el('s').value,arm=+el('arm').value;
  const r=full(n,s,el('m').value,+el('phase').value/100,{yaw:+el('yaw').value,roll:4*s,pitch:4},{pitch:+el('pitch').value,roll:6*s,yaw:+el('twist').value},{[-1]:{elevation:arm,plane:30,flex:55},[1]:{elevation:120-arm,plane:45,flex:40}});
  ctx.clearRect(0,0,900,510);if(!r.ok){el('info').textContent=r.reason;return;}
- const scale=n==='field'?360:258;
+ const pts=[...r.spine,r.neck,r.head,...Object.values(r.low.legs).flatMap(l=>[l.hip,l.knee,l.ankle,l.heel,l.toe]),...Object.values(r.upperBody).flatMap(u=>Object.values(u.points)),...r.low.crest];
+ const extent=Math.max(.01,...pts.map(v=>Math.hypot(v[0],v[2]))),top=Math.max(.01,...pts.map(v=>-v[1]))+r.headSize*.42;
+ const scale=Math.min(n==='field'?360:258,137/(extent+r.headSize*.42),435/top);
  for(const [i,deg] of [0,90,+el('view').value].entries()){
  const a=rad(deg),cx=150+300*i,project=v=>[cx+scale*(v[0]*Math.cos(a)-v[2]*Math.sin(a)),477+scale*v[1]];
  function line(vs,color,w){ctx.beginPath();vs.map(project).forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
