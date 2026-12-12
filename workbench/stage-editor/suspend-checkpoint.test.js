@@ -37,6 +37,23 @@ async function main(){
  b.reset("ally",units);assert.equal(b.options("attack_order",ctx).length,1);assert.throws(()=>b.restore({version:1,used:["bad"]},units));
  const xp=I.createExperience([{id:"a",characterId:"a",side:"ally",level:1}]);xp.credit({eventId:"one",groupId:"g",actorId:"a",kind:"area",amount:50});xp.credit({eventId:"two",groupId:"g",actorId:"a",kind:"area",amount:30});
  const xp2=I.createExperience([{id:"a",characterId:"a",side:"ally",level:1}],{},xp.checkpoint());assert.equal(xp2.credit({eventId:"one",actorId:"a",kind:"area",amount:5}),0);assert.equal(xp2.credit({eventId:"three",groupId:"g",actorId:"a",kind:"area",amount:10}),0);
+ // Dynamic objectives: dialogue and movement finish before the previous goal is evaluated.
+ const dynamic=I.sample(rules,"allA");dynamic.stage.zones=[{id:"turnpoint",name:"転進地点",cells:["6,2"]}];dynamic.stage.victory={type:"reachCell",side:"ally",cell:"6,2",characterId:"partner"};
+ dynamic.stage.events=[{id:"retreat",name:"転進命令",once:true,trigger:{type:"enterZone",side:"ally",zoneId:"turnpoint"},actions:[{type:"dialogue",path:"stages/demo/retreat.json"},{type:"changeGoals",victory:{type:"surviveRounds",round:2,from:"event"}}]}];
+ const deployment=[{characterId:"partner",cell:"6,1"}];let unblock,spoken=0;const dOpts={dialogue:()=>{spoken++;return new Promise(resolve=>{unblock=resolve})}},dg=I.create(dynamic,dOpts);await dg.start(deployment);
+ await dg.enemyTurn();const before=dg.checkpoint();assert.deepEqual(before.goalHistory,[]);const beforeResume=I.create(dynamic,dOpts);await beforeResume.restore(copy(before));assert.deepEqual(beforeResume.snapshot(),dg.snapshot());assert.equal(spoken,0);
+ dg.previewMove("deploy-partner","6,2");assert.equal(spoken,0);assert.deepEqual(dg.checkpoint(),before);
+ const moving=dg.move("deploy-partner","6,2");assert.equal(spoken,1);assert.equal(dg.snapshot().busy,true);assert.equal(dg.snapshot().goals.victory.type,"reachCell");assert.throws(()=>dg.checkpoint());await assert.rejects(()=>dg.enemyTurn());unblock(true);await moving;
+ const state=dg.snapshot();assert.equal(state.result,null);assert.deepEqual(state.goals.victory,{type:"surviveRounds",round:3});assert.deepEqual(state.goals.defeat,dynamic.stage.defeat);assert.deepEqual(dg.stage.victory,dynamic.stage.victory);
+ const changeSave=dg.checkpoint(),dr=I.create(dynamic,dOpts);await dr.restore(copy(changeSave));assert.equal(spoken,1);assert.deepEqual(dr.snapshot(),state);assert.deepEqual(dr.checkpoint(),changeSave);
+ for(const mutate of [c=>delete c.goalHistory,c=>c.goalHistory=[],c=>c.goalHistory[0].token="n-999/retreat/1",c=>c.goalHistory[0].completedRounds=99,c=>c.goalHistory.push(c.goalHistory[0])]){const invalid=copy(changeSave);mutate(invalid);await assert.rejects(()=>I.create(dynamic,dOpts).restore(invalid))}
+ await dr.enemyTurn();assert.equal(dr.snapshot().result,null);await dr.enemyTurn();assert.equal(dr.snapshot().result,"victory");assert.equal(dr.snapshot().completedRounds,3);
+ const lethal=I.sample(rules,"allA");lethal.stage.placements=lethal.stage.placements.filter(p=>p.side==="ally"||p.id==="a1");lethal.characters.soldier.hp=1;lethal.characters.leader.atk=100;
+ lethal.stage.events=[{id:"last-enemy",name:"新指令",once:true,trigger:{type:"defeated",characterId:"soldier"},actions:[{type:"changeGoals",victory:{type:"surviveRounds",round:2}}]}];
+ let rendered=0;const lg=I.create(lethal,{combatFactory:C,rng:()=>.5,onConfirmedExchange:async e=>{rendered+=e.length}});await lg.start([{characterId:"partner",cell:"6,1"}]);await lg.allyAttack("leader-fixed","a1");assert.equal(lg.snapshot().units.find(u=>u.id==="a1").hp,0);assert.equal(lg.snapshot().result,null);assert.equal(lg.snapshot().goals.victory.type,"surviveRounds");assert.ok(rendered>0);
+ await lg.enemyTurn();await lg.enemyTurn();assert.equal(lg.snapshot().result,"victory");
+ const M=require("./model.js");for(const mutate of [s=>s.events[0].once=false,s=>s.events[0].trigger={type:"victory"},s=>s.events[0].actions[1]={type:"changeGoals"},s=>s.events[0].actions[1].victory={type:"reachZone",side:"ally",zoneId:"missing"},s=>s.victory={type:"surviveRounds",round:2,from:"event"}]){const invalid=copy(dynamic.stage);mutate(invalid);assert.throws(()=>M.open(invalid,dynamic.rules,dynamic.characters))}
+ console.log("Dynamic objectives PASS: confirmed event ordering, relative rounds, old defeat retained, final-enemy event, checkpoint and forged history rejection");
  console.log("Battle suspend checkpoint regression PASS");
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
