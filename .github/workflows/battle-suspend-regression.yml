@@ -25,3 +25,4 @@ jobs:
           node workbench/enemy-ai/checkpoint.test.js
           node workbench/stage-editor/suspend-checkpoint.test.js
           node workbench/stage-editor/campaign-suspend.test.mjs
+          node workbench/stage-editor/personal-active-progression.test.mjs
