@@ -369,12 +369,13 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   return {terrain:sides[b.side],terrains:sides,night:stage.map.view?.night===true};
  }
  function outcomeNow(){return R.outcome(stage,{units,completedRounds,defeatedCharacterIds:defeated,pendingEnemyReinforcement:false})}
- async function applyExchange(a,b,exchange){
+ async function applyExchange(a,b,exchange,offensive=null){
+  const charge=offensive?.ids?.some(id=>(a.skillDefinitions??[]).some(d=>d.id===id&&(d.sourceSkillId??d.id)==="cavalry_charge"))&&a.movedSteps>=3;
   const events=onConfirmedExchange?[]:null,after=events?[]:null;
   exchangeSta([a,b],[...(exchange.first?[a.id]:[]),...(exchange.counter?[b.id]:[])]);
   let ended=false;
   async function strike(actor,target,value,kind){
-   await applyStrike(actor,target,value,kind,events,after);
+   await applyStrike(actor,target,value,kind,events,after,charge&&kind===""?{approach:"charge",skillId:"cavalry_charge",movedSteps:a.movedSteps}:null);
    if(after)ended=!!outcomeNow();else{await checkEnd();ended=!!result}
   }
   if(exchange.preemptive){say(b.name+" 先制反撃発動");await strike(b,a,exchange.counter,"先制反撃：")}
@@ -504,10 +505,10 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   const o=outcomeNow();
   if(o){await notice(o);result=o;phase="ended";say(o==="victory"?"勝利":"敗北")}
  }
-  async function applyStrike(attacker,defender,strike,kind,events=null,after=null){
+  async function applyStrike(attacker,defender,strike,kind,events=null,after=null,presentation=null){
    const old=defender.hp;
    // Presentation is observational; failure must not interrupt confirmed combat.
-   if(events||onConfirmedStrike){try{const event={attacker:clone(attacker),defender:clone(defender),strike:clone(strike),range:distance(attacker.cell,defender.cell),kind,...presentationContext(attacker,defender)};if(events)events.push(event);else await onConfirmedStrike(event)}catch(e){console.warn("Battle presentation failed",e)}}
+   if(events||onConfirmedStrike){try{const event={attacker:clone(attacker),defender:clone(defender),strike:clone(strike),range:distance(attacker.cell,defender.cell),kind,...presentationContext(attacker,defender),...(presentation??{})};if(events)events.push(event);else await onConfirmedStrike(event)}catch(e){console.warn("Battle presentation failed",e)}}
    defender.hp=strike.hpAfter;
    if(xp){const eventId=xpId(),category=kind==="範囲："?"area":kind==="援護："?"cover":kind.includes("反撃")?"counter":"attack";xp.strike({eventId,groupId:category==="area"?(xpAreaGroup??eventId):eventId,actor:attacker,target:defender,before:old,after:defender.hp,hit:strike.hit,kind:category})}
    if(strike.gritUsed){defender.gritUsed=true;say(defender.name+" 底力発動（HP1で生存）")}
@@ -600,7 +601,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   if(a.side==="ally"){confirmedAttack={actor:a.id,target:b.id,view:confirmed.view};try{runtime.notify({type:"attackStarted",actorId:a.id,defenderId:b.id,accepted:true})}finally{confirmedAttack=null}}
   const exchange=combat.resolve(confirmed.view,b,confirmed.response,{forceMiss:miss,modifiers:confirmed.modifiers});
   if(skills){skills.spend(a,confirmed.offensive);skills.spend(b,confirmed.defensive);for(const [u,q] of [[a,confirmed.offensive],[b,confirmed.defensive]])if(q.names.length)say(u.name+" "+q.names.join("・")+"（SP -"+q.cost+"）")}
-  a.acted=true;await applyExchange(a,b,exchange);
+  a.acted=true;await applyExchange(a,b,exchange,confirmed.offensive);
   if(!result&&a.hp>0&&b.hp>0&&confirmed.cover){const o=support.options("cover_shot",{actor:a,target:b,units}).find(o=>o.id===confirmed.cover.id);if(o){commitSupport("cover_shot",a,b,o);const u=find(o.unitId),{first}=combat.resolvePrimary(u,b,combat.chooseReaction(u,b),{modifiers:{damageMultiplier:o.effects.additional_strike_percent/100,attackKind:"cover"}});exchangeSta([u,b],[u.id]);await applyStrike(u,b,first,"援護：");await checkEnd()}}
   if(a.side==="enemy")await cover(a,[b]);
   offerCanto(a);return {accepted:true,damage:exchange.first?.damage??0,counterDamage:exchange.counter?.damage??0,targetId:b.id,preemptive:!!exchange.preemptive,interrupted:!exchange.first}
@@ -634,7 +635,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
 
   }else{const n=miss?0:Math.min(b.hp,damage(a,b));exchange={first:{hit:!miss,critical:false,damage:n,hpAfter:b.hp-n},counter:null}}
 
-  a.acted=true;await applyExchange(a,b,exchange);
+  a.acted=true;await applyExchange(a,b,exchange,offensive);
   await cover(a,[b]);
   offerCanto(a);return {accepted:true,damage:exchange.first?.damage??0,counterDamage:exchange.counter?.damage??0,targetId:b.id,preemptive:!!exchange.preemptive,interrupted:!exchange.first}
 
