@@ -125,6 +125,12 @@ const tests=async function tests(I,rules){
  await heal.move(actor,itemChoice.cell);ck(JSON.stringify(heal.actionPreview(actor,itemChoice.cmd))===JSON.stringify(itemChoice.plan),"projected medicine equals actual");
  await heal.executeAction(actor,itemChoice.cmd);const used=heal.snapshot().units.find(u=>u.id===actor);ck(used.items.medicine===injured.items.medicine-1&&used.acted&&used.hp===itemChoice.plan.after,"medicine consumed once after movement");
 
+ // Real host: simultaneous zone arrival, no premature victory on preview, and full-round defense.
+ const retreat=I.sample(rules,"allA");retreat.stage.events=[];retreat.stage.zones=[{id:"exit",name:"撤退区域",cells:["5,2","6,2"]}];retreat.stage.victory={type:"reachZone",side:"ally",zoneId:"exit",characterIds:["leader","partner"]};
+ const retreatGame=I.create(retreat);await retreatGame.start([{characterId:"partner",cell:"6,1"}]);
+ ck(retreatGame.snapshot().result===null,"zone goal waits for both");const retreatBefore=JSON.stringify(retreatGame.snapshot());retreatGame.previewMove("deploy-partner","6,2");ck(JSON.stringify(retreatGame.snapshot())===retreatBefore,"objective preview read-only");await retreatGame.move("deploy-partner","6,2");ck(retreatGame.snapshot().result==="victory","zone goal wins on confirmed second arrival");
+ const defense=I.sample(rules,"allA");defense.stage.events=[];defense.stage.zones=[{id:"fort",name:"防衛区域",cells:["6,2"]}];defense.stage.victory={type:"surviveRounds",round:2};defense.stage.defeat={type:"anyOf",goals:[{type:"defeatCharacter",characterId:"leader"},{type:"reachZone",side:"enemy",zoneId:"fort"}]};
+ const defenseGame=I.create(defense);await defenseGame.start([{characterId:"partner",cell:"6,1"}]);await defenseGame.enemyTurn();ck(defenseGame.snapshot().completedRounds===1&&defenseGame.snapshot().result===null,"defense after first full round");await defenseGame.enemyTurn();ck(defenseGame.snapshot().completedRounds===2&&defenseGame.snapshot().result==="victory","defense after second full round");
  return checks
 };
 tests(I,rules).then(c=>console.log(c.length+' PASS',c)).catch(e=>{console.error(e);process.exitCode=1});
