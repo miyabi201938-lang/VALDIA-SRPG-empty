@@ -1,4 +1,4 @@
-import {workspace} from "./workspace.js?v=20261212-compare-common";
+import {workspace} from "./workspace.js?v=20261212-armor-kit";
 // 作業中・未採用・公開機能から未接続
 export function designTrial(CD,G,passiveRules=null,combatRules=null){
  const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
