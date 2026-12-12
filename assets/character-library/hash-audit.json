@@ -3,70 +3,14 @@
   "version": 1,
   "algorithm": "SHA-256",
   "status": "verified",
-  "note": "SHA-256はGitHub上の画像バイナリを取得して計算した実測値。同一画像候補の検出用。自動削除・自動統合・原本変更には使用しない。",
+  "note": "SHA-256はGitHub上の画像バイナリを取得して計算した実測値。同一画像候補の検出用。自動削除・自動統合・原本変更には使用しない。 2026-12-12: ユーザー承認の旧サンプル8件削除に伴い、該当する監査行のみ除外。残存行のハッシュは既存の実測値を保持。",
   "assets": [
-    {
-      "id": "mira-ref-3q-hairhalo",
-      "path": "characters/mira/personality_reference/mira_3quarter_hairhalo_refined_transparent.png",
-      "hashStatus": "verified",
-      "sha256": "904e25b22d109d61bcb55053f00c7acf58b29f22dad0813c8460d58c03eb65a3",
-      "bytes": 2109167
-    },
-    {
-      "id": "mira-ref-3q-opposite",
-      "path": "characters/mira/personality_reference/mira_3quarter_opposite_mirrored_transparent.png",
-      "hashStatus": "verified",
-      "sha256": "2bf81e45f7b77ea1b812ef6551aea4ecd62962e73978bb439e0dfa660b8f9b7c",
-      "bytes": 2105602
-    },
-    {
-      "id": "mira-ref-deployment-shout",
-      "path": "characters/mira/personality_reference/mira_deployment_pose_shout_transparent_master.png",
-      "hashStatus": "verified",
-      "sha256": "59e763211b9121f8ce1074e0a578e086f5e8174f5e4842e9600a492f097da077",
-      "bytes": 1618771
-    },
     {
       "id": "mira-ref-front-bust",
       "path": "characters/mira/personality_reference/mira_front_bust_short_ponytail.png",
       "hashStatus": "verified",
       "sha256": "62c243cef8ef10a7d8acd3b1011554103f9ad78a128b851f734d2fcdaa0fcc7f",
       "bytes": 1807680
-    },
-    {
-      "id": "mira-ref-front-deploy",
-      "path": "characters/mira/personality_reference/mira_front_deployment_hair_outline_soft_transparent.png",
-      "hashStatus": "verified",
-      "sha256": "20d0c22e104d944a27ada0923e9681268e74e53f8532df372f29505331d81c38",
-      "bytes": 2054286
-    },
-    {
-      "id": "mira-ref-left-profile",
-      "path": "characters/mira/personality_reference/mira_left_profile_short_ponytail.png",
-      "hashStatus": "verified",
-      "sha256": "f32f802ea83ea17bb48f63fc6176ff964d7fb1e2f37be77b41a6e5e24386d8ec",
-      "bytes": 1558578
-    },
-    {
-      "id": "mira-ref-right-profile",
-      "path": "characters/mira/personality_reference/mira_right_profile_scale_matched_transparent.png",
-      "hashStatus": "verified",
-      "sha256": "f1e82e92b41917762bbaba874546f4674af9ef23d24a6529c47218919c0a71cc",
-      "bytes": 1474891
-    },
-    {
-      "id": "mira-ref-battle-design",
-      "path": "characters/mira/reference/mira_battle_design_reference.PNG",
-      "hashStatus": "verified",
-      "sha256": "700676799933da9684495dc42a6970d5e74d7876068f1716cdf31422d72dbfaf",
-      "bytes": 1511711
-    },
-    {
-      "id": "mira-ref-field-animation",
-      "path": "characters/mira/reference/mira_field_animation_reference_rev5.PNG",
-      "hashStatus": "verified",
-      "sha256": "cd06586f974215c8e62135cedb729d4716fcb757f6dbfcf59620f3e75a57d94e",
-      "bytes": 2140228
     },
     {
       "id": "import-mira_darkbrown_edge_feather_rgba-bc043224",
