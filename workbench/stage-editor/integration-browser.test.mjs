@@ -34,6 +34,8 @@ try{
  async function dialogue(){await q("dialogue").waitFor({state:"visible",timeout:15000});for(let n=0;n<talk.lines.length;n++)await click("next");await q("dialogue").waitFor({state:"hidden"})}
  let buildChecked=false;
  async function depart(withScenes){await click("campaignNext");if(withScenes){await dialogue();await q("movieOverlay").waitFor({state:"hidden",timeout:15000})}await q("start").waitFor({state:"visible",timeout:15000});
+ assert.equal(await q("playerGuide").evaluate(el=>el.open),false);const guideBefore=await saved();
+ await click("deploySystemOpen");await click("deployGuide");assert.equal(await q("playerGuide").evaluate(el=>el.open),true);assert.match(await q("guideContext").innerText(),/勝敗条件/);await click("guideClose");assert.equal(await q("playerGuide").evaluate(el=>el.open),false);assert.deepEqual((await saved()).roster,guideBefore.roster);assert.equal((await saved()).revision,guideBefore.revision);
  const beforeInspect=await saved();assert.equal(await q("deployMode").inputValue(),"inspect");
  await cell("4,2");await text("deployUnitText",/通し試験専用敵/);assert.match(await q("deployUnitText").innerText(),/ATK/);
  await cell("5,1");await text("deployTerrainText",/騎兵/);assert.equal(await q("start").isDisabled(),true);
