@@ -1,5 +1,7 @@
 "use strict";
 (async function(){
+const {createPassiveTree}=await import("../../tools/character-build-v2/passive-tree.js?v=2");
+const renderPassiveTree=createPassiveTree();
 const $=id=>document.getElementById(id),ctx=$("canvas").getContext("2d"),I=window.ValdiaStageTrial;let rules,project,game,chosen=null,selected=null,miss=false,resolveLine=null,lineIndex=0,partner="partner",shared=null,loader=null,loading=false,pendingTarget=null,common=true,skillCatalog=[],pendingArea=null,campaign=null,campaignTicket=null,campaignResult=null,campaignNotice="",authored=null,deployment=null,dialogues=null,movies=null,trialProject=null,inspectedEnemy=null;
 
 // Reuse the existing full presentation runtime. No legacy game logic.
@@ -400,16 +402,10 @@ function drawCampaign(s){
  if(unsettled){$("reset").disabled=$("source").disabled=$("mode").disabled=$("trialPartner").disabled=$("trialDesignVersion").disabled=true}
 }
 function renderCampaignBuild(person,enabled,revision){
- const P=window.ValdiaPassives,category=$("campaignCategory");
- if(!category.options.length)for(const c of P.categories){const o=document.createElement("option");o.value=c.id;o.textContent=c.name;category.append(o)}
- const list=$("campaignPassives"),gear=$("campaignGear");list.replaceChildren();gear.replaceChildren();if(!person)return;
- const t=person.state,build=P.fromCharacter(t),group=P.categories.find(c=>c.id===category.value)??P.categories[0];
+ const P=window.ValdiaPassives,list=$("campaignPassives"),gear=$("campaignGear");list.replaceChildren();gear.replaceChildren();if(!person)return;
+ const t=person.state,build=P.fromCharacter(t),remaining=P.inspect(build).remaining;
  const addButton=(parent,label,disabled,op)=>{const b=document.createElement("button");b.textContent=label;b.disabled=disabled;b.onclick=guard(()=>editCampaign(person.characterId,op,revision));parent.append(b)};
- for(const d of P.definitions.filter(d=>d.uiCategory===group.id&&(!d.classIds||d.classIds.includes(t.classId)))){
-  const box=document.createElement("p"),learned=Object.hasOwn(t.owned,d.id),check=P.change(build,{type:"learn",id:d.id});
-  box.textContent=d.name+" / "+d.pointCost+" Pt / "+d.effect+(d.requires.length?" / 前提："+d.requires.map(id=>P.definitions.find(x=>x.id===id)?.name??id).join("・"):"")+" ";
-  addButton(box,learned?"習得済み":check.ok?"習得":"条件未達",!enabled||learned||!check.ok,{type:"learn",id:d.id});list.append(box)
- }
+ list.append(renderPassiveTree({skills:P.catalogSkills([]),state:t,remaining,definitions:P.definitions,categories:P.categories,enabled,check:k=>P.change(build,{type:"learn",id:k}).ok,learn:guard(k=>editCampaign(person.characterId,{type:"learn",id:k},revision))}));
  const options=campaign.equipmentOptions(person.characterId);
  const classTitle=document.createElement("h4");classTitle.textContent="兵科・クラスチェンジ";gear.append(classTitle);
  for(const c of options.classOptions??[]){
@@ -555,7 +551,7 @@ try{
  $("storyDeployBack").onclick=guard(()=>{if(storySession&&game.snapshot().phase==="deploy"&&!game.snapshot().busy)storyScreen="intermission"});
  $("storyNewArt").onclick=guard(()=>{storyMenuMode="new";renderStorySlots();$("storySlots").scrollIntoView?.({block:"nearest"})});$("storyLoadArt").onclick=guard(()=>{storyMenuMode="load";renderStorySlots();$("storySlots").scrollIntoView?.({block:"nearest"})});$("storyOptionsArt").onclick=()=>{$("playerOptions").open=true;$("playerOptions").scrollIntoView?.({block:"start"})};
  $("storyRead").onclick=guard(readStoryRoute);$("storyExit").onclick=guard(exitStory);$("storyOptions").onclick=()=>{$("playerOptions").open=true;$("playerOptions").scrollIntoView?.({block:"start"})};
- $("campaignCharacter").onchange=$("campaignCategory").onchange=guard(()=>{});
+ $("campaignCharacter").onchange=guard(()=>{});
  $("campaignRaise").onclick=guard(()=>editCampaign($("campaignCharacter").value,{type:"raise",key:$("campaignStat").value}));
  $("campaignRestore").onclick=guard(async()=>{const s=game.snapshot();if(deployment||s.busy||!(s.phase==="deploy"||s.phase==="ended"&&!!campaignResult))throw Error("出撃前または戦闘精算後のみ復元できます");const file=$("campaignRestoreFile").files[0];if(!file||file.size>2000000)throw Error("2MB以下の保存JSONを選択してください");const target=campaign,expectedCurrent=target.exportJson(),json=await file.text(),p=target.previewImport(json);if(target!==campaign||game.snapshot().busy||game.snapshot().phase!==s.phase)throw Error("画面が変更されました。もう一度選択してください");if(!window.confirm("復元する保存："+p.campaignId+"／精算 "+p.completed+"件／全滅 "+p.playRecord.defeatCount+"回"+(p.playRecord.defeatCountExact?"":"以上")+"\n"+p.roster.map(r=>r.name+" Lv"+r.level+" EXP "+r.experience+" ／ 武器 "+r.weapons.join("・")).join("\n")+"\n現在の保存を上書きします。必要なら先に保存JSONを出力してください。復元しますか？"))return;target.restoreJson(json,{replace:true,expectedCurrent});$("campaignRestoreFile").value="";await reset();campaignNotice="バックアップから復元しました";status(campaignNotice)});
  $("campaignExport").onclick=guard(()=>{if(!campaign)throw Error("保存未選択");checkpointPlayClock(true);downloadSave(campaign.exportJson(),storySession?"valdia-slot-"+storySession.slot+".json":"valdia-campaign-trial.json")});
