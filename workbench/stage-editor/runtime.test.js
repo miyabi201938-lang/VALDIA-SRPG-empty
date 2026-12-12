@@ -11,6 +11,26 @@ const runTests=async function runTests(M,R,rules,design){
  bad(()=>R.finalizeDeployment(d,choices,rules,chars,["gareth"],levels),"unavailable fixed unit");bad(()=>R.finalizeDeployment(d,choices,rules,chars,available,{}),"missing current level");bad(()=>R.finalizeDeployment(d,[],rules,chars,available,levels),"required placement missing");
  const battle={units:[{side:"ally",hp:10,cell:"4,0",characterId:"mira"},{side:"enemy",hp:0,cell:"0,0",characterId:"soldier"}],completedRounds:1,defeatedCharacterIds:["soldier"],pendingEnemyReinforcement:false};
  ck(R.outcome(d,battle)==="victory","all enemy victory");ck(R.outcome(d,{...battle,pendingEnemyReinforcement:true})===null,"reinforcement prevents premature victory");ck(R.outcome(d,{...battle,units:battle.units.map(u=>({...u,hp:0}))})==="defeat","defeat priority");ck(R.outcome({...d,victory:{type:"surviveRounds",round:2}},{...battle,completedRounds:2})==="victory","survive completed rounds");ck(R.outcome({...d,victory:{type:"reachCell",cell:"4,0",side:"ally"}},battle)==="victory","reach objective");
+ // Dynamic objective stage A: old forms, individual / group zone arrival, compound defense.
+ const objectives=JSON.parse(JSON.stringify(d));objectives.zones=[{id:"exit",name:"撤退区域",cells:["4,0","4,1"]},{id:"fort",name:"守備区域",cells:["2,0"]}];
+ const bs={...battle,units:[{side:"ally",hp:10,cell:"4,0",characterId:"mira"},{side:"ally",hp:10,cell:"3,1",characterId:"gareth"},{side:"enemy",hp:10,cell:"0,0",characterId:"soldier"}]};
+ objectives.victory={type:"reachCell",side:"ally",cell:"4,0",characterId:"mira"};ck(M.open(objectives,rules,chars).data.victory.characterId==="mira"&&R.outcome(objectives,bs)==="victory","specified actor arrival");
+ objectives.victory.characterId="gareth";ck(R.outcome(objectives,bs)===null,"wrong actor no arrival");
+ objectives.victory={type:"reachZone",side:"ally",zoneId:"exit",characterIds:["mira","gareth"]};ck(M.open(objectives,rules,chars).data.victory.characterIds.length===2&&R.outcome(objectives,bs)===null,"partial zone arrival insufficient");
+ const both={...bs,units:bs.units.map(u=>u.characterId==="gareth"?{...u,cell:"4,1"}:u)};
+ ck(R.outcome(objectives,both)==="victory","all required living allies in zone");ck(R.outcome(objectives,{...both,units:both.units.map(u=>u.characterId==="gareth"?{...u,hp:0}:u)})===null,"dead ally not arrival");
+ ck(M.describeGoal(objectives.victory,objectives,chars).includes("撤退区域"),"human readable zone");
+ const invalid=goal=>({...objectives,victory:goal});
+ bad(()=>M.open(invalid({type:"reachZone",side:"ally",zoneId:"exit",characterIds:["mira","mira"]}),rules,chars),"duplicate target rejected");
+ bad(()=>M.open(invalid({type:"reachZone",side:"ally",zoneId:"fort",characterIds:["mira","gareth"]}),rules,chars),"insufficient zone size rejected");
+ bad(()=>M.open(invalid({type:"reachZone",side:"ally",zoneId:"missing"}),rules,chars),"unknown zone rejected");
+ bad(()=>M.open(invalid({type:"reachZone",side:"enemy",zoneId:"exit",characterIds:["mira"]}),rules,chars),"wrong faction rejected");
+ bad(()=>M.open(invalid({type:"reachZone",side:"ally",zoneId:"exit",characterIds:[]}),rules,chars),"explicit empty target rejected");
+ objectives.victory={type:"surviveRounds",round:5};objectives.defeat={type:"anyOf",goals:[{type:"reachZone",side:"enemy",zoneId:"fort"},{type:"defeatCharacter",characterId:"mira"},{type:"allAllies"}]};
+ ck(M.open(objectives,rules,chars).data.defeat.goals.length===3,"defense goals validated");ck(R.outcome(objectives,{...bs,completedRounds:4})===null,"four completed rounds insufficient");ck(R.outcome(objectives,{...bs,completedRounds:5})==="victory","five full rounds defense");
+ ck(R.outcome(objectives,{...bs,completedRounds:5,units:bs.units.map(u=>u.side==="enemy"?{...u,cell:"2,0"}:u)})==="defeat","enemy breach on deadline defeats");
+ objectives.victory={type:"allOf",goals:[{type:"surviveRounds",round:5},{type:"reachZone",side:"ally",zoneId:"exit",characterIds:["mira","gareth"]}]};ck(R.outcome(objectives,{...bs,completedRounds:5})===null,"AND requires arrival");ck(R.outcome(objectives,{...both,completedRounds:5})==="victory","AND both");
+ bad(()=>M.open(invalid({type:"anyOf",goals:[]}),rules,chars),"empty compound rejected");bad(()=>M.open(invalid({type:"allOf",goals:[{type:"allEnemies"},{type:"unsupported"}]}),rules,chars),"invalid nested goal rejected");
  const trigger={type:"beforeBattle",first:"mira",second:"soldier",directional:false};
  const events=[{id:"talk",name:"talk",once:true,trigger,actions:[{type:"dialogue",path:"stages/demo/dialogue.json"},{type:"signal",signalId:"go"}]},{id:"repeat",name:"repeat",once:false,trigger,actions:[{type:"dialogue",path:"stages/demo/repeat.json"}]}];
  const notice={type:"beforeBattle",noticeId:"battle-1",confirmed:true,first:"soldier",second:"mira"};let release,log=[],fail=true;
