@@ -1,0 +1,52 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>頭皮・毛流 v0.25</title><style>body{font:15px system-ui;background:#20252c;color:#eee;margin:12px}canvas{width:100%;height:auto;background:#292f37}label{display:inline-block;margin:8px}p{max-width:850px}input{vertical-align:middle}</style><h1>頭皮・毛流の研究 v0.25</h1><p>頭皮上の根元・発毛方向・毛束の連続経路を別管理する独立試作。ミラの正式な髪型ではない。</p><label>視点 <input id="view" type="range" min="0" max="360" value="35"></label><label>つむじ <select id="spin"><option value="1">時計回り（試作）</option><option value="-1">反時計回り（試作）</option></select></label><label>毛束長 <input id="length" type="range" min="35" max="110" value="75"></label><label><input id="roots" type="checkbox" checked> 根元</label><canvas id="c" width="960" height="500"></canvas><p id="info"></p><script>
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),len=a=>Math.hypot(...a),unit=a=>mul(a,1/Math.max(1e-12,len(a))),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mix=(a,b,t)=>add(a,mul(sub(b,a),t)),rad=x=>x*Math.PI/180;
+const axes=[.085,.113,.095],sphere=(t,p)=>[Math.sin(t)*Math.sin(p),-Math.cos(t),Math.sin(t)*Math.cos(p)],surface=q=>q.map((x,i)=>x*axes[i]),scaled=p=>p.map((x,i)=>x/axes[i]),normal=q=>unit(q.map((x,i)=>x/axes[i])),project=(v,n)=>sub(v,mul(n,dot(v,n)));
+// Variable scalp boundary in head-local spherical coordinates; not a measured hairline.
+function boundary(phi){return rad(114-43*Math.cos(phi)+8*Math.cos(2*phi));}
+function rootGrid(){
+ const roots=[];const M=48,R=9;
+ for(let j=0;j<M;j++){const p=2*Math.PI*(j+.5)/M,b=boundary(p);
+ for(let i=0;i<R;i++){const t=Math.acos(1-(1-Math.cos(b))*(i+.5)/R);
+ const q=sphere(t,p);roots.push({id:j*R+i,t,p,q,root:surface(q)});}}
+ return roots;
+}
+const whorl=sphere(rad(24),rad(165));
+function growth(r,spin){
+ const n=normal(r.q),w=surface(whorl),away=unit(project(sub(r.root,w),n));
+ const swirl=unit(cross(n,away)),g=unit(add(mul(away,.70),mul(swirl,spin*.71)));
+ return unit(add(mul(g,.96),mul(n,.28)));
+}
+function strand(r,spin,length){
+ const dir=growth(r,spin),points=[r.root],step=length/28;
+ for(let i=1;i<=28;i++){
+ const last=points[i-1],n=normal(unit(scaled(last))),t=i/28;
+ const gravity=unit(add(project([0,1,0],n),mul(n,.05)));
+ // Emergence follows follicle direction, then transitions to a hanging shape.
+ const d=i===1?dir:unit(add(mul(dir,Math.exp(-t*7)),mul(gravity,1-Math.exp(-t*7))));
+ let p=add(last,mul(d,step)),q=scaled(p);
+ if(len(q)<1.018)p=surface(mul(unit(q),1.018));
+ points.push(p);
+ }
+ return {...r,dir,points};
+}
+function model(spin,length){return rootGrid().map(r=>strand(r,spin,length));}
+function segmentMin(a,b){const A=scaled(a),V=sub(scaled(b),A),t=Math.max(0,Math.min(1,-dot(A,V)/Math.max(1e-16,dot(V,V))));return len(add(A,mul(V,t)));}
+function rotate(p,yaw,pitch){const a=rad(yaw),b=rad(pitch),x=p[0]*Math.cos(a)+p[2]*Math.sin(a),z=-p[0]*Math.sin(a)+p[2]*Math.cos(a);return [x,p[1]*Math.cos(b)-z*Math.sin(b),p[1]*Math.sin(b)+z*Math.cos(b)];}
+function tests25(){let guides=0,segments=0,rootError=0,lengthError=0,rotationError=0,penetrating=0,worst=1,boundaryFail=0;for(const spin of [-1,1])for(const L of [.035,.075,.11])for(const s of model(spin,L)){
+ guides++;rootError=Math.max(rootError,len(sub(s.root,s.points[0])),Math.abs(len(scaled(s.root))-1));if(s.t>boundary(s.p))boundaryFail++;
+ const tr=s.points.map(p=>rotate(p,73,29));for(let i=1;i<s.points.length;i++){segments++;const d=segmentMin(s.points[i-1],s.points[i]);if(d<.999999)penetrating++;worst=Math.min(worst,d);rotationError=Math.max(rotationError,Math.abs(len(sub(tr[i],tr[i-1]))-len(sub(s.points[i],s.points[i-1]))));lengthError=Math.max(lengthError,Math.abs(len(sub(s.points[i],s.points[i-1]))-L/28));}
+ }if(rootError>1e-9||rotationError>1e-9||boundaryFail)throw Error('root regression');return {guides,segments,rootError,rotationError,lengthError,penetrating,worst,boundaryFail};}
+const el=id=>document.getElementById(id);
+function draw(){const g=el('c').getContext('2d'),m=model(+el('spin').value,+el('length').value/1000),angle=+el('view').value;
+g.clearRect(0,0,960,500);for(const [i,[yaw,pitch,title]] of [[0,0,'正面'],[angle,0,'回転視点'],[0,90,'頭頂']].entries()){
+const cx=160+i*320,cy=210,s=1370,pr=p=>{const q=rotate(p,yaw,pitch);return [cx+q[0]*s,cy+q[1]*s,q[2]]};
+function line(pts,color,w){g.beginPath();pts.map(pr).forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=color;g.lineWidth=w;g.stroke();}
+const sorted=m.slice().sort((a,b)=>pr(a.root)[2]-pr(b.root)[2]);
+for(const r of sorted.filter(r=>pr(r.root)[2]<0))line(r.points,'#85664a',.8);
+g.fillStyle='#c5a58b';g.beginPath();const A=rad(yaw),B=rad(pitch);const rx=Math.hypot(axes[0]*Math.cos(A),axes[2]*Math.sin(A)),ry=Math.hypot(axes[1]*Math.cos(B),axes[2]*Math.sin(B));g.ellipse(cx,cy,rx*s,ry*s,0,0,Math.PI*2);g.fill();
+line(Array.from({length:97},(_,j)=>{const p=j*Math.PI/48;return surface(sphere(boundary(p),p));}),'#e5c27e',1.3);
+for(const r of sorted.filter(r=>pr(r.root)[2]>=0)){line(r.points,'#604329',1);if(el('roots').checked){const [x,y]=pr(r.root);g.fillStyle='#ffdc83';g.fillRect(x-1,y-1,2,2);}}
+g.fillStyle='#eee';g.font='16px system-ui';g.textAlign='center';g.fillText(title,cx,25);}
+el('info').textContent=m.length+' 本の代表毛束 / 頭皮固定 / 毛流と重力方向への遷移 / 仮頭部形状';}
+document.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',draw));draw();
+</script></html>
