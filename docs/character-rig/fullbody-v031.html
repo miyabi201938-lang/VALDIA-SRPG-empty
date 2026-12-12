@@ -1155,12 +1155,13 @@ function armMuscle31(n,u,k){
  const U=(t,x,z)=>add(mix18(d.ulna[0],d.ulna[1],t),add(mul(u.lateral,S*x),mul(anterior,S*z)));
  const hd=unit(sub(d.tip,d.wrist)),hr=unit(sub(d.palm[0],d.palm[3])),hn=mul(d.handNormal,k);
  const hand=(t,x,z)=>add(d.wrist,add(mul(hd,h*t),add(mul(hr,h*x),mul(hn,h*z))));
- const lm={supra:add(p.gh,mul(u.axis,-L*.05)),coracoid:add(p.gh,add(mul(u.lateral,-L*.065),mul(u.bend,L*.11))),infra:add(p.gh,add(mul(u.axis,L*.04),mul(u.bend,-L*.055))),radialTub:R(.13,0,.045),ulnarTub:U(.11,0,.04),olecranon:U(-.035,0,-.065),radialMid:R(.48,.04,0),radialDist:R(.88,0,.025),radialStyloid:R(.98,.035,0),ulnarDist:U(.86,0,.03),medial:u.landmarks.medialEpicondyle,lateral:u.landmarks.lateralEpicondyle,met2:hand(.29,.12,0),met3:hand(.30,0,0),met5:hand(.25,-.17,0),pisiform:hand(.06,-.16,.035),wristFront:hand(.02,0,.08),wristBack:hand(.02,0,-.08)};
+ const scapX=unit(sub(p.ac,p.med)),scapY=unit(project15(sub(p.inf,p.med),scapX)),scapZ=mul(unit(cross15(scapX,scapY)),k);
+ const lm={supra:add(p.gh,mul(scapY,-L*.05)),coracoid:add(p.gh,add(mul(scapX,-L*.065),mul(scapZ,L*.11))),infra:add(p.gh,add(mul(scapY,L*.04),mul(scapX,-L*.025))),radialTub:R(.13,0,.045),ulnarTub:U(.11,0,.04),olecranon:U(-.035,0,-.065),radialMid:R(.48,.04,0),radialDist:R(.88,0,.025),radialStyloid:R(.98,.035,0),ulnarDist:U(.86,0,.03),medial:u.landmarks.medialEpicondyle,lateral:u.landmarks.lateralEpicondyle,met2:hand(.29,.12,0),met3:hand(.30,0,0),met5:hand(.25,-.17,0),pisiform:hand(.06,-.16,.035),wristFront:hand(.02,0,.08),wristBack:hand(.02,0,-.08)};
  const paths=[];
  const path=(id,a,b,guide,transition,color,width,via=[])=>{const points=[a,guide,transition,...via,b];paths.push({id,points,belly:points.slice(0,3),tendon:points.slice(2),radius:L*width,color});};
  const bicepsMerge=H(.86,0,.10),tricepsMerge=H(.91,0,-.10);
- path('bicepsLong',lm.supra,bicepsMerge,H(.40,.045,.13),H(.70,.025,.12),'#c88676',.065,[bicepsMerge]);
- path('bicepsShort',lm.coracoid,bicepsMerge,H(.39,-.06,.13),H(.70,-.02,.12),'#bd786c',.065,[bicepsMerge]);
+ path('bicepsLong',lm.supra,bicepsMerge,H(.40,.045,.13),H(.70,.025,.12),'#c88676',.065);
+ path('bicepsShort',lm.coracoid,bicepsMerge,H(.39,-.06,.13),H(.70,-.02,.12),'#bd786c',.065);
  path('brachialis',H(.40,0,.05),lm.ulnarTub,H(.68,0,.08),H(.89,0,.055),'#b29486',.065);
  for(const [id,a,x] of [['tricepsLong',lm.infra,-.045],['tricepsLateral',H(.22,.06,-.045),.07],['tricepsMedial',H(.43,-.025,-.045),-.025]])path(id,a,tricepsMerge,H(.59,x,-.12),H(.82,x*.4,-.105),'#9c8194',.065);
  path('brachioradialis',H(.81,.10,0),lm.radialStyloid,R(.27,.105,0),R(.72,.065,0),'#c49c79',.05);
