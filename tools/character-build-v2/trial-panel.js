@@ -1,5 +1,7 @@
+import {createPassiveTree} from "./passive-tree.js?v=1";
 // 作業中・未採用・公開機能から未接続
 export function trialPanel(F,getDesign,host,onRoster=null){
+ const renderPassiveTree=createPassiveTree();
  let model=null,states={},id="mira",seed=1,enemyLv=1,targetLv=10,statusText="";
  const node=(tag,text="")=>{const n=document.createElement(tag);n.textContent=text;return n},button=(text,fn,disabled=false)=>{const n=node("button",text);n.onclick=fn;n.disabled=disabled;return n},select=(xs,value,fn)=>{const n=node("select");for(const [k,v] of xs){const o=node("option",v);o.value=k;n.append(o)}n.value=value;n.onchange=()=>fn(n.value);return n},label=(text,n)=>{const l=node("label",text+" ");l.append(n);return l},num=(value,min,max,fn)=>{const n=node("input");n.type="number";n.value=value;n.min=min;n.max=max;n.step=1;n.onchange=()=>{const v=Number(n.value);if(n.value!==""&&Number.isInteger(v)&&v>=min&&v<=max)fn(v);else n.value=value};return n};
  const table=(headers,rows)=>{const t=node("table");for(const row of [headers,...rows]){const tr=node("tr");for(const v of row)tr.append(node("td",String(v??"—")));t.append(tr)}const w=node("div");w.className="scroll";w.append(t);return w};
@@ -15,7 +17,8 @@ export function trialPanel(F,getDesign,host,onRoster=null){
  const ws=[["","なし"],...Object.values(E.W).filter(x=>c.weaponTypes.includes(x.type)).map(x=>[x.id,x.name])];for(let i=0;i<2;i++)add(label("武器"+(i+1),select(ws,s.weapons[i]||"",x=>{const n=[s.weapons[0]||"",s.weapons[1]||""];n[i]=x;run({type:"weapons",ids:n.filter(Boolean)})})));if(s.weapons.length)add(label("選択武器",select(s.weapons.map(k=>[k,E.W[k].name]),s.activeWeapon,x=>run({type:"switch",id:x}))));
  for(const slot of E.slots)add(label(({head:"頭",body:"胴",hands:"手",feet:"足",accessory:"装飾"})[slot],select([["","なし"],...Object.values(E.A).filter(x=>x.slot===slot&&(x.type==="accessory"||c.armorTypes.includes(x.type))).map(x=>[x.id,x.name])],s.armor[slot]||"",x=>run({type:"armor",slot,id:x}))));
  add(node("h2","習得予定・パッシブ"));for(const x of E.schedule(s,s.classId))add(node("p",x.name+" ／ "+(x.unlock.minLevel===null?"Lv未定":"Lv"+x.unlock.minLevel)+" ／ SP"+x.spCost+" ／ "+(s.history.includes(x.id)?"習得履歴あり":"未習得")));
- for(const x of Object.values(E.S).filter(x=>x.kind==="passive"&&(!x.classIds||x.classIds.includes(s.classId)))){const got=Object.hasOwn(s.owned,x.id),r=got?null:model.apply(t,{type:"learn",id:x.id});add(button(x.name+"（"+x.pointCost+"点）"+(got?" 取得済":r.ok?"":" 条件未達"),()=>run({type:"learn",id:x.id}),got||!r.ok))}
+ const PS=window.ValdiaPassives;
+ add(renderPassiveTree({skills:Object.values(E.S),state:s,remaining:E.remain(s),definitions:PS?.definitions??[],categories:PS?.categories??[],check:k=>model.apply(t,{type:"learn",id:k}).ok,learn:k=>run({type:"learn",id:k}),describe:x=>x.description||((x.effects??[]).map(e=>e.type+"："+e.value).join(" ／ "))}));
  add(node("h2","一般兵との比較"),label("敵Lv",num(enemyLv,1,50,x=>{enemyLv=x;render(id)})),button("同レベル",()=>{enemyLv=s.lv;render(id)}),table(["項目","試算"],[["ダメージ",p.damage],["命中率",p.hit===null?null:p.hit+"%"],["撃破必要命中数",p.kill],["被ダメージ",p.incoming],["初期SP",p.startSP],["回復SP",p.regen],["必殺率",p.crit+"%"]]),node("p","通常攻撃の比較。無条件パッシブの命中・必殺・SP補正を反映。条件付き効果、アクティブ、地形、反撃は未接続。"));
  }
  return {render,getStates:()=>states,getPeople:()=>model?.E.people??null};
