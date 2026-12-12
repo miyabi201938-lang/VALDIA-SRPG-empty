@@ -32,12 +32,23 @@ try{
  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("valdia-story-save-v1:1")));
  async function cell(k){await q("canvas").evaluate((el,k)=>{const [x,y]=window.ValdiaStageMapView.center(k),b=el.getBoundingClientRect();el.dispatchEvent(new MouseEvent("click",{bubbles:true,clientX:b.left+x*b.width/el.width,clientY:b.top+y*b.height/el.height}))},k)}
  async function dialogue(){await q("dialogue").waitFor({state:"visible",timeout:15000});for(let n=0;n<talk.lines.length;n++)await click("next");await q("dialogue").waitFor({state:"hidden"})}
+ let buildChecked=false;
  async function depart(withScenes){await click("campaignNext");if(withScenes){await dialogue();await q("movieOverlay").waitFor({state:"hidden",timeout:15000})}await q("start").waitFor({state:"visible",timeout:15000});
  const beforeInspect=await saved();assert.equal(await q("deployMode").inputValue(),"inspect");
  await cell("4,2");await text("deployUnitText",/通し試験専用敵/);assert.match(await q("deployUnitText").innerText(),/ATK/);
  await cell("5,1");await text("deployTerrainText",/騎兵/);assert.equal(await q("start").isDisabled(),true);
  await q("deployInspectPerson").selectOption("gareth");await click("deployInspectAlly");await text("deployUnitText",/ガレス.*Lv3/);assert.match(await q("deployUnitText").innerText(),/標準斧/);assert.deepEqual((await saved()).roster,beforeInspect.roster);assert.equal((await saved()).revision,beforeInspect.revision);
- await q("deployMode").selectOption("place");await q("deployCharacter").selectOption("gareth");await cell("5,1");await click("start");await text("state",/ally/);await q("mapCameraStatus").waitFor({state:"hidden",timeout:15000})}
+ await q("deployMode").selectOption("place");await q("deployCharacter").selectOption("gareth");await cell("5,1");
+ if(!buildChecked){
+  buildChecked=true;const beforeBuild=await saved();
+  await click("deployBuildOpen");await text("campaignHeading",/出撃準備：育成・装備変更/);assert.equal(await q("campaignCharacter").inputValue(),"gareth");
+  await q("campaignStat").selectOption("DEF");await click("campaignRaise");await text("campaignStatus",/出撃配置 1人を保持/);
+  const afterBuild=await saved();assert.equal(afterBuild.revision,beforeBuild.revision+1);assert.equal(afterBuild.roster.gareth.state.alloc[2],beforeBuild.roster.gareth.state.alloc[2]+1);
+  assert.deepEqual(afterBuild.roster.mira,beforeBuild.roster.mira);assert.equal(await q("start").isDisabled(),false);
+  await click("deployBuildClose");assert.equal(await q("campaignPanel").isHidden(),true);
+  await q("deployMode").selectOption("inspect");await cell("5,1");await text("deployUnitText",/ガレス.*Lv3/);assert.match(await q("deployUnitText").innerText(),/初期位置 5,1/);
+ }
+ await click("start");await text("state",/ally/);await q("mapCameraStatus").waitFor({state:"hidden",timeout:15000})}
  async function move(to){await cell("5,1");await cell(to);await click("mapConfirmMove");await text("state",/ended/)}
  await page.goto(url);await text("storyInfo",/qa-only/);await q("storyTitleArt").waitFor({state:"visible"});
  await click("storyNewArt");await q("storySlots").getByRole("button",{name:"NEW GAME"}).first().click();await q("openingPanel").waitFor({state:"visible"});await click("openingBack");await q("openingPanel").waitFor({state:"hidden"});assert.equal(await saved(),null);
