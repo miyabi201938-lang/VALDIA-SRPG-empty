@@ -504,7 +504,7 @@ function renderCampaignBuild(person,enabled,revision){
  const classTitle=document.createElement("h4");classTitle.textContent="兵科・クラスチェンジ";gear.append(classTitle);
  for(const c of options.classOptions??[]){
   const row=document.createElement("p"),b=document.createElement("button");
-  row.textContent=c.name+(c.current?"（現在）":c.ok?" ／ MOV "+c.stats.MOV+" ／ 射程 "+c.stats.RNG:" ／ "+c.reason)+" ";
+  const req=c.requirements;row.textContent=c.name+(c.current?"（現在）":c.ok?" ／ MOV "+c.stats.MOV+" ／ 射程 "+c.stats.RNG:" ／ "+c.reason)+(req&&!c.ok&&req.points>0?" ／ 不足能力を満たすには "+req.points+" Pt（残り "+req.available+" Pt）":"")+" ";
   b.textContent=c.current?"現在の兵科":c.ok?"変更":"条件未達";b.disabled=!enabled||c.current||!c.ok;
   b.onclick=guard(async()=>{const details=[c.name+"にクラスチェンジします。",c.removed.length?"解除装備： "+c.removed.join("・"):"装備解除なし",c.refunded?"返還育成Pt： "+c.refunded:"", "これまでの成長・経験値は維持されます。"].filter(Boolean).join("\n");if(window.confirm(details))await editCampaign(person.characterId,{type:"class",id:c.id},revision)});
   row.append(b);gear.append(row)
