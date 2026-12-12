@@ -1,0 +1,64 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VALDIA v0.12 pelvis IK prototype</title><style>body{font:15px system-ui;background:#20252c;color:#eee;margin:16px auto;max-width:820px;padding:0 12px}h1{font-size:22px}label{display:block;margin:12px 0}input[type=range]{width:100%}canvas{width:100%;height:auto;background:#161b21;border-radius:8px}select{font:inherit}small{color:#bcc4cd}</style><h1>骨盤・片脚支持 v0.12 — 独立試作</h1><p>青：骨盤、白：脚、橙：支持足。支持足を固定したまま、骨盤の傾きと位置を変える。2D正面投影の仮モデルであり、実測人体・正式素材ではない。</p><label>体格 <select id="profile"><option value="battle">等身大試験</option><option value="field">ミニキャラ試験</option></select></label><label>支持脚 <select id="stance"><option value="left">左</option><option value="right">右</option></select></label><label>遊脚の進行 <span id="pv"></span><input id="phase" type="range" min="0" max="100" value="50"></label><label>骨盤の傾き <span id="rv"></span><input id="roll" type="range" min="-8" max="8" value="0"></label><label>骨盤の左右移動 <span id="xv"></span><input id="rootX" type="range" min="-5" max="5" value="0"></label><canvas id="c" width="820" height="460"></canvas><p id="info"></p><small>赤点は重心の仮置き。質量配分・荷重・動力学は未実装。骨盤は2D正面投影で、股関節と膝は2リンク逆運動学の幾何モデル。膝屈曲方向は暫定であり解剖学的校正は未実施。</small><script>
+const PROFILES={battle:{hip:.16,thigh:.43,shin:.42,foot:.15},field:{hip:.19,thigh:.32,shin:.30,foot:.14}};
+const RAD=Math.PI/180;
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function solveLeg(hip,ankle,L1,L2,forward=1){
+ const dx=ankle[0]-hip[0],dy=ankle[1]-hip[1],d=Math.hypot(dx,dy);
+ if(d> L1+L2-1e-7||d<Math.abs(L1-L2)+1e-7) return {reachable:false,reason:'unreachable',distance:d};
+ const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a));
+ const bx=hip[0]+a*dx/d,by=hip[1]+a*dy/d;
+ return {reachable:true,hip,knee:[bx+forward*(-dy/d)*h,by+forward*(dx/d)*h],ankle};
+}
+function pose(profile='battle',stance='left',phase=.5,roll=0,rootX=0){
+ const p=PROFILES[profile],s=stance==='left'?-1:1, rr=roll*RAD;
+ const root=[rootX,0], hipY=-(p.thigh+p.shin)*.91;
+ const hips={left:[rootX-p.hip*Math.cos(rr),hipY-p.hip*Math.sin(rr)],right:[rootX+p.hip*Math.cos(rr),hipY+p.hip*Math.sin(rr)]};
+ const supportX=s*p.hip, groundY=0;
+ const targets={left:[-p.hip,0],right:[p.hip,0]};
+ targets[stance]=[supportX,groundY];
+ const swing=stance==='left'?'right':'left';
+ // A sample lifted foot arc, not a gait-cycle calibration.
+ targets[swing]=[-s*p.hip+(phase-.5)*.22, -.09*Math.sin(Math.PI*phase)];
+ const legs={};
+ for(const side of ['left','right'])legs[side]=solveLeg(hips[side],targets[side],p.thigh,p.shin,side==='left'?1:-1);
+ const support=legs[stance];
+ const footContactError=dist(support.ankle,[supportX,0]);
+ const approximateCOM=[rootX,hipY-.20];
+ const supportInterval=[supportX-p.foot*.5,supportX+p.foot*.5];
+ const staticCOMInside=approximateCOM[0]>=supportInterval[0]&&approximateCOM[0]<=supportInterval[1];
+ return {hips,legs,root,approximateCOM,footContactError,supportInterval,staticCOMInside,profile,stance,phase,roll,rootX};
+}
+function runTests(){
+ let valid=0,unreachable=0,maxBoneError=0,maxFootError=0;
+ for(const profile of Object.keys(PROFILES))for(const stance of ['left','right'])for(const phase of [0,.25,.5,.75,1])for(const roll of [-8,0,8])for(const rootX of [-.05,0,.05]){
+ const p=pose(profile,stance,phase,roll,rootX),P=PROFILES[profile];
+ if(!p.legs.left.reachable||!p.legs.right.reachable){unreachable++;continue;}
+ valid++;
+ for(const leg of Object.values(p.legs)){
+ maxBoneError=Math.max(maxBoneError,Math.abs(dist(leg.hip,leg.knee)-P.thigh),Math.abs(dist(leg.knee,leg.ankle)-P.shin));
+ }
+ maxFootError=Math.max(maxFootError,p.footContactError);
+ }
+ if(maxBoneError>1e-9||maxFootError>1e-9)throw Error('geometry error');
+ return {valid,unreachable,maxBoneError,maxFootError,total:180};
+}
+
+const el=id=>document.getElementById(id),ctx=el('c').getContext('2d');
+function draw(){
+ const profile=el('profile').value,stance=el('stance').value,phase=+el('phase').value/100,roll=+el('roll').value,rootX=+el('rootX').value/100;
+ el('pv').textContent=Math.round(phase*100)+'%';el('rv').textContent=roll+'°';el('xv').textContent=rootX.toFixed(2);
+ const p=pose(profile,stance,phase,roll,rootX),P=PROFILES[profile],S=320,cx=410,cy=365;
+ const xy=a=>[cx+a[0]*S,cy+a[1]*S];
+ const line=(a,b,color,w)=>{const A=xy(a),B=xy(b);ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke()};
+ const dot=(a,color,r=6)=>{const A=xy(a);ctx.beginPath();ctx.arc(...A,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()};
+ ctx.clearRect(0,0,820,460);line([-1,0],[1,0],'#65717f',2);line(p.hips.left,p.hips.right,'#6db2e7',10);
+ for(const side of ['left','right']){
+ const leg=p.legs[side];if(!leg.reachable){ctx.fillStyle='#f88';ctx.fillText(side+' unreachable',10,30);continue}
+ line(leg.hip,leg.knee,'#dce1e5',9);line(leg.knee,leg.ankle,'#dce1e5',8);
+ line([leg.ankle[0]-P.foot/2,leg.ankle[1]],[leg.ankle[0]+P.foot/2,leg.ankle[1]],side===stance?'#f2b56b':'#9ca8b3',6);
+ dot(leg.hip,'#6db2e7');dot(leg.knee,'#e4d3a9');dot(leg.ankle,side===stance?'#f2b56b':'#9ca8b3');
+ }
+ dot(p.approximateCOM,'#ec7878',5);const t=runTests();
+ el('info').textContent='幾何試験 '+t.valid+'/'+t.total+' 姿勢到達、到達不能 '+t.unreachable+'。支持足接地誤差 '+p.footContactError.toExponential(2)+'。重心の支持範囲内（仮） '+(p.staticCOMInside?'はい':'いいえ')+'。';
+}
+document.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',draw));draw();</script></html>
