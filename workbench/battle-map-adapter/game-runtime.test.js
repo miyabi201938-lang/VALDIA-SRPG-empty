@@ -35,6 +35,9 @@ $( "qaEnabled").checked=true;
 let promise=R.playConfirmed(events);ok(!$( "qaOverlay").hidden,"confirmed exchange opens existing overlay");for(let i=0;i<100&&frames.size;i++)step(250);ok(await promise==="complete","confirmed exchange complete");ok($( "qaHpally").textContent==="HP 25/30"&&$( "qaHpenemy").textContent==="HP 20/30","confirmed final HP");ok(JSON.stringify(events)===before,"confirmed input unchanged");
 promise=R.playConfirmed(events);$( "qaSkip").onclick();ok(await promise==="skip"&&!$( "test").inert,"confirmed skip unlocks");
 $( "qaEnabled").checked=false;ok(await R.playConfirmed(events)==="disabled","confirmed off bypass");
+$( "qaEnabled").checked=true;
+const framesAtSpeed=async speed=>{$("qaSpeed").value=String(speed);const p=R.playConfirmed(events);let n=0;for(;n<200&&frames.size;n++)step(100);ok(await p==="complete","complete at "+speed+"x");ok($("qaHpally").textContent==="HP 25/30"&&$("qaHpenemy").textContent==="HP 20/30","same HP at "+speed+"x");return n};
+const normalFrames=await framesAtSpeed(1),fastFrames=await framesAtSpeed(2),fastestFrames=await framesAtSpeed(4);ok(fastFrames<normalFrames&&fastestFrames<fastFrames,"speed reduces elapsed playback");$("qaSpeed").value="1";ok(JSON.stringify(events)===before,"speed preserves input");
 $( "qaEnabled").checked=true;$( "qaFail").checked=true;ok(await R.playConfirmed(events)==="failed"&&$( "qaOverlay").hidden,"confirmed failure continues");
 
 speechRaw=JSON.stringify({...I.emptySpeech(),profiles:{mira:[{action:"attack",text:"攻撃台詞"},{action:"hit",text:"反撃被弾"}],enemy:[{action:"hit",text:"敵被弾"},{action:"counter",text:"敵反撃"}]}});
