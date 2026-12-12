@@ -1,0 +1,940 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VALDIA v0.26 全身骨格</title><style>body{background:#20252c;color:#eee;font:15px system-ui;max-width:900px;margin:12px auto;padding:0 12px}canvas{width:100%;height:auto;background:#151b22;border-radius:8px}label{display:block;margin:8px 0}input{width:100%}select{font:inherit}small{color:#bfc8d1}h1{font-size:22px}</style><h1>全身骨格 v0.26 / 独立研究モデル</h1><p>骨盤から脊柱・胸郭・肩帯・頭部へ接続。正面・側面・斜めから同一姿勢を確認。正式原画の測定値ではありません。</p><label>体格 <select id="n"><option value="battle">等身大仮体格</option><option value="field">ミニ仮体格</option></select></label><label>支持脚 <select id="s"><option value="1">左</option><option value="-1">右</option></select></label><label>接地 <select id="m"><option value="flat">足底</option><option value="heel">踵</option><option value="toe">つま先</option></select></label><label>遊脚位相<input id="phase" type="range" min="0" max="100" value="50"></label><label>骨盤回旋<input id="yaw" type="range" min="-15" max="15" value="0"></label><label>脊柱前後屈<input id="pitch" type="range" min="-18" max="18" value="0"></label><label>脊柱回旋<input id="twist" type="range" min="-25" max="25" value="0"></label><label>腕挙上<input id="arm" type="range" min="0" max="120" value="45"></label><label>上腕軸回旋<input id="ut" type="range" min="-60" max="60" value="0"></label><label>肘屈曲<input id="ef" type="range" min="0" max="120" value="55"></label><label>前腕回旋（0=回外、160=回内の仮範囲）<input id="turn" type="range" min="0" max="160" value="80"></label><label>手関節屈伸<input id="wf" type="range" min="-55" max="55" value="0"></label><label>橈尺屈<input id="wd" type="range" min="-20" max="20" value="0"></label><label>斜め視点<input id="view" type="range" min="0" max="360" value="40"></label><label><input type="checkbox" id="deep" checked style="width:auto"> 深層筋（回旋筋腱板）</label><label><input type="checkbox" id="layers" checked style="width:auto"> 胸腹部の層断面（空間・壁・脂肪・皮膚の代理）</label><label><input type="checkbox" id="hipmus" checked style="width:auto"> 臀部・股関節の筋群</label><label><input type="checkbox" id="abwall" checked style="width:auto"> 腹壁の筋経路</label><label><input type="checkbox" id="jointdetail" checked style="width:auto"> 肩・膝の関節構造（代理形状）</label><canvas id="c" width="900" height="510"></canvas><h2>膝関節の独立矢状断試作</h2><label>屈曲角<input id="kflex" type="range" min="0" max="120" step=".5" value="60"></label><canvas id="kc" width="900" height="300"></canvas><h2>単一脛骨・腓骨指標の3D試作</h2><label>脛骨軸回旋（試験値）<input id="kaxial" type="range" min="-10" max="10" value="0"></label><canvas id="k3" width="900" height="390"></canvas><p id="kstatus"></p><small>全身IK未接続。腓骨は脛骨に固定した仮指標。微小運動、靱帯、半月板、荷重は未解決。</small><p>内側・外側の断面を独立比較。全身IKには未接続。青＝軟骨面間隔、黄＝膝蓋骨の代理。</p><p id="info"></p><small>肩甲胸郭拘束、前腕の解剖学的寸法・骨間衝突、手指、膝の滑り、筋肉・皮膚・衣服・鎧・髪の形状と物理は未統合。頭と手掌は仮表示。橈骨は橙、尺骨は青。前腕軸・骨の湾曲は概念モデル。足接地は各状態内のみ固定。</small><section style="border:1px solid #6d7a8c;padding:12px;margin:18px 0"><h2>全身IKと膝接触代理モデルの互換性監査（v0.26）</h2><p>既存の支持足IKは変更しない。膝接触モデルの脛骨方向を、大腿骨の局所座標に変換して既存の膝→足首方向と比較する。残差を可視化し、無理な接続を防ぐ。</p><pre id="audit26" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p>この段階では接触代理モデルを全身IKの拘束として採用しない。接地を壊さない補正解が次工程。</p></section><script>// Existing prototypes retained verbatim inside isolated scopes.
+const upper=(()=>{
+const profiles={battle:{w:1,arm:.30,fore:.26,clav:.18,scap:1},field:{w:1.12,arm:.22,fore:.19,clav:.20,scap:.90}};
+const rad=d=>d*Math.PI/180, add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s), len=a=>Math.hypot(...a);
+const rx=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];
+const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],-p[0]*Math.sin(a)+p[2]*Math.cos(a)];
+const rz=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a),p[2]];
+const lerp=(a,b,t)=>add(a,mul(sub(b,a),t));
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function rig(profile,elevation,plane,flex,side=1,linked=true){
+ const p=profiles[profile], e=rad(elevation), q=rad(plane), f=rad(flex);
+ // Artistic interpolation only, not measured joint angles.
+ const t=linked?clamp(elevation/150,0,1):0;
+ const smooth=t*t*(3-2*t);
+ const ce=rad(3+12*smooth), cr=rad(8+10*smooth*Math.cos(q)), roll=rad(16*smooth);
+ const sc=[.035*p.w,0,.10];
+ const ac=add(sc,[p.clav*Math.cos(ce)*Math.cos(cr),-p.clav*Math.sin(ce),-p.clav*Math.cos(ce)*Math.sin(cr)]);
+ const upward=rad(5+36*smooth), tilt=rad(14*smooth), yaw=rad(8*smooth*Math.sin(q));
+ // Scapular orientation is an independent total orientation about AC, not a fitted AC rotation.
+ const scap=v=>add(ac,ry(rx(rz(mul(v,p.scap),-upward),tilt),yaw));
+ const gh=scap([.009,.044,-.025]), med=scap([-.106,.027,-.104]), inf=scap([-.074,.159,-.092]), spine=scap([-.059,.020,-.086]), cor=scap([-.018,.026,.017]);
+ const dir=[Math.sin(e)*Math.cos(q),Math.cos(e),Math.sin(e)*Math.sin(q)];
+ const normal=[Math.cos(e)*Math.cos(q),-Math.sin(e),Math.cos(e)*Math.sin(q)];
+ const elbow=add(gh,mul(dir,p.arm));
+ // Forearm bend toward front projected perpendicular to upper arm; singularity uses elevation-plane normal.
+ const front=[0,0,1], dot=dir.reduce((a,v,i)=>a+v*front[i],0);
+ let bend=sub(front,mul(dir,dot)); bend=len(bend)<1e-8?normal:mul(bend,1/len(bend));
+ const wrist=add(elbow,mul(add(mul(dir,Math.cos(f)),mul(bend,Math.sin(f))),p.fore));
+ const insertion=add(lerp(gh,elbow,.47),mul(normal,.018));
+ const clavOrigin=add(lerp(sc,ac,.78),[0,0,.013]);
+ const lateral=add(gh,mul(normal,.050)), posterior=add(lateral,[0,0,-.026]), anterior=add(lateral,[0,0,.025]);
+ // These are muscle path guides, not validated muscle surfaces or wrapping.
+ const muscles=[[clavOrigin,anterior,insertion],[ac,lateral,insertion],[spine,posterior,insertion]];
+ const mirror=v=>[v[0]*side,v[1],v[2]];
+ const points={sc,ac,gh,med,inf,spine,cor,elbow,wrist,insertion,clavOrigin};
+ return {points:Object.fromEntries(Object.entries(points).map(([k,v])=>[k,mirror(v)])),muscles:muscles.map(a=>a.map(mirror)),angles:{clavicleElevation:ce*180/Math.PI,scapulaUpward:upward*180/Math.PI,scapulaTilt:tilt*180/Math.PI,clavicleAxialRoll:roll*180/Math.PI},lengths:[p.clav,p.arm,p.fore]};
+}
+function tests(){
+ let n=0,maxLength=0,maxMirror=0,maxScap=0,maxElevation=0;
+ for(const profile of Object.keys(profiles))for(const linked of [false,true])for(const plane of [0,30,60])for(const elevation of [0,30,60,90,120,150])for(const flex of [0,60,110]){
+ const a=rig(profile,elevation,plane,flex,1,linked),b=rig(profile,elevation,plane,flex,-1,linked),p=a.points;
+ const base=rig(profile,0,plane,flex,1,linked).points;
+ const edges=[['sc','ac'],['gh','elbow'],['elbow','wrist']];
+ edges.forEach(([x,y],i)=>maxLength=Math.max(maxLength,Math.abs(len(sub(p[x],p[y]))-a.lengths[i])));
+ for(const k of Object.keys(p)){maxMirror=Math.max(maxMirror,len(sub(p[k],[-b.points[k][0],b.points[k][1],b.points[k][2]])));if(!p[k].every(Number.isFinite))throw Error('nonfinite');}
+ for(const k of ['gh','med','inf','spine','cor'])maxScap=Math.max(maxScap,Math.abs(len(sub(p[k],p.ac))-len(sub(base[k],base.ac))));
+ const d=sub(p.elbow,p.gh);maxElevation=Math.max(maxElevation,Math.abs(Math.acos(clamp(d[1]/len(d),-1,1))*180/Math.PI-elevation));
+ n+=2;
+ }
+ if(Math.max(maxLength,maxMirror,maxScap)>1e-9||maxElevation>1e-5)throw Error('test failed');
+ return {poses:n,maxLength,maxMirror,maxScap,maxElevation};
+}
+
+
+return {rig,profiles,tests};})();
+const lower=(()=>{
+const profiles={battle:{width:.18,thigh:.43,shin:.42,height:.78,foot:.22,heel:.065,ankle:.075},field:{width:.19,thigh:.25,shin:.24,height:.445,foot:.16,heel:.05,ankle:.05}};
+const rad=x=>x*Math.PI/180,add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.hypot(...a),unit=a=>mul(a,1/len(a)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rx=(v,a)=>[v[0],v[1]*Math.cos(a)-v[2]*Math.sin(a),v[1]*Math.sin(a)+v[2]*Math.cos(a)];
+const ry=(v,a)=>[v[0]*Math.cos(a)+v[2]*Math.sin(a),v[1],-v[0]*Math.sin(a)+v[2]*Math.cos(a)];
+const rz=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a),v[2]];
+function foot(p,target,mode,yaw=0){
+ const pitch=rad(mode==='heel'?15:mode==='toe'?-25:0);
+ const points={heel:[0,0,-p.heel],toe:[0,0,p.foot-p.heel],ankle:[0,-p.ankle,0]};
+ const pivot=mode==='heel'?points.heel:mode==='toe'?points.toe:[0,0,0];
+ return Object.fromEntries(Object.entries(points).map(([k,v])=>[k,add(target,ry(rx(sub(v,pivot),pitch),rad(yaw)))]));
+}
+function ik(hip,ankle,a,b,forward){
+ const delta=sub(ankle,hip),d=len(delta);
+ if(d> a+b-1e-8||d<Math.abs(a-b)+1e-8)return {ok:false,reason:'reach'};
+ const axis=unit(delta),pole=sub(forward,mul(axis,dot(forward,axis)));
+ if(len(pole)<1e-7)return {ok:false,reason:'pole'};
+ const bend=unit(pole),along=(a*a-b*b+d*d)/(2*d),out=Math.sqrt(Math.max(0,a*a-along*along));
+ const knee=add(hip,add(mul(axis,along),mul(bend,out)));
+ const flex=180-Math.acos(clamp(dot(unit(sub(hip,knee)),unit(sub(ankle,knee))),-1,1))*180/Math.PI;
+ if(flex>115)return {ok:false,reason:'flex limit'};
+ return {ok:true,knee,flex,bend,out};
+}
+function pose(name,side,mode,phase,yaw,roll,pitch){
+ const p=profiles[name],s=p.thigh+p.shin;
+ const rot=v=>ry(rx(rz(v,rad(roll)),rad(pitch)),rad(yaw));
+ const root=[side*p.width*.20,-p.height+.035*s*Math.sin(Math.PI*phase),.035*s*Math.sin(2*Math.PI*phase)];
+ const anchor=[side*p.width*.5,0,0],forward=rot([0,0,1]);
+ const hips={},legs={};
+ for(const k of [-1,1]){
+ const hip=add(root,rot([k*p.width*.5,0,0]));hips[k]=hip;
+ const target=k===side?anchor:[k*p.width*.5,-.09*s*Math.sin(Math.PI*phase),(.18*phase-.09)*s];
+ const f=foot(p,target,k===side?mode:'flat',k===side?0:yaw);
+ const leg=ik(hip,f.ankle,p.thigh,p.shin,forward);
+ legs[k]={...leg,...f,hip,target};
+ }
+ return {root,hips,legs,crest:[-1,1].map(k=>add(root,rot([k*p.width*.68,-.10*s,0]))),trunk:add(root,rot([0,-.32*s,0])),anchor,forward};
+}
+function tests(){
+ let total=0,pass=0,fail={},err=0,contact=0,penetration=0,minBend=Infinity;
+ for(const n of Object.keys(profiles))for(const side of [-1,1])for(const mode of ['flat','heel','toe'])for(const phase of [0,.25,.5,.75,1])for(const yaw of [-15,0,15])for(const roll of [-6,0,6])for(const pitch of [-6,0,6]){
+ total++;const p=profiles[n],r=pose(n,side,mode,phase,yaw,roll,pitch);
+ if(!Object.values(r.legs).every(l=>l.ok)){for(const l of Object.values(r.legs))if(!l.ok)fail[l.reason]=(fail[l.reason]||0)+1;continue;}
+ pass++;
+ for(const l of Object.values(r.legs)){
+ err=Math.max(err,Math.abs(len(sub(l.hip,l.knee))-p.thigh),Math.abs(len(sub(l.knee,l.ankle))-p.shin));
+ minBend=Math.min(minBend,l.out);
+ penetration=Math.max(penetration,l.heel[1],l.toe[1]);
+ }
+ const l=r.legs[side];
+ contact=Math.max(contact,len(sub(mode==='heel'?l.heel:mode==='toe'?l.toe:mul(add(l.heel,l.toe),.5),mode==='flat'?add(r.anchor,[0,0,(p.foot-2*p.heel)/2]):r.anchor)));
+ }
+ let rejection=ik([0,-2,0],[0,0,0],.43,.42,[0,0,1]).reason;
+ if(err>1e-9||contact>1e-9||penetration>1e-9||minBend<=0||rejection!=='reach')throw Error('test failed');
+ return {total,pass,fail,maxBoneError:err,maxContactError:contact,maxSoleEndpointPenetration:penetration,minKneeForwardOffset:minBend,unreachableRejected:rejection};
+}
+
+
+return {pose,profiles,tests};})();
+const rad=a=>a*Math.PI/180, add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s),len=a=>Math.hypot(...a),unit=a=>mul(a,1/len(a)),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const rx=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];
+const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],-p[0]*Math.sin(a)+p[2]*Math.cos(a)];
+const rz=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a),p[2]];
+const rot=(v,angles)=>ry(rx(rz(v,rad(angles.roll)),rad(angles.pitch)),rad(angles.yaw));
+// Approximate region lengths only; no approved character measurement yet.
+const torso={battle:{lengths:[.105,.115,.12,.13],neck:.075,head:.20,hand:.15},field:{lengths:[.065,.07,.075,.08],neck:.045,head:.29,hand:.11}};
+function full(n,side,mode,phase,pelvis,bend,arms){
+ const low=lower.pose(n,side,mode,phase,pelvis.yaw,pelvis.roll,pelvis.pitch);
+ if(!Object.values(low.legs).every(l=>l.ok))return {ok:false,reason:'leg IK'};
+ const profile=torso[n],weights=[.32,.28,.22,.18],ribs=[];
+ let origin=low.root;
+ let transform=v=>rot(v,pelvis);
+ const spine=[origin],frames=[];
+ // Compose local rotations, not summed Euler angles in world space.
+ for(let i=0;i<4;i++){
+  const parent=transform,local={pitch:bend.pitch*weights[i],roll:bend.roll*weights[i],yaw:bend.yaw*weights[i]};
+  transform=v=>parent(rot(v,local));
+  frames.push(transform);
+  origin=add(origin,transform([0,-profile.lengths[i],0]));
+  spine.push(origin);
+ }
+ const chest=origin,world=v=>add(chest,transform(v)),upperBody={};
+ for(const k of [-1,1]){
+  const cfg=arms[k],u=upper.rig(n,cfg.elevation,cfg.plane,cfg.flex,k,true);
+  const points=Object.fromEntries(Object.entries(u.points).map(([key,v])=>[key,world(v)]));
+  // Placeholder hand aligned with forearm; wrist rotation and fingers are pending.
+  points.hand=add(points.wrist,mul(unit(sub(points.wrist,points.elbow)),profile.hand));
+  upperBody[k]={points,muscles:u.muscles.map(m=>m.map(world)),lengths:u.lengths,local:u.points};
+ }
+ const neck=world([0,-profile.neck,0]),head=world([0,-profile.neck-profile.head/2,0]);
+ return {ok:true,low,spine,chest,neck,head,headSize:profile.head,upperBody,chestVector:transform};
+}
+function testsFull(){
+ const u=upper.tests(),l=lower.tests();
+ let n=0,boneError=0,contactError=0,rootError=0,scapError=0,penetration=0;
+ for(const profile of Object.keys(torso))for(const side of [-1,1])for(const mode of ['flat','heel','toe'])for(const phase of [0,.25,.5,.75,1])for(const yaw of [-15,0,15])for(const pitch of [-18,0,18])for(const twist of [-25,0,25])for(const arm of [0,60,120]){
+ const p={yaw,roll:side*4,pitch:4},b={pitch,roll:side*6,yaw:twist},arms={[-1]:{elevation:arm,plane:30,flex:55},[1]:{elevation:120-arm,plane:45,flex:40}};
+ const r=full(profile,side,mode,phase,p,b,arms);
+ if(!r.ok)throw Error(r.reason);
+ n++;
+ rootError=Math.max(rootError,len(sub(r.spine[0],r.low.root)));
+ for(let i=0;i<4;i++)boneError=Math.max(boneError,Math.abs(len(sub(r.spine[i],r.spine[i+1]))-torso[profile].lengths[i]));
+ for(const k of [-1,1]){
+ const x=r.upperBody[k],q=x.points,v=r.low.legs[k],lp=lower.profiles[profile];
+ for(const [i,[a,b]] of [['sc','ac'],['gh','elbow'],['elbow','wrist']].entries())boneError=Math.max(boneError,Math.abs(len(sub(q[a],q[b]))-x.lengths[i]));
+ boneError=Math.max(boneError,Math.abs(len(sub(q.wrist,q.hand))-torso[profile].hand),Math.abs(len(sub(v.hip,v.knee))-lp.thigh),Math.abs(len(sub(v.knee,v.ankle))-lp.shin));
+ for(const key of ['gh','med','inf','spine','cor'])scapError=Math.max(scapError,Math.abs(len(sub(q[key],q.ac))-len(sub(x.local[key],x.local.ac))));
+ for(const pt of [...Object.values(q),v.hip,v.knee,v.ankle,v.heel,v.toe,...r.spine,r.head,r.neck])if(!pt.every(Number.isFinite))throw Error('nonfinite');
+ penetration=Math.max(penetration,v.heel[1],v.toe[1]);
+ }
+ const v=r.low.legs[side],lp=lower.profiles[profile];
+ const c=mode==='flat'?mul(add(v.heel,v.toe),.5):mode==='heel'?v.heel:v.toe;
+ const anchor=mode==='flat'?add(r.low.anchor,[0,0,(lp.foot-2*lp.heel)/2]):r.low.anchor;
+ contactError=Math.max(contactError,len(sub(c,anchor)));
+ }
+ if(Math.max(boneError,contactError,rootError,scapError,penetration)>1e-9)throw Error('regression');
+ return {poses:n,boneError,contactError,rootError,scapError,penetration,upstreamUpper:u.poses,upstreamLower:l.pass};
+}
+
+
+const cross15=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const project15=(v,axis)=>sub(v,mul(axis,dot(v,axis)));
+const rotate15=(v,axis,deg)=>{const a=rad(deg);return add(add(mul(v,Math.cos(a)),mul(cross15(axis,v),Math.sin(a))),mul(axis,dot(axis,v)*(1-Math.cos(a))));};
+function forearm15(n,p,side,turn,flex,deviation){
+ if(![turn,flex,deviation].every(Number.isFinite)||turn<0||turn>160||Math.abs(flex)>55||Math.abs(deviation)>20)throw Error('forearm test limits');
+ const axis=unit(sub(p.wrist,p.elbow)),upperAxis=unit(sub(p.elbow,p.gh));
+ const c=cross15(axis,upperAxis);if(len(c)<1e-7)throw Error('elbow reference singularity');
+ const lateral=mul(unit(c),side),forward=unit(cross15(lateral,axis));
+ const L=len(sub(p.wrist,p.elbow)),w=L*.075;
+ // Conceptual proximal radius and distal ulna axis. Offsets are not measured landmarks.
+ const U0=add(p.elbow,mul(lateral,-w)),U1=add(p.wrist,mul(lateral,-w));
+ const R0=add(p.elbow,mul(lateral,w)),R1=add(p.wrist,mul(lateral,w));
+ const Rmid=add(mul(add(R0,R1),.5),mul(lateral,w*.9));
+ const ax=unit(sub(U1,R0)),rot=v=>add(R0,rotate15(sub(v,R0),ax,side*turn));
+ const radius=[R0,rot(Rmid),rot(R1)],ulna=[U0,U1];
+ const wrist=mul(add(radius[2],U1),.5);
+ // Hand follows distal radial orientation; independent wrist flexion/deviation.
+ const radial=unit(project15(sub(radius[2],U1),axis));
+ const palmNormal=unit(cross15(radial,axis));
+ const handDir=unit(rotate15(rotate15(axis,radial,side*flex),palmNormal,deviation));
+ const handRadial=unit(project15(radial,handDir)),handNormal=unit(cross15(handRadial,handDir));
+ const h=torso[n].hand,center=add(wrist,mul(handDir,h*.48));
+ const tip=add(wrist,mul(handDir,h)),palmWidth=h*.22;
+ const palm=[add(center,mul(handRadial,palmWidth)),add(tip,mul(handRadial,palmWidth*.75)),add(tip,mul(handRadial,-palmWidth*.75)),add(center,mul(handRadial,-palmWidth))];
+ const thumb=add(center,add(mul(handRadial,h*.38),mul(handDir,-h*.16)));
+ return {ulna,radius,wrist,tip,palm,thumb,handNormal,axis:[R0,U1],radialOrbit:len(project15(sub(radius[2],R0),ax)),radiusRest:[R0,Rmid,R1],forearmAxis:axis};
+}
+function augmented15(n,side,mode,phase,pelvis,bend,arms,turn,flex,deviation){
+ const r=full(n,side,mode,phase,pelvis,bend,arms);if(!r.ok)return r;
+ for(const k of [-1,1])r.upperBody[k].distal=forearm15(n,r.upperBody[k].points,k,turn,flex,deviation);
+ return r;
+}
+function tests15(){
+ const base=testsFull();let n=0,rigid=0,axisError=0,ulnaError=0,handError=0,independent=0,contact=0,mirrorError=0;
+ for(const profile of Object.keys(torso))for(const side of [-1,1])for(const arm of [0,60,120])for(const pitch of [-18,0,18])for(const turn of [0,40,80,120,160])for(const flex of [-55,0,55])for(const deviation of [-20,0,20]){
+ const r=full(profile,side,'flat',.5,{yaw:10,roll:4,pitch:4},{pitch,roll:3,yaw:-15},{[-1]:{elevation:arm,plane:30,flex:55},[1]:{elevation:120-arm,plane:45,flex:40}});
+ if(!r.ok)throw Error(r.reason);
+ for(const k of [-1,1]){
+ const p=r.upperBody[k].points,a=forearm15(profile,p,k,turn,flex,deviation),z=forearm15(profile,p,k,0,0,0),w=forearm15(profile,p,k,turn,0,0);
+ for(const [i,j] of [[0,1],[1,2],[0,2]])rigid=Math.max(rigid,Math.abs(len(sub(a.radius[i],a.radius[j]))-len(sub(z.radius[i],z.radius[j]))));
+ axisError=Math.max(axisError,len(sub(a.radius[0],z.radius[0])),Math.abs(a.radialOrbit-z.radialOrbit));
+ for(let i=0;i<2;i++)ulnaError=Math.max(ulnaError,len(sub(a.ulna[i],z.ulna[i])));
+ handError=Math.max(handError,Math.abs(len(sub(a.tip,a.wrist))-torso[profile].hand));
+ for(let i=0;i<3;i++)independent=Math.max(independent,len(sub(a.radius[i],w.radius[i])));
+ independent=Math.max(independent,len(sub(a.wrist,w.wrist)));
+ for(const v of [...a.ulna,...a.radius,...a.palm,a.thumb,a.tip,a.wrist])if(!v.every(Number.isFinite))throw Error('nonfinite');
+ // Synthetic mirror of the same pose. Cross products change parity under reflection.
+ const mir=v=>[-v[0],v[1],v[2]],mp=Object.fromEntries(Object.entries(p).map(([key,v])=>[key,mir(v)]));
+ const m=forearm15(profile,mp,-k,turn,flex,deviation);
+ for(let i=0;i<3;i++)mirrorError=Math.max(mirrorError,len(sub(m.radius[i],mir(a.radius[i]))));
+ for(const key of ['wrist','tip','thumb'])mirrorError=Math.max(mirrorError,len(sub(m[key],mir(a[key]))));
+ }
+ const foot=r.low.legs[side];const lp=lower.profiles[profile];
+ contact=Math.max(contact,len(sub(mul(add(foot.heel,foot.toe),.5),add(r.low.anchor,[0,0,(lp.foot-2*lp.heel)/2]))));n++;
+ }
+ if(Math.max(rigid,axisError,ulnaError,handError,independent,contact,mirrorError)>1e-9)throw Error('distal regression');
+ return {poses:n,arms:n*2,rigid,axisError,ulnaError,handError,independent,contact,mirrorError,base:base.poses};
+}
+
+function forearm16(n,p,side,turn,flex,deviation,lateral){
+ if(![turn,flex,deviation].every(Number.isFinite)||turn<0||turn>160||Math.abs(flex)>55||Math.abs(deviation)>20)throw Error('forearm test limits');
+ const axis=unit(sub(p.wrist,p.elbow)),upperAxis=unit(sub(p.elbow,p.gh));
+ if(Math.abs(dot(axis,lateral))>1e-8)throw Error('invalid elbow frame');
+ const L=len(sub(p.wrist,p.elbow)),w=L*.075;
+ // Conceptual proximal radius and distal ulna axis. Offsets are not measured landmarks.
+ const U0=add(p.elbow,mul(lateral,-w)),U1=add(p.wrist,mul(lateral,-w));
+ const R0=add(p.elbow,mul(lateral,w)),R1=add(p.wrist,mul(lateral,w));
+ const Rmid=add(mul(add(R0,R1),.5),mul(lateral,w*.9));
+ const ax=unit(sub(U1,R0)),rot=v=>add(R0,rotate15(sub(v,R0),ax,side*turn));
+ const radius=[R0,rot(Rmid),rot(R1)],ulna=[U0,U1];
+ const wrist=mul(add(radius[2],U1),.5);
+ // Hand follows distal radial orientation; independent wrist flexion/deviation.
+ const radial=unit(project15(sub(radius[2],U1),axis));
+ const palmNormal=unit(cross15(radial,axis));
+ const handDir=unit(rotate15(rotate15(axis,radial,side*flex),palmNormal,deviation));
+ const handRadial=unit(project15(radial,handDir)),handNormal=unit(cross15(handRadial,handDir));
+ const h=torso[n].hand,center=add(wrist,mul(handDir,h*.48));
+ const tip=add(wrist,mul(handDir,h)),palmWidth=h*.22;
+ const palm=[add(center,mul(handRadial,palmWidth)),add(tip,mul(handRadial,palmWidth*.75)),add(tip,mul(handRadial,-palmWidth*.75)),add(center,mul(handRadial,-palmWidth))];
+ const thumb=add(center,add(mul(handRadial,h*.38),mul(handDir,-h*.16)));
+ return {ulna,radius,wrist,tip,palm,thumb,handNormal,axis:[R0,U1],radialOrbit:len(project15(sub(radius[2],R0),ax)),radiusRest:[R0,Rmid,R1],forearmAxis:axis};
+}
+
+
+function arm16(n,u,cfg,side,worldVector){
+ const p=u.points,e=rad(cfg.elevation),q=rad(cfg.plane);
+ const axis=unit(sub(p.elbow,p.gh));
+ // Stable parameterized tangent, including full elbow extension and arm elevation 0.
+ const localT=[-Math.sin(q)*side,0,Math.cos(q)];
+ const tangent=unit(project15(worldVector(localT),axis));
+ const bend=unit(rotate15(tangent,axis,side*cfg.twist));
+ const lateral=mul(unit(cross15(axis,bend)),side);
+ const f=rad(cfg.flex),fore=add(mul(axis,Math.cos(f)),mul(bend,Math.sin(f)));
+ const wrist=add(p.elbow,mul(fore,u.lengths[2]));
+ const width=u.lengths[1]*.07;
+ // Distinguish the two distal humerus landmarks from the hinge center.
+ const landmarks={lateralEpicondyle:add(p.elbow,mul(lateral,width)),medialEpicondyle:add(p.elbow,mul(lateral,-width))};
+ return {...u,points:{...p,wrist,hand:add(wrist,mul(fore,torso[n].hand))},lateral,bend,axis,landmarks};
+}
+function augmented16(n,side,mode,phase,pelvis,bend,arms,turn,flex,deviation){
+ const r=full(n,side,mode,phase,pelvis,bend,arms);if(!r.ok)return r;
+ for(const k of [-1,1]){
+  const u=arm16(n,r.upperBody[k],arms[k],k,r.chestVector);
+  u.distal=forearm16(n,u.points,k,turn,flex,deviation,u.lateral);
+  r.upperBody[k]=u;
+ }
+ return r;
+}
+function tests16(){
+ let count=0,err=0,hinge=0,mirror=0,continuity=0,foot=0,twistIndependence=0;
+ const p0={yaw:0,roll:0,pitch:0},b0={yaw:0,roll:0,pitch:0};
+ for(const n of Object.keys(torso))for(const elevation of [0,45,90,150])for(const plane of [0,45,90])for(const twist of [-60,0,60])for(const ef of [0,.001,30,90,120])for(const turn of [0,80,160]){
+ const cfg={elevation,plane,twist,flex:ef},args={[-1]:cfg,[1]:cfg};
+ const r=augmented16(n,1,'flat',.5,p0,b0,args,turn,0,0);
+ const r0=augmented16(n,1,'flat',.5,p0,b0,{[-1]:{...cfg,twist:0},[1]:{...cfg,twist:0}},turn,0,0);
+ if(!r.ok||!r0.ok)throw Error('leg IK');
+ const left=r.upperBody[1],right=r.upperBody[-1],mir=v=>[-v[0],v[1],v[2]],center=r.chest;
+ for(const k of [-1,1]){
+ const u=r.upperBody[k],p=u.points,d=u.distal;
+ err=Math.max(err,Math.abs(len(sub(p.wrist,p.elbow))-u.lengths[2]),Math.abs(len(sub(p.elbow,p.gh))-u.lengths[1]));
+ hinge=Math.max(hinge,Math.abs(dot(unit(sub(p.wrist,p.elbow)),u.lateral)),Math.abs(dot(u.axis,u.lateral)));
+ const cos=dot(u.axis,unit(sub(p.wrist,p.elbow)));err=Math.max(err,Math.abs(cos-Math.cos(rad(ef))));
+ twistIndependence=Math.max(twistIndependence,len(sub(p.elbow,r0.upperBody[k].points.elbow)));
+ for(const v of [...Object.values(p),...Object.values(u.landmarks),...d.radius,...d.ulna,...d.palm])if(!v.every(Number.isFinite))throw Error('nonfinite');
+ }
+ // Mirror in the chest-centered frame; pelvis translation is shared.
+ for(const key of ['gh','elbow','wrist'])mirror=Math.max(mirror,len(sub(sub(right.points[key],center),mir(sub(left.points[key],center)))));
+ for(const key of ['radius','ulna','palm'])for(let i=0;i<left.distal[key].length;i++)mirror=Math.max(mirror,len(sub(sub(right.distal[key][i],center),mir(sub(left.distal[key][i],center)))));
+ const cfgNext={...cfg,flex:Math.min(120,ef+.001)};
+ const uNext=arm16(n,r0.upperBody[1],cfgNext,1,r.chestVector);
+ const dNext=forearm16(n,uNext.points,1,turn,0,0,uNext.lateral);
+ continuity=Math.max(continuity,len(sub(dNext.tip,left.distal.tip)));
+ const l=r.low.legs[1],lp=lower.profiles[n];foot=Math.max(foot,len(sub(mul(add(l.heel,l.toe),.5),add(r.low.anchor,[0,0,(lp.foot-2*lp.heel)/2]))));count++;
+ }
+ if(Math.max(err,hinge,mirror,foot,twistIndependence)>1e-8||continuity>0.0001)throw Error(JSON.stringify({err,hinge,mirror,foot,twistIndependence,continuity}));
+ return {poses:count,arms:count*2,err,hinge,mirror,foot,twistIndependence,maxTipStepFor001Degree:continuity};
+}
+
+
+function muscle17(n,u,r,k){
+ const p=u.points,L=u.lengths[1],A=u.axis,B=u.bend,S=u.lateral;
+ const at=(t,b,s)=>add(p.gh,add(mul(A,L*t),add(mul(B,L*b),mul(S,L*s))));
+ // Distinct humeral landmarks in the rotating humeral frame.
+ const landmarks={deltoidTuberosity:at(.48,.01,.095),grooveLateral:at(.16,.095,.045),grooveFloor:at(.16,.075,0),grooveMedial:at(.16,.095,-.045)};
+ const chest=(x,y,z)=>add(r.chest,r.chestVector([k*x,y,z]));
+ const w=upper.profiles[n].w, torsoLength=torso[n].lengths.reduce((a,b)=>a+b,0);
+ const origin=(a,b,t)=>add(a,mul(sub(b,a),t));
+ const defs=[
+ ['deltoidAnterior',origin(p.sc,p.ac,.78),'deltoidTuberosity',.115,'#ed928c'],
+ ['deltoidMiddle',p.ac,'deltoidTuberosity',.12,'#efb179'],
+ ['deltoidPosterior',p.spine,'deltoidTuberosity',.11,'#b98cdb'],
+ ['pectoralisClavicular',origin(p.sc,p.ac,.25),'grooveLateral',.105,'#e89f95'],
+ ['pectoralisSternocostal',chest(.04*w,.28*torsoLength,.105),'grooveLateral',.105,'#d87376'],
+ ['latissimus',chest(.10*w,.65*torsoLength,-.085),'grooveFloor',.10,'#75b6d6'],
+ ['teresMajor',p.inf,'grooveMedial',.08,'#8ac4a7']
+ ];
+ const muscles=defs.map(([id,start,endId,thickness,color])=>{
+ const end=landmarks[endId],mid=origin(start,end,.5);
+ // Guide point on the outer arm or the corresponding side of the axillary fold.
+ const isDeltoid=id.startsWith('deltoid'),isPec=id.startsWith('pectoralis');
+ const guide=isDeltoid?add(origin(p.gh,end,.30),mul(S,L*.16)):add(mid,mul(r.chestVector([k*.025,0,isPec?.035:-.035]),w));
+ const points=[start,guide,end],length=len(sub(guide,start))+len(sub(end,guide));
+ return {id,endId,points,length,referenceThickness:L*thickness,color};
+ });
+ return {landmarks,muscles};
+}
+function augmented17(...args){
+ const r=augmented16(...args);if(!r.ok)return r;
+ for(const k of [-1,1])r.upperBody[k].anatomy=muscle17(args[0],r.upperBody[k],r,k);
+ return r;
+}
+function tests17(){
+ let poses=0,paths=0,attachment=0,rigidity=0,mirror=0,finite=0,zeroMovement=0;
+ const p0={yaw:0,roll:0,pitch:0};
+ for(const n of Object.keys(torso))for(const elevation of [0,45,90,150])for(const plane of [0,45,90])for(const twist of [-60,0,60])for(const ef of [0,60,120]){
+ const cfg={elevation,plane,twist,flex:ef},args=[n,1,'flat',.5,p0,p0,{[-1]:cfg,[1]:cfg},80,0,0];
+ const r=augmented17(...args),z=augmented17(...args.slice(0,6),{[-1]:{...cfg,twist:0},[1]:{...cfg,twist:0}},...args.slice(7));
+ if(!r.ok||!z.ok)throw Error('IK');
+ for(const k of [-1,1]){
+ const u=r.upperBody[k],a=u.anatomy,b=z.upperBody[k].anatomy;
+ for(const key of Object.keys(a.landmarks)){
+ const v=a.landmarks[key],v0=b.landmarks[key],axis=u.axis,gh=u.points.gh;
+ rigidity=Math.max(rigidity,Math.abs(len(sub(v,gh))-len(sub(v0,gh))),Math.abs(dot(sub(v,gh),axis)-dot(sub(v0,gh),axis)));
+ if(twist!==0&&len(sub(v,v0))<1e-9)zeroMovement++;
+ }
+ for(let i=0;i<a.muscles.length;i++){
+ const m=a.muscles[i];
+ attachment=Math.max(attachment,len(sub(m.points[2],a.landmarks[m.endId])),len(sub(m.points[0],b.muscles[i].points[0])));
+ if(!Number.isFinite(m.length)||m.length<=0||!m.points.flat().every(Number.isFinite))throw Error('bad path');
+ finite++;paths++;
+ }
+ }
+ const left=r.upperBody[1].anatomy,right=r.upperBody[-1].anatomy,reflect=v=>[-v[0],v[1],v[2]];
+ for(let i=0;i<left.muscles.length;i++)for(let j=0;j<3;j++)mirror=Math.max(mirror,len(sub(sub(right.muscles[i].points[j],r.chest),reflect(sub(left.muscles[i].points[j],r.chest)))));
+ poses++;
+ }
+ if(Math.max(attachment,rigidity,mirror)>1e-8||zeroMovement)throw Error(JSON.stringify({attachment,rigidity,mirror,zeroMovement}));
+ return {poses,paths,attachment,rigidity,mirror,finite,zeroMovement};
+}
+
+
+const mix18=(a,b,t)=>add(a,mul(sub(b,a),t));
+function capsule18(p,a,b,r){
+ const v=sub(b,a),t=Math.max(0,Math.min(1,dot(sub(p,a),v)/dot(v,v))),q=add(a,mul(v,t));
+ return {q,d:len(sub(p,q))-r};
+}
+function path18(m,u,restVolume,correct=true){
+ const L=u.lengths[1],a=u.points.gh,b=u.points.elbow;
+ // Approximate bone shaft and humeral head, not segmented anatomical bone meshes.
+ const shaftA=mix18(a,b,.13),shaftB=mix18(a,b,.92),shaftR=L*.065,headR=L*.105;
+ const N=40,centers=[];
+ for(let i=0;i<=N;i++){
+ const t=i/N;centers.push(t<=.5?mix18(m.points[0],m.points[1],2*t):mix18(m.points[1],m.points[2],2*t-1));
+ }
+ const profile=t=>t<.12? .28*t/.12:t>.78?.24*(1-t)/.22:.28+.72*Math.sin(Math.PI*(t-.12)/.66);
+ // Volume is estimated by integrating squared radius along piecewise centerline.
+ const integral=()=>{let v=0;for(let i=1;i<=N;i++){const q=profile((i-.5)/N);v+=Math.PI*q*q*len(sub(centers[i],centers[i-1]));}return v;};
+ const target=restVolume??m.referenceThickness*m.referenceThickness*integral();
+ const radAt=t=>Math.sqrt(target/integral())*profile(t);
+ function distances(p){const shaft=capsule18(p,shaftA,shaftB,shaftR);return [shaft,{q:a,d:len(sub(p,a))-headR}];}
+ let before=0;for(let i=1;i<N;i++){const t=i/N;if(t<.12||t>.90)continue;for(const x of distances(centers[i]))before=Math.max(before,radAt(t)-x.d);}
+ if(correct)for(let sweep=0;sweep<5;sweep++){
+ const peak=Math.sqrt(target/integral());
+ for(let i=1;i<N;i++){
+ const t=i/N;if(t<.12||t>.90)continue;
+ const radius=peak*profile(t);
+ for(const x of distances(centers[i])){
+ const need=radius-x.d;
+ if(need>0){const dir=sub(centers[i],x.q);centers[i]=add(centers[i],mul(len(dir)>1e-9?unit(dir):u.lateral,need+L*.001));}
+ }
+ }
+ // Smooth free interior nodes; fixed attachment endpoints. Next sweep reprojects.
+ if(sweep<4){const copy=centers.map(v=>v.slice());for(let i=5;i<=36;i++)centers[i]=mix18(copy[i],mix18(copy[i-1],copy[i+1],.5),.22);}
+ }
+ const scale=Math.sqrt(target/integral()),radii=centers.map((_,i)=>scale*profile(i/N));
+ let after=0,excluded=0,segmentPenetration=0;
+ for(let i=1;i<N;i++){const t=i/N;for(const x of distances(centers[i])){const depth=Math.max(0,radii[i]-x.d);if(t>=.12&&t<=.90)after=Math.max(after,depth);else excluded=Math.max(excluded,depth);}}
+ for(let i=1;i<=N;i++)for(const f of [.25,.5,.75]){const t=(i-1+f)/N;if(t<.12||t>.90)continue;const p=mix18(centers[i-1],centers[i],f),radius=radii[i-1]*(1-f)+radii[i]*f;for(const x of distances(p))segmentPenetration=Math.max(segmentPenetration,radius-x.d);}
+ return {id:m.id,centers,radii,targetVolume:target,estimatedVolume:scale*scale*integral(),before,after,segmentPenetration,excluded,color:m.color};
+}
+function augmented18(...args){
+ const r=augmented17(...args);if(!r.ok)return r;
+ const cfg={elevation:45,plane:45,twist:0,flex:60},p0={yaw:0,roll:0,pitch:0};
+ const ref=augmented17(args[0],1,'flat',.5,p0,p0,{[-1]:cfg,[1]:cfg},80,0,0);
+ for(const k of [-1,1]){
+ const u=r.upperBody[k],refU=ref.upperBody[k];
+ u.volumes=u.anatomy.muscles.map((m,i)=>path18(m,u,path18(refU.anatomy.muscles[i],refU,null,false).targetVolume,true));
+ }
+ return r;
+}
+function tests18(){
+ let poses=0,paths=0,clear=0,rawClear=0,maxBefore=0,maxAfter=0,maxSegment=0,maxExcluded=0,volumeError=0,attachmentError=0,nonfinite=0,improved=0;
+ const p0={yaw:0,roll:0,pitch:0},failByMuscle={};
+ for(const n of Object.keys(torso))for(const elevation of [0,45,90,150])for(const plane of [0,45,90])for(const twist of [-60,0,60]){
+ const cfg={elevation,plane,twist,flex:60};
+ const r=augmented18(n,1,'flat',.5,p0,p0,{[-1]:cfg,[1]:cfg},80,0,0);
+ if(!r.ok)throw Error('IK');
+ for(const k of [-1,1]){
+ const u=r.upperBody[k];
+ for(let i=0;i<u.volumes.length;i++){
+ const v=u.volumes[i],m=u.anatomy.muscles[i],threshold=u.lengths[1]*.001;
+ paths++;if(v.before<=threshold)rawClear++;if(Math.max(v.after,v.segmentPenetration)<=threshold)clear++;else failByMuscle[v.id]=(failByMuscle[v.id]||0)+1;
+ if(v.after+1e-9<v.before)improved++;
+ maxBefore=Math.max(maxBefore,v.before);maxAfter=Math.max(maxAfter,v.after);maxSegment=Math.max(maxSegment,v.segmentPenetration);maxExcluded=Math.max(maxExcluded,v.excluded);
+ volumeError=Math.max(volumeError,Math.abs(v.estimatedVolume/v.targetVolume-1));
+ attachmentError=Math.max(attachmentError,len(sub(v.centers[0],m.points[0])),len(sub(v.centers[40],m.points[2])));
+ if(!v.centers.flat().every(Number.isFinite)||!v.radii.every(x=>Number.isFinite(x)&&x>=0))nonfinite++;
+ }
+ }
+ poses++;
+ }
+ if(nonfinite||volumeError>1e-9||attachmentError>1e-9)throw Error('volume/attachment regression');
+ return {poses,paths,clear,rawClear,improved,maxBefore,maxAfter,maxSegment,maxExcluded,volumeError,attachmentError,nonfinite,failByMuscle};
+}
+
+
+function path19(m,u,target,prior){
+ const L=u.lengths[1],a=u.points.gh,b=u.points.elbow,N=100;
+ const A=mix18(a,b,.13),B=mix18(a,b,.92),R=L*.065,H=L*.105;
+ const distance=p=>{const d=capsule18(p,A,B,R),h={q:a,d:len(sub(p,a))-H};return d.d<h.d?d:h;};
+ const centers=Array.from({length:N+1},(_,i)=>{const x=i/N*40,j=Math.min(39,Math.floor(x));return mix18(prior.centers[j],prior.centers[j+1],x-j);});
+ const profile=t=>t<.12?.28*t/.12:t>.78?.28*(1-t)/.22:.28+.72*Math.sin(Math.PI*(t-.12)/.66);
+ const length=()=>centers.slice(1).reduce((s,p,i)=>s+len(sub(p,centers[i])),0);
+ const integral=()=>{let v=0;for(let i=1;i<=N;i++){const r0=profile((i-1)/N),r1=profile(i/N);v+=Math.PI*(r0*r0+r0*r1+r1*r1)/3*len(sub(centers[i],centers[i-1]));}return v;};
+ const getRadii=()=>{const s=Math.sqrt(target/integral());return centers.map((_,i)=>s*profile(i/N));};
+ const initialLength=length();
+ // Keep a clearance margin based on the local chord. Midpoint distance bounds
+ // are then used to certify continuous piecewise-linear intervals.
+ for(let sweep=0;sweep<16;sweep++){
+  if(sweep<12){const copy=centers.map(v=>v.slice());for(let i=2;i<N-1;i++)centers[i]=mix18(copy[i],mix18(copy[i-1],copy[i+1],.5),.18);}
+  const radii=getRadii();
+  for(let i=12;i<=90;i++){
+   const margin=.22*Math.max(len(sub(centers[i],centers[i-1])),len(sub(centers[i+1],centers[i])))+L*.0008;
+   for(let j=0;j<3;j++){
+    const d=distance(centers[i]),need=radii[i]+margin-d.d;
+    if(need<=0)break;
+    const dv=sub(centers[i],d.q);centers[i]=add(centers[i],mul(len(dv)>1e-10?unit(dv):u.lateral,need));
+   }
+  }
+ }
+ const radii=getRadii(),tol=L*.001;
+ // Signed distance to the union of sphere and capsule is 1-Lipschitz.
+ // For each linear interval, midpoint clearance minus half chord length
+ // minus half radius change is a conservative bound on clearance.
+ function certify(p,q,r0,r1,depth=0){
+  const mid=mix18(p,q,.5),r=(r0+r1)/2,c=distance(mid).d-r;
+  const bound=c-(len(sub(p,q))+Math.abs(r1-r0))/2;
+  if(bound>=-tol)return {ok:true,lower:bound,samples:1};
+  if(c< -tol||depth>=12)return {ok:false,lower:bound,samples:1};
+  const x=certify(p,mid,r0,r,depth+1),y=certify(mid,q,r,r1,depth+1);
+  return {ok:x.ok&&y.ok,lower:Math.min(x.lower,y.lower),samples:1+x.samples+y.samples};
+ }
+ function audit(c,rs,from,to){
+  let ok=true,lower=Infinity,samples=0;
+  const count=c.length-1;
+  for(let i=0;i<count;i++){
+   const lo=Math.max(from,i/count),hi=Math.min(to,(i+1)/count);
+   if(hi<=lo)continue;
+   const x=lo*count-i,y=hi*count-i;
+   const z=certify(mix18(c[i],c[i+1],x),mix18(c[i],c[i+1],y),rs[i]+(rs[i+1]-rs[i])*x,rs[i]+(rs[i+1]-rs[i])*y);
+   ok=ok&&z.ok;lower=Math.min(lower,z.lower);samples+=z.samples;
+  }
+  return {ok,lower,samples};
+ }
+ const before=audit(prior.centers,prior.radii,.12,.90),after=audit(centers,radii,.12,.90);
+ const endA=audit(centers,radii,0,.12),endB=audit(centers,radii,.90,1);
+ const volume=radii.slice(1).reduce((s,r,i)=>s+Math.PI*(r*r+r*radii[i]+radii[i]*radii[i])/3*len(sub(centers[i+1],centers[i])),0);
+ let maxTurn=0;for(let i=1;i<N;i++){const v=sub(centers[i],centers[i-1]),w=sub(centers[i+1],centers[i]);if(len(v)>1e-9&&len(w)>1e-9)maxTurn=Math.max(maxTurn,Math.acos(Math.max(-1,Math.min(1,dot(unit(v),unit(w)))))*180/Math.PI);}
+ return {...prior,centers,radii,estimatedVolume:volume,targetVolume:target,beforeAudit:before,afterAudit:after,endAudit:[endA,endB],lengthRatio:length()/initialLength,maxTurn};
+}
+function augmented19(...args){
+ const r=augmented18(...args);if(!r.ok)return r;
+ for(const k of [-1,1]){const u=r.upperBody[k];u.volumes=u.volumes.map((v,i)=>path19(u.anatomy.muscles[i],u,v.targetVolume,v));}
+ return r;
+}
+function tests19(){
+ let poses=0,paths=0,before=0,after=0,endClear=0,regressions=0,volume=0,attachment=0,maxLengthRatio=0,maxTurn=0,samples=0;
+ const failures={},p0={yaw:0,roll:0,pitch:0};
+ for(const n of Object.keys(torso))for(const elevation of [0,45,90,150])for(const plane of [0,45,90])for(const twist of [-60,0,60]){
+ const cfg={elevation,plane,twist,flex:60},r=augmented19(n,1,'flat',.5,p0,p0,{[-1]:cfg,[1]:cfg},80,0,0);
+ if(!r.ok)throw Error('IK');
+ for(const k of [-1,1]){const u=r.upperBody[k];for(let i=0;i<u.volumes.length;i++){
+ const v=u.volumes[i],m=u.anatomy.muscles[i];paths++;
+ if(v.beforeAudit.ok)before++;if(v.afterAudit.ok)after++;else failures[v.id]=(failures[v.id]||0)+1;
+ if(v.beforeAudit.ok&&!v.afterAudit.ok)regressions++;
+ if(v.endAudit.every(a=>a.ok))endClear++;
+ volume=Math.max(volume,Math.abs(v.estimatedVolume/v.targetVolume-1));
+ attachment=Math.max(attachment,len(sub(v.centers[0],m.points[0])),len(sub(v.centers[v.centers.length-1],m.points[2])));
+ maxLengthRatio=Math.max(maxLengthRatio,v.lengthRatio);maxTurn=Math.max(maxTurn,v.maxTurn);samples+=v.afterAudit.samples;
+ if(!v.centers.flat().every(Number.isFinite)||!v.radii.every(Number.isFinite))throw Error('nonfinite');
+ }}poses++;
+ }
+ if(volume>1e-9||attachment>1e-9)throw Error('geometry regression');
+ return {poses,paths,before,after,regressions,endClear,volume,attachment,maxLengthRatio,maxTurn,samples,failures};
+}
+
+
+function cuff20(u,k){
+ const p=u.points,L=u.lengths[1],A=u.axis,B=u.bend,S=u.lateral;
+ const at=(t,b,s)=>add(p.gh,add(mul(A,L*t),add(mul(B,L*b),mul(S,L*s))));
+ const lm={greaterSuperior:at(.08,.025,.105),greaterMiddle:at(.105,-.035,.10),greaterInferior:at(.14,-.065,.085),lesser:at(.10,.105,-.015)};
+ // Representative scapular origin regions, not measured attachment footprints.
+ const blend=(a,b,c)=>mul(add(add(a,b),c),1/3);
+ const origins={supraspinatus:blend(p.spine,p.ac,p.med),infraspinatus:blend(p.spine,p.med,p.inf),teresMinor:mix18(p.gh,p.inf,.65),subscapularis:add(blend(p.med,p.inf,p.cor),mul(unit(sub(p.cor,p.spine)),L*.045))};
+ const defs=[['supraspinatus','greaterSuperior',.038,'#8fc5c0'],['infraspinatus','greaterMiddle',.055,'#619eaf'],['teresMinor','greaterInferior',.028,'#9dc3a0'],['subscapularis','lesser',.055,'#d1af7a']];
+ const paths=defs.map(([id,key,radius,color])=>{
+ const start=origins[id],end=lm[key],offset=id==='subscapularis'?mul(B,L*.13):id==='supraspinatus'?mul(A,-L*.13):mul(B,-L*.13);
+ const guide=add(mix18(start,end,.65),offset);
+ const transition=mix18(guide,end,.65);
+ return {id,layer:'deep',endId:key,origin:start,belly:[start,guide,transition],tendon:[transition,end],radius:radius*L,color};
+ });
+ return {landmarks:lm,paths};
+}
+function trunk20(n,r,fat=1){
+ if(!Number.isFinite(fat)||fat<0||fat>2)throw Error('fat trial range');
+ const T=torso[n].lengths.reduce((a,b)=>a+b,0),w=upper.profiles[n].w;
+ // Rings are intentionally a simplified thorax/abdomen envelope; not an organ model.
+ const specs=[
+  {id:'upperThorax',y:.12,rx:.155*w,rz:.085*w,wall:.020*w,adipose:.010*w},
+  {id:'lowerThorax',y:.38,rx:.145*w,rz:.092*w,wall:.023*w,adipose:.013*w},
+  {id:'abdomen',y:.67,rx:.118*w,rz:.086*w,wall:.026*w,adipose:.018*w},
+  {id:'lowerAbdomen',y:.84,rx:.120*w,rz:.078*w,wall:.023*w,adipose:.020*w}];
+ return specs.map(s=>{
+  // Each ring follows its own spinal segment. Interpolated center along spine, with local cross section.
+  const d=s.y*4,j=Math.min(3,Math.floor(d)),t=d-j;
+  const center=mix18(r.spine[4-j],r.spine[3-j],t);
+  const down=unit(sub(r.spine[3-j],r.spine[4-j]));
+  const x=unit(project15(r.chestVector([1,0,0]),down)),z=unit(cross15(x,down));
+  const skin=.0025*w;
+  const dims={cavity:[s.rx,s.rz],wall:[s.rx+s.wall,s.rz+s.wall],fat:[s.rx+s.wall+s.adipose*fat,s.rz+s.wall+s.adipose*fat],skin:[s.rx+s.wall+s.adipose*fat+skin,s.rz+s.wall+s.adipose*fat+skin]};
+  const rings=Object.fromEntries(Object.entries(dims).map(([key,[a,b]])=>[key,Array.from({length:48},(_,i)=>{const t=i/48*2*Math.PI;return add(center,add(mul(x,a*Math.cos(t)),mul(z,b*Math.sin(t))));})]));
+  return {id:s.id,center,x,z,dims,rings,compartment:s.id.includes('Thorax')?'thoracic':'abdominopelvic'};
+ });
+}
+function augmented20(...args){
+ const r=augmented19(...args);if(!r.ok)return r;
+ for(const k of [-1,1])r.upperBody[k].cuff=cuff20(r.upperBody[k],k);
+ r.trunkLayers=trunk20(args[0],r,1);return r;
+}
+function tests20(){
+ let poses=0,paths=0,rings=0,attach=0,rigid=0,mirror=0,layerError=0,fatCavityChange=0,finite=0,possibleBoneContact=0;
+ const p0={yaw:0,roll:0,pitch:0};
+ for(const n of Object.keys(torso))for(const elevation of [0,45,90,150])for(const plane of [0,45,90])for(const twist of [-60,0,60]){
+  const cfg={elevation,plane,twist,flex:60},r=augmented17(n,1,'flat',.5,p0,p0,{[-1]:cfg,[1]:cfg},80,0,0);
+  const zero={...cfg,twist:0},ref=augmented17(n,1,'flat',.5,p0,p0,{[-1]:zero,[1]:zero},80,0,0);
+  if(!r.ok||!ref.ok)throw Error('IK');
+  for(const k of [-1,1]){
+   const u=r.upperBody[k],c=cuff20(u,k),c0=cuff20(ref.upperBody[k],k),gh=u.points.gh,L=u.lengths[1];
+   for(const key of Object.keys(c.landmarks))rigid=Math.max(rigid,Math.abs(len(sub(c.landmarks[key],gh))-len(sub(c0.landmarks[key],gh))));
+   for(const m of c.paths){
+    attach=Math.max(attach,len(sub(m.belly[0],m.origin)),len(sub(m.belly[2],m.tendon[0])),len(sub(m.tendon[1],c.landmarks[m.endId])));
+    const pts=[...m.belly,...m.tendon.slice(1)];
+    let possible=false;
+    // Diagnostic only: interior samples near humeral head, excludes final endpoint.
+    for(let j=1;j<pts.length;j++)for(const t of [.2,.4,.6,.8]){
+     const p=mix18(pts[j-1],pts[j],t);if(len(sub(p,gh))<L*.105)possible=true;
+    }
+    if(possible)possibleBoneContact++;
+    if(!pts.flat().every(Number.isFinite))throw Error('nonfinite');finite++;paths++;
+   }
+  }
+  const c1=cuff20(r.upperBody[1],1),c2=cuff20(r.upperBody[-1],-1),mir=v=>[-v[0],v[1],v[2]];
+  for(let i=0;i<4;i++)for(const key of ['belly','tendon'])for(let j=0;j<c1.paths[i][key].length;j++)mirror=Math.max(mirror,len(sub(sub(c2.paths[i][key][j],r.chest),mir(sub(c1.paths[i][key][j],r.chest)))));
+  const a=trunk20(n,r,0),b=trunk20(n,r,2);
+  for(let i=0;i<a.length;i++){
+   for(const k of [0,1]){
+    fatCavityChange=Math.max(fatCavityChange,Math.abs(a[i].dims.cavity[k]-b[i].dims.cavity[k]));
+    const ds=['cavity','wall','fat','skin'].map(id=>b[i].dims[id][k]);
+    for(let j=1;j<ds.length;j++)layerError=Math.max(layerError,ds[j-1]-ds[j]);
+   }
+   for(const ring of Object.values(b[i].rings)){if(!ring.flat().every(Number.isFinite))throw Error('nonfinite ring');rings++;}
+  }
+  poses++;
+ }
+ if(Math.max(attach,rigid,mirror,layerError,fatCavityChange)>1e-9)throw Error('layer regression');
+ return {poses,paths,rings,attach,rigid,mirror,layerError,fatCavityChange,finite,possibleBoneContact};
+}
+
+
+function pelvis21(n,r,pelvis,k){
+ const l=r.low.legs[k],p=lower.profiles[n],L=p.thigh,W=p.width;
+ const P=(x,y,z)=>add(r.low.root,rot([k*x,y,z],pelvis));
+ const axis=unit(sub(l.knee,l.hip)),out=unit(project15(rot([k,0,0],pelvis),axis));
+ const front=mul(unit(cross15(out,axis)),k);
+ const F=(t,x,z)=>add(l.hip,add(mul(axis,L*t),add(mul(out,L*x),mul(front,L*z))));
+ const lm={iliacPosterior:P(W*.58,-L*.23,-L*.13),iliacLateral:P(W*.75,-L*.22,0),iliacAnterior:P(W*.68,-L*.21,L*.13),sacrum:P(W*.12,-L*.09,-L*.15),ischium:P(W*.36,L*.08,-L*.12),pubis:P(W*.12,L*.025,L*.12),trochanter:F(.09,.15,0),trochanterAnterior:F(.09,.12,.07),lesserTrochanter:F(.18,-.075,-.035),glutealTuberosity:F(.29,.03,-.09)};
+ const defs=[
+ ['gluteusMaximus','superficial','sacrum','glutealTuberosity',P(W*.67,L*.03,-L*.24),'#c27072',.12],
+ ['gluteusMedius','middle','iliacLateral','trochanter',P(W*.89,-L*.07,-L*.035),'#d19276',.09],
+ ['gluteusMinimus','deep','iliacAnterior','trochanterAnterior',P(W*.76,-L*.06,L*.045),'#82b9b5',.06],
+ ['iliacus','deep','iliacAnterior','lesserTrochanter',P(W*.45,-L*.04,L*.18),'#7fa8c7',.075],
+ ['psoasMajor','deep','lumbar','lesserTrochanter',P(W*.28,-L*.04,L*.15),'#92b5d1',.065],
+ ['piriformis','deep','sacrum','trochanter',P(W*.62,L*.005,-L*.15),'#b2a0cd',.045]
+ ];
+ lm.lumbar=add(r.spine[1],rot([k*W*.13,0,L*.045],pelvis));
+ return {landmarks:lm,axis,out,front,paths:defs.map(([id,layer,start,end,guide,color,w])=>({id,layer,start,end,points:[lm[start],guide,lm[end]],color,radius:L*w}))};
+}
+function wall21(n,r,pelvis){
+ const rings=trunk20(n,r,1),paths=[],regions=[];
+ // Sample each section in its actual local frame; anterior direction determined by chest +z.
+ function at(s,k,angle,depth){
+  const a=angle*Math.PI/180,ds=s.dims.cavity,dw=s.dims.wall;
+  const x=ds[0]+(dw[0]-ds[0])*depth,z=ds[1]+(dw[1]-ds[1])*depth;
+  const zSign=dot(s.z,r.chestVector([0,0,1]))>=0?1:-1;
+  return add(s.center,add(mul(s.x,k*x*Math.sin(a)),mul(s.z,zSign*z*Math.cos(a))));
+ }
+ const defs=[['rectusAbdominis',.82,[16,16,16,16],'#c16b6b'],['externalOblique',.75,[78,58,38,20],'#d0927f'],['internalOblique',.48,[32,48,67,83],'#af858c'],['transversusAbdominis',.19,[18,40,62,86],'#719eab']];
+ for(const k of [-1,1])for(const [id,depth,angles,color] of defs){
+  // Rectus/oblique longitudinal representative paths. Transversus has transverse fibers per abdominal ring.
+  const samples=id==='transversusAbdominis'?rings.slice(2).map(s=>angles.map(a=>at(s,k,a,depth))):[rings.map((s,i)=>at(s,k,angles[i],depth))];
+  for(const points of samples)paths.push({id,depth,side:k,points,color});
+ }
+ return {rings,paths};
+}
+function augmented21(...args){
+ const r=augmented20(...args);if(!r.ok)return r;
+ r.hipMuscles=Object.fromEntries([-1,1].map(k=>[k,pelvis21(args[0],r,args[4],k)]));
+ r.abdominalWall=wall21(args[0],r,args[4]);return r;
+}
+function tests21(){
+ let poses=0,hipPaths=0,wallPaths=0,attach=0,femurRigid=0,orthogonality=0,finite=0,contact=0,wallInside=0,headCandidates=0;
+ const arm={elevation:45,plane:45,twist:0,flex:60},arms={[-1]:arm,[1]:arm};
+ for(const n of Object.keys(torso))for(const side of [-1,1])for(const mode of ['flat','heel','toe'])for(const phase of [0,.5,1])for(const yaw of [-15,0,15])for(const twist of [-20,0,20]){
+ const p={yaw,roll:side*4,pitch:4},b={yaw:twist,roll:0,pitch:twist*.5};
+ const r=full(n,side,mode,phase,p,b,arms);
+ if(!r.ok)throw Error('IK');
+ const lp=lower.profiles[n],l=r.low.legs[side];
+ const anchor=mode==='flat'?add(r.low.anchor,[0,0,(lp.foot-2*lp.heel)/2]):r.low.anchor;
+ contact=Math.max(contact,len(sub(mode==='flat'?mul(add(l.heel,l.toe),.5):mode==='heel'?l.heel:l.toe,anchor)));
+ for(const k of [-1,1]){
+ const h=pelvis21(n,r,p,k),leg=r.low.legs[k],L=lp.thigh;
+ orthogonality=Math.max(orthogonality,Math.abs(dot(h.axis,h.out)),Math.abs(dot(h.axis,h.front)),Math.abs(dot(h.out,h.front)));
+ femurRigid=Math.max(femurRigid,Math.abs(len(sub(h.landmarks.trochanter,leg.hip))-L*Math.hypot(.09,.15)),Math.abs(len(sub(h.landmarks.lesserTrochanter,leg.hip))-L*Math.hypot(.18,.075,.035)));
+ for(const m of h.paths){
+ attach=Math.max(attach,len(sub(m.points[0],h.landmarks[m.start])),len(sub(m.points[2],h.landmarks[m.end])));
+ if(!m.points.flat().every(Number.isFinite))throw Error('nonfinite');
+ let candidate=false;for(let j=1;j<m.points.length;j++)for(const f of [.2,.4,.6,.8])if(len(sub(mix18(m.points[j-1],m.points[j],f),leg.hip))<L*.10)candidate=true;
+ if(candidate)headCandidates++;hipPaths++;finite++;
+ }
+ }
+ const w=wall21(n,r,p);
+ for(const m of w.paths){if(!m.points.flat().every(Number.isFinite)||m.depth<0||m.depth>1)throw Error('invalid wall');wallPaths++;finite++;}
+ // Audit only the anchor samples against inner/outer ellipses, not interpolated fibers.
+ for(const m of w.paths){
+ const indices=m.id==='transversusAbdominis'?null:[0,1,2,3];
+ for(let j=0;j<m.points.length;j++){
+ const candidates=indices?[w.rings[indices[j]]]:w.rings.slice(2);
+ const q=m.points[j];const ok=candidates.some(s=>{
+ const d=sub(q,s.center),x=dot(d,s.x),z=dot(d,s.z);
+ const [a,b]=s.dims.cavity,[c,e]=s.dims.wall;
+ return Math.abs(len(d)**2-x*x-z*z)<1e-8&&x*x/(a*a)+z*z/(b*b)>=1-1e-9&&x*x/(c*c)+z*z/(e*e)<=1+1e-9;
+ });if(!ok)wallInside++;
+ }
+ }
+ poses++;
+ }
+ if(Math.max(attach,femurRigid,orthogonality,contact)>1e-9||wallInside)throw Error(JSON.stringify({attach,femurRigid,orthogonality,contact,wallInside}));
+ return {poses,hipPaths,wallPaths,attach,femurRigid,orthogonality,contact,wallInside,finite,headCandidates};
+}
+
+
+function joint22(n,r,k,pelvis){
+ const leg=r.low.legs[k],L=lower.profiles[n].thigh,u=r.upperBody[k],U=u.lengths[1];
+ const f=unit(sub(leg.knee,leg.hip)),t=unit(sub(leg.ankle,leg.knee));
+ const lateral=unit(project15(rot([k,0,0],pelvis),f)),front=mul(unit(cross15(lateral,f)),k);
+ const tf=unit(project15(lateral,t)),tp=mul(unit(cross15(tf,t)),k);
+ const angle=Math.acos(Math.max(-1,Math.min(1,dot(f,t))));
+ const rr=L*.085,ct=L*.009,gap=L*.004;
+ const knee=[];
+ for(const s of [-1,1]){
+ const C=add(leg.knee,mul(lateral,s*L*.065));
+ const fc=add(C,mul(t,-rr-ct-gap/2)),tc=add(C,mul(t,gap/2+ct));
+ const femCart=add(fc,mul(t,rr+ct)),tibCart=add(tc,mul(t,-ct));
+ knee.push({s,fc,tc,femCart,tibCart,radius:rr,cartilage:ct,gap,meniscus:[add(C,mul(tf,s*L*.045)),add(C,mul(tp,L*.035)),add(C,mul(tf,-s*L*.045))]});
+ }
+ const patella=add(leg.knee,add(mul(front,L*(.12+.035*Math.sin(angle))),mul(f,-L*(.055-.09*Math.sin(angle/2)))));
+ const tibTub=add(leg.knee,add(mul(t,L*.18),mul(tp,L*.09)));
+ const quad=add(leg.knee,add(mul(f,-L*.32),mul(front,L*.09)));
+ const lig=[-1,1].map(s=>({id:s===1?'LCL':'MCL',points:[add(leg.knee,add(mul(lateral,s*L*.15),mul(f,-L*.09))),add(leg.knee,add(mul(tf,s*L*.15),mul(t,L*.13)))]}));
+ lig.push({id:'ACL',points:[add(leg.knee,add(mul(lateral,L*.035),mul(front,-L*.055))),add(leg.knee,add(mul(tf,-L*.025),mul(tp,L*.06)))]});
+ lig.push({id:'PCL',points:[add(leg.knee,add(mul(lateral,-L*.035),mul(front,L*.055))),add(leg.knee,add(mul(tf,L*.025),mul(tp,-L*.06)))]});
+ const p=u.points,gh=p.gh,axis=unit(sub(p.elbow,gh));
+ const e=unit(sub(p.ac,p.med)),v=unit(project15(sub(p.inf,p.med),e));
+ const N=unit(add(mul(e,.85),mul(v,-.15))),ringX=unit(project15(v,N)),ringY=unit(cross15(N,ringX));
+ const br=U*.10,bc=U*.008,bg=U*.004,socketR=br+bc+bg,capAngle=rad(48);
+ const rim=Array.from({length:32},(_,i)=>{const a=i*2*Math.PI/32;return add(gh,add(mul(N,-socketR*Math.cos(capAngle)),mul(add(mul(ringX,Math.cos(a)),mul(ringY,Math.sin(a))),socketR*Math.sin(capAngle))));});
+ const capsule=Array.from({length:12},(_,i)=>{const a=i*2*Math.PI/12;const dir=add(mul(ringX,Math.cos(a)),mul(ringY,Math.sin(a)));return [rim[Math.floor(i*32/12)],add(gh,add(mul(axis,U*.15),mul(dir,U*.12)))];});
+ return {knee,angle,patella,tibTub,quad,lig,shoulder:{gh,rim,capsule,br,bc,bg,socketR}};
+}
+function augmented22(...args){
+ const r=augmented21(...args);if(!r.ok)return r;
+ r.joints=Object.fromEntries([-1,1].map(k=>[k,joint22(args[0],r,k,args[4])]));return r;
+}
+function tests22(){
+ let poses=0,joints=0,gapError=0,socketError=0,contactError=0,finite=0;
+ const arm={elevation:45,plane:45,twist:0,flex:60};
+ for(const n of Object.keys(torso))for(const side of [-1,1])for(const mode of ['flat','heel','toe'])for(const phase of [0,.5,1])for(const yaw of [-15,0,15])for(const elev of [0,75,150]){
+ const p={yaw,roll:side*4,pitch:4},b={yaw:0,roll:0,pitch:0},cfg={...arm,elevation:elev};
+ const r=full(n,side,mode,phase,p,b,{[-1]:cfg,[1]:cfg});
+ if(!r.ok)throw Error('IK');
+ const lp=lower.profiles[n],leg=r.low.legs[side],anchor=mode==='flat'?add(r.low.anchor,[0,0,(lp.foot-2*lp.heel)/2]):r.low.anchor;
+ contactError=Math.max(contactError,len(sub(mode==='flat'?mul(add(leg.heel,leg.toe),.5):mode==='heel'?leg.heel:leg.toe,anchor)));
+ for(const k of [-1,1]){
+ const j=joint22(n,r,k,p);
+ for(const c of j.knee)gapError=Math.max(gapError,Math.abs(len(sub(c.femCart,c.tibCart))-c.gap));
+ for(const q of j.shoulder.rim)socketError=Math.max(socketError,Math.abs(len(sub(q,j.shoulder.gh))-j.shoulder.socketR));
+ const pts=[j.patella,j.quad,j.tibTub,...j.lig.flatMap(l=>l.points),...j.shoulder.rim,...j.shoulder.capsule.flat(),...j.knee.flatMap(c=>[c.fc,c.tc,c.femCart,c.tibCart,...c.meniscus])];
+ if(!pts.flat().every(Number.isFinite))throw Error('nonfinite');finite+=pts.length;joints+=2;
+ }
+ poses++;
+ }
+ if(Math.max(gapError,socketError,contactError)>1e-9)throw Error(JSON.stringify({gapError,socketError,contactError}));
+ return {poses,joints,gapError,socketError,contactError,finite};
+}
+
+
+function knee23(n,angle){
+ const L=lower.profiles[n].thigh;
+ const f=rad(angle),gap=L*.004,ct=L*.008;
+ // Sagittal-plane section: x anterior, y distal. Femur stationary.
+ // Elliptical condyles are fixed in femoral coordinates; tibial plane rotates.
+ const normal=[-Math.sin(f),Math.cos(f)],tangent=[Math.cos(f),Math.sin(f)];
+ const vadd=(a,b)=>a.map((x,i)=>x+b[i]),vmul=(a,s)=>a.map(x=>x*s),vdot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+ const condyles=[{id:'medial',rx:L*.085,ry:L*.102,center:[0,-L*.065],shift:L*.025},{id:'lateral',rx:L*.079,ry:L*.097,center:[-L*.005,-L*.063],shift:L*.055}];
+ const sections=condyles.map(c=>{
+ const den=Math.hypot(c.rx*normal[0],c.ry*normal[1]);
+ const surface=vadd(c.center,[c.rx*c.rx*normal[0]/den,c.ry*c.ry*normal[1]/den]);
+ const cartilage=vadd(surface,vmul(normal,ct));
+ // The plane is tangent to the fixed ellipse (plus cartilage and prescribed gap).
+ // Sliding offset is a trial function, not a measured kinematic curve.
+ const offset=c.shift*Math.sin(f/2);
+ const plateau=vadd(vadd(cartilage,vmul(normal,gap)),vmul(tangent,offset));
+ const contact=vadd(cartilage,vmul(normal,gap));
+ const bonePlane=vadd(plateau,vmul(normal,ct));
+ const width=L*.18;
+ const endpoints=[vadd(plateau,vmul(tangent,-width)),vadd(plateau,vmul(tangent,width))];
+ const ellipse=Array.from({length:73},(_,i)=>{const a=i*Math.PI/36;return vadd(c.center,[c.rx*Math.cos(a),c.ry*Math.sin(a)]);});
+ return {...c,ellipse,surface,cartilage,plateau,bonePlane,contact,endpoints,offset,normal,tangent,gap,ct};
+ });
+ // Patellofemoral guide: separate fixed anterior trochlea ellipse and patella proxy.
+ const a=rad(12+angle*.60),tc=[L*.035,-L*.085],rx=L*.095,ry=L*.12;
+ const pn=[Math.cos(a),Math.sin(a)],d=Math.hypot(rx*pn[0],ry*pn[1]);
+ const trochlea=vadd(tc,[rx*rx*pn[0]/d,ry*ry*pn[1]/d]);
+ const pr=L*.046,patella=vadd(trochlea,vmul(pn,pr+2*ct+gap));
+ return {sections,patella,trochlea,pn,pr,ct,gap,angle};
+}
+function tests23(){
+ let samples=0,maxGap=0,maxSupportViolation=0,maxPatellarGap=0,maxPlateauOverrun=0,maxStep=0;
+ for(const n of Object.keys(torso)){
+ let prev=null;
+ for(let a=0;a<=120;a+=.5){
+ const m=knee23(n,a);
+ for(const c of m.sections){
+ const dot2=(p,q)=>p[0]*q[0]+p[1]*q[1],diff=(p,q)=>p.map((v,i)=>v-q[i]);
+ maxGap=Math.max(maxGap,Math.abs(dot2(diff(c.plateau,c.cartilage),c.normal)-c.gap));
+ for(const p of c.ellipse)maxSupportViolation=Math.max(maxSupportViolation,dot2(diff(p,c.surface),c.normal));
+ maxPlateauOverrun=Math.max(maxPlateauOverrun,Math.abs(dot2(diff(c.contact,c.plateau),c.tangent))-lower.profiles[n].thigh*.18);
+ }
+ maxPatellarGap=Math.max(maxPatellarGap,Math.abs(Math.hypot(...m.patella.map((v,i)=>v-m.trochlea[i]))-m.pr-2*m.ct-m.gap));
+ if(prev)maxStep=Math.max(maxStep,Math.hypot(...m.patella.map((v,i)=>v-prev.patella[i])));
+ prev=m;samples++;
+ }
+ }
+ if(Math.max(maxGap,maxSupportViolation,maxPatellarGap,maxPlateauOverrun)>1e-9)throw Error('contact proxy failure');
+ return {samples,condyleSections:samples*2,maxGap,maxSupportViolation,maxPatellarGap,maxPlateauOverrun,maxStep};
+}
+
+
+function knee24(n,angle,axial=0){
+ const L=lower.profiles[n].thigh,gap=L*.004,ct=L*.008;
+ // Femoral local frame: x lateral, y distal, z anterior.
+ const shapes=[{id:'medial',c:[-L*.092,-L*.065,0],r:[L*.066,L*.102,L*.085]},{id:'lateral',c:[L*.092,-L*.063,-L*.005],r:[L*.062,L*.097,L*.079]}];
+ function frame(tilt){
+  const R=v=>rx(rz(ry(v,rad(axial)),rad(tilt)),rad(-angle));
+  return {x:R([1,0,0]),y:R([0,1,0]),z:R([0,0,1])};
+ }
+ function support(s,N){
+  const h=Math.hypot(...s.r.map((v,i)=>v*N[i]));
+  return add(s.c,s.r.map((v,i)=>v*v*N[i]/h));
+ }
+ function difference(tilt){const N=frame(tilt).y;return dot(sub(support(shapes[0],N),support(shapes[1],N)),N);}
+ let lo=-10,hi=10,dl=difference(lo),dh=difference(hi);
+ if(dl*dh>0)return {ok:false,reason:'no shared plane within trial tilt'};
+ for(let i=0;i<48;i++){const mid=(lo+hi)/2,d=difference(mid);if(dl*d<=0){hi=mid;dh=d;}else{lo=mid;dl=d;}}
+ const tilt=(lo+hi)/2,F=frame(tilt),N=F.y;
+ const contacts=shapes.map(s=>support(s,N));
+ const level=Math.max(...contacts.map(p=>dot(p,N)))+ct+gap;
+ const glide=L*.025*Math.sin(rad(angle)/2);
+ const origin=add(mul(N,level),mul(F.z,glide));
+ const toWorld=(x,y,z)=>add(origin,add(mul(F.x,x),add(mul(F.y,y),mul(F.z,z))));
+ const plates=shapes.map((s,i)=>{
+ const x=(i===0?-1:1)*L*.092;
+ const corners=[toWorld(x-L*.085,0,-L*.18),toWorld(x+L*.085,0,-L*.18),toWorld(x+L*.085,0,L*.18),toWorld(x-L*.085,0,L*.18)];
+ const bone=contacts[i],cart=add(bone,mul(N,ct)),distance=level-dot(cart,N),contact=add(cart,mul(N,distance));
+ const offset=sub(contact,origin);
+ return {id:s.id,bone,cart,contact,distance,corners,inside:Math.abs(dot(offset,F.x)-x)<=L*.085+1e-9&&Math.abs(dot(offset,F.z))<=L*.18+1e-9};
+ });
+ const shin=lower.profiles[n].shin;
+ const landmarks={tibiaProx:toWorld(0,ct,0),tibiaDist:toWorld(0,shin+ct,0),fibulaHead:toWorld(L*.19,L*.035,-L*.035),lateralMalleolus:toWorld(L*.10,shin+L*.035,-L*.015)};
+ const rings=shapes.map(s=>Array.from({length:49},(_,i)=>{const a=i*Math.PI/24;return add(s.c,[0,s.r[1]*Math.cos(a),s.r[2]*Math.sin(a)]);}));
+ return {ok:true,shapes,F,tilt,origin,plates,landmarks,rings,gap,angle,axial};
+}
+function tests24(){
+ let conditions=0,valid=0,failed=0,inside=0,gapError=0,rigid=0,orthogonal=0,maxTilt=0,maxFibulaStep=0;
+ for(const n of Object.keys(torso)){
+ const ref=knee24(n,0,0);if(!ref.ok)throw Error('reference');
+ const keys=Object.keys(ref.landmarks);
+ for(const axial of [-10,0,10]){
+ let prev=null;
+ for(let angle=0;angle<=120;angle+=.5){
+ conditions++;const r=knee24(n,angle,axial);if(!r.ok){failed++;continue;}valid++;
+ for(const p of r.plates){gapError=Math.max(gapError,Math.abs(p.distance-r.gap));if(p.inside)inside++;}
+ for(const a of keys)for(const b of keys)rigid=Math.max(rigid,Math.abs(len(sub(r.landmarks[a],r.landmarks[b]))-len(sub(ref.landmarks[a],ref.landmarks[b]))));
+ orthogonal=Math.max(orthogonal,Math.abs(dot(r.F.x,r.F.y)),Math.abs(dot(r.F.y,r.F.z)),Math.abs(dot(r.F.z,r.F.x)));
+ maxTilt=Math.max(maxTilt,Math.abs(r.tilt));
+ if(prev)maxFibulaStep=Math.max(maxFibulaStep,len(sub(r.landmarks.fibulaHead,prev.landmarks.fibulaHead)));prev=r;
+ if(!Object.values(r.landmarks).flat().every(Number.isFinite))throw Error('nonfinite');
+ }
+ }}
+ if(Math.max(gapError,rigid,orthogonal)>1e-9)throw Error('rigid geometry regression');
+ return {conditions,valid,failed,plateContacts:valid*2,inside,gapError,rigid,orthogonal,maxTilt,maxFibulaStep};
+}
+
+
+function audit26(){
+ const arm={elevation:45,plane:45,twist:0,flex:60};
+ const results={poses:0,legs:0,failed:0,flexMin:Infinity,flexMax:-Infinity,angleDeviationMax:0,angleDeviationMean:0,contactMax:0,ankleMismatchMax:0,ankleMismatchMean:0,tiltMax:0,byScale:{}};
+ for(const n of Object.keys(torso))for(const side of [-1,1])for(const mode of ['flat','heel','toe'])for(const phase of [0,.25,.5,.75,1])for(const yaw of [-15,0,15]){
+ const p={yaw,roll:side*4,pitch:4},b={yaw:0,roll:0,pitch:0};
+ const r=full(n,side,mode,phase,p,b,{[-1]:arm,[1]:arm});
+ if(!r.ok){results.failed++;continue;}results.poses++;
+ const lp=lower.profiles[n],leg=r.low.legs[side],anchor=mode==='flat'?add(r.low.anchor,[0,0,(lp.foot-2*lp.heel)/2]):r.low.anchor;
+ results.contactMax=Math.max(results.contactMax,len(sub(mode==='flat'?mul(add(leg.heel,leg.toe),.5):mode==='heel'?leg.heel:leg.toe,anchor)));
+ const scale=results.byScale[n]??(results.byScale[n]={legs:0,ankleMismatchMax:0,angleDeviationMax:0});
+ for(const k of [-1,1]){
+ const l=r.low.legs[k],m=knee24(n,l.flex,0);if(!m.ok){results.failed++;continue;}
+ const y=unit(sub(l.knee,l.hip)),z=unit(project15(r.low.forward,y)),x=unit(cross15(y,z));
+ const map=v=>add(add(mul(x,v[0]),mul(y,v[1])),mul(z,v[2]));
+ const modeled=unit(map(m.F.y)),actual=unit(sub(l.ankle,l.knee));
+ const angle=Math.acos(Math.max(-1,Math.min(1,dot(modeled,actual))))*180/Math.PI;
+ const modelAnkle=add(l.knee,mul(modeled,lp.shin));
+ const mismatch=len(sub(modelAnkle,l.ankle));
+ results.legs++;scale.legs++;results.flexMin=Math.min(results.flexMin,l.flex);results.flexMax=Math.max(results.flexMax,l.flex);
+ results.angleDeviationMax=Math.max(results.angleDeviationMax,angle);results.angleDeviationMean+=angle;
+ results.ankleMismatchMax=Math.max(results.ankleMismatchMax,mismatch);results.ankleMismatchMean+=mismatch;
+ results.tiltMax=Math.max(results.tiltMax,Math.abs(m.tilt));
+ scale.angleDeviationMax=Math.max(scale.angleDeviationMax,angle);scale.ankleMismatchMax=Math.max(scale.ankleMismatchMax,mismatch);
+ }
+ }
+ results.angleDeviationMean/=results.legs;results.ankleMismatchMean/=results.legs;
+ return results;
+}
+
+const el=id=>document.getElementById(id),ctx=el('c').getContext('2d');
+function draw(){
+ const n=el('n').value,s=+el('s').value,arm=+el('arm').value;
+ const r=augmented22(n,s,el('m').value,+el('phase').value/100,{yaw:+el('yaw').value,roll:4*s,pitch:4},{pitch:+el('pitch').value,roll:6*s,yaw:+el('twist').value},{[-1]:{elevation:arm,plane:30,flex:+el('ef').value,twist:+el('ut').value},[1]:{elevation:120-arm,plane:45,flex:+el('ef').value,twist:+el('ut').value}},+el('turn').value,+el('wf').value,+el('wd').value);
+ ctx.clearRect(0,0,900,510);if(!r.ok){el('info').textContent=r.reason;return;}
+ const pts=[...r.spine,r.neck,r.head,...Object.values(r.low.legs).flatMap(l=>[l.hip,l.knee,l.ankle,l.heel,l.toe]),...Object.values(r.upperBody).flatMap(u=>Object.values(u.points)),...r.low.crest];
+ const extent=Math.max(.01,...pts.map(v=>Math.hypot(v[0],v[2]))),top=Math.max(.01,...pts.map(v=>-v[1]))+r.headSize*.42;
+ const scale=Math.min(n==='field'?360:258,137/(extent+r.headSize*.42),435/top);
+ for(const [i,deg] of [0,90,+el('view').value].entries()){
+ const a=rad(deg),cx=150+300*i,project=v=>[cx+scale*(v[0]*Math.cos(a)-v[2]*Math.sin(a)),477+scale*v[1]];
+ function line(vs,color,w){ctx.beginPath();vs.map(project).forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
+ function circle(v,rad0,color){const [x,y]=project(v);ctx.beginPath();ctx.arc(x,y,rad0,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();}
+ ctx.fillStyle='#eee';ctx.font='16px system-ui';ctx.textAlign='center';ctx.fillText(['正面','側面','可変視点'][i],cx,20);
+ line([[-.45,0,0],[.45,0,0]],'#52616e',1);line([[0,0,-.45],[0,0,.45]],'#52616e',1);
+ if(el('layers').checked)for(const s of r.trunkLayers){for(const [key,color] of [['cavity','#7299ba'],['wall','#b77476'],['fat','#e5bf71'],['skin','#e1c8b4']]){const ring=s.rings[key];line([...ring,ring[0]],color,1.5);}}
+ if(el('abwall').checked)for(const m of r.abdominalWall.paths)line(m.points,m.color,2);
+ const low=r.low;line([low.hips[-1],low.crest[0],low.crest[1],low.hips[1],low.hips[-1]],'#ddb66c',4);
+ line([...r.spine,r.neck,r.head],'#ddb66c',6);r.spine.forEach(p=>circle(p,3,'#e6c991'));circle(r.head,r.headSize*scale*.42,'#9daebc');
+ for(const k of [-1,1]){
+ const l=low.legs[k],p=r.upperBody[k].points;
+ line([l.hip,l.knee,l.ankle],'#e8e8e8',6);if(el('hipmus').checked)for(const m of r.hipMuscles[k].paths)line(m.points,m.color,Math.max(1,m.radius*scale*2));line([l.heel,l.ankle,l.toe,l.heel],k===s?'#6ec7ff':'#a7aeb7',4);
+ line([p.sc,p.ac],'#69b7ee',5);line([p.ac,p.med,p.inf,p.gh,p.ac],'#d9b061',2);line([p.gh,p.elbow],'#eee',6);const d=r.upperBody[k].distal;line(d.ulna,'#78b9e6',3);line(d.radius,'#f3b477',3);line([d.wrist,...d.palm,d.palm[0],d.wrist],'#b9e2bd',2);line([d.wrist,d.thumb],'#b9e2bd',2);
+ r.upperBody[k].volumes.forEach(m=>{ctx.globalAlpha=.58;for(let j=1;j<m.centers.length;j++){line([m.centers[j-1],m.centers[j]],m.color,Math.max(1,(m.radii[j-1]+m.radii[j])*scale));}ctx.globalAlpha=1;});if(el('deep').checked)for(const m of r.upperBody[k].cuff.paths){line(m.belly,m.color,Math.max(1,m.radius*scale*2));line(m.tendon,'#e0ddd1',1.5);}Object.values(r.upperBody[k].anatomy.landmarks).forEach(v=>circle(v,2,'#f0b78b'));if(el('jointdetail').checked){const j=r.joints[k],sh=j.shoulder;circle(sh.gh,sh.br*scale,'#c3bda6');line([...sh.rim,sh.rim[0]],'#69c2ce',2);sh.capsule.forEach(x=>line(x,'#a497c3',1));for(const c of j.knee){circle(c.fc,c.radius*scale,'#c3bda6');line([c.femCart,c.tibCart],'#69c2ce',3);line(c.meniscus,'#a497c3',2);}circle(j.patella,Math.max(2,lower.profiles[n].thigh*.06*scale),'#ded1a9');line([j.quad,j.patella,j.tibTub],'#ddd1bb',2);j.lig.forEach(x=>line(x.points,'#a497c3',1.5));}else circle(l.knee,4,'#e98181');circle(p.gh,4,'#e6c991');line(Object.values(r.upperBody[k].landmarks),'#e98181',3);
+ }
+ }
+ el('info').textContent='同一三次元姿勢の投影 / 支持足アンカー固定 / 肩・膝の関節構造（仮形状・関節運動未校正）';
+}
+function drawKnee23(){
+ const n=el('n').value,m=knee23(n,+el('kflex').value),g=el('kc').getContext('2d'),s=1000/lower.profiles[n].thigh;
+ g.clearRect(0,0,900,300);
+ for(const [i,c] of m.sections.entries()){
+ const x=225+i*450,project=p=>[x+p[0]*s,145+p[1]*s];
+ const line=(pts,color,w)=>{g.beginPath();pts.map(project).forEach(([a,b],j)=>j?g.lineTo(a,b):g.moveTo(a,b));g.strokeStyle=color;g.lineWidth=w;g.stroke();};
+ const circle=(p,r,color)=>{const [a,b]=project(p);g.beginPath();g.arc(a,b,r*s,0,Math.PI*2);g.strokeStyle=color;g.lineWidth=2;g.stroke();};
+ g.fillStyle='#eee';g.font='16px system-ui';g.fillText(c.id==='medial'?'内側':'外側',x-25,20);
+ line(c.ellipse,'#d8c5a8',2);line(c.endpoints,'#a9c0d6',3);line([c.surface,c.contact],'#69d1dd',4);circle(m.patella,m.pr,'#e1ba72');line([m.trochlea,m.patella],'#9e8bc3',1);
+ }
+}
+function drawKnee24(){
+ const n=el('n').value,r=knee24(n,+el('kflex').value,+el('kaxial').value),g=el('k3').getContext('2d'),s=470/lower.profiles[n].thigh;
+ g.clearRect(0,0,900,390);if(!r.ok){el('kstatus').textContent=r.reason;return;}
+ for(const [i,deg] of [0,90,35].entries()){
+ const a=rad(deg),project=v=>[150+i*300+s*(v[0]*Math.cos(a)-v[2]*Math.sin(a)),65+s*v[1]*.58];
+ const line=(pts,color,w)=>{g.beginPath();pts.map(project).forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=color;g.lineWidth=w;g.stroke();};
+ for(const ring of r.rings)line(ring,'#d8c5a8',2);
+ for(const p of r.plates){line([...p.corners,p.corners[0]],'#8bb3d1',2);line([p.bone,p.contact],'#69d1dd',4);}
+ const l=r.landmarks;line([l.tibiaProx,l.tibiaDist],'#e1ddd0',5);line([l.fibulaHead,l.lateralMalleolus],'#d9af73',3);
+ }
+ el('kstatus').textContent='共通脛骨平面 / 補正側傾 '+r.tilt.toFixed(2)+'° / 接触点の板内判定 '+r.plates.filter(p=>p.inside).length+'/2';
+}
+document.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',()=>{draw();drawKnee23();drawKnee24();}));draw();drawKnee23();drawKnee24();el('audit26').textContent=JSON.stringify(audit26(),null,2);
+</script></html>
