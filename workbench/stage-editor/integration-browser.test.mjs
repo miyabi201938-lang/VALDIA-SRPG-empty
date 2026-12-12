@@ -27,7 +27,7 @@ try{
  await context.addInitScript(()=>{localStorage.setItem("valdia_audio_master_mute_v1","1");localStorage.setItem("valdia_option_map_animation_v1","0")});
  const fixtures={"stages/story-manifest.json":route,[prefix+"one.json"]:stage,[prefix+"two.json"]:stage2,[prefix+"talk.json"]:talk,[prefix+"movie.json"]:movie,"tools/character-build-v2/design-library.json":{...library,entries:library.entries.map(e=>e.id===entry.id?fixtureEntry:e)}};
  await context.route("**/*",async r=>{const u=new URL(r.request().url()),key=decodeURIComponent(u.pathname).slice(1);if(Object.hasOwn(fixtures,key))return r.fulfill({json:fixtures[key]});if(u.hostname!=="127.0.0.1")return r.abort();return r.continue()});
- const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("dialog",d=>d.accept());const url="http://127.0.0.1:"+server.address().port+"/workbench/stage-editor/integration-preview.html",q=id=>page.locator("#"+id),click=id=>q(id).click({timeout:15000});
+ const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));let dismissNext=false;page.on("dialog",d=>{if(dismissNext){dismissNext=false;return d.dismiss()}return d.accept()});const url="http://127.0.0.1:"+server.address().port+"/workbench/stage-editor/integration-preview.html",q=id=>page.locator("#"+id),click=id=>q(id).click({timeout:15000});
  const text=async(id,re)=>{try{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id)?.textContent??""),{id,source:re.source},{timeout:15000})}catch(e){console.error("QA wait failed",id,String(re),await page.evaluate(()=>Object.fromEntries(["status","storyInfo","campaignHeading","state","instruction","playTimeNotice"].map(k=>[k,document.getElementById(k)?.textContent]))),errors);throw e}};
  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("valdia-story-save-v1:1")));
  async function cell(k){await q("canvas").evaluate((el,k)=>{const [x,y]=window.ValdiaStageMapView.center(k),b=el.getBoundingClientRect();el.dispatchEvent(new MouseEvent("click",{bubbles:true,clientX:b.left+x*b.width/el.width,clientY:b.top+y*b.height/el.height}))},k)}
@@ -83,10 +83,22 @@ try{
  await cell("5,2");await click("wait");await text("log",/待機/);
  for(let i=0;i<4&&await q("mapSystemMenu").isHidden();i++)await click("mapCancel");
  await q("mapSystemSuspend").waitFor({state:"visible"});assert.equal(await q("mapSystemSuspend").isDisabled(),false);
- const beforeSuspend=await saved();await click("mapSystemSuspend");await text("storyInfo",/中断セーブしました/);
+ const beforeSuspend=await saved();
+ dismissNext=true;await click("mapSystemSuspend");assert.equal(await q("mapSystemMenu").isVisible(),true);assert.equal((await saved()).revision,beforeSuspend.revision);assert.equal((await saved()).suspend,undefined);
+ // Simulate quota failure only for the new checkpoint write, not play-time metadata.
+ await page.evaluate(revision=>{const original=Storage.prototype.setItem;window.qaRestoreStorage=()=>{Storage.prototype.setItem=original};Storage.prototype.setItem=function(key,value){if(key==="valdia-story-save-v1:1"){const v=JSON.parse(value);if(v.suspend&&v.revision>revision)throw Error("QA storage quota")}return original.call(this,key,value)}},beforeSuspend.revision);
+ await click("mapSystemSuspend");await text("status",/QA storage quota/);assert.equal(await q("mapSystemMenu").isVisible(),true);assert.equal((await saved()).revision,beforeSuspend.revision);assert.equal((await saved()).suspend,undefined);assert.deepEqual((await saved()).roster,beforeSuspend.roster);
+ await page.evaluate(()=>window.qaRestoreStorage());await click("mapSystemSuspend");await text("storyInfo",/中断セーブしました/);
  const firstSuspend=await saved();assert.equal(firstSuspend.revision,beforeSuspend.revision+1);assert.equal(firstSuspend.suspend.checkpoint.units.find(u=>u.id==="leader-fixed").acted,true);
  assert.deepEqual(firstSuspend.roster,beforeSuspend.roster);
+ // Copy a fixture checkpoint to slot 2 to test discard without changing the main playthrough.
+ await page.evaluate(()=>localStorage.setItem("valdia-story-save-v1:2",localStorage.getItem("valdia-story-save-v1:1")));
  await page.reload();await text("storyInfo",/qa-only/);await click("storyLoadArt");assert.match(await q("storySlots").innerText(),/戦闘中断・第1ターン/);
+ const secondRow=q("storySlots").locator("p").filter({hasText:"スロット2："}),discard=secondRow.getByRole("button",{name:"中断を破棄",exact:true});
+ dismissNext=true;await discard.click();assert.equal(await discard.isVisible(),true);
+ await discard.click();await text("storyInfo",/中断データを破棄しました/);
+ const discarded=await page.evaluate(()=>JSON.parse(localStorage.getItem("valdia-story-save-v1:2")));
+ assert.equal(discarded.suspend,undefined);assert.equal(discarded.revision,firstSuspend.revision+1);assert.deepEqual(discarded.roster,firstSuspend.roster);assert.deepEqual(discarded.completed,firstSuspend.completed);assert.deepEqual((await saved()).suspend,firstSuspend.suspend);
  await q("storySlots").getByRole("button",{name:"中断から再開",exact:true}).click();await text("status",/中断セーブから第1ターン/);assert.equal(await q("start").isHidden(),true);assert.equal(await q("dialogue").isHidden(),true);assert.equal(await q("movieOverlay").isHidden(),true);
  assert.deepEqual((await saved()).suspend.checkpoint,firstSuspend.suspend.checkpoint);
  await cell("5,2");assert.equal(await q("wait").isDisabled(),true);
@@ -95,7 +107,7 @@ try{
  assert.equal((await saved()).revision,firstSuspend.revision+1);
  await q("storySlots").getByRole("button",{name:"中断から再開",exact:true}).click();await text("status",/中断セーブから第1ターン/);
  await move("6,2");await text("instruction",/敗北/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).defeatCount,1);assert.equal((await saved()).suspend,undefined);assert.equal((await saved()).deployment,undefined);assert.equal((await saved()).completed.length,0);
- await depart(true);await move("7,2");await text("instruction",/勝利/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).completed.length,1);
+ await depart(true);await click("mapCancel");await click("mapSystemSuspend");await text("storyInfo",/中断セーブしました/);await q("storySlots").getByRole("button",{name:"中断から再開",exact:true}).click();await text("status",/中断セーブから第1ターン/);await move("7,2");await text("instruction",/勝利/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).completed.length,1);assert.equal((await saved()).suspend,undefined);
  await click("storyExit");await text("storyInfo",/保存スロット/);await click("storyLoadArt");await q("storySlots").getByRole("button",{name:"LOAD"}).first().click();await text("storyInfo",/第2面/);assert.equal((await saved()).roster.gareth.state.owned.vital,2);
  await q("campaignCharacter").selectOption("gareth");const beforeReset=(await saved()).roster.gareth;
  await q("campaignPassives").getByRole("button",{name:"育成ポイント再配分",exact:true}).click();
@@ -103,6 +115,6 @@ try{
  const afterReset=(await saved()).roster.gareth;assert.deepEqual(afterReset.growthLedger,beforeReset.growthLedger);assert.equal(afterReset.experience,beforeReset.experience);assert.deepEqual(afterReset.state.weapons,beforeReset.state.weapons);
  await depart(false);await move("6,2");await click("campaignSettle");await text("campaignNext",/全章クリア/);assert.equal((await saved()).completed.length,2);
  await click("storyExit");await click("storyOptionsArt");await q("storySaveRows").waitFor({state:"visible"});assert.match(await q("storySaveRows").innerText(),/全章クリア/);const download=page.waitForEvent("download");await q("storySaveRows").getByRole("button",{name:"バックアップ"}).first().click();assert.match((await download).suggestedFilename(),/slot-1/);
- assert.deepEqual(errors,[]);console.log("browser desktop PASS: new abort/skip, chapter dialogue/MV, defeat/retry, victory, load next, final clear, backup");
+ assert.deepEqual(errors,[]);console.log("browser desktop PASS: new abort/skip, chapter dialogue/MV, suspend cancel/quota/reload/discard/re-save, resumed defeat/victory, load next, final clear, backup");
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});await mobile.route("**/stages/story-manifest.json",r=>r.fulfill({status:404,body:"not registered"}));const mp=await mobile.newPage();await mp.goto(url);await mp.waitForFunction(()=>document.getElementById("storyInfo").textContent.includes("未登録"));assert.equal(await mp.locator("#openingPanel").isVisible(),false);console.log("browser mobile viewport PASS: missing manifest preserves trial entry");
 }finally{await browser?.close();server.close()}
