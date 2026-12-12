@@ -521,7 +521,7 @@ function renderCampaignBuild(person,enabled,revision){
   for(let n=0;n<2;n++)select("武器"+(n+1),ws,t.weapons[n]??"",value=>{const a=[t.weapons[0]??"",t.weapons[1]??""];a[n]=value;return {type:"weapons",ids:[...new Set(a.filter(Boolean))]}});
   if(t.weapons.length)select("使用武器",ws.filter(([id])=>t.weapons.includes(id)),t.activeWeapon,id=>({type:"switch",id}));
  }
- for(const slot of options.slots)select(({head:"頭",body:"胴",hands:"手",feet:"足",accessory:"装飾"})[slot]??slot,[["","なし"],...options.armor.filter(a=>a.slot===slot).map(a=>[a.id,a.name])],t.armor[slot]??"",id=>({type:"armor",slot,id}));
+ for(const slot of options.slots)select(options.armorPolicy==="personal-kit"?"専用防具一式":(({head:"頭",body:"胴",hands:"手",feet:"足",accessory:"装飾"})[slot]??slot),[...(options.armorPolicy==="personal-kit"?[]:[["","なし"]]),...options.armor.filter(a=>a.slot===slot).map(a=>[a.id,a.name+(a.description?" ｜ "+a.description:"")])],t.armor[slot]??"",id=>({type:"armor",slot,id}));
 }
 function retainedDeployment(){if(!deployment||game?.snapshot().phase!=="deploy"||!campaignTicket)return null;return {storageKey:campaign.storageKey,campaignId:campaignTicket.campaignId,stageId:game.stage.id,choices:deployment.list(),cell:deployInspectCell,id:deployInspectId,mode:$("deployMode").value,unitOpen:$("deployUnitDetails").open,terrainOpen:$("deployTerrainDetails").open,buildOpen:deployBuildOpen,placeId:$("deployCharacter").value};}
 async function editCampaign(id,op,revision=campaign.read().revision){
