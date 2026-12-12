@@ -282,11 +282,12 @@ const logistic={...k.kit_felix_logistics,cell:"0,0"},fp=P.fatiguePlan(logistic,"
 console.log("Personal armor kits PASS: 15 selections, ownership, class persistence, legacy, combat and support effects");
 
 const kitSaveApi=require("./campaign-save.js"),kitData=new Map(),kitStorage={getItem:k=>kitData.get(k)??null,setItem:(k,v)=>kitData.set(k,v),removeItem:k=>kitData.delete(k)};
-const kitSave=kitSaveApi.create({bridge:kitBridge,storage:kitStorage,slot:"kit-test"});
+const kitStory={id:"armor-kit-test",designVersion:v6.id,stageIds:[battlefield.id],stageFiles:{[battlefield.id]:"stages/test/one.json"}};
+const kitSave=kitSaveApi.create({bridge:kitBridge,storage:kitStorage,slot:"1",story:kitStory});
 kitSave.initialize({campaignId:"kit-test",levels:{mira:40,felix:40}});
 kitSave.edit("mira",{type:"armor",slot:"body",id:"kit_mira_evade"},0);
 kitSave.edit("felix",{type:"armor",slot:"body",id:"kit_felix_logistics"},1);
-const kitRaw=kitSave.exportJson(),kitCopy=kitSaveApi.create({bridge:kitBridge,storage:kitStorage,slot:"kit-copy"});kitCopy.restoreJson(kitRaw);
+const kitRaw=kitSave.exportJson(),kitCopy=kitSaveApi.create({bridge:kitBridge,storage:kitStorage,slot:"2",story:kitStory});kitCopy.restoreSlot(kitRaw,null);
 assert.deepEqual(kitCopy.read().roster.mira.state.armor,{body:"kit_mira_evade"});assert.deepEqual(kitCopy.read().roster.felix.state.armor,{body:"kit_felix_logistics"});
 const forged=JSON.parse(kitRaw);forged.roster.mira.state.armor={body:"kit_gareth_heavy"};assert.throws(()=>kitCopy.previewImport(JSON.stringify(forged)));
 const kitStage=JSON.parse(JSON.stringify(battlefield));kitStage.designVersion=v6.id;
