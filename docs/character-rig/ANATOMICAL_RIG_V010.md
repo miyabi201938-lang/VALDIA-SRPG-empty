@@ -255,3 +255,11 @@
 - Web確認資料: OpenStax Anatomy and Physiology 11.5 https://openstax.org/books/anatomy-and-physiology/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs 、StatPearls Hand Metacarpal Phalangeal Joint https://www.ncbi.nlm.nih.gov/sites/books/NBK538343/?report=reader 、Hand Muscles https://www.ncbi.nlm.nih.gov/books/NBK537229/?report=classic 、Flexor Digitorum Profundus https://www.ncbi.nlm.nih.gov/sites/books/NBK526046/ 。指節・関節の可動、母指対立、手内在筋と屈伸筋の役割を確認。仮寸法と屈曲角は資料の実測値でない。
 - JS実行: 2体格×3前腕回旋×3手首屈伸×3橈尺屈×3指屈曲×3母指対立=486姿勢、972手、13608指節、13608腱経路、77760腱点有限。指節長誤差最大1.111e-16、中手骨長変動9.715e-17、左右鏡映誤差3.555e-16。モックDOM/Canvas全身描画5回、描画メソッド139170回。実ブラウザ・目視・原画照合・把持接触の検証は未実施。GitHub保存・再取得一致確認。
 - 次: 頭頸部・顔の主要骨格/筋ガイドを追加し、全身の連続人体表面の試作へ進む。手の接触と握りは人体表面が形成された段階で、武器保持への実用検証として扱う。局所試験の反復を避け、人体優先、動作と外形への寄与重視。髪/衣服/鎧/マントと正式キャラ・戦闘アニメ本制作は保留。ゲーム・エディタ・正式素材・共有索引変更なし。旧55%は実測完了率ではない。
+
+
+## 2026-12-13 v0.33 実行記録 — 頭頸部・顔面の可動基盤
+- 実装: [fullbody-v033.html](fullbody-v033.html)。v0.32（blob fb349a397f5680fcd648ce1ad3c50fb233ad3db7）を保全。胸郭から7頸椎相当の等長区間を連結し、頭頸部の回旋/屈伸/側屈を頸部と頭部へ仮配分。頭蓋の固定楕円体断面、乳様突起・眼窩・頬骨・顎関節・側頭部・後頭部・鼻根/上顎の代表点、下顎の剛体ガイドを追加。下顎の開閉は回転と仮並進の組合せ。実際の環椎/軸椎の形状・可動配分、顎関節面、歯列、顔面筋と耳/鼻/眼球/瞼の表面は未実装。頭部と頸部の断面は未接続のリングで、完成した人体表面ではない。頭部回旋/屈伸/側屈と顎開閉を個別入力できる。
+- 筋ガイド: 胸鎖乳突筋の胸骨/鎖骨頭、僧帽筋上部、肩甲挙筋、頭板状筋、頭半棘筋、咬筋、側頭筋を左右各8経路として胸郭/肩甲帯/頸椎/頭蓋/下顎へ接続。代表点の位置と筋厚は仮設定で、実際の付着面・収縮力・接触拘束を再現していない。
+- 今回Web検索で確認した資料: OpenStax A&P 2e 11.3 https://openstax.org/books/anatomy-and-physiology-2e/pages/11-3-axial-muscles-of-the-head-neck-and-back 、OpenStax Clinical Nursing Skills 22.1 https://openstax.org/books/clinical-nursing-skills/pages/22-1-head-and-neck 、StatPearls Neck Movements https://www.ncbi.nlm.nih.gov/sites/books/NBK557555/ 、Neck https://www.ncbi.nlm.nih.gov/books/NBK542313/ 。頸部筋の作用、胸鎖乳突筋の両頭と乳様突起、僧帽筋、顎の可動を参考にした。数値は資料の実測値ではない。
+- JS実行: 2体格×3回旋×3屈伸×3側屈×3顎開閉=162姿勢、2592筋経路、174474代表点有限。頸部区間長誤差最大1.093e-16、頭蓋指標間距離3.054e-16、下顎指標間距離2.915e-16。初版の下顎回転方向を点検し、開口時に顎が下方へ動くよう修正。閉口との差の下方成分は開口試験全条件で正、最小0.018417仮単位。モックDOM/Canvas全身描画5回、描画メソッド156465回。実ブラウザ目視/原画照合・顔と首の接触/表面変形は未実施。GitHub保存・再取得一致確認。
+- 次（優先）: 人体の全身連続表面の最初の試作へ移る。骨格・筋腱を基に胸腹壁と四肢の断面を閉じた面へつなぎ、関節部の継ぎ目・骨/筋の突出、頭頸/手足の輪郭を複数方向で確認する。筋膜/脂肪/皮膚の詳細化は外形と動作に効く順。手指の把持接触、踏み込み、膝靱帯、肩筋干渉、原画照合は残課題。髪・装備・衣服・マント・正式キャラ制作/戦闘アニメ本制作は保留。ゲーム・エディタ・正式素材・共有索引変更なし。旧55%は測定完了率ではない。
