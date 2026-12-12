@@ -24,6 +24,7 @@ function available(u,timing,reaction=""){
 function plan(u,ids,timing,reaction=""){
  need(Array.isArray(ids)&&new Set(ids).size===ids.length,"スキルの重複指定");
  const choices=available(u,timing,reaction),chosen=ids.map(id=>{const s=choices.find(s=>s.id===id);need(s,"使用できないスキル: "+id);return s});
+ if(timing==="before_move"&&chosen.some(s=>(s.sourceSkillId??s.id)==="lucas_gallop"))need(!chosen.some(s=>(s.sourceSkillId??s.id)==="forced_march"),"疾駆と強行軍は同時使用不可");
  const cost=chosen.reduce((n,s)=>n+s.spCost,0);need(!cost||cost<=u.sp,"SP不足");
  const modifiers={moveAdd:0,rangeAdd:0,damageAdd:0,powerMinimum:0,powerMultiplier:1,damageMultiplier:1,hitAdd:0,evadeAdd:0,defendReduction:50,incomingReduction:0,guaranteedHit:false,guaranteedCritical:false};
  for(const s of chosen)for(const e of effectsFor(s,timing,reaction)){
