@@ -135,7 +135,7 @@ function chooseEnemyCanto({actor,units,combat,route}){
 }
 // v0.25 battle-local XP; stats grow after battle settlement, not mid-exchange.
 const xpPolicy=Object.freeze({perLevel:100,maxLevel:50,actionCap:60,miss:1,hit:2,damageWeight:20,kill:20,support:5,fatiguePerPoint:2,healWeight:20});
-function createExperience(units,initial={}){
+function createExperience(units,initial={},saved=null){
  const rows=new Map(),seen=new Set(),groups=new Map(),events=[];
  const int=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
  for(const u of units.filter(u=>u.side==="ally")){
@@ -159,7 +159,14 @@ function createExperience(units,initial={}){
   const diff=Math.max(-5,Math.min(5,(target.level??1)-(actor.level??1)));
   return credit({eventId,groupId,actorId:actor.id,kind,amount:Math.max(1,Math.floor(base*(1+diff*.1))),targetId:target.id})
  }
- return {strike,credit,snapshot:()=>({policy:{...xpPolicy},units:clone([...rows.values()]),events:clone(events)})}
+ const snapshot=()=>({policy:{...xpPolicy},units:clone([...rows.values()]),events:clone(events)});
+ if(saved!==null){
+  need(saved&&saved.version===1&&saved.snapshot&&JSON.stringify(saved.snapshot.policy)===JSON.stringify(xpPolicy)&&Array.isArray(saved.snapshot.events)&&Array.isArray(saved.seen)&&new Set(saved.seen).size===saved.seen.length&&saved.seen.every(x=>typeof x==="string"&&x.length>0),"経験値中断履歴不正");
+  for(const e of saved.snapshot.events){need(e&&rows.has(e.actorId)&&saved.seen.includes(e.eventId)&&!seen.has(e.eventId)&&credit(e)===e.amount,"経験値履歴の重複・上限不正")}
+  need(JSON.stringify(snapshot())===JSON.stringify(saved.snapshot),"経験値集計不一致");
+  seen.clear();for(const k of saved.seen)seen.add(k)
+ }
+ return {strike,credit,snapshot,checkpoint:()=>({version:1,snapshot:snapshot(),seen:[...seen]})}
 }
 // Trial item definitions: explicit, replaceable when the item design is finalized.
 const recoveryItems=Object.freeze({medicine:Object.freeze({id:"medicine",name:"傷薬",percent:30}),revive_kit:Object.freeze({id:"revive_kit",name:"蘇生キット",percent:25})});
@@ -311,10 +318,20 @@ const bridgeSkillSettings=Object.freeze([
  Object.freeze({id:"bridge_destroy",name:"橋梁破壊",action:"destroy",spCost:3,minLevel:5,range:1,battleLimit:1}),
  Object.freeze({id:"bridge_repair",name:"応急修復",action:"repair",spCost:5,minLevel:5,range:1,battleLimit:1})
 ]);
-function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=null,combatFactory=null,rng=Math.random,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null}={}){
+function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=null,combatFactory=null,rng=null,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null}={}){
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
+ // Only the built-in RNG is restorable; externally injected trial RNGs retain their old behavior.
+ const externalRng=rng!==null;
+ let rngState=null;
+ if(!externalRng)rng=()=>{if(rngState===null)rngState=(Math.random()*4294967296)>>>0;rngState=(rngState+0x6D2B79F5)>>>0;let t=rngState;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};
+ else need(typeof rng==="function","乱数処理不正");
+ const canonical=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+ const same=(a,b)=>canonical(a)===canonical(b);
+ const fingerprint=x=>{const str=canonical(x);let a=2166136261,b=0x9e3779b9;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822519)}return str.length+":"+(a>>>0).toString(16)+":"+(b>>>0).toString(16)};
+ const inputId=fingerprint({stage,characters,rules,availableIds,levels,skillCatalog,areaDefinitions,passiveLoadouts,initialExperience,zocEnabled,trialTaunt,common:!!combatFactory,skills:!!skillFactory,area:!!areaFactory,support:!!supportFactory,passive:!!passiveFactory});
+ const initialOverrides=map.exportOverrides();
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[],confirmedAttack=null,xp=null,xpSerial=0,xpAreaGroup=null;
- const bridgeUses={bridge_destroy:0,bridge_repair:0};
+ const bridgeUses={bridge_destroy:0,bridge_repair:0},bridgeHistory=[];let deploymentChoices=null;
  const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
  const snapshot=()=>({stageId:stage.id,designVersion:stage.designVersion,phase,busy,fault,result,round:runtime?.snapshot().state.round??1,completedRounds,squads:runtime?.snapshot().state.facts??{},alerted:runtime?.snapshot().state.alerted??false,units:clone(units),logs:[...logs],experience:xp?.snapshot()??null});
  function changed(){onChange()}
@@ -447,7 +464,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   const p=bridgePreview(id,skillId,cell),a=find(id);
   return run(async()=>{
    map.setBridgeState({cell,action:p.action,isOccupied:k=>units.some(u=>u.hp>0&&u.cell===k)});
-   a.sp-=p.cost;a.acted=true;a.cantoPending=false;bridgeUses[p.id]++;
+   a.sp-=p.cost;a.acted=true;a.cantoPending=false;bridgeUses[p.id]++;bridgeHistory.push({id:p.id,cell});
    say(a.name+" "+p.name+" → "+p.targetName+"（SP -"+p.cost+"）");await checkEnd();return p
   })
  }
@@ -640,7 +657,9 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   offerCanto(a);return {accepted:true,damage:exchange.first?.damage??0,counterDamage:exchange.counter?.damage??0,targetId:b.id,preemptive:!!exchange.preemptive,interrupted:!exchange.first}
 
  }
- async function start(choices){
+ async function start(choices){return begin(choices,null)}
+ async function restore(saved){need(saved&&saved.version===1&&saved.inputId===inputId&&Array.isArray(saved.choices)&&!externalRng,"戦闘中断保存の版・章・設定不一致");return begin(saved.choices,clone(saved))}
+ async function begin(choices,saved){
   need(phase==="deploy"&&!busy&&!fault,"出撃済み");
   const final=R.finalizeDeployment(stage,choices,rules,characters,availableIds,levels);
   need(final.events.every(e=>e.actions.every(a=>(["dialogue","signal"].includes(a.type)||a.type==="movie"&&typeof movie==="function"))),"試験未接続のイベントがあります");
@@ -660,11 +679,49 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    }
    for(const u of units.filter(u=>u.side==="enemy"&&u.medicineCount!==undefined)){need(Number.isSafeInteger(u.medicineCount)&&u.medicineCount>=0&&u.medicineCount<=9,"敵傷薬数不正");u.items={medicine:u.medicineCount}}
    if(combat)for(const u of units)initMorale(u);
-   xp=createExperience(units,initialExperience);
-   runtime=A.create({map,config:final.squad,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,recoveryInfo:a=>{if(!sta)return null;const s=sta.read(a);let medicineGain=0;if((a.items?.medicine??0)>0&&a.hp<a.maxHp){try{medicineGain=recoveryPlan(a,a,"item","medicine",{distance,passiveFactory}).amount/a.maxHp}catch{}}return {staRatio:s.current/s.max,restGain:Math.min(s.max-s.current,sta.config.restRecovery+(a.staminaTraits?.restBonus??0))/s.max,medicineGain}},supportOptions:(a,friends)=>combat?enemyRecoveryOptions(a,friends,{distance,passiveFactory}):[],tacticOptions:(a,friends,foes)=>combat?enemyMoraleOptions(a,friends,foes,distance):[],areaOptions:(a,foes)=>enemyAreaOptions(a,foes,areaBattle),skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a.side,k,us).length>0,onRelief:({actorId,groupId})=>{if(!combat)return;const actor=find(actorId);moraleOne(actor,moralePolicy.relief,"救援合流");for(const u of units.filter(u=>u.side==="enemy"&&u.hp>0&&u.group===groupId))moraleOne(u,moralePolicy.relief,"救援到着")},battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
-   events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),...(movie?{movie:async(a,ctx)=>movie(a,ctx)}:{}),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true}});
-   phase="ally";say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
+   deploymentChoices=clone(choices);xp=createExperience(units,initialExperience,saved?.experience??null);
+   if(saved)restoreState(saved);
+   runtime=A.create({map,config:final.squad,savedCheckpoint:saved?.enemy??null,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,recoveryInfo:a=>{if(!sta)return null;const s=sta.read(a);let medicineGain=0;if((a.items?.medicine??0)>0&&a.hp<a.maxHp){try{medicineGain=recoveryPlan(a,a,"item","medicine",{distance,passiveFactory}).amount/a.maxHp}catch{}}return {staRatio:s.current/s.max,restGain:Math.min(s.max-s.current,sta.config.restRecovery+(a.staminaTraits?.restBonus??0))/s.max,medicineGain}},supportOptions:(a,friends)=>combat?enemyRecoveryOptions(a,friends,{distance,passiveFactory}):[],tacticOptions:(a,friends,foes)=>combat?enemyMoraleOptions(a,friends,foes,distance):[],areaOptions:(a,foes)=>enemyAreaOptions(a,foes,areaBattle),skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a.side,k,us).length>0,onRelief:({actorId,groupId})=>{if(!combat)return;const actor=find(actorId);moraleOne(actor,moralePolicy.relief,"救援合流");for(const u of units.filter(u=>u.side==="enemy"&&u.hp>0&&u.group===groupId))moraleOne(u,moralePolicy.relief,"救援到着")},battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
+   events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),...(movie?{movie:async(a,ctx)=>movie(a,ctx)}:{}),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true}},saved?.events??null);
+   phase="ally";if(saved){need(runtime.checkpoint().state.round===completedRounds+1&&outcomeNow()===null,"戦闘中断ターン・勝敗状態不正");return snapshot()}say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
   })
+ }
+ // Restore only into a fresh deployment host. Never dispatch stageStart/round again.
+ const mutableUnit=new Set(["cell","hp","sp","sta","acted","moved","movedSteps","moveCostUsed","moveBudgetUsed","zocStopped","cantoPending","currentMorale","tauntedBy","falseReport","aiPanic","aiWithdrawal","armorBreakPercent","gritUsed","veteranUsed","moraleUsed","items","weaponId","weaponType","atk","minRange","range","hitPt","criticalPt","weaponTrait"]);
+ const weaponFields=["weaponId","weaponType","atk","minRange","range","hitPt","criticalPt","weaponTrait"];
+ const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+ function restoreState(c){
+  need(Array.isArray(c.units)&&c.units.length===units.length&&new Set(c.units.map(u=>u?.id)).size===units.length&&integer(c.completedRounds,0,9998)&&integer(c.serial,2,1000000)&&integer(c.xpSerial,0,1000000)&&Array.isArray(c.defeated)&&new Set(c.defeated).size===c.defeated.length&&c.defeated.every(k=>units.some(u=>u.characterId===k))&&Array.isArray(c.logs)&&c.logs.length<=200&&c.logs.every(x=>typeof x==="string")&&Array.isArray(c.bridgeHistory)&&c.experience&&c.enemy&&c.events&&(c.rngState===null||integer(c.rngState,0,4294967295)),"戦闘中断状態不正");
+  need(c.events.done?.length===c.serial&&c.events.done.every((v,i)=>v==="n-"+(i+1))&&c.experience.seen.every(v=>/^xp-[1-9][0-9]*$/.test(v)&&Number(v.slice(3))<=c.xpSerial)&&c.experience.snapshot.events.every(e=>/^xp-[1-9][0-9]*$/.test(e.groupId)&&Number(e.groupId.slice(3))<=c.xpSerial),"イベント・経験値連番不正");
+  for(const h of c.bridgeHistory){
+   const d=bridgeSkillSettings.find(v=>v.id===h?.id);
+   need(d&&bridgeUses[d.id]<d.battleLimit&&stage.bridgeSkills?.allyEnabled!==false&&(!Array.isArray(stage.bridgeSkills?.allowedCells)||stage.bridgeSkills.allowedCells.includes(h.cell))&&!(d.action==="destroy"&&[stage.victory,stage.defeat].some(g=>g?.type==="reachCell"&&g.cell===h.cell)),"橋の変更履歴不正");
+   map.setBridgeState({cell:h.cell,action:d.action,isOccupied:()=>false});bridgeUses[d.id]++;bridgeHistory.push(clone(h))
+  }
+  const occupied=new Set();
+  for(let i=0;i<units.length;i++){
+   const base=units[i],u=c.units[i];need(u&&u.id===base.id,"戦闘個体の順序・ID不一致");
+   const stable=x=>Object.fromEntries(Object.entries(x).filter(([k])=>!mutableUnit.has(k)));need(same(stable(base),stable(u)),"戦闘個体の出撃元不一致: "+base.id);
+   need(integer(u.hp,0,base.maxHp)&&integer(u.sp,0,base.maxSp)&&typeof u.acted==="boolean"&&typeof u.moved==="boolean"&&integer(u.movedSteps,0,80)&&[u.moveCostUsed,u.moveBudgetUsed].every(v=>v===undefined||integer(v,0,80))&&["zocStopped","cantoPending","falseReport","gritUsed","veteranUsed","moraleUsed"].every(k=>u[k]===undefined||typeof u[k]==="boolean"),"戦闘個体の状態不正: "+base.id);
+   if(sta)need(Number.isFinite(u.sta)&&u.sta>=0&&u.sta<=base.maxSta,"疲労状態不正");
+   if(base.initialMorale!==undefined)need(Number.isFinite(u.currentMorale)&&u.currentMorale>=0&&u.currentMorale<=1,"士気不正");
+   if(u.tauntedBy!==undefined)need(units.some(v=>v.id===u.tauntedBy&&v.side!==u.side),"挑発履歴不正");
+   if(u.armorBreakPercent!==undefined)need(Number.isFinite(u.armorBreakPercent)&&u.armorBreakPercent>=0&&u.armorBreakPercent<=100,"防御低下不正");
+   if(base.items!==undefined){const stock=validateItems(u.items);need(same(Object.keys(stock).sort(),Object.keys(base.items).sort())&&Object.entries(stock).every(([k,n])=>n<=base.items[k]),"戦闘アイテム残数不正")}else need(u.items===undefined,"戦闘アイテム不正");
+   let w=base;
+   if(u.weaponId!==base.weaponId){const p=base.weaponProfiles?.find(v=>v.id===u.weaponId);need(base.side==="ally"&&p,"戦闘武器不正");w={weaponId:p.id,weaponType:p.weaponType,atk:p.atk,minRange:p.minRange,range:p.effectiveRange,hitPt:p.hitPt,criticalPt:p.criticalPt,weaponTrait:p.weaponTrait??"standard"}}
+   need(weaponFields.every(k=>same(u[k],w[k])),"戦闘武器性能不一致");
+   map.getCell(u.cell);if(u.hp>0){need(!occupied.has(u.cell)&&map.effect(u.cell,terrainClass(u)).canEnter,"生存個体の配置不正");occupied.add(u.cell)}
+  }
+  units=clone(c.units);completedRounds=c.completedRounds;serial=c.serial;xpSerial=c.xpSerial;defeated=clone(c.defeated);logs=clone(c.logs);rngState=c.rngState;
+  if(support){need(c.support,"支援履歴不足");support.restore(c.support,units)}else need(c.support===null,"支援設定不一致")
+ }
+ function checkpoint(){
+  need(!busy&&!fault&&phase==="ally"&&!result&&!confirmedAttack&&xpAreaGroup===null&&!externalRng,"確定済み味方ターンのみ中断保存可能");
+  need(map.placementRevision()===bridgeHistory.length&&same(map.exportOverrides(),initialOverrides),"未対応の地形変更があります");
+  // Initialize at first save even if the battle has not consumed randomness yet.
+  if(rngState===null)rngState=(Math.random()*4294967296)>>>0;
+  return {version:1,inputId,choices:clone(deploymentChoices),units:clone(units),completedRounds,serial,xpSerial,defeated:clone(defeated),logs:clone(logs),bridgeHistory:clone(bridgeHistory),experience:xp.checkpoint(),enemy:runtime.checkpoint(),events:events.snapshot(),support:support?.checkpoint()??null,rngState}
  }
  function move(id,cell,ids=[]){need(available(id)&&!busy&&!fault,"移動不可");const a=find(id),p=skillPlan(a,ids,"before_move"),route=reach(a,p);need(!a.moved&&cell!==a.cell&&route.distance.has(cell),"移動範囲外");const steps=pathLength(route,a.cell,cell);return run(async()=>{const old=a.cell;if(skills){skills.spend(a,p);if(p.names.length)say(a.name+" "+p.names.join("・")+"（SP -"+p.cost+"）")}a.moveBudgetUsed=moveBudget(a,p);a.moveCostUsed=route.distance.get(cell);a.cell=cell;a.moved=true;a.zocStopped=zoc(a.side,cell).length>0;a.movedSteps=steps;say(a.name+" 移動 "+cell+"（"+steps+"ヘックス）");await afterMove(a,old);await checkEnd()})}
  function allyAttack(id,target,miss=false,attackIds=[],selection=null){need(available(id)&&!busy&&!fault&&find(target)?.side==="enemy","攻撃不可");const a=find(id),p=skillPlan(a,attackIds,"before_attack");need(canAttack(attackView(a,p),find(target)),"射程外");if(selection!==null){const plan=singlePlan(a,find(target),attackIds,selection);validateSelection(plan,selection)}return run(()=>attack(find(id),find(target),miss,attackIds,selection))}
@@ -931,7 +988,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    return snapshot()
   })
  }
- return {battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,displayRanges,previewMove,actionOptions,moveActionOptions,previewMoveAction,actionPreview,executeAction,zocSources:(side,cell)=>zoc(side,cell),characters:clone(characters),snapshot,start,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,tauntOptions,tauntPreview,tauntAction,falseReportOptions,falseReportPreview,falseReportAction,personalMoraleOptions,personalMoralePreview,personalMoraleAction,moraleTacticOptions,moraleTacticPreview,moraleTacticAction,bridgeSkillOptions,bridgePreview,bridgeAction,recoveryOptions,recoveryPreview,recoveryAction,weaponOptions,switchWeapon,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
+ return {battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,displayRanges,previewMove,actionOptions,moveActionOptions,previewMoveAction,actionPreview,executeAction,zocSources:(side,cell)=>zoc(side,cell),characters:clone(characters),snapshot,start,checkpoint,restore,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,tauntOptions,tauntPreview,tauntAction,falseReportOptions,falseReportPreview,falseReportAction,personalMoraleOptions,personalMoralePreview,personalMoraleAction,moraleTacticOptions,moraleTacticPreview,moraleTacticAction,bridgeSkillOptions,bridgePreview,bridgeAction,recoveryOptions,recoveryPreview,recoveryAction,weaponOptions,switchWeapon,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
 }
 return {sample,create,bridgeSkillSettings,chooseEnemyAction,chooseEnemyTarget,enemySkillVariants,enemyRecoveryOptions,chooseEnemyReaction,chooseEnemySupport,tauntCandidate,tauntPlan,falseReportPlan,tacticChance,moraleTacticPlan,enemyMoraleOptions,enemyAreaOptions,personalMoralePlan,moralePolicy,initMorale,moraleChange,moraleLoss,chooseEnemyFatigue,chooseEnemyCanto,createExperience,xpPolicy,recoveryPlan,recoveryItems,validateItems};
 })(M,R,A);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
