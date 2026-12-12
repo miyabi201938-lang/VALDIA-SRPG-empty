@@ -201,6 +201,7 @@ function drawStoryFlow(s){
  if(title||session&&storyScreen==="battle"&&s.phase!=="ended"&&!(s.phase==="deploy"&&deployBuildOpen))$("campaignPanel").hidden=true;
  if(title){$("optionSaveControls").hidden=true;$("optionSaveUnavailable").hidden=false;$("campaignPlayRecord").textContent="セーブデータ未選択";}
  drawDeploySystem(s);renderStoryManager();
+ $("guideContext").textContent=s.phase==="deploy"?"まず勝敗条件と敵の配置を確認し、出撃準備を整えましょう。":s.phase==="ended"?"戦闘結果を確認しましょう。":"味方を選んで行動。必要なときに各項目を開いて確認できます。";
  if(intermission&&campaign){$("campaignHeading").textContent="インターミッション";const p=campaign.progress();$("campaignNext").textContent=p.cleared?"全章クリア":s.phase==="deploy"?"出撃準備へ":s.result==="defeat"?"再挑戦へ":"次の章へ";$("campaignNext").disabled=!!p.cleared||loading||s.busy;}
 }
 async function selectStoryRoute(raw){
@@ -628,6 +629,9 @@ try{
  $("storyDeployBack").onclick=guard(()=>{if(storySession&&game.snapshot().phase==="deploy"&&!game.snapshot().busy){closeDeploySystem();deployBuildOpen=false;storyScreen="intermission"}});
  $("deploySystemOpen").onclick=guard(()=>{if(canDeploySystem()){deploySystemOpen=!deploySystemOpen;deploySlotMode=null;$("deploySystemStatus").textContent=""}});
  $("deploySystemClose").onclick=guard(closeDeploySystem);$("deploySave").onclick=guard(()=>showDeploySlots("save"));$("deployLoad").onclick=guard(()=>showDeploySlots("load"));
+ const openGuide=()=>{$("playerGuide").open=true;$("playerGuide").scrollIntoView?.({block:"start"})};
+ $("guideClose").onclick=()=>{$("playerGuide").open=false};
+ $("deployGuide").onclick=guard(()=>{closeDeploySystem();openGuide()});$("mapSystemGuide").onclick=guard(()=>{systemOpen=false;openGuide()});
  $("deployOptions").onclick=guard(()=>{closeDeploySystem();$("playerOptions").open=true;$("playerOptions").scrollIntoView?.({block:"start"})});
  $("deploySystemBack").onclick=guard(()=>{closeDeploySystem();deployBuildOpen=false;storyScreen="intermission"});
  $("deployTitle").onclick=guard(async()=>{if(!canDeploySystem())return;if(!window.confirm("タイトルへ戻りますか？ 未保存の出撃配置は失われます。育成・装備は自動保存済みです。"))return;closeDeploySystem();deployBuildOpen=false;storyScreen="intermission";await exitStory()});
