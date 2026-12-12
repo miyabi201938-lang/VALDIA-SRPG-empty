@@ -40,7 +40,7 @@ const stamina=Object.freeze((()=>{
  function init(u){u.maxSta=config.max+(u.staminaTraits?.maxBonus??0);u.sta=u.maxSta;return u}
  function adjust(u,delta){const s=read(u);need(Number.isFinite(delta),"STA増減不正");u.maxSta=s.max;u.sta=roundSta(clamp(s.current+delta,0,s.max));return roundSta(u.sta-s.current)}
  function project(u,delta){const s=read(u);return {...u,maxSta:s.max,sta:roundSta(clamp(s.current+delta,0,s.max))}}
- function cost(u,attacking=true){return roundSta(config.combatCost*(attacking?(weaponTrait(u).cost??1):1))}
+ function cost(u,attacking=true){return roundSta(config.combatCost*(attacking?(weaponTrait(u).cost??1)*(u.armorEffects?.staCostPercent??100)/100:1))}
  function exchange(participants,attackerIds=null){const unique=new Map();for(const u of participants){need(u&&typeof u.id==="string"&&u.id.length,"STA参加個体不正");unique.set(u.id,u)}return [...unique.values()].map(u=>({id:u.id,delta:adjust(u,-cost(u,attackerIds===null||attackerIds.includes(u.id))),sta:u.sta,maxSta:u.maxSta}))}
  function recover(u){return u.hp>0?adjust(u,config.turnRecovery+(u.staminaTraits?.recoveryBonus??0)):0}
  function rest(u){return u.hp>0?adjust(u,config.restRecovery+(u.staminaTraits?.restBonus??0)):0}
@@ -62,20 +62,20 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   const guaranteedHit=mods.guaranteedHit===true,weapon=weaponTrait(a),defenderWeapon=weaponTrait(b),kind=mods.attackKind??"primary",weaponPower=kind==="counter"?(weapon.counterPower??weapon.power):weapon.power;
   const fatigue=u=>{const s=stamina.read(u);return passiveRules?passiveRules.fatiguePenalty(u,readUnits(),distance,roundSta(s.max-s.current)*stamina.config.penaltyPerMissing):s.penalty};
   const attackerFatigue=fatigue(a),defenderFatigue=fatigue(b),extraFatigue=passiveRules?.extraFatigue(a,b,mods.attackKind??"primary",distance)??{onHit:0,onMiss:0};
-  if(finite(mods.staminaDamage)>0){const resisted=passiveRules?.reduceExtra(b,mods.staminaDamage)??{amount:mods.staminaDamage,prevented:0};extraFatigue.onHit=Math.max(extraFatigue.onHit,resisted.amount);if(resisted.prevented)extraFatigue.veteranOnHit=true}
+  const armorFatigue=Math.max(finite(mods.staminaDamage),finite(a.armorEffects?.hitFatigue));if(armorFatigue>0){const resisted=passiveRules?.reduceExtra(b,armorFatigue)??{amount:armorFatigue,prevented:0};extraFatigue.onHit=Math.max(extraFatigue.onHit,resisted.amount);if(resisted.prevented)extraFatigue.veteranOnHit=true}
   let weaponFatigueOnHit=roundSta(stamina.config.combatCost*(weapon.fatigue??0));
   const extraReduction=response==="defend"?Math.max(0,finite(mods.extraFatigueReduction)):0;
   if(extraReduction){const saved=Math.min(extraReduction,extraFatigue.onHit??0);extraFatigue.onHit=Math.max(0,(extraFatigue.onHit??0)-saved);weaponFatigueOnHit=roundSta(Math.max(0,weaponFatigueOnHit-(extraReduction-saved)))}
-  const ignoreDefPercent=clamp(Math.max(finite(passive.ignoreDefPercent),finite(mods.ignoreDefPercent),finite(weapon.ignoreDef)),0,100),effectiveDef=Math.max(0,b.def*(1+defPercent/100)*(1-clamp(finite(b.armorBreakPercent),0,100)/100)*(1-ignoreDefPercent/100));
-  const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(weapon.hit)+finite(mods.hitAdd)+finite(passive.hitAdd)+encirclement.hit+terrainHit-avoid-attackerFatigue;
-  const rawEvade=response==="evade"?30+(b.agi-a.dex)*5+finite(mods.evadeAdd)+finite(passive.evadeAdd)-defenderFatigue:0;
+  const ignoreDefPercent=clamp(Math.max(finite(passive.ignoreDefPercent),finite(mods.ignoreDefPercent),finite(weapon.ignoreDef),finite(a.armorEffects?.ignoreDef)),0,100),effectiveDef=Math.max(0,b.def*(1+defPercent/100)*(1-clamp(finite(b.armorBreakPercent),0,100)/100)*(1-ignoreDefPercent/100));
+  const rawHit=75+(a.dex-b.agi)*3+finite(a.hitPt)+finite(a.armorEffects?.hitPt)+finite(weapon.hit)+finite(mods.hitAdd)+finite(passive.hitAdd)+encirclement.hit+terrainHit-avoid-attackerFatigue;
+  const rawEvade=response==="evade"?30+(b.agi-a.dex)*5+finite(mods.evadeAdd)+finite(b.armorEffects?.evadePt)+finite(passive.evadeAdd)-defenderFatigue:0;
   const hit=guaranteedHit?100:clamp(rawHit,config.minHit,config.maxHit);
   const evade=guaranteedHit?0:clamp(rawEvade,config.minEvade,config.maxEvade);
-  const normal=Math.max(1,Math.floor(Math.max(1,a.atk-effectiveDef-def)*weaponPower*(1+encirclement.damagePercent/100)*(1+finite(passive.damageBonus))+1e-9));const power=Math.max(finite(mods.powerMinimum),Math.floor(normal*finite(mods.powerMultiplier,1)+1e-9)-normal);const personal=Math.max(1,Math.floor((normal+power+finite(mods.damageAdd))*finite(mods.damageMultiplier,1)+1e-9));const base=Math.max(personal+finite(mods.orderMinimum),Math.floor(personal*finite(mods.orderMultiplier,1)+1e-9));const s=stamina.read(b),ratio=s.current/s.max,guardFatiguePenalty=ratio<.2?20:ratio<.4?10:0;
+  const normal=Math.max(1,Math.floor(Math.max(1,a.atk-effectiveDef-def)*weaponPower*(kind==="primary"&&a.movedSteps>=3?1+finite(a.armorEffects?.chargePower)/100:1)*(1+encirclement.damagePercent/100)*(1+finite(passive.damageBonus))+1e-9));const power=Math.max(finite(mods.powerMinimum),Math.floor(normal*finite(mods.powerMultiplier,1)+1e-9)-normal);const personal=Math.max(1,Math.floor((normal+power+finite(mods.damageAdd))*finite(mods.damageMultiplier,1)+1e-9));const base=Math.max(personal+finite(mods.orderMinimum),Math.floor(personal*finite(mods.orderMultiplier,1)+1e-9));const s=stamina.read(b),ratio=s.current/s.max,guardFatiguePenalty=ratio<.2?20:ratio<.4?10:0;
   const normalGuard=response==="defend"?Math.max(0,Math.max(50,finite(passive.defendReduction,50))-guardFatiguePenalty-Math.max(finite(mods.guardBreakPt),finite(weapon.guardBreak))):0;
   const specialGuard=response==="defend"&&finite(mods.defendReduction,50)>50?clamp(mods.defendReduction,50,100):0;
-  const reduction=Math.max(normalGuard,specialGuard,clamp(Math.max(finite(mods.incomingReduction),finite(passive.incomingReduction)),0,100));const rawDamage=Math.max(1,Math.floor(base*(100-reduction)/100*finite(defenderWeapon.incoming,1)+1e-9));
-  const criticalRate=mods.guaranteedCritical?100:clamp(config.criticalRate+finite(a.criticalPt)+finite(weapon.critical)+finite(mods.criticalAdd)+finite(passive.criticalAdd),0,100);
+  const reduction=Math.max(normalGuard,specialGuard,clamp(Math.max(finite(mods.incomingReduction),finite(passive.incomingReduction),finite(b.armorEffects?.incomingReduction)),0,100));const rawDamage=Math.max(1,Math.floor(base*(100-reduction)/100*finite(defenderWeapon.incoming,1)+1e-9));
+  const criticalRate=mods.guaranteedCritical?100:clamp(config.criticalRate+finite(a.criticalPt)+finite(a.armorEffects?.criticalPt)+finite(weapon.critical)+finite(mods.criticalAdd)+finite(passive.criticalAdd),0,100);
   const criticalMultiplier=Math.max(1,finite(mods.criticalMultiplier,config.criticalMultiplier),finite(passive.criticalMultiplier,config.criticalMultiplier));
   const rawCriticalDamage=Math.max(1,Math.floor(rawDamage*criticalMultiplier+1e-9));
   const gritAvailable=passiveRules?.canGrit(b)??false,gritNormal=gritAvailable&&rawDamage>=b.hp,gritCritical=gritAvailable&&rawCriticalDamage>=b.hp;
