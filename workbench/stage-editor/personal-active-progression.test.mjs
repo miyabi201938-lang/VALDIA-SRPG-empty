@@ -128,6 +128,9 @@ for(const id of Object.keys(rootSkills)){
   const actual=promotionBridge.spawn(placement,changed);
   assert.deepEqual(changed.growthLedger,saved.growthLedger);
   assert.equal(changed.state.lv,30);
+  const advanced=R.open(D.registration(v5.design)).advance(changed,31);
+  assert.deepEqual(advanced.growthLedger.expected.map((n,i)=>n-changed.growthLedger.expected[i]),v5.design.characters[id].growth[branch.id]);
+  assert.equal(advanced.growthLedger.steps,changed.growthLedger.steps+1);
   assert.deepEqual(actual.skillDefinitions.filter(s=>Object.values(promotionIds).includes(s.id)).map(s=>s.id),[promotionIds[branch.id]]);
   for(const k of rootSkills[id])assert.ok(actual.skillDefinitions.some(s=>s.id===k));
   promoUnits[branch.id]={...actual,id:"promo-"+id,characterId:id,side:"ally",level:30,cell:"1,0",sp:20,maxSp:20,acted:false,moved:false,movedSteps:3};
