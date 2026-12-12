@@ -1,0 +1,372 @@
+{
+  "schema": "hip_candidate_frame_v001",
+  "status": "exploratory_femoral_head_pivot_without_pelvis_mesh",
+  "sourceBlobSha": "0557c1f94ec65d75df88d5341243380146e10cf3",
+  "anatomy": "https://www.ncbi.nlm.nih.gov/books/NBK470555/; https://pmc.ncbi.nlm.nih.gov/articles/PMC3558075/",
+  "units": "BodyParts3D original source units not independently verified",
+  "candidates": [
+    {
+      "side": "L",
+      "center": [
+        80.93130210162991,
+        -819.499423715285,
+        92.93960006275904
+      ],
+      "radius": 23.37283089000818,
+      "rms": 1.4189768589720557,
+      "frame": {
+        "origin": [
+          80.93130210162991,
+          -819.499423715285,
+          92.93960006275904
+        ],
+        "axes": [
+          [
+            0.9923147020146978,
+            -0.10827033191229193,
+            0.05990882566937583
+          ],
+          [
+            0.11146806059362983,
+            0.9923598498563393,
+            -0.052884779101346625
+          ],
+          [
+            -0.05372526065992038,
+            0.059156264424873095,
+            0.9968019526196357
+          ]
+        ],
+        "det": 1,
+        "headRadius": 23.37283089000818,
+        "sourceUnit": "unverified"
+      }
+    },
+    {
+      "side": "R",
+      "center": [
+        -82.11247825552617,
+        -819.8500344611385,
+        93.05817019923772
+      ],
+      "radius": 23.1693314841965,
+      "rms": 1.3881624329605755,
+      "frame": {
+        "origin": [
+          -82.11247825552617,
+          -819.8500344611385,
+          93.05817019923772
+        ],
+        "axes": [
+          [
+            -0.9901499204066728,
+            -0.12460814732109154,
+            0.06384312601889568
+          ],
+          [
+            -0.1279171132361784,
+            0.9904904530757417,
+            -0.050654461867978326
+          ],
+          [
+            -0.05692404816931199,
+            -0.05832213976713227,
+            -0.9966735577675374
+          ]
+        ],
+        "det": 0.9999999999999997,
+        "headRadius": 23.1693314841965,
+        "sourceUnit": "unverified"
+      }
+    }
+  ],
+  "testCount": 30,
+  "maxCenterError": 0,
+  "maxRadiusError": 2.8421709430404007e-13,
+  "maxRoundTripError": 4.565202517656249e-13,
+  "minDet": 0.9999999999999997,
+  "maxDet": 1,
+  "leftRightRadiusDifference": 0.20349940581168013,
+  "leftRightYCenterDifference": 0.35061074585348706,
+  "leftRightZCenterDifference": 0.11857013647868087,
+  "missing": [
+    "pelvis/acetabulum mesh registered to same source",
+    "verified source coordinate axes and units",
+    "approved v0.9 reference and art",
+    "hip contact/impingement and ligament constraints",
+    "both body proportions with ground IK",
+    "multiview mesh render and visual inspection"
+  ],
+  "tests": [
+    {
+      "side": "L",
+      "axis": 0,
+      "angle": -90,
+      "centerError": 0,
+      "lengthError": 5.684341886080802e-14,
+      "roundTripError": 2.842170943040401e-14,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 0,
+      "angle": -45,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 7.105427357601002e-14,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 0,
+      "angle": 0,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 0,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 0,
+      "angle": 45,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 5.859285502108464e-14,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 0,
+      "angle": 90,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 1.1368683772161603e-13,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 1,
+      "angle": -90,
+      "centerError": 0,
+      "lengthError": 2.2737367544323206e-13,
+      "roundTripError": 3.9841113928321724e-13,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 1,
+      "angle": -45,
+      "centerError": 0,
+      "lengthError": 5.684341886080802e-14,
+      "roundTripError": 1.1368683772161603e-13,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 1,
+      "angle": 0,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 0,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 1,
+      "angle": 45,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 5.684341886080802e-14,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 1,
+      "angle": 90,
+      "centerError": 0,
+      "lengthError": 2.8421709430404007e-13,
+      "roundTripError": 4.565202517656249e-13,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 2,
+      "angle": -90,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 1.2789769243681803e-13,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 2,
+      "angle": -45,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 5.684341886080802e-14,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 2,
+      "angle": 0,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 0,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 2,
+      "angle": 45,
+      "centerError": 0,
+      "lengthError": 5.684341886080802e-14,
+      "roundTripError": 5.684341886080802e-14,
+      "det": 1
+    },
+    {
+      "side": "L",
+      "axis": 2,
+      "angle": 90,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 1.1368683772161603e-13,
+      "det": 1
+    },
+    {
+      "side": "R",
+      "axis": 0,
+      "angle": -90,
+      "centerError": 0,
+      "lengthError": 5.684341886080802e-14,
+      "roundTripError": 6.355287432313019e-14,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 0,
+      "angle": -45,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 3.1776437161565096e-14,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 0,
+      "angle": 0,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 0,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 0,
+      "angle": 45,
+      "centerError": 0,
+      "lengthError": 5.684341886080802e-14,
+      "roundTripError": 3.1776437161565096e-14,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 0,
+      "angle": 90,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 4.4938668397781776e-14,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 1,
+      "angle": -90,
+      "centerError": 0,
+      "lengthError": 1.7053025658242404e-13,
+      "roundTripError": 2.859879344540858e-13,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 1,
+      "angle": -45,
+      "centerError": 0,
+      "lengthError": 1.1368683772161603e-13,
+      "roundTripError": 1.1368683772161603e-13,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 1,
+      "angle": 0,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 0,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 1,
+      "angle": 45,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 5.684341886080802e-14,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 1,
+      "angle": 90,
+      "centerError": 0,
+      "lengthError": 1.7053025658242404e-13,
+      "roundTripError": 1.7346558842822478e-13,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 2,
+      "angle": -90,
+      "centerError": 0,
+      "lengthError": 1.1368683772161603e-13,
+      "roundTripError": 1.154495294690031e-13,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 2,
+      "angle": -45,
+      "centerError": 0,
+      "lengthError": 5.684341886080802e-14,
+      "roundTripError": 5.859285502108464e-14,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 2,
+      "angle": 0,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 0,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 2,
+      "angle": 45,
+      "centerError": 0,
+      "lengthError": 0,
+      "roundTripError": 7.105427357601002e-14,
+      "det": 0.9999999999999997
+    },
+    {
+      "side": "R",
+      "axis": 2,
+      "angle": 90,
+      "centerError": 0,
+      "lengthError": 1.1368683772161603e-13,
+      "roundTripError": 1.2789769243681803e-13,
+      "det": 0.9999999999999997
+    }
+  ]
+}
