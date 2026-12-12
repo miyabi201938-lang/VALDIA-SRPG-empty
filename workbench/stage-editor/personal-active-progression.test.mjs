@@ -20,3 +20,23 @@ let u=unit("gareth");let p=S.plan(u,["gareth_shatter--gareth"],"before_attack");
 u=unit("lucas");assert.equal(S.plan(u,["lucas_rider_instinct--lucas"],"self_attacked","evade").modifiers.evadeAdd,20);assert.throws(()=>S.plan(u,["lucas_rider_instinct--lucas"],"self_attacked","defend"));assert.equal(S.plan(u,["lucas_gallop--lucas"],"before_move").modifiers.moveAdd,3);assert.throws(()=>S.plan(u,["lucas_gallop--lucas","forced_march"],"before_move"),/同時使用不可/);u.moved=true;assert.throws(()=>S.plan(u,["lucas_gallop--lucas"],"before_move"));
 u=unit("gina");p=S.plan(u,["gina_hunter_instinct--gina","gina_leg_shot--gina","gina_vital_shot--gina"],"before_attack");assert.equal(p.modifiers.hitAdd,25);assert.equal(p.modifiers.staminaDamage,2);assert.equal(p.modifiers.guaranteedCritical,true);assert.equal(p.cost,10);S.spend(u,p);assert.equal(u.sp,0);assert.throws(()=>S.plan(u,["gina_hunter_instinct--gina"],"before_attack"));
 console.log("Personal active progression PASS: eight skills, level boundaries, character restrictions, old roster, initial skills and SP/effects");
+
+const v3=library.entries.find(e=>e.id==="chapter-one-roster-v3");
+assert.ok(D.check(v3.design));assert.ok(R.check(D.registration(v3.design)).ok);
+const newer=B.create({designer:D,registrationRuntime:R,entry:v3,seed:42,weaponTraits:C.weaponTraits});
+const extra=[["gareth","gareth_parry",10,"self_attacked","counter","incomingReduction",40],["gareth","gareth_break",20,"before_attack","","armorBreakPercent",25],["gareth","gareth_shock",25,"before_attack","","staminaDamage",3],["lucas","lucas_lance_precision",15,"before_attack","","hitAdd",20],["lucas","lucas_breakthrough",20,"before_attack","","guardBreakPt",25],["lucas","lucas_saddle_mastery",30,"self_attacked","evade","incomingReduction",50],["lucas","lucas_lone_charge",40,"before_attack","","damageMultiplier",1.5],["gina","gina_piercing_arrow",10,"before_attack","","ignoreDefPercent",30],["gina","gina_pursuit",20,"before_attack","","armorBreakPercent",25],["gina","gina_ambush",25,"self_attacked","evade","evadeAdd",25],["gina","gina_hawk_eye",40,"before_attack","","damageMultiplier",1.3]];
+for(const [id,skill,lv,timing,reaction,mod,value] of extra){
+ const key=skill+"--"+id;assert.ok(!defs(newer,id,lv-1).some(s=>s.id===key));assert.ok(!defs(bridge,id,50).some(s=>s.id===key));assert.ok(!defs(previous,id,50).some(s=>s.id===key));
+ for(const other of ["mira","gareth","lucas","gina","felix"].filter(x=>x!==id))assert.ok(!defs(newer,other,50).some(s=>s.sourceSkillId===skill));
+ const a={...spawn(newer,id,lv),sp:10,maxSp:20,movedSteps:3,acted:false,moved:true};
+ const d=a.skillDefinitions.find(s=>s.id===key);assert.ok(d);const plan=S.plan(a,[key],timing,reaction);assert.equal(plan.modifiers[mod],value);assert.equal(plan.cost,d.spCost);assert.equal(a.sp,10);
+ if(["lucas_lone_charge","gina_hawk_eye"].includes(skill))assert.equal(plan.modifiers.guaranteedHit,true);
+ if(d.conditions.movedMin)assert.throws(()=>S.plan({...a,movedSteps:d.conditions.movedMin-1},[key],timing,reaction));
+ if(reaction)assert.throws(()=>S.plan(a,[key],timing,"defend"));
+ S.spend(a,plan);assert.equal(a.sp,10-d.spCost);assert.throws(()=>S.plan({...a,sp:d.spCost-1},[key],timing,reaction));
+}
+for(const [id,count] of Object.entries({mira:7,gareth:4,lucas:7,gina:7,felix:0})){
+ assert.equal(Object.keys(v3.design.characters[id].personal).length,count);
+ assert.deepEqual(defs(newer,id,1),defs(previous,id,1));
+}
+console.log("Personal active progression v3 PASS: eleven additional skills, 25 registered, old versions preserved");
