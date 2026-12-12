@@ -21,7 +21,7 @@
  const chars={mira:["ミラ","mobile-infantry"],gareth:["ガレス","heavy-armor"],lucas:["ルーカス","cavalry"],gina:["ジーナ","archer"],felix:["フェリックス","tactician"]},keys=["HP","ATK","DEF","AGI","DEX"];
  const skills=catalog.skills,byId=Object.fromEntries(skills.map(s=>[s.id,s]));
  const validLevel=n=>Number.isInteger(n)&&n>=1&&n<=50;
- const budget=lv=>Array.from({length:lv-1},(_,i)=>Math.ceil((i+2)/10)).reduce((a,b)=>a+b,0);
+ const budget=lv=>Array.from({length:lv-1},(_,i)=>Math.ceil((i+2)/10)+1).reduce((a,b)=>a+b,0);
  const nextCost=n=>Math.min(5,1+Math.floor(n/5));
  const cost=n=>Array.from({length:n},(_,i)=>nextCost(i)).reduce((a,b)=>a+b,0);
  const initial=(id,lv=10)=>({id,lv,alloc:Object.fromEntries(keys.map(k=>[k,0])),owned:{}});
