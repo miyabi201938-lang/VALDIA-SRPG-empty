@@ -1,0 +1,236 @@
+{
+  "schemaVersion": "0.1.0",
+  "status": "exploratory_surface_fits_not_registered",
+  "units": "source coordinate units; mm candidate",
+  "source": "BodyParts3D 3.0 STL mirror; source geometries retained unchanged",
+  "methodReference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2866785/",
+  "methodNote": "Simplified region selection and sphere/circle/plane fits, not reproduction of published cylinder/inertial-axis algorithm. Regions not confirmed articular cartilage surfaces.",
+  "sides": [
+    {
+      "side": "L",
+      "blobs": {
+        "femur": "53f8ce56608c867b640557e7c0a108f38a72c1ad",
+        "tibia": "85fff70e8725db280b65f119fabda166a9b9993c"
+      },
+      "head": {
+        "center": [
+          80.93130210162991,
+          -819.499423715285,
+          92.93960006275904
+        ],
+        "radius": 23.37283089000818,
+        "rms": 1.4189768589720557,
+        "max": 12.004531653380056,
+        "n": 1124,
+        "sensitivity": {
+          "centerShift": 0.3287961283625124,
+          "radiusShift": 0.18484454435566278
+        }
+      },
+      "condyles": [
+        {
+          "kind": "medial",
+          "center": [
+            51.515499114990234,
+            -426.08662572944456,
+            68.00666015083127
+          ],
+          "radius": 24.598771174091677,
+          "rms": 2.5974010380057813,
+          "n": 432,
+          "sensitivity": {
+            "centerShift": 1.2436260182143404,
+            "radiusShift": 0.6880408774742754
+          },
+          "region": "distal/posterior sagittal slice heuristic"
+        },
+        {
+          "kind": "lateral",
+          "center": [
+            98.29609680175781,
+            -431.1908036966946,
+            70.83093622558427
+          ],
+          "radius": 25.652166414333344,
+          "rms": 3.021414688238123,
+          "n": 507,
+          "sensitivity": {
+            "centerShift": 1.613607615401543,
+            "radiusShift": 1.0300691551262595
+          },
+          "region": "distal/posterior sagittal slice heuristic"
+        }
+      ],
+      "plateaus": [
+        {
+          "kind": "medial",
+          "center": [
+            63.301236735094314,
+            -403.2679138183594,
+            72.36818820518135
+          ],
+          "normal": [
+            0.06278911068707334,
+            0.9976929827198524,
+            -0.02581162162071398
+          ],
+          "rms": 0.8772864009192044,
+          "n": 149,
+          "region": "upper interior point subset, not verified articular surface"
+        },
+        {
+          "kind": "lateral",
+          "center": [
+            93.55665458120951,
+            -402.3660811757654,
+            75.51850429007678
+          ],
+          "normal": [
+            0.02661238397812971,
+            0.9996201002388776,
+            0.007171904727263606
+          ],
+          "rms": 1.0326468456754239,
+          "n": 123,
+          "region": "upper interior point subset, not verified articular surface"
+        }
+      ],
+      "trialAxis": {
+        "origin": [
+          74.90579795837402,
+          -428.6387147130696,
+          69.41879818820777
+        ],
+        "lateral": [
+          0.9923147020146978,
+          -0.10827033191229193,
+          0.05990882566937583
+        ],
+        "headToKneeDistance": 391.61413235826524
+      },
+      "legacyComparison": {
+        "legacyThigh": 0.43,
+        "legacyShin": 0.42,
+        "legacyCondyleRadii": [
+          0.03655,
+          0.03397
+        ],
+        "candidateHeadToKneeIfMillimeters": 0.39161413235826525,
+        "assumption": "not actual unit registration; no replacement"
+      }
+    },
+    {
+      "side": "R",
+      "blobs": {
+        "femur": "e7c321ece24f2d7f05f15f149da69d124da9ddc7",
+        "tibia": "ec6e4c42262d7a8ebf86a9a2021c6d03494b9ae8"
+      },
+      "head": {
+        "center": [
+          -82.11247825552617,
+          -819.8500344611385,
+          93.05817019923772
+        ],
+        "radius": 23.1693314841965,
+        "rms": 1.3881624329605755,
+        "max": 13.473162501265367,
+        "n": 1059,
+        "sensitivity": {
+          "centerShift": 0.19293475365911106,
+          "radiusShift": 0.08827273322766871
+        }
+      },
+      "condyles": [
+        {
+          "kind": "medial",
+          "center": [
+            -53.02080154418945,
+            -425.87386802704515,
+            68.34240558588994
+          ],
+          "radius": 24.24958369001058,
+          "rms": 2.9307644131130517,
+          "n": 451,
+          "sensitivity": {
+            "centerShift": 1.1425944553283263,
+            "radiusShift": 0.5152747912329545
+          },
+          "region": "distal/posterior sagittal slice heuristic"
+        },
+        {
+          "kind": "lateral",
+          "center": [
+            -98.8678970336914,
+            -431.64362219382184,
+            71.29854569620215
+          ],
+          "radius": 26.07895940237051,
+          "rms": 2.78488212052506,
+          "n": 485,
+          "sensitivity": {
+            "centerShift": 1.3119795547022397,
+            "radiusShift": 0.8034635684326084
+          },
+          "region": "distal/posterior sagittal slice heuristic"
+        }
+      ],
+      "plateaus": [
+        {
+          "kind": "medial",
+          "center": [
+            -65.32281298451609,
+            -403.0379878452846,
+            72.15000001486246
+          ],
+          "normal": [
+            -0.05759391651606921,
+            0.9982448276404343,
+            -0.013791478146298927
+          ],
+          "rms": 1.053117591723271,
+          "n": 154,
+          "region": "upper interior point subset, not verified articular surface"
+        },
+        {
+          "kind": "lateral",
+          "center": [
+            -96.57181452191065,
+            -402.9184110126798,
+            77.09040844629682
+          ],
+          "normal": [
+            -0.04145401047907985,
+            0.9989936159751199,
+            0.017126594995943066
+          ],
+          "rms": 0.9626035524401314,
+          "n": 126,
+          "region": "upper interior point subset, not verified articular surface"
+        }
+      ],
+      "trialAxis": {
+        "origin": [
+          -75.94434928894043,
+          -428.7587451104335,
+          69.82047564104604
+        ],
+        "lateral": [
+          -0.9901499204066728,
+          -0.12460814732109154,
+          0.06384312601889568
+        ],
+        "headToKneeDistance": 391.8295967245521
+      },
+      "legacyComparison": {
+        "legacyThigh": 0.43,
+        "legacyShin": 0.42,
+        "legacyCondyleRadii": [
+          0.03655,
+          0.03397
+        ],
+        "candidateHeadToKneeIfMillimeters": 0.39182959672455214,
+        "assumption": "not actual unit registration; no replacement"
+      }
+    }
+  ]
+}
