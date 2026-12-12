@@ -290,3 +290,7 @@
 - 参照した資料: OpenStax A&P 2e 7.1 https://openstax.org/books/anatomy-and-physiology-2e/pages/7-1-divisions-of-the-skeletal-system 、StatPearls Appendicular Skeleton https://www.ncbi.nlm.nih.gov/books/NBK535397/?report=printable 。登録総数・分類の基準に使用。外部モデル候補として BodyParts3D（DBCLS）公式アーカイブ https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html とダウンロード一覧 https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html を実際に確認。成人男性の全身構造データ、名称/形状ID一覧、99%ポリゴン削減済みOBJアーカイブが公開。公式の2026-11-26告知 https://dbarchive.biosciencedbc.jp/update_histories/180 では当該アーカイブの現行ライセンスCC BY 4.0（古いOBJヘッダは旧表記）と明示。帰属表記・出典・版・加工履歴を保持する。高精細原本候補としては削減済み形状の限界を確認し、別版・別配布元の条件は個別に調査する。現時点で外部形状ファイルは取得/変換/インポートしていない。
 - 実行検証: 骨206件のID一意、体軸80・体肢126、関節90件のID一意、全関節参照先が登録骨に存在することを検査。形状取得済み0件。GitHub保存・再取得一致。名称と参照の整合検証であって、解剖学的精度、固定形状、可動、描画の検証ではない。
 - 次: 公式の名称・形状ID対応表を取り込み、まず大腿骨・脛骨・膝蓋骨の外部形状を取得可能か確認し、単位/左右/共通座標/版/出典の検証後に骨別固定局所形状と付着指標へ接続する。取得できなければ未取得を明示し仮形状と区別する。マスター先行方針を維持し、ミニ派生、髪、装備、正式キャラ/戦闘演出は保留。他の開発ファイル変更なし。
+
+
+## 2026-12-13 研究継承と個体差の方針追加
+- ユーザー指示: 旧研究を保全・活用し、男女の骨格/肉付き、加齢による変化を扱う共通マスターを目指す。[制作計画](MASTER_HUMAN_SIMULATOR_PLAN.md)に研究継承/外部形状の登録と回帰比較、性別・体格・年齢の独立パラメータと参照資料を追加。今回の成果は仕様更新で、個体差・加齢の実装は未着手。次はM1の骨形状取得と旧リグ接続。旧研究・ゲーム・他開発ファイル変更なし。
