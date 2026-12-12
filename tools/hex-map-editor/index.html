@@ -102,12 +102,23 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 .bridge-pair-grid figcaption{font-size:13px;font-weight:bold;margin-bottom:6px}
 .bridge-pair-grid img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border:1px solid var(--line);border-radius:6px;box-sizing:border-box;background:repeating-conic-gradient(#d6d6d6 0% 25%,#f0f0f0 0% 50%) 0 0/20px 20px}
 .bridge-pair-grid small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+#terrainOverlayDesktopHost:empty,#terrainOverlayMobileHost:empty{display:none}
+@media(min-width:761px){
+ #terrainOverlayDesktopHost{flex:0 0 auto;position:sticky;top:0;z-index:4;background:var(--panel);border-radius:7px}
+ #terrainOverlayDesktopHost:has(> [hidden]){display:none}
+ #terrainOverlayDesktopHost #terrainOverlayPanel{max-height:45vh;overflow:auto;border:1px solid var(--line);border-radius:7px}
+ #terrainOverlayDesktopHost #terrainOverlayPanel .note{margin:4px 0;font-size:11px}
+ #terrainOverlayDesktopHost #terrainOverlayPanel select{max-width:100%;min-width:0}
+ #terrainOverlayDesktopHost #terrainOverlayPanel .row{flex-wrap:wrap}
+ .layout.palette-collapsed:has(#terrainOverlayPanel:not([hidden])){grid-template-columns:clamp(235px,21vw,310px) minmax(0,1fr)}
+ .layout.palette-collapsed:has(#terrainOverlayPanel:not([hidden])) aside{visibility:visible;padding:8px}
+}
 </style>
 </head>
 <body>
 <header><div><nav class="tool-navigation" aria-label="開発ツール移動"><a href="../" data-save-navigation>⌂ エディタ選択（ホーム）</a><a href="../object-asset-editor/" data-save-navigation>オブジェクト制作</a><a href="../../workbench/hex-engine/palette-authoring/" data-save-navigation>道路素材制作</a><a href="../../workbench/hex-engine/palette-authoring/river.html" data-save-navigation>河川素材制作</a><button id="importEngineTop" type="button">道路・河川JSON取込</button><input id="importEngineFile" type="file" accept=".json,application/json" hidden></nav><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
 <div class="layout">
-<aside>
+<aside><div id="terrainOverlayDesktopHost"></div>
 <section class="panel"><details class="pc-fold" open><summary>マップ設定</summary><div class="fold-content">
 <h2>マップ設定</h2><div class="row">
 <div class="field"><label for="cols">列数</label><input id="cols" type="number" min="1" max="80" value="12"></div>
@@ -139,7 +150,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 
 <div class="board-stage"><div id="historyControls" class="history-controls" aria-label="編集操作"><button id="undo" type="button" title="元に戻す" aria-label="元に戻す">↶</button><button id="redo" type="button" title="やり直す" aria-label="やり直す">↷</button><button id="clearObjectSelection" type="button" title="マップ・パレットの選択解除" aria-label="マップ・パレットの選択解除">×</button><button id="flipObject" type="button" title="左右反転" aria-label="左右反転" disabled>↔</button><button id="rotateObjectLeft" type="button" title="反時計回り60度" aria-label="反時計回り60度" disabled>↺60°</button><button id="flipObjectY" type="button" title="時計回り60度" aria-label="時計回り60度" disabled>↻60°</button><button id="eyedropper" type="button" title="盤面からマスターを取得" aria-label="盤面からマスターを取得" aria-pressed="false">💧</button><button id="deleteObject" type="button" title="選択オブジェクトを削除" aria-label="選択オブジェクトを削除" disabled>🗑</button></div><div class="board-wrap" id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ヘックスマップ編集盤面"></svg></div>
 <div class="map-quick-controls" role="group" aria-label="盤面クイック操作"><button id="groundTab" class="active" type="button" title="地面レイヤー" aria-label="地面レイヤー">▦</button><button id="decalTab" type="button" title="中間レイヤー" aria-label="中間レイヤー">◇</button><button id="objectTab" type="button" title="オブジェクトレイヤー" aria-label="オブジェクトレイヤー">▣</button><button id="toggleOutline" class="active" type="button" title="ヘックス線 ON" aria-label="ヘックス線 ON">⬡</button><button id="toggleNight" type="button" title="夜間フィルター OFF" aria-label="夜間フィルター OFF">☾</button><button id="terrainOverlayToggle" type="button" title="地形効果表示 OFF" aria-pressed="false">地形</button><button id="zoomOut" type="button" aria-label="1%縮小" title="1%縮小">−</button><button id="zoomIn" type="button" aria-label="1%拡大" title="1%拡大">＋</button></div><div class="map-bottom-controls" aria-label="対象選択"><div class="object-choice-wrap"><span class="object-choice-label">対象</span><select id="objectChoice" aria-label="ヘックス内のオブジェクト" disabled><option value="">対象なし</option></select></div></div></div>
-<div id="terrainOverlayPanel" hidden style="padding:6px"><div class="row"><label>表示 <select id="terrainOverlayMode"><option value="pass">通行・移動</option><option value="defense">防御</option><option value="avoid">回避</option><option value="hit">命中</option></select></label><label>兵種 <select id="terrainOverlayClass"></select></label></div><p class="note" id="terrainOverlayLegend"></p><p class="note" id="terrainOverlayDetail" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></p><button id="editCellTerrain" type="button" disabled>このヘックスの個別設定</button><p class="note">開発専用。盤面タップは確認のみ。通常編集はOFFに戻してね。</p></div><div class="status"><span>編集層：<b id="activeLayerLabel">地面</b></span><span>選択マスター：<b id="selectedTileLabel">なし</b></span><span>盤面：<b id="mapSizeLabel">12×8</b></span><span id="saveStatus">未保存の変更なし</span></div>
+<div id="terrainOverlayMobileHost"><div id="terrainOverlayPanel" hidden style="padding:6px"><div class="row"><label>表示 <select id="terrainOverlayMode"><option value="pass">通行・移動</option><option value="defense">防御</option><option value="avoid">回避</option><option value="hit">命中</option></select></label><label>兵種 <select id="terrainOverlayClass"></select></label></div><p class="note" id="terrainOverlayLegend"></p><p class="note" id="terrainOverlayDetail" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></p><button id="editCellTerrain" type="button" disabled>このヘックスの個別設定</button><p class="note">開発専用。盤面タップは確認のみ。通常編集はOFFに戻してね。</p></div></div><div class="status"><span>編集層：<b id="activeLayerLabel">地面</b></span><span>選択マスター：<b id="selectedTileLabel">なし</b></span><span>盤面：<b id="mapSizeLabel">12×8</b></span><span id="saveStatus">未保存の変更なし</span></div>
 <p class="note warning">この初期版はマップ配置・マスター登録の土台。画像の描画編集機能、地面はブラウザ内保存。オブジェクトはGitHub接続後に共有ライブラリへ直接保存。ゲーム本体への取り込みはまだ未実装。</p>
 </main>
 </div>
@@ -902,6 +913,13 @@ function updateTerrainOverlayDetail(){
  const signed=n=>n>0?"+"+n:String(n);
  $("terrainOverlayDetail").textContent=["座標："+k+" ／ "+($("terrainOverlayClass").selectedOptions[0]?.textContent||""),"地面："+d.ground+" ／ 中間："+(d.middle.join("・")||"なし")+" ／ 物体："+(d.objects.join("・")||"なし"),e.warnings.length?"地形効果：未確定（未設定素材を確認）":"通行："+(e.canEnter?"可能 ／ 移動コスト "+e.moveCost:"不可")+" ／ 防御 "+(1+(e.defensePercent??0)/100).toFixed(2)+"倍"+(e.defenseBonus?"（旧固定 "+signed(e.defenseBonus)+"）":"")+" ／ 回避 "+signed(e.avoidBonus)+"pt ／ 命中 "+signed(e.hitBonus??0)+"pt ／ 高さ "+e.elevation,d.override?"個別設定あり（"+Object.keys(d.override).length+"項目）":"個別設定なし",...e.warnings].join("\n");
 }
+const terrainPanelDesktopQuery=window.matchMedia("(min-width:761px)");
+function placeTerrainOverlayPanel(){
+ const host=$(terrainPanelDesktopQuery.matches?"terrainOverlayDesktopHost":"terrainOverlayMobileHost");
+ const panel=$("terrainOverlayPanel");if(panel.parentElement!==host)host.append(panel);
+}
+placeTerrainOverlayPanel();
+terrainPanelDesktopQuery.addEventListener("change",placeTerrainOverlayPanel);
 let cellTerrainTarget=null;
 let cellTerrainPresetData=null;
 function cellTerrainDraft(){
