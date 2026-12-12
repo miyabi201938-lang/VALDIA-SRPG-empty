@@ -2,7 +2,7 @@
 (function(root){const A=typeof module!=="undefined"&&module.exports?require('./engine.js'):root.ValdiaEnemyAI,S=typeof module!=="undefined"&&module.exports?require('./squad.js'):root.ValdiaSquadAI;const createRuntimeAPI=function createRuntimeAPI(A,S){
 "use strict";
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},own=(o,k)=>Object.hasOwn(o,k),integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
-function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],areaOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={},skillVariants=()=>[],recoveryInfo=()=>null,onRelief=()=>{}}){
+function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],areaOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={},skillVariants=()=>[],recoveryInfo=()=>null,onRelief=()=>{},savedCheckpoint=null}){
  need(map&&typeof map.reachable==="function"&&typeof map.neighbors==="function"&&typeof map.effect==="function","地形アダプターが必要");
  need([readUnits,visibleIds,canAttack,forecast,execute,danger,supportOptions,tacticOptions,areaOptions,isBlocked,battleEnded].every(x=>typeof x==="function"),"実行側の処理が不足");
  const ctl=S.create(config),groupMembers=new Set(ctl.config.groups.flatMap(g=>g.members));let state=ctl.initial(),phase="ally",spent=new Set(),busy=false;const relieved=new Set(),reliefBoosted=new Set(),hasRelief=ctl.config.groups.some(g=>g.mission.reliefGroupId);
@@ -16,6 +16,21 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   return us
  }
  const initial=units();for(const id of groupMembers)need(initial.some(u=>u.id===id&&u.side==="enemy"),"部隊の配置IDが存在しない: "+id);
+ // Persist only at an idle ally-turn boundary; never serialize an in-flight AI plan.
+ const reliefGroups=new Set(ctl.config.groups.map(g=>g.id));
+ const enemyIds=new Set(initial.filter(u=>u.side==="enemy").map(u=>u.id));
+ const validIds=(list,allowed)=>Array.isArray(list)&&new Set(list).size===list.length&&list.every(k=>allowed.has(k));
+ if(savedCheckpoint!==null){
+  const c=savedCheckpoint;
+  need(c&&c.version===1&&c.phase==="ally"&&JSON.stringify(c.config)===JSON.stringify(ctl.config)&&validIds(c.spent,enemyIds)&&validIds(c.relieved,enemyIds)&&validIds(c.reliefBoosted,reliefGroups),"敵AI中断保存不正");
+  const restored=ctl.restore(c.state);
+  need(!restored.ended&&!battleEnded(),"終了済み戦闘は復元不可");
+  state=restored;spent=new Set(c.spent);for(const k of c.relieved)relieved.add(k);for(const k of c.reliefBoosted)reliefBoosted.add(k);
+ }
+ function checkpoint(){
+  need(!busy&&phase==="ally"&&!state.ended&&!battleEnded(),"敵AI処理中または戦闘終了のため中断保存不可");
+  return {version:1,config:clone(ctl.config),phase,state:clone(state),spent:[...spent],relieved:[...relieved],reliefBoosted:[...reliefBoosted]};
+ }
  // Geometry comes from the same v3 map adapter; geometric distance ignores terrain.
  // Cache only target-centered distance maps, for one planning step.
  function distanceFor(){
@@ -121,7 +136,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   try{return complete(plan,actor,await executeAsync(plan,clone(actor)))}
   finally{busy=false}
  }
- return {snapshot,notify,beginEnemyTurn,step,stepAsync,attackContext,hasPendingRelief,groupFor:ctl.groupFor};
+ return {snapshot,checkpoint,notify,beginEnemyTurn,step,stepAsync,attackContext,hasPendingRelief,groupFor:ctl.groupFor};
 }
 return {create};
 };const api=createRuntimeAPI(A,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaEnemyRuntime=api;})(typeof globalThis!=="undefined"?globalThis:this);
