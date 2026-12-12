@@ -21,6 +21,13 @@
 - 既存戦闘演出回帰Actions 48975947349 / Pages 48975947341 success確認。Story browser QA 48975947340 は確認時実行中。新規中断試験はまだ既存CIへ組み込んでいない。
 - 次：既存campaign-save v1の5枠へ中断データを接続。ticket/revision、保存競合、枠コピー・バックアップ・中断破棄・精算消去を設計どおり実装。UI未接続なのでプレイヤーはまだ中断セーブ不可。正式入口/旧保存/素材/他チャットの工程は保全。
 
+## 2026-12-12 既存5枠への中断保存接続
+- campaign-save.js（58d9fdc）：既存story保存v1に任意suspend={version,ticket,checkpoint}。従来の5枠・キー・旧保存を維持。saveSuspend(ticket,checkpoint,expectedRaw) は保存版を1増やし、新ticketと保存結果を返す。UIは成功時のみ新ticketを採用し、playClock.adoptする。中断中もプレイ時間は版を変えない。古いticket/確認時の保存文字列不一致を拒否。保存・精算は単一localStorage書込（厳密な別タブ同時書込の原子性は未保証）。
+- prepare(stage,rules,null,{resume:true}) は保存済み編成とcheckpointを返す。通常出撃・育成・出撃配置保存は中断中拒否。discardSuspend(expectedRaw) は明示破棄と版更新、ロードのみでは消去しない。finishは成功時に経験値/章進行/中断消去を一括保存、失敗時は元の中断を残す。slotSummary/managementSnapshot/previewImportに章とターンを追加。
+- 個別JSON/5枠機種移行は既存復元を利用、上書き時に中断ticketを新revisionへ再設定。空き枠への復元は元revision維持。個別バックアップの既存2MB制限を中断書込時にも適用。保存枠の検証は人物・版・形状・配置・内部履歴の基本整合、章データ・戦闘ルールの完全な照合は戦闘ホストrestoreで実施。
+- 武器持替復元の射程計算を通常持替と一致させた（7e2ddc3）。新規試験campaign-suspend.test.mjs（e3b0994）。取得した実モジュールと初期5人育成データからミラ/ガレスで32項目を隔離実行PASS（副武器、経験値、別枠、旧保存、復元後の勝利精算、保存失敗/再精算等）。別途実移行モジュール＋構成保存データ5項目PASS。合計37項目、試験ファイル全体のNode一括実行・CI組込は未実施。敗北中断復元・再保存・実機は後続。前回Story browser QA 48975947340 success確認。
+- 次は既存画面への接続。戦闘中断ボタン、保存成功後の新ticket採用、タイトルLOAD時の中断再開、出撃前演出の再発火防止、明示破棄、確認/失敗表示を既存UIに実装。セーブ枠基盤まで完成、プレイヤー向け操作は未接続。
+
 ## 既存工程
 - 戦闘アニメ設定の前回回帰 Actions 48974512972 と Pages 48974512943 は success 確認済み。実機確認は残る。
 - 正式章の完成を優先し、素材制作・敵AI/地形等の他チャットの作業を上書きしない。中断セーブ全体はまだプレイヤー操作可能な状態ではない。
