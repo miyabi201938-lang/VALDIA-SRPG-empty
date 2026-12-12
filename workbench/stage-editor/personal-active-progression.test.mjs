@@ -40,3 +40,38 @@ for(const [id,count] of Object.entries({mira:7,gareth:4,lucas:7,gina:7,felix:0})
  assert.deepEqual(defs(newer,id,1),defs(previous,id,1));
 }
 console.log("Personal active progression v3 PASS: eleven additional skills, 25 registered, old versions preserved");
+
+const v4=library.entries.find(e=>e.id==="chapter-one-roster-v4"),P=require("./passive-rules.js"),U=require("./support-rules.js");
+assert.ok(D.check(v4.design));assert.ok(R.check(D.registration(v4.design)).ok);
+const finalBridge=B.create({designer:D,registrationRuntime:R,entry:v4,seed:42,weaponTraits:C.weaponTraits});
+for(const id of ["mira","gareth","lucas","gina","felix"]){
+ assert.equal(Object.keys(v4.design.characters[id].personal).length,7);
+ assert.deepEqual(defs(finalBridge,id,1),defs(previous,id,1));
+ for(const [skill,lv] of Object.entries(v4.design.characters[id].personal)){
+  assert.ok(!defs(finalBridge,id,lv-1).some(s=>s.id===skill+"--"+id));
+  assert.ok(defs(finalBridge,id,lv).some(s=>s.id===skill+"--"+id));
+  for(const other of ["mira","gareth","lucas","gina","felix"].filter(x=>x!==id))assert.ok(!defs(finalBridge,other,50).some(s=>s.sourceSkillId===skill));
+ }
+}
+const make=(id,cell,side="ally")=>({...spawn(finalBridge,id,40),id,characterId:id,cell,side,sp:20,maxSp:20,acted:false,movedSteps:0,maxSta:10,sta:5});
+const distance=(a,b)=>Math.abs(Number(a.split(",")[0])-Number(b.split(",")[0]))+Math.abs(Number(a.split(",")[1])-Number(b.split(",")[1]));
+const ga=make("gareth","1,0"),fe=make("felix","2,0"),mi=make("mira","0,0"),en=make("lucas","0,1","enemy"),all=[ga,fe,mi,en],cells=["0,0","1,0","2,0","0,1","1,1"];
+for(const [skill,target,amount] of [["felix_analysis","0,1",-2],["felix_resupply","1,0",4],["felix_logistics","1,0",3]]){
+ const id=skill+"--felix",before=JSON.stringify(all),plan=P.fatiguePlan(fe,id,target,{units:all,distance,stamina:C.stamina,cells});
+ assert.equal(plan.amount,amount);assert.ok(plan.targets.length);assert.ok(plan.targets.every(t=>t.id!=="felix"&&t.after-t.before===amount));assert.equal(JSON.stringify(all),before);
+ assert.ok(!P.fatigueSkills({...fe,sp:0}).some(s=>s.id===id));assert.ok(!P.fatigueSkills({...fe,acted:true}).some(s=>s.id===id));
+}
+const su=U.create({distance,canAttack:()=>true}),guardCtx={actor:en,target:mi,units:all},attackCtx={actor:mi,target:en,units:all};
+const shield="gareth|gareth_shield_resolve--gareth",bastion="gareth|gareth_last_bastion--gareth";
+assert.equal(su.options("bodyguard",guardCtx).length,3);assert.equal(su.preview({...guardCtx,selection:{guard:shield}}).actual.sp,16);assert.equal(ga.sp,20);
+assert.equal(su.commit("bodyguard",guardCtx,shield).effects.incoming_reduction_percent,30);assert.equal(ga.sp,16);assert.equal(su.options("bodyguard",guardCtx).length,0);
+const ss=su.checkpoint(),restored=U.create({distance,canAttack:()=>true});restored.restore(ss,all);assert.equal(restored.options("bodyguard",guardCtx).length,0);restored.reset("ally",all);
+ga.cell="2,0";assert.deepEqual(restored.options("bodyguard",guardCtx).map(o=>o.id),[bastion]);ga.cell="1,0";
+const orders=su.options("attack_order",attackCtx),eye=orders.find(o=>o.skillName==="戦術眼"),full=orders.find(o=>o.skillName==="総力指揮");assert.equal(su.orderModifiers(eye).hitAdd,25);assert.equal(su.orderModifiers(full).orderMultiplier,1.5);
+su.commit("attack_order",attackCtx,full.id);assert.equal(fe.sp,13);assert.equal(su.options("attack_order",attackCtx).length,0);
+const ds=su.options("defense_order",guardCtx);assert.equal(ds.find(o=>o.skillName==="退避指示").effects.evade_check_pt,25);assert.equal(ds.find(o=>o.skillName==="先読み").effects.incoming_reduction_percent,30);su.commit("defense_order",guardCtx,ds.find(o=>o.skillName==="先読み").id);assert.equal(fe.sp,8);assert.equal(su.options("defense_order",guardCtx).length,0);
+const stance=S.plan(ga,["gareth_veteran_stance--gareth"],"self_attacked","defend");assert.equal(stance.modifiers.extraFatigueReduction,2);assert.throws(()=>S.plan(ga,["gareth_veteran_stance--gareth"],"self_attacked","evade"));
+const cb=C.create({distance,terrain:()=>({}),rng:()=>0});ga.cell="0,0";en.cell="0,1";en.range=1;en.weaponTrait="fatigue";
+const normal=cb.forecast(en,ga,"defend",{staminaDamage:3,guaranteedHit:true}),reduced=cb.forecast(en,ga,"defend",{staminaDamage:3,guaranteedHit:true,...stance.modifiers});
+assert.equal(normal.extraFatigue.onHit-reduced.extraFatigue.onHit,2);assert.equal(normal.defendStaCost,reduced.defendStaCost);
+console.log("Personal active progression v4 PASS: all 35 unlock boundaries, fatigue, support cycles, restore and defensive fatigue");
