@@ -11,9 +11,11 @@ const personalSupport={
  felix_foresight:{family:"defense_order",person:"felix",effects:["incoming_reduction_percent"]},
  felix_evacuation:{family:"defense_order",person:"felix",effects:["evade_check_pt"]}
 };
-const family=s=>personalSupport[s.sourceSkillId??s.id]?.family??s.sourceSkillId??s.id;
+const classSupport={field_command:{family:"attack_order",classId:"field-commander",effects:["damage_multiplier","hit_pt"]},signal_command:{family:"defense_order",classId:"signal-officer",effects:["incoming_reduction_percent"]}};
+const variant=s=>personalSupport[s.sourceSkillId??s.id]??classSupport[s.sourceSkillId??s.id];
+const family=s=>variant(s)?.family??s.sourceSkillId??s.id;
 function create({distance,canAttack,passiveRules=null}){
- const used=new Map(),key=(u,s)=>u.id+"|"+(personalSupport[s.sourceSkillId??s.id]?.family??s.id);
+ const used=new Map(),key=(u,s)=>u.id+"|"+(variant(s)?.family??s.id);
  function checkpoint(){return {version:1,used:[...used.keys()]}}
  function restore(saved,units){
   need(saved&&saved.version===1&&Array.isArray(saved.used)&&new Set(saved.used).size===saved.used.length&&Array.isArray(units),"支援履歴不正");
@@ -28,7 +30,7 @@ function create({distance,canAttack,passiveRules=null}){
   if(actor.side===target.side||!["ally","enemy"].includes(side))return [];
   const out=[];
   for(const u of units){if(u.side!==side||u.hp<=0||u.id===actor.id||u.id===target.id||!Number.isInteger(u.sp))continue;
-   for(const s of u.skillDefinitions??[]){const personal=personalSupport[s.sourceSkillId??s.id],effectTypes=personal?.effects??spec[2];if(family(s)!==type||personal&&(u.characterId!==personal.person||!s.characterIds?.includes(personal.person)||s.unlock?.type!=="character_level")||s.kind!=="active"||s.timing!==spec[0]||s.target!==spec[1]||s.duration!=="current_strike"||s.roundLimit!==1||s.normalActionCost!==0||s.noChain!==true||u.acted&&!s.allowAfterAction||!Number.isInteger(s.spCost)||s.spCost<0||used.has(key(u,s)))continue;
+   for(const s of u.skillDefinitions??[]){const personal=personalSupport[s.sourceSkillId??s.id],branch=classSupport[s.sourceSkillId??s.id],effectTypes=variant(s)?.effects??spec[2];if(family(s)!==type||personal&&(u.characterId!==personal.person||!s.characterIds?.includes(personal.person)||s.unlock?.type!=="character_level")||branch&&(u.classId!==branch.classId||!s.classIds?.includes(branch.classId)||s.unlock?.type!=="class_level"||u.level<s.unlock.minLevel)||s.kind!=="active"||s.timing!==spec[0]||s.target!==spec[1]||s.duration!=="current_strike"||s.roundLimit!==1||s.normalActionCost!==0||s.noChain!==true||u.acted&&!s.allowAfterAction||!Number.isInteger(s.spCost)||s.spCost<0||used.has(key(u,s)))continue;
     if(!Array.isArray(s.effects)||s.effects.length!==effectTypes.length||!effectTypes.every(t=>s.effects.some(e=>e.type===t)))continue;
     const cost=passiveRules?.supportCost(u,s.spCost)??s.spCost;if(u.sp<cost)continue;
     const e=Object.fromEntries(s.effects.map(e=>[e.type,e.value])),c=s.conditions??{};
