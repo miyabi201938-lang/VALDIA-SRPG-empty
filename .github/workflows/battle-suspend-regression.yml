@@ -1,0 +1,27 @@
+name: Battle suspend regression
+on:
+  push:
+    paths:
+      - 'workbench/stage-editor/**'
+      - 'workbench/enemy-ai/**'
+      - 'workbench/terrain-effects/**'
+      - 'tools/character-build-v2/**'
+      - 'tools/character-skills/**'
+      - 'tools/class-equipment/**'
+      - '.github/workflows/battle-suspend-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Enemy AI, battle state and five-slot save checkpoints
+        run: |
+          node workbench/enemy-ai/checkpoint.test.js
+          node workbench/stage-editor/suspend-checkpoint.test.js
+          node workbench/stage-editor/campaign-suspend.test.mjs
