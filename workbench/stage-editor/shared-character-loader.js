@@ -1,5 +1,5 @@
 // 既存正式育成エディタのモジュールを読み取り専用で使用。
-import {engine} from "../../tools/character-build-v2/model.js";
+import {engine} from "../../tools/character-build-v2/model.js?v=20261212-inherit";
 import {growthRules} from "../../tools/character-build-v2/growth-rules.js";
 import {designer} from "../../tools/character-build-v2/designer.js";
 import {registrationRuntime} from "../../tools/character-build-v2/registration-runtime.js";
