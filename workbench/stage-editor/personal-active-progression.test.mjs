@@ -184,3 +184,56 @@ for(const id of Object.keys(rootSkills)){
 }
 assert.equal(tested,10);
 console.log("Promotion Lv10 PASS: actual point guidance, fixed primary and secondary weapons, confirmed class appearance and fallback for all ten branches");
+
+ // Verify family reservation identity for distinct variants, including a restored cycle.
+const reservation=U.create({distance,canAttack:()=>true}),felixVariants={...fe,sp:20,cell:"1,0"},ctx={actor:foe,target:friend,units:[friend,foe,felixVariants]};
+const variants=reservation.options("defense_order",ctx);assert.ok(variants.length>=3);
+assert.equal(new Set(variants.map(o=>reservation.cycleKey(o,ctx.units))).size,1);
+reservation.commit("defense_order",ctx,variants[0].id);assert.equal(reservation.options("defense_order",ctx).length,0);
+const resumedSupport=U.create({distance,canAttack:()=>true});resumedSupport.restore(reservation.checkpoint(),ctx.units);assert.equal(resumedSupport.options("defense_order",ctx).length,0);
+ // Compare legal SP combinations with the actual common forecast. Full-SP, no passive/terrain/ZOC, not a chapter difficulty target.
+const balance=C.create({distance,terrain:()=>({}),rng:()=>0.5}),results=[];
+for(const level of [1,10,20,40]){
+ const enemyId="almeria-garrison-infantry";
+ const enemy={...promotionBridge.spawn({id:"balance-enemy",characterId:enemyId,side:"enemy",level,movementClass:promotionBridge.characters[enemyId].movementClass}),id:"balance-enemy",characterId:enemyId,side:"enemy",cell:"1,0"};
+ for(const id of Object.keys(rootSkills)){
+  const raw=spawn(promotionBridge,id,level),actor={...raw,id,characterId:id,side:"ally",cell:"0,0",movedSteps:id==="lucas"?3:0,acted:false,sp:raw.maxSp};
+  const target={...enemy,cell:actor.minRange===2?"2,0":"1,0"};
+  const normal=balance.forecast(actor,target,"counter");
+  const available=S.available(actor,"before_attack");let best={damage:normal.damage,critical:normal.criticalDamage,cost:0,names:[],expected:normal.expectedDamage},legal=0;
+  for(let mask=0;mask<2**available.length;mask++){
+   const ids=available.filter((s,i)=>mask&(1<<i)).map(s=>s.id);
+   if(available.filter((s,i)=>mask&(1<<i)).reduce((n,s)=>n+s.spCost,0)>actor.sp)continue;
+   const plan=S.plan(actor,ids,"before_attack"),pred=balance.forecast({...actor,range:actor.range+plan.modifiers.rangeAdd},target,"counter",plan.modifiers);
+   assert.ok(plan.cost<=actor.maxSp&&Number.isFinite(pred.damage)&&pred.damage>=1&&pred.hitChance>=0&&pred.hitChance<=1);
+   if(pred.expectedDamage>best.expected+1e-8||Math.abs(pred.expectedDamage-best.expected)<1e-8&&plan.cost<best.cost)best={damage:pred.damage,critical:pred.criticalDamage,cost:plan.cost,names:plan.names,expected:pred.expectedDamage};
+   legal++;
+  }
+  assert.ok(legal>0);assert.equal(actor.sp,actor.maxSp);
+  const temp={...actor,sp:0};for(let n=0;n<20;n++)S.recover(temp);assert.equal(temp.sp,temp.maxSp);
+  results.push({level,id,sp:actor.maxSp,targetHP:target.hp,normal:normal.damage,best:best.damage,crit:best.critical,cost:best.cost,skills:best.names,legal});
+ }
+}
+console.log("SP BALANCE "+JSON.stringify(results));
+ // Live enemy turn using real v5 Felix and Mira, with a fixture starting SP to exercise expensive support.
+const battlefield=I.sample(json("../terrain-effects/terrain-draft.json"),"allA").stage;
+battlefield.designVersion=v5.id;battlefield.events=[];battlefield.defeat.characterId="mira";
+const enemyId="almeria-garrison-infantry";
+for(const p of battlefield.placements){p.characterId=p.side==="ally"?"mira":enemyId;p.movementClass=promotionBridge.characters[p.characterId].movementClass}
+battlefield.deployment.required=["mira","felix"];
+const input=promotionBridge.prepare(battlefield,json("../terrain-effects/terrain-draft.json"),["mira","felix"],{mira:40,felix:40});
+let evacuationCount=0;const live=I.create(input,{spawn:p=>{const u=promotionBridge.spawn(p);return {...u,sp:p.side==="ally"?u.maxSp:0}},combatFactory:C,skillFactory:S,skillCatalog:skills,supportFactory:U,passiveFactory:P,chooseDefense:async info=>{
+ const p=info.preview({},null,[]),o=p.defenses.find(s=>s.skillId==="felix_evacuation--felix");
+ if(!o)return {selection:p.selection,response:"defend",reactionIds:[]};
+ const before=JSON.stringify(live.snapshot()),q=info.preview({defense:o.id},"defend",[]);
+ assert.deepEqual(q.options,["evade"]);assert.equal(q.response,"evade");assert.equal(JSON.stringify(live.snapshot()),before);
+ const cleared=info.preview({},"defend",[]);assert.ok(cleared.options.includes("defend"));assert.equal(cleared.response,"defend");
+ evacuationCount++;return {selection:q.selection,response:q.response,reactionIds:[]}
+}});
+await live.start([{characterId:"felix",cell:"5,1"}]);
+await live.allyAttack("leader-fixed","a1",true,[],{});
+await live.enemyTurn();
+assert.ok(evacuationCount>0);assert.ok(evacuationCount<=1);
+assert.ok(live.snapshot().logs.some(l=>String(l).includes("退避指示")));
+const cp=live.checkpoint(),reloaded=I.create(input,{spawn:p=>{const u=promotionBridge.spawn(p);return {...u,sp:p.side==="ally"?u.maxSp:0}},combatFactory:C,skillFactory:S,skillCatalog:skills,supportFactory:U,passiveFactory:P});await reloaded.restore(cp);assert.deepEqual(reloaded.checkpoint(),cp);
+console.log("Battle balance PASS: legal combinations, SP recovery caps, shared cycle reservation, live evacuation reaction and checkpoint");
