@@ -37,9 +37,21 @@ try{
  await page.goto(url);await text("storyInfo",/qa-only/);await q("storyTitleArt").waitFor({state:"visible"});
  await click("storyNewArt");await q("storySlots").getByRole("button",{name:"NEW GAME"}).first().click();await q("openingPanel").waitFor({state:"visible"});await click("openingBack");await q("openingPanel").waitFor({state:"hidden"});assert.equal(await saved(),null);
  await q("storySlots").getByRole("button",{name:"NEW GAME"}).first().click();await q("openingPanel").waitFor({state:"visible"});await click("openingSkip");await text("campaignHeading",/インターミッション/);assert.equal((await saved()).storyId,"qa-only");
+ // Use the fixture's Lv3 free points; this must not modify the real shared library.
+ await q("campaignCharacter").selectOption("gareth");
+ const tree=q("campaignPassives"),tabs=tree.locator(".pt-tabs"),detail=tree.locator(".pt-detail");
+ await tabs.getByRole("button",{name:/会心/}).click();
+ await tree.locator(".pt-skill").filter({has:page.getByText("急所狙いⅡ",{exact:true})}).click();
+ assert.match(await detail.innerText(),/前提不足/);
+ assert.equal(await detail.getByRole("button").isDisabled(),true);
+ await tree.locator(".pt-skill").filter({has:page.getByText("急所狙いⅠ",{exact:true})}).click();
+ await detail.getByRole("button",{name:/習得する/}).click();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem("valdia-story-save-v1:1"))?.roster?.gareth?.state?.owned?.vital===2);
+ assert.equal((await saved()).roster.gareth.state.owned.vital,2);
+
  await depart(true);await move("6,2");await text("instruction",/敗北/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).defeatCount,1);assert.equal((await saved()).completed.length,0);
  await depart(true);await move("7,2");await text("instruction",/勝利/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).completed.length,1);
- await click("storyExit");await text("storyInfo",/保存スロット/);await click("storyLoadArt");await q("storySlots").getByRole("button",{name:"LOAD"}).first().click();await text("storyInfo",/第2面/);await depart(false);await move("6,2");await click("campaignSettle");await text("campaignNext",/全章クリア/);assert.equal((await saved()).completed.length,2);
+ await click("storyExit");await text("storyInfo",/保存スロット/);await click("storyLoadArt");await q("storySlots").getByRole("button",{name:"LOAD"}).first().click();await text("storyInfo",/第2面/);assert.equal((await saved()).roster.gareth.state.owned.vital,2);await depart(false);await move("6,2");await click("campaignSettle");await text("campaignNext",/全章クリア/);assert.equal((await saved()).completed.length,2);
  await click("storyExit");await click("storyOptionsArt");await q("storySaveRows").waitFor({state:"visible"});assert.match(await q("storySaveRows").innerText(),/全章クリア/);const download=page.waitForEvent("download");await q("storySaveRows").getByRole("button",{name:"バックアップ"}).first().click();assert.match((await download).suggestedFilename(),/slot-1/);
  assert.deepEqual(errors,[]);console.log("browser desktop PASS: new abort/skip, chapter dialogue/MV, defeat/retry, victory, load next, final clear, backup");
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});await mobile.route("**/stages/story-manifest.json",r=>r.fulfill({status:404,body:"not registered"}));const mp=await mobile.newPage();await mp.goto(url);await mp.waitForFunction(()=>document.getElementById("storyInfo").textContent.includes("未登録"));assert.equal(await mp.locator("#openingPanel").isVisible(),false);console.log("browser mobile viewport PASS: missing manifest preserves trial entry");
