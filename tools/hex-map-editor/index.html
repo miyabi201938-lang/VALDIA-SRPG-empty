@@ -1330,10 +1330,10 @@ $("batchExport").onclick=async()=>{
  const action=$("batchAction").value,api=window.ValdiaMasterBatch,tiles=api.eligible(state.tiles,action).filter(t=>batchSelection.has(t.id));
  if(tiles.length!==batchSelection.size){drawBatch();return toast("素材一覧が変わったよ。選び直してね")}
  const mode=await authorizeWrite("素材の一括"+({save:"登録",archive:"退避",restore:"復元"}[action]));if(mode==="cancel")return;
- if(!confirm((tiles.length===1?"「"+tiles[0].name+"」":tiles.length+"件")+"の"+({save:"登録",archive:"退避",restore:"復元"}[action])+(masterSession?"を共同保管庫へ直接反映する？":"依頼ファイルを作る？ GitHubはまだ変更されないよ。")))return;
+ if(action!=="save"&&!confirm((tiles.length===1?"「"+tiles[0].name+"」":tiles.length+"件")+"の"+({archive:"退避",restore:"復元"}[action])+(masterSession?"を共同保管庫へ直接反映する？":"依頼ファイルを作る？ GitHubはまだ変更されないよ。")))return;
  batchBusy=true;drawBatch();for(const id of ["restoreMasterRemote","deleteMasterLocal","exportLibrary","importLibraryBtn"])$(id).disabled=true;
  try{
-  const snapshot=masterSession?await masterSession.read():null;const readSnapshot=snapshot||await capReadPublic();const index=readSnapshot.index;
+  const snapshot=masterSession?await masterSession.read():null;const readSnapshot=snapshot||(action==="save"?await capReadPublic():null);let index=readSnapshot?.index;if(!index){const res=await fetch("../../maps/terrain/masters/library-index.json",{cache:"no-cache"});if(!res.ok)throw Error("共有一覧を取得できない");index=await res.json()}
   const request={format:"valdia-master-batch-request",version:1,action,requestedAt:new Date().toISOString(),nonce:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10),items:[]};
   for(const t of tiles){if(action==="save"){ $("batchStatus").textContent=(request.items.length+1)+"/"+tiles.length+"件の画像を準備中";const first=await pngFromSource(imageSource(t)),second=frame2Source(t)?await pngFromSource(frame2Source(t)):null;request.items.push({tile:api.record(t),first,second,...(t.destruction?{destroyed:await pngFromSource(destroyedSource(t))}:{})});}else request.items.push({id:t.id});}
   if(action==="save"){const res=await fetch("terrain-draft.json",{cache:"no-store"});if(!res.ok)throw Error("共有地形定義を取得できない");const rules=await res.json();for(const item of request.items){const id=item.tile.terrainEffectId;if(id!=null&&!Object.prototype.hasOwnProperty.call(rules.definitions,id))throw Error("共有地形定義にない効果："+id)}}
