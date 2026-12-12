@@ -2043,6 +2043,352 @@
       "allowAfterAction": true,
       "noChain": true,
       "compatibilityOptional": true
+    },
+    {
+      "id": "assault_breaker",
+      "name": "断撃",
+      "kind": "active",
+      "classIds": [
+        "assault-infantry"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 10
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "guard_break_pt",
+          "value": 30
+        },
+        {
+          "type": "damage_multiplier",
+          "value": 1.2
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "scout_feint",
+      "name": "翻弄",
+      "kind": "active",
+      "classIds": [
+        "scout-infantry"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 10
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "self_attacked",
+      "target": "self",
+      "conditions": {
+        "reaction": "evade"
+      },
+      "effects": [
+        {
+          "type": "evade_check_pt",
+          "value": 30
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "shield_wall",
+      "name": "鉄壁の陣",
+      "kind": "active",
+      "classIds": [
+        "shield-guard"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 10
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "self_attacked",
+      "target": "self",
+      "conditions": {
+        "reaction": "defend"
+      },
+      "effects": [
+        {
+          "type": "defend_reduction_set_percent",
+          "value": 85
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "siege_sweep",
+      "allowAfterMove": true,
+      "name": "破城薙ぎ",
+      "kind": "active",
+      "classIds": [
+        "assault-armor"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 10
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "enemy",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "value": 0.8
+        }
+      ],
+      "duration": "instant",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true,
+      "area": {
+        "shape": "fan",
+        "minRange": 1,
+        "maxRange": 1,
+        "size": 1,
+        "targetSide": "enemy",
+        "includeSelf": false
+      }
+    },
+    {
+      "id": "shock_charge",
+      "name": "重突撃",
+      "kind": "active",
+      "classIds": [
+        "shock-cavalry"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 10
+      },
+      "spCost": 5,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {
+        "movedMin": 3
+      },
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "value": 1.3
+        },
+        {
+          "type": "stamina_damage",
+          "value": 2
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "light_skirmish",
+      "name": "牽制突き",
+      "kind": "active",
+      "classIds": [
+        "scout-cavalry"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 10
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {
+        "movedMin": 1
+      },
+      "effects": [
+        {
+          "type": "armor_break_percent",
+          "value": 25
+        },
+        {
+          "type": "hit_pt",
+          "value": 10
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "longbow_barrage",
+      "allowAfterMove": false,
+      "name": "遠距離斉射",
+      "kind": "active",
+      "classIds": [
+        "longbow-archer"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 10
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "own_action",
+      "target": "enemy",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "value": 0.7
+        }
+      ],
+      "duration": "instant",
+      "normalActionCost": 1,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true,
+      "area": {
+        "shape": "targetRadius",
+        "minRange": 2,
+        "maxRange": 5,
+        "size": 1,
+        "targetSide": "enemy",
+        "includeSelf": false
+      }
+    },
+    {
+      "id": "mobile_shot",
+      "name": "移動射撃",
+      "kind": "active",
+      "classIds": [
+        "mobile-archer"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 10
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {
+        "movedMin": 1
+      },
+      "effects": [
+        {
+          "type": "max_range_add",
+          "value": 1
+        },
+        {
+          "type": "hit_pt",
+          "value": 20
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "field_command",
+      "name": "戦列指揮",
+      "kind": "active",
+      "classIds": [
+        "field-commander"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 10
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "before_ally_primary_attack",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 2,
+        "bothAlive": true,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "value": 1.3
+        },
+        {
+          "type": "hit_pt",
+          "value": 20
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": 1,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "signal_command",
+      "name": "遠隔指令",
+      "kind": "active",
+      "classIds": [
+        "signal-officer"
+      ],
+      "unlock": {
+        "type": "class_level",
+        "minLevel": 10
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "ally_attacked_after_redirect",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 4,
+        "bothAlive": true,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "incoming_reduction_percent",
+          "value": 30
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": 1,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
     }
   ]
 }
