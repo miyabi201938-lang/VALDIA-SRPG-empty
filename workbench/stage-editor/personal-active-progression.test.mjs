@@ -150,3 +150,37 @@ const ps=U.create({distance,canAttack:()=>true}),ac={actor:friend,target:foe,uni
 const order=ps.options("attack_order",ac).find(o=>o.skillId==="field_command");assert.ok(order);assert.equal(ps.orderModifiers(order).orderMultiplier,1.3);assert.equal(ps.orderModifiers(order).hitAdd,20);ps.commit("attack_order",ac,order.id);assert.equal(ps.options("attack_order",ac).length,0);
 sig.cell="4,0";const dc={actor:foe,target:friend,units:[friend,foe,sig]},def=ps.options("defense_order",dc).find(o=>o.skillId==="signal_command");assert.ok(def);assert.equal(def.effects.incoming_reduction_percent,30);assert.ok(!ps.options("defense_order",{...dc,units:[friend,foe,{...sig,cell:"5,0"}]}).length);
 console.log("Promotion v5 PASS: ten exclusive skills, branch switching, equal paired growth budgets, support and area conditions");
+
+const M=require("../../tools/character-graphics-editor/motion-model.js"),W=require("../../tools/battle-presentation-editor/weapon-motion.js"),V=require("../../tools/battle-presentation-editor/motion-integration.js");
+const expectedWeapons={mira:"sword",gareth:"axe",lucas:"lance",gina:"bow",felix:"sword"};
+let tested=0;
+for(const id of Object.keys(rootSkills)){
+ const base=spawn(promotionBridge,id,10),root=base.baseClassId;
+ const initial={state:base.characterState,growthLedger:base.growthLedger,seed:base.seed,experience:17};
+ const policy=promotionBridge.equipmentOptions(id,initial).weaponPolicy;
+ const equipped=promotionBridge.edit(id,initial,{type:"weapons",ids:[policy.standardId,policy.standardId+"--light"]});
+ const branches=catalog.classes.filter(c=>c.rootId===root&&c.id!==root);
+ for(const branch of branches){
+  let saved=equipped;const original=JSON.stringify(saved),option=promotionBridge.equipmentOptions(id,saved).classOptions.find(c=>c.id===branch.id),req=option.requirements;
+  assert.equal(req.minLevel,10);assert.equal(req.level,10);assert.ok(req.points<=req.available);assert.equal(JSON.stringify(saved),original);
+  for(const d of req.stats)for(let i=0;i<d.deficit;i++)saved=promotionBridge.edit(id,saved,{type:"raise",key:d.key});
+  assert.equal(promotionBridge.inspectSaved(id,equipped).freePoints-promotionBridge.inspectSaved(id,saved).freePoints,req.points);
+  const next=promotionBridge.edit(id,saved,{type:"class",id:branch.id});
+  assert.deepEqual(next.state.weapons,equipped.state.weapons);assert.equal(next.experience,17);assert.deepEqual(next.growthLedger,initial.growthLedger);
+  const placement={id:"visual-"+id,characterId:id,side:"ally",level:10,movementClass:promotionBridge.characters[id].movementClass};
+  const u={...promotionBridge.spawn(placement,next),...placement};
+  assert.equal(u.weaponType,expectedWeapons[id]);assert.equal(u.weaponProfiles[1].weaponType,u.weaponType);
+  const e={id:"visual-foe",characterId:"enemy",side:"enemy",name:"敵",hp:20,maxHp:20,weaponType:"sword"};
+  const scene=V.fromStrike({attacker:u,defender:e,strike:{hit:true,hpAfter:18},range:1});
+  assert.equal(scene.motion.sides.ally.classId,branch.id);assert.equal(scene.motion.sides.ally.baseClassId,root);assert.equal(scene.motion.sides.ally.weapon,expectedWeapons[id]);
+  const makeMotion=(key,cls,source="github")=>{const m=M.blank(id,expectedWeapons[id],"attack",()=>key);m.classId=cls;m.frames=[{id:key+"-frame",source,assetId:source==="pending"?"":key+"-image",ms:120}];return M.normalizeMotion(m)};
+  const basic=makeMotion("base-"+id,root),specific=makeMotion("branch-"+id,branch.id),pending=makeMotion("pending-"+id,branch.id,"pending");
+  const selection=scene.motion.sides.ally;
+  const pick=motions=>W.pick(M.normalize({...M.empty(),motions}),selection.character,selection.weapon,"attack",null,selection.classId,selection.baseClassId).motion?.id;
+  assert.equal(pick([basic,specific]),specific.id);assert.equal(pick([basic,pending]),basic.id);assert.equal(pick([]),undefined);
+  const restored=promotionBridge.edit(id,next,{type:"class",id:root});assert.deepEqual(restored.state.weapons,equipped.state.weapons);assert.equal(restored.experience,17);
+  tested++;
+ }
+}
+assert.equal(tested,10);
+console.log("Promotion Lv10 PASS: actual point guidance, fixed primary and secondary weapons, confirmed class appearance and fallback for all ten branches");
