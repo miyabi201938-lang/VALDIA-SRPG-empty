@@ -199,12 +199,12 @@ for(const level of [1,10,20,40]){
  for(const id of Object.keys(rootSkills)){
   const raw=spawn(promotionBridge,id,level),actor={...raw,id,characterId:id,side:"ally",cell:"0,0",movedSteps:id==="lucas"?3:0,acted:false,sp:raw.maxSp};
   const target={...enemy,cell:actor.minRange===2?"2,0":"1,0"};
-  const normal=balance.forecast(actor,target,"counter");
+  const normal=balance.forecast(actor,target,"normal");
   const available=S.available(actor,"before_attack");let best={damage:normal.damage,critical:normal.criticalDamage,cost:0,names:[],expected:normal.expectedDamage},legal=0;
   for(let mask=0;mask<2**available.length;mask++){
    const ids=available.filter((s,i)=>mask&(1<<i)).map(s=>s.id);
    if(available.filter((s,i)=>mask&(1<<i)).reduce((n,s)=>n+s.spCost,0)>actor.sp)continue;
-   const plan=S.plan(actor,ids,"before_attack"),pred=balance.forecast({...actor,range:actor.range+plan.modifiers.rangeAdd},target,"counter",plan.modifiers);
+   const plan=S.plan(actor,ids,"before_attack"),pred=balance.forecast({...actor,range:actor.range+plan.modifiers.rangeAdd},target,"normal",plan.modifiers);
    assert.ok(plan.cost<=actor.maxSp&&Number.isFinite(pred.damage)&&pred.damage>=1&&pred.hitChance>=0&&pred.hitChance<=1);
    if(pred.expectedDamage>best.expected+1e-8||Math.abs(pred.expectedDamage-best.expected)<1e-8&&plan.cost<best.cost)best={damage:pred.damage,critical:pred.criticalDamage,cost:plan.cost,names:plan.names,expected:pred.expectedDamage};
    legal++;
