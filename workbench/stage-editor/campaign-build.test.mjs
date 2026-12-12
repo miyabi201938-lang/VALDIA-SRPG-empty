@@ -10,10 +10,10 @@ const checks=[],ck=(x,n)=>{if(!x)throw Error("FAIL "+n);checks.push(n)},bad=(f,n
 const design=D.addCharacter(entry.design,"trial-enemy","試験敵","mobile-infantry","enemy"),bridge=B.create({designer:D,registrationRuntime:R,entry:{...entry,design},seed:42,passiveRules:P});
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},campaign=S.create({bridge,storage});
 campaign.initialize({campaignId:"build-test",levels:{mira:4,gareth:30,felix:30}});
-const defs=P.catalogSkills(skills).filter(s=>s.kind==="passive");ck(defs.length===61&&defs.every(s=>s.unlock.minLevel===null),"61 canonical passives without level cap");ck(new Set(defs.map(s=>s.id)).size===61&&P.categories.length===9,"nine categories and unique IDs");
+const defs=P.catalogSkills(skills).filter(s=>s.kind==="passive");ck(defs.length===62&&defs.every(s=>s.unlock.minLevel===null),"62 canonical passives without level cap");ck(new Set(defs.map(s=>s.id)).size===62&&P.categories.length===9,"nine categories and unique IDs");
 const cur=()=>campaign.read(),edit=(id,op)=>campaign.edit(id,op,cur().revision),inspect=id=>campaign.inspect().find(x=>x.characterId===id);
-ck(inspect("mira").freePoints===3,"level four points");bad(()=>edit("mira",{type:"learn",id:"precision_2"}),"prerequisite");bad(()=>edit("mira",{type:"learn",id:"ironwall"}),"class restricted");
-edit("mira",{type:"learn",id:"precision"});ck(inspect("mira").freePoints===0,"learn at low level");bad(()=>edit("mira",{type:"raise",key:"ATK"}),"shared budget cannot double spend");bad(()=>edit("mira",{type:"learn",id:"precision"}),"duplicate learned");
+ck(inspect("mira").freePoints===6,"level four points");bad(()=>edit("mira",{type:"learn",id:"precision_2"}),"prerequisite");bad(()=>edit("mira",{type:"learn",id:"ironwall"}),"class restricted");
+edit("mira",{type:"learn",id:"precision"});ck(inspect("mira").freePoints===3,"learn at low level");for(let i=0;i<3;i++)edit("mira",{type:"raise",key:"DEX"});bad(()=>edit("mira",{type:"raise",key:"ATK"}),"shared budget cannot double spend");bad(()=>edit("mira",{type:"learn",id:"precision"}),"duplicate learned");
 edit("gareth",{type:"raise",key:"ATK"});edit("gareth",{type:"learn",id:"endurance_1"});edit("gareth",{type:"learn",id:"endurance_2"});edit("gareth",{type:"learn",id:"ironwall"});
 ck(inspect("gareth").freePoints===P.budget(30)-1-3-5-5,"ability and passives share exact balance");
 const choices=campaign.equipmentOptions("gareth");ck(choices.weapons.some(w=>w.id==="iron_axe")&&choices.armor.some(a=>a.id==="plate"),"legal gear choices");
