@@ -100,5 +100,18 @@ function matchingEvents(events,notice,history=[]){
   return true
  }).map(clone)
 }
-return {fresh,open,validateDeployment,matchingEvents,triggerTypes,enemyWeaponTraitIds};
+function describeGoal(g,stage,characters={}){
+ const name=id=>characters[id]?.name??id,side={ally:"味方",enemy:"敵"};
+ switch(g.type){
+ case "allEnemies":return "敵の全滅";
+ case "allAllies":return "味方の全滅";
+ case "defeatCharacter":return name(g.characterId)+"の戦闘不能";
+ case "reachCell":return (g.characterId?name(g.characterId):side[g.side])+"が指定地点（"+g.cell+"）に到達";
+ case "reachZone":return (g.characterIds?g.characterIds.map(name).join("・")+"全員":side[g.side])+"が「"+(stage.zones?.find(z=>z.id===g.zoneId)?.name??g.zoneId)+"」に到達";
+ case "surviveRounds":return g.round+"ターン経過";
+ case "allOf":case "anyOf":return "（"+g.goals.map(x=>describeGoal(x,stage,characters)).join(g.type==="allOf"?" かつ ":" または ")+"）";
+ default:return "未対応の条件";
+ }
+}
+return {fresh,open,validateDeployment,matchingEvents,triggerTypes,enemyWeaponTraitIds,describeGoal};
 })(T,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStage=api;})(typeof globalThis!=="undefined"?globalThis:this);
