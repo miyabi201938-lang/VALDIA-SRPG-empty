@@ -2,7 +2,7 @@
 (function(root){const A=typeof module!=="undefined"&&module.exports?require('./engine.js'):root.ValdiaEnemyAI,S=typeof module!=="undefined"&&module.exports?require('./squad.js'):root.ValdiaSquadAI;const createRuntimeAPI=function createRuntimeAPI(A,S){
 "use strict";
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},own=(o,k)=>Object.hasOwn(o,k),integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
-function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],areaOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={},skillVariants=()=>[],recoveryInfo=()=>null,onRelief=()=>{},savedCheckpoint=null}){
+function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],areaOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={},skillVariants=()=>[],recoveryInfo=()=>null,onRelief=()=>{},savedCheckpoint=null,futureEnemyIds=[]}){
  need(map&&typeof map.reachable==="function"&&typeof map.neighbors==="function"&&typeof map.effect==="function","地形アダプターが必要");
  need([readUnits,visibleIds,canAttack,forecast,execute,danger,supportOptions,tacticOptions,areaOptions,isBlocked,battleEnded].every(x=>typeof x==="function"),"実行側の処理が不足");
  const ctl=S.create(config),groupMembers=new Set(ctl.config.groups.flatMap(g=>g.members));let state=ctl.initial(),phase="ally",spent=new Set(),busy=false;const relieved=new Set(),reliefBoosted=new Set(),hasRelief=ctl.config.groups.some(g=>g.mission.reliefGroupId);
@@ -15,7 +15,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   }
   return us
  }
- const initial=units();for(const id of groupMembers)need(initial.some(u=>u.id===id&&u.side==="enemy"),"部隊の配置IDが存在しない: "+id);
+ const initial=units();need(Array.isArray(futureEnemyIds)&&new Set(futureEnemyIds).size===futureEnemyIds.length&&futureEnemyIds.every(id=>groupMembers.has(id)),"増援部隊ID不正");const future=new Set(futureEnemyIds);for(const id of groupMembers)need(future.has(id)||initial.some(u=>u.id===id&&u.side==="enemy"),"部隊の配置IDが存在しない: "+id);
  // Persist only at an idle ally-turn boundary; never serialize an in-flight AI plan.
  const reliefGroups=new Set(ctl.config.groups.map(g=>g.id));
  const enemyIds=new Set(initial.filter(u=>u.side==="enemy").map(u=>u.id));
