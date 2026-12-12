@@ -31,8 +31,8 @@
 <div class="grid"><label class="field">共通画像幅（px）<input id="motionWidth" type="number" min="16" max="8192"></label><label class="field">共通画像高さ（px）<input id="motionHeight" type="number" min="16" max="8192"></label><label class="field">足元X（0〜1）<input id="motionX" type="number" min="0" max="1" step=".01"></label><label class="field">足元Y（0〜1）<input id="motionY" type="number" min="0" max="1" step=".01"></label><label class="field">元絵の向き<select id="motionFacing"><option value="right">右向き</option><option value="left">左向き</option></select></label><label class="field"><span>繰り返し再生</span><input id="motionLoop" type="checkbox"></label></div>
 <div class="actions"><button id="motionAdd">＋仮フレーム追加</button><button id="motionRemove">削除</button><button id="motionUp">↑</button><button id="motionDown">↓</button><button id="motionImpact">★命中位置</button><button id="motionMatch">選択画像の寸法に合わせる</button></div><p class="hint">フレーム番号を選択し、並べ替えや命中位置を指定。時間は個別にmsで設定。</p><div id="motionFrames"></div><p id="motionDuration" class="hint"></p>
 </div><div><div class="motion-canvas checker" id="motionCanvas"><div id="motionPlaceholder">フレームを追加</div><img id="motionImage" alt="現在のフレーム" hidden><img id="motionGhost" alt="" hidden><div id="motionAnchor" title="共通の足元基準点"></div></div><p id="motionPlayLabel" class="hint" style="text-align:center"></p><div class="actions"><button id="motionPlay">▶ 再生</button><button id="motionStop">停止</button><label>速度 <select id="motionSpeed"><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option></select></label><label><input id="motionOnion" type="checkbox"> 前フレームを重ねる</label></div><p class="hint">赤い印は足元。市松模様で透過を確認。寸法・透過不明、未登録素材は警告。画像の採用・軽量化は既存の画像候補処理を使用。</p><p class="hint">モーションJSONは画像を含まない。別端末へ移す場合は上部の画像込みバックアップも別に保存。自動共有とゲーム接続は未実装。</p><div id="motionStatus" class="hint" aria-live="polite"></div></div></div></section>
-<section class="panel" id="githubLibrary"><div class="actions" style="justify-content:space-between"><h2>GitHub共通画像庫（読み込み専用）</h2><span class="status good">読み込み専用</span></div><p class="hint">GitHubに保存済みの画像をiPhoneから直接参照する一覧だよ。ここから元画像を書き換えたり削除したりしないよ。</p><div class="field"><label for="githubLibrarySearch">共通画像庫を検索</label><input id="githubLibrarySearch" type="search" placeholder="例：ミラ、正面、戦闘"></div><div class="actions" style="margin:8px 0"><button id="hashAuditButton">画像の重複チェック（SHA-256）</button></div><div id="hashAuditStatus" class="hint">画像の指紋チェックはまだ実行していないよ。</div><div id="githubLibraryStatus" class="hint">GitHubの画像一覧を読み込み中…</div><div id="githubLibraryAssets" class="assetlist"></div></section>
-<section class="panel"><h2>保存と安全ルール</h2><p class="hint">元画像と処理後画像は別候補として扱う。透過情報を保持し、画素比較に失敗した場合は軽量化版を採用しない。削除はこの端末内の登録だけに作用する。</p><p class="hint">現在は端末内保存。上部の「画像込みバックアップ」で画像本体と素材情報を一括保存し、別端末で「バックアップを復元」できるよ。復元時に同じ素材IDが既にある場合は上書きせず、その素材をスキップする。GitHubへの画像アップロード、PC・iPhone間の自動共有、ゲームへの自動反映はまだ未接続だよ。</p></section>
+<section class="panel" id="githubLibrary"><div class="actions" style="justify-content:space-between"><h2>GitHub共通画像庫</h2><span class="status good">削除・退避は依頼JSON方式</span></div><p class="hint">正面の基準候補は保護。不要なサンプルを選択して依頼JSONを出力し、ChatGPTへ渡してね。使用中の画像・基準画像・最新の一覧を確認してからGitHubへ反映するよ。出力だけでは保管庫は変更されないよ。</p><div class="field"><label for="githubLibrarySearch">共通画像庫を検索</label><input id="githubLibrarySearch" type="search" placeholder="例：ミラ、正面、戦闘"></div><div class="actions" style="margin:8px 0"><button id="hashAuditButton">画像の重複チェック（SHA-256）</button><button id="githubLibraryReload">一覧を再取得</button></div><div id="hashAuditStatus" class="hint">画像の指紋チェックはまだ実行していないよ。</div><div id="githubLibraryStatus" class="hint">GitHubの画像一覧を読み込み中…</div><div class="actions" style="margin:8px 0"><button id="sharedSelectVisible">表示中の選択可能画像を全選択</button><button id="sharedClearSelection">選択解除</button><button id="sharedArchiveRequest" disabled>保管庫から退避（依頼JSON）</button><button id="sharedRestoreRequest" disabled>退避から復元（依頼JSON）</button><button id="sharedDeleteRequest" class="danger" disabled>保管庫から完全削除（依頼JSON）</button></div><label><input id="sharedShowArchived" type="checkbox" style="width:auto"> 退避済み画像を表示</label><p id="sharedSelectionStatus" class="hint" aria-live="polite">選択：0件</p><div id="githubLibraryAssets" class="assetlist"></div></section>
+<section class="panel"><h2>保存と安全ルール</h2><p class="hint">元画像と処理後画像は別候補として扱う。透過情報を保持し、画素比較に失敗した場合は軽量化版を採用しない。採用済み素材の削除は端末内のみ。共通画像庫は依頼JSONを通して管理する。</p><p class="hint">現在は端末内保存。上部の「画像込みバックアップ」で画像本体と素材情報を一括保存し、別端末で「バックアップを復元」できるよ。復元時に同じ素材IDが既にある場合は上書きせず、その素材をスキップする。GitHubへの画像アップロード、PC・iPhone間の自動共有、ゲームへの自動反映はまだ未接続だよ。</p></section>
 </main></div>
 <script src="motion-model.js"></script><script src="motion-storage.js"></script><script src="motion-panel.js"></script>
 <script>
@@ -75,15 +75,20 @@ $("assets").querySelectorAll("[data-show]").forEach(b=>b.onclick=async()=>{const
 $("assets").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("この端末内の採用素材を削除する？")){await del(b.dataset.del);renderAssets()}});
 }
 const GITHUB_LIBRARY_INDEX="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/assets/character-library/index.json";
-let githubLibraryItems=[];
+let githubLibraryItems=[],githubArchivedItems=[],sharedIndexSnapshot=null;
+const sharedSelected=new Set();
+function sharedProtected(x){return x.id==="mira-ref-front-bust"||x.protected===true||x.isMaster===true||(/^(正面|front)$/i.test(String(x.angle||"").trim())&&!/sample|サンプル|仮|派生|表情/i.test([x.name,x.status].join(" ")))||/正面.*プレーン|front.*plain|plain.*front/i.test([x.name,x.path].join(" "));}
+function visibleShared(){const q=($("githubLibrarySearch")?.value||"").trim().toLocaleLowerCase();return ($("sharedShowArchived").checked?githubArchivedItems:githubLibraryItems).filter(x=>!q||[x.characterName,x.name,x.categoryLabel,x.angle,x.status,x.path].some(v=>String(v||"").toLocaleLowerCase().includes(q)));}
+function updateSharedSelection(){const archived=$("sharedShowArchived").checked;const pool=archived?githubArchivedItems:githubLibraryItems;const count=pool.filter(x=>sharedSelected.has(x.path)&&!sharedProtected(x)).length;$("sharedSelectionStatus").textContent="選択："+count+"件（"+(archived?"退避済み":"公開中")+"）";$("sharedArchiveRequest").disabled=!count||archived||!sharedIndexSnapshot;$("sharedRestoreRequest").disabled=!count||!archived||!sharedIndexSnapshot;$("sharedDeleteRequest").disabled=!count||!sharedIndexSnapshot;}
+function sharedRequest(operation){const archived=$("sharedShowArchived").checked;const pool=archived?githubArchivedItems:githubLibraryItems;const items=pool.filter(x=>sharedSelected.has(x.path)&&!sharedProtected(x));if(!sharedIndexSnapshot||!items.length||operation==="archive"&&archived||operation==="restore"&&!archived)return;const label=({archive:"退避",restore:"復元",delete:"完全削除"})[operation];if(!confirm(label+"依頼："+items.length+"件\n\n"+items.map(x=>x.name+" ["+x.path+"]").join("\n")+"\n\n"+(operation==="delete"?"画像本体も削除する依頼です。参照確認が必要です。\n":"")+"JSONを出力する？ この操作だけではGitHubは変更されません。"))return;if(operation==="delete"&&prompt("完全削除依頼を確定するには「完全削除」と入力してください。")!=="完全削除")return;const request={schema:"valdia-character-library-change-request",version:1,operation,createdAt:new Date().toISOString(),repository:"miyabi201938-lang/VALDIA-SRPG-empty",indexPath:"assets/character-library/index.json",sourceState:archived?"archived":"active",expectedIndexVersion:sharedIndexSnapshot.version,expectedAssets:items.map(x=>({...x})),requirements:{preserveProtected:true,verifyReferences:true,verifyCurrentIndex:true,deleteImageFile:operation==="delete",preserveOtherChanges:true}};download("valdia-character-library-"+operation+"-"+Date.now()+".json",JSON.stringify(request,null,2));$("sharedSelectionStatus").textContent=label+"依頼JSONを出力したよ。ChatGPTに渡してね。GitHubは未変更。";}
 function renderGitHubLibrary(){
-const q=($("githubLibrarySearch")?.value||"").trim().toLocaleLowerCase();
-const items=githubLibraryItems.filter(x=>[x.characterName,x.name,x.categoryLabel,x.angle,x.status].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
-$("githubLibraryStatus").textContent="GitHub保存済み画像 "+items.length+"件（全"+githubLibraryItems.length+"件）・読み込み専用";
+const items=visibleShared();
+$("githubLibraryStatus").textContent="表示 "+items.length+"件（公開中 "+githubLibraryItems.length+"件／退避済み "+githubArchivedItems.length+"件）";
 $("githubLibraryAssets").innerHTML=items.length?items.map(x=>{
 const url="https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/"+x.path.split("/").map(encodeURIComponent).join("/");
-return '<article class="asset"><div class="thumb checker"><img loading="lazy" src="'+url+'" alt="'+esc(x.name)+'"></div><strong>'+esc(x.name)+'</strong><small>'+esc(x.characterName)+' ・ '+esc(x.categoryLabel)+' ・ '+esc(x.angle)+'</small><small>'+esc(x.status)+'</small><div class="actions"><a href="'+url+'" target="_blank" rel="noopener" style="color:var(--accent)">原寸画像を開く</a></div></article>'
+return '<article class="asset"><div class="thumb checker"><img loading="lazy" src="'+url+'" alt="'+esc(x.name)+'"></div><strong>'+esc(x.name)+'</strong><small>'+esc(x.characterName)+' ・ '+esc(x.categoryLabel)+' ・ '+esc(x.angle)+'</small><small>'+esc(x.status)+'</small>'+(sharedProtected(x)?'<span class="status good">基準画像保護</span>':'<label><input type="checkbox" style="width:auto" data-shared-path="'+esc(x.path)+'" '+(sharedSelected.has(x.path)?'checked':'')+'> 選択</label>')+'<div class="actions"><a href="'+url+'" target="_blank" rel="noopener" style="color:var(--accent)">原寸画像を開く</a></div></article>'
 }).join(""):'<div class="empty">一致する画像はないよ</div>';
+$("githubLibraryAssets").querySelectorAll("[data-shared-path]").forEach(b=>b.onchange=()=>{if(b.checked)sharedSelected.add(b.dataset.sharedPath);else sharedSelected.delete(b.dataset.sharedPath);updateSharedSelection()});updateSharedSelection();
 }
 async function runGitHubHashAudit(){
 const status=$("hashAuditStatus"),button=$("hashAuditButton");
@@ -109,12 +114,14 @@ const pre=document.createElement("pre");pre.id="hashAuditReport";pre.style.cssTe
 finally{button.disabled=false}
 }
 async function loadGitHubLibrary(){
+sharedIndexSnapshot=null;sharedSelected.clear();updateSharedSelection();
 try{
 const response=await fetch(GITHUB_LIBRARY_INDEX,{cache:"no-store"});
 if(!response.ok)throw Error("一覧を取得できなかったよ（HTTP "+response.status+"）");
 const data=await response.json();
 if(data.schema!=="valdia-github-character-library"||data.mode!=="read-only"||!Array.isArray(data.assets))throw Error("共通画像庫の一覧形式が違うよ");
-githubLibraryItems=data.assets.filter(x=>x&&typeof x.path==="string"&&x.path.startsWith("characters/")&&!x.path.includes(".."));
+const valid=x=>x&&typeof x.id==="string"&&typeof x.path==="string"&&x.path.startsWith("characters/")&&!x.path.includes("..");
+githubLibraryItems=data.assets.filter(valid);githubArchivedItems=Array.isArray(data.archivedAssets)?data.archivedAssets.filter(valid):[];sharedIndexSnapshot=data;sharedSelected.clear();
 renderGitHubLibrary();motionPanel?.refreshAssets();
 }catch(e){$("githubLibraryStatus").textContent="GitHub画像庫を読み込めなかったよ: "+e.message;$("githubLibraryAssets").innerHTML='<div class="empty">端末内の素材はそのまま保存されているよ。通信後に再読み込みしてね。</div>'}
 }
@@ -141,6 +148,13 @@ $("character").onchange=()=>{selected=$("character").value;renderNav();renderAss
 $("assetSearch").oninput=()=>renderAssets();
 $("githubLibrarySearch").oninput=renderGitHubLibrary;
 $("hashAuditButton").onclick=runGitHubHashAudit;
+$("githubLibraryReload").onclick=loadGitHubLibrary;
+$("sharedShowArchived").onchange=()=>{sharedSelected.clear();renderGitHubLibrary()};
+$("sharedSelectVisible").onclick=()=>{for(const x of visibleShared())if(!sharedProtected(x))sharedSelected.add(x.path);renderGitHubLibrary()};
+$("sharedClearSelection").onclick=()=>{sharedSelected.clear();renderGitHubLibrary()};
+$("sharedArchiveRequest").onclick=()=>sharedRequest("archive");
+$("sharedRestoreRequest").onclick=()=>sharedRequest("restore");
+$("sharedDeleteRequest").onclick=()=>sharedRequest("delete");
 $("addCharacter").onclick=()=>{const name=$("newCharacterName").value.trim();if(!name){alert("キャラクター名を入力してね");return}const id="custom-"+Date.now().toString(36);chars.push({id,name,type:$("newCharacterType").value});saveCharacters();selected=id;$("newCharacterName").value="";renderNav();$("character").value=id;renderAssets()};
 openDB().then(()=>{renderNav();$("category").onchange();renderAssets();try{motionPanel=window.ValdiaMotionPanel?.mount({characters:()=>chars.slice(),selected:()=>selected,local:all,shared:()=>githubLibraryItems.slice()})}catch(e){$("motionStatus").textContent="モーション管理を開始できません："+e.message}loadGitHubLibrary()}).catch(e=>{$("assets").innerHTML='<div class="empty">このブラウザでは画像保存機能を開始できなかったよ: '+esc(e.message)+'</div>'});
 })();
