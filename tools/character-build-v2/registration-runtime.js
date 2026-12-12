@@ -57,7 +57,7 @@ export function registrationRuntime(catalog,templates,engine,G){
   return advance({...saved,state:changed.state},changed.state.lv)
  }
  const raise=(saved,key)=>edit(saved,{type:"raise",key});
- return {report,characters:clone(d.characters),spawn,advance,raise,edit,classRequirements:(saved,id)=>E.classRequirements(advance(saved,saved.state.lv).state,id)};
+ return {report,characters:clone(d.characters),spawn,advance,raise,edit,armorOptions:id=>clone(E.armorPolicy(id)),classRequirements:(saved,id)=>E.classRequirements(advance(saved,saved.state.lv).state,id)};
  }
  return {check,open};
 }
