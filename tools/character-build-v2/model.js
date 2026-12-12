@@ -11,6 +11,12 @@ export function engine(catalog,skills,design=null,weaponPolicies=null){
  const intrinsic=t=>Object.fromEntries(K.map((k,i)=>[k,people[t.id][i+1]+Math.floor(t.auto[i]/100)+t.alloc[i]]));
  const spent=t=>t.alloc.reduce((a,n)=>a+cost(n),0)+Object.values(t.owned).reduce((a,n)=>a+n,0);
  const remain=t=>budget(t.lv)-spent(t);
+ // Read-only promotion guidance; points are not spent until a normal raise is confirmed.
+ function classRequirements(t,id){
+  const c=C[id];if(!c||c.rootId!==initials[t.id].classId)return null;
+  const req=c.requirements,values=intrinsic(t),stats=Object.entries(req?.stats??{}).map(([key,target])=>{const current=values[key],deficit=Math.max(0,target-current),allocated=t.alloc[K.indexOf(key)];return {key,current,target,deficit,points:cost(allocated+deficit)-cost(allocated)}});
+  return {minLevel:req?.minLevel??1,level:t.lv,stats,points:stats.reduce((n,s)=>n+s.points,0),available:remain(t)}
+ }
  function missing(t,id){const c=C[id],v=intrinsic(t);if(!c||c.rootId!==initials[t.id].classId)return ["分岐対象外"];if(!c.requirements)return [];const r=c.requirements;return [...(t.lv<r.minLevel?["Lv"+r.minLevel+"が必要"]:[]),...Object.entries(r.stats).filter(([k,n])=>v[k]<n).map(([k,n])=>`${k} ${v[k]}/${n}`)]}
  const weaponOK=(id,c)=>!!W[id]&&c.weaponTypes.includes(W[id].type);
  const policyFor=id=>weaponPolicies&&Object.hasOwn(weaponPolicies,id)?weaponPolicies[id]:null;
@@ -55,5 +61,5 @@ export function engine(catalog,skills,design=null,weaponPolicies=null){
   return validate(n)?{ok:true,state:n}:fail(t,"ポイント不足・条件未達");
  }
  const schedule=(t,id)=>skills.filter(s=>s.kind==="active"&&classEligible(s,id)&&(!s.characterIds||s.characterIds.includes(t.id))).sort((a,b)=>(a.unlock.minLevel??0)-(b.unlock.minLevel??0));
- return {C,W,A,S,K,slots,people,initials,policyFor,weaponRange,initial,intrinsic,combat,missing,spent,remain,nextCost,validate,transition,apply,schedule,budget};
+ return {C,W,A,S,K,slots,people,initials,policyFor,weaponRange,initial,intrinsic,combat,missing,classRequirements,spent,remain,nextCost,validate,transition,apply,schedule,budget};
 }
