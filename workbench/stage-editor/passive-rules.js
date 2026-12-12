@@ -53,7 +53,7 @@
  }
  function fatiguePlan(a,id,anchor,{units,distance,stamina,cells}){
   const d=fatigueSkills(a).find(x=>x.id===id);need(d,"疲労スキル使用不可");need(cells.includes(anchor)&&distance(a.cell,anchor)<=3,"疲労スキル射程外");
-  const amount=d.amount<0?d.amount-(has(a,"psychological_warfare")?1:0):d.amount;
+  const amount=d.amount<0?d.amount-(has(a,"psychological_warfare")?1:0):d.amount+(a.armorEffects?.fatigueRestore??0);
   const targets=units.filter(u=>u.hp>0&&u.id!==a.id&&["ally","enemy"].includes(u.side)&&(d.side==="ally"?u.side===a.side:u.side!==a.side)&&distance(anchor,u.cell)<=d.radius).map(u=>{
    const s=stamina.read(u),r=amount<0?reduceExtra(u,-amount):{amount,prevented:0},delta=amount<0?-r.amount:r.amount;
    return {id:u.id,name:u.name,before:s.current,after:Math.max(0,Math.min(s.max,s.current+delta)),prevented:r.prevented}
