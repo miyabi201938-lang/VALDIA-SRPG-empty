@@ -1,0 +1,187 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VALDIA 膝蓋骨連動 v0.47</title><style>body{background:#171d24;color:#eee;font:16px system-ui;margin:12px auto;max-width:920px;padding:0 12px}canvas{width:100%;height:auto}label{display:block;margin:12px 0}input[type=range]{width:100%}</style><h1>膝蓋骨と筋腱の連動試作 v0.47</h1><p>既存v0.46の姿勢。緑＝大腿四頭筋腱の仮経路、橙＝膝蓋腱の仮経路。付着面・軟骨・荷重は未確定。</p><label>側 <select id="side"><option value="L">左</option><option value="R">右</option></select></label><label>屈曲 <select id="flex"><option>0</option><option>60</option><option>120</option></select></label><label>視点<input id="viewAngle" type="range" min="0" max="360" value="90"></label><canvas id="view" width="900" height="650"></canvas><p id="status">読込中</p><small>BodyParts3D, © The Database Center for Life Science; STL conversion Kevin-Mattheus-Moerman/BodyParts3D; CC BY-SA 2.1 Japan per mirror README. 原単位未確認。</small><script>
+const ids=["femur.L","femur.R","tibia.L","tibia.R","fibula.L","fibula.R","patella.L","patella.R"];
+const colors={femur:[225,207,174],tibia:[190,212,224],fibula:[217,169,116],patella:[226,146,151]};
+function parse(rec){const raw=atob(rec.stl),buf=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)buf[i]=raw.charCodeAt(i);const v=new DataView(buf.buffer),n=v.getUint32(80,true);if(buf.length!==84+50*n)throw Error('STL length');const faces=[];for(let i=0;i<n;i++){const t=[];for(let j=0;j<3;j++){const p=84+i*50+12+j*12,x=v.getFloat32(p,true),y=v.getFloat32(p+4,true),z=v.getFloat32(p+8,true);t.push([x,-z,-y]);}faces.push(t);}return {id:rec.boneId,faces,color:colors[rec.boneId.split('.')[0]]};}
+function render(parts,deg,W=900,H=650){
+ const pixels=new Uint8ClampedArray(W*H*4),depth=new Float32Array(W*H).fill(-Infinity);for(let i=0;i<pixels.length;i+=4)pixels.set([23,29,36,255],i);
+ const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a),proj=p=>[p[0]*c-p[2]*s,p[1],p[0]*s+p[2]*c];let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+ for(const part of parts)for(const face of part.faces)for(const p of face){const q=proj(p);xmin=Math.min(xmin,q[0]);xmax=Math.max(xmax,q[0]);ymin=Math.min(ymin,q[1]);ymax=Math.max(ymax,q[1]);}
+ const scale=Math.min((W-80)/(xmax-xmin),(H-80)/(ymax-ymin)),project=p=>{const q=proj(p);return [(q[0]-(xmin+xmax)/2)*scale+W/2,(q[1]-(ymin+ymax)/2)*scale+H/2,q[2]*scale];};
+ let visible=0;for(const part of parts)for(const face of part.faces){const [A,B,C]=face.map(project),u=B.map((x,i)=>x-A[i]),v=C.map((x,i)=>x-A[i]),normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],area=normal[2];if(Math.abs(area)<1e-10)continue;const sign=area>0?1:-1,n=Math.hypot(...normal),shade=.42+.58*Math.max(0,sign*(-.25*normal[0]-.45*normal[1]+.86*normal[2])/n),rgb=part.color.map(x=>Math.round(x*shade));
+ for(let y=Math.max(0,Math.floor(Math.min(A[1],B[1],C[1])));y<=Math.min(H-1,Math.ceil(Math.max(A[1],B[1],C[1])));y++)for(let x=Math.max(0,Math.floor(Math.min(A[0],B[0],C[0])));x<=Math.min(W-1,Math.ceil(Math.max(A[0],B[0],C[0])));x++){const dx=x+.5-A[0],dy=y+.5-A[1],q=(dx*v[1]-dy*v[0])/area,r=(u[0]*dy-u[1]*dx)/area;if(q<0||r<0||q+r>1)continue;const z=A[2]+q*u[2]+r*v[2],i=y*W+x;if(z>depth[i]){if(depth[i]===-Infinity)visible++;depth[i]=z;pixels.set(rgb,i*4);}}}
+ return {pixels,visible,scale};}
+
+
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.hypot(...a),unit=a=>mul(a,1/len(a)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],rad=a=>a*Math.PI/180;
+const rx=(v,a)=>[v[0],v[1]*Math.cos(a)-v[2]*Math.sin(a),v[1]*Math.sin(a)+v[2]*Math.cos(a)],ry=(v,a)=>[v[0]*Math.cos(a)+v[2]*Math.sin(a),v[1],-v[0]*Math.sin(a)+v[2]*Math.cos(a)],rz=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a),v[2]];
+const lower={profiles:{battle:{thigh:.43,shin:.42}}};
+function knee24(n,angle,axial=0){
+ const L=lower.profiles[n].thigh,gap=L*.004,ct=L*.008;
+ // Femoral local frame: x lateral, y distal, z anterior.
+ const shapes=[{id:'medial',c:[-L*.092,-L*.065,0],r:[L*.066,L*.102,L*.085]},{id:'lateral',c:[L*.092,-L*.063,-L*.005],r:[L*.062,L*.097,L*.079]}];
+ function frame(tilt){
+  const R=v=>rx(rz(ry(v,rad(axial)),rad(tilt)),rad(-angle));
+  return {x:R([1,0,0]),y:R([0,1,0]),z:R([0,0,1])};
+ }
+ function support(s,N){
+  const h=Math.hypot(...s.r.map((v,i)=>v*N[i]));
+  return add(s.c,s.r.map((v,i)=>v*v*N[i]/h));
+ }
+ function difference(tilt){const N=frame(tilt).y;return dot(sub(support(shapes[0],N),support(shapes[1],N)),N);}
+ let lo=-10,hi=10,dl=difference(lo),dh=difference(hi);
+ if(dl*dh>0)return {ok:false,reason:'no shared plane within trial tilt'};
+ for(let i=0;i<48;i++){const mid=(lo+hi)/2,d=difference(mid);if(dl*d<=0){hi=mid;dh=d;}else{lo=mid;dl=d;}}
+ const tilt=(lo+hi)/2,F=frame(tilt),N=F.y;
+ const contacts=shapes.map(s=>support(s,N));
+ const level=Math.max(...contacts.map(p=>dot(p,N)))+ct+gap;
+ const glide=L*.025*Math.sin(rad(angle)/2);
+ const origin=add(mul(N,level),mul(F.z,glide));
+ const toWorld=(x,y,z)=>add(origin,add(mul(F.x,x),add(mul(F.y,y),mul(F.z,z))));
+ const plates=shapes.map((s,i)=>{
+ const x=(i===0?-1:1)*L*.092;
+ const corners=[toWorld(x-L*.085,0,-L*.18),toWorld(x+L*.085,0,-L*.18),toWorld(x+L*.085,0,L*.18),toWorld(x-L*.085,0,L*.18)];
+ const bone=contacts[i],cart=add(bone,mul(N,ct)),distance=level-dot(cart,N),contact=add(cart,mul(N,distance));
+ const offset=sub(contact,origin);
+ return {id:s.id,bone,cart,contact,distance,corners,inside:Math.abs(dot(offset,F.x)-x)<=L*.085+1e-9&&Math.abs(dot(offset,F.z))<=L*.18+1e-9};
+ });
+ const shin=lower.profiles[n].shin;
+ const landmarks={tibiaProx:toWorld(0,ct,0),tibiaDist:toWorld(0,shin+ct,0),fibulaHead:toWorld(L*.19,L*.035,-L*.035),lateralMalleolus:toWorld(L*.10,shin+L*.035,-L*.015)};
+ const rings=shapes.map(s=>Array.from({length:49},(_,i)=>{const a=i*Math.PI/24;return add(s.c,[0,s.r[1]*Math.cos(a),s.r[2]*Math.sin(a)]);}));
+ return {ok:true,shapes,F,tilt,origin,plates,landmarks,rings,gap,angle,axial};
+}
+
+function bridgeFrame(fit){
+ const origin=fit.trialAxis.origin,x=unit(fit.trialAxis.lateral),d=sub(origin,fit.head.center),y=unit(sub(d,mul(x,dot(d,x))));let z=unit(cross(x,y));if(z[2]<0)z=mul(z,-1);
+ const axes=[x,y,z],scale=fit.trialAxis.headToKneeDistance/.43;
+ return {origin,axes,scale,toLocal:p=>axes.map(a=>dot(sub(p,origin),a)),toWorld:p=>add(origin,p.reduce((s,v,i)=>add(s,mul(axes[i],v)),[0,0,0]))};
+}
+function motion(parts,fit,angle,axial){
+ const frame=bridgeFrame(fit),base=knee24('battle',0,0),pose=knee24('battle',angle,axial);if(!pose.ok)throw Error(pose.reason);
+ const keys=['x','y','z'],a=keys.map(k=>base.F[k]),b=keys.map(k=>pose.F[k]),apply=(q,axes)=>q.reduce((s,v,i)=>add(s,mul(axes[i],v)),[0,0,0]);
+ const move=p=>{const local=frame.toLocal(p),relative=sub(local,mul(base.origin,frame.scale)),q=a.map(axis=>dot(relative,axis));return frame.toWorld(add(mul(pose.origin,frame.scale),apply(q,b)));};
+ // Femur fixed, tibia and fibula share a rigid transform. Patella remains a static reference and is excluded from collision audit.
+ return {parts:parts.map(p=>({...p,faces:/^(tibia|fibula)\./.test(p.id)?p.faces.map(t=>t.map(move)):p.faces})),frame,move,pose};
+}
+function unique(part){return [...new Map(part.faces.flat().map(p=>[p.join(','),p])).values()];}
+function rayIndex(part,step=8){
+ const buckets=new Map();for(const t of part.faces){const y=t.map(p=>p[1]),z=t.map(p=>p[2]);for(let j=Math.floor(Math.min(...y)/step);j<=Math.floor(Math.max(...y)/step);j++)for(let k=Math.floor(Math.min(...z)/step);k<=Math.floor(Math.max(...z)/step);k++){const key=j+':'+k;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(t);}}
+ return p=>{const y=p[1]+1.234567e-6,z=p[2]+2.345678e-6,list=buckets.get(Math.floor(y/step)+':'+Math.floor(z/step))||[];let crossings=0;for(const [a,b,c] of list){const u=sub(b,a),v=sub(c,a),det=u[1]*v[2]-u[2]*v[1];if(Math.abs(det)<1e-10)continue;const dy=y-a[1],dz=z-a[2],s=(dy*v[2]-dz*v[1])/det,t=(u[1]*dz-u[2]*dy)/det;if(s>=0&&t>=0&&s+t<=1&&a[0]+s*u[0]+t*v[0]>p[0]+1e-6)crossings++;}return crossings%2===1;};
+}
+function audit(parts){
+ const fem=parts.find(p=>p.id.startsWith('femur.')),tib=parts.find(p=>p.id.startsWith('tibia.')),fib=parts.find(p=>p.id.startsWith('fibula.'));
+ const check=(a,b)=>{const inside=rayIndex(b),pts=unique(a);return {tested:pts.length,inside:pts.filter(inside).length};};
+ return {tibiaInFemur:check(tib,fem),femurInTibia:check(fem,tib),fibulaInFemur:check(fib,fem),femurInFibula:check(fem,fib)};
+}
+function rigidAudit(original,moved){let error=0;for(let i=0;i<original.length;i++){const a=original[i],b=moved[i];for(let j=0;j<a.faces.length;j++)for(let k=0;k<3;k++)error=Math.max(error,Math.abs(len(sub(a.faces[j][k],a.faces[j][(k+1)%3]))-len(sub(b.faces[j][k],b.faces[j][(k+1)%3]))));}return error;}
+
+
+function segTri(p,q,t,e){const d=sub(q,p),a=sub(t[1],t[0]),b=sub(t[2],t[0]),h=cross(d,b),det=dot(a,h);if(Math.abs(det)<e)return false;const s=sub(p,t[0]),u=dot(s,h)/det,v=dot(d,cross(s,a))/det,k=dot(b,cross(s,a))/det;return u>=-e&&v>=-e&&u+v<=1+e&&k>=-e&&k<=1+e;}
+function o(a,b,c){return(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+function cop(A,B,n,e){const k=n.map(Math.abs).indexOf(Math.max(...n.map(Math.abs))),P=t=>t.map(p=>p.filter((_,i)=>i!==k)),a=P(A),b=P(B),inside=(p,t)=>{const z=t.map((v,i)=>o(v,t[(i+1)%3],p));return z.every(x=>x>=-e)||z.every(x=>x<=e);};if(inside(a[0],b)||inside(b[0],a))return true;for(let i=0;i<3;i++)for(let j=0;j<3;j++){const x=a[i],y=a[(i+1)%3],z=b[j],w=b[(j+1)%3],p=o(x,y,z),q=o(x,y,w),r=o(z,w,x),s=o(z,w,y);if(p*q < -e*e&&r*s < -e*e)return true;const on=(v,c,d)=>v[0]>=Math.min(c[0],d[0])-e&&v[0]<=Math.max(c[0],d[0])+e&&v[1]>=Math.min(c[1],d[1])-e&&v[1]<=Math.max(c[1],d[1])+e;if(Math.abs(p)<=e&&on(z,x,y)||Math.abs(q)<=e&&on(w,x,y)||Math.abs(r)<=e&&on(x,z,w)||Math.abs(s)<=e&&on(y,z,w))return true;}return false;}
+function triTri(A,B,e=1e-9){const na=cross(sub(A[1],A[0]),sub(A[2],A[0])),nb=cross(sub(B[1],B[0]),sub(B[2],B[0]));if(len(na)<e||len(nb)<e)return {hit:false,kind:'degenerate'};const da=B.map(p=>dot(na,sub(p,A[0]))),db=A.map(p=>dot(nb,sub(p,B[0])));if([da,db].some(v=>v.every(x=>x>e)||v.every(x=>x< -e)))return {hit:false,kind:'separated'};if([...da,...db].every(x=>Math.abs(x)<=e))return {hit:cop(A,B,na,e),kind:'coplanar'};for(let i=0;i<3;i++)if(segTri(A[i],A[(i+1)%3],B,e)||segTri(B[i],B[(i+1)%3],A,e))return {hit:true,kind:'noncoplanar'};return {hit:false,kind:'unresolved'};}
+
+function bounds(t){return [0,1,2].map(i=>[Math.min(...t.map(p=>p[i])),Math.max(...t.map(p=>p[i]))]);}
+function tree(faces){const entries=faces.map(t=>({t,b:bounds(t)}));function build(e){const b=[0,1,2].map(i=>[e.reduce((s,q)=>Math.min(s,q.b[i][0]),Infinity),e.reduce((s,q)=>Math.max(s,q.b[i][1]),-Infinity)]);if(e.length<=8)return {b,e};const widths=b.map(q=>q[1]-q[0]),k=widths.indexOf(Math.max(...widths));e.sort((a,b)=>a.b[k][0]+a.b[k][1]-b.b[k][0]-b.b[k][1]);const m=e.length>>1;return {b,l:build(e.slice(0,m)),r:build(e.slice(m))};}return build(entries);}
+function boxDist(a,b,d){let s=0;for(let i=0;i<3;i++){const x=Math.max(a[i][0]-b[i][1]-d[i],b[i][0]+d[i]-a[i][1],0);s+=x*x;}return s;}
+function pointSeg(p,a,b){const v=sub(b,a),d=dot(v,v),t=d?Math.max(0,Math.min(1,dot(sub(p,a),v)/d)):0;return len(sub(p,add(a,mul(v,t))))**2;}
+function ptTri(p,t){const [a,b,c]=t,u=sub(b,a),v=sub(c,a),w=sub(p,a),n=cross(u,v),nn=dot(n,n);if(nn>1e-18){const h=dot(w,n),q=sub(w,mul(n,h/nn)),uu=dot(u,u),uv=dot(u,v),vv=dot(v,v),qu=dot(q,u),qv=dot(q,v),den=uu*vv-uv*uv,s=(vv*qu-uv*qv)/den,r=(uu*qv-uv*qu)/den;if(s>=0&&r>=0&&s+r<=1)return h*h/nn;}return Math.min(pointSeg(p,a,b),pointSeg(p,b,c),pointSeg(p,c,a));}
+function segSeg(a,b,c,d){const u=sub(b,a),v=sub(d,c),w=sub(a,c),A=dot(u,u),B=dot(u,v),C=dot(v,v),D=dot(u,w),E=dot(v,w),det=A*C-B*B;let best=Math.min(pointSeg(a,c,d),pointSeg(b,c,d),pointSeg(c,a,b),pointSeg(d,a,b));if(det>1e-18){const s=(B*E-C*D)/det,t=(A*E-B*D)/det;if(s>=0&&s<=1&&t>=0&&t<=1){const q=add(w,sub(mul(u,s),mul(v,t)));best=Math.min(best,dot(q,q));}}return best;}
+function triDistance(A,B){if(triTri(A,B).hit)return 0;let m=Infinity;for(const p of A)m=Math.min(m,ptTri(p,B));for(const p of B)m=Math.min(m,ptTri(p,A));for(let i=0;i<3;i++)for(let j=0;j<3;j++)m=Math.min(m,segSeg(A[i],A[(i+1)%3],B[j],B[(j+1)%3]));return m;}
+function measure(A,B,d=[0,0,0]){
+ let min=Infinity,hits=0,pairs=0;function visit(a,b){const lb=boxDist(a.b,b.b,d);if(lb>min+1e-12)return;if(a.e&&b.e){for(const x of a.e)for(const y of b.e){if(boxDist(x.b,y.b,d)>min+1e-12)continue;const T=y.t.map(p=>add(p,d));pairs++;const hit=triTri(x.t,T).hit;if(hit){hits++;min=0;}else if(min>0)min=Math.min(min,triDistance(x.t,T));}return;}
+ const vol=q=>q.b.reduce((s,v)=>s*(v[1]-v[0]+.001),1),children=!b.e&&(a.e||vol(b)>vol(a))?[[a,b.l],[a,b.r]]:[[a.l,b],[a.r,b]];children.sort((x,y)=>boxDist(x[0].b,x[1].b,d)-boxDist(y[0].b,y[1].b,d));for(const q of children)visit(...q);}
+ visit(A,B);return {distance:Math.sqrt(min),intersections:hits,trianglePairsEvaluated:pairs};
+}
+function contactTrial(parts,fit,angle,axial=0){
+ const original=motion(parts,fit,0,0),q=motion(parts,fit,angle,axial),get=(q,k)=>q.parts.find(p=>p.id.startsWith(k+'.')),F=tree(get(q,'femur').faces),T=tree(get(q,'tibia').faces),G=tree(get(q,'fibula').faces),baseT=tree(get(original,'tibia').faces);
+ const baseline=measure(F,baseT),before=measure(F,T),beforeFib=measure(F,G),target=Math.max(.1,baseline.distance),N=unit(q.pose.F.y.reduce((s,v,i)=>add(s,mul(q.frame.axes[i],v)),[0,0,0])),dir=mul(N,-1);
+ const evaluate=t=>{const d=mul(dir,t),tib=measure(F,T,d),fib=measure(F,G,d);return {t,d,tib,fib,ok:tib.intersections===0&&fib.intersections===0};};
+ let best={t:0,d:[0,0,0],tib:before,fib:beforeFib,ok:before.intersections===0&&beforeFib.intersections===0};let attempts=1;
+ const score=x=>x.ok?Math.abs(x.tib.distance-target)+Math.max(0,target-x.tib.distance)*2:Infinity;
+ if(angle!==0||axial!==0){
+ // Bracket the first surface contact while following the previous orientation.
+ if(best.ok&&before.distance>target){let lo=0,hi=null,t=0;for(let i=0;i<24;i++){t+=Math.max(.25,Math.min(8,best.tib.distance*.65));const e=evaluate(t);attempts++;if(score(e)<score(best))best=e;if(!e.ok||e.tib.distance<target){hi=t;break;}lo=t;if(Math.abs(e.tib.distance-target)<.04||t>70)break;}
+ if(hi!==null)for(let i=0;i<12;i++){const t=(lo+hi)/2,e=evaluate(t);attempts++;if(score(e)<score(best))best=e;if(!e.ok||e.tib.distance<target)hi=t;else lo=t;}
+ }else if(!best.ok||before.distance<target){for(let t=-.25;t>=-12;t-=.5){const e=evaluate(t);attempts++;if(score(e)<score(best))best=e;if(e.ok&&e.tib.distance>=target)break;}}
+ }
+ const moved=q.parts.map(p=>({...p,faces:/^(tibia|fibula)\./.test(p.id)?p.faces.map(t=>t.map(v=>add(v,best.d))):p.faces}));
+ return {parts:moved,before,beforeFib,target,after:best.tib,afterFib:best.fib,shift:best.t,translation:best.d,attempts,rigidError:rigidAudit(parts,moved),audit:audit(moved),status:best.ok?'surface_screen_clear':'intersection_detected'};
+}
+
+
+function rotateAxis46(v,a,t){const c=Math.cos(t),s=Math.sin(t);return add(add(mul(v,c),mul(cross(a,v),s)),mul(a,dot(a,v)*(1-c)));}
+function regions46(parts,fit){
+ const get=k=>parts.find(p=>p.id.startsWith(k+'.')),axis=unit(fit.trialAxis.lateral),fo=fit.trialAxis.origin,po=mul(add(fit.plateaus[0].center,fit.plateaus[1].center),.5);
+ const centroid=t=>mul(t.reduce((s,p)=>add(s,p),[0,0,0]),1/3);
+ const regions={};
+ for(const [name,sign] of [['medial',-1],['lateral',1]]){
+ const f=get('femur').faces.filter(t=>{const p=centroid(t);return len(sub(p,fo))<65&&dot(sub(p,fo),axis)*sign>=0;});
+ const t=get('tibia').faces.filter(t=>{const p=centroid(t);return len(sub(p,po))<55&&dot(sub(p,po),axis)*sign>=0;});
+ if(!f.length||!t.length)throw Error('empty regional subset');regions[name]={f,t};
+ }
+ return {regions,po};
+}
+function balance46(parts,fit,angle,axial=0,saved=null){
+ const q=motion(parts,fit,angle,axial),initial=saved?saved.translation:contactTrial(parts,fit,angle,axial).translation;
+ const R=regions46(parts,fit),F=tree(parts.find(p=>p.id.startsWith('femur.')).faces);
+ const get=(k)=>q.parts.find(p=>p.id.startsWith(k+'.'));
+ const N=unit(q.pose.F.y.reduce((s,v,i)=>add(s,mul(q.frame.axes[i],v)),[0,0,0])),Z=unit(q.pose.F.z.reduce((s,v,i)=>add(s,mul(q.frame.axes[i],v)),[0,0,0])),pivot=add(q.move(R.po),initial);
+ const keys=['medial','lateral'],fTrees=Object.fromEntries(keys.map(k=>[k,tree(R.regions[k].f)]));
+ const target=Object.fromEntries(keys.map(k=>[k,measure(fTrees[k],tree(R.regions[k].t)).distance]));
+ const staticGlobal=measure(F,tree(parts.find(p=>p.id.startsWith('tibia.')).faces)).distance;
+ let attempts=0;
+ function candidate(tilt,offset){
+ const map=p=>add(pivot,rotateAxis46(sub(add(q.move(p),initial),pivot),Z,rad(tilt)));
+ const d=mul(N,offset);
+ const T=tree(parts.find(p=>p.id.startsWith('tibia.')).faces.map(t=>t.map(map))),G=tree(parts.find(p=>p.id.startsWith('fibula.')).faces.map(t=>t.map(map)));
+ const tib=measure(F,T,d),fib=measure(F,G,d);attempts++;
+ const regional=Object.fromEntries(keys.map(k=>[k,measure(fTrees[k],tree(R.regions[k].t.map(t=>t.map(map))),d)]));
+ const score=keys.reduce((s,k)=>s+(regional[k].distance-target[k])**2,0)+.12*tilt*tilt+.05*offset*offset;
+ const clear=tib.intersections===0&&fib.intersections===0&&tib.distance>=Math.max(.05,staticGlobal-.15);
+ return {tilt,offset,regional,tib,fib,score,clear,map,d};
+ }
+ const first=candidate(0,0);let best=first;
+ // Discrete bounded search. Keep only candidates with a clear whole-bone surface screen.
+ if(angle!==0||axial!==0)for(const tilt of [-4,-2,0,2,4])for(const offset of [-1,0,1,2]){
+ if(tilt===0&&offset===0)continue;const c=candidate(tilt,offset);
+ if(c.clear&&(!best.clear||c.score<best.score))best=c;
+ }
+ const moved=parts.map(p=>({...p,faces:/^(tibia|fibula)\./.test(p.id)?p.faces.map(t=>t.map(v=>add(best.map(v),best.d))):p.faces}));
+ const compact=c=>({tilt:c.tilt,offset:c.offset,regional:c.regional,tib:c.tib,fib:c.fib,score:c.score,clear:c.clear});
+ return {parts:moved,target,staticGlobal,before:compact(first),after:compact(best),regionFaceCounts:Object.fromEntries(keys.map(k=>[k,{femur:R.regions[k].f.length,tibia:R.regions[k].t.length}])),attempts,rigidError:rigidAudit(parts,moved),audit:audit(moved)};
+}
+
+
+function patella47(parts,fit,land,contact,comp,angle){
+ const get=k=>parts.find(p=>p.id.startsWith(k+'.')),mark=id=>land.bones.find(b=>b.id==='patella.'+fit.side).landmarks.find(l=>l.id===id).point;
+ const q=motion(parts,fit,angle,0),F=q.frame,W=v=>v.reduce((s,x,i)=>add(s,mul(F.axes[i],x)),[0,0,0]),N=unit(W(q.pose.F.y)),Z=unit(W(q.pose.F.z));
+ const pivot=add(q.move(regions46(parts,fit).po),contact.translation);
+ const tibMove=p=>add(add(pivot,rotateAxis46(sub(add(q.move(p),contact.translation),pivot),Z,rad(comp.after.tilt))),mul(N,comp.after.offset));
+ const tib=get('tibia'),pat=get('patella'),fem=get('femur'),center=mark('surface_box_center'),upper=mark('proximal_end_box_center'),lower=mark('distal_end_box_center');
+ const tp=unique(tib).map(p=>({p,l:F.toLocal(p)})),y0=Math.min(...tp.map(x=>x.l[1])),y1=Math.max(...tp.map(x=>x.l[1]));
+ const tubercle=tp.filter(x=>x.l[1]>=y0+.08*(y1-y0)&&x.l[1]<=y0+.19*(y1-y0)).sort((a,b)=>b.l[2]-a.l[2])[0].p,tibAnchor=tibMove(tubercle);
+ const u=F.toLocal(upper),quadGuide=F.toWorld([u[0],u[1]-65,u[2]+4]),rotate=p=>F.toWorld(rx(F.toLocal(p),rad(-angle*2/3)));
+ const local=F.toLocal(rotate(center)),rl=unit([0,local[1],local[2]]),R=W(rl),T=W([0,rl[2],-rl[1]]);
+ const femTree=tree(fem.faces),tibPart={...tib,faces:tib.faces.map(t=>t.map(tibMove))},tibTree=tree(tibPart.faces);
+ const restGap=measure(femTree,tree(pat.faces)).distance,restLen=len(sub(lower,tubercle));
+ let best=null,tries=0;
+ function candidate(dr,dt){
+ const d=add(mul(R,dr),mul(T,dt)),map=p=>add(rotate(p),d),P={...pat,faces:pat.faces.map(t=>t.map(map))},pt=tree(P.faces),f=measure(femTree,pt),t=measure(tibTree,pt),L=len(sub(map(lower),tibAnchor));
+ const score=(f.distance-restGap)**2+.35*(L-restLen)**2+.03*(dr*dr+dt*dt),clear=f.intersections===0&&t.intersections===0&&f.distance>=Math.max(.03,restGap-.15);
+ tries++;const v={dr,dt,map,P,f,t,L,score,clear};if(!best||(clear&&!best.clear)||(clear===best.clear&&score<best.score))best=v;
+ }
+ candidate(0,0);if(angle!==0)for(const dr of [-6,0,6,12,18,24])for(const dt of [-8,0,8])if(dr||dt)candidate(dr,dt);
+ const B=best,moved=parts.map(p=>p.id===pat.id?B.P:p.id.startsWith('tibia.')||p.id.startsWith('fibula.')?{...p,faces:p.faces.map(t=>t.map(tibMove))}:p);
+ const check=(a,b)=>{const inside=rayIndex(b);return unique(a).filter(inside).length;},inside=[check(B.P,fem),check(fem,B.P),check(B.P,tibPart),check(tibPart,B.P)];
+ return {parts:moved,guides:[[quadGuide,B.map(upper)],[B.map(lower),tibAnchor]],audit:{side:fit.side,angle,patellaRotation:angle*2/3,radialShift:B.dr,tangentialShift:B.dt,restGap,femurGap:B.f.distance,tibiaGap:B.t.distance,femurIntersections:B.f.intersections,tibiaIntersections:B.t.intersections,inside,restTendonLength:restLen,tendonLength:B.L,quadricepsGuideLength:len(sub(quadGuide,B.map(upper))),rigidError:rigidAudit(parts,moved),clear:B.clear&&inside.every(x=>x===0),tries,center:B.map(center),tibiaAnchor:tibAnchor,patellaUpper:B.map(upper),patellaLower:B.map(lower),quadGuide}};
+}
+
+const e=id=>document.getElementById(id);let parts=[],fits=[],land,contact,comp;
+function draw(){try{const side=e('side').value,angle=+e('flex').value,c=comp.find(v=>v.side===side&&v.angle===angle),q=patella47(parts.filter(p=>p.id.endsWith('.'+side)),fits.find(f=>f.side===side),land,contact.find(v=>v.side===side&&v.angle===angle),c,angle),a=q.audit,W=900,H=650,deg=+e('viewAngle').value,r=render(q.parts,deg,W,H),g=e('view').getContext('2d'),im=g.createImageData(W,H);im.data.set(r.pixels);g.putImageData(im,0,0);
+const th=rad(deg),project=p=>[p[0]*Math.cos(th)-p[2]*Math.sin(th),p[1]],pts=q.parts.flatMap(p=>p.faces.flat().map(project)),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),xmin=xs.reduce((a,b)=>Math.min(a,b),Infinity),xmax=xs.reduce((a,b)=>Math.max(a,b),-Infinity),ymin=ys.reduce((a,b)=>Math.min(a,b),Infinity),ymax=ys.reduce((a,b)=>Math.max(a,b),-Infinity),screen=p=>{const x=project(p);return [(x[0]-(xmin+xmax)/2)*r.scale+W/2,(x[1]-(ymin+ymax)/2)*r.scale+H/2];};
+g.lineWidth=3;g.setLineDash([6,4]);for(let i=0;i<q.guides.length;i++){g.strokeStyle=i===0?'#8be4ac':'#ffc370';g.beginPath();g.moveTo(...screen(q.guides[i][0]));g.lineTo(...screen(q.guides[i][1]));g.stroke();}g.setLineDash([]);
+e('status').textContent='膝蓋骨屈曲 '+a.patellaRotation+'° / 大腿骨間隔 '+a.femurGap.toFixed(3)+' / 膝蓋腱候補長 '+a.restTendonLength.toFixed(2)+' → '+a.tendonLength.toFixed(2)+' / '+(a.clear?'試験範囲内の交差なし':'未合格')+'（単位未確証）';
+}catch(err){e('status').textContent=err.message;}}
+const j=n=>fetch(n).then(r=>{if(!r.ok)throw Error(n+' '+r.status);return r.json();});
+Promise.all([Promise.all(ids.map(id=>j('reference-meshes-v001/'+id+'.stl.json').then(parse))),j('master-knee-surface-fits-v001.json'),j('master-knee-landmarks-v001.json'),j('master-knee-contact-audit-v001.json'),j('master-knee-compartment-audit-v001.json')]).then(([p,f,l,c,b])=>{parts=p;fits=f.sides;land=l;contact=c.results;comp=b.results;draw();document.querySelectorAll('input,select').forEach(x=>x.addEventListener('change',draw));}).catch(err=>e('status').textContent=err.message);
+</script></html>
