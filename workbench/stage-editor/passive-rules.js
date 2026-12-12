@@ -3,7 +3,7 @@
 "use strict";
  const need=(v,m)=>{if(!v)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),own=(o,k)=>Object.hasOwn(o,k),keys=["HP","ATK","DEF","AGI","DEX"];
  const by=Object.fromEntries(definitions.map(d=>[d.id,d]));
- const budget=lv=>Array.from({length:lv-1},(_,i)=>Math.ceil((i+2)/10)).reduce((a,b)=>a+b,0);
+ const budget=lv=>Array.from({length:lv-1},(_,i)=>Math.ceil((i+2)/10)+1).reduce((a,b)=>a+b,0);
  const cost=n=>Array.from({length:n},(_,i)=>Math.min(5,1+Math.floor(i/5))).reduce((a,b)=>a+b,0);
  function initial(classId,level=30){return {classId,level,alloc:Object.fromEntries(keys.map(k=>[k,0])),owned:{}}}
  function inspect(s){
