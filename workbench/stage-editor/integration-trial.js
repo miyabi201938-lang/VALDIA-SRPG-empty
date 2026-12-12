@@ -385,6 +385,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   const sides={[a.side]:presentationTerrain(a.cell),[b.side]:presentationTerrain(b.cell)};
   return {terrain:sides[b.side],terrains:sides,night:stage.map.view?.night===true};
  }
+ function goalProtects(g,cell){return g?.type==="reachCell"?g.cell===cell:g?.type==="reachZone"?stage.zones.some(z=>z.id===g.zoneId&&z.cells.includes(cell)):g?.goals?.some(x=>goalProtects(x,cell))??false}
  function outcomeNow(){return R.outcome(stage,{units,completedRounds,defeatedCharacterIds:defeated,pendingEnemyReinforcement:false})}
  async function applyExchange(a,b,exchange,offensive=null){
   const charge=offensive?.ids?.some(id=>(a.skillDefinitions??[]).some(d=>d.id===id&&(d.sourceSkillId??d.id)==="cavalry_charge"))&&a.movedSteps>=3;
@@ -450,7 +451,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   return bridgeSkillSettings.filter(d=>a.level>=d.minLevel).map(d=>{
    const anchors=bridgeUses[d.id]<d.battleLimit&&Number.isFinite(a.sp)&&a.sp>=d.spCost?map.neighbors(a.cell).filter(k=>{
     const b=map.bridgeAt(k);
-    return b&&b.state===(d.action==="destroy"?"intact":"destroyed")&&!units.some(u=>u.hp>0&&u.cell===k)&&(!Array.isArray(stage.bridgeSkills?.allowedCells)||stage.bridgeSkills.allowedCells.includes(k))&&!(d.action==="destroy"&&[stage.victory,stage.defeat].some(g=>g?.type==="reachCell"&&g.cell===k));
+    return b&&b.state===(d.action==="destroy"?"intact":"destroyed")&&!units.some(u=>u.hp>0&&u.cell===k)&&(!Array.isArray(stage.bridgeSkills?.allowedCells)||stage.bridgeSkills.allowedCells.includes(k))&&!(d.action==="destroy"&&[stage.victory,stage.defeat].some(g=>goalProtects(g,k)));
    }):[];
    return {...d,anchors,remaining:d.battleLimit-bridgeUses[d.id]}
   })
@@ -697,7 +698,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   need(c.events.done?.length===c.serial&&c.events.done.every((v,i)=>v==="n-"+(i+1))&&c.experience.seen.every(v=>/^xp-[1-9][0-9]*$/.test(v)&&Number(v.slice(3))<=c.xpSerial)&&c.experience.snapshot.events.every(e=>/^xp-[1-9][0-9]*$/.test(e.groupId)&&Number(e.groupId.slice(3))<=c.xpSerial),"イベント・経験値連番不正");
   for(const h of c.bridgeHistory){
    const d=bridgeSkillSettings.find(v=>v.id===h?.id);
-   need(d&&bridgeUses[d.id]<d.battleLimit&&stage.bridgeSkills?.allyEnabled!==false&&(!Array.isArray(stage.bridgeSkills?.allowedCells)||stage.bridgeSkills.allowedCells.includes(h.cell))&&!(d.action==="destroy"&&[stage.victory,stage.defeat].some(g=>g?.type==="reachCell"&&g.cell===h.cell)),"橋の変更履歴不正");
+   need(d&&bridgeUses[d.id]<d.battleLimit&&stage.bridgeSkills?.allyEnabled!==false&&(!Array.isArray(stage.bridgeSkills?.allowedCells)||stage.bridgeSkills.allowedCells.includes(h.cell))&&!(d.action==="destroy"&&[stage.victory,stage.defeat].some(g=>goalProtects(g,h.cell))),"橋の変更履歴不正");
    map.setBridgeState({cell:h.cell,action:d.action,isOccupied:()=>false});bridgeUses[d.id]++;bridgeHistory.push(clone(h))
   }
   const occupied=new Set();
