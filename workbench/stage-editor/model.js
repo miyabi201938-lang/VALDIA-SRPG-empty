@@ -59,13 +59,18 @@ function open(raw,rules,characters){
  need(arr(d.events)&&d.events.length<=200&&unique(d.events.map(e=>e.id)),"イベント件数・ID不正");
  for(const e of d.events){
   need(id(e.id)&&str(e.name)&&typeof e.once==="boolean"&&arr(e.actions)&&e.actions.length>=1&&e.actions.length<=20,"イベント形式不正");condition(e.trigger);
-  for(const a of e.actions){need(a&&["dialogue","movie","signal","reinforcement","recruit"].includes(a.type),"実行内容不正");
+  for(const a of e.actions){need(a&&["dialogue","movie","signal","reinforcement","recruit","changeGoals"].includes(a.type),"実行内容不正");
    if(["dialogue","movie","reinforcement"].includes(a.type)){need(safePath(a.path),"リポジトリ相対JSONパスが不正");if(a.type==="reinforcement")warnings.push("増援実行は未接続: "+e.id)}
+   if(a.type==="changeGoals"){
+    need(e.once&&!["victory","defeat"].includes(e.trigger.type),"目標変更は勝敗確定前の一度限りのイベントにしてください");
+    need(Object.keys(a).every(k=>["type","victory","defeat"].includes(k))&&(own(a,"victory")||own(a,"defeat")),"変更する勝敗条件が必要");
+    for(const k of ["victory","defeat"])if(own(a,k))goal(a[k],0,true);
+   }
    if(a.type==="signal")need(id(a.signalId),"合図ID不正");
    if(a.type==="recruit"){character(a.characterId);warnings.push("加入実行は未接続: "+e.id)}
   }
  }
- function goal(g,depth=0){need(g&&depth<=4&&["allEnemies","allAllies","defeatCharacter","reachCell","reachZone","surviveRounds","allOf","anyOf"].includes(g.type),"勝敗条件不正");
+ function goal(g,depth=0,relative=false){need(g&&depth<=4&&["allEnemies","allAllies","defeatCharacter","reachCell","reachZone","surviveRounds","allOf","anyOf"].includes(g.type),"勝敗条件不正");
   if(g.type==="defeatCharacter")character(g.characterId);
   if(["reachCell","reachZone"].includes(g.type)){
    need(["ally","enemy"].includes(g.side),"到達陣営不正");
@@ -75,8 +80,8 @@ function open(raw,rules,characters){
    if(g.type==="reachZone"&&g.characterIds!==undefined)need(names.length>0,"到達人物を指定してください");
    for(const k of names){character(k);need(!known(k)||!chars[k].faction||chars[k].faction===g.side,"到達人物の陣営不一致")}
   }
-  if(g.type==="surviveRounds")need(int(g.round,1,9999),"生存ターン不正");
-  if(["allOf","anyOf"].includes(g.type)){need(arr(g.goals)&&g.goals.length>=2&&g.goals.length<=8,"複合条件は2〜8件");g.goals.forEach(x=>goal(x,depth+1))}
+  if(g.type==="surviveRounds")need(int(g.round,1,9999)&&(g.from===undefined||relative&&g.from==="event"),"生存ターン・起算点不正");
+  if(["allOf","anyOf"].includes(g.type)){need(arr(g.goals)&&g.goals.length>=2&&g.goals.length<=8,"複合条件は2〜8件");g.goals.forEach(x=>goal(x,depth+1,relative))}
  }
  goal(d.victory);goal(d.defeat);
  return {data:d,map,warnings:[...new Set(warnings)],squad}
@@ -108,7 +113,7 @@ function describeGoal(g,stage,characters={}){
  case "defeatCharacter":return name(g.characterId)+"の戦闘不能";
  case "reachCell":return (g.characterId?name(g.characterId):side[g.side])+"が指定地点（"+g.cell+"）に到達";
  case "reachZone":return (g.characterIds?g.characterIds.map(name).join("・")+"全員":side[g.side])+"が「"+(stage.zones?.find(z=>z.id===g.zoneId)?.name??g.zoneId)+"」に到達";
- case "surviveRounds":return g.round+"ターン経過";
+ case "surviveRounds":return (g.from==="event"?"イベント発生から":"戦闘開始から")+g.round+"ターン経過";
  case "allOf":case "anyOf":return "（"+g.goals.map(x=>describeGoal(x,stage,characters)).join(g.type==="allOf"?" かつ ":" または ")+"）";
  default:return "未対応の条件";
  }
