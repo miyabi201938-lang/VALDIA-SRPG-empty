@@ -9,13 +9,13 @@ function finalizeDeployment(stage,choices,rules,characters,availableIds,levels){
  need(!v.warnings.some(w=>w.includes("警戒区域未登録")||w.includes("人物未登録")),"未解決の参照があります");
  need(d.placements.filter(p=>p.side==="ally").every(p=>availableIds.includes(p.characterId)),"固定人物が出撃できません");
  M.validateDeployment(d,choices,rules,characters,availableIds);
- const used=new Set(d.placements.map(p=>p.id));
+ const used=new Set([...d.placements.map(p=>p.id),...v.reinforcementWaves.flatMap(w=>w.action.units.map(u=>u.id))]);
  const free=choices.map(c=>{
   const lv=levels[c.characterId];need(int(lv,1,50),"出撃人物の現在Lvが不正: "+c.characterId);
   let uid="deploy-"+c.characterId;while(used.has(uid))uid+="-x";used.add(uid);
   return {id:uid,characterId:c.characterId,side:"ally",cell:c.cell,level:lv,movementClass:characters[c.characterId].movementClass,group:null}
  });
- return {stageId:d.id,designVersion:d.designVersion,placements:[...d.placements,...free],squad:clone(v.squad),zones:clone(d.zones),events:clone(d.events),victory:clone(d.victory),defeat:clone(d.defeat)}
+ return {stageId:d.id,designVersion:d.designVersion,placements:[...d.placements,...free],squad:clone(v.squad),zones:clone(d.zones),events:clone(d.events),reinforcementWaves:clone(v.reinforcementWaves),victory:clone(d.victory),defeat:clone(d.defeat)}
 }
 function outcome(stage,battle){
  need(battle&&Array.isArray(battle.units)&&int(battle.completedRounds,0,9999)&&Array.isArray(battle.defeatedCharacterIds),"勝敗判定状態が不正");
