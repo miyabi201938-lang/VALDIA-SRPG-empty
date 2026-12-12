@@ -3,12 +3,21 @@
 "use strict";
 const need=(x,m)=>{if(!x)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x));
 const types={attack_order:["before_ally_primary_attack","ally",["damage_add","hit_pt"]],bodyguard:["ally_attacked_before_reaction","ally",["redirect_to_self"]],defense_order:["ally_attacked_after_redirect","ally",["incoming_reduction_percent"]],cover_shot:["after_ally_primary_attack","enemy",["additional_strike_percent"]]};
+const personalSupport={
+ gareth_shield_resolve:{family:"bodyguard",person:"gareth",effects:["redirect_to_self","incoming_reduction_percent"]},
+ gareth_last_bastion:{family:"bodyguard",person:"gareth",effects:["redirect_to_self","incoming_reduction_percent"]},
+ felix_tactical_eye:{family:"attack_order",person:"felix",effects:["hit_pt"]},
+ felix_full_command:{family:"attack_order",person:"felix",effects:["damage_multiplier","hit_pt"]},
+ felix_foresight:{family:"defense_order",person:"felix",effects:["incoming_reduction_percent"]},
+ felix_evacuation:{family:"defense_order",person:"felix",effects:["evade_check_pt"]}
+};
+const family=s=>personalSupport[s.sourceSkillId??s.id]?.family??s.sourceSkillId??s.id;
 function create({distance,canAttack,passiveRules=null}){
- const used=new Map(),key=(u,s)=>u.id+"|"+s.id;
+ const used=new Map(),key=(u,s)=>u.id+"|"+(personalSupport[s.sourceSkillId??s.id]?.family??s.id);
  function checkpoint(){return {version:1,used:[...used.keys()]}}
  function restore(saved,units){
   need(saved&&saved.version===1&&Array.isArray(saved.used)&&new Set(saved.used).size===saved.used.length&&Array.isArray(units),"支援履歴不正");
-  const allowed=new Set(units.flatMap(u=>(u.skillDefinitions??[]).filter(s=>Object.hasOwn(types,s.sourceSkillId??s.id)&&s.kind==="active"&&s.roundLimit===1).map(s=>key(u,s))));
+  const allowed=new Set(units.flatMap(u=>(u.skillDefinitions??[]).filter(s=>Object.hasOwn(types,family(s))&&s.kind==="active"&&s.roundLimit===1).map(s=>key(u,s))));
   need(saved.used.every(k=>typeof k==="string"&&allowed.has(k)),"支援履歴の人物・技能不正");
   used.clear();for(const k of saved.used)used.set(k,true)
  }
@@ -19,22 +28,22 @@ function create({distance,canAttack,passiveRules=null}){
   if(actor.side===target.side||!["ally","enemy"].includes(side))return [];
   const out=[];
   for(const u of units){if(u.side!==side||u.hp<=0||u.id===actor.id||u.id===target.id||!Number.isInteger(u.sp))continue;
-   for(const s of u.skillDefinitions??[]){if((s.sourceSkillId??s.id)!==type||s.kind!=="active"||s.timing!==spec[0]||s.target!==spec[1]||s.duration!=="current_strike"||s.roundLimit!==1||s.normalActionCost!==0||s.noChain!==true||u.acted&&!s.allowAfterAction||!Number.isInteger(s.spCost)||s.spCost<0||used.has(key(u,s)))continue;
-    if(!Array.isArray(s.effects)||s.effects.length!==spec[2].length||!spec[2].every(t=>s.effects.some(e=>e.type===t)))continue;
+   for(const s of u.skillDefinitions??[]){const personal=personalSupport[s.sourceSkillId??s.id],effectTypes=personal?.effects??spec[2];if(family(s)!==type||personal&&(u.characterId!==personal.person||!s.characterIds?.includes(personal.person)||s.unlock?.type!=="character_level")||s.kind!=="active"||s.timing!==spec[0]||s.target!==spec[1]||s.duration!=="current_strike"||s.roundLimit!==1||s.normalActionCost!==0||s.noChain!==true||u.acted&&!s.allowAfterAction||!Number.isInteger(s.spCost)||s.spCost<0||used.has(key(u,s)))continue;
+    if(!Array.isArray(s.effects)||s.effects.length!==effectTypes.length||!effectTypes.every(t=>s.effects.some(e=>e.type===t)))continue;
     const cost=passiveRules?.supportCost(u,s.spCost)??s.spCost;if(u.sp<cost)continue;
     const e=Object.fromEntries(s.effects.map(e=>[e.type,e.value])),c=s.conditions??{};
     if(type==="cover_shot"){if(c.normalWeaponRange!==true||!canAttack(u,target)||!Number.isInteger(e.additional_strike_percent)||e.additional_strike_percent<1||e.additional_strike_percent>100)continue}
     else {const recipient=type==="attack_order"?actor:target;if(!Number.isInteger(c.allyDistanceMax)||c.allyDistanceMax<0||distance(u.cell,recipient.cell)>c.allyDistanceMax)continue;
      if(type==="bodyguard"&&e.redirect_to_self!==true)continue;
-     if(type==="attack_order"&&(!Number.isInteger(e.damage_add)||e.damage_add<0||!Number.isInteger(e.hit_pt)))continue;
-     if(type==="defense_order"&&(!Number.isInteger(e.incoming_reduction_percent)||e.incoming_reduction_percent<0||e.incoming_reduction_percent>100))continue}
+     if(type==="attack_order"&&(!Number.isInteger(e.hit_pt)||e.hit_pt<0||e.hit_pt>100||e.damage_add!==undefined&&(!Number.isInteger(e.damage_add)||e.damage_add<0)||e.damage_multiplier!==undefined&&(!Number.isFinite(e.damage_multiplier)||e.damage_multiplier<.1||e.damage_multiplier>10)))continue;
+     if((e.incoming_reduction_percent!==undefined&&(!Number.isInteger(e.incoming_reduction_percent)||e.incoming_reduction_percent<0||e.incoming_reduction_percent>100))||(e.evade_check_pt!==undefined&&(!Number.isInteger(e.evade_check_pt)||e.evade_check_pt<0||e.evade_check_pt>100)))continue}
     if(type==="cover_shot")e.additional_strike_percent=passiveRules?.coverPercent(u,e.additional_strike_percent)??e.additional_strike_percent;
     out.push({id:u.id+"|"+s.id,unitId:u.id,skillId:s.id,unitName:u.name,skillName:s.name,cost,effects:e,targetId:target.id})
    }
   }
   return out.sort((a,b)=>a.id.localeCompare(b.id))
  }
- function commit(type,context,id){const o=options(type,context).find(o=>o.id===id);need(o,"支援使用不可");const u=context.units.find(u=>u.id===o.unitId);u.sp-=o.cost;used.set(key(u,{id:o.skillId}),true);return clone(o)}
+ function commit(type,context,id){const o=options(type,context).find(o=>o.id===id);need(o,"支援使用不可");const u=context.units.find(u=>u.id===o.unitId);u.sp-=o.cost;used.set(key(u,u.skillDefinitions.find(s=>s.id===o.skillId)),true);return clone(o)}
  function preview({actor,target,units,selection={},automatic={}}){
   const original=target,choices=(type,t)=>options(type,{actor,target:t,units}),pick=(list,id)=>id?list.find(o=>o.id===id)??null:null;
   const guards=actor.side==="enemy"?choices("bodyguard",original):[],guard=pick(actor.side==="enemy"?guards:choices("bodyguard",original),actor.side==="enemy"?selection.guard:automatic.guard),actual=guard?units.find(u=>u.id===guard.unitId):original;
@@ -44,7 +53,7 @@ function create({distance,canAttack,passiveRules=null}){
   const projected=clone(actual);if(guard)projected.sp-=guard.cost;
   return {originalId:original.id,actualId:actual.id,actual:projected,guards,defenses,orders,covers,guard,defense,order,cover,selection:{guard:actor.side==="enemy"?guard?.id??"":"",defense:actor.side==="enemy"?defense?.id??"":"",order:actor.side==="ally"?order?.id??"":"",cover:cover?.id??""}}
  }
- function orderModifiers(o){return o?{orderMinimum:o.effects.damage_add,orderMultiplier:1.2,hitAdd:o.effects.hit_pt}:{}}
+ function orderModifiers(o){return o?{orderMinimum:o.effects.damage_add??0,orderMultiplier:o.effects.damage_multiplier??(o.effects.damage_add!==undefined?1.2:1),hitAdd:o.effects.hit_pt??0}:{}}
  return {options,commit,reset,preview,orderModifiers,checkpoint,restore}
 }
 return {create}
