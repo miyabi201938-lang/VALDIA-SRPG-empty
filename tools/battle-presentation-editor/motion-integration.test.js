@@ -25,6 +25,15 @@ async function test(){
  eq(assets.resolve({...f,assetId:"another"}),"","new lazy lookup");eq(revoked,1,"bounded cache revokes");assets.clear();eq(assets.size(),0,"cache clear");
  assets.setIndex(new Map([["shared",{character:"gina",width:1024,height:1024,hasAlpha:true,path:"characters/gina/battle/a.png"}]]));
  ok(assets.resolve({...f,source:"github",assetId:"shared"}).endsWith("/characters/gina/battle/a.png"),"shared URL");eq(assets.resolve({...f,source:"github",assetId:"shared",character:"mira"}),"","wrong person blocked");
+ const charge=E.normalize(B.example());charge.motion.enabled=true;charge.motion.sides.ally.weapon="spear";charge.motion.sides.enemy.weapon="spear";charge.strikes[0].approach="charge";
+ const cc=E.compile(charge),first=cc.segments[0],frame0=E.evaluate(cc,0);
+ eq(first.start,0,"charge starts at screen entry");eq(frame0.units.ally.pose,"move","charge starts running");ok(frame0.units.ally.x<.24,"charge starts behind default position");
+ ok(E.evaluate(cc,first.launch-.01).units.ally.x>frame0.units.ally.x,"charge approaches");eq(E.evaluate(cc,first.launch).units.ally.pose,"attack","charge joins attack");
+ eq(cc.final,B.compile(B.example()).final,"charge final unchanged");eq(cc.segments[1].weaponMotion.charge,false,"normal counter unchanged");eq(E.compile(JSON.parse(JSON.stringify(cc.scene))).segments[0].approach,"charge","charge round trip");
+ charge.strikes[0].actor="enemy";charge.strikes=charge.strikes.slice(0,1);const reverse=E.compile(charge);ok(E.evaluate(reverse,0).units.enemy.x>.76,"enemy charge mirrored");eq(E.evaluate(reverse,0).units.enemy.pose,"move","enemy starts running");
+ charge.motion.sides.enemy.weapon="bow";eq(E.compile(charge).segments[0].weaponMotion.charge,false,"no ranged charge");
+ const attacker={id:"a",characterId:"lucas",side:"ally",name:"Lucas",hp:20,maxHp:20,weaponType:"lance"},defender={id:"b",characterId:"enemy",side:"enemy",name:"Enemy",hp:20,maxHp:20,weaponType:"sword"},strike={hit:true,hpAfter:15};
+ eq(I.fromStrike({attacker,defender,strike,approach:"charge",kind:""}).strikes[0].approach,"charge","confirmed attack approach");eq(I.fromStrike({attacker,defender,strike,approach:"charge",kind:"反撃："}).strikes[0].approach,undefined,"counter no charge");
  console.log("Battle motion integration: "+count+" assertions passed")
 }
 test().catch(e=>{console.error(e);process.exitCode=1});
