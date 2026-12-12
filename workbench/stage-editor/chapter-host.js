@@ -38,7 +38,12 @@ function deployment(input){
  }
  const list=()=>[...choices].map(([characterId,cell])=>({characterId,cell}));
  function ready(){try{R.finalizeDeployment(stage,list(),rules,characters,availableIds,levels);return true}catch{return false}}
- return {allowed:[...allowed],select,remove:id=>choices.delete(id),list,ready};
+ // Re-apply through the ordinary selection validator; do not keep invalid cells.
+ function restore(previous){need(Array.isArray(previous),"出撃配置が不正");choices.clear();const rejected=[];
+  for(const p of previous){try{select(p.characterId,p.cell)}catch(e){rejected.push({characterId:p.characterId,cell:p.cell,reason:e.message})}}
+  return {choices:list(),rejected};
+ }
+ return {allowed:[...allowed],select,remove:id=>choices.delete(id),list,ready,restore};
 }
 function createChapterScenes(prepared,handlers){
  const events=R.createEvents(prepared.sceneEvents??[],handlers);
