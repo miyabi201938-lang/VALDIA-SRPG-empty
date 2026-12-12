@@ -18,6 +18,9 @@ on:
       - 'workbench/stage-editor/play-time*'
       - 'workbench/stage-editor/device-transfer.js'
       - 'tools/character-build-v2/registration-runtime.js'
+      - 'tools/character-build-v2/compare-common.test.mjs'
+      - 'tools/character-build-v2/workspace.js'
+      - 'tools/character-build-v2/design-trial.js'
       - 'workbench/stage-editor/stamina.test.js'
       - 'workbench/stage-editor/passive-v020.test.js'
       - 'workbench/hex-engine/adapters/readonly-editor-adapter.js'
@@ -64,6 +67,7 @@ jobs:
           node workbench/stage-editor/campaign-weapon.test.mjs
           node workbench/stage-editor/play-time.test.js
           node workbench/stage-editor/stamina.test.js
+          node tools/character-build-v2/compare-common.test.mjs
           node workbench/stage-editor/passive-v020.test.js
           node workbench/battle-map-adapter/adapter.test.js
           node workbench/battle-map-adapter/game-patch.test.js
