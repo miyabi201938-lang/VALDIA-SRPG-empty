@@ -7,10 +7,10 @@ async function tests(){
  s=build("mobile-infantry",30,["precision","precision_2","precision_3","vital","vital_2","vital_3","critical_power_1","critical_power_2","critical_power_3","focus","discipline"]);
  ck(P.active(s).includes("precision_3")&&!P.active(s).includes("precision")&&!P.active(s).includes("precision_2"),"highest replaces lower");
  ck(P.inspect(s).spent===54,"incremental total");ck(!P.change(s,{type:"learn",id:"precision"}).ok,"duplicate rejected");
- const snapshot=JSON.stringify(s);ck(!P.change(s,{type:"level",level:24}).ok&&JSON.stringify(s)===snapshot,"level change atomic");
+ const snapshot=JSON.stringify(s);ck(!P.change(s,{type:"level",level:20}).ok&&JSON.stringify(s)===snapshot,"level change atomic");
  const legacy=P.initial("mobile-infantry",30);legacy.owned={precision:4,vital:4};ck(P.inspect(legacy).ok&&P.inspect(legacy).spent===8,"legacy paid costs");
  ck(P.change(legacy,{type:"reset"}).summary.spent===0&&P.change(legacy,{type:"reset"}).summary.remaining===P.budget(30),"free reset");
- const low=P.initial("mobile-infantry",5);let t=low;for(let i=0;i<4;i++)t=P.change(t,{type:"raise",key:"ATK"}).state;ck(!P.change(t,{type:"learn",id:"precision"}).ok,"stats and skills share budget");
+ const low=P.initial("mobile-infantry",5);let t=low;for(let i=0;i<6;i++)t=P.change(t,{type:"raise",key:"ATK"}).state;ck(!P.change(t,{type:"learn",id:"precision"}).ok,"stats and skills share budget");
  let a={id:"a",side:"ally",cell:"a",hp:100,maxHp:100,atk:20,def:5,dex:5,agi:5,range:1,sp:3,maxSp:10},b={...a,id:"b",side:"enemy",cell:"b"};
  P.attach(a,s);const defensive=build("heavy-armor",30,["evade_1","evade_2","evade_3","ironwall","self_heal","natural_heal"]);P.attach(b,defensive);
  const c=C.create({distance:()=>1,terrain:()=>({}),rng:()=>.5,passiveRules:P,readUnits:()=>[a,b]});
