@@ -23,6 +23,21 @@ const tests=async function tests(I,rules){
  ck(called===1,"same conversation not repeated on enemy attack");
  await game.enemyTurn();ck(game.snapshot().units.find(u=>u.id==="b1").cell!=="1,3"||game.snapshot().units.find(u=>u.id==="b1").acted,"B acts");
  ck(new Set(game.snapshot().units.filter(u=>u.hp>0).map(u=>u.cell)).size===game.snapshot().units.filter(u=>u.hp>0).length,"no overlap");
+ // Chapter 1 contract fixture (not the actual chapter map or roster):
+ // all five allies required; every enemy group wakes on first confirmed attack, even a miss.
+ const chapter=I.sample(rules);chapter.stage.events=[];
+ for(const [i,key] of ["qa3","qa4","qa5"].entries()){chapter.characters[key]={...chapter.characters.partner,name:key};chapter.availableIds.push(key);chapter.levels[key]=1}
+ chapter.stage.deployment={cells:["5,1","6,1","5,3","6,3"],min:5,max:5,required:["leader","partner","qa3","qa4","qa5"]};
+ for(const group of chapter.stage.groups)group.start={mode:"all",conditions:[{type:"immediate"}],delayRounds:0};
+ const c1=I.create(chapter),choice=chapter.stage.deployment.cells.map((cell,i)=>({cell,characterId:["partner","qa3","qa4","qa5"][i]}));
+ await bad(()=>c1.start(choice.slice(0,3)),"chapter contract requires all five");
+ await c1.start(choice);ck(c1.snapshot().units.filter(u=>u.side==="ally").length===5,"chapter contract five allies");
+ const enemyCells=()=>c1.snapshot().units.filter(u=>u.side==="enemy").map(u=>[u.id,u.cell,u.hp]);
+ const sleeping=JSON.stringify(enemyCells());await c1.enemyTurn();await c1.enemyTurn();
+ ck(!c1.snapshot().alerted&&Object.values(c1.snapshot().squads).every(g=>!g.active)&&JSON.stringify(enemyCells())===sleeping,"chapter contract enemies wait before first strike");
+ await c1.allyAttack("leader-fixed","a1",true);
+ ck(c1.snapshot().alerted&&Object.values(c1.snapshot().squads).every(g=>g.active),"chapter contract first miss wakes all enemy groups");
+ ck(c1.snapshot().result===null,"chapter contract not prematurely cleared");
  const all=I.create(I.sample(rules,"allA"));await all.start([{characterId:"partner",cell:"5,3"}]);await all.allyAttack("leader-fixed","a1");ck(all.snapshot().squads.A.active&&Object.keys(all.snapshot().squads).length===1,"all A");
  const v=I.sample(rules);v.stage.placements=v.stage.placements.filter(u=>u.id==="leader-fixed"||u.id==="a1");v.stage.groups=v.stage.groups.filter(g=>g.id==="A");v.characters.leader.atk=99;let endCount=0;v.stage.events.push({id:"end",name:"勝利",once:true,trigger:{type:"victory"},actions:[{type:"dialogue",path:"workbench/stage-editor/trial-dialogue.json"}]});const win=I.create(v,{dialogue:async()=>{endCount++;return true}});await win.start([{characterId:"partner",cell:"5,1"}]);await win.allyAttack("leader-fixed","a1");ck(win.snapshot().result==="victory"&&win.snapshot().phase==="ended"&&endCount===2,"victory event before end");
  const lose=I.sample(rules,"allA");lose.characters.leader.hp=1;lose.stage.events=[];const l=I.create(lose);await l.start([{characterId:"partner",cell:"5,3"}]);await l.allyAttack("leader-fixed","a1",true);await l.enemyTurn();ck(l.snapshot().result==="defeat","leader defeat");
