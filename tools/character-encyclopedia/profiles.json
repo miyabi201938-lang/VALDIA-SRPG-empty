@@ -66,6 +66,42 @@
           "effect": "攻撃1回、ダメージ2倍",
           "status": "登録済・効果処理接続"
         }
+      ],
+      "promotionSkills": [
+        {
+          "classId": "assault-infantry",
+          "className": "強襲歩兵",
+          "skillId": "assault_breaker",
+          "name": "断撃",
+          "level": 10,
+          "sp": 4,
+          "growth": [
+            40,
+            46,
+            16,
+            12,
+            12
+          ],
+          "effect": "通常防御の軽減率−30pt、攻撃威力1.2倍",
+          "version": "chapter-one-roster-v5"
+        },
+        {
+          "classId": "scout-infantry",
+          "className": "遊撃歩兵",
+          "skillId": "scout_feint",
+          "name": "翻弄",
+          "level": 10,
+          "sp": 3,
+          "growth": [
+            34,
+            30,
+            12,
+            28,
+            22
+          ],
+          "effect": "回避選択時、回避＋30pt",
+          "version": "chapter-one-roster-v5"
+        }
       ]
     },
     "gareth": {
@@ -130,6 +166,42 @@
           "sp": 6,
           "effect": "2ヘックス内の味方をかばう候補。位置移動なし、合法な支援・被攻撃処理内で解決、守護/盾となる覚悟と同一周期枠。被害30%軽減案",
           "status": "登録済・効果処理接続"
+        }
+      ],
+      "promotionSkills": [
+        {
+          "classId": "shield-guard",
+          "className": "護衛重装兵",
+          "skillId": "shield_wall",
+          "name": "鉄壁の陣",
+          "level": 10,
+          "sp": 4,
+          "growth": [
+            55,
+            22,
+            40,
+            5,
+            8
+          ],
+          "effect": "防御選択時、被害軽減率85%",
+          "version": "chapter-one-roster-v5"
+        },
+        {
+          "classId": "assault-armor",
+          "className": "攻城重装兵",
+          "skillId": "siege_sweep",
+          "name": "破城薙ぎ",
+          "level": 10,
+          "sp": 4,
+          "growth": [
+            49,
+            44,
+            24,
+            5,
+            8
+          ],
+          "effect": "隣接扇形の敵に威力0.8倍の範囲攻撃、移動後可",
+          "version": "chapter-one-roster-v5"
         }
       ]
     },
@@ -196,6 +268,42 @@
           "effect": "3歩以上移動した攻撃1回、必中・ダメージ1.5倍。突撃との異種併用はSP範囲内",
           "status": "登録済・効果処理接続"
         }
+      ],
+      "promotionSkills": [
+        {
+          "classId": "shock-cavalry",
+          "className": "突撃騎兵",
+          "skillId": "shock_charge",
+          "name": "重突撃",
+          "level": 10,
+          "sp": 5,
+          "growth": [
+            39,
+            45,
+            18,
+            10,
+            8
+          ],
+          "effect": "3歩以上移動して攻撃、威力1.3倍・追加STA損失2",
+          "version": "chapter-one-roster-v5"
+        },
+        {
+          "classId": "scout-cavalry",
+          "className": "軽騎兵",
+          "skillId": "light_skirmish",
+          "name": "牽制突き",
+          "level": 10,
+          "sp": 3,
+          "growth": [
+            30,
+            31,
+            10,
+            30,
+            19
+          ],
+          "effect": "1歩以上移動して攻撃、命中＋10pt・命中時DEF25%低下",
+          "version": "chapter-one-roster-v5"
+        }
       ]
     },
     "gina": {
@@ -261,6 +369,42 @@
           "effect": "攻撃1回、必中・ダメージ1.3倍。射程は通常、遠射とは別",
           "status": "登録済・効果処理接続"
         }
+      ],
+      "promotionSkills": [
+        {
+          "classId": "longbow-archer",
+          "className": "長弓兵",
+          "skillId": "longbow_barrage",
+          "name": "遠距離斉射",
+          "level": 10,
+          "sp": 4,
+          "growth": [
+            30,
+            37,
+            9,
+            8,
+            25
+          ],
+          "effect": "距離2〜5の地点周囲に威力0.7倍、移動後不可",
+          "version": "chapter-one-roster-v5"
+        },
+        {
+          "classId": "mobile-archer",
+          "className": "遊撃弓兵",
+          "skillId": "mobile_shot",
+          "name": "移動射撃",
+          "level": 10,
+          "sp": 3,
+          "growth": [
+            28,
+            28,
+            10,
+            23,
+            20
+          ],
+          "effect": "1歩以上移動して攻撃、最大射程＋1・命中＋20pt",
+          "version": "chapter-one-roster-v5"
+        }
       ]
     },
     "felix": {
@@ -325,6 +469,42 @@
           "sp": 7,
           "effect": "味方攻撃前、射程2の味方の攻撃1回ダメージ1.5倍・命中+15pt。攻撃指揮と同じ支援枠・周期制限",
           "status": "登録済・効果処理接続"
+        }
+      ],
+      "promotionSkills": [
+        {
+          "classId": "field-commander",
+          "className": "戦術指揮官",
+          "skillId": "field_command",
+          "name": "戦列指揮",
+          "level": 10,
+          "sp": 4,
+          "growth": [
+            35,
+            32,
+            18,
+            9,
+            13
+          ],
+          "effect": "2ヘックス以内の味方攻撃を威力1.3倍・命中＋20pt、攻撃指揮枠共有",
+          "version": "chapter-one-roster-v5"
+        },
+        {
+          "classId": "signal-officer",
+          "className": "通信士官",
+          "skillId": "signal_command",
+          "name": "遠隔指令",
+          "level": 10,
+          "sp": 4,
+          "growth": [
+            30,
+            23,
+            12,
+            19,
+            23
+          ],
+          "effect": "4ヘックス以内の味方の被害30%軽減、防御指揮枠共有",
+          "version": "chapter-one-roster-v5"
         }
       ]
     },
