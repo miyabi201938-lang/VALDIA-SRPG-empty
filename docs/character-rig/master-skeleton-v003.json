@@ -1,0 +1,4032 @@
+{
+  "schemaVersion": "0.3.0",
+  "model": "VALDIA_MASTER_HUMAN",
+  "status": "bilateral_knee_reference_geometry_unregistered",
+  "coordinateSystem": {
+    "x": "subject_left",
+    "y": "down",
+    "z": "anterior",
+    "unit": "meter",
+    "sourceRegistration": {
+      "status": "candidate_only",
+      "source": "BodyParts3D 3.0 STL mirror",
+      "candidateAxes": [
+        "source +X = left",
+        "source +Y = posterior",
+        "source +Z = superior"
+      ],
+      "candidateMeters": "[x,-z,-y]*0.001, no origin translation",
+      "evidence": [
+        "https://github.com/olivercase/iNOB/blob/main/docs/COORDINATES.md",
+        "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/"
+      ],
+      "caveat": "Axis and mm convention consistent with observed meshes and third-party documentation; exact 3.0 official coordinate diagram not visually inspected. Source origin/floor and legacy registration not established."
+    },
+    "legacyUnits": "unvalidated normalized prototype values; not meters"
+  },
+  "sources": [
+    {
+      "id": "OPENSTAX_AXIAL",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-1-divisions-of-the-skeletal-system",
+      "role": "standard adult skeleton counts"
+    },
+    {
+      "id": "NCBI_APPENDICULAR",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK535397/?report=printable",
+      "role": "appendicular classification"
+    },
+    {
+      "id": "BP3D_ARCHIVE",
+      "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+      "role": "candidate external geometry; not imported",
+      "license": "CC BY 4.0 (official archive notice 2026-11-26)",
+      "licenseNotice": "https://dbarchive.biosciencedbc.jp/update_histories/180",
+      "attribution": "BodyParts3D, © The Database Center for Life Science"
+    },
+    {
+      "id": "BP3D_STL_3_0_MIRROR",
+      "url": "https://github.com/Kevin-Mattheus-Moerman/BodyParts3D",
+      "version": "3.0 / 20110915",
+      "license": "CC BY-SA 2.1 Japan per mirror README",
+      "role": "isolated reference meshes; no license conflation with 4.0 official archive"
+    }
+  ],
+  "legacy": {
+    "path": "fullbody-v035.html",
+    "blob": "1ff7ac266bec60a3988d332b4b3d01fd815865f3",
+    "role": "comparison only, no coordinate conversion asserted"
+  },
+  "bones": [
+    {
+      "id": "frontal",
+      "name": "frontal",
+      "region": "skull",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "occipital",
+      "name": "occipital",
+      "region": "skull",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "sphenoid",
+      "name": "sphenoid",
+      "region": "skull",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "ethmoid",
+      "name": "ethmoid",
+      "region": "skull",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "mandible",
+      "name": "mandible",
+      "region": "skull",
+      "division": "axial",
+      "side": "M",
+      "legacy": "head33.mandible",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vomer",
+      "name": "vomer",
+      "region": "skull",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "parietal.L",
+      "name": "parietal",
+      "region": "skull",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "parietal.R",
+      "name": "parietal",
+      "region": "skull",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "temporal.L",
+      "name": "temporal",
+      "region": "skull",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "temporal.R",
+      "name": "temporal",
+      "region": "skull",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "maxilla.L",
+      "name": "maxilla",
+      "region": "skull",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "maxilla.R",
+      "name": "maxilla",
+      "region": "skull",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "zygomatic.L",
+      "name": "zygomatic",
+      "region": "skull",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "zygomatic.R",
+      "name": "zygomatic",
+      "region": "skull",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "nasal.L",
+      "name": "nasal",
+      "region": "skull",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "nasal.R",
+      "name": "nasal",
+      "region": "skull",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "lacrimal.L",
+      "name": "lacrimal",
+      "region": "skull",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "lacrimal.R",
+      "name": "lacrimal",
+      "region": "skull",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "palatine.L",
+      "name": "palatine",
+      "region": "skull",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "palatine.R",
+      "name": "palatine",
+      "region": "skull",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "inferior_nasal_concha.L",
+      "name": "inferior_nasal_concha",
+      "region": "skull",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "inferior_nasal_concha.R",
+      "name": "inferior_nasal_concha",
+      "region": "skull",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "malleus.L",
+      "name": "malleus",
+      "region": "auditory_ossicles",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "malleus.R",
+      "name": "malleus",
+      "region": "auditory_ossicles",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "incus.L",
+      "name": "incus",
+      "region": "auditory_ossicles",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "incus.R",
+      "name": "incus",
+      "region": "auditory_ossicles",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "stapes.L",
+      "name": "stapes",
+      "region": "auditory_ossicles",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "stapes.R",
+      "name": "stapes",
+      "region": "auditory_ossicles",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "hyoid",
+      "name": "hyoid",
+      "region": "neck",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.C1",
+      "name": "C1 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": "head33.neck[1]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.C2",
+      "name": "C2 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": "head33.neck[2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.C3",
+      "name": "C3 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": "head33.neck[3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.C4",
+      "name": "C4 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": "head33.neck[4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.C5",
+      "name": "C5 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": "head33.neck[5]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.C6",
+      "name": "C6 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": "head33.neck[6]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.C7",
+      "name": "C7 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": "head33.neck[7]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.T1",
+      "name": "T1 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.T2",
+      "name": "T2 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.T3",
+      "name": "T3 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.T4",
+      "name": "T4 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.T5",
+      "name": "T5 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.T6",
+      "name": "T6 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.T7",
+      "name": "T7 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.T8",
+      "name": "T8 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.T9",
+      "name": "T9 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.T10",
+      "name": "T10 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.T11",
+      "name": "T11 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.T12",
+      "name": "T12 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.L1",
+      "name": "L1 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.L2",
+      "name": "L2 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.L3",
+      "name": "L3 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.L4",
+      "name": "L4 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "vertebra.L5",
+      "name": "L5 vertebra",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "sacrum",
+      "name": "sacrum",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "coccyx",
+      "name": "coccyx",
+      "region": "spine",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "sternum",
+      "name": "sternum",
+      "region": "thorax",
+      "division": "axial",
+      "side": "M",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.1.L",
+      "name": "rib 1",
+      "region": "thorax",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.1.R",
+      "name": "rib 1",
+      "region": "thorax",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.2.L",
+      "name": "rib 2",
+      "region": "thorax",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.2.R",
+      "name": "rib 2",
+      "region": "thorax",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.3.L",
+      "name": "rib 3",
+      "region": "thorax",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.3.R",
+      "name": "rib 3",
+      "region": "thorax",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.4.L",
+      "name": "rib 4",
+      "region": "thorax",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.4.R",
+      "name": "rib 4",
+      "region": "thorax",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.5.L",
+      "name": "rib 5",
+      "region": "thorax",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.5.R",
+      "name": "rib 5",
+      "region": "thorax",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.6.L",
+      "name": "rib 6",
+      "region": "thorax",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.6.R",
+      "name": "rib 6",
+      "region": "thorax",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.7.L",
+      "name": "rib 7",
+      "region": "thorax",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.7.R",
+      "name": "rib 7",
+      "region": "thorax",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.8.L",
+      "name": "rib 8",
+      "region": "thorax",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.8.R",
+      "name": "rib 8",
+      "region": "thorax",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.9.L",
+      "name": "rib 9",
+      "region": "thorax",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.9.R",
+      "name": "rib 9",
+      "region": "thorax",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.10.L",
+      "name": "rib 10",
+      "region": "thorax",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.10.R",
+      "name": "rib 10",
+      "region": "thorax",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.11.L",
+      "name": "rib 11",
+      "region": "thorax",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.11.R",
+      "name": "rib 11",
+      "region": "thorax",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.12.L",
+      "name": "rib 12",
+      "region": "thorax",
+      "division": "axial",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "rib.12.R",
+      "name": "rib 12",
+      "region": "thorax",
+      "division": "axial",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "clavicle.L",
+      "name": "clavicle",
+      "region": "shoulder",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "upperBody.points.sc/ac",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "scapula.L",
+      "name": "scapula",
+      "region": "shoulder",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "upperBody.points.ac/med/inf/gh",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "humerus.L",
+      "name": "humerus",
+      "region": "upper_arm",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "upperBody.points.gh/elbow",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "radius.L",
+      "name": "radius",
+      "region": "forearm",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "upperBody.distal.radius",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "ulna.L",
+      "name": "ulna",
+      "region": "forearm",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "upperBody.distal.ulna",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.scaphoid.L",
+      "name": "scaphoid",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.lunate.L",
+      "name": "lunate",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.triquetrum.L",
+      "name": "triquetrum",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.pisiform.L",
+      "name": "pisiform",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.trapezium.L",
+      "name": "trapezium",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.trapezoid.L",
+      "name": "trapezoid",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.capitate.L",
+      "name": "capitate",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.hamate.L",
+      "name": "hamate",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metacarpal.1.L",
+      "name": "metacarpal 1",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[0].metacarpal",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.1.proximal.L",
+      "name": "digit 1 proximal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[0].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.1.distal.L",
+      "name": "digit 1 distal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[0].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metacarpal.2.L",
+      "name": "metacarpal 2",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[1].metacarpal",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.2.proximal.L",
+      "name": "digit 2 proximal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[1].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.2.middle.L",
+      "name": "digit 2 middle phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[1].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.2.distal.L",
+      "name": "digit 2 distal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[1].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metacarpal.3.L",
+      "name": "metacarpal 3",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[2].metacarpal",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.3.proximal.L",
+      "name": "digit 3 proximal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[2].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.3.middle.L",
+      "name": "digit 3 middle phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[2].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.3.distal.L",
+      "name": "digit 3 distal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[2].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metacarpal.4.L",
+      "name": "metacarpal 4",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[3].metacarpal",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.4.proximal.L",
+      "name": "digit 4 proximal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[3].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.4.middle.L",
+      "name": "digit 4 middle phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[3].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.4.distal.L",
+      "name": "digit 4 distal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[3].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metacarpal.5.L",
+      "name": "metacarpal 5",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[4].metacarpal",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.5.proximal.L",
+      "name": "digit 5 proximal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[4].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.5.middle.L",
+      "name": "digit 5 middle phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[4].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.5.distal.L",
+      "name": "digit 5 distal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "handRig.digits[4].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "hip_bone.L",
+      "name": "hip bone (fused ilium, ischium, pubis)",
+      "region": "pelvis",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "femur.L",
+      "name": "femur",
+      "region": "thigh",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.hip/femurKnee",
+      "geometry": {
+        "path": "reference-meshes-v001/femur.L.stl.json",
+        "blob": "53f8ce56608c867b640557e7c0a108f38a72c1ad",
+        "sourceVersion": "3.0",
+        "audit": {
+          "bytes": 660184,
+          "triangles": 13202,
+          "min": [
+            32.07400131225586,
+            -116.00299835205078,
+            402.8739929199219
+          ],
+          "max": [
+            143.35899353027344,
+            -40.41400146484375,
+            843.1110229492188
+          ],
+          "degenerate": 0,
+          "uniqueVertices": 6603,
+          "components": 1,
+          "boundaryEdges": 0,
+          "nonmanifoldEdges": 0,
+          "inconsistentWindingEdges": 0
+        }
+      },
+      "restTransform": null,
+      "sourceModelId": {
+        "concept": "FMA24475",
+        "representation4_0": "BP9042",
+        "table": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list_e.txt"
+      },
+      "geometryStatus": "reference_acquired_unregistered",
+      "landmarks": []
+    },
+    {
+      "id": "patella.L",
+      "name": "patella",
+      "region": "knee",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.patella",
+      "geometry": {
+        "path": "reference-meshes-v001/patella.L.stl.json",
+        "blob": "6ac772e3dfe5233e2a8dcff9842f8dc088e05c51",
+        "sourceVersion": "3.0",
+        "audit": {
+          "bytes": 66984,
+          "triangles": 1338,
+          "min": [
+            61.952598571777344,
+            -116.2020034790039,
+            397.0989990234375
+          ],
+          "max": [
+            103.89099884033203,
+            -93.89730072021484,
+            436.7560119628906
+          ],
+          "degenerate": 0,
+          "uniqueVertices": 671,
+          "components": 1,
+          "boundaryEdges": 0,
+          "nonmanifoldEdges": 0,
+          "inconsistentWindingEdges": 0
+        }
+      },
+      "restTransform": null,
+      "sourceModelId": {
+        "concept": "FMA24487",
+        "representation4_0": "BP8378",
+        "table": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list_e.txt"
+      },
+      "geometryStatus": "reference_acquired_unregistered",
+      "landmarks": []
+    },
+    {
+      "id": "tibia.L",
+      "name": "tibia",
+      "region": "leg",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.landmarks.tibiaProx/tibiaDist",
+      "geometry": {
+        "path": "reference-meshes-v001/tibia.L.stl.json",
+        "blob": "85fff70e8725db280b65f119fabda166a9b9993c",
+        "sourceVersion": "3.0",
+        "audit": {
+          "bytes": 341184,
+          "triangles": 6822,
+          "min": [
+            37.677398681640625,
+            -102.84500122070312,
+            59.5443000793457
+          ],
+          "max": [
+            113.6719970703125,
+            -36.86539840698242,
+            406.1419982910156
+          ],
+          "degenerate": 0,
+          "uniqueVertices": 3413,
+          "components": 1,
+          "boundaryEdges": 0,
+          "nonmanifoldEdges": 0,
+          "inconsistentWindingEdges": 0
+        }
+      },
+      "restTransform": null,
+      "sourceModelId": {
+        "concept": "FMA24478",
+        "representation4_0": "BP9202",
+        "table": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list_e.txt"
+      },
+      "geometryStatus": "reference_acquired_unregistered",
+      "landmarks": []
+    },
+    {
+      "id": "fibula.L",
+      "name": "fibula",
+      "region": "leg",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.landmarks.fibulaHead/lateralMalleolus",
+      "geometry": {
+        "path": "reference-meshes-v001/fibula.L.stl.json",
+        "blob": "320c5ff743f26130b80cf5eff953fc8d93374280",
+        "sourceVersion": "3.0",
+        "audit": {
+          "bytes": 227284,
+          "triangles": 4544,
+          "min": [
+            91.65390014648438,
+            -71.98590087890625,
+            40.35089874267578
+          ],
+          "max": [
+            125.21600341796875,
+            -40.00040054321289,
+            391.3590087890625
+          ],
+          "degenerate": 0,
+          "uniqueVertices": 2274,
+          "components": 1,
+          "boundaryEdges": 0,
+          "nonmanifoldEdges": 0,
+          "inconsistentWindingEdges": 0
+        }
+      },
+      "restTransform": null,
+      "sourceModelId": {
+        "concept": "FMA24481",
+        "representation4_0": "BP8251",
+        "table": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list_e.txt"
+      },
+      "geometryStatus": "reference_acquired_unregistered",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.talus.L",
+      "name": "talus",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.talus",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.calcaneus.L",
+      "name": "calcaneus",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.calcaneus",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.navicular.L",
+      "name": "navicular",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.cuboid.L",
+      "name": "cuboid",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.medial_cuneiform.L",
+      "name": "medial_cuneiform",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.intermediate_cuneiform.L",
+      "name": "intermediate_cuneiform",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.lateral_cuneiform.L",
+      "name": "lateral_cuneiform",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metatarsal.1.L",
+      "name": "metatarsal 1",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[0].root/nodes[0]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.1.proximal.L",
+      "name": "toe 1 proximal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[0].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.1.distal.L",
+      "name": "toe 1 distal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[0].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metatarsal.2.L",
+      "name": "metatarsal 2",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[1].root/nodes[0]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.2.proximal.L",
+      "name": "toe 2 proximal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[1].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.2.middle.L",
+      "name": "toe 2 middle phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[1].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.2.distal.L",
+      "name": "toe 2 distal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[1].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metatarsal.3.L",
+      "name": "metatarsal 3",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[2].root/nodes[0]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.3.proximal.L",
+      "name": "toe 3 proximal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[2].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.3.middle.L",
+      "name": "toe 3 middle phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[2].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.3.distal.L",
+      "name": "toe 3 distal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[2].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metatarsal.4.L",
+      "name": "metatarsal 4",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[3].root/nodes[0]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.4.proximal.L",
+      "name": "toe 4 proximal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[3].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.4.middle.L",
+      "name": "toe 4 middle phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[3].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.4.distal.L",
+      "name": "toe 4 distal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[3].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metatarsal.5.L",
+      "name": "metatarsal 5",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[4].root/nodes[0]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.5.proximal.L",
+      "name": "toe 5 proximal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[4].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.5.middle.L",
+      "name": "toe 5 middle phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[4].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.5.distal.L",
+      "name": "toe 5 distal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "L",
+      "legacy": "contactLegs.foot.toes[4].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "clavicle.R",
+      "name": "clavicle",
+      "region": "shoulder",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "upperBody.points.sc/ac",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "scapula.R",
+      "name": "scapula",
+      "region": "shoulder",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "upperBody.points.ac/med/inf/gh",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "humerus.R",
+      "name": "humerus",
+      "region": "upper_arm",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "upperBody.points.gh/elbow",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "radius.R",
+      "name": "radius",
+      "region": "forearm",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "upperBody.distal.radius",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "ulna.R",
+      "name": "ulna",
+      "region": "forearm",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "upperBody.distal.ulna",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.scaphoid.R",
+      "name": "scaphoid",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.lunate.R",
+      "name": "lunate",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.triquetrum.R",
+      "name": "triquetrum",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.pisiform.R",
+      "name": "pisiform",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.trapezium.R",
+      "name": "trapezium",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.trapezoid.R",
+      "name": "trapezoid",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.capitate.R",
+      "name": "capitate",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "carpal.hamate.R",
+      "name": "hamate",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metacarpal.1.R",
+      "name": "metacarpal 1",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[0].metacarpal",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.1.proximal.R",
+      "name": "digit 1 proximal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[0].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.1.distal.R",
+      "name": "digit 1 distal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[0].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metacarpal.2.R",
+      "name": "metacarpal 2",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[1].metacarpal",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.2.proximal.R",
+      "name": "digit 2 proximal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[1].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.2.middle.R",
+      "name": "digit 2 middle phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[1].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.2.distal.R",
+      "name": "digit 2 distal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[1].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metacarpal.3.R",
+      "name": "metacarpal 3",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[2].metacarpal",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.3.proximal.R",
+      "name": "digit 3 proximal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[2].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.3.middle.R",
+      "name": "digit 3 middle phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[2].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.3.distal.R",
+      "name": "digit 3 distal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[2].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metacarpal.4.R",
+      "name": "metacarpal 4",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[3].metacarpal",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.4.proximal.R",
+      "name": "digit 4 proximal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[3].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.4.middle.R",
+      "name": "digit 4 middle phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[3].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.4.distal.R",
+      "name": "digit 4 distal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[3].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metacarpal.5.R",
+      "name": "metacarpal 5",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[4].metacarpal",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.5.proximal.R",
+      "name": "digit 5 proximal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[4].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.5.middle.R",
+      "name": "digit 5 middle phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[4].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "finger.5.distal.R",
+      "name": "digit 5 distal phalanx",
+      "region": "hand",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "handRig.digits[4].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "hip_bone.R",
+      "name": "hip bone (fused ilium, ischium, pubis)",
+      "region": "pelvis",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "femur.R",
+      "name": "femur",
+      "region": "thigh",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.hip/femurKnee",
+      "geometry": {
+        "path": "reference-meshes-v001/femur.R.stl.json",
+        "blob": "e7c321ece24f2d7f05f15f149da69d124da9ddc7",
+        "sourceVersion": "3.0",
+        "audit": {
+          "bytes": 649584,
+          "triangles": 12990,
+          "min": [
+            -144.718994140625,
+            -116.02300262451172,
+            402.87799072265625
+          ],
+          "max": [
+            -33.397499084472656,
+            -40.40739822387695,
+            843.0989990234375
+          ],
+          "degenerate": 0
+        }
+      },
+      "restTransform": null,
+      "sourceModelId": {
+        "concept": "FMA24474",
+        "representation4_0": "BP8920",
+        "table": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list_e.txt"
+      },
+      "geometryStatus": "reference_acquired_unregistered",
+      "landmarks": []
+    },
+    {
+      "id": "patella.R",
+      "name": "patella",
+      "region": "knee",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.patella",
+      "geometry": {
+        "path": "reference-meshes-v001/patella.R.stl.json",
+        "blob": "96bdbfeb2407e82af59c55efe70600d0dea42316",
+        "sourceVersion": "3.0",
+        "audit": {
+          "bytes": 66784,
+          "triangles": 1334,
+          "min": [
+            -105.23400115966797,
+            -116.16899871826172,
+            397.052001953125
+          ],
+          "max": [
+            -63.243099212646484,
+            -93.85449981689453,
+            436.7900085449219
+          ],
+          "degenerate": 0
+        }
+      },
+      "restTransform": null,
+      "sourceModelId": {
+        "concept": "FMA24486",
+        "representation4_0": "BP8390",
+        "table": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list_e.txt"
+      },
+      "geometryStatus": "reference_acquired_unregistered",
+      "landmarks": []
+    },
+    {
+      "id": "tibia.R",
+      "name": "tibia",
+      "region": "leg",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.landmarks.tibiaProx/tibiaDist",
+      "geometry": {
+        "path": "reference-meshes-v001/tibia.R.stl.json",
+        "blob": "ec6e4c42262d7a8ebf86a9a2021c6d03494b9ae8",
+        "sourceVersion": "3.0",
+        "audit": {
+          "bytes": 342584,
+          "triangles": 6850,
+          "min": [
+            -115.0530014038086,
+            -102.88400268554688,
+            59.489898681640625
+          ],
+          "max": [
+            -38.975101470947266,
+            -36.86320114135742,
+            406.1940002441406
+          ],
+          "degenerate": 0
+        }
+      },
+      "restTransform": null,
+      "sourceModelId": {
+        "concept": "FMA24477",
+        "representation4_0": "BP8031",
+        "table": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list_e.txt"
+      },
+      "geometryStatus": "reference_acquired_unregistered",
+      "landmarks": []
+    },
+    {
+      "id": "fibula.R",
+      "name": "fibula",
+      "region": "leg",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.landmarks.fibulaHead/lateralMalleolus",
+      "geometry": {
+        "path": "reference-meshes-v001/fibula.R.stl.json",
+        "blob": "e308874a43dc2a82bbf6aaad3c0ef43acad667c6",
+        "sourceVersion": "3.0",
+        "audit": {
+          "bytes": 231184,
+          "triangles": 4622,
+          "min": [
+            -126.5479965209961,
+            -72.02729797363281,
+            40.347999572753906
+          ],
+          "max": [
+            -92.95680236816406,
+            -40.01969909667969,
+            391.3689880371094
+          ],
+          "degenerate": 0
+        }
+      },
+      "restTransform": null,
+      "sourceModelId": {
+        "concept": "FMA24480",
+        "representation4_0": "BP8009",
+        "table": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list_e.txt"
+      },
+      "geometryStatus": "reference_acquired_unregistered",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.talus.R",
+      "name": "talus",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.talus",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.calcaneus.R",
+      "name": "calcaneus",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.calcaneus",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.navicular.R",
+      "name": "navicular",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.cuboid.R",
+      "name": "cuboid",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.medial_cuneiform.R",
+      "name": "medial_cuneiform",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.intermediate_cuneiform.R",
+      "name": "intermediate_cuneiform",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "tarsal.lateral_cuneiform.R",
+      "name": "lateral_cuneiform",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": null,
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metatarsal.1.R",
+      "name": "metatarsal 1",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[0].root/nodes[0]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.1.proximal.R",
+      "name": "toe 1 proximal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[0].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.1.distal.R",
+      "name": "toe 1 distal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[0].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metatarsal.2.R",
+      "name": "metatarsal 2",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[1].root/nodes[0]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.2.proximal.R",
+      "name": "toe 2 proximal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[1].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.2.middle.R",
+      "name": "toe 2 middle phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[1].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.2.distal.R",
+      "name": "toe 2 distal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[1].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metatarsal.3.R",
+      "name": "metatarsal 3",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[2].root/nodes[0]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.3.proximal.R",
+      "name": "toe 3 proximal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[2].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.3.middle.R",
+      "name": "toe 3 middle phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[2].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.3.distal.R",
+      "name": "toe 3 distal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[2].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metatarsal.4.R",
+      "name": "metatarsal 4",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[3].root/nodes[0]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.4.proximal.R",
+      "name": "toe 4 proximal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[3].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.4.middle.R",
+      "name": "toe 4 middle phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[3].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.4.distal.R",
+      "name": "toe 4 distal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[3].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "metatarsal.5.R",
+      "name": "metatarsal 5",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[4].root/nodes[0]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.5.proximal.R",
+      "name": "toe 5 proximal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[4].nodes[0:2]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.5.middle.R",
+      "name": "toe 5 middle phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[4].nodes[1:3]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    },
+    {
+      "id": "toe.5.distal.R",
+      "name": "toe 5 distal phalanx",
+      "region": "foot",
+      "division": "appendicular",
+      "side": "R",
+      "legacy": "contactLegs.foot.toes[4].nodes[2:4]",
+      "geometry": null,
+      "restTransform": null,
+      "sourceModelId": null,
+      "geometryStatus": "unassigned",
+      "landmarks": []
+    }
+  ],
+  "joints": [
+    {
+      "id": "sternoclavicular.L",
+      "bones": [
+        "sternum",
+        "clavicle.L"
+      ],
+      "type": "saddle",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "acromioclavicular.L",
+      "bones": [
+        "clavicle.L",
+        "scapula.L"
+      ],
+      "type": "plane",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "glenohumeral.L",
+      "bones": [
+        "scapula.L",
+        "humerus.L"
+      ],
+      "type": "ball_and_socket",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "humeroulnar.L",
+      "bones": [
+        "humerus.L",
+        "ulna.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "humeroradial.L",
+      "bones": [
+        "humerus.L",
+        "radius.L"
+      ],
+      "type": "complex",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "proximal_radioulnar.L",
+      "bones": [
+        "ulna.L",
+        "radius.L"
+      ],
+      "type": "pivot",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "distal_radioulnar.L",
+      "bones": [
+        "ulna.L",
+        "radius.L"
+      ],
+      "type": "pivot",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "radiocarpal.L",
+      "bones": [
+        "radius.L",
+        "carpal.scaphoid.L"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "sacroiliac.L",
+      "bones": [
+        "sacrum",
+        "hip_bone.L"
+      ],
+      "type": "complex",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "hip.L",
+      "bones": [
+        "hip_bone.L",
+        "femur.L"
+      ],
+      "type": "ball_and_socket",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "tibiofemoral.L",
+      "bones": [
+        "femur.L",
+        "tibia.L"
+      ],
+      "type": "modified_hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "patellofemoral.L",
+      "bones": [
+        "femur.L",
+        "patella.L"
+      ],
+      "type": "gliding",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "proximal_tibiofibular.L",
+      "bones": [
+        "tibia.L",
+        "fibula.L"
+      ],
+      "type": "plane",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "distal_tibiofibular.L",
+      "bones": [
+        "tibia.L",
+        "fibula.L"
+      ],
+      "type": "syndesmosis",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "talocrural.L",
+      "bones": [
+        "tibia.L",
+        "tarsal.talus.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "subtalar.L",
+      "bones": [
+        "tarsal.talus.L",
+        "tarsal.calcaneus.L"
+      ],
+      "type": "complex",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "tmj.L",
+      "bones": [
+        "temporal.L",
+        "mandible"
+      ],
+      "type": "complex",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MCP.1.L",
+      "bones": [
+        "metacarpal.1.L",
+        "finger.1.proximal.L"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.1.IP1.L",
+      "bones": [
+        "finger.1.proximal.L",
+        "finger.1.distal.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MTP.1.L",
+      "bones": [
+        "metatarsal.1.L",
+        "toe.1.proximal.L"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.1.IP1.L",
+      "bones": [
+        "toe.1.proximal.L",
+        "toe.1.distal.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MCP.2.L",
+      "bones": [
+        "metacarpal.2.L",
+        "finger.2.proximal.L"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.2.IP1.L",
+      "bones": [
+        "finger.2.proximal.L",
+        "finger.2.middle.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.2.IP2.L",
+      "bones": [
+        "finger.2.middle.L",
+        "finger.2.distal.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MTP.2.L",
+      "bones": [
+        "metatarsal.2.L",
+        "toe.2.proximal.L"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.2.IP1.L",
+      "bones": [
+        "toe.2.proximal.L",
+        "toe.2.middle.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.2.IP2.L",
+      "bones": [
+        "toe.2.middle.L",
+        "toe.2.distal.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MCP.3.L",
+      "bones": [
+        "metacarpal.3.L",
+        "finger.3.proximal.L"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.3.IP1.L",
+      "bones": [
+        "finger.3.proximal.L",
+        "finger.3.middle.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.3.IP2.L",
+      "bones": [
+        "finger.3.middle.L",
+        "finger.3.distal.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MTP.3.L",
+      "bones": [
+        "metatarsal.3.L",
+        "toe.3.proximal.L"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.3.IP1.L",
+      "bones": [
+        "toe.3.proximal.L",
+        "toe.3.middle.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.3.IP2.L",
+      "bones": [
+        "toe.3.middle.L",
+        "toe.3.distal.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MCP.4.L",
+      "bones": [
+        "metacarpal.4.L",
+        "finger.4.proximal.L"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.4.IP1.L",
+      "bones": [
+        "finger.4.proximal.L",
+        "finger.4.middle.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.4.IP2.L",
+      "bones": [
+        "finger.4.middle.L",
+        "finger.4.distal.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MTP.4.L",
+      "bones": [
+        "metatarsal.4.L",
+        "toe.4.proximal.L"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.4.IP1.L",
+      "bones": [
+        "toe.4.proximal.L",
+        "toe.4.middle.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.4.IP2.L",
+      "bones": [
+        "toe.4.middle.L",
+        "toe.4.distal.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MCP.5.L",
+      "bones": [
+        "metacarpal.5.L",
+        "finger.5.proximal.L"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.5.IP1.L",
+      "bones": [
+        "finger.5.proximal.L",
+        "finger.5.middle.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.5.IP2.L",
+      "bones": [
+        "finger.5.middle.L",
+        "finger.5.distal.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MTP.5.L",
+      "bones": [
+        "metatarsal.5.L",
+        "toe.5.proximal.L"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.5.IP1.L",
+      "bones": [
+        "toe.5.proximal.L",
+        "toe.5.middle.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.5.IP2.L",
+      "bones": [
+        "toe.5.middle.L",
+        "toe.5.distal.L"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "sternoclavicular.R",
+      "bones": [
+        "sternum",
+        "clavicle.R"
+      ],
+      "type": "saddle",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "acromioclavicular.R",
+      "bones": [
+        "clavicle.R",
+        "scapula.R"
+      ],
+      "type": "plane",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "glenohumeral.R",
+      "bones": [
+        "scapula.R",
+        "humerus.R"
+      ],
+      "type": "ball_and_socket",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "humeroulnar.R",
+      "bones": [
+        "humerus.R",
+        "ulna.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "humeroradial.R",
+      "bones": [
+        "humerus.R",
+        "radius.R"
+      ],
+      "type": "complex",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "proximal_radioulnar.R",
+      "bones": [
+        "ulna.R",
+        "radius.R"
+      ],
+      "type": "pivot",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "distal_radioulnar.R",
+      "bones": [
+        "ulna.R",
+        "radius.R"
+      ],
+      "type": "pivot",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "radiocarpal.R",
+      "bones": [
+        "radius.R",
+        "carpal.scaphoid.R"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "sacroiliac.R",
+      "bones": [
+        "sacrum",
+        "hip_bone.R"
+      ],
+      "type": "complex",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "hip.R",
+      "bones": [
+        "hip_bone.R",
+        "femur.R"
+      ],
+      "type": "ball_and_socket",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "tibiofemoral.R",
+      "bones": [
+        "femur.R",
+        "tibia.R"
+      ],
+      "type": "modified_hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "patellofemoral.R",
+      "bones": [
+        "femur.R",
+        "patella.R"
+      ],
+      "type": "gliding",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "proximal_tibiofibular.R",
+      "bones": [
+        "tibia.R",
+        "fibula.R"
+      ],
+      "type": "plane",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "distal_tibiofibular.R",
+      "bones": [
+        "tibia.R",
+        "fibula.R"
+      ],
+      "type": "syndesmosis",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "talocrural.R",
+      "bones": [
+        "tibia.R",
+        "tarsal.talus.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "subtalar.R",
+      "bones": [
+        "tarsal.talus.R",
+        "tarsal.calcaneus.R"
+      ],
+      "type": "complex",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "tmj.R",
+      "bones": [
+        "temporal.R",
+        "mandible"
+      ],
+      "type": "complex",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MCP.1.R",
+      "bones": [
+        "metacarpal.1.R",
+        "finger.1.proximal.R"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.1.IP1.R",
+      "bones": [
+        "finger.1.proximal.R",
+        "finger.1.distal.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MTP.1.R",
+      "bones": [
+        "metatarsal.1.R",
+        "toe.1.proximal.R"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.1.IP1.R",
+      "bones": [
+        "toe.1.proximal.R",
+        "toe.1.distal.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MCP.2.R",
+      "bones": [
+        "metacarpal.2.R",
+        "finger.2.proximal.R"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.2.IP1.R",
+      "bones": [
+        "finger.2.proximal.R",
+        "finger.2.middle.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.2.IP2.R",
+      "bones": [
+        "finger.2.middle.R",
+        "finger.2.distal.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MTP.2.R",
+      "bones": [
+        "metatarsal.2.R",
+        "toe.2.proximal.R"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.2.IP1.R",
+      "bones": [
+        "toe.2.proximal.R",
+        "toe.2.middle.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.2.IP2.R",
+      "bones": [
+        "toe.2.middle.R",
+        "toe.2.distal.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MCP.3.R",
+      "bones": [
+        "metacarpal.3.R",
+        "finger.3.proximal.R"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.3.IP1.R",
+      "bones": [
+        "finger.3.proximal.R",
+        "finger.3.middle.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.3.IP2.R",
+      "bones": [
+        "finger.3.middle.R",
+        "finger.3.distal.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MTP.3.R",
+      "bones": [
+        "metatarsal.3.R",
+        "toe.3.proximal.R"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.3.IP1.R",
+      "bones": [
+        "toe.3.proximal.R",
+        "toe.3.middle.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.3.IP2.R",
+      "bones": [
+        "toe.3.middle.R",
+        "toe.3.distal.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MCP.4.R",
+      "bones": [
+        "metacarpal.4.R",
+        "finger.4.proximal.R"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.4.IP1.R",
+      "bones": [
+        "finger.4.proximal.R",
+        "finger.4.middle.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.4.IP2.R",
+      "bones": [
+        "finger.4.middle.R",
+        "finger.4.distal.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MTP.4.R",
+      "bones": [
+        "metatarsal.4.R",
+        "toe.4.proximal.R"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.4.IP1.R",
+      "bones": [
+        "toe.4.proximal.R",
+        "toe.4.middle.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.4.IP2.R",
+      "bones": [
+        "toe.4.middle.R",
+        "toe.4.distal.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MCP.5.R",
+      "bones": [
+        "metacarpal.5.R",
+        "finger.5.proximal.R"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.5.IP1.R",
+      "bones": [
+        "finger.5.proximal.R",
+        "finger.5.middle.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "finger.5.IP2.R",
+      "bones": [
+        "finger.5.middle.R",
+        "finger.5.distal.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "MTP.5.R",
+      "bones": [
+        "metatarsal.5.R",
+        "toe.5.proximal.R"
+      ],
+      "type": "ellipsoid",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.5.IP1.R",
+      "bones": [
+        "toe.5.proximal.R",
+        "toe.5.middle.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    },
+    {
+      "id": "toe.5.IP2.R",
+      "bones": [
+        "toe.5.middle.R",
+        "toe.5.distal.R"
+      ],
+      "type": "hinge",
+      "axis": null,
+      "limits": null,
+      "contactSurfaces": [],
+      "status": "topology_only"
+    }
+  ],
+  "notes": [
+    "Typical adult count; variants, extra sesamoids and accessory bones are not registered yet.",
+    "Joint list is an incomplete topological subset, not a kinematic tree or verified motion model.",
+    "Bone names/IDs are local, not FMA IDs. External model mappings unassigned.",
+    "4.0 BP identifiers are not the 3.0 geometry filenames. Four right-side STL references acquired; coordinate unit, axes, common registration, bone-local transforms, manifold status and landmark fits remain unverified. Do not drive the rig with these until registration is verified.",
+    "All eight knee reference meshes available. Keep source coordinate geometry unchanged; candidate transform only for preview."
+  ]
+}
