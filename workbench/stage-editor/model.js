@@ -22,6 +22,7 @@ function open(raw,rules,characters){
  for(const p of d.placements){
   need(p&&id(p.id)&&!ids.has(p.id)&&["ally","enemy","neutral"].includes(p.side)&&int(p.level,1,50)&&own(rules.movementClasses,p.movementClass),"配置設定が不正");ids.add(p.id);character(p.characterId);
   if(p.medicineCount!==undefined)need(p.side==="enemy"&&int(p.medicineCount,0,9),"敵傷薬数は0〜9");
+  if(p.enemySkillsEnabled!==undefined)need(p.side==="enemy"&&typeof p.enemySkillsEnabled==="boolean","敵スキル使用設定が不正");
   if(p.enemyWeaponTrait!==undefined)need(p.side==="enemy"&&enemyWeaponTraitIds.includes(p.enemyWeaponTrait),"敵武器特性が不正です");
   if(known(p.characterId)&&chars[p.characterId].faction&&chars[p.characterId].faction!==p.side)warnings.push("人物マスターと陣営が異なる: "+p.id);
   need(!occupied.has(p.cell)&&pass(p.cell,p.movementClass),"重複配置または進入不可: "+p.cell);occupied.add(p.cell);
