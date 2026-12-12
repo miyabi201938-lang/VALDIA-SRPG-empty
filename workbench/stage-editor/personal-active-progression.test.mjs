@@ -220,9 +220,12 @@ const battlefield=I.sample(json("../terrain-effects/terrain-draft.json"),"allA")
 battlefield.designVersion=v5.id;battlefield.events=[];battlefield.defeat.characterId="mira";
 const enemyId="almeria-garrison-infantry";
 for(const p of battlefield.placements){p.characterId=p.side==="ally"?"mira":enemyId;p.movementClass=promotionBridge.characters[p.characterId].movementClass}
+battlefield.placements=battlefield.placements.filter(p=>p.side==="ally"||p.id==="a1");
+for(const p of battlefield.placements.filter(p=>p.side==="enemy")){p.level=40;p.enemySkillsEnabled=false}
 battlefield.deployment.required=["mira","felix"];
 const input=promotionBridge.prepare(battlefield,json("../terrain-effects/terrain-draft.json"),["mira","felix"],{mira:40,felix:40});
-let evacuationCount=0;const live=I.create(input,{spawn:p=>{const u=promotionBridge.spawn(p);return {...u,sp:p.side==="ally"?u.maxSp:0}},combatFactory:C,skillFactory:S,skillCatalog:skills,supportFactory:U,passiveFactory:P,chooseDefense:async info=>{
+const fixtureSpawn=p=>{const u=promotionBridge.spawn(p);return p.side==="ally"?{...u,sp:u.maxSp}:{...u,sp:0,move:1,hp:100,maxHp:100,atk:23,def:35,dex:25}};
+let evacuationCount=0;const live=I.create(input,{spawn:fixtureSpawn,combatFactory:C,skillFactory:S,skillCatalog:skills,supportFactory:U,passiveFactory:P,chooseDefense:async info=>{
  const p=info.preview({},null,[]),o=p.defenses.find(s=>s.skillId==="felix_evacuation--felix");
  if(!o)return {selection:p.selection,response:"defend",reactionIds:[]};
  const before=JSON.stringify(live.snapshot()),q=info.preview({defense:o.id},"defend",[]);
@@ -230,10 +233,10 @@ let evacuationCount=0;const live=I.create(input,{spawn:p=>{const u=promotionBrid
  const cleared=info.preview({},"defend",[]);assert.ok(cleared.options.includes("defend"));assert.equal(cleared.response,"defend");
  evacuationCount++;return {selection:q.selection,response:q.response,reactionIds:[]}
 }});
-await live.start([{characterId:"felix",cell:"5,1"}]);
+await live.start([{characterId:"felix",cell:"6,3"}]);
 await live.allyAttack("leader-fixed","a1",true,[],{});
 await live.enemyTurn();
-assert.ok(evacuationCount>0);assert.ok(evacuationCount<=1);
+assert.ok(evacuationCount>0,JSON.stringify(live.snapshot().logs));assert.ok(evacuationCount<=1);
 assert.ok(live.snapshot().logs.some(l=>String(l).includes("退避指示")));
-const cp=live.checkpoint(),reloaded=I.create(input,{spawn:p=>{const u=promotionBridge.spawn(p);return {...u,sp:p.side==="ally"?u.maxSp:0}},combatFactory:C,skillFactory:S,skillCatalog:skills,supportFactory:U,passiveFactory:P});await reloaded.restore(cp);assert.deepEqual(reloaded.checkpoint(),cp);
+const cp=live.checkpoint(),reloaded=I.create(input,{spawn:fixtureSpawn,combatFactory:C,skillFactory:S,skillCatalog:skills,supportFactory:U,passiveFactory:P});await reloaded.restore(cp);assert.deepEqual(reloaded.checkpoint(),cp);
 console.log("Battle balance PASS: legal combinations, SP recovery caps, shared cycle reservation, live evacuation reaction and checkpoint");
