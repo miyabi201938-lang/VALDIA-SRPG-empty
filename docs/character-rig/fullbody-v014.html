@@ -1,0 +1,199 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VALDIA v0.14 全身骨格</title><style>body{background:#20252c;color:#eee;font:15px system-ui;max-width:900px;margin:12px auto;padding:0 12px}canvas{width:100%;height:auto;background:#151b22;border-radius:8px}label{display:block;margin:8px 0}input{width:100%}select{font:inherit}small{color:#bfc8d1}h1{font-size:22px}</style><h1>全身骨格 v0.14 / 独立研究モデル</h1><p>骨盤から脊柱・胸郭・肩帯・頭部へ接続。正面・側面・斜めから同一姿勢を確認。正式原画の測定値ではありません。</p><label>体格 <select id="n"><option value="battle">等身大仮体格</option><option value="field">ミニ仮体格</option></select></label><label>支持脚 <select id="s"><option value="1">左</option><option value="-1">右</option></select></label><label>接地 <select id="m"><option value="flat">足底</option><option value="heel">踵</option><option value="toe">つま先</option></select></label><label>遊脚位相<input id="phase" type="range" min="0" max="100" value="50"></label><label>骨盤回旋<input id="yaw" type="range" min="-15" max="15" value="0"></label><label>脊柱前後屈<input id="pitch" type="range" min="-18" max="18" value="0"></label><label>脊柱回旋<input id="twist" type="range" min="-25" max="25" value="0"></label><label>腕挙上<input id="arm" type="range" min="0" max="120" value="45"></label><label>斜め視点<input id="view" type="range" min="0" max="360" value="40"></label><canvas id="c" width="900" height="510"></canvas><p id="info"></p><small>肩甲胸郭拘束、前腕回内外、手指、膝の滑り、筋肉・皮膚・衣服・鎧・髪の形状と物理は未統合。頭と手は仮表示。足接地は各状態内のみ固定。</small><script>// Existing prototypes retained verbatim inside isolated scopes.
+const upper=(()=>{
+const profiles={battle:{w:1,arm:.30,fore:.26,clav:.18,scap:1},field:{w:1.12,arm:.22,fore:.19,clav:.20,scap:.90}};
+const rad=d=>d*Math.PI/180, add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s), len=a=>Math.hypot(...a);
+const rx=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];
+const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],-p[0]*Math.sin(a)+p[2]*Math.cos(a)];
+const rz=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a),p[2]];
+const lerp=(a,b,t)=>add(a,mul(sub(b,a),t));
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function rig(profile,elevation,plane,flex,side=1,linked=true){
+ const p=profiles[profile], e=rad(elevation), q=rad(plane), f=rad(flex);
+ // Artistic interpolation only, not measured joint angles.
+ const t=linked?clamp(elevation/150,0,1):0;
+ const smooth=t*t*(3-2*t);
+ const ce=rad(3+12*smooth), cr=rad(8+10*smooth*Math.cos(q)), roll=rad(16*smooth);
+ const sc=[.035*p.w,0,.10];
+ const ac=add(sc,[p.clav*Math.cos(ce)*Math.cos(cr),-p.clav*Math.sin(ce),-p.clav*Math.cos(ce)*Math.sin(cr)]);
+ const upward=rad(5+36*smooth), tilt=rad(14*smooth), yaw=rad(8*smooth*Math.sin(q));
+ // Scapular orientation is an independent total orientation about AC, not a fitted AC rotation.
+ const scap=v=>add(ac,ry(rx(rz(mul(v,p.scap),-upward),tilt),yaw));
+ const gh=scap([.009,.044,-.025]), med=scap([-.106,.027,-.104]), inf=scap([-.074,.159,-.092]), spine=scap([-.059,.020,-.086]), cor=scap([-.018,.026,.017]);
+ const dir=[Math.sin(e)*Math.cos(q),Math.cos(e),Math.sin(e)*Math.sin(q)];
+ const normal=[Math.cos(e)*Math.cos(q),-Math.sin(e),Math.cos(e)*Math.sin(q)];
+ const elbow=add(gh,mul(dir,p.arm));
+ // Forearm bend toward front projected perpendicular to upper arm; singularity uses elevation-plane normal.
+ const front=[0,0,1], dot=dir.reduce((a,v,i)=>a+v*front[i],0);
+ let bend=sub(front,mul(dir,dot)); bend=len(bend)<1e-8?normal:mul(bend,1/len(bend));
+ const wrist=add(elbow,mul(add(mul(dir,Math.cos(f)),mul(bend,Math.sin(f))),p.fore));
+ const insertion=add(lerp(gh,elbow,.47),mul(normal,.018));
+ const clavOrigin=add(lerp(sc,ac,.78),[0,0,.013]);
+ const lateral=add(gh,mul(normal,.050)), posterior=add(lateral,[0,0,-.026]), anterior=add(lateral,[0,0,.025]);
+ // These are muscle path guides, not validated muscle surfaces or wrapping.
+ const muscles=[[clavOrigin,anterior,insertion],[ac,lateral,insertion],[spine,posterior,insertion]];
+ const mirror=v=>[v[0]*side,v[1],v[2]];
+ const points={sc,ac,gh,med,inf,spine,cor,elbow,wrist,insertion,clavOrigin};
+ return {points:Object.fromEntries(Object.entries(points).map(([k,v])=>[k,mirror(v)])),muscles:muscles.map(a=>a.map(mirror)),angles:{clavicleElevation:ce*180/Math.PI,scapulaUpward:upward*180/Math.PI,scapulaTilt:tilt*180/Math.PI,clavicleAxialRoll:roll*180/Math.PI},lengths:[p.clav,p.arm,p.fore]};
+}
+function tests(){
+ let n=0,maxLength=0,maxMirror=0,maxScap=0,maxElevation=0;
+ for(const profile of Object.keys(profiles))for(const linked of [false,true])for(const plane of [0,30,60])for(const elevation of [0,30,60,90,120,150])for(const flex of [0,60,110]){
+ const a=rig(profile,elevation,plane,flex,1,linked),b=rig(profile,elevation,plane,flex,-1,linked),p=a.points;
+ const base=rig(profile,0,plane,flex,1,linked).points;
+ const edges=[['sc','ac'],['gh','elbow'],['elbow','wrist']];
+ edges.forEach(([x,y],i)=>maxLength=Math.max(maxLength,Math.abs(len(sub(p[x],p[y]))-a.lengths[i])));
+ for(const k of Object.keys(p)){maxMirror=Math.max(maxMirror,len(sub(p[k],[-b.points[k][0],b.points[k][1],b.points[k][2]])));if(!p[k].every(Number.isFinite))throw Error('nonfinite');}
+ for(const k of ['gh','med','inf','spine','cor'])maxScap=Math.max(maxScap,Math.abs(len(sub(p[k],p.ac))-len(sub(base[k],base.ac))));
+ const d=sub(p.elbow,p.gh);maxElevation=Math.max(maxElevation,Math.abs(Math.acos(clamp(d[1]/len(d),-1,1))*180/Math.PI-elevation));
+ n+=2;
+ }
+ if(Math.max(maxLength,maxMirror,maxScap)>1e-9||maxElevation>1e-5)throw Error('test failed');
+ return {poses:n,maxLength,maxMirror,maxScap,maxElevation};
+}
+
+
+return {rig,profiles,tests};})();
+const lower=(()=>{
+const profiles={battle:{width:.18,thigh:.43,shin:.42,height:.78,foot:.22,heel:.065,ankle:.075},field:{width:.19,thigh:.25,shin:.24,height:.445,foot:.16,heel:.05,ankle:.05}};
+const rad=x=>x*Math.PI/180,add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.hypot(...a),unit=a=>mul(a,1/len(a)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rx=(v,a)=>[v[0],v[1]*Math.cos(a)-v[2]*Math.sin(a),v[1]*Math.sin(a)+v[2]*Math.cos(a)];
+const ry=(v,a)=>[v[0]*Math.cos(a)+v[2]*Math.sin(a),v[1],-v[0]*Math.sin(a)+v[2]*Math.cos(a)];
+const rz=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a),v[2]];
+function foot(p,target,mode,yaw=0){
+ const pitch=rad(mode==='heel'?15:mode==='toe'?-25:0);
+ const points={heel:[0,0,-p.heel],toe:[0,0,p.foot-p.heel],ankle:[0,-p.ankle,0]};
+ const pivot=mode==='heel'?points.heel:mode==='toe'?points.toe:[0,0,0];
+ return Object.fromEntries(Object.entries(points).map(([k,v])=>[k,add(target,ry(rx(sub(v,pivot),pitch),rad(yaw)))]));
+}
+function ik(hip,ankle,a,b,forward){
+ const delta=sub(ankle,hip),d=len(delta);
+ if(d> a+b-1e-8||d<Math.abs(a-b)+1e-8)return {ok:false,reason:'reach'};
+ const axis=unit(delta),pole=sub(forward,mul(axis,dot(forward,axis)));
+ if(len(pole)<1e-7)return {ok:false,reason:'pole'};
+ const bend=unit(pole),along=(a*a-b*b+d*d)/(2*d),out=Math.sqrt(Math.max(0,a*a-along*along));
+ const knee=add(hip,add(mul(axis,along),mul(bend,out)));
+ const flex=180-Math.acos(clamp(dot(unit(sub(hip,knee)),unit(sub(ankle,knee))),-1,1))*180/Math.PI;
+ if(flex>115)return {ok:false,reason:'flex limit'};
+ return {ok:true,knee,flex,bend,out};
+}
+function pose(name,side,mode,phase,yaw,roll,pitch){
+ const p=profiles[name],s=p.thigh+p.shin;
+ const rot=v=>ry(rx(rz(v,rad(roll)),rad(pitch)),rad(yaw));
+ const root=[side*p.width*.20,-p.height+.035*s*Math.sin(Math.PI*phase),.035*s*Math.sin(2*Math.PI*phase)];
+ const anchor=[side*p.width*.5,0,0],forward=rot([0,0,1]);
+ const hips={},legs={};
+ for(const k of [-1,1]){
+ const hip=add(root,rot([k*p.width*.5,0,0]));hips[k]=hip;
+ const target=k===side?anchor:[k*p.width*.5,-.09*s*Math.sin(Math.PI*phase),(.18*phase-.09)*s];
+ const f=foot(p,target,k===side?mode:'flat',k===side?0:yaw);
+ const leg=ik(hip,f.ankle,p.thigh,p.shin,forward);
+ legs[k]={...leg,...f,hip,target};
+ }
+ return {root,hips,legs,crest:[-1,1].map(k=>add(root,rot([k*p.width*.68,-.10*s,0]))),trunk:add(root,rot([0,-.32*s,0])),anchor,forward};
+}
+function tests(){
+ let total=0,pass=0,fail={},err=0,contact=0,penetration=0,minBend=Infinity;
+ for(const n of Object.keys(profiles))for(const side of [-1,1])for(const mode of ['flat','heel','toe'])for(const phase of [0,.25,.5,.75,1])for(const yaw of [-15,0,15])for(const roll of [-6,0,6])for(const pitch of [-6,0,6]){
+ total++;const p=profiles[n],r=pose(n,side,mode,phase,yaw,roll,pitch);
+ if(!Object.values(r.legs).every(l=>l.ok)){for(const l of Object.values(r.legs))if(!l.ok)fail[l.reason]=(fail[l.reason]||0)+1;continue;}
+ pass++;
+ for(const l of Object.values(r.legs)){
+ err=Math.max(err,Math.abs(len(sub(l.hip,l.knee))-p.thigh),Math.abs(len(sub(l.knee,l.ankle))-p.shin));
+ minBend=Math.min(minBend,l.out);
+ penetration=Math.max(penetration,l.heel[1],l.toe[1]);
+ }
+ const l=r.legs[side];
+ contact=Math.max(contact,len(sub(mode==='heel'?l.heel:mode==='toe'?l.toe:mul(add(l.heel,l.toe),.5),mode==='flat'?add(r.anchor,[0,0,(p.foot-2*p.heel)/2]):r.anchor)));
+ }
+ let rejection=ik([0,-2,0],[0,0,0],.43,.42,[0,0,1]).reason;
+ if(err>1e-9||contact>1e-9||penetration>1e-9||minBend<=0||rejection!=='reach')throw Error('test failed');
+ return {total,pass,fail,maxBoneError:err,maxContactError:contact,maxSoleEndpointPenetration:penetration,minKneeForwardOffset:minBend,unreachableRejected:rejection};
+}
+
+
+return {pose,profiles,tests};})();
+const rad=a=>a*Math.PI/180, add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s),len=a=>Math.hypot(...a),unit=a=>mul(a,1/len(a)),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const rx=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];
+const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],-p[0]*Math.sin(a)+p[2]*Math.cos(a)];
+const rz=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a),p[2]];
+const rot=(v,angles)=>ry(rx(rz(v,rad(angles.roll)),rad(angles.pitch)),rad(angles.yaw));
+// Approximate region lengths only; no approved character measurement yet.
+const torso={battle:{lengths:[.105,.115,.12,.13],neck:.075,head:.20,hand:.15},field:{lengths:[.065,.07,.075,.08],neck:.045,head:.29,hand:.11}};
+function full(n,side,mode,phase,pelvis,bend,arms){
+ const low=lower.pose(n,side,mode,phase,pelvis.yaw,pelvis.roll,pelvis.pitch);
+ if(!Object.values(low.legs).every(l=>l.ok))return {ok:false,reason:'leg IK'};
+ const profile=torso[n],weights=[.32,.28,.22,.18],ribs=[];
+ let origin=low.root;
+ let transform=v=>rot(v,pelvis);
+ const spine=[origin],frames=[];
+ // Compose local rotations, not summed Euler angles in world space.
+ for(let i=0;i<4;i++){
+  const parent=transform,local={pitch:bend.pitch*weights[i],roll:bend.roll*weights[i],yaw:bend.yaw*weights[i]};
+  transform=v=>parent(rot(v,local));
+  frames.push(transform);
+  origin=add(origin,transform([0,-profile.lengths[i],0]));
+  spine.push(origin);
+ }
+ const chest=origin,world=v=>add(chest,transform(v)),upperBody={};
+ for(const k of [-1,1]){
+  const cfg=arms[k],u=upper.rig(n,cfg.elevation,cfg.plane,cfg.flex,k,true);
+  const points=Object.fromEntries(Object.entries(u.points).map(([key,v])=>[key,world(v)]));
+  // Placeholder hand aligned with forearm; wrist rotation and fingers are pending.
+  points.hand=add(points.wrist,mul(unit(sub(points.wrist,points.elbow)),profile.hand));
+  upperBody[k]={points,muscles:u.muscles.map(m=>m.map(world)),lengths:u.lengths,local:u.points};
+ }
+ const neck=world([0,-profile.neck,0]),head=world([0,-profile.neck-profile.head/2,0]);
+ return {ok:true,low,spine,chest,neck,head,headSize:profile.head,upperBody};
+}
+function testsFull(){
+ const u=upper.tests(),l=lower.tests();
+ let n=0,boneError=0,contactError=0,rootError=0,scapError=0,penetration=0;
+ for(const profile of Object.keys(torso))for(const side of [-1,1])for(const mode of ['flat','heel','toe'])for(const phase of [0,.25,.5,.75,1])for(const yaw of [-15,0,15])for(const pitch of [-18,0,18])for(const twist of [-25,0,25])for(const arm of [0,60,120]){
+ const p={yaw,roll:side*4,pitch:4},b={pitch,roll:side*6,yaw:twist},arms={[-1]:{elevation:arm,plane:30,flex:55},[1]:{elevation:120-arm,plane:45,flex:40}};
+ const r=full(profile,side,mode,phase,p,b,arms);
+ if(!r.ok)throw Error(r.reason);
+ n++;
+ rootError=Math.max(rootError,len(sub(r.spine[0],r.low.root)));
+ for(let i=0;i<4;i++)boneError=Math.max(boneError,Math.abs(len(sub(r.spine[i],r.spine[i+1]))-torso[profile].lengths[i]));
+ for(const k of [-1,1]){
+ const x=r.upperBody[k],q=x.points,v=r.low.legs[k],lp=lower.profiles[profile];
+ for(const [i,[a,b]] of [['sc','ac'],['gh','elbow'],['elbow','wrist']].entries())boneError=Math.max(boneError,Math.abs(len(sub(q[a],q[b]))-x.lengths[i]));
+ boneError=Math.max(boneError,Math.abs(len(sub(q.wrist,q.hand))-torso[profile].hand),Math.abs(len(sub(v.hip,v.knee))-lp.thigh),Math.abs(len(sub(v.knee,v.ankle))-lp.shin));
+ for(const key of ['gh','med','inf','spine','cor'])scapError=Math.max(scapError,Math.abs(len(sub(q[key],q.ac))-len(sub(x.local[key],x.local.ac))));
+ for(const pt of [...Object.values(q),v.hip,v.knee,v.ankle,v.heel,v.toe,...r.spine,r.head,r.neck])if(!pt.every(Number.isFinite))throw Error('nonfinite');
+ penetration=Math.max(penetration,v.heel[1],v.toe[1]);
+ }
+ const v=r.low.legs[side],lp=lower.profiles[profile];
+ const c=mode==='flat'?mul(add(v.heel,v.toe),.5):mode==='heel'?v.heel:v.toe;
+ const anchor=mode==='flat'?add(r.low.anchor,[0,0,(lp.foot-2*lp.heel)/2]):r.low.anchor;
+ contactError=Math.max(contactError,len(sub(c,anchor)));
+ }
+ if(Math.max(boneError,contactError,rootError,scapError,penetration)>1e-9)throw Error('regression');
+ return {poses:n,boneError,contactError,rootError,scapError,penetration,upstreamUpper:u.poses,upstreamLower:l.pass};
+}
+
+const el=id=>document.getElementById(id),ctx=el('c').getContext('2d');
+function draw(){
+ const n=el('n').value,s=+el('s').value,arm=+el('arm').value;
+ const r=full(n,s,el('m').value,+el('phase').value/100,{yaw:+el('yaw').value,roll:4*s,pitch:4},{pitch:+el('pitch').value,roll:6*s,yaw:+el('twist').value},{[-1]:{elevation:arm,plane:30,flex:55},[1]:{elevation:120-arm,plane:45,flex:40}});
+ ctx.clearRect(0,0,900,510);if(!r.ok){el('info').textContent=r.reason;return;}
+ const scale=n==='field'?360:258;
+ for(const [i,deg] of [0,90,+el('view').value].entries()){
+ const a=rad(deg),cx=150+300*i,project=v=>[cx+scale*(v[0]*Math.cos(a)-v[2]*Math.sin(a)),477+scale*v[1]];
+ function line(vs,color,w){ctx.beginPath();vs.map(project).forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
+ function circle(v,rad0,color){const [x,y]=project(v);ctx.beginPath();ctx.arc(x,y,rad0,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();}
+ ctx.fillStyle='#eee';ctx.font='16px system-ui';ctx.textAlign='center';ctx.fillText(['正面','側面','可変視点'][i],cx,20);
+ line([[-.45,0,0],[.45,0,0]],'#52616e',1);line([[0,0,-.45],[0,0,.45]],'#52616e',1);
+ const low=r.low;line([low.hips[-1],low.crest[0],low.crest[1],low.hips[1],low.hips[-1]],'#ddb66c',4);
+ line([...r.spine,r.neck,r.head],'#ddb66c',6);r.spine.forEach(p=>circle(p,3,'#e6c991'));circle(r.head,r.headSize*scale*.42,'#9daebc');
+ for(const k of [-1,1]){
+ const l=low.legs[k],p=r.upperBody[k].points;
+ line([l.hip,l.knee,l.ankle],'#e8e8e8',6);line([l.heel,l.ankle,l.toe,l.heel],k===s?'#6ec7ff':'#a7aeb7',4);
+ line([p.sc,p.ac],'#69b7ee',5);line([p.ac,p.med,p.inf,p.gh,p.ac],'#d9b061',2);line([p.gh,p.elbow,p.wrist,p.hand],'#eee',6);
+ r.upperBody[k].muscles.forEach(m=>line(m,'#d97777',1.5));circle(l.knee,4,'#e98181');circle(p.gh,4,'#e6c991');
+ }
+ }
+ el('info').textContent='同一三次元姿勢の投影 / 支持足アンカー固定 / 脊柱4区間（簡易近似）';
+}
+document.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',draw));draw();
+</script></html>
