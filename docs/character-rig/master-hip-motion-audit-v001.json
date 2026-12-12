@@ -39,13 +39,13 @@
       "angle": 45,
       "mode": "flex",
       "distance": 0,
-      "intersections": 248,
-      "trianglePairsEvaluated": 4190,
+      "intersections": 185,
+      "trianglePairsEvaluated": 3953,
       "inside": [
-        126,
+        102,
         27
       ],
-      "rigidError": 1.8118839761882555e-13,
+      "rigidError": 1.8740564655672642e-13,
       "center": [
         80.93130210162991,
         -819.499423715285,
@@ -62,11 +62,11 @@
       "angle": 90,
       "mode": "flex",
       "distance": 0,
-      "intersections": 293,
-      "trianglePairsEvaluated": 4526,
+      "intersections": 160,
+      "trianglePairsEvaluated": 3526,
       "inside": [
-        89,
-        60
+        103,
+        25
       ],
       "rigidError": 1.4210854715202004e-14,
       "center": [
@@ -153,11 +153,11 @@
       "side": "R",
       "angle": 45,
       "mode": "flex",
-      "distance": 0,
-      "intersections": 37,
-      "trianglePairsEvaluated": 5479,
+      "distance": 0.3949577270722117,
+      "intersections": 0,
+      "trianglePairsEvaluated": 6844,
       "inside": [
-        6,
+        0,
         0
       ],
       "rigidError": 1.8429702208777599e-13,
@@ -177,13 +177,13 @@
       "angle": 90,
       "mode": "flex",
       "distance": 0,
-      "intersections": 122,
-      "trianglePairsEvaluated": 3941,
+      "intersections": 12,
+      "trianglePairsEvaluated": 4295,
       "inside": [
-        15,
-        44
+        1,
+        0
       ],
-      "rigidError": 2.1316282072803006e-14,
+      "rigidError": 9.14823772291129e-14,
       "center": [
         -82.11247825552617,
         -819.8500344611385,
@@ -241,5 +241,6 @@
         0
       ]
     }
-  ]
+  ],
+  "correction": "Correct flexion to positive rotation about preview X, so distal Y moves anterior (+Z); negative prior sign was extension. Original preliminary results replaced in dedicated new audit before progress record."
 }
