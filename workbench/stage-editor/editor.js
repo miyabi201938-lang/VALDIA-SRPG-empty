@@ -35,11 +35,28 @@ function renderRelief(){
  $("reliefTarget").value=g?.mission?.reliefGroupId??"";$("reliefRadius").value=g?.mission?.reliefRadius??2;$("reliefApply").disabled=!g;
 }
 function enemyWeaponField(){const enemy=$("side").value==="enemy",id=$("enemyWeaponTrait").value||"standard";$("enemyWeaponTrait").disabled=!enemy;$("enemySkillsEnabled").disabled=!enemy;$("enemyWeaponDescription").textContent=enemy?window.ValdiaCombat.describeWeapon(id):"味方の副武器はインターミッションで選択";}
+function goalFormFields(){
+ const type=$("goalType").value;
+ $("goalFaction").disabled=!["reachCell","reachZone"].includes(type);
+ $("goalPeople").disabled=!["defeatCharacter","reachCell","reachZone"].includes(type);
+ $("goalPeople").multiple=type==="reachZone";
+ $("goalCell").disabled=$("goalUseCell").disabled=type!=="reachCell";
+ $("goalZone").disabled=type!=="reachZone";
+ $("goalRounds").disabled=type!=="surviveRounds";
+}
+function formGoal(){
+ const type=$("goalType").value,people=[...$("goalPeople").selectedOptions].map(o=>o.value).filter(Boolean);
+ if(type==="defeatCharacter"){if(people.length!==1)throw Error("撃破対象を1人選択してください");return {type,characterId:people[0]}}
+ if(type==="reachCell"){if(people.length>1)throw Error("単一ヘックスには1人まで");return {type,side:$("goalFaction").value,cell:$("goalCell").value.trim(),...(people.length?{characterId:people[0]}:{})}}
+ if(type==="reachZone")return {type,side:$("goalFaction").value,zoneId:$("goalZone").value,...(people.length?{characterIds:people}:{})};
+ if(type==="surviveRounds")return {type,round:Number($("goalRounds").value)};
+ return {type};
+}
 function render(){
  $("stageId").value=data.id;$("title").value=data.title;
  setOptions("design",versions.map(v=>[v.id,v.name]),data.designVersion);
  if(!versions.some(v=>v.id===data.designVersion)){$("design").append(option(data.designVersion,"未登録版: "+data.designVersion));$("design").value=data.designVersion}
- const people=charOptions(),manual=[["","IDを入力する"],...people];for(const id of ["person","first","second"])setOptions(id,manual);
+ const people=charOptions(),manual=[["","IDを入力する"],...people];const chosen=new Set([...$("goalPeople").selectedOptions].map(o=>o.value));$("goalPeople").replaceChildren(option("","指定なし"),...people.map(([k,n])=>option(k,n)));for(const o of $("goalPeople").options)o.selected=chosen.has(o.value);if(![...$("goalPeople").selectedOptions].length)$("goalPeople").options[0].selected=true;setOptions("goalZone",data.zones.map(z=>[z.id,z.name]));goalFormFields();$("goalSummary").textContent="勝利："+M.describeGoal(data.victory,data,chars)+" ／ 敗北："+M.describeGoal(data.defeat,data,chars);for(const id of ["person","first","second"])setOptions(id,manual);
  setOptions("class",Object.entries(rules.movementClasses));
  setOptions("playerPerson",Object.entries(chars).filter(([id,p])=>p.faction==="ally"&&!data.placements.some(u=>u.side==="ally"&&u.characterId===id)).map(([id,p])=>[id,p.name]));renderPlayer();
  setOptions("groupId",S.authoringGroupIds.map(x=>[x,x]));
@@ -96,6 +113,9 @@ try{
  $("groupJsonApply").onclick=guard(()=>edit(d=>{d.groups=JSON.parse($("groupJson").value)}));
  $("zoneApply").onclick=guard(()=>{const z={id:$("zoneId").value.trim(),name:$("zoneName").value.trim(),cells:[...zoneCells]};edit(d=>{d.zones=[...d.zones.filter(x=>x.id!==z.id),z]});zoneCells.clear();draw()});
  $("bridgeSettingsApply").onclick=guard(()=>edit(d=>{const cells=$("bridgeAllowedCells").value.trim().split(/\s+/).filter(Boolean);d.bridgeSkills={allyEnabled:$("bridgeAllyEnabled").checked,...(cells.length?{allowedCells:cells}:{})}}));
+ $("goalType").onchange=goalFormFields;
+ $("goalUseCell").onclick=guard(()=>{if(!selected)throw Error("マップで地点を選択してください");$("goalCell").value=selected});
+ $("goalFormApply").onclick=guard(()=>{const next=formGoal(),side=$("goalSide").value,join=$("goalJoin").value;edit(d=>{d[side]=join==="replace"?next:d[side].type===join?{type:join,goals:[...d[side].goals,next]}:{type:join,goals:[d[side],next]}})});
  $("goalApply").onclick=guard(()=>{const g=JSON.parse($("goals").value);edit(d=>{d.victory=g.victory;d.defeat=g.defeat})});
  $("eventApply").onclick=guard(()=>edit(d=>{const e={id:$("eventId").value.trim()||"event-"+Date.now(),name:$("eventName").value.trim(),once:$("once").value==="once",trigger:trigger(),actions:[action()]};d.events=[...d.events.filter(x=>x.id!==e.id),e]}));
  $("eventJsonApply").onclick=guard(()=>edit(d=>{d.events=JSON.parse($("eventJson").value)}));$("check").onclick=guard(()=>{const v=check(data);msg("検証完了：警告 "+v.warnings.length+" 件")});
