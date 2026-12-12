@@ -65,7 +65,19 @@ function open(raw,rules,characters){
    if(a.type==="recruit"){character(a.characterId);warnings.push("加入実行は未接続: "+e.id)}
   }
  }
- function goal(g,side){need(g&&["allEnemies","allAllies","defeatCharacter","reachCell","surviveRounds"].includes(g.type),"勝敗条件不正");if(g.type==="defeatCharacter")character(g.characterId);if(g.type==="reachCell"){coord(g.cell);need(["ally","enemy"].includes(g.side),"到達陣営不正")}if(g.type==="surviveRounds")need(int(g.round,1,9999),"生存ターン不正")}
+ function goal(g,depth=0){need(g&&depth<=4&&["allEnemies","allAllies","defeatCharacter","reachCell","reachZone","surviveRounds","allOf","anyOf"].includes(g.type),"勝敗条件不正");
+  if(g.type==="defeatCharacter")character(g.characterId);
+  if(["reachCell","reachZone"].includes(g.type)){
+   need(["ally","enemy"].includes(g.side),"到達陣営不正");
+   const cells=g.type==="reachCell"?[coord(g.cell)]:d.zones.find(z=>z.id===g.zoneId)?.cells;need(cells?.length,"到達区域未登録");
+   const names=g.type==="reachCell"?(g.characterId===undefined?[]:[g.characterId]):(g.characterIds??[]);
+   need(arr(names)&&unique(names)&&names.length<=cells.length&&names.every(id),"到達人物・区域人数不正");
+   if(g.type==="reachZone"&&g.characterIds!==undefined)need(names.length>0,"到達人物を指定してください");
+   for(const k of names){character(k);need(!known(k)||!chars[k].faction||chars[k].faction===g.side,"到達人物の陣営不一致")}
+  }
+  if(g.type==="surviveRounds")need(int(g.round,1,9999),"生存ターン不正");
+  if(["allOf","anyOf"].includes(g.type)){need(arr(g.goals)&&g.goals.length>=2&&g.goals.length<=8,"複合条件は2〜8件");g.goals.forEach(x=>goal(x,depth+1))}
+ }
  goal(d.victory);goal(d.defeat);
  return {data:d,map,warnings:[...new Set(warnings)],squad}
 }
