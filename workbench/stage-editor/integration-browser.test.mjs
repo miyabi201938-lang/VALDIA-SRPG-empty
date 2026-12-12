@@ -47,6 +47,14 @@ try{
   assert.deepEqual(afterBuild.roster.mira,beforeBuild.roster.mira);assert.equal(await q("start").isDisabled(),false);
   await click("deployBuildClose");assert.equal(await q("campaignPanel").isHidden(),true);
   await q("deployMode").selectOption("inspect");await cell("5,1");await text("deployUnitText",/ガレス.*Lv3/);assert.match(await q("deployUnitText").innerText(),/初期位置 5,1/);
+  await click("deploySystemOpen");await click("deploySave");await q("deploySlotRows").getByRole("button",{name:"保存",exact:true}).nth(0).click();
+  await text("deploySystemStatus",/枠 1 に保存/);assert.deepEqual((await saved()).deployment,{stageId:stage.id,choices:[{characterId:"gareth",cell:"5,1"}]});
+  await click("deploySave");await q("deploySlotRows").getByRole("button",{name:"保存",exact:true}).nth(1).click();await text("deploySystemStatus",/枠 2 に保存/);
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem("valdia-story-save-v1:2")).deployment),(await saved()).deployment);
+  await click("deploySystemClose");await q("deployMode").selectOption("place");await q("deployCharacter").selectOption("gareth");await click("deployRemove");assert.equal(await q("start").isDisabled(),true);
+  await click("deploySystemOpen");await click("deployLoad");await q("deploySlotRows").getByRole("button",{name:"読込",exact:true}).nth(0).click();
+  await text("campaignHeading",/インターミッション/);await click("campaignNext");await q("start").waitFor({state:"visible"});assert.equal(await q("start").isDisabled(),false);
+  await cell("5,1");await text("deployUnitText",/ガレス.*Lv3/);await click("deploySystemOpen");await click("deployOptions");assert.equal(await q("playerOptions").evaluate(el=>el.open),true);await q("playerOptions").evaluate(el=>el.open=false);
  }
  await click("start");await text("state",/ally/);await q("mapCameraStatus").waitFor({state:"hidden",timeout:15000})}
  async function move(to){await cell("5,1");await cell(to);await click("mapConfirmMove");await text("state",/ended/)}
@@ -65,7 +73,7 @@ try{
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem("valdia-story-save-v1:1"))?.roster?.gareth?.state?.owned?.vital===2);
  assert.equal((await saved()).roster.gareth.state.owned.vital,2);
 
- await depart(true);await move("6,2");await text("instruction",/敗北/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).defeatCount,1);assert.equal((await saved()).completed.length,0);
+ await depart(true);await move("6,2");await text("instruction",/敗北/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).defeatCount,1);assert.equal((await saved()).deployment,undefined);assert.equal((await saved()).completed.length,0);
  await depart(true);await move("7,2");await text("instruction",/勝利/);await click("campaignSettle");await dialogue();await text("campaignHeading",/インターミッション/);assert.equal((await saved()).completed.length,1);
  await click("storyExit");await text("storyInfo",/保存スロット/);await click("storyLoadArt");await q("storySlots").getByRole("button",{name:"LOAD"}).first().click();await text("storyInfo",/第2面/);assert.equal((await saved()).roster.gareth.state.owned.vital,2);
  await q("campaignCharacter").selectOption("gareth");const beforeReset=(await saved()).roster.gareth;
