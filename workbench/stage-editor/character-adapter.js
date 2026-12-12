@@ -27,6 +27,7 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
  }
  function spawn(p,saved=null){
   need(p&&typeof p.id==="string"&&own(characters,p.characterId)&&p.side===characters[p.characterId].faction&&int(p.level,1,50),"人物生成の配置条件が不正");
+  if(p.enemySkillsEnabled!==undefined)need(p.side==="enemy"&&typeof p.enemySkillsEnabled==="boolean","敵スキル使用設定が不正");
   if(saved)need(p.side==="ally"&&saved.state?.id===p.characterId&&saved.state.lv===p.level&&int(saved.experience,0,99)&&(p.level<50||saved.experience===0),"保存人物の配置条件不正");
   const u=saved?{...inspectSaved(p.characterId,saved),name:characters[p.characterId].name,SP:null}:runtime.spawn(p.characterId,seedFor(p.id),p.level);
   // The permanent state remains unchanged for settlement; only the combat profile starts on standard.
@@ -49,7 +50,7 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
   need(Array.isArray(availableIds)&&availableIds.every(id=>own(characters,id)&&characters[id].faction==="ally"),"出撃可能人物が不正");
   need(levels&&availableIds.every(id=>int(levels[id],1,50)),"現在Lvを指定してください");
   const d=clone(stage);
-  for(const p of d.placements){need(own(characters,p.characterId),"人物未登録: "+p.characterId);if(p.side==="ally"){need(availableIds.includes(p.characterId),"固定人物が出撃不可");p.level=levels[p.characterId]}need([characters[p.characterId].movementClass,characters[p.characterId].terrainClassId].includes(p.movementClass),"配置兵種と人物兵科が不一致: "+p.id)}
+  for(const p of d.placements){if(p.enemySkillsEnabled!==undefined)need(p.side==="enemy"&&typeof p.enemySkillsEnabled==="boolean","敵スキル使用設定が不正");need(own(characters,p.characterId),"人物未登録: "+p.characterId);if(p.side==="ally"){need(availableIds.includes(p.characterId),"固定人物が出撃不可");p.level=levels[p.characterId]}need([characters[p.characterId].movementClass,characters[p.characterId].terrainClassId].includes(p.movementClass),"配置兵種と人物兵科が不一致: "+p.id)}
   return {stage:d,rules:clone(rules),characters:clone(characters),availableIds:[...availableIds],levels:clone(levels)}
  }
  // Post-battle draft; the eventual save transaction is a separate step.
