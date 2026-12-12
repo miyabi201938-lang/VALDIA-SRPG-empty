@@ -54,6 +54,25 @@ async function main(){
  await lg.enemyTurn();await lg.enemyTurn();assert.equal(lg.snapshot().result,"victory");
  const M=require("./model.js");for(const mutate of [s=>s.events[0].once=false,s=>s.events[0].trigger={type:"victory"},s=>s.events[0].actions[1]={type:"changeGoals"},s=>s.events[0].actions[1].victory={type:"reachZone",side:"ally",zoneId:"missing"},s=>s.victory={type:"surviveRounds",round:2,from:"event"}]){const invalid=copy(dynamic.stage);mutate(invalid);assert.throws(()=>M.open(invalid,dynamic.rules,dynamic.characters))}
  console.log("Dynamic objectives PASS: confirmed event ordering, relative rounds, old defeat retained, final-enemy event, checkpoint and forged history rejection");
+
+ // Enemy reinforcement C: hidden before trigger, mandatory victory gate, blocked-cell retry and restore.
+ const waveInput=I.sample(rules,"allA");waveInput.stage.placements=waveInput.stage.placements.filter(p=>p.side==="ally"||p.id==="a1");waveInput.characters.soldier.hp=1;waveInput.characters.leader.atk=100;
+ waveInput.stage.groups.push({id:"B",name:"増援部隊",start:{mode:"all",conditions:[{type:"immediate"}]},mission:{profile:"wait"}});
+ const waveUnit={id:"wave-b1",characterId:"reserve",side:"enemy",level:3,movementClass:"infantry",group:"B",cells:["6,1"],medicineCount:1};
+ waveInput.stage.events=[{id:"wave",name:"敵増援",once:true,trigger:{type:"round",round:2},actions:[{type:"reinforcement",required:true,retryRounds:2,units:[waveUnit]}]}];
+ const waveChoices=[{characterId:"partner",cell:"6,1"}],wg=I.create(waveInput);await wg.start(waveChoices);
+ assert.equal(wg.snapshot().units.length,3);assert.ok(!wg.snapshot().units.some(u=>u.id===waveUnit.id));const preWave=wg.checkpoint(),wr=I.create(waveInput);await wr.restore(copy(preWave));assert.deepEqual(wr.checkpoint(),preWave);
+ await wg.allyAttack("leader-fixed","a1");assert.equal(wg.snapshot().units.find(u=>u.id==="a1").hp,0);assert.equal(wg.snapshot().result,null);
+ await wg.enemyTurn();assert.equal(wg.snapshot().round,2);assert.ok(!wg.snapshot().units.some(u=>u.id===waveUnit.id));const blocked=wg.checkpoint(),wb=I.create(waveInput);await wb.restore(copy(blocked));assert.deepEqual(wb.checkpoint(),blocked);
+ await wg.move("deploy-partner","7,1");await wg.enemyTurn();const appeared=wg.snapshot().units.find(u=>u.id===waveUnit.id);assert.ok(appeared);assert.equal(appeared.cell,"6,1");assert.equal(appeared.level,3);assert.equal(appeared.items.medicine,1);assert.equal(appeared.acted,true);assert.equal(wg.snapshot().result,null);
+ const waveSave=wg.checkpoint(),wa=I.create(waveInput);await wa.restore(copy(waveSave));assert.deepEqual(wa.snapshot(),wg.snapshot());assert.deepEqual(wa.checkpoint(),waveSave);
+ for(const mutate of [c=>delete c.reinforcements,c=>c.reinforcements.activated=[],c=>c.reinforcements.spawned[0].cell="0,0",c=>c.reinforcements.spawned[0].id="a1",c=>c.reinforcements.spawned.push(c.reinforcements.spawned[0])]){const invalid=copy(waveSave);mutate(invalid);await assert.rejects(()=>I.create(waveInput).restore(invalid))}
+ await wg.enemyTurn();await wa.enemyTurn();assert.deepEqual(wa.checkpoint(),wg.checkpoint());assert.equal(wg.snapshot().units.filter(u=>u.id===waveUnit.id).length,1);
+ const optional=copy(waveInput);optional.stage.events[0].actions[0].required=false;const og=I.create(optional);await og.start(waveChoices);await og.allyAttack("leader-fixed","a1");assert.equal(og.snapshot().result,"victory");
+ const expiry=copy(waveInput);expiry.stage.events[0].actions[0].retryRounds=1;const eg=I.create(expiry);await eg.start(waveChoices);await eg.allyAttack("leader-fixed","a1");await eg.enemyTurn();assert.equal(eg.snapshot().result,null);await eg.enemyTurn();assert.equal(eg.snapshot().result,"victory");assert.ok(!eg.snapshot().units.some(u=>u.id===waveUnit.id));
+ const alternate=copy(waveInput);alternate.stage.events[0].actions[0].units[0].cells.push("7,1");const ag=I.create(alternate);await ag.start(waveChoices);await ag.allyAttack("leader-fixed","a1");await ag.enemyTurn();assert.equal(ag.snapshot().units.find(u=>u.id===waveUnit.id).cell,"7,1");
+ for(const mutate of [s=>s.events[0].actions[0].units[0].id="a1",s=>s.events[0].actions[0].units[0].side="ally",s=>s.events[0].actions[0].units[0].cells=["3,0"],s=>s.events[0].trigger={type:"defeated",characterId:"soldier"},s=>s.events[0].once=false]){const invalid=copy(waveInput.stage);mutate(invalid);assert.throws(()=>M.open(invalid,rules,waveInput.characters))}
+ console.log("Enemy reinforcement PASS: required/optional, hidden placement, fallback, retries, expiry, AI and checkpoint");
  console.log("Battle suspend checkpoint regression PASS");
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
