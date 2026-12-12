@@ -1,0 +1,997 @@
+{
+  "schemaVersion": "0.1.0",
+  "status": "geometric_candidates_not_anatomical_registration",
+  "coordinateSystem": "preview [sourceX,-sourceZ,-sourceY], source units unverified; left positive X, down positive Y, anterior positive Z",
+  "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC2866785/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11605408/"
+  ],
+  "bones": [
+    {
+      "id": "femur.L",
+      "referenceBlob": "53f8ce56608c867b640557e7c0a108f38a72c1ad",
+      "uniqueVertices": 6603,
+      "bounds": {
+        "lo": [
+          32.07400131225586,
+          -843.1110229492188,
+          40.41400146484375
+        ],
+        "hi": [
+          143.35899353027344,
+          -402.8739929199219,
+          116.00299835205078
+        ],
+        "center": [
+          87.71649742126465,
+          -622.9925079345703,
+          78.20849990844727
+        ]
+      },
+      "landmarks": [
+        {
+          "id": "proximal_end_box_center",
+          "point": [
+            99.58474922180176,
+            -821.1285095214844,
+            88.81659889221191
+          ],
+          "method": "bounding center of proximal 10% of extent",
+          "samples": 2120,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "distal_end_box_center",
+          "point": [
+            72.89000129699707,
+            -424.8844909667969,
+            70.9020004272461
+          ],
+          "method": "bounding center of distal 10% of extent",
+          "samples": 2562,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "medial_joint_end_region_center",
+          "point": [
+            52.45205116271973,
+            -424.8714904785156,
+            70.42850112915039
+          ],
+          "method": "half of joint-end 10% box; NOT condyle center or ligament insertion",
+          "samples": 1286,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "lateral_joint_end_region_center",
+          "point": [
+            93.30070114135742,
+            -427.47698974609375,
+            71.77404975891113
+          ],
+          "method": "half of joint-end 10% box; NOT condyle center or ligament insertion",
+          "samples": 1276,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "proximal_medial_region_center",
+          "point": [
+            78.75724983215332,
+            -803.6180114746094,
+            92.32789993286133
+          ],
+          "method": "medial half of upper 18%; femoral head candidate region only",
+          "samples": 1478,
+          "status": "geometric_candidate"
+        }
+      ],
+      "localFrame": {
+        "origin": [
+          72.89000129699707,
+          -424.8844909667969,
+          70.9020004272461
+        ],
+        "basis": [
+          [
+            0.9977383731630464,
+            0.06721710138020999,
+            0
+          ],
+          [
+            -0.06714881883613288,
+            0.996724819870149,
+            -0.045062951342885
+          ],
+          [
+            -0.0030290009689061714,
+            0.0449610357627756,
+            0.9989841492317427
+          ]
+        ],
+        "convention": "geometric long-axis frame; not clinical ACS",
+        "roundTripMax": 2.278173318171838e-13,
+        "landmarks": [
+          {
+            "id": "proximal_end_box_center",
+            "local": [
+              0,
+              -397.54605348977793,
+              0
+            ]
+          },
+          {
+            "id": "distal_end_box_center",
+            "local": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "medial_joint_end_region_center",
+            "local": [
+              -20.39085326262255,
+              1.406679396119837,
+              -0.4105272072922344
+            ]
+          },
+          {
+            "id": "lateral_joint_end_region_center",
+            "local": [
+              20.190278204555273,
+              -3.993859381577315,
+              0.6927779997459694
+            ]
+          },
+          {
+            "id": "proximal_medial_region_center",
+            "local": [
+              -19.60339043564741,
+              -378.85259308278967,
+              4.358110727530384
+            ]
+          }
+        ]
+      },
+      "endCenterDistance": 397.5460534897779
+    },
+    {
+      "id": "femur.R",
+      "referenceBlob": "e7c321ece24f2d7f05f15f149da69d124da9ddc7",
+      "uniqueVertices": 6497,
+      "bounds": {
+        "lo": [
+          -144.718994140625,
+          -843.0989990234375,
+          40.40739822387695
+        ],
+        "hi": [
+          -33.397499084472656,
+          -402.87799072265625,
+          116.02300262451172
+        ],
+        "center": [
+          -89.05824661254883,
+          -622.9884948730469,
+          78.21520042419434
+        ]
+      },
+      "landmarks": [
+        {
+          "id": "proximal_end_box_center",
+          "point": [
+            -101.0067024230957,
+            -821.0899963378906,
+            88.83270072937012
+          ],
+          "method": "bounding center of proximal 10% of extent",
+          "samples": 1999,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "distal_end_box_center",
+          "point": [
+            -74.23474884033203,
+            -424.88099670410156,
+            70.89269828796387
+          ],
+          "method": "bounding center of distal 10% of extent",
+          "samples": 2513,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "medial_joint_end_region_center",
+          "point": [
+            -53.74814987182617,
+            -424.88099670410156,
+            70.42669868469238
+          ],
+          "method": "half of joint-end 10% box; NOT condyle center or ligament insertion",
+          "samples": 1251,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "lateral_joint_end_region_center",
+          "point": [
+            -94.70019912719727,
+            -427.44850158691406,
+            71.75934982299805
+          ],
+          "method": "half of joint-end 10% box; NOT condyle center or ligament insertion",
+          "samples": 1262,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "proximal_medial_region_center",
+          "point": [
+            -80.09770202636719,
+            -803.5755004882812,
+            92.33250045776367
+          ],
+          "method": "medial half of upper 18%; femoral head candidate region only",
+          "samples": 1440,
+          "status": "geometric_candidate"
+        }
+      ],
+      "localFrame": {
+        "origin": [
+          -74.23474884033203,
+          -424.88099670410156,
+          70.89269828796387
+        ],
+        "basis": [
+          [
+            0.9977249161669696,
+            -0.06741655330564819,
+            4.336808689942016e-19
+          ],
+          [
+            0.06734786380294094,
+            0.9967083523563067,
+            -0.04513009621479895
+          ],
+          [
+            0.003042515537154026,
+            0.04502742146251757,
+            0.9989811181477072
+          ]
+        ],
+        "convention": "geometric long-axis frame; not clinical ACS",
+        "roundTripMax": 2.2914314707516465e-13,
+        "landmarks": [
+          {
+            "id": "proximal_end_box_center",
+            "local": [
+              7.780235848547161e-18,
+              -397.51748713363946,
+              -3.552713678800501e-15
+            ]
+          },
+          {
+            "id": "distal_end_box_center",
+            "local": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "medial_joint_end_region_center",
+            "local": [
+              20.439990238398835,
+              1.4007592840481033,
+              -0.40319400906741265
+            ]
+          },
+          {
+            "id": "lateral_joint_end_region_center",
+            "local": [
+              -20.245797341987256,
+              -3.9764699871612734,
+              0.6878939445747606
+            ]
+          },
+          {
+            "id": "proximal_medial_region_center",
+            "local": [
+              19.680663724894348,
+              -378.81041262052435,
+              4.348482390860916
+            ]
+          }
+        ]
+      },
+      "endCenterDistance": 397.51748713363935
+    },
+    {
+      "id": "tibia.L",
+      "referenceBlob": "85fff70e8725db280b65f119fabda166a9b9993c",
+      "uniqueVertices": 3413,
+      "bounds": {
+        "lo": [
+          37.677398681640625,
+          -406.1419982910156,
+          36.86539840698242
+        ],
+        "hi": [
+          113.6719970703125,
+          -59.5443000793457,
+          102.84500122070312
+        ],
+        "center": [
+          75.67469787597656,
+          -232.84314918518066,
+          69.85519981384277
+        ]
+      },
+      "landmarks": [
+        {
+          "id": "proximal_end_box_center",
+          "point": [
+            75.67469787597656,
+            -388.81300354003906,
+            69.85519981384277
+          ],
+          "method": "bounding center of proximal 10% of extent",
+          "samples": 1668,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "distal_end_box_center",
+          "point": [
+            73.99065017700195,
+            -76.79289817810059,
+            59.86464881896973
+          ],
+          "method": "bounding center of distal 10% of extent",
+          "samples": 973,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "medial_joint_end_region_center",
+          "point": [
+            56.66379928588867,
+            -388.44200134277344,
+            68.67769813537598
+          ],
+          "method": "half of joint-end 10% box; NOT condyle center or ligament insertion",
+          "samples": 921,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "lateral_joint_end_region_center",
+          "point": [
+            94.69094848632812,
+            -388.8889923095703,
+            72.34539985656738
+          ],
+          "method": "half of joint-end 10% box; NOT condyle center or ligament insertion",
+          "samples": 747,
+          "status": "geometric_candidate"
+        }
+      ],
+      "localFrame": {
+        "origin": [
+          75.67469787597656,
+          -388.81300354003906,
+          69.85519981384277
+        ],
+        "basis": [
+          [
+            0.9999854352131123,
+            0.005397162369473993,
+            -2.7105054312137617e-20
+          ],
+          [
+            -0.005394397957317077,
+            0.9994732453428431,
+            -0.032002067347635034
+          ],
+          [
+            -0.0001727203536340282,
+            0.03200160124434415,
+            0.9994878026696862
+          ]
+        ],
+        "convention": "geometric long-axis frame; not clinical ACS",
+        "roundTripMax": 2.8421709430404007e-13,
+        "landmarks": [
+          {
+            "id": "proximal_end_box_center",
+            "local": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "distal_end_box_center",
+            "local": [
+              -4.438184154227384e-16,
+              312.18455002755775,
+              -3.552713678800501e-15
+            ]
+          },
+          {
+            "id": "medial_joint_end_region_center",
+            "local": [
+              -19.00861934130331,
+              0.5110416106677798,
+              -1.1617423317455955
+            ]
+          },
+          {
+            "id": "lateral_joint_end_region_center",
+            "local": [
+              19.015563518986603,
+              -0.2582215150176745,
+              2.4832083130789777
+            ]
+          }
+        ]
+      },
+      "endCenterDistance": 312.1845500275579
+    },
+    {
+      "id": "tibia.R",
+      "referenceBlob": "ec6e4c42262d7a8ebf86a9a2021c6d03494b9ae8",
+      "uniqueVertices": 3427,
+      "bounds": {
+        "lo": [
+          -115.0530014038086,
+          -406.1940002441406,
+          36.86320114135742
+        ],
+        "hi": [
+          -38.975101470947266,
+          -59.489898681640625,
+          102.88400268554688
+        ],
+        "center": [
+          -77.01405143737793,
+          -232.84194946289062,
+          69.87360191345215
+        ]
+      },
+      "landmarks": [
+        {
+          "id": "proximal_end_box_center",
+          "point": [
+            -77.01405143737793,
+            -388.89300537109375,
+            69.87360191345215
+          ],
+          "method": "bounding center of proximal 10% of extent",
+          "samples": 1765,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "distal_end_box_center",
+          "point": [
+            -75.31654930114746,
+            -76.81890106201172,
+            59.916948318481445
+          ],
+          "method": "bounding center of distal 10% of extent",
+          "samples": 880,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "medial_joint_end_region_center",
+          "point": [
+            -57.99300193786621,
+            -388.54150390625,
+            68.70559883117676
+          ],
+          "method": "half of joint-end 10% box; NOT condyle center or ligament insertion",
+          "samples": 973,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "lateral_joint_end_region_center",
+          "point": [
+            -96.03800201416016,
+            -388.90699768066406,
+            72.47835159301758
+          ],
+          "method": "half of joint-end 10% box; NOT condyle center or ligament insertion",
+          "samples": 792,
+          "status": "geometric_candidate"
+        }
+      ],
+      "localFrame": {
+        "origin": [
+          -77.01405143737793,
+          -388.89300537109375,
+          69.87360191345215
+        ],
+        "basis": [
+          [
+            0.9999852066830964,
+            -0.005439339570649607,
+            -2.710505431213761e-20
+          ],
+          [
+            0.005436573372634205,
+            0.9994766601843479,
+            -0.031888076403346066
+          ],
+          [
+            0.00017345007581261824,
+            0.03188760467292638,
+            0.9994914459780504
+          ]
+        ],
+        "convention": "geometric long-axis frame; not clinical ACS",
+        "roundTripMax": 1.1457157353758233e-13,
+        "landmarks": [
+          {
+            "id": "proximal_end_box_center",
+            "local": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "distal_end_box_center",
+            "local": [
+              2.698756364588211e-19,
+              312.23751063033495,
+              0
+            ]
+          },
+          {
+            "id": "medial_joint_end_region_center",
+            "local": [
+              19.01885617927177,
+              0.49197221288748116,
+              -1.1529013473796321
+            ]
+          },
+          {
+            "id": "lateral_joint_end_region_center",
+            "local": [
+              -19.023593040529455,
+              -0.20047054677921838,
+              2.599679136733877
+            ]
+          }
+        ]
+      },
+      "endCenterDistance": 312.237510630335
+    },
+    {
+      "id": "fibula.L",
+      "referenceBlob": "320c5ff743f26130b80cf5eff953fc8d93374280",
+      "uniqueVertices": 2274,
+      "bounds": {
+        "lo": [
+          91.65390014648438,
+          -391.3590087890625,
+          40.00040054321289
+        ],
+        "hi": [
+          125.21600341796875,
+          -40.35089874267578,
+          71.98590087890625
+        ],
+        "center": [
+          108.43495178222656,
+          -215.85495376586914,
+          55.99315071105957
+        ]
+      },
+      "landmarks": [
+        {
+          "id": "proximal_end_box_center",
+          "point": [
+            112.1953010559082,
+            -373.906005859375,
+            59.05405044555664
+          ],
+          "method": "bounding center of proximal 10% of extent",
+          "samples": 616,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "distal_end_box_center",
+          "point": [
+            101.30744934082031,
+            -57.8297004699707,
+            52.817399978637695
+          ],
+          "method": "bounding center of distal 10% of extent",
+          "samples": 658,
+          "status": "geometric_candidate"
+        }
+      ],
+      "localFrame": {
+        "origin": [
+          112.1953010559082,
+          -373.906005859375,
+          59.05405044555664
+        ],
+        "basis": [
+          [
+            0.999407232708135,
+            0.03442648995566652,
+            0
+          ],
+          [
+            -0.03441979820093875,
+            0.9992129698575496,
+            -0.01971594177974233
+          ],
+          [
+            -0.0006787506716468051,
+            0.019704254814326982,
+            0.9998056219284515
+          ]
+        ],
+        "convention": "geometric long-axis frame; not clinical ACS",
+        "roundTripMax": 1.7053025658242404e-13,
+        "landmarks": [
+          {
+            "id": "proximal_end_box_center",
+            "local": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "distal_end_box_center",
+            "local": [
+              0,
+              316.3252629061299,
+              -1.7763568394002505e-15
+            ]
+          }
+        ]
+      },
+      "endCenterDistance": 316.32526290613
+    },
+    {
+      "id": "fibula.R",
+      "referenceBlob": "e308874a43dc2a82bbf6aaad3c0ef43acad667c6",
+      "uniqueVertices": 2313,
+      "bounds": {
+        "lo": [
+          -126.5479965209961,
+          -391.3689880371094,
+          40.01969909667969
+        ],
+        "hi": [
+          -92.95680236816406,
+          -40.347999572753906,
+          72.02729797363281
+        ],
+        "center": [
+          -109.75239944458008,
+          -215.85849380493164,
+          56.02349853515625
+        ]
+      },
+      "landmarks": [
+        {
+          "id": "proximal_end_box_center",
+          "point": [
+            -113.50449752807617,
+            -373.8190002441406,
+            59.05659866333008
+          ],
+          "method": "bounding center of proximal 10% of extent",
+          "samples": 649,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "distal_end_box_center",
+          "point": [
+            -102.66590118408203,
+            -57.89500045776367,
+            52.82965087890625
+          ],
+          "method": "bounding center of distal 10% of extent",
+          "samples": 668,
+          "status": "geometric_candidate"
+        }
+      ],
+      "localFrame": {
+        "origin": [
+          -113.50449752807617,
+          -373.8190002441406,
+          59.05659866333008
+        ],
+        "basis": [
+          [
+            0.9994120130597602,
+            -0.034287434314005674,
+            0
+          ],
+          [
+            0.03428078383443415,
+            0.9992181645170107,
+            -0.019694861232139756
+          ],
+          [
+            0.000675286260820449,
+            0.01968328091094543,
+            0.9998060374097802
+          ]
+        ],
+        "convention": "geometric long-axis frame; not clinical ACS",
+        "roundTripMax": 2.2737367544323206e-13,
+        "landmarks": [
+          {
+            "id": "proximal_end_box_center",
+            "local": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "distal_end_box_center",
+            "local": [
+              0,
+              316.17119364426725,
+              1.7763568394002505e-15
+            ]
+          }
+        ]
+      },
+      "endCenterDistance": 316.17119364426713
+    },
+    {
+      "id": "patella.L",
+      "referenceBlob": "6ac772e3dfe5233e2a8dcff9842f8dc088e05c51",
+      "uniqueVertices": 671,
+      "bounds": {
+        "lo": [
+          61.952598571777344,
+          -436.7560119628906,
+          93.89730072021484
+        ],
+        "hi": [
+          103.89099884033203,
+          -397.0989990234375,
+          116.2020034790039
+        ],
+        "center": [
+          82.92179870605469,
+          -416.92750549316406,
+          105.04965209960938
+        ]
+      },
+      "landmarks": [
+        {
+          "id": "proximal_end_box_center",
+          "point": [
+            85.94964981079102,
+            -434.8580017089844,
+            105.79700088500977
+          ],
+          "method": "bounding center of proximal 10% of extent",
+          "samples": 77,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "distal_end_box_center",
+          "point": [
+            83.95370101928711,
+            -399.07749938964844,
+            102.90670013427734
+          ],
+          "method": "bounding center of distal 10% of extent",
+          "samples": 66,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "surface_box_center",
+          "point": [
+            82.92179870605469,
+            -416.92750549316406,
+            105.04965209960938
+          ],
+          "method": "full bounding box center; not articular center",
+          "samples": 671,
+          "status": "geometric_candidate"
+        }
+      ],
+      "localFrame": {
+        "origin": [
+          82.92179870605469,
+          -416.92750549316406,
+          105.04965209960938
+        ],
+        "basis": [
+          [
+            0.998447742363118,
+            0.05569655079080664,
+            0
+          ],
+          [
+            -0.055516278207583133,
+            0.995216074491879,
+            -0.08039221309898696
+          ],
+          [
+            -0.004477568980053079,
+            0.08026742367225823,
+            0.9967633079488065
+          ]
+        ],
+        "convention": "geometric long-axis frame; not clinical ACS",
+        "roundTripMax": 7.105427357601002e-15,
+        "landmarks": [
+          {
+            "id": "proximal_end_box_center",
+            "local": [
+              2.024484306546857,
+              -18.07289410471704,
+              -0.7078623010646427
+            ]
+          },
+          {
+            "id": "distal_end_box_center",
+            "local": [
+              2.0244843065468574,
+              17.87960227915031,
+              -0.7078623010646423
+            ]
+          },
+          {
+            "id": "surface_box_center",
+            "local": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "endCenterDistance": 35.95249638386735
+    },
+    {
+      "id": "patella.R",
+      "referenceBlob": "96bdbfeb2407e82af59c55efe70600d0dea42316",
+      "uniqueVertices": 669,
+      "bounds": {
+        "lo": [
+          -105.23400115966797,
+          -436.7900085449219,
+          93.85449981689453
+        ],
+        "hi": [
+          -63.243099212646484,
+          -397.052001953125,
+          116.16899871826172
+        ],
+        "center": [
+          -84.23855018615723,
+          -416.92100524902344,
+          105.01174926757812
+        ]
+      },
+      "landmarks": [
+        {
+          "id": "proximal_end_box_center",
+          "point": [
+            -87.74369812011719,
+            -434.80799865722656,
+            105.87350082397461
+          ],
+          "method": "bounding center of proximal 10% of extent",
+          "samples": 74,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "distal_end_box_center",
+          "point": [
+            -85.44179916381836,
+            -399.0225067138672,
+            102.77190017700195
+          ],
+          "method": "bounding center of distal 10% of extent",
+          "samples": 63,
+          "status": "geometric_candidate"
+        },
+        {
+          "id": "surface_box_center",
+          "point": [
+            -84.23855018615723,
+            -416.92100524902344,
+            105.01174926757812
+          ],
+          "method": "full bounding box center; not articular center",
+          "samples": 669,
+          "status": "geometric_candidate"
+        }
+      ],
+      "localFrame": {
+        "origin": [
+          -84.23855018615723,
+          -416.92100524902344,
+          105.01174926757812
+        ],
+        "basis": [
+          [
+            0.9979375503828933,
+            -0.06419225448440616,
+            -8.673617379884041e-19
+          ],
+          [
+            0.06395347956544145,
+            0.9942255377789054,
+            -0.08617152940338503
+          ],
+          [
+            0.005531544744772576,
+            0.08599380496556146,
+            0.9962803157346236
+          ]
+        ],
+        "convention": "geometric long-axis frame; not clinical ACS",
+        "roundTripMax": 1.4210854715202004e-14,
+        "landmarks": [
+          {
+            "id": "proximal_end_box_center",
+            "local": [
+              -2.3497123101253927,
+              -18.08213049686728,
+              -0.6990133925075569
+            ]
+          },
+          {
+            "id": "distal_end_box_center",
+            "local": [
+              -2.3497123101253923,
+              17.911203594413415,
+              -0.6990133925075583
+            ]
+          },
+          {
+            "id": "surface_box_center",
+            "local": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "endCenterDistance": 35.99333409128071
+    }
+  ],
+  "comparisons": [
+    {
+      "kind": "femur",
+      "extentL": 440.2370300292969,
+      "extentR": 440.22100830078125,
+      "endCenterDistanceL": 397.5460534897779,
+      "endCenterDistanceR": 397.51748713363935
+    },
+    {
+      "kind": "tibia",
+      "extentL": 346.5976982116699,
+      "extentR": 346.7041015625,
+      "endCenterDistanceL": 312.1845500275579,
+      "endCenterDistanceR": 312.237510630335
+    },
+    {
+      "kind": "fibula",
+      "extentL": 351.0081100463867,
+      "extentR": 351.02098846435547,
+      "endCenterDistanceL": 316.32526290613,
+      "endCenterDistanceR": 316.17119364426713
+    },
+    {
+      "kind": "patella",
+      "extentL": 39.657012939453125,
+      "extentR": 39.738006591796875,
+      "endCenterDistanceL": 35.95249638386735,
+      "endCenterDistanceR": 35.99333409128071
+    }
+  ]
+}
