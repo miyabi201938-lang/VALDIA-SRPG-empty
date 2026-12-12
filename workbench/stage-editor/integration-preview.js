@@ -407,6 +407,16 @@ function renderCampaignBuild(person,enabled,revision){
  const addButton=(parent,label,disabled,op)=>{const b=document.createElement("button");b.textContent=label;b.disabled=disabled;b.onclick=guard(()=>editCampaign(person.characterId,op,revision));parent.append(b)};
  list.append(renderPassiveTree({skills:P.catalogSkills([]),state:t,remaining,definitions:P.definitions,categories:P.categories,enabled,check:k=>P.change(build,{type:"learn",id:k}).ok,learn:guard(k=>editCampaign(person.characterId,{type:"learn",id:k},revision))}));
  const options=campaign.equipmentOptions(person.characterId);
+ const resetButton=document.createElement("button");resetButton.type="button";resetButton.textContent="育成ポイント再配分";resetButton.disabled=!enabled||P.inspect(build).spent===0;
+ resetButton.onclick=guard(async()=>{
+  let op={type:"reset"},preview;
+  try{preview=campaign.previewEdit(person.characterId,op,revision)}catch(e){if(!e.message.includes("現兵科条件が失効"))throw e;op={type:"reset",returnRoot:true};preview=campaign.previewEdit(person.characterId,op,revision)}
+  const n=preview.state,removed=[...t.weapons.filter(k=>!n.weapons.includes(k)),...Object.entries(t.armor).filter(([k,v])=>n.armor[k]!==v).map(([,v])=>v)];
+  const names=Object.fromEntries([...options.weapons,...options.armor].map(x=>[x.id,x.name]));
+  const changedClass=n.classId!==t.classId,cls=options.classOptions?.find(x=>x.id===n.classId)?.name??n.classId;
+  const details=["能力強化・パッシブ習得に使用した "+(preview.freePoints-remaining)+" Pt を返還します。","レベル・経験値・自動成長・習得済みアクティブは維持されます。",changedClass?"兵科条件を失うため "+cls+" に戻ります。":"兵科は維持されます。",removed.length?"解除装備："+removed.map(k=>names[k]??k).join("、"):"装備解除なし。","再配分しますか？"].join("\n");
+  if(window.confirm(details))await editCampaign(person.characterId,op,revision);
+ });list.append(resetButton);
  const classTitle=document.createElement("h4");classTitle.textContent="兵科・クラスチェンジ";gear.append(classTitle);
  for(const c of options.classOptions??[]){
   const row=document.createElement("p"),b=document.createElement("button");
