@@ -30,7 +30,10 @@ export function createDeploymentInspection(input,spawn,passiveRules,combatRules)
    case "allEnemies":return "敵の全滅";
    case "allAllies":return "味方の全滅";
    case "defeatCharacter":return (characters[g.characterId]?.name??"指定人物")+"の戦闘不能";
-   case "reachCell":return sideName[g.side]+"が指定地点（"+g.cell+"）に到達";
+   case "reachCell":return (g.characterId?(characters[g.characterId]?.name??g.characterId):sideName[g.side])+"が指定地点（"+g.cell+"）に到達";
+   case "reachZone":return (g.characterIds?g.characterIds.map(id=>characters[id]?.name??id).join("・")+"全員":sideName[g.side])+"が「"+(stage.zones.find(z=>z.id===g.zoneId)?.name??g.zoneId)+"」に到達";
+   case "allOf":return "（"+g.goals.map(goal).join(" かつ ")+"）";
+   case "anyOf":return "（"+g.goals.map(goal).join(" または ")+"）";
    case "surviveRounds":return g.round+"ターン経過";
    default:return "未対応の条件";
   }
