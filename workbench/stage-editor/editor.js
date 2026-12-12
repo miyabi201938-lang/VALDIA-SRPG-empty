@@ -89,7 +89,7 @@ function place(k){selected=k;const mode=$("mode").value;if(mode==="player"){cons
 }
 function condition(){const type=$("groupCondition").value,ref=$("groupRef").value.trim(),n=Number($("groupValue").value);return {type,...(type==="round"?{round:n}:type==="groupLoss"?{groupId:ref,percent:n}:["groupEngaged","commanderDefeated"].includes(type)?{groupId:ref}:type==="proximity"?{zoneId:ref}:type==="signal"?{signalId:ref}:{})}}
 function trigger(){const type=$("trigger").value,first=person("first","manualFirst"),second=person("second","manualSecond"),n=Number($("eventValue").value);return {type,...(type==="round"?{round:n}:type==="enterZone"?{zoneId:$("eventZone").value.trim(),side:$("eventSide").value}:["beforeBattle","adjacent"].includes(type)?{first,second,directional:$("direction").checked}:type==="defeated"?{characterId:first}:type==="hpBelow"?{characterId:first,percent:n}:{})}}
-function action(){const type=$("action").value,ref=$("actionRef").value.trim();return {type,...(type==="signal"?{signalId:ref}:type==="recruit"?{characterId:ref}:{path:ref})}}
+function action(){const type=$("action").value,ref=$("actionRef").value.trim();if(type==="changeGoals"){const g=formGoal();if(g.type==="surviveRounds"&&$("relativeGoal").checked)g.from="event";return {type,[$("goalSide").value]:g}}return {type,...(type==="signal"?{signalId:ref}:type==="recruit"?{characterId:ref}:{path:ref})}}
 function download(x,name){const u=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function file(id,fn){$(id).onchange=guard(async()=>{const f=$(id).files[0];if(!f)return;try{if(f.size>4000000)throw Error("ファイルが大きすぎます");await fn(JSON.parse(await f.text()))}finally{$(id).value=""}})}
 try{
@@ -118,6 +118,7 @@ try{
  $("goalFormApply").onclick=guard(()=>{const next=formGoal(),side=$("goalSide").value,join=$("goalJoin").value;edit(d=>{d[side]=join==="replace"?next:d[side].type===join?{type:join,goals:[...d[side].goals,next]}:{type:join,goals:[d[side],next]}})});
  $("goalApply").onclick=guard(()=>{const g=JSON.parse($("goals").value);edit(d=>{d.victory=g.victory;d.defeat=g.defeat})});
  $("eventApply").onclick=guard(()=>edit(d=>{const e={id:$("eventId").value.trim()||"event-"+Date.now(),name:$("eventName").value.trim(),once:$("once").value==="once",trigger:trigger(),actions:[action()]};d.events=[...d.events.filter(x=>x.id!==e.id),e]}));
+ $("eventAppend").onclick=guard(()=>edit(d=>{const e=d.events.find(x=>x.id===$("eventId").value.trim());if(!e)throw Error("追加先イベントIDを入力してください");e.actions.push(action())}));
  $("eventJsonApply").onclick=guard(()=>edit(d=>{d.events=JSON.parse($("eventJson").value)}));$("check").onclick=guard(()=>{const v=check(data);msg("検証完了：警告 "+v.warnings.length+" 件")});
  window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 }catch(e){msg("起動失敗: "+e.message)}
