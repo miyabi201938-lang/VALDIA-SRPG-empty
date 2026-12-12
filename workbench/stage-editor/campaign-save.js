@@ -119,6 +119,7 @@ function create({bridge,storage,slot="default",story=null}){
   if(victory)next.completed.push(receipt);else {const p=playRecord(s);next.lastDefeat=receipt;next.defeatCount=p.defeatCount+1;next.defeatCountExact=p.defeatCountExact;}
   return {status:"settled",outcome:snapshot.result,save:write(next),summary}
  }
+ function previewEdit(characterId,op,revision){const s=current();need(revision===s.revision&&own(s.roster,characterId),"育成対象または保存版不正");return clone(bridge.edit(characterId,s.roster[characterId],op))}
  function edit(characterId,op,revision){
   const s=current();need(revision===s.revision&&own(s.roster,characterId),"育成対象または保存版不正");
   const next=clone(s);next.roster[characterId]=record(bridge.edit(characterId,s.roster[characterId],op));next.revision++;return write(next)
@@ -126,7 +127,7 @@ function create({bridge,storage,slot="default",story=null}){
  const raise=(characterId,stat,revision)=>edit(characterId,{type:"raise",key:stat},revision);
  function equipmentOptions(characterId){const s=current();need(own(s.roster,characterId),"人物ID不正");return bridge.equipmentOptions(characterId,s.roster[characterId])}
  function inspect(){const s=current();return Object.entries(s.roster).map(([id,v])=>({characterId:id,...bridge.inspectSaved(id,v)}))}
- return {storageKey,initialize,read,addPlayTime,managementSnapshot,deleteSlot,restoreSlot,slotSummary,chapterFile,prepare,finish,raise,edit,equipmentOptions,inspect,previewImport,restoreJson,progress:()=>progress(current()),playRecord:()=>playRecord(current()),exportJson:()=>JSON.stringify(current(),null,2)}
+ return {storageKey,initialize,read,addPlayTime,managementSnapshot,deleteSlot,restoreSlot,slotSummary,chapterFile,prepare,finish,raise,edit,previewEdit,equipmentOptions,inspect,previewImport,restoreJson,progress:()=>progress(current()),playRecord:()=>playRecord(current()),exportJson:()=>JSON.stringify(current(),null,2)}
 }
 return {create,key,schema,storyKey,storySchema,validateStory,validateChapterScenes}
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCampaignTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);
