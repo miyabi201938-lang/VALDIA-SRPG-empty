@@ -330,12 +330,45 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  const fingerprint=x=>{const str=canonical(x);let a=2166136261,b=0x9e3779b9;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822519)}return str.length+":"+(a>>>0).toString(16)+":"+(b>>>0).toString(16)};
  const inputId=fingerprint({stage,characters,rules,availableIds,levels,skillCatalog,areaDefinitions,passiveLoadouts,initialExperience,zocEnabled,trialTaunt,common:!!combatFactory,skills:!!skillFactory,area:!!areaFactory,support:!!supportFactory,passive:!!passiveFactory});
  const initialOverrides=map.exportOverrides();
+ const waves=opened.reinforcementWaves,activatedWaves=new Map(),reinforcementSpawns=[],spawnedIds=new Set(),expiredWaves=new Set();
+ const waveByKey=new Map(waves.map(w=>[w.key,w])),futureEnemyIds=waves.flatMap(w=>w.action.units.map(u=>u.id));
+ const pendingEnemyReinforcement=()=>waves.some(w=>w.action.required&&(!activatedWaves.has(w.key)||!expiredWaves.has(w.key)&&w.action.units.some(u=>!spawnedIds.has(u.id))));
+ function tryWave(w){
+  const h=activatedWaves.get(w.key);if(!h||expiredWaves.has(w.key))return;
+  for(const spec of w.action.units){
+   if(spawnedIds.has(spec.id))continue;
+   const {cells,...p}=spec;
+   const u=makeUnits([{...p,cell:cells[0]}])[0];
+   const cell=cells.find(k=>!units.some(v=>v.hp>0&&v.cell===k)&&map.effect(k,terrainClass(u)).canEnter);
+   if(!cell)continue;
+   u.cell=cell;u.acted=true;units.push(u);spawnedIds.add(u.id);reinforcementSpawns.push({id:u.id,cell,completedRounds});say("敵増援出現： "+u.name+"（"+cell+"）");
+  }
+  if(completedRounds>=h.completedRounds+w.action.retryRounds&&w.action.units.some(u=>!spawnedIds.has(u.id))){expiredWaves.add(w.key);say("増援出現期限終了：出現できなかった部隊は到着せず")}
+ }
+ function restoreReinforcements(c){
+  const h=c.reinforcements;need(waves.length?!!h:h===undefined,"増援保存履歴の有無不一致");if(!h)return;
+  need(Array.isArray(h.activated)&&Array.isArray(h.spawned)&&h.activated.length<=waves.length&&h.spawned.length<=futureEnemyIds.length&&Array.isArray(c.events?.once)&&Array.isArray(c.events?.done)&&integer(c.completedRounds,0,9998),"増援保存履歴不正");
+  const expected=waves.filter(w=>c.events.once.includes(w.eventId));
+  need(h.activated.length===expected.length,"増援イベント履歴不一致");
+  for(const a of h.activated){
+   const w=waveByKey.get(a?.key),e=stage.events.find(e=>e.id===w?.eventId),m=/^(n-[1-9][0-9]*)\/(.+)$/.exec(a?.token??"");
+   need(w&&e&&expected.includes(w)&&!activatedWaves.has(w.key)&&m&&m[2]===w.key&&c.events.done.includes(m[1])&&integer(a.completedRounds,0,c.completedRounds),"増援発生履歴不正");
+   need(e.trigger.type!=="round"||a.completedRounds===e.trigger.round-1,"増援ターン不一致");need(e.trigger.type!=="stageStart"||a.completedRounds===0&&m[1]==="n-1","開始増援不正");activatedWaves.set(w.key,clone(a));
+  }
+  let lastRound=0;
+  for(const row of h.spawned){
+   const w=waves.find(v=>v.action.units.some(u=>u.id===row?.id)),spec=w?.action.units.find(u=>u.id===row.id),a=w&&activatedWaves.get(w.key);
+   need(spec&&a&&!spawnedIds.has(row.id)&&spec.cells.includes(row.cell)&&integer(row.completedRounds,Math.max(lastRound,a.completedRounds),Math.min(c.completedRounds,a.completedRounds+w.action.retryRounds)),"増援出現履歴不正");
+   const {cells,...p}=spec;units.push(makeUnits([{...p,cell:row.cell}])[0]);spawnedIds.add(row.id);reinforcementSpawns.push(clone(row));lastRound=row.completedRounds;
+  }
+  for(const w of expected){const a=activatedWaves.get(w.key);if(c.completedRounds>=a.completedRounds+w.action.retryRounds&&w.action.units.some(u=>!spawnedIds.has(u.id)))expiredWaves.add(w.key)}
+ }
  const goalEvents=stage.events.filter(e=>e.actions.some(a=>a.type==="changeGoals")),goalHistory=[];
  let goals={victory:clone(stage.victory),defeat:clone(stage.defeat)};
  const goalDefinitions=[stage.victory,stage.defeat,...goalEvents.flatMap(e=>e.actions.filter(a=>a.type==="changeGoals").flatMap(a=>[a.victory,a.defeat].filter(Boolean)))];
  // Future arrival cells must remain usable; no future condition text is exposed.
  const goalBridgeProtected=cell=>goalDefinitions.some(g=>goalProtects(g,cell));
- const splitGoalExchange=goalEvents.some(e=>["hpBelow","defeated"].includes(e.trigger.type));
+ const splitGoalExchange=stage.events.some(e=>["hpBelow","defeated"].includes(e.trigger.type)&&e.actions.some(a=>["changeGoals","reinforcement"].includes(a.type)));
  function applyGoalChange(a,round){
   const convert=g=>{const v=clone(g);if(v.type==="surviveRounds"&&v.from==="event"){v.round+=round;delete v.from;need(v.round<=9999,"変更後の期限が上限を超えています")}if(v.goals)v.goals=v.goals.map(convert);return v};
   const next={...goals};for(const k of ["victory","defeat"])if(Object.hasOwn(a,k))next[k]=convert(a[k]);goals=next;
@@ -412,7 +445,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   return {terrain:sides[b.side],terrains:sides,night:stage.map.view?.night===true};
  }
  function goalProtects(g,cell){return g?.type==="reachCell"?g.cell===cell:g?.type==="reachZone"?stage.zones.some(z=>z.id===g.zoneId&&z.cells.includes(cell)):g?.goals?.some(x=>goalProtects(x,cell))??false}
- function outcomeNow(){return R.outcome({...stage,...goals},{units,completedRounds,defeatedCharacterIds:defeated,pendingEnemyReinforcement:false})}
+ function outcomeNow(){return R.outcome({...stage,...goals},{units,completedRounds,defeatedCharacterIds:defeated,pendingEnemyReinforcement:pendingEnemyReinforcement()})}
  async function applyExchange(a,b,exchange,offensive=null){
   const charge=offensive?.ids?.some(id=>(a.skillDefinitions??[]).some(d=>d.id===id&&(d.sourceSkillId??d.id)==="cavalry_charge"))&&a.movedSteps>=3;
   const events=onConfirmedExchange&&!splitGoalExchange?[]:null,after=events?[]:null;
@@ -688,30 +721,36 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  }
  async function start(choices){return begin(choices,null)}
  async function restore(saved){need(saved&&saved.version===1&&saved.inputId===inputId&&Array.isArray(saved.choices)&&!externalRng,"戦闘中断保存の版・章・設定不一致");return begin(saved.choices,clone(saved))}
- async function begin(choices,saved){
-  need(phase==="deploy"&&!busy&&!fault,"出撃済み");
-  const final=R.finalizeDeployment(stage,choices,rules,characters,availableIds,levels);
-  need(final.events.every(e=>e.actions.every(a=>(["dialogue","signal","changeGoals"].includes(a.type)||a.type==="movie"&&typeof movie==="function"))),"試験未接続のイベントがあります");
-  return run(async()=>{
-   units=final.placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,terrainClassId:Object.hasOwn(rules.movementClasses,u.terrainClassId)?u.terrainClassId:p.movementClass,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,terrainClassId:Object.hasOwn(rules.movementClasses,c.terrainClassId)?c.terrainClassId:p.movementClass,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,weaponType:c.weaponType??null,sp:3,maxSp:10,skillDefinitions:clone([...skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order","first_aid","taunt"]}[p.characterId]??[]).includes(s.id)),...(skills?.armorCandidates?.()??[]).filter(s=>(c.trialArmorSkills??[]).includes(s.id))]),acted:false,moved:false,movedSteps:0}});
-   for(const u of units.filter(u=>u.side==="enemy")){
+ function makeUnits(placements){
+   const batch=placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,terrainClassId:Object.hasOwn(rules.movementClasses,u.terrainClassId)?u.terrainClassId:p.movementClass,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,terrainClassId:Object.hasOwn(rules.movementClasses,c.terrainClassId)?c.terrainClassId:p.movementClass,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,weaponType:c.weaponType??null,sp:3,maxSp:10,skillDefinitions:clone([...skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order","first_aid","taunt"]}[p.characterId]??[]).includes(s.id)),...(skills?.armorCandidates?.()??[]).filter(s=>(c.trialArmorSkills??[]).includes(s.id))]),acted:false,moved:false,movedSteps:0}});
+   for(const u of batch.filter(u=>u.side==="enemy")){
     if(u.enemySkillsEnabled===false)u.skillDefinitions=[];
     const trait=u.enemyWeaponTrait??"standard";need(M.enemyWeaponTraitIds.includes(trait),"敵武器特性不正");
     need(trait==="standard"||combat&&u.range>0,"特殊武器は共通戦闘・武器ありの敵のみ");
     u.weaponTrait=trait;if(Array.isArray(u.weaponProfiles))u.weaponProfiles=u.weaponProfiles.filter(w=>w.id===u.weaponId).map(w=>({...w,weaponTrait:trait}));
    }
-   if(combat&&passiveFactory)for(const u of units){const explicit=Object.hasOwn(passiveLoadouts,u.characterId)?passiveLoadouts[u.characterId]:null;need(!(explicit&&u.passiveBuild),"パッシブ二重指定");const build=explicit??u.passiveBuild??null;if(build){need(build.level===u.level,"試作パッシブLv不一致");passiveFactory.attach(u,build);passiveFactory.applyMobility(u);passiveFactory.start(u)}}
-   if(trialTaunt&&combat)for(const u of units.filter(u=>u.characterId==="supportTactician"||u.id==="deploy-partner"&&u.passiveClassId==="tactician"))if(!u.skillDefinitions?.some(s=>s.id==="taunt"))u.skillDefinitions=[...(u.skillDefinitions??[]),clone(skillCatalog.find(s=>s.id==="taunt")??tauntCandidate())];
-   if(sta)for(const u of units)sta.init(u);
-   for(const u of units.filter(u=>u.side==="ally")){
+   if(combat&&passiveFactory)for(const u of batch){const explicit=Object.hasOwn(passiveLoadouts,u.characterId)?passiveLoadouts[u.characterId]:null;need(!(explicit&&u.passiveBuild),"パッシブ二重指定");const build=explicit??u.passiveBuild??null;if(build){need(build.level===u.level,"試作パッシブLv不一致");passiveFactory.attach(u,build);passiveFactory.applyMobility(u);passiveFactory.start(u)}}
+   if(trialTaunt&&combat)for(const u of batch.filter(u=>u.characterId==="supportTactician"||u.id==="deploy-partner"&&u.passiveClassId==="tactician"))if(!u.skillDefinitions?.some(s=>s.id==="taunt"))u.skillDefinitions=[...(u.skillDefinitions??[]),clone(skillCatalog.find(s=>s.id==="taunt")??tauntCandidate())];
+   if(sta)for(const u of batch)sta.init(u);
+   for(const u of batch.filter(u=>u.side==="ally")){
     const bonus=validateItems(itemCapacity(clone(u)));u.itemCapacity=Object.fromEntries(Object.keys(recoveryItems).map(k=>[k,1+(bonus[k]??0)]));u.items=clone(u.itemCapacity);
    }
-   for(const u of units.filter(u=>u.side==="enemy"&&u.medicineCount!==undefined)){need(Number.isSafeInteger(u.medicineCount)&&u.medicineCount>=0&&u.medicineCount<=9,"敵傷薬数不正");u.items={medicine:u.medicineCount}}
-   if(combat)for(const u of units)initMorale(u);
+   for(const u of batch.filter(u=>u.side==="enemy"&&u.medicineCount!==undefined)){need(Number.isSafeInteger(u.medicineCount)&&u.medicineCount>=0&&u.medicineCount<=9,"敵傷薬数不正");u.items={medicine:u.medicineCount}}
+   if(combat)for(const u of batch)initMorale(u);
+
+  return batch
+ }
+ async function begin(choices,saved){
+  need(phase==="deploy"&&!busy&&!fault,"出撃済み");
+  const final=R.finalizeDeployment(stage,choices,rules,characters,availableIds,levels);
+  need(final.events.every(e=>e.actions.every(a=>(["dialogue","signal","changeGoals"].includes(a.type)||a.type==="reinforcement"&&Array.isArray(a.units)||a.type==="movie"&&typeof movie==="function"))),"試験未接続のイベントがあります");
+  return run(async()=>{
+   units=makeUnits(final.placements);
+   if(saved)restoreReinforcements(saved);
    deploymentChoices=clone(choices);xp=createExperience(units,initialExperience,saved?.experience??null);
    if(saved)restoreState(saved);
-   runtime=A.create({map,config:final.squad,savedCheckpoint:saved?.enemy??null,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,recoveryInfo:a=>{if(!sta)return null;const s=sta.read(a);let medicineGain=0;if((a.items?.medicine??0)>0&&a.hp<a.maxHp){try{medicineGain=recoveryPlan(a,a,"item","medicine",{distance,passiveFactory}).amount/a.maxHp}catch{}}return {staRatio:s.current/s.max,restGain:Math.min(s.max-s.current,sta.config.restRecovery+(a.staminaTraits?.restBonus??0))/s.max,medicineGain}},supportOptions:(a,friends)=>combat?enemyRecoveryOptions(a,friends,{distance,passiveFactory}):[],tacticOptions:(a,friends,foes)=>combat?enemyMoraleOptions(a,friends,foes,distance):[],areaOptions:(a,foes)=>enemyAreaOptions(a,foes,areaBattle),skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a.side,k,us).length>0,onRelief:({actorId,groupId})=>{if(!combat)return;const actor=find(actorId);moraleOne(actor,moralePolicy.relief,"救援合流");for(const u of units.filter(u=>u.side==="enemy"&&u.hp>0&&u.group===groupId))moraleOne(u,moralePolicy.relief,"救援到着")},battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
-   events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),...(movie?{movie:async(a,ctx)=>movie(a,ctx)}:{}),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true},changeGoals:async(a,ctx)=>{need(!result,"勝敗確定後の目標変更不可");applyGoalChange(a,completedRounds);goalHistory.push({token:ctx.token,completedRounds});say("作戦目標変更：勝利 "+M.describeGoal(goals.victory,stage,characters)+" ／ 敗北 "+M.describeGoal(goals.defeat,stage,characters));return true}},saved?.events??null);
+   runtime=A.create({map,config:final.squad,futureEnemyIds,savedCheckpoint:saved?.enemy??null,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,recoveryInfo:a=>{if(!sta)return null;const s=sta.read(a);let medicineGain=0;if((a.items?.medicine??0)>0&&a.hp<a.maxHp){try{medicineGain=recoveryPlan(a,a,"item","medicine",{distance,passiveFactory}).amount/a.maxHp}catch{}}return {staRatio:s.current/s.max,restGain:Math.min(s.max-s.current,sta.config.restRecovery+(a.staminaTraits?.restBonus??0))/s.max,medicineGain}},supportOptions:(a,friends)=>combat?enemyRecoveryOptions(a,friends,{distance,passiveFactory}):[],tacticOptions:(a,friends,foes)=>combat?enemyMoraleOptions(a,friends,foes,distance):[],areaOptions:(a,foes)=>enemyAreaOptions(a,foes,areaBattle),skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a.side,k,us).length>0,onRelief:({actorId,groupId})=>{if(!combat)return;const actor=find(actorId);moraleOne(actor,moralePolicy.relief,"救援合流");for(const u of units.filter(u=>u.side==="enemy"&&u.hp>0&&u.group===groupId))moraleOne(u,moralePolicy.relief,"救援到着")},battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
+   events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),...(movie?{movie:async(a,ctx)=>movie(a,ctx)}:{}),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true},reinforcement:async(a,ctx)=>{const key=ctx.token.split("/").slice(1).join("/"),w=waveByKey.get(key);need(w&&!activatedWaves.has(key)&&!result,"増援実行不正");activatedWaves.set(key,{key,token:ctx.token,completedRounds});tryWave(w);return true},changeGoals:async(a,ctx)=>{need(!result,"勝敗確定後の目標変更不可");applyGoalChange(a,completedRounds);goalHistory.push({token:ctx.token,completedRounds});say("作戦目標変更：勝利 "+M.describeGoal(goals.victory,stage,characters)+" ／ 敗北 "+M.describeGoal(goals.defeat,stage,characters));return true}},saved?.events??null);
    phase="ally";if(saved){need(runtime.checkpoint().state.round===completedRounds+1&&outcomeNow()===null,"戦闘中断ターン・勝敗状態不正");return snapshot()}say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
   })
  }
@@ -751,7 +790,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   need(map.placementRevision()===bridgeHistory.length&&same(map.exportOverrides(),initialOverrides),"未対応の地形変更があります");
   // Initialize at first save even if the battle has not consumed randomness yet.
   if(rngState===null)rngState=(Math.random()*4294967296)>>>0;
-  return {version:1,inputId,choices:clone(deploymentChoices),units:clone(units),completedRounds,serial,xpSerial,defeated:clone(defeated),logs:clone(logs),bridgeHistory:clone(bridgeHistory),experience:xp.checkpoint(),enemy:runtime.checkpoint(),events:events.snapshot(),...(goalEvents.length?{goalHistory:clone(goalHistory)}:{}),support:support?.checkpoint()??null,rngState}
+  return {version:1,inputId,choices:clone(deploymentChoices),units:clone(units),completedRounds,serial,xpSerial,defeated:clone(defeated),logs:clone(logs),bridgeHistory:clone(bridgeHistory),experience:xp.checkpoint(),enemy:runtime.checkpoint(),events:events.snapshot(),...(waves.length?{reinforcements:{activated:clone([...activatedWaves.values()]),spawned:clone(reinforcementSpawns)}}:{}),...(goalEvents.length?{goalHistory:clone(goalHistory)}:{}),support:support?.checkpoint()??null,rngState}
  }
  function move(id,cell,ids=[]){need(available(id)&&!busy&&!fault,"移動不可");const a=find(id),p=skillPlan(a,ids,"before_move"),route=reach(a,p);need(!a.moved&&cell!==a.cell&&route.distance.has(cell),"移動範囲外");const steps=pathLength(route,a.cell,cell);return run(async()=>{const old=a.cell;if(skills){skills.spend(a,p);if(p.names.length)say(a.name+" "+p.names.join("・")+"（SP -"+p.cost+"）")}a.moveBudgetUsed=moveBudget(a,p);a.moveCostUsed=route.distance.get(cell);a.cell=cell;a.moved=true;a.zocStopped=zoc(a.side,cell).length>0;a.movedSteps=steps;say(a.name+" 移動 "+cell+"（"+steps+"ヘックス）");await afterMove(a,old);await checkEnd()})}
  function allyAttack(id,target,miss=false,attackIds=[],selection=null){need(available(id)&&!busy&&!fault&&find(target)?.side==="enemy","攻撃不可");const a=find(id),p=skillPlan(a,attackIds,"before_attack");need(canAttack(attackView(a,p),find(target)),"射程外");if(selection!==null){const plan=singlePlan(a,find(target),attackIds,selection);validateSelection(plan,selection)}return run(()=>attack(find(id),find(target),miss,attackIds,selection))}
@@ -1015,7 +1054,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
     a.acted=true;say(a.name+" 待機");return {accepted:true,damage:0}
    });changed()}}
    for(const u of units){delete u.tauntedBy;delete u.falseReport;}
-   if(!result){completedRounds++;for(const u of units.filter(u=>u.side==="ally")){u.acted=false;u.moved=false;u.movedSteps=0;u.moveCostUsed=0;u.zocStopped=false;delete u.moveBudgetUsed;u.cantoPending=false}phase="ally";support?.reset("ally",units);recover("ally");recoverSta("ally");recoverPassiveHp("ally");moraleRecover("ally");await notice("round",{round:runtime.snapshot().state.round});await checkEnd()}
+   if(!result){completedRounds++;for(const u of units.filter(u=>u.side==="ally")){u.acted=false;u.moved=false;u.movedSteps=0;u.moveCostUsed=0;u.zocStopped=false;delete u.moveBudgetUsed;u.cantoPending=false}phase="ally";support?.reset("ally",units);recover("ally");recoverSta("ally");recoverPassiveHp("ally");moraleRecover("ally");await notice("round",{round:runtime.snapshot().state.round});for(const w of waves)tryWave(w);await checkEnd()}
    return snapshot()
   })
  }
