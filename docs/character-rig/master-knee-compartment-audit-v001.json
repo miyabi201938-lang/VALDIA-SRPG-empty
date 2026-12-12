@@ -1,0 +1,586 @@
+{
+  "status": "experimental_regional_balance_not_articular_contact",
+  "sourceTrial": "31f1f7704eb6e4750c6092de3ced88907181e4ce",
+  "sourceAudit": "6bbea16cf83d4fb04db27b7bd410952b1496b53e",
+  "sourceFits": "0557c1f94ec65d75df88d5341243380146e10cf3",
+  "units": "unverified source units",
+  "method": "rest mesh centroid regions within 65/55 source units of femoral condyle and tibial plateau midpoints, split by candidate lateral axis; rigid tibia/fibula rotation around moving anterior axis and translation along tibial distal axis; full bone triangle screen and static global clearance threshold; discrete grid, not continuous constraint",
+  "results": [
+    {
+      "side": "L",
+      "angle": 0,
+      "axial": 0,
+      "target": {
+        "medial": 0.4774204620893787,
+        "lateral": 4.364658467845305
+      },
+      "staticGlobal": 0.4774204620893787,
+      "before": {
+        "tilt": 0,
+        "offset": 0,
+        "regional": {
+          "medial": {
+            "distance": 0.4774204620893787,
+            "intersections": 0,
+            "trianglePairsEvaluated": 951
+          },
+          "lateral": {
+            "distance": 4.364658467845306,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1156
+          }
+        },
+        "tib": {
+          "distance": 0.4774204620893787,
+          "intersections": 0,
+          "trianglePairsEvaluated": 817
+        },
+        "fib": {
+          "distance": 20.52566626826722,
+          "intersections": 0,
+          "trianglePairsEvaluated": 2487
+        },
+        "score": 7.888609052210118e-31,
+        "clear": true
+      },
+      "after": {
+        "tilt": 0,
+        "offset": 0,
+        "regional": {
+          "medial": {
+            "distance": 0.4774204620893787,
+            "intersections": 0,
+            "trianglePairsEvaluated": 951
+          },
+          "lateral": {
+            "distance": 4.364658467845306,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1156
+          }
+        },
+        "tib": {
+          "distance": 0.4774204620893787,
+          "intersections": 0,
+          "trianglePairsEvaluated": 817
+        },
+        "fib": {
+          "distance": 20.52566626826722,
+          "intersections": 0,
+          "trianglePairsEvaluated": 2487
+        },
+        "score": 7.888609052210118e-31,
+        "clear": true
+      },
+      "regionFaceCounts": {
+        "medial": {
+          "femur": 2976,
+          "tibia": 2240
+        },
+        "lateral": {
+          "femur": 2935,
+          "tibia": 1508
+        }
+      },
+      "attempts": 1,
+      "rigidError": 2.1183055309847987e-13,
+      "audit": {
+        "tibiaInFemur": {
+          "tested": 3413,
+          "inside": 0
+        },
+        "femurInTibia": {
+          "tested": 6603,
+          "inside": 0
+        },
+        "fibulaInFemur": {
+          "tested": 2274,
+          "inside": 0
+        },
+        "femurInFibula": {
+          "tested": 6603,
+          "inside": 0
+        }
+      }
+    },
+    {
+      "side": "L",
+      "angle": 60,
+      "axial": 0,
+      "target": {
+        "medial": 0.4774204620893787,
+        "lateral": 4.364658467845305
+      },
+      "staticGlobal": 0.4774204620893787,
+      "before": {
+        "tilt": 0,
+        "offset": 0,
+        "regional": {
+          "medial": {
+            "distance": 0.6671084070415917,
+            "intersections": 0,
+            "trianglePairsEvaluated": 3108
+          },
+          "lateral": {
+            "distance": 0.47749960303155103,
+            "intersections": 0,
+            "trianglePairsEvaluated": 2743
+          }
+        },
+        "tib": {
+          "distance": 0.47749960303155103,
+          "intersections": 0,
+          "trianglePairsEvaluated": 5463
+        },
+        "fib": {
+          "distance": 14.690404553916295,
+          "intersections": 0,
+          "trianglePairsEvaluated": 799
+        },
+        "score": 15.145985556760348,
+        "clear": true
+      },
+      "after": {
+        "tilt": 4,
+        "offset": 2,
+        "regional": {
+          "medial": {
+            "distance": 1.4971346941462236,
+            "intersections": 0,
+            "trianglePairsEvaluated": 3970
+          },
+          "lateral": {
+            "distance": 4.047359633112083,
+            "intersections": 0,
+            "trianglePairsEvaluated": 4616
+          }
+        },
+        "tib": {
+          "distance": 1.4971346941462236,
+          "intersections": 0,
+          "trianglePairsEvaluated": 5475
+        },
+        "fib": {
+          "distance": 18.322526648566157,
+          "intersections": 0,
+          "trianglePairsEvaluated": 723
+        },
+        "score": 3.260495665582342,
+        "clear": true
+      },
+      "regionFaceCounts": {
+        "medial": {
+          "femur": 2976,
+          "tibia": 2240
+        },
+        "lateral": {
+          "femur": 2935,
+          "tibia": 1508
+        }
+      },
+      "attempts": 20,
+      "rigidError": 2.682298827494378e-13,
+      "audit": {
+        "tibiaInFemur": {
+          "tested": 3413,
+          "inside": 0
+        },
+        "femurInTibia": {
+          "tested": 6603,
+          "inside": 0
+        },
+        "fibulaInFemur": {
+          "tested": 2274,
+          "inside": 0
+        },
+        "femurInFibula": {
+          "tested": 6603,
+          "inside": 0
+        }
+      }
+    },
+    {
+      "side": "L",
+      "angle": 120,
+      "axial": 0,
+      "target": {
+        "medial": 0.4774204620893787,
+        "lateral": 4.364658467845305
+      },
+      "staticGlobal": 0.4774204620893787,
+      "before": {
+        "tilt": 0,
+        "offset": 0,
+        "regional": {
+          "medial": {
+            "distance": 0.477494978311125,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1733
+          },
+          "lateral": {
+            "distance": 1.3443337630040517,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1298
+          }
+        },
+        "tib": {
+          "distance": 0.477494978311125,
+          "intersections": 0,
+          "trianglePairsEvaluated": 2696
+        },
+        "fib": {
+          "distance": 18.72604361555713,
+          "intersections": 0,
+          "trianglePairsEvaluated": 2750
+        },
+        "score": 9.122361328227072,
+        "clear": true
+      },
+      "after": {
+        "tilt": 2,
+        "offset": 2,
+        "regional": {
+          "medial": {
+            "distance": 1.5259122527969284,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1985
+          },
+          "lateral": {
+            "distance": 4.039456087863638,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1439
+          }
+        },
+        "tib": {
+          "distance": 1.5259122527969284,
+          "intersections": 0,
+          "trianglePairsEvaluated": 3150
+        },
+        "fib": {
+          "distance": 21.17224162957799,
+          "intersections": 0,
+          "trianglePairsEvaluated": 2613
+        },
+        "score": 1.885091623126865,
+        "clear": true
+      },
+      "regionFaceCounts": {
+        "medial": {
+          "femur": 2976,
+          "tibia": 2240
+        },
+        "lateral": {
+          "femur": 2935,
+          "tibia": 1508
+        }
+      },
+      "attempts": 20,
+      "rigidError": 3.064215547965432e-13,
+      "audit": {
+        "tibiaInFemur": {
+          "tested": 3413,
+          "inside": 0
+        },
+        "femurInTibia": {
+          "tested": 6603,
+          "inside": 0
+        },
+        "fibulaInFemur": {
+          "tested": 2274,
+          "inside": 0
+        },
+        "femurInFibula": {
+          "tested": 6603,
+          "inside": 0
+        }
+      }
+    },
+    {
+      "side": "R",
+      "angle": 0,
+      "axial": 0,
+      "target": {
+        "medial": 0.4380909954296854,
+        "lateral": 4.255367834423783
+      },
+      "staticGlobal": 0.4380909954296854,
+      "before": {
+        "tilt": 0,
+        "offset": 0,
+        "regional": {
+          "medial": {
+            "distance": 0.4380909954296854,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1145
+          },
+          "lateral": {
+            "distance": 4.255367834423783,
+            "intersections": 0,
+            "trianglePairsEvaluated": 589
+          }
+        },
+        "tib": {
+          "distance": 0.4380909954296854,
+          "intersections": 0,
+          "trianglePairsEvaluated": 2546
+        },
+        "fib": {
+          "distance": 20.46767202602872,
+          "intersections": 0,
+          "trianglePairsEvaluated": 2003
+        },
+        "score": 0,
+        "clear": true
+      },
+      "after": {
+        "tilt": 0,
+        "offset": 0,
+        "regional": {
+          "medial": {
+            "distance": 0.4380909954296854,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1145
+          },
+          "lateral": {
+            "distance": 4.255367834423783,
+            "intersections": 0,
+            "trianglePairsEvaluated": 589
+          }
+        },
+        "tib": {
+          "distance": 0.4380909954296854,
+          "intersections": 0,
+          "trianglePairsEvaluated": 2546
+        },
+        "fib": {
+          "distance": 20.46767202602872,
+          "intersections": 0,
+          "trianglePairsEvaluated": 2003
+        },
+        "score": 0,
+        "clear": true
+      },
+      "regionFaceCounts": {
+        "medial": {
+          "femur": 2922,
+          "tibia": 2492
+        },
+        "lateral": {
+          "femur": 2898,
+          "tibia": 1533
+        }
+      },
+      "attempts": 1,
+      "rigidError": 2.26929586233382e-13,
+      "audit": {
+        "tibiaInFemur": {
+          "tested": 3427,
+          "inside": 0
+        },
+        "femurInTibia": {
+          "tested": 6497,
+          "inside": 0
+        },
+        "fibulaInFemur": {
+          "tested": 2313,
+          "inside": 0
+        },
+        "femurInFibula": {
+          "tested": 6497,
+          "inside": 0
+        }
+      }
+    },
+    {
+      "side": "R",
+      "angle": 60,
+      "axial": 0,
+      "target": {
+        "medial": 0.4380909954296854,
+        "lateral": 4.255367834423783
+      },
+      "staticGlobal": 0.4380909954296854,
+      "before": {
+        "tilt": 0,
+        "offset": 0,
+        "regional": {
+          "medial": {
+            "distance": 0.4883846820335795,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1003
+          },
+          "lateral": {
+            "distance": 0.4381129389256072,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1075
+          }
+        },
+        "tib": {
+          "distance": 0.4381129389256072,
+          "intersections": 0,
+          "trianglePairsEvaluated": 2591
+        },
+        "fib": {
+          "distance": 14.996217242212197,
+          "intersections": 0,
+          "trianglePairsEvaluated": 710
+        },
+        "score": 14.573964392116999,
+        "clear": true
+      },
+      "after": {
+        "tilt": -4,
+        "offset": 2,
+        "regional": {
+          "medial": {
+            "distance": 1.2674901823450826,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1671
+          },
+          "lateral": {
+            "distance": 3.9250008969839563,
+            "intersections": 0,
+            "trianglePairsEvaluated": 2168
+          }
+        },
+        "tib": {
+          "distance": 1.2674901823450826,
+          "intersections": 0,
+          "trianglePairsEvaluated": 4466
+        },
+        "fib": {
+          "distance": 18.573760615031667,
+          "intersections": 0,
+          "trianglePairsEvaluated": 746
+        },
+        "score": 2.9170453246092922,
+        "clear": true
+      },
+      "regionFaceCounts": {
+        "medial": {
+          "femur": 2922,
+          "tibia": 2492
+        },
+        "lateral": {
+          "femur": 2898,
+          "tibia": 1533
+        }
+      },
+      "attempts": 20,
+      "rigidError": 2.970956813896919e-13,
+      "audit": {
+        "tibiaInFemur": {
+          "tested": 3427,
+          "inside": 0
+        },
+        "femurInTibia": {
+          "tested": 6497,
+          "inside": 0
+        },
+        "fibulaInFemur": {
+          "tested": 2313,
+          "inside": 0
+        },
+        "femurInFibula": {
+          "tested": 6497,
+          "inside": 0
+        }
+      }
+    },
+    {
+      "side": "R",
+      "angle": 120,
+      "axial": 0,
+      "target": {
+        "medial": 0.4380909954296854,
+        "lateral": 4.255367834423783
+      },
+      "staticGlobal": 0.4380909954296854,
+      "before": {
+        "tilt": 0,
+        "offset": 0,
+        "regional": {
+          "medial": {
+            "distance": 0.4380971868414203,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1373
+          },
+          "lateral": {
+            "distance": 2.274769209017948,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1573
+          }
+        },
+        "tib": {
+          "distance": 0.4380971868414203,
+          "intersections": 0,
+          "trianglePairsEvaluated": 1983
+        },
+        "fib": {
+          "distance": 19.88409687825918,
+          "intersections": 0,
+          "trianglePairsEvaluated": 1925
+        },
+        "score": 3.922770914997818,
+        "clear": true
+      },
+      "after": {
+        "tilt": -2,
+        "offset": 1,
+        "regional": {
+          "medial": {
+            "distance": 0.6215025830345173,
+            "intersections": 0,
+            "trianglePairsEvaluated": 1508
+          },
+          "lateral": {
+            "distance": 3.962761660520868,
+            "intersections": 0,
+            "trianglePairsEvaluated": 2105
+          }
+        },
+        "tib": {
+          "distance": 0.6215025830345173,
+          "intersections": 0,
+          "trianglePairsEvaluated": 2347
+        },
+        "fib": {
+          "distance": 21.394089955380615,
+          "intersections": 0,
+          "trianglePairsEvaluated": 1613
+        },
+        "score": 0.6492581834738278,
+        "clear": true
+      },
+      "regionFaceCounts": {
+        "medial": {
+          "femur": 2922,
+          "tibia": 2492
+        },
+        "lateral": {
+          "femur": 2898,
+          "tibia": 1533
+        }
+      },
+      "attempts": 20,
+      "rigidError": 2.948752353404416e-13,
+      "audit": {
+        "tibiaInFemur": {
+          "tested": 3427,
+          "inside": 0
+        },
+        "femurInTibia": {
+          "tested": 6497,
+          "inside": 0
+        },
+        "fibulaInFemur": {
+          "tested": 2313,
+          "inside": 0
+        },
+        "femurInFibula": {
+          "tested": 6497,
+          "inside": 0
+        }
+      }
+    }
+  ]
+}
