@@ -1199,13 +1199,23 @@ $("masterCapacitySummary").textContent="共通画像庫："+capText(total)+"（�
 }
 $("measureMasterCapacity").onclick=async()=>{if(masterCapacityBusy||batchBusy)return;masterCapacityBusy=true;const b=$("measureMasterCapacity");b.disabled=true;$("masterCapacitySummary").textContent="容量を計測中…";masterCapacitySnapshot=null;try{const snap=masterSession?await masterSession.read():await capReadPublic();masterCapacitySnapshot={...snap,files:await capFetchTree(snap.head)};renderMasterCapacity();if($("imageLibraryDialog").open)drawBatch()}catch(e){$("masterCapacitySummary").textContent="容量未確認："+e.message}finally{masterCapacityBusy=false;b.disabled=false}};
 function capTileLabel(t){if(t.remoteRegistered&&masterCapacitySnapshot){const a=[...masterCapacitySnapshot.index.tiles,...(masterCapacitySnapshot.index.archivedTiles||[])].find(x=>x.id===t.id);if(a)return capText(capSummary([a],masterCapacitySnapshot.files))+"（共用分含む）"}if(!t.remoteRegistered||t.dataUrl)return capText(capLocal([t]))+"（端末）";return "容量未確認"}
+async function capGitBlobHash(base64){
+ const raw=atob(base64),header=new TextEncoder().encode("blob "+raw.length+"\0"),bytes=new Uint8Array(header.length+raw.length);bytes.set(header);for(let i=0;i<raw.length;i++)bytes[header.length+i]=raw.charCodeAt(i);
+ const digest=await crypto.subtle.digest("SHA-1",bytes);return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("");
+}
+async function capDuplicateWarnings(planned,files,hash=capGitBlobHash){
+ const byHash=new Map();for(const [path,v] of files||[])if(v.sha&&!byHash.has(v.sha))byHash.set(v.sha,path);const warnings=[];
+ for(const f of planned){const h=await hash(f.base64),old=byHash.get(h);if(old)warnings.push(f.path.split("/").pop()+" と "+old.split("/").pop());else byHash.set(h,f.path)}
+ return warnings;
+}
 async function confirmMasterCapacity(index,plan,request,snapshot){
  const added=capPlanned(plan.files),transport=new Blob([JSON.stringify(request)]).size;let current=null,warning="",files=null;
  try{files=await capFetchTree(snapshot.head);current=capSummary([...index.tiles,...(index.archivedTiles||[])],files);masterCapacitySnapshot={index,files,head:snapshot.head};renderMasterCapacity()}catch(e){warning="現在の共有容量は未確認："+e.message+"\n"}
  if(files&&plan.files.some(f=>files.has(f.path)))throw Error("登録先画像パスは既に存在します。取り寄せ直してね");
+ let duplicateNotes=[];try{duplicateNotes=await capDuplicateWarnings(plan.files,files)}catch(e){warning+="同一内容の検査は未確認："+e.message+"\n"}
  const dims=request.items.filter(i=>Math.max(i.tile?.width||0,i.tile?.height||0)>=4096).map(i=>i.tile.name);
  const warns=[...added.large.map(x=>x+"：2 MiB以上"),...dims.map(x=>x+"：長辺4096px以上"),...(transport>=10*1024*1024?["依頼JSONが10 MiB以上。分割も検討してね"]:[])];
- return confirm("画像登録前の容量確認\n素材："+request.items.length+"件／追加実体："+added.count+"件（共用テクスチャは1回）\n追加画像："+capFormat(added.bytes)+"\n現在："+(current?capText(current):"未確認")+"\n登録後見込："+(current?capText({bytes:current.bytes+added.bytes,unknown:current.unknown}):"未確認")+"\n依頼JSON："+capFormat(transport)+"\n"+warning+(warns.length?"暫定警告（画質は変更しない）\n"+warns.join("\n")+"\n":"")+"この内容で"+(masterSession?"共有保管庫への登録":"依頼JSON出力")+"を進める？");
+ return confirm("画像登録前の容量確認\n素材："+request.items.length+"件／追加実体："+added.count+"件（共用テクスチャは1回）\n追加画像："+capFormat(added.bytes)+"\n現在："+(current?capText(current):"未確認")+"\n登録後見込："+(current?capText({bytes:current.bytes+added.bytes,unknown:current.unknown}):"未確認")+"\n依頼JSON："+capFormat(transport)+"\n"+warning+(duplicateNotes.length?"同一内容候補："+duplicateNotes.length+"件（別ID・フレームは自動統合しない）\n"+duplicateNotes.slice(0,8).join("\n")+(duplicateNotes.length>8?"\nほか "+(duplicateNotes.length-8)+"件":"")+"\n":"")+(warns.length?"暫定警告（画質は変更しない）\n"+warns.join("\n")+"\n":"")+"この内容で"+(masterSession?"共有保管庫への登録":"依頼JSON出力")+"を進める？");
 }
 
 function cleanupMaps(){return [state,...state.history,...state.future,...(cutObjectBuffer?[{cells:{},objects:[cutObjectBuffer]}]:[])]}
