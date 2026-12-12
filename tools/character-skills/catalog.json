@@ -1797,6 +1797,252 @@
       "allowAfterAction": false,
       "noChain": true,
       "compatibilityOptional": true
+    },
+    {
+      "id": "gareth_veteran_stance",
+      "name": "歴戦の構え",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gareth"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 5
+      },
+      "spCost": 2,
+      "pointCost": 0,
+      "timing": "self_attacked",
+      "target": "self",
+      "conditions": {
+        "reaction": "defend"
+      },
+      "effects": [
+        {
+          "type": "extra_fatigue_reduction",
+          "value": 2
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "gareth_shield_resolve",
+      "name": "盾となる覚悟",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gareth"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 15
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "ally_attacked_before_reaction",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 1,
+        "bothAlive": true
+      },
+      "effects": [
+        {
+          "type": "redirect_to_self",
+          "value": true
+        },
+        {
+          "type": "incoming_reduction_percent",
+          "value": 30
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": 1,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "gareth_last_bastion",
+      "name": "最後の砦",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gareth"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 40
+      },
+      "spCost": 6,
+      "pointCost": 0,
+      "timing": "ally_attacked_before_reaction",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 2,
+        "bothAlive": true
+      },
+      "effects": [
+        {
+          "type": "redirect_to_self",
+          "value": true
+        },
+        {
+          "type": "incoming_reduction_percent",
+          "value": 30
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": 1,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "felix_tactical_eye",
+      "name": "戦術眼",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "felix"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 10
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "before_ally_primary_attack",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 2,
+        "bothAlive": true,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "hit_pt",
+          "value": 25
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": 1,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "felix_foresight",
+      "name": "先読み",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "felix"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 30
+      },
+      "spCost": 5,
+      "pointCost": 0,
+      "timing": "ally_attacked_after_redirect",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 3,
+        "bothAlive": true,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "incoming_reduction_percent",
+          "value": 30
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": 1,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "felix_evacuation",
+      "name": "退避指示",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "felix"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 35
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "ally_attacked_after_redirect",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 2,
+        "bothAlive": true,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "evade_check_pt",
+          "value": 25
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": 1,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "felix_full_command",
+      "name": "総力指揮",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "felix"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 40
+      },
+      "spCost": 7,
+      "pointCost": 0,
+      "timing": "before_ally_primary_attack",
+      "target": "ally",
+      "conditions": {
+        "allyDistanceMax": 2,
+        "bothAlive": true,
+        "excludeSelf": true
+      },
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "value": 1.5
+        },
+        {
+          "type": "hit_pt",
+          "value": 15
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": 1,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
     }
   ]
 }
