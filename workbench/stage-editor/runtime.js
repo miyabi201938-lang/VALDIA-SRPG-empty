@@ -26,7 +26,10 @@ function outcome(stage,battle){
    case "allEnemies":return !battle.pendingEnemyReinforcement&&!us.some(u=>u.side==="enemy"&&u.hp>0);
    case "allAllies":return !us.some(u=>u.side==="ally"&&u.hp>0);
    case "defeatCharacter":return battle.defeatedCharacterIds.includes(g.characterId)&&!us.some(u=>u.characterId===g.characterId&&u.hp>0);
-   case "reachCell":return us.some(u=>u.side===g.side&&u.hp>0&&u.cell===g.cell);
+   case "reachCell":return us.some(u=>u.side===g.side&&u.hp>0&&u.cell===g.cell&&(!g.characterId||u.characterId===g.characterId));
+   case "reachZone":{const z=stage.zones?.find(z=>z.id===g.zoneId);need(z,"到達区域未登録");const reached=us.filter(u=>u.side===g.side&&u.hp>0&&z.cells.includes(u.cell));return g.characterIds?g.characterIds.every(id=>reached.some(u=>u.characterId===id)):reached.length>0}
+   case "allOf":return g.goals.every(met);
+   case "anyOf":return g.goals.some(met);
    case "surviveRounds":return battle.completedRounds>=g.round;
    default:throw Error("未対応勝敗条件")
   }
