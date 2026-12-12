@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {readFileSync} from "node:fs";
+import {engine} from "../../tools/character-build-v2/model.js";
+import {growthRules} from "../../tools/character-build-v2/growth-rules.js";
+import {designer} from "../../tools/character-build-v2/designer.js";
+import {registrationRuntime} from "../../tools/character-build-v2/registration-runtime.js";
+const require=createRequire(import.meta.url),json=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),"utf8"));
+const B=require("./character-adapter.js"),C=require("./combat-rules.js"),S=require("./skill-rules.js"),catalog=json("../../tools/class-equipment/catalog.json"),skills=json("../../tools/character-skills/catalog.json").skills,G=growthRules(),D=designer(catalog,skills,engine,G),R=registrationRuntime(catalog,skills,engine,G),library=json("../../tools/character-build-v2/design-library.json");
+const old=library.entries.find(e=>e.id==="chapter-one-roster-v1"),entry=library.entries.find(e=>e.id==="chapter-one-roster-v2");
+assert.ok(D.check(old.design)&&D.check(entry.design));assert.ok(R.check(D.registration(entry.design)).ok);
+const bridge=B.create({designer:D,registrationRuntime:R,entry,seed:42,weaponTraits:C.weaponTraits}),previous=B.create({designer:D,registrationRuntime:R,entry:old,seed:42,weaponTraits:C.weaponTraits});
+const spawn=(b,id,lv)=>b.spawn({id:"test-"+id,characterId:id,side:"ally",level:lv,cell:"0,0",movementClass:b.characters[id].movementClass});
+const defs=(b,id,lv)=>spawn(b,id,lv).skillDefinitions;
+const specs=[["mira","mira_resolve",10],["gareth","gareth_shatter",30],["lucas","lucas_rider_instinct",5],["lucas","lucas_courage",10],["lucas","lucas_gallop",25],["gina","gina_hunter_instinct",5],["gina","gina_leg_shot",15],["gina","gina_vital_shot",30]];
+for(const [id,skill,lv] of specs){const key=skill+"--"+id;assert.ok(!defs(bridge,id,lv-1).some(s=>s.id===key));assert.ok(defs(bridge,id,lv).some(s=>s.id===key));assert.ok(!defs(previous,id,50).some(s=>s.id===key));for(const other of ["mira","gareth","lucas","gina","felix"].filter(x=>x!==id))assert.ok(!defs(bridge,other,50).some(s=>s.sourceSkillId===skill))}
+for(const id of ["mira","gareth","lucas","gina","felix"])assert.deepEqual(defs(bridge,id,1),defs(previous,id,1));
+const unit=id=>({...spawn(bridge,id,30),sp:10,maxSp:20,movedSteps:0,acted:false,moved:false});
+let u=unit("gareth");let p=S.plan(u,["gareth_shatter--gareth"],"before_attack");assert.equal(p.modifiers.ignoreDefPercent,50);assert.equal(p.cost,5);assert.equal(u.sp,10);S.spend(u,p);assert.equal(u.sp,5);
+u=unit("lucas");assert.equal(S.plan(u,["lucas_rider_instinct--lucas"],"self_attacked","evade").modifiers.evadeAdd,20);assert.throws(()=>S.plan(u,["lucas_rider_instinct--lucas"],"self_attacked","defend"));assert.equal(S.plan(u,["lucas_gallop--lucas"],"before_move").modifiers.moveAdd,3);assert.throws(()=>S.plan(u,["lucas_gallop--lucas","forced_march"],"before_move"),/同時使用不可/);u.moved=true;assert.throws(()=>S.plan(u,["lucas_gallop--lucas"],"before_move"));
+u=unit("gina");p=S.plan(u,["gina_hunter_instinct--gina","gina_leg_shot--gina","gina_vital_shot--gina"],"before_attack");assert.equal(p.modifiers.hitAdd,25);assert.equal(p.modifiers.staminaDamage,2);assert.equal(p.modifiers.guaranteedCritical,true);assert.equal(p.cost,10);S.spend(u,p);assert.equal(u.sp,0);assert.throws(()=>S.plan(u,["gina_hunter_instinct--gina"],"before_attack"));
+console.log("Personal active progression PASS: eight skills, level boundaries, character restrictions, old roster, initial skills and SP/effects");
