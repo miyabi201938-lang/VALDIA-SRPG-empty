@@ -3,7 +3,7 @@
 const {createPassiveTree}=await import("../../tools/character-build-v2/passive-tree.js?v=2");
 const renderPassiveTree=createPassiveTree();
 const {createDeploymentInspection}=await import("./deployment-inspection.js?v=1");
-let deployInspection=null,deployInspectOwner=null,deployInspectCell=null,deployInspectId=null,deployBuildOpen=false;
+let deployInspection=null,deployInspectOwner=null,deployInspectCell=null,deployInspectId=null,deployBuildOpen=false,deploySystemOpen=false,deploySlotMode=null;
 const $=id=>document.getElementById(id),ctx=$("canvas").getContext("2d"),I=window.ValdiaStageTrial;let rules,project,game,chosen=null,selected=null,miss=false,resolveLine=null,lineIndex=0,partner="partner",shared=null,loader=null,loading=false,pendingTarget=null,common=true,skillCatalog=[],pendingArea=null,campaign=null,campaignTicket=null,campaignResult=null,campaignNotice="",authored=null,deployment=null,dialogues=null,movies=null,trialProject=null,inspectedEnemy=null;
 
 // Reuse the existing full presentation runtime. No legacy game logic.
@@ -152,6 +152,44 @@ function renderStorySlots(){
  button.textContent=s.occupied?"LOAD":"NEW GAME";button.disabled=!!s.progress?.cleared;button.onclick=guard(()=>openStoryChapter(storyConfig,slot,s.occupied?"load":"new"));row.append(button);list.append(row)
  }
 }
+function canDeploySystem(){return !!storySession&&storyScreen==="battle"&&game?.snapshot().phase==="deploy"&&!game.snapshot().busy&&!loading&&!!deployment&&!!campaignTicket}
+function closeDeploySystem(){deploySystemOpen=false;deploySlotMode=null}
+function drawDeploySystem(s){
+ const visible=!!storySession&&storyScreen==="battle"&&s.phase==="deploy"&&!!deployment;
+ $("deploySystemOpen").hidden=!visible;$("deploySystemOpen").disabled=!canDeploySystem();
+ if(!visible)closeDeploySystem();
+ $("deploySystem").hidden=!visible||!deploySystemOpen;
+ $("deploySlots").hidden=!deploySlotMode;
+}
+function showDeploySlots(mode){
+ if(!canDeploySystem())throw Error("出撃準備中のみ利用できます");
+ deploySlotMode=mode;const box=$("deploySlotRows");box.replaceChildren();
+ $("deploySlotHelp").textContent=mode==="save"?"現在の章・育成・装備・配置を保存します。別枠にはコピーし、プレイ中の枠は変わりません。":"保存済みの章・育成・配置を読み込みます。現在の未保存配置は失われます。育成は自動保存済みです。";
+ for(let n=1;n<=5;n++){const slot=String(n),target=storyStore(storySession.config,slot),summary=target.managementSnapshot(),row=document.createElement("p"),button=document.createElement("button"),current=String(storySession.slot)===slot;
+ row.textContent="枠 "+slot+(current?"（現在）":"")+" ／ "+(!summary.occupied?"空き":!summary.valid?"読込不可":summary.progress.cleared?"全章クリア":"次の章："+summary.progress.nextStageId)+" ";
+ button.textContent=mode==="save"?"保存":"読込";button.disabled=summary.occupied&&!summary.valid||mode==="load"&&(!summary.occupied||summary.progress?.cleared===true);
+ button.onclick=guard(async()=>{
+  if(!canDeploySystem()||deploySlotMode!==mode)throw Error("出撃準備画面を開き直してください");
+  checkpointPlayClock(true);const checked=target.managementSnapshot();
+  // Current slot's play-time metadata may have advanced; confirm the fresh contents.
+  if(!current&&checked.raw!==summary.raw)throw Error("保存が変更されました。枠を選び直してください");
+  if(mode==="save"){
+   if(checked.occupied&&!window.confirm("枠 "+slot+" に現在の出撃準備を上書き保存しますか？"))return;
+   const source=campaign.read();if(source.campaignId!==campaignTicket.campaignId||source.revision!==campaignTicket.revision)throw Error("育成保存が更新されました。出撃情報を再読込してください");
+   const choices=deployment.list();
+   if(current){const written=campaign.saveDeployment(campaignTicket,choices);playClock.adopt(campaign,written)}
+   else{const copy={...source,deployment:{stageId:game.stage.id,choices}};target.restoreSlot(JSON.stringify(copy),checked.raw)}
+   $("deploySystemStatus").textContent="枠 "+slot+" に保存しました（配置 "+choices.length+"人）";deploySlotMode=null;
+  }else{
+   if(!checked.valid||checked.progress.cleared)throw Error("この枠からは出撃できません");
+   if(!window.confirm("枠 "+slot+" をロードしますか？ 現在の未保存配置は失われます。育成の自動保存は残ります。"))return;
+   const cfg=storySession.config;
+   if(target.managementSnapshot().raw!==checked.raw)throw Error("確認後に保存が変更されました");
+   await openStoryChapter(cfg,slot,"load");closeDeploySystem();
+   status("枠 "+slot+" をロードしました。出撃準備へ進むと保存配置を確認できます。");
+  }
+ });row.append(button);box.append(row)}
+}
 function drawStoryFlow(s){
  const session=!!storySession,intermission=storyScreen==="intermission",title=storyScreen==="title";
  $("storyTitleArt").hidden=!title;$("storyNewArt").disabled=$("storyLoadArt").disabled=loading||!storyConfig;
@@ -162,7 +200,7 @@ function drawStoryFlow(s){
  $("storyExit").hidden=!(title||intermission);$("storyExit").textContent=title?"開発試験へ戻る":"タイトルへ戻る";
  if(title||session&&storyScreen==="battle"&&s.phase!=="ended"&&!(s.phase==="deploy"&&deployBuildOpen))$("campaignPanel").hidden=true;
  if(title){$("optionSaveControls").hidden=true;$("optionSaveUnavailable").hidden=false;$("campaignPlayRecord").textContent="セーブデータ未選択";}
- renderStoryManager();
+ drawDeploySystem(s);renderStoryManager();
  if(intermission&&campaign){$("campaignHeading").textContent="インターミッション";const p=campaign.progress();$("campaignNext").textContent=p.cleared?"全章クリア":s.phase==="deploy"?"出撃準備へ":s.result==="defeat"?"再挑戦へ":"次の章へ";$("campaignNext").disabled=!!p.cleared||loading||s.busy;}
 }
 async function selectStoryRoute(raw){
@@ -554,14 +592,16 @@ async function openAuthored(retain=null){
  if(!saved)nextCampaign.initialize({campaignId:story?"story-"+crypto.randomUUID():"authored-"+bridge.designVersion,levels});
  const plan=nextCampaign.prepare(prepared.input.stage,rr,Object.keys(currentLevels)),nextDeployment=host.deployment(plan.input);
  const keep=retain&&retain.storageKey===nextCampaign.storageKey&&retain.campaignId===plan.ticket.campaignId&&retain.stageId===stage.id;
- const restored=keep?nextDeployment.restore(retain.choices):null;
+ const fromSave=!keep&&saved?.deployment?.stageId===stage.id;
+ const restored=keep?nextDeployment.restore(retain.choices):fromSave?nextDeployment.restore(saved.deployment.choices):null;
  const sceneOwner=story?nextCampaign.storageKey+":"+plan.ticket.campaignId+":"+stage.id:null;
  const nextScenes=sceneOwner&&chapterSceneOwner===sceneOwner&&game?.snapshot().phase==="deploy"?chapterScenes:story?host.createChapterScenes(prepared,{dialogue,movie:playMovie}):null;
  const next=I.create(plan.input,{spawn:plan.spawn,combatFactory:window.ValdiaCombat,skillFactory:window.ValdiaStageSkills,skillCatalog,passiveFactory:window.ValdiaPassives,areaFactory:window.ValdiaAreaBattle,areaGeometry:window.ValdiaSkillArea,supportFactory:window.ValdiaSupport,chooseDefense,chooseResponse,dialogue,movie:playMovie,onConfirmedStrike:playConfirmedStrike,onConfirmedExchange:playConfirmedStrike,onChange:draw,zocEnabled:true});
  if(storySession&&story)playClock.bind(nextCampaign,nextCampaign.read());campaign=nextCampaign;campaignTicket=plan.ticket;campaignResult=null;campaignNotice="";deployment=nextDeployment;dialogues=prepared.dialogues;movies=prepared.movies;chapterScenes=nextScenes;chapterSceneOwner=sceneOwner;
  common=true;game=next;deployInspection=createDeploymentInspection(plan.input,plan.spawn,window.ValdiaPassives,window.ValdiaCombat);deployInspectOwner=game;deployInspectCell=deployInspectId=null;deployBuildOpen=false;$("deployMode").value="inspect";$("deployUnitDetails").open=$("deployTerrainDetails").open=false;
  if(keep){deployInspectCell=retain.cell;deployInspectId=retain.id;deployBuildOpen=retain.buildOpen;$("deployMode").value=retain.mode;$("deployUnitDetails").open=retain.unitOpen;$("deployTerrainDetails").open=retain.terrainOpen;const sel=$("deployCharacter");if(nextDeployment.allowed.includes(retain.placeId))sel.value=retain.placeId;campaignNotice="育成・装備を保存しました。出撃配置 "+restored.choices.length+"人を保持。"+(restored.rejected.length?"\n再配置が必要："+restored.rejected.map(x=>(game.characters[x.characterId]?.name??x.characterId)+"（"+x.reason+"）").join("、"):"");}actionOpen=systemOpen=attackMode=infoOpen=false;clearMoveSkills();clearMoveAttack();chosen=selected=pendingTarget=pendingArea=null;clearOffense();miss=false;$("combatMode").value="common";
- status(keep?campaignNotice:"制作データ接続："+stage.title+"（正式UI採用前）");
+ if(fromSave)campaignNotice="保存した出撃配置 "+restored.choices.length+"人を復元。"+(restored.rejected.length?" 再配置が必要："+restored.rejected.map(x=>(game.characters[x.characterId]?.name??x.characterId)+"（"+x.reason+"）").join("、"):"");
+ closeDeploySystem();status(keep||fromSave?campaignNotice:"制作データ接続："+stage.title+"（正式UI採用前）");
 }
 async function importAuthored(){
  if(!canImportAuthored(game?.snapshot()))throw Error("戦闘中または戦闘結果未精算のため、制作ステージを変更できません");
@@ -585,7 +625,12 @@ try{
  const [rr,dd,ss]=await Promise.all([fetch("../terrain-effects/terrain-draft.json"),fetch("trial-dialogue.json"),fetch("../../tools/character-skills/catalog.json?v=20261212-move-support")]);if(!rr.ok||!dd.ok||!ss.ok)throw Error("試験データ取得失敗");await terrainAssetsReady;rules=bridgeRules(await rr.json());project=trialProject=await dd.json();skillCatalog=(await ss.json()).skills;await reset();
  $("campaignSettle").onclick=guard(async()=>{const s=game.snapshot();if(s.phase!=="ended"||s.busy||s.fault||campaignResult)throw Error("未確定または精算済み");await runChapterScene(s.result);checkpointPlayClock(true);const r=campaign.finish(campaignTicket,game.snapshot());if(storySession)playClock.adopt(campaign,r.save);campaignResult=r.status;if(storySession)storyScreen="intermission";campaignNotice=r.status==="already-settled"?"精算済み":r.summary.map(x=>(game.characters[x.characterId]?.name??x.characterId)+" EXP +"+x.earned+" / Lv"+x.levelBefore+"→"+x.levelAfter+" / 残Pt "+x.freePoints).join("\n");status(game.snapshot().result==="defeat"?"敗北時の育成結果を保存しました。同じ章へ再挑戦できます。":"戦闘結果を保存しました");if(game.snapshot().result==="defeat")$("campaignPanel").scrollIntoView?.({block:"start"})});
  $("campaignNext").onclick=guard(storyNext);
- $("storyDeployBack").onclick=guard(()=>{if(storySession&&game.snapshot().phase==="deploy"&&!game.snapshot().busy){deployBuildOpen=false;storyScreen="intermission"}});
+ $("storyDeployBack").onclick=guard(()=>{if(storySession&&game.snapshot().phase==="deploy"&&!game.snapshot().busy){closeDeploySystem();deployBuildOpen=false;storyScreen="intermission"}});
+ $("deploySystemOpen").onclick=guard(()=>{if(canDeploySystem()){deploySystemOpen=!deploySystemOpen;deploySlotMode=null;$("deploySystemStatus").textContent=""}});
+ $("deploySystemClose").onclick=guard(closeDeploySystem);$("deploySave").onclick=guard(()=>showDeploySlots("save"));$("deployLoad").onclick=guard(()=>showDeploySlots("load"));
+ $("deployOptions").onclick=guard(()=>{closeDeploySystem();$("playerOptions").open=true;$("playerOptions").scrollIntoView?.({block:"start"})});
+ $("deploySystemBack").onclick=guard(()=>{closeDeploySystem();deployBuildOpen=false;storyScreen="intermission"});
+ $("deployTitle").onclick=guard(async()=>{if(!canDeploySystem())return;if(!window.confirm("タイトルへ戻りますか？ 未保存の出撃配置は失われます。育成・装備は自動保存済みです。"))return;closeDeploySystem();deployBuildOpen=false;storyScreen="intermission";await exitStory()});
  $("storyNewArt").onclick=guard(()=>{storyMenuMode="new";renderStorySlots();$("storySlots").scrollIntoView?.({block:"nearest"})});$("storyLoadArt").onclick=guard(()=>{storyMenuMode="load";renderStorySlots();$("storySlots").scrollIntoView?.({block:"nearest"})});$("storyOptionsArt").onclick=()=>{$("playerOptions").open=true;$("playerOptions").scrollIntoView?.({block:"start"})};
  $("storyRead").onclick=guard(readStoryRoute);$("storyExit").onclick=guard(exitStory);$("storyOptions").onclick=()=>{$("playerOptions").open=true;$("playerOptions").scrollIntoView?.({block:"start"})};
  $("campaignCharacter").onchange=guard(()=>{});
