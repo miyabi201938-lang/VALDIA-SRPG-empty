@@ -30,7 +30,7 @@ export function registrationRuntime(catalog,templates,engine,G){
  if(!c||c.rootId!==c.id){errors.push(p.id+" の基礎兵科が不正");continue}
  const branches=catalog.classes.filter(z=>z.rootId===c.id).map(z=>z.id);add(obj(g)&&Object.keys(g).length===branches.length&&branches.every(k=>Array.isArray(g[k])&&g[k].length===5&&g[k].every(v=>int(v,0,100))),p.id+" の成長率が不正");
  const gear=obj(e)&&e.characterId===p.id&&e.classId===c.id&&Array.isArray(e.weapons)&&e.weapons.length<=2&&new Set(e.weapons).size===e.weapons.length&&e.weapons.every(k=>own(W,k)&&c.weaponTypes.includes(W[k].type))&&(e.weapons.length?e.weapons.includes(e.activeWeapon):e.activeWeapon===null)&&obj(e.armor)&&Object.entries(e.armor).every(([k,v])=>slots.includes(k)&&own(A,v)&&A[v].slot===k&&(A[v].type==="accessory"||c.armorTypes.includes(A[v].type)));
- add(gear,p.id+" の初期装備が不正");if(gear&&!e.weapons.length)warnings.push(p.name+"：初期武器なし");
+ add(gear,p.id+" の初期装備が不正");if(gear){const defs=catalog.armorSets??[],selected=Object.values(e.armor).filter(k=>defs.some(a=>a.id===k));if(selected.length)add(Object.keys(e.armor).length===1&&selected.length===1&&defs.some(a=>a.id===e.armor.body&&a.characterId===p.id)&&defs.filter(a=>a.characterId===p.id).every(a=>A[a.id]?.slot==="body"&&A[a.id]?.type==="light"),p.id+" の専用防具一式が不正");}if(gear&&!e.weapons.length)warnings.push(p.name+"：初期武器なし");
  const expected=Object.values(S).filter(s=>s.unlock?.type==="character_level"&&s.characterIds?.includes(p.id)).map(s=>({skillId:s.id,level:s.unlock.minLevel}));add(Array.isArray(p.personalSkills)&&eq([...p.personalSkills].sort((a,b)=>String(a.skillId).localeCompare(String(b.skillId))),expected.sort((a,b)=>a.skillId.localeCompare(b.skillId))),p.id+" の個人スキル割当が不一致");
  }
  }catch(e){errors.push("登録データ解析失敗："+e.message)}
