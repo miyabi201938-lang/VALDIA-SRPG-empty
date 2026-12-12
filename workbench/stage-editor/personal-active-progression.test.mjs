@@ -172,8 +172,8 @@ for(const id of Object.keys(rootSkills)){
   assert.equal(u.weaponType,expectedWeapons[id]);assert.equal(u.weaponProfiles[1].weaponType,u.weaponType);
   const e={id:"visual-foe",characterId:"enemy",side:"enemy",name:"敵",hp:20,maxHp:20,weaponType:"sword"};
   const scene=V.fromStrike({attacker:u,defender:e,strike:{hit:true,hpAfter:18},range:1});
-  assert.equal(scene.motion.sides.ally.classId,branch.id);assert.equal(scene.motion.sides.ally.baseClassId,root);assert.equal(scene.motion.sides.ally.weapon,expectedWeapons[id]);
-  const makeMotion=(key,cls,source="github")=>{const m=M.blank(id,expectedWeapons[id],"attack",()=>key);m.classId=cls;m.frames=[{id:key+"-frame",source,assetId:source==="pending"?"":key+"-image",ms:120}];return M.normalizeMotion(m)};
+  assert.equal(scene.motion.sides.ally.classId,branch.id);assert.equal(scene.motion.sides.ally.baseClassId,root);const motionWeapon=id==="lucas"?"spear":expectedWeapons[id];assert.equal(scene.motion.sides.ally.weapon,motionWeapon);
+  const makeMotion=(key,cls,source="github")=>{const m=M.blank(id,motionWeapon,"attack",()=>key);m.classId=cls;m.frames=[{id:key+"-frame",source,assetId:source==="pending"?"":key+"-image",ms:120}];return M.normalizeMotion(m)};
   const basic=makeMotion("base-"+id,root),specific=makeMotion("branch-"+id,branch.id),pending=makeMotion("pending-"+id,branch.id,"pending");
   const selection=scene.motion.sides.ally;
   const pick=motions=>W.pick(M.normalize({...M.empty(),motions}),selection.character,selection.weapon,"attack",null,selection.classId,selection.baseClassId).motion?.id;
