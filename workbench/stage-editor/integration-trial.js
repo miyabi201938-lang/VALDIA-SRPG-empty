@@ -50,8 +50,8 @@ function chooseEnemySupport({type,actor,target,options,lookup,combat,distance,mo
   const u=lookup(o.unitId),b=lookup(o.targetId);if(!u||!b||u.hp<=0||b.hp<=0)continue;
   let value=0;
   if(type==="attack_order"){const m=orderModifiers(o),f=forecast(actor,target,{...modifiers,...m,hitAdd:(modifiers.hitAdd??0)+(m.hitAdd??0)});value=attackValue(f,target)-attackValue(base,target)-o.cost*.8}
-  else if(type==="defense_order"){const f=forecast(actor,target,{...modifiers,incomingReduction:Math.max(modifiers.incomingReduction??0,o.effects.incoming_reduction_percent)});value=risk(base,target)-risk(f,target)-o.cost*.25}
-  else if(type==="bodyguard"){const d=distance(actor.cell,u.cell),view={...actor,minRange:Math.min(actor.minRange??1,d),range:Math.max(actor.range,d)},f=forecast(view,u,modifiers);if(f.killChance>=.5)continue;value=risk(base,target)-risk(f,u)-o.cost*.35}
+  else if(type==="defense_order"){const f=forecast(actor,target,{...modifiers,incomingReduction:Math.max(modifiers.incomingReduction??0,o.effects.incoming_reduction_percent??0),evadeAdd:(modifiers.evadeAdd??0)+(o.effects.evade_check_pt??0)});value=risk(base,target)-risk(f,target)-o.cost*.25}
+  else if(type==="bodyguard"){const d=distance(actor.cell,u.cell),view={...actor,minRange:Math.min(actor.minRange??1,d),range:Math.max(actor.range,d)},f=forecast(view,u,{...modifiers,incomingReduction:Math.max(modifiers.incomingReduction??0,o.effects.incoming_reduction_percent??0)});if(f.killChance>=.5)continue;value=risk(base,target)-risk(f,u)-o.cost*.35}
   else if(type==="cover_shot"){const f=forecast(u,b,{damageMultiplier:o.effects.additional_strike_percent/100,attackKind:"cover"});value=f.expectedDamage+f.killChance*b.maxHp*.6-o.cost*.8}
   if(Number.isFinite(value)&&value>bestScore){best=o;bestScore=value}
  }
@@ -581,6 +581,8 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   const {first}=combat.resolvePrimary(u,b,response,{modifiers:{damageMultiplier:o.effects.additional_strike_percent/100,attackKind:"cover"}});
   exchangeSta([u,b],[u.id]);await applyStrike(u,b,first,"援護：");await checkEnd()
  }
+ // The same defensive modifiers are used for forecast and confirmed strikes.
+ function defensiveModifiers(base,reaction,defense=null,guard=null){return {...base,evadeAdd:(base.evadeAdd??0)+(reaction.evadeAdd??0)+(defense?.effects.evade_check_pt??0),defendReduction:reaction.defendReduction,incomingReduction:Math.max(base.incomingReduction??0,reaction.incomingReduction??0,defense?.effects.incoming_reduction_percent??0,guard?.effects.incoming_reduction_percent??0),extraFatigueReduction:Math.max(base.extraFatigueReduction??0,reaction.extraFatigueReduction??0)}}
  function singlePlan(a,original,attackIds=[],selection={},response=null,reactionIds=[]){
   need(combat&&support&&a&&original,"連携予測不可");
   const offensive=skillPlan(a,attackIds,"before_attack"),baseView=attackView(a,offensive);
@@ -596,12 +598,12 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   const p=support.preview({actor:a,target:original,units,selection,automatic}),b=p.actual;
   let view=baseView;if(p.guard){const d=distance(a.cell,b.cell);view={...view,minRange:Math.min(view.minRange??1,d),range:Math.max(view.range,d)}}
   const options=["defend","evade",...(combat.canAttack(b,a)?["counter"]:[])],defaultResponse=combat.chooseReaction(view,b);
-  const predict=(r,ids)=>{const d=skillPlan(b,ids,"self_attacked",r),o=support.orderModifiers(p.order);return combat.forecast(view,b,r,{...offensive.modifiers,...o,hitAdd:(offensive.modifiers.hitAdd??0)+(o.hitAdd??0),evadeAdd:d.modifiers.evadeAdd,defendReduction:d.modifiers.defendReduction,incomingReduction:Math.max(d.modifiers.incomingReduction??0,p.defense?.effects.incoming_reduction_percent??0)})};
+  const predict=(r,ids)=>{const d=skillPlan(b,ids,"self_attacked",r),o=support.orderModifiers(p.order);return combat.forecast(view,b,r,defensiveModifiers({...offensive.modifiers,...o,hitAdd:(offensive.modifiers.hitAdd??0)+(o.hitAdd??0)},d.modifiers,p.defense,p.guard))};
   const auto=b.side==="enemy"?chooseEnemyReaction({defender:b,defaultResponse,options,skills,predict}):null;
   const chosen=auto?.response??(options.includes(response)?response:defaultResponse);
   const choices=skills?skills.available(b,"self_attacked",chosen):[],ids=(auto?.skills??reactionIds).filter(id=>choices.some(x=>x.id===id));
   let defensive;try{defensive=skillPlan(b,ids,"self_attacked",chosen)}catch{defensive=skillPlan(b,[],"self_attacked",chosen)}
-  const order=support.orderModifiers(p.order),modifiers={...offensive.modifiers,...order,hitAdd:(offensive.modifiers.hitAdd??0)+(order.hitAdd??0),evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:Math.max(defensive.modifiers.incomingReduction??0,p.defense?.effects.incoming_reduction_percent??0)};
+  const order=support.orderModifiers(p.order),modifiers=defensiveModifiers({...offensive.modifiers,...order,hitAdd:(offensive.modifiers.hitAdd??0)+(order.hitAdd??0)},defensive.modifiers,p.defense,p.guard);
   const prediction=combat.forecast(view,b,chosen,modifiers);
   const coverTarget=afterExchange(b,prediction),coverActor=p.cover?find(p.cover.unitId):null;
   const coverPrediction=coverActor?combat.forecast(coverActor,coverTarget,combat.chooseReaction(coverActor,coverTarget),{damageMultiplier:p.cover.effects.additional_strike_percent/100,attackKind:"cover"}):null;
@@ -642,12 +644,12 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   if(combat){
    const defaultResponse=combat.chooseReaction(view,b);
    const options=["defend","evade",...(combat.canAttack(b,a)?["counter"]:[])];
-   const predict=(response,ids=[])=>{const defensive=skillPlan(b,ids,"self_attacked",response);return combat.forecast(view,b,response,{...offensive.modifiers,evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:Math.max(defensive.modifiers.incomingReduction??0,defense?.effects.incoming_reduction_percent??0)})};
+   const predict=(response,ids=[])=>{const defensive=skillPlan(b,ids,"self_attacked",response);return combat.forecast(view,b,response,defensiveModifiers(offensive.modifiers,defensive.modifiers,defense,guard))};
    const variants=Object.fromEntries(options.map(k=>[k,skills?skills.available(b,"self_attacked",k).map(v=>({id:v.id,name:v.name,spCost:v.spCost,prediction:predict(k,[v.id])})):[]]));
    const choice=chooseResponse&&b.side==="ally"?await chooseResponse({attacker:clone(a),defender:clone(b),options,predictions:Object.fromEntries(options.map(k=>[k,predict(k)])),variants,defaultResponse}):b.side==="enemy"?chooseEnemyReaction({defender:b,defaultResponse,options,skills,predict}):defaultResponse;
    const response=typeof choice==="string"?choice:choice?.response,ids=typeof choice==="string"?[]:choice?.skills??[];
    need(options.includes(response),"反応選択不正");const defensive=skillPlan(b,ids,"self_attacked",response);
-   exchange=combat.resolve(view,b,response,{forceMiss:miss,modifiers:{...offensive.modifiers,evadeAdd:defensive.modifiers.evadeAdd,defendReduction:defensive.modifiers.defendReduction,incomingReduction:Math.max(defensive.modifiers.incomingReduction??0,defense?.effects.incoming_reduction_percent??0)}});
+   exchange=combat.resolve(view,b,response,{forceMiss:miss,modifiers:defensiveModifiers(offensive.modifiers,defensive.modifiers,defense,guard)});
    if(skills){skills.spend(a,offensive);skills.spend(b,defensive);for(const [u,p] of [[a,offensive],[b,defensive]])if(p.names.length)say(u.name+" "+p.names.join("・")+"（SP -"+p.cost+"）")}
 
   }else{const n=miss?0:Math.min(b.hp,damage(a,b));exchange={first:{hit:!miss,critical:false,damage:n,hpAfter:b.hp-n},counter:null}}
@@ -728,14 +730,14 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  // Shared defensive reaction selection for each actual area target. No SP or RNG during prediction.
  function areaReaction(view,b,modifiers,defaultResponse,manual=null){
   const options=["defend","evade",...(combat.canAttack(b,view)?["counter"]:[])];
-  const predict=(response,ids)=>{const p=skillPlan(b,ids,"self_attacked",response);return combat.forecast(view,b,response,{...modifiers,evadeAdd:p.modifiers.evadeAdd,defendReduction:p.modifiers.defendReduction,incomingReduction:Math.max(modifiers.incomingReduction??0,p.modifiers.incomingReduction??0)})};
+  const predict=(response,ids)=>{const p=skillPlan(b,ids,"self_attacked",response);return combat.forecast(view,b,response,defensiveModifiers(modifiers,p.modifiers))};
   const choice=manual??chooseEnemyReaction({defender:b,defaultResponse,options,skills,predict});
   need(options.includes(choice.response),"範囲防御反応不正");
   const plan=skillPlan(b,choice.skills,"self_attacked",choice.response);
-  return {response:choice.response,reactionIds:choice.skills,reactionCost:plan.cost,prediction:predict(choice.response,choice.skills),plan,modifiers:{...modifiers,evadeAdd:plan.modifiers.evadeAdd,defendReduction:plan.modifiers.defendReduction,incomingReduction:Math.max(modifiers.incomingReduction??0,plan.modifiers.incomingReduction??0)}}
+  return {response:choice.response,reactionIds:choice.skills,reactionCost:plan.cost,prediction:predict(choice.response,choice.skills),plan,modifiers:defensiveModifiers(modifiers,plan.modifiers)}
  }
  // Area strikes never redirect: the geometric target list is fixed for both sides.
- function areaDefenseModifiers(modifiers,defense){return {...modifiers,incomingReduction:Math.max(modifiers.incomingReduction??0,defense?.effects.incoming_reduction_percent??0)}}
+ function areaDefenseModifiers(modifiers,defense){return {...modifiers,evadeAdd:(modifiers.evadeAdd??0)+(defense?.effects.evade_check_pt??0),incomingReduction:Math.max(modifiers.incomingReduction??0,defense?.effects.incoming_reduction_percent??0)}}
  function areaDefensePreview(view,b,modifiers,selection={},response=null,ids=[]){
   const defenses=support.options("defense_order",{actor:view,target:b,units}),defense=defenses.find(o=>o.id===selection.defense)??null;
   const m=areaDefenseModifiers(modifiers,defense),options=["defend","evade",...(combat.canAttack(b,view)?["counter"]:[])],chosen=options.includes(response)?response:combat.chooseReaction(view,b);
