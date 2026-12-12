@@ -1,0 +1,78 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VALDIA v0.11 肩帯リグ</title><style>body{font:15px system-ui;background:#20252c;color:#eee;margin:16px auto;max-width:850px;padding:0 12px}h1{font-size:22px}label{display:block;margin:8px 0}input[type=range]{width:100%}canvas{width:100%;height:auto;background:#161b21;border-radius:8px}select{font:inherit}p{line-height:1.5}small{color:#bcc4cd}</style><h1>肩帯連動 v0.11 — 独立試作</h1><p>鎖骨（青）、肩甲骨（黄）、上腕・前腕（白）、三角筋の経路ガイド（赤）。左は連動、右は肩固定。数値は仮定で、人体実測・正式キャラではありません。</p><label>体格 <select id="profile"><option value="battle">等身大試験</option><option value="field">ミニキャラ試験</option></select></label><label>腕挙上 <span id="ev"></span><input id="e" type="range" min="0" max="150" value="90"></label><label>挙上面（0=横、90=前） <span id="pv"></span><input id="p" type="range" min="0" max="80" value="30"></label><label>肘屈曲 <span id="fv"></span><input id="f" type="range" min="0" max="110" value="30"></label><label>観察方向 <span id="av"></span><input id="a" type="range" min="0" max="360" value="20"></label><canvas id="c" width="840" height="480"></canvas><p id="info"></p><small>鎖骨軸回旋はこの版では値のみ、肩甲骨の胸郭接触・上腕軸回旋・筋腱・鎧・画像への接続は未実装。肘屈曲面も仮設定。左右対称の抽象モデル。</small><script>
+const profiles={battle:{w:1,arm:.30,fore:.26,clav:.18,scap:1},field:{w:1.12,arm:.22,fore:.19,clav:.20,scap:.90}};
+const rad=d=>d*Math.PI/180, add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s), len=a=>Math.hypot(...a);
+const rx=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)];
+const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],-p[0]*Math.sin(a)+p[2]*Math.cos(a)];
+const rz=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a),p[2]];
+const lerp=(a,b,t)=>add(a,mul(sub(b,a),t));
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function rig(profile,elevation,plane,flex,side=1,linked=true){
+ const p=profiles[profile], e=rad(elevation), q=rad(plane), f=rad(flex);
+ // Artistic interpolation only, not measured joint angles.
+ const t=linked?clamp(elevation/150,0,1):0;
+ const smooth=t*t*(3-2*t);
+ const ce=rad(3+12*smooth), cr=rad(8+10*smooth*Math.cos(q)), roll=rad(16*smooth);
+ const sc=[.035*p.w,0,.10];
+ const ac=add(sc,[p.clav*Math.cos(ce)*Math.cos(cr),-p.clav*Math.sin(ce),-p.clav*Math.cos(ce)*Math.sin(cr)]);
+ const upward=rad(5+36*smooth), tilt=rad(14*smooth), yaw=rad(8*smooth*Math.sin(q));
+ // Scapular orientation is an independent total orientation about AC, not a fitted AC rotation.
+ const scap=v=>add(ac,ry(rx(rz(mul(v,p.scap),-upward),tilt),yaw));
+ const gh=scap([.009,.044,-.025]), med=scap([-.106,.027,-.104]), inf=scap([-.074,.159,-.092]), spine=scap([-.059,.020,-.086]), cor=scap([-.018,.026,.017]);
+ const dir=[Math.sin(e)*Math.cos(q),Math.cos(e),Math.sin(e)*Math.sin(q)];
+ const normal=[Math.cos(e)*Math.cos(q),-Math.sin(e),Math.cos(e)*Math.sin(q)];
+ const elbow=add(gh,mul(dir,p.arm));
+ // Forearm bend toward front projected perpendicular to upper arm; singularity uses elevation-plane normal.
+ const front=[0,0,1], dot=dir.reduce((a,v,i)=>a+v*front[i],0);
+ let bend=sub(front,mul(dir,dot)); bend=len(bend)<1e-8?normal:mul(bend,1/len(bend));
+ const wrist=add(elbow,mul(add(mul(dir,Math.cos(f)),mul(bend,Math.sin(f))),p.fore));
+ const insertion=add(lerp(gh,elbow,.47),mul(normal,.018));
+ const clavOrigin=add(lerp(sc,ac,.78),[0,0,.013]);
+ const lateral=add(gh,mul(normal,.050)), posterior=add(lateral,[0,0,-.026]), anterior=add(lateral,[0,0,.025]);
+ // These are muscle path guides, not validated muscle surfaces or wrapping.
+ const muscles=[[clavOrigin,anterior,insertion],[ac,lateral,insertion],[spine,posterior,insertion]];
+ const mirror=v=>[v[0]*side,v[1],v[2]];
+ const points={sc,ac,gh,med,inf,spine,cor,elbow,wrist,insertion,clavOrigin};
+ return {points:Object.fromEntries(Object.entries(points).map(([k,v])=>[k,mirror(v)])),muscles:muscles.map(a=>a.map(mirror)),angles:{clavicleElevation:ce*180/Math.PI,scapulaUpward:upward*180/Math.PI,scapulaTilt:tilt*180/Math.PI,clavicleAxialRoll:roll*180/Math.PI},lengths:[p.clav,p.arm,p.fore]};
+}
+function tests(){
+ let n=0,maxLength=0,maxMirror=0,maxScap=0,maxElevation=0;
+ for(const profile of Object.keys(profiles))for(const linked of [false,true])for(const plane of [0,30,60])for(const elevation of [0,30,60,90,120,150])for(const flex of [0,60,110]){
+ const a=rig(profile,elevation,plane,flex,1,linked),b=rig(profile,elevation,plane,flex,-1,linked),p=a.points;
+ const base=rig(profile,0,plane,flex,1,linked).points;
+ const edges=[['sc','ac'],['gh','elbow'],['elbow','wrist']];
+ edges.forEach(([x,y],i)=>maxLength=Math.max(maxLength,Math.abs(len(sub(p[x],p[y]))-a.lengths[i])));
+ for(const k of Object.keys(p)){maxMirror=Math.max(maxMirror,len(sub(p[k],[-b.points[k][0],b.points[k][1],b.points[k][2]])));if(!p[k].every(Number.isFinite))throw Error('nonfinite');}
+ for(const k of ['gh','med','inf','spine','cor'])maxScap=Math.max(maxScap,Math.abs(len(sub(p[k],p.ac))-len(sub(base[k],base.ac))));
+ const d=sub(p.elbow,p.gh);maxElevation=Math.max(maxElevation,Math.abs(Math.acos(clamp(d[1]/len(d),-1,1))*180/Math.PI-elevation));
+ n+=2;
+ }
+ if(Math.max(maxLength,maxMirror,maxScap)>1e-9||maxElevation>1e-5)throw Error('test failed');
+ return {poses:n,maxLength,maxMirror,maxScap,maxElevation};
+}
+
+const el=id=>document.getElementById(id), ctx=el('c').getContext('2d');
+function draw(){
+ const e=+el('e').value,p=+el('p').value,f=+el('f').value,a=+el('a').value,profile=el('profile').value;
+ for(const [id,v] of [['ev',e],['pv',p],['fv',f],['av',a]])el(id).textContent=v+'°';
+ ctx.clearRect(0,0,840,480);
+ const scale=285, angle=rad(a);
+ function panel(cx,linked){
+ const project=v=>[cx+(v[0]*Math.cos(angle)-v[2]*Math.sin(angle))*scale,222+v[1]*scale];
+ const line=(pts,color,width=3)=>{ctx.beginPath();pts.map(project).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();};
+ ctx.font='18px system-ui';ctx.fillStyle='#eee';ctx.textAlign='center';ctx.fillText(linked?'肩帯連動':'肩固定',cx,28);
+ // Thorax wireframe, not a collision surface.
+ for(const y of [.04,.12,.20,.28,.36]){const r=.14*Math.sqrt(1-Math.pow((y-.20)/.24,2));let pts=[];for(let i=0;i<=40;i++){const t=i/40*2*Math.PI;pts.push([r*Math.cos(t),y,.095*Math.sin(t)]);}line(pts,'#48525e',1);}
+ for(const side of [-1,1]){
+ const r=rig(profile,side===1?e:0,p,side===1?f:0,side,linked),v=r.points;
+ line([v.sc,v.ac],'#69b7ee',6);line([v.ac,v.med,v.inf,v.gh,v.ac],'#e0bb64',4);line([v.med,v.spine,v.ac],'#e0bb64',2);line([v.ac,v.cor,v.gh],'#c69b50',2);
+ line([v.gh,v.elbow,v.wrist],'#eee',7);r.muscles.forEach(m=>line(m,'#d97777',2));
+ for(const key of ['sc','ac','gh','elbow','wrist']){const [x,y]=project(v[key]);ctx.beginPath();ctx.arc(x,y,4,0,2*Math.PI);ctx.fillStyle='#f3dfb5';ctx.fill();}
+ }
+ }
+ panel(210,true);panel(630,false);
+ ctx.strokeStyle='#3c4652';ctx.beginPath();ctx.moveTo(420,40);ctx.lineTo(420,460);ctx.stroke();
+ const v=rig(profile,e,p,f),t=tests();
+ el('info').textContent='肩甲骨上方回旋（仮） '+v.angles.scapulaUpward.toFixed(1)+'° ／ 鎖骨挙上（仮） '+v.angles.clavicleElevation.toFixed(1)+'°。幾何テスト '+t.poses+' 姿勢通過（骨長・左右対称・肩甲骨指標距離・挙上角）。';
+ }
+ document.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',draw));draw();
+</script></html>
