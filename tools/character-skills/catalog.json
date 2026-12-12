@@ -1345,6 +1345,356 @@
       "allowAfterAction": false,
       "noChain": true,
       "compatibilityOptional": true
+    },
+    {
+      "id": "gareth_parry",
+      "name": "受け流し",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gareth"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 10
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "self_attacked",
+      "target": "self",
+      "conditions": {
+        "reaction": "counter"
+      },
+      "effects": [
+        {
+          "type": "incoming_reduction_percent",
+          "value": 40
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "gareth_break",
+      "name": "打ち崩し",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gareth"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 20
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "armor_break_percent",
+          "value": 25
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "gareth_shock",
+      "name": "震撃",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gareth"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 25
+      },
+      "spCost": 4,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "stamina_damage",
+          "value": 3
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "lucas_lance_precision",
+      "name": "槍先の冴え",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "lucas"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 15
+      },
+      "spCost": 2,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {
+        "movedMin": 1
+      },
+      "effects": [
+        {
+          "type": "hit_pt",
+          "value": 20
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "lucas_breakthrough",
+      "name": "突破の一槍",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "lucas"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 20
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {
+        "movedMin": 3
+      },
+      "effects": [
+        {
+          "type": "guard_break_pt",
+          "value": 25
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "lucas_saddle_mastery",
+      "name": "馬上の妙技",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "lucas"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 30
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "self_attacked",
+      "target": "self",
+      "conditions": {
+        "reaction": "evade"
+      },
+      "effects": [
+        {
+          "type": "incoming_reduction_percent",
+          "value": 50
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "lucas_lone_charge",
+      "name": "一騎駆け",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "lucas"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 40
+      },
+      "spCost": 7,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {
+        "movedMin": 3
+      },
+      "effects": [
+        {
+          "type": "guaranteed_hit",
+          "value": true
+        },
+        {
+          "type": "damage_multiplier",
+          "value": 1.5
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "gina_piercing_arrow",
+      "name": "貫き矢",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gina"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 10
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "ignore_def_percent",
+          "value": 30
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "gina_pursuit",
+      "name": "追い込み",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gina"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 20
+      },
+      "spCost": 3,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "armor_break_percent",
+          "value": 25
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "gina_ambush",
+      "name": "野伏せ",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gina"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 25
+      },
+      "spCost": 2,
+      "pointCost": 0,
+      "timing": "self_attacked",
+      "target": "self",
+      "conditions": {
+        "reaction": "evade"
+      },
+      "effects": [
+        {
+          "type": "evade_check_pt",
+          "value": 25
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": true,
+      "noChain": true,
+      "compatibilityOptional": true
+    },
+    {
+      "id": "gina_hawk_eye",
+      "name": "鷹の眼",
+      "kind": "active",
+      "classIds": null,
+      "characterIds": [
+        "gina"
+      ],
+      "unlock": {
+        "type": "character_level",
+        "minLevel": 40
+      },
+      "spCost": 6,
+      "pointCost": 0,
+      "timing": "before_attack",
+      "target": "self",
+      "conditions": {},
+      "effects": [
+        {
+          "type": "guaranteed_hit",
+          "value": true
+        },
+        {
+          "type": "damage_multiplier",
+          "value": 1.3
+        }
+      ],
+      "duration": "current_strike",
+      "normalActionCost": 0,
+      "roundLimit": null,
+      "allowAfterAction": false,
+      "noChain": true,
+      "compatibilityOptional": true
     }
   ]
 }
