@@ -344,14 +344,122 @@
         -729.0430297851562,
         139.1719970703125
       ]
+    },
+    {
+      "id": "metacarpal.3.L",
+      "triangles": 3040,
+      "min": [
+        251.66900634765625,
+        -795.572998046875,
+        108.53800201416016
+      ],
+      "max": [
+        271.8659973144531,
+        -730.864990234375,
+        139.25599670410156
+      ]
+    },
+    {
+      "id": "metacarpal.4.L",
+      "triangles": 2270,
+      "min": [
+        240.6199951171875,
+        -795.5150146484375,
+        112.16100311279297
+      ],
+      "max": [
+        253.31500244140625,
+        -735.3729858398438,
+        138.47000122070312
+      ]
+    },
+    {
+      "id": "metacarpal.5.L",
+      "triangles": 2146,
+      "min": [
+        224.4969940185547,
+        -797.3270263671875,
+        116.22100067138672
+      ],
+      "max": [
+        244.83799743652344,
+        -742.2009887695312,
+        140.9290008544922
+      ]
+    },
+    {
+      "id": "phalanx.2.proximal.L",
+      "triangles": 1684,
+      "min": [
+        280.10101318359375,
+        -733.77099609375,
+        130.28700256347656
+      ],
+      "max": [
+        302.2049865722656,
+        -695.9349975585938,
+        153.3939971923828
+      ]
+    },
+    {
+      "id": "metacarpal.3.R",
+      "triangles": 3018,
+      "min": [
+        -273.17498779296875,
+        -795.5780029296875,
+        108.53299713134766
+      ],
+      "max": [
+        -252.92100524902344,
+        -730.8610229492188,
+        139.2790069580078
+      ]
+    },
+    {
+      "id": "metacarpal.4.R",
+      "triangles": 2306,
+      "min": [
+        -254.63099670410156,
+        -795.5180053710938,
+        112.15299987792969
+      ],
+      "max": [
+        -241.9219970703125,
+        -735.3709716796875,
+        138.42799377441406
+      ]
+    },
+    {
+      "id": "metacarpal.5.R",
+      "triangles": 2178,
+      "min": [
+        -246.14100646972656,
+        -797.3469848632812,
+        116.20999908447266
+      ],
+      "max": [
+        -225.76199340820312,
+        -742.2080078125,
+        140.9029998779297
+      ]
+    },
+    {
+      "id": "phalanx.2.proximal.R",
+      "triangles": 1664,
+      "min": [
+        -303.5450134277344,
+        -733.7630004882812,
+        130.28700256347656
+      ],
+      "max": [
+        -281.39801025390625,
+        -695.9810180664062,
+        153.4199981689453
+      ]
     }
   ],
   "failures": [],
   "unchecked": [
-    "metacarpal.3.L",
-    "metacarpal.4.L",
-    "metacarpal.5.L",
-    "phalanx.2.proximal.L",
     "phalanx.2.middle.L",
     "phalanx.2.distal.L",
     "phalanx.3.proximal.L",
@@ -363,10 +471,6 @@
     "phalanx.5.proximal.L",
     "phalanx.5.middle.L",
     "phalanx.5.distal.L",
-    "metacarpal.3.R",
-    "metacarpal.4.R",
-    "metacarpal.5.R",
-    "phalanx.2.proximal.R",
     "phalanx.2.middle.R",
     "phalanx.2.distal.R",
     "phalanx.3.proximal.R",
@@ -382,6 +486,7 @@
   "notes": [
     "Thumb chain and trapezium on both sides: blob identity via API, STL length, face count, finite vertices and bounding box only. No joint surface, motion or collision validation.",
     "Batch 2: bilateral proximal carpal row (scaphoid, lunate, triquetral, pisiform). Same mesh integrity checks; no joint motion validation.",
-    "Batch 3: remaining distal carpal bones and second metacarpals on both sides. Mesh integrity only."
+    "Batch 3: remaining distal carpal bones and second metacarpals on both sides. Mesh integrity only.",
+    "Batch 4: remaining metacarpals and index proximal phalanges on both sides. Mesh integrity only."
   ]
 }
