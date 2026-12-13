@@ -1,0 +1,107 @@
+{
+  "status": "test-only; original art donor extraction and partial projection rig; no approved master",
+  "previousBlob": "f092f7ea6afa5a261e2ef552788f658f270e815a",
+  "source": "mira_field_master_sheath_fixed(3).png",
+  "sourceSHA256": "2b33c2e3d202d890d56027f9c1a925409b7631cfb11645e3a1662e8f6a7380ea",
+  "upperSource": "mira_bust_right45(3).png",
+  "upperSourceSHA256": "d7725fea0fd14dcdd26dfe3c067e9c0b89284aed86f0d1b48a9f883be4cd6bae",
+  "engineBlob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52",
+  "sourceParts": [
+    "hand_R",
+    "gauntlet_R",
+    "sleeve_R",
+    "hand_L",
+    "gauntlet_L_visible",
+    "foot_R",
+    "foot_L",
+    "knee_R",
+    "knee_L",
+    "shin_R",
+    "shin_L",
+    "waist_tabard",
+    "waist_belt_plates",
+    "thigh_R",
+    "thigh_L"
+  ],
+  "exactCopiedVisiblePixels": 140900,
+  "sourcePixelMismatch": 0,
+  "upperSleevePixels": {
+    "R": 28290,
+    "L": 17065
+  },
+  "upperRemainingReconstructionMismatch": 0,
+  "shoulder": "v020 45-degree projected arm angles, 3 plates and visible sleeve strip follow; hidden proxies from v003 remain",
+  "lower": {
+    "pose": "v020 stand and nine ready samples at yaw45",
+    "projectionScale": [
+      1.25,
+      1
+    ],
+    "projectionOffset": [
+      350,
+      980
+    ],
+    "artOffsets": {
+      "pelvis": [
+        0,
+        0
+      ],
+      "femur.R": [
+        -32,
+        0
+      ],
+      "femur.L": [
+        32,
+        0
+      ],
+      "tibia.R": [
+        -32,
+        0
+      ],
+      "tibia.L": [
+        32,
+        0
+      ],
+      "foot.talus.R": [
+        -32,
+        0
+      ],
+      "foot.talus.L": [
+        32,
+        0
+      ]
+    },
+    "motionRigid2DEndpointResidualMaxPx": 6.642584544115174,
+    "feetAnchorMaxDriftPx": 0,
+    "fabricProxy": {
+      "baseRGB": [
+        56,
+        46,
+        53
+      ],
+      "highlightRGB": [
+        68,
+        55,
+        62
+      ],
+      "status": "provisional manually chosen underpaint"
+    }
+  },
+  "video": {
+    "codec": "H.264",
+    "width": 640,
+    "height": 720,
+    "frames": 18,
+    "fps": 5,
+    "verified": "ffprobe",
+    "iOS": "untested"
+  },
+  "limitations": [
+    "Visible donor pixels extracted exactly, but masks approximate and may contain neighboring equipment colors. The field art is not an adult lower body.",
+    "Rest pose proportions remapped from field donor; no per-frame scale on rigid 2D leg pieces. Some overlaps and edge discontinuities visible; not final adult design.",
+    "Shoulder and sleeve strips rotate together using precomputed FK projection; no complete upper arm / hand skinning.",
+    "Lower body is separate 45-degree layout; 60–75-degree battle view, full-body merge, sword and collision untested.",
+    "Images and source Python, masks, calibration transforms and frame data provided in chat ZIP; GitHub stores audit only; main, existing official art/game/storage unchanged."
+  ],
+  "next": "Use the extracted waist plates/tabard/knee/shin/boot motifs and original upper body in a single adult construction at battle view 60–75 degrees, correcting silhouette and occluded surfaces rather than endlessly refining the mini-derived trial. Connect actual body and independent longsword rig before approval."
+}
