@@ -1,0 +1,145 @@
+{
+  "pass": true,
+  "stationary": true,
+  "footFixed": true,
+  "rows": [
+    {
+      "t": 0,
+      "drop": 12,
+      "ankleError": {
+        "L": 1.1718571004216928e-13,
+        "R": 1.4210854715202004e-14
+      },
+      "shoeTop": -67.2683031463623,
+      "soleY": 0,
+      "directions": [
+        {
+          "side": "L",
+          "knee": -22.806726012728433,
+          "hip": 10.516339819611003
+        },
+        {
+          "side": "R",
+          "knee": -22.81664732991996,
+          "hip": 10.517328740443832
+        }
+      ],
+      "rigidError": 2.8421709430404007e-13,
+      "swordLength": 479.99999999999994,
+      "leak": 0,
+      "visible": 138,
+      "rgbaFNV32": "60b68ea8"
+    },
+    {
+      "t": 0.25,
+      "drop": 33,
+      "ankleError": {
+        "L": 2.842170943040401e-14,
+        "R": 1.214175959108492e-13
+      },
+      "shoeTop": -67.2683031463623,
+      "soleY": 0,
+      "directions": [
+        {
+          "side": "L",
+          "knee": -36.41945859406999,
+          "hip": 17.00211544600219
+        },
+        {
+          "side": "R",
+          "knee": -36.42594794764262,
+          "hip": 16.999093977465357
+        }
+      ],
+      "rigidError": 3.410605131648481e-13,
+      "swordLength": 479.99999999999994,
+      "leak": 0,
+      "visible": 184,
+      "rgbaFNV32": "ec697fdd"
+    },
+    {
+      "t": 0.5,
+      "drop": 48,
+      "ankleError": {
+        "L": 2.842170943040401e-14,
+        "R": 1.1457157353758233e-13
+      },
+      "shoeTop": -67.2683031463623,
+      "soleY": 0,
+      "directions": [
+        {
+          "side": "L",
+          "knee": -43.53571003254726,
+          "hip": 20.455561882838758
+        },
+        {
+          "side": "R",
+          "knee": -43.54054566622445,
+          "hip": 20.45036082489948
+        }
+      ],
+      "rigidError": 3.694822225952521e-13,
+      "swordLength": 479.99999999999994,
+      "leak": 0,
+      "visible": 205,
+      "rgbaFNV32": "28d88982"
+    },
+    {
+      "t": 0.75,
+      "drop": 27.000000000000004,
+      "ankleError": {
+        "L": 1.2789769243681803e-13,
+        "R": 1.3481600519334532e-13
+      },
+      "shoeTop": -67.2683031463623,
+      "soleY": 0,
+      "directions": [
+        {
+          "side": "L",
+          "knee": -33.13428055093768,
+          "hip": 15.422636455654796
+        },
+        {
+          "side": "R",
+          "knee": -33.14155526385339,
+          "hip": 15.420594500998067
+        }
+      ],
+      "rigidError": 3.552713678800501e-13,
+      "swordLength": 479.99999999999994,
+      "leak": 0,
+      "visible": 175,
+      "rgbaFNV32": "338d4e99"
+    }
+  ],
+  "limits": [
+    "planted sagittal IK, ankle center exact; multi-axis foot orientation override, not detailed ankle biomechanics",
+    "ground is the lowest vertex of the neutral shoe plate proxy, not measured sole",
+    "schematic test model; hair not integrated; visual joint seams and collision not certified",
+    "walking/running remain v003"
+  ],
+  "exportFiles": [
+    {
+      "name": "frame01.png",
+      "bytes": 492007
+    },
+    {
+      "name": "frame02.png",
+      "bytes": 492007
+    },
+    {
+      "name": "frame03.png",
+      "bytes": 492007
+    },
+    {
+      "name": "frame04.png",
+      "bytes": 492007
+    },
+    {
+      "name": "check.png",
+      "bytes": 1967066
+    }
+  ],
+  "zipBytes": 3935602,
+  "exportLimit": "actual PNG/ZIP byte creation; browser download/decoding and standalone video not verified in this call"
+}
