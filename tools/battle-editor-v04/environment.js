@@ -157,9 +157,10 @@ function fireSites(f,front=false){
  }
  return sites.sort((a,b)=>a.y-b.y);
 }
+function fireLayerState(config){const flame=(config?.intensity??0)/100,smoke=(config?.smoke??config?.intensity??0)/100;return {flame,smoke,siteStrength:Math.max(flame,smoke)}}
 function fireAtmosphere(e,night=false){
  const rear=(e.fire?.intensity??0)/100,front=(e.fireFront?.intensity??0)/100;
- const strength=1-(1-rear)*(1-front);
+ const strength=e.fireAtmosphereStrength==null?1-(1-rear)*(1-front):e.fireAtmosphereStrength/100;
  return {strength,tint:strength*(e.fireTint??45)/100*(night?.44:.33),embers:Math.min(480,Math.round(160*strength*(e.ambientEmbers??100)/100))};
 }
 function emberState(e){
@@ -255,20 +256,21 @@ function create(rear,light,front){
    if(rain){const count=Math.min(24,Math.round(ws.amount/35));p.strokeStyle="#d6ecff";p.lineWidth=.5*ws.size;for(let i=0;i<count;i++){const age=mod(t*3+rand(i+40),1);p.globalAlpha=(1-age)*a*.28;p.beginPath();p.ellipse(rand(i+60)*W,H*(.67+.29*rand(i+30)),(1+age*3)*ws.size,(.5+age)*ws.size,0,0,Math.PI*2);p.stroke()}p.globalAlpha=1}
   }
   for(const [config,isFront] of [[e.fire,false],[e.fireFront,true]]){
-   const sites=fireSites(config,isFront),ctx=isFront?p:r;
+   const state=fireLayerState(config),sites=state.siteStrength>0?fireSites({...config,intensity:state.siteStrength*100},isFront):[],ctx=isFront?p:r;
    // Smoke and fire are drawn on the same depth layer. Lighting is shared.
    for(const s of sites){
-    const {x,y,height,width,phase,seed,intensity:fire}=s;
+    const {x,y,height,width,phase,seed}=s,fire=state.flame;
     const h=height*(.88+.10*Math.sin(t*5.3+phase)+.06*Math.sin(t*11.7+phase));
     const flicker=.85+.10*Math.sin(t*6.7+phase)+.05*Math.sin(t*13.1+phase);
-    for(let i=0;i<Math.max(3,Math.ceil(15/sites.length));i++){
+    for(let i=0;state.smoke>0&&i<Math.max(3,Math.ceil(15/sites.length));i++){
      const z=seed+i*17,age=mod(t*(.11+rand(z)*.07)+rand(z+1),1);
      const xx=x+(rand(z+2)-.5)*width*.48+wind*age*age*100+Math.sin(age*5+i)*12;
-     const yy=y-h*.36-age*(95+h*.65),rx=12+age*38+width*.055,ry=10+age*28;
-     const opacity=fire*Math.sin(age*Math.PI)*.26;
+     const yy=y-(fire>0?h*.36:0)-age*(95+h*.65),rx=12+age*38+width*.055,ry=10+age*28;
+     const opacity=state.smoke*Math.sin(age*Math.PI)*.32;
      haze(ctx,xx,yy,rx,ry,night?"#22232b":"#393334",opacity);
      haze(ctx,xx-rx*.25,yy+ry*.20,rx*.63,ry*.66,night?"#4e4140":"#5f5150",opacity*.56);
     }
+    if(fire<=0)continue;
     haze(ctx,x,y-h*.20,width*.65+12,h*.78,"#f65a13",fire*.34*flicker);
     const texture=flameTexture(s.variant,t,wind);
     if(texture){ctx.save();ctx.globalAlpha=Math.min(1,fire*1.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(texture,x-width/2,y-h,width,h);ctx.restore()}
@@ -317,5 +319,5 @@ function create(rear,light,front){
  }
  return {draw};
 }
-const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,emberAt,emberState,backgroundGrade};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
+const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,fireLayerState,emberAt,emberState,backgroundGrade};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
