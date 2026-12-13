@@ -1,0 +1,358 @@
+{
+  "version": 3,
+  "status": "literature-guided forward kinematic comparison; not measured gait",
+  "sources": [
+    {
+      "path": "master-wholebody-gait-v002.html",
+      "sha": "3fdb133662324bba7b85070b473bdf1df21534b2"
+    },
+    {
+      "path": "master-wholebody-chain-v001.json",
+      "sha": "be210111ed918a9edc09b6a89ea5d8255e43104b"
+    },
+    {
+      "path": "master-hand-motion-audit-v002.json",
+      "sha": "fca35d9cbcf10aaa2bdf01c45b049f4f6a2cbf4e"
+    },
+    {
+      "path": "master-foot-motion-audit-v002.json",
+      "sha": "2862f20fe8e769846b49a85c842065f0178db80b"
+    }
+  ],
+  "references": [
+    {
+      "url": "https://now.aapmr.org/biomechanics-normal-gait/",
+      "role": "walking phase sequence"
+    },
+    {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2795578/",
+      "role": "swing knee acceleration and timing"
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23489950/",
+      "role": "passive arm swing and active stabilization"
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17669652/",
+      "role": "pelvis thorax coordination"
+    },
+    {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5922232/",
+      "role": "future measured walking trajectories"
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28503379/",
+      "role": "future measured running trajectories"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Jd8Jijb7jZY",
+      "role": "100 fps side-view running reference, listing only; footage not played"
+    }
+  ],
+  "configs": {
+    "walk": {
+      "stance": 0.6,
+      "stride": 1050,
+      "lean": 2,
+      "hip": [
+        [
+          0,
+          30
+        ],
+        [
+          0.12,
+          14
+        ],
+        [
+          0.31,
+          0
+        ],
+        [
+          0.48,
+          -10
+        ],
+        [
+          0.6,
+          0
+        ],
+        [
+          0.73,
+          23
+        ],
+        [
+          0.86,
+          30
+        ],
+        [
+          1,
+          30
+        ]
+      ],
+      "knee": [
+        [
+          0,
+          5
+        ],
+        [
+          0.12,
+          17
+        ],
+        [
+          0.3,
+          5
+        ],
+        [
+          0.43,
+          4
+        ],
+        [
+          0.6,
+          38
+        ],
+        [
+          0.73,
+          60
+        ],
+        [
+          0.86,
+          29
+        ],
+        [
+          1,
+          5
+        ]
+      ],
+      "ankle": [
+        [
+          0,
+          0
+        ],
+        [
+          0.12,
+          -9
+        ],
+        [
+          0.31,
+          5
+        ],
+        [
+          0.48,
+          12
+        ],
+        [
+          0.6,
+          -17
+        ],
+        [
+          0.73,
+          -2
+        ],
+        [
+          0.86,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "toe": [
+        [
+          0,
+          0
+        ],
+        [
+          0.43,
+          0
+        ],
+        [
+          0.56,
+          28
+        ],
+        [
+          0.6,
+          35
+        ],
+        [
+          0.73,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "run": {
+      "stance": 0.36,
+      "stride": 1700,
+      "lean": 10,
+      "hip": [
+        [
+          0,
+          35
+        ],
+        [
+          0.12,
+          12
+        ],
+        [
+          0.25,
+          -13
+        ],
+        [
+          0.36,
+          -20
+        ],
+        [
+          0.51,
+          15
+        ],
+        [
+          0.68,
+          60
+        ],
+        [
+          0.8,
+          55
+        ],
+        [
+          1,
+          35
+        ]
+      ],
+      "knee": [
+        [
+          0,
+          18
+        ],
+        [
+          0.14,
+          42
+        ],
+        [
+          0.26,
+          26
+        ],
+        [
+          0.36,
+          32
+        ],
+        [
+          0.52,
+          100
+        ],
+        [
+          0.65,
+          95
+        ],
+        [
+          0.82,
+          45
+        ],
+        [
+          1,
+          18
+        ]
+      ],
+      "ankle": [
+        [
+          0,
+          -2
+        ],
+        [
+          0.15,
+          15
+        ],
+        [
+          0.28,
+          5
+        ],
+        [
+          0.36,
+          -24
+        ],
+        [
+          0.55,
+          -10
+        ],
+        [
+          0.78,
+          0
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "toe": [
+        [
+          0,
+          0
+        ],
+        [
+          0.22,
+          0
+        ],
+        [
+          0.36,
+          35
+        ],
+        [
+          0.55,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "walk",
+      "samples": 401,
+      "minPalmDot": 0.9964822174739565,
+      "minProxyClearance": -12.106001579583904,
+      "maxSupportProxyHorizontalStep": 7.131970612875648,
+      "maxRigidAndPivotDelta": 7.958078640513122e-13,
+      "maxAnkleAxisDelta": 0,
+      "maxFootBodyDistanceDelta": 5.044853423896711e-13,
+      "hipRange": [
+        -10,
+        30
+      ],
+      "kneeRange": [
+        4,
+        60
+      ],
+      "maxRootVerticalStep": 12.152214179746466
+    },
+    {
+      "id": "run",
+      "samples": 401,
+      "minPalmDot": 0.9949573230899482,
+      "minProxyClearance": 0,
+      "maxSupportProxyHorizontalStep": 9.51421067455999,
+      "maxRigidAndPivotDelta": 9.059419880941277e-13,
+      "maxAnkleAxisDelta": 0,
+      "maxFootBodyDistanceDelta": 6.821210263296962e-13,
+      "hipRange": [
+        -20,
+        60
+      ],
+      "kneeRange": [
+        18,
+        100
+      ],
+      "maxRootVerticalStep": 7.778660833793069
+    }
+  ],
+  "limitations": [
+    "Angles are authored approximations informed by literature phase descriptions, not extracted from measured trajectories or video. Running angles provisional.",
+    "Forward kinematics uses prior candidate ankle axis; no inverse position fitting. The root vertical translation follows the lowest support proxy, not actual COM dynamics. Contact slip and penetration are measured, not corrected; no claim of natural gait or full physiological ROM.",
+    "Palm inward criterion is normal dot torso medial direction; not proof of correct forearm rotation range, skin, wrist or arm swing. No visual/browser validation or live footage inspection.",
+    "Measured gait data import and bounded contact adjustment are next; retain previous IK as separate diagnostic."
+  ]
+}
