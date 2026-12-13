@@ -1,0 +1,218 @@
+{
+  "date": "2026-12-13",
+  "base": "67c9b38ebd15fab84a9864b27dde70bb7161c3b7",
+  "implementation": "c9d05ac10053ab6930cd9e685a13b0f5b67acbb7",
+  "status": "test-only palette registry and manifest; not approved artwork",
+  "profile": {
+    "schemaVersion": 1,
+    "profileId": "mira.prototype.v001",
+    "characterId": "mira",
+    "paletteId": "mira.palette.prototype.v001",
+    "geometryId": "common.schematic.v009",
+    "assetSetId": "mira.test.geometry.v001",
+    "approval": "test-only",
+    "approvedMaster": null,
+    "masterSHA256": null,
+    "referenceOnly": {
+      "oldMasterSHA256": "2b33c2e3d202d890d56027f9c1a925409b7631cfb11645e3a1662e8f6a7380ea"
+    },
+    "palette": {
+      "hair.base": "#382a25",
+      "hair.highlight": "#49362e",
+      "skin.base": "#bba18e",
+      "metal.plate": "#aeb9c9",
+      "metal.chest": "#9ba8b8",
+      "metal.upper": "#8f9bab",
+      "leather.strap": "#76523a",
+      "leather.glove": "#79543b",
+      "cloth.light": "#eee8de",
+      "cloth.lightShade": "#d6d1c8",
+      "cloth.leg": "#62616b",
+      "cloth.under": "#494956",
+      "cape.outer": "#20242b",
+      "cape.lining": "#793b40",
+      "weapon.sheath": "#69513f",
+      "weapon.trim": "#c3ad83",
+      "weapon.grip": "#604431",
+      "weapon.blade": "#b7c6d4",
+      "weapon.axeWood": "#896e52",
+      "weapon.axeHead": "#aebaca",
+      "weapon.spearWood": "#967657",
+      "weapon.bowWood": "#a3865b",
+      "weapon.string": "#e8e1c9"
+    },
+    "notes": "Provisional values inherited from v009; not sampled from original artwork."
+  },
+  "palette": {
+    "results": {
+      "stand": [
+        "5ca19ba8",
+        "5ca19ba8",
+        "5ca19ba8",
+        "5ca19ba8"
+      ],
+      "ready": [
+        "90fc8df4",
+        "f250a3ce",
+        "f39ec270",
+        "d30f2bf4"
+      ],
+      "injured": [
+        "da6a1be2",
+        "286a7d93",
+        "a380354f",
+        "9265d43f"
+      ],
+      "walk": [
+        "4b7ef207",
+        "b3c0fc0e",
+        "d3389759",
+        "954ad2b2"
+      ],
+      "run": [
+        "a30d17d0",
+        "5c289b13",
+        "6ecebf36",
+        "ba303077"
+      ]
+    },
+    "mismatches": 0,
+    "partMismatches": 0,
+    "changedHair": 8833,
+    "unchangedOther": 374810,
+    "changeOutside": 0,
+    "maskDifference": 0,
+    "unknownRejected": true,
+    "formalRejected": true,
+    "missingRejected": true
+  },
+  "ready": true,
+  "injured": {
+    "samples": 33,
+    "maxRigid": 6.679101716144942e-13,
+    "maxAnkle": 2.7037995082594714e-13,
+    "maxPen": 0,
+    "maxLeak": 0,
+    "maxFootMove": 0,
+    "rows": [
+      {
+        "t": 0,
+        "hash": "da6a1be2",
+        "opaque": 18830,
+        "swordLength": 479.99999999999994,
+        "drop": 25.05045390922675
+      },
+      {
+        "t": 0.25,
+        "hash": "286a7d93",
+        "opaque": 18777,
+        "swordLength": 479.99999999999994,
+        "drop": 33.2259518505118
+      },
+      {
+        "t": 0.5,
+        "hash": "a380354f",
+        "opaque": 19014,
+        "swordLength": 479.99999999999994,
+        "drop": 38.41547544763451
+      },
+      {
+        "t": 0.75,
+        "hash": "9265d43f",
+        "opaque": 19064,
+        "swordLength": 479.99999999999994,
+        "drop": 30.49115904476647
+      }
+    ],
+    "uniqueFrames": 4,
+    "cycleEqual": true,
+    "gifRoundtrip": true
+  },
+  "packages": {
+    "stand": {
+      "files": [
+        "frame01.png",
+        "frame02.png",
+        "frame03.png",
+        "frame04.png",
+        "check.png",
+        "preview.gif",
+        "manifest.json"
+      ],
+      "formalReleaseAllowed": false,
+      "parts": 104,
+      "frameCount": 4,
+      "gif": true
+    },
+    "ready": {
+      "files": [
+        "frame01.png",
+        "frame02.png",
+        "frame03.png",
+        "frame04.png",
+        "check.png",
+        "preview.gif",
+        "manifest.json"
+      ],
+      "formalReleaseAllowed": false,
+      "parts": 104,
+      "frameCount": 4,
+      "gif": true
+    },
+    "injured": {
+      "files": [
+        "frame01.png",
+        "frame02.png",
+        "frame03.png",
+        "frame04.png",
+        "check.png",
+        "preview.gif",
+        "manifest.json"
+      ],
+      "formalReleaseAllowed": false,
+      "parts": 104,
+      "frameCount": 4,
+      "gif": true
+    },
+    "walk": {
+      "files": [
+        "frame01.png",
+        "frame02.png",
+        "frame03.png",
+        "frame04.png",
+        "check.png",
+        "preview.gif",
+        "root-motion.json",
+        "manifest.json"
+      ],
+      "formalReleaseAllowed": false,
+      "parts": 104,
+      "frameCount": 4,
+      "gif": true
+    },
+    "run": {
+      "files": [
+        "frame01.png",
+        "frame02.png",
+        "frame03.png",
+        "frame04.png",
+        "check.png",
+        "preview.gif",
+        "root-motion.json",
+        "manifest.json"
+      ],
+      "formalReleaseAllowed": false,
+      "parts": 104,
+      "frameCount": 4,
+      "gif": true
+    }
+  },
+  "baselineIdentical": true,
+  "limits": [
+    "Profile values inherited from v009, not measured against master",
+    "Only schematic sword and body geometry registered; no PNG asset import or persistent editor registry",
+    "Manifest FNV32 regression is not cryptographic provenance",
+    "Official export intentionally rejected in this test renderer; not global repository policy",
+    "No browser, device or visual verification"
+  ]
+}
