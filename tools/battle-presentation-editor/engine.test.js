@@ -97,4 +97,17 @@ equal(sc.final,c.final,"dialogue does not affect combat");
 equal(E.compile(JSON.parse(JSON.stringify(sc.scene))).scene.strikes[0].dialogue,sc.scene.strikes[0].dialogue,"dialogue roundtrip");
 invalid(x=>x.strikes[0].dialogue={attack:{text:"a",portrait:"javascript:alert(1)"}},"unsafe portrait rejected");
 
+const env=E.example();env.environment={weather:"rain",intensity:80,wind:-25,lightColor:"#ff9900",lightStrength:30,brightness:90,lightning:true,fire:{intensity:60,x:33,y:50,width:40}};
+const ec=E.compile(env);
+equal(E.compile(JSON.parse(JSON.stringify(ec.scene))).scene.environment,ec.scene.environment,"environment roundtrip");
+equal(ec.scene.environment.weather,"rain","weather preserved");
+equal(ec.final,c.final,"environment leaves combat unchanged");
+equal(ec.duration,c.duration,"environment leaves duration unchanged");
+equal(c.scene.environment.weather,"clear","old scene defaults clear");
+equal(c.scene.environment.fire.intensity,0,"old scene defaults no fire");
+invalid(x=>x.environment={weather:"bad"},"invalid weather");
+invalid(x=>x.environment={intensity:101},"invalid intensity");
+invalid(x=>x.environment={lightColor:"red"},"invalid color");
+invalid(x=>x.environment={fire:{width:0}},"invalid fire width");
+invalid(x=>x.environment={lightning:"true"},"invalid lightning");
 console.log("Battle presentation: "+count+" assertions passed");

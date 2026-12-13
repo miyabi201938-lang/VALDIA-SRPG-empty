@@ -129,7 +129,14 @@ function automaticSpeech(frame){
  return line?{...line,side,name:scene.units[side].name,phase}:null;
 }
 
+const envFields={envWeather:["weather"],envIntensity:["intensity",0,100],envWind:["wind",-100,100],envLightning:["lightning"],envFire:["fire.intensity",0,100],envFireWidth:["fire.width",5,100],envFireX:["fire.x",0,100],envFireY:["fire.y",15,90],envLightColor:["lightColor"],envLightStrength:["lightStrength",0,100],envBrightness:["brightness",30,150]};
+function envRead(key){return key.split(".").reduce((a,k)=>a[k],scene.environment)}
+function renderEnvironmentFields(){for(const [id,[key]] of Object.entries(envFields)){const el=$(id);if(el.type==="checkbox")el.checked=envRead(key);else el.value=envRead(key)}}
+for(const [id,[key,min,max]] of Object.entries(envFields))$(id).addEventListener("change",()=>{const el=$(id),parts=key.split("."),target=parts.length===2?scene.environment[parts[0]]:scene.environment;let v=el.type==="checkbox"?el.checked:el.value;if(min!==undefined){if(v===""||!Number.isFinite(Number(v))){renderEnvironmentFields();return}v=clamp(Number(v),min,max)}target[parts.at(-1)]=v;renderEnvironmentFields();rebuild()});
+$("envReset").onclick=()=>{scene.environment=E.normalize(E.example()).environment;renderEnvironmentFields();rebuild()};
+const environmentRenderer=window.ValdiaBattleEnvironment.create($("environmentRear"),$("environmentLight"),$("environmentFront"));
 function renderFrame(frame,override=null){
+ environmentRenderer.draw(scene.environment,override?.seconds??frame.time);
  const units=frame.units;
  $("preview").classList.toggle("night",scene.night);
  $("background").dataset.terrain=scene.terrain;
@@ -252,7 +259,7 @@ function renderSplitFields(){
  $text("splitStatus",localSplit[side]?"選択側の仮背景あり（JSON保存対象外）":"選択側の仮背景なし");
 }
 function renderAll(){
- renderSplitFields();renderMotionFields();
+ renderSplitFields();renderMotionFields();renderEnvironmentFields();
  $("title").value=scene.title;$("terrain").value=scene.terrain;$("night").value=String(scene.night);
  for(const side of E.SIDES)editUnit(side);
  renderStrikes();renderAssetFields();rebuild()
