@@ -1,0 +1,189 @@
+{
+  "units": "source units unverified",
+  "axis": "preview x=left,y=down,z=anterior; not officially registered",
+  "hipPivot": [
+    -0.59058807694813,
+    -819.6747290882117,
+    92.99888513099839
+  ],
+  "discPivot": [
+    0.8064498901367188,
+    -918.39501953125,
+    83.10269927978516
+  ],
+  "discPivotNote": "bounding box midpoint, not anatomical axis; FMA16037 source label fifth lumbar intervertebral disk",
+  "source": [
+    {
+      "id": "hipbone.L",
+      "fma": "FMA16587",
+      "blob": "652e8e52967d6c74f4b9ec3b35009c50beefcaf3",
+      "bytes": 473584,
+      "triangles": 9470,
+      "min": [
+        4.176390171051025,
+        -152.23399353027344,
+        759.4180297851562
+      ],
+      "max": [
+        131.92799377441406,
+        -13.876999855041504,
+        967.2650146484375
+      ],
+      "uniqueVertices": 4735,
+      "degenerate": 0,
+      "boundaryEdges": 0,
+      "nonmanifoldEdges": 0
+    },
+    {
+      "id": "hipbone.R",
+      "fma": "FMA16586",
+      "blob": "d4ca0b78c6ca6fbc54aafc1f3bb85085ed9bd62b",
+      "bytes": 485884,
+      "triangles": 9716,
+      "min": [
+        -131.2169952392578,
+        -152.28199768066406,
+        758.9169921875
+      ],
+      "max": [
+        -3.458470106124878,
+        -13.849599838256836,
+        966.7789916992188
+      ],
+      "uniqueVertices": 4858,
+      "degenerate": 0,
+      "boundaryEdges": 0,
+      "nonmanifoldEdges": 0
+    },
+    {
+      "id": "sacrum",
+      "fma": "FMA16202",
+      "blob": "d19b42e8ef3402a6b9683b785f82c7f9caf44556",
+      "bytes": 2220884,
+      "triangles": 44416,
+      "min": [
+        -60.176700592041016,
+        -94.5697021484375,
+        790.6900024414062
+      ],
+      "max": [
+        62.09989929199219,
+        -5.626349925994873,
+        935.9990234375
+      ],
+      "uniqueVertices": 22194,
+      "degenerate": 0,
+      "boundaryEdges": 0,
+      "nonmanifoldEdges": 0
+    },
+    {
+      "id": "lumbar.L5",
+      "fma": "FMA13076",
+      "blob": "adeb092268d53c57dc43cd0f43a841ffa3f6557a",
+      "bytes": 864184,
+      "triangles": 17282,
+      "min": [
+        -51.84189987182617,
+        -109.73300170898438,
+        914.0430297851562
+      ],
+      "max": [
+        48.90950012207031,
+        -29.38680076599121,
+        963.1599731445312
+      ],
+      "uniqueVertices": 8641,
+      "degenerate": 0,
+      "boundaryEdges": 0,
+      "nonmanifoldEdges": 0
+    },
+    {
+      "id": "disc.L5S1",
+      "fma": "FMA16037",
+      "blob": "36407254265a03123e46b9dc342c05c7e666d06e",
+      "bytes": 808984,
+      "triangles": 16178,
+      "min": [
+        -25.18090057373047,
+        -102.76799774169922,
+        903.89501953125
+      ],
+      "max": [
+        26.793800354003906,
+        -63.437400817871094,
+        932.89501953125
+      ],
+      "uniqueVertices": 8091,
+      "degenerate": 0,
+      "boundaryEdges": 0,
+      "nonmanifoldEdges": 0
+    }
+  ],
+  "rows": [
+    {
+      "pelvisAngle": -20,
+      "lumbarAngle": -10,
+      "maxEdgeChange": 2.877698079828406e-13
+    },
+    {
+      "pelvisAngle": -20,
+      "lumbarAngle": 0,
+      "maxEdgeChange": 2.1738166822160565e-13
+    },
+    {
+      "pelvisAngle": -20,
+      "lumbarAngle": 10,
+      "maxEdgeChange": 3.007594173709549e-13
+    },
+    {
+      "pelvisAngle": 0,
+      "lumbarAngle": -10,
+      "maxEdgeChange": 2.0472512574087887e-13
+    },
+    {
+      "pelvisAngle": 0,
+      "lumbarAngle": 0,
+      "maxEdgeChange": 0
+    },
+    {
+      "pelvisAngle": 0,
+      "lumbarAngle": 10,
+      "maxEdgeChange": 1.883493361276578e-13
+    },
+    {
+      "pelvisAngle": 20,
+      "lumbarAngle": -10,
+      "maxEdgeChange": 2.596811654598241e-13
+    },
+    {
+      "pelvisAngle": 20,
+      "lumbarAngle": 0,
+      "maxEdgeChange": 1.949551631241775e-13
+    },
+    {
+      "pelvisAngle": 20,
+      "lumbarAngle": 10,
+      "maxEdgeChange": 3.097522238704187e-13
+    }
+  ],
+  "maxEdgeChange": 3.097522238704187e-13,
+  "views": [
+    {
+      "angle": 0,
+      "visible": 76907
+    },
+    {
+      "angle": 45,
+      "visible": 66885
+    },
+    {
+      "angle": 90,
+      "visible": 42403
+    },
+    {
+      "angle": 180,
+      "visible": 76907
+    }
+  ],
+  "limitations": "Rigid ring approximation; SI and pubic symphysis fixed, disc static relative to sacrum, no facet or disc deformation or collision/contact/IK; no clinical ROM claims."
+}
