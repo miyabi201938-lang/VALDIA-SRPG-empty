@@ -1,0 +1,646 @@
+{
+  "version": 1,
+  "source": {
+    "repository": "Kevin-Mattheus-Moerman/BodyParts3D",
+    "ref": "2c83c698788cff57f6317bddcf712e7acfbea7d8",
+    "license": "CC BY-SA 2.1 Japan per mirror README",
+    "attribution": "BodyParts3D, (c) The Database Center for Life Science; STL conversion Kevin-Mattheus-Moerman/BodyParts3D",
+    "coordinateUnit": "unverified",
+    "axisCandidate": "[x,-z,-y]"
+  },
+  "entries": [
+    {
+      "id": "cervical.C1",
+      "fma": "FMA12519",
+      "path": "assets/BodyParts3D_data/stl/FMA12519.stl",
+      "sha": "0baa9a334c9dcc0edf18766583e6844cf02feb97",
+      "bytes": 308684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA12519.stl"
+    },
+    {
+      "id": "cervical.C2",
+      "fma": "FMA12520",
+      "path": "assets/BodyParts3D_data/stl/FMA12520.stl",
+      "sha": "836a2134498443bc0232225f4538a3b191d18836",
+      "bytes": 343584,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA12520.stl"
+    },
+    {
+      "id": "cervical.C3",
+      "fma": "FMA12521",
+      "path": "assets/BodyParts3D_data/stl/FMA12521.stl",
+      "sha": "e1cfb107cef73e797c31079b67e2fa77fe004cc8",
+      "bytes": 263984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA12521.stl"
+    },
+    {
+      "id": "cervical.C4",
+      "fma": "FMA12522",
+      "path": "assets/BodyParts3D_data/stl/FMA12522.stl",
+      "sha": "a17a67c4aad36b42e0cc646548c3d9108eb82735",
+      "bytes": 211284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA12522.stl"
+    },
+    {
+      "id": "cervical.C5",
+      "fma": "FMA12523",
+      "path": "assets/BodyParts3D_data/stl/FMA12523.stl",
+      "sha": "a65b7498adde062279a31ecdc430f8bbe4563450",
+      "bytes": 237784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA12523.stl"
+    },
+    {
+      "id": "cervical.C6",
+      "fma": "FMA12524",
+      "path": "assets/BodyParts3D_data/stl/FMA12524.stl",
+      "sha": "f5c0e94cc332d12090c777558b7dbb3e5e2378e3",
+      "bytes": 317584,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA12524.stl"
+    },
+    {
+      "id": "cervical.C7",
+      "fma": "FMA12525",
+      "path": "assets/BodyParts3D_data/stl/FMA12525.stl",
+      "sha": "0105ea0865b4307f9515035380746a5079e83c26",
+      "bytes": 261184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA12525.stl"
+    },
+    {
+      "id": "disc.C2C3",
+      "fma": "FMA25058",
+      "path": "assets/BodyParts3D_data/stl/FMA25058.stl",
+      "sha": "1f6bd7a0bdf1b2a6db51774a604834bc59c2378f",
+      "bytes": 150784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA25058.stl"
+    },
+    {
+      "id": "disc.C3C4",
+      "fma": "FMA13896",
+      "path": "assets/BodyParts3D_data/stl/FMA13896.stl",
+      "sha": "96315433859255ca3d306070e2267dd85f45d2d0",
+      "bytes": 151684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13896.stl"
+    },
+    {
+      "id": "disc.C4C5",
+      "fma": "FMA13897",
+      "path": "assets/BodyParts3D_data/stl/FMA13897.stl",
+      "sha": "ad190dec4660699b6e5f143c135beb6e50fc08ed",
+      "bytes": 175884,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13897.stl"
+    },
+    {
+      "id": "disc.C5C6",
+      "fma": "FMA13898",
+      "path": "assets/BodyParts3D_data/stl/FMA13898.stl",
+      "sha": "c9e7c468d6e6a78b3729ec7407f58a97751623be",
+      "bytes": 172284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13898.stl"
+    },
+    {
+      "id": "disc.C6C7",
+      "fma": "FMA13899",
+      "path": "assets/BodyParts3D_data/stl/FMA13899.stl",
+      "sha": "6bd7d31603abb74f3aa5a3993bb690d45c40112c",
+      "bytes": 161984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13899.stl"
+    },
+    {
+      "id": "disc.C7T1",
+      "fma": "FMA13900",
+      "path": "assets/BodyParts3D_data/stl/FMA13900.stl",
+      "sha": "4e4b0faa1be446a952989149f7c670d69e8fa461",
+      "bytes": 195684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13900.stl"
+    },
+    {
+      "id": "thoracic.T1",
+      "fma": "FMA9165",
+      "path": "assets/BodyParts3D_data/stl/FMA9165.stl",
+      "sha": "836f475f465f641c901dc8247778bba381881c29",
+      "bytes": 280784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA9165.stl"
+    },
+    {
+      "id": "skull.occipital",
+      "fma": "FMA52735",
+      "path": "assets/BodyParts3D_data/stl/FMA52735.stl",
+      "sha": "f9a6e3b328d87cb4b23fb13dc349729e0a09b42e",
+      "bytes": 1390684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA52735.stl"
+    },
+    {
+      "id": "skull.frontal",
+      "fma": "FMA52734",
+      "path": "assets/BodyParts3D_data/stl/FMA52734.stl",
+      "sha": "8a66e501e3c68978f02160e01c889951d7d46bec",
+      "bytes": 1653184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA52734.stl"
+    },
+    {
+      "id": "skull.sphenoid",
+      "fma": "FMA52736",
+      "path": "assets/BodyParts3D_data/stl/FMA52736.stl",
+      "sha": "116327d103e208109049bb8aaf1dbda568fef4e0",
+      "bytes": 766184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA52736.stl"
+    },
+    {
+      "id": "skull.ethmoid",
+      "fma": "FMA52740",
+      "path": "assets/BodyParts3D_data/stl/FMA52740.stl",
+      "sha": "f1ba8a6ff4daa1dae4975f6e396373ca6fee97ec",
+      "bytes": 388784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA52740.stl"
+    },
+    {
+      "id": "skull.temporal.R",
+      "fma": "FMA52738",
+      "path": "assets/BodyParts3D_data/stl/FMA52738.stl",
+      "sha": "e7cb05be6c937bab7305ed2e6e1cb6c4419e5be6",
+      "bytes": 563784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA52738.stl"
+    },
+    {
+      "id": "skull.temporal.L",
+      "fma": "FMA52739",
+      "path": "assets/BodyParts3D_data/stl/FMA52739.stl",
+      "sha": "e77a132baf36f50aca75cc3e5a633d37dc22277b",
+      "bytes": 560484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA52739.stl"
+    },
+    {
+      "id": "skull.parietal.R",
+      "fma": "FMA52788",
+      "path": "assets/BodyParts3D_data/stl/FMA52788.stl",
+      "sha": "a54c4dd2536da789db79bdb7c9d09c9e96ab8186",
+      "bytes": 1486784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA52788.stl"
+    },
+    {
+      "id": "skull.parietal.L",
+      "fma": "FMA52789",
+      "path": "assets/BodyParts3D_data/stl/FMA52789.stl",
+      "sha": "96f326c0523c23df6912ca4f660e5dd3ffc03527",
+      "bytes": 1512584,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA52789.stl"
+    },
+    {
+      "id": "skull.maxilla.R",
+      "fma": "FMA53649",
+      "path": "assets/BodyParts3D_data/stl/FMA53649.stl",
+      "sha": "bfb0c6f1dab1a1c638436192b4e420b4ec54ee5a",
+      "bytes": 707484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA53649.stl"
+    },
+    {
+      "id": "skull.maxilla.L",
+      "fma": "FMA53650",
+      "path": "assets/BodyParts3D_data/stl/FMA53650.stl",
+      "sha": "f4b524215c9910f08b6ff9cffa4e8d422a37144b",
+      "bytes": 725384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA53650.stl"
+    },
+    {
+      "id": "skull.zygomatic.R",
+      "fma": "FMA52892",
+      "path": "assets/BodyParts3D_data/stl/FMA52892.stl",
+      "sha": "7b5756fe4f180355e37d4e3be17ee9cf48ad8da4",
+      "bytes": 230684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA52892.stl"
+    },
+    {
+      "id": "skull.zygomatic.L",
+      "fma": "FMA52893",
+      "path": "assets/BodyParts3D_data/stl/FMA52893.stl",
+      "sha": "1d4d13f8208c15374863646307fcfcd6c6f09144",
+      "bytes": 228084,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA52893.stl"
+    },
+    {
+      "id": "skull.lacrimal.R",
+      "fma": "FMA53645",
+      "path": "assets/BodyParts3D_data/stl/FMA53645.stl",
+      "sha": "344818b9ff35f263d8ce233b53815c9045b3c99a",
+      "bytes": 55784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA53645.stl"
+    },
+    {
+      "id": "skull.lacrimal.L",
+      "fma": "FMA53646",
+      "path": "assets/BodyParts3D_data/stl/FMA53646.stl",
+      "sha": "491d4715bccf6dcb5eeadc0cb30ef9a46f7feca0",
+      "bytes": 57684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA53646.stl"
+    },
+    {
+      "id": "skull.nasal.R",
+      "fma": "FMA53647",
+      "path": "assets/BodyParts3D_data/stl/FMA53647.stl",
+      "sha": "2aa9381d4bdeefa4a9cbe7a867277acdfd8aabf6",
+      "bytes": 51284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA53647.stl"
+    },
+    {
+      "id": "skull.nasal.L",
+      "fma": "FMA53648",
+      "path": "assets/BodyParts3D_data/stl/FMA53648.stl",
+      "sha": "729368b91dd8335cdddc7f1ef64da6d4dfca8729",
+      "bytes": 56284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA53648.stl"
+    },
+    {
+      "id": "skull.palatine.R",
+      "fma": "FMA53655",
+      "path": "assets/BodyParts3D_data/stl/FMA53655.stl",
+      "sha": "e10ce82c4ec9c0076387e0605a13d34936774187",
+      "bytes": 179684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA53655.stl"
+    },
+    {
+      "id": "skull.palatine.L",
+      "fma": "FMA53656",
+      "path": "assets/BodyParts3D_data/stl/FMA53656.stl",
+      "sha": "ff4dd678e1961dba26e32dbf7afccb632791112b",
+      "bytes": 182184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA53656.stl"
+    },
+    {
+      "id": "skull.vomer",
+      "fma": "FMA9710",
+      "path": "assets/BodyParts3D_data/stl/FMA9710.stl",
+      "sha": "8a3b8c6cad72cf3628807866e5b90ef13a07309d",
+      "bytes": 121184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA9710.stl"
+    },
+    {
+      "id": "mandible",
+      "fma": "FMA52748",
+      "path": "assets/BodyParts3D_data/stl/FMA52748.stl",
+      "sha": "44cd7a3eb5ac445cb19c15cf3f6245b04f49d707",
+      "bytes": 1082984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA52748.stl"
+    },
+    {
+      "id": "hyoid",
+      "fma": "FMA52749",
+      "path": "assets/BodyParts3D_data/stl/FMA52749.stl",
+      "sha": "d1b94504534c83df505f975be34c7f92958a5c7e",
+      "bytes": 276784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA52749.stl"
+    }
+  ],
+  "checked": [
+    {
+      "id": "cervical.C1",
+      "n": 6172,
+      "min": [
+        -42.327301025390625,
+        -1490.5799560546875,
+        53.18579864501953
+      ],
+      "max": [
+        41.97669982910156,
+        -1471.1600341796875,
+        100.9729995727539
+      ]
+    },
+    {
+      "id": "cervical.C2",
+      "n": 6870,
+      "min": [
+        -26.553499221801758,
+        -1489.300048828125,
+        47.15549850463867
+      ],
+      "max": [
+        25.436899185180664,
+        -1447.6400146484375,
+        98.29779815673828
+      ]
+    },
+    {
+      "id": "cervical.C3",
+      "n": 5278,
+      "min": [
+        -27.968599319458008,
+        -1458.4100341796875,
+        45.61349868774414
+      ],
+      "max": [
+        27.021699905395508,
+        -1432.530029296875,
+        98.07060241699219
+      ]
+    },
+    {
+      "id": "cervical.C4",
+      "n": 4224,
+      "min": [
+        -28.663799285888672,
+        -1444.75,
+        46.530399322509766
+      ],
+      "max": [
+        27.058399200439453,
+        -1420.510009765625,
+        97.69490051269531
+      ]
+    },
+    {
+      "id": "cervical.C5",
+      "n": 4754,
+      "min": [
+        -30.344900131225586,
+        -1431.1500244140625,
+        41.72169876098633
+      ],
+      "max": [
+        28.22410011291504,
+        -1409.1700439453125,
+        96.5698013305664
+      ]
+    },
+    {
+      "id": "cervical.C6",
+      "n": 6350,
+      "min": [
+        -30.26259994506836,
+        -1418.3499755859375,
+        32.87730026245117
+      ],
+      "max": [
+        28.57229995727539,
+        -1394.4200439453125,
+        94.8572998046875
+      ]
+    },
+    {
+      "id": "cervical.C7",
+      "n": 5222,
+      "min": [
+        -35.08359909057617,
+        -1406.68994140625,
+        22.861900329589844
+      ],
+      "max": [
+        31.256799697875977,
+        -1379.68994140625,
+        91.16449737548828
+      ]
+    },
+    {
+      "id": "disc.C2C3",
+      "n": 3014,
+      "min": [
+        -12.208800315856934,
+        -1461.02001953125,
+        80.83360290527344
+      ],
+      "max": [
+        11.23960018157959,
+        -1453.010009765625,
+        97.93319702148438
+      ]
+    },
+    {
+      "id": "disc.C3C4",
+      "n": 3032,
+      "min": [
+        -12.341500282287598,
+        -1446.3399658203125,
+        82.34760284423828
+      ],
+      "max": [
+        10.70359992980957,
+        -1437.9300537109375,
+        97.88639831542969
+      ]
+    },
+    {
+      "id": "disc.C4C5",
+      "n": 3516,
+      "min": [
+        -13.858400344848633,
+        -1431.5999755859375,
+        82.25650024414062
+      ],
+      "max": [
+        12.173500061035156,
+        -1420.31005859375,
+        97.01239776611328
+      ]
+    },
+    {
+      "id": "disc.C5C6",
+      "n": 3444,
+      "min": [
+        -15.755599975585938,
+        -1416.3299560546875,
+        80.4635009765625
+      ],
+      "max": [
+        11.896900177001953,
+        -1404.8199462890625,
+        95.02449798583984
+      ]
+    },
+    {
+      "id": "disc.C6C7",
+      "n": 3238,
+      "min": [
+        -15.34939956665039,
+        -1401.97998046875,
+        75.31169891357422
+      ],
+      "max": [
+        12.498800277709961,
+        -1391,
+        92.02010345458984
+      ]
+    },
+    {
+      "id": "disc.C7T1",
+      "n": 3912,
+      "min": [
+        -17.068099975585938,
+        -1389.239990234375,
+        70.38970184326172
+      ],
+      "max": [
+        13.037500381469727,
+        -1377.18994140625,
+        87.61730194091797
+      ]
+    },
+    {
+      "id": "thoracic.T1",
+      "n": 5614,
+      "min": [
+        -38.214298248291016,
+        -1394.1500244140625,
+        16.92460060119629
+      ],
+      "max": [
+        33.33250045776367,
+        -1364.3199462890625,
+        86.97940063476562
+      ]
+    },
+    {
+      "id": "skull.occipital",
+      "n": 27812,
+      "min": [
+        -58.6431999206543,
+        -1589.6099853515625,
+        -2.225019931793213
+      ],
+      "max": [
+        57.31119918823242,
+        -1488.489990234375,
+        110.1989974975586
+      ]
+    },
+    {
+      "id": "mandible",
+      "n": 21658,
+      "min": [
+        -50.89649963378906,
+        -1515.5,
+        99.56210327148438
+      ],
+      "max": [
+        49.557498931884766,
+        -1435.6500244140625,
+        178.92599487304688
+      ]
+    }
+  ],
+  "failures": [],
+  "joints": [
+    {
+      "parent": "thoracic.T1",
+      "child": "cervical.C7",
+      "disc": "disc.C7T1",
+      "pivotCandidate": [
+        -2.0152997970581055,
+        -1383.2149658203125,
+        79.00350189208984
+      ],
+      "method": "disc bounding-box midpoint; assignment tentative",
+      "motion": "local flexion/extension, lateral bending, axial rotation; calibration pending"
+    },
+    {
+      "parent": "cervical.C7",
+      "child": "cervical.C6",
+      "disc": "disc.C6C7",
+      "pivotCandidate": [
+        -1.4252996444702148,
+        -1396.489990234375,
+        83.66590118408203
+      ],
+      "method": "disc bounding-box midpoint; assignment tentative",
+      "motion": "local flexion/extension, lateral bending, axial rotation; calibration pending"
+    },
+    {
+      "parent": "cervical.C6",
+      "child": "cervical.C5",
+      "disc": "disc.C5C6",
+      "pivotCandidate": [
+        -1.9293498992919922,
+        -1410.574951171875,
+        87.74399948120117
+      ],
+      "method": "disc bounding-box midpoint; assignment tentative",
+      "motion": "local flexion/extension, lateral bending, axial rotation; calibration pending"
+    },
+    {
+      "parent": "cervical.C5",
+      "child": "cervical.C4",
+      "disc": "disc.C4C5",
+      "pivotCandidate": [
+        -0.8424501419067383,
+        -1425.9550170898438,
+        89.63444900512695
+      ],
+      "method": "disc bounding-box midpoint; assignment tentative",
+      "motion": "local flexion/extension, lateral bending, axial rotation; calibration pending"
+    },
+    {
+      "parent": "cervical.C4",
+      "child": "cervical.C3",
+      "disc": "disc.C3C4",
+      "pivotCandidate": [
+        -0.8189501762390137,
+        -1442.135009765625,
+        90.11700057983398
+      ],
+      "method": "disc bounding-box midpoint; assignment tentative",
+      "motion": "local flexion/extension, lateral bending, axial rotation; calibration pending"
+    },
+    {
+      "parent": "cervical.C3",
+      "child": "cervical.C2",
+      "disc": "disc.C2C3",
+      "pivotCandidate": [
+        -0.4846000671386719,
+        -1457.0150146484375,
+        89.3833999633789
+      ],
+      "method": "disc bounding-box midpoint; assignment tentative",
+      "motion": "local flexion/extension, lateral bending, axial rotation; calibration pending"
+    },
+    {
+      "parent": "cervical.C2",
+      "child": "cervical.C1",
+      "disc": null,
+      "pivotCandidate": null,
+      "method": "dens axis and lateral facets must be identified; no bbox substitution",
+      "motion": "mainly axial rotation with coupled glide; no disc"
+    },
+    {
+      "parent": "cervical.C1",
+      "child": "skull",
+      "disc": null,
+      "pivotCandidate": null,
+      "method": "bilateral occipital condyles and atlas superior facets must be identified",
+      "motion": "mainly flexion/extension; no disc"
+    }
+  ],
+  "groups": {
+    "skull": [
+      "skull.occipital",
+      "skull.frontal",
+      "skull.sphenoid",
+      "skull.ethmoid",
+      "skull.temporal.R",
+      "skull.temporal.L",
+      "skull.parietal.R",
+      "skull.parietal.L",
+      "skull.maxilla.R",
+      "skull.maxilla.L",
+      "skull.zygomatic.R",
+      "skull.zygomatic.L",
+      "skull.lacrimal.R",
+      "skull.lacrimal.L",
+      "skull.nasal.R",
+      "skull.nasal.L",
+      "skull.palatine.R",
+      "skull.palatine.L",
+      "skull.vomer"
+    ],
+    "mandible": "independent TMJ rigid body; axes/contact pending",
+    "hyoid": "independent suspended bone; not fused to mandible or cervical spine"
+  },
+  "notes": [
+    "C2–T1 disc names use the upper vertebra convention; confirm relative positions and articular surfaces.",
+    "Tree-only entries are not validated meshes.",
+    "No teeth or ear ossicles registered here.",
+    "No collision, measured ROM, or browser validation."
+  ],
+  "references": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK459200/",
+    "https://www.ncbi.nlm.nih.gov/books/NBK563271/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC1250253/"
+  ]
+}
