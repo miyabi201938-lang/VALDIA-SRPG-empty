@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-13",
+  "base": "b1637178fe7aaa1ca0b49fcc51c00ed81d46c88c",
+  "implementation": "09e07b17872bebcb34c6a1b7fea63c14aee0fc3f",
+  "status": "walking root motion improvement; test-only",
+  "research": [
+    {
+      "path": "master-gait-contact-continuity-audit-v002.json",
+      "sha": "39933faf1127a221e17605021ec0c39d6c6c24d7"
+    },
+    {
+      "path": "master-gait-com-joint-solver-audit-v001.json",
+      "sha": "a78b4916a9c739b3282d0631d0ab64e176b98399"
+    },
+    {
+      "path": "master-gait-contact-contract-v001.json",
+      "sha": "2053e885b3e8be06432bae39254ba0bdb884bc0f"
+    }
+  ],
+  "baseline400": {
+    "walk": {
+      "correctedSlipRMS": 2.306258695577543,
+      "doubleSupportRMS": 4.008969093699231,
+      "singleSupportRMS": 0.09763930775260435,
+      "stride": 898.5822197736879
+    }
+  },
+  "trial200": {
+    "equalWeights": {
+      "rms": 3.802309527740179,
+      "double": 6.641843600684665,
+      "gap": 0
+    },
+    "periodicMonotoneInterpolation": {
+      "rms": 4.050231030424882,
+      "double": 7.074910878684299,
+      "gap": 3.6800323944366937,
+      "adopted": false
+    }
+  },
+  "result": {
+    "walk": {
+      "intervals": 400,
+      "nominalStride": 1050,
+      "correctedStride": 1034.3581016541777,
+      "rawReverse": 0,
+      "baselineSlipRMS": 2.5867133405396254,
+      "correctedSlipRMS": 1.941415603700151,
+      "singleSupportRMS": 0.09763930694980907,
+      "doubleSupportRMS": 3.3739287978079555,
+      "maxSlip": 6.1248000371089075,
+      "pen": 0,
+      "gap": 0,
+      "flight": 0,
+      "maxDelta": 6.302569806951175,
+      "minForward": 0.0574729764920221,
+      "lateralCycleError": 1.57762800219452e-14,
+      "gifRoundtrip": true
+    },
+    "run": {
+      "intervals": 400,
+      "nominalStride": 1700,
+      "correctedStride": 1997.235635447002,
+      "rawReverse": 4,
+      "baselineSlipRMS": 4.302155424768263,
+      "correctedSlipRMS": 0.2480432641744918,
+      "singleSupportRMS": 0.2480432641744918,
+      "doubleSupportRMS": null,
+      "maxSlip": 1.043541108926838,
+      "pen": 0,
+      "gap": 0,
+      "flight": 112,
+      "maxDelta": 14.01676384143341,
+      "minForward": 0,
+      "lateralCycleError": 1.4051531205955259e-14,
+      "gifRoundtrip": true
+    }
+  },
+  "limitations": [
+    "Equal weighting minimizes combined local displacement in two stance contacts but does not fix both feet; one may be above ground",
+    "Stride changed; not calibrated game speed",
+    "No pose or arm-angle alteration; visual and external checks pending",
+    "Reference research contains exploratory diagnostics, not measured integrated shoe model"
+  ]
+}
