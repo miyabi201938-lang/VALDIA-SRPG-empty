@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-13",
+  "base": "26acd8d1dfb5a698f66f4861b99e6f27fea6fa9a",
+  "implementation": "d008845092e48d6f099883ae713c7418aa30b858",
+  "audit200": {
+    "walk": {
+      "intervals": 200,
+      "nominalStride": 1050,
+      "correctedStride": 898.5822197736879,
+      "rawReverse": 0,
+      "baselineSlipRMS": 5.170598938682245,
+      "correctedSlipRMS": 4.548192398180945,
+      "singleSupportRMS": 0.0001348091734945545,
+      "doubleSupportRMS": 7.944745780831828,
+      "maxSlip": 14.67640488836622,
+      "pen": 0,
+      "gap": 0,
+      "flight": 0,
+      "maxDelta": 12.605140070135263,
+      "minForward": 0.1149459529840442,
+      "lateralCycleError": 1.2277955345127434e-13,
+      "gifRoundtrip": true
+    },
+    "run": {
+      "intervals": 200,
+      "nominalStride": 1700,
+      "correctedStride": 1997.235635447002,
+      "rawReverse": 4,
+      "baselineSlipRMS": 8.6053084537773,
+      "correctedSlipRMS": 0.09604312887345837,
+      "singleSupportRMS": 0.09604312887345837,
+      "doubleSupportRMS": null,
+      "maxSlip": 0.5849750456640023,
+      "pen": 0,
+      "gap": 0,
+      "flight": 56,
+      "maxDelta": 28.033527682866588,
+      "minForward": 0,
+      "lateralCycleError": 1.4051531205955259e-14,
+      "gifRoundtrip": true
+    }
+  },
+  "audit400": {
+    "walk": {
+      "intervals": 400,
+      "nominalStride": 1050,
+      "correctedStride": 898.5822197736879,
+      "rawReverse": 0,
+      "baselineSlipRMS": 2.5867133405396254,
+      "correctedSlipRMS": 2.306258695577543,
+      "singleSupportRMS": 0.09763930775260435,
+      "doubleSupportRMS": 4.008969093699231,
+      "maxSlip": 7.363816845010398,
+      "pen": 0,
+      "gap": 0,
+      "flight": 0,
+      "maxDelta": 6.302570035067688,
+      "minForward": 0.0574729764920221,
+      "lateralCycleError": 1.2277955345127434e-13,
+      "gifRoundtrip": true
+    },
+    "run": {
+      "intervals": 400,
+      "nominalStride": 1700,
+      "correctedStride": 1997.235635447002,
+      "rawReverse": 4,
+      "baselineSlipRMS": 4.302155424768263,
+      "correctedSlipRMS": 0.2480432641744918,
+      "singleSupportRMS": 0.2480432641744918,
+      "doubleSupportRMS": null,
+      "maxSlip": 1.043541108926838,
+      "pen": 0,
+      "gap": 0,
+      "flight": 112,
+      "maxDelta": 14.01676384143341,
+      "minForward": 0,
+      "lateralCycleError": 1.4051531205955259e-14,
+      "gifRoundtrip": true
+    }
+  },
+  "ready": true,
+  "files": [
+    "frame01.png",
+    "frame02.png",
+    "frame03.png",
+    "frame04.png",
+    "check.png",
+    "preview.gif",
+    "root-motion.json"
+  ],
+  "status": "candidate only; root motion reduces slip; joint-level double support IK remains",
+  "limitations": [
+    "200 interval track fitted on existing gait; 400 interval check is resampling not external validation",
+    "Single rigid shoe vertex proxy; no actual outsole or measured ground reaction",
+    "Nonnegative forward increments clamp four run samples; acceleration and contact transition not certified",
+    "Root track exported, not connected to game movement; in-place sprite renderer subtracts track",
+    "No real device or visual verification"
+  ]
+}
