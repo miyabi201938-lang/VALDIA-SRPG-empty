@@ -1,0 +1,307 @@
+{
+  "date": "2026-12-13",
+  "source": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52",
+  "status": "actual internally decoded output; external decoder not run",
+  "report": {
+    "stand": {
+      "frames": [
+        {
+          "i": 0,
+          "transparent": 103087,
+          "opaque": 19793,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            121,
+            20,
+            249,
+            364
+          ],
+          "hash": "bd9c894d"
+        },
+        {
+          "i": 1,
+          "transparent": 103087,
+          "opaque": 19793,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            121,
+            20,
+            249,
+            364
+          ],
+          "hash": "bd9c894d"
+        },
+        {
+          "i": 2,
+          "transparent": 103087,
+          "opaque": 19793,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            121,
+            20,
+            249,
+            364
+          ],
+          "hash": "bd9c894d"
+        },
+        {
+          "i": 3,
+          "transparent": 103087,
+          "opaque": 19793,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            121,
+            20,
+            249,
+            364
+          ],
+          "hash": "bd9c894d"
+        }
+      ],
+      "unique": 1,
+      "gif": true,
+      "files": [
+        {
+          "name": "frame01.png",
+          "bytes": 492007,
+          "crc": 482805802
+        },
+        {
+          "name": "frame02.png",
+          "bytes": 492007,
+          "crc": 482805802
+        },
+        {
+          "name": "frame03.png",
+          "bytes": 492007,
+          "crc": 482805802
+        },
+        {
+          "name": "frame04.png",
+          "bytes": 492007,
+          "crc": 482805802
+        },
+        {
+          "name": "check.png",
+          "bytes": 1967066,
+          "crc": 1777990975
+        },
+        {
+          "name": "preview.gif",
+          "bytes": 22985,
+          "crc": 2976404819
+        },
+        {
+          "name": "manifest.json",
+          "bytes": 17935,
+          "crc": 3686961095
+        }
+      ],
+      "zipBytes": 3976722
+    },
+    "ready": {
+      "frames": [
+        {
+          "i": 0,
+          "transparent": 103019,
+          "opaque": 19861,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            120,
+            23,
+            248,
+            364
+          ],
+          "hash": "319e36bd"
+        },
+        {
+          "i": 1,
+          "transparent": 103008,
+          "opaque": 19872,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            114,
+            28,
+            246,
+            364
+          ],
+          "hash": "13f9a6a3"
+        },
+        {
+          "i": 2,
+          "transparent": 102873,
+          "opaque": 20007,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            111,
+            31,
+            244,
+            364
+          ],
+          "hash": "dd3b866a"
+        },
+        {
+          "i": 3,
+          "transparent": 102837,
+          "opaque": 20043,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            116,
+            26,
+            246,
+            364
+          ],
+          "hash": "aa129582"
+        }
+      ],
+      "unique": 4,
+      "gif": true,
+      "files": [
+        {
+          "name": "frame01.png",
+          "bytes": 492007,
+          "crc": 2751656580
+        },
+        {
+          "name": "frame02.png",
+          "bytes": 492007,
+          "crc": 3060018610
+        },
+        {
+          "name": "frame03.png",
+          "bytes": 492007,
+          "crc": 2327874786
+        },
+        {
+          "name": "frame04.png",
+          "bytes": 492007,
+          "crc": 3407459648
+        },
+        {
+          "name": "check.png",
+          "bytes": 1967066,
+          "crc": 1899459563
+        },
+        {
+          "name": "preview.gif",
+          "bytes": 23333,
+          "crc": 3063928911
+        },
+        {
+          "name": "manifest.json",
+          "bytes": 19044,
+          "crc": 509454554
+        }
+      ],
+      "zipBytes": 3978179
+    },
+    "injured": {
+      "frames": [
+        {
+          "i": 0,
+          "transparent": 103204,
+          "opaque": 19676,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            112,
+            30,
+            234,
+            364
+          ],
+          "hash": "aa2d6285"
+        },
+        {
+          "i": 1,
+          "transparent": 103327,
+          "opaque": 19553,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            107,
+            33,
+            234,
+            364
+          ],
+          "hash": "dce132dd"
+        },
+        {
+          "i": 2,
+          "transparent": 103131,
+          "opaque": 19749,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            103,
+            35,
+            235,
+            364
+          ],
+          "hash": "a81c0288"
+        },
+        {
+          "i": 3,
+          "transparent": 103017,
+          "opaque": 19863,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            109,
+            32,
+            234,
+            364
+          ],
+          "hash": "a1ecb6bb"
+        }
+      ],
+      "unique": 4,
+      "gif": true,
+      "files": [
+        {
+          "name": "frame01.png",
+          "bytes": 492007,
+          "crc": 916869746
+        },
+        {
+          "name": "frame02.png",
+          "bytes": 492007,
+          "crc": 937819160
+        },
+        {
+          "name": "frame03.png",
+          "bytes": 492007,
+          "crc": 1259601544
+        },
+        {
+          "name": "frame04.png",
+          "bytes": 492007,
+          "crc": 1043605024
+        },
+        {
+          "name": "check.png",
+          "bytes": 1967066,
+          "crc": 2110830448
+        },
+        {
+          "name": "preview.gif",
+          "bytes": 23220,
+          "crc": 1436512254
+        },
+        {
+          "name": "manifest.json",
+          "bytes": 19423,
+          "crc": 2914787213
+        }
+      ],
+      "zipBytes": 3978445
+    }
+  }
+}
