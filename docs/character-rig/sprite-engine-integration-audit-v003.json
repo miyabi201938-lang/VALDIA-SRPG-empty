@@ -1,0 +1,585 @@
+{
+  "status": "engine prototype; not production sprite",
+  "nodeCount": 152,
+  "records": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "directions": [
+        {
+          "side": "L",
+          "knee": 0,
+          "elbow": 15,
+          "kneeDeltaAnterior": 0,
+          "elbowDeltaAnterior": 59.70832868202967,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 5.684341886080802e-14
+        },
+        {
+          "side": "R",
+          "knee": 0,
+          "elbow": 15,
+          "kneeDeltaAnterior": 0,
+          "elbowDeltaAnterior": 59.616723047532275,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 0
+        }
+      ],
+      "sword": {
+        "length": 480,
+        "down": true,
+        "collinear": 7.590955656273056e-14,
+        "mountLocal": [
+          134.40941192305183,
+          -837.6747290882117,
+          -2.001114869001597
+        ]
+      },
+      "visibleWeaponPixels": 53,
+      "tipPixels": 49,
+      "opaqueBodyLeakPixels": 0,
+      "opaque": 19124,
+      "alpha0": 103756,
+      "polygons": 685
+    },
+    {
+      "mode": "stand",
+      "t": 0.25,
+      "directions": [
+        {
+          "side": "L",
+          "knee": 0,
+          "elbow": 15,
+          "kneeDeltaAnterior": 0,
+          "elbowDeltaAnterior": 59.7083286820297,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 1.1368683772161603e-13
+        },
+        {
+          "side": "R",
+          "knee": 0,
+          "elbow": 15,
+          "kneeDeltaAnterior": 0,
+          "elbowDeltaAnterior": 59.61672304753222,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 0
+        }
+      ],
+      "sword": {
+        "length": 480,
+        "down": true,
+        "collinear": 6.827128885029375e-14,
+        "mountLocal": [
+          134.4094119230519,
+          -837.6747290882117,
+          -2.0011148690016114
+        ]
+      },
+      "visibleWeaponPixels": 41,
+      "tipPixels": 39,
+      "opaqueBodyLeakPixels": 0,
+      "opaque": 18960,
+      "alpha0": 103920,
+      "polygons": 685
+    },
+    {
+      "mode": "stand",
+      "t": 0.5,
+      "directions": [
+        {
+          "side": "L",
+          "knee": 0,
+          "elbow": 15,
+          "kneeDeltaAnterior": 0,
+          "elbowDeltaAnterior": 59.708328682029645,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 5.684341886080802e-14
+        },
+        {
+          "side": "R",
+          "knee": 0,
+          "elbow": 15,
+          "kneeDeltaAnterior": 0,
+          "elbowDeltaAnterior": 59.61672304753222,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 0
+        }
+      ],
+      "sword": {
+        "length": 479.99999999999994,
+        "down": true,
+        "collinear": 7.579143331427528e-14,
+        "mountLocal": [
+          134.40941192305183,
+          -837.6747290882117,
+          -2.001114869001597
+        ]
+      },
+      "visibleWeaponPixels": 30,
+      "tipPixels": 30,
+      "opaqueBodyLeakPixels": 0,
+      "opaque": 19060,
+      "alpha0": 103820,
+      "polygons": 685
+    },
+    {
+      "mode": "stand",
+      "t": 0.75,
+      "directions": [
+        {
+          "side": "L",
+          "knee": 0,
+          "elbow": 15,
+          "kneeDeltaAnterior": 0,
+          "elbowDeltaAnterior": 59.7083286820297,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 0
+        },
+        {
+          "side": "R",
+          "knee": 0,
+          "elbow": 15,
+          "kneeDeltaAnterior": -1.4210854715202004e-14,
+          "elbowDeltaAnterior": 59.61672304753222,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 5.684341886080802e-14
+        }
+      ],
+      "sword": {
+        "length": 480,
+        "down": true,
+        "collinear": 9.869356467196362e-14,
+        "mountLocal": [
+          134.40941192305186,
+          -837.6747290882117,
+          -2.0011148690016114
+        ]
+      },
+      "visibleWeaponPixels": 35,
+      "tipPixels": 34,
+      "opaqueBodyLeakPixels": 0,
+      "opaque": 19308,
+      "alpha0": 103572,
+      "polygons": 685
+    },
+    {
+      "mode": "walk",
+      "t": 0,
+      "directions": [
+        {
+          "side": "L",
+          "knee": 5,
+          "elbow": 16,
+          "kneeDeltaAnterior": -29.799068676541992,
+          "elbowDeltaAnterior": 63.47096403202519,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 0
+        },
+        {
+          "side": "R",
+          "knee": 16.54671280276817,
+          "elbow": 8,
+          "kneeDeltaAnterior": -97.20961720726174,
+          "elbowDeltaAnterior": 32.46686069494453,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 5.684341886080802e-14
+        }
+      ],
+      "sword": {
+        "length": 480,
+        "down": true,
+        "collinear": 7.590955656273056e-14,
+        "mountLocal": [
+          134.40941192305183,
+          -837.6747290882117,
+          -2.001114869001597
+        ]
+      },
+      "visibleWeaponPixels": 2,
+      "tipPixels": 0,
+      "opaqueBodyLeakPixels": 0,
+      "opaque": 18425,
+      "alpha0": 104455,
+      "polygons": 685
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "directions": [
+        {
+          "side": "L",
+          "knee": 7.263374485596707,
+          "elbow": 12,
+          "kneeDeltaAnterior": -43.21153898004965,
+          "elbowDeltaAnterior": 48.228447892377034,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 1.7053025658242404e-13
+        },
+        {
+          "side": "R",
+          "knee": 58.02457897132453,
+          "elbow": 12,
+          "kneeDeltaAnterior": -287.34853856949394,
+          "elbowDeltaAnterior": 48.153799595634695,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 1.7053025658242404e-13
+        }
+      ],
+      "sword": {
+        "length": 480,
+        "down": true,
+        "collinear": 6.827128885029375e-14,
+        "mountLocal": [
+          134.4094119230519,
+          -837.6747290882117,
+          -2.0011148690016256
+        ]
+      },
+      "visibleWeaponPixels": 230,
+      "tipPixels": 71,
+      "opaqueBodyLeakPixels": 0,
+      "opaque": 18139,
+      "alpha0": 104741,
+      "polygons": 685
+    },
+    {
+      "mode": "walk",
+      "t": 0.5,
+      "directions": [
+        {
+          "side": "L",
+          "knee": 16.54671280276817,
+          "elbow": 8,
+          "kneeDeltaAnterior": -97.19081724492115,
+          "elbowDeltaAnterior": 32.517769955050625,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 0
+        },
+        {
+          "side": "R",
+          "knee": 5,
+          "elbow": 16,
+          "kneeDeltaAnterior": -29.804855229585897,
+          "elbowDeltaAnterior": 63.373876556297745,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 1.1368683772161603e-13
+        }
+      ],
+      "sword": {
+        "length": 479.99999999999994,
+        "down": true,
+        "collinear": 8.099819404412659e-14,
+        "mountLocal": [
+          134.40941192305183,
+          -837.6747290882117,
+          -2.00111486900164
+        ]
+      },
+      "visibleWeaponPixels": 253,
+      "tipPixels": 79,
+      "opaqueBodyLeakPixels": 0,
+      "opaque": 18610,
+      "alpha0": 104270,
+      "polygons": 685
+    },
+    {
+      "mode": "walk",
+      "t": 0.75,
+      "directions": [
+        {
+          "side": "L",
+          "knee": 58.02457897132453,
+          "elbow": 12,
+          "kneeDeltaAnterior": -287.29384361303016,
+          "elbowDeltaAnterior": 48.228447892377034,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 5.684341886080802e-14
+        },
+        {
+          "side": "R",
+          "knee": 7.263374485596707,
+          "elbow": 12,
+          "kneeDeltaAnterior": -43.219923724803365,
+          "elbowDeltaAnterior": 48.15379959563475,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 1.7053025658242404e-13
+        }
+      ],
+      "sword": {
+        "length": 480,
+        "down": true,
+        "collinear": 9.869356467196362e-14,
+        "mountLocal": [
+          134.40941192305186,
+          -837.6747290882117,
+          -2.0011148690016256
+        ]
+      },
+      "visibleWeaponPixels": 92,
+      "tipPixels": 72,
+      "opaqueBodyLeakPixels": 0,
+      "opaque": 18880,
+      "alpha0": 104000,
+      "polygons": 685
+    },
+    {
+      "mode": "run",
+      "t": 0,
+      "directions": [
+        {
+          "side": "L",
+          "knee": 18,
+          "elbow": 90,
+          "kneeDeltaAnterior": -105.43091229481556,
+          "elbowDeltaAnterior": 189.13106885416474,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 5.684341886080802e-14
+        },
+        {
+          "side": "R",
+          "knee": 97.07812499999999,
+          "elbow": 70,
+          "kneeDeltaAnterior": -332.5436544881732,
+          "elbowDeltaAnterior": 190.97956500739096,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 0
+        }
+      ],
+      "sword": {
+        "length": 480,
+        "down": true,
+        "collinear": 1.736595131264888e-14,
+        "mountLocal": [
+          134.40941192305183,
+          -837.6747290882117,
+          -2.0011148690016114
+        ]
+      },
+      "visibleWeaponPixels": 190,
+      "tipPixels": 75,
+      "opaqueBodyLeakPixels": 0,
+      "opaque": 19584,
+      "alpha0": 103296,
+      "polygons": 685
+    },
+    {
+      "mode": "run",
+      "t": 0.25,
+      "directions": [
+        {
+          "side": "L",
+          "knee": 26.314814814814817,
+          "elbow": 80,
+          "kneeDeltaAnterior": -151.0358294954592,
+          "elbowDeltaAnterior": 193.84237197912083,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 1.7053025658242404e-13
+        },
+        {
+          "side": "R",
+          "knee": 63.451048239364944,
+          "elbow": 80,
+          "kneeDeltaAnterior": -302.665113344544,
+          "elbowDeltaAnterior": 193.62768905169636,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 2.2737367544323206e-13
+        }
+      ],
+      "sword": {
+        "length": 479.99999999999994,
+        "down": true,
+        "collinear": 3.0902936847686333e-14,
+        "mountLocal": [
+          134.40941192305186,
+          -837.6747290882117,
+          -2.0011148690016256
+        ]
+      },
+      "visibleWeaponPixels": 349,
+      "tipPixels": 79,
+      "opaqueBodyLeakPixels": 0,
+      "opaque": 19897,
+      "alpha0": 102983,
+      "polygons": 685
+    },
+    {
+      "mode": "run",
+      "t": 0.5,
+      "directions": [
+        {
+          "side": "L",
+          "knee": 97.07812499999999,
+          "elbow": 70,
+          "kneeDeltaAnterior": -332.48181562649563,
+          "elbowDeltaAnterior": 191.2094928543069,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 1.7053025658242404e-13
+        },
+        {
+          "side": "R",
+          "knee": 18,
+          "elbow": 90,
+          "kneeDeltaAnterior": -105.45129603352679,
+          "elbowDeltaAnterior": 188.94399252809026,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 5.684341886080802e-14
+        }
+      ],
+      "sword": {
+        "length": 480,
+        "down": true,
+        "collinear": 5.537980596907908e-14,
+        "mountLocal": [
+          134.40941192305183,
+          -837.6747290882117,
+          -2.001114869001654
+        ]
+      },
+      "visibleWeaponPixels": 290,
+      "tipPixels": 80,
+      "opaqueBodyLeakPixels": 0,
+      "opaque": 18645,
+      "alpha0": 104235,
+      "polygons": 685
+    },
+    {
+      "mode": "run",
+      "t": 0.75,
+      "directions": [
+        {
+          "side": "L",
+          "knee": 63.451048239364944,
+          "elbow": 80,
+          "kneeDeltaAnterior": -302.6076479345594,
+          "elbowDeltaAnterior": 193.84237197912077,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 0
+        },
+        {
+          "side": "R",
+          "knee": 26.314814814814817,
+          "elbow": 80,
+          "kneeDeltaAnterior": -151.0649458900083,
+          "elbowDeltaAnterior": 193.6276890516963,
+          "kneeDirectionOK": true,
+          "elbowDirectionOK": true,
+          "shankLengthError": 5.684341886080802e-14
+        }
+      ],
+      "sword": {
+        "length": 480.00000000000006,
+        "down": true,
+        "collinear": 5.982827968427554e-14,
+        "mountLocal": [
+          134.4094119230519,
+          -837.6747290882116,
+          -2.001114869001526
+        ]
+      },
+      "visibleWeaponPixels": 26,
+      "tipPixels": 0,
+      "opaqueBodyLeakPixels": 0,
+      "opaque": 19193,
+      "alpha0": 103687,
+      "polygons": 685
+    }
+  ],
+  "maxSwordLengthRange": 1.1368683772161603e-13,
+  "chainMatchesSource": true,
+  "weaponCatalogMatchesSource": true,
+  "summary": {
+    "nodes": 152,
+    "chain": true,
+    "weapon": true,
+    "poses": 12,
+    "knees": 24,
+    "elbows": 24,
+    "range": 1.1368683772161603e-13,
+    "down": 12,
+    "leaks": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "visible": [
+      53,
+      41,
+      30,
+      35,
+      2,
+      230,
+      253,
+      92,
+      190,
+      349,
+      290,
+      26
+    ],
+    "tip": [
+      49,
+      39,
+      30,
+      34,
+      0,
+      71,
+      79,
+      72,
+      75,
+      79,
+      80,
+      0
+    ],
+    "alphas": [
+      103756,
+      103920,
+      103820,
+      103572,
+      104455,
+      104741,
+      104270,
+      104000,
+      103296,
+      102983,
+      104235,
+      103687
+    ]
+  },
+  "limitations": [
+    "schematic geometry, fixed 45 degree view; ordered cape/weapon/body layers, depth buffer inside each",
+    "standing mode inherits some gait values; stationary foot contact not validated",
+    "knee and elbow direction check local coordinate delta only, not visual acceptance; walk/run inherit unverified ground correction",
+    "no final master or hair, palette and four-frame export gate not linked; browser PNG button not device-tested"
+  ]
+}
