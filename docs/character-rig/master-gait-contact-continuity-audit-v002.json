@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-13",
+  "source": {
+    "path": "docs/character-rig/master-wholebody-gait-calibration-v001.html",
+    "sha": "a15ca87951be7624614ae0baa958aa096e71f942"
+  },
+  "method": "Periodic monotonic cubic Hermite slopes; smooth log-sum-exp envelope over all 10 contact proxy heights plus existing flight lift. Original angles, support phase, stride unchanged. Root height independent of support switch; no IK or actual ground contact surface. 401 frames per mode and mock canvas 41 draws per version. Support gap is nonnegative proxy clearance, not actual foot surface. Finite difference derivative jump approximation.",
+  "before": {
+    "calls": 49806,
+    "results": {
+      "walk": {
+        "minClear": -26.29692586923784,
+        "maxStep": 26.41327981903339,
+        "maxSlide": 3.726469059359875,
+        "minPalm": 0.9964931469076074,
+        "maxSupportGap": 56.51938314676272,
+        "supportRMS": 18.574399568929227,
+        "maxFlightGap": 0,
+        "flightN": 0,
+        "derivativeJump": 0.01933776871965165
+      },
+      "run": {
+        "minClear": -158.2689863079587,
+        "maxStep": 158.6551831855253,
+        "maxSlide": 4.187429999127556,
+        "minPalm": 0.9963710669413969,
+        "maxSupportGap": 0,
+        "supportRMS": 0,
+        "maxFlightGap": 45,
+        "flightN": 112,
+        "derivativeJump": 0.0167037796927616
+      }
+    }
+  },
+  "after": {
+    "calls": 49806,
+    "results": {
+      "walk": {
+        "minClear": 0.043991389221271326,
+        "maxStep": 0.5499712672920083,
+        "maxSlide": 2.4966664709306796,
+        "minPalm": 0.9964918350303057,
+        "maxSupportGap": 60.17499032144775,
+        "supportRMS": 20.035549134021398,
+        "maxFlightGap": 0,
+        "flightN": 0,
+        "derivativeJump": 0.01459684995097632
+      },
+      "run": {
+        "minClear": 0.0008150975864822385,
+        "maxStep": 3.9437461846071784,
+        "maxSlide": 4.961961505492327,
+        "minPalm": 0.9963816193827493,
+        "maxSupportGap": 158.31392954781114,
+        "supportRMS": 56.576791394783555,
+        "maxFlightGap": 45.038800500958985,
+        "flightN": 112,
+        "derivativeJump": 0.008577096366479964
+      }
+    }
+  },
+  "limitations": "No new measurements, support gap may worsen, no physical COM, no real browser, no adoption."
+}
