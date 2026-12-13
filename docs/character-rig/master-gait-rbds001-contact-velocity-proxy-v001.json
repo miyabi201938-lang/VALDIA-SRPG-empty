@@ -1,0 +1,504 @@
+{
+  "date": "2026-12-13",
+  "source": {
+    "doi": "10.7717/peerj.3298",
+    "mirror": "amcmorl/UOABiomechanics2Data",
+    "staticBlob": "a02f762a23987e11293254f377b8749895cc908d",
+    "dynamicBlob": "c57a07482b659e3f886cd24d8e43c2d870efa578",
+    "participant": "RBDS001",
+    "speedMps": 2.5
+  },
+  "rows": {
+    "static": 150,
+    "dynamic": 4500
+  },
+  "method": "At each sample, candidate contact if any of heel-bottom, MT1, MT5 is at or below its static median Y plus height threshold AND |centered 6-frame X derivative + nominal belt speed| <= velocity threshold. Coordinates mm, nominal 150Hz; derivative denominator 40ms. No interpolation across known bad frame 721 ±3 or edges. Cycles from prior same-side heel extrema (not actual IC); duration from total mask samples, not interval bounds. Nine threshold combinations; no gap filling. No independent force validation, thresholds not anatomical constraints, static marker height not sole height.",
+  "staticMedianYmm": {
+    "L.Heel.Bottom": 43.0429,
+    "L.MT1": 62.8038,
+    "L.MT5": 56.5709,
+    "R.Heel.Bottom": 42.5866,
+    "R.MT1": 64.4112,
+    "R.MT5": 56.3689
+  },
+  "results": [
+    {
+      "heightMm": 15,
+      "beltRelativeVelocityMps": 0.25,
+      "counts": {
+        "valid": 4487,
+        "both": 0,
+        "neither": 1990,
+        "L": 1270,
+        "R": 1227
+      },
+      "legs": {
+        "L": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.28332656324181055,
+            "min": 0.2719298245614035,
+            "max": 0.2982456140350877
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.21675675675675665,
+            "min": 0.20666666666666667,
+            "max": 0.22666666666666666
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        "R": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.27066580651318334,
+            "min": 0.2608695652173913,
+            "max": 0.2831858407079646
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.2070270270270271,
+            "min": 0.2,
+            "max": 0.21333333333333335
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "heightMm": 15,
+      "beltRelativeVelocityMps": 0.5,
+      "counts": {
+        "valid": 4487,
+        "both": 0,
+        "neither": 1585,
+        "L": 1464,
+        "R": 1438
+      },
+      "legs": {
+        "L": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.32666365645757417,
+            "min": 0.3103448275862069,
+            "max": 0.34210526315789475
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.24990990990990988,
+            "min": 0.24,
+            "max": 0.26
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        "R": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.31801534390276115,
+            "min": 0.30701754385964913,
+            "max": 0.33043478260869563
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.24324324324324334,
+            "min": 0.23333333333333334,
+            "max": 0.25333333333333335
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "heightMm": 15,
+      "beltRelativeVelocityMps": 1,
+      "counts": {
+        "valid": 4487,
+        "both": 0,
+        "neither": 894,
+        "L": 1819,
+        "R": 1774
+      },
+      "legs": {
+        "L": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.40604362364682717,
+            "min": 0.391304347826087,
+            "max": 0.4260869565217391
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.3106306306306306,
+            "min": 0.3,
+            "max": 0.32666666666666666
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        "R": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.39318989161330464,
+            "min": 0.3793103448275862,
+            "max": 0.40869565217391307
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.3007207207207207,
+            "min": 0.29333333333333333,
+            "max": 0.31333333333333335
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "heightMm": 25,
+      "beltRelativeVelocityMps": 0.25,
+      "counts": {
+        "valid": 4487,
+        "both": 0,
+        "neither": 1990,
+        "L": 1270,
+        "R": 1227
+      },
+      "legs": {
+        "L": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.28332656324181055,
+            "min": 0.2719298245614035,
+            "max": 0.2982456140350877
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.21675675675675665,
+            "min": 0.20666666666666667,
+            "max": 0.22666666666666666
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        "R": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.27066580651318334,
+            "min": 0.2608695652173913,
+            "max": 0.2831858407079646
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.2070270270270271,
+            "min": 0.2,
+            "max": 0.21333333333333335
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "heightMm": 25,
+      "beltRelativeVelocityMps": 0.5,
+      "counts": {
+        "valid": 4487,
+        "both": 0,
+        "neither": 1585,
+        "L": 1464,
+        "R": 1438
+      },
+      "legs": {
+        "L": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.32666365645757417,
+            "min": 0.3103448275862069,
+            "max": 0.34210526315789475
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.24990990990990988,
+            "min": 0.24,
+            "max": 0.26
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        "R": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.31801534390276115,
+            "min": 0.30701754385964913,
+            "max": 0.33043478260869563
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.24324324324324334,
+            "min": 0.23333333333333334,
+            "max": 0.25333333333333335
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "heightMm": 25,
+      "beltRelativeVelocityMps": 1,
+      "counts": {
+        "valid": 4487,
+        "both": 0,
+        "neither": 776,
+        "L": 1893,
+        "R": 1818
+      },
+      "legs": {
+        "L": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.42253527972707267,
+            "min": 0.41228070175438597,
+            "max": 0.43478260869565216
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.3232432432432432,
+            "min": 0.31333333333333335,
+            "max": 0.3333333333333333
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        "R": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.40331922010220045,
+            "min": 0.3879310344827586,
+            "max": 0.42105263157894735
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.3084684684684684,
+            "min": 0.3,
+            "max": 0.32
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "heightMm": 40,
+      "beltRelativeVelocityMps": 0.25,
+      "counts": {
+        "valid": 4487,
+        "both": 0,
+        "neither": 1990,
+        "L": 1270,
+        "R": 1227
+      },
+      "legs": {
+        "L": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.28332656324181055,
+            "min": 0.2719298245614035,
+            "max": 0.2982456140350877
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.21675675675675665,
+            "min": 0.20666666666666667,
+            "max": 0.22666666666666666
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        "R": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.27066580651318334,
+            "min": 0.2608695652173913,
+            "max": 0.2831858407079646
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.2070270270270271,
+            "min": 0.2,
+            "max": 0.21333333333333335
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "heightMm": 40,
+      "beltRelativeVelocityMps": 0.5,
+      "counts": {
+        "valid": 4487,
+        "both": 0,
+        "neither": 1585,
+        "L": 1464,
+        "R": 1438
+      },
+      "legs": {
+        "L": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.32666365645757417,
+            "min": 0.3103448275862069,
+            "max": 0.34210526315789475
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.24990990990990988,
+            "min": 0.24,
+            "max": 0.26
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        "R": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.31801534390276115,
+            "min": 0.30701754385964913,
+            "max": 0.33043478260869563
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.24324324324324334,
+            "min": 0.23333333333333334,
+            "max": 0.25333333333333335
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "heightMm": 40,
+      "beltRelativeVelocityMps": 1,
+      "counts": {
+        "valid": 4487,
+        "both": 0,
+        "neither": 750,
+        "L": 1917,
+        "R": 1820
+      },
+      "legs": {
+        "L": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.42792895378711227,
+            "min": 0.41228070175438597,
+            "max": 0.4482758620689655
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.3273873873873873,
+            "min": 0.31333333333333335,
+            "max": 0.3466666666666667
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        },
+        "R": {
+          "fraction": {
+            "n": 37,
+            "mean": 0.4037892553548444,
+            "min": 0.3879310344827586,
+            "max": 0.42105263157894735
+          },
+          "seconds": {
+            "n": 37,
+            "mean": 0.3088288288288288,
+            "min": 0.3,
+            "max": 0.32
+          },
+          "runs": {
+            "n": 37,
+            "mean": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    }
+  ],
+  "decision": "Diagnostic only; force file acquisition not achieved; no adoption of contact timing. Use force-synchronized independent running trial to quantify sensitivity and false events. Do not infer exact contact time from mask or use to retime master. Existing models untouched."
+}
