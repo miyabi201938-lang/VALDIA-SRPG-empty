@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {audit}=require('./hair_direction_audit_v011');
+const a=audit();
+assert.equal(a.guideCount,48);
+assert.equal(a.upperHemisphereRoots,48);
+assert.deepEqual(a.rings,{r0:12,r1:12,r2:12,r3:12});
+assert(a.maxTangentError<1e-12);
+assert(a.maxRootMismatch<1e-10);
+assert(Number.isFinite(a.minFirstOutward));
+assert.equal(a.frontalHairlineKnown,false);
+assert.equal(a.whorlPositionKnown,false);
+assert.throws(()=>audit({radius:0}),/invalid/);
+console.log(JSON.stringify({pass:true,...a}));
