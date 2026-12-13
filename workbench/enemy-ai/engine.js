@@ -38,7 +38,7 @@ function panicState(actor,training=.5){
  return actor.aiPanic===true?actor.currentMorale<panicPolicy.exit:actor.currentMorale<=panicPolicy.enterBase-panicPolicy.trainingResistance*training+1e-9
 }
 function plan(input){
- const {actor,units,visibleIds,reachable,distance,canAttack,forecast,alert,profile="assault",anchor=null,guardRadius=2,fallback=null,objective=null,training=.5,morale=1,terrain=()=>({}),danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],areaOptions=()=>[],routeDistance=null,recovery=null,relief=null}=input??{};
+ const {actor,units,visibleIds,reachable,distance,canAttack,forecast,alert,profile="assault",anchor=null,guardRadius=2,fallback=null,objective=null,training=.5,morale=1,terrain=()=>({}),danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],areaOptions=()=>[],routeDistance=null,recovery=null,relief=null,areHostile=null,areFriendly=null}=input??{};
  if(!validUnit(actor))throw Error("行動者データが不正");
  const stay=reason=>({actorId:actor.id,moveTo:actor.cell,path:[actor.cell],moveCost:0,action:"wait",targetId:null,reason,score:0});
  if(actor.hp<=0||actor.acted||actor.waited)return stay("行動不可");
@@ -49,7 +49,9 @@ function plan(input){
  if(units.some(u=>!validUnit(u))||new Set(units.map(u=>u.id)).size!==units.length)throw Error("ユニットデータが不正");
  if([anchor,fallback,objective].some(x=>x!==null&&!cell(x)))throw Error("目標セルが不正");
  if(reachable.distance.get(actor.cell)!==0)throw Error("移動起点が不正");
- const w=presets[profile],known=new Set(visibleIds),allies=units.filter(u=>u.side===actor.side&&u.hp>0&&u.id!==actor.id),enemies=units.filter(u=>u.side!==actor.side&&u.hp>0&&known.has(u.id));
+ if((areHostile===null)!==(areFriendly===null)||areHostile!==null&&(typeof areHostile!=="function"||typeof areFriendly!=="function"))throw Error("陣営関係判定は両方必要");
+ const hostile=areHostile??((a,b)=>a.side!==b.side),friendly=areFriendly??((a,b)=>a.side===b.side);
+ const w=presets[profile],known=new Set(visibleIds),allies=units.filter(u=>u.hp>0&&u.id!==actor.id&&friendly(actor,u)),enemies=units.filter(u=>u.hp>0&&u.id!==actor.id&&known.has(u.id)&&hostile(actor,u));
  const occupied=new Set(units.filter(u=>u.id!==actor.id&&u.hp>0).map(u=>u.cell));
  const dist=(a,b)=>{const n=distance(a,b);if(n===Infinity)return n;if(!finite(n,0,1e9))throw Error("距離が不正");return n};
  const route=(a,b)=>{if(!routeDistance)return dist(a,b);const n=routeDistance(a,b,actor);return n===Infinity||finite(n,0,1e9)?n:dist(a,b)};
