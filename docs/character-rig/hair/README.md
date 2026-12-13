@@ -74,3 +74,10 @@
 - JS実行環境で48本を検査：上半球48、仮頸部カプセル内部の毛根0、根元/結束点誤差0、頭皮球中心線の最小半径90.000000、頸部カプセル交差0線分（頭部外側分類0）。旧v008とは毛束の配置・生成法が違うため単純な改善率は主張しない。
 - `test_corrected_route_v010.js` と `corrected_route_audit_v010.json` を追加。Node単独CLIテストは未実行。頭皮半径90、余白3、結束点、尾長43は**仮値**で実測ではない。生え際・つむじ・頭部外形・動力学・鎧/マント・見た目は未検証。色の指定は変更なし。参考：NCBI StatPearls https://www.ncbi.nlm.nih.gov/books/NBK551565/ 、Disney Hair Pipeline https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf 。
 - 次は毛根の向きと生え際/つむじの許容領域を設定し、実頭部描画で確認。実用合格ではない。統合側・人体ログ・正式素材・ゲーム・エディタ・保管庫は無変更。
+
+## 第11工程（2026-12-14）：毛根接線の座標規約と生え際・つむじの未確定領域 v011
+- `hair_direction_audit_v011.js` と `test_direction_v011.js` を追加。旧v001の毛根と接線のYを同時反転して、v010の頭蓋ローカル毛根との整合を検査する診断。生え際・つむじを実測値なしで捏造しないよう、前頭・側頭・襟足の境界とつむじ位置を未確定フラグとして明示。既存毛束・毛根・パレット・統合側は変更しない。
+- v001の接線式を独立JavaScript数値評価し、48/48毛根がY負側（骨格上側）、4リング各12本、法線・接線内積の最大絶対値1.32e-16を確認。これは**接線の直交性**のみで、自然な毛流・つむじ・生え際の実証ではない。
+- 再現用NodeテストをGitHubに保存したが、Node単独テストは**未実行**（実行環境からGitHub rawへの取得不可）。v011の経路初区間の外向き指標・実頭部の描画・視覚承認は未検証。頭皮半径90、4×12の規則的配置、接線の渦係数0.25はすべて仮値で実測ではない。
+- 参考：NCBI StatPearls *Anatomy, Head and Neck, Scalp* https://www.ncbi.nlm.nih.gov/books/NBK551565/ （頭皮領域の一般解剖）、Disney Animation *Hair Pipeline* https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf （ガイド曲線・毛流設計）。どちらも仮毛根座標や渦係数の根拠ではない。
+- 次は承認マスターとの見た目の対応を検証できる、前頭・側頭・襟足の**編集可能な領域マスク**と、つむじ方向のパラメータを設計する。画像生成や正式素材化は行わず、実描画・実頭部との照合が終わるまで合格にしない。
