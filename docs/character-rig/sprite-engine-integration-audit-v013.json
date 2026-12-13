@@ -1,0 +1,1429 @@
+{
+  "date": "2026-12-13",
+  "base": "4d98c0ef2c9af04c28a51ad1a1a9b5a21b6b10b8",
+  "implementation": "8c4db51973fbc58c83c940ad378007072ab915d2",
+  "status": "test pose adjustment only; visual and layered interference pending",
+  "diagnostic": {
+    "rows": [
+      {
+        "mode": "stand",
+        "t": 0,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "stand",
+        "t": 0.25,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "stand",
+        "t": 0.5,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "stand",
+        "t": 0.75,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "ready",
+        "t": 0,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "ready",
+        "t": 0.25,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "ready",
+        "t": 0.5,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "knee.plate.L",
+            "b": "cloth.knee.L",
+            "type": "layered",
+            "count": 6
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "knee.plate.R",
+            "b": "cloth.knee.R",
+            "type": "layered",
+            "count": 5
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "ready",
+        "t": 0.75,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 12
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "injured",
+        "t": 0,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 11
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 39
+          },
+          {
+            "a": "shoulder.1.R",
+            "b": "shoulder.2.R",
+            "type": "layered",
+            "count": 14
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 1
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "injured",
+        "t": 0.25,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 11
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 42
+          },
+          {
+            "a": "shoulder.1.R",
+            "b": "shoulder.2.R",
+            "type": "layered",
+            "count": 14
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 1
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "injured",
+        "t": 0.5,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 15
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 45
+          },
+          {
+            "a": "shoulder.1.R",
+            "b": "shoulder.2.R",
+            "type": "layered",
+            "count": 14
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 1
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "injured",
+        "t": 0.75,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 11
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 42
+          },
+          {
+            "a": "shoulder.1.R",
+            "b": "shoulder.2.R",
+            "type": "layered",
+            "count": 14
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 1
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "walk",
+        "t": 0,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.1.L",
+            "b": "shoulder.2.L",
+            "type": "layered",
+            "count": 11
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 5
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 20
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 102
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.1.R",
+            "b": "shoulder.2.R",
+            "type": "layered",
+            "count": 10
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 5
+          },
+          {
+            "a": "knee.plate.R",
+            "b": "shin.plate.R",
+            "type": "layered",
+            "count": 1
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 17
+          }
+        ]
+      },
+      {
+        "mode": "walk",
+        "t": 0.25,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 102
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 18
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 19
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 102
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.1.R",
+            "b": "shoulder.2.R",
+            "type": "layered",
+            "count": 6
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 5
+          },
+          {
+            "a": "knee.plate.R",
+            "b": "cloth.knee.R",
+            "type": "layered",
+            "count": 15
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 17
+          }
+        ]
+      },
+      {
+        "mode": "walk",
+        "t": 0.5,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 102
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.1.L",
+            "b": "shoulder.2.L",
+            "type": "layered",
+            "count": 10
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 5
+          },
+          {
+            "a": "knee.plate.L",
+            "b": "shin.plate.L",
+            "type": "layered",
+            "count": 1
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 19
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 98
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.1.R",
+            "b": "shoulder.2.R",
+            "type": "layered",
+            "count": 11
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 5
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "mode": "walk",
+        "t": 0.75,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 102
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.1.L",
+            "b": "shoulder.2.L",
+            "type": "layered",
+            "count": 6
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 5
+          },
+          {
+            "a": "knee.plate.L",
+            "b": "cloth.knee.L",
+            "type": "layered",
+            "count": 15
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 19
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 102
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 8
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 18
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 17
+          }
+        ]
+      },
+      {
+        "mode": "run",
+        "t": 0,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 106
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 56
+          },
+          {
+            "a": "shoulder.1.L",
+            "b": "shoulder.2.L",
+            "type": "layered",
+            "count": 15
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 3
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 19
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 102
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 47
+          },
+          {
+            "a": "shoulder.1.R",
+            "b": "shoulder.2.R",
+            "type": "layered",
+            "count": 6
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 10
+          },
+          {
+            "a": "knee.plate.R",
+            "b": "cloth.knee.R",
+            "type": "layered",
+            "count": 21
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 17
+          }
+        ]
+      },
+      {
+        "mode": "run",
+        "t": 0.25,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 105
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 48
+          },
+          {
+            "a": "shoulder.1.L",
+            "b": "shoulder.2.L",
+            "type": "layered",
+            "count": 16
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 1
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 19
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 105
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 47
+          },
+          {
+            "a": "shoulder.1.R",
+            "b": "shoulder.2.R",
+            "type": "layered",
+            "count": 15
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 2
+          },
+          {
+            "a": "knee.plate.R",
+            "b": "cloth.knee.R",
+            "type": "layered",
+            "count": 17
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 17
+          }
+        ]
+      },
+      {
+        "mode": "run",
+        "t": 0.5,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 102
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 48
+          },
+          {
+            "a": "shoulder.1.L",
+            "b": "shoulder.2.L",
+            "type": "layered",
+            "count": 6
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 10
+          },
+          {
+            "a": "knee.plate.L",
+            "b": "cloth.knee.L",
+            "type": "layered",
+            "count": 21
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 19
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 106
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 56
+          },
+          {
+            "a": "shoulder.1.R",
+            "b": "shoulder.2.R",
+            "type": "layered",
+            "count": 15
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 3
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 17
+          }
+        ]
+      },
+      {
+        "mode": "run",
+        "t": 0.75,
+        "pairCount": 248,
+        "review": [],
+        "layered": [
+          {
+            "a": "gauntlet.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 105
+          },
+          {
+            "a": "upperArmor.L",
+            "b": "sleeve.L",
+            "type": "layered",
+            "count": 48
+          },
+          {
+            "a": "shoulder.1.L",
+            "b": "shoulder.2.L",
+            "type": "layered",
+            "count": 15
+          },
+          {
+            "a": "shoulder.2.L",
+            "b": "shoulder.3.L",
+            "type": "layered",
+            "count": 2
+          },
+          {
+            "a": "knee.plate.L",
+            "b": "cloth.knee.L",
+            "type": "layered",
+            "count": 17
+          },
+          {
+            "a": "foot.plate.L",
+            "b": "cloth.ankle.L",
+            "type": "layered",
+            "count": 19
+          },
+          {
+            "a": "gauntlet.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 105
+          },
+          {
+            "a": "upperArmor.R",
+            "b": "sleeve.R",
+            "type": "layered",
+            "count": 47
+          },
+          {
+            "a": "shoulder.1.R",
+            "b": "shoulder.2.R",
+            "type": "layered",
+            "count": 16
+          },
+          {
+            "a": "shoulder.2.R",
+            "b": "shoulder.3.R",
+            "type": "layered",
+            "count": 1
+          },
+          {
+            "a": "foot.plate.R",
+            "b": "cloth.ankle.R",
+            "type": "layered",
+            "count": 17
+          }
+        ]
+      }
+    ],
+    "totals": {
+      "gauntlet.L / sleeve.L": {
+        "type": "layered",
+        "poses": 20,
+        "peak": 106
+      },
+      "upperArmor.L / sleeve.L": {
+        "type": "layered",
+        "poses": 20,
+        "peak": 56
+      },
+      "shoulder.2.L / shoulder.3.L": {
+        "type": "layered",
+        "poses": 20,
+        "peak": 18
+      },
+      "foot.plate.L / cloth.ankle.L": {
+        "type": "layered",
+        "poses": 20,
+        "peak": 20
+      },
+      "gauntlet.R / sleeve.R": {
+        "type": "layered",
+        "poses": 20,
+        "peak": 106
+      },
+      "upperArmor.R / sleeve.R": {
+        "type": "layered",
+        "poses": 20,
+        "peak": 56
+      },
+      "shoulder.2.R / shoulder.3.R": {
+        "type": "layered",
+        "poses": 20,
+        "peak": 18
+      },
+      "foot.plate.R / cloth.ankle.R": {
+        "type": "layered",
+        "poses": 20,
+        "peak": 18
+      },
+      "knee.plate.L / cloth.knee.L": {
+        "type": "layered",
+        "poses": 4,
+        "peak": 21
+      },
+      "knee.plate.R / cloth.knee.R": {
+        "type": "layered",
+        "poses": 4,
+        "peak": 21
+      },
+      "shoulder.1.R / shoulder.2.R": {
+        "type": "layered",
+        "poses": 11,
+        "peak": 16
+      },
+      "shoulder.1.L / shoulder.2.L": {
+        "type": "layered",
+        "poses": 7,
+        "peak": 16
+      },
+      "knee.plate.R / shin.plate.R": {
+        "type": "layered",
+        "poses": 1,
+        "peak": 1
+      },
+      "knee.plate.L / shin.plate.L": {
+        "type": "layered",
+        "poses": 1,
+        "peak": 1
+      }
+    },
+    "rigidError": 6.679101716144942e-13,
+    "method": "strict transverse surface triangle crossings; selected pairs only; not volume or thickness"
+  },
+  "ready": true,
+  "injured": {
+    "samples": 33,
+    "maxRigid": 7.958078640513122e-13,
+    "maxAnkle": 2.7037995082594714e-13,
+    "maxPen": 0,
+    "maxLeak": 0,
+    "maxFootMove": 0,
+    "rows": [
+      {
+        "t": 0,
+        "hash": "e1255c5d",
+        "opaque": 19682,
+        "swordLength": 479.99999999999994,
+        "drop": 25.05045390922675
+      },
+      {
+        "t": 0.25,
+        "hash": "4c688a21",
+        "opaque": 19573,
+        "swordLength": 479.99999999999994,
+        "drop": 33.2259518505118
+      },
+      {
+        "t": 0.5,
+        "hash": "b322abbc",
+        "opaque": 19761,
+        "swordLength": 479.99999999999994,
+        "drop": 38.41547544763451
+      },
+      {
+        "t": 0.75,
+        "hash": "cb860ec0",
+        "opaque": 19871,
+        "swordLength": 479.99999999999994,
+        "drop": 30.49115904476647
+      }
+    ],
+    "uniqueFrames": 4,
+    "cycleEqual": true,
+    "gifRoundtrip": true
+  },
+  "hair": {
+    "views": 40,
+    "maxHighlight": 0.0413625304136253,
+    "minBase": 0.9586374695863747,
+    "unknown": 0,
+    "highPixels": 164,
+    "hairPixels": 16917
+  },
+  "limitations": [
+    "Provisional 20 degree arm abduction bias, not approved character pose; may alter natural gait or wounded hand placement",
+    "Only arm subtree FK changed; no rigid geometry cut or per-frame rescale",
+    "Selected surface crossings only, not a full solid collision solver",
+    "Sleeve and shoulder overlap remain for review",
+    "No actual browser/device or visual review"
+  ]
+}
