@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-13",
+  "base": "ce928fa98ee938a567db05550bc72e0a5bd2381f",
+  "implementation": "fd896887d3a68f790544ee526b9d2bd9ee82efcb",
+  "status": "artistic pose candidate; not approved master",
+  "gait": {
+    "walk": {
+      "intervals": 400,
+      "nominalStride": 1050,
+      "correctedStride": 1034.3581016541777,
+      "rawReverse": 0,
+      "baselineSlipRMS": 2.5867133405396254,
+      "correctedSlipRMS": 1.941415603700151,
+      "singleSupportRMS": 0.09763930694980907,
+      "doubleSupportRMS": 3.3739287978079555,
+      "maxSlip": 6.1248000371089075,
+      "pen": 0,
+      "gap": 0,
+      "flight": 0,
+      "maxDelta": 6.302569806951175,
+      "minForward": 0.0574729764920221,
+      "lateralCycleError": 1.57762800219452e-14,
+      "gifRoundtrip": true
+    },
+    "run": {
+      "intervals": 400,
+      "nominalStride": 1700,
+      "correctedStride": 1997.235635447002,
+      "rawReverse": 4,
+      "baselineSlipRMS": 4.302155424768263,
+      "correctedSlipRMS": 0.2480432641744918,
+      "singleSupportRMS": 0.2480432641744918,
+      "doubleSupportRMS": null,
+      "maxSlip": 1.043541108926838,
+      "pen": 0,
+      "gap": 0,
+      "flight": 112,
+      "maxDelta": 14.01676384143341,
+      "minForward": 0,
+      "lateralCycleError": 1.4051531205955259e-14,
+      "gifRoundtrip": true
+    }
+  },
+  "ready": true,
+  "lean": {
+    "definition": "atan2(skull.z-pelvis.z,-(skull.y-pelvis.y)) degrees; positive forward",
+    "before": {
+      "walk": [
+        -2.747,
+        -2.741
+      ],
+      "run": [
+        -8.303,
+        -8.288
+      ]
+    },
+    "after": {
+      "walk": [
+        4.0357,
+        4.083
+      ],
+      "run": [
+        12.4171,
+        12.464
+      ]
+    }
+  },
+  "mesh": {
+    "sampledPhases": 8,
+    "modes": [
+      "walk",
+      "run"
+    ],
+    "remaining": [
+      {
+        "mode": "run",
+        "phase": 0.25,
+        "pair": "upperArmor.R/cape",
+        "triangles": 2
+      },
+      {
+        "mode": "run",
+        "phase": 0.75,
+        "pair": "upperArmor.L/cape",
+        "triangles": 2
+      }
+    ],
+    "notes": "All selected arm armor vs chest/cape pairs otherwise clear; not full collision"
+  },
+  "visual": "Inspected actual renderer 90 degree four-frame sheet for walk/run; forward lean visible, proxy geometry angular; not final art or live timing validation",
+  "limits": [
+    "20 degree arm clearance retained",
+    "Pose angles are artistic choices, not measured",
+    "Eight-view UI not browser-tested; export remains 45 degrees",
+    "Full package, visual and external decoder checks pending"
+  ]
+}
