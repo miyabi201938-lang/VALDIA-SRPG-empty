@@ -1,0 +1,716 @@
+{
+  "date": "2026-12-13",
+  "source": "https://github.com/biomechatronics001/gait-atlas/blob/main/index.html",
+  "sha": "9a98c60c89cf3da16eccd48c8bedf82a19a41ac3",
+  "sourceConvention": {
+    "units": {
+      "angle": "deg",
+      "moment": "N·m/kg",
+      "emg": "peak-normalized [0,1]"
+    },
+    "sign": {
+      "hip": "flexion +",
+      "knee": "extension +",
+      "ankle": "plantarflexion +"
+    },
+    "angle": "flexion + (ankle: dorsiflexion +)",
+    "cycle_zero": "ipsilateral heel strike (source event definition; non-walking modes use the source's own start event)"
+  },
+  "method": "All 30 speed-member keys with matching vertical GRF and all three sagittal angles, 101 finite points per channel. Toe-off proxy descending threshold with 5 successive below threshold after peak. Within-dataset ordinary least squares slope per m/s, then median across six datasets, no individual inference. Secondary group means, speed conversion/phase/conditions not independently verified, no raw curves reproduced. No extrapolation beyond observed ranges.",
+  "rows": [
+    {
+      "key": "LeGoff@0.60",
+      "dataset": "Le Goff 2026 (treadmill 6 speeds)",
+      "speed": 0.6,
+      "off02": 67.78571428571429,
+      "off05": 66.20833333333333,
+      "off10": 64.80851063829788,
+      "peakForce": 1.028,
+      "hipROM": 33.69,
+      "kneePeak": 54.898,
+      "kneePeakPhase": 76,
+      "ankleROM": 20.777
+    },
+    {
+      "key": "LeGoff@0.80",
+      "dataset": "Le Goff 2026 (treadmill 6 speeds)",
+      "speed": 0.8,
+      "off02": 64.66666666666667,
+      "off05": 63.5,
+      "off10": 62.42857142857143,
+      "peakForce": 1.034,
+      "hipROM": 36.827,
+      "kneePeak": 58.074,
+      "kneePeakPhase": 74,
+      "ankleROM": 23.814
+    },
+    {
+      "key": "LeGoff@1.00",
+      "dataset": "Le Goff 2026 (treadmill 6 speeds)",
+      "speed": 1,
+      "off02": 62.75,
+      "off05": 61.755102040816325,
+      "off10": 60.83116883116883,
+      "peakForce": 1.055,
+      "hipROM": 39.668,
+      "kneePeak": 60.617,
+      "kneePeakPhase": 74,
+      "ankleROM": 27.435000000000002
+    },
+    {
+      "key": "LeGoff@1.20",
+      "dataset": "Le Goff 2026 (treadmill 6 speeds)",
+      "speed": 1.2,
+      "off02": 61.69230769230769,
+      "off05": 60.76923076923077,
+      "off10": 59.876543209876544,
+      "peakForce": 1.079,
+      "hipROM": 42.615,
+      "kneePeak": 61.538,
+      "kneePeakPhase": 73,
+      "ankleROM": 29.671
+    },
+    {
+      "key": "LeGoff@1.40",
+      "dataset": "Le Goff 2026 (treadmill 6 speeds)",
+      "speed": 1.4,
+      "off02": 60.72,
+      "off05": 59.76923076923077,
+      "off10": 58.88235294117647,
+      "peakForce": 1.142,
+      "hipROM": 44.942,
+      "kneePeak": 61.672,
+      "kneePeakPhase": 73,
+      "ankleROM": 31.072
+    },
+    {
+      "key": "LeGoff@1.60",
+      "dataset": "Le Goff 2026 (treadmill 6 speeds)",
+      "speed": 1.6,
+      "off02": 59.97435897435897,
+      "off05": 59.205128205128204,
+      "off10": 58.353846153846156,
+      "peakForce": 1.238,
+      "hipROM": 48.791,
+      "kneePeak": 61.539,
+      "kneePeakPhase": 72,
+      "ankleROM": 31.42
+    },
+    {
+      "key": "Moreira@0.28",
+      "dataset": "Moreira Speeds 2021",
+      "speed": 0.28,
+      "off02": null,
+      "off05": 71.66666666666667,
+      "off10": 66.38461538461539,
+      "peakForce": 0.989,
+      "hipROM": 38.747,
+      "kneePeak": 55.713,
+      "kneePeakPhase": 78,
+      "ankleROM": 35.870999999999995
+    },
+    {
+      "key": "Moreira@0.42",
+      "dataset": "Moreira Speeds 2021",
+      "speed": 0.42,
+      "off02": 70.42857142857143,
+      "off05": 67.36363636363636,
+      "off10": 64.05882352941177,
+      "peakForce": 0.991,
+      "hipROM": 37.61,
+      "kneePeak": 53.707,
+      "kneePeakPhase": 76,
+      "ankleROM": 29.980999999999998
+    },
+    {
+      "key": "Moreira@0.56",
+      "dataset": "Moreira Speeds 2021",
+      "speed": 0.56,
+      "off02": 66.54545454545455,
+      "off05": 64.47368421052632,
+      "off10": 62.44827586206897,
+      "peakForce": 0.997,
+      "hipROM": 37.314,
+      "kneePeak": 57.055,
+      "kneePeakPhase": 72,
+      "ankleROM": 26.477999999999998
+    },
+    {
+      "key": "Moreira@0.69",
+      "dataset": "Moreira Speeds 2021",
+      "speed": 0.69,
+      "off02": 65.66666666666667,
+      "off05": 63.82608695652174,
+      "off10": 62.03125,
+      "peakForce": 1.014,
+      "hipROM": 37.873999999999995,
+      "kneePeak": 61.285,
+      "kneePeakPhase": 72,
+      "ankleROM": 24.582
+    },
+    {
+      "key": "Moreira@0.83",
+      "dataset": "Moreira Speeds 2021",
+      "speed": 0.83,
+      "off02": 65.23076923076923,
+      "off05": 63.73076923076923,
+      "off10": 61.97142857142857,
+      "peakForce": 1.054,
+      "hipROM": 38.686,
+      "kneePeak": 67.177,
+      "kneePeakPhase": 72,
+      "ankleROM": 25.086
+    },
+    {
+      "key": "Moreira@0.97",
+      "dataset": "Moreira Speeds 2021",
+      "speed": 0.97,
+      "off02": 65.13333333333334,
+      "off05": 63.9,
+      "off10": 62.17857142857143,
+      "peakForce": 1.082,
+      "hipROM": 39.009,
+      "kneePeak": 70.254,
+      "kneePeakPhase": 72,
+      "ankleROM": 25.292
+    },
+    {
+      "key": "Moreira@1.11",
+      "dataset": "Moreira Speeds 2021",
+      "speed": 1.11,
+      "off02": 65.57894736842105,
+      "off05": 64.34482758620689,
+      "off10": 62.74193548387097,
+      "peakForce": 1.111,
+      "hipROM": 38.913,
+      "kneePeak": 70.893,
+      "kneePeakPhase": 72,
+      "ankleROM": 24.863
+    },
+    {
+      "key": "Fukuchi@0.50",
+      "dataset": "Fukuchi 2018 (WBDS)",
+      "speed": 0.5,
+      "off02": 70,
+      "off05": 67.7,
+      "off10": 65.78947368421052,
+      "peakForce": 1.001,
+      "hipROM": 32.188,
+      "kneePeak": 52.313,
+      "kneePeakPhase": 76,
+      "ankleROM": 17.768
+    },
+    {
+      "key": "Fukuchi@0.69",
+      "dataset": "Fukuchi 2018 (WBDS)",
+      "speed": 0.69,
+      "off02": 66.16666666666667,
+      "off05": 64.76470588235294,
+      "off10": 63.54716981132076,
+      "peakForce": 1.017,
+      "hipROM": 35.088,
+      "kneePeak": 56.174,
+      "kneePeakPhase": 75,
+      "ankleROM": 18.528
+    },
+    {
+      "key": "Fukuchi@0.88",
+      "dataset": "Fukuchi 2018 (WBDS)",
+      "speed": 0.88,
+      "off02": 64.7,
+      "off05": 63.567567567567565,
+      "off10": 62.50847457627118,
+      "peakForce": 1.022,
+      "hipROM": 37.513999999999996,
+      "kneePeak": 59.663,
+      "kneePeakPhase": 75,
+      "ankleROM": 21.118
+    },
+    {
+      "key": "Fukuchi@1.06",
+      "dataset": "Fukuchi 2018 (WBDS)",
+      "speed": 1.06,
+      "off02": 63.35294117647059,
+      "off05": 62.36842105263158,
+      "off10": 61.44615384615385,
+      "peakForce": 1.048,
+      "hipROM": 39.839,
+      "kneePeak": 62.195,
+      "kneePeakPhase": 75,
+      "ankleROM": 22.828000000000003
+    },
+    {
+      "key": "Fukuchi@1.25",
+      "dataset": "Fukuchi 2018 (WBDS)",
+      "speed": 1.25,
+      "off02": 62.72727272727273,
+      "off05": 61.69565217391305,
+      "off10": 60.75,
+      "peakForce": 1.064,
+      "hipROM": 41.93900000000001,
+      "kneePeak": 63.164,
+      "kneePeakPhase": 74,
+      "ankleROM": 24.516
+    },
+    {
+      "key": "Fukuchi@1.44",
+      "dataset": "Fukuchi 2018 (WBDS)",
+      "speed": 1.44,
+      "off02": 61.8,
+      "off05": 60.89473684210526,
+      "off10": 60.01754385964912,
+      "peakForce": 1.133,
+      "hipROM": 44.193999999999996,
+      "kneePeak": 63.914,
+      "kneePeakPhase": 74,
+      "ankleROM": 24.802
+    },
+    {
+      "key": "Fukuchi@1.63",
+      "dataset": "Fukuchi 2018 (WBDS)",
+      "speed": 1.63,
+      "off02": 61,
+      "off05": 60.11764705882353,
+      "off10": 59.220338983050844,
+      "peakForce": 1.228,
+      "hipROM": 45.962,
+      "kneePeak": 64.481,
+      "kneePeakPhase": 73,
+      "ankleROM": 24.6
+    },
+    {
+      "key": "Fukuchi@1.80",
+      "dataset": "Fukuchi 2018 (WBDS)",
+      "speed": 1.8,
+      "off02": 60.82608695652174,
+      "off05": 59.73809523809524,
+      "off10": 58.74666666666667,
+      "peakForce": 1.316,
+      "hipROM": 47.855000000000004,
+      "kneePeak": 64.972,
+      "kneePeakPhase": 73,
+      "ankleROM": 24.500999999999998
+    },
+    {
+      "key": "Bacek@0.40",
+      "dataset": "Bacek 2024 Constrained Walking",
+      "speed": 0.4,
+      "off02": 71,
+      "off05": 68.85,
+      "off10": 66.7,
+      "peakForce": 0.975,
+      "hipROM": 29.087,
+      "kneePeak": 51.812,
+      "kneePeakPhase": 77,
+      "ankleROM": 16.424
+    },
+    {
+      "key": "Bacek@0.80",
+      "dataset": "Bacek 2024 Constrained Walking",
+      "speed": 0.8,
+      "off02": 64.7,
+      "off05": 63.55555555555556,
+      "off10": 62.43396226415094,
+      "peakForce": 0.995,
+      "hipROM": 37.192,
+      "kneePeak": 63.186,
+      "kneePeakPhase": 74,
+      "ankleROM": 23.444000000000003
+    },
+    {
+      "key": "Bacek@1.10",
+      "dataset": "Bacek 2024 Constrained Walking",
+      "speed": 1.1,
+      "off02": 62.92307692307692,
+      "off05": 61.875,
+      "off10": 60.89333333333333,
+      "peakForce": 1.05,
+      "hipROM": 43.001999999999995,
+      "kneePeak": 66.48,
+      "kneePeakPhase": 74,
+      "ankleROM": 29.070999999999998
+    },
+    {
+      "key": "Schreiber@0.20",
+      "dataset": "Schreiber 2019",
+      "speed": 0.2,
+      "off02": 77,
+      "off05": 73.54545454545455,
+      "off10": 70.83333333333333,
+      "peakForce": 0.994,
+      "hipROM": 29.25,
+      "kneePeak": 44.553,
+      "kneePeakPhase": 79,
+      "ankleROM": 16.847
+    },
+    {
+      "key": "Schreiber@0.60",
+      "dataset": "Schreiber 2019",
+      "speed": 0.6,
+      "off02": 66.8125,
+      "off05": 65.26086956521739,
+      "off10": 63.8,
+      "peakForce": 1.017,
+      "hipROM": 32.339,
+      "kneePeak": 53.602,
+      "kneePeakPhase": 73,
+      "ankleROM": 21.637
+    },
+    {
+      "key": "Schreiber@1.00",
+      "dataset": "Schreiber 2019",
+      "speed": 1,
+      "off02": 63.611111111111114,
+      "off05": 62.5,
+      "off10": 61.515625,
+      "peakForce": 1.067,
+      "hipROM": 34.614,
+      "kneePeak": 59.629,
+      "kneePeakPhase": 73,
+      "ankleROM": 25.227000000000004
+    },
+    {
+      "key": "Dorschky@0.95",
+      "dataset": "Dorschky (OMC walk)",
+      "speed": 0.95,
+      "off02": 67.7,
+      "off05": 66.54285714285714,
+      "off10": 65.3921568627451,
+      "peakForce": 1.041,
+      "hipROM": 29.616999999999997,
+      "kneePeak": 66.173,
+      "kneePeakPhase": 75,
+      "ankleROM": 34.86
+    },
+    {
+      "key": "Dorschky@1.30",
+      "dataset": "Dorschky (OMC walk)",
+      "speed": 1.3,
+      "off02": 65.8,
+      "off05": 64.77272727272727,
+      "off10": 63.76119402985075,
+      "peakForce": 1.146,
+      "hipROM": 32.943000000000005,
+      "kneePeak": 68.445,
+      "kneePeakPhase": 75,
+      "ankleROM": 41.324
+    },
+    {
+      "key": "Dorschky@1.90",
+      "dataset": "Dorschky (OMC walk)",
+      "speed": 1.9,
+      "off02": 63.642857142857146,
+      "off05": 62.77777777777778,
+      "off10": 61.8974358974359,
+      "peakForce": 1.312,
+      "hipROM": 35.93,
+      "kneePeak": 69.177,
+      "kneePeakPhase": 73,
+      "ankleROM": 42.6
+    }
+  ],
+  "groups": {
+    "Le Goff 2026 (treadmill 6 speeds)": {
+      "n": 6,
+      "speedRange": [
+        0.6,
+        1.6
+      ],
+      "slope": {
+        "off05": -6.742029229274127,
+        "peakForce": 0.19971428571428565,
+        "hipROM": 14.685285714285715,
+        "kneePeak": 6.417142857142856,
+        "kneePeakPhase": -3.428571428571429,
+        "ankleROM": 11.032142857142857
+      },
+      "endpoints": [
+        {
+          "key": "LeGoff@0.60",
+          "dataset": "Le Goff 2026 (treadmill 6 speeds)",
+          "speed": 0.6,
+          "off02": 67.78571428571429,
+          "off05": 66.20833333333333,
+          "off10": 64.80851063829788,
+          "peakForce": 1.028,
+          "hipROM": 33.69,
+          "kneePeak": 54.898,
+          "kneePeakPhase": 76,
+          "ankleROM": 20.777
+        },
+        {
+          "key": "LeGoff@1.60",
+          "dataset": "Le Goff 2026 (treadmill 6 speeds)",
+          "speed": 1.6,
+          "off02": 59.97435897435897,
+          "off05": 59.205128205128204,
+          "off10": 58.353846153846156,
+          "peakForce": 1.238,
+          "hipROM": 48.791,
+          "kneePeak": 61.539,
+          "kneePeakPhase": 72,
+          "ankleROM": 31.42
+        }
+      ]
+    },
+    "Moreira Speeds 2021": {
+      "n": 7,
+      "speedRange": [
+        0.28,
+        1.11
+      ],
+      "slope": {
+        "off05": -7.671234262056459,
+        "peakForce": 0.1568103725974445,
+        "hipROM": 1.2045044561365812,
+        "kneePeak": 22.965642113175132,
+        "kneePeakPhase": -6.7325244282186185,
+        "ankleROM": -11.333514979061523
+      },
+      "endpoints": [
+        {
+          "key": "Moreira@0.28",
+          "dataset": "Moreira Speeds 2021",
+          "speed": 0.28,
+          "off02": null,
+          "off05": 71.66666666666667,
+          "off10": 66.38461538461539,
+          "peakForce": 0.989,
+          "hipROM": 38.747,
+          "kneePeak": 55.713,
+          "kneePeakPhase": 78,
+          "ankleROM": 35.870999999999995
+        },
+        {
+          "key": "Moreira@1.11",
+          "dataset": "Moreira Speeds 2021",
+          "speed": 1.11,
+          "off02": 65.57894736842105,
+          "off05": 64.34482758620689,
+          "off10": 62.74193548387097,
+          "peakForce": 1.111,
+          "hipROM": 38.913,
+          "kneePeak": 70.893,
+          "kneePeakPhase": 72,
+          "ankleROM": 24.863
+        }
+      ]
+    },
+    "Fukuchi 2018 (WBDS)": {
+      "n": 8,
+      "speedRange": [
+        0.5,
+        1.8
+      ],
+      "slope": {
+        "off05": -5.601489348219365,
+        "peakForce": 0.22978630614914963,
+        "hipROM": 11.884135861060516,
+        "kneePeak": 9.194985591270957,
+        "kneePeakPhase": -2.2361321327484327,
+        "ankleROM": 5.768785647708712
+      },
+      "endpoints": [
+        {
+          "key": "Fukuchi@0.50",
+          "dataset": "Fukuchi 2018 (WBDS)",
+          "speed": 0.5,
+          "off02": 70,
+          "off05": 67.7,
+          "off10": 65.78947368421052,
+          "peakForce": 1.001,
+          "hipROM": 32.188,
+          "kneePeak": 52.313,
+          "kneePeakPhase": 76,
+          "ankleROM": 17.768
+        },
+        {
+          "key": "Fukuchi@1.80",
+          "dataset": "Fukuchi 2018 (WBDS)",
+          "speed": 1.8,
+          "off02": 60.82608695652174,
+          "off05": 59.73809523809524,
+          "off10": 58.74666666666667,
+          "peakForce": 1.316,
+          "hipROM": 47.855000000000004,
+          "kneePeak": 64.972,
+          "kneePeakPhase": 73,
+          "ankleROM": 24.500999999999998
+        }
+      ]
+    },
+    "Bacek 2024 Constrained Walking": {
+      "n": 3,
+      "speedRange": [
+        0.4,
+        1.1
+      ],
+      "slope": {
+        "off05": -10.141141141141132,
+        "peakForce": 0.10405405405405413,
+        "hipROM": 19.899324324324315,
+        "kneePeak": 21.358648648648654,
+        "kneePeakPhase": -4.459459459459459,
+        "ankleROM": 18.039189189189187
+      },
+      "endpoints": [
+        {
+          "key": "Bacek@0.40",
+          "dataset": "Bacek 2024 Constrained Walking",
+          "speed": 0.4,
+          "off02": 71,
+          "off05": 68.85,
+          "off10": 66.7,
+          "peakForce": 0.975,
+          "hipROM": 29.087,
+          "kneePeak": 51.812,
+          "kneePeakPhase": 77,
+          "ankleROM": 16.424
+        },
+        {
+          "key": "Bacek@1.10",
+          "dataset": "Bacek 2024 Constrained Walking",
+          "speed": 1.1,
+          "off02": 62.92307692307692,
+          "off05": 61.875,
+          "off10": 60.89333333333333,
+          "peakForce": 1.05,
+          "hipROM": 43.001999999999995,
+          "kneePeak": 66.48,
+          "kneePeakPhase": 74,
+          "ankleROM": 29.070999999999998
+        }
+      ]
+    },
+    "Schreiber 2019": {
+      "n": 3,
+      "speedRange": [
+        0.2,
+        1
+      ],
+      "slope": {
+        "off05": -13.806818181818183,
+        "peakForce": 0.09124999999999994,
+        "hipROM": 6.7049999999999965,
+        "kneePeak": 18.845,
+        "kneePeakPhase": -7.5,
+        "ankleROM": 10.475000000000003
+      },
+      "endpoints": [
+        {
+          "key": "Schreiber@0.20",
+          "dataset": "Schreiber 2019",
+          "speed": 0.2,
+          "off02": 77,
+          "off05": 73.54545454545455,
+          "off10": 70.83333333333333,
+          "peakForce": 0.994,
+          "hipROM": 29.25,
+          "kneePeak": 44.553,
+          "kneePeakPhase": 79,
+          "ankleROM": 16.847
+        },
+        {
+          "key": "Schreiber@1.00",
+          "dataset": "Schreiber 2019",
+          "speed": 1,
+          "off02": 63.611111111111114,
+          "off05": 62.5,
+          "off10": 61.515625,
+          "peakForce": 1.067,
+          "hipROM": 34.614,
+          "kneePeak": 59.629,
+          "kneePeakPhase": 73,
+          "ankleROM": 25.227000000000004
+        }
+      ]
+    },
+    "Dorschky (OMC walk)": {
+      "n": 3,
+      "speedRange": [
+        0.95,
+        1.9
+      ],
+      "slope": {
+        "off05": -3.8941086991628504,
+        "peakForce": 0.28433212996389906,
+        "hipROM": 6.464729241877258,
+        "kneePeak": 2.951768953068599,
+        "kneePeakPhase": -2.2382671480144403,
+        "ankleROM": 7.49530685920578
+      },
+      "endpoints": [
+        {
+          "key": "Dorschky@0.95",
+          "dataset": "Dorschky (OMC walk)",
+          "speed": 0.95,
+          "off02": 67.7,
+          "off05": 66.54285714285714,
+          "off10": 65.3921568627451,
+          "peakForce": 1.041,
+          "hipROM": 29.616999999999997,
+          "kneePeak": 66.173,
+          "kneePeakPhase": 75,
+          "ankleROM": 34.86
+        },
+        {
+          "key": "Dorschky@1.90",
+          "dataset": "Dorschky (OMC walk)",
+          "speed": 1.9,
+          "off02": 63.642857142857146,
+          "off05": 62.77777777777778,
+          "off10": 61.8974358974359,
+          "peakForce": 1.312,
+          "hipROM": 35.93,
+          "kneePeak": 69.177,
+          "kneePeakPhase": 73,
+          "ankleROM": 42.6
+        }
+      ]
+    }
+  },
+  "summary": {
+    "off05": {
+      "median": -7.206631745665293,
+      "min": -13.806818181818183,
+      "max": -3.8941086991628504,
+      "positive": 0,
+      "negative": 6
+    },
+    "peakForce": {
+      "median": 0.17826232915586507,
+      "min": 0.09124999999999994,
+      "max": 0.28433212996389906,
+      "positive": 6,
+      "negative": 0
+    },
+    "hipROM": {
+      "median": 9.294567930530256,
+      "min": 1.2045044561365812,
+      "max": 19.899324324324315,
+      "positive": 6,
+      "negative": 0
+    },
+    "kneePeak": {
+      "median": 14.019992795635478,
+      "min": 2.951768953068599,
+      "max": 22.965642113175132,
+      "positive": 6,
+      "negative": 0
+    },
+    "kneePeakPhase": {
+      "median": -3.944015444015444,
+      "min": -7.5,
+      "max": -2.2361321327484327,
+      "positive": 0,
+      "negative": 6
+    },
+    "ankleROM": {
+      "median": 8.985153429602892,
+      "min": -11.333514979061523,
+      "max": 18.039189189189187,
+      "positive": 5,
+      "negative": 1
+    }
+  }
+}
