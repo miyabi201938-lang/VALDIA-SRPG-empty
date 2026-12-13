@@ -1,0 +1,95 @@
+{
+  "status": "visible original art layer prototype; not approved",
+  "source": "mira_bust_right45(3).png",
+  "sourceSHA256": "d7725fea0fd14dcdd26dfe3c067e9c0b89284aed86f0d1b48a9f883be4cd6bae",
+  "engineBlob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52",
+  "sourceSize": [
+    1254,
+    1254
+  ],
+  "visiblePixels": 853606,
+  "neutralReconstructionDifferentVisiblePixels": 0,
+  "layerPixelCounts": {
+    "head": 273708,
+    "cape_front": 99178,
+    "collar": 29662,
+    "shoulder_1_R": 55594,
+    "shoulder_2_R": 20551,
+    "shoulder_3_R": 16838,
+    "shoulder_1_L": 22719,
+    "shoulder_2_L": 7683,
+    "shoulder_3_L": 7479,
+    "cape_back_visible": 36875,
+    "breastplate_belt": 205861,
+    "remaining_visible": 77458
+  },
+  "pivotEstimates": {
+    "R": [
+      328,
+      865
+    ],
+    "L": [
+      990,
+      865
+    ]
+  },
+  "weights": [
+    0.85,
+    0.93,
+    1
+  ],
+  "projectedAnglesR": {
+    "0": [
+      0,
+      0,
+      0
+    ],
+    "4": [
+      2.45675,
+      2.69942,
+      2.9143
+    ],
+    "8": [
+      4.94801,
+      5.44419,
+      5.88517
+    ],
+    "12": [
+      7.48282,
+      8.2463,
+      8.92768
+    ],
+    "-12": [
+      -7.25071,
+      -7.9414,
+      -8.54759
+    ],
+    "-8": [
+      -4.84513,
+      -5.30911,
+      -5.71686
+    ],
+    "-4": [
+      -2.43108,
+      -2.66571,
+      -2.87232
+    ]
+  },
+  "leftAngles": "negative of right values",
+  "browserTest": "Headless Chromium set_content with self-contained HTML: 7 slider settings, 6 nonzero outputs differ, neutral restored, no JS errors. Direct file navigation blocked by environment; iOS untested.",
+  "limitations": [
+    "Manually traced visible regions, boundaries approximate",
+    "Hidden texture not fabricated; gaps appear during movement",
+    "Precomputed v020 FK projection angles and 2D rigid rotations around estimated anchors; not live 3D skinning",
+    "Collar and cape separated visually, not physically solved",
+    "Head/hair together, arm partly outside image, no full-body rig",
+    "Image binaries and HTML not in GitHub, supplied via chat ZIP"
+  ],
+  "artifacts": [
+    "mira_original_layers_v002.zip",
+    "mira_layer_comparison_v002.jpg",
+    "mira_layer_alpha_check_v002.jpg",
+    "mira_shoulder_fk_preview_v002.html"
+  ],
+  "next": "Use other source angles and action portraits to restore hidden shoulder overlap and sleeve/neck regions; trace hair root/ponytail separately, calibrate with hair FK. Then field lower body and longsword. Keep original visible pixels and original design."
+}
