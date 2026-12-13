@@ -1,0 +1,2 @@
+'use strict';
+const assert=require('node:assert/strict');const {diagnose}=require('./hair_coordinate_audit_v009');const r=diagnose();assert.equal(r.roots,48);assert.equal(r.originalInferior,48);assert.equal(r.candidateSuperior,48);assert.equal(r.oldNeckRootHits,12);assert.equal(r.candidateNeckRootHits,0);assert.deepEqual(r.oldByRing,[12,0,0,0]);assert.deepEqual(r.newByRing,[0,0,0,0]);assert(r.maxRadiusError<1e-10);assert.throws(()=>diagnose({radius:0}),/invalid/);console.log(JSON.stringify({pass:true,...r}));
