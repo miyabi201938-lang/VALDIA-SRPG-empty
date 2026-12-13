@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-13",
+  "source": {
+    "path": "master-wholebody-gait-forward-lean-v001.html",
+    "sha": "5b128af04ce6fdec105434e32062694ad49dfdff",
+    "anthropometry": "https://www.sciencedirect.com/science/article/pii/S0021929022002718",
+    "original": "de Leva 1996"
+  },
+  "assumptions": {
+    "metersPerUnit": 0.001,
+    "cycleSeconds": {
+      "walk": 1.2,
+      "run": 0.75
+    },
+    "gravity": 9.80665,
+    "endpointMapping": "proxy head, trunk, limbs; no validated anatomical endpoints; group mass fractions normalized, male default female comparison; no segment inertia tensors",
+    "correction": "Flight only, ballistic COM curve through existing flight boundary COM positions, smoothstep taper near edges, ground proxy clamp; translation only; no joint/stance alteration"
+  },
+  "results": {
+    "walk_frame": {
+      "massSum": 1,
+      "femaleMassSum": 0.9999000000000001,
+      "comVerticalRangeUnits": 18.08906585731961,
+      "femaleComVerticalRangeUnits": 17.895754742458735,
+      "flightSamples": 0,
+      "flightGravityRMSE": null,
+      "flightAccelerationRange": null,
+      "minClear": 0.043991389221271326,
+      "maxSupportGap": 60.17499032144775,
+      "maxRootStep": 0.5499712672920083
+    },
+    "walk_gravityFrame": {
+      "massSum": 1,
+      "femaleMassSum": 0.9999000000000001,
+      "comVerticalRangeUnits": 18.08906585731961,
+      "femaleComVerticalRangeUnits": 17.895754742458735,
+      "flightSamples": 0,
+      "flightGravityRMSE": null,
+      "flightAccelerationRange": null,
+      "minClear": 0.043991389221271326,
+      "maxSupportGap": 60.17499032144775,
+      "maxRootStep": 0.5499712672920083
+    },
+    "run_frame": {
+      "massSum": 1,
+      "femaleMassSum": 0.9999000000000001,
+      "comVerticalRangeUnits": 55.294456127883564,
+      "femaleComVerticalRangeUnits": 55.025873981049585,
+      "flightSamples": 108,
+      "flightGravityRMSE": 54.963467525540196,
+      "flightAccelerationRange": [
+        -80.67164430569392,
+        87.19142179409069
+      ],
+      "minClear": 0.0023098116440340988,
+      "maxSupportGap": 3.7390176625245424,
+      "maxRootStep": 2.6793792648917805
+    },
+    "run_gravityFrame": {
+      "massSum": 1,
+      "femaleMassSum": 0.9999000000000001,
+      "comVerticalRangeUnits": 24.44846055902883,
+      "femaleComVerticalRangeUnits": 24.174752639450958,
+      "flightSamples": 108,
+      "flightGravityRMSE": 32.994987688136824,
+      "flightAccelerationRange": [
+        -112.39329777706492,
+        65.71134837848756
+      ],
+      "minClear": 0.0023098116440340988,
+      "maxSupportGap": 3.7390176625245424,
+      "maxRootStep": 1.2934189436801145
+    }
+  },
+  "flightEdges": [
+    {
+      "a": 0.36,
+      "b": 0.5,
+      "ya": -902.6834405171443,
+      "yb": -901.7587258577659
+    },
+    {
+      "a": 0.86,
+      "b": 1,
+      "ya": -902.7074497496258,
+      "yb": -901.7180419634733
+    }
+  ],
+  "mockCanvasCalls": 69677,
+  "limitations": "No measured force calibration, physical scale not verified, no real browser, flight boundary forces and acceleration may be wrong, formal adoption prohibited."
+}
