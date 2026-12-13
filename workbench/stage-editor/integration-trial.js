@@ -465,7 +465,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   return "plain";
  }
  function presentationContext(a,b){
-  const sides={[a.side]:presentationTerrain(a.cell),[b.side]:presentationTerrain(b.cell)};
+  const sides=a.side===b.side&&factions?{ally:presentationTerrain(a.cell),enemy:presentationTerrain(b.cell)}:{[a.side]:presentationTerrain(a.cell),[b.side]:presentationTerrain(b.cell)};
   return {terrain:sides[b.side],terrains:sides,night:stage.map.view?.night===true};
  }
  function goalProtects(g,cell){return g?.type==="reachCell"?g.cell===cell:g?.type==="reachZone"?stage.zones.some(z=>z.id===g.zoneId&&z.cells.includes(cell)):g?.goals?.some(x=>goalProtects(x,cell))??false}

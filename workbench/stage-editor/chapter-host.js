@@ -7,8 +7,8 @@ function validateDialogue(d,path){
  const baseUrl=typeof location!=="undefined"?new URL("../../",location.href).href:"https://example.invalid/valdia/";
  try{return clone(D.create({baseUrl}).validate(d))}catch(e){throw Error("会話形式不正: "+path+"／"+e.message)}
 }
-async function prepare({stage,rules,bridge,levels,readJson,chapterScenes=null}){
- need(stage?.factionConfig===undefined,"多陣営戦は実戦ホスト接続前です");
+async function prepare({stage,rules,bridge,levels,readJson,chapterScenes=null,factionTrial=false}){
+ need(stage?.factionConfig===undefined||factionTrial===true,"多陣営戦は実戦ホスト接続前です");
  need(bridge&&stage?.designVersion===bridge.designVersion,"人物制作版不一致");
  need(levels&&Object.keys(levels).length>0&&Object.entries(levels).every(([k,v])=>own(bridge.characters,k)&&bridge.characters[k].faction==="ally"&&Number.isInteger(v)&&v>=1&&v<=50),"出撃人物・Lv不正");
  const input=bridge.prepare(stage,rules,Object.keys(levels),levels),opened=M.open(input.stage,rules,bridge.characters),d=opened.data;
@@ -22,13 +22,13 @@ async function prepare({stage,rules,bridge,levels,readJson,chapterScenes=null}){
  const scenes=chapterScenes===null?{}:S.validateChapterScenes(chapterScenes);
  const sceneEvents=Object.entries(scenes).filter(([,actions])=>actions.length).map(([kind,actions])=>({id:"chapter-"+kind,name:"章演出 "+kind,once:true,trigger:{type:"chapter-"+kind},actions}));
  for(const e of [...d.events,...sceneEvents])for(const a of e.actions){
-  need((["dialogue","movie","signal","changeGoals"].includes(a.type)||a.type==="reinforcement"&&Array.isArray(a.units)),"未接続イベント: "+a.type+"（"+e.name+"）");
+  need((["dialogue","movie","signal","changeGoals"].includes(a.type)||factionTrial&&a.type==="changeRelation"||a.type==="reinforcement"&&Array.isArray(a.units)),"未接続イベント: "+a.type+"（"+e.name+"）");
   if(a.type==="dialogue"&&!own(dialogues,a.path)){need(typeof readJson==="function","会話取得未接続");dialogues[a.path]=validateDialogue(await readJson(a.path),a.path)}
   if(a.type==="movie"&&!own(movies,a.path)){need(typeof readJson==="function","MV取得未接続");const V=typeof module!=="undefined"&&module.exports?require("../../tools/movie-editor/runtime.js"):root.ValdiaMovie;const baseUrl=typeof location!=="undefined"?new URL("../../",location.href).href:"https://example.invalid/valdia/";movies[a.path]=clone(V.create({baseUrl}).validate(await readJson(a.path),{requireClips:true}))}
  }
  return {input,dialogues,movies,sceneEvents,spawn:bridge.spawn};
 }
-function deployment(input){
+function deployment(input,{factionTrial=false}={}){
  const {stage,rules,characters,availableIds,levels}=input,{map}=M.open(stage,rules,characters),fixed=new Set(stage.placements.map(u=>u.characterId)),choices=new Map(),allowed=availableIds.filter(k=>!fixed.has(k)&&characters[k]?.faction==="ally");
  function select(characterId,cell){
   need(allowed.includes(characterId),"自由出撃人物ではありません");
@@ -38,7 +38,7 @@ function deployment(input){
   choices.set(characterId,cell);return list()
  }
  const list=()=>[...choices].map(([characterId,cell])=>({characterId,cell}));
- function ready(){try{R.finalizeDeployment(stage,list(),rules,characters,availableIds,levels);return true}catch{return false}}
+ function ready(){try{R.finalizeDeployment(stage,list(),rules,characters,availableIds,levels,{factionTrial});return true}catch{return false}}
  // Re-apply through the ordinary selection validator; do not keep invalid cells.
  function restore(previous){need(Array.isArray(previous),"出撃配置が不正");choices.clear();const rejected=[];
   for(const p of previous){try{select(p.characterId,p.cell)}catch(e){rejected.push({characterId:p.characterId,cell:p.cell,reason:e.message})}}

@@ -6,14 +6,14 @@ export function createDeploymentInspection(input,spawn,passiveRules,combatRules)
   const used=new Set(stage.placements.map(p=>p.id));
   return [...stage.placements.map(p=>({...p,fixed:true})),...choices.map(c=>{
    let id="deploy-"+c.characterId;while(used.has(id))id+="-x";used.add(id);
-   return {id,characterId:c.characterId,cell:c.cell,side:"ally",level:levels[c.characterId],movementClass:characters[c.characterId].movementClass,group:null,fixed:false};
+   return {id,characterId:c.characterId,cell:c.cell,side:"ally",level:levels[c.characterId],movementClass:characters[c.characterId].movementClass,group:null,...(stage.factionConfig?{factionId:stage.factionConfig.factions.find(f=>f.control==="player").id,persistent:true}:{}),fixed:false};
   })];
  }
  function unit(p){
   const u=spawn({...p});
   if(u.passiveBuild){passiveRules.attach(u,u.passiveBuild);passiveRules.applyMobility(u);passiveRules.start(u)}
   combatRules.stamina.init(u);
-  return {name:u.name,side:sideName[p.side],className:u.className??u.classId,level:p.level,cell:p.cell,fixed:p.fixed===true,
+  return {name:u.name,side:stage.factionConfig?(stage.factionConfig.factions.find(f=>f.id===p.factionId)?.name??sideName[p.side])+(p.side==="ally"?"":"（AI・操作不可）"):sideName[p.side],className:u.className??u.classId,level:p.level,cell:p.cell,fixed:p.fixed===true,
    hp:u.hp,atk:u.atk,def:u.def,agi:u.agi,dex:u.dex,move:u.move,sp:u.sp,maxSp:u.maxSp,sta:u.sta,maxSta:u.maxSta,
    range:u.range>0?(u.minRange??1)+"～"+u.range:"なし",freePoints:p.side==="ally"?u.freePoints:null,
    weapons:(u.weaponProfiles??[]).map(w=>w.name+(w.id===u.weaponId?"（使用中）":"")+(w.weaponTrait&&w.weaponTrait!=="standard"?"／"+combatRules.describeWeapon(w.weaponTrait):"")),
