@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ヴァルディア 奥行き表示試験</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#18222b;color:#f2eee4;font:16px/1.5 system-ui,sans-serif}main{max-width:800px;margin:auto;padding:12px}h1{font-size:20px}button{font:inherit;color:inherit;background:#344653;border:1px solid #8998a3;border-radius:6px;padding:9px}button:disabled{opacity:.45}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}svg{display:block;width:100%;height:auto;background:#27392b;border:1px solid #75866c;touch-action:manipulation}label{display:block;margin:8px 0}small{color:#c1cbd1}#status{white-space:pre-wrap}input{vertical-align:middle}</style></head><body><main>
+<h1>マップ奥行き表示・独立試験 v1</h1><p>作業中／未採用／正式ゲーム・人体モデルから未接続。図形は試験専用で素材登録しません。</p>
+<div class="bar"><button data-cell="2,1">木の奥</button><button data-cell="1,2">木の横</button><button data-cell="2,3">木の手前</button><button data-cell="4,1">家の奥</button><button data-cell="4,3">家の手前</button></div>
+<label><input id="selected" type="checkbox" checked> 選択ユニットを遮る物体だけ半透明にする</label>
+<label><input id="motion" type="checkbox" checked> 移動中も描画順を更新する</label>
+<svg id="board" role="img" aria-label="木・民家と仮ユニットの奥行き表示試験"><g id="ground"></g><g id="depth"></g><g id="markers" pointer-events="none"></g></svg>
+<p id="status" role="status"></p><small>奥行きは足元座標のみで決定。地形効果・移動ルールは変更しません。この画面の移動は表示確認用です。半透明化の候補は画像外接矩形による判定です。</small>
+</main><script src="../hex-engine/adapters/readonly-editor-adapter.js"></script><script src="integration-map-view.js"></script><script src="depth-order.js?v=1"></script><script>
+"use strict";
+const D=window.ValdiaDepthOrder,V=window.ValdiaStageMapView,G=window.ValdiaReadonlyEditorAdapter.GEOMETRY,ns="http://www.w3.org/2000/svg",$=id=>document.getElementById(id);
+const el=(tag,a={},parent)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(a))n.setAttribute(k,String(v));parent?.append(n);return n};
+$("board").setAttribute("viewBox","0 -400 "+(6.5*G.pitchX)+" "+(5*G.pitchY+G.height+400));
+for(let r=0;r<5;r++)for(let c=0;c<6;c++){
+ const x=c*G.pitchX+(r%2)*G.oddRowOffsetX,y=r*G.pitchY,k=c+","+r;
+ const occupied=k==="2,2"||k==="4,2";
+ const cell=el("polygon",{points:G.vertices.map(([a,b])=>(a+x)+","+(b+y)).join(" "),fill:occupied?"#68754a":(c+r)%2?"#82945d":"#889c64",stroke:"#d2d9b1","stroke-width":5},$("ground"));
+ if(!occupied)cell.addEventListener("click",()=>go(k));
+}
+const entries=[];
+function object(id,c,r,tile,draw){
+ const f=D.cellFoot(c,r),placement={id,c,r,scale:100,offsetX:0,offsetY:-G.height/2},box=V.placementBox(placement,tile),node=el("g"),art=el("g",{transform:"translate("+box.x+" "+box.y+") scale("+box.w/100+" "+box.h/100+")"},node);
+ draw(art);entries.push(D.objectEntry({id,placement,tile,box,foot:f,node}));
+}
+object("tree",2,2,{kind:"object",type:"tree",width:850,height:1260},g=>{
+ el("path",{d:"M42 98 L45 40 L55 38 L57 98 L71 100 L29 100Z",fill:"#72523b",stroke:"#443525","stroke-width":1.2},g);
+ for(const [x,y,rx,ry,col] of [[30,35,28,25,"#427044"],[70,34,29,27,"#39603d"],[48,18,31,18,"#699450"],[50,43,37,22,"#4e8050"]])el("ellipse",{cx:x,cy:y,rx,ry,fill:col,stroke:"#2f5136","stroke-width":1},g)
+});
+object("house",4,2,{kind:"object",type:"building",width:900,height:960},g=>{
+ el("path",{d:"M8 43 L49 28 L92 43 L92 82 L49 100 L8 83Z",fill:"#c5b59b",stroke:"#665344","stroke-width":1.3},g);
+ el("path",{d:"M0 44 L33 5 L65 8 L100 44 L65 59 L33 30Z",fill:"#687e93",stroke:"#465462","stroke-width":1.3},g);
+ el("path",{d:"M49 100 V77 L61 73 V95Z",fill:"#71503c"},g)
+});
+const actor=el("g"),unitArt=el("g",{},actor);
+el("circle",{cx:0,cy:-142,r:27,fill:"#d8b48c",stroke:"#273442","stroke-width":5},unitArt);
+el("path",{d:"M-31 -107 Q0 -119 31 -107 L41 -48 L-41 -48Z",fill:"#4e8abe",stroke:"#26384a","stroke-width":6},unitArt);
+el("path",{d:"M-19 -48 V0 M19 -48 V0",stroke:"#273442","stroke-width":15,"stroke-linecap":"round"},unitArt);
+const marker=el("circle",{r:26,fill:"none",stroke:"#f8df91","stroke-width":6,"stroke-dasharray":"14 8"},$("markers"));
+let foot=D.cellFoot(2,1),cell="2,1",serial=0;
+function paint(){
+ actor.setAttribute("transform","translate("+foot.x+" "+foot.y+")");
+ const u=D.unitEntry({id:"unit",foot,box:{x:foot.x-45,y:foot.y-175,w:90,h:185},node:actor}),rows=D.plan([...entries,u],$("selected").checked?"unit":null);
+ D.apply($("depth"),rows);marker.setAttribute("cx",foot.x);marker.setAttribute("cy",foot.y);
+ marker.setAttribute("visibility",$("selected").checked?"visible":"hidden");
+ $("status").textContent="奥 → 手前："+rows.map(r=>({tree:"木",house:"民家",unit:"仮ユニット"}[r.entry.id])).join(" → ")+"\n半透明："+(rows.filter(r=>r.occluding).map(r=>r.entry.id==="tree"?"木":"民家").join("・")||"なし");
+}
+function go(k){
+ if(k==="2,2"||k==="4,2")return;
+ const [c,r]=k.split(",").map(Number),from={...foot},to=D.cellFoot(c,r),id=++serial;cell=k;
+ if(!$("motion").checked||matchMedia("(prefers-reduced-motion: reduce)").matches){foot=to;paint();return}
+ const start=performance.now();function tick(now){if(id!==serial)return;const t=Math.min(1,(now-start)/700);foot=D.interpolateFoot(from,to,t);paint();if(t<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)
+}
+document.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>go(b.dataset.cell));$("selected").onchange=paint;$("motion").onchange=()=>{serial++;const [c,r]=cell.split(",").map(Number);foot=D.cellFoot(c,r);paint()};paint();
+</script></body></html>
