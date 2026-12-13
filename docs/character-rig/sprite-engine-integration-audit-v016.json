@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-13",
+  "base": "1ffc10831493f5dc2984618a60eea15e7019492e",
+  "implementation": "ef0fefd7706014b50104c45b98f03815b75c108b",
+  "status": "provisional periodic hair dynamics; not physically calibrated",
+  "tail": {
+    "result": {
+      "stand": {
+        "movement": 0,
+        "lag": 0,
+        "seam": 0,
+        "closure": 0,
+        "period": 1
+      },
+      "ready": {
+        "movement": 0.004333378292301468,
+        "lag": 0.25061975256419045,
+        "seam": 0,
+        "closure": 0,
+        "period": 1.4
+      },
+      "injured": {
+        "movement": 0.0004423393268646882,
+        "lag": 0.019970175629356213,
+        "seam": 0,
+        "closure": 0,
+        "period": 1.8
+      },
+      "walk": {
+        "movement": 0.04771333459449068,
+        "lag": 24.6013589901116,
+        "seam": 0,
+        "closure": 0,
+        "period": 1.1
+      },
+      "run": {
+        "movement": 0.09285060817079105,
+        "lag": 35.5089575827827,
+        "seam": 0,
+        "closure": 0,
+        "period": 0.65
+      }
+    },
+    "maxLength": 1.3877787807814457e-16,
+    "maxTie": 0,
+    "maxRoot": 0,
+    "minRadius": 0.9999999999999999
+  },
+  "ready": true,
+  "injured": {
+    "pngs": 4,
+    "checker": true,
+    "gif": true
+  },
+  "limits": [
+    "Research v004 remains latest at start; independent integration uses existing guides",
+    "Cycle durations, gravity, stiffness, damping and acceleration clamp are artistic test values",
+    "Tail angular spring is not full strand simulation",
+    "No complete mesh or visual checks in this audit"
+  ]
+}
