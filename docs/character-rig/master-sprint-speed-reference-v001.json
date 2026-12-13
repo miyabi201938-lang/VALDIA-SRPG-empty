@@ -1,0 +1,48 @@
+{
+  "source": "Willer et al. 2024, DOI 10.1111/sms.14690, Table 3",
+  "n": 11,
+  "speedMps": [
+    2.78,
+    3.89,
+    5,
+    6.11,
+    7.22,
+    8.33
+  ],
+  "peakSwingHipFlexionDeg": [
+    43.2,
+    54.4,
+    64.8,
+    72.7,
+    79,
+    83.8
+  ],
+  "peakSwingKneeFlexionMagnitudeDeg": [
+    92.5,
+    110.7,
+    123.8,
+    131.3,
+    136.7,
+    139.7
+  ],
+  "peakSwingHipFlexionDegPerSec": [
+    348,
+    471,
+    569,
+    647,
+    747,
+    839
+  ],
+  "currentRunCandidate": {
+    "hipMax": 40.58,
+    "kneeMax": 86.02
+  },
+  "independentSource": {
+    "doi": "10.3389/fspor.2025.1535798",
+    "n": 98,
+    "trackAthletesN": 28,
+    "teamAthletesN": 70,
+    "interpretation": "Maximum absolute thigh angle is distinct from relative hip flexion. Track groups show about 75–76 degrees, team sport groups about 63–65; higher within-group speed not necessarily larger thigh angle. Angular rates associated with speed."
+  },
+  "limitations": "Published group means, not raw individual big data; treadmill controlled speed not universal maximum sprint. Current candidate axes and pelvis offsets uncalibrated; not direct validation. No code modification."
+}
