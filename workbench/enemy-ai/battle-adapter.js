@@ -2,9 +2,10 @@
 (function(root){const A=typeof module!=="undefined"&&module.exports?require('./engine.js'):root.ValdiaEnemyAI,S=typeof module!=="undefined"&&module.exports?require('./squad.js'):root.ValdiaSquadAI;const createRuntimeAPI=function createRuntimeAPI(A,S){
 "use strict";
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},own=(o,k)=>Object.hasOwn(o,k),integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
-function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],areaOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={},skillVariants=()=>[],recoveryInfo=()=>null,onRelief=()=>{},savedCheckpoint=null,futureEnemyIds=[],externalFactionCycle=false,areHostile=null}){
+function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],areaOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={},skillVariants=()=>[],recoveryInfo=()=>null,onRelief=()=>{},savedCheckpoint=null,futureEnemyIds=[],externalFactionCycle=false,areHostile=null,areFriendly=null}){
  need(map&&typeof map.reachable==="function"&&typeof map.neighbors==="function"&&typeof map.effect==="function","地形アダプターが必要");
  need([readUnits,visibleIds,canAttack,forecast,execute,danger,supportOptions,tacticOptions,areaOptions,isBlocked,battleEnded].every(x=>typeof x==="function"),"実行側の処理が不足");
+ const hostile=areHostile??((a,b)=>a.side!==b.side&&a.side!=="neutral"&&b.side!=="neutral"),friendly=areFriendly??((a,b)=>a.side===b.side);
  const ctl=S.create(config),groupMembers=new Set(ctl.config.groups.flatMap(g=>g.members));let state=ctl.initial(),phase="ally",spent=new Set(),busy=false;const relieved=new Set(),reliefBoosted=new Set(),hasRelief=ctl.config.groups.some(g=>g.mission.reliefGroupId);
  function units(){
   const us=clone(readUnits());need(Array.isArray(us)&&new Set(us.map(u=>u.id)).size===us.length,"配置IDが重複");
@@ -58,7 +59,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
  function reliefFor(actor,us,settings){
   if(!settings.reliefGroupId||relieved.has(actor.id))return null;
   const group=ctl.config.groups.find(g=>g.id===settings.reliefGroupId);need(group,"救援部隊参照不正");
-  const cells=us.filter(u=>u.side===actor.side&&u.hp>0&&group.members.includes(u.id)).map(u=>u.cell);
+  const cells=us.filter(u=>friendly(actor,u)&&u.hp>0&&group.members.includes(u.id)).map(u=>u.cell);
   return cells.length?{groupId:group.id,cells,radius:settings.reliefRadius??2,mode:"relief"}:{groupId:group.id,cells:settings.fallback?[settings.fallback]:[],radius:0,mode:"fallback"};
  }
  function planFor(actor,us){
@@ -71,10 +72,10 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
    const reach=map.reachable(actor.cell,budget,cls,blocked,actor.moveCostDiscount??0,stop),view={...actor,move:v?.kind==="range"?actor.move:budget,sp:(actor.sp??0)-(v?.kind==="move"?v.cost:0)};
    if(v?.kind==="range")view.range=actor.range+v.rangeAdd;
    const forecastHere=v?.kind==="range"?v.forecast:forecast;
-   const result=A.plan({...settings,...(Number.isFinite(actor.currentMorale)?{morale:actor.currentMorale}:{}),actor:view,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast:forecastHere,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,tacticOptions,areaOptions:v?.kind==="range"?()=>[]:areaOptions,routeDistance,recovery:recoveryInfo(actor),relief:relief?.cells.length?relief:null});
+   const result=A.plan({...settings,...(Number.isFinite(actor.currentMorale)?{morale:actor.currentMorale}:{}),actor:view,units:us.filter(u=>u.side!=="neutral"),visibleIds:visible,reachable:reach,distance:dist,canAttack,forecast:forecastHere,alert:{alerted:state.alerted},terrain:k=>map.effect(k,cls),danger,supportOptions,tacticOptions,areaOptions:v?.kind==="range"?()=>[]:areaOptions,routeDistance,recovery:recoveryInfo(actor),relief:relief?.cells.length?relief:null,...(externalFactionCycle?{areHostile:hostile,areFriendly:friendly}:{})});
    need(result.path[0]===actor.cell&&result.path.at(-1)===result.moveTo&&reach.distance.get(result.moveTo)===result.moveCost,"AIの移動先が不正");
    for(let j=1;j<result.path.length;j++){const k=result.path[j],p=result.path[j-1];need(!blocked(k)&&map.neighbors(p).includes(k)&&map.effect(k,cls).canEnter&&reach.previous.get(k)===p,"AIの移動経路が不正")}
-   const target=us.find(u=>u.id===result.targetId&&u.side==="ally"&&u.hp>0);
+   const target=us.find(u=>u.id===result.targetId&&(externalFactionCycle?hostile(actor,u):u.side==="ally")&&u.hp>0);
    if(result.action==="attack")need(target&&visible.includes(target.id)&&canAttack({...view,cell:result.moveTo,moved:actor.moved||result.moveTo!==actor.cell},target),"攻撃対象が不正");
    if(!v)return result;
    if(v.kind==="move"&&result.moveCost<=actor.move)return null;
@@ -95,10 +96,10 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
  // Read-only context after movement: use the current visibility and original mission's personality.
  function attackContext(actorId){
   const us=units(),actor=us.find(u=>u.id===actorId&&u.side==="enemy"&&u.hp>0);
-  if(!actor||phase!=="enemy"||!ctl.eligible(state,actor))return null;
+  if(!actor||(!externalFactionCycle&&phase!=="enemy")||!ctl.eligible(state,actor))return null;
   const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})},w=A.presets[settings.profile??"assault"];
   need(w,"AI設定が不正");const visible=visibleIds(actor,us);need(Array.isArray(visible),"可視対象一覧が不正");
-  return {visibleIds:visible.filter(id=>us.some(u=>u.id===id&&u.side==="ally"&&u.hp>0)),attack:w.attack,risk:w.risk,flank:w.flank,training:settings.training??.5}
+  return {visibleIds:visible.filter(id=>us.some(u=>u.id===id&&(externalFactionCycle?hostile(actor,u):u.side==="ally")&&u.hp>0)),attack:w.attack,risk:w.risk,flank:w.flank,training:settings.training??.5}
  }
  function hasPendingRelief(id){
   const us=units(),actor=us.find(u=>u.id===id&&u.side==="enemy"&&u.hp>0);
@@ -114,7 +115,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
  }
  function complete(plan,actor,result){
   need(result&&typeof result.accepted==="boolean"&&typeof result.then!=="function","確定した実行結果が必要");
-  if(result.accepted&&plan.action==="attack"&&(!result.action||result.action==="attack"))state=ctl.advance(state,{type:"attackStarted",actorId:actor.id,defenderId:result.targetId??plan.targetId,attackerSide:"enemy",defenderSide:"ally",accepted:true});
+  if(!externalFactionCycle&&result.accepted&&plan.action==="attack"&&(!result.action||result.action==="attack"))state=ctl.advance(state,{type:"attackStarted",actorId:actor.id,defenderId:result.targetId??plan.targetId,attackerSide:"enemy",defenderSide:"ally",accepted:true});
   const current=units(),actual=current.find(u=>u.id===actor.id);
   if(result.accepted&&actual?.hp>0&&plan.reliefGroupId&&!plan.recoveryMode&&!plan.panic&&!plan.tauntTargetId){
    const settings={...defaults,...ctl.missionFor(actor.id,actor.ai??{})},relief=reliefFor(actual,current,settings),dist=distanceFor();
@@ -136,8 +137,10 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   try{return complete(plan,actor,await executeAsync(plan,clone(actor)))}
   finally{busy=false}
  }
+ function externalPlan(actorId){need(externalFactionCycle&&!busy&&phase==="ally","外部陣営AI未対応");const us=units(),actor=us.find(u=>u.id===actorId&&u.side==="enemy"&&u.hp>0&&!u.acted);need(actor,"外部陣営個体不正");if(!ctl.eligible(state,actor))return {actorId,moveTo:actor.cell,path:[actor.cell],moveCost:0,action:"wait",targetId:null,inactive:true};return planFor(actor,us)}
+ function completeExternalAction(plan,result){need(externalFactionCycle&&!busy&&phase==="ally","外部陣営確定未対応");return complete(plan,{id:plan.actorId},result)}
  function completeExternalRound(){need(externalFactionCycle&&!busy&&phase==="ally","外部陣営ターン未対応");syncEnd();if(!state.ended)state=ctl.advance(state,{type:"round",round:state.round+1});return snapshot()}
- return {snapshot,checkpoint,notify,beginEnemyTurn,step,stepAsync,attackContext,hasPendingRelief,groupFor:ctl.groupFor,completeExternalRound,missionFor:ctl.missionFor};
+ return {snapshot,checkpoint,notify,beginEnemyTurn,step,stepAsync,attackContext,hasPendingRelief,groupFor:ctl.groupFor,completeExternalRound,externalPlan,completeExternalAction,missionFor:ctl.missionFor};
 }
 return {create};
 };const api=createRuntimeAPI(A,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaEnemyRuntime=api;})(typeof globalThis!=="undefined"?globalThis:this);

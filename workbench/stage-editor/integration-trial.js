@@ -106,12 +106,12 @@ function enemySkillVariants(actor,skills,combat){
  return result
 }
 // v0.24: wait-only fatigue policy and conservative post-attack retreat.
-function chooseEnemyFatigue({actor,units,distance,stamina,passiveFactory,cells}){
+function chooseEnemyFatigue({actor,units,distance,stamina,passiveFactory,cells,areFriendly,areHostile}){
  if(!stamina||!passiveFactory||!actor||actor.hp<=0||actor.acted)return null;
  const defs=passiveFactory.fatigueSkills(actor);if(!defs.length)return null;
  const anchors=cells.filter(k=>distance(actor.cell,k)<=3);let best=null,bestGain=0;
  for(const def of defs)for(const anchor of anchors){
-  const p=passiveFactory.fatiguePlan(actor,def.id,anchor,{units,distance,stamina,cells});
+  const p=passiveFactory.fatiguePlan(actor,def.id,anchor,{units,distance,stamina,cells,areFriendly,areHostile});
   const benefit=p.targets.reduce((sum,t)=>{
    const u=units.find(v=>v.id===t.id),max=stamina.read(u).max;
    const tier=n=>n/max<.2?2:n/max<.4?1:0;
@@ -122,9 +122,9 @@ function chooseEnemyFatigue({actor,units,distance,stamina,passiveFactory,cells})
  }
  return best
 }
-function chooseEnemyCanto({actor,units,combat,route}){
+function chooseEnemyCanto({actor,units,combat,route,areHostile=null}){
  if(!actor||actor.hp<=0||!combat||!route)return null;
- const risk=cell=>units.filter(u=>u.side==="ally"&&u.hp>0&&combat.canAttack(u,{...actor,cell})).length;
+ const risk=cell=>units.filter(u=>(areHostile?areHostile(actor,u):u.side==="ally")&&u.hp>0&&combat.canAttack(u,{...actor,cell})).length;
  let best=null,bestRisk=risk(actor.cell),bestCost=Infinity;
  for(const [cell,cost] of route.distance){
   if(cell===actor.cell||units.some(u=>u.id!==actor.id&&u.hp>0&&u.cell===cell))continue;
@@ -226,8 +226,8 @@ function tacticChance(base,b){const morale=b.currentMorale??b.ai?.morale??1,trai
  need(Number.isFinite(morale)&&morale>=0&&morale<=1&&Number.isFinite(training)&&training>=0&&training<=1,"士気・練度不正");
  return Math.max(20,Math.min(90,Math.round(base+40*(.5-morale)+30*(.5-training)-(tacticResists(b)?15:0))))
 }
-function falseReportPlan(a,b,distance){
- need(a?.side==="ally"&&b?.side==="enemy"&&a.hp>0&&b.hp>0&&!a.acted&&!b.falseReport,"偽報対象・行動条件不正");
+function falseReportPlan(a,b,distance,{areHostile=(a,b)=>a.side!==b.side}={}){
+ need(a?.side==="ally"&&b?.side==="enemy"&&areHostile(a,b)&&a.hp>0&&b.hp>0&&!a.acted&&!b.falseReport,"偽報対象・行動条件不正");
  const d=a.skillDefinitions?.find(s=>s.id==="false_report");
  need(d?.kind==="active"&&d.timing==="own_action"&&d.target==="enemy"&&d.duration==="next_enemy_turn"&&d.normalActionCost===1&&Number.isInteger(d.spCost)&&d.spCost>=0&&a.sp>=d.spCost&&d.effects?.length===1&&d.effects[0].type==="false_report_percent"&&Number.isInteger(d.effects[0].value)&&d.effects[0].value>=0&&d.effects[0].value<=100,"偽報未習得・SP不足");
  need(Number.isInteger(d.conditions?.enemyDistanceMax)&&d.conditions.enemyDistanceMax>=1&&distance(a.cell,b.cell)<=d.conditions.enemyDistanceMax,"偽報射程外");
@@ -247,9 +247,9 @@ function moraleTacticPlan(a,b,skillId,distance,{areFriendly=(a,b)=>a.side===b.si
 }
 // Personal morale commands use battle-local morale, not a second consumable resource.
 // Pure enemy area candidates; score only visible opposing units using the common geometry and forecasts.
-function enemyAreaOptions(actor,visibleEnemies,areaBattle){
+function enemyAreaOptions(actor,visibleEnemies,areaBattle,{areHostile=(a,b)=>b.side==="ally"}={}){
  if(!areaBattle||actor?.side!=="enemy"||actor.hp<=0||actor.acted||visibleEnemies.length<2)return [];
- const foes=visibleEnemies.filter(u=>u.side==="ally"&&u.hp>0),byId=new Map(foes.map(u=>[u.id,u])),out=[],seen=new Set();
+ const foes=visibleEnemies.filter(u=>areHostile(actor,u)&&u.hp>0),byId=new Map(foes.map(u=>[u.id,u])),out=[],seen=new Set();
  for(const d of areaBattle.list(actor))for(const anchor of areaBattle.anchors(actor,d.id)){
   const p=areaBattle.prepare(actor,d.id,anchor,foes);
   if(p.targets.length<2)continue;
@@ -260,12 +260,12 @@ function enemyAreaOptions(actor,visibleEnemies,areaBattle){
  }
  return out
 }
-function enemyMoraleOptions(actor,friends,visibleEnemies,distance){
+function enemyMoraleOptions(actor,friends,visibleEnemies,distance,relations={}){
  if(actor?.side!=="enemy"||actor.hp<=0||actor.acted)return [];
  const defs=(actor.skillDefinitions??[]).filter(s=>s.effects?.some(e=>["morale_loss_percent","morale_gain_percent"].includes(e.type)));
  const out=[];
  for(const d of defs)for(const b of [...friends,...visibleEnemies]){
-  let p;try{p=moraleTacticPlan(actor,b,d.id,distance)}catch{continue}
+  let p;try{p=moraleTacticPlan(actor,b,d.id,distance,relations)}catch{continue}
   // Rally a panicked or wavering comrade first; player-controlled targets never panic.
   const gain=p.after>p.before,change=Math.abs(p.delta);
   let utility=gain?change*1.5:change*.9;
@@ -277,7 +277,7 @@ function enemyMoraleOptions(actor,friends,visibleEnemies,distance){
  }
  return out
 }
-function personalMoralePlan(a,skillId,units,distance){
+function personalMoralePlan(a,skillId,units,distance,{areFriendly=(a,b)=>a.side===b.side}={}){
  need(a?.side==="ally"&&a.hp>0&&!a.acted&&Number.isFinite(a.currentMorale),"固有士気技能使用不可");
  const d=a.skillDefinitions?.find(s=>s.id===skillId),e=d?.effects?.[0],cond=d?.conditions??{},source=d?.sourceSkillId??d?.id;
  const self=source==="mira_resolve",group=source==="lucas_courage";
@@ -285,7 +285,7 @@ function personalMoralePlan(a,skillId,units,distance){
  need(self?a.characterId==="mira":a.characterId==="lucas","固有技能対象人物不正");
  if(self)need(Number.isInteger(cond.selfMoraleMaxPercent)&&a.currentMorale*100<=cond.selfMoraleMaxPercent+1e-9,"士気が高いため使用不可");
  if(group)need(Number.isInteger(cond.selfMoraleMinPercent)&&a.currentMorale*100+1e-9>=cond.selfMoraleMinPercent&&Number.isInteger(cond.allyDistanceMax)&&cond.allyDistanceMax>=1,"士気不足・範囲不正");
- const candidates=self?[a]:units.filter(b=>b.id!==a.id&&b.side===a.side&&b.hp>0&&distance(a.cell,b.cell)<=cond.allyDistanceMax);
+ const candidates=self?[a]:units.filter(b=>b.id!==a.id&&areFriendly(a,b)&&b.hp>0&&distance(a.cell,b.cell)<=cond.allyDistanceMax);
  const amount=e.value/100,targets=candidates.map(b=>{const view={...b},delta=moraleChange(view,amount);return {id:b.id,name:b.name,before:b.currentMorale,after:view.currentMorale,delta}}).filter(b=>b.delta!==0);
  need(targets.length>0,"士気変化なし");
  return {kind:"personal_morale",id:d.id,name:d.name,actorId:a.id,targetId:a.id,cost:d.spCost,amount,targets}
@@ -303,8 +303,8 @@ function moraleLoss(attacker,defender,units,groups,distance,{areFriendly=(a,b)=>
 }
 // Provisional stratagem definition; opt-in test loadout, not a production character unlock.
 const tauntCandidate=()=>({id:"taunt",name:"挑発",kind:"active",timing:"own_action",target:"enemy",spCost:3,normalActionCost:1,duration:"next_enemy_turn",conditions:{enemyDistanceMax:3},effects:[{type:"taunt",value:65}]});
-function tauntPlan(a,b,distance){
- need(a?.side==="ally"&&b?.side==="enemy"&&a.hp>0&&b.hp>0&&!a.acted&&!b.tauntedBy,"挑発対象・行動条件不正");
+function tauntPlan(a,b,distance,{areHostile=(a,b)=>a.side!==b.side}={}){
+ need(a?.side==="ally"&&b?.side==="enemy"&&areHostile(a,b)&&a.hp>0&&b.hp>0&&!a.acted&&!b.tauntedBy,"挑発対象・行動条件不正");
  const d=a.skillDefinitions?.find(s=>s.id==="taunt");
  need(d?.kind==="active"&&d.timing==="own_action"&&d.target==="enemy"&&d.duration==="next_enemy_turn"&&d.normalActionCost===1&&Number.isInteger(d.spCost)&&d.spCost>=0&&a.sp>=d.spCost&&d.effects?.length===1&&d.effects[0].type==="taunt"&&Number.isInteger(d.effects[0].value)&&d.effects[0].value>=0&&d.effects[0].value<=100,"挑発未習得・SP不足");
  need(Number.isInteger(d.conditions?.enemyDistanceMax)&&d.conditions.enemyDistanceMax>=1&&distance(a.cell,b.cell)<=d.conditions.enemyDistanceMax,"挑発射程外");
@@ -322,7 +322,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  need(input?.stage?.factionConfig===undefined||factionTrial===true,"多陣営戦は実戦ホスト接続前です");
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  const factions=stage.factionConfig?(typeof module!=="undefined"&&module.exports?require("./faction-rules.js"):root.ValdiaFactionRules).create(stage.factionConfig):null;
- if(factions)need(combatFactory&&stage.alertMode==="immediate"&&stage.groups.every(g=>!g.mission?.reliefGroupId)&&!areaFactory&&!trialTaunt,"多陣営試験は共通戦闘・即時警戒・通常攻防/支援のみ対応");
+ if(factions)need(combatFactory&&stage.alertMode==="immediate","多陣営試験は共通戦闘・即時警戒のみ対応");
  const relations=factions?{areFriendly:factions.areFriendly,areHostile:factions.areHostile,playerControlled:factions.playerControlled}:{};
  const friendly=factions?factions.areFriendly:(a,b)=>a.side===b.side,hostile=factions?factions.areHostile:(a,b)=>a.side!==b.side&&a.side!=="neutral"&&b.side!=="neutral";
  let factionAI=null,activeFaction=null;
@@ -759,8 +759,8 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    if(saved)restoreReinforcements(saved);
    deploymentChoices=clone(choices);xp=createExperience(units,initialExperience,saved?.experience??null);
    if(saved)restoreState(saved);
-   runtime=A.create({map,config:final.squad,futureEnemyIds,...(factions?{externalFactionCycle:true,areHostile:hostile}:{}),savedCheckpoint:saved?.enemy??null,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>u.side==="ally"&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,recoveryInfo:a=>{if(!sta)return null;const s=sta.read(a);let medicineGain=0;if((a.items?.medicine??0)>0&&a.hp<a.maxHp){try{medicineGain=recoveryPlan(a,a,"item","medicine",{distance,passiveFactory}).amount/a.maxHp}catch{}}return {staRatio:s.current/s.max,restGain:Math.min(s.max-s.current,sta.config.restRecovery+(a.staminaTraits?.restBonus??0))/s.max,medicineGain}},supportOptions:(a,friends)=>combat?enemyRecoveryOptions(a,friends,{distance,passiveFactory}):[],tacticOptions:(a,friends,foes)=>combat?enemyMoraleOptions(a,friends,foes,distance):[],areaOptions:(a,foes)=>enemyAreaOptions(a,foes,areaBattle),skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a,k,us).length>0,onRelief:({actorId,groupId})=>{if(!combat)return;const actor=find(actorId);moraleOne(actor,moralePolicy.relief,"救援合流");for(const u of units.filter(u=>u.side==="enemy"&&u.hp>0&&u.group===groupId))moraleOne(u,moralePolicy.relief,"救援到着")},battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
-   if(factions){const FAI=typeof module!=="undefined"&&module.exports?require("./faction-ai.js"):root.ValdiaFactionAI,EA=typeof module!=="undefined"&&module.exports?require("../enemy-ai/engine.js"):root.ValdiaEnemyAI;factionAI=FAI.create({factions,turnOrder:stage.factionConfig.turnOrder,map,ai:EA,combat,readUnits:()=>units,distance,zocEnabled,settings:a=>{const state=runtime.snapshot().state,g=runtime.groupFor(a.id),s=runtime.missionFor(a.id,a.ai??{}),st=sta.read(a);let medicineGain=0;try{medicineGain=recoveryPlan(a,a,"item","medicine",recoveryContext(a)).amount/a.maxHp}catch{}return {...s,alert:{alerted:state.alerted&&(!g||state.facts[g]?.active)},morale:a.currentMorale,recovery:{staRatio:st.current/st.max,restGain:Math.min(st.max-st.current,sta.config.restRecovery+(a.staminaTraits?.restBonus??0))/st.max,medicineGain},supportOptions:(actor,allies)=>enemyRecoveryOptions(actor,allies,{distance,passiveFactory,...relations})}}})}
+   runtime=A.create({map,config:final.squad,futureEnemyIds,...(factions?{externalFactionCycle:true,areHostile:hostile,areFriendly:friendly}:{}),savedCheckpoint:saved?.enemy??null,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>(factions?hostile(a,u):u.side==="ally")&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,recoveryInfo:a=>{if(!sta)return null;const s=sta.read(a);let medicineGain=0;if((a.items?.medicine??0)>0&&a.hp<a.maxHp){try{medicineGain=recoveryPlan(a,a,"item","medicine",{distance,passiveFactory,...relations}).amount/a.maxHp}catch{}}return {staRatio:s.current/s.max,restGain:Math.min(s.max-s.current,sta.config.restRecovery+(a.staminaTraits?.restBonus??0))/s.max,medicineGain}},supportOptions:(a,friends)=>combat?enemyRecoveryOptions(a,friends,{distance,passiveFactory,...relations}):[],tacticOptions:(a,friends,foes)=>combat?enemyMoraleOptions(a,friends,foes,distance,relations):[],areaOptions:(a,foes)=>enemyAreaOptions(a,foes,areaBattle,relations),skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a,k,us).length>0,onRelief:({actorId,groupId})=>{if(!combat)return;const actor=find(actorId);if(factions)say(actor.name+" "+groupId+"部隊救援合流");moraleOne(actor,moralePolicy.relief,"救援合流");for(const u of units.filter(u=>u.side==="enemy"&&u.hp>0&&u.group===groupId))moraleOne(u,moralePolicy.relief,"救援到着")},battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
+   if(factions){const FAI=typeof module!=="undefined"&&module.exports?require("./faction-ai.js"):root.ValdiaFactionAI,EA=typeof module!=="undefined"&&module.exports?require("../enemy-ai/engine.js"):root.ValdiaEnemyAI;factionAI=FAI.create({factions,turnOrder:stage.factionConfig.turnOrder,map,ai:EA,combat,readUnits:()=>units,distance,zocEnabled,planOverride:runtime.externalPlan})}
    events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),...(movie?{movie:async(a,ctx)=>movie(a,ctx)}:{}),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true},reinforcement:async(a,ctx)=>{const key=ctx.token.split("/").slice(1).join("/"),w=waveByKey.get(key);need(w&&!activatedWaves.has(key)&&!result,"増援実行不正");activatedWaves.set(key,{key,token:ctx.token,completedRounds});tryWave(w);return true},changeGoals:async(a,ctx)=>{need(!result,"勝敗確定後の目標変更不可");applyGoalChange(a,completedRounds);goalHistory.push({token:ctx.token,completedRounds});say("作戦目標変更：勝利 "+M.describeGoal(goals.victory,stage,characters)+" ／ 敗北 "+M.describeGoal(goals.defeat,stage,characters));return true}},saved?.events??null);
    phase="ally";if(saved){need(runtime.checkpoint().state.round===completedRounds+1&&outcomeNow()===null,"戦闘中断ターン・勝敗状態不正");return snapshot()}say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
   })
@@ -881,7 +881,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  async function commitArea(a,skillId,anchor,p,miss=false,selection=null){
    for(const t of p.targets){const b=find(t.id);await notice("beforeBattle",{first:a.characterId,second:b.characterId})}
    const confirmed=projectArea(a,skillId,anchor,selection??{});need(confirmed.targets.map(t=>t.id).join()===p.targets.map(t=>t.id).join(),"会話後の対象変更");if(selection!==null)validateAreaSelection(confirmed,selection);
-   if(a.side==="ally")for(const t of confirmed.targets){const b=find(t.id);confirmedAttack={actor:a.id,target:b.id,view:confirmed.view};try{runtime.notify({type:"attackStarted",actorId:a.id,defenderId:b.id,accepted:true})}finally{confirmedAttack=null}}
+   if(a.side==="ally"||factions)for(const t of confirmed.targets){const b=find(t.id);confirmedAttack={actor:a.id,target:b.id,view:confirmed.view};try{runtime.notify({type:"attackStarted",actorId:a.id,defenderId:b.id,accepted:true})}finally{confirmedAttack=null}}
    if(selection!==null||a.side==="enemy"){commitSupport("attack_order",a,find(confirmed.targets[0].id),confirmed.order)}else{const order=await supportChoice("attack_order",confirmed.view,find(confirmed.targets[0].id),[find(confirmed.targets[0].id)],confirmed.modifiers);if(order)Object.assign(confirmed.modifiers,support.orderModifiers(order))}
    a.sp-=confirmed.cost;a.acted=true;say(a.name+" "+confirmed.name+"（SP -"+confirmed.cost+"）");
    const hits=[],counters=[],engaged=[],attackingIds=new Set();xpAreaGroup=xpId();
@@ -907,7 +907,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  function fatigueAction(id,skillId,anchor){const p=fatiguePreview(id,skillId,anchor);need(p.targets.length,"効果対象なし");const a=find(id);return run(async()=>commitFatigue(a,p))}
  async function enemyCanto(a){
   if(result||a.hp<=0||!a.acted||!passiveFactory?.has(a,"canto")||remainingMove(a)<=0)return;
-  const route=routeFor(a,remainingMove(a)),cell=chooseEnemyCanto({actor:a,units,combat,route});
+  const route=routeFor(a,remainingMove(a)),cell=chooseEnemyCanto({actor:a,units,combat,route,...relations});
   if(cell===null)return;
   const old=a.cell;a.moveCostUsed=(a.moveCostUsed??0)+route.distance.get(cell);a.cell=cell;a.moved=true;
   say(a.name+" 再移動 "+cell);await afterMove(a,old);await checkEnd()
@@ -916,7 +916,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  function tauntPreview(id,target){
   need(combat&&available(id)&&!busy&&!fault,"挑発使用不可");const state=runtime.snapshot().state,g=runtime.groupFor(target);
   need(state.alerted&&(!g||state.facts[g]?.active),"未警戒・未起動部隊は挑発不可");
-  return tauntPlan(find(id),find(target),distance)
+  return tauntPlan(find(id),find(target),distance,relations)
  }
  function tauntOptions(id){
   if(!combat||!available(id)||busy||fault)return [];
@@ -929,7 +929,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  function falseReportPreview(id,target){
   need(combat&&available(id)&&!busy&&!fault,"偽報使用不可");const state=runtime.snapshot().state,g=runtime.groupFor(target);
   need(state.alerted&&(!g||state.facts[g]?.active)&&runtime.hasPendingRelief(target),"未起動・救援任務対象外");
-  return falseReportPlan(find(id),find(target),distance)
+  return falseReportPlan(find(id),find(target),distance,relations)
  }
  function falseReportOptions(id){
   if(!combat||!available(id)||busy||fault||!find(id)?.skillDefinitions?.some(s=>s.id==="false_report"))return [];
@@ -940,7 +940,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   return run(async()=>{const roll=rng();need(Number.isFinite(roll)&&roll>=0&&roll<1,"乱数不正");a.sp-=p.cost;a.acted=true;a.cantoPending=false;const success=roll*100<p.chance;if(success)b.falseReport=true;say(a.name+" "+p.name+" → "+b.name+" "+(success?"成功":"失敗")+"（SP -"+p.cost+"）");await checkEnd();return {...p,success}})
  }
  function personalMoralePreview(id,skillId){
-  need(combat&&available(id)&&!busy&&!fault,"固有士気技能使用不可");return personalMoralePlan(find(id),skillId,units,distance)
+  need(combat&&available(id)&&!busy&&!fault,"固有士気技能使用不可");return personalMoralePlan(find(id),skillId,units,distance,relations)
  }
  function personalMoraleOptions(id){
   if(!combat||!available(id)||busy||fault)return [];
@@ -1014,18 +1014,27 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    await factionAI.runNpcCycle({battleEnded:()=>!!result,beginPhase:async(factionId,ids)=>{
     activeFaction=factionId;const batch=units.filter(u=>ids.includes(u.id)&&u.hp>0);support?.resetFaction(factionId,batch);for(const u of batch){reset(u);upkeep(u,completedRounds>0)}say(stage.factionConfig.factions.find(f=>f.id===factionId).name+"ターン");
    },execute:async plan=>{
-    const a=find(plan.actorId),old=a.cell,route=reach(a);need(route.distance.get(plan.moveTo)===plan.moveCost,"多陣営移動経路不正");
-    a.moveBudgetUsed=a.move;a.moveCostUsed=plan.moveCost;a.movedSteps=pathLength(route,old,plan.moveTo);a.cell=plan.moveTo;a.moved=old!==a.cell;a.zocStopped=a.moved&&zoc(a,a.cell).length>0;
+    const a=find(plan.actorId),old=a.cell,mp=skillPlan(a,plan.moveSkillIds??[],"before_move"),route=reach(a,mp);need(route.distance.get(plan.moveTo)===plan.moveCost,"多陣営移動経路不正");
+    if(plan.inactive){a.acted=true;return {accepted:true}}
+    if(mp.cost){need(plan.moveCost>a.move,"移動スキル不要");skills.spend(a,mp);say(a.name+" "+mp.names.join("・")+"（SP -"+mp.cost+"）")}
+    if(a.falseReport)say(a.name+" 偽報・救援任務一時中断");if(plan.tauntTargetId)say(a.name+" 挑発に反応");
+    a.moveBudgetUsed=moveBudget(a,mp);a.moveCostUsed=plan.moveCost;a.movedSteps=pathLength(route,old,plan.moveTo);a.cell=plan.moveTo;a.moved=old!==a.cell;a.zocStopped=a.moved&&zoc(a,a.cell).length>0;
     if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();if(result)return {accepted:false};
     if(Object.hasOwn(plan,"panic"))a.aiPanic=plan.panic;if(Object.hasOwn(plan,"recoveryMode"))a.aiWithdrawal=plan.recoveryMode;
-    if(plan.action==="attack"){const b=find(plan.targetId);if(canAttack(a,b)){const action=chooseEnemyAction({actor:a,target:b,units,combat,skills,stamina:sta,planAction:"attack"});return attack(a,b,false,action.skillIds)}}
-    if(plan.action==="support"){const b=find(plan.targetId);if(b&&friendly(a,b)){let p=null;try{p=recoveryPlan(a,b,"skill",plan.abilityId,recoveryContext(a))}catch{}if(p){commitRecovery(a,b,p);await checkEnd();return {accepted:true}}}}
-    if(plan.action==="medicine"&&!units.some(v=>canAttack(v,a))){let p=null;try{p=recoveryPlan(a,a,"item","medicine",recoveryContext(a))}catch{}if(p){commitRecovery(a,a,p);await checkEnd();return {accepted:true}}}
-    if(plan.action==="rest"&&!units.some(v=>canAttack(v,a)))sta.rest(a);
+    const finish=out=>{runtime.completeExternalAction(plan,out);return out};
+    if(plan.action==="attack"){const choice=chooseEnemyTarget({actor:a,units,combat,skills,stamina:sta,distance,context:runtime.attackContext(a.id),plannedTargetId:plan.targetId,allowRange:!!plan.rangeSkillId,tauntTargetId:plan.tauntTargetId,supportValue:enemyAttackSupportValue,...relations});
+     if(choice){const outcome=await attack(a,find(choice.targetId),false,choice.skillIds);if(outcome.accepted)await enemyCanto(a);return finish(outcome)}}
+    const friends=units.filter(u=>u.hp>0&&u.id!==a.id&&friendly(a,u)),foes=units.filter(u=>u.hp>0&&hostile(a,u));
+    if(plan.action==="area"&&areaBattle&&!plan.panic&&!plan.tauntTargetId&&!plan.recoveryMode){const legal=enemyAreaOptions(a,foes,areaBattle,relations).find(x=>x.abilityId===plan.abilityId&&x.anchor===plan.areaAnchor);if(legal){const outcome=await commitArea(a,legal.abilityId,legal.anchor,projectArea(a,legal.abilityId,legal.anchor));if(outcome.accepted)await enemyCanto(a);return finish(outcome)}}
+    if(plan.action==="tactic"&&!plan.panic&&!plan.tauntTargetId&&!plan.recoveryMode){const legal=enemyMoraleOptions(a,friends,foes,distance,relations).find(x=>x.abilityId===plan.abilityId&&x.targetId===plan.targetId);if(legal){commitMoraleTactic(a,find(legal.targetId),legal);await checkEnd();return finish({accepted:true})}}
+    if(plan.action==="support"){const b=find(plan.targetId);if(b&&friendly(a,b)){let p=null;try{p=recoveryPlan(a,b,"skill",plan.abilityId,recoveryContext(a))}catch{}if(p){commitRecovery(a,b,p);await checkEnd();return finish({accepted:true})}}}
+    if(plan.action==="medicine"&&!units.some(v=>canAttack(v,a))){let p=null;try{p=recoveryPlan(a,a,"item","medicine",recoveryContext(a))}catch{}if(p){commitRecovery(a,a,p);await checkEnd();return finish({accepted:true})}}
+    if(plan.action==="rest"&&!units.some(v=>canAttack(v,a))){sta.rest(a);a.acted=true;return finish({accepted:true})}
     if(plan.action==="rally"&&!units.some(v=>canAttack(v,a)))moraleOne(a,Math.max(0,Math.min(moralePolicy.rallyAlone,Math.max(a.initialMorale,moralePolicy.rallyFloor)-a.currentMorale)),"統制立て直し");
-    a.acted=true;say(a.name+" 待機");return {accepted:true}
+    if(!plan.panic&&!plan.tauntTargetId&&!plan.recoveryMode){const f=chooseEnemyFatigue({actor:a,units,distance,stamina:sta,passiveFactory,cells:fatigueCells,...relations});if(f){commitFatigue(a,f);return finish({accepted:true})}}
+    a.acted=true;say(a.name+" 待機");return finish({accepted:true})
    }});
-   activeFaction=null;if(!result){completedRounds++;runtime.completeExternalRound();phase="ally";const batch=units.filter(u=>factions.playerControlled(u));support?.resetFaction(factions.player,batch);for(const u of batch){reset(u);upkeep(u)}await notice("round",{round:completedRounds+1});for(const w of waves)tryWave(w);await checkEnd()}return snapshot()
+   for(const u of units){delete u.tauntedBy;delete u.falseReport}activeFaction=null;if(!result){completedRounds++;runtime.completeExternalRound();phase="ally";const batch=units.filter(u=>factions.playerControlled(u));support?.resetFaction(factions.player,batch);for(const u of batch){reset(u);upkeep(u)}await notice("round",{round:completedRounds+1});for(const w of waves)tryWave(w);await checkEnd()}return snapshot()
   })
  }
  async function enemyTurn(){

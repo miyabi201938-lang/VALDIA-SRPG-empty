@@ -23,5 +23,14 @@ const exchanges=[];
  assert.equal(st.experience.events.length,0);assert.equal(st.units.find(u=>u.id==="n").hp,100);assert.equal(st.units.find(u=>u.id==="late").acted,true);
  assert.deepEqual(st.logs.filter(x=>ids.slice(1).some(id=>x===id+"ターン")),ids.slice(1).map(id=>id+"ターン"));
  await g.enemyTurn();assert.equal(g.snapshot().completedRounds,2);assert.equal(g.snapshot().experience.units.length,2);
+ // Same host, explicit area skill, same-faction relief mission and neutral exclusion.
+ const B=require("./area-battle.js"),Q=require("./area-rules.js"),advanced=structuredClone(input);
+ advanced.stage.groups.push({id:"F",factionId:"ally-aid",name:"救援隊",start:{mode:"all",conditions:[{type:"immediate"}]},mission:{profile:"wait",reliefGroupId:"B",reliefRadius:2}});
+ advanced.stage.placements.push(mk("relief","ally-aid","F","1,0"));
+ const areaSkill={id:"qa-area",name:"QA範囲攻撃",spCost:1,multiplier:3,area:{shape:"selfRadius",minRange:0,maxRange:0,size:2,targetSide:"enemy",includeSelf:false}};
+ const hits=[],advancedHost=I.create(advanced,{factionTrial:true,combatFactory:C,supportFactory:U,areaFactory:B,areaGeometry:Q,areaDefinitions:{reserve:[areaSkill]},zocEnabled:true,rng:()=>.5,onConfirmedStrike:x=>hits.push([x.attacker.id,x.defender.id,x.kind])});
+ await advancedHost.start([{characterId:"partner",cell:"5,1"}]);await advancedHost.enemyTurn();const st2=advancedHost.snapshot();
+ assert.equal(st2.round,2);assert.ok(hits.some(x=>x[2]==="範囲："));assert.ok(hits.every(([x,y])=>x!=="n"&&y!=="n"));assert.equal(st2.units.find(u=>u.id==="n").hp,100);
+ assert.ok(st2.logs.some(l=>l.includes("B部隊救援合流")));assert.equal(st2.experience.events.length,0);
  console.log("Faction host PASS: real confirmed NPC combat, ordered phases, no NPC XP, reinforcement, fixed player control and legacy entry guard");
 })().catch(e=>{console.error(e);process.exitCode=1});

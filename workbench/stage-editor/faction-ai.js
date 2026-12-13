@@ -2,12 +2,13 @@
 (function(root){
 "use strict";
 const need=(v,m)=>{if(!v)throw Error(m)},alive=u=>Number.isFinite(u.hp)&&u.hp>0;
-function create({factions,turnOrder,map,ai,combat,readUnits,distance,settings=()=>({}),visibleIds=(a,units)=>units.filter(alive).map(u=>u.id),zocEnabled=true}){
+function create({factions,turnOrder,map,ai,combat,readUnits,distance,settings=()=>({}),visibleIds=(a,units)=>units.filter(alive).map(u=>u.id),zocEnabled=true,planOverride=null}){
  need(factions&&map&&ai&&combat&&typeof readUnits==="function"&&typeof distance==="function"&&Array.isArray(turnOrder)&&turnOrder[0]===factions.player&&new Set(turnOrder).size===turnOrder.length,"多陣営AI設定不正");
  const get=()=>{const us=readUnits();need(Array.isArray(us)&&new Set(us.map(u=>u.id)).size===us.length&&us.every(u=>turnOrder.includes(u.factionId)),"多陣営個体設定不正");return us};
  const zocSources=(actor,cell,us=get())=>{const adjacent=new Set(map.neighbors(cell));return us.filter(u=>alive(u)&&u.id!==actor.id&&factions.areHostile(actor,u)&&u.range>=1&&(u.minRange??1)<=1&&adjacent.has(u.cell)).map(u=>u.id)};
  function plan(actorId){
   const us=get(),actor=us.find(u=>u.id===actorId);need(actor&&alive(actor)&&!factions.playerControlled(actor)&&!actor.acted,"NPC行動不可");
+  if(planOverride){const p=planOverride(actorId);need(p?.actorId===actorId,"外部AI行動者不正");return p}
   const cfg=settings(actor)??{},cls=actor.terrainClassId??actor.movementClass??"infantry";
   const reachable=map.reachable(actor.cell,actor.moved?0:actor.move,cls,k=>us.some(u=>alive(u)&&u.id!==actor.id&&u.cell===k),actor.moveCostDiscount??0,k=>zocEnabled&&zocSources(actor,k,us).length>0);
   const visible=visibleIds(actor,us);need(Array.isArray(visible),"視認個体一覧不正");
