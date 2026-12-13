@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {createKnotAcceleration}=require('./hair_fk_accel_v017');
+const I=[[1,0,0],[0,1,0],[0,0,1]],R=[[0,-1,0],[1,0,0],[0,0,1]];
+const d=createKnotAcceleration();
+assert.deepEqual(d.sample([0,0,0],I,.1),[0,0,0]);
+assert.deepEqual(d.sample([1,0,0],I,.1),[0,0,0]);
+assert.deepEqual(d.sample([3,0,0],I,.1),[100,0,0]);
+assert.deepEqual(d.sample([6,0,0],R,.1),[0,-100,0]);
+d.reset();assert.deepEqual(d.sample([100,0,0],I,.1),[0,0,0]);
+assert.throws(()=>d.sample([0,0,0],[[1,0,0],[0,2,0],[0,0,1]],.1));
+assert.throws(()=>d.sample([0,0,0],I,0));
+assert.throws(()=>d.sample([0,0,0],[[1,0,0],[0,1,0],[0,0,-1]],.1));
+console.log(JSON.stringify({status:'PASS',cases:8,unit:'rig-units/s^2',measured:false}));
