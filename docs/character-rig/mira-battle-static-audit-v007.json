@@ -1,0 +1,76 @@
+{
+  "status": "unapproved static composite continuation of v005",
+  "userDecision": "v006 rejected; no new single-image generation; static approval before animation",
+  "previousAuditBlob": "f74acbde4f09d83d589eee97d917f3d3c6812f72",
+  "sourceUpperSHA256": "d7725fea0fd14dcdd26dfe3c067e9c0b89284aed86f0d1b48a9f883be4cd6bae",
+  "sourceLowerSHA256": "b2e6a6a8758665b365e94de9dc20e78c95383b50bda0f424be8cc03a205cde1d",
+  "v005BodySHA256": "a2626fe30183880e561d774c046ed8e32bcdced30b1f0515bdf16344da732d2e",
+  "upperUnchangedFromV005AboveY494": true,
+  "sleeveAlphaRestoredPixels": 2156,
+  "smallInternalAlphaRestoredPixels": 318,
+  "registrationSourceX": [
+    0,
+    260,
+    300,
+    390,
+    470,
+    560,
+    640,
+    690,
+    730,
+    1023
+  ],
+  "registrationTargetX": [
+    0,
+    265,
+    325,
+    419,
+    450,
+    575,
+    657,
+    711,
+    750,
+    1023
+  ],
+  "registrationFadeY": [
+    520,
+    680
+  ],
+  "weapon": {
+    "source": "v005 manifest rows[0], 60 degree FK, right wrist -95",
+    "engineBlob": "953e7e7096a8475a33c29d5f424ef040103ebdec",
+    "totalRigUnits": 1050,
+    "bladeRigUnits": 850,
+    "gripPx": [
+      713,
+      844
+    ],
+    "calibratedAttachmentErrorPx": 0
+  },
+  "canvas": [
+    1500,
+    1800
+  ],
+  "alphaRange": [
+    0,
+    255
+  ],
+  "nonzeroBorder": 0,
+  "outputSHA256": "773f3aa9c961f39a4ce16f5115755c672978376718a51131775c0517e22e6b03",
+  "artifacts": [
+    "mira_battle_static_v007.png",
+    "mira_battle_static_v007_alpha_check.png",
+    "mira_static_v007_compare.jpg",
+    "mira_static_v007_seam_compare.jpg",
+    "mira_static_v007_parts.zip"
+  ],
+  "limitations": [
+    "肩とマントの接合段差が残る。",
+    "上半身45°原画と下半身候補の角度は完全一致していない。",
+    "既存v005の下半身補完画を再利用した。今回新規生成なし。",
+    "長剣は既存投影座標を再利用し、胸の前に重なる。",
+    "全身FKへの完全接続は未完。静止画の局所画像変換であり、全身骨格変形を保証しない。",
+    "原画・スクリプト・PNG・座標はチャットのZIPに収録。GitHubにバイナリ登録なし。"
+  ],
+  "next": "静止マスターの残る接合・角度・長剣の構え・腰脚意匠を整える。ユーザー承認までは動作制作および正式素材登録を行わない。既存原画とv005/v007のパーツを再利用し、新規一枚絵生成へ戻らない。"
+}
