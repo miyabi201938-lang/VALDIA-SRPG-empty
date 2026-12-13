@@ -1,0 +1,546 @@
+{
+  "date": "2026-12-13",
+  "status": "diagnostic_only",
+  "source": {
+    "repo": "johnjdavisiv/demo-force-processing",
+    "commit": "0a018a3b08a39eb3eab974d66c3b2befba520a4a",
+    "marker_blob": "8084b1a1de4da6967206d8892f6e521e8350d27a",
+    "force_blob": "879d7e2c258901260fe6aaeeabfe86decf85041c",
+    "trial": "JDX_S999_run_0021",
+    "ranges": {
+      "marker": [
+        1,
+        487
+      ],
+      "force": [
+        8,
+        4807
+      ]
+    },
+    "marker_rows": 481,
+    "force_rows": 4800,
+    "marker_hz": 240,
+    "force_hz_inferred": 2400
+  },
+  "method": "Processed demo force columns 1=left, 2=right per filter_and_assign_run_forces.m. Linear crossing interpolation, complete contact intervals only; interpolate marker values by timestamps. X forward and Y up assumed from OpenSim conventions; pelvic and trunk angles are separate marker proxies, not joint angles.",
+  "events": {
+    "10": [
+      {
+        "side": "L",
+        "initial_contact_s": 0.03171359027602388,
+        "toeoff_s": 0.2844936875822515,
+        "duration_s": 0.25278009730622764,
+        "peak_force_N_assuming_OpenSim_units": 1947.7830770672301,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 10.923659600898203,
+          "trunk_acromion_to_pelvis_forward_deg": -2.376989287850837,
+          "heel_marker_y_mm": 47.35395032505477,
+          "toe_marker_y_mm": 193.704809798481,
+          "heel_minus_toe_y_mm": -146.35085947342623
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 16.33531611926815,
+          "trunk_acromion_to_pelvis_forward_deg": -1.0152752561847647,
+          "heel_marker_y_mm": 266.8607784546737,
+          "toe_marker_y_mm": 40.975939261304084,
+          "heel_minus_toe_y_mm": 225.88483919336963
+        }
+      },
+      {
+        "side": "R",
+        "initial_contact_s": 0.37545708707012726,
+        "toeoff_s": 0.6315792061549266,
+        "duration_s": 0.2561221190847993,
+        "peak_force_N_assuming_OpenSim_units": 1858.7425151978077,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 12.37822708606657,
+          "trunk_acromion_to_pelvis_forward_deg": -1.7472306072103279,
+          "heel_marker_y_mm": 37.54574952198103,
+          "toe_marker_y_mm": 191.73313832142136,
+          "heel_minus_toe_y_mm": -154.18738879944033
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 15.412400182188566,
+          "trunk_acromion_to_pelvis_forward_deg": -0.4893553991244208,
+          "heel_marker_y_mm": 267.74501897312024,
+          "toe_marker_y_mm": 46.263392508691595,
+          "heel_minus_toe_y_mm": 221.48162646442864
+        }
+      },
+      {
+        "side": "L",
+        "initial_contact_s": 0.7171211224975084,
+        "toeoff_s": 0.9736529486621875,
+        "duration_s": 0.2565318261646792,
+        "peak_force_N_assuming_OpenSim_units": 1926.1664642517637,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 11.782774381799815,
+          "trunk_acromion_to_pelvis_forward_deg": -1.0050002963408213,
+          "heel_marker_y_mm": 45.804554046470884,
+          "toe_marker_y_mm": 196.6590995736225,
+          "heel_minus_toe_y_mm": -150.85454552715163
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 16.14364143933163,
+          "trunk_acromion_to_pelvis_forward_deg": -1.5652385471097885,
+          "heel_marker_y_mm": 272.3603014681549,
+          "toe_marker_y_mm": 40.035896316224274,
+          "heel_minus_toe_y_mm": 232.32440515193062
+        }
+      },
+      {
+        "side": "R",
+        "initial_contact_s": 1.0608680275954525,
+        "toeoff_s": 1.318232931808518,
+        "duration_s": 0.25736490421306546,
+        "peak_force_N_assuming_OpenSim_units": 1841.9643613845938,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 12.18704882062742,
+          "trunk_acromion_to_pelvis_forward_deg": -2.1810404092088786,
+          "heel_marker_y_mm": 36.02463987451743,
+          "toe_marker_y_mm": 194.11565290433305,
+          "heel_minus_toe_y_mm": -158.0910130298156
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 15.204263769262923,
+          "trunk_acromion_to_pelvis_forward_deg": -1.6448495383416804,
+          "heel_marker_y_mm": 268.3418774450881,
+          "toe_marker_y_mm": 46.142576628630906,
+          "heel_minus_toe_y_mm": 222.19930081645717
+        }
+      },
+      {
+        "side": "L",
+        "initial_contact_s": 1.397549761546405,
+        "toeoff_s": 1.6507491218395385,
+        "duration_s": 0.2531993602931335,
+        "peak_force_N_assuming_OpenSim_units": 1904.4710416958078,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 11.708405065165165,
+          "trunk_acromion_to_pelvis_forward_deg": -1.7530716590433577,
+          "heel_marker_y_mm": 46.74370457716284,
+          "toe_marker_y_mm": 194.2917010562981,
+          "heel_minus_toe_y_mm": -147.54799647913526
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 16.28333535714746,
+          "trunk_acromion_to_pelvis_forward_deg": -1.1678996806956041,
+          "heel_marker_y_mm": 266.75685159460835,
+          "toe_marker_y_mm": 40.70533514581115,
+          "heel_minus_toe_y_mm": 226.0515164487972
+        }
+      },
+      {
+        "side": "R",
+        "initial_contact_s": 1.7404595377713767,
+        "toeoff_s": 1.9953361513240069,
+        "duration_s": 0.25487661355263014,
+        "peak_force_N_assuming_OpenSim_units": 1831.22921891669,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 12.76346889061372,
+          "trunk_acromion_to_pelvis_forward_deg": -2.1393871389958345,
+          "heel_marker_y_mm": 38.68348059509062,
+          "toe_marker_y_mm": 192.1263214831522,
+          "heel_minus_toe_y_mm": -153.44284088806157
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 15.811227468158776,
+          "trunk_acromion_to_pelvis_forward_deg": -0.2585275213203207,
+          "heel_marker_y_mm": 263.7585226917399,
+          "toe_marker_y_mm": 46.23831472864704,
+          "heel_minus_toe_y_mm": 217.5202079630929
+        }
+      }
+    ],
+    "20": [
+      {
+        "side": "L",
+        "initial_contact_s": 0.03175718055204775,
+        "toeoff_s": 0.28440737516450304,
+        "duration_s": 0.2526501946124553,
+        "peak_force_N_assuming_OpenSim_units": 1947.7830770672301,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 10.92026916572444,
+          "trunk_acromion_to_pelvis_forward_deg": -2.376194752656745,
+          "heel_marker_y_mm": 47.32404488087877,
+          "toe_marker_y_mm": 193.63502344311584,
+          "heel_minus_toe_y_mm": -146.31097856223707
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 16.331155930850343,
+          "trunk_acromion_to_pelvis_forward_deg": -1.0133931001117802,
+          "heel_marker_y_mm": 266.6485161419613,
+          "toe_marker_y_mm": 40.999307779202894,
+          "heel_minus_toe_y_mm": 225.6492083627584
+        }
+      },
+      {
+        "side": "R",
+        "initial_contact_s": 0.37549417414025454,
+        "toeoff_s": 0.6314884123098531,
+        "duration_s": 0.25599423816959854,
+        "peak_force_N_assuming_OpenSim_units": 1858.7425151978077,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 12.374841326870431,
+          "trunk_acromion_to_pelvis_forward_deg": -1.7467728715894397,
+          "heel_marker_y_mm": 37.52414652597643,
+          "toe_marker_y_mm": 191.66304642701533,
+          "heel_minus_toe_y_mm": -154.1388999010389
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 15.406448366444964,
+          "trunk_acromion_to_pelvis_forward_deg": -0.48700203816740495,
+          "heel_marker_y_mm": 267.5176196770095,
+          "toe_marker_y_mm": 46.27886674815244,
+          "heel_minus_toe_y_mm": 221.23875292885708
+        }
+      },
+      {
+        "side": "L",
+        "initial_contact_s": 0.7171622449950167,
+        "toeoff_s": 0.973555897324375,
+        "duration_s": 0.2563936523293583,
+        "peak_force_N_assuming_OpenSim_units": 1926.1664642517637,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 11.779585719465546,
+          "trunk_acromion_to_pelvis_forward_deg": -1.0047869861188534,
+          "heel_marker_y_mm": 45.791386939095624,
+          "toe_marker_y_mm": 196.5846342433989,
+          "heel_minus_toe_y_mm": -150.7932473043033
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 16.13809091464642,
+          "trunk_acromion_to_pelvis_forward_deg": -1.5629885665219423,
+          "heel_marker_y_mm": 272.12235113774824,
+          "toe_marker_y_mm": 40.06701325594979,
+          "heel_minus_toe_y_mm": 232.05533788179844
+        }
+      },
+      {
+        "side": "R",
+        "initial_contact_s": 1.060906055190905,
+        "toeoff_s": 1.318135863617036,
+        "duration_s": 0.25722980842613086,
+        "peak_force_N_assuming_OpenSim_units": 1841.9643613845938,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 12.184116054196124,
+          "trunk_acromion_to_pelvis_forward_deg": -2.180599889580012,
+          "heel_marker_y_mm": 35.99829413752403,
+          "toe_marker_y_mm": 194.05174465758685,
+          "heel_minus_toe_y_mm": -158.05345052006282
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 15.199636314984595,
+          "trunk_acromion_to_pelvis_forward_deg": -1.6425044466687069,
+          "heel_marker_y_mm": 268.09762027479144,
+          "toe_marker_y_mm": 46.148316718800274,
+          "heel_minus_toe_y_mm": 221.94930355599115
+        }
+      },
+      {
+        "side": "L",
+        "initial_contact_s": 1.39759952309281,
+        "toeoff_s": 1.650668243679077,
+        "duration_s": 0.25306872058626695,
+        "peak_force_N_assuming_OpenSim_units": 1904.4710416958078,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 11.704713852302483,
+          "trunk_acromion_to_pelvis_forward_deg": -1.7522610239189544,
+          "heel_marker_y_mm": 46.71227246367823,
+          "toe_marker_y_mm": 194.21796566175695,
+          "heel_minus_toe_y_mm": -147.50569319807872
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 16.279027342037217,
+          "trunk_acromion_to_pelvis_forward_deg": -1.165383864925244,
+          "heel_marker_y_mm": 266.5583218942524,
+          "toe_marker_y_mm": 40.73023863694607,
+          "heel_minus_toe_y_mm": 225.82808325730633
+        }
+      },
+      {
+        "side": "R",
+        "initial_contact_s": 1.7404990755427532,
+        "toeoff_s": 1.995252302648014,
+        "duration_s": 0.2547532271052608,
+        "peak_force_N_assuming_OpenSim_units": 1831.22921891669,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 12.760307012182773,
+          "trunk_acromion_to_pelvis_forward_deg": -2.13877744649619,
+          "heel_marker_y_mm": 38.654884451572315,
+          "toe_marker_y_mm": 192.06333601186833,
+          "heel_minus_toe_y_mm": -153.40845156029602
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 15.805005517326707,
+          "trunk_acromion_to_pelvis_forward_deg": -0.2564461532077902,
+          "heel_marker_y_mm": 263.54162471040354,
+          "toe_marker_y_mm": 46.25093234190943,
+          "heel_minus_toe_y_mm": 217.2906923684941
+        }
+      }
+    ],
+    "25": [
+      {
+        "side": "L",
+        "initial_contact_s": 0.03177897569005969,
+        "toeoff_s": 0.2843642189556288,
+        "duration_s": 0.2525852432655691,
+        "peak_force_N_assuming_OpenSim_units": 1947.7830770672301,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 10.91857392680052,
+          "trunk_acromion_to_pelvis_forward_deg": -2.3757974754904088,
+          "heel_marker_y_mm": 47.309092158790776,
+          "toe_marker_y_mm": 193.60013026543328,
+          "heel_minus_toe_y_mm": -146.2910381066425
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 16.329075847592264,
+          "trunk_acromion_to_pelvis_forward_deg": -1.0124520046432683,
+          "heel_marker_y_mm": 266.5423849856051,
+          "toe_marker_y_mm": 41.0109920381523,
+          "heel_minus_toe_y_mm": 225.53139294745282
+        }
+      },
+      {
+        "side": "R",
+        "initial_contact_s": 0.3755127176753182,
+        "toeoff_s": 0.6314430153873164,
+        "duration_s": 0.2559302977119982,
+        "peak_force_N_assuming_OpenSim_units": 1858.7425151978077,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 12.373148451423866,
+          "trunk_acromion_to_pelvis_forward_deg": -1.7465440016691547,
+          "heel_marker_y_mm": 37.51334502797413,
+          "toe_marker_y_mm": 191.62800047981233,
+          "heel_minus_toe_y_mm": -154.1146554518382
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 15.403472447588507,
+          "trunk_acromion_to_pelvis_forward_deg": -0.4858253468927431,
+          "heel_marker_y_mm": 267.4039200289543,
+          "toe_marker_y_mm": 46.28660386788285,
+          "heel_minus_toe_y_mm": 221.11731616107144
+        }
+      },
+      {
+        "side": "L",
+        "initial_contact_s": 0.7171828062437708,
+        "toeoff_s": 0.9735073716554687,
+        "duration_s": 0.2563245654116979,
+        "peak_force_N_assuming_OpenSim_units": 1926.1664642517637,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 11.777991371092046,
+          "trunk_acromion_to_pelvis_forward_deg": -1.0046803274610765,
+          "heel_marker_y_mm": 45.784803385408,
+          "toe_marker_y_mm": 196.54740157828712,
+          "heel_minus_toe_y_mm": -150.76259819287912
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 16.135315684063404,
+          "trunk_acromion_to_pelvis_forward_deg": -1.5618635597643422,
+          "heel_marker_y_mm": 272.00337597254503,
+          "toe_marker_y_mm": 40.08257172581253,
+          "heel_minus_toe_y_mm": 231.9208042467325
+        }
+      },
+      {
+        "side": "R",
+        "initial_contact_s": 1.0609250689886314,
+        "toeoff_s": 1.318087329521295,
+        "duration_s": 0.25716226053266356,
+        "peak_force_N_assuming_OpenSim_units": 1841.9643613845938,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 12.182649678334023,
+          "trunk_acromion_to_pelvis_forward_deg": -2.1803796260574626,
+          "heel_marker_y_mm": 35.98512126902733,
+          "toe_marker_y_mm": 194.01979053421374,
+          "heel_minus_toe_y_mm": -158.0346692651864
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 15.19732261041262,
+          "trunk_acromion_to_pelvis_forward_deg": -1.6413319019337258,
+          "heel_marker_y_mm": 267.97549168964315,
+          "toe_marker_y_mm": 46.15118676388496,
+          "heel_minus_toe_y_mm": 221.82430492575818
+        }
+      },
+      {
+        "side": "L",
+        "initial_contact_s": 1.3976244038660124,
+        "toeoff_s": 1.650627804598846,
+        "duration_s": 0.25300340073283367,
+        "peak_force_N_assuming_OpenSim_units": 1904.4710416958078,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 11.702868217807112,
+          "trunk_acromion_to_pelvis_forward_deg": -1.7518556906680944,
+          "heel_marker_y_mm": 46.696556406936,
+          "toe_marker_y_mm": 194.18109796448655,
+          "heel_minus_toe_y_mm": -147.48454155755056
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 16.27687334270893,
+          "trunk_acromion_to_pelvis_forward_deg": -1.1641259276631375,
+          "heel_marker_y_mm": 266.45905704407414,
+          "toe_marker_y_mm": 40.74269038251356,
+          "heel_minus_toe_y_mm": 225.71636666156058
+        }
+      },
+      {
+        "side": "R",
+        "initial_contact_s": 1.7405188444284414,
+        "toeoff_s": 1.9952103783100175,
+        "duration_s": 0.25469153388157606,
+        "peak_force_N_assuming_OpenSim_units": 1831.22921891669,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 12.758726058124907,
+          "trunk_acromion_to_pelvis_forward_deg": -2.1384725980579726,
+          "heel_marker_y_mm": 38.64058637981316,
+          "toe_marker_y_mm": 192.0318432762264,
+          "heel_minus_toe_y_mm": -153.39125689641324
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 15.801894542484591,
+          "trunk_acromion_to_pelvis_forward_deg": -0.2554054610586685,
+          "heel_marker_y_mm": 263.43317571973506,
+          "toe_marker_y_mm": 46.25724114854064,
+          "heel_minus_toe_y_mm": 217.17593457119443
+        }
+      }
+    ],
+    "50": [
+      {
+        "side": "L",
+        "initial_contact_s": 0.031887951380119385,
+        "toeoff_s": 0.2835414967442601,
+        "duration_s": 0.2516535453641407,
+        "peak_force_N_assuming_OpenSim_units": 1947.7830770672301,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 10.910097518922035,
+          "trunk_acromion_to_pelvis_forward_deg": -2.3738109939610004,
+          "heel_marker_y_mm": 47.23432854835078,
+          "toe_marker_y_mm": 193.42566437702038,
+          "heel_minus_toe_y_mm": -146.1913358286696
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 16.289422917999975,
+          "trunk_acromion_to_pelvis_forward_deg": -0.9945089076036224,
+          "heel_marker_y_mm": 264.51911969121994,
+          "toe_marker_y_mm": 41.233738651254285,
+          "heel_minus_toe_y_mm": 223.28538103996567
+        }
+      },
+      {
+        "side": "R",
+        "initial_contact_s": 0.3756054353506364,
+        "toeoff_s": 0.6302925114405095,
+        "duration_s": 0.25468707608987307,
+        "peak_force_N_assuming_OpenSim_units": 1858.7425151978077,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 12.364684115823595,
+          "trunk_acromion_to_pelvis_forward_deg": -1.7453996309689144,
+          "heel_marker_y_mm": 37.45933753796263,
+          "toe_marker_y_mm": 191.45277074379726,
+          "heel_minus_toe_y_mm": -153.99343320583463
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 15.328050703626737,
+          "trunk_acromion_to_pelvis_forward_deg": -0.4560018078218789,
+          "heel_marker_y_mm": 264.52240545641064,
+          "toe_marker_y_mm": 46.48268735304779,
+          "heel_minus_toe_y_mm": 218.03971810336284
+        }
+      },
+      {
+        "side": "L",
+        "initial_contact_s": 0.7172856124875416,
+        "toeoff_s": 0.9714169400849829,
+        "duration_s": 0.2541313275974413,
+        "peak_force_N_assuming_OpenSim_units": 1926.1664642517637,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 11.770019457254936,
+          "trunk_acromion_to_pelvis_forward_deg": -1.0041469987011244,
+          "heel_marker_y_mm": 45.751885616969844,
+          "toe_marker_y_mm": 196.36123825272813,
+          "heel_minus_toe_y_mm": -150.60935263575828
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 16.015782141716237,
+          "trunk_acromion_to_pelvis_forward_deg": -1.5133891158038222,
+          "heel_marker_y_mm": 266.8780588558431,
+          "toe_marker_y_mm": 40.75281321495871,
+          "heel_minus_toe_y_mm": 226.1252456408844
+        }
+      },
+      {
+        "side": "R",
+        "initial_contact_s": 1.0610201379772626,
+        "toeoff_s": 1.3155414732009683,
+        "duration_s": 0.2545213352237057,
+        "peak_force_N_assuming_OpenSim_units": 1841.9643613845938,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 12.175317872635185,
+          "trunk_acromion_to_pelvis_forward_deg": -2.1792782713618744,
+          "heel_marker_y_mm": 35.91925692654398,
+          "toe_marker_y_mm": 193.86001991734864,
+          "heel_minus_toe_y_mm": -157.94076299080467
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 15.063867084549132,
+          "trunk_acromion_to_pelvis_forward_deg": -1.5792115132900775,
+          "heel_marker_y_mm": 261.5016226853722,
+          "toe_marker_y_mm": 46.45881095031157,
+          "heel_minus_toe_y_mm": 215.0428117350606
+        }
+      },
+      {
+        "side": "L",
+        "initial_contact_s": 1.3977488077320248,
+        "toeoff_s": 1.6504256091976923,
+        "duration_s": 0.2526768014656675,
+        "peak_force_N_assuming_OpenSim_units": 1904.4710416958078,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 11.693639764831879,
+          "trunk_acromion_to_pelvis_forward_deg": -1.749828867512724,
+          "heel_marker_y_mm": 46.61797612322456,
+          "toe_marker_y_mm": 193.99675947813384,
+          "heel_minus_toe_y_mm": -147.37878335490927
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 16.266103428576876,
+          "trunk_acromion_to_pelvis_forward_deg": -1.15783594761357,
+          "heel_marker_y_mm": 265.96273279318456,
+          "toe_marker_y_mm": 40.804949110350826,
+          "heel_minus_toe_y_mm": 225.15778368283372
+        }
+      },
+      {
+        "side": "R",
+        "initial_contact_s": 1.740617688856883,
+        "toeoff_s": 1.995000756620035,
+        "duration_s": 0.254383067763152,
+        "peak_force_N_assuming_OpenSim_units": 1831.22921891669,
+        "at_IC": {
+          "pelvis_anterior_down_deg": 12.750821139505296,
+          "trunk_acromion_to_pelvis_forward_deg": -2.136948333983307,
+          "heel_marker_y_mm": 38.56909602101707,
+          "toe_marker_y_mm": 191.87437959801605,
+          "heel_minus_toe_y_mm": -153.305283576999
+        },
+        "at_TO": {
+          "pelvis_anterior_down_deg": 15.786339674747277,
+          "trunk_acromion_to_pelvis_forward_deg": -0.2502019194104746,
+          "heel_marker_y_mm": 262.8909307663933,
+          "toe_marker_y_mm": 46.28878518169667,
+          "heel_minus_toe_y_mm": 216.60214558469664
+        }
+      }
+    ]
+  },
+  "limits": [
+    "Single demonstration trial, speed, body mass, subject characteristics and clock origin independently unverified.",
+    "Force data already filtered and assigned using markers; not independent raw-force validation.",
+    "Marker heights are not sole contact heights; no ground truth foot geometry.",
+    "Not RBDS001, no model change or formal adoption."
+  ]
+}
