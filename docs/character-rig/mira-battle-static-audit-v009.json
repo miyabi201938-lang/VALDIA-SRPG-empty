@@ -1,0 +1,44 @@
+{
+  "status": "unapproved static candidate; no image generation; no animation",
+  "date": "2026-12-14",
+  "previousAuditBlob": "d174871dc13ffbc3435e141f405bdd80d135d3c0",
+  "source": "v008 body, sword and scabbard; v007 registered lower donor",
+  "sourceBodySHA256": "f558d31954f57838d7b6c1e13d12c8dca55ccda5d0a058d1d28df5b2dd8ccf73",
+  "corrections": {
+    "hair": "局所逆変換により後方のボリュームを抑え、髪マスクで暗色化。元の顔を再生成しない。",
+    "nearArm": "画面左の腕の局所幅係数最大1.19。握り付近は固定。",
+    "farElbow": "既存側面肘当てを残し、腕を取り巻く金属環をベクター補完。",
+    "cape": "既存画素から接合を補正。",
+    "scabbard": "独立鞘パーツを幅1.52倍、マントと人体より背面へ描画。口付近の幅52px、剣の比較用投影幅35.7px。骨盤の既存投影軸維持。",
+    "grip": "v008の武器FK投影を保持し、表示位置を[-3,2]px補正。手指マスクで前後関係を処理。"
+  },
+  "verification": {
+    "canvas": [
+      1500,
+      1800
+    ],
+    "alphaRange": [
+      0,
+      255
+    ],
+    "nonzeroBorderPixels": 0,
+    "scabbardVisibleOutsideBodyPixels": 2605,
+    "outputSHA256": "4f9d4fbc4f1631473ac352a956038881fcbbf7c08dc5c809188a4b431764ca8e",
+    "visual": "v008/v009 comparison inspected; improvement is provisional, no formal approval"
+  },
+  "artifacts": [
+    "mira_battle_static_v009.png",
+    "mira_battle_static_v009_alpha_check.png",
+    "mira_static_v009_compare.jpg",
+    "mira_v009_weapon_parts.jpg",
+    "mira_static_v009_parts.zip"
+  ],
+  "limitations": [
+    "局所2D補正。全身FKと指関節の完全接続は未完了。",
+    "鞘は大半がマントで隠れ、装着・抜納刀の3D干渉検証は未実施。",
+    "肘環の曲面・質感と腕の接続、髪の外観は未承認。",
+    "上下半身の角度差は残る。",
+    "画像と制作コードはチャットのZIP。GitHubは監査記録のみ。"
+  ],
+  "next": "静止マスターの目視承認までアニメーション制作を行わず、新規画像生成を禁止。原画・既存パーツ・骨格座標を使って修正し、正式素材やゲームを置換しない。mainのみ。"
+}
