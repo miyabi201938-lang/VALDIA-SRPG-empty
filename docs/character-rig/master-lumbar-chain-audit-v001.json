@@ -1,0 +1,235 @@
+{
+  "scope": "reference meshes; geometric motion only; no collision or anatomical calibration",
+  "parts": [
+    {
+      "id": "hipbone.L",
+      "triangles": 9470,
+      "source": "652e8e52967d6c74f4b9ec3b35009c50beefcaf3"
+    },
+    {
+      "id": "hipbone.R",
+      "triangles": 9716,
+      "source": "d4ca0b78c6ca6fbc54aafc1f3bb85085ed9bd62b"
+    },
+    {
+      "id": "sacrum",
+      "triangles": 44416,
+      "source": "d19b42e8ef3402a6b9683b785f82c7f9caf44556"
+    },
+    {
+      "id": "disc.L5S1",
+      "triangles": 16178,
+      "source": "36407254265a03123e46b9dc342c05c7e666d06e"
+    },
+    {
+      "id": "lumbar.L5",
+      "triangles": 17282,
+      "source": "adeb092268d53c57dc43cd0f43a841ffa3f6557a"
+    },
+    {
+      "id": "disc.L4L5",
+      "triangles": 14490,
+      "source": "2af1da93b3143d6e16774af31312bdf6fa571136"
+    },
+    {
+      "id": "lumbar.L4",
+      "triangles": 15426,
+      "source": "5b4ac04a5fd65b6dd7c93e8153ae8565d66446a0"
+    },
+    {
+      "id": "disc.L3L4",
+      "triangles": 14270,
+      "source": "e8b07fc95b493287704c5a44daedbad745ab89b3"
+    },
+    {
+      "id": "lumbar.L3",
+      "triangles": 14750,
+      "source": "f3b89ff0e70887ca2d3bada6726ff2ad93f1d835"
+    },
+    {
+      "id": "disc.L2L3",
+      "triangles": 13602,
+      "source": "acb1e8cca0655a41a2a3ca12dd1328b7b18eb069"
+    },
+    {
+      "id": "lumbar.L2",
+      "triangles": 6946,
+      "source": "484f22f8028ec3839ac676baf66cd1909642a0b8"
+    },
+    {
+      "id": "disc.L1L2",
+      "triangles": 14152,
+      "source": "df6252234acee7997e488c25bf7cae37e008a8d7"
+    },
+    {
+      "id": "lumbar.L1",
+      "triangles": 12946,
+      "source": "ef0153452b18edd466d3207644fe3fe8053991df"
+    },
+    {
+      "id": "disc.T12L1",
+      "triangles": 14538,
+      "source": "0a86e17e559c8102df18f0a8954fd99f71fbaf97"
+    },
+    {
+      "id": "thoracic.T12",
+      "triangles": 6038,
+      "source": "b51bd9ec204d2aea6b0dd5539523aa2a30d0b2ea"
+    }
+  ],
+  "totalTriangles": 224220,
+  "jointCenters": [
+    {
+      "disc": "disc.L5S1",
+      "bone": "lumbar.L5",
+      "center": [
+        0.8064498901367188,
+        -918.39501953125,
+        83.10269927978516
+      ]
+    },
+    {
+      "disc": "disc.L4L5",
+      "bone": "lumbar.L4",
+      "center": [
+        -0.07590007781982422,
+        -951.468505859375,
+        92.54534912109375
+      ]
+    },
+    {
+      "disc": "disc.L3L4",
+      "bone": "lumbar.L3",
+      "center": [
+        -0.5514497756958008,
+        -984.1340026855469,
+        97.56830215454102
+      ]
+    },
+    {
+      "disc": "disc.L2L3",
+      "bone": "lumbar.L2",
+      "center": [
+        -0.33735084533691406,
+        -1019.4649963378906,
+        97.26914978027344
+      ]
+    },
+    {
+      "disc": "disc.L1L2",
+      "bone": "lumbar.L1",
+      "center": [
+        -0.5589504241943359,
+        -1052.3399658203125,
+        93.23600006103516
+      ]
+    },
+    {
+      "disc": "disc.T12L1",
+      "bone": "thoracic.T12",
+      "center": [
+        -0.6030998229980469,
+        -1083.3550415039062,
+        85.23114776611328
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "input": [
+        0,
+        0,
+        0
+      ],
+      "boneEdgeMax": 7.993605777301127e-15,
+      "pivotMax": 0,
+      "discEdgeChangeMax": 0
+    },
+    {
+      "input": [
+        25,
+        0,
+        0
+      ],
+      "boneEdgeMax": 6.424860643505781e-13,
+      "pivotMax": 0,
+      "discEdgeChangeMax": 0.5719298711474128
+    },
+    {
+      "input": [
+        -15,
+        0,
+        0
+      ],
+      "boneEdgeMax": 6.838973831690964e-13,
+      "pivotMax": 0,
+      "discEdgeChangeMax": 0.3419284339265847
+    },
+    {
+      "input": [
+        0,
+        15,
+        0
+      ],
+      "boneEdgeMax": 6.941114349956479e-13,
+      "pivotMax": 0,
+      "discEdgeChangeMax": 0.39705649824404254
+    },
+    {
+      "input": [
+        0,
+        -15,
+        0
+      ],
+      "boneEdgeMax": 7.365219545363288e-13,
+      "pivotMax": 0,
+      "discEdgeChangeMax": 0.40145417783223625
+    },
+    {
+      "input": [
+        0,
+        0,
+        8
+      ],
+      "boneEdgeMax": 4.951594689828198e-14,
+      "pivotMax": 0,
+      "discEdgeChangeMax": 0.12571475867328985
+    },
+    {
+      "input": [
+        0,
+        0,
+        -8
+      ],
+      "boneEdgeMax": 4.196643033083092e-14,
+      "pivotMax": 0,
+      "discEdgeChangeMax": 0.13184733504785662
+    },
+    {
+      "input": [
+        20,
+        10,
+        5
+      ],
+      "boneEdgeMax": 6.765699112065704e-13,
+      "pivotMax": 0,
+      "discEdgeChangeMax": 0.6129657303888916
+    },
+    {
+      "input": [
+        -10,
+        -10,
+        -5
+      ],
+      "boneEdgeMax": 6.874500968478969e-13,
+      "pivotMax": 0,
+      "discEdgeChangeMax": 0.4093193430508988
+    }
+  ],
+  "maxEdge": 7.365219545363288e-13,
+  "maxPivot": 0,
+  "maxStatic": 7.105427357601002e-15,
+  "maxDiscEdge": 0.6129657303888916,
+  "finite": true,
+  "passed": true
+}
