@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-13",
+  "base": "abba86f8cfcacc0edb963ac2819ea12af6a09912",
+  "research": {
+    "root": "d27dee5c5fa32fcfebe62a136f2fec02d355f6a6",
+    "adapter": "0d4eac153eb55e0d6b8e9d5324aec71853bee21c",
+    "method": "embed exact root and guide source, use spherical cap mask convention; replace standalone rigid rotation with live skull FK; normalized units scaled to prior proxy radius, inverted vertical axis; nonroot outward bias 1.2% per segment for proxy scalp clearance"
+  },
+  "implementation": "0978a138828adcb61c8ee6fb79e4d773f62f3bf7",
+  "status": "schematic head and guide integration only, not Mira artwork",
+  "hair": {
+    "guideCount": 48,
+    "pointCount": 240,
+    "maxRootError": 0,
+    "maxSegmentError": 6.519229600598919e-13,
+    "maxInverseError": 1.1386433484409584e-12,
+    "minGuideRadius": 0.9999999999999999,
+    "minHairPixels": 328,
+    "minHeadPixels": 281,
+    "minGuidePixels": 124,
+    "poseCount": 25,
+    "views": 200
+  },
+  "ready": true,
+  "injured": {
+    "samples": 33,
+    "maxRigid": 6.679101716144942e-13,
+    "maxAnkle": 2.7037995082594714e-13,
+    "maxPen": 0,
+    "maxLeak": 0,
+    "maxFootMove": 0,
+    "rows": [
+      {
+        "t": 0,
+        "hash": "da6a1be2",
+        "opaque": 18830,
+        "swordLength": 479.99999999999994,
+        "drop": 25.05045390922675
+      },
+      {
+        "t": 0.25,
+        "hash": "286a7d93",
+        "opaque": 18777,
+        "swordLength": 479.99999999999994,
+        "drop": 33.2259518505118
+      },
+      {
+        "t": 0.5,
+        "hash": "a380354f",
+        "opaque": 19014,
+        "swordLength": 479.99999999999994,
+        "drop": 38.41547544763451
+      },
+      {
+        "t": 0.75,
+        "hash": "9265d43f",
+        "opaque": 19064,
+        "swordLength": 479.99999999999994,
+        "drop": 30.49115904476647
+      }
+    ],
+    "uniqueFrames": 4,
+    "cycleEqual": true,
+    "gifRoundtrip": true
+  },
+  "gait": {
+    "walk": {
+      "intervals": 400,
+      "nominalStride": 1050,
+      "correctedStride": 898.5822197736879,
+      "rawReverse": 0,
+      "baselineSlipRMS": 2.5867133405396254,
+      "correctedSlipRMS": 2.306258695577543,
+      "singleSupportRMS": 0.09763930775260435,
+      "doubleSupportRMS": 4.008969093699231,
+      "maxSlip": 7.363816845010398,
+      "pen": 0,
+      "gap": 0,
+      "flight": 0,
+      "maxDelta": 6.302570035067688,
+      "minForward": 0.0574729764920221,
+      "lateralCycleError": 1.2277955345127434e-13,
+      "gifRoundtrip": true
+    },
+    "run": {
+      "intervals": 400,
+      "nominalStride": 1700,
+      "correctedStride": 1997.235635447002,
+      "rawReverse": 4,
+      "baselineSlipRMS": 4.302155424768263,
+      "correctedSlipRMS": 0.2480432641744918,
+      "singleSupportRMS": 0.2480432641744918,
+      "doubleSupportRMS": null,
+      "maxSlip": 1.043541108926838,
+      "pen": 0,
+      "gap": 0,
+      "flight": 112,
+      "maxDelta": 14.01676384143341,
+      "minForward": 0,
+      "lateralCycleError": 1.4051531205955259e-14,
+      "gifRoundtrip": true
+    }
+  },
+  "limits": [
+    "Sphere and root distribution illustrative, not human hairline",
+    "No ponytail, hair dynamics, scalp/guide tube collision, neck or armor collision validation",
+    "Guide centerline clearance is analytic segment check, not tube mesh intersection",
+    "Palette provisional dark brown not sampled from master",
+    "No actual browser/device or visual assessment"
+  ]
+}
