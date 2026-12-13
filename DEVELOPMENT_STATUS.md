@@ -2820,3 +2820,7 @@
 ## 2026-12-13 マップ奥行き描画 C1（透過余白・接地点）
 - 65ebecb/bc174a3/9ac8e67/ed484ae/42347f1：静止画像のalpha遮蔽、回転・反転・拡縮、任意の画像内接地点をworkbench統合描画へ接続。未取得・アニメ・合成は矩形fallback。地形占有・人体・髪・正式入口・素材原本は不変。
 - 577f3cb/aca631c：実GEOMETRYで隔離JS38件、模擬DOM23件PASS。実素材索引にobject登録なし、実画像/ブラウザ/iPhone未確認。次C2はアニメ・合成、実素材接地点、実戦回帰。[手順と詳細](docs/MAP_DEPTH_RENDERING_PLAN.md) 8ff57be。
+
+## 2026-12-13 マップ奥行き描画 C2（アニメ・合成素材）
+- 9604af1/1be3da0/719138f/7c844f4：2フレームalpha和集合でちらつき抑制、合成部品ごとの回転・反転・空隙・はみ出し対応。既存周期・地形・戦闘・素材・人体・髪・正式入口は不変、mainのみ。
+- 1101faf/d5a49d2：実GEOMETRY隔離JS51件、模擬DOM34件PASS。実画像/Canvas/ブラウザ/iPhone未確認。次C3は実素材接地点と実戦回帰。[設計・手順](docs/MAP_DEPTH_RENDERING_PLAN.md) 91197ff。
