@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-13",
+  "baseSHA": "16a244d0fd693e8abb4e88e6ea12f867ef345157",
+  "method": "Integrate consecutive same-material active foot proxy point horizontal displacement during sampled stance; compare with nominal forward root travel. Difference is a geometric diagnostic, not actual foot slip distance or measured speed. Implied speed assumes unchanged pose and no-slip in sampled support; not a whole-cycle target.",
+  "rows": [
+    {
+      "id": "speed0",
+      "side": "L",
+      "supportDurationSampled": 0.22682926829268293,
+      "nominalTravelMM": 630.5853658536586,
+      "netForwardSlipMM": 319.89179544734867,
+      "relativeBackwardTravelMM": 310.6935704063099,
+      "impliedMeanSupportRootSpeedMps": 1.3697243426514738
+    },
+    {
+      "id": "speed0",
+      "side": "R",
+      "supportDurationSampled": 0.22682926829268293,
+      "nominalTravelMM": 630.5853658536586,
+      "netForwardSlipMM": 319.3307026144503,
+      "relativeBackwardTravelMM": 311.2546632392083,
+      "impliedMeanSupportRootSpeedMps": 1.372197977721241
+    },
+    {
+      "id": "speed2",
+      "side": "L",
+      "supportDurationSampled": 0.16166666666666665,
+      "nominalTravelMM": 808.3333333333333,
+      "netForwardSlipMM": 334.8654825662387,
+      "relativeBackwardTravelMM": 473.46785076709455,
+      "impliedMeanSupportRootSpeedMps": 2.9286671181469766
+    },
+    {
+      "id": "speed2",
+      "side": "R",
+      "supportDurationSampled": 0.16166666666666665,
+      "nominalTravelMM": 808.3333333333333,
+      "netForwardSlipMM": 334.1381419171421,
+      "relativeBackwardTravelMM": 474.19519141619116,
+      "impliedMeanSupportRootSpeedMps": 2.933166132471286
+    }
+  ]
+}
