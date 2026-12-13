@@ -123,19 +123,31 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
 // Unit bodies share the original SVG object group; Canvas retains selection and labels.
 // Positions passed in logical coordinates; temporary circle dimensions match the old Canvas.
 function createDepthScene(D,parent,objects,el){
- const actors=new Map(),radius=21/scale;
+ const actors=new Map(),radius=21/scale,occluders=objects.filter(o=>o.occludes!==false);
+ let previous=null,previousSelected=null,lastRows=[],hidden=new Set(),hiddenCache=new Map();
+ function attr(node,key,value){const v=String(value);if(node.getAttribute(key)!==v)node.setAttribute(key,v)}
  function update(units,selected=null){
-  const next=new Map(),entries=objects.slice();
-  for(const u of units){
-   const id="unit:"+u.id,foot=u.foot??D.cellFoot(...u.cell.split(",").map(Number));
-   let node=actors.get(id);if(!node)node=el("circle",{"data-depth-unit":id,r:radius});
-   node.setAttribute("cx",foot.x);node.setAttribute("cy",foot.y);node.setAttribute("fill",u.color);
-   next.set(id,node);entries.push(D.unitEntry({id,foot,box:{x:foot.x-radius,y:foot.y-radius,w:radius*2,h:radius*2},node}));
+  const prepared=units.map(u=>({id:"unit:"+u.id,foot:u.foot??D.cellFoot(...u.cell.split(",").map(Number)),color:u.color}));
+  const same=previous&&previous.length===prepared.length&&prepared.every((u,i)=>{const p=previous[i];return u.id===p.id&&u.foot.x===p.foot.x&&u.foot.y===p.foot.y&&u.color===p.color});
+  if(same&&selected===previousSelected)return lastRows;
+  const next=new Map(),entries=objects.slice(),nextCache=new Map(),nextHidden=new Set();
+  for(const u of prepared){
+   const {id,foot}=u;let node=actors.get(id);if(!node)node=el("circle",{"data-depth-unit":id,r:radius});
+   attr(node,"cx",foot.x);attr(node,"cy",foot.y);attr(node,"fill",u.color);
+   const entry=D.unitEntry({id,foot,box:{x:foot.x-radius,y:foot.y-radius,w:radius*2,h:radius*2},node});
+   next.set(id,node);entries.push(entry);
+   let cached=hiddenCache.get(id);
+   if(!cached||cached.x!==foot.x||cached.y!==foot.y){
+    const obscured=occluders.some(o=>o.foot.y>foot.y&&(D.occludesTarget?D.occludesTarget(o,entry):D.overlap(o.bounds,entry.bounds)));
+    cached={x:foot.x,y:foot.y,obscured}
+   }
+   nextCache.set(id,cached);if(cached.obscured)nextHidden.add(id.slice(5))
   }
   const rows=D.plan(entries,selected===null?null:"unit:"+selected);
-  D.apply(parent,rows);actors.clear();for(const [id,node] of next)actors.set(id,node);return rows
+  D.apply(parent,rows);actors.clear();for(const [id,node] of next)actors.set(id,node);
+  previous=prepared.map(u=>({...u,foot:{...u.foot}}));previousSelected=selected;lastRows=rows;hidden=nextHidden;hiddenCache=nextCache;return rows
  }
- const scene={update,clear:()=>update([])};scene.clear();return scene
+ const scene={update,hiddenIds:()=>new Set(hidden),clear:()=>update([])};scene.clear();return scene
 }
 
 // Camera math and gesture policy are independent from combat state.
