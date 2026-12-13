@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-13",
+  "scope": "v010 single-pose local-angle audit; no raster re-render",
+  "source_blob_sha": "9030615110ed78fe5b7e18e239a5a6ea1957b5de",
+  "source_sha256": "83feab5585c3a3b6af6dfc62b9dcd1a4b891b10fc676ab85f0e5af0ea24e6e8b",
+  "local_angle_differences_deg": {
+    "near elbow": -8.548612023403365,
+    "far elbow": -18.623788275985902,
+    "near knee": 2.600399372615442,
+    "far knee": 13.949884138016046,
+    "near shoulder follow": 0,
+    "far shoulder follow": 0
+  },
+  "absolute_distal_vs_proximal_deg": {
+    "near elbow": 8.548612023403365,
+    "far elbow": 18.623788275985902,
+    "near knee": 2.600399372615442,
+    "far knee": 13.949884138016046
+  },
+  "finite": true,
+  "max_abs_distal_relative_deg": 18.623788275985902,
+  "acceptance": "NUMERIC PASS for finite angles and shoulder-follow; VISUAL FAIL/NOT RE-TESTED (943 closed-hole px and 4 components >=25 px previously reported).",
+  "limits": [
+    "Angle subtraction in screen coordinates is not anatomical flexion or verified sprite joint placement.",
+    "No original PNG or v04 ZIP accessed this run; no image correction or multi-view rendering.",
+    "No two-body-type dynamic, armor collision, approved-art integration or real-device verification."
+  ],
+  "next": "Use original v04 part masks to localize connected transparent holes and exposed joint seams, then repair one joint in a separate trial PNG; compare before/after pixels and inspect visually."
+}
