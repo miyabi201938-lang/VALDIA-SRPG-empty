@@ -107,8 +107,43 @@ function createThunderAudio(){
  }
  return {unlock,play,startRumble,stopRumble,stop};
 }
+// A low-resolution advected heat field, upscaled with smooth sampling.
+// The flame is coherent between frames, not a collection of fixed triangular sprites.
+const smooth=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
+function fireNoise(x,y){
+ const ix=Math.floor(x),iy=Math.floor(y),fx=smooth(x-ix),fy=smooth(y-iy);
+ const hash=(a,b)=>{let n=Math.imul(a,374761393)+Math.imul(b,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295};
+ return mix(mix(hash(ix,iy),hash(ix+1,iy),fx),mix(hash(ix,iy+1),hash(ix+1,iy+1),fx),fy);
+}
+function fireField(w,h,time,intensity,wind){
+ const out=new Uint8ClampedArray(w*h*4),t=Number.isFinite(time)?time:0,a=Math.max(0,Math.min(1,intensity));
+ if(a<=0)return out;
+ const ramp=[[0,105,12,5,0],[.15,177,22,3,115],[.34,239,58,5,225],[.57,255,126,12,250],[.78,255,210,70,255],[1,255,250,204,255]];
+ for(let y=0;y<h;y++){
+  const v=1-y/(h-1),bend=wind*.22*v*v,adv=v*5.6-t*2.15;
+  const edge=smooth(Math.min(1,v/.035))*smooth(Math.min(1,(1-v)/.13));
+  for(let x=0;x<w;x++){
+   const u=(x/(w-1)*2-1)-bend,dist=Math.abs(u);
+   const base=1-smooth(Math.max(0,Math.min(1,(dist-.48)/.25)));
+   if(base<=0||edge<=0)continue;
+   const warp=(fireNoise(u*4+13,adv*.65+4)-.5)*.34*v;
+   const q=u+warp;
+   const n=.64*fireNoise(q*9+11,adv)+.26*fireNoise(q*18+30,adv*1.9)+.10*fireNoise(q*38,adv*3.3);
+   const pockets=.78+.22*fireNoise(u*12+50,t*.85);
+   const heat=(.95+(.9*n-.36)*v+.28*n)*(1-v*1.19)*base*pockets;
+   const k=Math.max(0,Math.min(1,(heat-.09)/.78));
+   if(k<=0)continue;
+   let i=1;while(i<ramp.length-1&&k>ramp[i][0])i++;
+   const lo=ramp[i-1],hi=ramp[i],f=(k-lo[0])/(hi[0]-lo[0]),j=(y*w+x)*4;
+   out[j]=mix(lo[1],hi[1],f);out[j+1]=mix(lo[2],hi[2],f);out[j+2]=mix(lo[3],hi[3],f);
+   out[j+3]=mix(lo[4],hi[4],f)*edge*Math.min(1,a*1.6);
+  }
+ }
+ return out;
+}
 function create(rear,light,front){
  const canvases=[rear,light,front], contexts=canvases.map(c=>c.getContext("2d"));
+ let flameCanvas=null,flameContext=null,flameKey="";
  function draw(e,time,night=false,reduced=false){
   if(!e||contexts.some(c=>!c))return;
   const W=640,H=360,t=Number.isFinite(time)?time:0,a=e.intensity/100,ws=weatherState(e),vs=visibilityState(e),wind=ws.wind,f=e.fire,fire=f.intensity/100;
@@ -178,12 +213,41 @@ function create(rear,light,front){
    }
    if(rain){const count=Math.min(24,Math.round(ws.amount/35));p.strokeStyle="#d6ecff";p.lineWidth=.5*ws.size;for(let i=0;i<count;i++){const age=mod(t*3+rand(i+40),1);p.globalAlpha=(1-age)*a*.28;p.beginPath();p.ellipse(rand(i+60)*W,H*(.67+.29*rand(i+30)),(1+age*3)*ws.size,(.5+age)*ws.size,0,0,Math.PI*2);p.stroke()}p.globalAlpha=1}
   }
-  if(fire>0){const x=f.x*W/100,y=f.y*H/100,span=f.width*W/100;
-   haze(r,x,y,span*.85+30,100,"#fc6d22",fire*.4);
-   for(let i=0;i<16;i++){const age=mod(t*.26+rand(i+100),1),xx=x+(rand(i+110)-.5)*span+age*wind*90,yy=y-age*150;haze(r,xx,yy,22+age*48,16+age*25,"#454048",fire*(1-age)*.38)}
-   for(let i=0;i<Math.ceil(fire*10);i++){const xx=x+(rand(i+205)-.5)*span,h=(18+rand(i+209)*40)*(.7+.3*Math.sin(t*7+i))*fire,w=8+rand(i+212)*13;r.save();r.translate(xx,y);const g=r.createLinearGradient(0,-h,0,0);g.addColorStop(0,"#f24a18");g.addColorStop(.65,"#ff9b24");g.addColorStop(1,"#ffec95");r.fillStyle=g;r.beginPath();r.moveTo(-w,0);r.quadraticCurveTo(-w*1.3,-h*.45,Math.sin(t*5+i)*w,-h);r.quadraticCurveTo(w*1.5,-h*.35,w,0);r.closePath();r.fill();r.restore()}
-   for(let i=0;i<Math.ceil(fire*45);i++){const age=mod(t*(.35+rand(i+303)*.3)+rand(i+304),1),xx=x+(rand(i+305)-.5)*span+age*wind*120,yy=y-age*155;const ctx=i%3?p:r;ctx.globalAlpha=(1-age)*fire;ctx.fillStyle=i%2?"#ffca70":"#ff7433";ctx.fillRect(xx,yy,1+rand(i+306)*2,1+rand(i+307)*2);ctx.globalAlpha=1}
-   haze(l,x,y,span+90,120,"#ff7228",fire*(.10+.025*Math.sin(t*7)));
+  if(fire>0){
+   const x=f.x*W/100,y=f.y*H/100,span=f.width*W/100;
+   const height=24+fire*(85+Math.min(80,span*.18)),flicker=.84+.10*Math.sin(t*6.7)+.06*Math.sin(t*13.1);
+   // Dark smoke billows rise, expand and drift; overlap soft lobes to avoid uniform gray disks.
+   for(let i=0;i<20;i++){
+    const seed=2100+i*17,age=mod(t*(.11+rand(seed)*.07)+rand(seed+1),1);
+    const xx=x+(rand(seed+2)-.5)*span*.78+wind*age*age*115+Math.sin(age*5+i)*14;
+    const yy=y-height*.36-age*(110+height*.75),rx=14+age*52+span*.035,ry=11+age*34;
+    const opacity=fire*Math.sin(age*Math.PI)*.28;
+    haze(r,xx,yy,rx,ry,night?"#22232b":"#393334",opacity);
+    haze(r,xx-rx*.25,yy+ry*.20,rx*.63,ry*.66,night?"#4e4140":"#5f5150",opacity*.58);
+    if(i%5===0)haze(p,xx,yy,rx*1.25,ry*1.1,night?"#28252c":"#51474a",opacity*.22);
+   }
+   // Broad base glow, rising fire body and incandescent hot core.
+   haze(r,x,y-height*.20,span*.68+25,height*.80,"#f65a13",fire*.38*flicker);
+   if(!flameCanvas){flameCanvas=rear.ownerDocument.createElement("canvas");flameCanvas.width=176;flameCanvas.height=96;flameContext=flameCanvas.getContext("2d")}
+   if(flameContext){
+    const frame=Math.floor(t*24),key=[frame,fire,wind].join(":");
+    if(key!==flameKey){const im=flameContext.createImageData(176,96);im.data.set(fireField(176,96,frame/24,fire,wind));flameContext.putImageData(im,0,0);flameKey=key}
+    const width=span*1.55+height*.55;
+    r.save();r.imageSmoothingEnabled=true;r.drawImage(flameCanvas,x-width/2,y-height,width,height);r.restore();
+   }
+   // Embers vary in brightness, lifetime and travel; some pass in front of the fighters.
+   for(let i=0;i<Math.ceil(fire*84);i++){
+    const seed=3300+i*19,age=mod(t*(.27+rand(seed)*.48)+rand(seed+1),1);
+    const xx=x+(rand(seed+2)-.5)*span*.85+age*wind*145+Math.sin(age*7+i)*13;
+    const yy=y-height*.26-age*(70+height*.85),size=(.55+rand(seed+3)*1.15)*(1-age*.6);
+    const ctx=i%4===0?p:r,alpha=fire*Math.sin(Math.PI*Math.min(1,age*2.3))*.85;
+    ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=i%3===0?"#fff1b2":"#ff8c38";
+    ctx.beginPath();ctx.ellipse(xx,yy,size,size*.62,wind*.3,0,Math.PI*2);ctx.fill();ctx.restore();
+    if(i%9===0)haze(ctx,xx,yy,3+size,3+size,"#ff7827",alpha*.45);
+   }
+   // Light spills across the ground and onto actors, warmer and more visible at night.
+   haze(l,x,y,span*.8+70,height*1.15,"#ff6c20",fire*(night?.32:.20)*flicker);
+   haze(l,x,y-height*.14,span*.52+30,height*.66,"#ffb244",fire*(night?.16:.10)*flicker);
   }
   if(e.lightStrength>0){l.globalAlpha=e.lightStrength/100*.5;fill(l,e.lightColor);l.globalAlpha=1}
   if(e.brightness<100)fill(l,"rgba(0,0,0,"+((100-e.brightness)/100)+")");
@@ -192,5 +256,5 @@ function create(rear,light,front){
  }
  return {draw};
 }
-const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
+const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

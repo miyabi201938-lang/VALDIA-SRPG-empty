@@ -201,4 +201,11 @@ equal(Weather.lightningFlash({...fs,lightningStrength:0},impact),0,"flash off wh
 equal(Weather.lightningFlash(fs,impact,true),0,"reduced flash mode also suppresses strike");
 ok(Weather.lightningFlash(fs,impact)<=.72,"flash cap");
 invalid(x=>x.environment={lightningDuration:1.6},"invalid flash duration");
+const fireA=Weather.fireField(48,32,.5,1,.4),fireB=Weather.fireField(48,32,.9,1,.4);
+equal(fireA.length,48*32*4,"fire texture dimensions");
+ok(fireA.some((v,i)=>i%4===3&&v>180),"fire has luminous body");
+ok(fireA.some((v,i)=>v!==fireB[i]),"fire animates over time");
+ok(Weather.fireField(48,32,.5,1,-.4).some((v,i)=>v!==fireA[i]),"fire responds to wind");
+ok(Weather.fireField(48,32,.5,0,0).every(v=>v===0),"disabled fire transparent");
+ok(fireA.slice(0,48*4).every((v,i)=>i%4!==3||v===0),"fire top transparent");
 console.log("Battle presentation: "+count+" assertions passed");
