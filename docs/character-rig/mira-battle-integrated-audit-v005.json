@@ -1,0 +1,86 @@
+{
+  "status": "draft composite; no official approval",
+  "previousBlob": "a1e800b3c03455c3f664a5bc45564278ca601ad2",
+  "upper": {
+    "source": "mira_bust_right45(3).png",
+    "sourceSHA256": "d7725fea0fd14dcdd26dfe3c067e9c0b89284aed86f0d1b48a9f883be4cd6bae",
+    "scale": 0.42,
+    "position": [
+      265,
+      12
+    ],
+    "lowerSeamBlendPx": 36,
+    "note": "Actual original artwork resized and composited; not a new rendering of face or breastplate. Resampling changes pixels."
+  },
+  "lower": {
+    "source": "generated adult provisional lower art 2026-12-13",
+    "file": "a_highly_detailed_anime_style_illustration_on_a_tr.png",
+    "alpha": "Baked checkerboard removed using connected components; matte edge approximate. Lower design needs review against field donor. Not original adult art."
+  },
+  "engine": {
+    "path": "docs/character-rig/mira-battle-longsword-preview-v002.html",
+    "blob": "953e7e7096a8475a33c29d5f424ef040103ebdec",
+    "yaw": 60,
+    "pose": "battleRigMira(.5), wrist.R pitch -95+10 sin(2πt)",
+    "samples": 9,
+    "weaponTotalRig": 1050,
+    "bladeRig": 850,
+    "artPxPerRig": 0.88,
+    "max3DRigidError": 5.115907697472721e-13
+  },
+  "artCalibration": {
+    "wrist": [
+      449,
+      700
+    ],
+    "grip": [
+      483,
+      724
+    ],
+    "canvasOffset": [
+      230,
+      120
+    ],
+    "swordTextureGrip": [
+      110,
+      70
+    ],
+    "note": "Manually calibrated local projected grip vector; separate hand mask and sword transform, not full skinning. Different art angles 45 upper / rightward lower, do not claim exact 60°."
+  },
+  "verification": {
+    "canvas": [
+      1500,
+      1800
+    ],
+    "alphaRange": [
+      0,
+      255
+    ],
+    "maxProjectedAttachmentErrorPx": 1.1368683772161603e-13,
+    "maxOpaqueBorderPixels": 0,
+    "cycleRGBAEqual": true,
+    "video": {
+      "codec": "H.264",
+      "size": [
+        600,
+        720
+      ],
+      "frames": 24,
+      "fps": 6
+    }
+  },
+  "artifacts": [
+    "mira_battle_integrated_v005.png",
+    "mira_battle_integrated_v005_alpha_check.png",
+    "mira_battle_integrated_v005_motion.mp4",
+    "mira_battle_integrated_v005_parts.zip"
+  ],
+  "limitations": [
+    "Hand hidden area provisionally inpainted; lower art and upper seam not final",
+    "No whole-body FK, attack, cloth dynamics, collision, scabbard, iOS playback validation",
+    "Projected hand motion only; length of 3D sword held constant but projected length changes with view",
+    "Original and generated art bytes and Python included in chat ZIP; not committed to GitHub",
+    "Existing official assets, shared rig, game and storage unchanged"
+  ],
+  "next": "Refine upper/lower seam, verify lower motif and scale, map both arms/legs to the same calibrated full-body rig, retain original upper art; test one complete ready/attack motion before formal review. No further ungrounded full-image regeneration."
+}
