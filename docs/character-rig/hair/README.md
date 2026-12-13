@@ -95,3 +95,9 @@
 - Node.js v22.16.0でローカル試験PASS。ただしローカル依存元はGitHubのv001/v012と同等の抜粋実装であり、GitHubへ保存された全ファイルを再取得してのNode試験は未実施。色は診断の許容/拒否表示にのみ使用し、ミラの髪色パレットを変更しない。
 - **+Z前方は仮規約**。承認ミラ原画の前後軸、頭部外形、生え際・つむじ、毛流は未照合。半径90・閾値・毛根位置は仮値、実測なし。SVGは数学的投影であり、承認マスターとの視覚照合・実レンダラー接続・頭首鎧マント干渉の合格を意味しない。参考：NCBI StatPearls https://www.ncbi.nlm.nih.gov/books/NBK551565/ 、Disney Hair Pipeline https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf （数値の根拠ではない）。
 - 次：承認原画の前後軸と頭部シルエットを照合し、実レンダラーと重ねて生え際/つむじを較正。実用合格には未達。統合側・人体ログ・正式素材・ゲーム・エディタ・保管庫は無変更。
+
+## 第14工程（2026-12-14）：頭部投影のカメラ軸・可視判定契約 v014
+- `hair_camera_contract_v014.js` を追加。既存v012マスクとv013投影を読み、48毛根の正面/背面/左右側面について、頭部ローカルXYZから画面XYへの符号と奥行きによる可視判定を**独立式**で照合する。v013本体や統合レンダラーは変更しない。
+- `camera_contract_audit_v014.json` を保存。v001毛根式を独立に計算すると、前後・左右とも各26本が前面判定（各軸の境界点を含む）。上半球の高さは約22.382〜88.406仮リグ単位。**この数値は独立数式評価であり、GitHub保存コードをNodeで再取得・実行した結果ではない**。再現: `cd docs/character-rig/hair && node hair_camera_contract_v014.js`。未実行のため監査JSONは `INDEPENDENT_MATH_CHECK_PASS_NODE_NOT_RUN` と明記。
+- 4方向投影のカメラ契約を固定する診断であり、承認ミラ原画の前後軸・輪郭・生え際・つむじ・毛流との重ね合わせは**未実施**。+Z前方は引き続き仮規約。視覚・レンダラー接続・首/鎧/マント干渉・動力学は未合格。髪色は変更しない。
+- 参考：Disney Animation, *Hair Pipeline* (2014) https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf （ガイド毛束と制作上の制御の参考）。仮カメラ軸・毛根座標の実測根拠ではない。次は承認原画または実レンダラーの頭部投影との座標対応を照合し、必要なら**研究側のみ**の較正パラメータを追加する。正式素材・統合側・人体ログ・ゲーム・エディタ・保管庫は無変更。実用合格には未達。
