@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "node": "v22.16.0",
+  "views": 4,
+  "rootsPerView": 48,
+  "accepted": 36,
+  "rejected": 12,
+  "artAxisVerified": false,
+  "visualApproved": false,
+  "measured": false,
+  "notes": "Local test used equivalent v001/v012 dependency source; committed complete dependency run not yet verified."
+}
