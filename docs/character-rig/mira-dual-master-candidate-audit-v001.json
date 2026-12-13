@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-13",
+  "status": "art candidates only, not approved masters",
+  "engine": {
+    "path": "docs/character-rig/sprite-engine-bridge-v020.html",
+    "sha": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+  },
+  "reference": {
+    "path": "characters/mira/personality_reference/mira_front_bust_short_ponytail.png",
+    "sha": "ab8ba126461535ea6e85411450c64dcbdf879047",
+    "inspected": true,
+    "legacyFullBodyImagesAccessible": false
+  },
+  "anchors": {
+    "path": "docs/character-rig/mira-dual-master-pose-v002.json",
+    "fieldWeaponMountDeltaPelvisLocal": [
+      45,
+      -55,
+      65
+    ],
+    "fieldSwordProjected": {
+      "grip": [
+        171.409,
+        -903.656,
+        -82.315
+      ],
+      "pommel": [
+        197.771,
+        -956.901,
+        -108.677
+      ],
+      "guard": [
+        149.102,
+        -858.603,
+        -60.008
+      ],
+      "bladeBase": [
+        145.046,
+        -850.411,
+        -55.952
+      ],
+      "tip": [
+        3.093,
+        -563.708,
+        86.001
+      ],
+      "balanceGuide": [
+        130.851,
+        -821.741,
+        -41.757
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "kind": "field",
+      "filename": "mira_field_master_candidate_v001.png",
+      "sha256": "424fce929863a864a030e3d9e40423511281bb3a1e53c8a7f140c8f730e32521",
+      "bbox": [
+        450,
+        258,
+        884,
+        1160
+      ]
+    },
+    {
+      "kind": "battle",
+      "filename": "mira_battle_master_candidate_v001.png",
+      "sha256": "caa8dbc1444f8adec3dcbf60a80a2d473e108bf28044c62f75b8c1289a1b5f8a",
+      "bbox": [
+        478,
+        114,
+        800,
+        1148
+      ]
+    }
+  ],
+  "checks": {
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "notClipped": true,
+    "checkerFromSamePNG": true,
+    "pillowAndCairoSVG": true,
+    "visualReviewed": true
+  },
+  "implementation": "Separate 2D vector-art adapter, uses actual projected v020 FK anchors for torso, skull, arm/leg endpoints, right wrist sword, pelvis scabbard. Field display proportion mapping and arm/leg/cape paths are artistic draft; not runtime integrated 3D mesh or deformation.",
+  "limitations": [
+    "Approved full-body references inaccessible; face and styling not yet matched or approved",
+    "No runtime skinning, dynamic cape/hair rig connection, or animation proof of new artwork",
+    "Hand-painted detail and mini silhouette pending user review",
+    "Image binaries and renderer script delivered in chat ZIP, not uploaded to GitHub or shared vault"
+  ],
+  "formalReleaseAllowed": false
+}
