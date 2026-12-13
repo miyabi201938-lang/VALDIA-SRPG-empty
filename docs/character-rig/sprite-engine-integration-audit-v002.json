@@ -1,0 +1,68 @@
+{
+  "version": 2,
+  "status": "試験のみ、正式素材不採用",
+  "prior": "v001; same four 2D IK test poses",
+  "source": "old v04 rig and sword PNG; common weapon catalog adapter",
+  "script_sha256": "5169e7b389ae8d71c8aa85c3388fd0c61ffa6bcdf2b37ad57b535b4822c49a82",
+  "zip_sha256": "9ba4355a317d42ce6c71e7013762971b295d944c9139a6549d630ee12b39184a",
+  "weapon": {
+    "scale": 0.73,
+    "mount": [
+      808.05,
+      819
+    ],
+    "axis_length_px": 424.86,
+    "axis_length_range_px": 0,
+    "visible_sheath_difference_px": [
+      642,
+      1401,
+      1980,
+      1535
+    ],
+    "opaque_body_leak_px": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "closed_hole_px": {
+    "v001": [
+      1,
+      152,
+      338,
+      193
+    ],
+    "v002_before_local_underlay": [
+      1,
+      147,
+      325,
+      180
+    ],
+    "v002_after": [
+      1,
+      46,
+      73,
+      89
+    ],
+    "v002_regions_ge25": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "bottom_visible_rgba_difference_px": [
+    0,
+    3808,
+    4397,
+    3884
+  ],
+  "limitations": [
+    "2D v04; full 3D chain not integrated",
+    "local underlay fills selected closed gaps near cape/arm; not true clothing reconstruction",
+    "thin seams, rough exposed armor/cloth shapes remain; bottom pixel identity fails",
+    "formal export gate not yet connected; preview uses exact rendered PNGs"
+  ],
+  "output": "engine_trial_v002b/engine_test.zip (chat; code and images, requires original v04 ZIP extraction to rerun)"
+}
