@@ -1,0 +1,110 @@
+{
+  "status": "unapproved static candidate",
+  "userInstruction": "画像生成ツール禁止。既存の制作データとプログラムで修正。静止承認までアニメーション禁止。",
+  "previousAuditBlob": "99f39a65d5d1b7072955e654fa893adeffae37c5",
+  "sourceBodySHA256": "29eba7e2e6439fd064a61dd16c3df587a0cc7957d5b282a8256c39d57cd4c75c",
+  "method": "Reuse v007 body and registered lower donor; local elbow-cuff repair, leather luminance recoloring, rectified strap spacing warp, fist occlusion mask, independent rigid scabbard vector",
+  "weapon": {
+    "engineBlob": "953e7e7096a8475a33c29d5f424ef040103ebdec",
+    "source": "v005 manifest row 6, wrist pitch -105",
+    "gripArtPx": [
+      484,
+      724
+    ],
+    "attachmentErrorPx": 0
+  },
+  "scabbard": {
+    "parent": "pelvis",
+    "rigMouth": [
+      26.400563,
+      -718.740727
+    ],
+    "rigEnd": [
+      -219.090152,
+      -17.546577
+    ],
+    "rigPelvis": [
+      69.851798,
+      -782.655931
+    ],
+    "artMouth": [
+      671,
+      711
+    ],
+    "artEnd": [
+      454.9681708,
+      1328.050852
+    ],
+    "localLengthRig": 856,
+    "method": "static projection and manual occlusion, not live FK"
+  },
+  "strapWarp": {
+    "R": {
+      "source": [
+        0,
+        0.12,
+        0.29,
+        0.46,
+        0.53,
+        0.73,
+        0.91,
+        1
+      ],
+      "target": [
+        0,
+        0.08,
+        0.15,
+        0.32,
+        0.64,
+        0.84,
+        0.92,
+        1
+      ]
+    },
+    "L": {
+      "source": [
+        0,
+        0.12,
+        0.31,
+        0.52,
+        0.59,
+        0.79,
+        0.91,
+        1
+      ],
+      "target": [
+        0,
+        0.08,
+        0.14,
+        0.35,
+        0.64,
+        0.84,
+        0.92,
+        1
+      ]
+    }
+  },
+  "headAndUpperBodyAboveY494Unchanged": true,
+  "canvas": [
+    1500,
+    1800
+  ],
+  "alphaRange": [
+    0,
+    255
+  ],
+  "edgePixels": 0,
+  "outputSHA256": "fb48b0f0b7ca4eaca07500080c3d83584a333ae77d6c29fc322ea242adb02d4a",
+  "artifacts": [
+    "mira_battle_static_v008.png",
+    "mira_battle_static_v008_alpha_check.png",
+    "mira_static_v008_arm_compare.jpg",
+    "mira_static_v008_parts.zip"
+  ],
+  "limitations": [
+    "革の質感と境界に調整余地あり。鞘のベクター意匠は仮案。",
+    "全身FK・指関節・衝突未接続。肩とマントの継ぎ目など既存課題は対象外。",
+    "画像・制作コード・既存入力はチャットZIP。GitHubは監査記録のみ。"
+  ],
+  "next": "ユーザーの静止外観確認に基づく局所修正。新規画像生成、アニメーション、正式登録は行わない。"
+}
