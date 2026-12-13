@@ -87,13 +87,13 @@ function create(config){
   if(e.type==="round"){need(integer(e.round,s.round,9999),"ターン逆行・不正");s.round=e.round}
   else if(e.type==="alert"&&e.confirmed===true&&c.alertMode==="immediate")s.alerted=true;
   else if(e.type==="attackStarted"&&e.accepted===true){
-   if(c.alertMode==="firstAttack"&&e.attackerSide==="ally"&&e.defenderSide==="enemy")s.alerted=true;
+   if(c.alertMode==="firstAttack"&&(e.hostile===true||e.attackerSide==="ally"&&e.defenderSide==="enemy"))s.alerted=true;
    const defenderGroup=own(memberGroup,e.defenderId)?memberGroup[e.defenderId]:null;
    if((e.hostile===true||e.attackerSide==="ally"&&e.defenderSide==="enemy")&&defenderGroup&&!s.facts[defenderGroup].lost.includes(e.defenderId))s.facts[defenderGroup].attacked=true;
    const group=own(memberGroup,e.actorId)?memberGroup[e.actorId]:null;
    if(s.alerted&&(e.hostile===true||e.attackerSide==="enemy"&&e.defenderSide==="ally")&&group&&s.facts[group].active&&!s.facts[group].lost.includes(e.actorId))s.facts[group].engaged=true;
   }else if(e.type==="detected"&&e.confirmed===true){
-   if(c.alertMode==="sight"&&e.observerSide==="enemy"&&e.detectedSide==="ally")s.alerted=true;
+   if(c.alertMode==="sight"&&(e.hostile===true||e.observerSide==="enemy"&&e.detectedSide==="ally"))s.alerted=true;
   }else if(e.type==="loss"&&e.confirmed===true&&own(memberGroup,e.actorId)){
    const f=s.facts[memberGroup[e.actorId]];if(!f.lost.includes(e.actorId))f.lost.push(e.actorId);
   }else if(e.type==="proximity"&&e.confirmed===true&&own(byId,e.groupId)&&id(e.zoneId)){

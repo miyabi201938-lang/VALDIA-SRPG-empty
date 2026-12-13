@@ -22,14 +22,17 @@ function outcome(stage,battle){
  need(battle&&Array.isArray(battle.units)&&int(battle.completedRounds,0,9999)&&Array.isArray(battle.defeatedCharacterIds),"勝敗判定状態が不正");
  need(typeof battle.pendingEnemyReinforcement==="boolean","増援予定を明示してください");
  const factions=battle.factions??null,sideMatch=(u,side)=>factions?(side==="ally"?factions.playerControlled(u):factions.relation(factions.player,u.factionId)==="hostile"):u.side===side;
+ const goalMatch=(u,g)=>g.factionId!==undefined?u.factionId===g.factionId:sideMatch(u,g.side);
  const us=battle.units;need(us.every(u=>u&&["ally","enemy","neutral"].includes(u.side)&&Number.isFinite(u.hp)&&u.hp>=0&&typeof u.cell==="string"&&typeof u.characterId==="string"),"戦闘状態不正");
  function met(g){
   switch(g.type){
    case "allEnemies":return !battle.pendingEnemyReinforcement&&!us.some(u=>sideMatch(u,"enemy")&&u.hp>0);
    case "allAllies":return !us.some(u=>sideMatch(u,"ally")&&u.hp>0);
+   case "defeatFaction":need(factions,"多陣営条件未接続");return factions.defeatedFaction(g.factionId,us,battle.pendingFactions??[]);
+   case "defeatUnit":return us.some(u=>u.id===g.unitId&&u.hp===0);
    case "defeatCharacter":return battle.defeatedCharacterIds.includes(g.characterId)&&!us.some(u=>u.characterId===g.characterId&&u.hp>0);
-   case "reachCell":return us.some(u=>sideMatch(u,g.side)&&u.hp>0&&u.cell===g.cell&&(!g.characterId||u.characterId===g.characterId));
-   case "reachZone":{const z=stage.zones?.find(z=>z.id===g.zoneId);need(z,"到達区域未登録");const reached=us.filter(u=>sideMatch(u,g.side)&&u.hp>0&&z.cells.includes(u.cell));return g.characterIds?g.characterIds.every(id=>reached.some(u=>u.characterId===id)):reached.length>0}
+   case "reachCell":return us.some(u=>goalMatch(u,g)&&u.hp>0&&u.cell===g.cell&&(!g.characterId||u.characterId===g.characterId)&&(!g.unitId||u.id===g.unitId));
+   case "reachZone":{const z=stage.zones?.find(z=>z.id===g.zoneId);need(z,"到達区域未登録");const reached=us.filter(u=>goalMatch(u,g)&&u.hp>0&&z.cells.includes(u.cell));return g.characterIds?g.characterIds.every(id=>reached.some(u=>u.characterId===id)):reached.length>0}
    case "allOf":return g.goals.every(met);
    case "anyOf":return g.goals.some(met);
    case "surviveRounds":return battle.completedRounds>=g.round;

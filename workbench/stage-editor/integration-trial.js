@@ -322,7 +322,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  need(input?.stage?.factionConfig===undefined||factionTrial===true,"多陣営戦は実戦ホスト接続前です");
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  const factions=stage.factionConfig?(typeof module!=="undefined"&&module.exports?require("./faction-rules.js"):root.ValdiaFactionRules).create(stage.factionConfig):null;
- if(factions)need(combatFactory&&stage.alertMode==="immediate","多陣営試験は共通戦闘・即時警戒のみ対応");
+ if(factions)need(combatFactory,"多陣営試験は共通戦闘必須");
  const relations=factions?{areFriendly:factions.areFriendly,areHostile:factions.areHostile,playerControlled:factions.playerControlled}:{};
  const friendly=factions?factions.areFriendly:(a,b)=>a.side===b.side,hostile=factions?factions.areHostile:(a,b)=>a.side!==b.side&&a.side!=="neutral"&&b.side!=="neutral";
  let factionAI=null,activeFaction=null;
@@ -338,7 +338,9 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  const initialOverrides=map.exportOverrides();
  const waves=opened.reinforcementWaves,activatedWaves=new Map(),reinforcementSpawns=[],spawnedIds=new Set(),expiredWaves=new Set();
  const waveByKey=new Map(waves.map(w=>[w.key,w])),futureEnemyIds=waves.flatMap(w=>w.action.units.map(u=>u.id));
- const pendingEnemyReinforcement=()=>waves.some(w=>w.action.required&&(!activatedWaves.has(w.key)||!expiredWaves.has(w.key)&&w.action.units.some(u=>!spawnedIds.has(u.id))));
+ const pendingWaves=()=>waves.filter(w=>w.action.required&&(!activatedWaves.has(w.key)||!expiredWaves.has(w.key)&&w.action.units.some(u=>!spawnedIds.has(u.id))));
+ const pendingFactions=()=>factions?[...new Set(pendingWaves().map(w=>w.action.units[0].factionId))]:[];
+ const pendingEnemyReinforcement=()=>factions?pendingFactions().some(id=>factions.relation(factions.player,id)==="hostile"):pendingWaves().length>0;
  function tryWave(w){
   const h=activatedWaves.get(w.key);if(!h||expiredWaves.has(w.key))return;
   for(const spec of w.action.units){
@@ -370,11 +372,24 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   for(const w of expected){const a=activatedWaves.get(w.key);if(c.completedRounds>=a.completedRounds+w.action.retryRounds&&w.action.units.some(u=>!spawnedIds.has(u.id)))expiredWaves.add(w.key)}
  }
  const goalEvents=stage.events.filter(e=>e.actions.some(a=>a.type==="changeGoals")),goalHistory=[];
+ const relationEvents=stage.events.filter(e=>e.actions.some(a=>a.type==="changeRelation")),relationHistory=[];
+ function applyRelation(a){factions.setRelation(a.a,a.b,a.relation)}
+ function restoreRelations(c){
+  if(!factions){need(c.factionRelations===undefined&&c.relationHistory===undefined,"旧章の陣営履歴不正");return}
+  const history=c.relationHistory;need(Array.isArray(history)&&history.length<=4000&&c.factionRelations,"陣営変更履歴不足");
+  const expected=new Map();for(const e of relationEvents)if(c.events.once.includes(e.id))e.actions.forEach((a,i)=>{if(a.type==="changeRelation")expected.set(e.id+"/"+i,{a,e})});
+  need(history.length===expected.size,"陣営変更件数不一致");let lastSerial=0,lastRound=0,lastEvent=-1,lastAction=-1;
+  for(const row of history){const m=/^(n-([1-9][0-9]*))\/([A-Za-z][A-Za-z0-9_-]*)\/([0-9]+)$/.exec(row?.token??"");need(m&&integer(row.completedRounds,0,c.completedRounds)&&c.events.done.includes(m[1]),"陣営変更通知不正");
+   const n=Number(m[2]),key=m[3]+"/"+m[4],def=expected.get(key),ei=stage.events.findIndex(e=>e.id===m[3]),ai=Number(m[4]);need(def&&n>=lastSerial&&row.completedRounds>=lastRound&&(n>lastSerial||row.completedRounds===lastRound&&(ei>lastEvent||ei===lastEvent&&ai>lastAction)),"陣営変更順序不正");
+   const t=def.e.trigger;need(t.type!=="round"||t.round===row.completedRounds+1,"陣営変更ターン不一致");need(t.type!=="stageStart"||row.completedRounds===0&&n===1,"開始陣営変更不正");applyRelation(def.a);relationHistory.push(clone(row));expected.delete(key);lastSerial=n;lastRound=row.completedRounds;lastEvent=ei;lastAction=ai
+  }
+  need(same(factions.snapshot(),c.factionRelations),"陣営変更結果不一致");
+ }
  let goals={victory:clone(stage.victory),defeat:clone(stage.defeat)};
  const goalDefinitions=[stage.victory,stage.defeat,...goalEvents.flatMap(e=>e.actions.filter(a=>a.type==="changeGoals").flatMap(a=>[a.victory,a.defeat].filter(Boolean)))];
  // Future arrival cells must remain usable; no future condition text is exposed.
  const goalBridgeProtected=cell=>goalDefinitions.some(g=>goalProtects(g,cell));
- const splitGoalExchange=stage.events.some(e=>["hpBelow","defeated"].includes(e.trigger.type)&&e.actions.some(a=>["changeGoals","reinforcement"].includes(a.type)));
+ const splitGoalExchange=stage.events.some(e=>["hpBelow","defeated"].includes(e.trigger.type)&&e.actions.some(a=>["changeGoals","reinforcement","changeRelation"].includes(a.type)));
  function applyGoalChange(a,round){
   const convert=g=>{const v=clone(g);if(v.type==="surviveRounds"&&v.from==="event"){v.round+=round;delete v.from;need(v.round<=9999,"変更後の期限が上限を超えています")}if(v.goals)v.goals=v.goals.map(convert);return v};
   const next={...goals};for(const k of ["victory","defeat"])if(Object.hasOwn(a,k))next[k]=convert(a[k]);goals=next;
@@ -454,7 +469,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   return {terrain:sides[b.side],terrains:sides,night:stage.map.view?.night===true};
  }
  function goalProtects(g,cell){return g?.type==="reachCell"?g.cell===cell:g?.type==="reachZone"?stage.zones.some(z=>z.id===g.zoneId&&z.cells.includes(cell)):g?.goals?.some(x=>goalProtects(x,cell))??false}
- function outcomeNow(){return R.outcome({...stage,...goals},{units,completedRounds,defeatedCharacterIds:defeated,pendingEnemyReinforcement:pendingEnemyReinforcement(),...(factions?{factions}: {})})}
+ function outcomeNow(){return R.outcome({...stage,...goals},{units,completedRounds,defeatedCharacterIds:defeated,pendingEnemyReinforcement:pendingEnemyReinforcement(),...(factions?{factions,pendingFactions:pendingFactions()}: {})})}
  async function applyExchange(a,b,exchange,offensive=null){
   const charge=offensive?.ids?.some(id=>(a.skillDefinitions??[]).some(d=>d.id===id&&(d.sourceSkillId??d.id)==="cavalry_charge"))&&a.movedSteps>=3;
   const events=onConfirmedExchange&&!splitGoalExchange?[]:null,after=events?[]:null;
@@ -465,8 +480,8 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    if(after)ended=!!outcomeNow();else{await checkEnd();ended=!!result}
   }
   if(exchange.preemptive){say(b.name+" 先制反撃発動");await strike(b,a,exchange.counter,"先制反撃：")}
-  if(!ended&&!result&&exchange.first&&a.hp>0&&b.hp>0)await strike(a,b,exchange.first,"");
-  if(!ended&&!result&&!exchange.preemptive&&exchange.counter)await strike(b,a,exchange.counter,"反撃：");
+  if(!ended&&!result&&exchange.first&&a.hp>0&&b.hp>0&&(!factions||hostile(a,b)))await strike(a,b,exchange.first,"");
+  if(!ended&&!result&&!exchange.preemptive&&exchange.counter&&(!factions||hostile(b,a)))await strike(b,a,exchange.counter,"反撃：");
   if(events?.length){try{await onConfirmedExchange(events)}catch(e){console.warn("Battle presentation failed",e)}}
   if(after){for(const dispatch of after)await dispatch();await checkEnd()}
  }
@@ -582,9 +597,11 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  function pathLength(route,start,end){let n=0,k=end;while(k!==start){k=route.previous.get(k);need(k&&++n<=map.cols*map.rows,"移動経路不正")}return n}
  const available=id=>{const a=find(id);return phase==="ally"&&a?.side==="ally"&&a.hp>0&&!a.acted};
  const notice=async(type,extra={})=>events.dispatch({type,noticeId:"n-"+(++serial),confirmed:true,...extra});
+ function scanFactionSight(){if(!factions||stage.alertMode!=="sight"||runtime.snapshot().state.alerted)return;const radius=stage.factionConfig.sightRadius??3;for(const observer of units.filter(u=>u.side==="enemy"&&u.hp>0)){const target=units.find(u=>u.hp>0&&hostile(observer,u)&&distance(observer.cell,u.cell)<=radius);if(target){runtime.notify({type:"detected",observerId:observer.id,detectedId:target.id,confirmed:true});break}}}
  async function afterMove(a,oldCell){
   if(oldCell===a.cell)return;
-  for(const z of stage.zones)if(!z.cells.includes(oldCell)&&z.cells.includes(a.cell)){await notice("enterZone",{zoneId:z.id,side:a.side});if(a.side==="ally")for(const g of stage.groups)if(g.start.conditions.some(c=>c.type==="proximity"&&c.zoneId===z.id))runtime.notify({type:"proximity",groupId:g.id,zoneId:z.id,confirmed:true})}
+  scanFactionSight();
+  for(const z of stage.zones)if(!z.cells.includes(oldCell)&&z.cells.includes(a.cell)){await notice("enterZone",{zoneId:z.id,side:a.side});if(a.side==="ally"||factions)for(const g of stage.groups)if((!factions||factions.relation(a.factionId,g.factionId)==="hostile")&&g.start.conditions.some(c=>c.type==="proximity"&&c.zoneId===z.id))runtime.notify({type:"proximity",groupId:g.id,zoneId:z.id,confirmed:true})}
   for(const b of units.filter(b=>b.id!==a.id&&b.hp>0&&(factions?hostile(a,b):b.side!==a.side)&&b.characterId!==a.characterId))if(distance(a.cell,b.cell)===1&&distance(oldCell,b.cell)!==1)await notice("adjacent",{first:a.characterId,second:b.characterId});
  }
  async function checkEnd(){
@@ -730,7 +747,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
 
  }
  async function start(choices){return begin(choices,null)}
- async function restore(saved){need(!factions,"多陣営の中断復元はE4接続前です");need(saved&&saved.version===1&&saved.inputId===inputId&&Array.isArray(saved.choices)&&!externalRng,"戦闘中断保存の版・章・設定不一致");return begin(saved.choices,clone(saved))}
+ async function restore(saved){need(saved&&saved.version===1&&saved.inputId===inputId&&Array.isArray(saved.choices)&&!externalRng,"戦闘中断保存の版・章・設定不一致");return begin(saved.choices,clone(saved))}
  function makeUnits(placements){
    const batch=placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,terrainClassId:Object.hasOwn(rules.movementClasses,u.terrainClassId)?u.terrainClassId:p.movementClass,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,terrainClassId:Object.hasOwn(rules.movementClasses,c.terrainClassId)?c.terrainClassId:p.movementClass,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,weaponType:c.weaponType??null,sp:3,maxSp:10,skillDefinitions:clone([...skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order","first_aid","taunt"]}[p.characterId]??[]).includes(s.id)),...(skills?.armorCandidates?.()??[]).filter(s=>(c.trialArmorSkills??[]).includes(s.id))]),acted:false,moved:false,movedSteps:0}});
    for(const u of batch.filter(u=>u.side==="enemy")){
@@ -753,7 +770,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  async function begin(choices,saved){
   need(phase==="deploy"&&!busy&&!fault,"出撃済み");
   const final=R.finalizeDeployment(stage,choices,rules,characters,availableIds,levels,{factionTrial});
-  need(final.events.every(e=>e.actions.every(a=>(["dialogue","signal","changeGoals"].includes(a.type)||a.type==="reinforcement"&&Array.isArray(a.units)||a.type==="movie"&&typeof movie==="function"))),"試験未接続のイベントがあります");
+  need(final.events.every(e=>e.actions.every(a=>(["dialogue","signal","changeGoals","changeRelation"].includes(a.type)||a.type==="reinforcement"&&Array.isArray(a.units)||a.type==="movie"&&typeof movie==="function"))),"試験未接続のイベントがあります");
   return run(async()=>{
    units=makeUnits(final.placements);
    if(saved)restoreReinforcements(saved);
@@ -761,8 +778,8 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    if(saved)restoreState(saved);
    runtime=A.create({map,config:final.squad,futureEnemyIds,...(factions?{externalFactionCycle:true,areHostile:hostile,areFriendly:friendly}:{}),savedCheckpoint:saved?.enemy??null,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>(factions?hostile(a,u):u.side==="ally")&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,recoveryInfo:a=>{if(!sta)return null;const s=sta.read(a);let medicineGain=0;if((a.items?.medicine??0)>0&&a.hp<a.maxHp){try{medicineGain=recoveryPlan(a,a,"item","medicine",{distance,passiveFactory,...relations}).amount/a.maxHp}catch{}}return {staRatio:s.current/s.max,restGain:Math.min(s.max-s.current,sta.config.restRecovery+(a.staminaTraits?.restBonus??0))/s.max,medicineGain}},supportOptions:(a,friends)=>combat?enemyRecoveryOptions(a,friends,{distance,passiveFactory,...relations}):[],tacticOptions:(a,friends,foes)=>combat?enemyMoraleOptions(a,friends,foes,distance,relations):[],areaOptions:(a,foes)=>enemyAreaOptions(a,foes,areaBattle,relations),skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a,k,us).length>0,onRelief:({actorId,groupId})=>{if(!combat)return;const actor=find(actorId);if(factions)say(actor.name+" "+groupId+"部隊救援合流");moraleOne(actor,moralePolicy.relief,"救援合流");for(const u of units.filter(u=>u.side==="enemy"&&u.hp>0&&u.group===groupId))moraleOne(u,moralePolicy.relief,"救援到着")},battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
    if(factions){const FAI=typeof module!=="undefined"&&module.exports?require("./faction-ai.js"):root.ValdiaFactionAI,EA=typeof module!=="undefined"&&module.exports?require("../enemy-ai/engine.js"):root.ValdiaEnemyAI;factionAI=FAI.create({factions,turnOrder:stage.factionConfig.turnOrder,map,ai:EA,combat,readUnits:()=>units,distance,zocEnabled,planOverride:runtime.externalPlan})}
-   events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),...(movie?{movie:async(a,ctx)=>movie(a,ctx)}:{}),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true},reinforcement:async(a,ctx)=>{const key=ctx.token.split("/").slice(1).join("/"),w=waveByKey.get(key);need(w&&!activatedWaves.has(key)&&!result,"増援実行不正");activatedWaves.set(key,{key,token:ctx.token,completedRounds});tryWave(w);return true},changeGoals:async(a,ctx)=>{need(!result,"勝敗確定後の目標変更不可");applyGoalChange(a,completedRounds);goalHistory.push({token:ctx.token,completedRounds});say("作戦目標変更：勝利 "+M.describeGoal(goals.victory,stage,characters)+" ／ 敗北 "+M.describeGoal(goals.defeat,stage,characters));return true}},saved?.events??null);
-   phase="ally";if(saved){need(runtime.checkpoint().state.round===completedRounds+1&&outcomeNow()===null,"戦闘中断ターン・勝敗状態不正");return snapshot()}say("出撃確定");await notice("stageStart");await notice("round",{round:1});await checkEnd();return snapshot()
+   events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),...(movie?{movie:async(a,ctx)=>movie(a,ctx)}:{}),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true},reinforcement:async(a,ctx)=>{const key=ctx.token.split("/").slice(1).join("/"),w=waveByKey.get(key);need(w&&!activatedWaves.has(key)&&!result,"増援実行不正");activatedWaves.set(key,{key,token:ctx.token,completedRounds});tryWave(w);return true},changeRelation:async(a,ctx)=>{need(factions&&!result,"陣営関係変更不可");applyRelation(a);for(const u of units)if(u.tauntedBy){const v=find(u.tauntedBy);if(!v||!hostile(u,v))delete u.tauntedBy}relationHistory.push({token:ctx.token,completedRounds});say("陣営関係変更： "+a.a+" / "+a.b+" → "+a.relation);scanFactionSight();return true},changeGoals:async(a,ctx)=>{need(!result,"勝敗確定後の目標変更不可");applyGoalChange(a,completedRounds);goalHistory.push({token:ctx.token,completedRounds});say("作戦目標変更：勝利 "+M.describeGoal(goals.victory,stage,characters)+" ／ 敗北 "+M.describeGoal(goals.defeat,stage,characters));return true}},saved?.events??null);
+   phase="ally";if(saved){need(runtime.checkpoint().state.round===completedRounds+1&&outcomeNow()===null,"戦闘中断ターン・勝敗状態不正");return snapshot()}say("出撃確定");await notice("stageStart");await notice("round",{round:1});scanFactionSight();await checkEnd();return snapshot()
   })
  }
  // Restore only into a fresh deployment host. Never dispatch stageStart/round again.
@@ -772,7 +789,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  function restoreState(c){
   need(Array.isArray(c.units)&&c.units.length===units.length&&new Set(c.units.map(u=>u?.id)).size===units.length&&integer(c.completedRounds,0,9998)&&integer(c.serial,2,1000000)&&integer(c.xpSerial,0,1000000)&&Array.isArray(c.defeated)&&new Set(c.defeated).size===c.defeated.length&&c.defeated.every(k=>units.some(u=>u.characterId===k))&&Array.isArray(c.logs)&&c.logs.length<=200&&c.logs.every(x=>typeof x==="string")&&Array.isArray(c.bridgeHistory)&&c.experience&&c.enemy&&c.events&&(c.rngState===null||integer(c.rngState,0,4294967295)),"戦闘中断状態不正");
   need(c.events.done?.length===c.serial&&c.events.done.every((v,i)=>v==="n-"+(i+1))&&c.experience.seen.every(v=>/^xp-[1-9][0-9]*$/.test(v)&&Number(v.slice(3))<=c.xpSerial)&&c.experience.snapshot.events.every(e=>/^xp-[1-9][0-9]*$/.test(e.groupId)&&Number(e.groupId.slice(3))<=c.xpSerial),"イベント・経験値連番不正");
-  restoreGoals(c);
+  restoreGoals(c);restoreRelations(c);
   for(const h of c.bridgeHistory){
    const d=bridgeSkillSettings.find(v=>v.id===h?.id);
    need(d&&bridgeUses[d.id]<d.battleLimit&&stage.bridgeSkills?.allyEnabled!==false&&(!Array.isArray(stage.bridgeSkills?.allowedCells)||stage.bridgeSkills.allowedCells.includes(h.cell))&&!(d.action==="destroy"&&goalBridgeProtected(h.cell)),"橋の変更履歴不正");
@@ -785,7 +802,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    need(integer(u.hp,0,base.maxHp)&&integer(u.sp,0,base.maxSp)&&typeof u.acted==="boolean"&&typeof u.moved==="boolean"&&integer(u.movedSteps,0,80)&&[u.moveCostUsed,u.moveBudgetUsed].every(v=>v===undefined||integer(v,0,80))&&["zocStopped","cantoPending","falseReport","gritUsed","veteranUsed","moraleUsed"].every(k=>u[k]===undefined||typeof u[k]==="boolean"),"戦闘個体の状態不正: "+base.id);
    if(sta)need(Number.isFinite(u.sta)&&u.sta>=0&&u.sta<=base.maxSta,"疲労状態不正");
    if(base.initialMorale!==undefined)need(Number.isFinite(u.currentMorale)&&u.currentMorale>=0&&u.currentMorale<=1,"士気不正");
-   if(u.tauntedBy!==undefined)need(units.some(v=>v.id===u.tauntedBy&&v.side!==u.side),"挑発履歴不正");
+   if(u.tauntedBy!==undefined)need(units.some(v=>v.id===u.tauntedBy&&hostile(v,u)),"挑発履歴不正");
    if(u.armorBreakPercent!==undefined)need(Number.isFinite(u.armorBreakPercent)&&u.armorBreakPercent>=0&&u.armorBreakPercent<=100,"防御低下不正");
    if(base.items!==undefined){const stock=validateItems(u.items);need(same(Object.keys(stock).sort(),Object.keys(base.items).sort())&&Object.entries(stock).every(([k,n])=>n<=base.items[k]),"戦闘アイテム残数不正")}else need(u.items===undefined,"戦闘アイテム不正");
    let w=base;
@@ -797,12 +814,11 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   if(support){need(c.support,"支援履歴不足");support.restore(c.support,units)}else need(c.support===null,"支援設定不一致")
  }
  function checkpoint(){
-  need(!factions,"多陣営の中断保存はE4接続前です");
   need(!busy&&!fault&&phase==="ally"&&!result&&!confirmedAttack&&xpAreaGroup===null&&!externalRng,"確定済み味方ターンのみ中断保存可能");
   need(map.placementRevision()===bridgeHistory.length&&same(map.exportOverrides(),initialOverrides),"未対応の地形変更があります");
   // Initialize at first save even if the battle has not consumed randomness yet.
   if(rngState===null)rngState=(Math.random()*4294967296)>>>0;
-  return {version:1,inputId,choices:clone(deploymentChoices),units:clone(units),completedRounds,serial,xpSerial,defeated:clone(defeated),logs:clone(logs),bridgeHistory:clone(bridgeHistory),experience:xp.checkpoint(),enemy:runtime.checkpoint(),events:events.snapshot(),...(waves.length?{reinforcements:{activated:clone([...activatedWaves.values()]),spawned:clone(reinforcementSpawns)}}:{}),...(goalEvents.length?{goalHistory:clone(goalHistory)}:{}),support:support?.checkpoint()??null,rngState}
+  return {version:1,inputId,choices:clone(deploymentChoices),units:clone(units),completedRounds,serial,xpSerial,defeated:clone(defeated),logs:clone(logs),bridgeHistory:clone(bridgeHistory),experience:xp.checkpoint(),enemy:runtime.checkpoint(),events:events.snapshot(),...(waves.length?{reinforcements:{activated:clone([...activatedWaves.values()]),spawned:clone(reinforcementSpawns)}}:{}),...(goalEvents.length?{goalHistory:clone(goalHistory)}:{}),...(factions?{factionRelations:factions.snapshot(),relationHistory:clone(relationHistory)}:{}),support:support?.checkpoint()??null,rngState}
  }
  function move(id,cell,ids=[]){need(available(id)&&!busy&&!fault,"移動不可");const a=find(id),p=skillPlan(a,ids,"before_move"),route=reach(a,p);need(!a.moved&&cell!==a.cell&&route.distance.has(cell),"移動範囲外");const steps=pathLength(route,a.cell,cell);return run(async()=>{const old=a.cell;if(skills){skills.spend(a,p);if(p.names.length)say(a.name+" "+p.names.join("・")+"（SP -"+p.cost+"）")}a.moveBudgetUsed=moveBudget(a,p);a.moveCostUsed=route.distance.get(cell);a.cell=cell;a.moved=true;a.zocStopped=zoc(a,cell).length>0;a.movedSteps=steps;say(a.name+" 移動 "+cell+"（"+steps+"ヘックス）");await afterMove(a,old);await checkEnd()})}
  function allyAttack(id,target,miss=false,attackIds=[],selection=null){need(available(id)&&!busy&&!fault&&find(target)?.side==="enemy","攻撃不可");const a=find(id),p=skillPlan(a,attackIds,"before_attack");need(canAttack(attackView(a,p),find(target)),"射程外");if(selection!==null){const plan=singlePlan(a,find(target),attackIds,selection);validateSelection(plan,selection)}return run(()=>attack(find(id),find(target),miss,attackIds,selection))}
@@ -887,11 +903,11 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    const hits=[],counters=[],engaged=[],attackingIds=new Set();xpAreaGroup=xpId();
    for(const t of confirmed.targets){
     if(result||a.hp<=0)break;
-    const b=find(t.id);if(b.hp<=0)continue;engaged.push(b);
+    const b=find(t.id);if(b.hp<=0||factions&&!hostile(a,b))continue;engaged.push(b);
     const view={...confirmed.view,hp:a.hp,gritUsed:a.gritUsed,sp:a.sp},reaction=await selectAreaDefense(view,b,{...confirmed.modifiers,firstTarget:engaged.length===1},t.defense),opening=combat.resolveOpening(view,b,reaction.response,{forceMiss:miss,modifiers:reaction.modifiers});
     if(skills){skills.spend(b,reaction.plan);if(reaction.plan.names.length)say(b.name+" "+reaction.plan.names.join("・")+"（SP -"+reaction.plan.cost+"）")}
     if(opening.preemptive){attackingIds.add(b.id);say(b.name+" 先制反撃発動");await applyStrike(b,a,opening.counter,"先制反撃：");await checkEnd()}
-    const first=opening.first;if(!result&&a.hp>0&&first){attackingIds.add(a.id);await applyStrike(a,b,first,"範囲：");hits.push({targetId:b.id,damage:first.damage,hit:first.hit,critical:first.critical})}
+    const first=opening.first;if(!result&&a.hp>0&&first&&(!factions||hostile(a,b))){attackingIds.add(a.id);await applyStrike(a,b,first,"範囲：");hits.push({targetId:b.id,damage:first.damage,hit:first.hit,critical:first.critical})}
     if(b.hp>0&&reaction.response==="counter"&&!opening.preemptive)counters.push(b.id)
    }
    await checkEnd();
@@ -1034,7 +1050,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
     if(!plan.panic&&!plan.tauntTargetId&&!plan.recoveryMode){const f=chooseEnemyFatigue({actor:a,units,distance,stamina:sta,passiveFactory,cells:fatigueCells,...relations});if(f){commitFatigue(a,f);return finish({accepted:true})}}
     a.acted=true;say(a.name+" 待機");return finish({accepted:true})
    }});
-   for(const u of units){delete u.tauntedBy;delete u.falseReport}activeFaction=null;if(!result){completedRounds++;runtime.completeExternalRound();phase="ally";const batch=units.filter(u=>factions.playerControlled(u));support?.resetFaction(factions.player,batch);for(const u of batch){reset(u);upkeep(u)}await notice("round",{round:completedRounds+1});for(const w of waves)tryWave(w);await checkEnd()}return snapshot()
+   for(const u of units){delete u.tauntedBy;delete u.falseReport}activeFaction=null;if(!result){completedRounds++;runtime.completeExternalRound();phase="ally";const batch=units.filter(u=>factions.playerControlled(u));support?.resetFaction(factions.player,batch);for(const u of batch){reset(u);upkeep(u)}await notice("round",{round:completedRounds+1});for(const w of waves)tryWave(w);scanFactionSight();await checkEnd()}return snapshot()
   })
  }
  async function enemyTurn(){

@@ -47,6 +47,7 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
    state=ctl.advance(state,{type:"attackStarted",actorId:a.id,defenderId:d.id,attackerSide:a.side,defenderSide:d.side,accepted:true,...(externalFactionCycle?{hostile:true}:{})})
   }else if(e?.type==="loss"){
    const d=units().find(u=>u.id===e.actorId);if(d&&d.hp===0)state=ctl.advance(state,{type:"loss",actorId:d.id,confirmed:true})
+  }else if(e?.type==="detected"&&externalFactionCycle){const us=units(),observer=us.find(u=>u.id===e.observerId),target=us.find(u=>u.id===e.detectedId);if(observer?.hp>0&&target?.hp>0&&observer.side==="enemy"&&hostile(observer,target)&&e.confirmed===true)state=ctl.advance(state,{type:"detected",confirmed:true,hostile:true})
   }else if(["detected","proximity","signal"].includes(e?.type)){state=ctl.advance(state,e)}
   return snapshot()
  }
