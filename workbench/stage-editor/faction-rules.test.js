@@ -1,0 +1,23 @@
+"use strict";
+const assert=require("node:assert/strict"),F=require("./faction-rules.js"),C=require("./combat-rules.js");
+const ids=["player","empire","rival","player-aid","enemy-aid"];
+const cfg={version:1,factions:ids.map(id=>({id,name:id,control:id==="player"?"player":"ai"})),turnOrder:ids,relations:[]};
+for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const a=ids[i],b=ids[j];const friendly=a==="player"&&b==="player-aid"||a==="empire"&&b==="enemy-aid";cfg.relations.push({a,b,relation:friendly?"friendly":"hostile"})}
+const f=F.create(cfg),u=(factionId,i)=>({id:factionId,factionId,persistent:factionId==="player",side:factionId==="player"?"ally":"enemy",hp:20,cell:i+",0",atk:12,def:3,dex:8,agi:6,range:5,minRange:1});
+const [p,e,r,a,b]=ids.map(u),units=[p,e,r,a,b];
+assert.deepEqual(f.targets(p,units).map(x=>x.id),["empire","rival","enemy-aid"]);
+assert.deepEqual(f.targets(e,units).map(x=>x.id),["player","rival","player-aid"]);
+assert.deepEqual(f.supporters(p,units).map(x=>x.id),["player-aid"]);
+assert.deepEqual(f.supporters(e,units).map(x=>x.id),["enemy-aid"]);
+assert.equal(f.areHostile(e,r),true);assert.equal(f.areHostile(r,e),true);assert.equal(f.areHostile(e,b),false);
+assert.equal(f.playerControlled(a),false);assert.equal(f.persistent(a),false);assert.equal(f.persistent(p),true);
+assert.deepEqual(f.phases(units),ids);assert.deepEqual(f.phases(units.filter(x=>x!==r)),ids.filter(x=>x!=="rival"));
+assert.equal(f.defeatedPlayer([a,e]),true);assert.equal(f.defeatedHostiles([p,a]),true);assert.equal(f.defeatedHostiles([p,a],["rival"]),false);assert.equal(f.defeatedFaction("empire",[p,r]),true);
+const battle=C.create({distance:(x,y)=>Math.abs(parseInt(x)-parseInt(y)),terrain:()=>({}),rng:()=>.5,areHostile:f.areHostile});
+assert.equal(battle.canAttack(e,r),true);assert.equal(battle.canAttack(e,b),false);assert.equal(battle.canAttack(p,a),false);assert.equal(battle.canAttack(a,e),true);
+assert.ok(battle.forecast(e,r,"counter").counter.damage>0);assert.ok(battle.resolve(r,e,"counter").first.damage>0);
+const before=f.snapshot();f.setRelation("empire","rival","neutral");assert.equal(battle.canAttack(e,r),false);assert.equal(battle.canAttack(r,e),false);f.setRelation("empire","rival","friendly");assert.ok(f.supporters(e,units).includes(r));f.restore(before);assert.equal(battle.canAttack(e,r),true);
+const broken=structuredClone(before);broken.relations[0].b="unknown";assert.throws(()=>f.restore(broken));assert.deepEqual(f.snapshot(),before);
+const incomplete=structuredClone(cfg);incomplete.relations.pop();assert.throws(()=>F.create(incomplete));const duplicate=structuredClone(cfg);duplicate.relations[1]=duplicate.relations[0];assert.throws(()=>F.create(duplicate));
+const legacy=C.create({distance:()=>1,terrain:()=>({})});assert.equal(legacy.canAttack(p,e),true);assert.equal(legacy.canAttack(e,r),false);assert.equal(legacy.canAttack(p,{...e,side:"neutral"}),false);
+console.log("Multi-faction foundation PASS: three-way combat, friendly armies, neutral and relation changes, roles, phase order, objectives, restore, legacy");

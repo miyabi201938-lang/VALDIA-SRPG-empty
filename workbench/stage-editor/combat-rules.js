@@ -46,10 +46,13 @@ const stamina=Object.freeze((()=>{
  function rest(u){return u.hp>0?adjust(u,config.restRecovery+(u.staminaTraits?.restBonus??0)):0}
  return {config,read,init,adjust,project,cost,exchange,recover,rest}
 })());
-function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()=>[],zocCount=null}){
+function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()=>[],zocCount=null,areHostile=null}){
  need(typeof distance==="function"&&typeof terrain==="function"&&typeof rng==="function","戦闘依存処理が不足");
+ need(areHostile===null||typeof areHostile==="function","陣営関係判定が不正");
  function canAttack(a,b){
-  if(!a||!b||a.hp<=0||b.hp<=0||a.side===b.side||!["ally","enemy"].includes(a.side)||!["ally","enemy"].includes(b.side)||!Number.isInteger(a.range)||a.range<1)return false;
+  if(!a||!b||a.hp<=0||b.hp<=0||!Number.isInteger(a.range)||a.range<1)return false;
+  const hostile=areHostile?areHostile(a,b)===true:a.side!==b.side&&["ally","enemy"].includes(a.side)&&["ally","enemy"].includes(b.side);
+  if(!hostile)return false;
   const d=distance(a.cell,b.cell);return d>=Math.max(1,a.minRange??1)&&d<=a.range
  }
  function strike(a,b,response="normal",mods={}){
