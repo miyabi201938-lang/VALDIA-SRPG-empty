@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-13",
+  "version": "v006",
+  "step": "outward scalp route with root/tie continuity",
+  "baseline": {
+    "headHits": 504,
+    "neckHits": 58,
+    "segments": 576
+  },
+  "after": {
+    "headHits": 0,
+    "neckHits": 14,
+    "segments": 3312,
+    "minHeadClearance": -1.4210854715202004e-14,
+    "minNeckClearance": -27.135681687284787,
+    "rootError": 0,
+    "tieError": 0
+  },
+  "status": "partial pass: scalp proxy clear, neck proxy still intersected",
+  "measured": false,
+  "visualApproved": false,
+  "reference": "Disney Hair Pipeline 2014 https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf",
+  "limitations": [
+    "All dimensions provisional, not anatomy measurements.",
+    "Root points cannot be displaced without violating the fixed scalp-root contract; neck capsule overlaps some root locations.",
+    "Only centerline collision; no thickness, actual mesh, armor/cape or visual test.",
+    "64-sample path increases segments to 3312; simplify after fitting geometry."
+  ]
+}
