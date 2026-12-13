@@ -1,0 +1,390 @@
+{
+  "source": {
+    "repository": "Kevin-Mattheus-Moerman/BodyParts3D",
+    "ref": "2c83c698788cff57f6317bddcf712e7acfbea7d8",
+    "license": "CC BY-SA 2.1 Japan per mirror",
+    "unit": "unverified",
+    "axis": "[x,-z,-y]"
+  },
+  "entries": [
+    {
+      "id": "clavicle.L",
+      "fma": "FMA13323",
+      "path": "assets/BodyParts3D_data/stl/FMA13323.stl",
+      "sha": "720ad5a5bf08e02620a2cb622cc2e785918233bf",
+      "bytes": 257084,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13323.stl"
+    },
+    {
+      "id": "clavicle.R",
+      "fma": "FMA13322",
+      "path": "assets/BodyParts3D_data/stl/FMA13322.stl",
+      "sha": "a6a28a8836a5774ba6583e0ddb2a7ac50527bce2",
+      "bytes": 255684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13322.stl"
+    },
+    {
+      "id": "scapula.L",
+      "fma": "FMA13396",
+      "path": "assets/BodyParts3D_data/stl/FMA13396.stl",
+      "sha": "af4ae4dda8da973c5c98ca98ac250b81c8de804e",
+      "bytes": 6090884,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13396.stl"
+    },
+    {
+      "id": "scapula.R",
+      "fma": "FMA13395",
+      "path": "assets/BodyParts3D_data/stl/FMA13395.stl",
+      "sha": "0f8acdbc40243cd51c32b74b88c07ff943d874ea",
+      "bytes": 5662884,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13395.stl"
+    },
+    {
+      "id": "humerus.L",
+      "fma": "FMA23131",
+      "path": "assets/BodyParts3D_data/stl/FMA23131.stl",
+      "sha": "3ebc938bcfef968a884b6249cd57ba6bd730fbf5",
+      "bytes": 824684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23131.stl"
+    },
+    {
+      "id": "humerus.R",
+      "fma": "FMA23130",
+      "path": "assets/BodyParts3D_data/stl/FMA23130.stl",
+      "sha": "64fe01d3cde7968c55ece5efec913250e36e110f",
+      "bytes": 813484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23130.stl"
+    },
+    {
+      "id": "sternum.manubrium",
+      "fma": "FMA7486",
+      "path": "assets/BodyParts3D_data/stl/FMA7486.stl",
+      "sha": "13a9334b67a3092084bf9b74b761563611a493a2",
+      "bytes": 594184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA7486.stl"
+    },
+    {
+      "id": "rib.L1",
+      "fma": "FMA7987",
+      "path": "assets/BodyParts3D_data/stl/FMA7987.stl",
+      "sha": "be28b5ee8e00693b438cffa9980c1c385ed22ee9",
+      "bytes": 773284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA7987.stl"
+    },
+    {
+      "id": "rib.R1",
+      "fma": "FMA7857",
+      "path": "assets/BodyParts3D_data/stl/FMA7857.stl",
+      "sha": "7c90cb8cca8c02a5b8cab16e92afd4ea40955aa4",
+      "bytes": 709784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA7857.stl"
+    }
+  ],
+  "checked": [
+    {
+      "id": "clavicle.L",
+      "n": 5140,
+      "min": [
+        10.13860034942627,
+        -1366.8399658203125,
+        47.234901428222656
+      ],
+      "max": [
+        148.6959991455078,
+        -1331.7900390625,
+        146.75
+      ],
+      "uniqueVertices": 2572
+    },
+    {
+      "id": "clavicle.R",
+      "n": 5112,
+      "min": [
+        -150.0330047607422,
+        -1366.8599853515625,
+        47.223899841308594
+      ],
+      "max": [
+        -11.443900108337402,
+        -1331.760009765625,
+        146.76600646972656
+      ],
+      "uniqueVertices": 2558
+    },
+    {
+      "id": "scapula.L",
+      "n": 121816,
+      "min": [
+        58.00849914550781,
+        -1359.8499755859375,
+        -11.350099563598633
+      ],
+      "max": [
+        167.37399291992188,
+        -1201.510009765625,
+        99.07839965820312
+      ],
+      "uniqueVertices": 60910
+    },
+    {
+      "id": "scapula.R",
+      "n": 113256,
+      "min": [
+        -168.68499755859375,
+        -1359.8499755859375,
+        -11.351699829101562
+      ],
+      "max": [
+        -59.31779861450195,
+        -1201.5,
+        99.07630157470703
+      ],
+      "uniqueVertices": 56630
+    },
+    {
+      "id": "humerus.L",
+      "n": 16492,
+      "min": [
+        139.35499572753906,
+        -1346.93994140625,
+        47.17720031738281
+      ],
+      "max": [
+        240.25999450683594,
+        -1039.4599609375,
+        96.71089935302734
+      ],
+      "uniqueVertices": 8248
+    },
+    {
+      "id": "humerus.R",
+      "n": 16268,
+      "min": [
+        -241.57899475097656,
+        -1346.93994140625,
+        47.175201416015625
+      ],
+      "max": [
+        -140.66799926757812,
+        -1039.449951171875,
+        96.71520233154297
+      ],
+      "uniqueVertices": 8136
+    },
+    {
+      "id": "sternum.manubrium",
+      "n": 11882,
+      "min": [
+        -28.287399291992188,
+        -1346.2900390625,
+        128.45799255371094
+      ],
+      "max": [
+        26.963600158691406,
+        -1294.030029296875,
+        179.072998046875
+      ],
+      "uniqueVertices": 5943
+    },
+    {
+      "id": "rib.L1",
+      "n": 15464,
+      "min": [
+        13.327400207519531,
+        -1387.530029296875,
+        65.50779724121094
+      ],
+      "max": [
+        67.20259857177734,
+        -1330.4100341796875,
+        133.78399658203125
+      ],
+      "uniqueVertices": 7734
+    },
+    {
+      "id": "rib.R1",
+      "n": 14194,
+      "min": [
+        -69.52619934082031,
+        -1387.550048828125,
+        65.39769744873047
+      ],
+      "max": [
+        -16.3705997467041,
+        -1330.030029296875,
+        133.81399536132812
+      ],
+      "uniqueVertices": 7099
+    }
+  ],
+  "failures": [],
+  "sides": {
+    "L": {
+      "head": {
+        "selection": 0.65,
+        "center": [
+          162.12018007968973,
+          -1324.9285211477722,
+          72.21640928912858
+        ],
+        "radius": 21.950448483368096,
+        "rms": 1.5849482350828292,
+        "n": 2456
+      },
+      "fits": [
+        {
+          "selection": 0.5,
+          "center": [
+            161.03842506500752,
+            -1325.3285968155594,
+            71.49101065141514
+          ],
+          "radius": 21.364252620974643,
+          "rms": 1.29061684990078,
+          "n": 1926
+        },
+        {
+          "selection": 0.65,
+          "center": [
+            162.12018007968973,
+            -1324.9285211477722,
+            72.21640928912858
+          ],
+          "radius": 21.950448483368096,
+          "rms": 1.5849482350828292,
+          "n": 2456
+        },
+        {
+          "selection": 0.8,
+          "center": [
+            162.3070208949669,
+            -1325.0688028583377,
+            72.26983322093854
+          ],
+          "radius": 22.03769836918717,
+          "rms": 1.6630608784599037,
+          "n": 2902
+        }
+      ],
+      "sc": [
+        13.974470447452026,
+        -1342.1899009253495,
+        129.9694034409707
+      ],
+      "ac": [
+        144.8873204293011,
+        -1359.7423758746909,
+        63.71790593648129
+      ],
+      "scapAcCandidate": [
+        146.83810005187988,
+        -1357.8776168823242,
+        63.81779642105103
+      ],
+      "scapAcNearest": 2.789190125149478,
+      "scapGhCandidate": [
+        146.0856252670288,
+        -1319.0182418823242,
+        57.13923120498657
+      ],
+      "scapGhNearest": 24.14471120087474,
+      "scNearestSternum": 2.7204711774333976,
+      "elbowCandidate": [
+        209.64195088040242,
+        -1049.9584598082447,
+        65.59335526404102
+      ],
+      "scapulaInferiorCandidate": [
+        90.81005437783053,
+        -1204.6768689201874,
+        -0.7260910485181498
+      ]
+    },
+    "R": {
+      "head": {
+        "selection": 0.65,
+        "center": [
+          -163.21435551841785,
+          -1325.117184547476,
+          72.27445237117819
+        ],
+        "radius": 21.773314287027375,
+        "rms": 1.5527960061683046,
+        "n": 2527
+      },
+      "fits": [
+        {
+          "selection": 0.5,
+          "center": [
+            -162.33024005521253,
+            -1325.441174601577,
+            71.56592321437975
+          ],
+          "radius": 21.30744269399682,
+          "rms": 1.2650436316269178,
+          "n": 1947
+        },
+        {
+          "selection": 0.65,
+          "center": [
+            -163.21435551841785,
+            -1325.117184547476,
+            72.27445237117819
+          ],
+          "radius": 21.773314287027375,
+          "rms": 1.5527960061683046,
+          "n": 2527
+        },
+        {
+          "selection": 0.8,
+          "center": [
+            -163.59614493505316,
+            -1325.1912828882873,
+            72.30970810652599
+          ],
+          "radius": 21.94675258137152,
+          "rms": 1.6904946189617487,
+          "n": 2967
+        }
+      ],
+      "sc": [
+        -15.117026766550909,
+        -1341.7230425962468,
+        129.7739533886467
+      ],
+      "ac": [
+        -146.31298851966858,
+        -1359.8018369674683,
+        63.87115180492401
+      ],
+      "scapAcCandidate": [
+        -148.80280055999756,
+        -1358.392755126953,
+        63.95987396240234
+      ],
+      "scapAcNearest": 2.755118418470524,
+      "scapGhCandidate": [
+        -143.84356307983398,
+        -1324.6251266479492,
+        59.2075912475586
+      ],
+      "scapGhNearest": 24.001341152175677,
+      "scNearestSternum": 2.6885436318376628,
+      "elbowCandidate": [
+        -210.95207596751092,
+        -1050.1168871388852,
+        65.89515781634063
+      ],
+      "scapulaInferiorCandidate": [
+        -91.52666789112003,
+        -1204.562229982719,
+        -0.934923013397986
+      ]
+    }
+  },
+  "limitations": [
+    "All centers are geometric candidates, not anatomical landmarks.",
+    "Sphere fit uses medial portion of proximal humeral mesh; not segmented articular surface.",
+    "SC/AC are clavicle extremal region centroids; GH center not validated."
+  ]
+}
