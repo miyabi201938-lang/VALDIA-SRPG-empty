@@ -54,13 +54,14 @@ function applyGroundBleed(svg,zoom=1){
  for(const n of svg.querySelectorAll("[data-trial-ground-image]"))for(const [k,v] of Object.entries({x:-b,y:-b,width:G.width+2*b,height:G.height+2*b}))n.setAttribute(k,String(v));
 }
 
-function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null}={}){
+function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null}={}){
  const ns="http://www.w3.org/2000/svg",el=(name,attrs={},parent)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent?.append(n);return n};
  svg.setAttribute("viewBox","0 0 "+w+" "+h);
  const defs=el("defs"),world=el("g",{transform:"translate("+margin+" "+margin+") scale("+scale+")"}),night=map.view?.night===true,points=G.vertices.map(v=>v.join(",")).join(" ");
  const clip=el("clipPath",{id:"boardClip",clipPathUnits:"userSpaceOnUse"},defs),cellClip=el("clipPath",{id:"trialGroundClip"},defs);el("polygon",{points,"data-trial-ground-clip":"true"},cellClip);
  for(const [id,values] of [["nightTone","0.42 0 0 0 0  0 0.47 0 0 0  0 0 0.70 0.035 0  0 0 0 1 0"],["riverMoonTone","0.87 0 0 0 0.059137255  0 0.87 0 0 0.096352941  0 0 0.87 0 0.114196078  0 0 0 1 0"],["riverBankTone","0.48 0 0 0 0.014274510  0 0.48 0 0 0.042823529  0 0 0.48 0 0.071372549  0 0 0 1 0"]])el("feColorMatrix",{type:"matrix",values},el("filter",{id,"color-interpolation-filters":"sRGB"},defs));
- const ground=el("g",{},world),middle=el("g",{"clip-path":"url(#boardClip)"},world),connections=el("g",{},world),objects=el("g",{"clip-path":"url(#boardClip)"},world),missing=new Set(),frames=[];
+ const ground=el("g",{},world),middle=el("g",{"clip-path":"url(#boardClip)"},world),connections=el("g",{},world),objects=el("g",{"clip-path":"url(#boardClip)"},world),missing=new Set(),frames=[],depthEntries=[];
+ const depthGroup=depth?el("g",{"data-depth-group":"true"},objects):null;
  const tone=(n,t)=>{if(night&&!t?.lightSource)n.setAttribute("filter","url(#nightTone)");return n};
  function image(parent,t,x,y,w,h,c,r,phase=0){const n=el("image",{href:t.image,x,y,width:w,height:h,preserveAspectRatio:t.kind==="ground"?"none":"xMidYMid meet"},parent);const a=frameRecord(n,t,c,r,phase);if(a)frames.push(a);return tone(n,t)}
  for(let r=0;r<map.rows;r++)for(let c=0;c<map.cols;c++){
@@ -75,7 +76,9 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null}={}){
   if(o.bridgeState==="destroyed"&&t.kind==="object"&&t.type==="bridge"&&t.destruction?.kind==="bridge"&&t.destruction?.repairable===true){if(!t.destruction.image){missing.add(o.id+" (破壊後)");return}t={...t,image:t.destruction.image,animation:null}}
   if(o.layer==="decoration"&&connected.has(o.id+"@"+o.c+","+o.r))return;
   const {x,y,w,h,road}=placementBox(o,t),cx=x+w/2,cy=y+h/2;
-  const holder=el("g",{},parent);
+  const depthObject=depthGroup&&parent===objects&&t.kind==="object"&&!(t.lightEffect==="firefly"&&!night);
+  const holder=el("g",{},depthObject?depthGroup:parent);
+  if(depthObject)depthEntries.push(depth.objectEntry({id:"object:"+i,placement:o,tile:t,box:{x,y,w,h},node:holder}));
   if(road){const cp=el("clipPath",{id:"trialRoad"+i,clipPathUnits:"userSpaceOnUse"},defs);el("polygon",{points,transform:"translate("+(o.c*G.pitchX+(o.r%2)*G.oddRowOffsetX)+" "+o.r*G.pitchY+")"},cp);holder.setAttribute("clip-path","url(#trialRoad"+i+")")}
   const g=el("g",{transform:"translate("+cx+" "+cy+") rotate("+(Number(o.rotation)||0)+") scale("+(o.flipX?-1:1)+" "+(o.flipY?-1:1)+") translate("+(-cx)+" "+(-cy)+")"},holder);
   if(t.lightEffect==="firefly"&&!night)return;
@@ -94,9 +97,28 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null}={}){
  (map.objects??[]).forEach((o,i)=>{if(o.layer!=="decoration")placed(o,i,objects)});
  svg.replaceChildren(defs,world);
  for(const node of svg.querySelectorAll?.("[data-river-animation]")??[]){const a=node.valdiaRiverAnimation;if(a)frames.push({node,...a,phase:0,current:a.first})}
- return {missing:[...missing],connections:connected.size,frames}
+ const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el):null;
+ return {missing:[...missing],connections:connected.size,frames,...(scene?{scene}:{})}
 }
 
+
+// Unit bodies share the original SVG object group; Canvas retains selection and labels.
+// Positions passed in logical coordinates; temporary circle dimensions match the old Canvas.
+function createDepthScene(D,parent,objects,el){
+ const actors=new Map(),radius=21/scale;
+ function update(units,selected=null){
+  const next=new Map(),entries=objects.slice();
+  for(const u of units){
+   const id="unit:"+u.id,foot=u.foot??D.cellFoot(...u.cell.split(",").map(Number));
+   let node=actors.get(id);if(!node)node=el("circle",{"data-depth-unit":id,r:radius});
+   node.setAttribute("cx",foot.x);node.setAttribute("cy",foot.y);node.setAttribute("fill",u.color);
+   next.set(id,node);entries.push(D.unitEntry({id,foot,box:{x:foot.x-radius,y:foot.y-radius,w:radius*2,h:radius*2},node}));
+  }
+  const rows=D.plan(entries,selected===null?null:"unit:"+selected);
+  D.apply(parent,rows);actors.clear();for(const [id,node] of next)actors.set(id,node);return rows
+ }
+ const scene={update,clear:()=>update([])};scene.clear();return scene
+}
 
 // Camera math and gesture policy are independent from combat state.
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
