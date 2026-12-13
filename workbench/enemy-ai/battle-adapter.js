@@ -2,7 +2,7 @@
 (function(root){const A=typeof module!=="undefined"&&module.exports?require('./engine.js'):root.ValdiaEnemyAI,S=typeof module!=="undefined"&&module.exports?require('./squad.js'):root.ValdiaSquadAI;const createRuntimeAPI=function createRuntimeAPI(A,S){
 "use strict";
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},own=(o,k)=>Object.hasOwn(o,k),integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
-function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],areaOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={},skillVariants=()=>[],recoveryInfo=()=>null,onRelief=()=>{},savedCheckpoint=null,futureEnemyIds=[]}){
+function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,danger=()=>0,supportOptions=()=>[],tacticOptions=()=>[],areaOptions=()=>[],routeDistance=null,isBlocked=()=>false,stopsAt=()=>false,battleEnded=()=>false,defaults={},skillVariants=()=>[],recoveryInfo=()=>null,onRelief=()=>{},savedCheckpoint=null,futureEnemyIds=[],externalFactionCycle=false,areHostile=null}){
  need(map&&typeof map.reachable==="function"&&typeof map.neighbors==="function"&&typeof map.effect==="function","地形アダプターが必要");
  need([readUnits,visibleIds,canAttack,forecast,execute,danger,supportOptions,tacticOptions,areaOptions,isBlocked,battleEnded].every(x=>typeof x==="function"),"実行側の処理が不足");
  const ctl=S.create(config),groupMembers=new Set(ctl.config.groups.flatMap(g=>g.members));let state=ctl.initial(),phase="ally",spent=new Set(),busy=false;const relieved=new Set(),reliefBoosted=new Set(),hasRelief=ctl.config.groups.some(g=>g.mission.reliefGroupId);
@@ -42,8 +42,8 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   syncEnd();if(state.ended)return snapshot();
   if(e?.type==="attackStarted"){
    const us=units(),a=us.find(u=>u.id===e.actorId),d=us.find(u=>u.id===e.defenderId);
-   if(!a||!d||a.hp<=0||d.hp<=0||a.side===d.side||a.side==="neutral"||d.side==="neutral"||e.accepted!==true||!canAttack(a,d))return snapshot();
-   state=ctl.advance(state,{type:"attackStarted",actorId:a.id,defenderId:d.id,attackerSide:a.side,defenderSide:d.side,accepted:true})
+   if(!a||!d||a.hp<=0||d.hp<=0||(areHostile?!areHostile(a,d):a.side===d.side||a.side==="neutral"||d.side==="neutral")||e.accepted!==true||!canAttack(a,d))return snapshot();
+   state=ctl.advance(state,{type:"attackStarted",actorId:a.id,defenderId:d.id,attackerSide:a.side,defenderSide:d.side,accepted:true,...(externalFactionCycle?{hostile:true}:{})})
   }else if(e?.type==="loss"){
    const d=units().find(u=>u.id===e.actorId);if(d&&d.hp===0)state=ctl.advance(state,{type:"loss",actorId:d.id,confirmed:true})
   }else if(["detected","proximity","signal"].includes(e?.type)){state=ctl.advance(state,e)}
@@ -136,7 +136,8 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   try{return complete(plan,actor,await executeAsync(plan,clone(actor)))}
   finally{busy=false}
  }
- return {snapshot,checkpoint,notify,beginEnemyTurn,step,stepAsync,attackContext,hasPendingRelief,groupFor:ctl.groupFor};
+ function completeExternalRound(){need(externalFactionCycle&&!busy&&phase==="ally","外部陣営ターン未対応");syncEnd();if(!state.ended)state=ctl.advance(state,{type:"round",round:state.round+1});return snapshot()}
+ return {snapshot,checkpoint,notify,beginEnemyTurn,step,stepAsync,attackContext,hasPendingRelief,groupFor:ctl.groupFor,completeExternalRound,missionFor:ctl.missionFor};
 }
 return {create};
 };const api=createRuntimeAPI(A,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaEnemyRuntime=api;})(typeof globalThis!=="undefined"?globalThis:this);

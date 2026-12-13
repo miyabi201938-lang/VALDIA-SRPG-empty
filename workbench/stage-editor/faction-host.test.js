@@ -1,0 +1,27 @@
+"use strict";
+const assert=require("node:assert/strict"),I=require("./integration-trial.js"),C=require("./combat-rules.js"),U=require("./support-rules.js"),rules=require("../terrain-effects/terrain-draft.json");
+const input=I.sample(rules,"allA"),s=input.stage,ids=["player","ally-aid","enemy","enemy-aid","third","neutral"];
+s.factionConfig={version:1,factions:ids.map((id,i)=>({id,name:id,control:i===0?"player":"ai"})),turnOrder:ids,relations:[]};
+for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)s.factionConfig.relations.push({a:ids[i],b:ids[j],relation:j===5?"neutral":i===0&&j===1||i===2&&j===3?"friendly":"hostile"});
+s.alertMode="immediate";s.events=[];s.defeat={type:"allAllies"};s.groups=[];
+for(const [id,factionId] of [["A","enemy"],["B","ally-aid"],["C","third"],["D","enemy-aid"],["E","neutral"]])s.groups.push({id,factionId,name:id,start:{mode:"all",conditions:[{type:"immediate"}]},mission:{profile:"wait"}});
+const mk=(id,factionId,group,cell)=>({id,factionId,persistent:false,side:"enemy",characterId:"reserve",level:1,movementClass:"infantry",group,cell});
+s.placements=[{...s.placements[0],factionId:"player",persistent:true},mk("e","enemy","A","1,1"),mk("f","ally-aid","B","0,1"),mk("t","third","C","2,1"),mk("ef","enemy-aid","D","1,2"),mk("n","neutral","E","0,2")];
+input.characters.reserve.hp=100;input.characters.reserve.atk=10;input.characters.reserve.dex=20;
+const {cell,...wave}=mk("late","ally-aid","B","0,0");s.events=[{id:"friend-wave",name:"友軍増援",once:true,trigger:{type:"round",round:2},actions:[{type:"reinforcement",required:false,retryRounds:0,units:[{...wave,cells:[cell]}]}]}];
+const exchanges=[];
+(async()=>{
+ assert.throws(()=>I.create(input,{combatFactory:C}),/多陣営戦/);
+ const g=I.create(input,{factionTrial:true,combatFactory:C,supportFactory:U,zocEnabled:true,rng:()=>.5,onConfirmedStrike:e=>exchanges.push([e.attacker.id,e.defender.id])});
+ await g.start([{characterId:"partner",cell:"5,1"}]);
+ assert.equal(g.snapshot().units.find(u=>u.id==="deploy-partner").factionId,"player");assert.equal(g.snapshot().experience.units.length,2);
+ assert.throws(()=>g.wait("f"));assert.throws(()=>g.checkpoint(),/多陣営/);
+ await g.enemyTurn();let st=g.snapshot();assert.equal(st.round,2);assert.equal(st.completedRounds,1);assert.equal(st.phase,"ally");assert.equal(st.activeFaction,"player");
+ assert.ok(exchanges.some(([a,b])=>a==="f"&&b==="e"||a==="e"&&b==="f"));
+ assert.ok(exchanges.some(([a,b])=>a==="e"&&b==="t"||a==="t"&&b==="e"||a==="t"&&b==="ef"||a==="ef"&&b==="t"));
+ assert.ok(exchanges.every(([a,b])=>a!=="n"&&b!=="n"&&!(a==="e"&&b==="ef")&&!(a==="ef"&&b==="e")));
+ assert.equal(st.experience.events.length,0);assert.equal(st.units.find(u=>u.id==="n").hp,100);assert.equal(st.units.find(u=>u.id==="late").acted,true);
+ assert.deepEqual(st.logs.filter(x=>ids.slice(1).some(id=>x===id+"ターン")),ids.slice(1).map(id=>id+"ターン"));
+ await g.enemyTurn();assert.equal(g.snapshot().completedRounds,2);assert.equal(g.snapshot().experience.units.length,2);
+ console.log("Faction host PASS: real confirmed NPC combat, ordered phases, no NPC XP, reinforcement, fixed player control and legacy entry guard");
+})().catch(e=>{console.error(e);process.exitCode=1});

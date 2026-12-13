@@ -33,7 +33,7 @@ function create({distance,canAttack,passiveRules=null,areFriendly=null,areHostil
   const recipient=type==="bodyguard"||type==="defense_order"?target:actor;
   if(!hostile(actor,target))return [];
   const out=[];
-  for(const u of units){if(!friendly(recipient,u)||u.hp<=0||u.id===actor.id||u.id===target.id||!Number.isInteger(u.sp))continue;
+  for(const u of units){if(!friendly(recipient,u)||type==="bodyguard"&&!hostile(actor,u)||u.hp<=0||u.id===actor.id||u.id===target.id||!Number.isInteger(u.sp))continue;
    for(const s of u.skillDefinitions??[]){const personal=personalSupport[s.sourceSkillId??s.id],branch=classSupport[s.sourceSkillId??s.id],effectTypes=variant(s)?.effects??spec[2];if(family(s)!==type||personal&&(u.characterId!==personal.person||!s.characterIds?.includes(personal.person)||s.unlock?.type!=="character_level")||branch&&(u.classId!==branch.classId||!s.classIds?.includes(branch.classId)||s.unlock?.type!=="class_level"||u.level<s.unlock.minLevel)||s.kind!=="active"||s.timing!==spec[0]||s.target!==spec[1]||s.duration!=="current_strike"||s.roundLimit!==1||s.normalActionCost!==0||s.noChain!==true||u.acted&&!s.allowAfterAction||!Number.isInteger(s.spCost)||s.spCost<0||used.has(key(u,s)))continue;
     if(!Array.isArray(s.effects)||s.effects.length!==effectTypes.length||!effectTypes.every(t=>s.effects.some(e=>e.type===t)))continue;
     const passiveCost=passiveRules?.supportCost(u,s.spCost)??s.spCost,discount=type==="bodyguard"?u.armorEffects?.guardDiscount??0:["attack_order","defense_order"].includes(type)?u.armorEffects?.commandDiscount??0:0,cost=s.spCost>0?Math.max(1,Math.min(passiveCost,s.spCost-discount)):0;if(u.sp<cost)continue;

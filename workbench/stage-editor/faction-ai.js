@@ -9,7 +9,7 @@ function create({factions,turnOrder,map,ai,combat,readUnits,distance,settings=()
  function plan(actorId){
   const us=get(),actor=us.find(u=>u.id===actorId);need(actor&&alive(actor)&&!factions.playerControlled(actor)&&!actor.acted,"NPC行動不可");
   const cfg=settings(actor)??{},cls=actor.terrainClassId??actor.movementClass??"infantry";
-  const reachable=map.reachable(actor.cell,actor.moved?0:actor.move,cls,k=>us.some(u=>alive(u)&&u.id!==actor.id&&u.cell===k),0,k=>zocEnabled&&zocSources(actor,k,us).length>0);
+  const reachable=map.reachable(actor.cell,actor.moved?0:actor.move,cls,k=>us.some(u=>alive(u)&&u.id!==actor.id&&u.cell===k),actor.moveCostDiscount??0,k=>zocEnabled&&zocSources(actor,k,us).length>0);
   const visible=visibleIds(actor,us);need(Array.isArray(visible),"視認個体一覧不正");
   const result=ai.plan({...cfg,actor,units:us,visibleIds:visible,reachable,distance,canAttack:combat.canAttack,forecast:(a,b)=>combat.forecast(a,b),alert:cfg.alert??{alerted:true},terrain:k=>map.effect(k,cls),areHostile:factions.areHostile,areFriendly:factions.areFriendly});
   return result;

@@ -28,6 +28,7 @@ jobs:
           node workbench/stage-editor/faction-stage.test.js
           node workbench/stage-editor/faction-ai.test.js
           node workbench/stage-editor/faction-combat-support.test.js
+          node workbench/stage-editor/faction-host.test.js
           node workbench/stage-editor/runtime.test.js
           node workbench/stage-editor/suspend-checkpoint.test.js
           node workbench/stage-editor/campaign-suspend.test.mjs

@@ -2,8 +2,8 @@
 (function(root){const M=typeof module!=="undefined"&&module.exports?require('./model.js'):root.ValdiaStage;const api=(function createStageRuntime(M){
 "use strict";
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},id=x=>typeof x==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(x),own=(o,k)=>Object.hasOwn(o,k),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
-function finalizeDeployment(stage,choices,rules,characters,availableIds,levels){
- need(stage?.factionConfig===undefined,"多陣営戦は実戦ホスト接続前です");
+function finalizeDeployment(stage,choices,rules,characters,availableIds,levels,{factionTrial=false}={}){
+ need(stage?.factionConfig===undefined||factionTrial===true,"多陣営戦は実戦ホスト接続前です");
  const v=M.open(stage,rules,characters),d=v.data;
  need(v.squad!==null,"空の部隊があります");
  need(d.placements.every(p=>own(characters,p.characterId)&&characters[p.characterId].faction===p.side),"配置人物未登録または陣営不一致");
@@ -14,21 +14,22 @@ function finalizeDeployment(stage,choices,rules,characters,availableIds,levels){
  const free=choices.map(c=>{
   const lv=levels[c.characterId];need(int(lv,1,50),"出撃人物の現在Lvが不正: "+c.characterId);
   let uid="deploy-"+c.characterId;while(used.has(uid))uid+="-x";used.add(uid);
-  return {id:uid,characterId:c.characterId,side:"ally",cell:c.cell,level:lv,movementClass:characters[c.characterId].movementClass,group:null}
+  return {id:uid,characterId:c.characterId,side:"ally",cell:c.cell,level:lv,movementClass:characters[c.characterId].movementClass,group:null,...(v.factionRoster?{factionId:v.factionRoster.playerFactionId,persistent:true}:{})}
  });
  return {stageId:d.id,designVersion:d.designVersion,placements:[...d.placements,...free],squad:clone(v.squad),zones:clone(d.zones),events:clone(d.events),reinforcementWaves:clone(v.reinforcementWaves),victory:clone(d.victory),defeat:clone(d.defeat)}
 }
 function outcome(stage,battle){
  need(battle&&Array.isArray(battle.units)&&int(battle.completedRounds,0,9999)&&Array.isArray(battle.defeatedCharacterIds),"勝敗判定状態が不正");
  need(typeof battle.pendingEnemyReinforcement==="boolean","増援予定を明示してください");
+ const factions=battle.factions??null,sideMatch=(u,side)=>factions?(side==="ally"?factions.playerControlled(u):factions.relation(factions.player,u.factionId)==="hostile"):u.side===side;
  const us=battle.units;need(us.every(u=>u&&["ally","enemy","neutral"].includes(u.side)&&Number.isFinite(u.hp)&&u.hp>=0&&typeof u.cell==="string"&&typeof u.characterId==="string"),"戦闘状態不正");
  function met(g){
   switch(g.type){
-   case "allEnemies":return !battle.pendingEnemyReinforcement&&!us.some(u=>u.side==="enemy"&&u.hp>0);
-   case "allAllies":return !us.some(u=>u.side==="ally"&&u.hp>0);
+   case "allEnemies":return !battle.pendingEnemyReinforcement&&!us.some(u=>sideMatch(u,"enemy")&&u.hp>0);
+   case "allAllies":return !us.some(u=>sideMatch(u,"ally")&&u.hp>0);
    case "defeatCharacter":return battle.defeatedCharacterIds.includes(g.characterId)&&!us.some(u=>u.characterId===g.characterId&&u.hp>0);
-   case "reachCell":return us.some(u=>u.side===g.side&&u.hp>0&&u.cell===g.cell&&(!g.characterId||u.characterId===g.characterId));
-   case "reachZone":{const z=stage.zones?.find(z=>z.id===g.zoneId);need(z,"到達区域未登録");const reached=us.filter(u=>u.side===g.side&&u.hp>0&&z.cells.includes(u.cell));return g.characterIds?g.characterIds.every(id=>reached.some(u=>u.characterId===id)):reached.length>0}
+   case "reachCell":return us.some(u=>sideMatch(u,g.side)&&u.hp>0&&u.cell===g.cell&&(!g.characterId||u.characterId===g.characterId));
+   case "reachZone":{const z=stage.zones?.find(z=>z.id===g.zoneId);need(z,"到達区域未登録");const reached=us.filter(u=>sideMatch(u,g.side)&&u.hp>0&&z.cells.includes(u.cell));return g.characterIds?g.characterIds.every(id=>reached.some(u=>u.characterId===id)):reached.length>0}
    case "allOf":return g.goals.every(met);
    case "anyOf":return g.goals.some(met);
    case "surviveRounds":return battle.completedRounds>=g.round;

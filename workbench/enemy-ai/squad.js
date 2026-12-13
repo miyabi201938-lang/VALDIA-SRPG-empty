@@ -89,9 +89,9 @@ function create(config){
   else if(e.type==="attackStarted"&&e.accepted===true){
    if(c.alertMode==="firstAttack"&&e.attackerSide==="ally"&&e.defenderSide==="enemy")s.alerted=true;
    const defenderGroup=own(memberGroup,e.defenderId)?memberGroup[e.defenderId]:null;
-   if(e.attackerSide==="ally"&&e.defenderSide==="enemy"&&defenderGroup&&!s.facts[defenderGroup].lost.includes(e.defenderId))s.facts[defenderGroup].attacked=true;
+   if((e.hostile===true||e.attackerSide==="ally"&&e.defenderSide==="enemy")&&defenderGroup&&!s.facts[defenderGroup].lost.includes(e.defenderId))s.facts[defenderGroup].attacked=true;
    const group=own(memberGroup,e.actorId)?memberGroup[e.actorId]:null;
-   if(s.alerted&&e.attackerSide==="enemy"&&e.defenderSide==="ally"&&group&&s.facts[group].active&&!s.facts[group].lost.includes(e.actorId))s.facts[group].engaged=true;
+   if(s.alerted&&(e.hostile===true||e.attackerSide==="enemy"&&e.defenderSide==="ally")&&group&&s.facts[group].active&&!s.facts[group].lost.includes(e.actorId))s.facts[group].engaged=true;
   }else if(e.type==="detected"&&e.confirmed===true){
    if(c.alertMode==="sight"&&e.observerSide==="enemy"&&e.detectedSide==="ally")s.alerted=true;
   }else if(e.type==="loss"&&e.confirmed===true&&own(memberGroup,e.actorId)){
