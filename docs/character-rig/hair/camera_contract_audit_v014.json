@@ -1,0 +1,17 @@
+{
+  "schema": "hair-camera-contract-v014",
+  "status": "INDEPENDENT_MATH_CHECK_PASS_NODE_NOT_RUN",
+  "roots": 48,
+  "visible": {
+    "front": 26,
+    "back": 26,
+    "left": 26,
+    "right": 26
+  },
+  "coordinate": "+Y down; +Z front provisional",
+  "measured": false,
+  "artAxisVerified": false,
+  "visualApproved": false,
+  "source": "hair_root_v001 mathematical reproduction; GitHub module Node CLI not executed",
+  "note": "Visibility count includes 4 equator roots per opposite pair; no artwork overlay or renderer validation."
+}
