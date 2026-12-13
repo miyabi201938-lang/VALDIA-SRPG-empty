@@ -3050,7 +3050,8 @@
       "maxBoxCornerDistanceDelta": 0,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 105.97719639076311
+      "thumbToLittleDistalCenter": 105.97719639076311,
+      "indexToLittleDistalCenter": 84.4645476466776
     },
     {
       "side": "L",
@@ -3058,7 +3059,8 @@
       "maxBoxCornerDistanceDelta": 2.2737367544323206e-13,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 55.32909373908028
+      "thumbToLittleDistalCenter": 55.32909373908028,
+      "indexToLittleDistalCenter": 55.24230790356464
     },
     {
       "side": "L",
@@ -3066,7 +3068,8 @@
       "maxBoxCornerDistanceDelta": 1.3500311979441904e-13,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 62.56175714088554
+      "thumbToLittleDistalCenter": 62.56175714088554,
+      "indexToLittleDistalCenter": 117.6649880026115
     },
     {
       "side": "L",
@@ -3074,7 +3077,8 @@
       "maxBoxCornerDistanceDelta": 1.0302869668521453e-13,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 120.19589778761153
+      "thumbToLittleDistalCenter": 120.19589778761153,
+      "indexToLittleDistalCenter": 115.36823253339034
     },
     {
       "side": "L",
@@ -3082,7 +3086,8 @@
       "maxBoxCornerDistanceDelta": 2.1671553440683056e-13,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 80.17408312147795
+      "thumbToLittleDistalCenter": 80.17408312147795,
+      "indexToLittleDistalCenter": 86.28469284716199
     },
     {
       "side": "L",
@@ -3090,7 +3095,8 @@
       "maxBoxCornerDistanceDelta": 2.8421709430404007e-13,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 105.97719639076323
+      "thumbToLittleDistalCenter": 105.97719639076323,
+      "indexToLittleDistalCenter": 84.46454764667753
     },
     {
       "side": "L",
@@ -3098,7 +3104,8 @@
       "maxBoxCornerDistanceDelta": 3.232969447708456e-13,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 55.32909373908019
+      "thumbToLittleDistalCenter": 55.32909373908019,
+      "indexToLittleDistalCenter": 55.24230790356475
     },
     {
       "side": "R",
@@ -3106,7 +3113,8 @@
       "maxBoxCornerDistanceDelta": 0,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 105.9843784727372
+      "thumbToLittleDistalCenter": 105.9843784727372,
+      "indexToLittleDistalCenter": 84.51659044661665
     },
     {
       "side": "R",
@@ -3114,7 +3122,8 @@
       "maxBoxCornerDistanceDelta": 1.5987211554602254e-13,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 55.483885895883624
+      "thumbToLittleDistalCenter": 55.483885895883624,
+      "indexToLittleDistalCenter": 55.384190256033634
     },
     {
       "side": "R",
@@ -3122,15 +3131,17 @@
       "maxBoxCornerDistanceDelta": 1.5987211554602254e-13,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 62.710470086324435
+      "thumbToLittleDistalCenter": 62.710470086324435,
+      "indexToLittleDistalCenter": 117.75974583754808
     },
     {
       "side": "R",
       "preset": "spread",
-      "maxBoxCornerDistanceDelta": 8.881784197001252e-14,
+      "maxBoxCornerDistanceDelta": 9.947598300641403e-14,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 89.63592635529774
+      "thumbToLittleDistalCenter": 120.22645509265443,
+      "indexToLittleDistalCenter": 115.43839912839427
     },
     {
       "side": "R",
@@ -3138,7 +3149,8 @@
       "maxBoxCornerDistanceDelta": 1.9184653865522705e-13,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 80.21018560715147
+      "thumbToLittleDistalCenter": 80.21018560715147,
+      "indexToLittleDistalCenter": 86.34738685329557
     },
     {
       "side": "R",
@@ -3146,7 +3158,8 @@
       "maxBoxCornerDistanceDelta": 2.948752353404416e-13,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 105.98437847273715
+      "thumbToLittleDistalCenter": 105.98437847273715,
+      "indexToLittleDistalCenter": 84.51659044661673
     },
     {
       "side": "R",
@@ -3154,7 +3167,8 @@
       "maxBoxCornerDistanceDelta": 2.7000623958883807e-13,
       "maxJointPivotDelta": 0,
       "staticCenterDelta": 0,
-      "thumbToLittleDistalCenter": 55.48388589588354
+      "thumbToLittleDistalCenter": 55.48388589588354,
+      "indexToLittleDistalCenter": 55.38419025603367
     }
   ],
   "maxRigid": 3.232969447708456e-13,
@@ -3171,5 +3185,6 @@
     "https://openstax.org/books/anatomy-and-physiology/pages/9-5-types-of-body-movements",
     "https://pubmed.ncbi.nlm.nih.gov/16643926/",
     "https://www.ncbi.nlm.nih.gov/sites/books/NBK538343/"
-  ]
+  ],
+  "revisionNote": "Initial spread direction differed by side. Apply left/right sign to MCP spread and rerun 14 cases; index-to-little distal-center distance increases and thumb-to-little distance decreases in opposition on both sides. This does not prove actual grasp or opposition contact."
 }
