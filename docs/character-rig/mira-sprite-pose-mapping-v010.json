@@ -1,0 +1,62 @@
+{
+  "status": "trial not approved",
+  "source_sha256": "83feab5585c3a3b6af6dfc62b9dcd1a4b891b10fc676ab85f0e5af0ea24e6e8b",
+  "source": "mira_rig_v04_set.zip visible sprite layers and hidden patches; mira_rig_v06_set.zip geometry; retrieved from Library",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "near_assumption": "R",
+  "projection_yaw_deg": 45,
+  "params": {
+    "R": {
+      "arm": [
+        12,
+        20
+      ],
+      "leg": [
+        -10,
+        14
+      ]
+    },
+    "L": {
+      "arm": [
+        -12,
+        14
+      ],
+      "leg": [
+        10,
+        10
+      ]
+    }
+  },
+  "angles_deg": {
+    "torso": -3,
+    "head": 3,
+    "cape": 3,
+    "ponytail": -3,
+    "upper_near": -8.984260803348036,
+    "forearm_near": -17.5328728267514,
+    "shoulder_near": -3.1444912811718124,
+    "thigh_near": 7.1657381985368716,
+    "shin_near": 9.766137571152314,
+    "boot_near": -5.926156519391214,
+    "upper_far": 8.616764223498194,
+    "forearm_far": -10.007024052487708,
+    "shoulder_far": 3.0158674782243677,
+    "thigh_far": -6.974942069008023,
+    "shin_far": 6.974942069008023,
+    "boot_far": 0
+  },
+  "exact_original_visible_rgba": true,
+  "max_joint_error_px": 2.3437142008433856e-13,
+  "sheath_opaque_overlap_px": 10901,
+  "sheath_leak_px": 0,
+  "closed_holes_px": 943,
+  "visible_components_ge25px": 4,
+  "limits": [
+    "Projected relative angles only, fixed view, not 3D skinning; existing sprite proportions retained.",
+    "Visible gaps and floating remnants, shoulder plates not individually split; original image not replaced.",
+    "No image generation; not final run frame."
+  ]
+}
