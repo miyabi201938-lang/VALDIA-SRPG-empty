@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-13",
+  "source": "adf1073c7ee30b229715d5fc955f75491d7a3da3",
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "hits": {}
+    },
+    {
+      "mode": "stand",
+      "t": 0.25,
+      "hits": {}
+    },
+    {
+      "mode": "stand",
+      "t": 0.5,
+      "hits": {}
+    },
+    {
+      "mode": "stand",
+      "t": 0.75,
+      "hits": {}
+    },
+    {
+      "mode": "ready",
+      "t": 0,
+      "hits": {}
+    },
+    {
+      "mode": "ready",
+      "t": 0.25,
+      "hits": {}
+    },
+    {
+      "mode": "ready",
+      "t": 0.5,
+      "hits": {}
+    },
+    {
+      "mode": "ready",
+      "t": 0.75,
+      "hits": {}
+    },
+    {
+      "mode": "injured",
+      "t": 0,
+      "hits": {}
+    },
+    {
+      "mode": "injured",
+      "t": 0.25,
+      "hits": {}
+    },
+    {
+      "mode": "injured",
+      "t": 0.5,
+      "hits": {}
+    },
+    {
+      "mode": "injured",
+      "t": 0.75,
+      "hits": {}
+    },
+    {
+      "mode": "walk",
+      "t": 0,
+      "hits": {}
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "hits": {}
+    },
+    {
+      "mode": "walk",
+      "t": 0.5,
+      "hits": {}
+    },
+    {
+      "mode": "walk",
+      "t": 0.75,
+      "hits": {}
+    },
+    {
+      "mode": "run",
+      "t": 0,
+      "hits": {}
+    },
+    {
+      "mode": "run",
+      "t": 0.25,
+      "hits": {}
+    },
+    {
+      "mode": "run",
+      "t": 0.5,
+      "hits": {}
+    },
+    {
+      "mode": "run",
+      "t": 0.75,
+      "hits": {}
+    }
+  ],
+  "total": 0,
+  "status": "selected surface crossings only; not solid collision"
+}
