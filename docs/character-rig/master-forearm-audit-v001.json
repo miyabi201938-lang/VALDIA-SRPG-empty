@@ -419,63 +419,63 @@
       "side": "L",
       "flex": 45,
       "relativeTwist": -80,
-      "maxEdgeDelta": 2.6334490144108713e-13,
-      "axisDrift": 1.2710574864626038e-13,
+      "maxEdgeDelta": 2.6645352591003757e-13,
+      "axisDrift": 5.684341886080802e-14,
+      "distalRadiusDisplacement": 26.20981459575869
+    },
+    {
+      "side": "L",
+      "flex": 45,
+      "relativeTwist": -40,
+      "maxEdgeDelta": 2.8421709430404007e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 13.945951056760428
+    },
+    {
+      "side": "L",
+      "flex": 45,
+      "relativeTwist": 0,
+      "maxEdgeDelta": 2.1338486533295509e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 0
+    },
+    {
+      "side": "L",
+      "flex": 45,
+      "relativeTwist": 40,
+      "maxEdgeDelta": 3.198552533945076e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 13.945951056760602
+    },
+    {
+      "side": "L",
+      "flex": 45,
+      "relativeTwist": 80,
+      "maxEdgeDelta": 3.148592497836944e-13,
+      "axisDrift": 5.684341886080802e-14,
+      "distalRadiusDisplacement": 26.209814595758722
+    },
+    {
+      "side": "L",
+      "flex": 90,
+      "relativeTwist": -80,
+      "maxEdgeDelta": 2.4646951146678475e-13,
+      "axisDrift": 1.1368683772161603e-13,
       "distalRadiusDisplacement": 26.209814595758697
     },
     {
       "side": "L",
-      "flex": 45,
-      "relativeTwist": -40,
-      "maxEdgeDelta": 3.2507330161024584e-13,
-      "axisDrift": 0,
-      "distalRadiusDisplacement": 13.945951056760531
-    },
-    {
-      "side": "L",
-      "flex": 45,
-      "relativeTwist": 0,
-      "maxEdgeDelta": 2.220446049250313e-13,
-      "axisDrift": 0,
-      "distalRadiusDisplacement": 0
-    },
-    {
-      "side": "L",
-      "flex": 45,
-      "relativeTwist": 40,
-      "maxEdgeDelta": 2.788880237858393e-13,
-      "axisDrift": 0,
-      "distalRadiusDisplacement": 13.945951056760544
-    },
-    {
-      "side": "L",
-      "flex": 45,
-      "relativeTwist": 80,
-      "maxEdgeDelta": 3.176348073452573e-13,
-      "axisDrift": 1.2710574864626038e-13,
-      "distalRadiusDisplacement": 26.209814595758644
-    },
-    {
-      "side": "L",
-      "flex": 90,
-      "relativeTwist": -80,
-      "maxEdgeDelta": 2.2659651932599445e-13,
-      "axisDrift": 1.1718571004216928e-13,
-      "distalRadiusDisplacement": 26.20981459575871
-    },
-    {
-      "side": "L",
       "flex": 90,
       "relativeTwist": -40,
-      "maxEdgeDelta": 2.4868995751603507e-13,
+      "maxEdgeDelta": 2.404743071338089e-13,
       "axisDrift": 0,
-      "distalRadiusDisplacement": 13.945951056760537
+      "distalRadiusDisplacement": 13.945951056760586
     },
     {
       "side": "L",
       "flex": 90,
       "relativeTwist": 0,
-      "maxEdgeDelta": 2.1049828546892968e-13,
+      "maxEdgeDelta": 2.1538326677728037e-13,
       "axisDrift": 0,
       "distalRadiusDisplacement": 0
     },
@@ -483,39 +483,39 @@
       "side": "L",
       "flex": 90,
       "relativeTwist": 40,
-      "maxEdgeDelta": 2.5224267119483557e-13,
+      "maxEdgeDelta": 2.6201263381153694e-13,
       "axisDrift": 0,
-      "distalRadiusDisplacement": 13.945951056760558
+      "distalRadiusDisplacement": 13.945951056760547
     },
     {
       "side": "L",
       "flex": 90,
       "relativeTwist": 80,
-      "maxEdgeDelta": 2.5068835896036035e-13,
-      "axisDrift": 1.1718571004216928e-13,
-      "distalRadiusDisplacement": 26.20981459575873
+      "maxEdgeDelta": 2.566835632933362e-13,
+      "axisDrift": 2.5421149729252077e-13,
+      "distalRadiusDisplacement": 26.20981459575875
     },
     {
       "side": "L",
       "flex": 120,
       "relativeTwist": -80,
-      "maxEdgeDelta": 2.9243274468626623e-13,
-      "axisDrift": 8.987733679556355e-14,
-      "distalRadiusDisplacement": 26.20981459575872
+      "maxEdgeDelta": 2.7355895326763857e-13,
+      "axisDrift": 2.428351918216984e-13,
+      "distalRadiusDisplacement": 26.209814595758626
     },
     {
       "side": "L",
       "flex": 120,
       "relativeTwist": -40,
-      "maxEdgeDelta": 3.3928415632544784e-13,
+      "maxEdgeDelta": 2.913225216616411e-13,
       "axisDrift": 0,
-      "distalRadiusDisplacement": 13.945951056760615
+      "distalRadiusDisplacement": 13.945951056760572
     },
     {
       "side": "L",
       "flex": 120,
       "relativeTwist": 0,
-      "maxEdgeDelta": 2.3003821070233244e-13,
+      "maxEdgeDelta": 2.1582735598713043e-13,
       "axisDrift": 0,
       "distalRadiusDisplacement": 0
     },
@@ -523,17 +523,17 @@
       "side": "L",
       "flex": 120,
       "relativeTwist": 40,
-      "maxEdgeDelta": 2.7466917629226373e-13,
+      "maxEdgeDelta": 2.674527266322002e-13,
       "axisDrift": 0,
-      "distalRadiusDisplacement": 13.945951056760464
+      "distalRadiusDisplacement": 13.945951056760515
     },
     {
       "side": "L",
       "flex": 120,
       "relativeTwist": 80,
-      "maxEdgeDelta": 2.5579538487363607e-13,
-      "axisDrift": 1.1718571004216928e-13,
-      "distalRadiusDisplacement": 26.20981459575873
+      "maxEdgeDelta": 2.879918525877656e-13,
+      "axisDrift": 2.3437142008433856e-13,
+      "distalRadiusDisplacement": 26.209814595758655
     },
     {
       "side": "R",
@@ -579,21 +579,61 @@
       "side": "R",
       "flex": 45,
       "relativeTwist": -80,
-      "maxEdgeDelta": 2.8110846983508964e-13,
+      "maxEdgeDelta": 3.19300141882195e-13,
       "axisDrift": 0,
-      "distalRadiusDisplacement": 27.485252083656142
+      "distalRadiusDisplacement": 27.485252083656153
     },
     {
       "side": "R",
       "flex": 45,
       "relativeTwist": -40,
-      "maxEdgeDelta": 2.8332891588433995e-13,
+      "maxEdgeDelta": 2.9043434324194095e-13,
       "axisDrift": 0,
-      "distalRadiusDisplacement": 14.624597169162056
+      "distalRadiusDisplacement": 14.624597169162055
     },
     {
       "side": "R",
       "flex": 45,
+      "relativeTwist": 0,
+      "maxEdgeDelta": 2.1782575743145571e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 0
+    },
+    {
+      "side": "R",
+      "flex": 45,
+      "relativeTwist": 40,
+      "maxEdgeDelta": 3.2818192607919627e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 14.624597169161982
+    },
+    {
+      "side": "R",
+      "flex": 45,
+      "relativeTwist": 80,
+      "maxEdgeDelta": 3.128608483393691e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 27.485252083656054
+    },
+    {
+      "side": "R",
+      "flex": 90,
+      "relativeTwist": -80,
+      "maxEdgeDelta": 2.4868995751603507e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 27.485252083656054
+    },
+    {
+      "side": "R",
+      "flex": 90,
+      "relativeTwist": -40,
+      "maxEdgeDelta": 2.4580337765200966e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 14.624597169161989
+    },
+    {
+      "side": "R",
+      "flex": 90,
       "relativeTwist": 0,
       "maxEdgeDelta": 2.2648549702353193e-13,
       "axisDrift": 0,
@@ -601,81 +641,41 @@
     },
     {
       "side": "R",
-      "flex": 45,
-      "relativeTwist": 40,
-      "maxEdgeDelta": 3.126388037344441e-13,
-      "axisDrift": 0,
-      "distalRadiusDisplacement": 14.624597169162005
-    },
-    {
-      "side": "R",
-      "flex": 45,
-      "relativeTwist": 80,
-      "maxEdgeDelta": 2.913225216616411e-13,
-      "axisDrift": 0,
-      "distalRadiusDisplacement": 27.485252083656064
-    },
-    {
-      "side": "R",
-      "flex": 90,
-      "relativeTwist": -80,
-      "maxEdgeDelta": 2.2670754162845697e-13,
-      "axisDrift": 0,
-      "distalRadiusDisplacement": 27.485252083656174
-    },
-    {
-      "side": "R",
-      "flex": 90,
-      "relativeTwist": -40,
-      "maxEdgeDelta": 2.702282841937631e-13,
-      "axisDrift": 0,
-      "distalRadiusDisplacement": 14.62459716916208
-    },
-    {
-      "side": "R",
-      "flex": 90,
-      "relativeTwist": 0,
-      "maxEdgeDelta": 2.013944566670034e-13,
-      "axisDrift": 0,
-      "distalRadiusDisplacement": 0
-    },
-    {
-      "side": "R",
       "flex": 90,
       "relativeTwist": 40,
-      "maxEdgeDelta": 2.4136248555350903e-13,
+      "maxEdgeDelta": 2.5357493882438575e-13,
       "axisDrift": 0,
-      "distalRadiusDisplacement": 14.624597169162014
+      "distalRadiusDisplacement": 14.62459716916192
     },
     {
       "side": "R",
       "flex": 90,
       "relativeTwist": 80,
-      "maxEdgeDelta": 2.489120021209601e-13,
+      "maxEdgeDelta": 2.5557334026871104e-13,
       "axisDrift": 0,
-      "distalRadiusDisplacement": 27.485252083656068
+      "distalRadiusDisplacement": 27.485252083656007
     },
     {
       "side": "R",
       "flex": 120,
       "relativeTwist": -80,
-      "maxEdgeDelta": 3.168576512280197e-13,
+      "maxEdgeDelta": 3.057554209817681e-13,
       "axisDrift": 0,
-      "distalRadiusDisplacement": 27.48525208365622
+      "distalRadiusDisplacement": 27.48525208365614
     },
     {
       "side": "R",
       "flex": 120,
       "relativeTwist": -40,
-      "maxEdgeDelta": 2.489120021209601e-13,
+      "maxEdgeDelta": 2.8954616482224083e-13,
       "axisDrift": 0,
-      "distalRadiusDisplacement": 14.624597169162172
+      "distalRadiusDisplacement": 14.624597169162161
     },
     {
       "side": "R",
       "flex": 120,
       "relativeTwist": 0,
-      "maxEdgeDelta": 2.2182256032010628e-13,
+      "maxEdgeDelta": 2.149391775674303e-13,
       "axisDrift": 0,
       "distalRadiusDisplacement": 0
     },
@@ -683,22 +683,22 @@
       "side": "R",
       "flex": 120,
       "relativeTwist": 40,
-      "maxEdgeDelta": 2.6645352591003757e-13,
+      "maxEdgeDelta": 3.544942117628125e-13,
       "axisDrift": 0,
-      "distalRadiusDisplacement": 14.624597169161934
+      "distalRadiusDisplacement": 14.624597169161962
     },
     {
       "side": "R",
       "flex": 120,
       "relativeTwist": 80,
-      "maxEdgeDelta": 2.97983859809392e-13,
+      "maxEdgeDelta": 2.6556534749033744e-13,
       "axisDrift": 0,
-      "distalRadiusDisplacement": 27.485252083655993
+      "distalRadiusDisplacement": 27.485252083656
     }
   ],
-  "maxEdgeDelta": 3.3928415632544784e-13,
+  "maxEdgeDelta": 3.544942117628125e-13,
   "staticMax": 0,
-  "maxAxisDrift": 1.2710574864626038e-13,
+  "maxAxisDrift": 2.5421149729252077e-13,
   "limitations": [
     "relative twist from reference pose, not clinical neutral or confirmed pronation sign",
     "fixed ulna approximation; no coupled translation, collision or ligament constraints",
@@ -709,5 +709,10 @@
     "https://pubmed.ncbi.nlm.nih.gov/20483515/",
     "https://www.ncbi.nlm.nih.gov/books/NBK547720/",
     "https://www.ncbi.nlm.nih.gov/books/NBK551614/"
-  ]
+  ],
+  "forwardCheck": {
+    "L": 180.92668453671652,
+    "R": 181.33774054236434
+  },
+  "revisionNote": "Initial flexion sign was reversed in x-left/y-down/z-forward coordinates. Corrected to positive rotation about +X-like candidate axis; all 40 cases rerun. Forward displacement at 90 degrees checked on distal ulna candidate, not clinical validation."
 }
