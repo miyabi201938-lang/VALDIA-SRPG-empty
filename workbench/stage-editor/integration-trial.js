@@ -319,6 +319,7 @@ const bridgeSkillSettings=Object.freeze([
  Object.freeze({id:"bridge_repair",name:"応急修復",action:"repair",spCost:5,minLevel:5,range:1,battleLimit:1})
 ]);
 function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=null,combatFactory=null,rng=null,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null}={}){
+ need(input?.stage?.factionConfig===undefined,"多陣営戦は実戦ホスト接続前です");
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  // Only the built-in RNG is restorable; externally injected trial RNGs retain their old behavior.
  const externalRng=rng!==null;

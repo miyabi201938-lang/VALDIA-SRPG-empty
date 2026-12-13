@@ -3,6 +3,7 @@
 "use strict";
 const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},id=x=>typeof x==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(x),own=(o,k)=>Object.hasOwn(o,k),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 function finalizeDeployment(stage,choices,rules,characters,availableIds,levels){
+ need(stage?.factionConfig===undefined,"多陣営戦は実戦ホスト接続前です");
  const v=M.open(stage,rules,characters),d=v.data;
  need(v.squad!==null,"空の部隊があります");
  need(d.placements.every(p=>own(characters,p.characterId)&&characters[p.characterId].faction===p.side),"配置人物未登録または陣営不一致");

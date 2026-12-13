@@ -11,6 +11,24 @@ function open(raw,rules,characters){
  need(raw?.schema==="valdia-stage-draft"&&raw.version===1&&raw.status==="draft"&&id(raw.id)&&str(raw.title)&&id(raw.designVersion),"ステージ形式が不正");
  need(JSON.stringify(raw).length<=4000000,"ステージデータが大きすぎます");
  const d=clone(raw),map=T.createMapAdapter(d.map,rules),warnings=[];
+ const factionConfig=d.factionConfig;
+ const F=factionConfig===undefined?null:typeof module!=="undefined"&&module.exports?require("./faction-rules.js"):root.ValdiaFactionRules;
+ need(factionConfig===undefined||F,"多陣営検証エンジン未読込");
+ const factions=F?F.create(factionConfig):null;
+ const factionIds=new Set(factionConfig?.factions?.map(f=>f.id)??[]);
+ const factionGroups=new Map();
+ function validateFactionUnit(u,reinforcement=false){
+  if(!factions){need(u.factionId===undefined&&u.persistent===undefined,"陣営設定のない個体に多陣営属性があります");return}
+  need(factionIds.has(u.factionId),"個体の陣営未登録: "+u.id);
+  const player=factions.playerControlled(u);
+  need(u.persistent===player&&u.side===(player?"ally":"enemy"),"操作・育成区分と互換sideの不一致: "+u.id);
+  need(!reinforcement||!player,"主人公側の恒久育成人物は増援に登録できません");
+  need(player?u.group==null:typeof u.group==="string","NPCには陣営別部隊を指定してください");
+  if(!player)need(factionGroups.get(u.group)===u.factionId,"所属部隊と陣営の不一致: "+u.id);
+ }
+ if(factions){need(Array.isArray(d.groups),"部隊一覧不正");for(const g of d.groups){need(g&&factionIds.has(g.factionId)&&g.factionId!==factions.player,"NPC部隊の陣営未登録");factionGroups.set(g.id,g.factionId)}
+  for(const g of d.groups)if(g.mission?.reliefGroupId)need(factionGroups.has(g.mission.reliefGroupId)&&factionGroups.get(g.mission.reliefGroupId)===g.factionId,"多陣営部隊の救援先は同一陣営のみ（暫定）");
+ }else if(Array.isArray(d.groups))need(d.groups.every(g=>g?.factionId===undefined),"陣営設定のない部隊に陣営IDがあります");
  const coord=k=>{map.getCell(k);return k},pass=(k,cls)=>map.effect(coord(k),cls).canEnter;
  if(d.bridgeSkills!==undefined){
   const b=d.bridgeSkills;need(b&&typeof b==="object"&&!Array.isArray(b)&&Object.keys(b).every(k=>["allyEnabled","allowedCells"].includes(k))&&typeof b.allyEnabled==="boolean","橋スキル設定不正");
@@ -20,10 +38,11 @@ function open(raw,rules,characters){
  const ids=new Set(),occupied=new Set(),fixedNames=new Set();
  need(arr(d.placements)&&d.placements.length<=500,"配置件数が不正");
  for(const p of d.placements){
-  need(p&&id(p.id)&&!ids.has(p.id)&&["ally","enemy","neutral"].includes(p.side)&&int(p.level,1,50)&&own(rules.movementClasses,p.movementClass),"配置設定が不正");ids.add(p.id);character(p.characterId);
+  need(p&&id(p.id)&&!ids.has(p.id)&&["ally","enemy","neutral"].includes(p.side)&&int(p.level,1,50)&&own(rules.movementClasses,p.movementClass),"配置設定が不正");ids.add(p.id);character(p.characterId);validateFactionUnit(p);
   if(p.medicineCount!==undefined)need(p.side==="enemy"&&int(p.medicineCount,0,9),"敵傷薬数は0〜9");
   if(p.enemySkillsEnabled!==undefined)need(p.side==="enemy"&&typeof p.enemySkillsEnabled==="boolean","敵スキル使用設定が不正");
   if(p.enemyWeaponTrait!==undefined)need(p.side==="enemy"&&enemyWeaponTraitIds.includes(p.enemyWeaponTrait),"敵武器特性が不正です");
+  if(factions&&known(p.characterId))need(chars[p.characterId].faction===p.side,"多陣営の人物テンプレート区分不一致: "+p.id);
   if(known(p.characterId)&&chars[p.characterId].faction&&chars[p.characterId].faction!==p.side)warnings.push("人物マスターと陣営が異なる: "+p.id);
   need(!occupied.has(p.cell)&&pass(p.cell,p.movementClass),"重複配置または進入不可: "+p.cell);occupied.add(p.cell);
   if(p.side==="ally"){need(!fixedNames.has(p.characterId),"味方固定人物の重複");fixedNames.add(p.characterId)}
@@ -31,7 +50,7 @@ function open(raw,rules,characters){
  }
  const p=d.deployment;need(p&&arr(p.cells)&&unique(p.cells)&&int(p.min,0,500)&&int(p.max,p.min,500)&&arr(p.required)&&unique(p.required),"出撃設定不正");
  for(const k of p.cells){coord(k);need(!occupied.has(k),"固定配置と自由出撃セルが重複");need(Object.keys(rules.movementClasses).some(cls=>pass(k,cls)),"自由出撃セルは進入不可")}
- for(const k of p.required)character(k);
+ for(const k of p.required){character(k);if(factions&&known(k))need(chars[k].faction==="ally","必須出撃は主人公側のみ")}
  const fixed=d.placements.filter(x=>x.side==="ally");
  if(fixed.length>p.max)warnings.push("固定人数が最大出撃人数を超えています");
  if(p.max>fixed.length+p.cells.length)warnings.push("自由出撃セルが最大出撃人数に対して不足");
@@ -45,13 +64,14 @@ function open(raw,rules,characters){
   need(Object.keys(a).every(k=>["type","units","required","retryRounds"].includes(k))&&typeof a.required==="boolean"&&int(a.retryRounds,0,5)&&arr(a.units)&&a.units.length>=1&&a.units.length<=50,"増援設定不正");
   need(!a.required||["stageStart","round"].includes(e.trigger?.type),"必須増援は開始時または指定ターンのみ");
   for(const u of a.units){
-   need(u&&Object.keys(u).every(k=>["id","characterId","side","level","movementClass","group","cells","medicineCount","enemySkillsEnabled","enemyWeaponTrait"].includes(k))&&id(u.id)&&!ids.has(u.id)&&u.side==="enemy"&&groupIds.has(u.group)&&int(u.level,1,50)&&own(rules.movementClasses,u.movementClass),"増援個体設定不正");ids.add(u.id);character(u.characterId);
+   need(u&&Object.keys(u).every(k=>["id","characterId","side","level","movementClass","group","cells","medicineCount","enemySkillsEnabled","enemyWeaponTrait","factionId","persistent"].includes(k))&&id(u.id)&&!ids.has(u.id)&&u.side==="enemy"&&groupIds.has(u.group)&&int(u.level,1,50)&&own(rules.movementClasses,u.movementClass),"増援個体設定不正");ids.add(u.id);character(u.characterId);validateFactionUnit(u,true);
    need(!known(u.characterId)||chars[u.characterId].faction==="enemy","増援は敵人物のみ");
    need(arr(u.cells)&&u.cells.length>=1&&u.cells.length<=20&&unique(u.cells)&&u.cells.every(k=>pass(k,u.movementClass)),"増援候補セル不正");
    if(u.medicineCount!==undefined)need(int(u.medicineCount,0,9),"増援傷薬数不正");
    if(u.enemySkillsEnabled!==undefined)need(typeof u.enemySkillsEnabled==="boolean","増援技能設定不正");
    if(u.enemyWeaponTrait!==undefined)need(enemyWeaponTraitIds.includes(u.enemyWeaponTrait),"増援武器特性不正");
   }
+  if(factions){need(a.units.every(u=>u.factionId===a.units[0].factionId),"増援1波は同一陣営");if(a.required)need(factions.relation(factions.player,a.units[0].factionId)==="hostile","必須増援は初期敵対陣営のみ（暫定）")}
   reinforcementWaves.push({key:e.id+"/"+i,eventId:e.id,action:a});
  }
  const future=reinforcementWaves.flatMap(w=>w.action.units);need(d.placements.length+future.length<=500,"初期配置と増援の合計上限500");
@@ -101,7 +121,7 @@ function open(raw,rules,characters){
   if(["allOf","anyOf"].includes(g.type)){need(arr(g.goals)&&g.goals.length>=2&&g.goals.length<=8,"複合条件は2〜8件");g.goals.forEach(x=>goal(x,depth+1,relative))}
  }
  goal(d.victory);goal(d.defeat);
- return {data:d,map,warnings:[...new Set(warnings)],squad,reinforcementWaves}
+ return {data:d,map,warnings:[...new Set(warnings)],squad,reinforcementWaves,...(factions?{factionRoster:{playerFactionId:factions.player,turnOrder:[...factionConfig.turnOrder],groups:d.groups.map(g=>({id:g.id,factionId:g.factionId})),placements:d.placements.map(u=>({id:u.id,factionId:u.factionId,persistent:u.persistent})),waves:reinforcementWaves.map(w=>({key:w.key,factionId:w.action.units[0].factionId,unitIds:w.action.units.map(u=>u.id)}))}}:{})}
 }
 function validateDeployment(stage,choices,rules,characters,availableIds){
  const {data:d,map}=open(stage,rules,characters);need(arr(choices)&&arr(availableIds),"出撃選択不正");

@@ -25,6 +25,7 @@ jobs:
           node workbench/enemy-ai/checkpoint.test.js
           node --check workbench/stage-editor/editor.js
           node workbench/stage-editor/faction-rules.test.js
+          node workbench/stage-editor/faction-stage.test.js
           node workbench/stage-editor/runtime.test.js
           node workbench/stage-editor/suspend-checkpoint.test.js
           node workbench/stage-editor/campaign-suspend.test.mjs

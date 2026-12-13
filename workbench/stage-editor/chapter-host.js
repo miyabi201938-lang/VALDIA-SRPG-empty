@@ -8,6 +8,7 @@ function validateDialogue(d,path){
  try{return clone(D.create({baseUrl}).validate(d))}catch(e){throw Error("会話形式不正: "+path+"／"+e.message)}
 }
 async function prepare({stage,rules,bridge,levels,readJson,chapterScenes=null}){
+ need(stage?.factionConfig===undefined,"多陣営戦は実戦ホスト接続前です");
  need(bridge&&stage?.designVersion===bridge.designVersion,"人物制作版不一致");
  need(levels&&Object.keys(levels).length>0&&Object.entries(levels).every(([k,v])=>own(bridge.characters,k)&&bridge.characters[k].faction==="ally"&&Number.isInteger(v)&&v>=1&&v<=50),"出撃人物・Lv不正");
  const input=bridge.prepare(stage,rules,Object.keys(levels),levels),opened=M.open(input.stage,rules,bridge.characters),d=opened.data;
