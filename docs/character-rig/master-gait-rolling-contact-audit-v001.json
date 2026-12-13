@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-13",
+  "baseSHA": "da8f8ca8dbd0bf0eb73978671cc5ad0a87e4c5cf",
+  "method": "400-sample horizontal material-point displacement cancellation in each support span, centered at midpoint; periodic cubic Hermite root translation through flight, 50 and 100 percent; 801 audit samples per variant. Uses current lowest proxy point, not a measured COP or true rolling sole. Joint and vertical COM trajectory unchanged. Horizontal free-flight dynamics not enforced. No adoption.",
+  "out": {
+    "speed0": {
+      "base": {
+        "maxSlip": 1.894582323793782,
+        "slipRMS": 1.532451427591448,
+        "minClear": 0.028139423616288184,
+        "supportMax": 3.5203815700371273,
+        "rootSpeedRangeMps": [
+          2.779999999999709,
+          2.7800000000002063
+        ],
+        "maxRootHorizontalCorrection": 0,
+        "flightHorizontalAccelerationRMS": 2.9459271347496596
+      },
+      "joint": {
+        "maxSlip": 6.320667342718673,
+        "slipRMS": 2.8856867929669154,
+        "minClear": -9.081359890781805,
+        "supportMax": 4.78143653547221,
+        "rootSpeedRangeMps": [
+          2.779999999999709,
+          2.7800000000002063
+        ],
+        "maxRootHorizontalCorrection": 0,
+        "flightHorizontalAccelerationRMS": 38.728753170853274
+      },
+      "half": {
+        "maxSlip": 3.162386804460155,
+        "slipRMS": 1.4419622957936244,
+        "minClear": -9.081359890781805,
+        "supportMax": 4.78143653547221,
+        "rootSpeedRangeMps": [
+          0.16686865867261685,
+          6.202665149157194
+        ],
+        "maxRootHorizontalCorrection": 131.8705324568877,
+        "flightHorizontalAccelerationRMS": 114.5583709619961
+      },
+      "roll": {
+        "maxSlip": 0.5869325156117519,
+        "slipRMS": 0.06162392997388912,
+        "minClear": -9.081359890781805,
+        "supportMax": 4.78143653547221,
+        "rootSpeedRangeMps": [
+          -2.4462626826549725,
+          9.625330298314367
+        ],
+        "maxRootHorizontalCorrection": 263.7410649137754,
+        "flightHorizontalAccelerationRMS": 227.40622064319624
+      }
+    },
+    "speed2": {
+      "base": {
+        "maxSlip": 2.7608748563221015,
+        "slipRMS": 2.0479521969185015,
+        "minClear": 0.022174856090728667,
+        "supportMax": 3.3346101676015536,
+        "rootSpeedRangeMps": [
+          4.999999999999818,
+          5.000000000000364
+        ],
+        "maxRootHorizontalCorrection": 0,
+        "flightHorizontalAccelerationRMS": 4.024510733403479
+      },
+      "joint": {
+        "maxSlip": 6.163068898118823,
+        "slipRMS": 3.1921273555462597,
+        "minClear": -7.264683254618632,
+        "supportMax": 2.9432889780229736,
+        "rootSpeedRangeMps": [
+          4.999999999999818,
+          5.000000000000364
+        ],
+        "maxRootHorizontalCorrection": 0,
+        "flightHorizontalAccelerationRMS": 48.12054172901725
+      },
+      "half": {
+        "maxSlip": 3.122570804304909,
+        "slipRMS": 1.5964195211316585,
+        "minClear": -7.264683254618632,
+        "supportMax": 2.9432889780229736,
+        "rootSpeedRangeMps": [
+          1.3538762608586694,
+          8.423585008540977
+        ],
+        "maxRootHorizontalCorrection": 145.01125629232885,
+        "flightHorizontalAccelerationRMS": 125.06365949556981
+      },
+      "roll": {
+        "maxSlip": 0.29931531509774445,
+        "slipRMS": 0.03891193074539767,
+        "minClear": -7.264683254618632,
+        "supportMax": 2.9432889780229736,
+        "rootSpeedRangeMps": [
+          -2.2922474782824795,
+          11.847170017082135
+        ],
+        "maxRootHorizontalCorrection": 290.02251258465816,
+        "flightHorizontalAccelerationRMS": 244.99748975838395
+      }
+    }
+  },
+  "mockCanvasCalls": 196889
+}
