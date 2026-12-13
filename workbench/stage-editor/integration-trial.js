@@ -70,13 +70,13 @@ function chooseEnemyReaction({defender,defaultResponse,options,skills,predict}){
  return best
 }
 // v0.32: re-evaluate only planned attacks at the committed cell, preserving retreat/wait missions.
-function chooseEnemyTarget({actor,units,combat,skills,stamina,distance,context,plannedTargetId,allowRange=false,tauntTargetId=null,supportValue=()=>0}){
+function chooseEnemyTarget({actor,units,combat,skills,stamina,distance,context,plannedTargetId,allowRange=false,tauntTargetId=null,supportValue=()=>0,areFriendly=(a,b)=>a.side===b.side,areHostile=(a,b)=>b.side==="ally"}){
  if(!actor||actor.side!=="enemy"||actor.hp<=0||actor.acted||!combat||!context)return null;
- const visible=new Set(context.visibleIds),friends=units.filter(u=>u.side===actor.side&&u.id!==actor.id&&u.hp>0);
+ const visible=new Set(context.visibleIds),friends=units.filter(u=>areFriendly(actor,u)&&u.id!==actor.id&&u.hp>0);
  const {attack=1,risk=1,flank=0,training=.5}=context;
  let best=null;
  for(const target of units){
-  if(target.side!=="ally"||target.hp<=0||!visible.has(target.id)||tauntTargetId&&target.id!==tauntTargetId)continue;
+  if(!areHostile(actor,target)||target.hp<=0||!visible.has(target.id)||tauntTargetId&&target.id!==tauntTargetId)continue;
   const normal= combat.canAttack(actor,target),options=normal?[chooseEnemyAction({actor,target,units,combat,skills,stamina,planAction:"attack"}).skillIds]:allowRange&&!actor.moved&&skills?skills.available(actor,"before_attack").filter(s=>s.effects.some(e=>e.type==="max_range_add")).map(s=>[s.id]):[];
   for(const ids of options){
   const p=skills?skills.plan(actor,ids,"before_attack"):{cost:0,modifiers:{}},view=p.modifiers.rangeAdd&&actor.range>0?{...actor,range:actor.range+p.modifiers.rangeAdd}:actor;
@@ -173,8 +173,8 @@ const recoveryItems=Object.freeze({medicine:Object.freeze({id:"medicine",name:"�
 function validateItems(items={}){
  need(items&&typeof items==="object"&&!Array.isArray(items)&&Object.entries(items).every(([k,n])=>Object.hasOwn(recoveryItems,k)&&Number.isSafeInteger(n)&&n>=0&&n<=999),"アイテム在庫不正");return clone(items)
 }
-function recoveryPlan(actor,target,kind,id,{distance,passiveFactory=null,items=actor?.items??{},units=[],canRevive=()=>true}){
- need(actor&&target&&actor.hp>0&&!actor.acted&&actor.side===target.side&&["ally","enemy"].includes(actor.side)&&Number.isInteger(target.maxHp)&&target.hp<target.maxHp,"回復対象・行動条件不正");
+function recoveryPlan(actor,target,kind,id,{distance,passiveFactory=null,items=actor?.items??{},units=[],canRevive=()=>true,areFriendly=(a,b)=>a.side===b.side,playerControlled=u=>u.side==="ally"}){
+ need(actor&&target&&actor.hp>0&&!actor.acted&&areFriendly(actor,target)&&["ally","enemy"].includes(actor.side)&&Number.isInteger(target.maxHp)&&target.hp<target.maxHp,"回復対象・行動条件不正");
  let name,percent,cost=0;const revive=kind==="item"&&id==="revive_kit";need(revive?target.hp===0:target.hp>0,"回復・蘇生対象不正");
  if(kind==="skill"){
   const s=actor.skillDefinitions?.find(s=>s.id===id);
@@ -183,7 +183,7 @@ function recoveryPlan(actor,target,kind,id,{distance,passiveFactory=null,items=a
   name=s.name;percent=s.effects[0].value;cost=s.spCost
  }else{
   const item=Object.hasOwn(recoveryItems,id)?recoveryItems[id]:null;
-  need(kind==="item"&&item&&(actor.side==="ally"||actor.side==="enemy"&&id==="medicine")&&(items[id]??0)>0&&(revive?actor.id!==target.id&&distance(actor.cell,target.cell)===1&&canRevive(target)&&!units.some(u=>u.id!==target.id&&u.hp>0&&u.cell===target.cell):actor.id===target.id),"アイテム不足・対象不正");name=item.name;percent=item.percent
+  need(kind==="item"&&item&&(playerControlled(actor)||actor.side==="enemy"&&id==="medicine")&&(items[id]??0)>0&&(revive?actor.id!==target.id&&distance(actor.cell,target.cell)===1&&canRevive(target)&&!units.some(u=>u.id!==target.id&&u.hp>0&&u.cell===target.cell):actor.id===target.id),"アイテム不足・対象不正");name=item.name;percent=item.percent
  }
  const base=Math.max(1,Math.floor(target.maxHp*percent/100)),copy=clone(target);
  const amount=revive?base:passiveFactory?passiveFactory.heal(copy,base):Math.min(copy.maxHp-copy.hp,base);
@@ -191,14 +191,14 @@ function recoveryPlan(actor,target,kind,id,{distance,passiveFactory=null,items=a
  return {kind,id,name,revive,actorId:actor.id,targetId:target.id,targetName:target.name,before:target.hp,after:target.hp+amount,amount,base,cost,remaining:kind==="item"?items[id]:null}
 }
 // v0.34: evaluate learned healing skills with the same recovery rules as the player.
-function enemyRecoveryOptions(actor,allies,{distance,passiveFactory=null}){
+function enemyRecoveryOptions(actor,allies,{distance,passiveFactory=null,areFriendly=(a,b)=>a.side===b.side}){
  if(actor?.side!=="enemy"||actor.hp<=0||actor.acted)return [];
  const result=[];
  for(const d of actor.skillDefinitions??[]){
   if(d.kind!=="active"||d.timing!=="own_action"||d.effects?.length!==1||d.effects[0].type!=="heal_max_hp_percent")continue;
   for(const target of allies){
-   if(target.side!==actor.side||target.hp<=0||target.hp>=target.maxHp)continue;
-   let p;try{p=recoveryPlan(actor,target,"skill",d.id,{distance,passiveFactory})}catch{continue}
+   if(!areFriendly(actor,target)||target.hp<=0||target.hp>=target.maxHp)continue;
+   let p;try{p=recoveryPlan(actor,target,"skill",d.id,{distance,passiveFactory,areFriendly})}catch{continue}
    // Favor substantial healing and threatened low HP, conserve SP for tiny wounds.
    const utility=Math.max(0,Math.min(1,p.amount/target.maxHp*(1+1.5*(1-target.hp/target.maxHp))-.025*p.cost));
    if(utility>0)result.push({abilityId:d.id,targetId:target.id,utility})
@@ -233,11 +233,11 @@ function falseReportPlan(a,b,distance){
  need(Number.isInteger(d.conditions?.enemyDistanceMax)&&d.conditions.enemyDistanceMax>=1&&distance(a.cell,b.cell)<=d.conditions.enemyDistanceMax,"偽報射程外");
  return {kind:"false_report",id:d.id,name:d.name,actorId:a.id,targetId:b.id,targetName:b.name,cost:d.spCost,chance:tacticChance(Math.min(100,d.effects[0].value+(a.armorEffects?.tacticChance??0)),b)}
 }
-function moraleTacticPlan(a,b,skillId,distance){
+function moraleTacticPlan(a,b,skillId,distance,{areFriendly=(a,b)=>a.side===b.side,areHostile=(a,b)=>a.side!==b.side}={}){
  need(a&&b&&a.hp>0&&b.hp>0&&a.id!==b.id&&["ally","enemy"].includes(a.side)&&["ally","enemy"].includes(b.side)&&!a.acted,"計略対象・行動条件不正");
  const d=a.skillDefinitions?.find(s=>s.id===skillId),e=d?.effects?.[0],loss=e?.type==="morale_loss_percent",gain=e?.type==="morale_gain_percent";
  need(d?.kind==="active"&&d.timing==="own_action"&&d.duration==="instant"&&d.normalActionCost===1&&d.effects.length===1&&(loss||gain)&&d.target===(loss?"enemy":"ally")&&Number.isInteger(d.spCost)&&d.spCost>=0&&a.sp>=d.spCost&&Number.isInteger(e.value)&&e.value>=0&&e.value<=100,"計略未習得・SP不足・定義不正");
- need(loss?a.side!==b.side:a.side===b.side,"計略対象陣営不正");
+ need(loss?areHostile(a,b):areFriendly(a,b),"計略対象陣営不正");
  const range=d.conditions?.[loss?"enemyDistanceMax":"allyDistanceMax"];
  need(Number.isInteger(range)&&range>=1&&distance(a.cell,b.cell)<=range,"計略射程外");
  need(Number.isFinite(b.currentMorale)&&b.currentMorale>=0&&b.currentMorale<=1,"士気不正");
@@ -290,11 +290,11 @@ function personalMoralePlan(a,skillId,units,distance){
  need(targets.length>0,"士気変化なし");
  return {kind:"personal_morale",id:d.id,name:d.name,actorId:a.id,targetId:a.id,cost:d.spCost,amount,targets}
 }
-function moraleLoss(attacker,defender,units,groups,distance){
+function moraleLoss(attacker,defender,units,groups,distance,{areFriendly=(a,b)=>a.side===b.side,areHostile=(a,b)=>a.side!==b.side}={}){
  const group=groups.find(g=>g.id===defender.group),rows=[];
  const add=(u,amount)=>{const delta=moraleChange(u,amount);if(delta)rows.push({id:u.id,delta})};
- if(attacker.side!==defender.side)add(attacker,moralePolicy.kill);
- for(const u of units){if(u.id===defender.id||u.side!==defender.side||u.hp<=0)continue;
+ if(areHostile(attacker,defender))add(attacker,moralePolicy.kill);
+ for(const u of units){if(u.id===defender.id||!areFriendly(defender,u)||u.hp<=0)continue;
   const same=!!group&&u.group===group.id,near=distance(u.cell,defender.cell)<=moralePolicy.nearRadius;
   const amount=(same?moralePolicy.groupLoss:near?moralePolicy.nearLoss:0)+(same&&group.commander===defender.id?moralePolicy.commanderLoss:0);
   if(amount)add(u,-amount)

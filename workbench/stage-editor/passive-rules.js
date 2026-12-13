@@ -33,7 +33,7 @@
  function has(u,id){return Array.isArray(u?.passiveIds)&&u.passiveIds.includes(id)}
  function effective(u){const highest=new Map();for(const id of u?.passiveIds??[]){const d=own(by,id)?by[id]:null;if(!d?.implemented)continue;const prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()]}
  function staminaProfile(u){const ds=effective(u),rank=series=>ds.find(d=>d.series===series)?.rank??0;return {maxBonus:rank('endurance')*2,recoveryBonus:rank('stamina_recovery'),penaltyReduction:rank('composure')*25,restBonus:has(u,'rest_mastery')?2:0}}
- function fatiguePenalty(u,units,distance,raw){const leader=units.find(v=>v.id!==u.id&&v.side===u.side&&v.hp>0&&distance(u.cell,v.cell)===1&&has(v,'leadership'));const reduction=Math.max(u.staminaTraits?.penaltyReduction??staminaProfile(u).penaltyReduction,leader?30:0);return Math.ceil(raw*(100-reduction)/100)}
+ function fatiguePenalty(u,units,distance,raw,{areFriendly=(a,b)=>a.side===b.side}={}){const leader=units.find(v=>v.id!==u.id&&areFriendly(u,v)&&v.hp>0&&distance(u.cell,v.cell)===1&&has(v,'leadership'));const reduction=Math.max(u.staminaTraits?.penaltyReduction??staminaProfile(u).penaltyReduction,leader?30:0);return Math.ceil(raw*(100-reduction)/100)}
  function reduceExtra(u,amount){const prevented=amount>0&&has(u,"veteran")&&!u.veteranUsed?1:0;return {amount:amount-prevented,prevented}}
  function extraFatigue(a,b,kind,distance){const intimidation=kind==='primary'&&has(a,'intimidation'),suppression=kind==='primary'&&distance(a.cell,b.cell)>=2&&has(a,'suppressive_shot'),hit=reduceExtra(b,intimidation||suppression?1:0),miss=reduceExtra(b,intimidation?1:0);return {onHit:hit.amount,onMiss:miss.amount,...(hit.prevented?{veteranOnHit:true}:{}),...(miss.prevented?{veteranOnMiss:true}:{})}}
  const fatigueDefinitions=[
@@ -51,22 +51,22 @@
   }):[];
   return [...common,...personal].filter(d=>u.sp>=d.spCost).map(clone)
  }
- function fatiguePlan(a,id,anchor,{units,distance,stamina,cells}){
+ function fatiguePlan(a,id,anchor,{units,distance,stamina,cells,areFriendly=(a,b)=>a.side===b.side,areHostile=(a,b)=>a.side!==b.side}){
   const d=fatigueSkills(a).find(x=>x.id===id);need(d,"疲労スキル使用不可");need(cells.includes(anchor)&&distance(a.cell,anchor)<=3,"疲労スキル射程外");
   const amount=d.amount<0?d.amount-(has(a,"psychological_warfare")?1:0):d.amount+(a.armorEffects?.fatigueRestore??0);
-  const targets=units.filter(u=>u.hp>0&&u.id!==a.id&&["ally","enemy"].includes(u.side)&&(d.side==="ally"?u.side===a.side:u.side!==a.side)&&distance(anchor,u.cell)<=d.radius).map(u=>{
+  const targets=units.filter(u=>u.hp>0&&u.id!==a.id&&["ally","enemy"].includes(u.side)&&(d.side==="ally"?areFriendly(a,u):areHostile(a,u))&&distance(anchor,u.cell)<=d.radius).map(u=>{
    const s=stamina.read(u),r=amount<0?reduceExtra(u,-amount):{amount,prevented:0},delta=amount<0?-r.amount:r.amount;
    return {id:u.id,name:u.name,before:s.current,after:Math.max(0,Math.min(s.max,s.current+delta)),prevented:r.prevented}
   }).filter(t=>t.before!==t.after||t.prevented);
   return {...d,anchor,amount,targets}
  }
- function onKill(a,b,units,distance){const morale=has(a,'battle_morale')&&!a.moraleUsed&&a.hp>0&&a.sp<a.maxSp;if(morale){a.sp++;a.moraleUsed=true}const targets=has(a,'demoralize')?units.filter(u=>u.id!==b.id&&u.side===b.side&&u.hp>0&&distance(u.cell,b.cell)===1):[];return {morale,targets}}
+ function onKill(a,b,units,distance,{areFriendly=(x,y)=>x.side===y.side}={}){const morale=has(a,'battle_morale')&&!a.moraleUsed&&a.hp>0&&a.sp<a.maxSp;if(morale){a.sp++;a.moraleUsed=true}const targets=has(a,'demoralize')?units.filter(u=>u.id!==b.id&&areFriendly(b,u)&&u.hp>0&&distance(u.cell,b.cell)===1):[];return {morale,targets}}
  function resetCycle(u){u.moraleUsed=false;u.veteranUsed=false}
- function modifiers(a,b,response,{units=[],distance=()=>Infinity,kind="primary",firstTarget=true,zocCount=null}={}){
+ function modifiers(a,b,response,{units=[],distance=()=>Infinity,kind="primary",firstTarget=true,zocCount=null,areFriendly=(x,y)=>x.side===y.side,areHostile=null}={}){
   const m={hitAdd:0,evadeAdd:0,criticalAdd:0,criticalMultiplier:1.5,defendReduction:50,damageBonus:0,incomingReduction:0,ignoreDefPercent:0,names:[]};
-  const living=units.filter(v=>v.hp>0),adjacent=u=>living.some(v=>v.id!==u.id&&v.side===u.side&&distance(u.cell,v.cell)===1);
+  const living=units.filter(v=>v.hp>0),adjacent=u=>living.some(v=>v.id!==u.id&&areFriendly(u,v)&&distance(u.cell,v.cell)===1);
   const third= living.some(v=>v.id!==a.id&&v.id!==b.id&&(distance(a.cell,v.cell)===1||distance(b.cell,v.cell)===1));
-  const zocSources=zocCount??new Set([a,...living.filter(v=>v.id!==a.id)].filter(v=>v.side===a.side&&v.hp>0&&v.range>=1&&(v.minRange??1)<=1&&distance(v.cell,b.cell)===1).map(v=>v.id)).size;
+  const zocSources=zocCount??new Set([a,...living.filter(v=>v.id!==a.id)].filter(v=> (areHostile?areHostile(v,b):v.side===a.side)&&v.hp>0&&v.range>=1&&(v.minRange??1)<=1&&distance(v.cell,b.cell)===1).map(v=>v.id)).size;
   const hpRatio=u=>u.maxHp>0?u.hp/u.maxHp:1;
   function apply(u,offense){for(const d of effective(u)){let used=false;
    if(offense&&d.hitPt!==undefined){m.hitAdd+=d.hitPt;used=true}
@@ -89,7 +89,7 @@
    if(used)m.names.push({id:d.id,name:d.name,side:offense?"attacker":"defender"});
   }}
   apply(a,true);apply(b,false);
-  const commander=living.find(u=>u.id!==a.id&&u.side===a.side&&distance(u.cell,a.cell)===1&&has(u,"command"));
+  const commander=living.find(u=>u.id!==a.id&&areFriendly(a,u)&&distance(u.cell,a.cell)===1&&has(u,"command"));
   if(commander){m.hitAdd+=10;m.names.push({id:"command",name:by.command.name,side:"attacker",sourceId:commander.id})}
   m.damageBonus=Math.min(.4,m.damageBonus);return m
  }

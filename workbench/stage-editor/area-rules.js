@@ -2,7 +2,9 @@
 (function(root){const api=(function areaRules(){
 "use strict";
 const need=(x,m)=>{if(!x)throw Error(m)},int=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max,dirs=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],shapeNames=["single","line","fan","selfRadius","targetRadius"];
-function create(map){
+function create(map,{areHostile=null,areFriendly=null}={}){
+ need((areFriendly===null)===(areHostile===null)&&(areFriendly===null||typeof areFriendly==="function"&&typeof areHostile==="function"),"範囲陣営判定不正");
+ const hostile=areHostile??((a,b)=>a.side!==b.side),friendly=areFriendly??((a,b)=>a.side===b.side);
  need(map&&int(map.cols,1,80)&&int(map.rows,1,80),"盤面不正");
  const inside=(c,r)=>int(c,0,map.cols-1)&&int(r,0,map.rows-1);
  function axial(k){need(typeof k==="string"&&/^(0|[1-9]\d*),(0|[1-9]\d*)$/.test(k),"セルID不正");const [c,r]=k.split(",").map(Number);need(inside(c,r),"盤外セル");return [c-Math.floor(r/2),r]}
@@ -34,7 +36,7 @@ function create(map){
   const d=validate(raw);need(actor&&typeof actor.id==="string"&&["ally","enemy"].includes(actor.side)&&actor.hp>0&&Array.isArray(units),"対象選択不正");
   const area=affected(actor.cell,anchor,d),set=new Set(area),ids=new Set(),targets=[];
   for(const u of units){if(!u||typeof u.id!=="string"||u.hp<=0||!["ally","enemy"].includes(u.side)||!set.has(u.cell)||ids.has(u.id)||u.id===actor.id&&!d.includeSelf)continue;
-   if(d.targetSide==="enemy"&&u.side===actor.side||d.targetSide==="ally"&&u.side!==actor.side)continue;
+   if(d.targetSide==="enemy"&&!hostile(actor,u)||d.targetSide==="ally"&&!friendly(actor,u)||d.targetSide==="both"&&!hostile(actor,u)&&!friendly(actor,u))continue;
    ids.add(u.id);targets.push(u.id)
   }
   return {cells:area,targetIds:targets}

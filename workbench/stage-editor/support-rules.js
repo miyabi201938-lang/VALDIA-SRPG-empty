@@ -14,7 +14,9 @@ const personalSupport={
 const classSupport={field_command:{family:"attack_order",classId:"field-commander",effects:["damage_multiplier","hit_pt"]},signal_command:{family:"defense_order",classId:"signal-officer",effects:["incoming_reduction_percent"]}};
 const variant=s=>personalSupport[s.sourceSkillId??s.id]??classSupport[s.sourceSkillId??s.id];
 const family=s=>variant(s)?.family??s.sourceSkillId??s.id;
-function create({distance,canAttack,passiveRules=null}){
+function create({distance,canAttack,passiveRules=null,areFriendly=null,areHostile=null,playerControlled=null}){
+ need((areFriendly===null)===(areHostile===null)&&(areFriendly===null||typeof areFriendly==="function"&&typeof areHostile==="function")&&(playerControlled===null||typeof playerControlled==="function"),"支援陣営判定不正");
+ const friendly=areFriendly??((a,b)=>a.side===b.side),hostile=areHostile??((a,b)=>a.side!==b.side&&["ally","enemy"].includes(a.side)&&["ally","enemy"].includes(b.side)),manual=playerControlled??(u=>u.side==="ally");
  const used=new Map(),key=(u,s)=>u.id+"|"+(variant(s)?.family??s.id);
  function checkpoint(){return {version:1,used:[...used.keys()]}}
  function restore(saved,units){
@@ -23,13 +25,15 @@ function create({distance,canAttack,passiveRules=null}){
   need(saved.used.every(k=>typeof k==="string"&&allowed.has(k)),"支援履歴の人物・技能不正");
   used.clear();for(const k of saved.used)used.set(k,true)
  }
- function reset(side,units){for(const u of units.filter(x=>x.side===side))for(const k of used.keys())if(k.startsWith(u.id+"|"))used.delete(k)}
+ function resetUnits(units){for(const u of units)for(const k of used.keys())if(k.startsWith(u.id+"|"))used.delete(k)}
+ function reset(side,units){resetUnits(units.filter(x=>x.side===side))}
+ function resetFaction(factionId,units){resetUnits(units.filter(x=>x.factionId===factionId))}
  function options(type,{actor,target,units}){
   const spec=types[type];need(spec,"支援種別不正");if(!actor||!target||actor.hp<=0||target.hp<=0)return [];
-  const side=type==="bodyguard"||type==="defense_order"?target.side:actor.side;
-  if(actor.side===target.side||!["ally","enemy"].includes(side))return [];
+  const recipient=type==="bodyguard"||type==="defense_order"?target:actor;
+  if(!hostile(actor,target))return [];
   const out=[];
-  for(const u of units){if(u.side!==side||u.hp<=0||u.id===actor.id||u.id===target.id||!Number.isInteger(u.sp))continue;
+  for(const u of units){if(!friendly(recipient,u)||u.hp<=0||u.id===actor.id||u.id===target.id||!Number.isInteger(u.sp))continue;
    for(const s of u.skillDefinitions??[]){const personal=personalSupport[s.sourceSkillId??s.id],branch=classSupport[s.sourceSkillId??s.id],effectTypes=variant(s)?.effects??spec[2];if(family(s)!==type||personal&&(u.characterId!==personal.person||!s.characterIds?.includes(personal.person)||s.unlock?.type!=="character_level")||branch&&(u.classId!==branch.classId||!s.classIds?.includes(branch.classId)||s.unlock?.type!=="class_level"||u.level<s.unlock.minLevel)||s.kind!=="active"||s.timing!==spec[0]||s.target!==spec[1]||s.duration!=="current_strike"||s.roundLimit!==1||s.normalActionCost!==0||s.noChain!==true||u.acted&&!s.allowAfterAction||!Number.isInteger(s.spCost)||s.spCost<0||used.has(key(u,s)))continue;
     if(!Array.isArray(s.effects)||s.effects.length!==effectTypes.length||!effectTypes.every(t=>s.effects.some(e=>e.type===t)))continue;
     const passiveCost=passiveRules?.supportCost(u,s.spCost)??s.spCost,discount=type==="bodyguard"?u.armorEffects?.guardDiscount??0:["attack_order","defense_order"].includes(type)?u.armorEffects?.commandDiscount??0:0,cost=s.spCost>0?Math.max(1,Math.min(passiveCost,s.spCost-discount)):0;if(u.sp<cost)continue;
@@ -50,15 +54,16 @@ function create({distance,canAttack,passiveRules=null}){
  function commit(type,context,id){const o=options(type,context).find(o=>o.id===id);need(o,"支援使用不可");const u=context.units.find(u=>u.id===o.unitId);u.sp-=o.cost;used.set(key(u,u.skillDefinitions.find(s=>s.id===o.skillId)),true);return clone(o)}
  function preview({actor,target,units,selection={},automatic={}}){
   const original=target,choices=(type,t)=>options(type,{actor,target:t,units}),pick=(list,id)=>id?list.find(o=>o.id===id)??null:null;
-  const guards=actor.side==="enemy"?choices("bodyguard",original):[],guard=pick(actor.side==="enemy"?guards:choices("bodyguard",original),actor.side==="enemy"?selection.guard:automatic.guard),actual=guard?units.find(u=>u.id===guard.unitId):original;
-  const defenses=actor.side==="enemy"?choices("defense_order",actual):[],defense=pick(actor.side==="enemy"?defenses:choices("defense_order",actual),actor.side==="enemy"?selection.defense:automatic.defense);
-  const orders=actor.side==="ally"?choices("attack_order",original):[],order=pick(actor.side==="ally"?orders:choices("attack_order",original),actor.side==="ally"?selection.order:automatic.order);
-  const covers=actor.side==="ally"?choices("cover_shot",original):[],cover=pick(covers,selection.cover);
+  const playerAttack=manual(actor),playerDefense=manual(original);
+  const guards=playerDefense?choices("bodyguard",original):[],guard=pick(playerDefense?guards:choices("bodyguard",original),playerDefense?selection.guard:automatic.guard),actual=guard?units.find(u=>u.id===guard.unitId):original;
+  const defenses=playerDefense?choices("defense_order",actual):[],defense=pick(playerDefense?defenses:choices("defense_order",actual),playerDefense?selection.defense:automatic.defense);
+  const orders=playerAttack?choices("attack_order",original):[],order=pick(playerAttack?orders:choices("attack_order",original),playerAttack?selection.order:automatic.order);
+  const covers=playerAttack?choices("cover_shot",original):[],cover=pick(covers,selection.cover);
   const projected=clone(actual);if(guard)projected.sp-=guard.cost;
-  return {originalId:original.id,actualId:actual.id,actual:projected,guards,defenses,orders,covers,guard,defense,order,cover,selection:{guard:actor.side==="enemy"?guard?.id??"":"",defense:actor.side==="enemy"?defense?.id??"":"",order:actor.side==="ally"?order?.id??"":"",cover:cover?.id??""}}
+  return {originalId:original.id,actualId:actual.id,actual:projected,guards,defenses,orders,covers,guard,defense,order,cover,selection:{guard:playerDefense?guard?.id??"":"",defense:playerDefense?defense?.id??"":"",order:playerAttack?order?.id??"":"",cover:cover?.id??""}}
  }
  function orderModifiers(o){return o?{orderMinimum:o.effects.damage_add??0,orderMultiplier:o.effects.damage_multiplier??(o.effects.damage_add!==undefined?1.2:1),hitAdd:o.effects.hit_pt??0}:{}}
- return {options,commit,reset,preview,orderModifiers,checkpoint,restore,cycleKey}
+ return {options,commit,reset,resetFaction,preview,orderModifiers,checkpoint,restore,cycleKey}
 }
 return {create}
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaSupport=api;})(typeof globalThis!=="undefined"?globalThis:this);

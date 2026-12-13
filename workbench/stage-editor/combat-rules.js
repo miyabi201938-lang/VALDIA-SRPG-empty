@@ -46,9 +46,10 @@ const stamina=Object.freeze((()=>{
  function rest(u){return u.hp>0?adjust(u,config.restRecovery+(u.staminaTraits?.restBonus??0)):0}
  return {config,read,init,adjust,project,cost,exchange,recover,rest}
 })());
-function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()=>[],zocCount=null,areHostile=null}){
+function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()=>[],zocCount=null,areHostile=null,areFriendly=null}){
  need(typeof distance==="function"&&typeof terrain==="function"&&typeof rng==="function","戦闘依存処理が不足");
- need(areHostile===null||typeof areHostile==="function","陣営関係判定が不正");
+ need((areHostile===null||typeof areHostile==="function")&&(areFriendly===null||typeof areFriendly==="function"),"陣営関係判定が不正");
+ const relations={...(areHostile?{areHostile}:{}),...(areFriendly?{areFriendly}:{})};
  function canAttack(a,b){
   if(!a||!b||a.hp<=0||b.hp<=0||!Number.isInteger(a.range)||a.range<1)return false;
   const hostile=areHostile?areHostile(a,b)===true:a.side!==b.side&&["ally","enemy"].includes(a.side)&&["ally","enemy"].includes(b.side);
@@ -61,9 +62,9 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   need([a.atk,a.dex,b.def,b.agi].every(Number.isFinite),"戦闘能力不正");
   const t=terrain(b.cell,b.terrainClassId??b.movementClass??"infantry"),attackTerrain=terrain(a.cell,a.terrainClassId??a.movementClass??"infantry"),avoid=finite(t.avoidBonus),def=finite(t.defenseBonus),defPercent=finite(t.defensePercent),terrainHit=finite(attackTerrain.hitBonus);
   const count=zocCount?zocCount(a,b):0,encirclement=count>=4?{count,damagePercent:15,hit:20}:count===3?{count,damagePercent:10,hit:15}:count===2?{count,damagePercent:5,hit:10}:{count,damagePercent:0,hit:0};
-  const passive=passiveRules?.modifiers(a,b,response,{units:readUnits(),distance,kind:mods.attackKind??"primary",firstTarget:mods.firstTarget!==false,zocCount:zocCount?count:null})??{};
+  const passive=passiveRules?.modifiers(a,b,response,{units:readUnits(),distance,kind:mods.attackKind??"primary",firstTarget:mods.firstTarget!==false,zocCount:zocCount?count:null,...relations})??{};
   const guaranteedHit=mods.guaranteedHit===true,weapon=weaponTrait(a),defenderWeapon=weaponTrait(b),kind=mods.attackKind??"primary",weaponPower=kind==="counter"?(weapon.counterPower??weapon.power):weapon.power;
-  const fatigue=u=>{const s=stamina.read(u);return passiveRules?passiveRules.fatiguePenalty(u,readUnits(),distance,roundSta(s.max-s.current)*stamina.config.penaltyPerMissing):s.penalty};
+  const fatigue=u=>{const s=stamina.read(u);return passiveRules?passiveRules.fatiguePenalty(u,readUnits(),distance,roundSta(s.max-s.current)*stamina.config.penaltyPerMissing,relations):s.penalty};
   const attackerFatigue=fatigue(a),defenderFatigue=fatigue(b),extraFatigue=passiveRules?.extraFatigue(a,b,mods.attackKind??"primary",distance)??{onHit:0,onMiss:0};
   const armorFatigue=Math.max(finite(mods.staminaDamage),finite(a.armorEffects?.hitFatigue));if(armorFatigue>0){const resisted=passiveRules?.reduceExtra(b,armorFatigue)??{amount:armorFatigue,prevented:0};extraFatigue.onHit=Math.max(extraFatigue.onHit,resisted.amount);if(resisted.prevented)extraFatigue.veteranOnHit=true}
   let weaponFatigueOnHit=roundSta(stamina.config.combatCost*(weapon.fatigue??0));
