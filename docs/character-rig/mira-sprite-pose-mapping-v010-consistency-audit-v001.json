@@ -1,0 +1,16 @@
+{
+  "source_sha256": "83feab5585c3a3b6af6dfc62b9dcd1a4b891b10fc676ab85f0e5af0ea24e6e8b",
+  "angle_count": 16,
+  "angles_finite": true,
+  "shoulder_near_35pct_error_deg": 0,
+  "shoulder_far_35pct_error_deg": 0,
+  "original_visible_rgba_claim": true,
+  "joint_error_px_reported": 2.3437142008433856e-13,
+  "sheath_leak_px_reported": 0,
+  "closed_holes_px_reported": 943,
+  "components_ge25px_reported": 4,
+  "geometry_recomputed": false,
+  "visual_inspection_this_run": false,
+  "acceptance": "FAIL: 943 reported closed-hole pixels and 4 visible components >=25px; original imagery not re-rendered",
+  "scope": "Existing v010 JSON consistency audit only; prior metrics not independently reproduced"
+}
