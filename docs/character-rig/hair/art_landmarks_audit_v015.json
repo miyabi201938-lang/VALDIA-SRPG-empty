@@ -1,0 +1,13 @@
+{
+  "schema": "hair-art-landmarks-audit-v015",
+  "date": "2026-12-14",
+  "status": "SYNTHETIC_TEST_ONLY",
+  "testEnvironment": "Node.js v22.16.0 with stub projection module; GitHub dependency integration not run",
+  "syntheticPairs": 4,
+  "syntheticMaxErrorPixel": 2.842170943040401e-14,
+  "approvedArtLandmarks": 0,
+  "approvedArtCompared": false,
+  "measured": false,
+  "visualApproved": false,
+  "notes": "Affine projection alignment only. Actual Mira artwork, axis orientation and silhouette unverified. Parameters synthetic."
+}
