@@ -1,0 +1,589 @@
+{
+  "status": "draft; manual image anchor estimates; upper-body prototype only",
+  "sourceEngineBlob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52",
+  "pose": "bridgePose(0,stand)",
+  "sourceSize": [
+    1254,
+    1254
+  ],
+  "views": {
+    "45": {
+      "file": "mira_bust_right45(3).png",
+      "sha256": "d7725fea0fd14dcdd26dfe3c067e9c0b89284aed86f0d1b48a9f883be4cd6bae",
+      "mask": [
+        [
+          0,
+          0
+        ],
+        [
+          1253,
+          0
+        ],
+        [
+          1253,
+          655
+        ],
+        [
+          815,
+          655
+        ],
+        [
+          800,
+          650
+        ],
+        [
+          796,
+          643
+        ],
+        [
+          775,
+          632
+        ],
+        [
+          735,
+          625
+        ],
+        [
+          721,
+          686
+        ],
+        [
+          684,
+          677
+        ],
+        [
+          681,
+          658
+        ],
+        [
+          653,
+          650
+        ],
+        [
+          611,
+          641
+        ],
+        [
+          565,
+          630
+        ],
+        [
+          560,
+          607
+        ],
+        [
+          495,
+          600
+        ],
+        [
+          0,
+          600
+        ]
+      ],
+      "anchors": {
+        "skull": [
+          590,
+          505
+        ],
+        "headCenter": [
+          650,
+          350
+        ],
+        "cervical.C3": [
+          638,
+          574
+        ],
+        "cervical.C7": [
+          650,
+          680
+        ],
+        "thoracic.T6": [
+          680,
+          990
+        ],
+        "humerus.R": [
+          328,
+          865
+        ],
+        "humerus.L": [
+          990,
+          865
+        ]
+      },
+      "face": {
+        "nearEye": [
+          711,
+          430
+        ],
+        "farEye": [
+          828,
+          442
+        ],
+        "noseTip": [
+          817,
+          502
+        ],
+        "chin": [
+          773,
+          628
+        ],
+        "nearEar": [
+          552,
+          460
+        ]
+      },
+      "tieEstimate": [
+        633,
+        107
+      ],
+      "fitScalePxPerRigUnit": 2.376534639141284,
+      "rmsResidualPx": 57.369849571162476,
+      "maxResidualPx": 84.52004497037366,
+      "fkPitchSamples": [
+        {
+          "skullPitchDeg": -12,
+          "projectedRotationDeg": 8.91366,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -11,
+          "projectedRotationDeg": 8.16292,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -10,
+          "projectedRotationDeg": 7.41431,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -9,
+          "projectedRotationDeg": 6.66763,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -8,
+          "projectedRotationDeg": 5.92267,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -7,
+          "projectedRotationDeg": 5.17922,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -6,
+          "projectedRotationDeg": 4.43707,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -5,
+          "projectedRotationDeg": 3.69602,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -4,
+          "projectedRotationDeg": 2.95586,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -3,
+          "projectedRotationDeg": 2.21638,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -2,
+          "projectedRotationDeg": 1.47738,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -1,
+          "projectedRotationDeg": 0.73866,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 0,
+          "projectedRotationDeg": 0,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 1,
+          "projectedRotationDeg": -0.73879,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 2,
+          "projectedRotationDeg": -1.47792,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 3,
+          "projectedRotationDeg": -2.21759,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 4,
+          "projectedRotationDeg": -2.95801,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 5,
+          "projectedRotationDeg": -3.69939,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 6,
+          "projectedRotationDeg": -4.44192,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 7,
+          "projectedRotationDeg": -5.18581,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 8,
+          "projectedRotationDeg": -5.93128,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 9,
+          "projectedRotationDeg": -6.67852,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 10,
+          "projectedRotationDeg": -7.42774,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 11,
+          "projectedRotationDeg": -8.17915,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 12,
+          "projectedRotationDeg": -8.93296,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        }
+      ],
+      "neutralReconstructionDifferentVisiblePixels": 0
+    },
+    "90": {
+      "file": "mira_bust_right90(1).png",
+      "sha256": "84842e1ad9f737cb1a647547d647998f3e69392bf5ac4f15dbb387ba701c1884",
+      "mask": [
+        [
+          0,
+          0
+        ],
+        [
+          1253,
+          0
+        ],
+        [
+          1253,
+          645
+        ],
+        [
+          800,
+          645
+        ],
+        [
+          787,
+          633
+        ],
+        [
+          780,
+          619
+        ],
+        [
+          781,
+          572
+        ],
+        [
+          758,
+          570
+        ],
+        [
+          750,
+          610
+        ],
+        [
+          759,
+          649
+        ],
+        [
+          743,
+          642
+        ],
+        [
+          724,
+          609
+        ],
+        [
+          702,
+          594
+        ],
+        [
+          656,
+          580
+        ],
+        [
+          610,
+          568
+        ],
+        [
+          582,
+          558
+        ],
+        [
+          505,
+          552
+        ],
+        [
+          0,
+          604
+        ]
+      ],
+      "anchors": {
+        "skull": [
+          650,
+          464
+        ],
+        "headCenter": [
+          696,
+          316
+        ],
+        "cervical.C3": [
+          670,
+          520
+        ],
+        "cervical.C7": [
+          680,
+          611
+        ],
+        "thoracic.T6": [
+          650,
+          980
+        ],
+        "humerus.R": [
+          602,
+          812
+        ]
+      },
+      "face": {
+        "nearEye": [
+          835,
+          393
+        ],
+        "noseTip": [
+          908,
+          461
+        ],
+        "chin": [
+          843,
+          579
+        ],
+        "nearEar": [
+          654,
+          425
+        ]
+      },
+      "tieEstimate": [
+        540,
+        155
+      ],
+      "fitScalePxPerRigUnit": 2.1930101359743435,
+      "rmsResidualPx": 45.48411730685668,
+      "maxResidualPx": 59.28360702329791,
+      "fkPitchSamples": [
+        {
+          "skullPitchDeg": -12,
+          "projectedRotationDeg": 11.98763,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -11,
+          "projectedRotationDeg": 10.98856,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -10,
+          "projectedRotationDeg": 9.98951,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -9,
+          "projectedRotationDeg": 8.99049,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -8,
+          "projectedRotationDeg": 7.99148,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -7,
+          "projectedRotationDeg": 6.99249,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -6,
+          "projectedRotationDeg": 5.99352,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -5,
+          "projectedRotationDeg": 4.99457,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -4,
+          "projectedRotationDeg": 3.99563,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -3,
+          "projectedRotationDeg": 2.9967,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -2,
+          "projectedRotationDeg": 1.99779,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": -1,
+          "projectedRotationDeg": 0.99889,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 0,
+          "projectedRotationDeg": 0,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 1,
+          "projectedRotationDeg": -0.99888,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 2,
+          "projectedRotationDeg": -1.99776,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 3,
+          "projectedRotationDeg": -2.99662,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 4,
+          "projectedRotationDeg": -3.99548,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 5,
+          "projectedRotationDeg": -4.99434,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 6,
+          "projectedRotationDeg": -5.9932,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 7,
+          "projectedRotationDeg": -6.99205,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 8,
+          "projectedRotationDeg": -7.9909,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 9,
+          "projectedRotationDeg": -8.98976,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 10,
+          "projectedRotationDeg": -9.98861,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 11,
+          "projectedRotationDeg": -10.98747,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        },
+        {
+          "skullPitchDeg": 12,
+          "projectedRotationDeg": -11.98634,
+          "pivotDisplacementRigUnits": 0,
+          "referenceVectorLengthErrorRigUnits": 0
+        }
+      ],
+      "neutralReconstructionDifferentVisiblePixels": 0
+    }
+  },
+  "limitations": [
+    "No source image binaries in GitHub",
+    "No hidden surfaces",
+    "Head and hair move together",
+    "No independent shoulders or arm rig",
+    "Not a full body or battle master",
+    "Global fit residual is discrepancy versus manual estimated art points, not a measured anatomical error",
+    "25 precomputed FK samples per view; browser not verified"
+  ],
+  "next": "Separate collar, head/neck and hair into independently occluded layers; register armor parts and field lower-body reference; continue original-art style."
+}
