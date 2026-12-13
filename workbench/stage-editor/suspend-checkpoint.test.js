@@ -76,6 +76,19 @@ async function main(){
  const cg=I.create(commonWave,{...commonOpts,rng:()=>.5});await cg.start(waveChoices);await cg.allyAttack("leader-fixed","a1");await cg.enemyTurn();assert.equal(cg.snapshot().units.find(u=>u.id===waveUnit.id).hp,5);await cg.allyAttack("leader-fixed",waveUnit.id);assert.equal(cg.snapshot().result,"victory");assert.ok(cg.snapshot().experience.events.some(e=>e.targetId===waveUnit.id&&e.amount>0));
  const aiWave=I.create(commonWave,{...commonOpts,rng:()=>.5});await aiWave.start(waveChoices);await aiWave.allyAttack("leader-fixed","a1");await aiWave.enemyTurn();assert.ok(aiWave.snapshot().squads.B.active);await aiWave.enemyTurn();assert.ok(aiWave.snapshot().units.find(u=>u.id===waveUnit.id).acted);
  console.log("Enemy reinforcement PASS: required/optional, hidden placement, fallback, retries, expiry, AI and checkpoint");
+ // D: conversation, enemy wave and new objective execute in one notification.
+ const linked=copy(dynamic);linked.stage.groups.push({id:"B",name:"増援",start:{mode:"all",conditions:[{type:"immediate"}]},mission:{profile:"wait"}});
+ const linkedUnit={...waveUnit,id:"linked-b1",cells:["0,0"]};
+ linked.stage.events[0].actions.splice(1,0,{type:"reinforcement",required:false,retryRounds:0,units:[linkedUnit]});
+ let linkedRelease,linkedTalks=0;const linkedOpts={dialogue:()=>{linkedTalks++;return new Promise(resolve=>{linkedRelease=resolve})}};
+ const linkedGame=I.create(linked,linkedOpts);await linkedGame.start(deployment);await linkedGame.enemyTurn();
+ linkedGame.previewMove("deploy-partner","6,2");assert.equal(linkedTalks,0);
+ const linkedMove=linkedGame.move("deploy-partner","6,2");assert.equal(linkedTalks,1);assert.equal(linkedGame.snapshot().busy,true);assert.ok(!linkedGame.snapshot().units.some(u=>u.id===linkedUnit.id));assert.equal(linkedGame.snapshot().goals.victory.type,"reachCell");assert.throws(()=>linkedGame.checkpoint());await assert.rejects(()=>linkedGame.enemyTurn());linkedRelease(true);await linkedMove;
+ const linkedState=linkedGame.snapshot();assert.equal(linkedState.result,null);assert.ok(linkedState.units.some(u=>u.id===linkedUnit.id));assert.equal(linkedState.goals.victory.type,"surviveRounds");assert.deepEqual(linkedState.goals.defeat,linked.stage.defeat);
+ const spawnLog=linkedState.logs.findIndex(l=>l.includes("敵増援出現")),goalLog=linkedState.logs.findIndex(l=>l.includes("作戦目標変更"));assert.ok(spawnLog>=0&&goalLog>spawnLog);
+ const linkedSave=linkedGame.checkpoint(),linkedRestore=I.create(linked,linkedOpts);await linkedRestore.restore(copy(linkedSave));assert.equal(linkedTalks,1);assert.deepEqual(linkedRestore.checkpoint(),linkedSave);
+ await linkedRestore.enemyTurn();assert.equal(linkedRestore.snapshot().result,null);await linkedRestore.enemyTurn();assert.equal(linkedRestore.snapshot().result,"victory");
+ console.log("Linked event D PASS: dialogue lock, reinforcement before objective, no early victory, restore, defense deadline");
  console.log("Battle suspend checkpoint regression PASS");
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
