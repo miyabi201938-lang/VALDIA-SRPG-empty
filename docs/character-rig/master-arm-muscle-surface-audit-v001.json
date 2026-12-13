@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-13",
+  "status": "prototype",
+  "source": "master-shoulder-muscle-surface-v001.html",
+  "method": "Reuse armMuscle31 path landmarks, fixed 12 samples per belly segment, 6 per tendon segment, common tendon separate, existing fixed-ring mesh builder; preserve approximate volume referenced to 30 deg elevation, 15 deg elbow flexion and 0 forearm turn. Add optional 2 mm-equivalent padded sampled ellipsoids to previous implicit skin; no replacement of base shapes.",
+  "poses": 8,
+  "muscleMeshes": 240,
+  "sharedTendonMeshes": 32,
+  "renderedPoses": 8,
+  "maxRelativeMuscleVolumeError": 4.418687638008123e-14,
+  "maxEndpointError": 0,
+  "maxSampledBoneProxyPenetration": 0.015072628747713361,
+  "meshesWithSampledPenetration": 220,
+  "fixedTopology": true,
+  "signatures": {
+    "bicepsLong.R": "350/696",
+    "bicepsShort.R": "350/696",
+    "brachialis.R": "350/696",
+    "tricepsLong.R": "350/696",
+    "tricepsLateral.R": "350/696",
+    "tricepsMedial.R": "350/696",
+    "brachioradialis.R": "350/696",
+    "pronatorTeres.R": "350/696",
+    "pronatorQuadratus.R": "350/696",
+    "supinator.R": "350/696",
+    "flexorCarpiRadialis.R": "422/840",
+    "flexorCarpiUlnaris.R": "422/840",
+    "extensorCarpiRadialisLongus.R": "422/840",
+    "extensorCarpiRadialisBrevis.R": "422/840",
+    "extensorCarpiUlnaris.R": "422/840",
+    "bicepsTendon.R": "182/360",
+    "tricepsTendon.R": "86/168",
+    "bicepsLong.L": "350/696",
+    "bicepsShort.L": "350/696",
+    "brachialis.L": "350/696",
+    "tricepsLong.L": "350/696",
+    "tricepsLateral.L": "350/696",
+    "tricepsMedial.L": "350/696",
+    "brachioradialis.L": "350/696",
+    "pronatorTeres.L": "350/696",
+    "pronatorQuadratus.L": "350/696",
+    "supinator.L": "350/696",
+    "flexorCarpiRadialis.L": "422/840",
+    "flexorCarpiUlnaris.L": "422/840",
+    "extensorCarpiRadialisLongus.L": "422/840",
+    "extensorCarpiRadialisBrevis.L": "422/840",
+    "extensorCarpiUlnaris.L": "422/840",
+    "bicepsTendon.L": "182/360",
+    "tricepsTendon.L": "86/168"
+  },
+  "cases": [
+    {
+      "n": "battle",
+      "cfg": {
+        "flex": 0,
+        "turn": 0
+      },
+      "before": {
+        "shapes": 308,
+        "vertices": 7750,
+        "triangles": 15496,
+        "components": 2,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.0321545652173913
+      },
+      "after": {
+        "shapes": 628,
+        "vertices": 7796,
+        "triangles": 15588,
+        "components": 2,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.0321545652173913
+      },
+      "renderPixels": 7328
+    },
+    {
+      "n": "battle",
+      "cfg": {
+        "flex": 120,
+        "turn": 160
+      },
+      "before": {
+        "shapes": 308,
+        "vertices": 7840,
+        "triangles": 15676,
+        "components": 2,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.0321545652173913
+      },
+      "after": {
+        "shapes": 628,
+        "vertices": 7840,
+        "triangles": 15676,
+        "components": 2,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.0321545652173913
+      },
+      "renderPixels": 12363
+    },
+    {
+      "n": "field",
+      "cfg": {
+        "flex": 0,
+        "turn": 0
+      },
+      "before": {
+        "shapes": 308,
+        "vertices": 10312,
+        "triangles": 20616,
+        "components": 2,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.02216152173913044
+      },
+      "after": {
+        "shapes": 628,
+        "vertices": 10334,
+        "triangles": 20660,
+        "components": 2,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.02216152173913044
+      },
+      "renderPixels": 5420
+    },
+    {
+      "n": "field",
+      "cfg": {
+        "flex": 120,
+        "turn": 160
+      },
+      "before": {
+        "shapes": 308,
+        "vertices": 10216,
+        "triangles": 20420,
+        "components": 3,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.02216152173913044
+      },
+      "after": {
+        "shapes": 628,
+        "vertices": 10216,
+        "triangles": 20420,
+        "components": 3,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.02216152173913044
+      },
+      "renderPixels": 7977
+    }
+  ],
+  "limits": [
+    "Approximate paths and dimensions; point attachments not anatomical surfaces. No measured contraction or tendon elasticity.",
+    "Sampled bone capsule penetration, excludes end regions and does not establish real bone or intermuscle collision. Self-intersection untested.",
+    "Outer skin still implicit and re-meshed; no fixed skin topology or clothing deformation. Browser visual verification not performed.",
+    "Two provisional body proportions, not sex/age simulation. Existing gait unchanged."
+  ]
+}
