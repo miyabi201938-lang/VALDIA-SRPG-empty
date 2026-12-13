@@ -1,0 +1,201 @@
+{
+  "date": "2026-12-13",
+  "base": "ba7e5f81433cf4b4fd9077cf2b6eedeefc8135f0",
+  "implementation": "3c7ca5130a17311b3b328235bab212e8873e42e6",
+  "status": "incremental cloth improvement; elbow fit not solved",
+  "baseline": {
+    "sleeve": 496,
+    "gauntlet": 88,
+    "upperArmor": 0,
+    "cape": 0,
+    "breastplate": 0
+  },
+  "trials": [
+    {
+      "type": "radius62",
+      "sleeve": 215,
+      "gauntlet": 102,
+      "upperArmor": 115
+    },
+    {
+      "type": "outer dome",
+      "sleeve": 1212,
+      "gauntlet": 135,
+      "upperArmor": 0
+    },
+    {
+      "type": "shorter radius58",
+      "sleeve": 193,
+      "gauntlet": 120,
+      "upperArmor": 34
+    },
+    {
+      "type": "outward mount10",
+      "sleeve": 270,
+      "gauntlet": 161,
+      "upperArmor": 45
+    }
+  ],
+  "selectedElbowPairs": {
+    "sleeve": 462,
+    "gauntlet": 88,
+    "upperArmor": 0,
+    "cape": 0,
+    "breastplate": 0
+  },
+  "sleeve": {
+    "upper": 11,
+    "gauntlet": 21,
+    "elbow": 462,
+    "rows": [
+      {
+        "mode": "stand",
+        "t": 0,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "stand",
+        "t": 0.25,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "stand",
+        "t": 0.5,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "stand",
+        "t": 0.75,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "ready",
+        "t": 0,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "ready",
+        "t": 0.25,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "ready",
+        "t": 0.5,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "ready",
+        "t": 0.75,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "injured",
+        "t": 0,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 28
+      },
+      {
+        "mode": "injured",
+        "t": 0.25,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 28
+      },
+      {
+        "mode": "injured",
+        "t": 0.5,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 28
+      },
+      {
+        "mode": "injured",
+        "t": 0.75,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 28
+      },
+      {
+        "mode": "walk",
+        "t": 0,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 12
+      },
+      {
+        "mode": "walk",
+        "t": 0.25,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "walk",
+        "t": 0.5,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 12
+      },
+      {
+        "mode": "walk",
+        "t": 0.75,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "run",
+        "t": 0,
+        "upper": 6,
+        "gauntlet": 6,
+        "elbow": 47
+      },
+      {
+        "mode": "run",
+        "t": 0.25,
+        "upper": 0,
+        "gauntlet": 5,
+        "elbow": 46
+      },
+      {
+        "mode": "run",
+        "t": 0.5,
+        "upper": 5,
+        "gauntlet": 5,
+        "elbow": 47
+      },
+      {
+        "mode": "run",
+        "t": 0.75,
+        "upper": 0,
+        "gauntlet": 5,
+        "elbow": 46
+      }
+    ],
+    "minSleevePixels": 634
+  },
+  "ready": true,
+  "limits": [
+    "Schematic local radius and rotational blend; not measured anatomy",
+    "Strict surface crossings only; elbow still not solved",
+    "No new metal geometry, arm clearance unchanged",
+    "No external or visual test; full injured and output regression not rerun"
+  ]
+}
