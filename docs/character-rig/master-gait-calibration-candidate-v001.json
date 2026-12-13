@@ -1,0 +1,2260 @@
+{
+  "version": 1,
+  "date": "2026-12-13",
+  "source": {
+    "url": "https://github.com/biomechatronics001/gait-atlas",
+    "blob": "9a98c60c89cf3da16eccd48c8bedf82a19a41ac3",
+    "release": "https://doi.org/10.5281/zenodo.24016895",
+    "convention": {
+      "units": {
+        "angle": "deg",
+        "moment": "N·m/kg",
+        "emg": "peak-normalized [0,1]"
+      },
+      "sign": {
+        "hip": "flexion +",
+        "knee": "extension +",
+        "ankle": "plantarflexion +"
+      },
+      "angle": "flexion + (ankle: dorsiflexion +)",
+      "cycle_zero": "ipsilateral heel strike (source event definition; non-walking modes use the source's own start event)"
+    }
+  },
+  "master": {
+    "path": "master-wholebody-gait-audit-v003.json",
+    "blob": "48c024713b2a911bf7e6015d9a1cbc140795064a"
+  },
+  "method": "Exploratory selected baseline group-mean curves with comparable nominal contact phase; excludes ambiguous events, pooled speed, mixed age children, four-subject sample. Group by dataset, median across datasets at 5% phase, average endpoints for cyclic continuity. Smoothstep interpolation as v003. Leave-one-dataset-out validation against held-out group means; not participant-level validation; signs and offsets not anatomically calibrated. Keep stance, stride, lean, toe and all upper-body parameters unchanged. No primary curves replicated; derived calibration only. Same cohort may appear in multiple modes. Source caveats not independently verified.",
+  "modes": {
+    "walk": {
+      "studies": [
+        {
+          "key": "Gait120",
+          "ds": "Gait120",
+          "label": "Gait120 2025",
+          "n": 120,
+          "leg": "right",
+          "speed": "self-selected",
+          "event": "heel strike",
+          "mass": null,
+          "note": "",
+          "repo": "https://doi.org/10.6084/m9.figshare.27677016",
+          "cohort": "healthy M, 20–59 y",
+          "citation": "Boo J, Seo D, Kim M, Koo S. Comprehensive human locomotion and electromyography dataset: Gait120. Scientific Data. 2025;12(1):1023."
+        },
+        {
+          "key": "MyPredict",
+          "ds": "MyPredict 1 (RRD-MyLeg)",
+          "label": "MyPredict 2023",
+          "n": 10,
+          "leg": "right",
+          "speed": "self-selected",
+          "event": "foot contact",
+          "mass": null,
+          "note": "",
+          "repo": "https://doi.org/10.4121/20418720",
+          "cohort": "healthy, ~23 y",
+          "citation": "Schulte RV, Prinsen EC, Schaake L, Paassen RPG, Zondag M, van Staveren ES, Poel M, Buurke JH. Database of lower limb kinematics and electromyography during gait-related activities in able-bodied subjects. Scientific Data. 2023;10(1):461."
+        },
+        {
+          "key": "Aaron2023",
+          "ds": "Scherpereel/Young 2023 Lower-Limb Cyclic & Non-Cyclic",
+          "label": "Scherpereel 2023",
+          "n": 12,
+          "leg": "right",
+          "speed": "self-selected",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Level walking is shown. Power in W/kg; level-walking power is from the left leg, sit-to-stand and squatting power from the right leg.",
+          "repo": "https://doi.org/10.35090/gatech/70296",
+          "cohort": "healthy",
+          "citation": "Scherpereel K, Molinaro D, Inan O, Shepherd M, Young A. A human lower-limb biomechanics and wearable sensors dataset during cyclic and non-cyclic activities. Scientific Data. 2023;10(1):924."
+        },
+        {
+          "key": "6Sensors",
+          "ds": "6 types of Sensors (Daily Locomotion)",
+          "label": "Wang 2022",
+          "n": 9,
+          "leg": "right",
+          "speed": "3.6 km/h (1.0 m/s), fixed speed",
+          "event": "heel strike",
+          "mass": null,
+          "note": "",
+          "repo": "https://doi.org/10.5281/zenodo.6457662",
+          "cohort": "healthy",
+          "citation": "Wang H, Basu A, Durandau G, Sartori M. Comprehensive Kinetic and EMG Dataset of Daily Locomotion with 6 types of Sensors. Zenodo. 2022."
+        },
+        {
+          "key": "Fukuchi",
+          "ds": "Fukuchi 2018 (WBDS)",
+          "label": "Fukuchi 2018",
+          "n": 42,
+          "leg": "right",
+          "speed": "comfortable, overground",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Overground walking at comfortable speed, young and older adults (21–84 years) combined. Moments in Nm/kg; vertical ground reaction force converted from N/kg to multiples of body weight.",
+          "repo": "https://doi.org/10.6084/m9.figshare.5722711",
+          "cohort": "healthy young+older (21–84)",
+          "citation": "Fukuchi CA, Fukuchi RK, Duarte M. A public dataset of overground and treadmill walking kinematics and kinetics in healthy individuals. PeerJ. 2018;6:e4640."
+        },
+        {
+          "key": "Schreiber",
+          "ds": "Schreiber 2019",
+          "label": "Schreiber 2019",
+          "n": 50,
+          "leg": "right",
+          "speed": "comfortable",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Joint angles are sagittal segment angles computed from markers. Vertical ground reaction force in multiples of body weight.",
+          "repo": "https://doi.org/10.6084/m9.figshare.7734767",
+          "cohort": "healthy",
+          "citation": "Schreiber C, Moissenet F. A multimodal dataset of human gait at different walking speeds established on injury-free adult participants. Scientific Data. 2019;6(1):111."
+        },
+        {
+          "key": "Moreira",
+          "ds": "Moreira Speeds 2021",
+          "label": "Moreira 2021",
+          "n": 16,
+          "leg": "both, pooled",
+          "speed": "4.0 km/h (1.11 m/s), the fastest of seven controlled speeds",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Walking at seven controlled slow speeds; 4.0 km/h is shown. Moments in Nm/kg, vertical ground reaction force in multiples of body weight, EMG in % of maximum voluntary contraction.",
+          "repo": "https://doi.org/10.6084/m9.figshare.c.4923162",
+          "cohort": "healthy",
+          "citation": "Moreira L, Figueiredo J, Fonseca P, Vilas-Boas JP, Santos CP. Lower limb kinematic, kinetic, and EMG data from young healthy humans during walking at controlled speeds. Scientific Data. 2021;8(1):103."
+        },
+        {
+          "key": "Wei",
+          "ds": "SIAT-LLMD (Wei 2023)",
+          "label": "Wei 2023",
+          "n": 40,
+          "leg": "left (reference leg)",
+          "speed": "self-selected",
+          "event": "left heel strike",
+          "mass": null,
+          "note": "Level walking; moments in Nm/kg. The stair trials are cataloged and not drawn.",
+          "repo": "https://doi.org/10.6084/m9.figshare.22776389",
+          "cohort": "healthy, 24.5 y (30M/10F)",
+          "citation": "Wei W, Tan F, Zhang H, Mao H, Fu M, Samuel OW, Li G. Surface electromyogram, kinematic, and kinetic dataset of lower limb walking for movement intent recognition. Scientific Data. 2023;10(1):358."
+        },
+        {
+          "key": "DailyLoco",
+          "ds": "DailyLocomotion (Baetens 2025)",
+          "label": "Baetens 2025",
+          "n": 20,
+          "leg": "right",
+          "speed": "self-selected",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Level walking, ramps, stairs and jogging from a 25-activity set. Joint angles, moments in Nm/kg and EMG of eight muscles. Stair-descent moments and power are averaged over the 4 participants whose force data cover the whole stance.",
+          "repo": "https://doi.org/10.25452/figshare.plus.30294658.v1",
+          "cohort": "healthy",
+          "citation": "Baetens R, Turcksin T, Loccufier M, Chevalier A, Verstraten T. Kinematic, kinetic, EMG and pressure data for daily life locomotion activities. figshare+. 2025."
+        },
+        {
+          "key": "Embry",
+          "ds": "Embry_InclineSpeed_2018",
+          "label": "Embry 2018",
+          "n": 10,
+          "leg": "right",
+          "speed": "1.0 m/s on the level; 10° incline and decline",
+          "event": "heel strike from right-belt force",
+          "mass": null,
+          "note": "Level walking at 1.0 m/s and 10° incline and decline: joint angles, moments in Nm/kg and EMG of four muscles. The authors low-pass filtered EMG at 40 Hz; a 6 Hz low-pass envelope is added here.",
+          "repo": "https://doi.org/10.21227/gk32-e868",
+          "cohort": "healthy",
+          "citation": "Embry KR, Villarreal DJ, Macaluso RL, Gregg RD. Modeling the Kinematics of Human Locomotion Over Continuously Varying Speeds and Inclines. IEEE Transactions on Neural Systems and Rehabilitation Engineering. 2018;26(12):2342-2350."
+        },
+        {
+          "key": "Reznick",
+          "ds": "R01 Reznick (Continuously Varying Locomotion)",
+          "label": "Reznick 2021",
+          "n": 10,
+          "leg": "right (stairs: both)",
+          "speed": "1.0 m/s (level and ±10° ramps); running 2.2 m/s; stairs 30°",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Treadmill walking at 1.0 m/s on level and ±10° ramps, running at 2.2 m/s, and 30° stairs (stairs: joint angles). Moments in Nm/kg, joint power as moment times angular velocity (sign reversed from the source), ground reaction force in multiples of body weight.",
+          "repo": "https://doi.org/10.6084/m9.figshare.c.5175254",
+          "cohort": "healthy",
+          "citation": "Reznick E, Embry KR, Neuman R, Bolívar-Nieto E, Fey NP, Gregg RD. Lower-limb kinematics and kinetics during continuously varying human locomotion. Scientific Data. 2021;8(1):282."
+        },
+        {
+          "key": "Bacek",
+          "ds": "Bacek 2024 Constrained Walking",
+          "label": "Bacek 2024",
+          "n": 21,
+          "leg": "right",
+          "speed": "1.1 m/s, free knee (from 0.4, 0.8 and 1.1 m/s)",
+          "event": "heel strike",
+          "mass": null,
+          "note": "The free-knee condition at 1.1 m/s is shown; the dataset also has a locked left-knee orthosis condition, each at 0.4, 0.8 and 1.1 m/s. Joint angles, EMG of eight muscles, and vertical ground reaction force converted from N/kg to multiples of body weight.",
+          "repo": "https://melbourne.figshare.com/collections/6887854",
+          "cohort": "healthy",
+          "citation": "Baček T, Sun M, Liu H, Chen Z, Manzie C, Burdet E, Kulić D, Oetomo D, Tan Y. A biomechanics and energetics dataset of neurotypical adults walking with and without kinematic constraints. Scientific Data. 2024;11(1):646."
+        },
+        {
+          "key": "Gait60",
+          "ds": "Gait60 (multi-cadence)",
+          "label": "Gait60 2026",
+          "n": 60,
+          "leg": "right",
+          "speed": "115 steps/min (medium cadence)",
+          "event": "heel strike",
+          "mass": 65.97,
+          "note": "OpenSim joint angles and moments (Nm/kg) at three cadences; the medium cadence is shown. The hip-focused Gait2Hip-60 record covers the same 60 participants and is counted once.",
+          "repo": "https://doi.org/10.5281/zenodo.21321777",
+          "cohort": "healthy (30M/30F)",
+          "citation": "Zhang J, Hou J, Huo B. Gait60: A Multi-Cadence OpenSim Musculoskeletal Gait Dataset. Zenodo. 2026."
+        },
+        {
+          "key": "LeGoff",
+          "ds": "Le Goff 2026 (treadmill 6 speeds)",
+          "label": "LeGoff 2026",
+          "n": 45,
+          "leg": "right",
+          "speed": "1.2 m/s shown (six treadmill speeds, 0.6–1.6 m/s)",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Instrumented treadmill: joint angles, moments (Nm/kg), power (W/kg) and three-axis ground reaction force converted from N/kg to multiples of body weight. Young and older adults are combined.",
+          "repo": "https://doi.org/10.17632/3dmymnb65h.1",
+          "cohort": "young + older adults",
+          "citation": "Le Goff L, Chorin F, Reneaud N, Fontaine D, Piche E. A public dataset of treadmill walking kinematics and kinetics at steady speeds in healthy individuals. Data in Brief. 2026;67:112943."
+        },
+        {
+          "key": "WeightedShank",
+          "ds": "Weighted-Shank 2026",
+          "label": "Denayer 2026",
+          "n": 13,
+          "leg": "left",
+          "speed": "comfortable, overground",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Unloaded baseline walking (the dataset also has 1–5 kg shank loads) with a full-body OpenSim model. Moments in Nm/kg, vertical ground reaction force converted from N/kg to multiples of body weight, EMG as the source envelope.",
+          "repo": "https://doi.org/10.6084/m9.figshare.30316372",
+          "cohort": "healthy (7F/6M)",
+          "citation": "Denayer M, Turcksin T, De Pauw K, Verstraten T. A Full-body Motion Capture Dataset for Bilateral Weighted Shank Walking. Scientific Data. 2026."
+        },
+        {
+          "key": "Golyski",
+          "ds": "Golyski RF-perturbation 2024",
+          "label": "Golyski 2024",
+          "n": 7,
+          "leg": "left",
+          "speed": "treadmill",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Baseline walking before the perturbations: joint angles, moments (Nm/kg) and EMG of seven muscles, including gluteus maximus.",
+          "repo": "https://doi.org/10.5281/zenodo.12728476",
+          "cohort": "healthy",
+          "citation": "Golyski P, Sawicki G. Mechanical energetic contributions of the rectus femoris during perturbed walking. Zenodo. 2024."
+        },
+        {
+          "key": "Hussain",
+          "ds": "Hussain amputee 2021",
+          "label": "Hussain 2021",
+          "n": 20,
+          "leg": "right",
+          "speed": "self-selected",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Healthy control participants: joint angles, three-axis ground reaction force (% body weight) and moments (Nm/kg). Data from the 14 transfemoral amputees are kept as a separate group.",
+          "repo": "https://doi.org/10.17632/k5y9jkx87y.1",
+          "cohort": "healthy controls (14 transfemoral amputees kept separate)",
+          "citation": "Hussain R, Marmar Z. Gait dataset of 14 Syrian above-knee amputees and 20 healthy subjects. Data in Brief. 2021;38:107365."
+        },
+        {
+          "key": "VanDerZee",
+          "ds": "van der Zee & Kuo 2022",
+          "label": "Kuo 2022",
+          "n": 9,
+          "leg": "right",
+          "speed": "1.25 m/s (preferred)",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Preferred-condition trials from a speed, step-length and step-width study: joint angles, moments (Nm/kg) and ground reaction force in multiples of body weight.",
+          "repo": "https://doi.org/10.6084/m9.figshare.c.5897423",
+          "cohort": "healthy adults",
+          "citation": "van der Zee TJ, Mundinger EM, Kuo AD. A biomechanics dataset of healthy human walking at various speeds, step lengths and step widths. Scientific Data. 2022;9(1):704."
+        },
+        {
+          "key": "Vielemeyer",
+          "ds": "Vielemeyer (ramp)",
+          "label": "Vielemeyer 2026",
+          "n": 13,
+          "leg": "right",
+          "speed": "self-selected",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Full-body Plug-in Gait: level walking and ramp ascent and descent (two inclinations combined). Joint angles, moments (Nm/kg) and ground reaction force.",
+          "repo": "https://doi.org/10.6084/m9.figshare.29300888",
+          "cohort": "healthy adults",
+          "citation": "Vielemeyer J, Tronicke L, Schreff L, Abel R, Lechler K, Müller R. A Full-Body Motion Capture Gait Dataset of Healthy Young Adults Walking Ramps Up and Down. Scientific Data. 2026;13(1):18."
+        },
+        {
+          "key": "Bertaux",
+          "ds": "Bertaux THA (healthy)",
+          "label": "Bertaux 2022",
+          "n": 80,
+          "leg": "right",
+          "speed": "self-selected",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Healthy volunteers aged 25–85 (patient groups kept separate), Plug-in Gait overground: joint angles, moments (Nm/kg) and ground reaction force in multiples of body weight from force-plate contact cycles. Hip moment sign reversed to flexion positive.",
+          "repo": "https://doi.org/10.6084/m9.figshare.14420756",
+          "cohort": "healthy volunteers 25-85 y",
+          "citation": "Bertaux A, Gueugnon M, Moissenet F, Orliac B, Martz P, Maillefert J-F, Ornetti P, Laroche D. Gait analysis dataset of healthy volunteers and patients before and 6 months after total hip arthroplasty. Scientific Data. 2022;9(1):399."
+        },
+        {
+          "key": "OpenCap",
+          "ds": "OpenCap",
+          "label": "OpenCap 2023",
+          "n": 10,
+          "leg": "right",
+          "speed": "self-selected, overground",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Marker-based laboratory reference data from the OpenCap validation study, processed with OpenSim inverse kinematics and dynamics. Moments in Nm/kg, ground reaction force in multiples of body weight.",
+          "repo": "https://simtk.org/projects/opencap",
+          "cohort": "healthy adults",
+          "citation": "Uhlrich SD, Falisse A, Kidziński Ł, Muccini J, Ko M, Chaudhari AS, Hicks JL, Delp SL. OpenCap: Human movement dynamics from smartphone videos. PLOS Computational Biology. 2023;19(10):e1011462."
+        },
+        {
+          "key": "Dorschky",
+          "ds": "Dorschky (OMC walk)",
+          "label": "Dorschky 2019 walk",
+          "n": 10,
+          "leg": "right",
+          "speed": "normal walking condition, 1.2–1.4 m/s (slow and fast walking also available)",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Optical motion-capture reference from an inertial-sensor validation study: joint angles, moments (Nm/kg) and ground reaction force in multiples of body weight.",
+          "repo": "https://doi.org/10.5281/zenodo.11522050",
+          "cohort": "healthy",
+          "citation": "Dorschky E, Nitschke M, Seifer A-K, van den Bogert AJ, Eskofier BM. Estimation of gait kinematics and kinetics from inertial sensor data using optimal control of musculoskeletal models. Journal of Biomechanics. 2019;95:109278."
+        },
+        {
+          "key": "GaitRec-VR",
+          "ds": "GaitRec-VR real-lab walking",
+          "label": "Simonlehner 2024",
+          "n": 20,
+          "leg": "left and right, pooled within participant",
+          "speed": "self-selected (mean 1.239 m/s)",
+          "event": "same-side heel strike from the dataset",
+          "mass": null,
+          "note": "Overground walking in the real laboratory without a head-mounted display (20 adults): sagittal angles, moments, power and vertical and fore-aft ground reaction force. The head-mounted-display visual-scene conditions are in the original dataset.",
+          "repo": "https://doi.org/10.60522/o:5587",
+          "cohort": "healthy adults, 21-56 y",
+          "citation": "Simonlehner M, Dumphart B, Horsak B. GaitRec-VR: 3D Gait Analysis for Walking Overground with and without a Head-Mounted-Display in Virtual Reality. Scientific Data. 2024;11(1):1099."
+        },
+        {
+          "key": "Full-body lab/wearable biomechanics",
+          "ds": "Full-body lab/wearable biomechanics",
+          "label": "Lee 2026",
+          "n": 12,
+          "leg": "left and right, pooled within participant",
+          "speed": "walking 4 km/h (level and +10 %); running 8 km/h",
+          "event": "same-side heel strike from the dataset",
+          "mass": null,
+          "note": "Treadmill reference from Visual3D and force-platform data: sagittal angles, moments (hip flexion, knee extension and ankle plantarflexion positive) and three-axis ground reaction force. Ground reaction force is normalized by body mass alone; the worn measurement equipment (2.5–2.6 kg) is reported separately in the dataset.",
+          "repo": "https://doi.org/10.5281/zenodo.17188466",
+          "cohort": "healthy young adults",
+          "citation": "Lee CJ, Lee JK. A Multimodal Dataset of Full-Body Kinematics and Kinetics from Laboratory- and Wearable-Based Systems. Scientific Data. 2026;13(1):1309."
+        },
+        {
+          "key": "Prolonged treadmill",
+          "ds": "Prolonged treadmill",
+          "label": "Krumm 2026",
+          "n": 18,
+          "leg": "left and right, pooled within participant",
+          "speed": "walking 4 km/h; running 12 km/h (late bout)",
+          "event": "same-side foot contact from the authors",
+          "mass": null,
+          "note": "Instrumented-treadmill reference from a 40-minute protocol: early 4 km/h walking and late 12 km/h running. Sagittal hip, knee and ankle angles and vertical ground reaction force, with mediolateral force for walking.",
+          "repo": "https://doi.org/10.17605/OSF.IO/KCQTF",
+          "cohort": "healthy recreational adults, 13 men / 5 women, 22-44 y",
+          "citation": "Krumm D, Koska D, Wakode J, Odenwald S, Maiwald C. Multimodal data on bipedal locomotion during prolonged treadmill recordings at varying speeds. Scientific Data. 2026;13(1):761."
+        },
+        {
+          "key": "Adaptive hip NoExo",
+          "ds": "Adaptive hip NoExo",
+          "label": "Manzoori 2025",
+          "n": 12,
+          "leg": "left",
+          "speed": "self-selected, everyday locomotion",
+          "event": "left heel strike detected by the authors",
+          "mass": null,
+          "note": "Walking without the exoskeleton: sagittal angles for indoor level walking, stair ascent and slope ascent, resampled from 500 to 101 points.",
+          "repo": "https://doi.org/10.5281/zenodo.11357721",
+          "cohort": "healthy adults, 8 men / 4 women",
+          "citation": "Manzoori AR, Malatesta D, Mortier A, Garcia J, Ijspeert A, Bouri M. Adaptive hip exoskeleton control using heart rate feedback reduces oxygen cost during ecological locomotion. Scientific Reports. 2025;15(1):507."
+        },
+        {
+          "key": "RIC uninjured",
+          "ds": "RIC uninjured",
+          "label": "Ferber 2024",
+          "n": 370,
+          "leg": "left and right, pooled within session and participant",
+          "speed": "natural treadmill walking and running",
+          "event": "touchdown from the dataset's principal-component detector, same-side touchdown to touchdown",
+          "mass": null,
+          "note": "Participants without any recorded injury: sagittal hip, knee and ankle angles for walking (358 participants) and running (344 participants). Kinematics reproduce the dataset's own processing.",
+          "repo": "https://doi.org/10.25452/figshare.plus.24255795.v2",
+          "cohort": "strict uninjured adults, 210 women / 160 men, age 18–71 y",
+          "citation": "Ferber R, Brett A, Fukuchi RK, Hettinga B, Osis ST. A Biomechanical Dataset of 1,798 Healthy and Injured Subjects During Treadmill Walking and Running. Scientific Data. 2024;11(1):1232."
+        },
+        {
+          "key": "GaitVibe normal",
+          "ds": "GaitVibe normal",
+          "label": "Dong 2026",
+          "n": 41,
+          "leg": "left and right, pooled within participant",
+          "speed": "normal walking on a 7 m walkway",
+          "event": "same-foot Vicon foot strikes from the dataset; insole force onsets for the force curves",
+          "mass": null,
+          "note": "Normal walking: Vicon sagittal angles (41 participants) and insole vertical force (19 participants, a separate group). The insole and Vicon recordings are independent of each other.",
+          "repo": "https://doi.org/10.5281/zenodo.18345014",
+          "cohort": "typically developing adults",
+          "citation": "Dong Y, Rose J, Noh HY. GaitVibe: A Floor Vibration Dataset for Accessible Gait Analysis in Daily Living. Scientific Data. 2026."
+        },
+        {
+          "key": "Macaluso unperturbed",
+          "ds": "Macaluso unperturbed",
+          "label": "Macaluso 2021",
+          "n": 10,
+          "leg": "left and right, pooled within participant",
+          "speed": "self-selected separately at 0°, +5° and -5°",
+          "event": "same-side heel strike from the dataset",
+          "mass": null,
+          "note": "Unperturbed control trials at level, +5° and -5°: Plug-in Gait sagittal joint angles (hip and knee flexion, ankle dorsiflexion positive), resampled to 101 points.",
+          "repo": "https://doi.org/10.21227/12HP-E249",
+          "cohort": "healthy able-bodied adults",
+          "citation": "Macaluso R, Embry K, Villarreal DJ, Gregg RD. Parameterizing Human Locomotion Across Quasi-Random Treadmill Perturbations and Inclines. IEEE Transactions on Neural Systems and Rehabilitation Engineering. 2021;29:508-516."
+        },
+        {
+          "key": "KINEMAGICS",
+          "ds": "KINEMAGICS opto/IMU 3D gait kinematics (Carcreff 2026)",
+          "label": "Carcreff 2025",
+          "n": 6,
+          "leg": "left and right, pooled within participant",
+          "speed": "self-selected",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Sagittal joint angles from healthy adults recorded with optoelectronic motion capture (Conventional Gait Model 1.1): 6 participants, 285 strides. The dataset also includes children, adolescents, clinical groups and simultaneous inertial-sensor recordings.",
+          "repo": "https://doi.org/10.5281/zenodo.18068953",
+          "cohort": "healthy adults (>18 y)",
+          "citation": "Carcreff L. KINEMAGICS dataset : 3D gait kinematics of asymptomatic individuals and patients with heterogenous gait disorders from IMU and optoelectronic systems. Zenodo. 2025."
+        },
+        {
+          "key": "Gait100",
+          "ds": "Gait100 self-paced treadmill (Bahadori 2021)",
+          "label": "Bahadori 2021",
+          "n": 100,
+          "leg": "left",
+          "speed": "self-paced treadmill, self-selected",
+          "event": "heel strike (the dataset's own cycle normalisation)",
+          "mass": null,
+          "note": "Joint angles from 100 participants aged 21–79 on a self-paced treadmill. Each curve is the dataset's participant mean over up to 20 strides, from the left-side tables.",
+          "repo": "https://doi.org/10.17632/wwnvw28n2m.1",
+          "cohort": "healthy adult, 21-79 y",
+          "citation": "Bahadori S, Williams JM, Wainwright TW. Lower limb kinematic, kinetic and spatial-temporal gait data for healthy adults using a self-paced treadmill. Data in Brief. 2021;34:106613."
+        },
+        {
+          "key": "Riglet",
+          "ds": "3D walk+run, overground+treadmill (Riglet 2024)",
+          "label": "Riglet 2024",
+          "n": 30,
+          "leg": "left and right, pooled",
+          "speed": "self-selected comfortable (walking 1.425 m/s, running 2.745 m/s)",
+          "event": "heel strike from the dataset's own event records",
+          "mass": null,
+          "note": "Overground comfortable walking and running by the same 30 participants, with the authors' Plug-in Gait angles, moments and power. Moments converted from Nmm/kg to Nm/kg; moments and power come from cycles with force-plate contact.",
+          "repo": "https://doi.org/10.6084/m9.figshare.c.7056797",
+          "cohort": "healthy adult, 21-41 y (16 M / 14 F, 28.0 +/- 5.6 y)",
+          "citation": "Riglet L, Delphin C, Claquesin L, Orliac B, Ornetti P, Laroche D, Gueugnon M. 3D motion analysis dataset of healthy young adult volunteers walking and running on overground and treadmill. Scientific Data. 2024;11(1):556."
+        },
+        {
+          "key": "ZHAW",
+          "ds": "ZHAW Normative Gait",
+          "label": "Bauer 2021",
+          "n": 100,
+          "leg": "right",
+          "speed": "self-selected, 1.58 m/s (from the published stride length 158.7 cm and stride time 1.007 s)",
+          "event": "right heel strike",
+          "mass": null,
+          "note": "Published group mean and standard deviation of 100 adults (18–70 years) at self-selected speed. Joint angles cover the full cycle in three planes; ground reaction force, given on stance, is placed on 0–62 % of the gait cycle and converted from N/kg to multiples of body weight.",
+          "repo": "https://doi.org/10.7910/DVN/M0NKN9",
+          "cohort": "healthy adults, 18-70 y (mean 43.7 +/- 15.1), 50 F / 50 M",
+          "citation": "Bauer C, Sommer B, Pauli C, Haas M, Graf E. Normative Gait Data. Harvard Dataverse. 2021."
+        },
+        {
+          "key": "Aperta",
+          "ds": "Aperta multimodal / AnyBody (Mihcin 2026)",
+          "label": "Mihcin 2026",
+          "n": 29,
+          "leg": "model side, as published",
+          "speed": "1.05 m/s (median of 87 trials)",
+          "event": "heel strike",
+          "mass": null,
+          "note": "29 adults on a 10 m walkway: measured three-axis ground reaction force (body weight) and EMG of four muscles (% of maximum voluntary contraction), with AnyBody joint angles and moments. Ankle angle and knee moment signs reversed to dorsiflexion and extension positive.",
+          "repo": "https://doi.org/10.48623/aperta.286865",
+          "cohort": "healthy adult",
+          "citation": "Mihcin Ş, Yılmaz M, Şahin AM, Akdeniz S. A multimodal dataset of lower-limb kinematics, kinetics, electromyography, and musculoskeletal simulations from healthy adults during overground walking. Aperta (TÜBİTAK ULAKBİM). 2026."
+        },
+        {
+          "key": "Pequera",
+          "ds": "Pequera Human Locomotion (Pequera 2021)",
+          "label": "Pequera 2021",
+          "n": 13,
+          "leg": "left and right, pooled",
+          "speed": "treadmill, 5.0 km/h walking and 9.0 km/h running",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Treadmill walking and running by 13 young men. Sagittal joint angles are computed here from the 18-marker trajectories.",
+          "repo": "https://doi.org/10.5281/zenodo.4134978",
+          "cohort": "healthy young men",
+          "citation": "Pequera G, Ramírez Paulino I, Biancardi CM. Common motor patterns of asymmetrical and symmetrical bipedal gaits. PeerJ. 2021;9:e11970."
+        },
+        {
+          "key": "Gorsic",
+          "ds": "Gorsic LoadedWalk 2020",
+          "label": "Gorsic 2020",
+          "n": 10,
+          "leg": "right",
+          "speed": "self-selected, overground",
+          "event": "right heel strike from the Xsens foot-contact detection",
+          "mass": null,
+          "note": "Hip, knee and ankle angles from an Xsens inertial suit in the unloaded walking condition. The dataset also contains 18 asymmetric-load conditions.",
+          "repo": "https://doi.org/10.5281/zenodo.3941377",
+          "cohort": "healthy adults 20-26 y (Xsens MVN Link IMU suit)",
+          "citation": "Goršič M, Dai B, Novak D. Load Position and Weight Classification during Carrying Gait Using Wearable Inertial and Electromyographic Sensors. Sensors. 2020;20(17):4963."
+        },
+        {
+          "key": "VanLeeuwen",
+          "ds": "van Leeuwen foot placement",
+          "label": "VanLeeuwen 2020",
+          "n": 30,
+          "leg": "left and right, pooled (each side from its own heel strike)",
+          "speed": "1.25 × leg length, measured 1.03–1.29 m/s (mean 1.14); slow condition also available",
+          "event": "heel strike from the combined centre of pressure (10 Hz zero-phase filter, manual check)",
+          "mass": null,
+          "note": "Dual-belt treadmill, unconstrained walking: joint angles from the dataset's segment frames, ground reaction force from its calibration and body mass, and EMG of tibialis anterior, soleus, rectus femoris and gluteus medius. EMG is in microvolts (20 Hz high-pass, rectified, 6 Hz low-pass), so amplitude compares within this dataset.",
+          "repo": "https://doi.org/10.5281/zenodo.4229851",
+          "cohort": "30 healthy adults, 22-54 y (mean 30.0), 55-108 kg",
+          "citation": "van Leeuwen AM, van Dieën JH, Daffertshofer A, Bruijn SM. Active foot placement control ensures stable gait: Effect of constraints on foot placement and ankle moments. PLOS ONE. 2020;15(12):e0242215."
+        },
+        {
+          "key": "McGrath",
+          "ds": "Gait speed by stride length treadmill grid",
+          "label": "McGrath 2019",
+          "n": 20,
+          "leg": "right",
+          "speed": "self-selected, 1.272 ± 0.132 m/s (0.99–1.46); ±10 % and ±20 % conditions also available",
+          "event": "right heel strike from the dataset's own force-plate detector",
+          "mass": null,
+          "note": "Treadmill condition with neither speed nor stride length imposed (1,586 strides): hip, knee and ankle angles and moments (Nm/kg) and vertical force in multiples of body weight. Hip moment sign reversed to flexion positive.",
+          "repo": "https://doi.org/10.5281/zenodo.2547699",
+          "cohort": "20 healthy adults (age and sex not provided)",
+          "citation": "McGrath RL, Ziegler ML, Pires-Fernandes M, Knarr BA, Higginson JS, Sergi F. The effect of stride length on lower extremity joint kinetics at various gait speeds. PLOS ONE. 2019;14(2):e0200862."
+        },
+        {
+          "key": "Honert",
+          "ds": "Seven-slope by five-speed treadmill walking",
+          "label": "Honert 2019",
+          "n": 10,
+          "leg": "left (the dataset's stride anchor)",
+          "speed": "1.2 m/s (0.8, 1.0, 1.4 and 1.6 m/s also available)",
+          "event": "left foot contact; the dataset's stride average on 1000 points, subsampled to 101",
+          "mass": null,
+          "note": "Treadmill grid of seven slopes by five speeds; level and ±6° at 1.2 m/s are shown, with joint angles, moments, power and three-axis force. Downhill horizontal forces are sign-reversed to the level laboratory frame, and knee angle and ankle moment to the convention used here.",
+          "repo": "https://doi.org/10.5281/zenodo.2547035",
+          "cohort": "10 healthy adults (age and sex not provided)",
+          "citation": "Honert EC, Zelik KE. Foot and shoe responsible for majority of soft tissue work in early stance of walking. Human Movement Science. 2019;64:191-202."
+        }
+      ],
+      "excluded": [
+        {
+          "k": "Farina",
+          "reason": "speed conditions pooled"
+        },
+        {
+          "k": "Camargo",
+          "reason": "mixed speed and conditions"
+        },
+        {
+          "k": "Lencioni",
+          "reason": "includes children"
+        },
+        {
+          "k": "COMPWALK",
+          "reason": "speed conditions pooled"
+        },
+        {
+          "k": "USEMG",
+          "reason": "11 speeds pooled"
+        },
+        {
+          "k": "IMU-Vicon Vicon reference",
+          "reason": "event not explicit"
+        },
+        {
+          "k": "Stroke study healthy controls",
+          "reason": "0.5–100% grid"
+        },
+        {
+          "k": "DeGraaf",
+          "reason": "inferred event offset"
+        },
+        {
+          "k": "CeTI",
+          "reason": "segment onset not explicit foot contact"
+        },
+        {
+          "k": "CompliantVST2",
+          "reason": "shifted event"
+        },
+        {
+          "k": "Koelewijn",
+          "reason": "origin after foot contact"
+        },
+        {
+          "k": "Mistretta",
+          "reason": "four per task, small stratified group"
+        },
+        {
+          "k": "Farris",
+          "reason": "event not explicit"
+        }
+      ],
+      "n": 39,
+      "audit": {
+        "hip": {
+          "oldMedianRMSE": 6.525288696435871,
+          "heldOutMedianRMSE": 4.68070225310453,
+          "improved": 36,
+          "total": 39,
+          "candidateRange": [
+            -10.21,
+            29.52
+          ],
+          "rows": [
+            {
+              "study": "Gait120",
+              "oldRMSE": 7.642539990358133,
+              "heldOutRMSE": 7.630036530416166
+            },
+            {
+              "study": "MyPredict 1 (RRD-MyLeg)",
+              "oldRMSE": 12.548002743616701,
+              "heldOutRMSE": 12.07950367226884
+            },
+            {
+              "study": "Scherpereel/Young 2023 Lower-Limb Cyclic & Non-Cyclic",
+              "oldRMSE": 4.107974302309764,
+              "heldOutRMSE": 2.2620336119483624
+            },
+            {
+              "study": "6 types of Sensors (Daily Locomotion)",
+              "oldRMSE": 7.732786035565448,
+              "heldOutRMSE": 6.310006446627075
+            },
+            {
+              "study": "Fukuchi 2018 (WBDS)",
+              "oldRMSE": 6.482384385894248,
+              "heldOutRMSE": 3.1053805893693105
+            },
+            {
+              "study": "Schreiber 2019",
+              "oldRMSE": 6.525288696435871,
+              "heldOutRMSE": 5.776079563407336
+            },
+            {
+              "study": "Moreira Speeds 2021",
+              "oldRMSE": 6.550198801744739,
+              "heldOutRMSE": 7.1336298747649245
+            },
+            {
+              "study": "SIAT-LLMD (Wei 2023)",
+              "oldRMSE": 9.191141505325223,
+              "heldOutRMSE": 9.398096474320408
+            },
+            {
+              "study": "DailyLocomotion (Baetens 2025)",
+              "oldRMSE": 7.070044915569623,
+              "heldOutRMSE": 5.451882275818705
+            },
+            {
+              "study": "Embry_InclineSpeed_2018",
+              "oldRMSE": 4.900772117178585,
+              "heldOutRMSE": 1.5629110438822515
+            },
+            {
+              "study": "R01 Reznick (Continuously Varying Locomotion)",
+              "oldRMSE": 7.789508923287579,
+              "heldOutRMSE": 6.75155672205813
+            },
+            {
+              "study": "Bacek 2024 Constrained Walking",
+              "oldRMSE": 5.119786800131119,
+              "heldOutRMSE": 1.6856138884309444
+            },
+            {
+              "study": "Gait60 (multi-cadence)",
+              "oldRMSE": 5.797427182482266,
+              "heldOutRMSE": 4.870972567297657
+            },
+            {
+              "study": "Le Goff 2026 (treadmill 6 speeds)",
+              "oldRMSE": 6.2353548856804775,
+              "heldOutRMSE": 4.661546057009815
+            },
+            {
+              "study": "Weighted-Shank 2026",
+              "oldRMSE": 5.699689075810636,
+              "heldOutRMSE": 3.5478750594832067
+            },
+            {
+              "study": "Golyski RF-perturbation 2024",
+              "oldRMSE": 9.812209650689532,
+              "heldOutRMSE": 8.162955588185756
+            },
+            {
+              "study": "Hussain amputee 2021",
+              "oldRMSE": 4.189448439897254,
+              "heldOutRMSE": 2.414983374487183
+            },
+            {
+              "study": "van der Zee & Kuo 2022",
+              "oldRMSE": 11.990392441935706,
+              "heldOutRMSE": 11.03577719393331
+            },
+            {
+              "study": "Vielemeyer (ramp)",
+              "oldRMSE": 5.168254086997213,
+              "heldOutRMSE": 1.2595366190833361
+            },
+            {
+              "study": "Bertaux THA (healthy)",
+              "oldRMSE": 7.8519223308938635,
+              "heldOutRMSE": 4.784410344925869
+            },
+            {
+              "study": "OpenCap",
+              "oldRMSE": 7.293260107462769,
+              "heldOutRMSE": 4.68070225310453
+            },
+            {
+              "study": "Dorschky (OMC walk)",
+              "oldRMSE": 8.669877990527262,
+              "heldOutRMSE": 6.760343401032317
+            },
+            {
+              "study": "GaitRec-VR real-lab walking",
+              "oldRMSE": 9.609270720599797,
+              "heldOutRMSE": 8.872843568494282
+            },
+            {
+              "study": "Full-body lab/wearable biomechanics",
+              "oldRMSE": 4.096676186245723,
+              "heldOutRMSE": 3.423239106124924
+            },
+            {
+              "study": "Prolonged treadmill",
+              "oldRMSE": 3.9160512291143528,
+              "heldOutRMSE": 1.0248725106901424
+            },
+            {
+              "study": "Adaptive hip NoExo",
+              "oldRMSE": 5.873913740482703,
+              "heldOutRMSE": 2.6052584116979207
+            },
+            {
+              "study": "RIC uninjured",
+              "oldRMSE": 5.856541368762656,
+              "heldOutRMSE": 3.9783418753630673
+            },
+            {
+              "study": "GaitVibe normal",
+              "oldRMSE": 6.131601248939772,
+              "heldOutRMSE": 3.291610525316785
+            },
+            {
+              "study": "Macaluso unperturbed",
+              "oldRMSE": 5.545206787079786,
+              "heldOutRMSE": 3.9048856223510002
+            },
+            {
+              "study": "KINEMAGICS opto/IMU 3D gait kinematics (Carcreff 2026)",
+              "oldRMSE": 7.707780533361282,
+              "heldOutRMSE": 4.3687546184465464
+            },
+            {
+              "study": "Gait100 self-paced treadmill (Bahadori 2021)",
+              "oldRMSE": 6.9537189795447585,
+              "heldOutRMSE": 2.982992768663879
+            },
+            {
+              "study": "3D walk+run, overground+treadmill (Riglet 2024)",
+              "oldRMSE": 6.195540778936998,
+              "heldOutRMSE": 3.8494911300272427
+            },
+            {
+              "study": "ZHAW Normative Gait",
+              "oldRMSE": 4.4521403145415395,
+              "heldOutRMSE": 2.6514003700342608
+            },
+            {
+              "study": "Aperta multimodal / AnyBody (Mihcin 2026)",
+              "oldRMSE": 7.591512642106319,
+              "heldOutRMSE": 7.219260299320599
+            },
+            {
+              "study": "Pequera Human Locomotion (Pequera 2021)",
+              "oldRMSE": 5.499500614134442,
+              "heldOutRMSE": 5.18151198303895
+            },
+            {
+              "study": "Gorsic LoadedWalk 2020",
+              "oldRMSE": 2.409138073522414,
+              "heldOutRMSE": 4.037720074875114
+            },
+            {
+              "study": "van Leeuwen foot placement",
+              "oldRMSE": 8.941912085789621,
+              "heldOutRMSE": 7.44237463068378
+            },
+            {
+              "study": "Gait speed by stride length treadmill grid",
+              "oldRMSE": 9.726222961876442,
+              "heldOutRMSE": 8.428761132843581
+            },
+            {
+              "study": "Seven-slope by five-speed treadmill walking",
+              "oldRMSE": 7.045637508776626,
+              "heldOutRMSE": 4.803167286804584
+            }
+          ]
+        },
+        "knee": {
+          "oldMedianRMSE": 6.723726345122139,
+          "heldOutMedianRMSE": 4.32185312363771,
+          "improved": 38,
+          "total": 39,
+          "candidateRange": [
+            4.79,
+            63.14
+          ],
+          "rows": [
+            {
+              "study": "Gait120",
+              "oldRMSE": 6.26482325664653,
+              "heldOutRMSE": 4.597351308437078
+            },
+            {
+              "study": "MyPredict 1 (RRD-MyLeg)",
+              "oldRMSE": 9.39430468366744,
+              "heldOutRMSE": 6.068727072978073
+            },
+            {
+              "study": "Scherpereel/Young 2023 Lower-Limb Cyclic & Non-Cyclic",
+              "oldRMSE": 5.73302408449826,
+              "heldOutRMSE": 3.2622283160532164
+            },
+            {
+              "study": "6 types of Sensors (Daily Locomotion)",
+              "oldRMSE": 10.540539955286633,
+              "heldOutRMSE": 7.438713891750825
+            },
+            {
+              "study": "Fukuchi 2018 (WBDS)",
+              "oldRMSE": 6.477555419185032,
+              "heldOutRMSE": 3.0642633904318006
+            },
+            {
+              "study": "Schreiber 2019",
+              "oldRMSE": 4.73455386315263,
+              "heldOutRMSE": 2.721157651296214
+            },
+            {
+              "study": "Moreira Speeds 2021",
+              "oldRMSE": 7.419780027435452,
+              "heldOutRMSE": 4.8156011649102695
+            },
+            {
+              "study": "SIAT-LLMD (Wei 2023)",
+              "oldRMSE": 4.7438219651660765,
+              "heldOutRMSE": 1.6119009362848704
+            },
+            {
+              "study": "DailyLocomotion (Baetens 2025)",
+              "oldRMSE": 6.344607570937229,
+              "heldOutRMSE": 2.5301515378559527
+            },
+            {
+              "study": "Embry_InclineSpeed_2018",
+              "oldRMSE": 6.81713210809923,
+              "heldOutRMSE": 5.433670098944029
+            },
+            {
+              "study": "R01 Reznick (Continuously Varying Locomotion)",
+              "oldRMSE": 6.723726345122139,
+              "heldOutRMSE": 2.2392434133160233
+            },
+            {
+              "study": "Bacek 2024 Constrained Walking",
+              "oldRMSE": 7.381525009910582,
+              "heldOutRMSE": 2.9093369360262695
+            },
+            {
+              "study": "Gait60 (multi-cadence)",
+              "oldRMSE": 5.271398053266427,
+              "heldOutRMSE": 2.2576779498387536
+            },
+            {
+              "study": "Le Goff 2026 (treadmill 6 speeds)",
+              "oldRMSE": 5.688802604097512,
+              "heldOutRMSE": 2.1898630017550067
+            },
+            {
+              "study": "Weighted-Shank 2026",
+              "oldRMSE": 7.221075472136837,
+              "heldOutRMSE": 4.561371482728143
+            },
+            {
+              "study": "Golyski RF-perturbation 2024",
+              "oldRMSE": 10.138205725694858,
+              "heldOutRMSE": 6.381281102685035
+            },
+            {
+              "study": "Hussain amputee 2021",
+              "oldRMSE": 5.74567679210316,
+              "heldOutRMSE": 2.7281071756551984
+            },
+            {
+              "study": "van der Zee & Kuo 2022",
+              "oldRMSE": 7.2566979027483836,
+              "heldOutRMSE": 4.1446754146103215
+            },
+            {
+              "study": "Vielemeyer (ramp)",
+              "oldRMSE": 7.7052113333953445,
+              "heldOutRMSE": 6.186981072516965
+            },
+            {
+              "study": "Bertaux THA (healthy)",
+              "oldRMSE": 8.616187247941806,
+              "heldOutRMSE": 8.047026121237657
+            },
+            {
+              "study": "OpenCap",
+              "oldRMSE": 9.736456726833552,
+              "heldOutRMSE": 6.5737544692496845
+            },
+            {
+              "study": "Dorschky (OMC walk)",
+              "oldRMSE": 11.095981571660532,
+              "heldOutRMSE": 8.368806097504217
+            },
+            {
+              "study": "GaitRec-VR real-lab walking",
+              "oldRMSE": 7.615720669415812,
+              "heldOutRMSE": 5.901373553613356
+            },
+            {
+              "study": "Full-body lab/wearable biomechanics",
+              "oldRMSE": 5.833996334291941,
+              "heldOutRMSE": 3.643545916676595
+            },
+            {
+              "study": "Prolonged treadmill",
+              "oldRMSE": 7.631742379384055,
+              "heldOutRMSE": 7.577214713563656
+            },
+            {
+              "study": "Adaptive hip NoExo",
+              "oldRMSE": 7.361503268699124,
+              "heldOutRMSE": 4.983876673020832
+            },
+            {
+              "study": "RIC uninjured",
+              "oldRMSE": 6.507058107285076,
+              "heldOutRMSE": 2.1305767094501618
+            },
+            {
+              "study": "GaitVibe normal",
+              "oldRMSE": 7.3573571738693255,
+              "heldOutRMSE": 3.29705751092944
+            },
+            {
+              "study": "Macaluso unperturbed",
+              "oldRMSE": 5.72217932108773,
+              "heldOutRMSE": 5.9261781980672446
+            },
+            {
+              "study": "KINEMAGICS opto/IMU 3D gait kinematics (Carcreff 2026)",
+              "oldRMSE": 5.745213592035871,
+              "heldOutRMSE": 2.920089855432874
+            },
+            {
+              "study": "Gait100 self-paced treadmill (Bahadori 2021)",
+              "oldRMSE": 8.81950821866645,
+              "heldOutRMSE": 5.879599593516482
+            },
+            {
+              "study": "3D walk+run, overground+treadmill (Riglet 2024)",
+              "oldRMSE": 6.312488362765586,
+              "heldOutRMSE": 4.338263533847258
+            },
+            {
+              "study": "ZHAW Normative Gait",
+              "oldRMSE": 6.100002220853156,
+              "heldOutRMSE": 4.32185312363771
+            },
+            {
+              "study": "Aperta multimodal / AnyBody (Mihcin 2026)",
+              "oldRMSE": 5.749007701218492,
+              "heldOutRMSE": 4.127515193099516
+            },
+            {
+              "study": "Pequera Human Locomotion (Pequera 2021)",
+              "oldRMSE": 5.735622512161327,
+              "heldOutRMSE": 1.7271950064130621
+            },
+            {
+              "study": "Gorsic LoadedWalk 2020",
+              "oldRMSE": 5.940359677520462,
+              "heldOutRMSE": 5.778717622106102
+            },
+            {
+              "study": "van Leeuwen foot placement",
+              "oldRMSE": 10.917300122818391,
+              "heldOutRMSE": 6.947987563983352
+            },
+            {
+              "study": "Gait speed by stride length treadmill grid",
+              "oldRMSE": 6.719901192329204,
+              "heldOutRMSE": 2.535105731667352
+            },
+            {
+              "study": "Seven-slope by five-speed treadmill walking",
+              "oldRMSE": 7.491928118529182,
+              "heldOutRMSE": 3.28514940093376
+            }
+          ]
+        },
+        "ankle": {
+          "oldMedianRMSE": 6.831895923119737,
+          "heldOutMedianRMSE": 3.8372302541915775,
+          "improved": 33,
+          "total": 39,
+          "candidateRange": [
+            -11.71,
+            13.95
+          ],
+          "rows": [
+            {
+              "study": "Gait120",
+              "oldRMSE": 9.480636096163606,
+              "heldOutRMSE": 6.32294672965536
+            },
+            {
+              "study": "MyPredict 1 (RRD-MyLeg)",
+              "oldRMSE": 9.853804232822824,
+              "heldOutRMSE": 4.950649450216678
+            },
+            {
+              "study": "Scherpereel/Young 2023 Lower-Limb Cyclic & Non-Cyclic",
+              "oldRMSE": 4.365640689631545,
+              "heldOutRMSE": 5.208559571438895
+            },
+            {
+              "study": "6 types of Sensors (Daily Locomotion)",
+              "oldRMSE": 8.721538559530087,
+              "heldOutRMSE": 3.8372302541915775
+            },
+            {
+              "study": "Fukuchi 2018 (WBDS)",
+              "oldRMSE": 6.427576610983095,
+              "heldOutRMSE": 2.27580237034574
+            },
+            {
+              "study": "Schreiber 2019",
+              "oldRMSE": 4.73646716300713,
+              "heldOutRMSE": 4.399836752745706
+            },
+            {
+              "study": "Moreira Speeds 2021",
+              "oldRMSE": 7.9445899574563175,
+              "heldOutRMSE": 3.5291827072157784
+            },
+            {
+              "study": "SIAT-LLMD (Wei 2023)",
+              "oldRMSE": 5.888509841714785,
+              "heldOutRMSE": 4.134203779852481
+            },
+            {
+              "study": "DailyLocomotion (Baetens 2025)",
+              "oldRMSE": 13.539380712220602,
+              "heldOutRMSE": 9.170668166956844
+            },
+            {
+              "study": "Embry_InclineSpeed_2018",
+              "oldRMSE": 6.717543899924503,
+              "heldOutRMSE": 1.2271524304520425
+            },
+            {
+              "study": "R01 Reznick (Continuously Varying Locomotion)",
+              "oldRMSE": 7.647408036241044,
+              "heldOutRMSE": 2.187160370403
+            },
+            {
+              "study": "Bacek 2024 Constrained Walking",
+              "oldRMSE": 5.878603087042581,
+              "heldOutRMSE": 3.9668663110349156
+            },
+            {
+              "study": "Gait60 (multi-cadence)",
+              "oldRMSE": 9.598025964897557,
+              "heldOutRMSE": 5.3732844408257225
+            },
+            {
+              "study": "Le Goff 2026 (treadmill 6 speeds)",
+              "oldRMSE": 4.9751455920466165,
+              "heldOutRMSE": 5.852451489310499
+            },
+            {
+              "study": "Weighted-Shank 2026",
+              "oldRMSE": 5.712403413396935,
+              "heldOutRMSE": 3.9605214096526278
+            },
+            {
+              "study": "Golyski RF-perturbation 2024",
+              "oldRMSE": 8.071315646399805,
+              "heldOutRMSE": 2.453586155966909
+            },
+            {
+              "study": "Hussain amputee 2021",
+              "oldRMSE": 5.801369788815747,
+              "heldOutRMSE": 3.8801288819719484
+            },
+            {
+              "study": "van der Zee & Kuo 2022",
+              "oldRMSE": 5.000676038957618,
+              "heldOutRMSE": 2.7302981647859754
+            },
+            {
+              "study": "Vielemeyer (ramp)",
+              "oldRMSE": 5.969467475388054,
+              "heldOutRMSE": 6.477082402810087
+            },
+            {
+              "study": "Bertaux THA (healthy)",
+              "oldRMSE": 6.851036566455727,
+              "heldOutRMSE": 1.5686086612279067
+            },
+            {
+              "study": "OpenCap",
+              "oldRMSE": 8.138037907181767,
+              "heldOutRMSE": 4.051400917047516
+            },
+            {
+              "study": "Dorschky (OMC walk)",
+              "oldRMSE": 8.846825073097762,
+              "heldOutRMSE": 5.365869855615764
+            },
+            {
+              "study": "GaitRec-VR real-lab walking",
+              "oldRMSE": 4.919747522484733,
+              "heldOutRMSE": 7.432903424646308
+            },
+            {
+              "study": "Full-body lab/wearable biomechanics",
+              "oldRMSE": 6.798194885896873,
+              "heldOutRMSE": 2.3853278472302866
+            },
+            {
+              "study": "Prolonged treadmill",
+              "oldRMSE": 6.966848656259982,
+              "heldOutRMSE": 1.4785730809007556
+            },
+            {
+              "study": "Adaptive hip NoExo",
+              "oldRMSE": 8.356891622298408,
+              "heldOutRMSE": 4.728304620541453
+            },
+            {
+              "study": "RIC uninjured",
+              "oldRMSE": 5.49082963715816,
+              "heldOutRMSE": 2.265716095731203
+            },
+            {
+              "study": "GaitVibe normal",
+              "oldRMSE": 7.638454989982522,
+              "heldOutRMSE": 2.2372315273945858
+            },
+            {
+              "study": "Macaluso unperturbed",
+              "oldRMSE": 5.535745286657977,
+              "heldOutRMSE": 1.6735764273963216
+            },
+            {
+              "study": "KINEMAGICS opto/IMU 3D gait kinematics (Carcreff 2026)",
+              "oldRMSE": 6.831895923119737,
+              "heldOutRMSE": 2.3762300632608273
+            },
+            {
+              "study": "Gait100 self-paced treadmill (Bahadori 2021)",
+              "oldRMSE": 7.718439078395055,
+              "heldOutRMSE": 2.8598261930293316
+            },
+            {
+              "study": "3D walk+run, overground+treadmill (Riglet 2024)",
+              "oldRMSE": 5.701623151480363,
+              "heldOutRMSE": 3.3394965684031246
+            },
+            {
+              "study": "ZHAW Normative Gait",
+              "oldRMSE": 3.6011093403000443,
+              "heldOutRMSE": 5.706905449716159
+            },
+            {
+              "study": "Aperta multimodal / AnyBody (Mihcin 2026)",
+              "oldRMSE": 9.589872887180947,
+              "heldOutRMSE": 5.4619490280403475
+            },
+            {
+              "study": "Pequera Human Locomotion (Pequera 2021)",
+              "oldRMSE": 7.916568977772489,
+              "heldOutRMSE": 9.475425830151016
+            },
+            {
+              "study": "Gorsic LoadedWalk 2020",
+              "oldRMSE": 7.107582503920936,
+              "heldOutRMSE": 3.662613287241937
+            },
+            {
+              "study": "van Leeuwen foot placement",
+              "oldRMSE": 8.51810013602782,
+              "heldOutRMSE": 3.392708834492515
+            },
+            {
+              "study": "Gait speed by stride length treadmill grid",
+              "oldRMSE": 5.913642473588746,
+              "heldOutRMSE": 1.6582704084092983
+            },
+            {
+              "study": "Seven-slope by five-speed treadmill walking",
+              "oldRMSE": 6.766278926461528,
+              "heldOutRMSE": 2.317338636462009
+            }
+          ]
+        }
+      }
+    },
+    "run": {
+      "studies": [
+        {
+          "key": "FukuchiRun",
+          "ds": "Fukuchi Running 2017 (RBDS)",
+          "label": "Fukuchi 2017",
+          "n": 39,
+          "leg": "right",
+          "speed": "running, 3.5 m/s (from 2.5, 3.5 and 4.5 m/s)",
+          "event": "foot contact",
+          "mass": null,
+          "note": "Treadmill running at 3.5 m/s is shown. Moments in Nm/kg, power in W/kg.",
+          "repo": "https://doi.org/10.6084/m9.figshare.4543435",
+          "cohort": "healthy runners",
+          "citation": "Fukuchi RK, Fukuchi CA, Duarte M. A public dataset of running biomechanics and the effects of running speed on lower extremity kinematics and kinetics. PeerJ. 2017;5:e3298."
+        },
+        {
+          "key": "HamnerRun",
+          "ds": "Hamner Running 2013",
+          "label": "Hamner 2013",
+          "n": 10,
+          "leg": "right",
+          "speed": "running, 3.0 m/s (from 2, 3, 4 and 5 m/s)",
+          "event": "heel strike from vertical ground reaction force",
+          "mass": null,
+          "note": "Treadmill running at 3.0 m/s is shown, from trials at 2, 3, 4 and 5 m/s. OpenSim joint angles and 16-channel EMG.",
+          "repo": "https://simtk.org/projects/nmbl_running",
+          "cohort": "healthy runners",
+          "citation": "Hamner SR, Delp SL. Muscle contributions to fore-aft and vertical body mass center accelerations over a range of running speeds. Journal of Biomechanics. 2013;46(4):780-787."
+        },
+        {
+          "key": "DailyLoco",
+          "ds": "DailyLocomotion (Baetens 2025)",
+          "label": "Baetens 2025",
+          "n": 20,
+          "leg": "right",
+          "speed": "self-selected",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Level walking, ramps, stairs and jogging from a 25-activity set. Joint angles, moments in Nm/kg and EMG of eight muscles. Stair-descent moments and power are averaged over the 4 participants whose force data cover the whole stance.",
+          "repo": "https://doi.org/10.25452/figshare.plus.30294658.v1",
+          "cohort": "healthy",
+          "citation": "Baetens R, Turcksin T, Loccufier M, Chevalier A, Verstraten T. Kinematic, kinetic, EMG and pressure data for daily life locomotion activities. figshare+. 2025."
+        },
+        {
+          "key": "Reznick",
+          "ds": "R01 Reznick (Continuously Varying Locomotion)",
+          "label": "Reznick 2021",
+          "n": 10,
+          "leg": "right (stairs: both)",
+          "speed": "1.0 m/s (level and ±10° ramps); running 2.2 m/s; stairs 30°",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Treadmill walking at 1.0 m/s on level and ±10° ramps, running at 2.2 m/s, and 30° stairs (stairs: joint angles). Moments in Nm/kg, joint power as moment times angular velocity (sign reversed from the source), ground reaction force in multiples of body weight.",
+          "repo": "https://doi.org/10.6084/m9.figshare.c.5175254",
+          "cohort": "healthy",
+          "citation": "Reznick E, Embry KR, Neuman R, Bolívar-Nieto E, Fey NP, Gregg RD. Lower-limb kinematics and kinetics during continuously varying human locomotion. Scientific Data. 2021;8(1):282."
+        },
+        {
+          "key": "BraunRun",
+          "ds": "Braun 2026 (running slip)",
+          "label": "Braun 2026",
+          "n": 16,
+          "leg": "right",
+          "speed": "running, about 2.5 m/s",
+          "event": "right heel strike from vertical ground reaction force",
+          "mass": null,
+          "note": "Steady-state treadmill running with self-selected trunk lean: OpenSim joint angles and vertical ground reaction force.",
+          "repo": "https://doi.org/10.5281/zenodo.18611395",
+          "cohort": "healthy runners",
+          "citation": "Braun L, Umberger BR, von Diecken C, Hipper M, Anedda B, Willwacher S. Balance control after slip-like perturbations in human running when systematically altering forward trunk leaning. Journal of Experimental Biology. 2026;229(15):jeb252592."
+        },
+        {
+          "key": "DorschkyRun",
+          "ds": "Dorschky (OMC walk)",
+          "label": "Dorschky 2019 run",
+          "n": 10,
+          "leg": "right",
+          "speed": "running, 3.0–4.9 m/s",
+          "event": "right-foot force onset",
+          "mass": null,
+          "note": "Optical motion-capture reference for running: joint angles, moments (Nm/kg) and ground reaction force in multiples of body weight.",
+          "repo": "https://doi.org/10.5281/zenodo.11522050",
+          "cohort": "healthy runners",
+          "citation": "Dorschky E, Nitschke M, Seifer A-K, van den Bogert AJ, Eskofier BM. Estimation of gait kinematics and kinetics from inertial sensor data using optimal control of musculoskeletal models. Journal of Biomechanics. 2019;95:109278."
+        },
+        {
+          "key": "CarterRun",
+          "ds": "Carter/Bath Running",
+          "label": "Carter 2024",
+          "n": 50,
+          "leg": "right",
+          "speed": "running, self-selected",
+          "event": "right foot contact from vertical ground reaction force",
+          "mass": null,
+          "note": "Level treadmill running: sagittal angles computed from markers and force-plate ground reaction force in multiples of body weight.",
+          "repo": "https://doi.org/10.15125/BATH-01341",
+          "cohort": "recreational runners",
+          "citation": "Carter J, Chen X, Cazzola D, Trewartha G, Preatoni E. Consumer-priced wearable sensors combined with deep learning can be used to accurately predict ground reaction forces during various treadmill running conditions. PeerJ. 2024;12:e17896."
+        },
+        {
+          "key": "Full-body lab/wearable biomechanics",
+          "ds": "Full-body lab/wearable biomechanics",
+          "label": "Lee 2026",
+          "n": 12,
+          "leg": "left and right, pooled within participant",
+          "speed": "walking 4 km/h (level and +10 %); running 8 km/h",
+          "event": "same-side heel strike from the dataset",
+          "mass": null,
+          "note": "Treadmill reference from Visual3D and force-platform data: sagittal angles, moments (hip flexion, knee extension and ankle plantarflexion positive) and three-axis ground reaction force. Ground reaction force is normalized by body mass alone; the worn measurement equipment (2.5–2.6 kg) is reported separately in the dataset.",
+          "repo": "https://doi.org/10.5281/zenodo.17188466",
+          "cohort": "healthy young adults",
+          "citation": "Lee CJ, Lee JK. A Multimodal Dataset of Full-Body Kinematics and Kinetics from Laboratory- and Wearable-Based Systems. Scientific Data. 2026;13(1):1309."
+        },
+        {
+          "key": "Prolonged treadmill",
+          "ds": "Prolonged treadmill",
+          "label": "Krumm 2026",
+          "n": 18,
+          "leg": "left and right, pooled within participant",
+          "speed": "walking 4 km/h; running 12 km/h (late bout)",
+          "event": "same-side foot contact from the authors",
+          "mass": null,
+          "note": "Instrumented-treadmill reference from a 40-minute protocol: early 4 km/h walking and late 12 km/h running. Sagittal hip, knee and ankle angles and vertical ground reaction force, with mediolateral force for walking.",
+          "repo": "https://doi.org/10.17605/OSF.IO/KCQTF",
+          "cohort": "healthy recreational adults, 13 men / 5 women, 22-44 y",
+          "citation": "Krumm D, Koska D, Wakode J, Odenwald S, Maiwald C. Multimodal data on bipedal locomotion during prolonged treadmill recordings at varying speeds. Scientific Data. 2026;13(1):761."
+        },
+        {
+          "key": "RIC uninjured",
+          "ds": "RIC uninjured",
+          "label": "Ferber 2024",
+          "n": 370,
+          "leg": "left and right, pooled within session and participant",
+          "speed": "natural treadmill walking and running",
+          "event": "touchdown from the dataset's principal-component detector, same-side touchdown to touchdown",
+          "mass": null,
+          "note": "Participants without any recorded injury: sagittal hip, knee and ankle angles for walking (358 participants) and running (344 participants). Kinematics reproduce the dataset's own processing.",
+          "repo": "https://doi.org/10.25452/figshare.plus.24255795.v2",
+          "cohort": "strict uninjured adults, 210 women / 160 men, age 18–71 y",
+          "citation": "Ferber R, Brett A, Fukuchi RK, Hettinga B, Osis ST. A Biomechanical Dataset of 1,798 Healthy and Injured Subjects During Treadmill Walking and Running. Scientific Data. 2024;11(1):1232."
+        },
+        {
+          "key": "Riglet",
+          "ds": "3D walk+run, overground+treadmill (Riglet 2024)",
+          "label": "Riglet 2024",
+          "n": 30,
+          "leg": "left and right, pooled",
+          "speed": "self-selected comfortable (walking 1.425 m/s, running 2.745 m/s)",
+          "event": "heel strike from the dataset's own event records",
+          "mass": null,
+          "note": "Overground comfortable walking and running by the same 30 participants, with the authors' Plug-in Gait angles, moments and power. Moments converted from Nmm/kg to Nm/kg; moments and power come from cycles with force-plate contact.",
+          "repo": "https://doi.org/10.6084/m9.figshare.c.7056797",
+          "cohort": "healthy adult, 21-41 y (16 M / 14 F, 28.0 +/- 5.6 y)",
+          "citation": "Riglet L, Delphin C, Claquesin L, Orliac B, Ornetti P, Laroche D, Gueugnon M. 3D motion analysis dataset of healthy young adult volunteers walking and running on overground and treadmill. Scientific Data. 2024;11(1):556."
+        },
+        {
+          "key": "Pequera",
+          "ds": "Pequera Human Locomotion (Pequera 2021)",
+          "label": "Pequera 2021",
+          "n": 13,
+          "leg": "left and right, pooled",
+          "speed": "treadmill, 5.0 km/h walking and 9.0 km/h running",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Treadmill walking and running by 13 young men. Sagittal joint angles are computed here from the 18-marker trajectories.",
+          "repo": "https://doi.org/10.5281/zenodo.4134978",
+          "cohort": "healthy young men",
+          "citation": "Pequera G, Ramírez Paulino I, Biancardi CM. Common motor patterns of asymmetrical and symmetrical bipedal gaits. PeerJ. 2021;9:e11970."
+        },
+        {
+          "key": "Solminihac",
+          "ds": "De Solminihac amateur runners",
+          "label": "DeSolminihac 2020",
+          "n": 29,
+          "leg": "left and right, pooled within runner",
+          "speed": "11 km/h (3.056 m/s), standardised; a Froude-matched condition also available",
+          "event": "foot strike to the next same-side foot strike, from the dataset's event files",
+          "mass": null,
+          "note": "Running by 29 amateur runners, 1,617 strides: sagittal hip, knee and ankle angles. Sampling rate taken as 200 Hz from stride consistency.",
+          "repo": "https://doi.org/10.6084/m9.figshare.12840671",
+          "cohort": "29 amateur runners; the dataset publishes no age, sex, height or mass",
+          "citation": "de Solminihac D, Palma F, Bernasconi J, Ugarte D. Description of average kinematic curves of the lower limb in amateur runners at fixed speeds and adjusted to their anthropometric characteristics. figshare. 2020."
+        }
+      ],
+      "excluded": [
+        {
+          "k": "Farris",
+          "reason": "event not explicit"
+        }
+      ],
+      "n": 13,
+      "audit": {
+        "hip": {
+          "oldMedianRMSE": 19.34031646049824,
+          "heldOutMedianRMSE": 6.314384708013288,
+          "improved": 13,
+          "total": 13,
+          "candidateRange": [
+            -6.31,
+            40.58
+          ],
+          "rows": [
+            {
+              "study": "Fukuchi Running 2017 (RBDS)",
+              "oldRMSE": 17.286188269721944,
+              "heldOutRMSE": 7.576856855498385
+            },
+            {
+              "study": "Hamner Running 2013",
+              "oldRMSE": 18.83475582419671,
+              "heldOutRMSE": 6.425839521315712
+            },
+            {
+              "study": "DailyLocomotion (Baetens 2025)",
+              "oldRMSE": 19.605651822519192,
+              "heldOutRMSE": 6.305725889625168
+            },
+            {
+              "study": "R01 Reznick (Continuously Varying Locomotion)",
+              "oldRMSE": 23.534899950247866,
+              "heldOutRMSE": 8.782593497775492
+            },
+            {
+              "study": "Braun 2026 (running slip)",
+              "oldRMSE": 34.67174602864724,
+              "heldOutRMSE": 26.351405448513756
+            },
+            {
+              "study": "Dorschky (OMC walk)",
+              "oldRMSE": 18.591190381248072,
+              "heldOutRMSE": 4.712237831963715
+            },
+            {
+              "study": "Carter/Bath Running",
+              "oldRMSE": 17.96934106627198,
+              "heldOutRMSE": 6.008527785281103
+            },
+            {
+              "study": "Full-body lab/wearable biomechanics",
+              "oldRMSE": 19.586382749987354,
+              "heldOutRMSE": 5.229725780892027
+            },
+            {
+              "study": "Prolonged treadmill",
+              "oldRMSE": 15.189055209272498,
+              "heldOutRMSE": 6.314384708013288
+            },
+            {
+              "study": "RIC uninjured",
+              "oldRMSE": 19.34031646049824,
+              "heldOutRMSE": 4.545145379208305
+            },
+            {
+              "study": "3D walk+run, overground+treadmill (Riglet 2024)",
+              "oldRMSE": 19.43641115806127,
+              "heldOutRMSE": 3.714462193498635
+            },
+            {
+              "study": "Pequera Human Locomotion (Pequera 2021)",
+              "oldRMSE": 22.889548234084653,
+              "heldOutRMSE": 10.469039970032528
+            },
+            {
+              "study": "De Solminihac amateur runners",
+              "oldRMSE": 18.413330958514905,
+              "heldOutRMSE": 9.566229297446656
+            }
+          ]
+        },
+        "knee": {
+          "oldMedianRMSE": 20.450206187272222,
+          "heldOutMedianRMSE": 7.414432142477662,
+          "improved": 13,
+          "total": 13,
+          "candidateRange": [
+            12.43,
+            86.02
+          ],
+          "rows": [
+            {
+              "study": "Fukuchi Running 2017 (RBDS)",
+              "oldRMSE": 20.450206187272222,
+              "heldOutRMSE": 12.917638577799483
+            },
+            {
+              "study": "Hamner Running 2013",
+              "oldRMSE": 20.14075634618131,
+              "heldOutRMSE": 11.232223895611613
+            },
+            {
+              "study": "DailyLocomotion (Baetens 2025)",
+              "oldRMSE": 21.11082233724534,
+              "heldOutRMSE": 5.145170180591458
+            },
+            {
+              "study": "R01 Reznick (Continuously Varying Locomotion)",
+              "oldRMSE": 28.007238437804524,
+              "heldOutRMSE": 12.817380587980857
+            },
+            {
+              "study": "Braun 2026 (running slip)",
+              "oldRMSE": 19.932715960392365,
+              "heldOutRMSE": 5.427370366967565
+            },
+            {
+              "study": "Dorschky (OMC walk)",
+              "oldRMSE": 13.71726752617374,
+              "heldOutRMSE": 10.62450830747494
+            },
+            {
+              "study": "Carter/Bath Running",
+              "oldRMSE": 22.67463030113265,
+              "heldOutRMSE": 8.046461796979925
+            },
+            {
+              "study": "Full-body lab/wearable biomechanics",
+              "oldRMSE": 23.079499832359605,
+              "heldOutRMSE": 7.414432142477662
+            },
+            {
+              "study": "Prolonged treadmill",
+              "oldRMSE": 19.253301941107377,
+              "heldOutRMSE": 7.4464130410035505
+            },
+            {
+              "study": "RIC uninjured",
+              "oldRMSE": 20.65858194669157,
+              "heldOutRMSE": 4.4368751809139155
+            },
+            {
+              "study": "3D walk+run, overground+treadmill (Riglet 2024)",
+              "oldRMSE": 21.617428554951456,
+              "heldOutRMSE": 4.173491347189939
+            },
+            {
+              "study": "Pequera Human Locomotion (Pequera 2021)",
+              "oldRMSE": 17.682891943160207,
+              "heldOutRMSE": 3.9471786169439325
+            },
+            {
+              "study": "De Solminihac amateur runners",
+              "oldRMSE": 17.038877533185612,
+              "heldOutRMSE": 5.249951570575308
+            }
+          ]
+        },
+        "ankle": {
+          "oldMedianRMSE": 7.884963431893776,
+          "heldOutMedianRMSE": 4.309164675410071,
+          "improved": 11,
+          "total": 13,
+          "candidateRange": [
+            -19.39,
+            22.99
+          ],
+          "rows": [
+            {
+              "study": "Fukuchi Running 2017 (RBDS)",
+              "oldRMSE": 5.757711384023024,
+              "heldOutRMSE": 3.5073745280310717
+            },
+            {
+              "study": "Hamner Running 2013",
+              "oldRMSE": 5.891302082171285,
+              "heldOutRMSE": 4.309164675410071
+            },
+            {
+              "study": "DailyLocomotion (Baetens 2025)",
+              "oldRMSE": 19.983310145236103,
+              "heldOutRMSE": 15.096623347606089
+            },
+            {
+              "study": "R01 Reznick (Continuously Varying Locomotion)",
+              "oldRMSE": 12.572994130053129,
+              "heldOutRMSE": 7.820078837588469
+            },
+            {
+              "study": "Braun 2026 (running slip)",
+              "oldRMSE": 18.308295599538912,
+              "heldOutRMSE": 14.369080923931604
+            },
+            {
+              "study": "Dorschky (OMC walk)",
+              "oldRMSE": 7.884963431893776,
+              "heldOutRMSE": 6.605382911109407
+            },
+            {
+              "study": "Carter/Bath Running",
+              "oldRMSE": 9.919624352757078,
+              "heldOutRMSE": 13.801888046250326
+            },
+            {
+              "study": "Full-body lab/wearable biomechanics",
+              "oldRMSE": 9.393257114655835,
+              "heldOutRMSE": 4.162830089991497
+            },
+            {
+              "study": "Prolonged treadmill",
+              "oldRMSE": 7.334028821173385,
+              "heldOutRMSE": 4.173661021498538
+            },
+            {
+              "study": "RIC uninjured",
+              "oldRMSE": 6.302045353570432,
+              "heldOutRMSE": 3.5976534723963542
+            },
+            {
+              "study": "3D walk+run, overground+treadmill (Riglet 2024)",
+              "oldRMSE": 8.67428807410308,
+              "heldOutRMSE": 3.86296670858085
+            },
+            {
+              "study": "Pequera Human Locomotion (Pequera 2021)",
+              "oldRMSE": 4.824718561762119,
+              "heldOutRMSE": 7.985672403020074
+            },
+            {
+              "study": "De Solminihac amateur runners",
+              "oldRMSE": 6.572428849416496,
+              "heldOutRMSE": 3.088106611982542
+            }
+          ]
+        }
+      }
+    }
+  },
+  "configs": {
+    "walk": {
+      "stance": 0.6,
+      "stride": 1050,
+      "lean": 2,
+      "hip": [
+        [
+          0,
+          27.91
+        ],
+        [
+          0.05,
+          27.94
+        ],
+        [
+          0.1,
+          24.8
+        ],
+        [
+          0.15,
+          20.45
+        ],
+        [
+          0.2,
+          15.16
+        ],
+        [
+          0.25,
+          9.62
+        ],
+        [
+          0.3,
+          4.52
+        ],
+        [
+          0.35,
+          -0.11
+        ],
+        [
+          0.4,
+          -4.47
+        ],
+        [
+          0.45,
+          -8.03
+        ],
+        [
+          0.5,
+          -10.12
+        ],
+        [
+          0.55,
+          -10.21
+        ],
+        [
+          0.6,
+          -5.97
+        ],
+        [
+          0.65,
+          2.47
+        ],
+        [
+          0.7,
+          12.96
+        ],
+        [
+          0.75,
+          21.58
+        ],
+        [
+          0.8,
+          26.53
+        ],
+        [
+          0.85,
+          29.5
+        ],
+        [
+          0.9,
+          29.52
+        ],
+        [
+          0.95,
+          28.77
+        ],
+        [
+          1,
+          27.91
+        ]
+      ],
+      "knee": [
+        [
+          0,
+          4.79
+        ],
+        [
+          0.05,
+          10.55
+        ],
+        [
+          0.1,
+          16.48
+        ],
+        [
+          0.15,
+          17.77
+        ],
+        [
+          0.2,
+          15.22
+        ],
+        [
+          0.25,
+          11.78
+        ],
+        [
+          0.3,
+          8.77
+        ],
+        [
+          0.35,
+          6.84
+        ],
+        [
+          0.4,
+          5.92
+        ],
+        [
+          0.45,
+          6.75
+        ],
+        [
+          0.5,
+          10.72
+        ],
+        [
+          0.55,
+          20.41
+        ],
+        [
+          0.6,
+          35.49
+        ],
+        [
+          0.65,
+          51.45
+        ],
+        [
+          0.7,
+          63.14
+        ],
+        [
+          0.75,
+          62.67
+        ],
+        [
+          0.8,
+          55.04
+        ],
+        [
+          0.85,
+          39.39
+        ],
+        [
+          0.9,
+          20.19
+        ],
+        [
+          0.95,
+          6.05
+        ],
+        [
+          1,
+          4.79
+        ]
+      ],
+      "ankle": [
+        [
+          0,
+          1.555
+        ],
+        [
+          0.05,
+          -2.89
+        ],
+        [
+          0.1,
+          -2.64
+        ],
+        [
+          0.15,
+          1.33
+        ],
+        [
+          0.2,
+          4.12
+        ],
+        [
+          0.25,
+          6.31
+        ],
+        [
+          0.3,
+          7.71
+        ],
+        [
+          0.35,
+          9.18
+        ],
+        [
+          0.4,
+          11.09
+        ],
+        [
+          0.45,
+          13.08
+        ],
+        [
+          0.5,
+          13.95
+        ],
+        [
+          0.55,
+          8.78
+        ],
+        [
+          0.6,
+          -2.37
+        ],
+        [
+          0.65,
+          -11.71
+        ],
+        [
+          0.7,
+          -9.77
+        ],
+        [
+          0.75,
+          -3.04
+        ],
+        [
+          0.8,
+          1.15
+        ],
+        [
+          0.85,
+          2.99
+        ],
+        [
+          0.9,
+          1.78
+        ],
+        [
+          0.95,
+          2.02
+        ],
+        [
+          1,
+          1.555
+        ]
+      ],
+      "toe": [
+        [
+          0,
+          0
+        ],
+        [
+          0.43,
+          0
+        ],
+        [
+          0.56,
+          28
+        ],
+        [
+          0.6,
+          35
+        ],
+        [
+          0.73,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "run": {
+      "stance": 0.36,
+      "stride": 1700,
+      "lean": 10,
+      "hip": [
+        [
+          0,
+          33.01
+        ],
+        [
+          0.05,
+          35.59
+        ],
+        [
+          0.1,
+          34.09
+        ],
+        [
+          0.15,
+          27.14
+        ],
+        [
+          0.2,
+          17.79
+        ],
+        [
+          0.25,
+          9.23
+        ],
+        [
+          0.3,
+          1.83
+        ],
+        [
+          0.35,
+          -4.84
+        ],
+        [
+          0.4,
+          -6.31
+        ],
+        [
+          0.45,
+          -4.57
+        ],
+        [
+          0.5,
+          -1.25
+        ],
+        [
+          0.55,
+          3.34
+        ],
+        [
+          0.6,
+          9.07
+        ],
+        [
+          0.65,
+          19.16
+        ],
+        [
+          0.7,
+          29.63
+        ],
+        [
+          0.75,
+          37.25
+        ],
+        [
+          0.8,
+          40.58
+        ],
+        [
+          0.85,
+          39.09
+        ],
+        [
+          0.9,
+          34.69
+        ],
+        [
+          0.95,
+          30.9
+        ],
+        [
+          1,
+          33.01
+        ]
+      ],
+      "knee": [
+        [
+          0,
+          13.235
+        ],
+        [
+          0.05,
+          23.88
+        ],
+        [
+          0.1,
+          36.64
+        ],
+        [
+          0.15,
+          39.13
+        ],
+        [
+          0.2,
+          37.62
+        ],
+        [
+          0.25,
+          31.27
+        ],
+        [
+          0.3,
+          22.51
+        ],
+        [
+          0.35,
+          15.99
+        ],
+        [
+          0.4,
+          17.77
+        ],
+        [
+          0.45,
+          30.72
+        ],
+        [
+          0.5,
+          48.47
+        ],
+        [
+          0.55,
+          63.99
+        ],
+        [
+          0.6,
+          78.18
+        ],
+        [
+          0.65,
+          86.02
+        ],
+        [
+          0.7,
+          84.08
+        ],
+        [
+          0.75,
+          76.42
+        ],
+        [
+          0.8,
+          58.91
+        ],
+        [
+          0.85,
+          37.97
+        ],
+        [
+          0.9,
+          18.24
+        ],
+        [
+          0.95,
+          12.43
+        ],
+        [
+          1,
+          13.235
+        ]
+      ],
+      "ankle": [
+        [
+          0,
+          8.33
+        ],
+        [
+          0.05,
+          7.88
+        ],
+        [
+          0.1,
+          13.13
+        ],
+        [
+          0.15,
+          20.62
+        ],
+        [
+          0.2,
+          22.99
+        ],
+        [
+          0.25,
+          19.6
+        ],
+        [
+          0.3,
+          4.84
+        ],
+        [
+          0.35,
+          -10.43
+        ],
+        [
+          0.4,
+          -19.37
+        ],
+        [
+          0.45,
+          -19.39
+        ],
+        [
+          0.5,
+          -17.47
+        ],
+        [
+          0.55,
+          -14.27
+        ],
+        [
+          0.6,
+          -9.8
+        ],
+        [
+          0.65,
+          -4.67
+        ],
+        [
+          0.7,
+          -0.26
+        ],
+        [
+          0.75,
+          2.75
+        ],
+        [
+          0.8,
+          4.77
+        ],
+        [
+          0.85,
+          6.98
+        ],
+        [
+          0.9,
+          9.35
+        ],
+        [
+          0.95,
+          8.64
+        ],
+        [
+          1,
+          8.33
+        ]
+      ],
+      "toe": [
+        [
+          0,
+          0
+        ],
+        [
+          0.22,
+          0
+        ],
+        [
+          0.36,
+          35
+        ],
+        [
+          0.55,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  }
+}
