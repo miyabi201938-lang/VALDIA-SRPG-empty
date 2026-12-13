@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {fit,overlay}=require('./hair_art_landmarks_v015');
+const pts=[[-.7,-.4],[.6,-.3],[-.2,.8],[.5,.7]];
+const pairs=pts.map((model,i)=>({id:'synthetic-'+i,model,pixel:[150+80*model[0]+5*model[1],200-3*model[0]+75*model[1]]}));
+const a=fit('front',pairs);assert.ok(a.maxErrorPixel<1e-9);assert.equal(a.visualApproved,false);
+const o=overlay('front',pairs);assert.equal(o.roots.length,48);assert.ok(o.roots.every(p=>p.pixel.every(Number.isFinite)));
+assert.throws(()=>fit('front',pairs.slice(0,2)));
+assert.throws(()=>fit('front',[pairs[0],pairs[0],pairs[2]]));
+assert.throws(()=>fit('front',[0,1,2].map(i=>({id:String(i),model:[i,0],pixel:[i,0]}))));
+assert.throws(()=>fit('diagonal',pairs));
+console.log(JSON.stringify({status:'PASS',syntheticOnly:true,roots:48,maxErrorPixel:a.maxErrorPixel,artVerified:false}));
