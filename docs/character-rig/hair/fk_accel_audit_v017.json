@@ -1,0 +1,27 @@
+{
+  "version": "v017",
+  "date": "2026-12-14",
+  "scope": "standalone FK knot acceleration adapter",
+  "local_node_test": {
+    "status": "PASS",
+    "cases": 8
+  },
+  "github_stored_node_test": "NOT_RUN",
+  "measured": false,
+  "coordinate": "skull local +Y inferior; rotation row-major local-to-world",
+  "assumptions": [
+    "fixed sample dt in seconds",
+    "rig coordinates uncalibrated",
+    "rotation matrix orthonormal, right handed"
+  ],
+  "limitations": [
+    "no actual skeleton FK input connected",
+    "no visual check",
+    "no armor/cape collision test",
+    "v016 full dependency test not executed: raw.githubusercontent.com DNS unavailable"
+  ],
+  "sources": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK551565/",
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+  ]
+}
