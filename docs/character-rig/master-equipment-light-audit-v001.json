@@ -1,0 +1,16 @@
+{
+  "status": "animation_structure_prototype",
+  "date": "2026-12-13",
+  "source": "master-wholebody-gait-v003.html; MIRA_FIELD_UNIT_GUIDELINES.md",
+  "poses": 75,
+  "maximumPolygonCount": 490,
+  "canvasCalls": 51038,
+  "rigidParts": 22,
+  "maximumRigidDistanceError": 8.810729923425242e-13,
+  "limits": [
+    "Not measured against approved character art; approximate dimensions, colors and joints.",
+    "Sleeve deformation and shoulder plate rotation are illustrative; overlap/collision, actual rivet axes and cloth physics unverified.",
+    "Painter depth sorting, not exact occlusion; head is schematic, cape, sword and leg armor not yet implemented.",
+    "No actual phone/browser test, no runtime performance claim."
+  ]
+}
