@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-13",
+  "base": "837afbcd92e309528b510af27c871e38b8801c76",
+  "commit": "e1aa9743d38e62140d785c346f9b5f588d69c891",
+  "status": "partial: shoe nonpenetration and selected-mode export; not a gait completion gate",
+  "gait": {
+    "walk": {
+      "samples": 100,
+      "oldPen": 7.80584237769915,
+      "newPen": 0,
+      "oldGap": 19.645521768460412,
+      "maxSupportGap": 0,
+      "wrongLowest": 0,
+      "flight": 0,
+      "minFlight": null,
+      "materialSlipRMS": 10.345477022453752,
+      "hashes": [
+        "6182a0cd",
+        "514eac93",
+        "dca4495d",
+        "f63f840a"
+      ],
+      "gifRoundtrip": true,
+      "passNonpenetration": true
+    },
+    "run": {
+      "samples": 100,
+      "oldPen": 17.115419252202628,
+      "newPen": 0,
+      "oldGap": 26.88639045291734,
+      "maxSupportGap": 0,
+      "wrongLowest": 0,
+      "flight": 28,
+      "minFlight": 0,
+      "materialSlipRMS": 17.205655007363333,
+      "hashes": [
+        "de519cc5",
+        "c391d9ba",
+        "3fab56fa",
+        "5cb523b1"
+      ],
+      "gifRoundtrip": true,
+      "passNonpenetration": true
+    }
+  },
+  "ready": true,
+  "limits": [
+    "Shoe plate vertex proxy only, no deforming outsole or rolling contact solver",
+    "Global vertical correction alone does not eliminate stance-foot float or world-space slip; see metrics",
+    "No physical dynamics, real device or external decoder verification",
+    "Existing artwork and game unchanged"
+  ]
+}
