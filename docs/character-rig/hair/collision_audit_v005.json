@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-13",
+  "version": "v005",
+  "status": "baseline detection, not repaired",
+  "guideCount": 48,
+  "segments": 576,
+  "headHits": 504,
+  "neckHits": 58,
+  "minHeadClearance": -80.30740464589589,
+  "minNeckClearance": -27.135681687284787,
+  "rootError": 0,
+  "tieError": 0,
+  "headExamples": [
+    {
+      "id": "r0_0",
+      "segment": 1,
+      "penetration": 3.9987405774052434
+    },
+    {
+      "id": "r0_0",
+      "segment": 2,
+      "penetration": 13.970380029657846
+    },
+    {
+      "id": "r0_0",
+      "segment": 3,
+      "penetration": 25.561823128726786
+    },
+    {
+      "id": "r0_0",
+      "segment": 4,
+      "penetration": 32.49065825111341
+    },
+    {
+      "id": "r0_0",
+      "segment": 5,
+      "penetration": 32.720221692259116
+    },
+    {
+      "id": "r0_0",
+      "segment": 6,
+      "penetration": 29.4305195285037
+    },
+    {
+      "id": "r0_0",
+      "segment": 7,
+      "penetration": 18.153836078505165
+    },
+    {
+      "id": "r0_0",
+      "segment": 8,
+      "penetration": 4.9420909302363185
+    }
+  ],
+  "neckExamples": [
+    {
+      "id": "r0_0",
+      "segment": 1,
+      "penetration": 14.393745075803444
+    },
+    {
+      "id": "r0_0",
+      "segment": 2,
+      "penetration": 13.857192975091756
+    },
+    {
+      "id": "r0_0",
+      "segment": 3,
+      "penetration": 13.716915657574319
+    },
+    {
+      "id": "r0_0",
+      "segment": 4,
+      "penetration": 8.952360997076493
+    },
+    {
+      "id": "r0_1",
+      "segment": 1,
+      "penetration": 10.48301857636202
+    },
+    {
+      "id": "r0_1",
+      "segment": 2,
+      "penetration": 14.904092586519035
+    },
+    {
+      "id": "r0_1",
+      "segment": 3,
+      "penetration": 17.22532443708697
+    },
+    {
+      "id": "r0_1",
+      "segment": 4,
+      "penetration": 14.820318080261817
+    }
+  ],
+  "proxies": {
+    "headCenter": [
+      0,
+      0,
+      0
+    ],
+    "headRadius": 90,
+    "neckA": [
+      0,
+      65,
+      -10
+    ],
+    "neckB": [
+      0,
+      145,
+      -10
+    ],
+    "neckRadius": 34,
+    "measured": false
+  },
+  "pass": false,
+  "reference": "Disney Hair Pipeline 2014: https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf",
+  "limitations": [
+    "Head sphere and neck capsule are provisional, not anatomical measurements.",
+    "Centerline segments only; no strand thickness, shoulder/cape, full 3D meshes or visual acceptance.",
+    "Penetration is a known failure and is intentionally not masked."
+  ]
+}
