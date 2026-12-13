@@ -36,4 +36,12 @@ report.scene.clear();check(g.querySelectorAll("[data-depth-unit]").length===0&&g
 check(JSON.stringify(map)===original);
 const legacy=new N("svg"),old=V.renderTerrain(legacy,map,tiles,null,600,340);check(!old.scene&&legacy.querySelectorAll("[data-depth-group]").length===0);check(old.frames.length===report.frames.length);
 const day=new N("svg"),dayReport=V.renderTerrain(day,{...map,view:{night:false}},tiles,null,600,340,{depth:D});check(dayReport.scene.update([]).length===3);check(day.querySelectorAll("[data-night-glow]").length===0);
+const maskedTiles=new Map(tiles);maskedTiles.set("tree",{...tiles.get("tree"),animation:null,depthAnchor:{x:.5,y:.75}});
+const mask=D.alphaMask(2,2,new Uint8Array(16)),maskedSvg=new N("svg");
+const maskedReport=V.renderTerrain(maskedSvg,map,maskedTiles,null,600,340,{depth:D,depthMasks:new Map([["tree.png",mask]])});
+const maskedRows=maskedReport.scene.update([u],"a"),maskedTree=maskedRows.find(x=>x.entry.id==="object:0");
+check(maskedTree.opacity===1);check(maskedTree.entry.mask===mask);
+const b=V.placementBox(map.objects[0],maskedTiles.get("tree"));check(maskedTree.entry.foot.y===b.y+b.h*.75);
+check(!D.occludesTarget(maskedTree.entry,maskedRows.find(x=>x.entry.kind==="unit").entry));
+check(JSON.stringify(map)===original);
 console.log(n+" depth terrain integration assertions PASS");
