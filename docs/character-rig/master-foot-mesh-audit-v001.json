@@ -1,0 +1,175 @@
+{
+  "reference": "master-foot-reference-v001.json",
+  "source": {
+    "repository": "Kevin-Mattheus-Moerman/BodyParts3D",
+    "ref": "2c83c698788cff57f6317bddcf712e7acfbea7d8",
+    "license": "CC BY-SA 2.1 Japan per mirror README",
+    "attribution": "BodyParts3D (c) DBCLS; STL conversion Kevin-Mattheus-Moerman/BodyParts3D",
+    "coordinateUnit": "unverified",
+    "axisCandidate": "[x,-z,-y]"
+  },
+  "checked": [
+    {
+      "id": "foot.talus.L",
+      "triangles": 5924,
+      "min": [
+        54.94139862060547,
+        -69.78990173339844,
+        33.8047981262207
+      ],
+      "max": [
+        95.79419708251953,
+        -35.0536003112793,
+        91.26370239257812
+      ]
+    },
+    {
+      "id": "foot.calcaneus.L",
+      "triangles": 5652,
+      "min": [
+        56.15589904785156,
+        -47.51369857788086,
+        9.167940139770508
+      ],
+      "max": [
+        102.01699829101562,
+        2.2570300102233887,
+        82.47329711914062
+      ]
+    },
+    {
+      "id": "foot.navicular.L",
+      "triangles": 3096,
+      "min": [
+        53.92449951171875,
+        -60.25230026245117,
+        83.31610107421875
+      ],
+      "max": [
+        93.53700256347656,
+        -35.06269836425781,
+        106.51599884033203
+      ]
+    },
+    {
+      "id": "foot.cuboid.L",
+      "triangles": 3804,
+      "min": [
+        79.89640045166016,
+        -44.652099609375,
+        74.9531021118164
+      ],
+      "max": [
+        111.4739990234375,
+        -14.887499809265137,
+        108.29900360107422
+      ]
+    },
+    {
+      "id": "foot.talus.R",
+      "triangles": 5962,
+      "min": [
+        -97.16709899902344,
+        -69.7876968383789,
+        33.78620147705078
+      ],
+      "max": [
+        -56.256500244140625,
+        -35.052101135253906,
+        91.26750183105469
+      ]
+    },
+    {
+      "id": "foot.calcaneus.R",
+      "triangles": 5448,
+      "min": [
+        -103.38500213623047,
+        -47.506500244140625,
+        9.1939697265625
+      ],
+      "max": [
+        -57.44060134887695,
+        2.248189926147461,
+        82.49330139160156
+      ]
+    },
+    {
+      "id": "foot.navicular.R",
+      "triangles": 3022,
+      "min": [
+        -94.87779998779297,
+        -60.29499816894531,
+        83.24410247802734
+      ],
+      "max": [
+        -55.211700439453125,
+        -35.00080108642578,
+        106.51300048828125
+      ]
+    },
+    {
+      "id": "foot.cuboid.R",
+      "triangles": 3634,
+      "min": [
+        -112.7750015258789,
+        -44.66830062866211,
+        74.86519622802734
+      ],
+      "max": [
+        -81.20549774169922,
+        -14.873100280761719,
+        108.31500244140625
+      ]
+    }
+  ],
+  "failures": [],
+  "unchecked": [
+    "foot.cuneiform.medial.L",
+    "foot.cuneiform.intermediate.L",
+    "foot.cuneiform.lateral.L",
+    "foot.metatarsal.1.L",
+    "foot.phalanx.1.proximal.L",
+    "foot.phalanx.1.distal.L",
+    "foot.metatarsal.2.L",
+    "foot.phalanx.2.proximal.L",
+    "foot.phalanx.2.distal.L",
+    "foot.phalanx.2.middle.L",
+    "foot.metatarsal.3.L",
+    "foot.phalanx.3.proximal.L",
+    "foot.phalanx.3.distal.L",
+    "foot.phalanx.3.middle.L",
+    "foot.metatarsal.4.L",
+    "foot.phalanx.4.proximal.L",
+    "foot.phalanx.4.distal.L",
+    "foot.phalanx.4.middle.L",
+    "foot.metatarsal.5.L",
+    "foot.phalanx.5.proximal.L",
+    "foot.phalanx.5.distal.L",
+    "foot.phalanx.5.middle.L",
+    "foot.cuneiform.medial.R",
+    "foot.cuneiform.intermediate.R",
+    "foot.cuneiform.lateral.R",
+    "foot.metatarsal.1.R",
+    "foot.phalanx.1.proximal.R",
+    "foot.phalanx.1.distal.R",
+    "foot.metatarsal.2.R",
+    "foot.phalanx.2.proximal.R",
+    "foot.phalanx.2.distal.R",
+    "foot.phalanx.2.middle.R",
+    "foot.metatarsal.3.R",
+    "foot.phalanx.3.proximal.R",
+    "foot.phalanx.3.distal.R",
+    "foot.phalanx.3.middle.R",
+    "foot.metatarsal.4.R",
+    "foot.phalanx.4.proximal.R",
+    "foot.phalanx.4.distal.R",
+    "foot.phalanx.4.middle.R",
+    "foot.metatarsal.5.R",
+    "foot.phalanx.5.proximal.R",
+    "foot.phalanx.5.distal.R",
+    "foot.phalanx.5.middle.R"
+  ],
+  "notes": [
+    "Batch 1: bilateral talus, calcaneus, navicular and cuboid. Blob identity via API, STL length, triangle count, finite coordinates and bounds only; no contact or motion validation."
+  ]
+}
