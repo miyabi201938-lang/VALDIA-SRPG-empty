@@ -1,0 +1,15 @@
+{
+  "version": 10,
+  "date": "2026-12-14",
+  "guides": 48,
+  "segments": 3264,
+  "rootsSuperior": 48,
+  "neckRootOverlaps": 0,
+  "neckHitSegments": 0,
+  "neckExclusiveHitSegments": 0,
+  "minPathRadius": 89.99999999999999,
+  "rootError": 0,
+  "tieError": 0,
+  "measured": false,
+  "visualApproved": false
+}
