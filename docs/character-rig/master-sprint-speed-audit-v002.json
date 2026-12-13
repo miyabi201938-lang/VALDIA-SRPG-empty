@@ -1,0 +1,224 @@
+{
+  "date": "2026-12-13",
+  "source": {
+    "baseSHA": "ef5c752d37715c43c5d2f6e7e722d5d2b2f51ef2",
+    "referenceSHA": "173eb3623b66d2ebe3c626968da00846d3924e38"
+  },
+  "method": "Retiming only the swing hip peak knot earlier, searching 101 candidates over up to 45% of previous rising interval, periodic monotonic Hermite interpolation; finite difference max positive swing velocity over 1600 samples; original peak angles, stance, stride, period and other joint curves unchanged. Ground proxy horizontal slip computed using current active point matched by ID at previous frame within support; not rolling COP or measured shoe slip. 401 poses per mode per version.",
+  "calibration": [
+    {
+      "id": "speed0",
+      "target": 348,
+      "before": 276.07751435838304,
+      "after": 348.14373493022185,
+      "peakPhaseBefore": 0.72464,
+      "peakPhaseAfter": 0.656240576
+    },
+    {
+      "id": "speed1",
+      "target": 471,
+      "before": 363.45434348351205,
+      "after": 471.71237491940104,
+      "peakPhaseBefore": 0.7076666666666667,
+      "peakPhaseAfter": 0.6271580666666666
+    },
+    {
+      "id": "speed2",
+      "target": 569,
+      "before": 451.41105719830324,
+      "after": 569.2456766170473,
+      "peakPhaseBefore": 0.6972,
+      "peakPhaseAfter": 0.6219844800000001
+    },
+    {
+      "id": "speed3",
+      "target": 647,
+      "before": 551.2597430127404,
+      "after": 647.3981317188956,
+      "peakPhaseBefore": 0.69408,
+      "peakPhaseAfter": 0.639565056
+    },
+    {
+      "id": "speed4",
+      "target": 747,
+      "before": 643.9201058236617,
+      "after": 748.3104823331565,
+      "peakPhaseBefore": 0.68774,
+      "peakPhaseAfter": 0.635467676
+    },
+    {
+      "id": "speed5",
+      "target": 839,
+      "before": 760.5816744299431,
+      "after": 839.9587863718593,
+      "peakPhaseBefore": 0.6880599999999999,
+      "peakPhaseAfter": 0.6526860039999999
+    }
+  ],
+  "before": {
+    "walk": {
+      "minClear": 0.043991389221271326,
+      "maxGap": 60.17499032144775,
+      "maxStep": 0.5499712672920083,
+      "maxSlide": 2.4966664709306796,
+      "slipRMS": 0.8966244761691635,
+      "maxThigh": 28.453368272589227,
+      "peakHip": 29.52,
+      "flightGravityRMSE": null
+    },
+    "run": {
+      "minClear": 0.0023098116440340988,
+      "maxGap": 3.7390176625245424,
+      "maxStep": 1.2934189436801145,
+      "maxSlide": 5.141354000722817,
+      "slipRMS": 1.695391092687045,
+      "maxThigh": 23.484399498089157,
+      "peakHip": 40.58,
+      "flightGravityRMSE": 32.994987688136824
+    },
+    "speed0": {
+      "minClear": 0.028228533465672,
+      "maxGap": 3.5203815700371273,
+      "maxStep": 2.198756756223186,
+      "maxSlide": 3.788870737905794,
+      "slipRMS": 3.0635151414152624,
+      "maxThigh": 26.07227112829655,
+      "peakHip": 43.19984120472304,
+      "flightGravityRMSE": 51.818657607406095
+    },
+    "speed1": {
+      "minClear": 0.022779089085599225,
+      "maxGap": 3.3576372368251644,
+      "maxStep": 2.59803892264274,
+      "maxSlide": 4.788940811009802,
+      "slipRMS": 3.6423914259553065,
+      "maxThigh": 37.2615436200052,
+      "peakHip": 54.399959382493705,
+      "flightGravityRMSE": 61.09342977588715
+    },
+    "speed2": {
+      "minClear": 0.022174856090728667,
+      "maxGap": 3.2543494338975947,
+      "maxStep": 2.962794105687287,
+      "maxSlide": 5.521185557928023,
+      "slipRMS": 4.096004574990666,
+      "maxThigh": 47.65498236773002,
+      "peakHip": 64.79989819036672,
+      "flightGravityRMSE": 76.26761790772426
+    },
+    "speed3": {
+      "minClear": 0.016972132794048633,
+      "maxGap": 3.270373368975214,
+      "maxStep": 3.0837129765743576,
+      "maxSlide": 5.662349418539612,
+      "slipRMS": 4.217715620798406,
+      "maxThigh": 55.551796226183136,
+      "peakHip": 72.69900844249257,
+      "flightGravityRMSE": 95.09713337104198
+    },
+    "speed4": {
+      "minClear": 0.018335218901349926,
+      "maxGap": 3.0842091852056086,
+      "maxStep": 3.2858595742839114,
+      "maxSlide": 6.011526719474302,
+      "slipRMS": 4.423466223935332,
+      "maxThigh": 61.8479983518545,
+      "peakHip": 78.99988903919679,
+      "flightGravityRMSE": 119.91443111832191
+    },
+    "speed5": {
+      "minClear": 0.012906960341018348,
+      "maxGap": 3.086278006722292,
+      "maxStep": 3.3549589059764138,
+      "maxSlide": 5.9084183835746575,
+      "slipRMS": 4.428875816160343,
+      "maxThigh": 66.64681337078646,
+      "peakHip": 83.7993580942556,
+      "flightGravityRMSE": 161.12448221014114
+    }
+  },
+  "after": {
+    "walk": {
+      "minClear": 0.043991389221271326,
+      "maxGap": 60.17499032144775,
+      "maxStep": 0.5499712672920083,
+      "maxSlide": 2.4966664709306796,
+      "slipRMS": 0.8966244761691635,
+      "maxThigh": 28.453368272589227,
+      "peakHip": 29.52,
+      "flightGravityRMSE": null
+    },
+    "run": {
+      "minClear": 0.0023098116440340988,
+      "maxGap": 3.7390176625245424,
+      "maxStep": 1.2934189436801145,
+      "maxSlide": 5.141354000722817,
+      "slipRMS": 1.695391092687045,
+      "maxThigh": 23.484399498089157,
+      "peakHip": 40.58,
+      "flightGravityRMSE": 32.994987688136824
+    },
+    "speed0": {
+      "minClear": 0.028242721468179965,
+      "maxGap": 3.5203815700371273,
+      "maxStep": 2.1737229895573247,
+      "maxSlide": 3.788870737905794,
+      "slipRMS": 3.0635151414152624,
+      "maxThigh": 26.036249829631736,
+      "peakHip": 43.199098221364935,
+      "flightGravityRMSE": 51.11649675691557
+    },
+    "speed1": {
+      "minClear": 0.02277908916124005,
+      "maxGap": 3.3576372368251644,
+      "maxStep": 2.6874293192621366,
+      "maxSlide": 4.788940811009802,
+      "slipRMS": 3.6423914259553065,
+      "maxThigh": 37.22253095498221,
+      "peakHip": 54.399946085470965,
+      "flightGravityRMSE": 62.02727813782761
+    },
+    "speed2": {
+      "minClear": 0.022174856090728667,
+      "maxGap": 3.2543494338975947,
+      "maxStep": 3.145999462421319,
+      "maxSlide": 5.521185557928023,
+      "slipRMS": 4.096004574990666,
+      "maxThigh": 47.62062446947402,
+      "peakHip": 64.79987069231858,
+      "flightGravityRMSE": 78.94608530605933
+    },
+    "speed3": {
+      "minClear": 0.016972132794048633,
+      "maxGap": 3.270373368975214,
+      "maxStep": 3.2412356415812624,
+      "maxSlide": 5.662349418539612,
+      "slipRMS": 4.217715620798406,
+      "maxThigh": 55.52691800697991,
+      "peakHip": 72.69988305874277,
+      "flightGravityRMSE": 98.14846235793907
+    },
+    "speed4": {
+      "minClear": 0.018335218901349926,
+      "maxGap": 3.0842091852056086,
+      "maxStep": 3.4002760551965387,
+      "maxSlide": 6.011526719474302,
+      "slipRMS": 4.423466223935332,
+      "maxThigh": 61.82452061097592,
+      "peakHip": 78.99943127690892,
+      "flightGravityRMSE": 124.38147799968583
+    },
+    "speed5": {
+      "minClear": 0.012906960341018348,
+      "maxGap": 3.086278006722292,
+      "maxStep": 3.3549589059764138,
+      "maxSlide": 5.9084183835746575,
+      "slipRMS": 4.428875816160343,
+      "maxThigh": 66.63122240691438,
+      "peakHip": 83.79991357541314,
+      "flightGravityRMSE": 165.2805847886945
+    }
+  },
+  "mockCanvasCalls": 196721,
+  "limitations": "Peak rates fitted to group means, timing not measured; no independent validation, no new primary data, force, inertia, browser or collision. Contact and gravity residual remain."
+}
