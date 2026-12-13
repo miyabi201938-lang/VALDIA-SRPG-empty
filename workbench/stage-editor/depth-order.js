@@ -71,6 +71,7 @@ function unitEntry({id,cell,foot,box,node}){
  return {id,kind:"unit",foot:point(foot??cellFoot(c,r)),bounds:bounds(box),node}
 }
 function overlap(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
+function occludesTarget(object,target){return object.kind==="object"&&object.occludes!==false&&overlap(object.bounds,target.bounds)&&(!object.mask||opaqueOverlap(object.mask,object.sourceBox,object.placement,target.bounds))}
 function compare(a,b){return a.foot.y-b.foot.y||(a.kind===b.kind?0:a.kind==="object"?-1:1)||a.foot.x-b.foot.x||(a.id<b.id?-1:a.id>b.id?1:0)}
 function plan(entries,selectedId=null,{fade=.42}={}){
  if(!Array.isArray(entries)||!finite(fade)||fade<=0||fade>=1)throw Error("不正な描画設定");
@@ -79,7 +80,7 @@ function plan(entries,selectedId=null,{fade=.42}={}){
   if(!e||typeof e.id!=="string"||!e.id||ids.has(e.id)||!["object","unit"].includes(e.kind))throw Error("不正な描画ID");ids.add(e.id);point(e.foot);bounds(e.bounds)
  }
  const ordered=entries.slice().sort(compare),selected=ordered.find(e=>e.kind==="unit"&&e.id===selectedId),index=ordered.indexOf(selected);
- const faded=new Set(selected?ordered.slice(index+1).filter(e=>e.kind==="object"&&e.occludes!==false&&overlap(e.bounds,selected.bounds)&&(!e.mask||opaqueOverlap(e.mask,e.sourceBox,e.placement,selected.bounds))).map(e=>e.id):[]);
+ const faded=new Set(selected?ordered.slice(index+1).filter(e=>occludesTarget(e,selected)).map(e=>e.id):[]);
  // Missing masks retain conservative bounds fallback.
  return ordered.map(e=>({entry:e,opacity:faded.has(e.id)?fade:1,occluding:faded.has(e.id)}))
 }
@@ -91,5 +92,5 @@ function apply(parent,rows){
  return rows.map(r=>r.entry.id)
 }
 function interpolateFoot(from,to,t){const a=point(from),b=point(to);if(!finite(t)||t<0||t>1)throw Error("不正な移動進捗");return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}
-return {cellFoot,transformedBounds,alphaMask,imageFoot,opaqueOverlap,objectEntry,unitEntry,overlap,plan,apply,interpolateFoot};
+return {cellFoot,transformedBounds,alphaMask,imageFoot,opaqueOverlap,objectEntry,unitEntry,overlap,occludesTarget,plan,apply,interpolateFoot};
 });
