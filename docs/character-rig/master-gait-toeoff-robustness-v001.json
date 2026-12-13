@@ -1,0 +1,240 @@
+{
+  "schema": "cross_study_toeoff_robustness_v001",
+  "sourceFile": "master-gait-cross-study-contact-audit-v001.json",
+  "sourceSha": "c5ac10b5a1a47c8082002762235ba6809ade51bd",
+  "method": "Study-level leave-one-out median and threshold disagreement; no individual GRF and no re-detection of events; all values are proxies, not true foot-off times",
+  "modes": {
+    "LevelWalk": {
+      "count": 10,
+      "median05": 62.59444444444445,
+      "leaveOneOut": [
+        {
+          "key": "Fukuchi",
+          "medianWithout": 62.68888888888889
+        },
+        {
+          "key": "Schreiber",
+          "medianWithout": 62.68888888888889
+        },
+        {
+          "key": "DailyLoco",
+          "medianWithout": 62.5
+        },
+        {
+          "key": "Reznick",
+          "medianWithout": 62.5
+        },
+        {
+          "key": "Bacek",
+          "medianWithout": 62.5
+        },
+        {
+          "key": "VanDerZee",
+          "medianWithout": 62.68888888888889
+        },
+        {
+          "key": "Dorschky",
+          "medianWithout": 62.5
+        },
+        {
+          "key": "Full-body lab/wearable biomechanics",
+          "medianWithout": 62.5
+        },
+        {
+          "key": "McGrath",
+          "medianWithout": 62.68888888888889
+        },
+        {
+          "key": "Honert",
+          "medianWithout": 62.68888888888889
+        }
+      ],
+      "leaveOneOutRange": [
+        62.5,
+        62.68888888888889
+      ],
+      "thresholdDifferences": [
+        {
+          "key": "Fukuchi",
+          "delta02minus10": 1.7297297297297263,
+          "delta02minus05": 0.8653846153846132,
+          "delta05minus10": 0.8643451143451131,
+          "forceEnd": 0.052
+        },
+        {
+          "key": "Schreiber",
+          "delta02minus10": 2.0954861111111143,
+          "delta02minus05": 1.1111111111111143,
+          "delta05minus10": 0.984375,
+          "forceEnd": 0
+        },
+        {
+          "key": "DailyLoco",
+          "delta02minus10": 2.9236111111111143,
+          "delta02minus05": 1.4663461538461604,
+          "delta05minus10": 1.4572649572649539,
+          "forceEnd": 0
+        },
+        {
+          "key": "Reznick",
+          "delta02minus10": 2.301282051282051,
+          "delta02minus05": 1.1271929824561369,
+          "delta05minus10": 1.1740890688259142,
+          "forceEnd": 0.155
+        },
+        {
+          "key": "Bacek",
+          "delta02minus10": 1.9911616161616124,
+          "delta02minus05": 1.0383838383838366,
+          "delta05minus10": 0.9527777777777757,
+          "forceEnd": 0.01
+        },
+        {
+          "key": "VanDerZee",
+          "delta02minus10": 2.4371794871794847,
+          "delta02minus05": 1.3076923076923066,
+          "delta05minus10": 1.1294871794871781,
+          "forceEnd": 0.07
+        },
+        {
+          "key": "Dorschky",
+          "delta02minus10": 2.038805970149248,
+          "delta02minus05": 1.027272727272731,
+          "delta05minus10": 1.0115332428765171,
+          "forceEnd": 0
+        },
+        {
+          "key": "Full-body lab/wearable biomechanics",
+          "delta02minus10": 2.1553672316384223,
+          "delta02minus05": 1.0772357723577244,
+          "delta05minus10": 1.0781314592806979,
+          "forceEnd": 0
+        },
+        {
+          "key": "McGrath",
+          "delta02minus10": 2.3611111111111143,
+          "delta02minus05": 1.2444444444444471,
+          "delta05minus10": 1.1166666666666671,
+          "forceEnd": 0
+        },
+        {
+          "key": "Honert",
+          "delta02minus10": 2.342500000000001,
+          "delta02minus05": 1.21875,
+          "delta05minus10": 1.1237500000000011,
+          "forceEnd": 0
+        }
+      ],
+      "thresholdSpreadMax": 2.9236111111111143,
+      "endForceAbove02": [
+        "Fukuchi",
+        "Reznick",
+        "VanDerZee"
+      ],
+      "endForceAbove05": [
+        "Fukuchi",
+        "Reznick",
+        "VanDerZee"
+      ]
+    },
+    "Running": {
+      "count": 7,
+      "median05": 37.354838709677416,
+      "leaveOneOut": [
+        {
+          "key": "DailyLoco",
+          "medianWithout": 37.11741935483871
+        },
+        {
+          "key": "Reznick",
+          "medianWithout": 37.11741935483871
+        },
+        {
+          "key": "BraunRun",
+          "medianWithout": 40.94
+        },
+        {
+          "key": "DorschkyRun",
+          "medianWithout": 41.177419354838705
+        },
+        {
+          "key": "CarterRun",
+          "medianWithout": 41.177419354838705
+        },
+        {
+          "key": "Full-body lab/wearable biomechanics",
+          "medianWithout": 37.11741935483871
+        },
+        {
+          "key": "Prolonged treadmill",
+          "medianWithout": 41.177419354838705
+        }
+      ],
+      "leaveOneOutRange": [
+        37.11741935483871,
+        41.177419354838705
+      ],
+      "thresholdDifferences": [
+        {
+          "key": "DailyLoco",
+          "delta02minus10": 6.519999999999996,
+          "delta02minus05": 3.7166666666666615,
+          "delta05minus10": 2.8033333333333346,
+          "forceEnd": 0
+        },
+        {
+          "key": "Reznick",
+          "delta02minus10": 44.708333333333336,
+          "delta02minus05": 41.214285714285715,
+          "delta05minus10": 3.4940476190476204,
+          "forceEnd": 0.059
+        },
+        {
+          "key": "BraunRun",
+          "delta02minus10": 2.808333333333337,
+          "delta02minus05": 1.4784946236559193,
+          "delta05minus10": 1.3298387096774178,
+          "forceEnd": 0
+        },
+        {
+          "key": "DorschkyRun",
+          "delta02minus10": 2.2407407407407476,
+          "delta02minus05": 1.1539682539682588,
+          "delta05minus10": 1.0867724867724888,
+          "forceEnd": 0.049
+        },
+        {
+          "key": "CarterRun",
+          "delta02minus10": 3.6567567567567565,
+          "delta02minus05": 2.019999999999996,
+          "delta05minus10": 1.6367567567567605,
+          "forceEnd": 0
+        },
+        {
+          "key": "Full-body lab/wearable biomechanics",
+          "delta02minus10": 4.242647058823529,
+          "delta02minus05": 2.125,
+          "delta05minus10": 2.117647058823529,
+          "forceEnd": 0
+        },
+        {
+          "key": "Prolonged treadmill",
+          "delta02minus10": 3.178321678321673,
+          "delta02minus05": 1.7216117216117226,
+          "delta05minus10": 1.4567099567099504,
+          "forceEnd": 0.555
+        }
+      ],
+      "thresholdSpreadMax": 44.708333333333336,
+      "endForceAbove02": [
+        "Reznick",
+        "DorschkyRun",
+        "Prolonged treadmill"
+      ],
+      "endForceAbove05": [
+        "Reznick",
+        "Prolonged treadmill"
+      ]
+    }
+  }
+}
