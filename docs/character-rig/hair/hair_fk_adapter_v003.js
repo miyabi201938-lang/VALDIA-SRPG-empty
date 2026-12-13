@@ -3,7 +3,7 @@
 const {roots,guide}=require('./hair_root_v001');
 const {scalpMask}=require('./hair_skull_adapter_v002');
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k);
-const dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2]];
+const dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const distance=(a,b)=>Math.hypot(...sub(a,b));
 function rotate(p,c,axis,degrees){
  const m=Math.hypot(...axis);if(!(m>0)||!Number.isFinite(degrees))throw Error('invalid axis or angle');
