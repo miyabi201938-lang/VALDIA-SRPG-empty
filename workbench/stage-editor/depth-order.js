@@ -18,9 +18,53 @@ function transformedBounds(box,rotation=0){
  const cx=b.x+b.w/2,cy=b.y+b.h/2,w=Math.abs(Math.cos(a))*b.w+Math.abs(Math.sin(a))*b.h,h=Math.abs(Math.sin(a))*b.w+Math.abs(Math.cos(a))*b.h;
  return {x:cx-w/2,y:cy-h/2,w,h}
 }
-function objectEntry({id,placement,tile,box,foot,node}){
+// Optional per-image opaque runs, generated once from native RGBA pixels.
+// A mask is presentation-only; it never changes the logical cell or terrain.
+function alphaMask(width,height,rgba,threshold=1){
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||!rgba||rgba.length!==width*height*4||!Number.isInteger(threshold)||threshold<1||threshold>255)throw Error("不正なアルファマスク");
+ const rows=[];
+ for(let y=0;y<height;y++){
+  const runs=[];let start=-1;
+  for(let x=0;x<=width;x++){
+   const solid=x<width&&rgba[(y*width+x)*4+3]>=threshold;
+   if(solid&&start<0)start=x;
+   if(!solid&&start>=0){runs.push([start,x]);start=-1}
+  }
+  rows.push(runs)
+ }
+ return {width,height,rows}
+}
+function imageTransform(box,placement={}){
+ const b=bounds(box),a=(Number(placement.rotation)||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),fx=placement.flipX?-1:1,fy=placement.flipY?-1:1,cx=b.x+b.w/2,cy=b.y+b.h/2;
+ if(![c,s].every(finite))throw Error("不正な回転角");
+ return {b,toWorld(u,v){const x=(u-.5)*b.w*fx,y=(v-.5)*b.h*fy;return {x:cx+c*x-s*y,y:cy+s*x+c*y}},toImage(x,y){const dx=x-cx,dy=y-cy;return {x:.5+(c*dx+s*dy)*fx/b.w,y:.5+(-s*dx+c*dy)*fy/b.h}},axes:[{x:c,y:s},{x:-s,y:c}]}
+}
+function imageFoot(box,placement,anchor){
+ const a=point(anchor);
+ if(a.x<0||a.x>1||a.y<0||a.y>1)throw Error("不正な画像接地点");
+ return imageTransform(box,placement).toWorld(a.x,a.y)
+}
+function opaqueOverlap(mask,box,placement,target){
+ const tr=imageTransform(box,placement),b=bounds(target),corners=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]],uv=corners.map(([x,y])=>tr.toImage(x,y));
+ const x0=Math.max(0,Math.floor(Math.min(...uv.map(p=>p.x))*mask.width)),x1=Math.min(mask.width,Math.ceil(Math.max(...uv.map(p=>p.x))*mask.width));
+ const y0=Math.max(0,Math.floor(Math.min(...uv.map(p=>p.y))*mask.height)),y1=Math.min(mask.height,Math.ceil(Math.max(...uv.map(p=>p.y))*mask.height));
+ if(x0>=x1||y0>=y1)return false;
+ const center={x:b.x+b.w/2,y:b.y+b.h/2},axes=[{x:1,y:0},{x:0,y:1},...tr.axes];
+ // SAT between the target rectangle and each transformed opaque horizontal run.
+ for(let y=y0;y<y1;y++)for(const [start,end] of mask.rows[y]){
+  const l=Math.max(start,x0),r=Math.min(end,x1);if(l>=r)continue;
+  const p=tr.toWorld((l+r)/2/mask.width,(y+.5)/mask.height),hw=tr.b.w*(r-l)/mask.width/2,hh=tr.b.h/mask.height/2;
+  if(axes.every(a=>{
+   const dot=(u,v)=>u.x*v.x+u.y*v.y;
+   const d=Math.abs(dot({x:p.x-center.x,y:p.y-center.y},a));
+   return d < Math.abs(a.x)*b.w/2+Math.abs(a.y)*b.h/2+Math.abs(dot(tr.axes[0],a))*hw+Math.abs(dot(tr.axes[1],a))*hh-1e-9
+  }))return true
+ }
+ return false
+}
+function objectEntry({id,placement,tile,box,foot,node,mask,anchor}){
  if(!placement||placement.layer==="decoration"||tile?.kind!=="object")throw Error("オブジェクト層のみ");
- return {id,kind:"object",foot:point(foot??cellFoot(placement.c,placement.r)),bounds:transformedBounds(box,Number(placement.rotation)||0),node,occludes:tile.type!=="bridge"&&!tile.lightSource}
+ return {id,kind:"object",foot:point(foot??(anchor?imageFoot(box,placement,anchor):cellFoot(placement.c,placement.r))),bounds:transformedBounds(box,Number(placement.rotation)||0),node,...(mask?{mask,sourceBox:bounds(box),placement:{rotation:placement.rotation,flipX:placement.flipX,flipY:placement.flipY}}:{}),occludes:tile.type!=="bridge"&&!tile.lightSource}
 }
 function unitEntry({id,cell,foot,box,node}){
  const [c,r]=typeof cell==="string"&&/^\d+,\d+$/.test(cell)?cell.split(",").map(Number):[];
@@ -35,8 +79,8 @@ function plan(entries,selectedId=null,{fade=.42}={}){
   if(!e||typeof e.id!=="string"||!e.id||ids.has(e.id)||!["object","unit"].includes(e.kind))throw Error("不正な描画ID");ids.add(e.id);point(e.foot);bounds(e.bounds)
  }
  const ordered=entries.slice().sort(compare),selected=ordered.find(e=>e.kind==="unit"&&e.id===selectedId),index=ordered.indexOf(selected);
- const faded=new Set(selected?ordered.slice(index+1).filter(e=>e.kind==="object"&&e.occludes!==false&&overlap(e.bounds,selected.bounds)).map(e=>e.id):[]);
- // Bounds are intentionally conservative, not a per-pixel alpha test.
+ const faded=new Set(selected?ordered.slice(index+1).filter(e=>e.kind==="object"&&e.occludes!==false&&overlap(e.bounds,selected.bounds)&&(!e.mask||opaqueOverlap(e.mask,e.sourceBox,e.placement,selected.bounds))).map(e=>e.id):[]);
+ // Missing masks retain conservative bounds fallback.
  return ordered.map(e=>({entry:e,opacity:faded.has(e.id)?fade:1,occluding:faded.has(e.id)}))
 }
 function apply(parent,rows){
@@ -47,5 +91,5 @@ function apply(parent,rows){
  return rows.map(r=>r.entry.id)
 }
 function interpolateFoot(from,to,t){const a=point(from),b=point(to);if(!finite(t)||t<0||t>1)throw Error("不正な移動進捗");return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}
-return {cellFoot,transformedBounds,objectEntry,unitEntry,overlap,plan,apply,interpolateFoot};
+return {cellFoot,transformedBounds,alphaMask,imageFoot,opaqueOverlap,objectEntry,unitEntry,overlap,plan,apply,interpolateFoot};
 });
