@@ -1,0 +1,487 @@
+{
+  "date": "2026-12-13",
+  "version": "v007",
+  "step": "classify neck capsule overlap at immutable hair roots versus later segments",
+  "result": {
+    "guideCount": 48,
+    "segments": 3312,
+    "penetrating": 14,
+    "fixedRootOverlaps": 12,
+    "firstSegmentHits": 12,
+    "nonRootSegmentHits": 2,
+    "fixedRootIds": [
+      "r0_0",
+      "r0_1",
+      "r0_2",
+      "r0_3",
+      "r0_4",
+      "r0_5",
+      "r0_6",
+      "r0_7",
+      "r0_8",
+      "r0_9",
+      "r0_10",
+      "r0_11"
+    ],
+    "nonRootIds": [
+      "r0_3"
+    ],
+    "minRootClearance": -27.135681687284787,
+    "rows": [
+      {
+        "id": "r0_0",
+        "rootClearance": -14.393745075803444,
+        "rootCapsuleT": 0.29257315706977477,
+        "rootOverlap": true,
+        "intersectingSegments": 1,
+        "firstSegmentHits": 1,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r0_1",
+        "rootClearance": -10.48301857636202,
+        "rootCapsuleT": 0.29257315706977477,
+        "rootOverlap": true,
+        "intersectingSegments": 1,
+        "firstSegmentHits": 1,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r0_2",
+        "rootClearance": -7.990313464423462,
+        "rootCapsuleT": 0.29257315706977477,
+        "rootOverlap": true,
+        "intersectingSegments": 1,
+        "firstSegmentHits": 1,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r0_3",
+        "rootClearance": -7.135681687284787,
+        "rootCapsuleT": 0.29257315706977477,
+        "rootOverlap": true,
+        "intersectingSegments": 3,
+        "firstSegmentHits": 1,
+        "nonRootSegmentHits": 2
+      },
+      {
+        "id": "r0_4",
+        "rootClearance": -7.990313464423462,
+        "rootCapsuleT": 0.29257315706977477,
+        "rootOverlap": true,
+        "intersectingSegments": 1,
+        "firstSegmentHits": 1,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r0_5",
+        "rootClearance": -10.48301857636202,
+        "rootCapsuleT": 0.29257315706977477,
+        "rootOverlap": true,
+        "intersectingSegments": 1,
+        "firstSegmentHits": 1,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r0_6",
+        "rootClearance": -14.393745075803444,
+        "rootCapsuleT": 0.29257315706977477,
+        "rootOverlap": true,
+        "intersectingSegments": 1,
+        "firstSegmentHits": 1,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r0_7",
+        "rootClearance": -19.311159030562358,
+        "rootCapsuleT": 0.29257315706977477,
+        "rootOverlap": true,
+        "intersectingSegments": 1,
+        "firstSegmentHits": 1,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r0_8",
+        "rootClearance": -24.392363941831896,
+        "rootCapsuleT": 0.29257315706977477,
+        "rootOverlap": true,
+        "intersectingSegments": 1,
+        "firstSegmentHits": 1,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r0_9",
+        "rootClearance": -27.135681687284787,
+        "rootCapsuleT": 0.29257315706977477,
+        "rootOverlap": true,
+        "intersectingSegments": 1,
+        "firstSegmentHits": 1,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r0_10",
+        "rootClearance": -24.392363941831903,
+        "rootCapsuleT": 0.29257315706977477,
+        "rootOverlap": true,
+        "intersectingSegments": 1,
+        "firstSegmentHits": 1,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r0_11",
+        "rootClearance": -19.311159030562365,
+        "rootCapsuleT": 0.29257315706977477,
+        "rootOverlap": true,
+        "intersectingSegments": 1,
+        "firstSegmentHits": 1,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r1_0",
+        "rootClearance": 17.72254626477423,
+        "rootCapsuleT": 0.13736891618976693,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r1_1",
+        "rootClearance": 21.74576250845834,
+        "rootCapsuleT": 0.13736891618976693,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r1_2",
+        "rootClearance": 23.941504645631134,
+        "rootCapsuleT": 0.13736891618976693,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r1_3",
+        "rootClearance": 23.941504645631134,
+        "rootCapsuleT": 0.13736891618976693,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r1_4",
+        "rootClearance": 21.74576250845835,
+        "rootCapsuleT": 0.13736891618976693,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r1_5",
+        "rootClearance": 17.72254626477423,
+        "rootCapsuleT": 0.13736891618976693,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r1_6",
+        "rootClearance": 12.647250146296955,
+        "rootCapsuleT": 0.13736891618976693,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r1_7",
+        "rootClearance": 7.756409096969435,
+        "rootCapsuleT": 0.13736891618976693,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r1_8",
+        "rootClearance": 4.651905227597993,
+        "rootCapsuleT": 0.13736891618976693,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r1_9",
+        "rootClearance": 4.651905227597993,
+        "rootCapsuleT": 0.13736891618976693,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r1_10",
+        "rootClearance": 7.756409096969435,
+        "rootCapsuleT": 0.13736891618976693,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r1_11",
+        "rootClearance": 12.647250146296948,
+        "rootCapsuleT": 0.13736891618976693,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r2_0",
+        "rootClearance": 40.48431075184938,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r2_1",
+        "rootClearance": 45.22138501134347,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r2_2",
+        "rootClearance": 48.51693906573202,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r2_3",
+        "rootClearance": 49.69075897644237,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r2_4",
+        "rootClearance": 48.51693906573202,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r2_5",
+        "rootClearance": 45.22138501134347,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r2_6",
+        "rootClearance": 40.48431075184938,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r2_7",
+        "rootClearance": 35.42475965562008,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r2_8",
+        "rootClearance": 31.473505050351463,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r2_9",
+        "rootClearance": 29.96625640369428,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r2_10",
+        "rootClearance": 31.473505050351463,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r2_11",
+        "rootClearance": 35.424759655620065,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r3_0",
+        "rootClearance": 65.83269156007688,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r3_1",
+        "rootClearance": 69.67320492128175,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r3_2",
+        "rootClearance": 71.82708255738854,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r3_3",
+        "rootClearance": 71.82708255738854,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r3_4",
+        "rootClearance": 69.67320492128175,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r3_5",
+        "rootClearance": 65.83269156007688,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r3_6",
+        "rootClearance": 61.205516311886825,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r3_7",
+        "rootClearance": 57.00836896512493,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r3_8",
+        "rootClearance": 54.49454919786905,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r3_9",
+        "rootClearance": 54.49454919786905,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r3_10",
+        "rootClearance": 57.008368965124916,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      },
+      {
+        "id": "r3_11",
+        "rootClearance": 61.20551631188684,
+        "rootCapsuleT": 0,
+        "rootOverlap": false,
+        "intersectingSegments": 0,
+        "firstSegmentHits": 0,
+        "nonRootSegmentHits": 0
+      }
+    ],
+    "classification": "root overlaps cannot be solved by path-only edits; other crossings may be path/proxy dependent",
+    "measured": false,
+    "visualApproved": false
+  },
+  "reference": [
+    {
+      "title": "NCBI StatPearls Anatomy Head and Neck Scalp",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK551565/",
+      "relevance": "scalp extends to occipital/nuchal region; proxy cannot be treated as actual neck geometry"
+    },
+    {
+      "title": "Disney Hair Pipeline 2014",
+      "url": "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf",
+      "relevance": "root consistency and collision-aware guide curves"
+    }
+  ],
+  "limitations": [
+    "v006 spherical scalp and neck capsule are provisional, not measured anatomy",
+    "12 root overlaps prove the current proxy conflicts with fixed roots; do not displace roots to force clearance",
+    "2 later-segment intersections remain path/proxy-dependent",
+    "not a true skull/neck mesh; no collision with armor/cape; no visual approval",
+    "No change to root distribution, color or official character assets"
+  ]
+}
