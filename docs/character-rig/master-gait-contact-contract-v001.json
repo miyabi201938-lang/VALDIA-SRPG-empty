@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "purpose": "animation timing contract, not a dynamic solver",
+  "phase": "normalized ipsilateral stride; contralateral offset 0.5 for symmetric steady gait; transitions separate",
+  "profiles": {
+    "walk": {
+      "stanceFraction": 0.6,
+      "events": [
+        {
+          "phase": 0,
+          "name": "initial contact",
+          "regions": [
+            "heel"
+          ]
+        },
+        {
+          "phase": 0.1,
+          "name": "loading response",
+          "regions": [
+            "heel",
+            "forefoot"
+          ]
+        },
+        {
+          "phase": 0.3,
+          "name": "midstance",
+          "regions": [
+            "heel",
+            "forefoot"
+          ]
+        },
+        {
+          "phase": 0.45,
+          "name": "terminal stance",
+          "regions": [
+            "forefoot"
+          ]
+        },
+        {
+          "phase": 0.55,
+          "name": "pre-swing",
+          "regions": [
+            "forefoot",
+            "toes"
+          ]
+        },
+        {
+          "phase": 0.6,
+          "name": "toe-off",
+          "regions": []
+        }
+      ]
+    },
+    "runRearfoot": {
+      "stanceFraction": 0.36,
+      "events": [
+        {
+          "phase": 0,
+          "name": "initial contact",
+          "regions": [
+            "heel"
+          ]
+        },
+        {
+          "phase": 0.09,
+          "name": "loading",
+          "regions": [
+            "heel",
+            "forefoot"
+          ]
+        },
+        {
+          "phase": 0.2,
+          "name": "midstance",
+          "regions": [
+            "forefoot"
+          ]
+        },
+        {
+          "phase": 0.3,
+          "name": "propulsion",
+          "regions": [
+            "forefoot",
+            "toes"
+          ]
+        },
+        {
+          "phase": 0.36,
+          "name": "toe-off",
+          "regions": []
+        }
+      ]
+    },
+    "runMidfoot": {
+      "stanceFraction": 0.36,
+      "events": [
+        {
+          "phase": 0,
+          "name": "initial contact",
+          "regions": [
+            "heel",
+            "forefoot"
+          ]
+        },
+        {
+          "phase": 0.12,
+          "name": "loading",
+          "regions": [
+            "heel",
+            "forefoot"
+          ]
+        },
+        {
+          "phase": 0.22,
+          "name": "propulsion",
+          "regions": [
+            "forefoot",
+            "toes"
+          ]
+        },
+        {
+          "phase": 0.36,
+          "name": "toe-off",
+          "regions": []
+        }
+      ]
+    },
+    "runForefoot": {
+      "stanceFraction": 0.36,
+      "events": [
+        {
+          "phase": 0,
+          "name": "initial contact",
+          "regions": [
+            "forefoot"
+          ]
+        },
+        {
+          "phase": 0.12,
+          "name": "loading",
+          "regions": [
+            "forefoot",
+            "heelOptional"
+          ]
+        },
+        {
+          "phase": 0.22,
+          "name": "propulsion",
+          "regions": [
+            "forefoot",
+            "toes"
+          ]
+        },
+        {
+          "phase": 0.36,
+          "name": "toe-off",
+          "regions": []
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "id": "walk",
+      "samples": 1000,
+      "airborne": 0,
+      "singleSupport": 0.8,
+      "doubleSupport": 0.2
+    },
+    {
+      "id": "runRearfoot",
+      "samples": 1000,
+      "airborne": 0.28,
+      "singleSupport": 0.72,
+      "doubleSupport": 0
+    },
+    {
+      "id": "runMidfoot",
+      "samples": 1000,
+      "airborne": 0.28,
+      "singleSupport": 0.72,
+      "doubleSupport": 0
+    },
+    {
+      "id": "runForefoot",
+      "samples": 1000,
+      "airborne": 0.28,
+      "singleSupport": 0.72,
+      "doubleSupport": 0
+    }
+  ],
+  "requirements": {
+    "walking": "double support; no flight in ordinary walking; controlled roll and COM exchange",
+    "running": "flight in conventional running; separate loading and propulsion, knee/hip/ankle compliance, spring-like COM, no universal foot strike",
+    "transition": "independent acceleration/deceleration; do not impose symmetric phase or interpolate across contact discontinuities",
+    "ground": "world-space contact constraints, no foot sliding or penetration, positive clearance in flight, heel/forefoot/toe regions; use eventual skin/shoe contact not bone extrema",
+    "force": "ground reaction and tendon/arch energy storage later; no fabricated load magnitudes",
+    "combat": "separate braking lunge and asymmetric stance, weapon/armor mass later"
+  },
+  "limitations": [
+    "All fractions and contact events are illustrative authoring test values, not measured subject data or prescribed running technique.",
+    "No angle trajectory, foot mesh motion, IK, COM, dynamics or visual validation yet.",
+    "Slow grounded running and individual asymmetries are not covered by these conventional symmetric profiles."
+  ],
+  "references": [
+    "https://www.sciencedirect.com/science/article/pii/S0167945708000845",
+    "https://www.sciencedirect.com/science/article/pii/S0966636297000386",
+    "https://www.sciencedirect.com/science/article/pii/S0966636206003158",
+    "https://pubmed.ncbi.nlm.nih.gov/32813597/"
+  ]
+}
