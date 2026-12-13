@@ -241,3 +241,5 @@
 
 ## 武器システム（2026-12-11）
 - [武器仕様・実装手順・進捗](docs/WEAPON_SYSTEM_PLAN.md) — 標準固定/同武器種副武器、全初期解放、10特性、小数STA、旧装備保全、既存戦闘/キャンペーン試作接続。正式ゲーム未接続。
+
+- マップ奥行き描画（独立試験・人体モデル非干渉）：[設計・進捗](docs/MAP_DEPTH_RENDERING_PLAN.md)／[試験画面](workbench/stage-editor/depth-preview.html)。正式ゲーム未接続。
