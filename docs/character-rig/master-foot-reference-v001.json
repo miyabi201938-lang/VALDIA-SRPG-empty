@@ -1,0 +1,766 @@
+{
+  "version": 1,
+  "source": {
+    "repository": "Kevin-Mattheus-Moerman/BodyParts3D",
+    "ref": "2c83c698788cff57f6317bddcf712e7acfbea7d8",
+    "license": "CC BY-SA 2.1 Japan per mirror README",
+    "attribution": "BodyParts3D (c) DBCLS; STL conversion Kevin-Mattheus-Moerman/BodyParts3D",
+    "coordinateUnit": "unverified",
+    "axisCandidate": "[x,-z,-y]"
+  },
+  "entries": [
+    {
+      "id": "foot.talus.L",
+      "fma": "FMA24483",
+      "path": "assets/BodyParts3D_data/stl/FMA24483.stl",
+      "sha": "5ea1851f81dbbe9afddea567cc74af383f74fbd5",
+      "bytes": 296284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24483.stl"
+    },
+    {
+      "id": "foot.calcaneus.L",
+      "fma": "FMA24498",
+      "path": "assets/BodyParts3D_data/stl/FMA24498.stl",
+      "sha": "7f89ebcdb1dedb8f0cdceea13f52dade8da1905b",
+      "bytes": 282684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24498.stl"
+    },
+    {
+      "id": "foot.navicular.L",
+      "fma": "FMA24501",
+      "path": "assets/BodyParts3D_data/stl/FMA24501.stl",
+      "sha": "61b12842d505906c21b189f8e9e06f6ff23f9307",
+      "bytes": 154884,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24501.stl"
+    },
+    {
+      "id": "foot.cuneiform.medial.L",
+      "fma": "FMA24522",
+      "path": "assets/BodyParts3D_data/stl/FMA24522.stl",
+      "sha": "4f3e6a51f64bd57b5e3ff4d3959f01d3405b4a6b",
+      "bytes": 210584,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24522.stl"
+    },
+    {
+      "id": "foot.cuneiform.intermediate.L",
+      "fma": "FMA24524",
+      "path": "assets/BodyParts3D_data/stl/FMA24524.stl",
+      "sha": "467b9501ca778d384a4bb8ec6777ccf78e8eac26",
+      "bytes": 105384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24524.stl"
+    },
+    {
+      "id": "foot.cuneiform.lateral.L",
+      "fma": "FMA24526",
+      "path": "assets/BodyParts3D_data/stl/FMA24526.stl",
+      "sha": "7c377a9e71962d450130462d5ccd5301b9d4cdd3",
+      "bytes": 148484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24526.stl"
+    },
+    {
+      "id": "foot.cuboid.L",
+      "fma": "FMA24529",
+      "path": "assets/BodyParts3D_data/stl/FMA24529.stl",
+      "sha": "8b3b89ae479be79573aefb3dc15684420d8525fe",
+      "bytes": 190284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24529.stl"
+    },
+    {
+      "id": "foot.metatarsal.1.L",
+      "fma": "FMA24508",
+      "path": "assets/BodyParts3D_data/stl/FMA24508.stl",
+      "sha": "9d98e1b8d7ea4fde90a5352cab47edabc0cc59d3",
+      "bytes": 243084,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24508.stl"
+    },
+    {
+      "id": "foot.phalanx.1.proximal.L",
+      "fma": "FMA43254",
+      "path": "assets/BodyParts3D_data/stl/FMA43254.stl",
+      "sha": "86fda4fc1456f50a9a3a40dbd8d3132e02651e81",
+      "bytes": 109784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA43254.stl"
+    },
+    {
+      "id": "foot.phalanx.1.distal.L",
+      "fma": "FMA32651",
+      "path": "assets/BodyParts3D_data/stl/FMA32651.stl",
+      "sha": "98ad11e768eeb124803cc61e1135d190341eb0a1",
+      "bytes": 79784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32651.stl"
+    },
+    {
+      "id": "foot.metatarsal.2.L",
+      "fma": "FMA24510",
+      "path": "assets/BodyParts3D_data/stl/FMA24510.stl",
+      "sha": "a792922445451dbcbeaaffe86196fa15df35952d",
+      "bytes": 169484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24510.stl"
+    },
+    {
+      "id": "foot.phalanx.2.proximal.L",
+      "fma": "FMA32635",
+      "path": "assets/BodyParts3D_data/stl/FMA32635.stl",
+      "sha": "3eeea87d35d773d3d5dcfd4d4a1b85e242f79e2f",
+      "bytes": 70884,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32635.stl"
+    },
+    {
+      "id": "foot.phalanx.2.distal.L",
+      "fma": "FMA32653",
+      "path": "assets/BodyParts3D_data/stl/FMA32653.stl",
+      "sha": "1e8916c8b523fbf5fad389445c86d27d9f5d3676",
+      "bytes": 24184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32653.stl"
+    },
+    {
+      "id": "foot.phalanx.2.middle.L",
+      "fma": "FMA32643",
+      "path": "assets/BodyParts3D_data/stl/FMA32643.stl",
+      "sha": "8863fc44d33f54614a433736954f6b69969fc71d",
+      "bytes": 34384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32643.stl"
+    },
+    {
+      "id": "foot.metatarsal.3.L",
+      "fma": "FMA24512",
+      "path": "assets/BodyParts3D_data/stl/FMA24512.stl",
+      "sha": "0e3c4dbb77b4226f016cb14f1825a1d50c936752",
+      "bytes": 161484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24512.stl"
+    },
+    {
+      "id": "foot.phalanx.3.proximal.L",
+      "fma": "FMA32637",
+      "path": "assets/BodyParts3D_data/stl/FMA32637.stl",
+      "sha": "333375091cd08b2307b17c542a28d6e2a0a5c146",
+      "bytes": 62984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32637.stl"
+    },
+    {
+      "id": "foot.phalanx.3.distal.L",
+      "fma": "FMA32655",
+      "path": "assets/BodyParts3D_data/stl/FMA32655.stl",
+      "sha": "8e11b0de932695481ab53c62e250f0fd704da0b1",
+      "bytes": 17784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32655.stl"
+    },
+    {
+      "id": "foot.phalanx.3.middle.L",
+      "fma": "FMA32645",
+      "path": "assets/BodyParts3D_data/stl/FMA32645.stl",
+      "sha": "bdf5a76c6da39891ea3378f28e1d7995f4b056b4",
+      "bytes": 31984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32645.stl"
+    },
+    {
+      "id": "foot.metatarsal.4.L",
+      "fma": "FMA24514",
+      "path": "assets/BodyParts3D_data/stl/FMA24514.stl",
+      "sha": "d350284518df54e64b02d160c0cfbad4e98e768f",
+      "bytes": 155984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24514.stl"
+    },
+    {
+      "id": "foot.phalanx.4.proximal.L",
+      "fma": "FMA32639",
+      "path": "assets/BodyParts3D_data/stl/FMA32639.stl",
+      "sha": "0423284ad36dc3040fb0375086b9a65f3f247f87",
+      "bytes": 58384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32639.stl"
+    },
+    {
+      "id": "foot.phalanx.4.distal.L",
+      "fma": "FMA32657",
+      "path": "assets/BodyParts3D_data/stl/FMA32657.stl",
+      "sha": "e5bd860dd9318465087939fe58c07d71f3b92dff",
+      "bytes": 18284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32657.stl"
+    },
+    {
+      "id": "foot.phalanx.4.middle.L",
+      "fma": "FMA32647",
+      "path": "assets/BodyParts3D_data/stl/FMA32647.stl",
+      "sha": "ddff0d06ee0d3987b069249f0934d20bb7ad2d96",
+      "bytes": 27384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32647.stl"
+    },
+    {
+      "id": "foot.metatarsal.5.L",
+      "fma": "FMA24516",
+      "path": "assets/BodyParts3D_data/stl/FMA24516.stl",
+      "sha": "06774b39592c9feba7f31af25dc589bfffb41631",
+      "bytes": 184484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24516.stl"
+    },
+    {
+      "id": "foot.phalanx.5.proximal.L",
+      "fma": "FMA32641",
+      "path": "assets/BodyParts3D_data/stl/FMA32641.stl",
+      "sha": "93ab41b260ee4097d91f5aeb93f44934e0494697",
+      "bytes": 60384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32641.stl"
+    },
+    {
+      "id": "foot.phalanx.5.distal.L",
+      "fma": "FMA32659",
+      "path": "assets/BodyParts3D_data/stl/FMA32659.stl",
+      "sha": "8db384c0d9817f59155f8bbf99905bba70b127d9",
+      "bytes": 14284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32659.stl"
+    },
+    {
+      "id": "foot.phalanx.5.middle.L",
+      "fma": "FMA230988",
+      "path": "assets/BodyParts3D_data/stl/FMA230988.stl",
+      "sha": "aa7cd51f90a5c37ed2041abb5bdda439ff605e2d",
+      "bytes": 15184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA230988.stl"
+    },
+    {
+      "id": "foot.talus.R",
+      "fma": "FMA24482",
+      "path": "assets/BodyParts3D_data/stl/FMA24482.stl",
+      "sha": "10a6989a33c467d9be9a5971d0f73464c13d3181",
+      "bytes": 298184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24482.stl"
+    },
+    {
+      "id": "foot.calcaneus.R",
+      "fma": "FMA24497",
+      "path": "assets/BodyParts3D_data/stl/FMA24497.stl",
+      "sha": "bc30e4e07fb116e43aed2041c696bfa2db81d679",
+      "bytes": 272484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24497.stl"
+    },
+    {
+      "id": "foot.navicular.R",
+      "fma": "FMA24500",
+      "path": "assets/BodyParts3D_data/stl/FMA24500.stl",
+      "sha": "ee38154ffd3d2a33fb03b5da1281fbc70dd6bd59",
+      "bytes": 151184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24500.stl"
+    },
+    {
+      "id": "foot.cuneiform.medial.R",
+      "fma": "FMA24521",
+      "path": "assets/BodyParts3D_data/stl/FMA24521.stl",
+      "sha": "fa1e9aca6a7e35d045ede7a112337dde3557637e",
+      "bytes": 205784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24521.stl"
+    },
+    {
+      "id": "foot.cuneiform.intermediate.R",
+      "fma": "FMA24523",
+      "path": "assets/BodyParts3D_data/stl/FMA24523.stl",
+      "sha": "3d9c6b5b330750a9ff83f174f01bf9bd738bb17f",
+      "bytes": 97484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24523.stl"
+    },
+    {
+      "id": "foot.cuneiform.lateral.R",
+      "fma": "FMA24525",
+      "path": "assets/BodyParts3D_data/stl/FMA24525.stl",
+      "sha": "771ca240a8a63868aa1c7e8d186ff7aeb20bfbd0",
+      "bytes": 135184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24525.stl"
+    },
+    {
+      "id": "foot.cuboid.R",
+      "fma": "FMA24528",
+      "path": "assets/BodyParts3D_data/stl/FMA24528.stl",
+      "sha": "33c1f77ea14a9754b7c60855607b5aefffe08321",
+      "bytes": 181784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24528.stl"
+    },
+    {
+      "id": "foot.metatarsal.1.R",
+      "fma": "FMA24507",
+      "path": "assets/BodyParts3D_data/stl/FMA24507.stl",
+      "sha": "68fa8bf7b1ef404ca7385d5a394948ca5504fe92",
+      "bytes": 244384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24507.stl"
+    },
+    {
+      "id": "foot.phalanx.1.proximal.R",
+      "fma": "FMA43253",
+      "path": "assets/BodyParts3D_data/stl/FMA43253.stl",
+      "sha": "7792a711c4bdd72db406ec4fd06f4ae56218d383",
+      "bytes": 105384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA43253.stl"
+    },
+    {
+      "id": "foot.phalanx.1.distal.R",
+      "fma": "FMA32650",
+      "path": "assets/BodyParts3D_data/stl/FMA32650.stl",
+      "sha": "b0516545ab828cc5267d114e6845ad2fe3d26b2c",
+      "bytes": 80384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32650.stl"
+    },
+    {
+      "id": "foot.metatarsal.2.R",
+      "fma": "FMA24509",
+      "path": "assets/BodyParts3D_data/stl/FMA24509.stl",
+      "sha": "43d1468c37e40edf54e493207b7d198f3a78d6d3",
+      "bytes": 162984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24509.stl"
+    },
+    {
+      "id": "foot.phalanx.2.proximal.R",
+      "fma": "FMA32634",
+      "path": "assets/BodyParts3D_data/stl/FMA32634.stl",
+      "sha": "d67e59a93ca9c87c4d5fc8ceea3aa9ca51c7e704",
+      "bytes": 68184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32634.stl"
+    },
+    {
+      "id": "foot.phalanx.2.distal.R",
+      "fma": "FMA32652",
+      "path": "assets/BodyParts3D_data/stl/FMA32652.stl",
+      "sha": "548f240f663338bfa70ae943f7a92b60edfa98c9",
+      "bytes": 23384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32652.stl"
+    },
+    {
+      "id": "foot.phalanx.2.middle.R",
+      "fma": "FMA32642",
+      "path": "assets/BodyParts3D_data/stl/FMA32642.stl",
+      "sha": "6ba3b15a9b2ff49aa457e0abc2000b3b980479c1",
+      "bytes": 32684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32642.stl"
+    },
+    {
+      "id": "foot.metatarsal.3.R",
+      "fma": "FMA24511",
+      "path": "assets/BodyParts3D_data/stl/FMA24511.stl",
+      "sha": "def12a7c5eef843f8c3c5bc3b81c4691acaa2b4b",
+      "bytes": 151584,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24511.stl"
+    },
+    {
+      "id": "foot.phalanx.3.proximal.R",
+      "fma": "FMA32636",
+      "path": "assets/BodyParts3D_data/stl/FMA32636.stl",
+      "sha": "6c590a974a0aba3fbcc77dd132b6abb9196d7469",
+      "bytes": 61184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32636.stl"
+    },
+    {
+      "id": "foot.phalanx.3.distal.R",
+      "fma": "FMA32654",
+      "path": "assets/BodyParts3D_data/stl/FMA32654.stl",
+      "sha": "22d418cd93e40ea7c17c1dd7ce105c128ae8914c",
+      "bytes": 16784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32654.stl"
+    },
+    {
+      "id": "foot.phalanx.3.middle.R",
+      "fma": "FMA32644",
+      "path": "assets/BodyParts3D_data/stl/FMA32644.stl",
+      "sha": "3074a884c3d6e895fd441b2c471c93404c523564",
+      "bytes": 31784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32644.stl"
+    },
+    {
+      "id": "foot.metatarsal.4.R",
+      "fma": "FMA24513",
+      "path": "assets/BodyParts3D_data/stl/FMA24513.stl",
+      "sha": "a09e042fd823c8cb7ff5d2dda2c8f4b333f98bf6",
+      "bytes": 145984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24513.stl"
+    },
+    {
+      "id": "foot.phalanx.4.proximal.R",
+      "fma": "FMA32638",
+      "path": "assets/BodyParts3D_data/stl/FMA32638.stl",
+      "sha": "bcc25b9b6e396397c4a8b63fee7962ecc83c5ecb",
+      "bytes": 54784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32638.stl"
+    },
+    {
+      "id": "foot.phalanx.4.distal.R",
+      "fma": "FMA32656",
+      "path": "assets/BodyParts3D_data/stl/FMA32656.stl",
+      "sha": "1f87ca397b912665b575d40cbeed45ad2119fb3e",
+      "bytes": 18184,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32656.stl"
+    },
+    {
+      "id": "foot.phalanx.4.middle.R",
+      "fma": "FMA32646",
+      "path": "assets/BodyParts3D_data/stl/FMA32646.stl",
+      "sha": "06689156c83d0385eea8599e843a3ca57416e1b3",
+      "bytes": 26084,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32646.stl"
+    },
+    {
+      "id": "foot.metatarsal.5.R",
+      "fma": "FMA24515",
+      "path": "assets/BodyParts3D_data/stl/FMA24515.stl",
+      "sha": "0ce1c1f36bba703a80c262518c87cc5d88b34a93",
+      "bytes": 171684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24515.stl"
+    },
+    {
+      "id": "foot.phalanx.5.proximal.R",
+      "fma": "FMA32640",
+      "path": "assets/BodyParts3D_data/stl/FMA32640.stl",
+      "sha": "0afe8bac146520f530fe6ac487f89db457239978",
+      "bytes": 57484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32640.stl"
+    },
+    {
+      "id": "foot.phalanx.5.distal.R",
+      "fma": "FMA32658",
+      "path": "assets/BodyParts3D_data/stl/FMA32658.stl",
+      "sha": "64cae88a6d0e7ed4eb36b4c62f7a57e715c82eae",
+      "bytes": 13784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA32658.stl"
+    },
+    {
+      "id": "foot.phalanx.5.middle.R",
+      "fma": "FMA230986",
+      "path": "assets/BodyParts3D_data/stl/FMA230986.stl",
+      "sha": "cfee2e1a02af8082641e606e545e71c80b727a2e",
+      "bytes": 14784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA230986.stl"
+    }
+  ],
+  "joints": [
+    {
+      "child": "foot.talus.L",
+      "parent": "tibia.L",
+      "kind": "talocrural",
+      "dof": "dorsiflexion/plantarflexion; fibula mortise constraint pending"
+    },
+    {
+      "child": "foot.calcaneus.L",
+      "parent": "foot.talus.L",
+      "kind": "subtalar",
+      "dof": "coupled inversion/eversion, rotation/translation pending"
+    },
+    {
+      "child": "foot.navicular.L",
+      "parent": "foot.talus.L",
+      "kind": "talonavicular",
+      "dof": "coupled midfoot motion"
+    },
+    {
+      "child": "foot.cuboid.L",
+      "parent": "foot.calcaneus.L",
+      "kind": "calcaneocuboid",
+      "dof": "coupled midfoot motion"
+    },
+    {
+      "child": "foot.cuneiform.medial.L",
+      "parent": "foot.navicular.L",
+      "kind": "naviculocuneiform",
+      "dof": "limited arch deformation"
+    },
+    {
+      "child": "foot.cuneiform.intermediate.L",
+      "parent": "foot.navicular.L",
+      "kind": "naviculocuneiform",
+      "dof": "limited arch deformation"
+    },
+    {
+      "child": "foot.cuneiform.lateral.L",
+      "parent": "foot.navicular.L",
+      "kind": "naviculocuneiform",
+      "dof": "limited arch deformation"
+    },
+    {
+      "child": "foot.metatarsal.1.L",
+      "parent": "foot.cuneiform.medial.L",
+      "kind": "TMT1",
+      "dof": "limited movement; arch and load dependent"
+    },
+    {
+      "child": "foot.phalanx.1.proximal.L",
+      "parent": "foot.metatarsal.1.L",
+      "kind": "MTP1",
+      "dof": "independent hallux dorsiflexion/plantarflexion; push-off priority"
+    },
+    {
+      "child": "foot.phalanx.1.distal.L",
+      "parent": "foot.phalanx.1.proximal.L",
+      "kind": "IP1",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.metatarsal.2.L",
+      "parent": "foot.cuneiform.intermediate.L",
+      "kind": "TMT2",
+      "dof": "limited movement; arch and load dependent"
+    },
+    {
+      "child": "foot.phalanx.2.proximal.L",
+      "parent": "foot.metatarsal.2.L",
+      "kind": "MTP2",
+      "dof": "flexion/extension; limited ab/adduction"
+    },
+    {
+      "child": "foot.phalanx.2.middle.L",
+      "parent": "foot.phalanx.2.proximal.L",
+      "kind": "PIP2",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.phalanx.2.distal.L",
+      "parent": "foot.phalanx.2.middle.L",
+      "kind": "DIP2",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.metatarsal.3.L",
+      "parent": "foot.cuneiform.lateral.L",
+      "kind": "TMT3",
+      "dof": "limited movement; arch and load dependent"
+    },
+    {
+      "child": "foot.phalanx.3.proximal.L",
+      "parent": "foot.metatarsal.3.L",
+      "kind": "MTP3",
+      "dof": "flexion/extension; limited ab/adduction"
+    },
+    {
+      "child": "foot.phalanx.3.middle.L",
+      "parent": "foot.phalanx.3.proximal.L",
+      "kind": "PIP3",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.phalanx.3.distal.L",
+      "parent": "foot.phalanx.3.middle.L",
+      "kind": "DIP3",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.metatarsal.4.L",
+      "parent": "foot.cuboid.L",
+      "kind": "TMT4",
+      "dof": "limited movement; arch and load dependent"
+    },
+    {
+      "child": "foot.phalanx.4.proximal.L",
+      "parent": "foot.metatarsal.4.L",
+      "kind": "MTP4",
+      "dof": "flexion/extension; limited ab/adduction"
+    },
+    {
+      "child": "foot.phalanx.4.middle.L",
+      "parent": "foot.phalanx.4.proximal.L",
+      "kind": "PIP4",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.phalanx.4.distal.L",
+      "parent": "foot.phalanx.4.middle.L",
+      "kind": "DIP4",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.metatarsal.5.L",
+      "parent": "foot.cuboid.L",
+      "kind": "TMT5",
+      "dof": "limited movement; arch and load dependent"
+    },
+    {
+      "child": "foot.phalanx.5.proximal.L",
+      "parent": "foot.metatarsal.5.L",
+      "kind": "MTP5",
+      "dof": "flexion/extension; limited ab/adduction"
+    },
+    {
+      "child": "foot.phalanx.5.middle.L",
+      "parent": "foot.phalanx.5.proximal.L",
+      "kind": "PIP5",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.phalanx.5.distal.L",
+      "parent": "foot.phalanx.5.middle.L",
+      "kind": "DIP5",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.talus.R",
+      "parent": "tibia.R",
+      "kind": "talocrural",
+      "dof": "dorsiflexion/plantarflexion; fibula mortise constraint pending"
+    },
+    {
+      "child": "foot.calcaneus.R",
+      "parent": "foot.talus.R",
+      "kind": "subtalar",
+      "dof": "coupled inversion/eversion, rotation/translation pending"
+    },
+    {
+      "child": "foot.navicular.R",
+      "parent": "foot.talus.R",
+      "kind": "talonavicular",
+      "dof": "coupled midfoot motion"
+    },
+    {
+      "child": "foot.cuboid.R",
+      "parent": "foot.calcaneus.R",
+      "kind": "calcaneocuboid",
+      "dof": "coupled midfoot motion"
+    },
+    {
+      "child": "foot.cuneiform.medial.R",
+      "parent": "foot.navicular.R",
+      "kind": "naviculocuneiform",
+      "dof": "limited arch deformation"
+    },
+    {
+      "child": "foot.cuneiform.intermediate.R",
+      "parent": "foot.navicular.R",
+      "kind": "naviculocuneiform",
+      "dof": "limited arch deformation"
+    },
+    {
+      "child": "foot.cuneiform.lateral.R",
+      "parent": "foot.navicular.R",
+      "kind": "naviculocuneiform",
+      "dof": "limited arch deformation"
+    },
+    {
+      "child": "foot.metatarsal.1.R",
+      "parent": "foot.cuneiform.medial.R",
+      "kind": "TMT1",
+      "dof": "limited movement; arch and load dependent"
+    },
+    {
+      "child": "foot.phalanx.1.proximal.R",
+      "parent": "foot.metatarsal.1.R",
+      "kind": "MTP1",
+      "dof": "independent hallux dorsiflexion/plantarflexion; push-off priority"
+    },
+    {
+      "child": "foot.phalanx.1.distal.R",
+      "parent": "foot.phalanx.1.proximal.R",
+      "kind": "IP1",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.metatarsal.2.R",
+      "parent": "foot.cuneiform.intermediate.R",
+      "kind": "TMT2",
+      "dof": "limited movement; arch and load dependent"
+    },
+    {
+      "child": "foot.phalanx.2.proximal.R",
+      "parent": "foot.metatarsal.2.R",
+      "kind": "MTP2",
+      "dof": "flexion/extension; limited ab/adduction"
+    },
+    {
+      "child": "foot.phalanx.2.middle.R",
+      "parent": "foot.phalanx.2.proximal.R",
+      "kind": "PIP2",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.phalanx.2.distal.R",
+      "parent": "foot.phalanx.2.middle.R",
+      "kind": "DIP2",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.metatarsal.3.R",
+      "parent": "foot.cuneiform.lateral.R",
+      "kind": "TMT3",
+      "dof": "limited movement; arch and load dependent"
+    },
+    {
+      "child": "foot.phalanx.3.proximal.R",
+      "parent": "foot.metatarsal.3.R",
+      "kind": "MTP3",
+      "dof": "flexion/extension; limited ab/adduction"
+    },
+    {
+      "child": "foot.phalanx.3.middle.R",
+      "parent": "foot.phalanx.3.proximal.R",
+      "kind": "PIP3",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.phalanx.3.distal.R",
+      "parent": "foot.phalanx.3.middle.R",
+      "kind": "DIP3",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.metatarsal.4.R",
+      "parent": "foot.cuboid.R",
+      "kind": "TMT4",
+      "dof": "limited movement; arch and load dependent"
+    },
+    {
+      "child": "foot.phalanx.4.proximal.R",
+      "parent": "foot.metatarsal.4.R",
+      "kind": "MTP4",
+      "dof": "flexion/extension; limited ab/adduction"
+    },
+    {
+      "child": "foot.phalanx.4.middle.R",
+      "parent": "foot.phalanx.4.proximal.R",
+      "kind": "PIP4",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.phalanx.4.distal.R",
+      "parent": "foot.phalanx.4.middle.R",
+      "kind": "DIP4",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.metatarsal.5.R",
+      "parent": "foot.cuboid.R",
+      "kind": "TMT5",
+      "dof": "limited movement; arch and load dependent"
+    },
+    {
+      "child": "foot.phalanx.5.proximal.R",
+      "parent": "foot.metatarsal.5.R",
+      "kind": "MTP5",
+      "dof": "flexion/extension; limited ab/adduction"
+    },
+    {
+      "child": "foot.phalanx.5.middle.R",
+      "parent": "foot.phalanx.5.proximal.R",
+      "kind": "PIP5",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "foot.phalanx.5.distal.R",
+      "parent": "foot.phalanx.5.middle.R",
+      "kind": "DIP5",
+      "dof": "flexion/extension"
+    }
+  ],
+  "existingShank": {
+    "L": {
+      "tibia": "reference-meshes-v001/tibia.L.stl.json",
+      "fibula": "reference-meshes-v001/fibula.L.stl.json"
+    },
+    "R": {
+      "tibia": "reference-meshes-v001/tibia.R.stl.json",
+      "fibula": "reference-meshes-v001/fibula.R.stl.json"
+    }
+  },
+  "motionContract": {
+    "priority": "stance, heel contact, load transfer, forefoot rocker and toe-off; no hand-like opposition",
+    "hallux": "independent MTP/IP; sesamoids and plantar plate pending",
+    "arch": "medial/lateral longitudinal and transverse arch; plantar fascia and dynamic load pending",
+    "contact": "heel, first and fifth metatarsal heads, toe contacts are candidate regions, not point-only physical model; bone meshes are not plantar skin",
+    "render": "show shank with ankle controls; foot-only view hides proximal joint controls"
+  },
+  "limitations": [
+    "source tree existence and hierarchy only; individual STL audits separate",
+    "kinematic parent is not the entire joint contact graph",
+    "conventional 26 bones per foot excludes sesamoids; individual variation not yet modeled",
+    "no motion, contact, ROM calibration or rendering yet"
+  ]
+}
