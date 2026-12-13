@@ -54,13 +54,28 @@ function applyGroundBleed(svg,zoom=1){
  for(const n of svg.querySelectorAll("[data-trial-ground-image]"))for(const [k,v] of Object.entries({x:-b,y:-b,width:G.width+2*b,height:G.height+2*b}))n.setAttribute(k,String(v));
 }
 
+// Cache frame unions per render: placements may share the same source tile.
+function depthCoverage(D,t,box,placement,tiles,masks,cache){
+ if(!masks||!D?.unionMasks||!D?.componentBox)return {};
+ function maskFor(tile){
+  if(cache.has(tile))return cache.get(tile);
+  const first=masks.get(tile.image),second=tile.animation?.frame2Src;
+  const mask=second&&!tile.connection?D.unionMasks([first,masks.get(second)]):first;
+  cache.set(tile,mask);return mask
+ }
+ const parts=t.compositeParts;
+ if(Array.isArray(parts)&&parts.length&&parts.every(p=>tiles.has(p.id))){
+  try{return {coverage:parts.map(p=>({...D.componentBox(box,placement,p),mask:maskFor(tiles.get(p.id))}))}}catch(_){return {}}
+ }
+ return {mask:maskFor(t)}
+}
 function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null}={}){
  const ns="http://www.w3.org/2000/svg",el=(name,attrs={},parent)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent?.append(n);return n};
  svg.setAttribute("viewBox","0 0 "+w+" "+h);
  const defs=el("defs"),world=el("g",{transform:"translate("+margin+" "+margin+") scale("+scale+")"}),night=map.view?.night===true,points=G.vertices.map(v=>v.join(",")).join(" ");
  const clip=el("clipPath",{id:"boardClip",clipPathUnits:"userSpaceOnUse"},defs),cellClip=el("clipPath",{id:"trialGroundClip"},defs);el("polygon",{points,"data-trial-ground-clip":"true"},cellClip);
  for(const [id,values] of [["nightTone","0.42 0 0 0 0  0 0.47 0 0 0  0 0 0.70 0.035 0  0 0 0 1 0"],["riverMoonTone","0.87 0 0 0 0.059137255  0 0.87 0 0 0.096352941  0 0 0.87 0 0.114196078  0 0 0 1 0"],["riverBankTone","0.48 0 0 0 0.014274510  0 0.48 0 0 0.042823529  0 0 0.48 0 0.071372549  0 0 0 1 0"]])el("feColorMatrix",{type:"matrix",values},el("filter",{id,"color-interpolation-filters":"sRGB"},defs));
- const ground=el("g",{},world),middle=el("g",{"clip-path":"url(#boardClip)"},world),connections=el("g",{},world),objects=el("g",{"clip-path":"url(#boardClip)"},world),missing=new Set(),frames=[],depthEntries=[];
+ const ground=el("g",{},world),middle=el("g",{"clip-path":"url(#boardClip)"},world),connections=el("g",{},world),objects=el("g",{"clip-path":"url(#boardClip)"},world),missing=new Set(),frames=[],depthEntries=[],maskCache=new Map();
  const depthGroup=depth?el("g",{"data-depth-group":"true"},objects):null;
  const tone=(n,t)=>{if(night&&!t?.lightSource)n.setAttribute("filter","url(#nightTone)");return n};
  function image(parent,t,x,y,w,h,c,r,phase=0){const n=el("image",{href:t.image,x,y,width:w,height:h,preserveAspectRatio:t.kind==="ground"?"none":"xMidYMid meet"},parent);const a=frameRecord(n,t,c,r,phase);if(a)frames.push(a);return tone(n,t)}
@@ -80,7 +95,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
   const holder=el("g",{},depthObject?depthGroup:parent);
   if(depthObject){
    const a=t.depthAnchor,anchor=a&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&a.x>=0&&a.x<=1&&a.y>=0&&a.y<=1?a:undefined;
-   depthEntries.push(depth.objectEntry({id:"object:"+i,placement:o,tile:t,box:{x,y,w,h},node:holder,anchor,mask:depthMasks?.get(t.image)}))
+   depthEntries.push(depth.objectEntry({id:"object:"+i,placement:o,tile:t,box:{x,y,w,h},node:holder,anchor,...depthCoverage(depth,t,{x,y,w,h},o,tiles,depthMasks,maskCache)}))
   }
   if(road){const cp=el("clipPath",{id:"trialRoad"+i,clipPathUnits:"userSpaceOnUse"},defs);el("polygon",{points,transform:"translate("+(o.c*G.pitchX+(o.r%2)*G.oddRowOffsetX)+" "+o.r*G.pitchY+")"},cp);holder.setAttribute("clip-path","url(#trialRoad"+i+")")}
   const g=el("g",{transform:"translate("+cx+" "+cy+") rotate("+(Number(o.rotation)||0)+") scale("+(o.flipX?-1:1)+" "+(o.flipY?-1:1)+") translate("+(-cx)+" "+(-cy)+")"},holder);
@@ -155,5 +170,5 @@ function createPan(){
  return {down,move,up,reset,active:()=>active,blocked:()=>blocked,clearClick(){if(!points.size&&!mouse)blocked=false}}
 }
 
-return {cameraOffset,overviewZoom,introFrame,createPan,origin,center,vertices,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
+return {cameraOffset,overviewZoom,introFrame,createPan,origin,center,vertices,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
 });
