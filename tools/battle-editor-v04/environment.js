@@ -141,12 +141,32 @@ function fireField(w,h,time,intensity,wind){
  }
  return out;
 }
+// Stable fire origins are distributed in two dimensions, not on a moving horizontal line.
+function fireSites(f,front=false){
+ if(!f||f.intensity<=0)return [];
+ const a=f.intensity/100,span=f.width*6.4,spread=(f.spread??65)/100,n=f.count??(front?3:4),seed=front?9200:6200;
+ const height=(front?1.35:1)*(f.height??100)/100*(26+a*(70+Math.min(45,span*.1)));
+ const sites=[];
+ for(let i=0;i<n;i++){
+  const z=seed+i*37,unit=n===1?0:(i/(n-1)-.5);
+  const x=f.x*6.4+unit*span+(n===1?0:(rand(z)-.5)*span/n*.65*spread);
+  const y=Math.max(15,Math.min(360,f.y*3.6+(n===1?0:(rand(z+1)-.5)*Math.min(110,span*.42)*spread)));
+  const h=height*(1+(rand(z+2)-.5)*1.25*spread);
+  const width=Math.max(16,span/Math.max(1,n)*1.65+h*.34)*(1+(rand(z+3)-.5)*.65*spread);
+  sites.push({x,y,height:h,width,phase:rand(z+4)*8,variant:i%3,seed:z,intensity:a});
+ }
+ return sites.sort((a,b)=>a.y-b.y);
+}
 function create(rear,light,front){
  const canvases=[rear,light,front], contexts=canvases.map(c=>c.getContext("2d"));
- let flameCanvas=null,flameContext=null,flameKey="";
+ const flameCache=new Map();
+ function flameTexture(variant,t,wind){
+  let cache=flameCache.get(variant);if(!cache){const canvas=rear.ownerDocument.createElement("canvas");canvas.width=112;canvas.height=96;cache={canvas,ctx:canvas.getContext("2d"),key:""};flameCache.set(variant,cache)}
+  if(!cache.ctx)return null;const frame=Math.floor(t*24),key=frame+":"+wind;if(cache.key!==key){const im=cache.ctx.createImageData(112,96);im.data.set(fireField(112,96,frame/24+variant*2.13,1,wind));cache.ctx.putImageData(im,0,0);cache.key=key}return cache.canvas;
+ }
  function draw(e,time,night=false,reduced=false){
   if(!e||contexts.some(c=>!c))return;
-  const W=640,H=360,t=Number.isFinite(time)?time:0,a=e.intensity/100,ws=weatherState(e),vs=visibilityState(e),wind=ws.wind,f=e.fire,fire=f.intensity/100;
+  const W=640,H=360,t=Number.isFinite(time)?time:0,a=e.intensity/100,ws=weatherState(e),vs=visibilityState(e),wind=ws.wind;
   for(const [i,c] of canvases.entries()){const rect=c.getBoundingClientRect(),w=Math.max(1,Math.min(1280,Math.round(rect.width))),h=Math.max(1,Math.min(720,Math.round(rect.height)));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const ctx=contexts[i];ctx.setTransform(w/W,0,0,h/H,0,0);ctx.clearRect(0,0,W,H)}
   const [r,l,p]=contexts;
   function fill(ctx,col){ctx.fillStyle=col;ctx.fillRect(0,0,W,H)}
@@ -213,41 +233,34 @@ function create(rear,light,front){
    }
    if(rain){const count=Math.min(24,Math.round(ws.amount/35));p.strokeStyle="#d6ecff";p.lineWidth=.5*ws.size;for(let i=0;i<count;i++){const age=mod(t*3+rand(i+40),1);p.globalAlpha=(1-age)*a*.28;p.beginPath();p.ellipse(rand(i+60)*W,H*(.67+.29*rand(i+30)),(1+age*3)*ws.size,(.5+age)*ws.size,0,0,Math.PI*2);p.stroke()}p.globalAlpha=1}
   }
-  if(fire>0){
-   const x=f.x*W/100,y=f.y*H/100,span=f.width*W/100;
-   const height=24+fire*(85+Math.min(80,span*.18)),flicker=.84+.10*Math.sin(t*6.7)+.06*Math.sin(t*13.1);
-   // Dark smoke billows rise, expand and drift; overlap soft lobes to avoid uniform gray disks.
-   for(let i=0;i<20;i++){
-    const seed=2100+i*17,age=mod(t*(.11+rand(seed)*.07)+rand(seed+1),1);
-    const xx=x+(rand(seed+2)-.5)*span*.78+wind*age*age*115+Math.sin(age*5+i)*14;
-    const yy=y-height*.36-age*(110+height*.75),rx=14+age*52+span*.035,ry=11+age*34;
-    const opacity=fire*Math.sin(age*Math.PI)*.28;
-    haze(r,xx,yy,rx,ry,night?"#22232b":"#393334",opacity);
-    haze(r,xx-rx*.25,yy+ry*.20,rx*.63,ry*.66,night?"#4e4140":"#5f5150",opacity*.58);
-    if(i%5===0)haze(p,xx,yy,rx*1.25,ry*1.1,night?"#28252c":"#51474a",opacity*.22);
+  for(const [config,isFront] of [[e.fire,false],[e.fireFront,true]]){
+   const sites=fireSites(config,isFront),ctx=isFront?p:r;
+   // Smoke and fire are drawn on the same depth layer. Lighting is shared.
+   for(const s of sites){
+    const {x,y,height,width,phase,seed,intensity:fire}=s;
+    const h=height*(.88+.10*Math.sin(t*5.3+phase)+.06*Math.sin(t*11.7+phase));
+    const flicker=.85+.10*Math.sin(t*6.7+phase)+.05*Math.sin(t*13.1+phase);
+    for(let i=0;i<Math.max(3,Math.ceil(15/sites.length));i++){
+     const z=seed+i*17,age=mod(t*(.11+rand(z)*.07)+rand(z+1),1);
+     const xx=x+(rand(z+2)-.5)*width*.48+wind*age*age*100+Math.sin(age*5+i)*12;
+     const yy=y-h*.36-age*(95+h*.65),rx=12+age*38+width*.055,ry=10+age*28;
+     const opacity=fire*Math.sin(age*Math.PI)*.26;
+     haze(ctx,xx,yy,rx,ry,night?"#22232b":"#393334",opacity);
+     haze(ctx,xx-rx*.25,yy+ry*.20,rx*.63,ry*.66,night?"#4e4140":"#5f5150",opacity*.56);
+    }
+    haze(ctx,x,y-h*.20,width*.65+12,h*.78,"#f65a13",fire*.34*flicker);
+    const texture=flameTexture(s.variant,t,wind);
+    if(texture){ctx.save();ctx.globalAlpha=Math.min(1,fire*1.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(texture,x-width/2,y-h,width,h);ctx.restore()}
+    for(let i=0;i<Math.ceil(fire*72/sites.length);i++){
+     const z=seed+400+i*19,age=mod(t*(.27+rand(z)*.48)+rand(z+1),1);
+     const xx=x+(rand(z+2)-.5)*width*.55+age*wind*135+Math.sin(age*7+i)*10;
+     const yy=y-h*.26-age*(55+h*.85),size=(.55+rand(z+3)*1.15)*(1-age*.6)*(isFront?1.3:1);
+     const alpha=fire*Math.sin(Math.PI*Math.min(1,age*2.3))*.85;
+     ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=i%3===0?"#fff1b2":"#ff8c38";ctx.beginPath();ctx.ellipse(xx,yy,size,size*.62,wind*.3,0,Math.PI*2);ctx.fill();ctx.restore();
+     if(i%9===0)haze(ctx,xx,yy,3+size,3+size,"#ff7827",alpha*.4);
+    }
+    haze(l,x,y,width*.9+40,h*1.15,"#ff6c20",fire*(night?.25:.16)*flicker);
    }
-   // Broad base glow, rising fire body and incandescent hot core.
-   haze(r,x,y-height*.20,span*.68+25,height*.80,"#f65a13",fire*.38*flicker);
-   if(!flameCanvas){flameCanvas=rear.ownerDocument.createElement("canvas");flameCanvas.width=176;flameCanvas.height=96;flameContext=flameCanvas.getContext("2d")}
-   if(flameContext){
-    const frame=Math.floor(t*24),key=[frame,fire,wind].join(":");
-    if(key!==flameKey){const im=flameContext.createImageData(176,96);im.data.set(fireField(176,96,frame/24,fire,wind));flameContext.putImageData(im,0,0);flameKey=key}
-    const width=span*1.55+height*.55;
-    r.save();r.imageSmoothingEnabled=true;r.drawImage(flameCanvas,x-width/2,y-height,width,height);r.restore();
-   }
-   // Embers vary in brightness, lifetime and travel; some pass in front of the fighters.
-   for(let i=0;i<Math.ceil(fire*84);i++){
-    const seed=3300+i*19,age=mod(t*(.27+rand(seed)*.48)+rand(seed+1),1);
-    const xx=x+(rand(seed+2)-.5)*span*.85+age*wind*145+Math.sin(age*7+i)*13;
-    const yy=y-height*.26-age*(70+height*.85),size=(.55+rand(seed+3)*1.15)*(1-age*.6);
-    const ctx=i%4===0?p:r,alpha=fire*Math.sin(Math.PI*Math.min(1,age*2.3))*.85;
-    ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=i%3===0?"#fff1b2":"#ff8c38";
-    ctx.beginPath();ctx.ellipse(xx,yy,size,size*.62,wind*.3,0,Math.PI*2);ctx.fill();ctx.restore();
-    if(i%9===0)haze(ctx,xx,yy,3+size,3+size,"#ff7827",alpha*.45);
-   }
-   // Light spills across the ground and onto actors, warmer and more visible at night.
-   haze(l,x,y,span*.8+70,height*1.15,"#ff6c20",fire*(night?.32:.20)*flicker);
-   haze(l,x,y-height*.14,span*.52+30,height*.66,"#ffb244",fire*(night?.16:.10)*flicker);
   }
   if(e.lightStrength>0){l.globalAlpha=e.lightStrength/100*.5;fill(l,e.lightColor);l.globalAlpha=1}
   if(e.brightness<100)fill(l,"rgba(0,0,0,"+((100-e.brightness)/100)+")");
@@ -256,5 +269,5 @@ function create(rear,light,front){
  }
  return {draw};
 }
-const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
+const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
