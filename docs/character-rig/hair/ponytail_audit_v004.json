@@ -1,0 +1,28 @@
+{
+  "stage": "v004 short ponytail tie guide prototype",
+  "runDate": "2026-12-13",
+  "testedIn": "isolated JavaScript evaluation of source with dependency inlined",
+  "local": {
+    "guides": 48,
+    "rootError": 0,
+    "tieError": 0,
+    "gap": 0,
+    "bad": 0,
+    "maxTieRadius": 7
+  },
+  "transformed": {
+    "guides": 48,
+    "rootError": 0,
+    "tieError": 0,
+    "gap": 0,
+    "bad": 0,
+    "maxTieRadius": 7
+  },
+  "limitations": [
+    "All knot/tail dimensions are provisional rig units, not anatomical measurements",
+    "No head, neck, shoulder, cape collision checks",
+    "Guide paths may penetrate skull; not approved for production",
+    "No gravity/inertia/damping; rigid skull transform only",
+    "No visual inspection or actual Node CLI test"
+  ]
+}
