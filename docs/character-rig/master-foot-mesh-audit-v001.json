@@ -680,21 +680,73 @@
         4.132080078125,
         209.6219940185547
       ]
+    },
+    {
+      "id": "foot.phalanx.4.middle.R",
+      "triangles": 520,
+      "min": [
+        -135.7429962158203,
+        -4.536009788513184,
+        187.22999572753906
+      ],
+      "max": [
+        -124.91300201416016,
+        3.530829906463623,
+        200.8350067138672
+      ]
+    },
+    {
+      "id": "foot.phalanx.5.proximal.R",
+      "triangles": 1148,
+      "min": [
+        -144.61399841308594,
+        -6.533899784088135,
+        151.10299682617188
+      ],
+      "max": [
+        -126.83999633789062,
+        3.582779884338379,
+        177.0780029296875
+      ]
+    },
+    {
+      "id": "foot.phalanx.5.distal.R",
+      "triangles": 274,
+      "min": [
+        -146.3209991455078,
+        -1.4043999910354614,
+        180.76199340820312
+      ],
+      "max": [
+        -138.6820068359375,
+        4.171000003814697,
+        191.34100341796875
+      ]
+    },
+    {
+      "id": "foot.phalanx.5.middle.R",
+      "triangles": 294,
+      "min": [
+        -145.37600708007812,
+        -2.673719882965088,
+        175.12600708007812
+      ],
+      "max": [
+        -137.0540008544922,
+        3.720020055770874,
+        182.72900390625
+      ]
     }
   ],
   "failures": [],
-  "unchecked": [
-    "foot.phalanx.4.middle.R",
-    "foot.phalanx.5.proximal.R",
-    "foot.phalanx.5.distal.R",
-    "foot.phalanx.5.middle.R"
-  ],
+  "unchecked": [],
   "notes": [
     "Batch 1: bilateral talus, calcaneus, navicular and cuboid. Blob identity via API, STL length, triangle count, finite coordinates and bounds only; no contact or motion validation.",
     "Batch 2: bilateral medial cuneiform, first metatarsal, hallux proximal and distal phalanx; integrity only.",
     "Batch 3: bilateral intermediate/lateral cuneiforms and second/fifth metatarsals; integrity only.",
     "Batch 4: remaining metatarsals and bilateral second toe proximal/middle phalanges; integrity only.",
     "Batch 5: remaining toe meshes, partial; integrity only.",
-    "Batch 6: remaining toe meshes, partial; integrity only."
+    "Batch 6: remaining toe meshes, partial; integrity only.",
+    "Batch 7: final four toe meshes; integrity only."
   ]
 }
