@@ -114,3 +114,8 @@
 - GitHub mainへの3ファイル保存は確認した。Node再現テストを保存したが、GitHub rawへのネットワーク到達が失敗したため、**依存ファイルを再取得したNode実行は未実施**。監査JSONの実行状態は未実行と明記。合格・性能改善・自然な見た目は主張しない。
 - 参照：Disney Animation, *Hair Pipeline* https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf （ガイド毛束と制作制御）。NCBI StatPearls https://www.ncbi.nlm.nih.gov/books/NBK551565/ （頭皮一般解剖）。これらは仮のばね係数・寸法の実測根拠ではない。
 - 次はGitHub保存版のNodeテストを実行して数値監査を確定し、実FK頭部加速度・頭/首/鎧/マント干渉と目視を順次検査する。承認原画のランドマーク実測も未着手。実用合格には未達。正式素材、髪色、統合側、人体ログ、ゲーム、エディタ、保管庫は変更なし。
+
+## 2026-12-14 v017 頭部FK加速度入力アダプタ
+- `hair_fk_accel_v017.js`：結束点の世界座標を時系列で受け、差分速度・差分加速度を頭蓋ローカルに回転して返す。初期2サンプルは加速度0、resetで履歴破棄。右手系直交回転行列と入力dtを検証。v016の`step(dt,acceleration)`に入力可能な形式だが、実骨格からのデータ取得・統合接続は未実施。
+- `test_fk_accel_v017.js`：静止初期化、等速移動、加速、90度回転、リセット、異常行列・時間拒否をNodeローカルで8検査PASS。GitHub保存版の再取得Node実行は未確認。監査：`fk_accel_audit_v017.json`。
+- 数値は仮リグ単位で実測ではない。回転だけの角速度・遠心項、実FK、見た目、首・鎧・マント干渉は未検証。GitHub rawのDNS到達不能でv016依存ファイルの実行再試験は今回も不可。正式素材・髪色・統合側ファイルは変更なし。次は実FK軌跡と結束点位置を読み、v016への入力と物理/描画の検証を行う。
