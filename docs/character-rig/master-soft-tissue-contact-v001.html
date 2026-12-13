@@ -1,0 +1,94 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>軟部組織接触 v001</title><style>body{font:16px system-ui;background:#f5f5f5;color:#222;max-width:720px;margin:auto;padding:16px}canvas{width:100%;max-width:560px;background:white}label{display:block;margin:12px 0}input[type=range]{width:100%}pre{white-space:pre-wrap}</style><h1>軟部組織接触 v001</h1><p>矢状面の円形代理。体格・可動域の医学的実測ではない。骨・筋・脂肪の実形状、圧力、皮膚変形、旧リグとの接続は未実装。</p><label>関節 <select id="pair"><option value="hip">股関節：腹部／大腿</option><option value="knee">膝：大腿／下腿</option></select></label><label>屈曲要求 <span id="ang"></span><input id="angle" type="range" min="0" max="160" value="120"></label><label>腹部の追加厚さ（仮mm）<input id="ab" type="range" min="0" max="60" value="0"></label><label>大腿の追加厚さ（仮mm）<input id="th" type="range" min="0" max="40" value="0"></label><label>下腿の追加厚さ（仮mm）<input id="ca" type="range" min="0" max="40" value="0"></label><label>許容圧縮代理（仮mm）<input id="budget" type="range" min="0" max="40" value="18"></label><label><input type="checkbox" id="clamp" checked> 仮制約を適用</label><canvas id="cv" width="560" height="480"></canvas><p id="out"></p><p>青＝固定側代理、橙＝可動側代理。円の重なりは圧縮要求量の代理であり、変形後の人体ではない。</p><details><summary>研究メモ・回帰試験</summary><pre>{
+  "profiles": [
+    {
+      "id": "lean",
+      "label": "薄い基準形状",
+      "abdomen": 0,
+      "thigh": 0,
+      "calf": 0
+    },
+    {
+      "id": "muscular",
+      "label": "四肢厚み増加",
+      "abdomen": 0,
+      "thigh": 0.018,
+      "calf": 0.014
+    },
+    {
+      "id": "adipose",
+      "label": "腹部・四肢厚み増加",
+      "abdomen": 0.04,
+      "thigh": 0.023,
+      "calf": 0.012
+    }
+  ],
+  "results": [
+    {
+      "id": "lean",
+      "pair": "hip",
+      "onset": 122,
+      "lastBeforeBudget": 127,
+      "gapAtZero": 0.26147496832313366,
+      "overlapAt120": 0
+    },
+    {
+      "id": "lean",
+      "pair": "knee",
+      "onset": 119,
+      "lastBeforeBudget": 125,
+      "gapAtZero": 0.18001406219102306,
+      "overlapAt120": 0.003374451469344661
+    },
+    {
+      "id": "muscular",
+      "pair": "hip",
+      "onset": 117,
+      "lastBeforeBudget": 121,
+      "gapAtZero": 0.24347496832313367,
+      "overlapAt120": 0.012888794009059457
+    },
+    {
+      "id": "muscular",
+      "pair": "knee",
+      "onset": 106,
+      "lastBeforeBudget": 113,
+      "gapAtZero": 0.1480140621910231,
+      "overlapAt120": 0.03537445146934466
+    },
+    {
+      "id": "adipose",
+      "pair": "hip",
+      "onset": 102,
+      "lastBeforeBudget": 107,
+      "gapAtZero": 0.1984749683231337,
+      "overlapAt120": 0.05788879400905947
+    },
+    {
+      "id": "adipose",
+      "pair": "knee",
+      "onset": 105,
+      "lastBeforeBudget": 111,
+      "gapAtZero": 0.14501406219102309,
+      "overlapAt120": 0.038374451469344664
+    }
+  ],
+  "checks": {
+    "finite": true,
+    "neutralClear": true,
+    "earlierWithThickness": true,
+    "compressionAfterContact": true,
+    "rigidCenters": true
+  }
+}</pre><p>参考: <a href="https://pubmed.ncbi.nlm.nih.gov/23183157/">腹部と大腿の接触</a>、<a href="https://pubmed.ncbi.nlm.nih.gov/29248190/">大腿と下腿の接触</a>、<a href="https://pubmed.ncbi.nlm.nih.gov/39593658/">深いしゃがみ動作</a>。円の半径・配置・圧縮予算は独自の仮値。既存 v0.49 の骨衝突と独立。圧縮許容量を硬い停止条件にするのは試作のみ。</p></details><script>function contact(pair,angle,p){
+ const rad=angle*Math.PI/180,s=Math.sin(rad),c=Math.cos(rad);
+ const shape=pair==="hip"?[
+ [{y:-.18,z:.06,r:.065+p.abdomen},{y:-.27,z:.07,r:.085+p.abdomen}],
+ [.22,.30,.38].map((d,i)=>({y:d*c,z:d*s,r:[.078,.082,.075][i]+p.thigh}))
+ ]:[
+ [.16,.24,.32].map((d,i)=>({y:-d,z:-.015,r:[.075,.086,.080][i]+p.thigh})),
+ [.16,.24,.32].map((d,i)=>({y:d*c-.012*s,z:-d*s-.012*c,r:[.065,.075,.068][i]+p.calf}))
+ ];
+ let gap=Infinity;for(const a of shape[0])for(const b of shape[1])gap=Math.min(gap,Math.hypot(a.y-b.y,a.z-b.z)-a.r-b.r);
+ return {gap,overlap:Math.max(0,-gap),shapes:shape};
+}
+const $=id=>document.getElementById(id);function draw(){const p={abdomen:+$('ab').value/1000,thigh:+$('th').value/1000,calf:+$('ca').value/1000};const pair=$('pair').value,req=+$('angle').value,budget=+$('budget').value/1000;let lim=160,onset=null;for(let a=0;a<=160;a++){let q=contact(pair,a,p);if(onset===null&&q.gap<=0)onset=a;if(q.overlap>budget){lim=Math.max(0,a-1);break}}const applied=$('clamp').checked?Math.min(req,lim):req,q=contact(pair,applied,p);$('ang').textContent=req+'°';$('out').textContent='接触開始候補 '+(onset??'なし')+'° / 仮上限 '+lim+'° / 適用 '+applied+'° / 重なり代理 '+(q.overlap*1000).toFixed(1)+' mm';const ctx=$('cv').getContext('2d');ctx.clearRect(0,0,560,480);const scale=470,ox=280,oy=240;ctx.strokeStyle='#bbb';ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(560,oy);ctx.moveTo(ox,0);ctx.lineTo(ox,480);ctx.stroke();q.shapes.forEach((g,i)=>g.forEach(v=>{ctx.beginPath();ctx.arc(ox+v.z*scale,oy+v.y*scale,v.r*scale,0,Math.PI*2);ctx.fillStyle=i?'rgba(215,120,40,.24)':'rgba(50,110,180,.24)';ctx.strokeStyle=i?'#b65e19':'#306cb4';ctx.fill();ctx.stroke()}));ctx.fillStyle='#222';ctx.beginPath();ctx.arc(ox,oy,4,0,Math.PI*2);ctx.fill()}document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',draw));draw();</script></html>
