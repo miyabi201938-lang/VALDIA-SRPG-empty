@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-14",
+  "version": "v009",
+  "roots": 48,
+  "originalInferior": 48,
+  "candidateSuperior": 48,
+  "oldNeckRootHits": 12,
+  "candidateNeckRootHits": 0,
+  "oldByRing": [
+    12,
+    0,
+    0,
+    0
+  ],
+  "newByRing": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "maxRadiusError": 1.4210854715202004e-14,
+  "measured": false,
+  "visualApproved": false,
+  "scope": "root coordinate convention only; no complete guide or physical collision validation",
+  "sources": [
+    "hair_root_v001.js",
+    "master-wholebody-chain-v001.json",
+    "region_proxy_audit_v008.json"
+  ],
+  "references": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK551565/",
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+  ],
+  "limitations": [
+    "All dimensions provisional",
+    "Full strand, tie, whorl and head motion not checked",
+    "No visual approval"
+  ]
+}
