@@ -1,0 +1,263 @@
+{
+  "status": "test-only; original visible pixels preserved, hidden areas are proxy",
+  "source": "mira_bust_right45(3).png",
+  "sourceSHA256": "d7725fea0fd14dcdd26dfe3c067e9c0b89284aed86f0d1b48a9f883be4cd6bae",
+  "donor": "mira_charge_master_hair(1).png",
+  "donorSHA256": "b5adc7ffe76bd94eb852bb63db7444628a29984b3db4b6ce11601808f787ab49",
+  "donorRect": [
+    390,
+    957,
+    417,
+    980
+  ],
+  "engineBlob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52",
+  "size": [
+    1254,
+    1254
+  ],
+  "visibleOriginalPixels": 853606,
+  "neutralVisiblePixelDifference": 0,
+  "originalLayers": 13,
+  "tailVisiblePixels": 73347,
+  "tailMaskPolygon": [
+    [
+      0,
+      0
+    ],
+    [
+      700,
+      0
+    ],
+    [
+      700,
+      100
+    ],
+    [
+      654,
+      106
+    ],
+    [
+      610,
+      112
+    ],
+    [
+      570,
+      124
+    ],
+    [
+      535,
+      143
+    ],
+    [
+      505,
+      171
+    ],
+    [
+      483,
+      204
+    ],
+    [
+      466,
+      239
+    ],
+    [
+      455,
+      275
+    ],
+    [
+      451,
+      314
+    ],
+    [
+      455,
+      352
+    ],
+    [
+      465,
+      399
+    ],
+    [
+      475,
+      447
+    ],
+    [
+      489,
+      490
+    ],
+    [
+      505,
+      526
+    ],
+    [
+      514,
+      550
+    ],
+    [
+      505,
+      591
+    ],
+    [
+      0,
+      591
+    ]
+  ],
+  "tieEstimatePx": [
+    633,
+    107
+  ],
+  "headRadiusEstimatePx": 240,
+  "hairGuideCount": 48,
+  "projectedMeanTipSamplesHeadRadius": {
+    "ready": [
+      [
+        0.001393766,
+        0.000665358
+      ],
+      [
+        0.001493571,
+        0.000712591
+      ],
+      [
+        0.000708514,
+        0.000339574
+      ],
+      [
+        -0.000469392,
+        -0.000226503
+      ],
+      [
+        -0.001343753,
+        -0.000651688
+      ],
+      [
+        -0.001436987,
+        -0.000697278
+      ],
+      [
+        -0.000699218,
+        -0.000337851
+      ],
+      [
+        0.000472122,
+        0.000226587
+      ],
+      [
+        0.001393766,
+        0.000665358
+      ]
+    ],
+    "run": [
+      [
+        -0.06453682,
+        -0.021045739
+      ],
+      [
+        -0.062640016,
+        -0.020671811
+      ],
+      [
+        -0.041149813,
+        -0.018524784
+      ],
+      [
+        -0.016353279,
+        -0.017349272
+      ],
+      [
+        0.000792579,
+        -0.021050158
+      ],
+      [
+        -0.000858998,
+        -0.020674373
+      ],
+      [
+        -0.022655813,
+        -0.018518935
+      ],
+      [
+        -0.043183147,
+        -0.017343417
+      ],
+      [
+        -0.06453682,
+        -0.021045739
+      ]
+    ]
+  },
+  "overlapExtensionPixels": {
+    "shoulder_1_R": 0,
+    "shoulder_2_R": 9546,
+    "shoulder_3_R": 7696,
+    "shoulder_1_L": 0,
+    "shoulder_2_L": 3302,
+    "shoulder_3_L": 2642
+  },
+  "sleeveProxyPixels": {
+    "R": 7091,
+    "L": 3901
+  },
+  "scalpProxyPixels": 11947,
+  "shoulderHoles": [
+    {
+      "shoulderDeg": -12,
+      "unfilledInteriorPixels": 14328,
+      "filledInteriorPixels": 9757
+    },
+    {
+      "shoulderDeg": -8,
+      "unfilledInteriorPixels": 10171,
+      "filledInteriorPixels": 6746
+    },
+    {
+      "shoulderDeg": -4,
+      "unfilledInteriorPixels": 5664,
+      "filledInteriorPixels": 3825
+    },
+    {
+      "shoulderDeg": 0,
+      "unfilledInteriorPixels": 0,
+      "filledInteriorPixels": 0
+    },
+    {
+      "shoulderDeg": 4,
+      "unfilledInteriorPixels": 7227,
+      "filledInteriorPixels": 4943
+    },
+    {
+      "shoulderDeg": 8,
+      "unfilledInteriorPixels": 12192,
+      "filledInteriorPixels": 8101
+    },
+    {
+      "shoulderDeg": 12,
+      "unfilledInteriorPixels": 16790,
+      "filledInteriorPixels": 11199
+    }
+  ],
+  "video": {
+    "format": "H.264 MP4",
+    "size": [
+      640,
+      680
+    ],
+    "frames": 22,
+    "fps": 6,
+    "duration": 3.666667,
+    "verified": "ffprobe",
+    "iOS": "untested"
+  },
+  "artifacts": [
+    "mira_original_layers_v003.zip",
+    "mira_original_motion_v003.mp4",
+    "mira_original_motion_compare_v003.jpg",
+    "mira_layers_v003_alpha_check.jpg"
+  ],
+  "limitations": [
+    "肩板隠れ面は隣接する原画画素の延長と別ポーズ白袖の転用による仮補完。最大角で目視可能な隙間が残る。",
+    "髪は48ガイドの平均毛先変位の2D投影に基づく、結束点固定の画像変形試験。個別毛束スキニング未接続。",
+    "全身、腕、衝突、攻撃、実機未確認。HTMLがユーザー端末で開けないため以後MP4と静止比較を優先し、ユーザーの確認を作業継続の必須条件にしない。",
+    "画像・動画・PythonコードはチャットZIPで提出、GitHubには監査データのみ。正式素材・ゲーム・髪研究は無変更。"
+  ],
+  "next": "次は上腕・肩・胸間の露出部を解剖学的位置に合わせて補完し、腕追従を含めた重なりを検証。並行してフィールド原画から腰・脚意匠を抽出して全身マスターに進む。仮モデルの微修正だけを無限に繰り返さない。"
+}
