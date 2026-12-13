@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-13",
+  "source": "1ffc10831493f5dc2984618a60eea15e7019492e",
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "hits": {}
+    },
+    {
+      "mode": "stand",
+      "t": 0.25,
+      "hits": {}
+    },
+    {
+      "mode": "stand",
+      "t": 0.5,
+      "hits": {}
+    },
+    {
+      "mode": "stand",
+      "t": 0.75,
+      "hits": {}
+    },
+    {
+      "mode": "ready",
+      "t": 0,
+      "hits": {}
+    },
+    {
+      "mode": "ready",
+      "t": 0.25,
+      "hits": {}
+    },
+    {
+      "mode": "ready",
+      "t": 0.5,
+      "hits": {}
+    },
+    {
+      "mode": "ready",
+      "t": 0.75,
+      "hits": {}
+    },
+    {
+      "mode": "injured",
+      "t": 0,
+      "hits": {}
+    },
+    {
+      "mode": "injured",
+      "t": 0.25,
+      "hits": {}
+    },
+    {
+      "mode": "injured",
+      "t": 0.5,
+      "hits": {}
+    },
+    {
+      "mode": "injured",
+      "t": 0.75,
+      "hits": {}
+    },
+    {
+      "mode": "walk",
+      "t": 0,
+      "hits": {}
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "hits": {}
+    },
+    {
+      "mode": "walk",
+      "t": 0.5,
+      "hits": {}
+    },
+    {
+      "mode": "walk",
+      "t": 0.75,
+      "hits": {}
+    },
+    {
+      "mode": "run",
+      "t": 0,
+      "hits": {}
+    },
+    {
+      "mode": "run",
+      "t": 0.25,
+      "hits": {}
+    },
+    {
+      "mode": "run",
+      "t": 0.5,
+      "hits": {}
+    },
+    {
+      "mode": "run",
+      "t": 0.75,
+      "hits": {}
+    }
+  ],
+  "max": 0,
+  "status": "selected mesh transverse crossings only; not volume collision"
+}
