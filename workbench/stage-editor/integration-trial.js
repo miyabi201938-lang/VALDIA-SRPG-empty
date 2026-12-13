@@ -21,7 +21,7 @@ function chooseEnemyAction({actor,target=null,units,combat,skills,stamina,planAc
  const normal=()=>({action:planAction,skillIds:[]});
  if(!combat||!stamina||!actor||actor.hp<=0||actor.acted)return normal();
  const state=stamina.read(actor);
- const threatened=units.some(u=>u.hp>0&&u.side==="ally"&&combat.canAttack(u,actor));
+ const threatened=units.some(u=>u.hp>0&&combat.canAttack(u,actor));
  if(planAction==="wait"&&state.current/state.max<=.3&&!threatened)return {action:"rest",skillIds:[]};
  if(planAction!=="attack"||!target||!skills||!combat.canAttack(actor,target))return normal();
  const reaction=combat.chooseReaction(actor,target),base=combat.forecast(actor,target,reaction);
@@ -482,8 +482,9 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    const view=inspect?a:attackView(a,skillPlan(a,attackIds,"before_attack"));
    const occupied=new Map(units.filter(u=>u.hp>0).map(u=>[u.cell,u]));
    for(let r=0;r<map.rows;r++)for(let c=0;c<map.cols;c++){
-    const cell=c+","+r,target=occupied.get(cell)??{side:a.side==="ally"?"enemy":"ally",hp:1,cell};
-    if(canAttack(view,target))attack.push(cell)
+    const cell=c+","+r,hostileFaction=factions?stage.factionConfig.factions.find(f=>factions.relation(a.factionId,f.id)==="hostile"):null;
+    const target=occupied.get(cell)??(factions?(hostileFaction?{factionId:hostileFaction.id,side:hostileFaction.control==="player"?"ally":"enemy",hp:1,cell}:null):{side:a.side==="ally"?"enemy":"ally",hp:1,cell});
+    if(target&&canAttack(view,target))attack.push(cell)
    }
   }
   return {move:move.filter(k=>k!==a.cell),attack};
@@ -584,7 +585,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  async function afterMove(a,oldCell){
   if(oldCell===a.cell)return;
   for(const z of stage.zones)if(!z.cells.includes(oldCell)&&z.cells.includes(a.cell)){await notice("enterZone",{zoneId:z.id,side:a.side});if(a.side==="ally")for(const g of stage.groups)if(g.start.conditions.some(c=>c.type==="proximity"&&c.zoneId===z.id))runtime.notify({type:"proximity",groupId:g.id,zoneId:z.id,confirmed:true})}
-  for(const b of units.filter(b=>b.id!==a.id&&b.hp>0&&b.side!==a.side&&b.characterId!==a.characterId))if(distance(a.cell,b.cell)===1&&distance(oldCell,b.cell)!==1)await notice("adjacent",{first:a.characterId,second:b.characterId});
+  for(const b of units.filter(b=>b.id!==a.id&&b.hp>0&&(factions?hostile(a,b):b.side!==a.side)&&b.characterId!==a.characterId))if(distance(a.cell,b.cell)===1&&distance(oldCell,b.cell)!==1)await notice("adjacent",{first:a.characterId,second:b.characterId});
  }
  async function checkEnd(){
   if(result)return;

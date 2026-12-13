@@ -15,7 +15,7 @@ const exchanges=[];
  const g=I.create(input,{factionTrial:true,combatFactory:C,supportFactory:U,zocEnabled:true,rng:()=>.5,onConfirmedStrike:e=>exchanges.push([e.attacker.id,e.defender.id])});
  await g.start([{characterId:"partner",cell:"5,1"}]);
  assert.equal(g.snapshot().units.find(u=>u.id==="deploy-partner").factionId,"player");assert.equal(g.snapshot().experience.units.length,2);
- assert.throws(()=>g.wait("f"));assert.throws(()=>g.checkpoint(),/多陣営/);
+ assert.ok(Array.isArray(g.displayRanges("leader-fixed").attack));assert.deepEqual(g.displayRanges("n").attack,[]);assert.throws(()=>g.wait("f"));assert.throws(()=>g.checkpoint(),/多陣営/);
  await g.enemyTurn();let st=g.snapshot();assert.equal(st.round,2);assert.equal(st.completedRounds,1);assert.equal(st.phase,"ally");assert.equal(st.activeFaction,"player");
  assert.ok(exchanges.some(([a,b])=>a==="f"&&b==="e"||a==="e"&&b==="f"));
  assert.ok(exchanges.some(([a,b])=>a==="e"&&b==="t"||a==="t"&&b==="e"||a==="t"&&b==="ef"||a==="ef"&&b==="t"));
