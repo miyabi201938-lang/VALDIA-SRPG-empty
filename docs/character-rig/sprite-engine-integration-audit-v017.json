@@ -1,0 +1,208 @@
+{
+  "date": "2026-12-13",
+  "base": "adf1073c7ee30b229715d5fc955f75491d7a3da3",
+  "implementation": "c691dfaaee7308e08f6c420a16a24a8a9627d7e5",
+  "status": "provisional sleeve fit; residual intersections remain",
+  "baseline": {
+    "upper": 789,
+    "gauntlet": 3996,
+    "elbow": 983
+  },
+  "sleeve": {
+    "upper": 11,
+    "gauntlet": 24,
+    "elbow": 496,
+    "rows": [
+      {
+        "mode": "stand",
+        "t": 0,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "stand",
+        "t": 0.25,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "stand",
+        "t": 0.5,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "stand",
+        "t": 0.75,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "ready",
+        "t": 0,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "ready",
+        "t": 0.25,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "ready",
+        "t": 0.5,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "ready",
+        "t": 0.75,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "injured",
+        "t": 0,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 30
+      },
+      {
+        "mode": "injured",
+        "t": 0.25,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 30
+      },
+      {
+        "mode": "injured",
+        "t": 0.5,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 30
+      },
+      {
+        "mode": "injured",
+        "t": 0.75,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 30
+      },
+      {
+        "mode": "walk",
+        "t": 0,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "walk",
+        "t": 0.25,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "walk",
+        "t": 0.5,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "walk",
+        "t": 0.75,
+        "upper": 0,
+        "gauntlet": 0,
+        "elbow": 14
+      },
+      {
+        "mode": "run",
+        "t": 0,
+        "upper": 6,
+        "gauntlet": 6,
+        "elbow": 53
+      },
+      {
+        "mode": "run",
+        "t": 0.25,
+        "upper": 0,
+        "gauntlet": 6,
+        "elbow": 52
+      },
+      {
+        "mode": "run",
+        "t": 0.5,
+        "upper": 5,
+        "gauntlet": 6,
+        "elbow": 51
+      },
+      {
+        "mode": "run",
+        "t": 0.75,
+        "upper": 0,
+        "gauntlet": 6,
+        "elbow": 52
+      }
+    ],
+    "minSleevePixels": 631
+  },
+  "ready": true,
+  "injured": {
+    "samples": 33,
+    "maxRigid": 7.958078640513122e-13,
+    "maxAnkle": 2.7037995082594714e-13,
+    "maxPen": 0,
+    "maxLeak": 0,
+    "maxFootMove": 0,
+    "rows": [
+      {
+        "t": 0,
+        "hash": "8ca96992",
+        "opaque": 19682,
+        "swordLength": 479.99999999999994,
+        "drop": 25.05045390922675
+      },
+      {
+        "t": 0.25,
+        "hash": "2fee5bef",
+        "opaque": 19558,
+        "swordLength": 479.99999999999994,
+        "drop": 33.2259518505118
+      },
+      {
+        "t": 0.5,
+        "hash": "cb3cd4e",
+        "opaque": 19755,
+        "swordLength": 479.99999999999994,
+        "drop": 38.41547544763451
+      },
+      {
+        "t": 0.75,
+        "hash": "6f2d9caa",
+        "opaque": 19867,
+        "swordLength": 479.99999999999994,
+        "drop": 30.49115904476647
+      }
+    ],
+    "uniqueFrames": 4,
+    "cycleEqual": true,
+    "gifRoundtrip": true
+  },
+  "limits": [
+    "Sampled strict surface triangle crossings, not solid clearance or penetration depth",
+    "Fit values provisional; no measured arm volume or visual approval",
+    "Elbow remains unresolved; arm bias unchanged",
+    "No changes to armor geometry, hair or skeleton",
+    "No external decoder or actual browser verification"
+  ]
+}
