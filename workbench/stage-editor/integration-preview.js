@@ -2,7 +2,7 @@
 (async function(){
 const {createPassiveTree}=await import("../../tools/character-build-v2/passive-tree.js?v=2");
 const renderPassiveTree=createPassiveTree();
-const {createDeploymentInspection}=await import("./deployment-inspection.js?v=20261213-goals");
+const {createDeploymentInspection}=await import("./deployment-inspection.js?v=20261214-faction-qa");
 let goalDisplayOwner=null,goalDisplayRevision=0;
 let deployInspection=null,deployInspectOwner=null,deployInspectCell=null,deployInspectId=null,deployBuildOpen=false,deploySystemOpen=false,deploySlotMode=null;
 const $=id=>document.getElementById(id),ctx=$("canvas").getContext("2d"),I=window.ValdiaStageTrial;let rules,project,game,chosen=null,selected=null,miss=false,resolveLine=null,lineIndex=0,partner="partner",shared=null,loader=null,loading=false,pendingTarget=null,common=true,skillCatalog=[],pendingArea=null,campaign=null,campaignTicket=null,campaignResult=null,campaignNotice="",authored=null,deployment=null,dialogues=null,movies=null,trialProject=null,inspectedEnemy=null;

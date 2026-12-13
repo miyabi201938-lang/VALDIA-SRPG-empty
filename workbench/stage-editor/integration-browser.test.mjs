@@ -17,11 +17,20 @@ const stage=I.sample(rules,"allA").stage;stage.id="qa-only-one";stage.title="通
 const ids={leader:"mira",partner:"gareth",soldier:"qa-only-enemy",reserve:"qa-only-enemy"};for(const p of stage.placements){p.characterId=ids[p.characterId];p.movementClass=bridge.characters[p.characterId].movementClass}
 stage.deployment.required=["mira","gareth"];stage.victory={type:"reachCell",side:"ally",cell:"7,2"};stage.defeat={type:"reachCell",side:"ally",cell:"6,2"};stage.events=[];
 const stage2={...structuredClone(stage),id:"qa-only-two",title:"通し試験・第2面（本編ではない）",victory:{type:"reachCell",side:"ally",cell:"6,2"},defeat:{type:"defeatCharacter",characterId:"mira"}};
-// The second fixture uses the ordinary campaign route but an explicit multi-faction config.
-stage2.factionConfig={version:1,factions:[{id:"player",name:"主人公小隊",control:"player"},{id:"enemy",name:"敵軍",control:"ai"},{id:"third",name:"第三勢力",control:"ai"}],turnOrder:["player","enemy","third"],relations:[{a:"player",b:"enemy",relation:"hostile"},{a:"player",b:"third",relation:"neutral"},{a:"enemy",b:"third",relation:"hostile"}]};
-for(const u of stage2.placements){u.factionId=u.side==="ally"?"player":"enemy";u.persistent=u.side==="ally"}for(const g of stage2.groups)g.factionId="enemy";
-stage2.groups.push({id:"B",name:"第三部隊",factionId:"third",start:{mode:"all",conditions:[{type:"immediate"}]},mission:{profile:"wait"}});
-stage2.placements.push({...stage2.placements.find(u=>u.side==="enemy"),id:"third-npc",cell:"0,0",factionId:"third",group:"B"});
+// Isolated, six-faction second chapter: both sides' allies, third force, neutral.
+const factionIds=["player","friend","enemy","enemy-aid","third","neutral"],factionNames=["主人公小隊","味方友軍","敵軍","敵友軍","第三勢力","中立勢力"];
+stage2.factionConfig={version:1,factions:factionIds.map((id,i)=>({id,name:factionNames[i],control:i===0?"player":"ai"})),turnOrder:factionIds,relations:[]};
+for(let i=0;i<factionIds.length;i++)for(let k=i+1;k<factionIds.length;k++)stage2.factionConfig.relations.push({a:factionIds[i],b:factionIds[k],relation:k===5?"neutral":i===0&&k===1||i===2&&k===3?"friendly":"hostile"});
+const enemyTemplate=stage2.placements.find(u=>u.side==="enemy");
+stage2.placements=[{...stage2.placements.find(u=>u.side==="ally"),factionId:"player",persistent:true}];
+stage2.groups=[];
+for(const [id,group,factionId,cell] of [["a1","A","enemy","1,1"],["friend-npc","B","friend","0,1"],["third-npc","C","third","2,1"],["enemy-aid-npc","D","enemy-aid","1,2"],["neutral-npc","E","neutral","0,2"]]){
+ stage2.groups.push({id:group,name:group+"部隊",factionId,start:{mode:"all",conditions:[{type:"immediate"}]},mission:{profile:"wait"}});
+ stage2.placements.push({...enemyTemplate,id,group,factionId,cell,persistent:false,enemySkillsEnabled:false});
+}
+stage2.alertMode="immediate";
+const {cell:unusedCell,...reinforcement}=stage2.placements.find(u=>u.id==="third-npc");
+stage2.events=[{id:"qa-diplomacy",name:"戦況変化",once:true,trigger:{type:"round",round:2},actions:[{type:"changeRelation",a:"player",b:"friend",relation:"hostile"},{type:"changeRelation",a:"player",b:"third",relation:"friendly"},{type:"reinforcement",required:false,retryRounds:0,units:[{...reinforcement,id:"third-wave",cells:["0,0"]}]}]}];
 const prefix="stages/qa-only/",talk=json("./trial-dialogue.json"),movie={version:1,scenes:[{name:"試験MV",clips:[{src:"assets/title-screen/Valdia_Title_Background_Master.png",ms:50,fade:0,zoom:1,x:0,y:0}]}]};
 const route={id:"qa-only",designVersion:entry.id,stageIds:[stage.id,stage2.id],stageFiles:{[stage.id]:prefix+"one.json",[stage2.id]:prefix+"two.json"},stageScenes:{[stage.id]:{before:[{type:"dialogue",path:prefix+"talk.json"},{type:"movie",path:prefix+"movie.json"}],victory:[{type:"dialogue",path:prefix+"talk.json"}],defeat:[{type:"dialogue",path:prefix+"talk.json"}]}}};
 const root=process.cwd(),mime={".js":"text/javascript",".mjs":"text/javascript",".json":"application/json",".html":"text/html",".css":"text/css",".png":"image/png",".gif":"image/gif",".webp":"image/webp",".svg":"image/svg+xml",".mp3":"audio/mpeg"};
@@ -72,11 +81,11 @@ try{
  async function cell(k){await q("canvas").evaluate((el,k)=>{const [x,y]=window.ValdiaStageMapView.center(k),b=el.getBoundingClientRect();el.dispatchEvent(new MouseEvent("click",{bubbles:true,clientX:b.left+x*b.width/el.width,clientY:b.top+y*b.height/el.height}))},k)}
  async function dialogue(){await q("dialogue").waitFor({state:"visible",timeout:15000});for(let n=0;n<talk.lines.length;n++)await click("next");await q("dialogue").waitFor({state:"hidden"})}
  let buildChecked=false;
- async function depart(withScenes){await click("campaignNext");if(withScenes){await dialogue();await q("movieOverlay").waitFor({state:"hidden",timeout:15000})}await q("start").waitFor({state:"visible",timeout:15000});
+ async function depart(withScenes,inspectCell="4,2"){await click("campaignNext");if(withScenes){await dialogue();await q("movieOverlay").waitFor({state:"hidden",timeout:15000})}await q("start").waitFor({state:"visible",timeout:15000});
  assert.equal(await q("playerGuide").evaluate(el=>el.open),false);const guideBefore=await saved();
  await click("deploySystemOpen");await click("deployGuide");assert.equal(await q("playerGuide").evaluate(el=>el.open),true);assert.match(await q("guideContext").innerText(),/勝敗条件/);await click("guideClose");assert.equal(await q("playerGuide").evaluate(el=>el.open),false);assert.deepEqual((await saved()).roster,guideBefore.roster);assert.equal((await saved()).revision,guideBefore.revision);
  const beforeInspect=await saved();assert.equal(await q("deployMode").inputValue(),"inspect");
- await cell("4,2");await text("deployUnitText",/通し試験専用敵/);assert.match(await q("deployUnitText").innerText(),/ATK/);
+ await cell(inspectCell);await text("deployUnitText",/通し試験専用敵/);assert.match(await q("deployUnitText").innerText(),/ATK/);
  await cell("5,1");await text("deployTerrainText",/騎兵/);assert.equal(await q("start").isDisabled(),true);
  await q("deployInspectPerson").selectOption("gareth");await click("deployInspectAlly");await text("deployUnitText",/ガレス.*Lv3/);assert.match(await q("deployUnitText").innerText(),/標準斧/);assert.deepEqual((await saved()).roster,beforeInspect.roster);assert.equal((await saved()).revision,beforeInspect.revision);
  await q("deployMode").selectOption("place");await q("deployCharacter").selectOption("gareth");await cell("5,1");
@@ -152,7 +161,27 @@ try{
  await q("campaignPassives").getByRole("button",{name:"育成ポイント再配分",exact:true}).click();
  await page.waitForFunction(()=>Object.keys(JSON.parse(localStorage.getItem("valdia-story-save-v1:1")).roster.gareth.state.owned).length===0);
  const afterReset=(await saved()).roster.gareth;assert.deepEqual(afterReset.growthLedger,beforeReset.growthLedger);assert.equal(afterReset.experience,beforeReset.experience);assert.deepEqual(afterReset.state.weapons,beforeReset.state.weapons);
- await depart(false);assert.match(await q("battleFactionList").innerText(),/第三勢力（中立・AI操作）/);await move("6,2");await click("campaignSettle");await text("campaignNext",/全章クリア/);assert.equal((await saved()).completed.length,2);
+ // Keep the full battle host and UI active; disable only optional animation playback.
+ await q("optionBattleAnimation").evaluate(el=>{el.value="0";el.dispatchEvent(new Event("change",{bubbles:true}))});
+ await depart(false,"1,1");
+ let names=await q("battleFactionList").innerText();assert.match(names,/味方友軍（友好・AI操作）/);assert.match(names,/敵友軍（敵対・AI操作）/);assert.match(names,/第三勢力（敵対・AI操作）/);assert.match(names,/中立勢力（中立・AI操作）/);
+ await cell("0,1");await text("enemyWeaponInfo",/味方友軍（AI・操作不可）/);assert.equal(await q("wait").isDisabled(),true);
+ const rosterBefore=(await saved()).roster;
+ await click("turn");await text("state",/ターン 2 \/ ally/);await text("battleFactionList",/第三勢力（友好・AI操作）/);await text("battleFactionList",/味方友軍（敵対・AI操作）/);
+ await text("log",/第三勢力増援出現/);assert.match(await q("log").innerText(),/味方友軍ターン/);assert.match(await q("log").innerText(),/敵軍ターン/);assert.match(await q("log").innerText(),/中立勢力ターン/);
+ for(let i=0;i<4&&await q("mapSystemMenu").isHidden();i++)await click("mapCancel");
+ await click("mapSystemSuspend");await text("storyInfo",/中断セーブしました/);
+ const multiSave=await saved(),multi=multiSave.suspend.checkpoint;
+ assert.equal(multi.completedRounds,1);assert.equal(multi.relationHistory.length,2);assert.equal(multi.reinforcements.spawned.length,1);
+ assert.equal(multi.units.find(u=>u.id==="third-wave").acted,true);assert.equal(multi.units.find(u=>u.id==="neutral-npc").hp,multi.units.find(u=>u.id==="neutral-npc").maxHp);
+ assert.ok(multi.xpSerial>0,"実際のNPC戦闘が必要");assert.equal(multi.experience.snapshot.events.length,0);assert.deepEqual(multiSave.roster,rosterBefore);
+ await page.reload();await text("storyInfo",/qa-only/);await click("storyLoadArt");await q("storySlots").getByRole("button",{name:"中断から再開",exact:true}).click();await text("status",/中断セーブから第2ターン/);await text("battleFactionList",/味方友軍（敵対・AI操作）/);await text("battleFactionList",/第三勢力（友好・AI操作）/);
+ assert.deepEqual((await saved()).suspend.checkpoint,multi);
+ await click("turn");await text("state",/ターン 3 \/ ally/);assert.equal((await q("log").innerText()).split("陣営関係変更：").length-1,2);
+ for(let i=0;i<4&&await q("mapSystemMenu").isHidden();i++)await click("mapCancel");
+ await click("mapSystemSuspend");await text("storyInfo",/中断セーブしました/);const nextMulti=(await saved()).suspend.checkpoint;assert.equal(nextMulti.completedRounds,2);assert.equal(nextMulti.relationHistory.length,2);assert.equal(nextMulti.reinforcements.spawned.length,1);assert.equal(nextMulti.experience.snapshot.events.length,0);
+ await q("storySlots").getByRole("button",{name:"中断から再開",exact:true}).click();await text("status",/中断セーブから第3ターン/);
+ await move("6,2");await click("campaignSettle");await text("campaignNext",/全章クリア/);assert.equal((await saved()).completed.length,2);assert.deepEqual((await saved()).roster,rosterBefore);console.log("Multi-faction browser PASS: six factions, NPC exchanges, betrayal, friendly reinforcement, real suspend/reload/continue, isolated XP");
  await click("storyExit");await click("storyOptionsArt");await q("storySaveRows").waitFor({state:"visible"});assert.match(await q("storySaveRows").innerText(),/全章クリア/);const download=page.waitForEvent("download");await q("storySaveRows").getByRole("button",{name:"バックアップ"}).first().click();assert.match((await download).suggestedFilename(),/slot-1/);
  assert.deepEqual(errors,[]);console.log("browser desktop PASS: new abort/skip, chapter dialogue/MV, suspend cancel/quota/reload/discard/re-save, resumed defeat/victory, load next, final clear, backup");
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});await mobile.route("**/stages/story-manifest.json",r=>r.fulfill({status:404,body:"not registered"}));const mp=await mobile.newPage();await mp.goto(url);await mp.waitForFunction(()=>document.getElementById("storyInfo").textContent.includes("未登録"));assert.equal(await mp.locator("#openingPanel").isVisible(),false);console.log("browser mobile viewport PASS: missing manifest preserves trial entry");

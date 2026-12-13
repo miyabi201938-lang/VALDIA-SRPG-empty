@@ -1,7 +1,7 @@
 // Read-only view of initial placements. Never dispatch battle events or mutate a save.
 export function createDeploymentInspection(input,spawn,passiveRules,combatRules){
  const {stage,characters,levels,rules}=input;
- const sideName={ally:"味方",enemy:"敵",neutral:"中立"};
+ const sideName={ally:"味方",enemy:"敵",neutral:"中立"},factionName=id=>stage.factionConfig?.factions.find(f=>f.id===id)?.name??id,goalSide=g=>g.factionId!==undefined?factionName(g.factionId):sideName[g.side],unitName=id=>{const p=[...stage.placements,...stage.events.flatMap(e=>e.actions.flatMap(a=>a.units??[]))].find(u=>u.id===id);return p?(characters[p.characterId]?.name??p.characterId)+"（"+id+"）":id};
  function placements(choices=[]){
   const used=new Set(stage.placements.map(p=>p.id));
   return [...stage.placements.map(p=>({...p,fixed:true})),...choices.map(c=>{
@@ -13,7 +13,7 @@ export function createDeploymentInspection(input,spawn,passiveRules,combatRules)
   const u=spawn({...p});
   if(u.passiveBuild){passiveRules.attach(u,u.passiveBuild);passiveRules.applyMobility(u);passiveRules.start(u)}
   combatRules.stamina.init(u);
-  return {name:u.name,side:stage.factionConfig?(stage.factionConfig.factions.find(f=>f.id===p.factionId)?.name??sideName[p.side])+(p.side==="ally"?"":"（AI・操作不可）"):sideName[p.side],className:u.className??u.classId,level:p.level,cell:p.cell,fixed:p.fixed===true,
+  return {name:u.name,side:stage.factionConfig?(stage.factionConfig.factions.find(f=>f.id===(p.factionId??(p.side==="ally"?stage.factionConfig.factions.find(f=>f.control==="player").id:null)))?.name??sideName[p.side])+(p.side==="ally"?"":"（AI・操作不可）"):sideName[p.side],className:u.className??u.classId,level:p.level,cell:p.cell,fixed:p.fixed===true,
    hp:u.hp,atk:u.atk,def:u.def,agi:u.agi,dex:u.dex,move:u.move,sp:u.sp,maxSp:u.maxSp,sta:u.sta,maxSta:u.maxSta,
    range:u.range>0?(u.minRange??1)+"～"+u.range:"なし",freePoints:p.side==="ally"?u.freePoints:null,
    weapons:(u.weaponProfiles??[]).map(w=>w.name+(w.id===u.weaponId?"（使用中）":"")+(w.weaponTrait&&w.weaponTrait!=="standard"?"／"+combatRules.describeWeapon(w.weaponTrait):"")),
@@ -29,9 +29,11 @@ export function createDeploymentInspection(input,spawn,passiveRules,combatRules)
   switch(g.type){
    case "allEnemies":return "敵の全滅";
    case "allAllies":return "味方の全滅";
+   case "defeatFaction":return factionName(g.factionId)+"の壊滅";
+   case "defeatUnit":return unitName(g.unitId)+"の戦闘不能";
    case "defeatCharacter":return (characters[g.characterId]?.name??"指定人物")+"の戦闘不能";
-   case "reachCell":return (g.characterId?(characters[g.characterId]?.name??g.characterId):sideName[g.side])+"が指定地点（"+g.cell+"）に到達";
-   case "reachZone":return (g.characterIds?g.characterIds.map(id=>characters[id]?.name??id).join("・")+"全員":sideName[g.side])+"が「"+(stage.zones.find(z=>z.id===g.zoneId)?.name??g.zoneId)+"」に到達";
+   case "reachCell":return (g.unitId?unitName(g.unitId):g.characterId?(characters[g.characterId]?.name??g.characterId):goalSide(g))+"が指定地点（"+g.cell+"）に到達";
+   case "reachZone":return (g.characterIds?g.characterIds.map(id=>characters[id]?.name??id).join("・")+"全員":goalSide(g))+"が「"+(stage.zones.find(z=>z.id===g.zoneId)?.name??g.zoneId)+"」に到達";
    case "allOf":return "（"+g.goals.map(goal).join(" かつ ")+"）";
    case "anyOf":return "（"+g.goals.map(goal).join(" または ")+"）";
    case "surviveRounds":return g.round+"ターン経過";
