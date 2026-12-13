@@ -2,23 +2,30 @@
 (function(root){"use strict";
 const mod=(x,m)=>((x%m)+m)%m, rand=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function skyState(e){
- const auto=["heavyRain","blizzard"].includes(e.weather)?"storm":["cloudy","rain","snow","fog"].includes(e.weather)?"cloudy":"clear";
+ const auto=["heavyRain","blizzard"].includes(e.weather)?"storm":["cloudy","rain","snow","fog","denseFog"].includes(e.weather)?"cloudy":"clear";
  const mode=(!e.sky||e.sky==="auto")?auto:e.sky;
  return {mode,cover:mode==="clear"?0:(e.cloudCover??90)/100,height:(e.skyHeight??34)/100};
 }
 function weatherState(e){
- const preset={clear:0,cloudy:15,rain:25,heavyRain:90,fog:10,snow:20,blizzard:150,sandstorm:120};
+ const preset={clear:0,cloudy:15,rain:25,heavyRain:90,fog:10,denseFog:6,snow:20,blizzard:150,sandstorm:120};
  const legacy=Number(e.wind)||0,windSpeed=e.windSpeed??(legacy?Math.abs(legacy):preset[e.weather]??0);
  const direction=e.windDirection==="left"?-1:e.windDirection==="right"?1:legacy<0?-1:1;
  const base={rain:520,heavyRain:1050,snow:230,blizzard:600,sandstorm:420}[e.weather]??0;
  const amount=Math.min(2400,Math.round(base*(e.intensity??50)/100*(e.particleAmount??100)/100));
  return {windSpeed,wind:direction*windSpeed/100,amount,size:(e.particleSize??100)/100,speed:(e.particleSpeed??100)/100};
 }
+function visibilityState(e){
+ const a=Math.max(0,Math.min(1,(e.intensity??50)/100));
+ const atHalf={fog:58,denseFog:20,blizzard:26,sandstorm:45,snow:90,rain:94,heavyRain:75}[e.weather]??100;
+ const auto=100-(100-atHalf)*Math.min(1.25,2*a);
+ const visibility=Math.max(0,Math.min(100,e.visibility??auto));
+ return {visibility,obscurity:1-visibility/100,drift:(e.fogSpeed??100)/100};
+}
 function create(rear,light,front){
  const canvases=[rear,light,front], contexts=canvases.map(c=>c.getContext("2d"));
  function draw(e,time,night=false){
   if(!e||contexts.some(c=>!c))return;
-  const W=640,H=360,t=Number.isFinite(time)?time:0,a=e.intensity/100,ws=weatherState(e),wind=ws.wind,f=e.fire,fire=f.intensity/100;
+  const W=640,H=360,t=Number.isFinite(time)?time:0,a=e.intensity/100,ws=weatherState(e),vs=visibilityState(e),wind=ws.wind,f=e.fire,fire=f.intensity/100;
   for(const [i,c] of canvases.entries()){const rect=c.getBoundingClientRect(),w=Math.max(1,Math.min(1280,Math.round(rect.width))),h=Math.max(1,Math.min(720,Math.round(rect.height)));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const ctx=contexts[i];ctx.setTransform(w/W,0,0,h/H,0,0);ctx.clearRect(0,0,W,H)}
   const [r,l,p]=contexts;
   function fill(ctx,col){ctx.fillStyle=col;ctx.fillRect(0,0,W,H)}
@@ -42,9 +49,28 @@ function create(rear,light,front){
    // Ambient shade affects sprites and terrain, not HUD; independent from cloud height.
    fill(l,"rgba(39,47,59,"+(cover*(storm?.24:.13))+")");
   }
-  if(weather==="fog"||weather==="sandstorm"||weather==="blizzard"){
-   const color=weather==="sandstorm"?"#c8a16c":"#d7e4ed",strength=a*(weather==="fog"?.62:.42);
-   for(let layer=0;layer<2;layer++)for(let i=0;i<7;i++){const x=mod(rand(i+layer*29)*900+t*wind*55*(layer+1),900)-130,y=H*(.22+.70*rand(i+11+layer*41));haze(layer?p:r,x,y,150+rand(i+4)*160,20+rand(i+7)*34,color,strength*(layer?.42:.75))}
+  if(vs.obscurity>0){
+   const dense=vs.obscurity,storm=weather==="blizzard"||weather==="sandstorm",fog=weather==="fog"||weather==="denseFog";
+   const color=weather==="sandstorm"?(night?"#99846b":"#cfb58b"):(night?"#8e9fb5":"#dce5e8");
+   // Distance haze obscures terrain first; a separate front veil obscures actors without covering HUD.
+   r.save();r.globalAlpha=dense*.82;fill(r,color);r.restore();
+   const horizon=r.createLinearGradient(0,0,0,H);
+   horizon.addColorStop(0,"transparent");horizon.addColorStop(.32,color);horizon.addColorStop(.58,color);horizon.addColorStop(1,"transparent");
+   r.save();r.globalAlpha=dense*.28;r.fillStyle=horizon;r.fillRect(0,0,W,H);r.restore();
+   p.save();p.globalAlpha=dense*(storm?.73:fog?.64:.34);fill(p,color);p.restore();
+   // Broad, feathered, repeating bands drift gently in fog and rapidly in a snowstorm.
+   const signed=wind<0?-1:wind>0?1:e.windDirection==="left"?-1:1;
+   const speed=(storm?Math.min(115,16+Math.abs(wind)*48):Math.min(18,2+Math.abs(wind)*26))*signed*vs.drift;
+   for(let layer=0;layer<2;layer++){
+    const ctx=layer?p:r,period=900;
+    for(let i=0;i<6;i++){
+     const seed=1000+layer*100+i*13;
+     const x=mod(rand(seed)*period+t*speed*(layer?1.25:.68),period);
+     const y=H*(.18+.72*rand(seed+1)) + Math.sin(t*.16*vs.drift+i)*8*vs.drift;
+     const rx=145+rand(seed+2)*110,ry=28+rand(seed+3)*(storm?52:33);
+     for(const offset of [-period,0,period]){const xx=x+offset;if(xx+rx>0&&xx-rx<W)haze(ctx,xx,y,rx,ry,color,dense*(layer?.32:.45))}
+    }
+   }
   }
   if(ws.amount>0){
    const rain=weather==="rain"||weather==="heavyRain",sand=weather==="sandstorm",fast=weather==="heavyRain"||weather==="blizzard";
@@ -80,5 +106,5 @@ function create(rear,light,front){
  }
  return {draw};
 }
-const api={create,skyState,weatherState};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
+const api={create,skyState,weatherState,visibilityState};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
