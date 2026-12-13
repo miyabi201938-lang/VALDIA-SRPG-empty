@@ -1,0 +1,311 @@
+{
+  "sourceManifest": "master-cervical-reference-v001.json",
+  "sourceRef": "2c83c698788cff57f6317bddcf712e7acfbea7d8",
+  "units": "unverified source units; axes [x,-z,-y]",
+  "meshCounts": [
+    {
+      "id": "cervical.C1",
+      "uniqueVertices": 3082,
+      "triangles": 6172
+    },
+    {
+      "id": "cervical.C2",
+      "uniqueVertices": 3431,
+      "triangles": 6870
+    },
+    {
+      "id": "skull.occipital",
+      "uniqueVertices": 13904,
+      "triangles": 27812
+    }
+  ],
+  "AA": {
+    "pivotCandidate": [
+      -0.2476277653966099,
+      -1486.3529919433595,
+      90.11362693786621
+    ],
+    "axisCandidate": [
+      -0.07465551653985882,
+      -0.9944929901158482,
+      0.07355437757609053
+    ],
+    "topCount": 100,
+    "lowerCount": 64,
+    "samples": [
+      {
+        "width": 4,
+        "n": 80,
+        "center": [
+          -0.30510831951396544,
+          -1486.721617126465,
+          90.64216108322144
+        ],
+        "z": [
+          83.30590057373047,
+          94.02529907226562
+        ]
+      },
+      {
+        "width": 6,
+        "n": 118,
+        "center": [
+          -0.4092299832204767,
+          -1485.9694855253574,
+          89.79078726041115
+        ],
+        "z": [
+          82.7261962890625,
+          94.02529907226562
+        ]
+      },
+      {
+        "width": 8,
+        "n": 148,
+        "center": [
+          -0.2648184869400654,
+          -1485.2349935995567,
+          89.2998398445748
+        ],
+        "z": [
+          82.7261962890625,
+          94.02529907226562
+        ]
+      }
+    ],
+    "method": "upper central C2 vertex slabs; candidate only, not segmented dens or physiological axis"
+  },
+  "AO": {
+    "pivotCandidate": [
+      -1.0019448280334462,
+      -1488.5467895507813,
+      77.17809448242187
+    ],
+    "axisCandidate": [
+      0.9988858833033056,
+      0.011461849585922522,
+      -0.045777921986965585
+    ],
+    "sides": [
+      {
+        "side": "R",
+        "roiOcc": 1423,
+        "roiAtlas": 672,
+        "bands": [
+          {
+            "n": 30,
+            "occ": [
+              -20.187666447957355,
+              -1489.3509969075521,
+              76.53719024658203
+            ],
+            "atlas": [
+              -20.499729728698732,
+              -1488.0296712239583,
+              76.2357198079427
+            ],
+            "avgNearest": 1.5672806369346879
+          },
+          {
+            "n": 60,
+            "occ": [
+              -19.931866550445555,
+              -1489.5988362630208,
+              78.14097531636556
+            ],
+            "atlas": [
+              -20.337544933954874,
+              -1487.9338256835938,
+              77.9688835144043
+            ],
+            "avgNearest": 1.9789238904654607
+          },
+          {
+            "n": 100,
+            "occ": [
+              -19.918471965789795,
+              -1490.0013012695313,
+              80.14197204589844
+            ],
+            "atlas": [
+              -20.401519079208374,
+              -1488.011591796875,
+              80.25851654052734
+            ],
+            "avgNearest": 2.379699608377218
+          }
+        ]
+      },
+      {
+        "side": "L",
+        "roiOcc": 1335,
+        "roiAtlas": 564,
+        "bands": [
+          {
+            "n": 30,
+            "occ": [
+              17.300733470916747,
+              -1488.9883341471354,
+              76.02830352783204
+            ],
+            "atlas": [
+              17.481597264607746,
+              -1487.2376586914063,
+              75.88473993937174
+            ],
+            "avgNearest": 1.9138138317489635
+          },
+          {
+            "n": 60,
+            "occ": [
+              18.044763390223185,
+              -1489.3944986979166,
+              76.38264045715331
+            ],
+            "atlas": [
+              18.216868782043456,
+              -1487.2599975585938,
+              76.21987864176432
+            ],
+            "avgNearest": 2.3783925521818734
+          },
+          {
+            "n": 100,
+            "occ": [
+              18.166859035491942,
+              -1489.8167004394531,
+              77.90896820068359
+            ],
+            "atlas": [
+              18.444054374694826,
+              -1487.267196044922,
+              77.77048713684083
+            ],
+            "avgNearest": 2.9650553517018614
+          }
+        ]
+      }
+    ],
+    "method": "restricted bilateral inferior occiput to superior C1 nearest vertex clusters, mean pair midpoints; not articular surface or true center"
+  },
+  "cases": [
+    {
+      "yaw": -40,
+      "pitch": -15,
+      "maxEdgeDelta": 4.021227795192317e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": -40,
+      "pitch": 0,
+      "maxEdgeDelta": 2.4330537584660306e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": -40,
+      "pitch": 15,
+      "maxEdgeDelta": 3.660405312189141e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": -20,
+      "pitch": -15,
+      "maxEdgeDelta": 4.134470543704083e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": -20,
+      "pitch": 0,
+      "maxEdgeDelta": 2.46525022618016e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": -20,
+      "pitch": 15,
+      "maxEdgeDelta": 3.9013237085328e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": 0,
+      "pitch": -15,
+      "maxEdgeDelta": 2.345346139520643e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": 0,
+      "pitch": 0,
+      "maxEdgeDelta": 3.552713678800501e-15,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": 0,
+      "pitch": 15,
+      "maxEdgeDelta": 2.1710411246544936e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": 20,
+      "pitch": -15,
+      "maxEdgeDelta": 4.027889133340068e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": 20,
+      "pitch": 0,
+      "maxEdgeDelta": 2.2593038551121936e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": 20,
+      "pitch": 15,
+      "maxEdgeDelta": 4.284350652028479e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": 40,
+      "pitch": -15,
+      "maxEdgeDelta": 4.412026299860372e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": 40,
+      "pitch": 0,
+      "maxEdgeDelta": 2.26929586233382e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    },
+    {
+      "yaw": 40,
+      "pitch": 15,
+      "maxEdgeDelta": 3.581579477440755e-13,
+      "aaPivotDrift": 0,
+      "aoPivotRelativeDrift": 0
+    }
+  ],
+  "maxEdgeDelta": 4.412026299860372e-13,
+  "staticMax": 3.552713678800501e-15,
+  "limitations": [
+    "fixed-axis approximation; no facet glide or coupled motion",
+    "no collision, cartilage, ligaments, full skull, lower cervical chain or jaw motion",
+    "candidate ROIs require visual anatomical verification",
+    "test angles not calibrated ROM"
+  ],
+  "references": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK459200/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5265194/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC1250253/"
+  ]
+}
