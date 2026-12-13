@@ -89,6 +89,14 @@ async function main(){
  const linkedSave=linkedGame.checkpoint(),linkedRestore=I.create(linked,linkedOpts);await linkedRestore.restore(copy(linkedSave));assert.equal(linkedTalks,1);assert.deepEqual(linkedRestore.checkpoint(),linkedSave);
  await linkedRestore.enemyTurn();assert.equal(linkedRestore.snapshot().result,null);await linkedRestore.enemyTurn();assert.equal(linkedRestore.snapshot().result,"victory");
  console.log("Linked event D PASS: dialogue lock, reinforcement before objective, no early victory, restore, defense deadline");
+ // F: defense deadline converts into an evacuation/retreat objective on round two.
+ const retreat=copy(linked);retreat.stage.victory={type:"surviveRounds",round:1};retreat.stage.events[0].trigger={type:"round",round:2};retreat.stage.events[0].actions[2]={type:"changeGoals",victory:{type:"reachCell",side:"ally",cell:"6,2",characterId:"partner"}};
+ let retreatTalks=0;const retreatOpts={dialogue:async()=>{retreatTalks++;return true}};
+ const retreatGame=I.create(retreat,retreatOpts);await retreatGame.start(deployment);assert.equal(retreatTalks,0);
+ await retreatGame.enemyTurn();assert.equal(retreatTalks,1);assert.equal(retreatGame.snapshot().result,null);assert.equal(retreatGame.snapshot().goals.victory.type,"reachCell");assert.ok(retreatGame.snapshot().units.some(u=>u.id===linkedUnit.id));
+ const retreatSave=retreatGame.checkpoint(),retreatRestore=I.create(retreat,retreatOpts);await retreatRestore.restore(copy(retreatSave));assert.equal(retreatTalks,1);assert.deepEqual(retreatRestore.checkpoint(),retreatSave);
+ await retreatRestore.move("deploy-partner","6,2");assert.equal(retreatRestore.snapshot().result,"victory");assert.equal(retreatTalks,1);
+ console.log("Retreat scenario PASS: old defense deadline, new reach objective, reinforcement and resume");
  console.log("Battle suspend checkpoint regression PASS");
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

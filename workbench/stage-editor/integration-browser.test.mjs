@@ -45,6 +45,17 @@ try{
  const beforeDuplicate=await authorEvents();await ac("eventApply");assert.deepEqual(await authorEvents(),beforeDuplicate);assert.match(await aq("status").innerText(),/既存ID/);
  await ac("localSave");await author.reload();await author.waitForFunction(()=>document.getElementById("status").textContent==="反映しました");await ac("localLoad");assert.deepEqual(await authorEvents(),beforeDuplicate);assert.deepEqual(authorErrors,[]);await author.close();
  console.log("Linked event authoring UI PASS");
+ // Mobile-size touch UI, isolated storage and fixture roster; Chromium emulation, not a physical iPhone.
+ const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
+ await touch.route("**/*",async r=>{const u=new URL(r.request().url()),key=decodeURIComponent(u.pathname).slice(1);if(Object.hasOwn(fixtures,key))return r.fulfill({json:fixtures[key]});if(u.hostname!=="127.0.0.1")return r.abort();return r.continue()});
+ const ta=await touch.newPage(),te=[];ta.on("pageerror",e=>te.push(e.message));const tq=id=>ta.locator("#"+id);
+ await ta.goto("http://127.0.0.1:"+server.address().port+"/workbench/stage-editor/index.html");await ta.waitForFunction(()=>document.getElementById("status").textContent==="反映しました");
+ await tq("groupId").selectOption("A");await tq("groupName").fill("タッチ試験部隊");await tq("groupApply").tap();
+ await tq("eventId").fill("qa-touch");await tq("eventName").fill("タッチ増援");await tq("trigger").selectOption("round");await tq("eventValue").fill("2");await tq("action").selectOption("reinforcement");await tq("wavePerson").selectOption("qa-only-enemy");await tq("waveId").fill("qa-touch-wave");await tq("waveGroup").selectOption("A");
+ await tq("waveCells").fill("0,0");await tq("waveAddUnit").tap();await tq("eventApply").tap();
+ const touchEvents=JSON.parse(await tq("eventJson").inputValue());assert.equal(touchEvents[0].actions[0].units[0].id,"qa-touch-wave");
+ await tq("localSave").tap();await ta.reload();await ta.waitForFunction(()=>document.getElementById("status").textContent==="反映しました");await tq("localLoad").tap();assert.deepEqual(JSON.parse(await tq("eventJson").inputValue()),touchEvents);assert.deepEqual(te,[]);await touch.close();
+ console.log("Mobile viewport linked event authoring PASS");
  const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));let dismissNext=false;page.on("dialog",d=>{if(dismissNext){dismissNext=false;return d.dismiss()}return d.accept()});const url="http://127.0.0.1:"+server.address().port+"/workbench/stage-editor/integration-preview.html",q=id=>page.locator("#"+id),click=id=>q(id).click({timeout:15000});
  const text=async(id,re)=>{try{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id)?.textContent??""),{id,source:re.source},{timeout:15000})}catch(e){console.error("QA wait failed",id,String(re),await page.evaluate(()=>Object.fromEntries(["status","storyInfo","campaignHeading","state","instruction","playTimeNotice"].map(k=>[k,document.getElementById(k)?.textContent]))),errors);throw e}};
  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("valdia-story-save-v1:1")));
