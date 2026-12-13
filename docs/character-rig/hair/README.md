@@ -68,3 +68,9 @@
 - この結果は**毛根座標だけ**。頭皮半径90・頸部半径22は未実測。生え際・つむじ・結束点・全毛束・動的追従・頭首鎧マント干渉・自然な見た目は未検証。12本の重複は頭頂方向の座標不一致が主因である可能性があるが、全毛束の修復を意味しない。既存の毛根・ガイド・正式素材・髪色は変更しない。
 - 参考：[NCBI 頭皮解剖](https://www.ncbi.nlm.nih.gov/books/NBK551565/) と [Disney Hair Pipeline](https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf)。前者は頭皮・頸部境界、後者はガイド構造の参考。仮数値の実測根拠ではない。
 - 次：Y下向きの頭蓋ローカル座標で毛根・接線・結束点・尾を同時に再構築し、全線分の干渉とFKを再検査。実用合格ではない。髪専用フォルダ以外は無変更。
+
+## 第10工程（2026-12-14）：Y下向き頭部座標での全毛束再構築 v010
+- `hair_corrected_route_v010.js` で旧v001毛根のY方向を骨格規約に合わせて変換し、48本の毛根・球面外側の経路・後頭部の仮結束点・下向きの尾を同一頭部ローカル座標で再構成。旧v006の毛束をY反転するだけでは尾が上を向くため、尾を独立に再生成した。旧ファイルは変更していない。
+- JS実行環境で48本を検査：上半球48、仮頸部カプセル内部の毛根0、根元/結束点誤差0、頭皮球中心線の最小半径90.000000、頸部カプセル交差0線分（頭部外側分類0）。旧v008とは毛束の配置・生成法が違うため単純な改善率は主張しない。
+- `test_corrected_route_v010.js` と `corrected_route_audit_v010.json` を追加。Node単独CLIテストは未実行。頭皮半径90、余白3、結束点、尾長43は**仮値**で実測ではない。生え際・つむじ・頭部外形・動力学・鎧/マント・見た目は未検証。色の指定は変更なし。参考：NCBI StatPearls https://www.ncbi.nlm.nih.gov/books/NBK551565/ 、Disney Hair Pipeline https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf 。
+- 次は毛根の向きと生え際/つむじの許容領域を設定し、実頭部描画で確認。実用合格ではない。統合側・人体ログ・正式素材・ゲーム・エディタ・保管庫は無変更。
