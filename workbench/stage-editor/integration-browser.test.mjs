@@ -27,6 +27,24 @@ try{
  await context.addInitScript(()=>{localStorage.setItem("valdia_audio_master_mute_v1","1");localStorage.setItem("valdia_option_map_animation_v1","0")});
  const fixtures={"stages/story-manifest.json":route,[prefix+"one.json"]:stage,[prefix+"two.json"]:stage2,[prefix+"talk.json"]:talk,[prefix+"movie.json"]:movie,"tools/character-build-v2/design-library.json":{...library,entries:library.entries.map(e=>e.id===entry.id?fixtureEntry:e)}};
  await context.route("**/*",async r=>{const u=new URL(r.request().url()),key=decodeURIComponent(u.pathname).slice(1);if(Object.hasOwn(fixtures,key))return r.fulfill({json:fixtures[key]});if(u.hostname!=="127.0.0.1")return r.abort();return r.continue()});
+ // Isolated authoring UI: form-built linked event, action order, metadata, export/reload.
+ const author=await context.newPage(),authorErrors=[];author.on("pageerror",e=>authorErrors.push(e.message));author.on("dialog",d=>d.accept());
+ await author.goto("http://127.0.0.1:"+server.address().port+"/workbench/stage-editor/index.html");
+ const aq=id=>author.locator("#"+id),ac=id=>aq(id).click(),af=(id,v)=>aq(id).fill(v),as=(id,v)=>aq(id).selectOption(v);
+ await author.waitForFunction(()=>document.getElementById("status").textContent==="反映しました");
+ await as("groupId","A");await af("groupName","QA増援部隊");await ac("groupApply");
+ await af("eventId","qa-linked");await af("eventName","QA連動");await as("trigger","round");await af("eventValue","2");await as("action","dialogue");await af("actionRef",prefix+"talk.json");await ac("eventApply");
+ await as("action","reinforcement");await as("wavePerson","qa-only-enemy");await af("waveId","qa-wave1");await as("waveGroup","A");await af("waveCells","0,0 0,1");await af("waveLevel","3");await af("waveMedicine","1");await ac("waveAddUnit");await ac("eventAppend");
+ await as("action","changeGoals");await as("goalSide","victory");await as("goalType","surviveRounds");await af("goalRounds","2");await aq("relativeGoal").check();await ac("eventAppend");
+ await af("eventName","QA連動更新");await ac("eventMetaApply");
+ const authorEvents=async()=>JSON.parse(await aq("eventJson").inputValue()),linkedActions=async()=>(await authorEvents())[0].actions;
+ assert.deepEqual((await linkedActions()).map(a=>a.type),["dialogue","reinforcement","changeGoals"]);assert.equal((await linkedActions())[1].units[0].medicineCount,1);assert.equal((await authorEvents())[0].name,"QA連動更新");
+ await aq("eventActions").getByRole("button",{name:"↑",exact:true}).nth(2).click();assert.deepEqual((await linkedActions()).map(a=>a.type),["dialogue","changeGoals","reinforcement"]);
+ await aq("eventActions").getByRole("button",{name:"↓",exact:true}).nth(1).click();assert.deepEqual((await linkedActions()).map(a=>a.type),["dialogue","reinforcement","changeGoals"]);
+ await aq("eventActions").getByRole("button",{name:"増援を編集",exact:true}).click();assert.match(await aq("waveUnits").innerText(),/qa-wave1/);
+ const beforeDuplicate=await authorEvents();await ac("eventApply");assert.deepEqual(await authorEvents(),beforeDuplicate);assert.match(await aq("status").innerText(),/既存ID/);
+ await ac("localSave");await author.reload();await author.waitForFunction(()=>document.getElementById("status").textContent==="反映しました");await ac("localLoad");assert.deepEqual(await authorEvents(),beforeDuplicate);assert.deepEqual(authorErrors,[]);await author.close();
+ console.log("Linked event authoring UI PASS");
  const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));let dismissNext=false;page.on("dialog",d=>{if(dismissNext){dismissNext=false;return d.dismiss()}return d.accept()});const url="http://127.0.0.1:"+server.address().port+"/workbench/stage-editor/integration-preview.html",q=id=>page.locator("#"+id),click=id=>q(id).click({timeout:15000});
  const text=async(id,re)=>{try{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id)?.textContent??""),{id,source:re.source},{timeout:15000})}catch(e){console.error("QA wait failed",id,String(re),await page.evaluate(()=>Object.fromEntries(["status","storyInfo","campaignHeading","state","instruction","playTimeNotice"].map(k=>[k,document.getElementById(k)?.textContent]))),errors);throw e}};
  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("valdia-story-save-v1:1")));
