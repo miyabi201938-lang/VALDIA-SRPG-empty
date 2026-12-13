@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "status": "secondary literature trajectory comparison only; not raw motion capture or calibrated retargeting",
+  "source": {
+    "repository": "WeRoLab/Biomechanical_Trajectories",
+    "ref": "16d64dbf57aa9c6d4ca0eab8641f48374a1106d6",
+    "license": "No explicit license identified in repository tree; raw data and full curves not copied",
+    "method": "digitized Winter 1983 normal cadence 105 steps/min and Novacheck 1998 running, resampled to 300 and smoothed by source; only summary statistics retained",
+    "references": [
+      "https://doi.org/10.1080/00222895.1983.10735302",
+      "https://doi.org/10.1016/S0966-6362(97)00038-6"
+    ]
+  },
+  "model": {
+    "path": "master-wholebody-gait-audit-v003.json",
+    "sha": "48c024713b2a911bf7e6015d9a1cbc140795064a"
+  },
+  "comparison": "Normalize elapsed time to [0,1]; radians to degrees; source ankle plantarflexion positive converted to dorsiflexion positive, knee flexion unchanged. Compare model smoothstep angle inputs, not world measured bone motion. Initial event alignment, neutral angle offsets and anatomical axes not independently verified; RMSE descriptive only.",
+  "cases": [
+    {
+      "id": "walk",
+      "file": "walk_Winter.csv",
+      "blob": "21119be3ccecee4719c60b7b3fabe71e741a395d",
+      "rows": 300,
+      "periodSeconds": 1.14171542742971,
+      "metrics": {
+        "knee": {
+          "referenceRange": [
+            0.4614081208422726,
+            64.8614836106155
+          ],
+          "referenceExtremaPhase": [
+            0.9732441471571945,
+            0.7190635451505036
+          ],
+          "modelRange": [
+            4.000638815220668,
+            59.99683023860558
+          ],
+          "meanDifference": -2.7697645383257212,
+          "rmse": 6.268918961184701,
+          "maxAbsDifference": 11.58149146721469,
+          "cycleEndpointDifference": -1.7331722719884821
+        },
+        "ankle": {
+          "referenceRange": [
+            -19.924030796165145,
+            9.621021726724807
+          ],
+          "referenceExtremaPhase": [
+            0.6521739130434796,
+            0.43812709030100494
+          ],
+          "modelRange": [
+            -16.989388089489356,
+            11.997817201353357
+          ],
+          "meanDifference": -0.6500318677934835,
+          "rmse": 5.117920782063862,
+          "maxAbsDifference": 11.415014093271138,
+          "cycleEndpointDifference": 0.5408521735737146
+        }
+      }
+    },
+    {
+      "id": "run",
+      "file": "run_Novacheck.csv",
+      "blob": "18e5b4e150d787c062890ff7174aa6b00d9923c3",
+      "rows": 300,
+      "periodSeconds": 0.66065,
+      "metrics": {
+        "knee": {
+          "referenceRange": [
+            21.661463535603673,
+            91.44645294185933
+          ],
+          "referenceExtremaPhase": [
+            0.9431438127090306,
+            0.6521739130434784
+          ],
+          "modelRange": [
+            18,
+            99.99733940859976
+          ],
+          "meanDifference": 4.211637381146371,
+          "rmse": 14.48559598239669,
+          "maxAbsDifference": 39.80590556820705,
+          "cycleEndpointDifference": 0.05232194991388894
+        },
+        "ankle": {
+          "referenceRange": [
+            -20.74612012116579,
+            29.769367898874997
+          ],
+          "referenceExtremaPhase": [
+            0.4481605351170575,
+            0.16053511705685614
+          ],
+          "modelRange": [
+            -23.99832055377374,
+            14.999554388949726
+          ],
+          "meanDifference": -7.804502967849739,
+          "rmse": 9.82717141548856,
+          "maxAbsDifference": 15.315591336785907,
+          "cycleEndpointDifference": 0.023957133817026133
+        }
+      }
+    }
+  ],
+  "nextPrimarySources": [
+    {
+      "url": "https://doi.org/10.6084/m9.figshare.5722711",
+      "purpose": "Fukuchi walking participant curves across speeds and age"
+    },
+    {
+      "url": "https://doi.org/10.6084/m9.figshare.4543435",
+      "purpose": "Fukuchi running 2.5/3.5/4.5 m/s"
+    },
+    {
+      "url": "https://doi.org/10.1038/s41597-024-03420-y",
+      "purpose": "same study walking/running healthy adults overground and treadmill; marker and force data"
+    }
+  ],
+  "limitations": [
+    "No raw participant curves or primary measured data downloaded in this step; secondary digitized traces only.",
+    "No hip, pelvis, upper-body, force, contact, or sprint comparison yet. No gait code or visual change; master remains separate from stylized derivatives."
+  ]
+}
