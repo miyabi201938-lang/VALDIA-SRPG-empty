@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-13",
+  "version": "v008",
+  "method": "FK pivot-derived skull-local cervical capsule, head-exclusive region classification, dense segment samples",
+  "result": {
+    "guides": 48,
+    "segments": 3312,
+    "samples": 50600,
+    "rawCapsuleHitSegments": 13,
+    "headExclusiveNeckHitSegments": 13,
+    "insideHeadOnlySegments": 0,
+    "rootOverlaps": 12,
+    "neckA": [
+      0.7543170626368363,
+      2.193797607421857,
+      12.935532455444346
+    ],
+    "neckB": [
+      -1.0133549690246593,
+      105.33182373046884,
+      1.8254074096679744
+    ],
+    "headRadius": 90,
+    "neckRadius": 22,
+    "step": 0.25,
+    "records": [
+      {
+        "id": "r0_0",
+        "rawHits": 1,
+        "outsideHits": 1,
+        "insideOnlyHits": 0
+      },
+      {
+        "id": "r0_1",
+        "rawHits": 1,
+        "outsideHits": 1,
+        "insideOnlyHits": 0
+      },
+      {
+        "id": "r0_2",
+        "rawHits": 1,
+        "outsideHits": 1,
+        "insideOnlyHits": 0
+      },
+      {
+        "id": "r0_3",
+        "rawHits": 2,
+        "outsideHits": 2,
+        "insideOnlyHits": 0
+      },
+      {
+        "id": "r0_4",
+        "rawHits": 1,
+        "outsideHits": 1,
+        "insideOnlyHits": 0
+      },
+      {
+        "id": "r0_5",
+        "rawHits": 1,
+        "outsideHits": 1,
+        "insideOnlyHits": 0
+      },
+      {
+        "id": "r0_6",
+        "rawHits": 1,
+        "outsideHits": 1,
+        "insideOnlyHits": 0
+      },
+      {
+        "id": "r0_7",
+        "rawHits": 1,
+        "outsideHits": 1,
+        "insideOnlyHits": 0
+      },
+      {
+        "id": "r0_8",
+        "rawHits": 1,
+        "outsideHits": 1,
+        "insideOnlyHits": 0
+      },
+      {
+        "id": "r0_9",
+        "rawHits": 1,
+        "outsideHits": 1,
+        "insideOnlyHits": 0
+      },
+      {
+        "id": "r0_10",
+        "rawHits": 1,
+        "outsideHits": 1,
+        "insideOnlyHits": 0
+      },
+      {
+        "id": "r0_11",
+        "rawHits": 1,
+        "outsideHits": 1,
+        "insideOnlyHits": 0
+      }
+    ],
+    "measured": false,
+    "visualApproved": false,
+    "interpretation": "head-exclusive masking distinguishes overlapping proxies; not a proof of no real neck collisions"
+  },
+  "limits": [
+    "Head radius 90, neck radius 22, sampling step .25 are unmeasured artistic proxies",
+    "Region masking does not physically move or repair strands",
+    "Skull/neck pivot coordinates are inherited rig coordinates, not measured scalp/skin geometry",
+    "No actual armor/cape collision or visual review"
+  ]
+}
