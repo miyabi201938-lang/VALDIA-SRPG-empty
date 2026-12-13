@@ -1,0 +1,831 @@
+{
+  "date": "2026-12-13",
+  "source": {
+    "doi": "10.7717/peerj.3298",
+    "dataset": "https://doi.org/10.6084/m9.figshare.4543435",
+    "mirror": "amcmorl/UOABiomechanics2Data",
+    "staticBlob": "a02f762a23987e11293254f377b8749895cc908d",
+    "dynamicBlob": "c57a07482b659e3f886cd24d8e43c2d870efa578",
+    "participant": "RBDS001",
+    "speedMps": 2.5
+  },
+  "input": {
+    "staticRows": 150,
+    "dynamicRows": 4500,
+    "badZeroBased": [
+      721
+    ],
+    "kinematicsHz": 150,
+    "forceHzReported": 300,
+    "forceFileAcquired": false
+  },
+  "coordinates": {
+    "lab": "X forward,Y up,Z right",
+    "master": "X right,Y down,Z forward",
+    "map": "[Z,-Y,X]; determinant -1; axial vectors require det(M)*M and rotations M R M^T; origin and static scale separately calibrated",
+    "beltCorrection": "world equivalent forward marker X = lab X + 2500*time (mm), assumes nominal belt velocity, not measured belt motion"
+  },
+  "staticInfo": {
+    "tilt": 11.577771176023106,
+    "legs": {
+      "L": {
+        "GTRtoKneeProxy": 427.2376333303789,
+        "KneeToAnkleProxy": 432.36514128952734,
+        "GTR": [
+          800.7543066666665,
+          965.4467933333333,
+          1056.7611999999992
+        ],
+        "knee": [
+          742.5251966666666,
+          545.21297,
+          1107.2081999999996
+        ],
+        "ankle": [
+          715.3343833333332,
+          114.04640999999998,
+          1090.0130666666664
+        ]
+      },
+      "R": {
+        "GTRtoKneeProxy": 424.6900355810015,
+        "KneeToAnkleProxy": 434.49053940936795,
+        "GTR": [
+          762.8831733333336,
+          966.5912199999998,
+          1384.8788000000004
+        ],
+        "knee": [
+          733.0200433333333,
+          546.66988,
+          1328.8798000000006
+        ],
+        "ankle": [
+          710.9627933333331,
+          113.59378000000004,
+          1356.0937333333322
+        ]
+      }
+    }
+  },
+  "pelvisTiltDynamic": {
+    "n": 4499,
+    "mean": 16.130238445645567,
+    "sd": 2.4211539274606637,
+    "min": 10.743987841520587,
+    "max": 20.985241909085772
+  },
+  "pelvisTiltRelativeToStatic": {
+    "n": 4499,
+    "mean": 4.552467269622427,
+    "sd": 2.4211539274606615,
+    "min": -0.8337833345025185,
+    "max": 9.407470733062667
+  },
+  "method": "Heel.Bottom X relative pelvis midpoint local maxima and MT1/5 mean X relative pelvis local minima: candidate events only, not force-validated. 7-sample centered mean, +/-15 frames extrema, 55 frame minimum separation; require 0.45–1.2 s same-side cycle and one toe candidate 0.12–0.5 s after heel candidate, before next heel. Exclude cycles touching bad frame +/- 20 frames. Nominal belt distance = 2.5 m/s times period. Static GTR is not femoral head center; anatomical angles not computed.",
+  "legs": {
+    "L": {
+      "heelCandidates": 39,
+      "toeCandidates": 39,
+      "cycles": 37,
+      "period": {
+        "n": 37,
+        "mean": 0.765027027027027,
+        "sd": 0.007224157994465585,
+        "min": 0.7530000000000001,
+        "max": 0.7800000000000011
+      },
+      "contactCandidateSeconds": {
+        "n": 37,
+        "mean": 0.4219729729729733,
+        "sd": 0.006470249949165399,
+        "min": 0.41300000000000026,
+        "max": 0.4400000000000013
+      },
+      "stanceCandidateFraction": {
+        "n": 37,
+        "mean": 0.5515723959131785,
+        "sd": 0.006048599744486411,
+        "min": 0.5342820181112554,
+        "max": 0.5641025641025649
+      },
+      "strideNominalM": {
+        "n": 37,
+        "mean": 1.9125675675675673,
+        "sd": 0.018060394986163956,
+        "min": 1.8825000000000003,
+        "max": 1.9500000000000028
+      },
+      "events": [
+        {
+          "heelIndex": 51,
+          "toeIndex": 114,
+          "nextHeelIndex": 166,
+          "period": 0.7669999999999999,
+          "contactCandidateSeconds": 0.42,
+          "stanceCandidateFraction": 0.5475880052151239,
+          "strideNominalM": 1.9174999999999998
+        },
+        {
+          "heelIndex": 166,
+          "toeIndex": 230,
+          "nextHeelIndex": 282,
+          "period": 0.7729999999999999,
+          "contactCandidateSeconds": 0.42599999999999993,
+          "stanceCandidateFraction": 0.5510996119016818,
+          "strideNominalM": 1.9324999999999997
+        },
+        {
+          "heelIndex": 282,
+          "toeIndex": 346,
+          "nextHeelIndex": 398,
+          "period": 0.7730000000000001,
+          "contactCandidateSeconds": 0.42700000000000005,
+          "stanceCandidateFraction": 0.5523932729624838,
+          "strideNominalM": 1.9325000000000003
+        },
+        {
+          "heelIndex": 398,
+          "toeIndex": 462,
+          "nextHeelIndex": 515,
+          "period": 0.7799999999999998,
+          "contactCandidateSeconds": 0.42700000000000005,
+          "stanceCandidateFraction": 0.5474358974358976,
+          "strideNominalM": 1.9499999999999995
+        },
+        {
+          "heelIndex": 515,
+          "toeIndex": 578,
+          "nextHeelIndex": 630,
+          "period": 0.7670000000000003,
+          "contactCandidateSeconds": 0.4200000000000004,
+          "stanceCandidateFraction": 0.5475880052151241,
+          "strideNominalM": 1.9175000000000009
+        },
+        {
+          "heelIndex": 745,
+          "toeIndex": 809,
+          "nextHeelIndex": 860,
+          "period": 0.766,
+          "contactCandidateSeconds": 0.42600000000000016,
+          "stanceCandidateFraction": 0.5561357702349872,
+          "strideNominalM": 1.915
+        },
+        {
+          "heelIndex": 860,
+          "toeIndex": 923,
+          "nextHeelIndex": 975,
+          "period": 0.7670000000000003,
+          "contactCandidateSeconds": 0.41999999999999993,
+          "stanceCandidateFraction": 0.5475880052151235,
+          "strideNominalM": 1.9175000000000009
+        },
+        {
+          "heelIndex": 975,
+          "toeIndex": 1037,
+          "nextHeelIndex": 1088,
+          "period": 0.7530000000000001,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5484727755644093,
+          "strideNominalM": 1.8825000000000003
+        },
+        {
+          "heelIndex": 1088,
+          "toeIndex": 1151,
+          "nextHeelIndex": 1202,
+          "period": 0.7599999999999998,
+          "contactCandidateSeconds": 0.41999999999999993,
+          "stanceCandidateFraction": 0.5526315789473685,
+          "strideNominalM": 1.8999999999999995
+        },
+        {
+          "heelIndex": 1202,
+          "toeIndex": 1265,
+          "nextHeelIndex": 1317,
+          "period": 0.7669999999999995,
+          "contactCandidateSeconds": 0.41999999999999993,
+          "stanceCandidateFraction": 0.5475880052151242,
+          "strideNominalM": 1.9174999999999986
+        },
+        {
+          "heelIndex": 1317,
+          "toeIndex": 1383,
+          "nextHeelIndex": 1434,
+          "period": 0.7800000000000011,
+          "contactCandidateSeconds": 0.4400000000000013,
+          "stanceCandidateFraction": 0.5641025641025649,
+          "strideNominalM": 1.9500000000000028
+        },
+        {
+          "heelIndex": 1434,
+          "toeIndex": 1496,
+          "nextHeelIndex": 1548,
+          "period": 0.7599999999999998,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5434210526315795,
+          "strideNominalM": 1.8999999999999995
+        },
+        {
+          "heelIndex": 1548,
+          "toeIndex": 1611,
+          "nextHeelIndex": 1663,
+          "period": 0.7669999999999995,
+          "contactCandidateSeconds": 0.41999999999999993,
+          "stanceCandidateFraction": 0.5475880052151242,
+          "strideNominalM": 1.9174999999999986
+        },
+        {
+          "heelIndex": 1663,
+          "toeIndex": 1727,
+          "nextHeelIndex": 1779,
+          "period": 0.7729999999999997,
+          "contactCandidateSeconds": 0.42600000000000016,
+          "stanceCandidateFraction": 0.5510996119016822,
+          "strideNominalM": 1.9324999999999992
+        },
+        {
+          "heelIndex": 1779,
+          "toeIndex": 1841,
+          "nextHeelIndex": 1895,
+          "period": 0.7729999999999997,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5342820181112554,
+          "strideNominalM": 1.9324999999999992
+        },
+        {
+          "heelIndex": 1895,
+          "toeIndex": 1958,
+          "nextHeelIndex": 2010,
+          "period": 0.7670000000000012,
+          "contactCandidateSeconds": 0.4200000000000017,
+          "stanceCandidateFraction": 0.5475880052151252,
+          "strideNominalM": 1.917500000000003
+        },
+        {
+          "heelIndex": 2010,
+          "toeIndex": 2075,
+          "nextHeelIndex": 2126,
+          "period": 0.7729999999999997,
+          "contactCandidateSeconds": 0.43299999999999983,
+          "stanceCandidateFraction": 0.5601552393272963,
+          "strideNominalM": 1.9324999999999992
+        },
+        {
+          "heelIndex": 2126,
+          "toeIndex": 2191,
+          "nextHeelIndex": 2242,
+          "period": 0.7739999999999991,
+          "contactCandidateSeconds": 0.4339999999999993,
+          "stanceCandidateFraction": 0.560723514211886,
+          "strideNominalM": 1.9349999999999978
+        },
+        {
+          "heelIndex": 2242,
+          "toeIndex": 2305,
+          "nextHeelIndex": 2357,
+          "period": 0.766,
+          "contactCandidateSeconds": 0.4200000000000017,
+          "stanceCandidateFraction": 0.5483028720626654,
+          "strideNominalM": 1.915
+        },
+        {
+          "heelIndex": 2357,
+          "toeIndex": 2420,
+          "nextHeelIndex": 2472,
+          "period": 0.7670000000000012,
+          "contactCandidateSeconds": 0.41999999999999993,
+          "stanceCandidateFraction": 0.5475880052151229,
+          "strideNominalM": 1.917500000000003
+        },
+        {
+          "heelIndex": 2472,
+          "toeIndex": 2536,
+          "nextHeelIndex": 2586,
+          "period": 0.759999999999998,
+          "contactCandidateSeconds": 0.4269999999999996,
+          "stanceCandidateFraction": 0.5618421052631588,
+          "strideNominalM": 1.899999999999995
+        },
+        {
+          "heelIndex": 2586,
+          "toeIndex": 2650,
+          "nextHeelIndex": 2701,
+          "period": 0.767000000000003,
+          "contactCandidateSeconds": 0.42700000000000315,
+          "stanceCandidateFraction": 0.5567144719687112,
+          "strideNominalM": 1.9175000000000075
+        },
+        {
+          "heelIndex": 2701,
+          "toeIndex": 2763,
+          "nextHeelIndex": 2814,
+          "period": 0.7530000000000001,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5484727755644093,
+          "strideNominalM": 1.8825000000000003
+        },
+        {
+          "heelIndex": 2814,
+          "toeIndex": 2878,
+          "nextHeelIndex": 2928,
+          "period": 0.759999999999998,
+          "contactCandidateSeconds": 0.4269999999999996,
+          "stanceCandidateFraction": 0.5618421052631588,
+          "strideNominalM": 1.899999999999995
+        },
+        {
+          "heelIndex": 2928,
+          "toeIndex": 2992,
+          "nextHeelIndex": 3044,
+          "period": 0.7729999999999997,
+          "contactCandidateSeconds": 0.4269999999999996,
+          "stanceCandidateFraction": 0.5523932729624835,
+          "strideNominalM": 1.9324999999999992
+        },
+        {
+          "heelIndex": 3044,
+          "toeIndex": 3106,
+          "nextHeelIndex": 3158,
+          "period": 0.7600000000000016,
+          "contactCandidateSeconds": 0.4140000000000015,
+          "stanceCandidateFraction": 0.544736842105264,
+          "strideNominalM": 1.900000000000004
+        },
+        {
+          "heelIndex": 3158,
+          "toeIndex": 3222,
+          "nextHeelIndex": 3273,
+          "period": 0.7669999999999995,
+          "contactCandidateSeconds": 0.4269999999999996,
+          "stanceCandidateFraction": 0.5567144719687092,
+          "strideNominalM": 1.9174999999999986
+        },
+        {
+          "heelIndex": 3273,
+          "toeIndex": 3336,
+          "nextHeelIndex": 3387,
+          "period": 0.759999999999998,
+          "contactCandidateSeconds": 0.41999999999999815,
+          "stanceCandidateFraction": 0.5526315789473675,
+          "strideNominalM": 1.899999999999995
+        },
+        {
+          "heelIndex": 3387,
+          "toeIndex": 3450,
+          "nextHeelIndex": 3500,
+          "period": 0.7530000000000001,
+          "contactCandidateSeconds": 0.4200000000000017,
+          "stanceCandidateFraction": 0.557768924302791,
+          "strideNominalM": 1.8825000000000003
+        },
+        {
+          "heelIndex": 3500,
+          "toeIndex": 3564,
+          "nextHeelIndex": 3615,
+          "period": 0.767000000000003,
+          "contactCandidateSeconds": 0.42700000000000315,
+          "stanceCandidateFraction": 0.5567144719687112,
+          "strideNominalM": 1.9175000000000075
+        },
+        {
+          "heelIndex": 3615,
+          "toeIndex": 3679,
+          "nextHeelIndex": 3730,
+          "period": 0.7669999999999995,
+          "contactCandidateSeconds": 0.4269999999999996,
+          "stanceCandidateFraction": 0.5567144719687092,
+          "strideNominalM": 1.9174999999999986
+        },
+        {
+          "heelIndex": 3730,
+          "toeIndex": 3793,
+          "nextHeelIndex": 3844,
+          "period": 0.759999999999998,
+          "contactCandidateSeconds": 0.41999999999999815,
+          "stanceCandidateFraction": 0.5526315789473675,
+          "strideNominalM": 1.899999999999995
+        },
+        {
+          "heelIndex": 3844,
+          "toeIndex": 3906,
+          "nextHeelIndex": 3957,
+          "period": 0.7530000000000001,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5484727755644093,
+          "strideNominalM": 1.8825000000000003
+        },
+        {
+          "heelIndex": 3957,
+          "toeIndex": 4020,
+          "nextHeelIndex": 4071,
+          "period": 0.7600000000000016,
+          "contactCandidateSeconds": 0.4200000000000017,
+          "stanceCandidateFraction": 0.5526315789473695,
+          "strideNominalM": 1.900000000000004
+        },
+        {
+          "heelIndex": 4071,
+          "toeIndex": 4133,
+          "nextHeelIndex": 4185,
+          "period": 0.759999999999998,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5434210526315807,
+          "strideNominalM": 1.899999999999995
+        },
+        {
+          "heelIndex": 4185,
+          "toeIndex": 4248,
+          "nextHeelIndex": 4299,
+          "period": 0.7600000000000016,
+          "contactCandidateSeconds": 0.4200000000000017,
+          "stanceCandidateFraction": 0.5526315789473695,
+          "strideNominalM": 1.900000000000004
+        },
+        {
+          "heelIndex": 4299,
+          "toeIndex": 4361,
+          "nextHeelIndex": 4412,
+          "period": 0.7530000000000001,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5484727755644093,
+          "strideNominalM": 1.8825000000000003
+        }
+      ]
+    },
+    "R": {
+      "heelCandidates": 39,
+      "toeCandidates": 39,
+      "cycles": 37,
+      "period": {
+        "n": 37,
+        "mean": 0.7648648648648648,
+        "sd": 0.007534289766065374,
+        "min": 0.7530000000000001,
+        "max": 0.7800000000000011
+      },
+      "contactCandidateSeconds": {
+        "n": 37,
+        "mean": 0.4135945945945946,
+        "sd": 0.0060200541411747,
+        "min": 0.3999999999999986,
+        "max": 0.4269999999999996
+      },
+      "stanceCandidateFraction": {
+        "n": 37,
+        "mean": 0.5407388240118584,
+        "sd": 0.005492808898530924,
+        "min": 0.5306388526727505,
+        "max": 0.5526315789473695
+      },
+      "strideNominalM": {
+        "n": 37,
+        "mean": 1.912162162162162,
+        "sd": 0.01883572441516344,
+        "min": 1.8825000000000003,
+        "max": 1.9500000000000028
+      },
+      "events": [
+        {
+          "heelIndex": 108,
+          "toeIndex": 171,
+          "nextHeelIndex": 224,
+          "period": 0.7730000000000001,
+          "contactCandidateSeconds": 0.41999999999999993,
+          "stanceCandidateFraction": 0.5433376455368691,
+          "strideNominalM": 1.9325000000000003
+        },
+        {
+          "heelIndex": 224,
+          "toeIndex": 287,
+          "nextHeelIndex": 340,
+          "period": 0.7739999999999998,
+          "contactCandidateSeconds": 0.41999999999999993,
+          "stanceCandidateFraction": 0.5426356589147288,
+          "strideNominalM": 1.9349999999999996
+        },
+        {
+          "heelIndex": 340,
+          "toeIndex": 402,
+          "nextHeelIndex": 455,
+          "period": 0.766,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5391644908616191,
+          "strideNominalM": 1.915
+        },
+        {
+          "heelIndex": 455,
+          "toeIndex": 517,
+          "nextHeelIndex": 572,
+          "period": 0.7800000000000002,
+          "contactCandidateSeconds": 0.41400000000000015,
+          "stanceCandidateFraction": 0.5307692307692308,
+          "strideNominalM": 1.9500000000000006
+        },
+        {
+          "heelIndex": 572,
+          "toeIndex": 633,
+          "nextHeelIndex": 687,
+          "period": 0.7669999999999999,
+          "contactCandidateSeconds": 0.4069999999999996,
+          "stanceCandidateFraction": 0.5306388526727505,
+          "strideNominalM": 1.9174999999999998
+        },
+        {
+          "heelIndex": 802,
+          "toeIndex": 864,
+          "nextHeelIndex": 917,
+          "period": 0.766,
+          "contactCandidateSeconds": 0.41299999999999937,
+          "stanceCandidateFraction": 0.539164490861618,
+          "strideNominalM": 1.915
+        },
+        {
+          "heelIndex": 917,
+          "toeIndex": 979,
+          "nextHeelIndex": 1030,
+          "period": 0.7539999999999996,
+          "contactCandidateSeconds": 0.4139999999999997,
+          "stanceCandidateFraction": 0.5490716180371352,
+          "strideNominalM": 1.884999999999999
+        },
+        {
+          "heelIndex": 1030,
+          "toeIndex": 1092,
+          "nextHeelIndex": 1145,
+          "period": 0.766,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5391644908616191,
+          "strideNominalM": 1.915
+        },
+        {
+          "heelIndex": 1145,
+          "toeIndex": 1207,
+          "nextHeelIndex": 1260,
+          "period": 0.7670000000000003,
+          "contactCandidateSeconds": 0.4140000000000006,
+          "stanceCandidateFraction": 0.5397653194263369,
+          "strideNominalM": 1.9175000000000009
+        },
+        {
+          "heelIndex": 1260,
+          "toeIndex": 1323,
+          "nextHeelIndex": 1376,
+          "period": 0.7729999999999997,
+          "contactCandidateSeconds": 0.41999999999999993,
+          "stanceCandidateFraction": 0.5433376455368695,
+          "strideNominalM": 1.9324999999999992
+        },
+        {
+          "heelIndex": 1376,
+          "toeIndex": 1437,
+          "nextHeelIndex": 1489,
+          "period": 0.7539999999999996,
+          "contactCandidateSeconds": 0.40700000000000003,
+          "stanceCandidateFraction": 0.5397877984084885,
+          "strideNominalM": 1.884999999999999
+        },
+        {
+          "heelIndex": 1489,
+          "toeIndex": 1553,
+          "nextHeelIndex": 1606,
+          "period": 0.7800000000000011,
+          "contactCandidateSeconds": 0.42600000000000016,
+          "stanceCandidateFraction": 0.5461538461538455,
+          "strideNominalM": 1.9500000000000028
+        },
+        {
+          "heelIndex": 1606,
+          "toeIndex": 1668,
+          "nextHeelIndex": 1721,
+          "period": 0.766,
+          "contactCandidateSeconds": 0.4129999999999985,
+          "stanceCandidateFraction": 0.5391644908616168,
+          "strideNominalM": 1.915
+        },
+        {
+          "heelIndex": 1721,
+          "toeIndex": 1784,
+          "nextHeelIndex": 1836,
+          "period": 0.7669999999999995,
+          "contactCandidateSeconds": 0.41999999999999993,
+          "stanceCandidateFraction": 0.5475880052151242,
+          "strideNominalM": 1.9174999999999986
+        },
+        {
+          "heelIndex": 1836,
+          "toeIndex": 1899,
+          "nextHeelIndex": 1952,
+          "period": 0.7729999999999997,
+          "contactCandidateSeconds": 0.41999999999999993,
+          "stanceCandidateFraction": 0.5433376455368695,
+          "strideNominalM": 1.9324999999999992
+        },
+        {
+          "heelIndex": 1952,
+          "toeIndex": 2016,
+          "nextHeelIndex": 2068,
+          "period": 0.7740000000000009,
+          "contactCandidateSeconds": 0.4269999999999996,
+          "stanceCandidateFraction": 0.5516795865633063,
+          "strideNominalM": 1.9350000000000023
+        },
+        {
+          "heelIndex": 2068,
+          "toeIndex": 2130,
+          "nextHeelIndex": 2184,
+          "period": 0.7729999999999997,
+          "contactCandidateSeconds": 0.4129999999999985,
+          "stanceCandidateFraction": 0.5342820181112531,
+          "strideNominalM": 1.9324999999999992
+        },
+        {
+          "heelIndex": 2184,
+          "toeIndex": 2246,
+          "nextHeelIndex": 2299,
+          "period": 0.7669999999999995,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5384615384615392,
+          "strideNominalM": 1.9174999999999986
+        },
+        {
+          "heelIndex": 2299,
+          "toeIndex": 2361,
+          "nextHeelIndex": 2414,
+          "period": 0.766,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5391644908616191,
+          "strideNominalM": 1.915
+        },
+        {
+          "heelIndex": 2414,
+          "toeIndex": 2476,
+          "nextHeelIndex": 2529,
+          "period": 0.7669999999999995,
+          "contactCandidateSeconds": 0.4140000000000015,
+          "stanceCandidateFraction": 0.5397653194263387,
+          "strideNominalM": 1.9174999999999986
+        },
+        {
+          "heelIndex": 2529,
+          "toeIndex": 2592,
+          "nextHeelIndex": 2643,
+          "period": 0.7600000000000016,
+          "contactCandidateSeconds": 0.4200000000000017,
+          "stanceCandidateFraction": 0.5526315789473695,
+          "strideNominalM": 1.900000000000004
+        },
+        {
+          "heelIndex": 2643,
+          "toeIndex": 2704,
+          "nextHeelIndex": 2757,
+          "period": 0.759999999999998,
+          "contactCandidateSeconds": 0.40700000000000003,
+          "stanceCandidateFraction": 0.5355263157894751,
+          "strideNominalM": 1.899999999999995
+        },
+        {
+          "heelIndex": 2757,
+          "toeIndex": 2817,
+          "nextHeelIndex": 2870,
+          "period": 0.7530000000000001,
+          "contactCandidateSeconds": 0.40000000000000213,
+          "stanceCandidateFraction": 0.5312084993359921,
+          "strideNominalM": 1.8825000000000003
+        },
+        {
+          "heelIndex": 2870,
+          "toeIndex": 2933,
+          "nextHeelIndex": 2986,
+          "period": 0.7740000000000009,
+          "contactCandidateSeconds": 0.4200000000000017,
+          "stanceCandidateFraction": 0.5426356589147302,
+          "strideNominalM": 1.9350000000000023
+        },
+        {
+          "heelIndex": 2986,
+          "toeIndex": 3049,
+          "nextHeelIndex": 3101,
+          "period": 0.7659999999999982,
+          "contactCandidateSeconds": 0.4200000000000017,
+          "stanceCandidateFraction": 0.5483028720626667,
+          "strideNominalM": 1.9149999999999956
+        },
+        {
+          "heelIndex": 3101,
+          "toeIndex": 3162,
+          "nextHeelIndex": 3215,
+          "period": 0.7600000000000016,
+          "contactCandidateSeconds": 0.40700000000000003,
+          "stanceCandidateFraction": 0.5355263157894726,
+          "strideNominalM": 1.900000000000004
+        },
+        {
+          "heelIndex": 3215,
+          "toeIndex": 3277,
+          "nextHeelIndex": 3330,
+          "period": 0.7669999999999995,
+          "contactCandidateSeconds": 0.4140000000000015,
+          "stanceCandidateFraction": 0.5397653194263387,
+          "strideNominalM": 1.9174999999999986
+        },
+        {
+          "heelIndex": 3330,
+          "toeIndex": 3392,
+          "nextHeelIndex": 3444,
+          "period": 0.7600000000000016,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5434210526315781,
+          "strideNominalM": 1.900000000000004
+        },
+        {
+          "heelIndex": 3444,
+          "toeIndex": 3505,
+          "nextHeelIndex": 3557,
+          "period": 0.7530000000000001,
+          "contactCandidateSeconds": 0.40700000000000003,
+          "stanceCandidateFraction": 0.5405046480743692,
+          "strideNominalM": 1.8825000000000003
+        },
+        {
+          "heelIndex": 3557,
+          "toeIndex": 3619,
+          "nextHeelIndex": 3672,
+          "period": 0.7669999999999995,
+          "contactCandidateSeconds": 0.4139999999999979,
+          "stanceCandidateFraction": 0.5397653194263341,
+          "strideNominalM": 1.9174999999999986
+        },
+        {
+          "heelIndex": 3672,
+          "toeIndex": 3734,
+          "nextHeelIndex": 3786,
+          "period": 0.759999999999998,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5434210526315807,
+          "strideNominalM": 1.899999999999995
+        },
+        {
+          "heelIndex": 3786,
+          "toeIndex": 3848,
+          "nextHeelIndex": 3900,
+          "period": 0.7600000000000016,
+          "contactCandidateSeconds": 0.41300000000000026,
+          "stanceCandidateFraction": 0.5434210526315781,
+          "strideNominalM": 1.900000000000004
+        },
+        {
+          "heelIndex": 3900,
+          "toeIndex": 3961,
+          "nextHeelIndex": 4014,
+          "period": 0.7600000000000016,
+          "contactCandidateSeconds": 0.40700000000000003,
+          "stanceCandidateFraction": 0.5355263157894726,
+          "strideNominalM": 1.900000000000004
+        },
+        {
+          "heelIndex": 4014,
+          "toeIndex": 4076,
+          "nextHeelIndex": 4129,
+          "period": 0.7669999999999995,
+          "contactCandidateSeconds": 0.4129999999999967,
+          "stanceCandidateFraction": 0.5384615384615346,
+          "strideNominalM": 1.9174999999999986
+        },
+        {
+          "heelIndex": 4129,
+          "toeIndex": 4189,
+          "nextHeelIndex": 4242,
+          "period": 0.7530000000000001,
+          "contactCandidateSeconds": 0.3999999999999986,
+          "stanceCandidateFraction": 0.5312084993359875,
+          "strideNominalM": 1.8825000000000003
+        },
+        {
+          "heelIndex": 4242,
+          "toeIndex": 4303,
+          "nextHeelIndex": 4355,
+          "period": 0.7530000000000001,
+          "contactCandidateSeconds": 0.40700000000000003,
+          "stanceCandidateFraction": 0.5405046480743692,
+          "strideNominalM": 1.8825000000000003
+        },
+        {
+          "heelIndex": 4355,
+          "toeIndex": 4417,
+          "nextHeelIndex": 4468,
+          "period": 0.7539999999999978,
+          "contactCandidateSeconds": 0.4139999999999979,
+          "stanceCandidateFraction": 0.5490716180371341,
+          "strideNominalM": 1.8849999999999945
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "No raw force file obtained; proxy contact timing not independently validated; different marker points for contact and toe-off.",
+    "Only one runner, 2.5 m/s; not sprint or population validation.",
+    "Static GTR and marker midpoints are proxies, not anatomical hip center or joint axes.",
+    "Pelvis ASIS/PSIS sagittal projection not full clinical pelvic angle, no trunk markers in this trial.",
+    "No game or simulator changes."
+  ]
+}
