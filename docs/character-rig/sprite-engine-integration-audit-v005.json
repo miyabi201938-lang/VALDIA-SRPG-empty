@@ -1,0 +1,466 @@
+{
+  "version": 5,
+  "status": "test only, not approved artwork",
+  "source": "sprite-engine-bridge-v004.html + mira-alpha-hole-audit-v001.js",
+  "records": [
+    {
+      "t": 0,
+      "closedBefore": 126,
+      "closedAfter": 622,
+      "largeAfter": [
+        {
+          "area": 622,
+          "bbox": [
+            163,
+            247,
+            183,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 1.1718571004216928e-13
+    },
+    {
+      "t": 0.0625,
+      "closedBefore": 128,
+      "closedAfter": 616,
+      "largeAfter": [
+        {
+          "area": 611,
+          "bbox": [
+            163,
+            250,
+            183,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 1.2868476258827026e-13
+    },
+    {
+      "t": 0.125,
+      "closedBefore": 128,
+      "closedAfter": 610,
+      "largeAfter": [
+        {
+          "area": 605,
+          "bbox": [
+            163,
+            251,
+            185,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 2.0097183471152322e-13
+    },
+    {
+      "t": 0.1875,
+      "closedBefore": 126,
+      "closedAfter": 593,
+      "largeAfter": [
+        {
+          "area": 590,
+          "bbox": [
+            163,
+            252,
+            187,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 5.859285502108464e-14
+    },
+    {
+      "t": 0.25,
+      "closedBefore": 115,
+      "closedAfter": 585,
+      "largeAfter": [
+        {
+          "area": 582,
+          "bbox": [
+            163,
+            253,
+            188,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 1.214175959108492e-13
+    },
+    {
+      "t": 0.3125,
+      "closedBefore": 103,
+      "closedAfter": 566,
+      "largeAfter": [
+        {
+          "area": 564,
+          "bbox": [
+            163,
+            255,
+            190,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 2.453173877602249e-13
+    },
+    {
+      "t": 0.375,
+      "closedBefore": 94,
+      "closedAfter": 561,
+      "largeAfter": [
+        {
+          "area": 556,
+          "bbox": [
+            163,
+            257,
+            191,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 2.31335954426011e-13
+    },
+    {
+      "t": 0.4375,
+      "closedBefore": 728,
+      "closedAfter": 553,
+      "largeAfter": [
+        {
+          "area": 551,
+          "bbox": [
+            163,
+            256,
+            191,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 1.5305558938321453e-13
+    },
+    {
+      "t": 0.5,
+      "closedBefore": 722,
+      "closedAfter": 551,
+      "largeAfter": [
+        {
+          "area": 549,
+          "bbox": [
+            163,
+            256,
+            191,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 1.1457157353758233e-13
+    },
+    {
+      "t": 0.5625,
+      "closedBefore": 82,
+      "closedAfter": 556,
+      "largeAfter": [
+        {
+          "area": 552,
+          "bbox": [
+            163,
+            257,
+            191,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 1.4492285099529412e-13
+    },
+    {
+      "t": 0.625,
+      "closedBefore": 79,
+      "closedAfter": 562,
+      "largeAfter": [
+        {
+          "area": 559,
+          "bbox": [
+            163,
+            254,
+            190,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 2.5736952517654053e-13
+    },
+    {
+      "t": 0.6875,
+      "closedBefore": 684,
+      "closedAfter": 578,
+      "largeAfter": [
+        {
+          "area": 576,
+          "bbox": [
+            163,
+            252,
+            189,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 2.5736952517654053e-13
+    },
+    {
+      "t": 0.75,
+      "closedBefore": 91,
+      "closedAfter": 592,
+      "largeAfter": [
+        {
+          "area": 589,
+          "bbox": [
+            163,
+            251,
+            187,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 1.3481600519334532e-13
+    },
+    {
+      "t": 0.8125,
+      "closedBefore": 808,
+      "closedAfter": 605,
+      "largeAfter": [
+        {
+          "area": 602,
+          "bbox": [
+            163,
+            250,
+            185,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 4.263256414560601e-14
+    },
+    {
+      "t": 0.875,
+      "closedBefore": 111,
+      "closedAfter": 617,
+      "largeAfter": [
+        {
+          "area": 613,
+          "bbox": [
+            163,
+            250,
+            184,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 1.399606873320082e-13
+    },
+    {
+      "t": 0.9375,
+      "closedBefore": 133,
+      "closedAfter": 619,
+      "largeAfter": [
+        {
+          "area": 619,
+          "bbox": [
+            163,
+            247,
+            183,
+            351
+          ]
+        }
+      ],
+      "footPixels": 14,
+      "ankleMax": 4.4938668397781776e-14
+    }
+  ],
+  "ready": {
+    "pass": true,
+    "stationary": true,
+    "footFixed": true,
+    "rows": [
+      {
+        "t": 0,
+        "drop": 12,
+        "ankleError": {
+          "L": 1.1718571004216928e-13,
+          "R": 1.4210854715202004e-14
+        },
+        "shoeTop": -67.2683031463623,
+        "soleY": 0,
+        "directions": [
+          {
+            "side": "L",
+            "knee": -22.806726012728433,
+            "hip": 10.516339819611003
+          },
+          {
+            "side": "R",
+            "knee": -22.81664732991996,
+            "hip": 10.517328740443832
+          }
+        ],
+        "rigidError": 2.8421709430404007e-13,
+        "swordLength": 479.99999999999994,
+        "leak": 0,
+        "visible": 139,
+        "rgbaFNV32": "79a01f32"
+      },
+      {
+        "t": 0.25,
+        "drop": 33,
+        "ankleError": {
+          "L": 2.842170943040401e-14,
+          "R": 1.214175959108492e-13
+        },
+        "shoeTop": -67.2683031463623,
+        "soleY": 0,
+        "directions": [
+          {
+            "side": "L",
+            "knee": -36.41945859406999,
+            "hip": 17.00211544600219
+          },
+          {
+            "side": "R",
+            "knee": -36.42594794764262,
+            "hip": 16.999093977465357
+          }
+        ],
+        "rigidError": 3.410605131648481e-13,
+        "swordLength": 479.99999999999994,
+        "leak": 0,
+        "visible": 187,
+        "rgbaFNV32": "0a3a08ed"
+      },
+      {
+        "t": 0.5,
+        "drop": 48,
+        "ankleError": {
+          "L": 2.842170943040401e-14,
+          "R": 1.1457157353758233e-13
+        },
+        "shoeTop": -67.2683031463623,
+        "soleY": 0,
+        "directions": [
+          {
+            "side": "L",
+            "knee": -43.53571003254726,
+            "hip": 20.455561882838758
+          },
+          {
+            "side": "R",
+            "knee": -43.54054566622445,
+            "hip": 20.45036082489948
+          }
+        ],
+        "rigidError": 3.694822225952521e-13,
+        "swordLength": 479.99999999999994,
+        "leak": 0,
+        "visible": 208,
+        "rgbaFNV32": "c533badd"
+      },
+      {
+        "t": 0.75,
+        "drop": 27.000000000000004,
+        "ankleError": {
+          "L": 1.2789769243681803e-13,
+          "R": 1.3481600519334532e-13
+        },
+        "shoeTop": -67.2683031463623,
+        "soleY": 0,
+        "directions": [
+          {
+            "side": "L",
+            "knee": -33.13428055093768,
+            "hip": 15.422636455654796
+          },
+          {
+            "side": "R",
+            "knee": -33.14155526385339,
+            "hip": 15.420594500998067
+          }
+        ],
+        "rigidError": 3.552713678800501e-13,
+        "swordLength": 479.99999999999994,
+        "leak": 0,
+        "visible": 175,
+        "rgbaFNV32": "74cf24c8"
+      }
+    ]
+  },
+  "gif": [
+    {
+      "pixels": 122880,
+      "equal": true,
+      "delayMs": 180
+    },
+    {
+      "pixels": 122880,
+      "equal": true,
+      "delayMs": 180
+    },
+    {
+      "pixels": 122880,
+      "equal": true,
+      "delayMs": 180
+    },
+    {
+      "pixels": 122880,
+      "equal": true,
+      "delayMs": 180
+    }
+  ],
+  "files": [
+    {
+      "name": "frame01.png",
+      "bytes": 492007
+    },
+    {
+      "name": "frame02.png",
+      "bytes": 492007
+    },
+    {
+      "name": "frame03.png",
+      "bytes": 492007
+    },
+    {
+      "name": "frame04.png",
+      "bytes": 492007
+    },
+    {
+      "name": "check.png",
+      "bytes": 1967066
+    },
+    {
+      "name": "preview.gif",
+      "bytes": 23150
+    }
+  ],
+  "zipBytes": 3958850,
+  "limitations": [
+    "closed holes include intentional arm/leg spaces; do not automatically fill",
+    "cuff radii are provisional, flexible cloth not rigid armor; no collision validation",
+    "fixed camera origin for planted poses; foot pixel occlusion not certified",
+    "GIF decoded by independent code in same environment, browser and external decoder not tested; no MP4 yet",
+    "schematic neutral model, not final character; hair and gait remain unfinished"
+  ]
+}
