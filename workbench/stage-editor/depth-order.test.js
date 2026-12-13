@@ -34,4 +34,27 @@ D.apply(parent,D.plan([obj,actor],"behind"));check(parent.children[0]===un&&pare
 const writes=parent.writes;D.apply(parent,D.plan([obj,actor],"behind"));check(parent.writes===writes);
 D.apply(parent,D.plan([obj,{...front,id:"behind",node:un}],"behind"));check(parent.children[0]===tn&&parent.children[1]===un&&tn.getAttribute("opacity")==="1");
 D.apply(parent,D.plan([obj]));check(parent.children.length===1&&parent.children[0]===tn);
+// Transparent padding, asymmetry, transforms, explicit contact anchor and fallback.
+const rgba=new Uint8Array(4*4*4);rgba[(1*4+0)*4+3]=255;
+const mask=D.alphaMask(4,4,rgba),imageBox={x:0,y:0,w:40,h:40};
+const rect=(x,y,w=8,h=8)=>({x,y,w,h});
+check(D.opaqueOverlap(mask,imageBox,{},rect(1,11)));
+check(!D.opaqueOverlap(mask,imageBox,{},rect(21,11)));
+check(D.opaqueOverlap(mask,imageBox,{flipX:true},rect(31,11)));
+check(D.opaqueOverlap(mask,imageBox,{flipY:true},rect(1,21)));
+check(D.opaqueOverlap(mask,imageBox,{rotation:90},rect(21,1)));
+check(!D.opaqueOverlap(mask,imageBox,{rotation:90},rect(1,1)));
+check(D.imageFoot(imageBox,{flipX:true},{x:0,y:1}).x===40);
+check(D.imageFoot(imageBox,{}, {x:.5,y:1}).y===40);
+check(D.imageFoot({x:10,y:20,w:80,h:120},{},{x:.5,y:.75}).y===110);
+const opaque=D.objectEntry({id:"mask",placement,tile,box:imageBox,foot:{x:20,y:50},mask});
+const unitBox=(id,b)=>D.unitEntry({id,foot:{x:20,y:0},box:b});
+check(opacity(D.plan([opaque,unitBox("empty",rect(21,11))],"empty"),"mask")===1);
+check(opacity(D.plan([opaque,unitBox("solid",rect(1,11))],"solid"),"mask")===.42);
+const fallback=D.objectEntry({id:"fallback",placement,tile,box:imageBox,foot:{x:20,y:50}});
+check(opacity(D.plan([fallback,unitBox("empty",rect(21,11))],"empty"),"fallback")===.42);
+const transparent=D.alphaMask(4,4,new Uint8Array(64));
+check(!D.opaqueOverlap(transparent,imageBox,{},rect(0,0,40,40)));
+assert.throws(()=>D.alphaMask(2,2,new Uint8Array(3)));n++;
+assert.throws(()=>D.imageFoot(imageBox,{}, {x:2,y:0}));n++;
 console.log(n+" depth assertions PASS");
