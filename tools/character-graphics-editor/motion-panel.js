@@ -17,7 +17,11 @@ function mount(api){
  function persist(next){const valid=M.normalize(next);localStorage.setItem(storageKey,JSON.stringify(valid));data=valid}
  function stop(){playing=false;cancelAnimationFrame(raf);raf=0}
  function release(){for(const url of objectUrls.values())URL.revokeObjectURL(url);objectUrls.clear()}
- function mark(){dirty=true;message("編集中・未保存")}
+ const workingKey=storageKey+"-working-v1-"+(root.location?.pathname||"graphics");let workingReady=false,workingBaseline=null;
+ const workingNotice=h("small",{text:"一時保存を確認中…"}),workingBar=h("div",{class:"row"},[h("button",{type:"button",text:"モーション初期化",onclick:()=>{if(!confirm("編集中のモーションを初期化しますか？ 登録済みの定義は残します。"))return;try{workingBaseline=localStorage.getItem(workingKey);workingReady=true;choose(null)}catch(e){workingNotice.textContent="初期化失敗："+e.message}}}),h("button",{type:"button",text:"一時保存",onclick:()=>{readFields();saveWorking()}}),h("button",{type:"button",text:"復元",onclick:()=>{if(confirm("最後の一時保存を復元しますか？"))restoreWorking()}}),workingNotice]);host.insertBefore(workingBar,host.firstChild);
+ function saveWorking(){if(!workingReady||!draft)return;try{const current=localStorage.getItem(workingKey);if(current!==workingBaseline)throw Error("別画面で更新されました。復元してください");const raw=JSON.stringify({motion:M.normalizeMotion(draft),selected,dirty});localStorage.setItem(workingKey,raw);workingBaseline=raw;workingNotice.textContent="一時保存済み"}catch(e){workingNotice.textContent="一時保存失敗："+e.message}}
+ function restoreWorking(){workingReady=false;try{const raw=localStorage.getItem(workingKey);workingBaseline=raw;if(raw){const d=JSON.parse(raw),m=M.normalizeMotion(d.motion);if(!api.characters().some(c=>c.id===m.character))throw Error("人物が見つかりません");charId=m.character;syncCharacters();choose(m);selected=m.frames.length?Math.max(0,Math.min(m.frames.length-1,Number(d.selected)||0)):-1;dirty=!!d.dirty;refreshPreview();refresh();workingNotice.textContent="一時保存から復元しました"}else workingNotice.textContent="新規（自動一時保存ON）";workingReady=true}catch(e){workingNotice.textContent="復元失敗（元データ保護）："+e.message}}
+ function mark(){dirty=true;message("編集中・未登録");saveWorking()}
  function allowed(){return !dirty||confirm("未保存のモーション編集を破棄しますか？")}
  function getAsset(f){return f&&assets.find(a=>a.source===f.source&&a.id===f.assetId)}
  function urlFor(a){if(!a)return "";if(a.source==="github")return "https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/"+a.path.split("/").map(encodeURIComponent).join("/");if(!(a.blob instanceof Blob))return "";if(!objectUrls.has(a.id))objectUrls.set(a.id,URL.createObjectURL(a.blob));return objectUrls.get(a.id)}
@@ -68,11 +72,11 @@ function mount(api){
   $("motionDuration").textContent="合計 "+M.duration(draft)+"ms ／ 命中 "+(M.impactTime(draft)===null?"未設定":M.impactTime(draft)+"ms");
  }
  function refreshPreview(){renderFrames();draw(selected)}
- function choose(m){stop();draft=m?JSON.parse(JSON.stringify(m)):M.blank(charId);dirty=false;selected=draft.frames.length?0:-1;syncFields();renderList();renderSharedList();refreshPreview();message(m?"モーションを読み込みました":"新規モーション（画像なしで編集可能）")}
+ function choose(m){stop();draft=m?JSON.parse(JSON.stringify(m)):M.blank(charId);dirty=false;selected=draft.frames.length?0:-1;syncFields();renderList();renderSharedList();refreshPreview();message(m?"モーションを読み込みました":"新規モーション（画像なしで編集可能）");saveWorking()}
  async function refresh(){const token=++refreshToken;try{const list=await api.local();if(token!==refreshToken)return;stop();release();assets=M.candidates(charId,list,catalog?[...catalog.images.values()].map(a=>({...a,category:"battle"})):api.shared());refreshPreview();message(dirty?"編集中・未保存":"素材一覧を更新しました（"+assets.length+"件）")}catch(e){message("素材一覧を取得できません："+e.message)}}
  function chooseChar(){const next=$("motionCharacter").value;if(next===charId)return;if(!allowed()){$("motionCharacter").value=charId;return}charId=next;assets=[];release();choose(null);refresh()}
  function syncCharacters(){const chars=api.characters();if(!chars.length)return;const selectedChar=api.selected();const next=chars.some(c=>c.id===charId)?charId:(chars.some(c=>c.id===selectedChar)?selectedChar:chars[0].id);opt($("motionCharacter"),chars.map(c=>[c.id,c.name]),next);if(next!==charId){charId=next;choose(null);refresh()}}
- function save(){try{readFields();const m=M.normalizeMotion(draft);const next=JSON.parse(JSON.stringify(data));const index=next.motions.findIndex(x=>x.id===m.id);if(index<0)next.motions.push(m);else next.motions[index]=m;persist(next);draft=JSON.parse(JSON.stringify(m));dirty=false;renderList();refreshPreview();message("端末に保存しました。共有にはJSON出力が必要です。")}catch(e){message("保存できません："+e.message)}}
+ function save(){try{readFields();const m=M.normalizeMotion(draft);const next=JSON.parse(JSON.stringify(data));const index=next.motions.findIndex(x=>x.id===m.id);if(index<0)next.motions.push(m);else next.motions[index]=m;persist(next);draft=JSON.parse(JSON.stringify(m));dirty=false;renderList();refreshPreview();saveWorking();message("端末に保存しました。共有にはJSON出力が必要です。")}catch(e){message("保存できません："+e.message)}}
  function download(){try{const content=JSON.stringify(M.normalize(data),null,2),u=URL.createObjectURL(new Blob([content],{type:"application/json"})),a=h("a",{href:u,download:"valdia-character-motions.json"});a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);message("保存済みモーションJSONを出力しました（画像本体は含みません）")}catch(e){message(e.message)}}
  async function importFile(file){if(!file)return;try{if(file.size>5*1024*1024)throw Error("JSONは5MB以内");const raw=M.normalize(JSON.parse(await file.text())),r=M.merge(data,raw);if(!confirm("追加 "+r.added+"件、既存IDは上書きせず "+r.skipped+"件スキップ。読み込みますか？"))return;persist(r.data);renderList();message("追加 "+r.added+"件。画像は既存IDを参照します。")}catch(e){message("読み込み失敗："+e.message)}}
  function play(){try{readFields();M.normalizeMotion(draft);if(!draft.frames.length)throw Error("フレームを追加してください");stop();playing=true;const start=performance.now();function tick(now){if(!playing)return;const speed=Number($("motionSpeed").value),elapsed=(now-start)*speed,idx=M.frameAt(draft,elapsed);draw(idx);if(!draft.loop&&elapsed>=M.duration(draft)){playing=false;return}raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick)}catch(e){message(e.message)}}
@@ -88,7 +92,7 @@ function mount(api){
  if(S){$("motionSharedFetch").onclick=fetchShared;$("motionSharedList").onchange=renderSharedList;$("motionSharedCopy").onclick=copyShared;$("motionSharedRequest").onclick=requestShared;renderSharedList()}else if($("motionSharedFetch")){$("motionSharedFetch").disabled=true;sharedMessage("共通保管庫モジュールを読み込めません。端末編集は引き続き利用できます。")}
  $("motionRefresh").onclick=()=>{syncCharacters();refresh()};$("motionPlay").onclick=play;$("motionStop").onclick=()=>{stop();draw(selected)};$("motionOnion").onchange=()=>draw(selected);
  root.addEventListener("pagehide",()=>{stop();release()});document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
- syncCharacters();
+ syncCharacters();restoreWorking();
  return {refreshCharacters:syncCharacters,refreshAssets:refresh,hasUnsaved:()=>dirty};
 }
 root.ValdiaMotionPanel={mount};
