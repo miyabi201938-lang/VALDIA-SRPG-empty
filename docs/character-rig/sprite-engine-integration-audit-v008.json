@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-13",
+  "base": "d244e2fdf05f2c0ed951284c1531bbef70475850",
+  "implementation": "3bbb56e18bfc05bb1d3e6b4821399abcfdc12291",
+  "status": "injured pose candidate, visual review pending",
+  "injured": {
+    "samples": 33,
+    "maxRigid": 6.679101716144942e-13,
+    "maxAnkle": 2.7037995082594714e-13,
+    "maxPen": 0,
+    "maxLeak": 0,
+    "maxFootMove": 0,
+    "rows": [
+      {
+        "t": 0,
+        "hash": "8203506e",
+        "opaque": 18767,
+        "swordLength": 479.99999999999994,
+        "drop": 25.05045390922675
+      },
+      {
+        "t": 0.25,
+        "hash": "5bfe22fb",
+        "opaque": 18717,
+        "swordLength": 479.99999999999994,
+        "drop": 33.2259518505118
+      },
+      {
+        "t": 0.5,
+        "hash": "d6ad02e4",
+        "opaque": 18956,
+        "swordLength": 479.99999999999994,
+        "drop": 38.41547544763451
+      },
+      {
+        "t": 0.75,
+        "hash": "5f6c7bde",
+        "opaque": 19004,
+        "swordLength": 479.99999999999994,
+        "drop": 30.49115904476647
+      }
+    ],
+    "uniqueFrames": 4,
+    "cycleEqual": true,
+    "gifRoundtrip": true
+  },
+  "ready": true,
+  "gait": {
+    "walk": {
+      "intervals": 400,
+      "nominalStride": 1050,
+      "correctedStride": 898.5822197736879,
+      "rawReverse": 0,
+      "baselineSlipRMS": 2.5867133405396254,
+      "correctedSlipRMS": 2.306258695577543,
+      "singleSupportRMS": 0.09763930775260435,
+      "doubleSupportRMS": 4.008969093699231,
+      "maxSlip": 7.363816845010398,
+      "pen": 0,
+      "gap": 0,
+      "flight": 0,
+      "maxDelta": 6.302570035067688,
+      "minForward": 0.0574729764920221,
+      "lateralCycleError": 1.2277955345127434e-13,
+      "gifRoundtrip": true
+    },
+    "run": {
+      "intervals": 400,
+      "nominalStride": 1700,
+      "correctedStride": 1997.235635447002,
+      "rawReverse": 4,
+      "baselineSlipRMS": 4.302155424768263,
+      "correctedSlipRMS": 0.2480432641744918,
+      "singleSupportRMS": 0.2480432641744918,
+      "doubleSupportRMS": null,
+      "maxSlip": 1.043541108926838,
+      "pen": 0,
+      "gap": 0,
+      "flight": 112,
+      "maxDelta": 14.01676384143341,
+      "minForward": 0,
+      "lateralCycleError": 1.4051531205955259e-14,
+      "gifRoundtrip": true
+    }
+  },
+  "files": [
+    "frame01.png",
+    "frame02.png",
+    "frame03.png",
+    "frame04.png",
+    "check.png",
+    "preview.gif"
+  ],
+  "failedDoubleSupportTrial": {
+    "method": "accumulated contact vertex displacement, bounded leg IK and preserved foot orientation; preliminary implementation",
+    "accepted": false,
+    "reason": "target unreachable in some frames; slip worsened and grounding regression, so not adopted; preliminary ground transform also requires correction",
+    "gains": [
+      0.4,
+      0.7,
+      1
+    ],
+    "targetErrorMax": [
+      55.008,
+      105.075,
+      161.808
+    ],
+    "slipRMS": [
+      5.699,
+      8.641,
+      9.355
+    ],
+    "baseline200": 4.548
+  },
+  "limits": [
+    "Injured pose is a provisional artistic pose; no arm/torso collision or visual validation",
+    "Original v007 gait retained",
+    "No gameplay or original artwork changes"
+  ]
+}
