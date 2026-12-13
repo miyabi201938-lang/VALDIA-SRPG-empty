@@ -1,0 +1,682 @@
+{
+  "date": "2026-12-13",
+  "source": {
+    "url": "https://github.com/biomechatronics001/gait-atlas/blob/main/index.html",
+    "blobSHA": "9a98c60c89cf3da16eccd48c8bedf82a19a41ac3",
+    "release": "https://doi.org/10.5281/zenodo.24016895",
+    "generated": "2026-10-13",
+    "convention": {
+      "units": {
+        "angle": "deg",
+        "moment": "N·m/kg",
+        "emg": "peak-normalized [0,1]"
+      },
+      "sign": {
+        "hip": "flexion +",
+        "knee": "extension +",
+        "ankle": "plantarflexion +"
+      },
+      "angle": "flexion + (ankle: dorsiflexion +)",
+      "cycle_zero": "ipsilateral heel strike (source event definition; non-walking modes use the source's own start event)"
+    }
+  },
+  "method": "Selected explicit baseline curves with 101 finite samples and matched sagittal joint angles and vertical GRF. Study-level mean curves, equal study weights, not individual trials. Toe-off proxy = first descending threshold crossing after global maximum with 5 subsequent samples below threshold (excluding endpoint); linear interpolation. Thresholds 0.02/0.05/0.1 BW. No raw force event, no individual uncertainty, source and phase differences not independently validated. Selection exploratory, not exhaustive. Angles and forces not necessarily same trial; no dynamics or 3D calibration. No original curves copied.",
+  "modes": {
+    "LevelWalk": {
+      "rows": [
+        {
+          "key": "Fukuchi",
+          "meta": {
+            "ds": "Fukuchi 2018 (WBDS)",
+            "label": "Fukuchi 2018",
+            "n": 42,
+            "leg": "right",
+            "speed": "comfortable, overground",
+            "event": "heel strike",
+            "mass": null,
+            "note": "Overground walking at comfortable speed, young and older adults (21–84 years) combined. Moments in Nm/kg; vertical ground reaction force converted from N/kg to multiples of body weight.",
+            "repo": "https://doi.org/10.6084/m9.figshare.5722711",
+            "cohort": "healthy young+older (21–84)"
+          },
+          "forcePeakBW": 1.1,
+          "forcePeakPhase": 48,
+          "toeOffPhase": {
+            "0.02": 62.5,
+            "0.05": 61.63461538461539,
+            "0.1": 60.770270270270274
+          },
+          "anglesAtToeOff": {
+            "HipFlex": -3.20807692307692,
+            "KneeFlex": 35.09346153846155,
+            "AnkleFlex": -8.532692307692313
+          },
+          "kneePeak": 63.04,
+          "kneePeakPhase": 74,
+          "forceEnd": 0.052
+        },
+        {
+          "key": "Schreiber",
+          "meta": {
+            "ds": "Schreiber 2019",
+            "label": "Schreiber 2019",
+            "n": 50,
+            "leg": "right",
+            "speed": "comfortable",
+            "event": "heel strike",
+            "mass": null,
+            "note": "Joint angles are sagittal segment angles computed from markers. Vertical ground reaction force in multiples of body weight.",
+            "repo": "https://doi.org/10.6084/m9.figshare.7734767",
+            "cohort": "healthy"
+          },
+          "forcePeakBW": 1.067,
+          "forcePeakPhase": 48,
+          "toeOffPhase": {
+            "0.02": 63.611111111111114,
+            "0.05": 62.5,
+            "0.1": 61.515625
+          },
+          "anglesAtToeOff": {
+            "HipFlex": -5.58,
+            "KneeFlex": 40.55,
+            "AnkleFlex": -12.425
+          },
+          "kneePeak": 59.63,
+          "kneePeakPhase": 73,
+          "forceEnd": 0
+        },
+        {
+          "key": "DailyLoco",
+          "meta": {
+            "ds": "DailyLocomotion (Baetens 2025)",
+            "label": "Baetens 2025",
+            "n": 20,
+            "leg": "right",
+            "speed": "self-selected",
+            "event": "heel strike",
+            "mass": null,
+            "note": "Level walking, ramps, stairs and jogging from a 25-activity set. Joint angles, moments in Nm/kg and EMG of eight muscles. Stair-descent moments and power are averaged over the 4 participants whose force data cover the whole stance.",
+            "repo": "https://doi.org/10.25452/figshare.plus.30294658.v1",
+            "cohort": "healthy"
+          },
+          "forcePeakBW": 1.058,
+          "forcePeakPhase": 49,
+          "toeOffPhase": {
+            "0.02": 65.8125,
+            "0.05": 64.34615384615384,
+            "0.1": 62.888888888888886
+          },
+          "anglesAtToeOff": {
+            "HipFlex": 6.167692307692295,
+            "KneeFlex": 46.957307692307666,
+            "AnkleFlex": 0.16884615384615953
+          },
+          "kneePeak": 67.77,
+          "kneePeakPhase": 74,
+          "forceEnd": 0
+        },
+        {
+          "key": "Reznick",
+          "meta": {
+            "ds": "R01 Reznick (Continuously Varying Locomotion)",
+            "label": "Reznick 2021",
+            "n": 10,
+            "leg": "right (stairs: both)",
+            "speed": "1.0 m/s (level and ±10° ramps); running 2.2 m/s; stairs 30°",
+            "event": "heel strike",
+            "mass": null,
+            "note": "Treadmill walking at 1.0 m/s on level and ±10° ramps, running at 2.2 m/s, and 30° stairs (stairs: joint angles). Moments in Nm/kg, joint power as moment times angular velocity (sign reversed from the source), ground reaction force in multiples of body weight.",
+            "repo": "https://doi.org/10.6084/m9.figshare.c.5175254",
+            "cohort": "healthy"
+          },
+          "forcePeakBW": 1.027,
+          "forcePeakPhase": 47,
+          "toeOffPhase": {
+            "0.02": 63.916666666666664,
+            "0.05": 62.78947368421053,
+            "0.1": 61.61538461538461
+          },
+          "anglesAtToeOff": {
+            "HipFlex": 6.813157894736845,
+            "KneeFlex": 45.09473684210527,
+            "AnkleFlex": -7.36684210526316
+          },
+          "kneePeak": 65.85,
+          "kneePeakPhase": 73,
+          "forceEnd": 0.155
+        },
+        {
+          "key": "Bacek",
+          "meta": {
+            "ds": "Bacek 2024 Constrained Walking",
+            "label": "Bacek 2024",
+            "n": 21,
+            "leg": "right",
+            "speed": "1.1 m/s, free knee (from 0.4, 0.8 and 1.1 m/s)",
+            "event": "heel strike",
+            "mass": null,
+            "note": "The free-knee condition at 1.1 m/s is shown; the dataset also has a locked left-knee orthosis condition, each at 0.4, 0.8 and 1.1 m/s. Joint angles, EMG of eight muscles, and vertical ground reaction force converted from N/kg to multiples of body weight.",
+            "repo": "https://melbourne.figshare.com/collections/6887854",
+            "cohort": "healthy"
+          },
+          "forcePeakBW": 1.046,
+          "forcePeakPhase": 48,
+          "toeOffPhase": {
+            "0.02": 63.72727272727273,
+            "0.05": 62.68888888888889,
+            "0.1": 61.736111111111114
+          },
+          "anglesAtToeOff": {
+            "HipFlex": -3.7235555555555533,
+            "KneeFlex": 42.69244444444445,
+            "AnkleFlex": -10.725333333333337
+          },
+          "kneePeak": 66.48,
+          "kneePeakPhase": 74,
+          "forceEnd": 0.01
+        },
+        {
+          "key": "VanDerZee",
+          "meta": {
+            "ds": "van der Zee & Kuo 2022",
+            "label": "Kuo 2022",
+            "n": 9,
+            "leg": "right",
+            "speed": "1.25 m/s (preferred)",
+            "event": "heel strike",
+            "mass": null,
+            "note": "Preferred-condition trials from a speed, step-length and step-width study: joint angles, moments (Nm/kg) and ground reaction force in multiples of body weight.",
+            "repo": "https://doi.org/10.6084/m9.figshare.c.5897423",
+            "cohort": "healthy adults"
+          },
+          "forcePeakBW": 1.149,
+          "forcePeakPhase": 15,
+          "toeOffPhase": {
+            "0.02": 63.15384615384615,
+            "0.05": 61.84615384615385,
+            "0.1": 60.71666666666667
+          },
+          "anglesAtToeOff": {
+            "HipFlex": 9.686153846153847,
+            "KneeFlex": 49.38153846153847,
+            "AnkleFlex": -12.440769230769233
+          },
+          "kneePeak": 67.28,
+          "kneePeakPhase": 71,
+          "forceEnd": 0.07
+        },
+        {
+          "key": "Dorschky",
+          "meta": {
+            "ds": "Dorschky (OMC walk)",
+            "label": "Dorschky 2019 walk",
+            "n": 10,
+            "leg": "right",
+            "speed": "normal walking condition, 1.2–1.4 m/s (slow and fast walking also available)",
+            "event": "heel strike",
+            "mass": null,
+            "note": "Optical motion-capture reference from an inertial-sensor validation study: joint angles, moments (Nm/kg) and ground reaction force in multiples of body weight.",
+            "repo": "https://doi.org/10.5281/zenodo.11522050",
+            "cohort": "healthy"
+          },
+          "forcePeakBW": 1.146,
+          "forcePeakPhase": 17,
+          "toeOffPhase": {
+            "0.02": 65.8,
+            "0.05": 64.77272727272727,
+            "0.1": 63.76119402985075
+          },
+          "anglesAtToeOff": {
+            "HipFlex": 5.901363636363627,
+            "KneeFlex": 50.31136363636361,
+            "AnkleFlex": -17.87772727272725
+          },
+          "kneePeak": 68.45,
+          "kneePeakPhase": 75,
+          "forceEnd": 0
+        },
+        {
+          "key": "Full-body lab/wearable biomechanics",
+          "meta": {
+            "ds": "Full-body lab/wearable biomechanics",
+            "label": "Lee 2026",
+            "n": 12,
+            "leg": "left and right, pooled within participant",
+            "speed": "walking 4 km/h (level and +10 %); running 8 km/h",
+            "event": "same-side heel strike from the dataset",
+            "mass": null,
+            "note": "Treadmill reference from Visual3D and force-platform data: sagittal angles, moments (hip flexion, knee extension and ankle plantarflexion positive) and three-axis ground reaction force. Ground reaction force is normalized by body mass alone; the worn measurement equipment (2.5–2.6 kg) is reported separately in the dataset.",
+            "repo": "https://doi.org/10.5281/zenodo.17188466",
+            "cohort": "healthy young adults"
+          },
+          "forcePeakBW": 1.071,
+          "forcePeakPhase": 47,
+          "toeOffPhase": {
+            "0.02": 63.833333333333336,
+            "0.05": 62.75609756097561,
+            "0.1": 61.67796610169491
+          },
+          "anglesAtToeOff": {
+            "HipFlex": -2.6302439024390214,
+            "KneeFlex": 45.25902439024391,
+            "AnkleFlex": -7.674146341463418
+          },
+          "kneePeak": 63.56,
+          "kneePeakPhase": 72,
+          "forceEnd": 0
+        },
+        {
+          "key": "McGrath",
+          "meta": {
+            "ds": "Gait speed by stride length treadmill grid",
+            "label": "McGrath 2019",
+            "n": 20,
+            "leg": "right",
+            "speed": "self-selected, 1.272 ± 0.132 m/s (0.99–1.46); ±10 % and ±20 % conditions also available",
+            "event": "right heel strike from the dataset's own force-plate detector",
+            "mass": null,
+            "note": "Treadmill condition with neither speed nor stride length imposed (1,586 strides): hip, knee and ankle angles and moments (Nm/kg) and vertical force in multiples of body weight. Hip moment sign reversed to flexion positive.",
+            "repo": "https://doi.org/10.5281/zenodo.2547699",
+            "cohort": "20 healthy adults (age and sex not provided)"
+          },
+          "forcePeakBW": 1.13,
+          "forcePeakPhase": 15,
+          "toeOffPhase": {
+            "0.02": 63.611111111111114,
+            "0.05": 62.36666666666667,
+            "0.1": 61.25
+          },
+          "anglesAtToeOff": {
+            "HipFlex": 6.9493333333333345,
+            "KneeFlex": 44.82866666666667,
+            "AnkleFlex": -11.633666666666668
+          },
+          "kneePeak": 65.92,
+          "kneePeakPhase": 73,
+          "forceEnd": 0
+        },
+        {
+          "key": "Honert",
+          "meta": {
+            "ds": "Seven-slope by five-speed treadmill walking",
+            "label": "Honert 2019",
+            "n": 10,
+            "leg": "left (the dataset's stride anchor)",
+            "speed": "1.2 m/s (0.8, 1.0, 1.4 and 1.6 m/s also available)",
+            "event": "left foot contact; the dataset's stride average on 1000 points, subsampled to 101",
+            "mass": null,
+            "note": "Treadmill grid of seven slopes by five speeds; level and ±6° at 1.2 m/s are shown, with joint angles, moments, power and three-axis force. Downhill horizontal forces are sign-reversed to the level laboratory frame, and knee angle and ankle moment to the convention used here.",
+            "repo": "https://doi.org/10.5281/zenodo.2547035",
+            "cohort": "10 healthy adults (age and sex not provided)"
+          },
+          "forcePeakBW": 1.075,
+          "forcePeakPhase": 16,
+          "toeOffPhase": {
+            "0.02": 63.5625,
+            "0.05": 62.34375,
+            "0.1": 61.22
+          },
+          "anglesAtToeOff": {
+            "HipFlex": 2.444375,
+            "KneeFlex": 44.5590625,
+            "AnkleFlex": -11.8075
+          },
+          "kneePeak": 66.52,
+          "kneePeakPhase": 73,
+          "forceEnd": 0
+        }
+      ],
+      "summary": {
+        "forcePeakBW": {
+          "min": 1.027,
+          "median": 1.073,
+          "max": 1.149,
+          "q25": 1.06025,
+          "q75": 1.1225
+        },
+        "kneePeak": {
+          "min": 59.63,
+          "median": 66.2,
+          "max": 68.45,
+          "q25": 64.1325,
+          "q75": 67.09
+        },
+        "kneePeakPhase": {
+          "min": 71,
+          "median": 73,
+          "max": 75,
+          "q25": 73,
+          "q75": 74
+        }
+      },
+      "toeOff": {
+        "0.02": {
+          "min": 62.5,
+          "median": 63.66919191919192,
+          "max": 65.8125,
+          "q25": 63.57465277777778,
+          "q75": 63.89583333333333
+        },
+        "0.05": {
+          "min": 61.63461538461539,
+          "median": 62.59444444444445,
+          "max": 64.77272727272727,
+          "q25": 62.34947916666667,
+          "q75": 62.7811296534018
+        },
+        "0.1": {
+          "min": 60.71666666666667,
+          "median": 61.56550480769231,
+          "max": 63.76119402985075,
+          "q25": 61.2275,
+          "q75": 61.721574858757066
+        }
+      },
+      "angleAtToeOff": {
+        "HipFlex": {
+          "min": -5.58,
+          "median": 4.172869318181814,
+          "max": 9.686153846153847,
+          "q25": -3.0636186679174453,
+          "q75": 6.651791497975708
+        },
+        "KneeFlex": {
+          "min": 35.09346153846155,
+          "median": 44.96170175438597,
+          "max": 50.31136363636361,
+          "q25": 43.15909895833334,
+          "q75": 46.53273686679172
+        },
+        "AnkleFlex": {
+          "min": -17.87772727272725,
+          "median": -11.179500000000003,
+          "max": 0.16884615384615953,
+          "q25": -12.270625,
+          "q75": -7.888782833020642
+        }
+      }
+    },
+    "Running": {
+      "rows": [
+        {
+          "key": "DailyLoco",
+          "meta": {
+            "ds": "DailyLocomotion (Baetens 2025)",
+            "label": "Baetens 2025",
+            "n": 20,
+            "leg": "right",
+            "speed": "self-selected",
+            "event": "heel strike",
+            "mass": null,
+            "note": "Level walking, ramps, stairs and jogging from a 25-activity set. Joint angles, moments in Nm/kg and EMG of eight muscles. Stair-descent moments and power are averaged over the 4 participants whose force data cover the whole stance.",
+            "repo": "https://doi.org/10.25452/figshare.plus.30294658.v1",
+            "cohort": "healthy"
+          },
+          "forcePeakBW": 2.057,
+          "forcePeakPhase": 17,
+          "toeOffPhase": {
+            "0.02": 49.8,
+            "0.05": 46.083333333333336,
+            "0.1": 43.28
+          },
+          "anglesAtToeOff": {
+            "HipFlex": 1.1933333333333342,
+            "KneeFlex": 30.872500000000006,
+            "AnkleFlex": -7.576666666666666
+          },
+          "kneePeak": 82.64,
+          "kneePeakPhase": 67,
+          "forceEnd": 0
+        },
+        {
+          "key": "Reznick",
+          "meta": {
+            "ds": "R01 Reznick (Continuously Varying Locomotion)",
+            "label": "Reznick 2021",
+            "n": 10,
+            "leg": "right (stairs: both)",
+            "speed": "1.0 m/s (level and ±10° ramps); running 2.2 m/s; stairs 30°",
+            "event": "heel strike",
+            "mass": null,
+            "note": "Treadmill walking at 1.0 m/s on level and ±10° ramps, running at 2.2 m/s, and 30° stairs (stairs: joint angles). Moments in Nm/kg, joint power as moment times angular velocity (sign reversed from the source), ground reaction force in multiples of body weight.",
+            "repo": "https://doi.org/10.6084/m9.figshare.c.5175254",
+            "cohort": "healthy"
+          },
+          "forcePeakBW": 1.909,
+          "forcePeakPhase": 21,
+          "toeOffPhase": {
+            "0.02": 92.5,
+            "0.05": 51.285714285714285,
+            "0.1": 47.791666666666664
+          },
+          "anglesAtToeOff": {
+            "HipFlex": 2.8799999999999994,
+            "KneeFlex": 29.721428571428568,
+            "AnkleFlex": -17.2
+          },
+          "kneePeak": 79.58,
+          "kneePeakPhase": 73,
+          "forceEnd": 0.059
+        },
+        {
+          "key": "BraunRun",
+          "meta": {
+            "ds": "Braun 2026 (running slip)",
+            "label": "Braun 2026",
+            "n": 16,
+            "leg": "right",
+            "speed": "running, about 2.5 m/s",
+            "event": "right heel strike from vertical ground reaction force",
+            "mass": null,
+            "note": "Steady-state treadmill running with self-selected trunk lean: OpenSim joint angles and vertical ground reaction force.",
+            "repo": "https://doi.org/10.5281/zenodo.18611395",
+            "cohort": "healthy runners"
+          },
+          "forcePeakBW": 2.282,
+          "forcePeakPhase": 15,
+          "toeOffPhase": {
+            "0.02": 38.833333333333336,
+            "0.05": 37.354838709677416,
+            "0.1": 36.025
+          },
+          "anglesAtToeOff": {
+            "HipFlex": -27.300967741935484,
+            "KneeFlex": 13.568709677419353,
+            "AnkleFlex": -3.104193548387092
+          },
+          "kneePeak": 92.37,
+          "kneePeakPhase": 67,
+          "forceEnd": 0
+        },
+        {
+          "key": "DorschkyRun",
+          "meta": {
+            "ds": "Dorschky (OMC walk)",
+            "label": "Dorschky 2019 run",
+            "n": 10,
+            "leg": "right",
+            "speed": "running, 3.0–4.9 m/s",
+            "event": "right-foot force onset",
+            "mass": null,
+            "note": "Optical motion-capture reference for running: joint angles, moments (Nm/kg) and ground reaction force in multiples of body weight.",
+            "repo": "https://doi.org/10.5281/zenodo.11522050",
+            "cohort": "healthy runners"
+          },
+          "forcePeakBW": 2.519,
+          "forcePeakPhase": 13,
+          "toeOffPhase": {
+            "0.02": 34.611111111111114,
+            "0.05": 33.457142857142856,
+            "0.1": 32.37037037037037
+          },
+          "anglesAtToeOff": {
+            "HipFlex": -2.30542857142857,
+            "KneeFlex": 22.1,
+            "AnkleFlex": -23.531428571428567
+          },
+          "kneePeak": 99.25,
+          "kneePeakPhase": 66,
+          "forceEnd": 0.049
+        },
+        {
+          "key": "CarterRun",
+          "meta": {
+            "ds": "Carter/Bath Running",
+            "label": "Carter 2024",
+            "n": 50,
+            "leg": "right",
+            "speed": "running, self-selected",
+            "event": "right foot contact from vertical ground reaction force",
+            "mass": null,
+            "note": "Level treadmill running: sagittal angles computed from markers and force-plate ground reaction force in multiples of body weight.",
+            "repo": "https://doi.org/10.15125/BATH-01341",
+            "cohort": "recreational runners"
+          },
+          "forcePeakBW": 2.425,
+          "forcePeakPhase": 15,
+          "toeOffPhase": {
+            "0.02": 38.9,
+            "0.05": 36.88,
+            "0.1": 35.24324324324324
+          },
+          "anglesAtToeOff": {
+            "HipFlex": -11.3152,
+            "KneeFlex": 6.082400000000002,
+            "AnkleFlex": -29.510000000000005
+          },
+          "kneePeak": 86.46,
+          "kneePeakPhase": 66,
+          "forceEnd": 0
+        },
+        {
+          "key": "Full-body lab/wearable biomechanics",
+          "meta": {
+            "ds": "Full-body lab/wearable biomechanics",
+            "label": "Lee 2026",
+            "n": 12,
+            "leg": "left and right, pooled within participant",
+            "speed": "walking 4 km/h (level and +10 %); running 8 km/h",
+            "event": "same-side heel strike from the dataset",
+            "mass": null,
+            "note": "Treadmill reference from Visual3D and force-platform data: sagittal angles, moments (hip flexion, knee extension and ankle plantarflexion positive) and three-axis ground reaction force. Ground reaction force is normalized by body mass alone; the worn measurement equipment (2.5–2.6 kg) is reported separately in the dataset.",
+            "repo": "https://doi.org/10.5281/zenodo.17188466",
+            "cohort": "healthy young adults"
+          },
+          "forcePeakBW": 2.019,
+          "forcePeakPhase": 18,
+          "toeOffPhase": {
+            "0.02": 47.125,
+            "0.05": 45,
+            "0.1": 42.88235294117647
+          },
+          "anglesAtToeOff": {
+            "HipFlex": -7.74,
+            "KneeFlex": 24.76,
+            "AnkleFlex": -18.44
+          },
+          "kneePeak": 75.25,
+          "kneePeakPhase": 67,
+          "forceEnd": 0
+        },
+        {
+          "key": "Prolonged treadmill",
+          "meta": {
+            "ds": "Prolonged treadmill",
+            "label": "Krumm 2026",
+            "n": 18,
+            "leg": "left and right, pooled within participant",
+            "speed": "walking 4 km/h; running 12 km/h (late bout)",
+            "event": "same-side foot contact from the authors",
+            "mass": null,
+            "note": "Instrumented-treadmill reference from a 40-minute protocol: early 4 km/h walking and late 12 km/h running. Sagittal hip, knee and ankle angles and vertical ground reaction force, with mediolateral force for walking.",
+            "repo": "https://doi.org/10.17605/OSF.IO/KCQTF",
+            "cohort": "healthy recreational adults, 13 men / 5 women, 22-44 y"
+          },
+          "forcePeakBW": 1.964,
+          "forcePeakPhase": 14,
+          "toeOffPhase": {
+            "0.02": 35.76923076923077,
+            "0.05": 34.047619047619044,
+            "0.1": 32.59090909090909
+          },
+          "anglesAtToeOff": {
+            "HipFlex": -7.089523809523809,
+            "KneeFlex": 7.324761904761902,
+            "AnkleFlex": -16.53904761904761
+          },
+          "kneePeak": 94,
+          "kneePeakPhase": 66,
+          "forceEnd": 0.555
+        }
+      ],
+      "summary": {
+        "forcePeakBW": {
+          "min": 1.909,
+          "median": 2.057,
+          "max": 2.519,
+          "q25": 1.9915,
+          "q75": 2.3535
+        },
+        "kneePeak": {
+          "min": 75.25,
+          "median": 86.46,
+          "max": 99.25,
+          "q25": 81.11,
+          "q75": 93.185
+        },
+        "kneePeakPhase": {
+          "min": 66,
+          "median": 67,
+          "max": 73,
+          "q25": 66,
+          "q75": 67
+        }
+      },
+      "toeOff": {
+        "0.02": {
+          "min": 34.611111111111114,
+          "median": 38.9,
+          "max": 92.5,
+          "q25": 37.30128205128205,
+          "q75": 48.4625
+        },
+        "0.05": {
+          "min": 33.457142857142856,
+          "median": 37.354838709677416,
+          "max": 51.285714285714285,
+          "q25": 35.46380952380952,
+          "q75": 45.54166666666667
+        },
+        "0.1": {
+          "min": 32.37037037037037,
+          "median": 36.025,
+          "max": 47.791666666666664,
+          "q25": 33.91707616707617,
+          "q75": 43.08117647058823
+        }
+      },
+      "angleAtToeOff": {
+        "HipFlex": {
+          "min": -27.300967741935484,
+          "median": -7.089523809523809,
+          "max": 2.8799999999999994,
+          "q25": -9.5276,
+          "q75": -0.5560476190476178
+        },
+        "KneeFlex": {
+          "min": 6.082400000000002,
+          "median": 22.1,
+          "max": 30.872500000000006,
+          "q25": 10.446735791090628,
+          "q75": 27.240714285714283
+        },
+        "AnkleFlex": {
+          "min": -29.510000000000005,
+          "median": -17.2,
+          "max": -3.104193548387092,
+          "q25": -20.985714285714284,
+          "q75": -12.057857142857138
+        }
+      }
+    }
+  }
+}
