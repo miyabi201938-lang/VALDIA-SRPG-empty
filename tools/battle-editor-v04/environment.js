@@ -21,9 +21,53 @@ function visibilityState(e){
  const visibility=Math.max(0,Math.min(100,e.visibility??auto));
  return {visibility,obscurity:1-visibility/100,drift:(e.fogSpeed??100)/100};
 }
+// A strike consists of three subdued pulses, then a delayed thunder cue.
+const pulseTimes=[.20,.65,1.10];
+function lightningFlash(e,time,reduced=false){
+ if(!e.lightning||reduced||!Number.isFinite(time)||time<0)return 0;
+ const phase=mod(time,e.lightningInterval??10);
+ let flash=0;
+ for(let i=0;i<pulseTimes.length;i++){const p=Math.max(0,1-Math.abs(phase-pulseTimes[i])/.10);flash=Math.max(flash,p*[.60,.42,1][i])}
+ return flash*(e.lightningStrength??65)/100*.32;
+}
+function thunderCues(e,from,to){
+ if(!e.lightning||!Number.isFinite(from)||!Number.isFinite(to)||to<=from)return [];
+ const interval=e.lightningInterval??10,offset=pulseTimes.at(-1)+(e.thunderDelay??.8);
+ const first=Math.max(0,Math.floor((from-offset)/interval)+1),last=Math.floor((to-offset)/interval);
+ const due=[];for(let i=first;i<=last&&due.length<32;i++){const time=i*interval+offset;if(time>from&&time<=to)due.push({time,index:i})}return due;
+}
+// Procedural original thunder: rolling filtered noise, a bass impact, long decaying tail.
+function thunderSamples(rate=22050){
+ const n=Math.round(rate*4.2),out=new Float32Array(n);let seed=123456789,lo=0,mid=0;
+ for(let i=0;i<n;i++){
+  const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const noise=seed/2147483648-1;
+  lo+=.025*(noise-lo);mid+=.115*(noise-mid);
+  const onset=Math.min(1,t/.20),tail=Math.max(0,Math.min(1,(4.2-t)/.38));
+  const roll=onset*(.35+.17*Math.sin(t*17)+.12*Math.sin(t*31))*Math.exp(-t*.57);
+  const hit=Math.max(0,t-.82),attack=t<.82?0:Math.min(1,hit/.035)*Math.exp(-hit*2.8);
+  const boom=attack*(.22*Math.sin(2*Math.PI*(48*hit-5*hit*hit))+.16*Math.sin(2*Math.PI*63*hit));
+  out[i]=Math.tanh((lo*3.4+mid*.72)*roll+(lo*3.2+mid*1.2)*attack+boom)*tail*.75;
+ }
+ return out;
+}
+function createThunderAudio(){
+ let context=null,buffer=null,active=null;
+ async function unlock(){
+  try{const C=root.AudioContext||root.webkitAudioContext;if(!C)return false;context??=new C();if(context.state!=="running")await context.resume();return context.state==="running"}catch(_){return false}
+ }
+ function stop(){if(active){const s=active;active=null;try{s.stop()}catch(_){}}}
+ function play(volume){
+  if(!context||context.state!=="running"||!(volume>0))return false;
+  try{stop();if(!buffer){const samples=thunderSamples(22050);buffer=context.createBuffer(1,samples.length,22050);buffer.getChannelData(0).set(samples)}
+   const s=context.createBufferSource(),gain=context.createGain();s.buffer=buffer;gain.gain.value=Math.min(1,Math.max(0,volume))*.65;s.connect(gain);gain.connect(context.destination);active=s;
+   s.onended=()=>{if(active===s)active=null;s.disconnect();gain.disconnect()};s.start();return true
+  }catch(_){stop();return false}
+ }
+ return {unlock,play,stop};
+}
 function create(rear,light,front){
  const canvases=[rear,light,front], contexts=canvases.map(c=>c.getContext("2d"));
- function draw(e,time,night=false){
+ function draw(e,time,night=false,reduced=false){
   if(!e||contexts.some(c=>!c))return;
   const W=640,H=360,t=Number.isFinite(time)?time:0,a=e.intensity/100,ws=weatherState(e),vs=visibilityState(e),wind=ws.wind,f=e.fire,fire=f.intensity/100;
   for(const [i,c] of canvases.entries()){const rect=c.getBoundingClientRect(),w=Math.max(1,Math.min(1280,Math.round(rect.width))),h=Math.max(1,Math.min(720,Math.round(rect.height)));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const ctx=contexts[i];ctx.setTransform(w/W,0,0,h/H,0,0);ctx.clearRect(0,0,W,H)}
@@ -102,9 +146,9 @@ function create(rear,light,front){
   if(e.lightStrength>0){l.globalAlpha=e.lightStrength/100*.5;fill(l,e.lightColor);l.globalAlpha=1}
   if(e.brightness<100)fill(l,"rgba(0,0,0,"+((100-e.brightness)/100)+")");
   if(e.brightness>100)fill(l,"rgba(255,255,255,"+((e.brightness-100)/100*.5)+")");
-  if(e.lightning){const phase=mod(t+3.8,8),flash=Math.max(0,1-Math.abs(phase-4)/.24);if(flash>0)fill(l,"rgba(220,235,255,"+flash*.38+")")}
+  const flash=lightningFlash(e,t,reduced);if(flash>0)fill(l,"rgba(220,235,255,"+flash+")");
  }
  return {draw};
 }
-const api={create,skyState,weatherState,visibilityState};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
+const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,createThunderAudio};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

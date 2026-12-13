@@ -46,7 +46,7 @@ function field(parent,label,value,opts,onChange){
  if(opts.items){input=el("select");options(input,opts.items)}else{input=el("input",{type:opts.type||"text"});for(const k of ["min","max","step","maxLength","placeholder"])if(opts[k]!==undefined)input[k]=opts[k]}
  input.value=value;input.addEventListener("change",()=>onChange(opts.type==="number"?Number(input.value):input.value));wrap.append(input);parent.append(wrap);return input
 }
-function stopAudio(){if(audio){audio.pause();audio=null}stopMediaSound()}
+function stopAudio(includeThunder=true){if(audio){audio.pause();audio=null}stopMediaSound();if(includeThunder)thunderAudio.stop()}
 function stop(){playing=false;poseMode=null;cancelAnimationFrame(raf);raf=0;lastStamp=0;stopAudio()}
 function status(message){$text("fileStatus",message)}
 function setImage(img,src,fallback){
@@ -129,14 +129,24 @@ function automaticSpeech(frame){
  return line?{...line,side,name:scene.units[side].name,phase}:null;
 }
 
-const envFields={envWeather:["weather"],envSky:["sky"],envCloudCover:["cloudCover",0,100],envSkyHeight:["skyHeight",0,60],envIntensity:["intensity",0,100],envWindDirection:["windDirection"],envWindSpeed:["windSpeed",0,200],envVisibility:["visibility",0,100],envFogSpeed:["fogSpeed",0,200],envParticleAmount:["particleAmount",0,300],envParticleSize:["particleSize",25,150],envParticleSpeed:["particleSpeed",25,250],envLightning:["lightning"],envFire:["fire.intensity",0,100],envFireWidth:["fire.width",5,100],envFireX:["fire.x",0,100],envFireY:["fire.y",15,90],envLightColor:["lightColor"],envLightStrength:["lightStrength",0,100],envBrightness:["brightness",30,150]};
+const envFields={envWeather:["weather"],envSky:["sky"],envCloudCover:["cloudCover",0,100],envSkyHeight:["skyHeight",0,60],envIntensity:["intensity",0,100],envWindDirection:["windDirection"],envWindSpeed:["windSpeed",0,200],envVisibility:["visibility",0,100],envFogSpeed:["fogSpeed",0,200],envParticleAmount:["particleAmount",0,300],envParticleSize:["particleSize",25,150],envParticleSpeed:["particleSpeed",25,250],envLightning:["lightning"],envLightningInterval:["lightningInterval",6,60],envLightningStrength:["lightningStrength",0,100],envThunderDelay:["thunderDelay",.2,4],envThunderVolume:["thunderVolume",0,100],envFire:["fire.intensity",0,100],envFireWidth:["fire.width",5,100],envFireX:["fire.x",0,100],envFireY:["fire.y",15,90],envLightColor:["lightColor"],envLightStrength:["lightStrength",0,100],envBrightness:["brightness",30,150]};
 function envRead(key){return key.split(".").reduce((a,k)=>a[k],scene.environment)}
 function renderEnvironmentFields(){for(const [id,[key]] of Object.entries(envFields)){const el=$(id);if(el.type==="checkbox")el.checked=envRead(key);else el.value=envRead(key)??""} $("envWindSpeed").placeholder="自動 "+window.ValdiaBattleEnvironment.weatherState({...scene.environment,windSpeed:null}).windSpeed+"%"; $("envVisibility").placeholder="自動 "+Math.round(window.ValdiaBattleEnvironment.visibilityState({...scene.environment,visibility:null}).visibility)+"%";}
 for(const [id,[key,min,max]] of Object.entries(envFields))$(id).addEventListener("change",()=>{const el=$(id),parts=key.split("."),target=parts.length===2?scene.environment[parts[0]]:scene.environment;let v=el.type==="checkbox"?el.checked:el.value;if(min!==undefined){if(v===""&&["windSpeed","visibility"].includes(key)){v=null}else{if(v===""||!Number.isFinite(Number(v))){renderEnvironmentFields();return}v=clamp(Number(v),min,max)}}target[parts.at(-1)]=v;renderEnvironmentFields();rebuild()});
 $("envReset").onclick=()=>{scene.environment=E.normalize(E.example()).environment;renderEnvironmentFields();rebuild()};
-const environmentRenderer=window.ValdiaBattleEnvironment.create($("environmentRear"),$("environmentLight"),$("environmentFront"));
+const Env=window.ValdiaBattleEnvironment;
+const environmentRenderer=Env.create($("environmentRear"),$("environmentLight"),$("environmentFront"));
+const thunderAudio=Env.createThunderAudio();
+const reducedFlashes=()=>!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+$("envThunderTest").onclick=async()=>{
+ stop();const ok=await thunderAudio.unlock();
+ if(!ok){$text("envThunderStatus","音声を再生できません。端末の音量・ブラウザ設定を確認してください。");return}
+ if(!thunderAudio.play(scene.environment.thunderVolume/100)){$text("envThunderStatus","音量が0、または再生不可");return}
+ $text("envThunderStatus","雷鳴SEを試聴中（ゴロゴロ → ドーン → 余韻）");
+};
+
 function renderFrame(frame,override=null){
- environmentRenderer.draw(scene.environment,override?.seconds??frame.time,scene.night);
+ environmentRenderer.draw(scene.environment,override?.seconds??frame.time,scene.night,reducedFlashes()||Number($("speed").value)>1);
  const units=frame.units;
  $("preview").classList.toggle("night",scene.night);
  $("background").dataset.terrain=scene.terrain;
@@ -184,9 +194,10 @@ function seekTo(seconds){stop();if(!compiled)return;t=clamp(Number(seconds)||0,0
 function cueSound(from,to){
  if(!compiled)return;
  const due=mediaCursor?.advance(to);if(!$("soundOn").checked||document.hidden)return;
+ for(const event of Env.thunderCues(scene.environment,from,to))thunderAudio.play(scene.environment.thunderVolume/100);
  if(mediaCursor){for(const c of due){try{const a=new Audio(c.sound);a.volume=.5;a.playbackRate=clamp(Number($("speed").value)||1,.5,4);mediaSounds.add(a);a.onended=()=>mediaSounds.delete(a);a.play().catch(()=>mediaSounds.delete(a))}catch(_){}}return}
  for(const c of compiled.cues)if(c.time>from&&c.time<=to&&c.sound){
-  try{stopAudio();audio=new Audio(c.sound);audio.volume=.5;audio.playbackRate=clamp(Number($("speed").value)||1,.5,4);audio.play().catch(()=>{});}catch(_){audio=null}
+  try{stopAudio(false);audio=new Audio(c.sound);audio.volume=.5;audio.playbackRate=clamp(Number($("speed").value)||1,.5,4);audio.play().catch(()=>{});}catch(_){audio=null}
  }
 }
 function loop(stamp){
@@ -194,9 +205,9 @@ function loop(stamp){
  if(!lastStamp)lastStamp=stamp;
  const prev=t,dt=Math.max(0,Math.min(.25,(stamp-lastStamp)/1000));lastStamp=stamp;
  t=Math.min(compiled.duration,t+dt*Number($("speed").value));cueSound(prev,t);showTime();
- if(t>=compiled.duration){playing=false;lastStamp=0;raf=0;stopAudio();return}raf=requestAnimationFrame(loop);
+ if(t>=compiled.duration){playing=false;lastStamp=0;raf=0;stopAudio(false);return}raf=requestAnimationFrame(loop);
 }
-function play(){if(!compiled)return;stop();if(t>=compiled.duration){t=0;mediaCursor?.reset()}mediaCursor?.seek(t);playing=true;showTime();raf=requestAnimationFrame(loop)}
+function play(){if(!compiled)return;stop();if(t>=compiled.duration){t=0;mediaCursor?.reset()}mediaCursor?.seek(t);if(scene.environment.lightning&&$("soundOn").checked)thunderAudio.unlock();playing=true;showTime();raf=requestAnimationFrame(loop)}
 function renderTimeline(){
  const root=$("timeline");root.replaceChildren();$("ruler").replaceChildren();
  if(!compiled)return;
@@ -301,7 +312,7 @@ $("rangedExample").onclick=()=>{if(!confirm("編集中のシーンを遠距離�
 options($("terrain"),Object.entries(E.terrainNames));options($("assetPose"),E.POSES.map(p=>[p,poseLabel(p)]));
 $("title").addEventListener("change",()=>{scene.title=$("title").value;rebuild()});$("terrain").addEventListener("change",()=>{scene.terrain=$("terrain").value;rebuild()});$("night").addEventListener("change",()=>{scene.night=$("night").value==="true";rebuild()});
 $("play").onclick=play;$("pause").onclick=()=>{stop();showTime()};$("rewind").onclick=()=>seekTo(0);$("skip").onclick=()=>{if(compiled)seekTo(compiled.duration)};
-$("seek").addEventListener("input",e=>seekTo(e.target.value));$("soundOn").addEventListener("change",()=>{if(!$("soundOn").checked)stopAudio()});
+$("seek").addEventListener("input",e=>seekTo(e.target.value));$("soundOn").addEventListener("change",()=>{if(!$("soundOn").checked)stopAudio();else if(scene.environment.lightning)thunderAudio.unlock()});
 $("download").onclick=download;$("importButton").onclick=()=>$("importFile").click();$("importFile").addEventListener("change",async e=>{await importFile(e.target.files[0]);e.target.value=""});
 $("draftSave").onclick=()=>{if(!compiled)return;try{localStorage.setItem(draftKey,JSON.stringify(compiled.scene));status("端末に仮保存しました。仮画像は保存対象外です。")}catch(e){status("仮保存失敗："+e.message)}};
 $("draftLoad").onclick=()=>{try{const v=localStorage.getItem(draftKey);if(!v)throw Error("仮保存がありません");acceptScene(JSON.parse(v));status("仮保存から復元しました。")}catch(e){status("復元失敗："+e.message)}};
