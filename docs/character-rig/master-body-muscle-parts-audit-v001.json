@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-13",
+  "status": "animation_part_reference",
+  "source": "master-arm-muscle-surface-v001.html",
+  "references": [
+    "https://openstax.org/books/anatomy-and-physiology-2e/pages/11-4-axial-muscles-of-the-abdominal-wall-and-thorax",
+    "https://www.kenhub.com/en/library/anatomy/muscles-of-the-trunk"
+  ],
+  "method": "Existing abdomen/latissimus/hip/thigh/calf/foot paths plus simplified trapezius, rhomboids, erector spinae guide paths; closed fixed-ring meshes and optional envelope overlay; target volume recomputed per pose (not conserved across poses). Prior muscles retained. Shape study for animation, not anatomical or physical simulation.",
+  "poses": 4,
+  "newMeshInstances": 384,
+  "partsPerRegion": {
+    "trunk": 20,
+    "hipThigh": 40,
+    "lower": 36
+  },
+  "uniqueNewParts": 96,
+  "maxEndpointError": 0,
+  "maxWithinPoseVolumeFitError": 1.8562928971732617e-13,
+  "cases": [
+    {
+      "n": "battle",
+      "cfg": {
+        "phase": 0.2,
+        "bend": 0,
+        "arm": 30
+      },
+      "parts": 140,
+      "renderPixels": 85837,
+      "before": {
+        "shapes": 628,
+        "vertices": 7822,
+        "triangles": 15640,
+        "components": 2,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 8,
+        "step": 0.0322727135468311
+      },
+      "after": {
+        "shapes": 1526,
+        "vertices": 8382,
+        "triangles": 16768,
+        "components": 2,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 8,
+        "step": 0.0322727135468311
+      }
+    },
+    {
+      "n": "battle",
+      "cfg": {
+        "phase": 0.8,
+        "bend": 15,
+        "arm": 90
+      },
+      "parts": 140,
+      "renderPixels": 46228,
+      "before": {
+        "shapes": 628,
+        "vertices": 7586,
+        "triangles": 15164,
+        "components": 2,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.03290210618439657
+      },
+      "after": {
+        "shapes": 1526,
+        "vertices": 8220,
+        "triangles": 16436,
+        "components": 2,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.03290210618439657
+      }
+    },
+    {
+      "n": "field",
+      "cfg": {
+        "phase": 0.2,
+        "bend": 0,
+        "arm": 30
+      },
+      "parts": 140,
+      "renderPixels": 56779,
+      "before": {
+        "shapes": 628,
+        "vertices": 10256,
+        "triangles": 20508,
+        "components": 1,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 6,
+        "step": 0.022202080138022277
+      },
+      "after": {
+        "shapes": 1526,
+        "vertices": 10772,
+        "triangles": 21544,
+        "components": 1,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 6,
+        "step": 0.022202080138022277
+      }
+    },
+    {
+      "n": "field",
+      "cfg": {
+        "phase": 0.8,
+        "bend": 15,
+        "arm": 90
+      },
+      "parts": 140,
+      "renderPixels": 33914,
+      "before": {
+        "shapes": 628,
+        "vertices": 10856,
+        "triangles": 21704,
+        "components": 2,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.021830731913833203
+      },
+      "after": {
+        "shapes": 1526,
+        "vertices": 11502,
+        "triangles": 23000,
+        "components": 3,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.021830731913833203
+      }
+    }
+  ],
+  "limits": [
+    "Illustrative path widths and attachment proxies, no anatomical calibration or bone collision tests for added parts.",
+    "No self intersection, muscle force, cross-pose volume preservation, fixed skin topology or cloth physics validation.",
+    "Transversus abdominis and other deep muscles not added to outer mesh; existing guide retained.",
+    "No real browser visual test."
+  ]
+}
