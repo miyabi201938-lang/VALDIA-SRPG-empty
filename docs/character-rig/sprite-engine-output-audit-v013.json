@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-13",
+  "source": "d918a25c5c42c208979c78d0e63951dd8eded324",
+  "packages": {
+    "stand": {
+      "pngs": 4,
+      "checker": true,
+      "gif": true
+    },
+    "ready": {
+      "pngs": 4,
+      "checker": true,
+      "gif": true
+    },
+    "injured": {
+      "pngs": 4,
+      "checker": true,
+      "gif": true
+    },
+    "walk": {
+      "pngs": 4,
+      "checker": true,
+      "gif": true
+    },
+    "run": {
+      "pngs": 4,
+      "checker": true,
+      "gif": true
+    }
+  },
+  "gait": {
+    "walk": {
+      "intervals": 400,
+      "nominalStride": 1050,
+      "correctedStride": 898.5822197736879,
+      "rawReverse": 0,
+      "baselineSlipRMS": 2.5867133405396254,
+      "correctedSlipRMS": 2.306258695577543,
+      "singleSupportRMS": 0.09763930775260435,
+      "doubleSupportRMS": 4.008969093699231,
+      "maxSlip": 7.363816845010398,
+      "pen": 0,
+      "gap": 0,
+      "flight": 0,
+      "maxDelta": 6.302570035067688,
+      "minForward": 0.0574729764920221,
+      "lateralCycleError": 1.2277955345127434e-13,
+      "gifRoundtrip": true
+    },
+    "run": {
+      "intervals": 400,
+      "nominalStride": 1700,
+      "correctedStride": 1997.235635447002,
+      "rawReverse": 4,
+      "baselineSlipRMS": 4.302155424768263,
+      "correctedSlipRMS": 0.2480432641744918,
+      "singleSupportRMS": 0.2480432641744918,
+      "doubleSupportRMS": null,
+      "maxSlip": 1.043541108926838,
+      "pen": 0,
+      "gap": 0,
+      "flight": 112,
+      "maxDelta": 14.01676384143341,
+      "minForward": 0,
+      "lateralCycleError": 1.4051531205955259e-14,
+      "gifRoundtrip": true
+    }
+  },
+  "status": "internal numerical and encoder tests only"
+}
