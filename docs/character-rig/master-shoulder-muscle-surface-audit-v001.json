@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-13",
+  "status": "prototype",
+  "source": "fullbody-v035.html",
+  "reference": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK537056/",
+    "https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs"
+  ],
+  "method": "Reuse existing path19 bone-attached paths for 3 deltoid and 2 pectoral subdivisions per side; 12-vertex elliptical rings, fixed triangle connectivity, capped ends, numerical volume scaling. Add sampled ellipsoid proxies to existing implicit body surface as optional comparison, no removal of old base shapes.",
+  "poses": 8,
+  "muscleMeshes": 80,
+  "renderedPoses": 8,
+  "maxRelativeVolumeError": 7.882583474838611e-15,
+  "maxAttachmentError": 0,
+  "maxSampledHumerusProxyPenetration": 0.0011602601814123502,
+  "meshesWithProxyPenetration": 24,
+  "fixedTopology": true,
+  "signatures": {
+    "deltoidAnterior.R": "1190/2376",
+    "deltoidMiddle.R": "1190/2376",
+    "deltoidPosterior.R": "1190/2376",
+    "pectoralisClavicular.R": "1190/2376",
+    "pectoralisSternocostal.R": "1190/2376",
+    "deltoidAnterior.L": "1190/2376",
+    "deltoidMiddle.L": "1190/2376",
+    "deltoidPosterior.L": "1190/2376",
+    "pectoralisClavicular.L": "1190/2376",
+    "pectoralisSternocostal.L": "1190/2376"
+  },
+  "cases": [
+    {
+      "n": "battle",
+      "elevation": 45,
+      "before": {
+        "shapes": 118,
+        "vertices": 7674,
+        "triangles": 15344,
+        "components": 1,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.0321545652173913
+      },
+      "after": {
+        "shapes": 308,
+        "vertices": 7846,
+        "triangles": 15688,
+        "components": 1,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.0321545652173913
+      },
+      "renderPixels": 18883
+    },
+    {
+      "n": "battle",
+      "elevation": 90,
+      "before": {
+        "shapes": 118,
+        "vertices": 7850,
+        "triangles": 15696,
+        "components": 1,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.0321545652173913
+      },
+      "after": {
+        "shapes": 308,
+        "vertices": 8030,
+        "triangles": 16056,
+        "components": 1,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.0321545652173913
+      },
+      "renderPixels": 16511
+    },
+    {
+      "n": "field",
+      "elevation": 45,
+      "before": {
+        "shapes": 118,
+        "vertices": 9996,
+        "triangles": 19988,
+        "components": 1,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.02216152173913044
+      },
+      "after": {
+        "shapes": 308,
+        "vertices": 10208,
+        "triangles": 20412,
+        "components": 1,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.02216152173913044
+      },
+      "renderPixels": 13265
+    },
+    {
+      "n": "field",
+      "elevation": 90,
+      "before": {
+        "shapes": 118,
+        "vertices": 10202,
+        "triangles": 20388,
+        "components": 4,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.02216152173913044
+      },
+      "after": {
+        "shapes": 308,
+        "vertices": 10420,
+        "triangles": 20824,
+        "components": 4,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "step": 0.02216152173913044
+      },
+      "renderPixels": 12024
+    }
+  ],
+  "limitations": [
+    "Origin/insertion points and dimensions inherited approximate; not measured muscle attachment surfaces.",
+    "Volume is signed mesh volume, self-intersection not tested; bone collision only sampled shaft/head proxies, not actual mesh or inter-muscle collision.",
+    "Outer surface still implicit union, not fixed topology; not clothing-ready, real browser and visual assessment not performed.",
+    "Anatomical model body profiles not sex or age models. No changes to gait or original."
+  ]
+}
