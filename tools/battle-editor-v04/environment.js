@@ -157,6 +157,18 @@ function fireSites(f,front=false){
  }
  return sites.sort((a,b)=>a.y-b.y);
 }
+function fireAtmosphere(e,night=false){
+ const rear=(e.fire?.intensity??0)/100,front=(e.fireFront?.intensity??0)/100;
+ const strength=1-(1-rear)*(1-front);
+ return {strength,tint:strength*(e.fireTint??45)/100*(night?.44:.33),embers:Math.min(480,Math.round(160*strength*(e.ambientEmbers??100)/100))};
+}
+function emberAt(i,t,wind){
+ const seed=11200+i*29,speed=28+rand(seed+1)*70,life=(360+40)/speed;
+ const age=mod(t/life+rand(seed+2),1);
+ const x=mod(rand(seed)*700+t*wind*(40+rand(seed+3)*45)+Math.sin(t*1.3+i)*12,700)-30;
+ const y=380-age*400;
+ return {x,y,size:.35+rand(seed+4)*.85,alpha:Math.sin(Math.PI*age)*(.45+rand(seed+5)*.5)};
+}
 function create(rear,light,front){
  const canvases=[rear,light,front], contexts=canvases.map(c=>c.getContext("2d"));
  const flameCache=new Map();
@@ -262,12 +274,39 @@ function create(rear,light,front){
     haze(l,x,y,width*.9+40,h*1.15,"#ff6c20",fire*(night?.25:.16)*flicker);
    }
   }
-  if(e.lightStrength>0){l.globalAlpha=e.lightStrength/100*.5;fill(l,e.lightColor);l.globalAlpha=1}
+  const atmosphere=fireAtmosphere(e,night);
+  if(atmosphere.tint>0){
+   // Warm reflected light across the entire scene, strongest near the bottom.
+   const strength=atmosphere.tint*(.96+.04*Math.sin(t*3.7));
+   fill(p,"rgba(178,43,18,"+strength*.62+")");
+   const glow=p.createLinearGradient(0,H,0,0);
+   glow.addColorStop(0,"rgba(255,99,35,"+strength+")");glow.addColorStop(.65,"rgba(217,57,26,"+strength*.36+")");glow.addColorStop(1,"rgba(178,43,18,0)");
+   p.fillStyle=glow;p.fillRect(0,0,W,H);
+  }
+  // General color grading is independent of fire and can be used for dusk, dawn, cold light, etc.
+  if(e.lightStrength>0){
+   p.save();p.globalAlpha=e.lightStrength/100*.5;
+   if(e.lightMode==="gradient"){
+    const points={top:[0,0,0,H],bottom:[0,H,0,0],left:[0,0,W,0],right:[W,0,0,0],diagonal:[0,0,W,H]}[e.lightDirection]??[0,0,0,H];
+    const g=p.createLinearGradient(...points);g.addColorStop(0,e.lightColor);g.addColorStop(1,e.lightColor2??"#ffbe72");p.fillStyle=g;p.fillRect(0,0,W,H);
+   }else fill(p,e.lightColor);
+   p.restore();
+  }
+  // Fine ambient sparks start below the screen and rise with the wind, even away from fire origins.
+  if(atmosphere.embers>0){
+   for(let i=0;i<atmosphere.embers;i++){
+    const ember=emberAt(i,t,wind),ctx=i%3===0?r:p,scale=i%3===0?.65:1;
+    ctx.globalAlpha=ember.alpha*atmosphere.strength;ctx.fillStyle=i%4===0?"#fff0a5":i%2?"#ff9c40":"#ff6530";
+    ctx.beginPath();ctx.ellipse(ember.x,ember.y,ember.size*scale,ember.size*scale*(.8+Math.min(.7,Math.abs(wind)*.3)),wind*.4,0,Math.PI*2);ctx.fill();
+    if(i%11===0){const alpha=ctx.globalAlpha;ctx.globalAlpha=1;haze(ctx,ember.x,ember.y,2.6,2.6,"#ff8c32",alpha*.35)}
+   }
+   r.globalAlpha=1;p.globalAlpha=1;
+  }
   if(e.brightness<100)fill(l,"rgba(0,0,0,"+((100-e.brightness)/100)+")");
   if(e.brightness>100)fill(l,"rgba(255,255,255,"+((e.brightness-100)/100*.5)+")");
   const flash=lightningFlash(e,t,reduced);if(flash>0)fill(p,"rgba(226,239,255,"+flash+")");
  }
  return {draw};
 }
-const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
+const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,emberAt};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
