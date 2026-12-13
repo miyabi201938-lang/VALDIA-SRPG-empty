@@ -54,7 +54,7 @@ function applyGroundBleed(svg,zoom=1){
  for(const n of svg.querySelectorAll("[data-trial-ground-image]"))for(const [k,v] of Object.entries({x:-b,y:-b,width:G.width+2*b,height:G.height+2*b}))n.setAttribute(k,String(v));
 }
 
-function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null}={}){
+function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null}={}){
  const ns="http://www.w3.org/2000/svg",el=(name,attrs={},parent)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent?.append(n);return n};
  svg.setAttribute("viewBox","0 0 "+w+" "+h);
  const defs=el("defs"),world=el("g",{transform:"translate("+margin+" "+margin+") scale("+scale+")"}),night=map.view?.night===true,points=G.vertices.map(v=>v.join(",")).join(" ");
@@ -78,7 +78,10 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null}={}
   const {x,y,w,h,road}=placementBox(o,t),cx=x+w/2,cy=y+h/2;
   const depthObject=depthGroup&&parent===objects&&t.kind==="object"&&!(t.lightEffect==="firefly"&&!night);
   const holder=el("g",{},depthObject?depthGroup:parent);
-  if(depthObject)depthEntries.push(depth.objectEntry({id:"object:"+i,placement:o,tile:t,box:{x,y,w,h},node:holder}));
+  if(depthObject){
+   const a=t.depthAnchor,anchor=a&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&a.x>=0&&a.x<=1&&a.y>=0&&a.y<=1?a:undefined;
+   depthEntries.push(depth.objectEntry({id:"object:"+i,placement:o,tile:t,box:{x,y,w,h},node:holder,anchor,mask:depthMasks?.get(t.image)}))
+  }
   if(road){const cp=el("clipPath",{id:"trialRoad"+i,clipPathUnits:"userSpaceOnUse"},defs);el("polygon",{points,transform:"translate("+(o.c*G.pitchX+(o.r%2)*G.oddRowOffsetX)+" "+o.r*G.pitchY+")"},cp);holder.setAttribute("clip-path","url(#trialRoad"+i+")")}
   const g=el("g",{transform:"translate("+cx+" "+cy+") rotate("+(Number(o.rotation)||0)+") scale("+(o.flipX?-1:1)+" "+(o.flipY?-1:1)+") translate("+(-cx)+" "+(-cy)+")"},holder);
   if(t.lightEffect==="firefly"&&!night)return;
