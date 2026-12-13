@@ -162,12 +162,21 @@ function fireAtmosphere(e,night=false){
  const strength=1-(1-rear)*(1-front);
  return {strength,tint:strength*(e.fireTint??45)/100*(night?.44:.33),embers:Math.min(480,Math.round(160*strength*(e.ambientEmbers??100)/100))};
 }
-function emberAt(i,t,wind){
+function emberState(e){
+ const global=weatherState(e),direction=e.emberDirection==="left"?-1:e.emberDirection==="right"?1:global.wind<0?-1:1;
+ return {wind:direction*(e.emberWindSpeed??global.windSpeed)/100,rise:(e.emberRise??100)/100,size:(e.emberSize??100)/100,waver:(e.emberWaver??100)/100};
+}
+function emberAt(i,t,wind,rise=1,size=1,waver=1){
  const seed=11200+i*29,speed=28+rand(seed+1)*70,life=(360+40)/speed;
- const age=mod(t/life+rand(seed+2),1);
- const x=mod(rand(seed)*700+t*wind*(40+rand(seed+3)*45)+Math.sin(t*1.3+i)*12,700)-30;
+ const age=mod(t*rise/life+rand(seed+2),1);
+ const x=mod(rand(seed)*700+t*wind*(55+rand(seed+3)*115)+Math.sin(t*1.3+i)*12*waver,700)-30;
  const y=380-age*400;
- return {x,y,size:.35+rand(seed+4)*.85,alpha:Math.sin(Math.PI*age)*(.45+rand(seed+5)*.5)};
+ return {x,y,size:(.35+rand(seed+4)*.85)*size,alpha:Math.sin(Math.PI*age)*(.45+rand(seed+5)*.5)};
+}
+function backgroundGrade(e){
+ const sat=e.gradeSaturation??100,exposure=e.gradeExposure??100,warm=e.gradeWarmth??0;
+ if(sat===100&&exposure===100&&warm===0)return "";
+ return "saturate("+sat/100+") brightness("+exposure/100+") sepia("+warm/100*.72+") saturate("+(1+warm/100*.24)+")";
 }
 function create(rear,light,front){
  const canvases=[rear,light,front], contexts=canvases.map(c=>c.getContext("2d"));
@@ -274,7 +283,7 @@ function create(rear,light,front){
     haze(l,x,y,width*.9+40,h*1.15,"#ff6c20",fire*(night?.25:.16)*flicker);
    }
   }
-  const atmosphere=fireAtmosphere(e,night);
+  const atmosphere=fireAtmosphere(e,night),es=emberState(e);
   if(atmosphere.tint>0){
    // Warm reflected light across the entire scene, strongest near the bottom.
    const strength=atmosphere.tint*(.96+.04*Math.sin(t*3.7));
@@ -295,9 +304,9 @@ function create(rear,light,front){
   // Fine ambient sparks start below the screen and rise with the wind, even away from fire origins.
   if(atmosphere.embers>0){
    for(let i=0;i<atmosphere.embers;i++){
-    const ember=emberAt(i,t,wind),ctx=i%3===0?r:p,scale=i%3===0?.65:1;
+    const ember=emberAt(i,t,es.wind,es.rise,es.size,es.waver),ctx=i%3===0?r:p,scale=i%3===0?.65:1;
     ctx.globalAlpha=ember.alpha*atmosphere.strength;ctx.fillStyle=i%4===0?"#fff0a5":i%2?"#ff9c40":"#ff6530";
-    ctx.beginPath();ctx.ellipse(ember.x,ember.y,ember.size*scale,ember.size*scale*(.8+Math.min(.7,Math.abs(wind)*.3)),wind*.4,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(ember.x,ember.y,ember.size*scale,ember.size*scale*(.8+Math.min(.7,Math.abs(es.wind)*.3)),es.wind*.4,0,Math.PI*2);ctx.fill();
     if(i%11===0){const alpha=ctx.globalAlpha;ctx.globalAlpha=1;haze(ctx,ember.x,ember.y,2.6,2.6,"#ff8c32",alpha*.35)}
    }
    r.globalAlpha=1;p.globalAlpha=1;
@@ -308,5 +317,5 @@ function create(rear,light,front){
  }
  return {draw};
 }
-const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,emberAt};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
+const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,emberAt,emberState,backgroundGrade};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
