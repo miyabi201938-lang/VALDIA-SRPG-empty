@@ -21,18 +21,29 @@ function visibilityState(e){
  const visibility=Math.max(0,Math.min(100,e.visibility??auto));
  return {visibility,obscurity:1-visibility/100,drift:(e.fogSpeed??100)/100};
 }
-// A strike consists of three subdued pulses, then a delayed thunder cue.
+// Three spaced warning flashes and one sustained, smoothly decaying strike flash.
+// The strike peak uses the same timeline offset as the audio cue.
 const pulseTimes=[.20,.65,1.10];
+function strikeOffset(e){return pulseTimes.at(-1)+(e.thunderDelay??.8)}
 function lightningFlash(e,time,reduced=false){
  if(!e.lightning||reduced||!Number.isFinite(time)||time<0)return 0;
- const phase=mod(time,e.lightningInterval??10);
+ const phase=mod(time,e.lightningInterval??10),strength=(e.lightningStrength??85)/100;
  let flash=0;
- for(let i=0;i<pulseTimes.length;i++){const p=Math.max(0,1-Math.abs(phase-pulseTimes[i])/.10);flash=Math.max(flash,p*[.60,.42,1][i])}
- return flash*(e.lightningStrength??65)/100*.32;
+ for(let i=0;i<pulseTimes.length;i++){
+  const p=Math.max(0,1-Math.abs(phase-pulseTimes[i])/[.11,.12,.13][i]);
+  flash=Math.max(flash,p*[.48,.63,.79][i]);
+ }
+ const d=phase-strikeOffset(e),duration=e.lightningDuration??.85,hold=duration*.26;
+ if(d>=-.04&&d<0)flash=Math.max(flash,1+d/.04);
+ else if(d>=0&&d<duration){
+  const tail=d<=hold?1:Math.pow(Math.max(0,1-(d-hold)/(duration-hold)),1.35);
+  flash=Math.max(flash,tail);
+ }
+ return Math.max(0,Math.min(.72,flash*strength*.72));
 }
 function thunderCues(e,from,to){
  if(!e.lightning||!Number.isFinite(from)||!Number.isFinite(to)||to<=from)return [];
- const interval=e.lightningInterval??10,offset=pulseTimes.at(-1)+(e.thunderDelay??.8);
+ const interval=e.lightningInterval??10,offset=strikeOffset(e);
  const first=Math.max(0,Math.floor((from-offset)/interval)+1),last=Math.floor((to-offset)/interval);
  const due=[];for(let i=first;i<=last&&due.length<32;i++){const time=i*interval+offset;if(time>from&&time<=to)due.push({time,index:i})}return due;
 }
@@ -177,7 +188,7 @@ function create(rear,light,front){
   if(e.lightStrength>0){l.globalAlpha=e.lightStrength/100*.5;fill(l,e.lightColor);l.globalAlpha=1}
   if(e.brightness<100)fill(l,"rgba(0,0,0,"+((100-e.brightness)/100)+")");
   if(e.brightness>100)fill(l,"rgba(255,255,255,"+((e.brightness-100)/100*.5)+")");
-  const flash=lightningFlash(e,t,reduced);if(flash>0)fill(l,"rgba(220,235,255,"+flash+")");
+  const flash=lightningFlash(e,t,reduced);if(flash>0)fill(p,"rgba(226,239,255,"+flash+")");
  }
  return {draw};
 }
