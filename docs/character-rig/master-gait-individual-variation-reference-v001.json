@@ -1,0 +1,3769 @@
+{
+  "date": "2026-12-13",
+  "source": {
+    "url": "https://github.com/biomechatronics001/gait-atlas",
+    "blob": "9a98c60c89cf3da16eccd48c8bedf82a19a41ac3",
+    "doi": "10.5281/zenodo.24016895"
+  },
+  "method": "Ten selected mode/cohort combinations. 3 angle channels × 101 phase samples × mean and SD = 6060 numeric values inspected. Store 5% phase reference knots from the published aggregation and derived summary statistics. SD is the atlas-reported within-dataset spread; source-specific definitions and trial/subject pooling must be verified independently; not probability bounds or individual trajectories. No independent-person count pooled across modes. No automatic sample of independent phase or joint offsets.",
+  "profiles": {
+    "LevelWalk": {
+      "RIC uninjured": {
+        "metadata": {
+          "ds": "RIC uninjured",
+          "label": "Ferber 2024",
+          "n": 370,
+          "leg": "left and right, pooled within session and participant",
+          "speed": "natural treadmill walking and running",
+          "event": "touchdown from the dataset's principal-component detector, same-side touchdown to touchdown",
+          "mass": null,
+          "note": "Participants without any recorded injury: sagittal hip, knee and ankle angles for walking (358 participants) and running (344 participants). Kinematics reproduce the dataset's own processing.",
+          "repo": "https://doi.org/10.25452/figshare.plus.24255795.v2",
+          "cohort": "strict uninjured adults, 210 women / 160 men, age 18–71 y"
+        },
+        "article": "10.1038/s41597-024-04011-7 (article); 10.25452/figshare.plus.24255795.v2 (data)",
+        "participantCount": 358,
+        "joints": {
+          "hip": {
+            "meanSD": 5.929009900990097,
+            "medianSD": 5.78,
+            "minSD": 5.41,
+            "maxSD": 6.56,
+            "maxSDPhasePct": 95,
+            "meanAngleRange": [
+              -15.63,
+              28.05
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 22.84,
+                "sd": 6.5
+              },
+              {
+                "phase": 0.05,
+                "center": 22.4,
+                "sd": 6.32
+              },
+              {
+                "phase": 0.1,
+                "center": 21.01,
+                "sd": 6.37
+              },
+              {
+                "phase": 0.15,
+                "center": 17.61,
+                "sd": 6.14
+              },
+              {
+                "phase": 0.2,
+                "center": 12.8,
+                "sd": 5.97
+              },
+              {
+                "phase": 0.25,
+                "center": 7.28,
+                "sd": 5.78
+              },
+              {
+                "phase": 0.3,
+                "center": 1.43,
+                "sd": 5.61
+              },
+              {
+                "phase": 0.35,
+                "center": -3.72,
+                "sd": 5.44
+              },
+              {
+                "phase": 0.4,
+                "center": -8.39,
+                "sd": 5.45
+              },
+              {
+                "phase": 0.45,
+                "center": -12.82,
+                "sd": 5.65
+              },
+              {
+                "phase": 0.5,
+                "center": -15.44,
+                "sd": 5.68
+              },
+              {
+                "phase": 0.55,
+                "center": -14.83,
+                "sd": 5.61
+              },
+              {
+                "phase": 0.6,
+                "center": -9.7,
+                "sd": 5.63
+              },
+              {
+                "phase": 0.65,
+                "center": -0.36,
+                "sd": 5.51
+              },
+              {
+                "phase": 0.7,
+                "center": 9.61,
+                "sd": 5.42
+              },
+              {
+                "phase": 0.75,
+                "center": 18.54,
+                "sd": 5.73
+              },
+              {
+                "phase": 0.8,
+                "center": 24.98,
+                "sd": 6.15
+              },
+              {
+                "phase": 0.85,
+                "center": 27.95,
+                "sd": 6.46
+              },
+              {
+                "phase": 0.9,
+                "center": 26.65,
+                "sd": 6.53
+              },
+              {
+                "phase": 0.95,
+                "center": 23.22,
+                "sd": 6.56
+              },
+              {
+                "phase": 1,
+                "center": 22.91,
+                "sd": 6.41
+              }
+            ]
+          },
+          "knee": {
+            "meanSD": 5.636435643564359,
+            "medianSD": 5.69,
+            "minSD": 4.44,
+            "maxSD": 6.75,
+            "maxSDPhasePct": 83,
+            "meanAngleRange": [
+              2.41,
+              64.26
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 4.66,
+                "sd": 5.3
+              },
+              {
+                "phase": 0.05,
+                "center": 10.52,
+                "sd": 5.63
+              },
+              {
+                "phase": 0.1,
+                "center": 16.68,
+                "sd": 6.26
+              },
+              {
+                "phase": 0.15,
+                "center": 18.33,
+                "sd": 6.09
+              },
+              {
+                "phase": 0.2,
+                "center": 16.1,
+                "sd": 5.75
+              },
+              {
+                "phase": 0.25,
+                "center": 12.62,
+                "sd": 5.19
+              },
+              {
+                "phase": 0.3,
+                "center": 8.77,
+                "sd": 4.67
+              },
+              {
+                "phase": 0.35,
+                "center": 5.7,
+                "sd": 4.44
+              },
+              {
+                "phase": 0.4,
+                "center": 3.81,
+                "sd": 4.57
+              },
+              {
+                "phase": 0.45,
+                "center": 3.99,
+                "sd": 4.74
+              },
+              {
+                "phase": 0.5,
+                "center": 7.97,
+                "sd": 4.73
+              },
+              {
+                "phase": 0.55,
+                "center": 16.96,
+                "sd": 5.13
+              },
+              {
+                "phase": 0.6,
+                "center": 32.23,
+                "sd": 6.03
+              },
+              {
+                "phase": 0.65,
+                "center": 50.41,
+                "sd": 6.39
+              },
+              {
+                "phase": 0.7,
+                "center": 62.03,
+                "sd": 6.34
+              },
+              {
+                "phase": 0.75,
+                "center": 63.92,
+                "sd": 6.44
+              },
+              {
+                "phase": 0.8,
+                "center": 56.62,
+                "sd": 6.68
+              },
+              {
+                "phase": 0.85,
+                "center": 41.2,
+                "sd": 6.72
+              },
+              {
+                "phase": 0.9,
+                "center": 20.76,
+                "sd": 6.11
+              },
+              {
+                "phase": 0.95,
+                "center": 4.45,
+                "sd": 5.61
+              },
+              {
+                "phase": 1,
+                "center": 4.59,
+                "sd": 5.23
+              }
+            ]
+          },
+          "ankle": {
+            "meanSD": 3.1811881188118813,
+            "medianSD": 2.74,
+            "minSD": 2.26,
+            "maxSD": 5.84,
+            "maxSDPhasePct": 61,
+            "meanAngleRange": [
+              -13.1,
+              10.99
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 1.85,
+                "sd": 2.49
+              },
+              {
+                "phase": 0.05,
+                "center": -6.46,
+                "sd": 2.75
+              },
+              {
+                "phase": 0.1,
+                "center": -5.94,
+                "sd": 3.08
+              },
+              {
+                "phase": 0.15,
+                "center": -1.22,
+                "sd": 2.82
+              },
+              {
+                "phase": 0.2,
+                "center": 1.7,
+                "sd": 2.63
+              },
+              {
+                "phase": 0.25,
+                "center": 3.62,
+                "sd": 2.4
+              },
+              {
+                "phase": 0.3,
+                "center": 5.15,
+                "sd": 2.27
+              },
+              {
+                "phase": 0.35,
+                "center": 6.54,
+                "sd": 2.28
+              },
+              {
+                "phase": 0.4,
+                "center": 8.1,
+                "sd": 2.47
+              },
+              {
+                "phase": 0.45,
+                "center": 9.84,
+                "sd": 2.76
+              },
+              {
+                "phase": 0.5,
+                "center": 10.99,
+                "sd": 3.16
+              },
+              {
+                "phase": 0.55,
+                "center": 8.69,
+                "sd": 4.16
+              },
+              {
+                "phase": 0.6,
+                "center": -1.46,
+                "sd": 5.74
+              },
+              {
+                "phase": 0.65,
+                "center": -12.61,
+                "sd": 5.34
+              },
+              {
+                "phase": 0.7,
+                "center": -9.77,
+                "sd": 4.92
+              },
+              {
+                "phase": 0.75,
+                "center": -4.26,
+                "sd": 3.76
+              },
+              {
+                "phase": 0.8,
+                "center": -0.17,
+                "sd": 3.08
+              },
+              {
+                "phase": 0.85,
+                "center": 1.4,
+                "sd": 2.54
+              },
+              {
+                "phase": 0.9,
+                "center": 1.21,
+                "sd": 2.51
+              },
+              {
+                "phase": 0.95,
+                "center": 2.02,
+                "sd": 2.56
+              },
+              {
+                "phase": 1,
+                "center": 1.86,
+                "sd": 2.49
+              }
+            ]
+          }
+        }
+      },
+      "Fukuchi": {
+        "metadata": {
+          "ds": "Fukuchi 2018 (WBDS)",
+          "label": "Fukuchi 2018",
+          "n": 42,
+          "leg": "right",
+          "speed": "comfortable, overground",
+          "event": "heel strike",
+          "mass": null,
+          "note": "Overground walking at comfortable speed, young and older adults (21–84 years) combined. Moments in Nm/kg; vertical ground reaction force converted from N/kg to multiples of body weight.",
+          "repo": "https://doi.org/10.6084/m9.figshare.5722711",
+          "cohort": "healthy young+older (21–84)"
+        },
+        "article": "10.7717/peerj.4640 (article); 10.6084/m9.figshare.5722711 (data)",
+        "participantCount": 42,
+        "joints": {
+          "hip": {
+            "meanSD": 7.159108910891086,
+            "medianSD": 7.25,
+            "minSD": 6.28,
+            "maxSD": 7.79,
+            "maxSDPhasePct": 19,
+            "meanAngleRange": [
+              -8.64,
+              32.35
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 31.07,
+                "sd": 6.93
+              },
+              {
+                "phase": 0.05,
+                "center": 30.31,
+                "sd": 7.21
+              },
+              {
+                "phase": 0.1,
+                "center": 29.21,
+                "sd": 7.67
+              },
+              {
+                "phase": 0.15,
+                "center": 24.51,
+                "sd": 7.71
+              },
+              {
+                "phase": 0.2,
+                "center": 19.13,
+                "sd": 7.79
+              },
+              {
+                "phase": 0.25,
+                "center": 13.71,
+                "sd": 7.53
+              },
+              {
+                "phase": 0.3,
+                "center": 8.07,
+                "sd": 7.26
+              },
+              {
+                "phase": 0.35,
+                "center": 3.2,
+                "sd": 7.3
+              },
+              {
+                "phase": 0.4,
+                "center": -0.94,
+                "sd": 7.33
+              },
+              {
+                "phase": 0.45,
+                "center": -4.71,
+                "sd": 7.2
+              },
+              {
+                "phase": 0.5,
+                "center": -7.57,
+                "sd": 7.24
+              },
+              {
+                "phase": 0.55,
+                "center": -8.61,
+                "sd": 7.26
+              },
+              {
+                "phase": 0.6,
+                "center": -5.46,
+                "sd": 7.65
+              },
+              {
+                "phase": 0.65,
+                "center": 2.75,
+                "sd": 7.69
+              },
+              {
+                "phase": 0.7,
+                "center": 12.96,
+                "sd": 7.17
+              },
+              {
+                "phase": 0.75,
+                "center": 21.83,
+                "sd": 6.59
+              },
+              {
+                "phase": 0.8,
+                "center": 27.88,
+                "sd": 6.29
+              },
+              {
+                "phase": 0.85,
+                "center": 31.46,
+                "sd": 6.41
+              },
+              {
+                "phase": 0.9,
+                "center": 32.31,
+                "sd": 6.6
+              },
+              {
+                "phase": 0.95,
+                "center": 31.19,
+                "sd": 6.5
+              },
+              {
+                "phase": 1,
+                "center": 30.79,
+                "sd": 6.77
+              }
+            ]
+          },
+          "knee": {
+            "meanSD": 5.521782178217824,
+            "medianSD": 5.49,
+            "minSD": 3.8,
+            "maxSD": 7.42,
+            "maxSDPhasePct": 87,
+            "meanAngleRange": [
+              -0.07,
+              63.04
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 1.32,
+                "sd": 4.19
+              },
+              {
+                "phase": 0.05,
+                "center": 7.37,
+                "sd": 4.91
+              },
+              {
+                "phase": 0.1,
+                "center": 15.11,
+                "sd": 6.06
+              },
+              {
+                "phase": 0.15,
+                "center": 15.98,
+                "sd": 6.3
+              },
+              {
+                "phase": 0.2,
+                "center": 13.66,
+                "sd": 6.53
+              },
+              {
+                "phase": 0.25,
+                "center": 10.59,
+                "sd": 6.15
+              },
+              {
+                "phase": 0.3,
+                "center": 7.3,
+                "sd": 5.67
+              },
+              {
+                "phase": 0.35,
+                "center": 4.93,
+                "sd": 5.19
+              },
+              {
+                "phase": 0.4,
+                "center": 3.85,
+                "sd": 4.95
+              },
+              {
+                "phase": 0.45,
+                "center": 4.44,
+                "sd": 4.87
+              },
+              {
+                "phase": 0.5,
+                "center": 7.84,
+                "sd": 4.98
+              },
+              {
+                "phase": 0.55,
+                "center": 15.1,
+                "sd": 5.71
+              },
+              {
+                "phase": 0.6,
+                "center": 29.11,
+                "sd": 6.73
+              },
+              {
+                "phase": 0.65,
+                "center": 47.55,
+                "sd": 5.96
+              },
+              {
+                "phase": 0.7,
+                "center": 60.41,
+                "sd": 4.1
+              },
+              {
+                "phase": 0.75,
+                "center": 62.67,
+                "sd": 4.07
+              },
+              {
+                "phase": 0.8,
+                "center": 55.39,
+                "sd": 5.64
+              },
+              {
+                "phase": 0.85,
+                "center": 40.64,
+                "sd": 7.21
+              },
+              {
+                "phase": 0.9,
+                "center": 21.12,
+                "sd": 6.91
+              },
+              {
+                "phase": 0.95,
+                "center": 3.81,
+                "sd": 4.49
+              },
+              {
+                "phase": 1,
+                "center": 1.08,
+                "sd": 4.35
+              }
+            ]
+          },
+          "ankle": {
+            "meanSD": 3.59168316831683,
+            "medianSD": 3.26,
+            "minSD": 2.1,
+            "maxSD": 6.42,
+            "maxSDPhasePct": 69,
+            "meanAngleRange": [
+              -11.65,
+              13.59
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 1.48,
+                "sd": 3.03
+              },
+              {
+                "phase": 0.05,
+                "center": -4,
+                "sd": 3.28
+              },
+              {
+                "phase": 0.1,
+                "center": -1.42,
+                "sd": 3.26
+              },
+              {
+                "phase": 0.15,
+                "center": 3.05,
+                "sd": 3.3
+              },
+              {
+                "phase": 0.2,
+                "center": 5.89,
+                "sd": 3.26
+              },
+              {
+                "phase": 0.25,
+                "center": 7.7,
+                "sd": 3.07
+              },
+              {
+                "phase": 0.3,
+                "center": 9.18,
+                "sd": 2.89
+              },
+              {
+                "phase": 0.35,
+                "center": 10.74,
+                "sd": 2.86
+              },
+              {
+                "phase": 0.4,
+                "center": 12.51,
+                "sd": 2.91
+              },
+              {
+                "phase": 0.45,
+                "center": 13.57,
+                "sd": 3.05
+              },
+              {
+                "phase": 0.5,
+                "center": 12.67,
+                "sd": 3.43
+              },
+              {
+                "phase": 0.55,
+                "center": 7.64,
+                "sd": 4.42
+              },
+              {
+                "phase": 0.6,
+                "center": -4.63,
+                "sd": 5.27
+              },
+              {
+                "phase": 0.65,
+                "center": -11.65,
+                "sd": 5.68
+              },
+              {
+                "phase": 0.7,
+                "center": -6.2,
+                "sd": 6.31
+              },
+              {
+                "phase": 0.75,
+                "center": 0.74,
+                "sd": 4.89
+              },
+              {
+                "phase": 0.8,
+                "center": 5.4,
+                "sd": 3.76
+              },
+              {
+                "phase": 0.85,
+                "center": 6.84,
+                "sd": 2.71
+              },
+              {
+                "phase": 0.9,
+                "center": 4.76,
+                "sd": 2.1
+              },
+              {
+                "phase": 0.95,
+                "center": 1.71,
+                "sd": 2.59
+              },
+              {
+                "phase": 1,
+                "center": 1.63,
+                "sd": 2.77
+              }
+            ]
+          }
+        }
+      },
+      "Riglet": {
+        "metadata": {
+          "ds": "3D walk+run, overground+treadmill (Riglet 2024)",
+          "label": "Riglet 2024",
+          "n": 30,
+          "leg": "left and right, pooled",
+          "speed": "self-selected comfortable (walking 1.425 m/s, running 2.745 m/s)",
+          "event": "heel strike from the dataset's own event records",
+          "mass": null,
+          "note": "Overground comfortable walking and running by the same 30 participants, with the authors' Plug-in Gait angles, moments and power. Moments converted from Nmm/kg to Nm/kg; moments and power come from cycles with force-plate contact.",
+          "repo": "https://doi.org/10.6084/m9.figshare.c.7056797",
+          "cohort": "healthy adult, 21-41 y (16 M / 14 F, 28.0 +/- 5.6 y)"
+        },
+        "article": "10.1038/s41597-024-03420-y (article); 10.6084/m9.figshare.c.7056797 (data)",
+        "participantCount": 30,
+        "joints": {
+          "hip": {
+            "meanSD": 4.468613861386138,
+            "medianSD": 4.34,
+            "minSD": 3.63,
+            "maxSD": 5.06,
+            "maxSDPhasePct": 74,
+            "meanAngleRange": [
+              -10.2,
+              33.79
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 32.82,
+                "sd": 3.79
+              },
+              {
+                "phase": 0.05,
+                "center": 32.15,
+                "sd": 3.98
+              },
+              {
+                "phase": 0.1,
+                "center": 30.19,
+                "sd": 4.23
+              },
+              {
+                "phase": 0.15,
+                "center": 24.93,
+                "sd": 4.3
+              },
+              {
+                "phase": 0.2,
+                "center": 18.83,
+                "sd": 4.33
+              },
+              {
+                "phase": 0.25,
+                "center": 12.6,
+                "sd": 4.29
+              },
+              {
+                "phase": 0.3,
+                "center": 6.42,
+                "sd": 4.11
+              },
+              {
+                "phase": 0.35,
+                "center": 0.76,
+                "sd": 4.14
+              },
+              {
+                "phase": 0.4,
+                "center": -4.2,
+                "sd": 4.31
+              },
+              {
+                "phase": 0.45,
+                "center": -8.03,
+                "sd": 4.51
+              },
+              {
+                "phase": 0.5,
+                "center": -10.11,
+                "sd": 4.74
+              },
+              {
+                "phase": 0.55,
+                "center": -8.75,
+                "sd": 4.9
+              },
+              {
+                "phase": 0.6,
+                "center": -2.57,
+                "sd": 5.04
+              },
+              {
+                "phase": 0.65,
+                "center": 6.88,
+                "sd": 4.99
+              },
+              {
+                "phase": 0.7,
+                "center": 17.05,
+                "sd": 5.02
+              },
+              {
+                "phase": 0.75,
+                "center": 25.68,
+                "sd": 5.05
+              },
+              {
+                "phase": 0.8,
+                "center": 31.4,
+                "sd": 5
+              },
+              {
+                "phase": 0.85,
+                "center": 33.71,
+                "sd": 4.84
+              },
+              {
+                "phase": 0.9,
+                "center": 33.29,
+                "sd": 4.31
+              },
+              {
+                "phase": 0.95,
+                "center": 32.59,
+                "sd": 3.69
+              },
+              {
+                "phase": 1,
+                "center": 32.8,
+                "sd": 3.68
+              }
+            ]
+          },
+          "knee": {
+            "meanSD": 3.351386138613861,
+            "medianSD": 3.35,
+            "minSD": 2.62,
+            "maxSD": 3.96,
+            "maxSDPhasePct": 60,
+            "meanAngleRange": [
+              -2.27,
+              63.51
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 1.27,
+                "sd": 2.89
+              },
+              {
+                "phase": 0.05,
+                "center": 9.69,
+                "sd": 3.48
+              },
+              {
+                "phase": 0.1,
+                "center": 17.04,
+                "sd": 3.81
+              },
+              {
+                "phase": 0.15,
+                "center": 17.87,
+                "sd": 3.92
+              },
+              {
+                "phase": 0.2,
+                "center": 14.68,
+                "sd": 3.85
+              },
+              {
+                "phase": 0.25,
+                "center": 10.11,
+                "sd": 3.47
+              },
+              {
+                "phase": 0.3,
+                "center": 5.73,
+                "sd": 3.07
+              },
+              {
+                "phase": 0.35,
+                "center": 2.6,
+                "sd": 2.74
+              },
+              {
+                "phase": 0.4,
+                "center": 1.34,
+                "sd": 2.66
+              },
+              {
+                "phase": 0.45,
+                "center": 3.16,
+                "sd": 2.62
+              },
+              {
+                "phase": 0.5,
+                "center": 9.06,
+                "sd": 2.79
+              },
+              {
+                "phase": 0.55,
+                "center": 20.58,
+                "sd": 3.41
+              },
+              {
+                "phase": 0.6,
+                "center": 38.4,
+                "sd": 3.96
+              },
+              {
+                "phase": 0.65,
+                "center": 55.36,
+                "sd": 3.6
+              },
+              {
+                "phase": 0.7,
+                "center": 63.2,
+                "sd": 3.11
+              },
+              {
+                "phase": 0.75,
+                "center": 61.02,
+                "sd": 3.28
+              },
+              {
+                "phase": 0.8,
+                "center": 50.26,
+                "sd": 3.63
+              },
+              {
+                "phase": 0.85,
+                "center": 32.02,
+                "sd": 3.93
+              },
+              {
+                "phase": 0.9,
+                "center": 10.86,
+                "sd": 3.71
+              },
+              {
+                "phase": 0.95,
+                "center": -1.74,
+                "sd": 3.12
+              },
+              {
+                "phase": 1,
+                "center": 0.99,
+                "sd": 3.02
+              }
+            ]
+          },
+          "ankle": {
+            "meanSD": 2.7406930693069302,
+            "medianSD": 2.38,
+            "minSD": 1.8,
+            "maxSD": 4.45,
+            "maxSDPhasePct": 57,
+            "meanAngleRange": [
+              -12.73,
+              11.97
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 2.52,
+                "sd": 1.95
+              },
+              {
+                "phase": 0.05,
+                "center": -0.08,
+                "sd": 1.94
+              },
+              {
+                "phase": 0.1,
+                "center": 1.53,
+                "sd": 1.8
+              },
+              {
+                "phase": 0.15,
+                "center": 5.18,
+                "sd": 1.9
+              },
+              {
+                "phase": 0.2,
+                "center": 7.28,
+                "sd": 2.02
+              },
+              {
+                "phase": 0.25,
+                "center": 8,
+                "sd": 2.11
+              },
+              {
+                "phase": 0.3,
+                "center": 8.48,
+                "sd": 2.22
+              },
+              {
+                "phase": 0.35,
+                "center": 9.33,
+                "sd": 2.43
+              },
+              {
+                "phase": 0.4,
+                "center": 10.62,
+                "sd": 2.79
+              },
+              {
+                "phase": 0.45,
+                "center": 11.9,
+                "sd": 3.05
+              },
+              {
+                "phase": 0.5,
+                "center": 10.45,
+                "sd": 3.46
+              },
+              {
+                "phase": 0.55,
+                "center": 1.91,
+                "sd": 4.28
+              },
+              {
+                "phase": 0.6,
+                "center": -10.09,
+                "sd": 4.31
+              },
+              {
+                "phase": 0.65,
+                "center": -11.82,
+                "sd": 4.2
+              },
+              {
+                "phase": 0.7,
+                "center": -5.53,
+                "sd": 3.81
+              },
+              {
+                "phase": 0.75,
+                "center": 0.26,
+                "sd": 3.43
+              },
+              {
+                "phase": 0.8,
+                "center": 3.7,
+                "sd": 2.97
+              },
+              {
+                "phase": 0.85,
+                "center": 4.61,
+                "sd": 2.28
+              },
+              {
+                "phase": 0.9,
+                "center": 3.35,
+                "sd": 2
+              },
+              {
+                "phase": 0.95,
+                "center": 2.34,
+                "sd": 1.93
+              },
+              {
+                "phase": 1,
+                "center": 2.45,
+                "sd": 2.12
+              }
+            ]
+          }
+        }
+      },
+      "ZHAW": {
+        "metadata": {
+          "ds": "ZHAW Normative Gait",
+          "label": "Bauer 2021",
+          "n": 100,
+          "leg": "right",
+          "speed": "self-selected, 1.58 m/s (from the published stride length 158.7 cm and stride time 1.007 s)",
+          "event": "right heel strike",
+          "mass": null,
+          "note": "Published group mean and standard deviation of 100 adults (18–70 years) at self-selected speed. Joint angles cover the full cycle in three planes; ground reaction force, given on stance, is placed on 0–62 % of the gait cycle and converted from N/kg to multiples of body weight.",
+          "repo": "https://doi.org/10.7910/DVN/M0NKN9",
+          "cohort": "healthy adults, 18-70 y (mean 43.7 +/- 15.1), 50 F / 50 M"
+        },
+        "article": "10.7910/DVN/M0NKN9",
+        "participantCount": 100,
+        "joints": {
+          "hip": {
+            "meanSD": 4.632376237623762,
+            "medianSD": 4.69,
+            "minSD": 3.76,
+            "maxSD": 5.59,
+            "maxSDPhasePct": 6,
+            "meanAngleRange": [
+              -12.82,
+              31.09
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 30.81,
+                "sd": 5.24
+              },
+              {
+                "phase": 0.05,
+                "center": 28.95,
+                "sd": 5.57
+              },
+              {
+                "phase": 0.1,
+                "center": 26.85,
+                "sd": 5.54
+              },
+              {
+                "phase": 0.15,
+                "center": 21.14,
+                "sd": 5.3
+              },
+              {
+                "phase": 0.2,
+                "center": 15.56,
+                "sd": 4.91
+              },
+              {
+                "phase": 0.25,
+                "center": 8.75,
+                "sd": 4.51
+              },
+              {
+                "phase": 0.3,
+                "center": 1.93,
+                "sd": 4.03
+              },
+              {
+                "phase": 0.35,
+                "center": -3.43,
+                "sd": 3.79
+              },
+              {
+                "phase": 0.4,
+                "center": -7.92,
+                "sd": 3.77
+              },
+              {
+                "phase": 0.45,
+                "center": -11.44,
+                "sd": 3.8
+              },
+              {
+                "phase": 0.5,
+                "center": -12.82,
+                "sd": 3.84
+              },
+              {
+                "phase": 0.55,
+                "center": -9.99,
+                "sd": 3.95
+              },
+              {
+                "phase": 0.6,
+                "center": -1.96,
+                "sd": 4.3
+              },
+              {
+                "phase": 0.65,
+                "center": 7.16,
+                "sd": 4.27
+              },
+              {
+                "phase": 0.7,
+                "center": 16.15,
+                "sd": 4.57
+              },
+              {
+                "phase": 0.75,
+                "center": 23.67,
+                "sd": 4.94
+              },
+              {
+                "phase": 0.8,
+                "center": 28.91,
+                "sd": 5.16
+              },
+              {
+                "phase": 0.85,
+                "center": 31.09,
+                "sd": 5.33
+              },
+              {
+                "phase": 0.9,
+                "center": 29.23,
+                "sd": 5.08
+              },
+              {
+                "phase": 0.95,
+                "center": 28.23,
+                "sd": 4.71
+              },
+              {
+                "phase": 1,
+                "center": 30.56,
+                "sd": 5.13
+              }
+            ]
+          },
+          "knee": {
+            "meanSD": 5.631584158415843,
+            "medianSD": 5.67,
+            "minSD": 4.29,
+            "maxSD": 7.28,
+            "maxSDPhasePct": 86,
+            "meanAngleRange": [
+              2.05,
+              64.24
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 9.54,
+                "sd": 5.32
+              },
+              {
+                "phase": 0.05,
+                "center": 14.6,
+                "sd": 5.96
+              },
+              {
+                "phase": 0.1,
+                "center": 20.94,
+                "sd": 6.27
+              },
+              {
+                "phase": 0.15,
+                "center": 19.6,
+                "sd": 6.12
+              },
+              {
+                "phase": 0.2,
+                "center": 16.48,
+                "sd": 5.76
+              },
+              {
+                "phase": 0.25,
+                "center": 11.56,
+                "sd": 5.31
+              },
+              {
+                "phase": 0.3,
+                "center": 6.61,
+                "sd": 4.92
+              },
+              {
+                "phase": 0.35,
+                "center": 3.94,
+                "sd": 4.54
+              },
+              {
+                "phase": 0.4,
+                "center": 3.83,
+                "sd": 4.3
+              },
+              {
+                "phase": 0.45,
+                "center": 6.39,
+                "sd": 4.4
+              },
+              {
+                "phase": 0.5,
+                "center": 12.69,
+                "sd": 4.85
+              },
+              {
+                "phase": 0.55,
+                "center": 24.84,
+                "sd": 5.78
+              },
+              {
+                "phase": 0.6,
+                "center": 43.55,
+                "sd": 6.27
+              },
+              {
+                "phase": 0.65,
+                "center": 58.38,
+                "sd": 5.8
+              },
+              {
+                "phase": 0.7,
+                "center": 64.15,
+                "sd": 5.52
+              },
+              {
+                "phase": 0.75,
+                "center": 61.19,
+                "sd": 5.9
+              },
+              {
+                "phase": 0.8,
+                "center": 50.62,
+                "sd": 6.61
+              },
+              {
+                "phase": 0.85,
+                "center": 33.32,
+                "sd": 7.25
+              },
+              {
+                "phase": 0.9,
+                "center": 12.63,
+                "sd": 6.76
+              },
+              {
+                "phase": 0.95,
+                "center": 2.05,
+                "sd": 5.01
+              },
+              {
+                "phase": 1,
+                "center": 8.51,
+                "sd": 5.36
+              }
+            ]
+          },
+          "ankle": {
+            "meanSD": 3.394554455445546,
+            "medianSD": 3.01,
+            "minSD": 2.48,
+            "maxSD": 5.68,
+            "maxSDPhasePct": 58,
+            "meanAngleRange": [
+              -15.58,
+              5.82
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": -1.65,
+                "sd": 2.59
+              },
+              {
+                "phase": 0.05,
+                "center": -10.31,
+                "sd": 2.83
+              },
+              {
+                "phase": 0.1,
+                "center": -5.42,
+                "sd": 2.95
+              },
+              {
+                "phase": 0.15,
+                "center": -1.67,
+                "sd": 2.66
+              },
+              {
+                "phase": 0.2,
+                "center": 0.6,
+                "sd": 2.54
+              },
+              {
+                "phase": 0.25,
+                "center": 1.82,
+                "sd": 2.51
+              },
+              {
+                "phase": 0.3,
+                "center": 2.87,
+                "sd": 2.49
+              },
+              {
+                "phase": 0.35,
+                "center": 4.1,
+                "sd": 2.64
+              },
+              {
+                "phase": 0.4,
+                "center": 5.45,
+                "sd": 2.9
+              },
+              {
+                "phase": 0.45,
+                "center": 5.77,
+                "sd": 3.24
+              },
+              {
+                "phase": 0.5,
+                "center": 4.33,
+                "sd": 3.69
+              },
+              {
+                "phase": 0.55,
+                "center": -2.15,
+                "sd": 5.02
+              },
+              {
+                "phase": 0.6,
+                "center": -13.88,
+                "sd": 5.3
+              },
+              {
+                "phase": 0.65,
+                "center": -12.96,
+                "sd": 5.55
+              },
+              {
+                "phase": 0.7,
+                "center": -5.05,
+                "sd": 4.55
+              },
+              {
+                "phase": 0.75,
+                "center": 0.24,
+                "sd": 3.9
+              },
+              {
+                "phase": 0.8,
+                "center": 3.04,
+                "sd": 3.42
+              },
+              {
+                "phase": 0.85,
+                "center": 3.22,
+                "sd": 3.16
+              },
+              {
+                "phase": 0.9,
+                "center": 1.27,
+                "sd": 3.05
+              },
+              {
+                "phase": 0.95,
+                "center": 0.55,
+                "sd": 2.97
+              },
+              {
+                "phase": 1,
+                "center": -1.05,
+                "sd": 2.88
+              }
+            ]
+          }
+        }
+      }
+    },
+    "Running": {
+      "RIC uninjured": {
+        "metadata": {
+          "ds": "RIC uninjured",
+          "label": "Ferber 2024",
+          "n": 370,
+          "leg": "left and right, pooled within session and participant",
+          "speed": "natural treadmill walking and running",
+          "event": "touchdown from the dataset's principal-component detector, same-side touchdown to touchdown",
+          "mass": null,
+          "note": "Participants without any recorded injury: sagittal hip, knee and ankle angles for walking (358 participants) and running (344 participants). Kinematics reproduce the dataset's own processing.",
+          "repo": "https://doi.org/10.25452/figshare.plus.24255795.v2",
+          "cohort": "strict uninjured adults, 210 women / 160 men, age 18–71 y"
+        },
+        "article": "10.1038/s41597-024-04011-7 (article); 10.25452/figshare.plus.24255795.v2 (data)",
+        "participantCount": 344,
+        "joints": {
+          "hip": {
+            "meanSD": 8.512178217821782,
+            "medianSD": 8.52,
+            "minSD": 7.65,
+            "maxSD": 9.54,
+            "maxSDPhasePct": 70,
+            "meanAngleRange": [
+              -12.25,
+              40.96
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 27.05,
+                "sd": 7.82
+              },
+              {
+                "phase": 0.05,
+                "center": 27.43,
+                "sd": 7.88
+              },
+              {
+                "phase": 0.1,
+                "center": 28,
+                "sd": 8.49
+              },
+              {
+                "phase": 0.15,
+                "center": 24.6,
+                "sd": 8.81
+              },
+              {
+                "phase": 0.2,
+                "center": 17.79,
+                "sd": 8.83
+              },
+              {
+                "phase": 0.25,
+                "center": 9.23,
+                "sd": 9.02
+              },
+              {
+                "phase": 0.3,
+                "center": 0.06,
+                "sd": 9.04
+              },
+              {
+                "phase": 0.35,
+                "center": -7.71,
+                "sd": 8.47
+              },
+              {
+                "phase": 0.4,
+                "center": -11.87,
+                "sd": 7.81
+              },
+              {
+                "phase": 0.45,
+                "center": -11.52,
+                "sd": 7.65
+              },
+              {
+                "phase": 0.5,
+                "center": -7.62,
+                "sd": 7.71
+              },
+              {
+                "phase": 0.55,
+                "center": -1.27,
+                "sd": 8
+              },
+              {
+                "phase": 0.6,
+                "center": 7.28,
+                "sd": 8.68
+              },
+              {
+                "phase": 0.65,
+                "center": 17.89,
+                "sd": 9.35
+              },
+              {
+                "phase": 0.7,
+                "center": 28.86,
+                "sd": 9.54
+              },
+              {
+                "phase": 0.75,
+                "center": 37.25,
+                "sd": 9.42
+              },
+              {
+                "phase": 0.8,
+                "center": 40.91,
+                "sd": 9.07
+              },
+              {
+                "phase": 0.85,
+                "center": 39,
+                "sd": 8.57
+              },
+              {
+                "phase": 0.9,
+                "center": 33.72,
+                "sd": 8.2
+              },
+              {
+                "phase": 0.95,
+                "center": 29.04,
+                "sd": 8.04
+              },
+              {
+                "phase": 1,
+                "center": 27.06,
+                "sd": 7.83
+              }
+            ]
+          },
+          "knee": {
+            "meanSD": 8.27613861386139,
+            "medianSD": 6.77,
+            "minSD": 5.37,
+            "maxSD": 13.63,
+            "maxSDPhasePct": 60,
+            "meanAngleRange": [
+              11.62,
+              91.76
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 14,
+                "sd": 5.84
+              },
+              {
+                "phase": 0.05,
+                "center": 24.46,
+                "sd": 6.2
+              },
+              {
+                "phase": 0.1,
+                "center": 36.64,
+                "sd": 5.88
+              },
+              {
+                "phase": 0.15,
+                "center": 41.45,
+                "sd": 5.38
+              },
+              {
+                "phase": 0.2,
+                "center": 38.74,
+                "sd": 5.54
+              },
+              {
+                "phase": 0.25,
+                "center": 31.63,
+                "sd": 5.99
+              },
+              {
+                "phase": 0.3,
+                "center": 22.71,
+                "sd": 6.33
+              },
+              {
+                "phase": 0.35,
+                "center": 15.99,
+                "sd": 6.18
+              },
+              {
+                "phase": 0.4,
+                "center": 16.68,
+                "sd": 7.27
+              },
+              {
+                "phase": 0.45,
+                "center": 27.15,
+                "sd": 9.94
+              },
+              {
+                "phase": 0.5,
+                "center": 44.02,
+                "sd": 11.73
+              },
+              {
+                "phase": 0.55,
+                "center": 62.24,
+                "sd": 12.96
+              },
+              {
+                "phase": 0.6,
+                "center": 78.61,
+                "sd": 13.63
+              },
+              {
+                "phase": 0.65,
+                "center": 89.4,
+                "sd": 12.99
+              },
+              {
+                "phase": 0.7,
+                "center": 91.34,
+                "sd": 11.43
+              },
+              {
+                "phase": 0.75,
+                "center": 83.3,
+                "sd": 9.83
+              },
+              {
+                "phase": 0.8,
+                "center": 66.64,
+                "sd": 8.51
+              },
+              {
+                "phase": 0.85,
+                "center": 44.33,
+                "sd": 7.27
+              },
+              {
+                "phase": 0.9,
+                "center": 23.59,
+                "sd": 6.74
+              },
+              {
+                "phase": 0.95,
+                "center": 12.43,
+                "sd": 6.42
+              },
+              {
+                "phase": 1,
+                "center": 13.95,
+                "sd": 5.74
+              }
+            ]
+          },
+          "ankle": {
+            "meanSD": 5.854752475247524,
+            "medianSD": 5.67,
+            "minSD": 3.23,
+            "maxSD": 9.66,
+            "maxSDPhasePct": 34,
+            "meanAngleRange": [
+              -19.78,
+              19.8
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 3.68,
+                "sd": 6.29
+              },
+              {
+                "phase": 0.05,
+                "center": 2.19,
+                "sd": 3.23
+              },
+              {
+                "phase": 0.1,
+                "center": 9.03,
+                "sd": 4.03
+              },
+              {
+                "phase": 0.15,
+                "center": 16.5,
+                "sd": 3.82
+              },
+              {
+                "phase": 0.2,
+                "center": 19.78,
+                "sd": 3.69
+              },
+              {
+                "phase": 0.25,
+                "center": 17.17,
+                "sd": 5.18
+              },
+              {
+                "phase": 0.3,
+                "center": 7.63,
+                "sd": 8.3
+              },
+              {
+                "phase": 0.35,
+                "center": -5.75,
+                "sd": 9.64
+              },
+              {
+                "phase": 0.4,
+                "center": -16.08,
+                "sd": 8.02
+              },
+              {
+                "phase": 0.45,
+                "center": -19.7,
+                "sd": 6.74
+              },
+              {
+                "phase": 0.5,
+                "center": -18.94,
+                "sd": 6.58
+              },
+              {
+                "phase": 0.55,
+                "center": -16.22,
+                "sd": 6.49
+              },
+              {
+                "phase": 0.6,
+                "center": -11.75,
+                "sd": 6.25
+              },
+              {
+                "phase": 0.65,
+                "center": -6.42,
+                "sd": 5.67
+              },
+              {
+                "phase": 0.7,
+                "center": -2.07,
+                "sd": 5.21
+              },
+              {
+                "phase": 0.75,
+                "center": 0.65,
+                "sd": 5.12
+              },
+              {
+                "phase": 0.8,
+                "center": 2.25,
+                "sd": 5.07
+              },
+              {
+                "phase": 0.85,
+                "center": 3.73,
+                "sd": 5
+              },
+              {
+                "phase": 0.9,
+                "center": 5.29,
+                "sd": 5.66
+              },
+              {
+                "phase": 0.95,
+                "center": 5.94,
+                "sd": 6.98
+              },
+              {
+                "phase": 1,
+                "center": 3.67,
+                "sd": 6.3
+              }
+            ]
+          }
+        }
+      },
+      "FukuchiRun": {
+        "metadata": {
+          "ds": "Fukuchi Running 2017 (RBDS)",
+          "label": "Fukuchi 2017",
+          "n": 39,
+          "leg": "right",
+          "speed": "running, 3.5 m/s (from 2.5, 3.5 and 4.5 m/s)",
+          "event": "foot contact",
+          "mass": null,
+          "note": "Treadmill running at 3.5 m/s is shown. Moments in Nm/kg, power in W/kg.",
+          "repo": "https://doi.org/10.6084/m9.figshare.4543435",
+          "cohort": "healthy runners"
+        },
+        "article": "10.7717/peerj.3298 (article); 10.6084/m9.figshare.4543435 (data)",
+        "participantCount": 39,
+        "joints": {
+          "hip": {
+            "meanSD": 5.215148514851484,
+            "medianSD": 4.96,
+            "minSD": 4.2,
+            "maxSD": 6.91,
+            "maxSDPhasePct": 28,
+            "meanAngleRange": [
+              -6.33,
+              52.93
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 38.29,
+                "sd": 5.64
+              },
+              {
+                "phase": 0.05,
+                "center": 35.98,
+                "sd": 5.61
+              },
+              {
+                "phase": 0.1,
+                "center": 35.99,
+                "sd": 5.42
+              },
+              {
+                "phase": 0.15,
+                "center": 32.36,
+                "sd": 5.82
+              },
+              {
+                "phase": 0.2,
+                "center": 23.58,
+                "sd": 6.27
+              },
+              {
+                "phase": 0.25,
+                "center": 12.55,
+                "sd": 6.78
+              },
+              {
+                "phase": 0.3,
+                "center": 1.83,
+                "sd": 6.77
+              },
+              {
+                "phase": 0.35,
+                "center": -4.84,
+                "sd": 5.47
+              },
+              {
+                "phase": 0.4,
+                "center": -6.31,
+                "sd": 4.48
+              },
+              {
+                "phase": 0.45,
+                "center": -4.57,
+                "sd": 4.29
+              },
+              {
+                "phase": 0.5,
+                "center": -1.25,
+                "sd": 4.21
+              },
+              {
+                "phase": 0.55,
+                "center": 3.56,
+                "sd": 4.42
+              },
+              {
+                "phase": 0.6,
+                "center": 12.5,
+                "sd": 4.65
+              },
+              {
+                "phase": 0.65,
+                "center": 25.73,
+                "sd": 4.83
+              },
+              {
+                "phase": 0.7,
+                "center": 38.99,
+                "sd": 4.9
+              },
+              {
+                "phase": 0.75,
+                "center": 48.05,
+                "sd": 4.83
+              },
+              {
+                "phase": 0.8,
+                "center": 52.36,
+                "sd": 4.94
+              },
+              {
+                "phase": 0.85,
+                "center": 52.45,
+                "sd": 5.05
+              },
+              {
+                "phase": 0.9,
+                "center": 48.55,
+                "sd": 4.82
+              },
+              {
+                "phase": 0.95,
+                "center": 42.8,
+                "sd": 5.02
+              },
+              {
+                "phase": 1,
+                "center": 38.28,
+                "sd": 5.63
+              }
+            ]
+          },
+          "knee": {
+            "meanSD": 7.89138613861386,
+            "medianSD": 8.26,
+            "minSD": 4.21,
+            "maxSD": 10.84,
+            "maxSDPhasePct": 88,
+            "meanAngleRange": [
+              11.19,
+              108.17
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 11.79,
+                "sd": 6.09
+              },
+              {
+                "phase": 0.05,
+                "center": 22.04,
+                "sd": 4.71
+              },
+              {
+                "phase": 0.1,
+                "center": 37.57,
+                "sd": 4.21
+              },
+              {
+                "phase": 0.15,
+                "center": 43.93,
+                "sd": 4.54
+              },
+              {
+                "phase": 0.2,
+                "center": 40.72,
+                "sd": 5.33
+              },
+              {
+                "phase": 0.25,
+                "center": 31.85,
+                "sd": 6.64
+              },
+              {
+                "phase": 0.3,
+                "center": 20.71,
+                "sd": 7.5
+              },
+              {
+                "phase": 0.35,
+                "center": 13.8,
+                "sd": 5.33
+              },
+              {
+                "phase": 0.4,
+                "center": 18.08,
+                "sd": 5.72
+              },
+              {
+                "phase": 0.45,
+                "center": 33.19,
+                "sd": 8.26
+              },
+              {
+                "phase": 0.5,
+                "center": 53.64,
+                "sd": 9.25
+              },
+              {
+                "phase": 0.55,
+                "center": 74.75,
+                "sd": 10
+              },
+              {
+                "phase": 0.6,
+                "center": 93.6,
+                "sd": 10.69
+              },
+              {
+                "phase": 0.65,
+                "center": 105.78,
+                "sd": 10.76
+              },
+              {
+                "phase": 0.7,
+                "center": 107.46,
+                "sd": 10.16
+              },
+              {
+                "phase": 0.75,
+                "center": 98.28,
+                "sd": 9.43
+              },
+              {
+                "phase": 0.8,
+                "center": 81.21,
+                "sd": 9.78
+              },
+              {
+                "phase": 0.85,
+                "center": 58.78,
+                "sd": 10.65
+              },
+              {
+                "phase": 0.9,
+                "center": 34.02,
+                "sd": 10.6
+              },
+              {
+                "phase": 0.95,
+                "center": 15.22,
+                "sd": 8.58
+              },
+              {
+                "phase": 1,
+                "center": 11.78,
+                "sd": 6.08
+              }
+            ]
+          },
+          "ankle": {
+            "meanSD": 5.762277227722772,
+            "medianSD": 5.78,
+            "minSD": 2.92,
+            "maxSD": 9.46,
+            "maxSDPhasePct": 31,
+            "meanAngleRange": [
+              -21.5,
+              24
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 4.22,
+                "sd": 8.08
+              },
+              {
+                "phase": 0.05,
+                "center": 2.07,
+                "sd": 3.97
+              },
+              {
+                "phase": 0.1,
+                "center": 10.12,
+                "sd": 3.06
+              },
+              {
+                "phase": 0.15,
+                "center": 19.51,
+                "sd": 3.1
+              },
+              {
+                "phase": 0.2,
+                "center": 24,
+                "sd": 3.38
+              },
+              {
+                "phase": 0.25,
+                "center": 19.6,
+                "sd": 5.98
+              },
+              {
+                "phase": 0.3,
+                "center": 4.59,
+                "sd": 9.25
+              },
+              {
+                "phase": 0.35,
+                "center": -13.32,
+                "sd": 8.28
+              },
+              {
+                "phase": 0.4,
+                "center": -21.32,
+                "sd": 5.34
+              },
+              {
+                "phase": 0.45,
+                "center": -19.98,
+                "sd": 4.85
+              },
+              {
+                "phase": 0.5,
+                "center": -18.23,
+                "sd": 5.27
+              },
+              {
+                "phase": 0.55,
+                "center": -16.43,
+                "sd": 5.41
+              },
+              {
+                "phase": 0.6,
+                "center": -12.01,
+                "sd": 5.7
+              },
+              {
+                "phase": 0.65,
+                "center": -6.79,
+                "sd": 5.85
+              },
+              {
+                "phase": 0.7,
+                "center": -2.76,
+                "sd": 5.85
+              },
+              {
+                "phase": 0.75,
+                "center": -0.13,
+                "sd": 5.66
+              },
+              {
+                "phase": 0.8,
+                "center": 1.09,
+                "sd": 5.86
+              },
+              {
+                "phase": 0.85,
+                "center": 2.72,
+                "sd": 6.13
+              },
+              {
+                "phase": 0.9,
+                "center": 4.71,
+                "sd": 6.37
+              },
+              {
+                "phase": 0.95,
+                "center": 5.26,
+                "sd": 7.3
+              },
+              {
+                "phase": 1,
+                "center": 4.2,
+                "sd": 8.09
+              }
+            ]
+          }
+        }
+      },
+      "CarterRun": {
+        "metadata": {
+          "ds": "Carter/Bath Running",
+          "label": "Carter 2024",
+          "n": 50,
+          "leg": "right",
+          "speed": "running, self-selected",
+          "event": "right foot contact from vertical ground reaction force",
+          "mass": null,
+          "note": "Level treadmill running: sagittal angles computed from markers and force-plate ground reaction force in multiples of body weight.",
+          "repo": "https://doi.org/10.15125/BATH-01341",
+          "cohort": "recreational runners"
+        },
+        "article": "10.7717/peerj.17896 (article); 10.15125/BATH-01341 (data)",
+        "participantCount": 50,
+        "joints": {
+          "hip": {
+            "meanSD": 5.246039603960396,
+            "medianSD": 4.89,
+            "minSD": 3.94,
+            "maxSD": 7.09,
+            "maxSDPhasePct": 70,
+            "meanAngleRange": [
+              -11.48,
+              38.76
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 27.19,
+                "sd": 4.59
+              },
+              {
+                "phase": 0.05,
+                "center": 24.58,
+                "sd": 4.56
+              },
+              {
+                "phase": 0.1,
+                "center": 25.39,
+                "sd": 5.04
+              },
+              {
+                "phase": 0.15,
+                "center": 19.87,
+                "sd": 4.55
+              },
+              {
+                "phase": 0.2,
+                "center": 11.7,
+                "sd": 4.73
+              },
+              {
+                "phase": 0.25,
+                "center": 2.53,
+                "sd": 4.95
+              },
+              {
+                "phase": 0.3,
+                "center": -5.66,
+                "sd": 4.71
+              },
+              {
+                "phase": 0.35,
+                "center": -10.61,
+                "sd": 4.08
+              },
+              {
+                "phase": 0.4,
+                "center": -11.3,
+                "sd": 3.96
+              },
+              {
+                "phase": 0.45,
+                "center": -9.23,
+                "sd": 4.11
+              },
+              {
+                "phase": 0.5,
+                "center": -6.05,
+                "sd": 4.37
+              },
+              {
+                "phase": 0.55,
+                "center": -1.76,
+                "sd": 5
+              },
+              {
+                "phase": 0.6,
+                "center": 7.16,
+                "sd": 6.04
+              },
+              {
+                "phase": 0.65,
+                "center": 19.16,
+                "sd": 6.69
+              },
+              {
+                "phase": 0.7,
+                "center": 29.42,
+                "sd": 7.09
+              },
+              {
+                "phase": 0.75,
+                "center": 36.34,
+                "sd": 6.71
+              },
+              {
+                "phase": 0.8,
+                "center": 38.71,
+                "sd": 6.45
+              },
+              {
+                "phase": 0.85,
+                "center": 37.88,
+                "sd": 6.53
+              },
+              {
+                "phase": 0.9,
+                "center": 34.56,
+                "sd": 5.93
+              },
+              {
+                "phase": 0.95,
+                "center": 30.26,
+                "sd": 4.93
+              },
+              {
+                "phase": 1,
+                "center": 27.51,
+                "sd": 4.6
+              }
+            ]
+          },
+          "knee": {
+            "meanSD": 8.761188118811878,
+            "medianSD": 7.74,
+            "minSD": 5.27,
+            "maxSD": 14.57,
+            "maxSDPhasePct": 59,
+            "meanAngleRange": [
+              0.32,
+              86.46
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 4.49,
+                "sd": 5.95
+              },
+              {
+                "phase": 0.05,
+                "center": 15.69,
+                "sd": 6.29
+              },
+              {
+                "phase": 0.1,
+                "center": 29.98,
+                "sd": 5.88
+              },
+              {
+                "phase": 0.15,
+                "center": 31.03,
+                "sd": 5.27
+              },
+              {
+                "phase": 0.2,
+                "center": 26.65,
+                "sd": 5.55
+              },
+              {
+                "phase": 0.25,
+                "center": 18.23,
+                "sd": 5.95
+              },
+              {
+                "phase": 0.3,
+                "center": 9.42,
+                "sd": 6.08
+              },
+              {
+                "phase": 0.35,
+                "center": 5.16,
+                "sd": 5.61
+              },
+              {
+                "phase": 0.4,
+                "center": 11.08,
+                "sd": 8.16
+              },
+              {
+                "phase": 0.45,
+                "center": 26.17,
+                "sd": 11.42
+              },
+              {
+                "phase": 0.5,
+                "center": 44.82,
+                "sd": 13.09
+              },
+              {
+                "phase": 0.55,
+                "center": 63.12,
+                "sd": 14.2
+              },
+              {
+                "phase": 0.6,
+                "center": 78.18,
+                "sd": 14.54
+              },
+              {
+                "phase": 0.65,
+                "center": 86.02,
+                "sd": 13.42
+              },
+              {
+                "phase": 0.7,
+                "center": 84.05,
+                "sd": 11.58
+              },
+              {
+                "phase": 0.75,
+                "center": 73.18,
+                "sd": 10.18
+              },
+              {
+                "phase": 0.8,
+                "center": 55.75,
+                "sd": 9.42
+              },
+              {
+                "phase": 0.85,
+                "center": 34.25,
+                "sd": 9.14
+              },
+              {
+                "phase": 0.9,
+                "center": 13.1,
+                "sd": 7.74
+              },
+              {
+                "phase": 0.95,
+                "center": 0.81,
+                "sd": 6.42
+              },
+              {
+                "phase": 1,
+                "center": 3.64,
+                "sd": 5.97
+              }
+            ]
+          },
+          "ankle": {
+            "meanSD": 7.25207920792079,
+            "medianSD": 6.61,
+            "minSD": 3.4,
+            "maxSD": 14.25,
+            "maxSDPhasePct": 30,
+            "meanAngleRange": [
+              -32.38,
+              15.3
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": -7.32,
+                "sd": 10
+              },
+              {
+                "phase": 0.05,
+                "center": -2.43,
+                "sd": 3.53
+              },
+              {
+                "phase": 0.1,
+                "center": 8.41,
+                "sd": 3.45
+              },
+              {
+                "phase": 0.15,
+                "center": 14.27,
+                "sd": 3.64
+              },
+              {
+                "phase": 0.2,
+                "center": 14.49,
+                "sd": 5.9
+              },
+              {
+                "phase": 0.25,
+                "center": 5.76,
+                "sd": 10.56
+              },
+              {
+                "phase": 0.3,
+                "center": -10.39,
+                "sd": 14.25
+              },
+              {
+                "phase": 0.35,
+                "center": -25.81,
+                "sd": 11.7
+              },
+              {
+                "phase": 0.4,
+                "center": -32.23,
+                "sd": 6.68
+              },
+              {
+                "phase": 0.45,
+                "center": -32.13,
+                "sd": 6.22
+              },
+              {
+                "phase": 0.5,
+                "center": -31.41,
+                "sd": 6.64
+              },
+              {
+                "phase": 0.55,
+                "center": -28.87,
+                "sd": 6.59
+              },
+              {
+                "phase": 0.6,
+                "center": -24.03,
+                "sd": 6.5
+              },
+              {
+                "phase": 0.65,
+                "center": -17.29,
+                "sd": 6.35
+              },
+              {
+                "phase": 0.7,
+                "center": -12.96,
+                "sd": 6.31
+              },
+              {
+                "phase": 0.75,
+                "center": -10.33,
+                "sd": 6.35
+              },
+              {
+                "phase": 0.8,
+                "center": -9.06,
+                "sd": 6.78
+              },
+              {
+                "phase": 0.85,
+                "center": -8.2,
+                "sd": 6.95
+              },
+              {
+                "phase": 0.9,
+                "center": -7.07,
+                "sd": 7.43
+              },
+              {
+                "phase": 0.95,
+                "center": -6.88,
+                "sd": 8.98
+              },
+              {
+                "phase": 1,
+                "center": -6.62,
+                "sd": 10.23
+              }
+            ]
+          }
+        }
+      },
+      "Riglet": {
+        "metadata": {
+          "ds": "3D walk+run, overground+treadmill (Riglet 2024)",
+          "label": "Riglet 2024",
+          "n": 30,
+          "leg": "left and right, pooled",
+          "speed": "self-selected comfortable (walking 1.425 m/s, running 2.745 m/s)",
+          "event": "heel strike from the dataset's own event records",
+          "mass": null,
+          "note": "Overground comfortable walking and running by the same 30 participants, with the authors' Plug-in Gait angles, moments and power. Moments converted from Nmm/kg to Nm/kg; moments and power come from cycles with force-plate contact.",
+          "repo": "https://doi.org/10.6084/m9.figshare.c.7056797",
+          "cohort": "healthy adult, 21-41 y (16 M / 14 F, 28.0 +/- 5.6 y)"
+        },
+        "article": "10.1038/s41597-024-03420-y (article); 10.6084/m9.figshare.c.7056797 (data)",
+        "participantCount": 30,
+        "joints": {
+          "hip": {
+            "meanSD": 5.098514851485148,
+            "medianSD": 4.9,
+            "minSD": 3.74,
+            "maxSD": 7.02,
+            "maxSDPhasePct": 71,
+            "meanAngleRange": [
+              -3.48,
+              42.34
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 37.27,
+                "sd": 5.07
+              },
+              {
+                "phase": 0.05,
+                "center": 35.59,
+                "sd": 4.89
+              },
+              {
+                "phase": 0.1,
+                "center": 34.09,
+                "sd": 5.06
+              },
+              {
+                "phase": 0.15,
+                "center": 30,
+                "sd": 5.12
+              },
+              {
+                "phase": 0.2,
+                "center": 22.94,
+                "sd": 4.83
+              },
+              {
+                "phase": 0.25,
+                "center": 13.95,
+                "sd": 4.54
+              },
+              {
+                "phase": 0.3,
+                "center": 5.11,
+                "sd": 4.32
+              },
+              {
+                "phase": 0.35,
+                "center": -1.21,
+                "sd": 3.88
+              },
+              {
+                "phase": 0.4,
+                "center": -3.48,
+                "sd": 3.8
+              },
+              {
+                "phase": 0.45,
+                "center": -2.53,
+                "sd": 4.25
+              },
+              {
+                "phase": 0.5,
+                "center": -0.42,
+                "sd": 4.6
+              },
+              {
+                "phase": 0.55,
+                "center": 2.7,
+                "sd": 4.9
+              },
+              {
+                "phase": 0.6,
+                "center": 9.07,
+                "sd": 5.59
+              },
+              {
+                "phase": 0.65,
+                "center": 19.74,
+                "sd": 6.52
+              },
+              {
+                "phase": 0.7,
+                "center": 31.21,
+                "sd": 7
+              },
+              {
+                "phase": 0.75,
+                "center": 39.34,
+                "sd": 6.88
+              },
+              {
+                "phase": 0.8,
+                "center": 42.31,
+                "sd": 6.3
+              },
+              {
+                "phase": 0.85,
+                "center": 41.27,
+                "sd": 5.46
+              },
+              {
+                "phase": 0.9,
+                "center": 39.03,
+                "sd": 4.72
+              },
+              {
+                "phase": 0.95,
+                "center": 37.48,
+                "sd": 4.51
+              },
+              {
+                "phase": 1,
+                "center": 36.26,
+                "sd": 4.63
+              }
+            ]
+          },
+          "knee": {
+            "meanSD": 6.40891089108911,
+            "medianSD": 5.08,
+            "minSD": 3.09,
+            "maxSD": 11.21,
+            "maxSDPhasePct": 62,
+            "meanAngleRange": [
+              4.85,
+              84.56
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 9.62,
+                "sd": 3.74
+              },
+              {
+                "phase": 0.05,
+                "center": 21.69,
+                "sd": 4.02
+              },
+              {
+                "phase": 0.1,
+                "center": 35.27,
+                "sd": 4.07
+              },
+              {
+                "phase": 0.15,
+                "center": 40.78,
+                "sd": 3.69
+              },
+              {
+                "phase": 0.2,
+                "center": 37.88,
+                "sd": 3.84
+              },
+              {
+                "phase": 0.25,
+                "center": 29.38,
+                "sd": 4.55
+              },
+              {
+                "phase": 0.3,
+                "center": 19.58,
+                "sd": 5.03
+              },
+              {
+                "phase": 0.35,
+                "center": 13.7,
+                "sd": 4.72
+              },
+              {
+                "phase": 0.4,
+                "center": 16.06,
+                "sd": 5.22
+              },
+              {
+                "phase": 0.45,
+                "center": 26.98,
+                "sd": 7.15
+              },
+              {
+                "phase": 0.5,
+                "center": 42.76,
+                "sd": 8.74
+              },
+              {
+                "phase": 0.55,
+                "center": 59.48,
+                "sd": 10.03
+              },
+              {
+                "phase": 0.6,
+                "center": 73.97,
+                "sd": 11.07
+              },
+              {
+                "phase": 0.65,
+                "center": 83.03,
+                "sd": 11.06
+              },
+              {
+                "phase": 0.7,
+                "center": 83.67,
+                "sd": 10.11
+              },
+              {
+                "phase": 0.75,
+                "center": 74.75,
+                "sd": 8.92
+              },
+              {
+                "phase": 0.8,
+                "center": 57.31,
+                "sd": 7.82
+              },
+              {
+                "phase": 0.85,
+                "center": 34.92,
+                "sd": 6.6
+              },
+              {
+                "phase": 0.9,
+                "center": 14.89,
+                "sd": 5.08
+              },
+              {
+                "phase": 0.95,
+                "center": 5.23,
+                "sd": 3.66
+              },
+              {
+                "phase": 1,
+                "center": 8.23,
+                "sd": 3.09
+              }
+            ]
+          },
+          "ankle": {
+            "meanSD": 5.058415841584158,
+            "medianSD": 5.2,
+            "minSD": 2.75,
+            "maxSD": 8.67,
+            "maxSDPhasePct": 32,
+            "meanAngleRange": [
+              -20.11,
+              25.62
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 9.84,
+                "sd": 4.5
+              },
+              {
+                "phase": 0.05,
+                "center": 11.82,
+                "sd": 3.23
+              },
+              {
+                "phase": 0.1,
+                "center": 16.43,
+                "sd": 2.77
+              },
+              {
+                "phase": 0.15,
+                "center": 22.83,
+                "sd": 2.96
+              },
+              {
+                "phase": 0.2,
+                "center": 25.59,
+                "sd": 3.52
+              },
+              {
+                "phase": 0.25,
+                "center": 19.62,
+                "sd": 5.81
+              },
+              {
+                "phase": 0.3,
+                "center": 4.84,
+                "sd": 8.38
+              },
+              {
+                "phase": 0.35,
+                "center": -11.24,
+                "sd": 7.98
+              },
+              {
+                "phase": 0.4,
+                "center": -19.53,
+                "sd": 5.44
+              },
+              {
+                "phase": 0.45,
+                "center": -19.01,
+                "sd": 5.64
+              },
+              {
+                "phase": 0.5,
+                "center": -14.7,
+                "sd": 6.11
+              },
+              {
+                "phase": 0.55,
+                "center": -9.4,
+                "sd": 6.05
+              },
+              {
+                "phase": 0.6,
+                "center": -4.12,
+                "sd": 6.24
+              },
+              {
+                "phase": 0.65,
+                "center": 0.69,
+                "sd": 6.36
+              },
+              {
+                "phase": 0.7,
+                "center": 5.15,
+                "sd": 5.98
+              },
+              {
+                "phase": 0.75,
+                "center": 8.5,
+                "sd": 5.2
+              },
+              {
+                "phase": 0.8,
+                "center": 10.26,
+                "sd": 4.35
+              },
+              {
+                "phase": 0.85,
+                "center": 10.52,
+                "sd": 3.43
+              },
+              {
+                "phase": 0.9,
+                "center": 9.35,
+                "sd": 3.22
+              },
+              {
+                "phase": 0.95,
+                "center": 8.64,
+                "sd": 4.11
+              },
+              {
+                "phase": 1,
+                "center": 9.6,
+                "sd": 4.52
+              }
+            ]
+          }
+        }
+      },
+      "Solminihac": {
+        "metadata": {
+          "ds": "De Solminihac amateur runners",
+          "label": "DeSolminihac 2020",
+          "n": 29,
+          "leg": "left and right, pooled within runner",
+          "speed": "11 km/h (3.056 m/s), standardised; a Froude-matched condition also available",
+          "event": "foot strike to the next same-side foot strike, from the dataset's event files",
+          "mass": null,
+          "note": "Running by 29 amateur runners, 1,617 strides: sagittal hip, knee and ankle angles. Sampling rate taken as 200 Hz from stride consistency.",
+          "repo": "https://doi.org/10.6084/m9.figshare.12840671",
+          "cohort": "29 amateur runners; the dataset publishes no age, sex, height or mass"
+        },
+        "article": "10.6084/m9.figshare.12840671",
+        "participantCount": 29,
+        "joints": {
+          "hip": {
+            "meanSD": 10.444158415841585,
+            "medianSD": 10.47,
+            "minSD": 6.13,
+            "maxSD": 15.03,
+            "maxSDPhasePct": 17,
+            "meanAngleRange": [
+              2.03,
+              50.49
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 42.87,
+                "sd": 9.59
+              },
+              {
+                "phase": 0.05,
+                "center": 39.85,
+                "sd": 11.64
+              },
+              {
+                "phase": 0.1,
+                "center": 36.91,
+                "sd": 13.46
+              },
+              {
+                "phase": 0.15,
+                "center": 32.73,
+                "sd": 14.88
+              },
+              {
+                "phase": 0.2,
+                "center": 25.83,
+                "sd": 14.61
+              },
+              {
+                "phase": 0.25,
+                "center": 17.23,
+                "sd": 12.58
+              },
+              {
+                "phase": 0.3,
+                "center": 9.14,
+                "sd": 9.89
+              },
+              {
+                "phase": 0.35,
+                "center": 3.74,
+                "sd": 8.4
+              },
+              {
+                "phase": 0.4,
+                "center": 2.03,
+                "sd": 9.73
+              },
+              {
+                "phase": 0.45,
+                "center": 3.26,
+                "sd": 11.63
+              },
+              {
+                "phase": 0.5,
+                "center": 6.16,
+                "sd": 12.96
+              },
+              {
+                "phase": 0.55,
+                "center": 10.65,
+                "sd": 13.52
+              },
+              {
+                "phase": 0.6,
+                "center": 17.7,
+                "sd": 13.06
+              },
+              {
+                "phase": 0.65,
+                "center": 27.53,
+                "sd": 11.06
+              },
+              {
+                "phase": 0.7,
+                "center": 37.94,
+                "sd": 7.88
+              },
+              {
+                "phase": 0.75,
+                "center": 45.8,
+                "sd": 6.13
+              },
+              {
+                "phase": 0.8,
+                "center": 49.77,
+                "sd": 6.72
+              },
+              {
+                "phase": 0.85,
+                "center": 50.41,
+                "sd": 7.06
+              },
+              {
+                "phase": 0.9,
+                "center": 48.86,
+                "sd": 6.74
+              },
+              {
+                "phase": 0.95,
+                "center": 46.06,
+                "sd": 7.5
+              },
+              {
+                "phase": 1,
+                "center": 42.89,
+                "sd": 9.59
+              }
+            ]
+          },
+          "knee": {
+            "meanSD": 16.703069306930693,
+            "medianSD": 16.34,
+            "minSD": 7.84,
+            "maxSD": 26.92,
+            "maxSDPhasePct": 74,
+            "meanAngleRange": [
+              17.85,
+              85.13
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 18.27,
+                "sd": 9.54
+              },
+              {
+                "phase": 0.05,
+                "center": 24.36,
+                "sd": 9.43
+              },
+              {
+                "phase": 0.1,
+                "center": 33.07,
+                "sd": 7.92
+              },
+              {
+                "phase": 0.15,
+                "center": 38.13,
+                "sd": 9.08
+              },
+              {
+                "phase": 0.2,
+                "center": 36.77,
+                "sd": 11.28
+              },
+              {
+                "phase": 0.25,
+                "center": 31.27,
+                "sd": 13.49
+              },
+              {
+                "phase": 0.3,
+                "center": 25.28,
+                "sd": 17.19
+              },
+              {
+                "phase": 0.35,
+                "center": 22.79,
+                "sd": 21.52
+              },
+              {
+                "phase": 0.4,
+                "center": 26.5,
+                "sd": 24.62
+              },
+              {
+                "phase": 0.45,
+                "center": 36.66,
+                "sd": 24.48
+              },
+              {
+                "phase": 0.5,
+                "center": 50.9,
+                "sd": 20.65
+              },
+              {
+                "phase": 0.55,
+                "center": 65.54,
+                "sd": 15.67
+              },
+              {
+                "phase": 0.6,
+                "center": 77.51,
+                "sd": 14.9
+              },
+              {
+                "phase": 0.65,
+                "center": 84.31,
+                "sd": 19.82
+              },
+              {
+                "phase": 0.7,
+                "center": 84.08,
+                "sd": 25.13
+              },
+              {
+                "phase": 0.75,
+                "center": 76.42,
+                "sd": 26.91
+              },
+              {
+                "phase": 0.8,
+                "center": 62.82,
+                "sd": 24.15
+              },
+              {
+                "phase": 0.85,
+                "center": 46.1,
+                "sd": 18.47
+              },
+              {
+                "phase": 0.9,
+                "center": 30.2,
+                "sd": 12.37
+              },
+              {
+                "phase": 0.95,
+                "center": 19.88,
+                "sd": 8.9
+              },
+              {
+                "phase": 1,
+                "center": 18.31,
+                "sd": 9.54
+              }
+            ]
+          },
+          "ankle": {
+            "meanSD": 9.295742574257426,
+            "medianSD": 8.73,
+            "minSD": 5.22,
+            "maxSD": 17.16,
+            "maxSDPhasePct": 28,
+            "meanAngleRange": [
+              -20.31,
+              17.05
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 11.34,
+                "sd": 6.07
+              },
+              {
+                "phase": 0.05,
+                "center": 11.47,
+                "sd": 5.33
+              },
+              {
+                "phase": 0.1,
+                "center": 13.13,
+                "sd": 7.49
+              },
+              {
+                "phase": 0.15,
+                "center": 16.21,
+                "sd": 10.42
+              },
+              {
+                "phase": 0.2,
+                "center": 16.7,
+                "sd": 13.61
+              },
+              {
+                "phase": 0.25,
+                "center": 11.84,
+                "sd": 16.42
+              },
+              {
+                "phase": 0.3,
+                "center": 1.56,
+                "sd": 17.01
+              },
+              {
+                "phase": 0.35,
+                "center": -10.43,
+                "sd": 13.83
+              },
+              {
+                "phase": 0.4,
+                "center": -18.6,
+                "sd": 9.66
+              },
+              {
+                "phase": 0.45,
+                "center": -20.15,
+                "sd": 8.74
+              },
+              {
+                "phase": 0.5,
+                "center": -17.47,
+                "sd": 8.83
+              },
+              {
+                "phase": 0.55,
+                "center": -13.76,
+                "sd": 9.03
+              },
+              {
+                "phase": 0.6,
+                "center": -9.8,
+                "sd": 8.94
+              },
+              {
+                "phase": 0.65,
+                "center": -5.52,
+                "sd": 8.61
+              },
+              {
+                "phase": 0.7,
+                "center": -1.38,
+                "sd": 8.01
+              },
+              {
+                "phase": 0.75,
+                "center": 2.02,
+                "sd": 6.92
+              },
+              {
+                "phase": 0.8,
+                "center": 4.49,
+                "sd": 6.11
+              },
+              {
+                "phase": 0.85,
+                "center": 6.55,
+                "sd": 6.5
+              },
+              {
+                "phase": 0.9,
+                "center": 8.59,
+                "sd": 7.51
+              },
+              {
+                "phase": 0.95,
+                "center": 10.43,
+                "sd": 7.51
+              },
+              {
+                "phase": 1,
+                "center": 11.34,
+                "sd": 6.07
+              }
+            ]
+          }
+        }
+      },
+      "Prolonged treadmill": {
+        "metadata": {
+          "ds": "Prolonged treadmill",
+          "label": "Krumm 2026",
+          "n": 18,
+          "leg": "left and right, pooled within participant",
+          "speed": "walking 4 km/h; running 12 km/h (late bout)",
+          "event": "same-side foot contact from the authors",
+          "mass": null,
+          "note": "Instrumented-treadmill reference from a 40-minute protocol: early 4 km/h walking and late 12 km/h running. Sagittal hip, knee and ankle angles and vertical ground reaction force, with mediolateral force for walking.",
+          "repo": "https://doi.org/10.17605/OSF.IO/KCQTF",
+          "cohort": "healthy recreational adults, 13 men / 5 women, 22-44 y"
+        },
+        "article": "10.1038/s41597-026-07445-3 (article); 10.17605/OSF.IO/KCQTF (data)",
+        "participantCount": 18,
+        "joints": {
+          "hip": {
+            "meanSD": 7.071881188118811,
+            "medianSD": 6.61,
+            "minSD": 4.87,
+            "maxSD": 11.44,
+            "maxSDPhasePct": 61,
+            "meanAngleRange": [
+              -7.76,
+              47.22
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 37.41,
+                "sd": 5.56
+              },
+              {
+                "phase": 0.05,
+                "center": 36.82,
+                "sd": 6.02
+              },
+              {
+                "phase": 0.1,
+                "center": 35.03,
+                "sd": 7.42
+              },
+              {
+                "phase": 0.15,
+                "center": 27.14,
+                "sd": 8.1
+              },
+              {
+                "phase": 0.2,
+                "center": 17.07,
+                "sd": 8.04
+              },
+              {
+                "phase": 0.25,
+                "center": 6,
+                "sd": 6.95
+              },
+              {
+                "phase": 0.3,
+                "center": -3.14,
+                "sd": 5.71
+              },
+              {
+                "phase": 0.35,
+                "center": -7.48,
+                "sd": 4.92
+              },
+              {
+                "phase": 0.4,
+                "center": -7.33,
+                "sd": 5.31
+              },
+              {
+                "phase": 0.45,
+                "center": -5.56,
+                "sd": 5.65
+              },
+              {
+                "phase": 0.5,
+                "center": -2.43,
+                "sd": 6.66
+              },
+              {
+                "phase": 0.55,
+                "center": 3.69,
+                "sd": 9.43
+              },
+              {
+                "phase": 0.6,
+                "center": 15.35,
+                "sd": 11.4
+              },
+              {
+                "phase": 0.65,
+                "center": 29.45,
+                "sd": 10.83
+              },
+              {
+                "phase": 0.7,
+                "center": 40.68,
+                "sd": 9.25
+              },
+              {
+                "phase": 0.75,
+                "center": 46.41,
+                "sd": 7.56
+              },
+              {
+                "phase": 0.8,
+                "center": 47.03,
+                "sd": 6.64
+              },
+              {
+                "phase": 0.85,
+                "center": 45.18,
+                "sd": 6.09
+              },
+              {
+                "phase": 0.9,
+                "center": 42.67,
+                "sd": 5.26
+              },
+              {
+                "phase": 0.95,
+                "center": 40.61,
+                "sd": 4.92
+              },
+              {
+                "phase": 1,
+                "center": 37.41,
+                "sd": 5.58
+              }
+            ]
+          },
+          "knee": {
+            "meanSD": 8.693267326732673,
+            "medianSD": 8.1,
+            "minSD": 4.31,
+            "maxSD": 15.37,
+            "maxSDPhasePct": 79,
+            "meanAngleRange": [
+              7.06,
+              94
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 12.99,
+                "sd": 5.3
+              },
+              {
+                "phase": 0.05,
+                "center": 27.52,
+                "sd": 4.44
+              },
+              {
+                "phase": 0.1,
+                "center": 37.75,
+                "sd": 5.1
+              },
+              {
+                "phase": 0.15,
+                "center": 36.46,
+                "sd": 6.46
+              },
+              {
+                "phase": 0.2,
+                "center": 29.64,
+                "sd": 7.03
+              },
+              {
+                "phase": 0.25,
+                "center": 18.76,
+                "sd": 7.12
+              },
+              {
+                "phase": 0.3,
+                "center": 9.25,
+                "sd": 7
+              },
+              {
+                "phase": 0.35,
+                "center": 8.02,
+                "sd": 6.84
+              },
+              {
+                "phase": 0.4,
+                "center": 17.77,
+                "sd": 8.54
+              },
+              {
+                "phase": 0.45,
+                "center": 32.62,
+                "sd": 9.92
+              },
+              {
+                "phase": 0.5,
+                "center": 50.39,
+                "sd": 10.97
+              },
+              {
+                "phase": 0.55,
+                "center": 69.62,
+                "sd": 11.09
+              },
+              {
+                "phase": 0.6,
+                "center": 86.32,
+                "sd": 9.57
+              },
+              {
+                "phase": 0.65,
+                "center": 93.98,
+                "sd": 9.49
+              },
+              {
+                "phase": 0.7,
+                "center": 89.29,
+                "sd": 11.58
+              },
+              {
+                "phase": 0.75,
+                "center": 73.82,
+                "sd": 14.29
+              },
+              {
+                "phase": 0.8,
+                "center": 50.74,
+                "sd": 15.29
+              },
+              {
+                "phase": 0.85,
+                "center": 27.3,
+                "sd": 12.19
+              },
+              {
+                "phase": 0.9,
+                "center": 11.84,
+                "sd": 7.21
+              },
+              {
+                "phase": 0.95,
+                "center": 8.18,
+                "sd": 5.11
+              },
+              {
+                "phase": 1,
+                "center": 13,
+                "sd": 5.32
+              }
+            ]
+          },
+          "ankle": {
+            "meanSD": 6.417425742574258,
+            "medianSD": 6.14,
+            "minSD": 2.77,
+            "maxSD": 9.07,
+            "maxSDPhasePct": 28,
+            "meanAngleRange": [
+              -20.7,
+              25.71
+            ],
+            "referenceKnots": [
+              {
+                "phase": 0,
+                "center": 9.93,
+                "sd": 4.83
+              },
+              {
+                "phase": 0.05,
+                "center": 10.39,
+                "sd": 3.38
+              },
+              {
+                "phase": 0.1,
+                "center": 19.07,
+                "sd": 2.78
+              },
+              {
+                "phase": 0.15,
+                "center": 24.87,
+                "sd": 4.37
+              },
+              {
+                "phase": 0.2,
+                "center": 24.45,
+                "sd": 6.14
+              },
+              {
+                "phase": 0.25,
+                "center": 14.35,
+                "sd": 8.3
+              },
+              {
+                "phase": 0.3,
+                "center": -3.88,
+                "sd": 8.84
+              },
+              {
+                "phase": 0.35,
+                "center": -18.32,
+                "sd": 6.89
+              },
+              {
+                "phase": 0.4,
+                "center": -20.27,
+                "sd": 7.6
+              },
+              {
+                "phase": 0.45,
+                "center": -16.68,
+                "sd": 7.41
+              },
+              {
+                "phase": 0.5,
+                "center": -14.53,
+                "sd": 8.13
+              },
+              {
+                "phase": 0.55,
+                "center": -12.17,
+                "sd": 8.54
+              },
+              {
+                "phase": 0.6,
+                "center": -8.28,
+                "sd": 8.58
+              },
+              {
+                "phase": 0.65,
+                "center": -4.32,
+                "sd": 7.88
+              },
+              {
+                "phase": 0.7,
+                "center": -0.33,
+                "sd": 6.29
+              },
+              {
+                "phase": 0.75,
+                "center": 2.75,
+                "sd": 5.66
+              },
+              {
+                "phase": 0.8,
+                "center": 4.77,
+                "sd": 5.62
+              },
+              {
+                "phase": 0.85,
+                "center": 6.98,
+                "sd": 5.69
+              },
+              {
+                "phase": 0.9,
+                "center": 9.4,
+                "sd": 5.72
+              },
+              {
+                "phase": 0.95,
+                "center": 12.81,
+                "sd": 6
+              },
+              {
+                "phase": 1,
+                "center": 9.93,
+                "sd": 4.82
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "parameterContract": {
+    "morphology": {
+      "heightM": null,
+      "massKg": null,
+      "segmentLengthsM": null,
+      "segmentMassFractions": null
+    },
+    "capacity": {
+      "jointROM": null,
+      "peakJointTorqueNm": null,
+      "maxSpeedMps": null,
+      "fatigueState": null
+    },
+    "movement": {
+      "cohortRef": null,
+      "speedMps": null,
+      "cycleSeconds": null,
+      "stanceFraction": null,
+      "individualAngleTrajectories": null,
+      "individualForceTrajectories": null
+    },
+    "equipment": {
+      "massKg": null,
+      "attachmentLocalCOM": null,
+      "inertiaTensor": null
+    },
+    "rules": [
+      "Unknown values remain null; do not derive athletic ability from age, sex or body type alone.",
+      "Separate cohort-level reference spread from speed, subject parameters and authored game style.",
+      "Do not treat pointwise mean ± SD as a valid individual gait. Joint/time correlations, measured participant-level trajectories and force/contact constraints required for sampling.",
+      "Do not automatically apply cohort mean±SD to sprint at unmatched speed; use existing athlete profile only as a reference."
+    ]
+  },
+  "limitations": "Only aggregate atlas curves; no raw individual data, no validated variance stratification by age/sex/fitness, no simulator motion changes."
+}
