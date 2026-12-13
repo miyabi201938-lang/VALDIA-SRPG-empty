@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-13",
+  "status": "animation_attachment_prototype",
+  "samples": 192,
+  "perWeapon": {
+    "none": 24,
+    "sword": 48,
+    "axe": 24,
+    "spear": 24,
+    "bow": 24,
+    "dagger": 48
+  },
+  "maxfaces": 614,
+  "maxRigidDistanceError": 8.810729923425242e-13,
+  "maxSheathMouthAlignmentError": 0,
+  "maxCapeAnchorDifferenceSamePose": 0,
+  "limitations": [
+    "No art measurements; display geometry only, not physical weapon dimensions or weapon dynamics.",
+    "Secondary hand targets are exposed as data but IK not implemented; bow string deformation stylized, no projectile simulation.",
+    "Cape fixed row follows torso, not actual shoulder/clasp physics; no collision and painter sorting only. Sheath behind torso anchor, true visibility not guaranteed.",
+    "Actual browser/phone performance not tested."
+  ]
+}
