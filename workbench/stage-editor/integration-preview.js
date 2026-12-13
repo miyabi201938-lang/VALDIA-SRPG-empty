@@ -269,20 +269,29 @@ const terrainAnimator=MapView.createAnimator({loadImage:src=>{const image=new Im
 const assetBase=new URL("../../maps/terrain/masters/",document.baseURI).href;
 const verifiedBridgeMasters={};
 const depthMasks=new Map();
-// Optional static-image masks. Do not block initial map rendering or alter master data.
+// Load both frames and actual composite image parts, not unused composite thumbnails.
 async function prepareDepthMasks(tiles){
  const D=window.ValdiaDepthOrder;if(!D?.alphaMask)return;
- const eligible=[...tiles.values()].filter(t=>t.kind==="object"&&t.type!=="bridge"&&!t.lightSource&&!t.animation&&!t.compositeParts&&Number.isInteger(t.width)&&Number.isInteger(t.height)&&t.width*t.height<=2000000&&t.width>0&&t.height>0);
+ const eligible=new Map();
+ function include(t){
+  if(!t||!Number.isInteger(t.width)||!Number.isInteger(t.height)||t.width*t.height>2000000||t.width<1||t.height<1)return;
+  for(const src of [t.image,(!t.connection&&t.animation?.frame2Src)].filter(Boolean)){
+   const prev=eligible.get(src);if(prev&&(prev.width!==t.width||prev.height!==t.height))eligible.set(src,{invalid:true});else if(!prev)eligible.set(src,t)
+  }
+ }
+ for(const t of tiles.values())if(t.kind==="object"&&t.type!=="bridge"&&!t.lightSource){
+  if(Array.isArray(t.compositeParts)&&t.compositeParts.length&&t.compositeParts.every(p=>tiles.has(p.id)))for(const p of t.compositeParts)include(tiles.get(p.id));else include(t)
+ }
  let changed=false;
- for(const t of eligible){
-  if(depthMasks.has(t.image))continue;
+ for(const [src,t] of eligible){
+  if(t.invalid||depthMasks.has(src))continue;
   try{
-   const im=new Image();await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error("mask timeout")),5000);im.onload=()=>{clearTimeout(timer);resolve()};im.onerror=()=>{clearTimeout(timer);reject(Error("mask image unavailable"))};im.src=t.image});
+   const im=new Image();await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error("mask timeout")),5000);im.onload=()=>{clearTimeout(timer);resolve()};im.onerror=()=>{clearTimeout(timer);reject(Error("mask image unavailable"))};im.src=src});
    if(im.naturalWidth!==t.width||im.naturalHeight!==t.height)continue;
    const c=document.createElement("canvas");c.width=t.width;c.height=t.height;
    const ctx=c.getContext("2d",{willReadFrequently:true});if(!ctx)continue;
    ctx.drawImage(im,0,0);const data=ctx.getImageData(0,0,t.width,t.height).data;
-   depthMasks.set(t.image,D.alphaMask(t.width,t.height,data));changed=true;
+   depthMasks.set(src,D.alphaMask(t.width,t.height,data));changed=true;
   }catch(e){console.warn("遮蔽マスク未取得・矩形判定を維持",t.id,e)}
  }
  if(changed){terrainOwner=null;if(game)draw()}
