@@ -1,0 +1,177 @@
+{
+  "reference": "master-hand-reference-v001.json",
+  "source": {
+    "repository": "Kevin-Mattheus-Moerman/BodyParts3D",
+    "ref": "2c83c698788cff57f6317bddcf712e7acfbea7d8",
+    "license": "CC BY-SA 2.1 Japan per mirror README",
+    "attribution": "BodyParts3D (c) DBCLS; STL conversion Kevin-Mattheus-Moerman/BodyParts3D",
+    "coordinateUnit": "unverified",
+    "axisCandidate": "[x,-z,-y]"
+  },
+  "checked": [
+    {
+      "id": "carpal.trapezium.L",
+      "triangles": 1058,
+      "min": [
+        264.0459899902344,
+        -816.0900268554688,
+        113.94499969482422
+      ],
+      "max": [
+        281.1860046386719,
+        -796.0120239257812,
+        130.97799682617188
+      ]
+    },
+    {
+      "id": "metacarpal.1.L",
+      "triangles": 2480,
+      "min": [
+        271.5710144042969,
+        -807.7849731445312,
+        119.49500274658203
+      ],
+      "max": [
+        309.0899963378906,
+        -770.5369873046875,
+        150.17999267578125
+      ]
+    },
+    {
+      "id": "phalanx.1.proximal.L",
+      "triangles": 1314,
+      "min": [
+        297.86700439453125,
+        -777.5369873046875,
+        138.8300018310547
+      ],
+      "max": [
+        318.1570129394531,
+        -745.6810302734375,
+        161.19900512695312
+      ]
+    },
+    {
+      "id": "phalanx.1.distal.L",
+      "triangles": 988,
+      "min": [
+        309.53900146484375,
+        -752.6619873046875,
+        153.46099853515625
+      ],
+      "max": [
+        323.31500244140625,
+        -729.447021484375,
+        169.57200622558594
+      ]
+    },
+    {
+      "id": "carpal.trapezium.R",
+      "triangles": 1026,
+      "min": [
+        -282.5090026855469,
+        -816.1539916992188,
+        113.9219970703125
+      ],
+      "max": [
+        -265.3420104980469,
+        -796.010009765625,
+        130.9949951171875
+      ]
+    },
+    {
+      "id": "metacarpal.1.R",
+      "triangles": 2434,
+      "min": [
+        -310.4020080566406,
+        -807.8099975585938,
+        119.49400329589844
+      ],
+      "max": [
+        -272.85198974609375,
+        -770.5280151367188,
+        150.1929931640625
+      ]
+    },
+    {
+      "id": "phalanx.1.proximal.R",
+      "triangles": 1368,
+      "min": [
+        -319.4949951171875,
+        -777.5469970703125,
+        138.7429962158203
+      ],
+      "max": [
+        -299.177001953125,
+        -745.6220092773438,
+        161.20399475097656
+      ]
+    },
+    {
+      "id": "phalanx.1.distal.R",
+      "triangles": 1040,
+      "min": [
+        -324.6510009765625,
+        -752.6920166015625,
+        153.35699462890625
+      ],
+      "max": [
+        -310.85198974609375,
+        -729.333984375,
+        169.6580047607422
+      ]
+    }
+  ],
+  "failures": [],
+  "unchecked": [
+    "carpal.scaphoid.L",
+    "carpal.lunate.L",
+    "carpal.triquetral.L",
+    "carpal.pisiform.L",
+    "carpal.trapezoid.L",
+    "carpal.capitate.L",
+    "carpal.hamate.L",
+    "metacarpal.2.L",
+    "metacarpal.3.L",
+    "metacarpal.4.L",
+    "metacarpal.5.L",
+    "phalanx.2.proximal.L",
+    "phalanx.2.middle.L",
+    "phalanx.2.distal.L",
+    "phalanx.3.proximal.L",
+    "phalanx.3.middle.L",
+    "phalanx.3.distal.L",
+    "phalanx.4.proximal.L",
+    "phalanx.4.middle.L",
+    "phalanx.4.distal.L",
+    "phalanx.5.proximal.L",
+    "phalanx.5.middle.L",
+    "phalanx.5.distal.L",
+    "carpal.scaphoid.R",
+    "carpal.lunate.R",
+    "carpal.triquetral.R",
+    "carpal.pisiform.R",
+    "carpal.trapezoid.R",
+    "carpal.capitate.R",
+    "carpal.hamate.R",
+    "metacarpal.2.R",
+    "metacarpal.3.R",
+    "metacarpal.4.R",
+    "metacarpal.5.R",
+    "phalanx.2.proximal.R",
+    "phalanx.2.middle.R",
+    "phalanx.2.distal.R",
+    "phalanx.3.proximal.R",
+    "phalanx.3.middle.R",
+    "phalanx.3.distal.R",
+    "phalanx.4.proximal.R",
+    "phalanx.4.middle.R",
+    "phalanx.4.distal.R",
+    "phalanx.5.proximal.R",
+    "phalanx.5.middle.R",
+    "phalanx.5.distal.R"
+  ],
+  "notes": [
+    "Thumb chain and trapezium on both sides: blob identity via API, STL length, face count, finite vertices and bounding box only. No joint surface, motion or collision validation."
+  ]
+}
