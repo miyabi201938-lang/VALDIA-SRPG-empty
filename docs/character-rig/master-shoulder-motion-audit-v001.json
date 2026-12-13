@@ -1,0 +1,12 @@
+{
+  "count": 216,
+  "maxClav": 8.526512829121202e-14,
+  "maxScap": 1.9895196601282805e-13,
+  "maxArm": 1.7053025658242404e-13,
+  "maxSc": 0,
+  "maxAc": 0,
+  "maxGh": 0,
+  "maxStatic": 7.105427357601002e-15,
+  "passed": true,
+  "limits": "candidate point distances only; no collision, articular contact, actual elevation or anatomical range"
+}
