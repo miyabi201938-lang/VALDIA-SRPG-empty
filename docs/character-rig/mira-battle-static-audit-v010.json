@@ -1,0 +1,48 @@
+{
+  "status": "unapproved static candidate; no image generation; no animation",
+  "previousAuditBlob": "ebe7117f9074622653094e4e6fa9a2647812e75a",
+  "source": "v009 parts and v008 original elbow pixels",
+  "upperArm": "localized width correction up to 19%, tapered to existing forearm",
+  "farElbow": "remove face-on metal rings, compress exterior cap projection",
+  "scabbard": {
+    "parent": "pelvis",
+    "mouth": [
+      671,
+      711
+    ],
+    "end": [
+      454.9681708,
+      1328.050852
+    ],
+    "axis": "v009 retained",
+    "drawOrder": "cape behind scabbard, leg armor in front, manual visible masks and right waist hanger",
+    "visiblePixels": 17312
+  },
+  "headAboveY397Exact": true,
+  "swordAndGrip": "v009 layers unchanged",
+  "verification": {
+    "canvas": [
+      1500,
+      1800
+    ],
+    "alphaRange": [
+      0,
+      255
+    ],
+    "borderPixels": 0,
+    "outputSHA256": "2e933d45bc4e121dfe00f274354bd4ae15f2f5b18bc64b7d91fc02aeee4336d4"
+  },
+  "limitations": [
+    "local 2D adjustments, not complete FK",
+    "scabbard occlusion manually traced, no 3D collision test",
+    "visual approval pending",
+    "art and source code delivered as chat ZIP, not committed"
+  ],
+  "artifacts": [
+    "mira_battle_static_v010.png",
+    "mira_battle_static_v010_alpha_check.png",
+    "mira_static_v010_compare.jpg",
+    "mira_static_v010_parts.zip"
+  ],
+  "next": "静止マスターの外観承認まで既存データで局所修正。画像生成・アニメーション・正式登録禁止。mainのみ。"
+}
