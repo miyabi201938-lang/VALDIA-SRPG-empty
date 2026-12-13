@@ -21,8 +21,8 @@
   },
   "coordinates": {
     "lab": "X forward,Y up,Z right",
-    "master": "X right,Y down,Z forward",
-    "map": "[Z,-Y,X]; determinant -1; axial vectors require det(M)*M and rotations M R M^T; origin and static scale separately calibrated",
+    "master": "X positive toward anatomical left (femur.L x positive), Y down, Z forward; verify view convention separately",
+    "map": "[-Z,-Y,X]; determinant -1; axial vectors transform as det(M)*M and rotations as M R M^T; origin and static scale separately calibrated",
     "beltCorrection": "world equivalent forward marker X = lab X + 2500*time (mm), assumes nominal belt velocity, not measured belt motion"
   },
   "staticInfo": {
@@ -827,5 +827,10 @@
     "Static GTR and marker midpoints are proxies, not anatomical hip center or joint axes.",
     "Pelvis ASIS/PSIS sagittal projection not full clinical pelvic angle, no trunk markers in this trial.",
     "No game or simulator changes."
-  ]
+  ],
+  "eventValidation": {
+    "status": "REJECT contact timing as running stance",
+    "reason": "Both mean candidate fractions exceed 0.5 (L 0.5516/R 0.5407); opposite foot candidates about half-cycle apart, inconsistent with normal aerial-phase running. Extrema are useful as periodic landmarks only, not touchdown/toe-off. No stance duration, gait event or force sync promoted.",
+    "next": "Use synchronized force threshold events (and COP side assignment); until obtained, test belt-relative foot marker speed + height and validate against independent force data. Period from repeated heel maxima is a candidate stride period, not force-validated."
+  }
 }
