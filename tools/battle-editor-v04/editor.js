@@ -129,14 +129,14 @@ function automaticSpeech(frame){
  return line?{...line,side,name:scene.units[side].name,phase}:null;
 }
 
-const envFields={envWeather:["weather"],envIntensity:["intensity",0,100],envWind:["wind",-100,100],envLightning:["lightning"],envFire:["fire.intensity",0,100],envFireWidth:["fire.width",5,100],envFireX:["fire.x",0,100],envFireY:["fire.y",15,90],envLightColor:["lightColor"],envLightStrength:["lightStrength",0,100],envBrightness:["brightness",30,150]};
+const envFields={envWeather:["weather"],envSky:["sky"],envCloudCover:["cloudCover",0,100],envSkyHeight:["skyHeight",0,60],envIntensity:["intensity",0,100],envWind:["wind",-100,100],envLightning:["lightning"],envFire:["fire.intensity",0,100],envFireWidth:["fire.width",5,100],envFireX:["fire.x",0,100],envFireY:["fire.y",15,90],envLightColor:["lightColor"],envLightStrength:["lightStrength",0,100],envBrightness:["brightness",30,150]};
 function envRead(key){return key.split(".").reduce((a,k)=>a[k],scene.environment)}
 function renderEnvironmentFields(){for(const [id,[key]] of Object.entries(envFields)){const el=$(id);if(el.type==="checkbox")el.checked=envRead(key);else el.value=envRead(key)}}
 for(const [id,[key,min,max]] of Object.entries(envFields))$(id).addEventListener("change",()=>{const el=$(id),parts=key.split("."),target=parts.length===2?scene.environment[parts[0]]:scene.environment;let v=el.type==="checkbox"?el.checked:el.value;if(min!==undefined){if(v===""||!Number.isFinite(Number(v))){renderEnvironmentFields();return}v=clamp(Number(v),min,max)}target[parts.at(-1)]=v;renderEnvironmentFields();rebuild()});
 $("envReset").onclick=()=>{scene.environment=E.normalize(E.example()).environment;renderEnvironmentFields();rebuild()};
 const environmentRenderer=window.ValdiaBattleEnvironment.create($("environmentRear"),$("environmentLight"),$("environmentFront"));
 function renderFrame(frame,override=null){
- environmentRenderer.draw(scene.environment,override?.seconds??frame.time);
+ environmentRenderer.draw(scene.environment,override?.seconds??frame.time,scene.night);
  const units=frame.units;
  $("preview").classList.toggle("night",scene.night);
  $("background").dataset.terrain=scene.terrain;
@@ -148,6 +148,7 @@ function renderFrame(frame,override=null){
   const manual=localSplit[side]||a.background||(a.terrain==="inherit"?(localBackground||scene.assets.background):"");const item=mediaPlan?.backgrounds[side];const source=manual||item?.url||"";b.style.filter=!manual&&scene.night&&item?.time==="night"?"none":"";
   setImage(im,source);im.style.objectPosition=a.x+"% "+a.y+"%";im.style.transformOrigin=a.x+"% "+a.y+"%";im.style.transform="scale("+a.zoom+")";
  }
+ const sky=window.ValdiaBattleEnvironment.skyState(scene.environment);if(sky.cover>0){for(const id of ["background","allyBackground","enemyBackground"]){const node=$(id);const base=node.style.filter|| (scene.night?"brightness(.48) saturate(.75) hue-rotate(12deg)":"");const strength=sky.cover*(sky.mode==="storm"?1:.75);node.style.filter=(base==="none"?"":base+" ")+"saturate("+(1-strength*.82)+") brightness("+(1-strength*.28)+")";}}
  const divider=$("splitDivider");divider.hidden=!layout.split;divider.style.clipPath=layout.divider;divider.style.background=scene.layout.color;
  const terrainFor=side=>E.terrainNames[scene.layout.sides[side].terrain==="inherit"?scene.terrain:scene.layout.sides[side].terrain];
  $text("backgroundLabel",(layout.split?"左："+terrainFor("ally")+" ／ 右："+terrainFor("enemy"):E.terrainNames[scene.terrain])+"／"+(scene.night?"夜":"昼"));

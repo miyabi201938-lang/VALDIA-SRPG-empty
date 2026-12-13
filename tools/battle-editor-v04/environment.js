@@ -1,9 +1,14 @@
 /* Valdia battle environment: procedural, asset-free, deterministic on timeline. */
 (function(root){"use strict";
 const mod=(x,m)=>((x%m)+m)%m, rand=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function skyState(e){
+ const auto=["heavyRain","blizzard"].includes(e.weather)?"storm":["cloudy","rain","snow","fog"].includes(e.weather)?"cloudy":"clear";
+ const mode=(!e.sky||e.sky==="auto")?auto:e.sky;
+ return {mode,cover:mode==="clear"?0:(e.cloudCover??90)/100,height:(e.skyHeight??34)/100};
+}
 function create(rear,light,front){
  const canvases=[rear,light,front], contexts=canvases.map(c=>c.getContext("2d"));
- function draw(e,time){
+ function draw(e,time,night=false){
   if(!e||contexts.some(c=>!c))return;
   const W=640,H=360,t=Number.isFinite(time)?time:0,a=e.intensity/100,wind=e.wind/100,f=e.fire,fire=f.intensity/100;
   for(const [i,c] of canvases.entries()){const rect=c.getBoundingClientRect(),w=Math.max(1,Math.min(1280,Math.round(rect.width))),h=Math.max(1,Math.min(720,Math.round(rect.height)));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const ctx=contexts[i];ctx.setTransform(w/W,0,0,h/H,0,0);ctx.clearRect(0,0,W,H)}
@@ -11,7 +16,24 @@ function create(rear,light,front){
   function fill(ctx,col){ctx.fillStyle=col;ctx.fillRect(0,0,W,H)}
   function haze(ctx,x,y,rx,ry,col,opacity){if(opacity<=0)return;ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(1,"transparent");ctx.globalAlpha=opacity;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()}
   const weather=e.weather;
-  if(weather==="cloudy"||weather==="rain"||weather==="heavyRain"||weather==="blizzard")fill(l,"rgba(36,53,76,"+(a*(weather==="heavyRain"?.32:.20))+")");
+  const sky=skyState(e);
+  if(sky.cover>0){
+   const storm=sky.mode==="storm",cover=sky.cover,depth=H*sky.height;
+   if(depth>0){
+    // Composite a drifting cloud bank with a soft lower edge, independently of precipitation.
+    // The editor sets the visible sky height; set zero for enclosed terrain.
+    r.save();r.beginPath();r.rect(0,0,W,depth);r.clip();
+    const g=r.createLinearGradient(0,0,0,depth);
+    const top=night?(storm?"32,39,55":"50,61,77"):(storm?"95,103,113":"158,169,178");
+    const bottom=night?"76,87,103":storm?"134,140,148":"192,198,201";
+    g.addColorStop(0,"rgba("+top+","+cover+")");g.addColorStop(.52,"rgba("+bottom+","+cover*.98+")");g.addColorStop(.78,"rgba("+bottom+","+cover*.62+")");g.addColorStop(1,"rgba("+bottom+",0)");
+    r.fillStyle=g;r.fillRect(0,0,W,depth);
+    for(let i=0;i<12;i++){const x=mod(rand(i+800)*900+t*(3+wind*8),900)-130,y=depth*(.05+.52*rand(i+811));haze(r,x,y,95+rand(i+823)*125,depth*(.12+.15*rand(i+829)),night?(i%2?"#717e91":"#232c40"):(i%2?"#e1e3e5":"#59636f"),cover*(storm?.38:.28))}
+    r.restore();
+   }
+   // Ambient shade affects sprites and terrain, not HUD; independent from cloud height.
+   fill(l,"rgba(39,47,59,"+(cover*(storm?.24:.13))+")");
+  }
   if(weather==="fog"||weather==="sandstorm"||weather==="blizzard"){
    const color=weather==="sandstorm"?"#c8a16c":"#d7e4ed",strength=a*(weather==="fog"?.62:.42);
    for(let layer=0;layer<2;layer++)for(let i=0;i<7;i++){const x=mod(rand(i+layer*29)*900+t*(12+wind*35)*(layer+1),900)-130,y=H*(.22+.70*rand(i+11+layer*41));haze(layer?p:r,x,y,150+rand(i+4)*160,20+rand(i+7)*34,color,strength*(layer?.42:.75))}
@@ -37,5 +59,5 @@ function create(rear,light,front){
  }
  return {draw};
 }
-root.ValdiaBattleEnvironment={create};
+root.ValdiaBattleEnvironment={create,skyState};
 })(typeof globalThis!=="undefined"?globalThis:this);
