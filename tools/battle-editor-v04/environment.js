@@ -36,34 +36,65 @@ function thunderCues(e,from,to){
  const first=Math.max(0,Math.floor((from-offset)/interval)+1),last=Math.floor((to-offset)/interval);
  const due=[];for(let i=first;i<=last&&due.length<32;i++){const time=i*interval+offset;if(time>from&&time<=to)due.push({time,index:i})}return due;
 }
-// Procedural original thunder: rolling filtered noise, a bass impact, long decaying tail.
+// Two independent original sound layers: continuous distant thunder and a bright cracking strike.
+function rumbleSamples(rate=22050){
+ const n=Math.round(rate*12),fade=Math.round(rate*.6),raw=new Float32Array(n+fade),out=new Float32Array(n);
+ let seed=183729,low=0,body=0;const slow=1-Math.exp(-2*Math.PI*55/rate),fast=1-Math.exp(-2*Math.PI*155/rate);
+ for(let i=0;i<raw.length;i++){
+  const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const noise=seed/2147483648-1;
+  low+=slow*(noise-low);body+=fast*(noise-body);
+  const swell=.58+.20*Math.sin(t*1.8)+.12*Math.sin(t*3.7+.4)+.07*Math.sin(t*8.1);
+  raw[i]=Math.tanh((low*6+body*1.7)*swell)*.65;
+ }
+ for(let i=0;i<n;i++){if(i<fade){const u=i/fade;out[i]=raw[n+i]*Math.cos(u*Math.PI/2)+raw[i]*Math.sin(u*Math.PI/2)}else out[i]=raw[i]}
+ return out;
+}
 function thunderSamples(rate=22050){
- const n=Math.round(rate*4.2),out=new Float32Array(n);let seed=123456789,lo=0,mid=0;
+ const n=Math.round(rate*4.2),out=new Float32Array(n);
+ let seed=123456789,low=0,mid=0,previous=0;
+ const slow=1-Math.exp(-2*Math.PI*95/rate),fast=1-Math.exp(-2*Math.PI*900/rate);
  for(let i=0;i<n;i++){
   const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const noise=seed/2147483648-1;
-  lo+=.025*(noise-lo);mid+=.115*(noise-mid);
-  const onset=Math.min(1,t/.20),tail=Math.max(0,Math.min(1,(4.2-t)/.38));
-  const roll=onset*(.35+.17*Math.sin(t*17)+.12*Math.sin(t*31))*Math.exp(-t*.57);
-  const hit=Math.max(0,t-.82),attack=t<.82?0:Math.min(1,hit/.035)*Math.exp(-hit*2.8);
-  const boom=attack*(.22*Math.sin(2*Math.PI*(48*hit-5*hit*hit))+.16*Math.sin(2*Math.PI*63*hit));
-  out[i]=Math.tanh((lo*3.4+mid*.72)*roll+(lo*3.2+mid*1.2)*attack+boom)*tail*.75;
+  low+=slow*(noise-low);mid+=fast*(noise-mid);
+  const high=noise-mid,edge=noise-previous;previous=noise;
+  let crack=0;
+  for(const [at,amp] of [[0,1],[.065,.72],[.15,.46],[.29,.26]]){const d=t-at;if(d>=0)crack+=amp*Math.min(1,d/.002)*Math.exp(-d*32)}
+  const crash=Math.min(1,t/.012)*Math.exp(-t*4.4);
+  const roar=Math.min(1,t/.06)*Math.exp(-t*1.12);
+  const echo=t>.42?Math.exp(-(t-.42)*2.2)*Math.min(1,(t-.42)/.06):0;
+  const tail=Math.max(0,Math.min(1,(4.2-t)/.4));
+  out[i]=Math.tanh((high*1.5+edge*.40+mid*.8)*crack+(high*.38+mid*2.5+low*2.8)*crash+(low*4.2+mid*.8)*roar+mid*.45*echo)*tail*.94;
  }
  return out;
 }
 function createThunderAudio(){
- let context=null,buffer=null,active=null;
+ let context=null,rumbleBuffer=null,crashBuffer=null,rumble=null,crash=null;
  async function unlock(){
   try{const C=root.AudioContext||root.webkitAudioContext;if(!C)return false;context??=new C();if(context.state!=="running")await context.resume();return context.state==="running"}catch(_){return false}
  }
- function stop(){if(active){const s=active;active=null;try{s.stop()}catch(_){}}}
- function play(volume){
-  if(!context||context.state!=="running"||!(volume>0))return false;
-  try{stop();if(!buffer){const samples=thunderSamples(22050);buffer=context.createBuffer(1,samples.length,22050);buffer.getChannelData(0).set(samples)}
-   const s=context.createBufferSource(),gain=context.createGain();s.buffer=buffer;gain.gain.value=Math.min(1,Math.max(0,volume))*.65;s.connect(gain);gain.connect(context.destination);active=s;
-   s.onended=()=>{if(active===s)active=null;s.disconnect();gain.disconnect()};s.start();return true
-  }catch(_){stop();return false}
+ function stopVoice(v){if(v)try{v.source.stop()}catch(_){}}
+ function stopRumble(){const v=rumble;rumble=null;stopVoice(v)}
+ function stopCrash(){const v=crash;crash=null;stopVoice(v)}
+ function stop(){stopRumble();stopCrash()}
+ function makeBuffer(samples){const b=context.createBuffer(1,samples.length,22050);b.getChannelData(0).set(samples);return b}
+ function voice(buffer,volume,loop,delay,duration,onEnd){
+  const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;source.loop=loop;
+  const when=context.currentTime+Math.max(0,delay),level=Math.max(0,Math.min(1,volume))*(loop?.20:.73);
+  gain.gain.setValueAtTime(loop?0:level,when);if(loop)gain.gain.linearRampToValueAtTime(level,when+.18);
+  source.connect(gain);gain.connect(context.destination);const v={source,gain};
+  source.onended=()=>{source.disconnect();gain.disconnect();onEnd(v)};
+  if(Number.isFinite(duration)){if(loop){gain.gain.setValueAtTime(level,when+Math.max(.18,duration-.25));gain.gain.linearRampToValueAtTime(0,when+duration)}source.start(when,0,duration)}else source.start(when);
+  return v;
  }
- return {unlock,play,stop};
+ function startRumble(volume,duration){
+  if(!context||context.state!=="running"||!(volume>0))return false;
+  try{stopRumble();rumbleBuffer??=makeBuffer(rumbleSamples());rumble=voice(rumbleBuffer,volume,true,0,duration,v=>{if(rumble===v)rumble=null});return true}catch(_){stopRumble();return false}
+ }
+ function play(volume,delay=0){
+  if(!context||context.state!=="running"||!(volume>0))return false;
+  try{stopCrash();crashBuffer??=makeBuffer(thunderSamples());crash=voice(crashBuffer,volume,false,delay,undefined,v=>{if(crash===v)crash=null});return true}catch(_){stopCrash();return false}
+ }
+ return {unlock,play,startRumble,stopRumble,stop};
 }
 function create(rear,light,front){
  const canvases=[rear,light,front], contexts=canvases.map(c=>c.getContext("2d"));
@@ -150,5 +181,5 @@ function create(rear,light,front){
  }
  return {draw};
 }
-const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,createThunderAudio};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
+const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
