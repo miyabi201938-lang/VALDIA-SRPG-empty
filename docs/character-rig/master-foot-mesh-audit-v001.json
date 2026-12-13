@@ -344,32 +344,136 @@
         3.469369888305664,
         155.677001953125
       ]
+    },
+    {
+      "id": "foot.phalanx.2.proximal.L",
+      "triangles": 1416,
+      "min": [
+        87.01850128173828,
+        -11.991999626159668,
+        177.66700744628906
+      ],
+      "max": [
+        104.42500305175781,
+        0.5350300073623657,
+        206.1750030517578
+      ]
+    },
+    {
+      "id": "foot.phalanx.2.middle.L",
+      "triangles": 686,
+      "min": [
+        95.0282974243164,
+        -7.199810028076172,
+        203.3560028076172
+      ],
+      "max": [
+        106.96399688720703,
+        1.684190034866333,
+        220.39199829101562
+      ]
+    },
+    {
+      "id": "foot.metatarsal.3.L",
+      "triangles": 3228,
+      "min": [
+        89.46540069580078,
+        -42.78860092163086,
+        110.89399719238281
+      ],
+      "max": [
+        111.8290023803711,
+        0.17995700240135193,
+        176.5919952392578
+      ]
+    },
+    {
+      "id": "foot.metatarsal.4.L",
+      "triangles": 3118,
+      "min": [
+        94.34639739990234,
+        -34.65010070800781,
+        101.45700073242188
+      ],
+      "max": [
+        123.46700286865234,
+        1.1160000562667847,
+        167.83200073242188
+      ]
+    },
+    {
+      "id": "foot.phalanx.2.proximal.R",
+      "triangles": 1362,
+      "min": [
+        -105.74199676513672,
+        -11.996800422668457,
+        177.6300048828125
+      ],
+      "max": [
+        -88.31439971923828,
+        0.5515369772911072,
+        206.17999267578125
+      ]
+    },
+    {
+      "id": "foot.phalanx.2.middle.R",
+      "triangles": 652,
+      "min": [
+        -108.30599975585938,
+        -7.196869850158691,
+        203.35699462890625
+      ],
+      "max": [
+        -96.3270034790039,
+        1.6848000288009644,
+        220.43299865722656
+      ]
+    },
+    {
+      "id": "foot.metatarsal.3.R",
+      "triangles": 3030,
+      "min": [
+        -113.16799926757812,
+        -42.83530044555664,
+        110.86399841308594
+      ],
+      "max": [
+        -90.72930145263672,
+        0.22913800179958344,
+        176.6009979248047
+      ]
+    },
+    {
+      "id": "foot.metatarsal.4.R",
+      "triangles": 2918,
+      "min": [
+        -124.7959976196289,
+        -34.6693000793457,
+        101.43399810791016
+      ],
+      "max": [
+        -95.60050201416016,
+        1.1285099983215332,
+        167.8350067138672
+      ]
     }
   ],
   "failures": [],
   "unchecked": [
-    "foot.phalanx.2.proximal.L",
     "foot.phalanx.2.distal.L",
-    "foot.phalanx.2.middle.L",
-    "foot.metatarsal.3.L",
     "foot.phalanx.3.proximal.L",
     "foot.phalanx.3.distal.L",
     "foot.phalanx.3.middle.L",
-    "foot.metatarsal.4.L",
     "foot.phalanx.4.proximal.L",
     "foot.phalanx.4.distal.L",
     "foot.phalanx.4.middle.L",
     "foot.phalanx.5.proximal.L",
     "foot.phalanx.5.distal.L",
     "foot.phalanx.5.middle.L",
-    "foot.phalanx.2.proximal.R",
     "foot.phalanx.2.distal.R",
-    "foot.phalanx.2.middle.R",
-    "foot.metatarsal.3.R",
     "foot.phalanx.3.proximal.R",
     "foot.phalanx.3.distal.R",
     "foot.phalanx.3.middle.R",
-    "foot.metatarsal.4.R",
     "foot.phalanx.4.proximal.R",
     "foot.phalanx.4.distal.R",
     "foot.phalanx.4.middle.R",
@@ -380,6 +484,7 @@
   "notes": [
     "Batch 1: bilateral talus, calcaneus, navicular and cuboid. Blob identity via API, STL length, triangle count, finite coordinates and bounds only; no contact or motion validation.",
     "Batch 2: bilateral medial cuneiform, first metatarsal, hallux proximal and distal phalanx; integrity only.",
-    "Batch 3: bilateral intermediate/lateral cuneiforms and second/fifth metatarsals; integrity only."
+    "Batch 3: bilateral intermediate/lateral cuneiforms and second/fifth metatarsals; integrity only.",
+    "Batch 4: remaining metatarsals and bilateral second toe proximal/middle phalanges; integrity only."
   ]
 }
