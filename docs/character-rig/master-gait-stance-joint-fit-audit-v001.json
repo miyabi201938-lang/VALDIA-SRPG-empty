@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-13",
+  "baseSHA": "da8f8ca8dbd0bf0eb73978671cc5ad0a87e4c5cf",
+  "method": "Fixed nominal root forward translation, shared bilateral seven cyclic phase knots for additional sagittal hip/knee/ankle corrections; smoothstep between knots. Damped Gauss-Newton (7 iterations) with soft support height, all-foot penetration, same-material horizontal displacement using base active proxy schedule, angle and cyclic difference/curvature regularization; exact vertical COM reference retained. Bounds are exploratory, not anatomical validation. Fit 80 intervals, audit 400. No actual force solver or true sole contact.",
+  "fits": {
+    "speed0": {
+      "v": [
+        2.0221505027011384,
+        2.3789999750686466,
+        1.1478826530253947,
+        -8.077906759428714,
+        5.393827274207713,
+        16.377661998543132,
+        6.454862995396488,
+        13.930626406499178,
+        -4.380638049779753,
+        -5.891785725256882,
+        6.689310720213181,
+        -15.882209123920825,
+        -2.3570599421025733,
+        4.523207003006177,
+        -6.20118531969636,
+        9.176297382616136,
+        5.902835025494555,
+        -1.695923623233848,
+        7.746930356582738,
+        1.2994791697144719,
+        -1.1251401909931866
+      ],
+      "initial": 236284.66145754314,
+      "final": 98872.66498591295
+    },
+    "speed2": {
+      "v": [
+        4.30108851014062,
+        0.6140195768132226,
+        -4.40484669827532,
+        -4.74606321542486,
+        5.436235625879969,
+        12.6749460473667,
+        0.7347456181634162,
+        1.1776145197257994,
+        2.4287918842344185,
+        -5.680468000639707,
+        3.5668272205672316,
+        -15.802826890965559,
+        -0.17229274647103368,
+        3.599204711943193,
+        -6.312895419006711,
+        7.103960981253233,
+        2.389293716867234,
+        -1.666311187522892,
+        9.300601180833048,
+        -0.040646194161127594,
+        -2.9162135427762075
+      ],
+      "initial": 219107.3000130424,
+      "final": 81769.21929487927
+    }
+  },
+  "stats": {
+    "speed0": {
+      "base": {
+        "minClear": 0.028242721468179965,
+        "maxSupportGap": 3.5203815700371273,
+        "supportRMS": 1.621831132819604,
+        "slipRMS": 3.0635151414152624,
+        "slipMax": 3.788870737905794,
+        "netForwardSlip": {
+          "L": 175.5505377576219,
+          "R": 175.40045802229974
+        },
+        "maxAngleFromOriginal": 0,
+        "angleRMSFromOriginal": 0,
+        "comRMSE": 24.616458483684067,
+        "rootSpeedRangeMps": [
+          2.7799999999998333,
+          2.780000000000082
+        ]
+      },
+      "joint": {
+        "minClear": -9.081359890781805,
+        "maxSupportGap": 4.381980389021734,
+        "supportRMS": 4.339813536747382,
+        "slipRMS": 5.776237065870946,
+        "slipMax": 12.633122824620397,
+        "netForwardSlip": {
+          "L": 319.89179544734867,
+          "R": 319.3307026144503
+        },
+        "maxAngleFromOriginal": 13.4504243904504,
+        "angleRMSFromOriginal": 2.823618705549745,
+        "comRMSE": 0,
+        "rootSpeedRangeMps": [
+          2.7799999999998333,
+          2.780000000000082
+        ]
+      },
+      "fit": {
+        "minClear": -3.547990058925534,
+        "maxSupportGap": 19.23960206184057,
+        "supportRMS": 7.666906344688242,
+        "slipRMS": 3.917666744858388,
+        "slipMax": 9.26247109041928,
+        "netForwardSlip": {
+          "L": 138.0383006175678,
+          "R": 137.6047682828164
+        },
+        "maxAngleFromOriginal": 22.545558540327274,
+        "angleRMSFromOriginal": 6.968570338116369,
+        "comRMSE": 2.8914985976625103e-13,
+        "rootSpeedRangeMps": [
+          2.7799999999998333,
+          2.780000000000082
+        ]
+      }
+    },
+    "speed2": {
+      "base": {
+        "minClear": 0.022174856090728667,
+        "maxSupportGap": 3.2543494338975947,
+        "supportRMS": 1.4444558151982592,
+        "slipRMS": 4.096004574990666,
+        "slipMax": 5.521185557928023,
+        "netForwardSlip": {
+          "L": 233.76786160939508,
+          "R": 233.50254398205766
+        },
+        "maxAngleFromOriginal": 0,
+        "angleRMSFromOriginal": 0,
+        "comRMSE": 22.768286009307175,
+        "rootSpeedRangeMps": [
+          4.999999999999819,
+          5.000000000000364
+        ]
+      },
+      "joint": {
+        "minClear": -7.263937449986358,
+        "maxSupportGap": 2.9432889780229736,
+        "supportRMS": 3.682623000872553,
+        "slipRMS": 6.383779831717651,
+        "slipMax": 12.162012213893627,
+        "netForwardSlip": {
+          "L": 334.8654825662387,
+          "R": 334.1381419171421
+        },
+        "maxAngleFromOriginal": 11.623298205218067,
+        "angleRMSFromOriginal": 2.221598839742437,
+        "comRMSE": 0,
+        "rootSpeedRangeMps": [
+          4.999999999999819,
+          5.000000000000364
+        ]
+      },
+      "fit": {
+        "minClear": -4.790676570411094,
+        "maxSupportGap": 16.949374240931675,
+        "supportRMS": 6.180692454167725,
+        "slipRMS": 4.394577422701056,
+        "slipMax": 11.705980337546277,
+        "netForwardSlip": {
+          "L": 149.55257150367748,
+          "R": 149.05334233564986
+        },
+        "maxAngleFromOriginal": 18.364734931792956,
+        "angleRMSFromOriginal": 5.599538395509993,
+        "comRMSE": 2.943970143456057e-13,
+        "rootSpeedRangeMps": [
+          4.999999999999819,
+          5.000000000000364
+        ]
+      }
+    }
+  }
+}
