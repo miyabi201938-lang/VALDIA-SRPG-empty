@@ -1,0 +1,792 @@
+{
+  "version": 1,
+  "source": {
+    "repository": "Kevin-Mattheus-Moerman/BodyParts3D",
+    "ref": "2c83c698788cff57f6317bddcf712e7acfbea7d8",
+    "license": "CC BY-SA 2.1 Japan per mirror README",
+    "attribution": "BodyParts3D (c) DBCLS; STL conversion Kevin-Mattheus-Moerman/BodyParts3D",
+    "coordinateUnit": "unverified",
+    "axisCandidate": "[x,-z,-y]"
+  },
+  "entries": [
+    {
+      "id": "carpal.scaphoid.L",
+      "fma": "FMA24436",
+      "path": "assets/BodyParts3D_data/stl/FMA24436.stl",
+      "sha": "5b418c18cf4bf4f23fc4937b060e3c3b5edecd75",
+      "bytes": 53584,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24436.stl"
+    },
+    {
+      "id": "carpal.lunate.L",
+      "fma": "FMA24438",
+      "path": "assets/BodyParts3D_data/stl/FMA24438.stl",
+      "sha": "f4a88e4d70860329e5c207a0a03999816b9ebd1c",
+      "bytes": 43384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24438.stl"
+    },
+    {
+      "id": "carpal.triquetral.L",
+      "fma": "FMA24440",
+      "path": "assets/BodyParts3D_data/stl/FMA24440.stl",
+      "sha": "dc71b7af20ccc093c956d8436974b8982bc4e06a",
+      "bytes": 34984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24440.stl"
+    },
+    {
+      "id": "carpal.pisiform.L",
+      "fma": "FMA24442",
+      "path": "assets/BodyParts3D_data/stl/FMA24442.stl",
+      "sha": "dab2c65cb5ffaf0f318df53bd362070e04d3070c",
+      "bytes": 19884,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24442.stl"
+    },
+    {
+      "id": "carpal.trapezium.L",
+      "fma": "FMA24444",
+      "path": "assets/BodyParts3D_data/stl/FMA24444.stl",
+      "sha": "125b48fbc03df541a9011612a2693c8da8a3614b",
+      "bytes": 52984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24444.stl"
+    },
+    {
+      "id": "carpal.trapezoid.L",
+      "fma": "FMA24445",
+      "path": "assets/BodyParts3D_data/stl/FMA24445.stl",
+      "sha": "1ff939cb4b3de1e5ad9cf36c3089591f3271814a",
+      "bytes": 30684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24445.stl"
+    },
+    {
+      "id": "carpal.capitate.L",
+      "fma": "FMA24447",
+      "path": "assets/BodyParts3D_data/stl/FMA24447.stl",
+      "sha": "c36582d3feca01ec317013d24682d9bad262993c",
+      "bytes": 63984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24447.stl"
+    },
+    {
+      "id": "carpal.hamate.L",
+      "fma": "FMA24449",
+      "path": "assets/BodyParts3D_data/stl/FMA24449.stl",
+      "sha": "614718b78943592eaace4980a2be91aa241f9810",
+      "bytes": 56584,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24449.stl"
+    },
+    {
+      "id": "metacarpal.1.L",
+      "fma": "FMA24465",
+      "path": "assets/BodyParts3D_data/stl/FMA24465.stl",
+      "sha": "c1a9c2bdf2f526599c2df14032eaab8f77661adb",
+      "bytes": 124084,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24465.stl"
+    },
+    {
+      "id": "metacarpal.2.L",
+      "fma": "FMA24467",
+      "path": "assets/BodyParts3D_data/stl/FMA24467.stl",
+      "sha": "de0be6d0ed9810e867064b1ade8c0252a34f0bd9",
+      "bytes": 163284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24467.stl"
+    },
+    {
+      "id": "metacarpal.3.L",
+      "fma": "FMA24469",
+      "path": "assets/BodyParts3D_data/stl/FMA24469.stl",
+      "sha": "00a9a82cdc7fc93fa72d15f6b2613c43b9c7d7fe",
+      "bytes": 152084,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24469.stl"
+    },
+    {
+      "id": "metacarpal.4.L",
+      "fma": "FMA24471",
+      "path": "assets/BodyParts3D_data/stl/FMA24471.stl",
+      "sha": "28adb140857a88cd72eb425eed72987430f562bc",
+      "bytes": 113584,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24471.stl"
+    },
+    {
+      "id": "metacarpal.5.L",
+      "fma": "FMA24473",
+      "path": "assets/BodyParts3D_data/stl/FMA24473.stl",
+      "sha": "2484b6cb46d6b1e413d0bc10078469dc0e53d6dc",
+      "bytes": 107384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24473.stl"
+    },
+    {
+      "id": "phalanx.1.proximal.L",
+      "fma": "FMA65470",
+      "path": "assets/BodyParts3D_data/stl/FMA65470.stl",
+      "sha": "75e0f9feb8d13a85609f09971b13533aa315d857",
+      "bytes": 65784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA65470.stl"
+    },
+    {
+      "id": "phalanx.1.distal.L",
+      "fma": "FMA23951",
+      "path": "assets/BodyParts3D_data/stl/FMA23951.stl",
+      "sha": "a816cf8328178fd309f3cbeee3fefbde2df19ae1",
+      "bytes": 49484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23951.stl"
+    },
+    {
+      "id": "phalanx.2.proximal.L",
+      "fma": "FMA71915",
+      "path": "assets/BodyParts3D_data/stl/FMA71915.stl",
+      "sha": "0d0446234ccb74d226c270a5e33aaac73f2d3225",
+      "bytes": 84284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA71915.stl"
+    },
+    {
+      "id": "phalanx.2.middle.L",
+      "fma": "FMA23938",
+      "path": "assets/BodyParts3D_data/stl/FMA23938.stl",
+      "sha": "2f5bed7f115004ec6c8670ff10a8f3748bf25ffa",
+      "bytes": 56984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23938.stl"
+    },
+    {
+      "id": "phalanx.2.distal.L",
+      "fma": "FMA23953",
+      "path": "assets/BodyParts3D_data/stl/FMA23953.stl",
+      "sha": "261fbe1553dd77a40748e3fee83daef59cf72fef",
+      "bytes": 32584,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23953.stl"
+    },
+    {
+      "id": "phalanx.3.proximal.L",
+      "fma": "FMA71908",
+      "path": "assets/BodyParts3D_data/stl/FMA71908.stl",
+      "sha": "778f5fab16035422d5909223b08018f01b27b063",
+      "bytes": 98784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA71908.stl"
+    },
+    {
+      "id": "phalanx.3.middle.L",
+      "fma": "FMA23940",
+      "path": "assets/BodyParts3D_data/stl/FMA23940.stl",
+      "sha": "872e2a440a59298313dbd4537f8c4d0ca25d6f2a",
+      "bytes": 74884,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23940.stl"
+    },
+    {
+      "id": "phalanx.3.distal.L",
+      "fma": "FMA23955",
+      "path": "assets/BodyParts3D_data/stl/FMA23955.stl",
+      "sha": "115a4c48283860536d0634c3cca28a2cf5aae4e2",
+      "bytes": 31784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23955.stl"
+    },
+    {
+      "id": "phalanx.4.proximal.L",
+      "fma": "FMA71916",
+      "path": "assets/BodyParts3D_data/stl/FMA71916.stl",
+      "sha": "f53220c2ecb291ed6d8f63143b3ac7fda27396d6",
+      "bytes": 80884,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA71916.stl"
+    },
+    {
+      "id": "phalanx.4.middle.L",
+      "fma": "FMA23942",
+      "path": "assets/BodyParts3D_data/stl/FMA23942.stl",
+      "sha": "f11e6c37b67a08d246770aa2df93aa259e431f6e",
+      "bytes": 67284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23942.stl"
+    },
+    {
+      "id": "phalanx.4.distal.L",
+      "fma": "FMA23957",
+      "path": "assets/BodyParts3D_data/stl/FMA23957.stl",
+      "sha": "38ea7afc21cb87a2c7b3465bd852f07d40e8eef0",
+      "bytes": 22484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23957.stl"
+    },
+    {
+      "id": "phalanx.5.proximal.L",
+      "fma": "FMA66791",
+      "path": "assets/BodyParts3D_data/stl/FMA66791.stl",
+      "sha": "1654b559df2d9bddfdfbe0b61cac7e60f17976d7",
+      "bytes": 58984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA66791.stl"
+    },
+    {
+      "id": "phalanx.5.middle.L",
+      "fma": "FMA23944",
+      "path": "assets/BodyParts3D_data/stl/FMA23944.stl",
+      "sha": "9c24e15105faaf51fddc043c404d985c8e8da348",
+      "bytes": 44284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23944.stl"
+    },
+    {
+      "id": "phalanx.5.distal.L",
+      "fma": "FMA23959",
+      "path": "assets/BodyParts3D_data/stl/FMA23959.stl",
+      "sha": "f5f073435d00f949bd9a4e959803f38ec9717c06",
+      "bytes": 22784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23959.stl"
+    },
+    {
+      "id": "carpal.scaphoid.R",
+      "fma": "FMA24435",
+      "path": "assets/BodyParts3D_data/stl/FMA24435.stl",
+      "sha": "dafaffd4d82cb715e841cf0b2c42f8b140785cef",
+      "bytes": 53784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24435.stl"
+    },
+    {
+      "id": "carpal.lunate.R",
+      "fma": "FMA24437",
+      "path": "assets/BodyParts3D_data/stl/FMA24437.stl",
+      "sha": "c2d354860b3581f85685af4c930ffff62c747c0d",
+      "bytes": 43284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24437.stl"
+    },
+    {
+      "id": "carpal.triquetral.R",
+      "fma": "FMA24439",
+      "path": "assets/BodyParts3D_data/stl/FMA24439.stl",
+      "sha": "988746e8455f1d5eaf8a34ac5d624eff294a4240",
+      "bytes": 35284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24439.stl"
+    },
+    {
+      "id": "carpal.pisiform.R",
+      "fma": "FMA24441",
+      "path": "assets/BodyParts3D_data/stl/FMA24441.stl",
+      "sha": "cc198a4cb5a3dd996201336cc6c5608de11438fa",
+      "bytes": 19884,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24441.stl"
+    },
+    {
+      "id": "carpal.trapezium.R",
+      "fma": "FMA24443",
+      "path": "assets/BodyParts3D_data/stl/FMA24443.stl",
+      "sha": "0a4f30ad95ed46d9931945d3898e693400103cdc",
+      "bytes": 51384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24443.stl"
+    },
+    {
+      "id": "carpal.trapezoid.R",
+      "fma": "FMA23725",
+      "path": "assets/BodyParts3D_data/stl/FMA23725.stl",
+      "sha": "e618f5c6b49ee6db8026e19be3e3d8b887719236",
+      "bytes": 30884,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23725.stl"
+    },
+    {
+      "id": "carpal.capitate.R",
+      "fma": "FMA24446",
+      "path": "assets/BodyParts3D_data/stl/FMA24446.stl",
+      "sha": "f91a4469f464059e4ec315885e6b05d6fda6cf60",
+      "bytes": 64284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24446.stl"
+    },
+    {
+      "id": "carpal.hamate.R",
+      "fma": "FMA24448",
+      "path": "assets/BodyParts3D_data/stl/FMA24448.stl",
+      "sha": "0eb1dddd052777e835cafa1f33cc5e83baf65045",
+      "bytes": 57584,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24448.stl"
+    },
+    {
+      "id": "metacarpal.1.R",
+      "fma": "FMA24464",
+      "path": "assets/BodyParts3D_data/stl/FMA24464.stl",
+      "sha": "e2ec8953920b44b1d137155ec84a1a6be7245a99",
+      "bytes": 121784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24464.stl"
+    },
+    {
+      "id": "metacarpal.2.R",
+      "fma": "FMA24466",
+      "path": "assets/BodyParts3D_data/stl/FMA24466.stl",
+      "sha": "a2f520687d3d6b5e6b72664b430465f642e8c016",
+      "bytes": 160984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24466.stl"
+    },
+    {
+      "id": "metacarpal.3.R",
+      "fma": "FMA24468",
+      "path": "assets/BodyParts3D_data/stl/FMA24468.stl",
+      "sha": "f2a31e78a08a13b4a19eb3b71f6597e7fed9c703",
+      "bytes": 150984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24468.stl"
+    },
+    {
+      "id": "metacarpal.4.R",
+      "fma": "FMA24470",
+      "path": "assets/BodyParts3D_data/stl/FMA24470.stl",
+      "sha": "5d11c39c9f0631cddcd2dbdea438304902faaf64",
+      "bytes": 115384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24470.stl"
+    },
+    {
+      "id": "metacarpal.5.R",
+      "fma": "FMA24472",
+      "path": "assets/BodyParts3D_data/stl/FMA24472.stl",
+      "sha": "a71dea9b3e7a3107c79bbe5621c82ae657e74933",
+      "bytes": 108984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24472.stl"
+    },
+    {
+      "id": "phalanx.1.proximal.R",
+      "fma": "FMA24450",
+      "path": "assets/BodyParts3D_data/stl/FMA24450.stl",
+      "sha": "43dbca59c04f647b9795c7860d442e90f9bedfb7",
+      "bytes": 68484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24450.stl"
+    },
+    {
+      "id": "phalanx.1.distal.R",
+      "fma": "FMA24459",
+      "path": "assets/BodyParts3D_data/stl/FMA24459.stl",
+      "sha": "07e92862e0f75fa97d5c9d8c2fc5627e1ddaf573",
+      "bytes": 52084,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24459.stl"
+    },
+    {
+      "id": "phalanx.2.proximal.R",
+      "fma": "FMA24451",
+      "path": "assets/BodyParts3D_data/stl/FMA24451.stl",
+      "sha": "bbf990c90dd6d243e1c0011414cdf872bce95087",
+      "bytes": 83284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24451.stl"
+    },
+    {
+      "id": "phalanx.2.middle.R",
+      "fma": "FMA24455",
+      "path": "assets/BodyParts3D_data/stl/FMA24455.stl",
+      "sha": "19e95f459945de1462df712b77c114550396ca22",
+      "bytes": 57084,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24455.stl"
+    },
+    {
+      "id": "phalanx.2.distal.R",
+      "fma": "FMA24460",
+      "path": "assets/BodyParts3D_data/stl/FMA24460.stl",
+      "sha": "3472853c4d032cf56aadd83401817f4dd6193c79",
+      "bytes": 32884,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24460.stl"
+    },
+    {
+      "id": "phalanx.3.proximal.R",
+      "fma": "FMA24452",
+      "path": "assets/BodyParts3D_data/stl/FMA24452.stl",
+      "sha": "61b94d0698c1125ce7221247d4459fdef58f8fa6",
+      "bytes": 98484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24452.stl"
+    },
+    {
+      "id": "phalanx.3.middle.R",
+      "fma": "FMA24456",
+      "path": "assets/BodyParts3D_data/stl/FMA24456.stl",
+      "sha": "d61e4a6749cbb4c8a3229e2718bc0ee9354b322b",
+      "bytes": 73884,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24456.stl"
+    },
+    {
+      "id": "phalanx.3.distal.R",
+      "fma": "FMA24461",
+      "path": "assets/BodyParts3D_data/stl/FMA24461.stl",
+      "sha": "f1fc1bc737025cdd1138d0cc0ec2475a07171a40",
+      "bytes": 32084,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24461.stl"
+    },
+    {
+      "id": "phalanx.4.proximal.R",
+      "fma": "FMA24453",
+      "path": "assets/BodyParts3D_data/stl/FMA24453.stl",
+      "sha": "363e1dca32cdac413e651a199b47a2926aa6360d",
+      "bytes": 81084,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24453.stl"
+    },
+    {
+      "id": "phalanx.4.middle.R",
+      "fma": "FMA24457",
+      "path": "assets/BodyParts3D_data/stl/FMA24457.stl",
+      "sha": "8ae8ff2b65c9de00b8e216785d6360f5d60acaa3",
+      "bytes": 67584,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24457.stl"
+    },
+    {
+      "id": "phalanx.4.distal.R",
+      "fma": "FMA24462",
+      "path": "assets/BodyParts3D_data/stl/FMA24462.stl",
+      "sha": "7a0a57c06ce7bb53990f66721326a64e8d09128a",
+      "bytes": 22684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24462.stl"
+    },
+    {
+      "id": "phalanx.5.proximal.R",
+      "fma": "FMA24454",
+      "path": "assets/BodyParts3D_data/stl/FMA24454.stl",
+      "sha": "1cc143e3dc5c2305661b9662bae2d707537f8ad1",
+      "bytes": 60484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24454.stl"
+    },
+    {
+      "id": "phalanx.5.middle.R",
+      "fma": "FMA24458",
+      "path": "assets/BodyParts3D_data/stl/FMA24458.stl",
+      "sha": "9cd1748b5f2debcd5d93f5d86ca7c433dafb8bc7",
+      "bytes": 45084,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24458.stl"
+    },
+    {
+      "id": "phalanx.5.distal.R",
+      "fma": "FMA24463",
+      "path": "assets/BodyParts3D_data/stl/FMA24463.stl",
+      "sha": "0ff919a9c36e3e59dec1d67c1905d64ba808bd1a",
+      "bytes": 23384,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA24463.stl"
+    }
+  ],
+  "joints": [
+    {
+      "child": "carpal.scaphoid.L",
+      "parent": "wrist.L",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.lunate.L",
+      "parent": "wrist.L",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.triquetral.L",
+      "parent": "wrist.L",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.pisiform.L",
+      "parent": "wrist.L",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.trapezium.L",
+      "parent": "wrist.L",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.trapezoid.L",
+      "parent": "wrist.L",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.capitate.L",
+      "parent": "wrist.L",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.hamate.L",
+      "parent": "wrist.L",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "metacarpal.1.L",
+      "parent": "carpal.trapezium.L",
+      "kind": "CMC1",
+      "dof": "flexion/extension, abduction/adduction, coupled opposition rotation",
+      "note": "primary kinematic parent only; other articular contacts not enumerated"
+    },
+    {
+      "child": "phalanx.1.proximal.L",
+      "parent": "metacarpal.1.L",
+      "kind": "MCP1",
+      "dof": "primarily flexion/extension; additional mobility subject to calibration"
+    },
+    {
+      "child": "phalanx.1.distal.L",
+      "parent": "phalanx.1.proximal.L",
+      "kind": "IP1",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "metacarpal.2.L",
+      "parent": "carpal.trapezoid.L",
+      "kind": "CMC2",
+      "dof": "limited motion; 4/5 cupping candidate",
+      "note": "primary kinematic parent only; other articular contacts not enumerated"
+    },
+    {
+      "child": "phalanx.2.proximal.L",
+      "parent": "metacarpal.2.L",
+      "kind": "MCP2",
+      "dof": "flexion/extension, abduction/adduction"
+    },
+    {
+      "child": "phalanx.2.middle.L",
+      "parent": "phalanx.2.proximal.L",
+      "kind": "PIP2",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "phalanx.2.distal.L",
+      "parent": "phalanx.2.middle.L",
+      "kind": "DIP2",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "metacarpal.3.L",
+      "parent": "carpal.capitate.L",
+      "kind": "CMC3",
+      "dof": "limited motion; 4/5 cupping candidate",
+      "note": "primary kinematic parent only; other articular contacts not enumerated"
+    },
+    {
+      "child": "phalanx.3.proximal.L",
+      "parent": "metacarpal.3.L",
+      "kind": "MCP3",
+      "dof": "flexion/extension, abduction/adduction"
+    },
+    {
+      "child": "phalanx.3.middle.L",
+      "parent": "phalanx.3.proximal.L",
+      "kind": "PIP3",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "phalanx.3.distal.L",
+      "parent": "phalanx.3.middle.L",
+      "kind": "DIP3",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "metacarpal.4.L",
+      "parent": "carpal.hamate.L",
+      "kind": "CMC4",
+      "dof": "limited motion; 4/5 cupping candidate",
+      "note": "primary kinematic parent only; other articular contacts not enumerated"
+    },
+    {
+      "child": "phalanx.4.proximal.L",
+      "parent": "metacarpal.4.L",
+      "kind": "MCP4",
+      "dof": "flexion/extension, abduction/adduction"
+    },
+    {
+      "child": "phalanx.4.middle.L",
+      "parent": "phalanx.4.proximal.L",
+      "kind": "PIP4",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "phalanx.4.distal.L",
+      "parent": "phalanx.4.middle.L",
+      "kind": "DIP4",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "metacarpal.5.L",
+      "parent": "carpal.hamate.L",
+      "kind": "CMC5",
+      "dof": "limited motion; 4/5 cupping candidate",
+      "note": "primary kinematic parent only; other articular contacts not enumerated"
+    },
+    {
+      "child": "phalanx.5.proximal.L",
+      "parent": "metacarpal.5.L",
+      "kind": "MCP5",
+      "dof": "flexion/extension, abduction/adduction"
+    },
+    {
+      "child": "phalanx.5.middle.L",
+      "parent": "phalanx.5.proximal.L",
+      "kind": "PIP5",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "phalanx.5.distal.L",
+      "parent": "phalanx.5.middle.L",
+      "kind": "DIP5",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "carpal.scaphoid.R",
+      "parent": "wrist.R",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.lunate.R",
+      "parent": "wrist.R",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.triquetral.R",
+      "parent": "wrist.R",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.pisiform.R",
+      "parent": "wrist.R",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.trapezium.R",
+      "parent": "wrist.R",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.trapezoid.R",
+      "parent": "wrist.R",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.capitate.R",
+      "parent": "wrist.R",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "carpal.hamate.R",
+      "parent": "wrist.R",
+      "kind": "carpal group; individual contact and row motion pending",
+      "dof": "pending"
+    },
+    {
+      "child": "metacarpal.1.R",
+      "parent": "carpal.trapezium.R",
+      "kind": "CMC1",
+      "dof": "flexion/extension, abduction/adduction, coupled opposition rotation",
+      "note": "primary kinematic parent only; other articular contacts not enumerated"
+    },
+    {
+      "child": "phalanx.1.proximal.R",
+      "parent": "metacarpal.1.R",
+      "kind": "MCP1",
+      "dof": "primarily flexion/extension; additional mobility subject to calibration"
+    },
+    {
+      "child": "phalanx.1.distal.R",
+      "parent": "phalanx.1.proximal.R",
+      "kind": "IP1",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "metacarpal.2.R",
+      "parent": "carpal.trapezoid.R",
+      "kind": "CMC2",
+      "dof": "limited motion; 4/5 cupping candidate",
+      "note": "primary kinematic parent only; other articular contacts not enumerated"
+    },
+    {
+      "child": "phalanx.2.proximal.R",
+      "parent": "metacarpal.2.R",
+      "kind": "MCP2",
+      "dof": "flexion/extension, abduction/adduction"
+    },
+    {
+      "child": "phalanx.2.middle.R",
+      "parent": "phalanx.2.proximal.R",
+      "kind": "PIP2",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "phalanx.2.distal.R",
+      "parent": "phalanx.2.middle.R",
+      "kind": "DIP2",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "metacarpal.3.R",
+      "parent": "carpal.capitate.R",
+      "kind": "CMC3",
+      "dof": "limited motion; 4/5 cupping candidate",
+      "note": "primary kinematic parent only; other articular contacts not enumerated"
+    },
+    {
+      "child": "phalanx.3.proximal.R",
+      "parent": "metacarpal.3.R",
+      "kind": "MCP3",
+      "dof": "flexion/extension, abduction/adduction"
+    },
+    {
+      "child": "phalanx.3.middle.R",
+      "parent": "phalanx.3.proximal.R",
+      "kind": "PIP3",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "phalanx.3.distal.R",
+      "parent": "phalanx.3.middle.R",
+      "kind": "DIP3",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "metacarpal.4.R",
+      "parent": "carpal.hamate.R",
+      "kind": "CMC4",
+      "dof": "limited motion; 4/5 cupping candidate",
+      "note": "primary kinematic parent only; other articular contacts not enumerated"
+    },
+    {
+      "child": "phalanx.4.proximal.R",
+      "parent": "metacarpal.4.R",
+      "kind": "MCP4",
+      "dof": "flexion/extension, abduction/adduction"
+    },
+    {
+      "child": "phalanx.4.middle.R",
+      "parent": "phalanx.4.proximal.R",
+      "kind": "PIP4",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "phalanx.4.distal.R",
+      "parent": "phalanx.4.middle.R",
+      "kind": "DIP4",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "metacarpal.5.R",
+      "parent": "carpal.hamate.R",
+      "kind": "CMC5",
+      "dof": "limited motion; 4/5 cupping candidate",
+      "note": "primary kinematic parent only; other articular contacts not enumerated"
+    },
+    {
+      "child": "phalanx.5.proximal.R",
+      "parent": "metacarpal.5.R",
+      "kind": "MCP5",
+      "dof": "flexion/extension, abduction/adduction"
+    },
+    {
+      "child": "phalanx.5.middle.R",
+      "parent": "phalanx.5.proximal.R",
+      "kind": "PIP5",
+      "dof": "flexion/extension"
+    },
+    {
+      "child": "phalanx.5.distal.R",
+      "parent": "phalanx.5.middle.R",
+      "kind": "DIP5",
+      "dof": "flexion/extension"
+    }
+  ],
+  "rootContract": {
+    "forearm": "master-forearm-audit-v001.json",
+    "wristParent": "radius.{L/R} motion candidate; ulnar contribution via TFCC not modeled",
+    "wristMotion": "flexion/extension, radial/ulnar deviation; carpal row coupling pending"
+  },
+  "limitations": [
+    "Reference and topology only; source tree existence verified, mesh retrieval audit separate",
+    "no geometry duplicated in project; fixed source availability required",
+    "sesamoids not included in conventional 27 bone count",
+    "joint surface axes, thumb opposition coupling, motion, contact, tissue, visual validation pending"
+  ]
+}
