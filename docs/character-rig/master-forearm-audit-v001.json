@@ -1,0 +1,713 @@
+{
+  "version": 1,
+  "source": {
+    "repository": "Kevin-Mattheus-Moerman/BodyParts3D",
+    "ref": "2c83c698788cff57f6317bddcf712e7acfbea7d8",
+    "license": "CC BY-SA 2.1 Japan per mirror README",
+    "attribution": "BodyParts3D (c) DBCLS; STL conversion Kevin-Mattheus-Moerman/BodyParts3D",
+    "coordinateUnit": "unverified",
+    "axisCandidate": "[x,-z,-y]"
+  },
+  "entries": [
+    {
+      "id": "radius.L",
+      "fma": "FMA23465",
+      "path": "assets/BodyParts3D_data/stl/FMA23465.stl",
+      "sha": "6f232aa9afa40141895177e03d855f96ed74b495",
+      "bytes": 135784,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23465.stl"
+    },
+    {
+      "id": "radius.R",
+      "fma": "FMA23464",
+      "path": "assets/BodyParts3D_data/stl/FMA23464.stl",
+      "sha": "29b54b23f1f432d314508be0473e6970f9cfa5f9",
+      "bytes": 140284,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23464.stl"
+    },
+    {
+      "id": "ulna.L",
+      "fma": "FMA23468",
+      "path": "assets/BodyParts3D_data/stl/FMA23468.stl",
+      "sha": "3f72a8bfcee9b0e1bc12969a75cfb813170921ac",
+      "bytes": 176984,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23468.stl"
+    },
+    {
+      "id": "ulna.R",
+      "fma": "FMA23467",
+      "path": "assets/BodyParts3D_data/stl/FMA23467.stl",
+      "sha": "15651f87e6bcf0be87e966f764747d52c547ede4",
+      "bytes": 179684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23467.stl"
+    },
+    {
+      "id": "humerus.L",
+      "fma": "FMA23131",
+      "path": "assets/BodyParts3D_data/stl/FMA23131.stl",
+      "sha": "3ebc938bcfef968a884b6249cd57ba6bd730fbf5",
+      "bytes": 824684,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23131.stl"
+    },
+    {
+      "id": "humerus.R",
+      "fma": "FMA23130",
+      "path": "assets/BodyParts3D_data/stl/FMA23130.stl",
+      "sha": "64fe01d3cde7968c55ece5efec913250e36e110f",
+      "bytes": 813484,
+      "url": "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA23130.stl"
+    }
+  ],
+  "checked": [
+    {
+      "id": "radius.L",
+      "triangles": 2714,
+      "vertices": 1359,
+      "min": [
+        219.0330047607422,
+        -1045.4000244140625,
+        57.12269973754883
+      ],
+      "max": [
+        278.8949890136719,
+        -816.0789794921875,
+        123.7699966430664
+      ]
+    },
+    {
+      "id": "radius.R",
+      "triangles": 2804,
+      "vertices": 1404,
+      "min": [
+        -280.2409973144531,
+        -1045.469970703125,
+        57.092201232910156
+      ],
+      "max": [
+        -220.33099365234375,
+        -816.0339965820312,
+        123.8489990234375
+      ]
+    },
+    {
+      "id": "ulna.L",
+      "triangles": 3538,
+      "vertices": 1771,
+      "min": [
+        196.00799560546875,
+        -1062.9100341796875,
+        40.502899169921875
+      ],
+      "max": [
+        246.82699584960938,
+        -815.2630004882812,
+        120.08499908447266
+      ]
+    },
+    {
+      "id": "ulna.R",
+      "triangles": 3592,
+      "vertices": 1798,
+      "min": [
+        -248.13400268554688,
+        -1062.9200439453125,
+        40.45439910888672
+      ],
+      "max": [
+        -197.2550048828125,
+        -815.2470092773438,
+        120.06199645996094
+      ]
+    },
+    {
+      "id": "humerus.L",
+      "triangles": 16492,
+      "vertices": 8248,
+      "min": [
+        139.35499572753906,
+        -1346.93994140625,
+        47.17720031738281
+      ],
+      "max": [
+        240.25999450683594,
+        -1039.4599609375,
+        96.71089935302734
+      ]
+    },
+    {
+      "id": "humerus.R",
+      "triangles": 16268,
+      "vertices": 8136,
+      "min": [
+        -241.57899475097656,
+        -1346.93994140625,
+        47.175201416015625
+      ],
+      "max": [
+        -140.66799926757812,
+        -1039.449951171875,
+        96.71520233154297
+      ]
+    }
+  ],
+  "sides": {
+    "L": {
+      "radialHeadCandidate": [
+        230.90250293362524,
+        -1037.3796764742945,
+        65.22307407009986
+      ],
+      "distalUlnarHeadCandidate": [
+        239.66173666876716,
+        -828.7249673379434,
+        112.21785138104414
+      ],
+      "rotationAxisCandidate": [
+        0.040919375384965595,
+        0.9747451235074073,
+        0.21953940174062914
+      ],
+      "axisLength": 214.0607878965864,
+      "radialCapSensitivity": [
+        {
+          "n": 218,
+          "center": [
+            230.52974308958844,
+            -1040.4633033122493,
+            65.85632089737359
+          ],
+          "fraction": [
+            0.01,
+            0.04
+          ]
+        },
+        {
+          "n": 155,
+          "center": [
+            230.90250293362524,
+            -1037.3796764742945,
+            65.22307407009986
+          ],
+          "fraction": [
+            0.02,
+            0.06
+          ]
+        },
+        {
+          "n": 113,
+          "center": [
+            231.22478775429514,
+            -1034.2457545457687,
+            66.86852186760017
+          ],
+          "fraction": [
+            0.03,
+            0.08
+          ]
+        }
+      ],
+      "ulnarCapSensitivity": [
+        {
+          "n": 266,
+          "center": [
+            239.39989855773464,
+            -824.5382818924753,
+            111.01336864959028
+          ],
+          "fraction": [
+            0.02,
+            0.06
+          ]
+        },
+        {
+          "n": 148,
+          "center": [
+            239.66173666876716,
+            -828.7249673379434,
+            112.21785138104414
+          ],
+          "fraction": [
+            0.04,
+            0.08
+          ]
+        },
+        {
+          "n": 103,
+          "center": [
+            240.13291264506216,
+            -831.9748428492869,
+            112.20372816659871
+          ],
+          "fraction": [
+            0.05,
+            0.1
+          ]
+        }
+      ],
+      "elbowPivotCandidate": [
+        208.25044747217203,
+        -1056.1164255091878,
+        65.14830953493137
+      ],
+      "elbowAxisCandidate": [
+        0.9998874826019953,
+        -0.007591222430561845,
+        0.012938140432619104
+      ],
+      "distalRadiusCandidate": [
+        260.19271225467804,
+        -824.7807556152344,
+        111.98774928431357
+      ],
+      "elbowMethod": "distal 9% humerus lateral/medial vertex cluster means; not condylar fitted axis",
+      "rotationMethod": "upper radius and lower ulna vertex slab means; not segmented articular surfaces or fovea"
+    },
+    "R": {
+      "radialHeadCandidate": [
+        -231.6307059250309,
+        -1037.3874566891773,
+        65.57436556196483
+      ],
+      "distalUlnarHeadCandidate": [
+        -240.53336290493135,
+        -828.6551917981191,
+        111.82371341195076
+      ],
+      "rotationAxisCandidate": [
+        -0.041605099396231165,
+        0.9754758211621035,
+        0.21613870091297738
+      ],
+      "axisLength": 213.97994738853842,
+      "radialCapSensitivity": [
+        {
+          "n": 250,
+          "center": [
+            -231.91958752441406,
+            -1040.3911611328126,
+            66.28077935791016
+          ],
+          "fraction": [
+            0.01,
+            0.04
+          ]
+        },
+        {
+          "n": 177,
+          "center": [
+            -231.6307059250309,
+            -1037.3874566891773,
+            65.57436556196483
+          ],
+          "fraction": [
+            0.02,
+            0.06
+          ]
+        },
+        {
+          "n": 135,
+          "center": [
+            -231.77968874330875,
+            -1034.8908130787038,
+            66.70569356282553
+          ],
+          "fraction": [
+            0.03,
+            0.08
+          ]
+        }
+      ],
+      "ulnarCapSensitivity": [
+        {
+          "n": 286,
+          "center": [
+            -240.58179713962795,
+            -824.4754171304769,
+            110.74079025375259
+          ],
+          "fraction": [
+            0.02,
+            0.06
+          ]
+        },
+        {
+          "n": 157,
+          "center": [
+            -240.53336290493135,
+            -828.6551917981191,
+            111.82371341195076
+          ],
+          "fraction": [
+            0.04,
+            0.08
+          ]
+        },
+        {
+          "n": 107,
+          "center": [
+            -240.4273085549613,
+            -832.1373199748101,
+            111.3580933330215
+          ],
+          "fraction": [
+            0.05,
+            0.1
+          ]
+        }
+      ],
+      "elbowPivotCandidate": [
+        -209.79825955545374,
+        -1056.4734298462267,
+        65.27641450685266
+      ],
+      "elbowAxisCandidate": [
+        0.9999345986993872,
+        -0.006987873539294442,
+        -0.00905361515055516
+      ],
+      "distalRadiusCandidate": [
+        -262.05531595988447,
+        -824.8673314473716,
+        111.54694826057158
+      ],
+      "elbowMethod": "distal 9% humerus lateral/medial vertex cluster means; not condylar fitted axis",
+      "rotationMethod": "upper radius and lower ulna vertex slab means; not segmented articular surfaces or fovea"
+    }
+  },
+  "cases": [
+    {
+      "side": "L",
+      "flex": 0,
+      "relativeTwist": -80,
+      "maxEdgeDelta": 2.1227464230832993e-13,
+      "axisDrift": 1.1368683772161603e-13,
+      "distalRadiusDisplacement": 26.209814595758687
+    },
+    {
+      "side": "L",
+      "flex": 0,
+      "relativeTwist": -40,
+      "maxEdgeDelta": 2.1382895454280515e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 13.945951056760538
+    },
+    {
+      "side": "L",
+      "flex": 0,
+      "relativeTwist": 0,
+      "maxEdgeDelta": 0,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 0
+    },
+    {
+      "side": "L",
+      "flex": 0,
+      "relativeTwist": 40,
+      "maxEdgeDelta": 1.9095836023552692e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 13.945951056760572
+    },
+    {
+      "side": "L",
+      "flex": 0,
+      "relativeTwist": 80,
+      "maxEdgeDelta": 2.0616841567289157e-13,
+      "axisDrift": 1.1457157353758233e-13,
+      "distalRadiusDisplacement": 26.209814595758672
+    },
+    {
+      "side": "L",
+      "flex": 45,
+      "relativeTwist": -80,
+      "maxEdgeDelta": 2.6334490144108713e-13,
+      "axisDrift": 1.2710574864626038e-13,
+      "distalRadiusDisplacement": 26.209814595758697
+    },
+    {
+      "side": "L",
+      "flex": 45,
+      "relativeTwist": -40,
+      "maxEdgeDelta": 3.2507330161024584e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 13.945951056760531
+    },
+    {
+      "side": "L",
+      "flex": 45,
+      "relativeTwist": 0,
+      "maxEdgeDelta": 2.220446049250313e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 0
+    },
+    {
+      "side": "L",
+      "flex": 45,
+      "relativeTwist": 40,
+      "maxEdgeDelta": 2.788880237858393e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 13.945951056760544
+    },
+    {
+      "side": "L",
+      "flex": 45,
+      "relativeTwist": 80,
+      "maxEdgeDelta": 3.176348073452573e-13,
+      "axisDrift": 1.2710574864626038e-13,
+      "distalRadiusDisplacement": 26.209814595758644
+    },
+    {
+      "side": "L",
+      "flex": 90,
+      "relativeTwist": -80,
+      "maxEdgeDelta": 2.2659651932599445e-13,
+      "axisDrift": 1.1718571004216928e-13,
+      "distalRadiusDisplacement": 26.20981459575871
+    },
+    {
+      "side": "L",
+      "flex": 90,
+      "relativeTwist": -40,
+      "maxEdgeDelta": 2.4868995751603507e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 13.945951056760537
+    },
+    {
+      "side": "L",
+      "flex": 90,
+      "relativeTwist": 0,
+      "maxEdgeDelta": 2.1049828546892968e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 0
+    },
+    {
+      "side": "L",
+      "flex": 90,
+      "relativeTwist": 40,
+      "maxEdgeDelta": 2.5224267119483557e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 13.945951056760558
+    },
+    {
+      "side": "L",
+      "flex": 90,
+      "relativeTwist": 80,
+      "maxEdgeDelta": 2.5068835896036035e-13,
+      "axisDrift": 1.1718571004216928e-13,
+      "distalRadiusDisplacement": 26.20981459575873
+    },
+    {
+      "side": "L",
+      "flex": 120,
+      "relativeTwist": -80,
+      "maxEdgeDelta": 2.9243274468626623e-13,
+      "axisDrift": 8.987733679556355e-14,
+      "distalRadiusDisplacement": 26.20981459575872
+    },
+    {
+      "side": "L",
+      "flex": 120,
+      "relativeTwist": -40,
+      "maxEdgeDelta": 3.3928415632544784e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 13.945951056760615
+    },
+    {
+      "side": "L",
+      "flex": 120,
+      "relativeTwist": 0,
+      "maxEdgeDelta": 2.3003821070233244e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 0
+    },
+    {
+      "side": "L",
+      "flex": 120,
+      "relativeTwist": 40,
+      "maxEdgeDelta": 2.7466917629226373e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 13.945951056760464
+    },
+    {
+      "side": "L",
+      "flex": 120,
+      "relativeTwist": 80,
+      "maxEdgeDelta": 2.5579538487363607e-13,
+      "axisDrift": 1.1718571004216928e-13,
+      "distalRadiusDisplacement": 26.20981459575873
+    },
+    {
+      "side": "R",
+      "flex": 0,
+      "relativeTwist": -80,
+      "maxEdgeDelta": 2.1116441928370477e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 27.48525208365612
+    },
+    {
+      "side": "R",
+      "flex": 0,
+      "relativeTwist": -40,
+      "maxEdgeDelta": 2.1094237467877974e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 14.624597169162035
+    },
+    {
+      "side": "R",
+      "flex": 0,
+      "relativeTwist": 0,
+      "maxEdgeDelta": 0,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 0
+    },
+    {
+      "side": "R",
+      "flex": 0,
+      "relativeTwist": 40,
+      "maxEdgeDelta": 2.020605904817785e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 14.624597169162042
+    },
+    {
+      "side": "R",
+      "flex": 0,
+      "relativeTwist": 80,
+      "maxEdgeDelta": 2.1049828546892968e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 27.485252083656114
+    },
+    {
+      "side": "R",
+      "flex": 45,
+      "relativeTwist": -80,
+      "maxEdgeDelta": 2.8110846983508964e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 27.485252083656142
+    },
+    {
+      "side": "R",
+      "flex": 45,
+      "relativeTwist": -40,
+      "maxEdgeDelta": 2.8332891588433995e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 14.624597169162056
+    },
+    {
+      "side": "R",
+      "flex": 45,
+      "relativeTwist": 0,
+      "maxEdgeDelta": 2.2648549702353193e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 0
+    },
+    {
+      "side": "R",
+      "flex": 45,
+      "relativeTwist": 40,
+      "maxEdgeDelta": 3.126388037344441e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 14.624597169162005
+    },
+    {
+      "side": "R",
+      "flex": 45,
+      "relativeTwist": 80,
+      "maxEdgeDelta": 2.913225216616411e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 27.485252083656064
+    },
+    {
+      "side": "R",
+      "flex": 90,
+      "relativeTwist": -80,
+      "maxEdgeDelta": 2.2670754162845697e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 27.485252083656174
+    },
+    {
+      "side": "R",
+      "flex": 90,
+      "relativeTwist": -40,
+      "maxEdgeDelta": 2.702282841937631e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 14.62459716916208
+    },
+    {
+      "side": "R",
+      "flex": 90,
+      "relativeTwist": 0,
+      "maxEdgeDelta": 2.013944566670034e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 0
+    },
+    {
+      "side": "R",
+      "flex": 90,
+      "relativeTwist": 40,
+      "maxEdgeDelta": 2.4136248555350903e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 14.624597169162014
+    },
+    {
+      "side": "R",
+      "flex": 90,
+      "relativeTwist": 80,
+      "maxEdgeDelta": 2.489120021209601e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 27.485252083656068
+    },
+    {
+      "side": "R",
+      "flex": 120,
+      "relativeTwist": -80,
+      "maxEdgeDelta": 3.168576512280197e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 27.48525208365622
+    },
+    {
+      "side": "R",
+      "flex": 120,
+      "relativeTwist": -40,
+      "maxEdgeDelta": 2.489120021209601e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 14.624597169162172
+    },
+    {
+      "side": "R",
+      "flex": 120,
+      "relativeTwist": 0,
+      "maxEdgeDelta": 2.2182256032010628e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 0
+    },
+    {
+      "side": "R",
+      "flex": 120,
+      "relativeTwist": 40,
+      "maxEdgeDelta": 2.6645352591003757e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 14.624597169161934
+    },
+    {
+      "side": "R",
+      "flex": 120,
+      "relativeTwist": 80,
+      "maxEdgeDelta": 2.97983859809392e-13,
+      "axisDrift": 0,
+      "distalRadiusDisplacement": 27.485252083655993
+    }
+  ],
+  "maxEdgeDelta": 3.3928415632544784e-13,
+  "staticMax": 0,
+  "maxAxisDrift": 1.2710574864626038e-13,
+  "limitations": [
+    "relative twist from reference pose, not clinical neutral or confirmed pronation sign",
+    "fixed ulna approximation; no coupled translation, collision or ligament constraints",
+    "elbow axis and forearm axis candidates only",
+    "hand and wrist not attached; no clinical ROM calibration"
+  ],
+  "references": [
+    "https://pubmed.ncbi.nlm.nih.gov/20483515/",
+    "https://www.ncbi.nlm.nih.gov/books/NBK547720/",
+    "https://www.ncbi.nlm.nih.gov/books/NBK551614/"
+  ]
+}
