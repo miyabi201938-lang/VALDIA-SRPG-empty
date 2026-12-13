@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-13",
+  "base": "aa20ad81ec6f619152b6afb892ec3df81a302c13",
+  "implementation": "e00be784abb671dc4e57dc8dd11b97adf2ed14eb",
+  "status": "test-only dark hair policy and PNG gate",
+  "hair": {
+    "views": 40,
+    "maxHighlight": 0.0413625304136253,
+    "minBase": 0.9586374695863747,
+    "unknown": 0,
+    "highPixels": 164,
+    "hairPixels": 16917
+  },
+  "ready": true,
+  "injured": {
+    "pngs": 4,
+    "checker": true,
+    "gif": true
+  },
+  "corruptionRejected": true,
+  "limits": [
+    "40 views at phase .25; other phases not measured here",
+    "Dark and highlight values provisional, not sampled master",
+    "PNG decoder verifies own encoder subset only; external decoder/browser and other mode packages not tested here",
+    "Hair v003 reviewed: FK already connected in v009; new tying and dynamics not yet present",
+    "No formal release, MP4, visual or collision validation"
+  ]
+}
