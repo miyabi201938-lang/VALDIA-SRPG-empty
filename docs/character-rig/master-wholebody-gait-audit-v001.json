@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "status": "geometric fullbody timing and contact proxy test; not anatomical gait",
+  "sources": [
+    {
+      "path": "master-wholebody-chain-v001.json",
+      "sha": "be210111ed918a9edc09b6a89ea5d8255e43104b"
+    },
+    {
+      "path": "master-gait-contact-contract-v001.json",
+      "sha": "2053e885b3e8be06432bae39254ba0bdb884bc0f"
+    },
+    {
+      "path": "master-foot-motion-audit-v002.json",
+      "sha": "2862f20fe8e769846b49a85c842065f0178db80b"
+    },
+    {
+      "path": "master-hand-motion-audit-v002.json",
+      "sha": "fca35d9cbcf10aaa2bdf01c45b049f4f6a2cbf4e"
+    },
+    {
+      "path": "master-cervical-reference-v001.json",
+      "sha": "8046a9210e63e1c170e9a84b48d1dcfe1c95807d"
+    }
+  ],
+  "configs": {
+    "walk": {
+      "stance": 0.6,
+      "stride": 520,
+      "bob": 12,
+      "drop": 85,
+      "swing": 65,
+      "lean": 3,
+      "pelvisYaw": 4,
+      "arm": 19,
+      "elbow": 26
+    },
+    "run": {
+      "stance": 0.36,
+      "stride": 850,
+      "bob": 35,
+      "drop": 125,
+      "swing": 140,
+      "lean": 10,
+      "pelvisYaw": 6,
+      "arm": 36,
+      "elbow": 85
+    }
+  },
+  "cases": [
+    {
+      "id": "walk",
+      "maxIK": 4.628900988706827e-13,
+      "minClearance": 0,
+      "minPositiveSwingClearance": 0.025056322176503887,
+      "maxConsecutiveSupportMotion": 0,
+      "maxSegmentLengthDelta": 4.547473508864641e-13,
+      "maxCycleRepeatDelta": 2.2737367544323206e-13,
+      "counts": [
+        0,
+        320,
+        80
+      ],
+      "samples": 400
+    },
+    {
+      "id": "run",
+      "maxIK": 4.963638160851638e-13,
+      "minClearance": 0,
+      "minPositiveSwingClearance": 0.02108269126570317,
+      "maxConsecutiveSupportMotion": 0,
+      "maxSegmentLengthDelta": 4.547473508864641e-13,
+      "maxCycleRepeatDelta": 3.2155493553843715e-13,
+      "counts": [
+        112,
+        288,
+        0
+      ],
+      "samples": 400
+    }
+  ],
+  "limitations": [
+    "Foot is kept in constant world orientation, with no heel-to-toe rocker or ankle joint angle solve. This intentionally uses a virtual unrestricted ankle orientation bridge, not the earlier candidate ankle axis. Do not use as final walk/run animation.",
+    "Contact is AABB proxy only; no real foot surface or collision verification. Running strike variants deferred; run mode is a generic flat-foot proxy. No dynamics, COM, skin, muscles, force, validated ROM or browser execution.",
+    "Hip alignment shortest arc and knee hinge are geometric two-link IK. Pelvis height and stride chosen for reachability, not measured. Head stabilization/arm swing are approximate. No real bone mesh display."
+  ],
+  "correction": "First numerical iteration left up to 1.0677 source units ankle residual and 0.9721 ground proxy penetration in walk. Replaced iterative Euler solve with exact distance-based knee and shortest-arc hip alignment, reduced stride and lowered root for reachability."
+}
