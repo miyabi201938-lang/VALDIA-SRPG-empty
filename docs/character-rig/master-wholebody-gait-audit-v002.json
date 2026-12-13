@@ -1,0 +1,160 @@
+{
+  "version": 2,
+  "previous": "master-wholebody-gait-audit-v001.json",
+  "sources": [
+    {
+      "path": "master-wholebody-gait-v001.html",
+      "sha": "5ebdfd2ba2f877238299ad05cf5184dd19bf753d"
+    },
+    {
+      "path": "master-wholebody-gait-audit-v001.json",
+      "sha": "2961bfb6fdf72ed8e7b5f8347be1656a21c1749d"
+    },
+    {
+      "path": "master-wholebody-chain-v001.json",
+      "sha": "be210111ed918a9edc09b6a89ea5d8255e43104b"
+    },
+    {
+      "path": "master-foot-motion-audit-v002.json",
+      "sha": "2862f20fe8e769846b49a85c842065f0178db80b"
+    }
+  ],
+  "configs": {
+    "walk": {
+      "stance": 0.6,
+      "stride": 480,
+      "bob": 12,
+      "drop": 105,
+      "swing": 65,
+      "lean": 3,
+      "pelvisYaw": 4,
+      "arm": 19,
+      "elbow": 26
+    },
+    "runRearfoot": {
+      "stance": 0.36,
+      "stride": 780,
+      "bob": 35,
+      "drop": 145,
+      "swing": 140,
+      "lean": 10,
+      "pelvisYaw": 6,
+      "arm": 36,
+      "elbow": 85
+    },
+    "runMidfoot": {
+      "stance": 0.36,
+      "stride": 780,
+      "bob": 35,
+      "drop": 145,
+      "swing": 140,
+      "lean": 10,
+      "pelvisYaw": 6,
+      "arm": 36,
+      "elbow": 85
+    },
+    "runForefoot": {
+      "stance": 0.36,
+      "stride": 780,
+      "bob": 35,
+      "drop": 145,
+      "swing": 140,
+      "lean": 10,
+      "pelvisYaw": 6,
+      "arm": 36,
+      "elbow": 85
+    }
+  },
+  "cases": [
+    {
+      "id": "walk",
+      "samples": 400,
+      "maxIK": 5.147390503530811e-13,
+      "minClearance": 0,
+      "maxActiveProxyHorizontalStep": 1.1368683772161603e-13,
+      "maxSwitchStep": 0.1400037348261094,
+      "maxSegmentLengthDelta": 4.547473508864641e-13,
+      "maxFootBodyDistanceDelta": 1.2789769243681803e-13,
+      "maxCycleRepeatDelta": 2.2737367544323206e-13,
+      "maxAxisMismatch": 0.3668340738891666,
+      "counts": [
+        0,
+        320,
+        80
+      ],
+      "contactCounts": {
+        "calcaneus": 115,
+        "phalanx": 359,
+        "metatarsal": 8
+      }
+    },
+    {
+      "id": "runRearfoot",
+      "samples": 400,
+      "maxIK": 4.906347755204498e-13,
+      "minClearance": 0,
+      "maxActiveProxyHorizontalStep": 0.028640092024033947,
+      "maxSwitchStep": 0.42916308946701737,
+      "maxSegmentLengthDelta": 3.410605131648481e-13,
+      "maxFootBodyDistanceDelta": 1.8474111129762605e-13,
+      "maxCycleRepeatDelta": 3.2155493553843715e-13,
+      "maxAxisMismatch": 0.39144735513902273,
+      "counts": [
+        112,
+        288,
+        0
+      ],
+      "contactCounts": {
+        "calcaneus": 69,
+        "metatarsal": 7,
+        "phalanx": 213
+      }
+    },
+    {
+      "id": "runMidfoot",
+      "samples": 400,
+      "maxIK": 4.698186800969932e-13,
+      "minClearance": 0,
+      "maxActiveProxyHorizontalStep": 0.015261391699255,
+      "maxSwitchStep": 0.09728481711472727,
+      "maxSegmentLengthDelta": 4.547473508864641e-13,
+      "maxFootBodyDistanceDelta": 1.5631940186722204e-13,
+      "maxCycleRepeatDelta": 3.2155493553843715e-13,
+      "maxAxisMismatch": 0.39159574453479756,
+      "counts": [
+        112,
+        288,
+        0
+      ],
+      "contactCounts": {
+        "phalanx": 289
+      }
+    },
+    {
+      "id": "runForefoot",
+      "samples": 400,
+      "maxIK": 4.121147867408581e-13,
+      "minClearance": 0,
+      "maxActiveProxyHorizontalStep": 0.013241986834827912,
+      "maxSwitchStep": 0.07475384505806697,
+      "maxSegmentLengthDelta": 3.979039320256561e-13,
+      "maxFootBodyDistanceDelta": 1.4210854715202004e-13,
+      "maxCycleRepeatDelta": 3.2155493553843715e-13,
+      "maxAxisMismatch": 0.39173885092490374,
+      "counts": [
+        112,
+        288,
+        0
+      ],
+      "contactCounts": {
+        "phalanx": 289
+      }
+    }
+  ],
+  "method": "foot world pitch and MTP extension keyframes; vertical offset by lowest of five bone-box proxies; horizontal rolling shift integrates selected lowest proxy movement on 240 subdivisions; exact hip/knee IK to ankle target; shared midfoot transform",
+  "limitations": [
+    "Ankle is still virtual world-orientation bridge. maxAxisMismatch is a dimensionless necessary-condition residual, not an angle or complete anatomical axis test; nonzero means actual single-axis constraint not solved.",
+    "Lowest proxy switches automatically; flat phase may use a distal toe proxy rather than distributed full sole pressure. Initial strike labels are target pitch profiles, not verified anatomical strikes; no actual contact surface, force, skin or dynamics.",
+    "Finite rolling integration has residual slip; switch-step includes vertical movement from previous frame. No real mesh penetration or ROM validation. No browser/visual test; fullbody motion remains schematic."
+  ]
+}
