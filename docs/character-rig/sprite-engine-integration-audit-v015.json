@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-13",
+  "base": "40959404181f3409970d0a273f7cd8781b0d21ee",
+  "research": "573227a6771ea53e0d3501da25824b864bc5a957",
+  "implementation": "ff02d09cadd2e6c132d084a4f62c1ce3a2a9bce8",
+  "status": "provisional tied hair geometry; collision and visual validation pending",
+  "pony": {
+    "originalMin": 0.4038599483708817,
+    "newMin": 0.9999999999999999,
+    "rootError": 0,
+    "tieError": 0,
+    "guideCount": 48,
+    "points": 864,
+    "views": 20,
+    "minGuidePixels": 280
+  },
+  "ready": true,
+  "injured": {
+    "pngs": 4,
+    "checker": true,
+    "gif": true
+  },
+  "limitations": [
+    "Normalized sphere only; guide centerline clearance is not mesh thickness clearance",
+    "No inertia or damping, guide-to-guide collision, human hairline or actual visual evaluation",
+    "Neck/armor/cape interference not yet checked in this version",
+    "Tail visible pixel count not isolated from scalp guides"
+  ]
+}
