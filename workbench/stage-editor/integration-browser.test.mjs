@@ -43,7 +43,12 @@ try{
  await aq("eventActions").getByRole("button",{name:"↓",exact:true}).nth(1).click();assert.deepEqual((await linkedActions()).map(a=>a.type),["dialogue","reinforcement","changeGoals"]);
  await aq("eventActions").getByRole("button",{name:"増援を編集",exact:true}).click();assert.match(await aq("waveUnits").innerText(),/qa-wave1/);
  const beforeDuplicate=await authorEvents();await ac("eventApply");assert.deepEqual(await authorEvents(),beforeDuplicate);assert.match(await aq("status").innerText(),/既存ID/);
- await ac("localSave");await author.reload();await author.waitForFunction(()=>document.getElementById("status").textContent==="反映しました");await ac("localLoad");assert.deepEqual(await authorEvents(),beforeDuplicate);assert.deepEqual(authorErrors,[]);await author.close();
+ await ac("localSave");await author.reload();await author.waitForFunction(()=>document.getElementById("status").textContent==="反映しました");await ac("localLoad");assert.deepEqual(await authorEvents(),beforeDuplicate);assert.deepEqual(authorErrors,[]);
+ await ac("factionEnable");await af("factionId","third");await af("factionName","第三勢力");await ac("factionAdd");await as("relationA","player");await as("relationB","third");await as("relationValue","hostile");await ac("relationApply");
+ await af("factionId","friend");await af("factionName","味方友軍");await ac("factionAdd");await as("relationA","player");await as("relationB","friend");await as("relationValue","friendly");await ac("relationApply");
+ await af("eventId","qa-diplomacy");await af("eventName","停戦");await as("trigger","round");await af("eventValue","4");await as("once","once");await as("action","changeRelation");await as("eventRelationA","player");await as("eventRelationB","third");await as("eventRelationValue","neutral");await ac("eventApply");
+ await as("goalType","defeatFaction");await as("goalFaction","third");await as("goalSide","victory");await as("goalJoin","replace");await ac("goalFormApply");assert.deepEqual(JSON.parse(await aq("goals").inputValue()).victory,{type:"defeatFaction",factionId:"third"});
+ await ac("localSave");await author.reload();await author.waitForFunction(()=>document.getElementById("status").textContent==="反映しました");await ac("localLoad");assert.ok((await aq("factionList").textContent()).includes("味方友軍"));assert.equal((await authorEvents()).find(e=>e.id==="qa-diplomacy").actions[0].relation,"neutral");assert.deepEqual(authorErrors,[]);await author.close();
  console.log("Linked event authoring UI PASS");
  // Mobile-size touch UI, isolated storage and fixture roster; Chromium emulation, not a physical iPhone.
  const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
