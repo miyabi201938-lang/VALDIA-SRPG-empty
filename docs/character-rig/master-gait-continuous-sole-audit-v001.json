@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-13",
+  "source": "master-wholebody-stance-joint-fit-v001.html + master-gait-demo-foot-roll-v001.json",
+  "status": "diagnostic_only",
+  "method": "Two piecewise quadratic rails interpolated between transformed AABB anchors, 5/3 unit illustrative sagittae along talus-local down. Exact maximum y on each segment; bounded ankle rotation towards marker pitch (45% gain, max 12 degrees), taper into swing, retain original COM target and forward root translation. Compare all modes on same proxy geometry. Physical slip proxy uses current material coordinates on previous frame, not changing support-point position. 400 intervals.",
+  "conditions": {
+    "speed0": {
+      "original": {
+        "min_clearance_continuous": -6.810782312097144,
+        "min_clearance_legacy": -3.547990058925534,
+        "max_support_float": 19.23960206184057,
+        "material_slip_rms_per_sample": 3.917169804015897,
+        "pitch_reference_rmse_deg": 17.550313044426623,
+        "com_y_change_rmse": 0,
+        "max_ankle_adjust_deg": 0,
+        "max_bone_length_error": 3.979039320256561e-13,
+        "contact_segment_switches": 8,
+        "max_support_point_step": 93.93259162717379
+      },
+      "surface": {
+        "min_clearance_continuous": -6.810782312097144,
+        "min_clearance_legacy": -3.547990058925534,
+        "max_support_float": 19.23960206184057,
+        "material_slip_rms_per_sample": 3.917169804015897,
+        "pitch_reference_rmse_deg": 17.550313044426623,
+        "com_y_change_rmse": 0,
+        "max_ankle_adjust_deg": 0,
+        "max_bone_length_error": 3.979039320256561e-13,
+        "contact_segment_switches": 8,
+        "max_support_point_step": 93.93259162717379
+      },
+      "roll": {
+        "min_clearance_continuous": -5.558962794812512,
+        "min_clearance_legacy": -3.9902188136536196,
+        "max_support_float": 30.875096474282287,
+        "material_slip_rms_per_sample": 3.962607825597023,
+        "pitch_reference_rmse_deg": 11.165457872959877,
+        "com_y_change_rmse": 2.9297029161963226e-13,
+        "max_ankle_adjust_deg": 12.000000000000004,
+        "max_bone_length_error": 3.979039320256561e-13,
+        "contact_segment_switches": 6,
+        "max_support_point_step": 93.93259162717379
+      }
+    },
+    "speed2": {
+      "original": {
+        "min_clearance_continuous": -8.885633943099089,
+        "min_clearance_legacy": -4.790676570411094,
+        "max_support_float": 16.949374240931675,
+        "material_slip_rms_per_sample": 4.3722215644349385,
+        "pitch_reference_rmse_deg": 13.286544933075689,
+        "com_y_change_rmse": 0,
+        "max_ankle_adjust_deg": 0,
+        "max_bone_length_error": 5.684341886080801e-13,
+        "contact_segment_switches": 8,
+        "max_support_point_step": 96.78843916768204
+      },
+      "surface": {
+        "min_clearance_continuous": -8.885633943099089,
+        "min_clearance_legacy": -4.790676570411094,
+        "max_support_float": 16.949374240931675,
+        "material_slip_rms_per_sample": 4.3722215644349385,
+        "pitch_reference_rmse_deg": 13.286544933075689,
+        "com_y_change_rmse": 0,
+        "max_ankle_adjust_deg": 0,
+        "max_bone_length_error": 5.684341886080801e-13,
+        "contact_segment_switches": 8,
+        "max_support_point_step": 96.78843916768204
+      },
+      "roll": {
+        "min_clearance_continuous": -7.581859828844461,
+        "min_clearance_legacy": -5.456758857418194,
+        "max_support_float": 22.070254398493056,
+        "material_slip_rms_per_sample": 4.142947403239091,
+        "pitch_reference_rmse_deg": 8.358653852504563,
+        "com_y_change_rmse": 3.200478739597411e-13,
+        "max_ankle_adjust_deg": 12,
+        "max_bone_length_error": 5.684341886080801e-13,
+        "contact_segment_switches": 6,
+        "max_support_point_step": 96.78843916768204
+      }
+    }
+  },
+  "limits": [
+    "No measured outsole, pressure distribution, actual contact/rolling dynamics, independent dataset or browser visual verification.",
+    "Single unknown-speed pitch reference is not speed-specific and not identical marker geometry.",
+    "No formal adoption; unchanged original walk and game."
+  ],
+  "mock_canvas_calls": 182042
+}
