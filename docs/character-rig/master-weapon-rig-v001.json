@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "units": "illustrative animation-local units, not measured weapons",
+  "axes": {
+    "x": "across silhouette",
+    "y": "along item",
+    "z": "depth"
+  },
+  "types": {
+    "sword": {
+      "root": "grip",
+      "nodes": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "pommel": [
+          0,
+          65,
+          0
+        ],
+        "guard": [
+          0,
+          -55,
+          0
+        ],
+        "bladeBase": [
+          0,
+          -65,
+          0
+        ],
+        "tip": [
+          0,
+          -415,
+          0
+        ],
+        "balanceGuide": [
+          0,
+          -100,
+          0
+        ]
+      },
+      "rigid": true,
+      "storage": "scabbard",
+      "hand": "either"
+    },
+    "scabbard": {
+      "root": "mouth",
+      "nodes": {
+        "mouth": [
+          0,
+          0,
+          0
+        ],
+        "hanger": [
+          0,
+          -35,
+          0
+        ],
+        "end": [
+          0,
+          -365,
+          0
+        ]
+      },
+      "rigid": true,
+      "parent": "pelvis"
+    },
+    "axe": {
+      "root": "grip",
+      "nodes": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "haftEnd": [
+          0,
+          170,
+          0
+        ],
+        "headCenter": [
+          0,
+          -210,
+          0
+        ],
+        "headOuter": [
+          90,
+          -210,
+          0
+        ],
+        "balanceGuide": [
+          0,
+          -120,
+          0
+        ]
+      },
+      "rigid": true,
+      "hand": "either"
+    },
+    "spear": {
+      "root": "grip",
+      "nodes": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "shaftEnd": [
+          0,
+          390,
+          0
+        ],
+        "headBase": [
+          0,
+          -390,
+          0
+        ],
+        "tip": [
+          0,
+          -475,
+          0
+        ],
+        "balanceGuide": [
+          0,
+          -40,
+          0
+        ],
+        "secondaryGrip": [
+          0,
+          135,
+          0
+        ]
+      },
+      "rigid": true,
+      "hand": "either"
+    },
+    "dagger": {
+      "root": "grip",
+      "nodes": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "pommel": [
+          0,
+          40,
+          0
+        ],
+        "guard": [
+          0,
+          -35,
+          0
+        ],
+        "bladeBase": [
+          0,
+          -40,
+          0
+        ],
+        "tip": [
+          0,
+          -160,
+          0
+        ],
+        "balanceGuide": [
+          0,
+          -15,
+          0
+        ]
+      },
+      "rigid": true,
+      "storage": "daggerSheath",
+      "hand": "either"
+    },
+    "daggerSheath": {
+      "root": "mouth",
+      "nodes": {
+        "mouth": [
+          0,
+          0,
+          0
+        ],
+        "hanger": [
+          0,
+          -15,
+          0
+        ],
+        "end": [
+          0,
+          -125,
+          0
+        ]
+      },
+      "rigid": true,
+      "parent": "pelvis"
+    },
+    "bow": {
+      "root": "grip",
+      "nodes": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "upperLimb": [
+          0,
+          -180,
+          20
+        ],
+        "lowerLimb": [
+          0,
+          180,
+          20
+        ],
+        "upperTip": [
+          0,
+          -320,
+          55
+        ],
+        "lowerTip": [
+          0,
+          320,
+          55
+        ],
+        "stringCenter": [
+          0,
+          0,
+          55
+        ]
+      },
+      "rigid": false,
+      "hand": "either",
+      "animation": "illustrative limb and string deformation; free hand target only"
+    }
+  },
+  "notes": [
+    "Character-neutral equipment attachment contract; enemy and ally share definitions.",
+    "Storage and grip are alternative parent frames, not weapon-specific anatomy.",
+    "Balance guides are illustration markers, not measured centers of mass.",
+    "No physical or combat effectiveness simulation."
+  ]
+}
