@@ -1,0 +1,4 @@
+'use strict';const assert=require('assert');const {ponytail}=require('./hair_ponytail_v004');const {audit,segmentPointDistance,segmentSegmentDistance}=require('./hair_collision_v005');
+assert(Math.abs(segmentPointDistance([0,0,0],[2,0,0],[1,3,0])-3)<1e-12);
+assert(Math.abs(segmentSegmentDistance([0,0,0],[2,0,0],[1,3,0],[1,5,0])-3)<1e-8);
+const a=audit(ponytail());assert.equal(a.guideCount,48);assert(a.rootError<1e-8&&a.tieError<1e-8);assert(a.headHits>0);assert.equal(a.proxies.measured,false);assert.throws(()=>audit(ponytail(),{headRadius:-1}),/proxy/);console.log(JSON.stringify({testPass:true,baselinePass:a.pass,headHits:a.headHits,neckHits:a.neckHits}));
