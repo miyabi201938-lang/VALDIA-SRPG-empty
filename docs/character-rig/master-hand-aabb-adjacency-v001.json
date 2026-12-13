@@ -1,0 +1,517 @@
+{
+  "schema": "hand_aabb_adjacency_v001",
+  "referenceSha": "fbccfef6978811b6c84793625173731b20788905",
+  "meshAuditSha": "97c8436818e3e0d8cebd0140675b81ac10942b1d",
+  "method": "axis-aligned bounding-box separation, not surface distance; overlap box midpoint is an observation candidate, never a rotation center",
+  "sourceUnits": "unverified",
+  "stats": {
+    "joints": 38,
+    "positiveGaps": 0,
+    "overlapAllAxes": 38,
+    "maxGap": 0,
+    "meanGap": 0
+  },
+  "rows": [
+    {
+      "joint": "CMC1",
+      "child": "metacarpal.1.L",
+      "parent": "carpal.trapezium.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        276.3785095214844,
+        -801.8984985351562,
+        125.23649978637695
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "MCP1",
+      "child": "phalanx.1.proximal.L",
+      "parent": "metacarpal.1.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        303.47850036621094,
+        -774.0369873046875,
+        144.50499725341797
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "IP1",
+      "child": "phalanx.1.distal.L",
+      "parent": "phalanx.1.proximal.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        313.84800720214844,
+        -749.1715087890625,
+        157.3300018310547
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "CMC2",
+      "child": "metacarpal.2.L",
+      "parent": "carpal.trapezoid.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        267.07850646972656,
+        -795.1495056152344,
+        119.02849960327148
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "MCP2",
+      "child": "phalanx.2.proximal.L",
+      "parent": "metacarpal.2.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        286.0975036621094,
+        -731.4209899902344,
+        134.73049926757812
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "PIP2",
+      "child": "phalanx.2.middle.L",
+      "parent": "phalanx.2.proximal.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        297.927490234375,
+        -698.8424987792969,
+        150.45249938964844
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "DIP2",
+      "child": "phalanx.2.distal.L",
+      "parent": "phalanx.2.middle.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        304.4544982910156,
+        -683.5090026855469,
+        167.15350341796875
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "CMC3",
+      "child": "metacarpal.3.L",
+      "parent": "carpal.capitate.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        257.71600341796875,
+        -793.9389953613281,
+        116.30800247192383
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "MCP3",
+      "child": "phalanx.3.proximal.L",
+      "parent": "metacarpal.3.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        265.1734924316406,
+        -733.1080017089844,
+        135.31900024414062
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "PIP3",
+      "child": "phalanx.3.middle.L",
+      "parent": "phalanx.3.proximal.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        271.3054962158203,
+        -696.3219909667969,
+        157.34549713134766
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "DIP3",
+      "child": "phalanx.3.distal.L",
+      "parent": "phalanx.3.middle.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        275.14500427246094,
+        -674.7275085449219,
+        175.79100036621094
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "CMC4",
+      "child": "metacarpal.4.L",
+      "parent": "carpal.hamate.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        246.01099395751953,
+        -793.489013671875,
+        121.23800277709961
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "MCP4",
+      "child": "phalanx.4.proximal.L",
+      "parent": "metacarpal.4.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        246.96749877929688,
+        -737.4004821777344,
+        135.18150329589844
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "PIP4",
+      "child": "phalanx.4.middle.L",
+      "parent": "phalanx.4.proximal.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        247.63299560546875,
+        -702.1094970703125,
+        155.48049926757812
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "DIP4",
+      "child": "phalanx.4.distal.L",
+      "parent": "phalanx.4.middle.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        248.84149932861328,
+        -682.103515625,
+        175.8990020751953
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "CMC5",
+      "child": "metacarpal.5.L",
+      "parent": "carpal.hamate.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        240.19449615478516,
+        -794.39501953125,
+        123.26800155639648
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "MCP5",
+      "child": "phalanx.5.proximal.L",
+      "parent": "metacarpal.5.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        230.21249389648438,
+        -744.2565002441406,
+        137.83399963378906
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "PIP5",
+      "child": "phalanx.5.middle.L",
+      "parent": "phalanx.5.proximal.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        225.6614990234375,
+        -715.5559997558594,
+        153.45899963378906
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "DIP5",
+      "child": "phalanx.5.distal.L",
+      "parent": "phalanx.5.middle.L",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        222.3915023803711,
+        -698.6670227050781,
+        166.21050262451172
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "CMC1",
+      "child": "metacarpal.1.R",
+      "parent": "carpal.trapezium.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -277.6804962158203,
+        -801.9100036621094,
+        125.24449920654297
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "MCP1",
+      "child": "phalanx.1.proximal.R",
+      "parent": "metacarpal.1.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -304.7895050048828,
+        -774.0375061035156,
+        144.4679946899414
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "IP1",
+      "child": "phalanx.1.distal.R",
+      "parent": "phalanx.1.proximal.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -315.1734924316406,
+        -749.1570129394531,
+        157.2804946899414
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "CMC2",
+      "child": "metacarpal.2.R",
+      "parent": "carpal.trapezoid.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -268.37098693847656,
+        -795.1495056152344,
+        119.08549880981445
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "MCP2",
+      "child": "phalanx.2.proximal.R",
+      "parent": "metacarpal.2.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -287.4150085449219,
+        -731.4030151367188,
+        134.72949981689453
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "PIP2",
+      "child": "phalanx.2.middle.R",
+      "parent": "phalanx.2.proximal.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -299.2590026855469,
+        -698.8770141601562,
+        150.45349884033203
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "DIP2",
+      "child": "phalanx.2.distal.R",
+      "parent": "phalanx.2.middle.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -305.78099060058594,
+        -683.5385131835938,
+        167.17350006103516
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "CMC3",
+      "child": "metacarpal.3.R",
+      "parent": "carpal.capitate.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -259.0289993286133,
+        -793.9429931640625,
+        116.31799697875977
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "MCP3",
+      "child": "phalanx.3.proximal.R",
+      "parent": "metacarpal.3.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -266.4804992675781,
+        -733.1025085449219,
+        135.32850646972656
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "PIP3",
+      "child": "phalanx.3.middle.R",
+      "parent": "phalanx.3.proximal.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -272.6164855957031,
+        -696.3185119628906,
+        157.35350036621094
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "DIP3",
+      "child": "phalanx.3.distal.R",
+      "parent": "phalanx.3.middle.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -276.47999572753906,
+        -674.7279968261719,
+        175.79150390625
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "CMC4",
+      "child": "metacarpal.4.R",
+      "parent": "carpal.hamate.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -247.31949615478516,
+        -793.4710083007812,
+        121.23300170898438
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "MCP4",
+      "child": "phalanx.4.proximal.R",
+      "parent": "metacarpal.4.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -248.27649688720703,
+        -737.4024963378906,
+        135.15099334716797
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "PIP4",
+      "child": "phalanx.4.middle.R",
+      "parent": "phalanx.4.proximal.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -248.9459991455078,
+        -702.0960083007812,
+        155.47949981689453
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "DIP4",
+      "child": "phalanx.4.distal.R",
+      "parent": "phalanx.4.middle.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -250.15399932861328,
+        -682.1434936523438,
+        175.9394989013672
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "CMC5",
+      "child": "metacarpal.5.R",
+      "parent": "carpal.hamate.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -241.49850463867188,
+        -794.385498046875,
+        123.26150131225586
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "MCP5",
+      "child": "phalanx.5.proximal.R",
+      "parent": "metacarpal.5.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -231.50249481201172,
+        -744.2994995117188,
+        137.8134994506836
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "PIP5",
+      "child": "phalanx.5.middle.R",
+      "parent": "phalanx.5.proximal.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -226.9669952392578,
+        -715.5554809570312,
+        153.49300384521484
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    },
+    {
+      "joint": "DIP5",
+      "child": "phalanx.5.distal.R",
+      "parent": "phalanx.5.middle.R",
+      "aabbDistance": 0,
+      "overlapAxes": 3,
+      "boxMidpointCandidate": [
+        -223.69550323486328,
+        -698.6735229492188,
+        166.15799713134766
+      ],
+      "warning": "AABB midpoint only, not an anatomical pivot; separated axes yield gap midpoint"
+    }
+  ],
+  "limitations": [
+    "No STL vertex or triangle re-fetch this run; only previously audited bounds",
+    "No joint surface segmentation, articulation, collision or anatomical pivot identification",
+    "Carpal-to-wrist group excluded because wrist has no single bone bounds",
+    "No rendering or visual verification; no approved art/ZIP integration",
+    "Not validated for either mini or full-scale rig"
+  ]
+}
