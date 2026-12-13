@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-13",
+  "source": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52",
+  "status": "actual internally decoded output; external decoder not run",
+  "report": {
+    "walk": {
+      "frames": [
+        {
+          "i": 0,
+          "transparent": 103127,
+          "opaque": 19753,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            106,
+            25,
+            262,
+            364
+          ],
+          "hash": "72be52e4"
+        },
+        {
+          "i": 1,
+          "transparent": 103546,
+          "opaque": 19334,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            104,
+            22,
+            244,
+            364
+          ],
+          "hash": "2a27ccdb"
+        },
+        {
+          "i": 2,
+          "transparent": 103126,
+          "opaque": 19754,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            101,
+            25,
+            251,
+            364
+          ],
+          "hash": "8e9f8b35"
+        },
+        {
+          "i": 3,
+          "transparent": 102654,
+          "opaque": 20226,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            103,
+            22,
+            225,
+            364
+          ],
+          "hash": "043ca1b8"
+        }
+      ],
+      "unique": 4,
+      "gif": true,
+      "files": [
+        {
+          "name": "frame01.png",
+          "bytes": 492007,
+          "crc": 1513195442
+        },
+        {
+          "name": "frame02.png",
+          "bytes": 492007,
+          "crc": 3734009316
+        },
+        {
+          "name": "frame03.png",
+          "bytes": 492007,
+          "crc": 3784413140
+        },
+        {
+          "name": "frame04.png",
+          "bytes": 492007,
+          "crc": 2913230186
+        },
+        {
+          "name": "check.png",
+          "bytes": 1967066,
+          "crc": 2134089096
+        },
+        {
+          "name": "preview.gif",
+          "bytes": 23152,
+          "crc": 1588568138
+        },
+        {
+          "name": "root-motion.json",
+          "bytes": 8172,
+          "crc": 3238352619
+        },
+        {
+          "name": "manifest.json",
+          "bytes": 24162,
+          "crc": 1360006480
+        }
+      ],
+      "zipBytes": 3991396
+    },
+    "run": {
+      "frames": [
+        {
+          "i": 0,
+          "transparent": 103568,
+          "opaque": 19312,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            84,
+            55,
+            274,
+            364
+          ],
+          "hash": "d70b6e49"
+        },
+        {
+          "i": 1,
+          "transparent": 102668,
+          "opaque": 20212,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            83,
+            30,
+            274,
+            364
+          ],
+          "hash": "edb569a5"
+        },
+        {
+          "i": 2,
+          "transparent": 104067,
+          "opaque": 18813,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            78,
+            55,
+            261,
+            364
+          ],
+          "hash": "632788f9"
+        },
+        {
+          "i": 3,
+          "transparent": 103822,
+          "opaque": 19058,
+          "other": 0,
+          "edge": 0,
+          "bbox": [
+            81,
+            30,
+            266,
+            364
+          ],
+          "hash": "ceb6840e"
+        }
+      ],
+      "unique": 4,
+      "gif": true,
+      "files": [
+        {
+          "name": "frame01.png",
+          "bytes": 492007,
+          "crc": 732824617
+        },
+        {
+          "name": "frame02.png",
+          "bytes": 492007,
+          "crc": 2971319429
+        },
+        {
+          "name": "frame03.png",
+          "bytes": 492007,
+          "crc": 2432063427
+        },
+        {
+          "name": "frame04.png",
+          "bytes": 492007,
+          "crc": 351123142
+        },
+        {
+          "name": "check.png",
+          "bytes": 1967066,
+          "crc": 210210204
+        },
+        {
+          "name": "preview.gif",
+          "bytes": 22246,
+          "crc": 92780388
+        },
+        {
+          "name": "root-motion.json",
+          "bytes": 8090,
+          "crc": 433672413
+        },
+        {
+          "name": "manifest.json",
+          "bytes": 24329,
+          "crc": 2889777605
+        }
+      ],
+      "zipBytes": 3990575
+    }
+  }
+}
