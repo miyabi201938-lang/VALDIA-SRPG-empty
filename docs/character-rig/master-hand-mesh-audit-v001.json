@@ -680,23 +680,101 @@
         -663.22802734375,
         191.83399963378906
       ]
+    },
+    {
+      "id": "phalanx.4.proximal.R",
+      "triangles": 1620,
+      "min": [
+        -254.68800354003906,
+        -739.4340209960938,
+        131.87399291992188
+      ],
+      "max": [
+        -240.93600463867188,
+        -700.1329956054688,
+        158.2760009765625
+      ]
+    },
+    {
+      "id": "phalanx.4.middle.R",
+      "triangles": 1350,
+      "min": [
+        -255.36599731445312,
+        -704.0590209960938,
+        152.68299865722656
+      ],
+      "max": [
+        -243.20399475097656,
+        -679.968994140625,
+        176.98599243164062
+      ]
+    },
+    {
+      "id": "phalanx.4.distal.R",
+      "triangles": 452,
+      "min": [
+        -254.3719940185547,
+        -684.3179931640625,
+        174.89300537109375
+      ],
+      "max": [
+        -245.93600463867188,
+        -675.0050048828125,
+        190.88699340820312
+      ]
+    },
+    {
+      "id": "phalanx.5.proximal.R",
+      "triangles": 1208,
+      "min": [
+        -237.2429962158203,
+        -746.3909912109375,
+        134.7239990234375
+      ],
+      "max": [
+        -222.73399353027344,
+        -713.5969848632812,
+        155.9250030517578
+      ]
+    },
+    {
+      "id": "phalanx.5.middle.R",
+      "triangles": 900,
+      "min": [
+        -231.1999969482422,
+        -717.5139770507812,
+        151.06100463867188
+      ],
+      "max": [
+        -219.5330047607422,
+        -697.7150268554688,
+        167.84500122070312
+      ]
+    },
+    {
+      "id": "phalanx.5.distal.R",
+      "triangles": 466,
+      "min": [
+        -227.85800170898438,
+        -699.6320190429688,
+        164.4709930419922
+      ],
+      "max": [
+        -219.51199340820312,
+        -686.8610229492188,
+        178.7969970703125
+      ]
     }
   ],
   "failures": [],
-  "unchecked": [
-    "phalanx.4.proximal.R",
-    "phalanx.4.middle.R",
-    "phalanx.4.distal.R",
-    "phalanx.5.proximal.R",
-    "phalanx.5.middle.R",
-    "phalanx.5.distal.R"
-  ],
+  "unchecked": [],
   "notes": [
     "Thumb chain and trapezium on both sides: blob identity via API, STL length, face count, finite vertices and bounding box only. No joint surface, motion or collision validation.",
     "Batch 2: bilateral proximal carpal row (scaphoid, lunate, triquetral, pisiform). Same mesh integrity checks; no joint motion validation.",
     "Batch 3: remaining distal carpal bones and second metacarpals on both sides. Mesh integrity only.",
     "Batch 4: remaining metacarpals and index proximal phalanges on both sides. Mesh integrity only.",
     "Batch 5: index and middle phalanx reference meshes, partial. Mesh integrity only.",
-    "Batch 6: remaining finger meshes, partial. Mesh integrity only."
+    "Batch 6: remaining finger meshes, partial. Mesh integrity only.",
+    "Batch 7: remaining finger meshes. Mesh integrity only."
   ]
 }
