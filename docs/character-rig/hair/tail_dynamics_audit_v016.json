@@ -1,0 +1,17 @@
+{
+  "version": "v016",
+  "date": "2026-12-14",
+  "scope": "research-only",
+  "testStatus": "NOT_EXECUTED_IN_THIS_RUNTIME",
+  "parameters": "hypothetical; not measured",
+  "notes": [
+    "Skull-local tail offset driven by supplied knot acceleration; no automatic skull FK acceleration extraction",
+    "Root and knot fixed; deformation increases quadratically toward tail tip",
+    "No visual validation, real acceleration, collision, material stiffness or approval",
+    "Dark brown palette and other repository areas untouched"
+  ],
+  "references": [
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf",
+    "https://www.ncbi.nlm.nih.gov/books/NBK551565/"
+  ]
+}
