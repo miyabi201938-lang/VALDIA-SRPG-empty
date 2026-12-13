@@ -1,0 +1,3226 @@
+{
+  "date": "2026-12-13",
+  "source": {
+    "atlas": "https://github.com/biomechatronics001/gait-atlas",
+    "atlasSHA": "9a98c60c89cf3da16eccd48c8bedf82a19a41ac3",
+    "simulatorSHA": "4f034d03aa622f3a91a3cdb6a268b98a21b72dd7"
+  },
+  "method": "Five selected running cohort-average unilateral force curves with near matched nominal speed; detect 0.05 BW descending crossing with five consecutive samples below threshold; nonnegative truncated force, 4% contact edge taper; warp to simulator stance; bilateral mirror half-cycle offset; normalize total mean to 1 BW for steady state. Integrate periodic acceleration, subtract mean velocity, center displacement. All calculations SI except original simulator positions assumed mm. Not measured bilateral individual force, native duration unknown, not actual measured COM; no extrapolation to 30 km/h. Compare mean-aligned target to simulator and diagnose translation-only constraints. Numerical flight identity is expected from imposed zero force, not independent validation.",
+  "records": [
+    {
+      "key": "BraunRun",
+      "id": "speed0",
+      "source": {
+        "ds": "Braun 2026 (running slip)",
+        "label": "Braun 2026",
+        "n": 16,
+        "leg": "right",
+        "speed": "running, about 2.5 m/s",
+        "event": "right heel strike from vertical ground reaction force",
+        "mass": null,
+        "note": "Steady-state treadmill running with self-selected trunk lean: OpenSim joint angles and vertical ground reaction force.",
+        "repo": "https://doi.org/10.5281/zenodo.18611395",
+        "cohort": "healthy runners"
+      },
+      "nativeStanceProxy": 0.3735483870967742,
+      "modelStance": 0.31160000000000004,
+      "cycleSeconds": 0.7317073170731707,
+      "rawPeakBW": 2.282,
+      "nativeBilateralMeanBW": 0.9965716008635578,
+      "warpedBilateralMeanBW": 0.8312919867061942,
+      "impulseScale": 1.202946757567426,
+      "normalizedPeakBW": 2.7449451720874616,
+      "velocityClosureMps": 1.491341772297261e-14,
+      "positionClosureM": -2.7777259659078624e-16,
+      "flightMaxGravityError": 1.7568169141668477e-11,
+      "referenceCOMRangeM": 0.09404069466345208,
+      "modelCOMRangeM": 0.049493118575311135,
+      "translationOnly": {
+        "maxAbsCorrectionM": 0.048033469749582,
+        "minProxyClearanceM": -0.04691082999956951,
+        "maxSupportGapM": 0.024591848721829714,
+        "supportRMSEM": 0.024892484276517236
+      },
+      "samples": [
+        {
+          "phase": 0,
+          "forceBW": 0,
+          "comOffsetM": 0.006776327391697101,
+          "modelCOMOffsetM": -0.011842659452936943
+        },
+        {
+          "phase": 0.01,
+          "forceBW": 0.4377808519914886,
+          "comOffsetM": 0.00030641346295302505,
+          "modelCOMOffsetM": -0.008619937356141638
+        },
+        {
+          "phase": 0.02,
+          "forceBW": 1.0421825797698987,
+          "comOffsetM": -0.0064474557860262375,
+          "modelCOMOffsetM": -0.003841886101041969
+        },
+        {
+          "phase": 0.03,
+          "forceBW": 1.4988695179475413,
+          "comOffsetM": -0.013180595585608218,
+          "modelCOMOffsetM": 0.0014725790287456464
+        },
+        {
+          "phase": 0.04,
+          "forceBW": 1.8002997112012078,
+          "comOffsetM": -0.01965705035519434,
+          "modelCOMOffsetM": 0.0062229842313218375
+        },
+        {
+          "phase": 0.05,
+          "forceBW": 1.9624917936244206,
+          "comOffsetM": -0.025719221511065555,
+          "modelCOMOffsetM": 0.009547748058880146
+        },
+        {
+          "phase": 0.06,
+          "forceBW": 2.083888992077144,
+          "comOffsetM": -0.03127834736569434,
+          "modelCOMOffsetM": 0.0109119007620736
+        },
+        {
+          "phase": 0.07,
+          "forceBW": 2.227955677094988,
+          "comOffsetM": -0.0362673252187385,
+          "modelCOMOffsetM": 0.01012863578651779
+        },
+        {
+          "phase": 0.08,
+          "forceBW": 2.3851662578163912,
+          "comOffsetM": -0.040611012218834085,
+          "modelCOMOffsetM": 0.007345545077018234
+        },
+        {
+          "phase": 0.09,
+          "forceBW": 2.526671531501504,
+          "comOffsetM": -0.04422801570960523,
+          "modelCOMOffsetM": 0.0030078109994317037
+        },
+        {
+          "phase": 0.1,
+          "forceBW": 2.635826359382907,
+          "comOffsetM": -0.04704504039955276,
+          "modelCOMOffsetM": -0.002215377239577876
+        },
+        {
+          "phase": 0.11,
+          "forceBW": 2.7037508832926656,
+          "comOffsetM": -0.04900593330182866,
+          "modelCOMOffsetM": -0.007550402041578863
+        },
+        {
+          "phase": 0.12,
+          "forceBW": 2.737734664689313,
+          "comOffsetM": -0.050073919873431294,
+          "modelCOMOffsetM": -0.012335769082515768
+        },
+        {
+          "phase": 0.13,
+          "forceBW": 2.7366870863087738,
+          "comOffsetM": -0.05023065711881495,
+          "modelCOMOffsetM": -0.016549619843573282
+        },
+        {
+          "phase": 0.14,
+          "forceBW": 2.6958250537098016,
+          "comOffsetM": -0.04947684899604884,
+          "modelCOMOffsetM": -0.020265632461544343
+        },
+        {
+          "phase": 0.15,
+          "forceBW": 2.6152944707001313,
+          "comOffsetM": -0.047834422748830055,
+          "modelCOMOffsetM": -0.02340331456887601
+        },
+        {
+          "phase": 0.16,
+          "forceBW": 2.491742289445673,
+          "comOffsetM": -0.04534673102765483,
+          "modelCOMOffsetM": -0.025888313409714314
+        },
+        {
+          "phase": 0.17,
+          "forceBW": 2.335897197006122,
+          "comOffsetM": -0.042077452032751976,
+          "modelCOMOffsetM": -0.02759909320300502
+        },
+        {
+          "phase": 0.18,
+          "forceBW": 2.154543894788336,
+          "comOffsetM": -0.03810763143313736,
+          "modelCOMOffsetM": -0.02843610871277391
+        },
+        {
+          "phase": 0.19,
+          "forceBW": 1.9543285029792659,
+          "comOffsetM": -0.033532197064801726,
+          "modelCOMOffsetM": -0.027619716755007406
+        },
+        {
+          "phase": 0.2,
+          "forceBW": 1.742504567860596,
+          "comOffsetM": -0.028456167030477705,
+          "modelCOMOffsetM": -0.02475263346664691
+        },
+        {
+          "phase": 0.21,
+          "forceBW": 1.5248333222035895,
+          "comOffsetM": -0.022990655662673654,
+          "modelCOMOffsetM": -0.020643698499746232
+        },
+        {
+          "phase": 0.22,
+          "forceBW": 1.3084248493448083,
+          "comOffsetM": -0.01724957150404143,
+          "modelCOMOffsetM": -0.01644873588528739
+        },
+        {
+          "phase": 0.23,
+          "forceBW": 1.0998152313997505,
+          "comOffsetM": -0.011346324852167206,
+          "modelCOMOffsetM": -0.012450209765803244
+        },
+        {
+          "phase": 0.24,
+          "forceBW": 0.9076140383626569,
+          "comOffsetM": -0.005390124579878328,
+          "modelCOMOffsetM": -0.008297645412147836
+        },
+        {
+          "phase": 0.25,
+          "forceBW": 0.7309195956607208,
+          "comOffsetM": 0.0005181856258522433,
+          "modelCOMOffsetM": -0.004058899440258723
+        },
+        {
+          "phase": 0.26,
+          "forceBW": 0.5689117236441279,
+          "comOffsetM": 0.006286060867938009,
+          "modelCOMOffsetM": -0.00020334779830732952
+        },
+        {
+          "phase": 0.27,
+          "forceBW": 0.4290112424034966,
+          "comOffsetM": 0.011828704336609848,
+          "modelCOMOffsetM": 0.002931328104212816
+        },
+        {
+          "phase": 0.28,
+          "forceBW": 0.30824069806523724,
+          "comOffsetM": 0.01707223365000717,
+          "modelCOMOffsetM": 0.005174498460382543
+        },
+        {
+          "phase": 0.29,
+          "forceBW": 0.20352221269417384,
+          "comOffsetM": 0.021953070601130716,
+          "modelCOMOffsetM": 0.006441470660426215
+        },
+        {
+          "phase": 0.3,
+          "forceBW": 0.11515833405933867,
+          "comOffsetM": 0.026416902832611135,
+          "modelCOMOffsetM": 0.00668446133211642
+        },
+        {
+          "phase": 0.31,
+          "forceBW": 0.008639301825074979,
+          "comOffsetM": 0.030413342316453415,
+          "modelCOMOffsetM": 0.005850138388928894
+        },
+        {
+          "phase": 0.32,
+          "forceBW": 0,
+          "comOffsetM": 0.033894656627612554,
+          "modelCOMOffsetM": 0.0057457087863143075
+        },
+        {
+          "phase": 0.33,
+          "forceBW": 0,
+          "comOffsetM": 0.03685095443495022,
+          "modelCOMOffsetM": 0.01029827135413186
+        },
+        {
+          "phase": 0.34,
+          "forceBW": 0,
+          "comOffsetM": 0.03928220851831408,
+          "modelCOMOffsetM": 0.01491937086970685
+        },
+        {
+          "phase": 0.35,
+          "forceBW": 0,
+          "comOffsetM": 0.041188418877704115,
+          "modelCOMOffsetM": 0.017188993313875578
+        },
+        {
+          "phase": 0.36,
+          "forceBW": 0,
+          "comOffsetM": 0.042569585513120324,
+          "modelCOMOffsetM": 0.018933572034070312
+        },
+        {
+          "phase": 0.37,
+          "forceBW": 0,
+          "comOffsetM": 0.04342570842456272,
+          "modelCOMOffsetM": 0.02015310703029105
+        },
+        {
+          "phase": 0.38,
+          "forceBW": 0,
+          "comOffsetM": 0.04375678761203128,
+          "modelCOMOffsetM": 0.02084759830253813
+        },
+        {
+          "phase": 0.39,
+          "forceBW": 0,
+          "comOffsetM": 0.043562823075526017,
+          "modelCOMOffsetM": 0.021017045850811433
+        },
+        {
+          "phase": 0.4,
+          "forceBW": 0,
+          "comOffsetM": 0.04284381481504693,
+          "modelCOMOffsetM": 0.020661449675110743
+        },
+        {
+          "phase": 0.41,
+          "forceBW": 0,
+          "comOffsetM": 0.04159976283059401,
+          "modelCOMOffsetM": 0.019780809775436503
+        },
+        {
+          "phase": 0.42,
+          "forceBW": 0,
+          "comOffsetM": 0.03983066712216726,
+          "modelCOMOffsetM": 0.018375126151787935
+        },
+        {
+          "phase": 0.43,
+          "forceBW": 0,
+          "comOffsetM": 0.03753652768976669,
+          "modelCOMOffsetM": 0.016444398804165705
+        },
+        {
+          "phase": 0.44,
+          "forceBW": 0,
+          "comOffsetM": 0.03471734453339229,
+          "modelCOMOffsetM": 0.013988627732570036
+        },
+        {
+          "phase": 0.45,
+          "forceBW": 0,
+          "comOffsetM": 0.03137311765304406,
+          "modelCOMOffsetM": 0.01100781293700015
+        },
+        {
+          "phase": 0.46,
+          "forceBW": 0,
+          "comOffsetM": 0.02750384704872201,
+          "modelCOMOffsetM": 0.00750195441745638
+        },
+        {
+          "phase": 0.47,
+          "forceBW": 0,
+          "comOffsetM": 0.02310953272042613,
+          "modelCOMOffsetM": 0.00347105217393906
+        },
+        {
+          "phase": 0.48,
+          "forceBW": 0,
+          "comOffsetM": 0.018190174668156426,
+          "modelCOMOffsetM": -0.0029882826290315023
+        },
+        {
+          "phase": 0.49,
+          "forceBW": 0,
+          "comOffsetM": 0.012745772891912897,
+          "modelCOMOffsetM": -0.01069074614308052
+        },
+        {
+          "phase": 0.5,
+          "forceBW": 0,
+          "comOffsetM": 0.006776327391695545,
+          "modelCOMOffsetM": -0.011771916900455981
+        },
+        {
+          "phase": 0.51,
+          "forceBW": 0.4377808519914886,
+          "comOffsetM": 0.00030641346295152104,
+          "modelCOMOffsetM": -0.00854159033060753
+        },
+        {
+          "phase": 0.52,
+          "forceBW": 1.0421825797698987,
+          "comOffsetM": -0.0064474557860276895,
+          "modelCOMOffsetM": -0.0037591598526897085
+        },
+        {
+          "phase": 0.53,
+          "forceBW": 1.4988695179475413,
+          "comOffsetM": -0.01318059558560961,
+          "modelCOMOffsetM": 0.0015560970462522583
+        },
+        {
+          "phase": 0.54,
+          "forceBW": 1.8002997112012078,
+          "comOffsetM": -0.01965705035519568,
+          "modelCOMOffsetM": 0.006304940029365991
+        },
+        {
+          "phase": 0.55,
+          "forceBW": 1.9624917936244206,
+          "comOffsetM": -0.025719221511066846,
+          "modelCOMOffsetM": 0.009626678560919937
+        },
+        {
+          "phase": 0.56,
+          "forceBW": 2.083888992077144,
+          "comOffsetM": -0.031278347365695576,
+          "modelCOMOffsetM": 0.010986880364087237
+        },
+        {
+          "phase": 0.57,
+          "forceBW": 2.227955677094984,
+          "comOffsetM": -0.03626732521873968,
+          "modelCOMOffsetM": 0.010199092532056097
+        },
+        {
+          "phase": 0.58,
+          "forceBW": 2.3851662578163912,
+          "comOffsetM": -0.04061101221883521,
+          "modelCOMOffsetM": 0.007411183012631686
+        },
+        {
+          "phase": 0.59,
+          "forceBW": 2.5266715315015014,
+          "comOffsetM": -0.0442280157096063,
+          "modelCOMOffsetM": 0.0030685560951113633
+        },
+        {
+          "phase": 0.6,
+          "forceBW": 2.635826359382907,
+          "comOffsetM": -0.047045040399553775,
+          "modelCOMOffsetM": -0.002159443073010414
+        },
+        {
+          "phase": 0.61,
+          "forceBW": 2.7037508832926647,
+          "comOffsetM": -0.04900593330182964,
+          "modelCOMOffsetM": -0.007499117382014919
+        },
+        {
+          "phase": 0.62,
+          "forceBW": 2.737734664689313,
+          "comOffsetM": -0.050073919873432245,
+          "modelCOMOffsetM": -0.012289062574323828
+        },
+        {
+          "phase": 0.63,
+          "forceBW": 2.7366870863087738,
+          "comOffsetM": -0.050230657118815844,
+          "modelCOMOffsetM": -0.0165074324564638
+        },
+        {
+          "phase": 0.64,
+          "forceBW": 2.6958250537098016,
+          "comOffsetM": -0.04947684899604967,
+          "modelCOMOffsetM": -0.020227791350627133
+        },
+        {
+          "phase": 0.65,
+          "forceBW": 2.6152944707001313,
+          "comOffsetM": -0.04783442274883082,
+          "modelCOMOffsetM": -0.023369543958305594
+        },
+        {
+          "phase": 0.66,
+          "forceBW": 2.491742289445669,
+          "comOffsetM": -0.04534673102765553,
+          "modelCOMOffsetM": -0.025858222127146502
+        },
+        {
+          "phase": 0.67,
+          "forceBW": 2.335897197006122,
+          "comOffsetM": -0.04207745203275262,
+          "modelCOMOffsetM": -0.02757218229100311
+        },
+        {
+          "phase": 0.68,
+          "forceBW": 2.154543894788332,
+          "comOffsetM": -0.03810763143313794,
+          "modelCOMOffsetM": -0.028411983848781852
+        },
+        {
+          "phase": 0.69,
+          "forceBW": 1.9543285029792659,
+          "comOffsetM": -0.03353219706480226,
+          "modelCOMOffsetM": -0.0276003802789202
+        },
+        {
+          "phase": 0.7,
+          "forceBW": 1.742504567860596,
+          "comOffsetM": -0.02845616703047817,
+          "modelCOMOffsetM": -0.024747231650564916
+        },
+        {
+          "phase": 0.71,
+          "forceBW": 1.5248333222035895,
+          "comOffsetM": -0.02299065566267407,
+          "modelCOMOffsetM": -0.020652081977035164
+        },
+        {
+          "phase": 0.72,
+          "forceBW": 1.3084248493448083,
+          "comOffsetM": -0.01724957150404179,
+          "modelCOMOffsetM": -0.01645495135724817
+        },
+        {
+          "phase": 0.73,
+          "forceBW": 1.0998152313997505,
+          "comOffsetM": -0.011346324852167512,
+          "modelCOMOffsetM": -0.01243805141784049
+        },
+        {
+          "phase": 0.74,
+          "forceBW": 0.9076140383626569,
+          "comOffsetM": -0.0053901245798785745,
+          "modelCOMOffsetM": -0.008264584471767367
+        },
+        {
+          "phase": 0.75,
+          "forceBW": 0.7309195956607208,
+          "comOffsetM": 0.0005181856258520551,
+          "modelCOMOffsetM": -0.004014663814528419
+        },
+        {
+          "phase": 0.76,
+          "forceBW": 0.5689117236441279,
+          "comOffsetM": 0.006286060867937879,
+          "modelCOMOffsetM": -0.00015440444126468833
+        },
+        {
+          "phase": 0.77,
+          "forceBW": 0.4290112424034966,
+          "comOffsetM": 0.011828704336609777,
+          "modelCOMOffsetM": 0.0029826412055257157
+        },
+        {
+          "phase": 0.78,
+          "forceBW": 0.30824069806523724,
+          "comOffsetM": 0.017072233650007155,
+          "modelCOMOffsetM": 0.005227011431283901
+        },
+        {
+          "phase": 0.79,
+          "forceBW": 0.20352221269417384,
+          "comOffsetM": 0.021953070601130765,
+          "modelCOMOffsetM": 0.0064942621225295705
+        },
+        {
+          "phase": 0.8,
+          "forceBW": 0.11515833405933867,
+          "comOffsetM": 0.026416902832611243,
+          "modelCOMOffsetM": 0.0067366920979051725
+        },
+        {
+          "phase": 0.81,
+          "forceBW": 0.008639301825074979,
+          "comOffsetM": 0.030413342316453585,
+          "modelCOMOffsetM": 0.005901002722913051
+        },
+        {
+          "phase": 0.82,
+          "forceBW": 0,
+          "comOffsetM": 0.033894656627612776,
+          "modelCOMOffsetM": 0.005793710064771251
+        },
+        {
+          "phase": 0.83,
+          "forceBW": 0,
+          "comOffsetM": 0.036850954434950504,
+          "modelCOMOffsetM": 0.010339064430756606
+        },
+        {
+          "phase": 0.84,
+          "forceBW": 0,
+          "comOffsetM": 0.03928220851831442,
+          "modelCOMOffsetM": 0.014951654280606963
+        },
+        {
+          "phase": 0.85,
+          "forceBW": 0,
+          "comOffsetM": 0.041188418877704504,
+          "modelCOMOffsetM": 0.017214837602064215
+        },
+        {
+          "phase": 0.86,
+          "forceBW": 0,
+          "comOffsetM": 0.042569585513120775,
+          "modelCOMOffsetM": 0.018952977199547583
+        },
+        {
+          "phase": 0.87,
+          "forceBW": 0,
+          "comOffsetM": 0.043425708424563225,
+          "modelCOMOffsetM": 0.020166073073057178
+        },
+        {
+          "phase": 0.88,
+          "forceBW": 0,
+          "comOffsetM": 0.04375678761203185,
+          "modelCOMOffsetM": 0.020854125222592224
+        },
+        {
+          "phase": 0.89,
+          "forceBW": 0,
+          "comOffsetM": 0.04356282307552665,
+          "modelCOMOffsetM": 0.021017133648154385
+        },
+        {
+          "phase": 0.9,
+          "forceBW": 0,
+          "comOffsetM": 0.042843814815047614,
+          "modelCOMOffsetM": 0.020655098349742773
+        },
+        {
+          "phase": 0.91,
+          "forceBW": 0,
+          "comOffsetM": 0.04159976283059475,
+          "modelCOMOffsetM": 0.019768019327356834
+        },
+        {
+          "phase": 0.92,
+          "forceBW": 0,
+          "comOffsetM": 0.03983066712216807,
+          "modelCOMOffsetM": 0.018355896580997455
+        },
+        {
+          "phase": 0.93,
+          "forceBW": 0,
+          "comOffsetM": 0.03753652768976755,
+          "modelCOMOffsetM": 0.01641873011066375
+        },
+        {
+          "phase": 0.94,
+          "forceBW": 0,
+          "comOffsetM": 0.034717344533393216,
+          "modelCOMOffsetM": 0.013956519916356713
+        },
+        {
+          "phase": 0.95,
+          "forceBW": 0,
+          "comOffsetM": 0.03137311765304505,
+          "modelCOMOffsetM": 0.010969265998076017
+        },
+        {
+          "phase": 0.96,
+          "forceBW": 0,
+          "comOffsetM": 0.02750384704872305,
+          "modelCOMOffsetM": 0.007456968355820437
+        },
+        {
+          "phase": 0.97,
+          "forceBW": 0,
+          "comOffsetM": 0.02310953272042723,
+          "modelCOMOffsetM": 0.003419626989592084
+        },
+        {
+          "phase": 0.98,
+          "forceBW": 0,
+          "comOffsetM": 0.018190174668157585,
+          "modelCOMOffsetM": -0.0030454326358648753
+        },
+        {
+          "phase": 0.99,
+          "forceBW": 0,
+          "comOffsetM": 0.012745772891914118,
+          "modelCOMOffsetM": -0.010753585119177456
+        },
+        {
+          "phase": 1,
+          "forceBW": 0,
+          "comOffsetM": 0.006776327391696824,
+          "modelCOMOffsetM": -0.011842659452936943
+        }
+      ]
+    },
+    {
+      "key": "Matijevich",
+      "id": "speed0",
+      "source": {
+        "ds": "Matijevich Running 2019 (Tibial Bone Load)",
+        "label": "Matijevich 2019",
+        "n": 10,
+        "leg": "right",
+        "speed": "running, 3.0 m/s on level ground (from 2.6–4.0 m/s)",
+        "event": "right heel strike (vertical force rising through 40 N; foot identified by heel-marker height)",
+        "mass": null,
+        "note": "Treadmill running on the level at 3.0 m/s, from eight speeds (2.6–4.0 m/s) and six slopes. Right-foot vertical and fore-aft ground reaction force in multiples of body weight, with body weight taken as the mean vertical force over the run.",
+        "repo": "https://doi.org/10.5281/zenodo.2394032",
+        "cohort": "healthy recreational runners (paper: 5M/5F, 24 y, 66.7 kg)"
+      },
+      "nativeStanceProxy": 0.3576190476190476,
+      "modelStance": 0.31160000000000004,
+      "cycleSeconds": 0.7317073170731707,
+      "rawPeakBW": 2.428,
+      "nativeBilateralMeanBW": 0.9997252026631153,
+      "warpedBilateralMeanBW": 0.8710730249939955,
+      "impulseScale": 1.148009376144891,
+      "normalizedPeakBW": 2.7869071124028624,
+      "velocityClosureMps": -2.4060614611798314e-15,
+      "positionClosureM": 3.187554387107383e-17,
+      "flightMaxGravityError": 1.7568169141668477e-11,
+      "referenceCOMRangeM": 0.09513066448408888,
+      "modelCOMRangeM": 0.049493118575311135,
+      "translationOnly": {
+        "maxAbsCorrectionM": 0.047355702353409246,
+        "minProxyClearanceM": -0.046233062603396755,
+        "maxSupportGapM": 0.02462020421040132,
+        "supportRMSEM": 0.02482684719060754
+      },
+      "samples": [
+        {
+          "phase": 0,
+          "forceBW": 0,
+          "comOffsetM": 0.0076783530329267305,
+          "modelCOMOffsetM": -0.011842659452936943
+        },
+        {
+          "phase": 0.01,
+          "forceBW": 0.4409810693663946,
+          "comOffsetM": 0.0012515995410693672,
+          "modelCOMOffsetM": -0.008619937356141638
+        },
+        {
+          "phase": 0.02,
+          "forceBW": 1.1570785730228237,
+          "comOffsetM": -0.005448172633355228,
+          "modelCOMOffsetM": -0.003841886101041969
+        },
+        {
+          "phase": 0.03,
+          "forceBW": 1.5460088372549496,
+          "comOffsetM": -0.012072643571023181,
+          "modelCOMOffsetM": 0.0014725790287456464
+        },
+        {
+          "phase": 0.04,
+          "forceBW": 1.6515646467300602,
+          "comOffsetM": -0.018419150656420642,
+          "modelCOMOffsetM": 0.0062229842313218375
+        },
+        {
+          "phase": 0.05,
+          "forceBW": 1.7057987738873475,
+          "comOffsetM": -0.02442416706131679,
+          "modelCOMOffsetM": 0.009547748058880146
+        },
+        {
+          "phase": 0.06,
+          "forceBW": 1.8471384545676857,
+          "comOffsetM": -0.03005467322918417,
+          "modelCOMOffsetM": 0.0109119007620736
+        },
+        {
+          "phase": 0.07,
+          "forceBW": 2.0647226176092337,
+          "comOffsetM": -0.03523637724052647,
+          "modelCOMOffsetM": 0.01012863578651779
+        },
+        {
+          "phase": 0.08,
+          "forceBW": 2.3146352552136693,
+          "comOffsetM": -0.03985650196632434,
+          "modelCOMOffsetM": 0.007345545077018234
+        },
+        {
+          "phase": 0.09,
+          "forceBW": 2.5193365761949855,
+          "comOffsetM": -0.04378802890152791,
+          "modelCOMOffsetM": 0.0030078109994317037
+        },
+        {
+          "phase": 0.1,
+          "forceBW": 2.644902864891295,
+          "comOffsetM": -0.04692469610148089,
+          "modelCOMOffsetM": -0.002215377239577876
+        },
+        {
+          "phase": 0.11,
+          "forceBW": 2.722908344091246,
+          "comOffsetM": -0.04919912853395415,
+          "modelCOMOffsetM": -0.007550402041578863
+        },
+        {
+          "phase": 0.12,
+          "forceBW": 2.77325949216663,
+          "comOffsetM": -0.05056985022125435,
+          "modelCOMOffsetM": -0.012335769082515768
+        },
+        {
+          "phase": 0.13,
+          "forceBW": 2.7869071124028624,
+          "comOffsetM": -0.05101123462331799,
+          "modelCOMOffsetM": -0.016549619843573282
+        },
+        {
+          "phase": 0.14,
+          "forceBW": 2.756011421471781,
+          "comOffsetM": -0.05051717176379618,
+          "modelCOMOffsetM": -0.020265632461544343
+        },
+        {
+          "phase": 0.15,
+          "forceBW": 2.6860137269721123,
+          "comOffsetM": -0.049103585901226494,
+          "modelCOMOffsetM": -0.02340331456887601
+        },
+        {
+          "phase": 0.16,
+          "forceBW": 2.583716540602404,
+          "comOffsetM": -0.04680623019243518,
+          "modelCOMOffsetM": -0.025888313409714314
+        },
+        {
+          "phase": 0.17,
+          "forceBW": 2.4501902570698126,
+          "comOffsetM": -0.0436783695081853,
+          "modelCOMOffsetM": -0.02759909320300502
+        },
+        {
+          "phase": 0.18,
+          "forceBW": 2.2861906720208363,
+          "comOffsetM": -0.03978997555290465,
+          "modelCOMOffsetM": -0.02843610871277391
+        },
+        {
+          "phase": 0.19,
+          "forceBW": 2.089673067001246,
+          "comOffsetM": -0.03522739409920391,
+          "modelCOMOffsetM": -0.027619716755007406
+        },
+        {
+          "phase": 0.2,
+          "forceBW": 1.8655214819004953,
+          "comOffsetM": -0.030093904541030947,
+          "modelCOMOffsetM": -0.02475263346664691
+        },
+        {
+          "phase": 0.21,
+          "forceBW": 1.6268869714957042,
+          "comOffsetM": -0.02450681821601558,
+          "modelCOMOffsetM": -0.020643698499746232
+        },
+        {
+          "phase": 0.22,
+          "forceBW": 1.3815358448307398,
+          "comOffsetM": -0.01859103186118593,
+          "modelCOMOffsetM": -0.01644873588528739
+        },
+        {
+          "phase": 0.23,
+          "forceBW": 1.135608643285354,
+          "comOffsetM": -0.012474973404355955,
+          "modelCOMOffsetM": -0.012450209765803244
+        },
+        {
+          "phase": 0.24,
+          "forceBW": 0.897419118971042,
+          "comOffsetM": -0.006287539511702652,
+          "modelCOMOffsetM": -0.008297645412147836
+        },
+        {
+          "phase": 0.25,
+          "forceBW": 0.6827391199995708,
+          "comOffsetM": -0.00015325958855878178,
+          "modelCOMOffsetM": -0.004058899440258723
+        },
+        {
+          "phase": 0.26,
+          "forceBW": 0.502621859452943,
+          "comOffsetM": 0.005815747989939798,
+          "modelCOMOffsetM": -0.00020334779830732952
+        },
+        {
+          "phase": 0.27,
+          "forceBW": 0.35628101511954846,
+          "comOffsetM": 0.011525316935468516,
+          "modelCOMOffsetM": 0.002931328104212816
+        },
+        {
+          "phase": 0.28,
+          "forceBW": 0.2350245861845895,
+          "comOffsetM": 0.016898497074832736,
+          "modelCOMOffsetM": 0.005174498460382543
+        },
+        {
+          "phase": 0.29,
+          "forceBW": 0.1452832216603771,
+          "comOffsetM": 0.021871540423959966,
+          "modelCOMOffsetM": 0.006441470660426215
+        },
+        {
+          "phase": 0.3,
+          "forceBW": 0.08815927012178079,
+          "comOffsetM": 0.026397522499523696,
+          "modelCOMOffsetM": 0.00668446133211642
+        },
+        {
+          "phase": 0.31,
+          "forceBW": 0.00793677180130915,
+          "comOffsetM": 0.03044169780502505,
+          "modelCOMOffsetM": 0.005850138388928894
+        },
+        {
+          "phase": 0.32,
+          "forceBW": 0,
+          "comOffsetM": 0.03396899653189858,
+          "modelCOMOffsetM": 0.0057457087863143075
+        },
+        {
+          "phase": 0.33,
+          "forceBW": 0,
+          "comOffsetM": 0.03697127688017766,
+          "modelCOMOffsetM": 0.01029827135413186
+        },
+        {
+          "phase": 0.34,
+          "forceBW": 0,
+          "comOffsetM": 0.03944851350448291,
+          "modelCOMOffsetM": 0.01491937086970685
+        },
+        {
+          "phase": 0.35,
+          "forceBW": 0,
+          "comOffsetM": 0.04140070640481436,
+          "modelCOMOffsetM": 0.017188993313875578
+        },
+        {
+          "phase": 0.36,
+          "forceBW": 0,
+          "comOffsetM": 0.04282785558117198,
+          "modelCOMOffsetM": 0.018933572034070312
+        },
+        {
+          "phase": 0.37,
+          "forceBW": 0,
+          "comOffsetM": 0.04372996103355578,
+          "modelCOMOffsetM": 0.02015310703029105
+        },
+        {
+          "phase": 0.38,
+          "forceBW": 0,
+          "comOffsetM": 0.04410702276196575,
+          "modelCOMOffsetM": 0.02084759830253813
+        },
+        {
+          "phase": 0.39,
+          "forceBW": 0,
+          "comOffsetM": 0.04395904076640189,
+          "modelCOMOffsetM": 0.021017045850811433
+        },
+        {
+          "phase": 0.4,
+          "forceBW": 0,
+          "comOffsetM": 0.04328601504686421,
+          "modelCOMOffsetM": 0.020661449675110743
+        },
+        {
+          "phase": 0.41,
+          "forceBW": 0,
+          "comOffsetM": 0.0420879456033527,
+          "modelCOMOffsetM": 0.019780809775436503
+        },
+        {
+          "phase": 0.42,
+          "forceBW": 0,
+          "comOffsetM": 0.040364832435867366,
+          "modelCOMOffsetM": 0.018375126151787935
+        },
+        {
+          "phase": 0.43,
+          "forceBW": 0,
+          "comOffsetM": 0.0381166755444082,
+          "modelCOMOffsetM": 0.016444398804165705
+        },
+        {
+          "phase": 0.44,
+          "forceBW": 0,
+          "comOffsetM": 0.035343474928975216,
+          "modelCOMOffsetM": 0.013988627732570036
+        },
+        {
+          "phase": 0.45,
+          "forceBW": 0,
+          "comOffsetM": 0.032045230589568395,
+          "modelCOMOffsetM": 0.01100781293700015
+        },
+        {
+          "phase": 0.46,
+          "forceBW": 0,
+          "comOffsetM": 0.028221942526187753,
+          "modelCOMOffsetM": 0.00750195441745638
+        },
+        {
+          "phase": 0.47,
+          "forceBW": 0,
+          "comOffsetM": 0.023873610738833283,
+          "modelCOMOffsetM": 0.00347105217393906
+        },
+        {
+          "phase": 0.48,
+          "forceBW": 0,
+          "comOffsetM": 0.01900023522750499,
+          "modelCOMOffsetM": -0.0029882826290315023
+        },
+        {
+          "phase": 0.49,
+          "forceBW": 0,
+          "comOffsetM": 0.01360181599220287,
+          "modelCOMOffsetM": -0.01069074614308052
+        },
+        {
+          "phase": 0.5,
+          "forceBW": 0,
+          "comOffsetM": 0.007678353032926926,
+          "modelCOMOffsetM": -0.011771916900455981
+        },
+        {
+          "phase": 0.51,
+          "forceBW": 0.4409810693663946,
+          "comOffsetM": 0.0012515995410695528,
+          "modelCOMOffsetM": -0.00854159033060753
+        },
+        {
+          "phase": 0.52,
+          "forceBW": 1.1570785730228237,
+          "comOffsetM": -0.0054481726333550475,
+          "modelCOMOffsetM": -0.0037591598526897085
+        },
+        {
+          "phase": 0.53,
+          "forceBW": 1.5460088372549496,
+          "comOffsetM": -0.012072643571023004,
+          "modelCOMOffsetM": 0.0015560970462522583
+        },
+        {
+          "phase": 0.54,
+          "forceBW": 1.6515646467300602,
+          "comOffsetM": -0.01841915065642047,
+          "modelCOMOffsetM": 0.006304940029365991
+        },
+        {
+          "phase": 0.55,
+          "forceBW": 1.7057987738873475,
+          "comOffsetM": -0.024424167061316622,
+          "modelCOMOffsetM": 0.009626678560919937
+        },
+        {
+          "phase": 0.56,
+          "forceBW": 1.8471384545676857,
+          "comOffsetM": -0.030054673229184002,
+          "modelCOMOffsetM": 0.010986880364087237
+        },
+        {
+          "phase": 0.57,
+          "forceBW": 2.064722617609228,
+          "comOffsetM": -0.035236377240526306,
+          "modelCOMOffsetM": 0.010199092532056097
+        },
+        {
+          "phase": 0.58,
+          "forceBW": 2.3146352552136693,
+          "comOffsetM": -0.03985650196632418,
+          "modelCOMOffsetM": 0.007411183012631686
+        },
+        {
+          "phase": 0.59,
+          "forceBW": 2.5193365761949824,
+          "comOffsetM": -0.04378802890152775,
+          "modelCOMOffsetM": 0.0030685560951113633
+        },
+        {
+          "phase": 0.6,
+          "forceBW": 2.644902864891295,
+          "comOffsetM": -0.04692469610148073,
+          "modelCOMOffsetM": -0.002159443073010414
+        },
+        {
+          "phase": 0.61,
+          "forceBW": 2.7229083440912447,
+          "comOffsetM": -0.04919912853395401,
+          "modelCOMOffsetM": -0.007499117382014919
+        },
+        {
+          "phase": 0.62,
+          "forceBW": 2.77325949216663,
+          "comOffsetM": -0.0505698502212542,
+          "modelCOMOffsetM": -0.012289062574323828
+        },
+        {
+          "phase": 0.63,
+          "forceBW": 2.7869071124028624,
+          "comOffsetM": -0.05101123462331785,
+          "modelCOMOffsetM": -0.0165074324564638
+        },
+        {
+          "phase": 0.64,
+          "forceBW": 2.756011421471781,
+          "comOffsetM": -0.050517171763796054,
+          "modelCOMOffsetM": -0.020227791350627133
+        },
+        {
+          "phase": 0.65,
+          "forceBW": 2.6860137269721123,
+          "comOffsetM": -0.04910358590122638,
+          "modelCOMOffsetM": -0.023369543958305594
+        },
+        {
+          "phase": 0.66,
+          "forceBW": 2.583716540602401,
+          "comOffsetM": -0.04680623019243507,
+          "modelCOMOffsetM": -0.025858222127146502
+        },
+        {
+          "phase": 0.67,
+          "forceBW": 2.4501902570698126,
+          "comOffsetM": -0.043678369508185204,
+          "modelCOMOffsetM": -0.02757218229100311
+        },
+        {
+          "phase": 0.68,
+          "forceBW": 2.2861906720208327,
+          "comOffsetM": -0.03978997555290456,
+          "modelCOMOffsetM": -0.028411983848781852
+        },
+        {
+          "phase": 0.69,
+          "forceBW": 2.089673067001246,
+          "comOffsetM": -0.035227394099203835,
+          "modelCOMOffsetM": -0.0276003802789202
+        },
+        {
+          "phase": 0.7,
+          "forceBW": 1.8655214819004953,
+          "comOffsetM": -0.03009390454103087,
+          "modelCOMOffsetM": -0.024747231650564916
+        },
+        {
+          "phase": 0.71,
+          "forceBW": 1.6268869714957042,
+          "comOffsetM": -0.02450681821601551,
+          "modelCOMOffsetM": -0.020652081977035164
+        },
+        {
+          "phase": 0.72,
+          "forceBW": 1.3815358448307398,
+          "comOffsetM": -0.018591031861185874,
+          "modelCOMOffsetM": -0.01645495135724817
+        },
+        {
+          "phase": 0.73,
+          "forceBW": 1.135608643285354,
+          "comOffsetM": -0.012474973404355907,
+          "modelCOMOffsetM": -0.01243805141784049
+        },
+        {
+          "phase": 0.74,
+          "forceBW": 0.897419118971042,
+          "comOffsetM": -0.006287539511702605,
+          "modelCOMOffsetM": -0.008264584471767367
+        },
+        {
+          "phase": 0.75,
+          "forceBW": 0.6827391199995708,
+          "comOffsetM": -0.00015325958855874188,
+          "modelCOMOffsetM": -0.004014663814528419
+        },
+        {
+          "phase": 0.76,
+          "forceBW": 0.502621859452943,
+          "comOffsetM": 0.005815747989939829,
+          "modelCOMOffsetM": -0.00015440444126468833
+        },
+        {
+          "phase": 0.77,
+          "forceBW": 0.35628101511954846,
+          "comOffsetM": 0.01152531693546854,
+          "modelCOMOffsetM": 0.0029826412055257157
+        },
+        {
+          "phase": 0.78,
+          "forceBW": 0.2350245861845895,
+          "comOffsetM": 0.01689849707483275,
+          "modelCOMOffsetM": 0.005227011431283901
+        },
+        {
+          "phase": 0.79,
+          "forceBW": 0.1452832216603771,
+          "comOffsetM": 0.021871540423959977,
+          "modelCOMOffsetM": 0.0064942621225295705
+        },
+        {
+          "phase": 0.8,
+          "forceBW": 0.08815927012178079,
+          "comOffsetM": 0.026397522499523693,
+          "modelCOMOffsetM": 0.0067366920979051725
+        },
+        {
+          "phase": 0.81,
+          "forceBW": 0.00793677180130915,
+          "comOffsetM": 0.030441697805025047,
+          "modelCOMOffsetM": 0.005901002722913051
+        },
+        {
+          "phase": 0.82,
+          "forceBW": 0,
+          "comOffsetM": 0.03396899653189857,
+          "modelCOMOffsetM": 0.005793710064771251
+        },
+        {
+          "phase": 0.83,
+          "forceBW": 0,
+          "comOffsetM": 0.036971276880177636,
+          "modelCOMOffsetM": 0.010339064430756606
+        },
+        {
+          "phase": 0.84,
+          "forceBW": 0,
+          "comOffsetM": 0.039448513504482884,
+          "modelCOMOffsetM": 0.014951654280606963
+        },
+        {
+          "phase": 0.85,
+          "forceBW": 0,
+          "comOffsetM": 0.041400706404814316,
+          "modelCOMOffsetM": 0.017214837602064215
+        },
+        {
+          "phase": 0.86,
+          "forceBW": 0,
+          "comOffsetM": 0.04282785558117193,
+          "modelCOMOffsetM": 0.018952977199547583
+        },
+        {
+          "phase": 0.87,
+          "forceBW": 0,
+          "comOffsetM": 0.04372996103355572,
+          "modelCOMOffsetM": 0.020166073073057178
+        },
+        {
+          "phase": 0.88,
+          "forceBW": 0,
+          "comOffsetM": 0.04410702276196569,
+          "modelCOMOffsetM": 0.020854125222592224
+        },
+        {
+          "phase": 0.89,
+          "forceBW": 0,
+          "comOffsetM": 0.04395904076640182,
+          "modelCOMOffsetM": 0.021017133648154385
+        },
+        {
+          "phase": 0.9,
+          "forceBW": 0,
+          "comOffsetM": 0.043286015046864135,
+          "modelCOMOffsetM": 0.020655098349742773
+        },
+        {
+          "phase": 0.91,
+          "forceBW": 0,
+          "comOffsetM": 0.04208794560335261,
+          "modelCOMOffsetM": 0.019768019327356834
+        },
+        {
+          "phase": 0.92,
+          "forceBW": 0,
+          "comOffsetM": 0.04036483243586727,
+          "modelCOMOffsetM": 0.018355896580997455
+        },
+        {
+          "phase": 0.93,
+          "forceBW": 0,
+          "comOffsetM": 0.0381166755444081,
+          "modelCOMOffsetM": 0.01641873011066375
+        },
+        {
+          "phase": 0.94,
+          "forceBW": 0,
+          "comOffsetM": 0.035343474928975105,
+          "modelCOMOffsetM": 0.013956519916356713
+        },
+        {
+          "phase": 0.95,
+          "forceBW": 0,
+          "comOffsetM": 0.03204523058956828,
+          "modelCOMOffsetM": 0.010969265998076017
+        },
+        {
+          "phase": 0.96,
+          "forceBW": 0,
+          "comOffsetM": 0.02822194252618762,
+          "modelCOMOffsetM": 0.007456968355820437
+        },
+        {
+          "phase": 0.97,
+          "forceBW": 0,
+          "comOffsetM": 0.023873610738833144,
+          "modelCOMOffsetM": 0.003419626989592084
+        },
+        {
+          "phase": 0.98,
+          "forceBW": 0,
+          "comOffsetM": 0.019000235227504842,
+          "modelCOMOffsetM": -0.0030454326358648753
+        },
+        {
+          "phase": 0.99,
+          "forceBW": 0,
+          "comOffsetM": 0.013601815992202716,
+          "modelCOMOffsetM": -0.010753585119177456
+        },
+        {
+          "phase": 1,
+          "forceBW": 0,
+          "comOffsetM": 0.007678353032926763,
+          "modelCOMOffsetM": -0.011842659452936943
+        }
+      ]
+    },
+    {
+      "key": "MausRun",
+      "id": "speed0",
+      "source": {
+        "ds": "Maus treadmill running",
+        "label": "Maus 2015",
+        "n": 4,
+        "leg": "right",
+        "speed": "running, self-selected 2.64–3.07 m/s (one speed per participant)",
+        "event": "touchdown from whole-body vertical force (50/20 N hysteresis, 0.8 body-weight peak threshold); foot from the lower heel marker",
+        "mass": null,
+        "note": "Treadmill running by 4 adults, 7,018 cycles: vertical and fore-aft ground reaction force in multiples of the dataset's body weight.",
+        "repo": "https://doi.org/10.5061/dryad.r9v30",
+        "cohort": "4 healthy adults (dataset ids 1, 2, 3, 7)"
+      },
+      "nativeStanceProxy": 0.3618181818181818,
+      "modelStance": 0.31160000000000004,
+      "cycleSeconds": 0.7317073170731707,
+      "rawPeakBW": 2.432,
+      "nativeBilateralMeanBW": 0.9908495680904515,
+      "warpedBilateralMeanBW": 0.8533210993182129,
+      "impulseScale": 1.171891801103923,
+      "normalizedPeakBW": 2.849745459854074,
+      "velocityClosureMps": 3.1450536619459513e-15,
+      "positionClosureM": -1.8388068845354155e-16,
+      "flightMaxGravityError": 2.1312729359124205e-11,
+      "referenceCOMRangeM": 0.09584132343166699,
+      "modelCOMRangeM": 0.049493118575311135,
+      "translationOnly": {
+        "maxAbsCorrectionM": 0.0473162569508373,
+        "minProxyClearanceM": -0.04619361720082481,
+        "maxSupportGapM": 0.024420305689839418,
+        "supportRMSEM": 0.02490461083101343
+      },
+      "samples": [
+        {
+          "phase": 0,
+          "forceBW": 0,
+          "comOffsetM": 0.00837954538964749,
+          "modelCOMOffsetM": -0.011842659452936943
+        },
+        {
+          "phase": 0.01,
+          "forceBW": 0.32378010308295346,
+          "comOffsetM": 0.0019951786328375734,
+          "modelCOMOffsetM": -0.008619937356141638
+        },
+        {
+          "phase": 0.02,
+          "forceBW": 1.021460636140862,
+          "comOffsetM": -0.004720334196499379,
+          "modelCOMOffsetM": -0.003841886101041969
+        },
+        {
+          "phase": 0.03,
+          "forceBW": 1.572246773951615,
+          "comOffsetM": -0.011422334510452978,
+          "modelCOMOffsetM": 0.0014725790287456464
+        },
+        {
+          "phase": 0.04,
+          "forceBW": 1.6368016147333488,
+          "comOffsetM": -0.01783821363768037,
+          "modelCOMOffsetM": 0.0062229842313218375
+        },
+        {
+          "phase": 0.05,
+          "forceBW": 1.614707440392429,
+          "comOffsetM": -0.02391929534943913,
+          "modelCOMOffsetM": 0.009547748058880146
+        },
+        {
+          "phase": 0.06,
+          "forceBW": 1.7951213387898048,
+          "comOffsetM": -0.02966709317166779,
+          "modelCOMOffsetM": 0.0109119007620736
+        },
+        {
+          "phase": 0.07,
+          "forceBW": 2.0386549242099243,
+          "comOffsetM": -0.03499508801749098,
+          "modelCOMOffsetM": 0.01012863578651779
+        },
+        {
+          "phase": 0.08,
+          "forceBW": 2.3057208464380445,
+          "comOffsetM": -0.0397758285800628,
+          "modelCOMOffsetM": 0.007345545077018234
+        },
+        {
+          "phase": 0.09,
+          "forceBW": 2.53106624441552,
+          "comOffsetM": -0.04387214749135199,
+          "modelCOMOffsetM": 0.0030078109994317037
+        },
+        {
+          "phase": 0.1,
+          "forceBW": 2.6839478653585305,
+          "comOffsetM": -0.04716676319792187,
+          "modelCOMOffsetM": -0.002215377239577876
+        },
+        {
+          "phase": 0.11,
+          "forceBW": 2.780157597475394,
+          "comOffsetM": -0.049578954136394335,
+          "modelCOMOffsetM": -0.007550402041578863
+        },
+        {
+          "phase": 0.12,
+          "forceBW": 2.833346359649386,
+          "comOffsetM": -0.05105826898194386,
+          "modelCOMOffsetM": -0.012335769082515768
+        },
+        {
+          "phase": 0.13,
+          "forceBW": 2.8482575169440483,
+          "comOffsetM": -0.05157725597159022,
+          "modelCOMOffsetM": -0.016549619843573282
+        },
+        {
+          "phase": 0.14,
+          "forceBW": 2.8168750504505335,
+          "comOffsetM": -0.05112848820745854,
+          "modelCOMOffsetM": -0.020265632461544343
+        },
+        {
+          "phase": 0.15,
+          "forceBW": 2.7398182069975765,
+          "comOffsetM": -0.04972775927879555,
+          "modelCOMOffsetM": -0.02340331456887601
+        },
+        {
+          "phase": 0.16,
+          "forceBW": 2.6248923959277106,
+          "comOffsetM": -0.04741469959111051,
+          "modelCOMOffsetM": -0.025888313409714314
+        },
+        {
+          "phase": 0.17,
+          "forceBW": 2.47035913100268,
+          "comOffsetM": -0.04424970896723983,
+          "modelCOMOffsetM": -0.02759909320300502
+        },
+        {
+          "phase": 0.18,
+          "forceBW": 2.285037756191393,
+          "comOffsetM": -0.04031383856201224,
+          "modelCOMOffsetM": -0.02843610871277391
+        },
+        {
+          "phase": 0.19,
+          "forceBW": 2.078722983921797,
+          "comOffsetM": -0.03570440106711324,
+          "modelCOMOffsetM": -0.027619716755007406
+        },
+        {
+          "phase": 0.2,
+          "forceBW": 1.8529426908658388,
+          "comOffsetM": -0.030529827325670666,
+          "modelCOMOffsetM": -0.02475263346664691
+        },
+        {
+          "phase": 0.21,
+          "forceBW": 1.6125671548646818,
+          "comOffsetM": -0.02490809409592505,
+          "modelCOMOffsetM": -0.020643698499746232
+        },
+        {
+          "phase": 0.22,
+          "forceBW": 1.3642701007406008,
+          "comOffsetM": -0.01896504166021416,
+          "modelCOMOffsetM": -0.01644873588528739
+        },
+        {
+          "phase": 0.23,
+          "forceBW": 1.119392716879864,
+          "comOffsetM": -0.012830613012042812,
+          "modelCOMOffsetM": -0.012450209765803244
+        },
+        {
+          "phase": 0.24,
+          "forceBW": 0.8873488406180989,
+          "comOffsetM": -0.006632952258680524,
+          "modelCOMOffsetM": -0.008297645412147836
+        },
+        {
+          "phase": 0.25,
+          "forceBW": 0.6811297999695514,
+          "comOffsetM": -0.0004929064997282462,
+          "modelCOMOffsetM": -0.004058899440258723
+        },
+        {
+          "phase": 0.26,
+          "forceBW": 0.5086897985677614,
+          "comOffsetM": 0.0054819704833699925,
+          "modelCOMOffsetM": -0.00020334779830732952
+        },
+        {
+          "phase": 0.27,
+          "forceBW": 0.3676540084134098,
+          "comOffsetM": 0.011200378121888087,
+          "modelCOMOffsetM": 0.002931328104212816
+        },
+        {
+          "phase": 0.28,
+          "forceBW": 0.2573583255753294,
+          "comOffsetM": 0.016587830636442466,
+          "modelCOMOffsetM": 0.005174498460382543
+        },
+        {
+          "phase": 0.29,
+          "forceBW": 0.17337680369348837,
+          "comOffsetM": 0.021586134719584697,
+          "modelCOMOffsetM": 0.006441470660426215
+        },
+        {
+          "phase": 0.3,
+          "forceBW": 0.10263144296394217,
+          "comOffsetM": 0.026151105515008023,
+          "modelCOMOffsetM": 0.00668446133211642
+        },
+        {
+          "phase": 0.31,
+          "forceBW": 0.008143209418768659,
+          "comOffsetM": 0.03024179928446313,
+          "modelCOMOffsetM": 0.005850138388928894
+        },
+        {
+          "phase": 0.32,
+          "forceBW": 0,
+          "comOffsetM": 0.03381652327176104,
+          "modelCOMOffsetM": 0.0057457087863143075
+        },
+        {
+          "phase": 0.33,
+          "forceBW": 0,
+          "comOffsetM": 0.03686622948764332,
+          "modelCOMOffsetM": 0.01029827135413186
+        },
+        {
+          "phase": 0.34,
+          "forceBW": 0,
+          "comOffsetM": 0.039390891979551784,
+          "modelCOMOffsetM": 0.01491937086970685
+        },
+        {
+          "phase": 0.35,
+          "forceBW": 0,
+          "comOffsetM": 0.04139051074748644,
+          "modelCOMOffsetM": 0.017188993313875578
+        },
+        {
+          "phase": 0.36,
+          "forceBW": 0,
+          "comOffsetM": 0.04286508579144727,
+          "modelCOMOffsetM": 0.018933572034070312
+        },
+        {
+          "phase": 0.37,
+          "forceBW": 0,
+          "comOffsetM": 0.04381461711143428,
+          "modelCOMOffsetM": 0.02015310703029105
+        },
+        {
+          "phase": 0.38,
+          "forceBW": 0,
+          "comOffsetM": 0.044239104707447456,
+          "modelCOMOffsetM": 0.02084759830253813
+        },
+        {
+          "phase": 0.39,
+          "forceBW": 0,
+          "comOffsetM": 0.044138548579486805,
+          "modelCOMOffsetM": 0.021017045850811433
+        },
+        {
+          "phase": 0.4,
+          "forceBW": 0,
+          "comOffsetM": 0.043512948727552334,
+          "modelCOMOffsetM": 0.020661449675110743
+        },
+        {
+          "phase": 0.41,
+          "forceBW": 0,
+          "comOffsetM": 0.042362305151644034,
+          "modelCOMOffsetM": 0.019780809775436503
+        },
+        {
+          "phase": 0.42,
+          "forceBW": 0,
+          "comOffsetM": 0.040686617851761905,
+          "modelCOMOffsetM": 0.018375126151787935
+        },
+        {
+          "phase": 0.43,
+          "forceBW": 0,
+          "comOffsetM": 0.038485886827905956,
+          "modelCOMOffsetM": 0.016444398804165705
+        },
+        {
+          "phase": 0.44,
+          "forceBW": 0,
+          "comOffsetM": 0.03576011208007618,
+          "modelCOMOffsetM": 0.013988627732570036
+        },
+        {
+          "phase": 0.45,
+          "forceBW": 0,
+          "comOffsetM": 0.032509293608272566,
+          "modelCOMOffsetM": 0.01100781293700015
+        },
+        {
+          "phase": 0.46,
+          "forceBW": 0,
+          "comOffsetM": 0.028733431412495136,
+          "modelCOMOffsetM": 0.00750195441745638
+        },
+        {
+          "phase": 0.47,
+          "forceBW": 0,
+          "comOffsetM": 0.024432525492743877,
+          "modelCOMOffsetM": 0.00347105217393906
+        },
+        {
+          "phase": 0.48,
+          "forceBW": 0,
+          "comOffsetM": 0.01960657584901879,
+          "modelCOMOffsetM": -0.0029882826290315023
+        },
+        {
+          "phase": 0.49,
+          "forceBW": 0,
+          "comOffsetM": 0.014255582481319879,
+          "modelCOMOffsetM": -0.01069074614308052
+        },
+        {
+          "phase": 0.5,
+          "forceBW": 0,
+          "comOffsetM": 0.008379545389647143,
+          "modelCOMOffsetM": -0.011771916900455981
+        },
+        {
+          "phase": 0.51,
+          "forceBW": 0.32378010308295346,
+          "comOffsetM": 0.0019951786328372377,
+          "modelCOMOffsetM": -0.00854159033060753
+        },
+        {
+          "phase": 0.52,
+          "forceBW": 1.021460636140862,
+          "comOffsetM": -0.004720334196499702,
+          "modelCOMOffsetM": -0.0037591598526897085
+        },
+        {
+          "phase": 0.53,
+          "forceBW": 1.572246773951615,
+          "comOffsetM": -0.011422334510453283,
+          "modelCOMOffsetM": 0.0015560970462522583
+        },
+        {
+          "phase": 0.54,
+          "forceBW": 1.6368016147333488,
+          "comOffsetM": -0.01783821363768066,
+          "modelCOMOffsetM": 0.006304940029365991
+        },
+        {
+          "phase": 0.55,
+          "forceBW": 1.614707440392429,
+          "comOffsetM": -0.023919295349439408,
+          "modelCOMOffsetM": 0.009626678560919937
+        },
+        {
+          "phase": 0.56,
+          "forceBW": 1.7951213387898048,
+          "comOffsetM": -0.02966709317166806,
+          "modelCOMOffsetM": 0.010986880364087237
+        },
+        {
+          "phase": 0.57,
+          "forceBW": 2.0386549242099186,
+          "comOffsetM": -0.03499508801749124,
+          "modelCOMOffsetM": 0.010199092532056097
+        },
+        {
+          "phase": 0.58,
+          "forceBW": 2.3057208464380445,
+          "comOffsetM": -0.03977582858006305,
+          "modelCOMOffsetM": 0.007411183012631686
+        },
+        {
+          "phase": 0.59,
+          "forceBW": 2.531066244415516,
+          "comOffsetM": -0.04387214749135222,
+          "modelCOMOffsetM": 0.0030685560951113633
+        },
+        {
+          "phase": 0.6,
+          "forceBW": 2.6839478653585305,
+          "comOffsetM": -0.04716676319792209,
+          "modelCOMOffsetM": -0.002159443073010414
+        },
+        {
+          "phase": 0.61,
+          "forceBW": 2.7801575974753923,
+          "comOffsetM": -0.04957895413639455,
+          "modelCOMOffsetM": -0.007499117382014919
+        },
+        {
+          "phase": 0.62,
+          "forceBW": 2.833346359649386,
+          "comOffsetM": -0.05105826898194407,
+          "modelCOMOffsetM": -0.012289062574323828
+        },
+        {
+          "phase": 0.63,
+          "forceBW": 2.8482575169440483,
+          "comOffsetM": -0.05157725597159042,
+          "modelCOMOffsetM": -0.0165074324564638
+        },
+        {
+          "phase": 0.64,
+          "forceBW": 2.8168750504505335,
+          "comOffsetM": -0.051128488207458744,
+          "modelCOMOffsetM": -0.020227791350627133
+        },
+        {
+          "phase": 0.65,
+          "forceBW": 2.7398182069975765,
+          "comOffsetM": -0.049727759278795754,
+          "modelCOMOffsetM": -0.023369543958305594
+        },
+        {
+          "phase": 0.66,
+          "forceBW": 2.6248923959277075,
+          "comOffsetM": -0.04741469959111069,
+          "modelCOMOffsetM": -0.025858222127146502
+        },
+        {
+          "phase": 0.67,
+          "forceBW": 2.47035913100268,
+          "comOffsetM": -0.04424970896724,
+          "modelCOMOffsetM": -0.02757218229100311
+        },
+        {
+          "phase": 0.68,
+          "forceBW": 2.2850377561913895,
+          "comOffsetM": -0.040313838562012407,
+          "modelCOMOffsetM": -0.028411983848781852
+        },
+        {
+          "phase": 0.69,
+          "forceBW": 2.078722983921797,
+          "comOffsetM": -0.0357044010671134,
+          "modelCOMOffsetM": -0.0276003802789202
+        },
+        {
+          "phase": 0.7,
+          "forceBW": 1.8529426908658388,
+          "comOffsetM": -0.03052982732567082,
+          "modelCOMOffsetM": -0.024747231650564916
+        },
+        {
+          "phase": 0.71,
+          "forceBW": 1.6125671548646818,
+          "comOffsetM": -0.02490809409592519,
+          "modelCOMOffsetM": -0.020652081977035164
+        },
+        {
+          "phase": 0.72,
+          "forceBW": 1.3642701007406008,
+          "comOffsetM": -0.018965041660214295,
+          "modelCOMOffsetM": -0.01645495135724817
+        },
+        {
+          "phase": 0.73,
+          "forceBW": 1.119392716879864,
+          "comOffsetM": -0.01283061301204294,
+          "modelCOMOffsetM": -0.01243805141784049
+        },
+        {
+          "phase": 0.74,
+          "forceBW": 0.8873488406180989,
+          "comOffsetM": -0.00663295225868064,
+          "modelCOMOffsetM": -0.008264584471767367
+        },
+        {
+          "phase": 0.75,
+          "forceBW": 0.6811297999695514,
+          "comOffsetM": -0.000492906499728352,
+          "modelCOMOffsetM": -0.004014663814528419
+        },
+        {
+          "phase": 0.76,
+          "forceBW": 0.5086897985677614,
+          "comOffsetM": 0.005481970483369901,
+          "modelCOMOffsetM": -0.00015440444126468833
+        },
+        {
+          "phase": 0.77,
+          "forceBW": 0.3676540084134098,
+          "comOffsetM": 0.011200378121888007,
+          "modelCOMOffsetM": 0.0029826412055257157
+        },
+        {
+          "phase": 0.78,
+          "forceBW": 0.2573583255753294,
+          "comOffsetM": 0.016587830636442393,
+          "modelCOMOffsetM": 0.005227011431283901
+        },
+        {
+          "phase": 0.79,
+          "forceBW": 0.17337680369348837,
+          "comOffsetM": 0.02158613471958464,
+          "modelCOMOffsetM": 0.0064942621225295705
+        },
+        {
+          "phase": 0.8,
+          "forceBW": 0.10263144296394217,
+          "comOffsetM": 0.026151105515007975,
+          "modelCOMOffsetM": 0.0067366920979051725
+        },
+        {
+          "phase": 0.81,
+          "forceBW": 0.008143209418768659,
+          "comOffsetM": 0.030241799284463095,
+          "modelCOMOffsetM": 0.005901002722913051
+        },
+        {
+          "phase": 0.82,
+          "forceBW": 0,
+          "comOffsetM": 0.03381652327176102,
+          "modelCOMOffsetM": 0.005793710064771251
+        },
+        {
+          "phase": 0.83,
+          "forceBW": 0,
+          "comOffsetM": 0.036866229487643315,
+          "modelCOMOffsetM": 0.010339064430756606
+        },
+        {
+          "phase": 0.84,
+          "forceBW": 0,
+          "comOffsetM": 0.039390891979551784,
+          "modelCOMOffsetM": 0.014951654280606963
+        },
+        {
+          "phase": 0.85,
+          "forceBW": 0,
+          "comOffsetM": 0.04139051074748644,
+          "modelCOMOffsetM": 0.017214837602064215
+        },
+        {
+          "phase": 0.86,
+          "forceBW": 0,
+          "comOffsetM": 0.04286508579144728,
+          "modelCOMOffsetM": 0.018952977199547583
+        },
+        {
+          "phase": 0.87,
+          "forceBW": 0,
+          "comOffsetM": 0.0438146171114343,
+          "modelCOMOffsetM": 0.020166073073057178
+        },
+        {
+          "phase": 0.88,
+          "forceBW": 0,
+          "comOffsetM": 0.0442391047074475,
+          "modelCOMOffsetM": 0.020854125222592224
+        },
+        {
+          "phase": 0.89,
+          "forceBW": 0,
+          "comOffsetM": 0.04413854857948686,
+          "modelCOMOffsetM": 0.021017133648154385
+        },
+        {
+          "phase": 0.9,
+          "forceBW": 0,
+          "comOffsetM": 0.043512948727552396,
+          "modelCOMOffsetM": 0.020655098349742773
+        },
+        {
+          "phase": 0.91,
+          "forceBW": 0,
+          "comOffsetM": 0.0423623051516441,
+          "modelCOMOffsetM": 0.019768019327356834
+        },
+        {
+          "phase": 0.92,
+          "forceBW": 0,
+          "comOffsetM": 0.04068661785176199,
+          "modelCOMOffsetM": 0.018355896580997455
+        },
+        {
+          "phase": 0.93,
+          "forceBW": 0,
+          "comOffsetM": 0.038485886827906046,
+          "modelCOMOffsetM": 0.01641873011066375
+        },
+        {
+          "phase": 0.94,
+          "forceBW": 0,
+          "comOffsetM": 0.035760112080076276,
+          "modelCOMOffsetM": 0.013956519916356713
+        },
+        {
+          "phase": 0.95,
+          "forceBW": 0,
+          "comOffsetM": 0.03250929360827268,
+          "modelCOMOffsetM": 0.010969265998076017
+        },
+        {
+          "phase": 0.96,
+          "forceBW": 0,
+          "comOffsetM": 0.028733431412495253,
+          "modelCOMOffsetM": 0.007456968355820437
+        },
+        {
+          "phase": 0.97,
+          "forceBW": 0,
+          "comOffsetM": 0.024432525492744005,
+          "modelCOMOffsetM": 0.003419626989592084
+        },
+        {
+          "phase": 0.98,
+          "forceBW": 0,
+          "comOffsetM": 0.01960657584901893,
+          "modelCOMOffsetM": -0.0030454326358648753
+        },
+        {
+          "phase": 0.99,
+          "forceBW": 0,
+          "comOffsetM": 0.014255582481320032,
+          "modelCOMOffsetM": -0.010753585119177456
+        },
+        {
+          "phase": 1,
+          "forceBW": 0,
+          "comOffsetM": 0.008379545389647306,
+          "modelCOMOffsetM": -0.011842659452936943
+        }
+      ]
+    },
+    {
+      "key": "SeethapathiRun",
+      "id": "speed0",
+      "source": {
+        "ds": "Seethapathi running variability",
+        "label": "Seethapathi 2019",
+        "n": 8,
+        "leg": "right",
+        "speed": "running, 2.5, 2.7 and 2.9 m/s combined",
+        "event": "touchdown from summed two-belt vertical force (0.15/0.05 body-weight hysteresis); foot from the belt carrying the impulse",
+        "mass": null,
+        "note": "Unperturbed treadmill running by 8 adults, 5,408 cycles: vertical and fore-aft force in multiples of body weight, taken as the mean summed vertical force.",
+        "repo": "https://doi.org/10.5061/dryad.1nt24m0",
+        "cohort": "8 healthy adults"
+      },
+      "nativeStanceProxy": 0.36916666666666664,
+      "modelStance": 0.31160000000000004,
+      "cycleSeconds": 0.7317073170731707,
+      "rawPeakBW": 2.262,
+      "nativeBilateralMeanBW": 0.9837652641083526,
+      "warpedBilateralMeanBW": 0.8303499288545108,
+      "impulseScale": 1.2043115381240845,
+      "normalizedPeakBW": 2.723935876780682,
+      "velocityClosureMps": 3.3670982668709826e-15,
+      "positionClosureM": -6.735063895479954e-16,
+      "flightMaxGravityError": 3.427302885938843e-11,
+      "referenceCOMRangeM": 0.0930875065564266,
+      "modelCOMRangeM": 0.049493118575311135,
+      "translationOnly": {
+        "maxAbsCorrectionM": 0.04806902850648509,
+        "minProxyClearanceM": -0.0469538910845357,
+        "maxSupportGapM": 0.025041154374329168,
+        "supportRMSEM": 0.02484645492441488
+      },
+      "samples": [
+        {
+          "phase": 0,
+          "forceBW": 0,
+          "comOffsetM": 0.005205083045697192,
+          "modelCOMOffsetM": -0.011842659452936943
+        },
+        {
+          "phase": 0.01,
+          "forceBW": 0.6758184919212743,
+          "comOffsetM": -0.001358929603385189,
+          "modelCOMOffsetM": -0.008619937356141638
+        },
+        {
+          "phase": 0.02,
+          "forceBW": 1.466985952926556,
+          "comOffsetM": -0.008078724897402589,
+          "modelCOMOffsetM": -0.003841886101041969
+        },
+        {
+          "phase": 0.03,
+          "forceBW": 1.708397466808008,
+          "comOffsetM": -0.014568054358831736,
+          "modelCOMOffsetM": 0.0014725790287456464
+        },
+        {
+          "phase": 0.04,
+          "forceBW": 1.761119850304722,
+          "comOffsetM": -0.020690811308124942,
+          "modelCOMOffsetM": 0.0062229842313218375
+        },
+        {
+          "phase": 0.05,
+          "forceBW": 1.8166936487857435,
+          "comOffsetM": -0.026412457869445707,
+          "modelCOMOffsetM": 0.009547748058880146
+        },
+        {
+          "phase": 0.06,
+          "forceBW": 1.958332692711857,
+          "comOffsetM": -0.03169965017789121,
+          "modelCOMOffsetM": 0.0109119007620736
+        },
+        {
+          "phase": 0.07,
+          "forceBW": 2.149113908576654,
+          "comOffsetM": -0.03648080190587105,
+          "modelCOMOffsetM": 0.01012863578651779
+        },
+        {
+          "phase": 0.08,
+          "forceBW": 2.3531221960738007,
+          "comOffsetM": -0.04065784549385286,
+          "modelCOMOffsetM": 0.007345545077018234
+        },
+        {
+          "phase": 0.09,
+          "forceBW": 2.5265370025099356,
+          "comOffsetM": -0.044125324670099164,
+          "modelCOMOffsetM": 0.0030078109994317037
+        },
+        {
+          "phase": 0.1,
+          "forceBW": 2.647566318332561,
+          "comOffsetM": -0.04679312161268527,
+          "modelCOMOffsetM": -0.002215377239577876
+        },
+        {
+          "phase": 0.11,
+          "forceBW": 2.713662898384232,
+          "comOffsetM": -0.04859873916267424,
+          "modelCOMOffsetM": -0.007550402041578863
+        },
+        {
+          "phase": 0.12,
+          "forceBW": 2.722062546220577,
+          "comOffsetM": -0.04950859331992433,
+          "modelCOMOffsetM": -0.012335769082515768
+        },
+        {
+          "phase": 0.13,
+          "forceBW": 2.7014566830450044,
+          "comOffsetM": -0.04951556487790808,
+          "modelCOMOffsetM": -0.016549619843573282
+        },
+        {
+          "phase": 0.14,
+          "forceBW": 2.6495142420014126,
+          "comOffsetM": -0.04863019630390929,
+          "modelCOMOffsetM": -0.020265632461544343
+        },
+        {
+          "phase": 0.15,
+          "forceBW": 2.5653064809119788,
+          "comOffsetM": -0.046879782975044956,
+          "modelCOMOffsetM": -0.02340331456887601
+        },
+        {
+          "phase": 0.16,
+          "forceBW": 2.4469616151877585,
+          "comOffsetM": -0.044309024493898244,
+          "modelCOMOffsetM": -0.025888313409714314
+        },
+        {
+          "phase": 0.17,
+          "forceBW": 2.291270981674227,
+          "comOffsetM": -0.04098094620772394,
+          "modelCOMOffsetM": -0.02759909320300502
+        },
+        {
+          "phase": 0.18,
+          "forceBW": 2.1092527168697277,
+          "comOffsetM": -0.0369763178010281,
+          "modelCOMOffsetM": -0.02843610871277391
+        },
+        {
+          "phase": 0.19,
+          "forceBW": 1.9119375827037925,
+          "comOffsetM": -0.032389947082098955,
+          "modelCOMOffsetM": -0.027619716755007406
+        },
+        {
+          "phase": 0.2,
+          "forceBW": 1.7113483392706466,
+          "comOffsetM": -0.027324866604500075,
+          "modelCOMOffsetM": -0.02475263346664691
+        },
+        {
+          "phase": 0.21,
+          "forceBW": 1.5112285557481675,
+          "comOffsetM": -0.021886254166162782,
+          "modelCOMOffsetM": -0.020643698499746232
+        },
+        {
+          "phase": 0.22,
+          "forceBW": 1.3100392178408489,
+          "comOffsetM": -0.016179313215154305,
+          "modelCOMOffsetM": -0.01644873588528739
+        },
+        {
+          "phase": 0.23,
+          "forceBW": 1.1051063107556491,
+          "comOffsetM": -0.010309806551484488,
+          "modelCOMOffsetM": -0.012450209765803244
+        },
+        {
+          "phase": 0.24,
+          "forceBW": 0.8988832907326265,
+          "comOffsetM": -0.0043852745829155,
+          "modelCOMOffsetM": -0.008297645412147836
+        },
+        {
+          "phase": 0.25,
+          "forceBW": 0.704472649894356,
+          "comOffsetM": 0.001486500535645785,
+          "modelCOMOffsetM": -0.004058899440258723
+        },
+        {
+          "phase": 0.26,
+          "forceBW": 0.5330418397876064,
+          "comOffsetM": 0.007203903689266151,
+          "modelCOMOffsetM": -0.00020334779830732952
+        },
+        {
+          "phase": 0.27,
+          "forceBW": 0.39156976074739525,
+          "comOffsetM": 0.012677606451373467,
+          "modelCOMOffsetM": 0.002931328104212816
+        },
+        {
+          "phase": 0.28,
+          "forceBW": 0.2817321166864702,
+          "comOffsetM": 0.01783395668828521,
+          "modelCOMOffsetM": 0.005174498460382543
+        },
+        {
+          "phase": 0.29,
+          "forceBW": 0.19472357116840594,
+          "comOffsetM": 0.022614408346856036,
+          "modelCOMOffsetM": 0.006441470660426215
+        },
+        {
+          "phase": 0.3,
+          "forceBW": 0.11559791013286866,
+          "comOffsetM": 0.02697259982462728,
+          "modelCOMOffsetM": 0.00668446133211642
+        },
+        {
+          "phase": 0.31,
+          "forceBW": 0.00878484719170271,
+          "comOffsetM": 0.030862647968952907,
+          "modelCOMOffsetM": 0.005850138388928894
+        },
+        {
+          "phase": 0.32,
+          "forceBW": 0,
+          "comOffsetM": 0.034237617250341024,
+          "modelCOMOffsetM": 0.0057457087863143075
+        },
+        {
+          "phase": 0.33,
+          "forceBW": 0,
+          "comOffsetM": 0.03708757033719383,
+          "modelCOMOffsetM": 0.01029827135413186
+        },
+        {
+          "phase": 0.34,
+          "forceBW": 0,
+          "comOffsetM": 0.039412479700072806,
+          "modelCOMOffsetM": 0.01491937086970685
+        },
+        {
+          "phase": 0.35,
+          "forceBW": 0,
+          "comOffsetM": 0.04121234533897798,
+          "modelCOMOffsetM": 0.017188993313875578
+        },
+        {
+          "phase": 0.36,
+          "forceBW": 0,
+          "comOffsetM": 0.04248716725390933,
+          "modelCOMOffsetM": 0.018933572034070312
+        },
+        {
+          "phase": 0.37,
+          "forceBW": 0,
+          "comOffsetM": 0.04323694544486685,
+          "modelCOMOffsetM": 0.02015310703029105
+        },
+        {
+          "phase": 0.38,
+          "forceBW": 0,
+          "comOffsetM": 0.043461679911850556,
+          "modelCOMOffsetM": 0.02084759830253813
+        },
+        {
+          "phase": 0.39,
+          "forceBW": 0,
+          "comOffsetM": 0.04316137065486042,
+          "modelCOMOffsetM": 0.021017045850811433
+        },
+        {
+          "phase": 0.4,
+          "forceBW": 0,
+          "comOffsetM": 0.04233601767389647,
+          "modelCOMOffsetM": 0.020661449675110743
+        },
+        {
+          "phase": 0.41,
+          "forceBW": 0,
+          "comOffsetM": 0.04098562096895869,
+          "modelCOMOffsetM": 0.019780809775436503
+        },
+        {
+          "phase": 0.42,
+          "forceBW": 0,
+          "comOffsetM": 0.039110180540047085,
+          "modelCOMOffsetM": 0.018375126151787935
+        },
+        {
+          "phase": 0.43,
+          "forceBW": 0,
+          "comOffsetM": 0.03670969638716165,
+          "modelCOMOffsetM": 0.016444398804165705
+        },
+        {
+          "phase": 0.44,
+          "forceBW": 0,
+          "comOffsetM": 0.03378416851030239,
+          "modelCOMOffsetM": 0.013988627732570036
+        },
+        {
+          "phase": 0.45,
+          "forceBW": 0,
+          "comOffsetM": 0.030333596909469296,
+          "modelCOMOffsetM": 0.01100781293700015
+        },
+        {
+          "phase": 0.46,
+          "forceBW": 0,
+          "comOffsetM": 0.026357981584662384,
+          "modelCOMOffsetM": 0.00750195441745638
+        },
+        {
+          "phase": 0.47,
+          "forceBW": 0,
+          "comOffsetM": 0.021857322535881643,
+          "modelCOMOffsetM": 0.00347105217393906
+        },
+        {
+          "phase": 0.48,
+          "forceBW": 0,
+          "comOffsetM": 0.016831619763127078,
+          "modelCOMOffsetM": -0.0029882826290315023
+        },
+        {
+          "phase": 0.49,
+          "forceBW": 0,
+          "comOffsetM": 0.011280873266398686,
+          "modelCOMOffsetM": -0.01069074614308052
+        },
+        {
+          "phase": 0.5,
+          "forceBW": 0,
+          "comOffsetM": 0.00520508304569647,
+          "modelCOMOffsetM": -0.011771916900455981
+        },
+        {
+          "phase": 0.51,
+          "forceBW": 0.6758184919212743,
+          "comOffsetM": -0.0013589296033859003,
+          "modelCOMOffsetM": -0.00854159033060753
+        },
+        {
+          "phase": 0.52,
+          "forceBW": 1.466985952926556,
+          "comOffsetM": -0.008078724897403288,
+          "modelCOMOffsetM": -0.0037591598526897085
+        },
+        {
+          "phase": 0.53,
+          "forceBW": 1.708397466808008,
+          "comOffsetM": -0.014568054358832426,
+          "modelCOMOffsetM": 0.0015560970462522583
+        },
+        {
+          "phase": 0.54,
+          "forceBW": 1.761119850304722,
+          "comOffsetM": -0.020690811308125615,
+          "modelCOMOffsetM": 0.006304940029365991
+        },
+        {
+          "phase": 0.55,
+          "forceBW": 1.8166936487857435,
+          "comOffsetM": -0.026412457869446373,
+          "modelCOMOffsetM": 0.009626678560919937
+        },
+        {
+          "phase": 0.56,
+          "forceBW": 1.958332692711857,
+          "comOffsetM": -0.031699650177891864,
+          "modelCOMOffsetM": 0.010986880364087237
+        },
+        {
+          "phase": 0.57,
+          "forceBW": 2.1491139085766493,
+          "comOffsetM": -0.036480801905871676,
+          "modelCOMOffsetM": 0.010199092532056097
+        },
+        {
+          "phase": 0.58,
+          "forceBW": 2.3531221960738007,
+          "comOffsetM": -0.04065784549385347,
+          "modelCOMOffsetM": 0.007411183012631686
+        },
+        {
+          "phase": 0.59,
+          "forceBW": 2.5265370025099325,
+          "comOffsetM": -0.04412532467009975,
+          "modelCOMOffsetM": 0.0030685560951113633
+        },
+        {
+          "phase": 0.6,
+          "forceBW": 2.647566318332561,
+          "comOffsetM": -0.04679312161268584,
+          "modelCOMOffsetM": -0.002159443073010414
+        },
+        {
+          "phase": 0.61,
+          "forceBW": 2.713662898384232,
+          "comOffsetM": -0.048598739162674806,
+          "modelCOMOffsetM": -0.007499117382014919
+        },
+        {
+          "phase": 0.62,
+          "forceBW": 2.722062546220577,
+          "comOffsetM": -0.04950859331992487,
+          "modelCOMOffsetM": -0.012289062574323828
+        },
+        {
+          "phase": 0.63,
+          "forceBW": 2.7014566830450044,
+          "comOffsetM": -0.04951556487790862,
+          "modelCOMOffsetM": -0.0165074324564638
+        },
+        {
+          "phase": 0.64,
+          "forceBW": 2.6495142420014126,
+          "comOffsetM": -0.048630196303909815,
+          "modelCOMOffsetM": -0.020227791350627133
+        },
+        {
+          "phase": 0.65,
+          "forceBW": 2.5653064809119788,
+          "comOffsetM": -0.046879782975045456,
+          "modelCOMOffsetM": -0.023369543958305594
+        },
+        {
+          "phase": 0.66,
+          "forceBW": 2.446961615187756,
+          "comOffsetM": -0.04430902449389873,
+          "modelCOMOffsetM": -0.025858222127146502
+        },
+        {
+          "phase": 0.67,
+          "forceBW": 2.291270981674227,
+          "comOffsetM": -0.04098094620772441,
+          "modelCOMOffsetM": -0.02757218229100311
+        },
+        {
+          "phase": 0.68,
+          "forceBW": 2.1092527168697237,
+          "comOffsetM": -0.03697631780102853,
+          "modelCOMOffsetM": -0.028411983848781852
+        },
+        {
+          "phase": 0.69,
+          "forceBW": 1.9119375827037925,
+          "comOffsetM": -0.03238994708209937,
+          "modelCOMOffsetM": -0.0276003802789202
+        },
+        {
+          "phase": 0.7,
+          "forceBW": 1.7113483392706466,
+          "comOffsetM": -0.027324866604500477,
+          "modelCOMOffsetM": -0.024747231650564916
+        },
+        {
+          "phase": 0.71,
+          "forceBW": 1.5112285557481675,
+          "comOffsetM": -0.021886254166163174,
+          "modelCOMOffsetM": -0.020652081977035164
+        },
+        {
+          "phase": 0.72,
+          "forceBW": 1.3100392178408489,
+          "comOffsetM": -0.01617931321515468,
+          "modelCOMOffsetM": -0.01645495135724817
+        },
+        {
+          "phase": 0.73,
+          "forceBW": 1.1051063107556491,
+          "comOffsetM": -0.01030980655148485,
+          "modelCOMOffsetM": -0.01243805141784049
+        },
+        {
+          "phase": 0.74,
+          "forceBW": 0.8988832907326265,
+          "comOffsetM": -0.0043852745829158525,
+          "modelCOMOffsetM": -0.008264584471767367
+        },
+        {
+          "phase": 0.75,
+          "forceBW": 0.704472649894356,
+          "comOffsetM": 0.0014865005356454472,
+          "modelCOMOffsetM": -0.004014663814528419
+        },
+        {
+          "phase": 0.76,
+          "forceBW": 0.5330418397876064,
+          "comOffsetM": 0.007203903689265828,
+          "modelCOMOffsetM": -0.00015440444126468833
+        },
+        {
+          "phase": 0.77,
+          "forceBW": 0.39156976074739525,
+          "comOffsetM": 0.012677606451373159,
+          "modelCOMOffsetM": 0.0029826412055257157
+        },
+        {
+          "phase": 0.78,
+          "forceBW": 0.2817321166864702,
+          "comOffsetM": 0.017833956688284917,
+          "modelCOMOffsetM": 0.005227011431283901
+        },
+        {
+          "phase": 0.79,
+          "forceBW": 0.19472357116840594,
+          "comOffsetM": 0.022614408346855762,
+          "modelCOMOffsetM": 0.0064942621225295705
+        },
+        {
+          "phase": 0.8,
+          "forceBW": 0.11559791013286866,
+          "comOffsetM": 0.026972599824627023,
+          "modelCOMOffsetM": 0.0067366920979051725
+        },
+        {
+          "phase": 0.81,
+          "forceBW": 0.00878484719170271,
+          "comOffsetM": 0.030862647968952665,
+          "modelCOMOffsetM": 0.005901002722913051
+        },
+        {
+          "phase": 0.82,
+          "forceBW": 0,
+          "comOffsetM": 0.0342376172503408,
+          "modelCOMOffsetM": 0.005793710064771251
+        },
+        {
+          "phase": 0.83,
+          "forceBW": 0,
+          "comOffsetM": 0.03708757033719362,
+          "modelCOMOffsetM": 0.010339064430756606
+        },
+        {
+          "phase": 0.84,
+          "forceBW": 0,
+          "comOffsetM": 0.039412479700072625,
+          "modelCOMOffsetM": 0.014951654280606963
+        },
+        {
+          "phase": 0.85,
+          "forceBW": 0,
+          "comOffsetM": 0.0412123453389778,
+          "modelCOMOffsetM": 0.017214837602064215
+        },
+        {
+          "phase": 0.86,
+          "forceBW": 0,
+          "comOffsetM": 0.042487167253909164,
+          "modelCOMOffsetM": 0.018952977199547583
+        },
+        {
+          "phase": 0.87,
+          "forceBW": 0,
+          "comOffsetM": 0.0432369454448667,
+          "modelCOMOffsetM": 0.020166073073057178
+        },
+        {
+          "phase": 0.88,
+          "forceBW": 0,
+          "comOffsetM": 0.04346167991185042,
+          "modelCOMOffsetM": 0.020854125222592224
+        },
+        {
+          "phase": 0.89,
+          "forceBW": 0,
+          "comOffsetM": 0.04316137065486031,
+          "modelCOMOffsetM": 0.021017133648154385
+        },
+        {
+          "phase": 0.9,
+          "forceBW": 0,
+          "comOffsetM": 0.04233601767389636,
+          "modelCOMOffsetM": 0.020655098349742773
+        },
+        {
+          "phase": 0.91,
+          "forceBW": 0,
+          "comOffsetM": 0.040985620968958594,
+          "modelCOMOffsetM": 0.019768019327356834
+        },
+        {
+          "phase": 0.92,
+          "forceBW": 0,
+          "comOffsetM": 0.039110180540047,
+          "modelCOMOffsetM": 0.018355896580997455
+        },
+        {
+          "phase": 0.93,
+          "forceBW": 0,
+          "comOffsetM": 0.036709696387161594,
+          "modelCOMOffsetM": 0.01641873011066375
+        },
+        {
+          "phase": 0.94,
+          "forceBW": 0,
+          "comOffsetM": 0.033784168510302345,
+          "modelCOMOffsetM": 0.013956519916356713
+        },
+        {
+          "phase": 0.95,
+          "forceBW": 0,
+          "comOffsetM": 0.03033359690946927,
+          "modelCOMOffsetM": 0.010969265998076017
+        },
+        {
+          "phase": 0.96,
+          "forceBW": 0,
+          "comOffsetM": 0.026357981584662373,
+          "modelCOMOffsetM": 0.007456968355820437
+        },
+        {
+          "phase": 0.97,
+          "forceBW": 0,
+          "comOffsetM": 0.021857322535881647,
+          "modelCOMOffsetM": 0.003419626989592084
+        },
+        {
+          "phase": 0.98,
+          "forceBW": 0,
+          "comOffsetM": 0.016831619763127095,
+          "modelCOMOffsetM": -0.0030454326358648753
+        },
+        {
+          "phase": 0.99,
+          "forceBW": 0,
+          "comOffsetM": 0.01128087326639872,
+          "modelCOMOffsetM": -0.010753585119177456
+        },
+        {
+          "phase": 1,
+          "forceBW": 0,
+          "comOffsetM": 0.005205083045696519,
+          "modelCOMOffsetM": -0.011842659452936943
+        }
+      ]
+    },
+    {
+      "key": "VielemeyerLevelRun",
+      "id": "speed2",
+      "source": {
+        "ds": "Vielemeyer even-track running",
+        "label": "Vielemeyer 2020",
+        "n": 10,
+        "leg": "both plates, one stance each, pooled",
+        "speed": "running, 5.0 ± 0.5 m/s",
+        "event": "one stance per plate per trial, placed on its measured stance fraction (0.259 ± 0.022), rest of the cycle set to zero force",
+        "mass": null,
+        "note": "Even-track running at 5 m/s, 300 stances: ground reaction force in multiples of an estimated body weight. At this speed stance spans 0–28 % of the gait cycle.",
+        "repo": "https://doi.org/10.6084/m9.figshare.12034350",
+        "cohort": "10 volunteers; the dataset publishes no age, sex, height or mass"
+      },
+      "nativeStanceProxy": 0.28444444444444444,
+      "modelStance": 0.24300000000000002,
+      "cycleSeconds": 0.6666666666666666,
+      "rawPeakBW": 2.861,
+      "nativeBilateralMeanBW": 0.9967215535156246,
+      "warpedBilateralMeanBW": 0.8514885476957937,
+      "impulseScale": 1.1744139163187712,
+      "normalizedPeakBW": 3.359218493963179,
+      "velocityClosureMps": 1.4379122892371754e-14,
+      "positionClosureM": -2.6281060661048627e-16,
+      "flightMaxGravityError": 3.880096244301967e-11,
+      "referenceCOMRangeM": 0.08958108946964904,
+      "modelCOMRangeM": 0.05904995174700289,
+      "translationOnly": {
+        "maxAbsCorrectionM": 0.04736912488309375,
+        "minProxyClearanceM": -0.04616092063773915,
+        "maxSupportGapM": 0.025419076244371522,
+        "supportRMSEM": 0.02496163546592201
+      },
+      "samples": [
+        {
+          "phase": 0,
+          "forceBW": 0,
+          "comOffsetM": -0.007586310584345116,
+          "modelCOMOffsetM": -0.03227829865715803
+        },
+        {
+          "phase": 0.01,
+          "forceBW": 1.1596303703122537,
+          "comOffsetM": -0.014171188179367335,
+          "modelCOMOffsetM": -0.02571030192469581
+        },
+        {
+          "phase": 0.02,
+          "forceBW": 2.104412266638311,
+          "comOffsetM": -0.02072242189257928,
+          "modelCOMOffsetM": -0.0158904387038431
+        },
+        {
+          "phase": 0.03,
+          "forceBW": 2.3504114387825923,
+          "comOffsetM": -0.026813601707985007,
+          "modelCOMOffsetM": -0.005813499076878115
+        },
+        {
+          "phase": 0.04,
+          "forceBW": 2.3709977816705647,
+          "comOffsetM": -0.032321530143276225,
+          "modelCOMOffsetM": 0.001718145264207993
+        },
+        {
+          "phase": 0.05,
+          "forceBW": 2.5102493338928804,
+          "comOffsetM": -0.03722795261980323,
+          "modelCOMOffsetM": 0.00549149078285005
+        },
+        {
+          "phase": 0.06,
+          "forceBW": 2.730990820370015,
+          "comOffsetM": -0.0414732837607448,
+          "modelCOMOffsetM": 0.005348694324289971
+        },
+        {
+          "phase": 0.07,
+          "forceBW": 2.987624157482226,
+          "comOffsetM": -0.04496187720050597,
+          "modelCOMOffsetM": 0.0019387684486972213
+        },
+        {
+          "phase": 0.08,
+          "forceBW": 3.2008079386743713,
+          "comOffsetM": -0.047585197669202633,
+          "modelCOMOffsetM": -0.0035064501991856067
+        },
+        {
+          "phase": 0.09,
+          "forceBW": 3.3175888231653827,
+          "comOffsetM": -0.04925199110416209,
+          "modelCOMOffsetM": -0.009467810167515966
+        },
+        {
+          "phase": 0.1,
+          "forceBW": 3.3561941230547623,
+          "comOffsetM": -0.049910565783455874,
+          "modelCOMOffsetM": -0.014816364187548947
+        },
+        {
+          "phase": 0.11,
+          "forceBW": 3.332218250839032,
+          "comOffsetM": -0.04954409607552823,
+          "modelCOMOffsetM": -0.019497232769520534
+        },
+        {
+          "phase": 0.12,
+          "forceBW": 3.2478682669644976,
+          "comOffsetM": -0.048163863779683014,
+          "modelCOMOffsetM": -0.023288533253738253
+        },
+        {
+          "phase": 0.13,
+          "forceBW": 3.106202910190813,
+          "comOffsetM": -0.04580679867803453,
+          "modelCOMOffsetM": -0.025919861775896447
+        },
+        {
+          "phase": 0.14,
+          "forceBW": 2.901499396290161,
+          "comOffsetM": -0.04253400081159314,
+          "modelCOMOffsetM": -0.027046888120875745
+        },
+        {
+          "phase": 0.15,
+          "forceBW": 2.6291986149975637,
+          "comOffsetM": -0.03843426304428076,
+          "modelCOMOffsetM": -0.02555146449761847
+        },
+        {
+          "phase": 0.16,
+          "forceBW": 2.2981771378890223,
+          "comOffsetM": -0.03362589718468158,
+          "modelCOMOffsetM": -0.021383058096238416
+        },
+        {
+          "phase": 0.17,
+          "forceBW": 1.9215366342513958,
+          "comOffsetM": -0.028253120860660147,
+          "modelCOMOffsetM": -0.015607586149948505
+        },
+        {
+          "phase": 0.18,
+          "forceBW": 1.5247904006453672,
+          "comOffsetM": -0.022479500965256048,
+          "modelCOMOffsetM": -0.009090839263711348
+        },
+        {
+          "phase": 0.19,
+          "forceBW": 1.1452748114531108,
+          "comOffsetM": -0.016476370337625376,
+          "modelCOMOffsetM": -0.0027121214059599996
+        },
+        {
+          "phase": 0.2,
+          "forceBW": 0.8079044108271309,
+          "comOffsetM": -0.010408549892255143,
+          "modelCOMOffsetM": 0.002700950762144605
+        },
+        {
+          "phase": 0.21,
+          "forceBW": 0.5245586613448409,
+          "comOffsetM": -0.004423076205105901,
+          "modelCOMOffsetM": 0.006507558986198481
+        },
+        {
+          "phase": 0.22,
+          "forceBW": 0.30851375653763036,
+          "comOffsetM": 0.0013569544562983815,
+          "modelCOMOffsetM": 0.00832840117114686
+        },
+        {
+          "phase": 0.23,
+          "forceBW": 0.16156756462307398,
+          "comOffsetM": 0.006837920791491963,
+          "modelCOMOffsetM": 0.008008858441742817
+        },
+        {
+          "phase": 0.24,
+          "forceBW": 0.022706051712397275,
+          "comOffsetM": 0.011953997240570748,
+          "modelCOMOffsetM": 0.0054974541074643835
+        },
+        {
+          "phase": 0.25,
+          "forceBW": 0,
+          "comOffsetM": 0.016650447964065656,
+          "modelCOMOffsetM": 0.0017355729073736947
+        },
+        {
+          "phase": 0.26,
+          "forceBW": 0,
+          "comOffsetM": 0.02091119095546247,
+          "modelCOMOffsetM": 0.0023905090398047557
+        },
+        {
+          "phase": 0.27,
+          "forceBW": 0,
+          "comOffsetM": 0.024736082835748175,
+          "modelCOMOffsetM": 0.009057971021334987
+        },
+        {
+          "phase": 0.28,
+          "forceBW": 0,
+          "comOffsetM": 0.02812512360492277,
+          "modelCOMOffsetM": 0.016630226120918922
+        },
+        {
+          "phase": 0.29,
+          "forceBW": 0,
+          "comOffsetM": 0.031078313262986244,
+          "modelCOMOffsetM": 0.01913191785625578
+        },
+        {
+          "phase": 0.3,
+          "forceBW": 0,
+          "comOffsetM": 0.033595651809938634,
+          "modelCOMOffsetM": 0.02104487392081411
+        },
+        {
+          "phase": 0.31,
+          "forceBW": 0,
+          "comOffsetM": 0.03567713924577989,
+          "modelCOMOffsetM": 0.02252197887426144
+        },
+        {
+          "phase": 0.32,
+          "forceBW": 0,
+          "comOffsetM": 0.03732277557051006,
+          "modelCOMOffsetM": 0.02356323271659777
+        },
+        {
+          "phase": 0.33,
+          "forceBW": 0,
+          "comOffsetM": 0.038532560784129116,
+          "modelCOMOffsetM": 0.024168635447822884
+        },
+        {
+          "phase": 0.34,
+          "forceBW": 0,
+          "comOffsetM": 0.03930649488663705,
+          "modelCOMOffsetM": 0.024338187067936334
+        },
+        {
+          "phase": 0.35,
+          "forceBW": 0,
+          "comOffsetM": 0.03964457787803391,
+          "modelCOMOffsetM": 0.024071887576939566
+        },
+        {
+          "phase": 0.36,
+          "forceBW": 0,
+          "comOffsetM": 0.03954680975831963,
+          "modelCOMOffsetM": 0.023369736974831135
+        },
+        {
+          "phase": 0.37,
+          "forceBW": 0,
+          "comOffsetM": 0.03901319052749426,
+          "modelCOMOffsetM": 0.022231735261611818
+        },
+        {
+          "phase": 0.38,
+          "forceBW": 0,
+          "comOffsetM": 0.03804372018555778,
+          "modelCOMOffsetM": 0.020657882437281727
+        },
+        {
+          "phase": 0.39,
+          "forceBW": 0,
+          "comOffsetM": 0.03663839873251018,
+          "modelCOMOffsetM": 0.01864817850183964
+        },
+        {
+          "phase": 0.4,
+          "forceBW": 0,
+          "comOffsetM": 0.0347972261683515,
+          "modelCOMOffsetM": 0.016202623455287113
+        },
+        {
+          "phase": 0.41,
+          "forceBW": 0,
+          "comOffsetM": 0.032520202493081685,
+          "modelCOMOffsetM": 0.013321217297623478
+        },
+        {
+          "phase": 0.42,
+          "forceBW": 0,
+          "comOffsetM": 0.02980732770670078,
+          "modelCOMOffsetM": 0.010003960028848624
+        },
+        {
+          "phase": 0.43,
+          "forceBW": 0,
+          "comOffsetM": 0.026658601809208763,
+          "modelCOMOffsetM": 0.006250851648962552
+        },
+        {
+          "phase": 0.44,
+          "forceBW": 0,
+          "comOffsetM": 0.02307402480060563,
+          "modelCOMOffsetM": 0.0020618921579651506
+        },
+        {
+          "phase": 0.45,
+          "forceBW": 0,
+          "comOffsetM": 0.019053596680891387,
+          "modelCOMOffsetM": -0.002562918444142692
+        },
+        {
+          "phase": 0.46,
+          "forceBW": 0,
+          "comOffsetM": 0.014597317450066025,
+          "modelCOMOffsetM": -0.0076235801573623085
+        },
+        {
+          "phase": 0.47,
+          "forceBW": 0,
+          "comOffsetM": 0.009705187108129568,
+          "modelCOMOffsetM": -0.01659360051702574
+        },
+        {
+          "phase": 0.48,
+          "forceBW": 0,
+          "comOffsetM": 0.004377205655081998,
+          "modelCOMOffsetM": -0.028502248065756963
+        },
+        {
+          "phase": 0.49,
+          "forceBW": 0,
+          "comOffsetM": -0.0013866269090766917,
+          "modelCOMOffsetM": -0.03453769311144561
+        },
+        {
+          "phase": 0.5,
+          "forceBW": 0,
+          "comOffsetM": -0.007586310584346488,
+          "modelCOMOffsetM": -0.03222473812135085
+        },
+        {
+          "phase": 0.51,
+          "forceBW": 1.1596303703122537,
+          "comOffsetM": -0.01417118817936866,
+          "modelCOMOffsetM": -0.025639606626765676
+        },
+        {
+          "phase": 0.52,
+          "forceBW": 2.104412266638311,
+          "comOffsetM": -0.020722421892580556,
+          "modelCOMOffsetM": -0.01580592045879403
+        },
+        {
+          "phase": 0.53,
+          "forceBW": 2.3504114387825923,
+          "comOffsetM": -0.026813601707986228,
+          "modelCOMOffsetM": -0.005727995529385743
+        },
+        {
+          "phase": 0.54,
+          "forceBW": 2.3709977816705647,
+          "comOffsetM": -0.032321530143277405,
+          "modelCOMOffsetM": 0.0017995590057122701
+        },
+        {
+          "phase": 0.55,
+          "forceBW": 2.5102493338928804,
+          "comOffsetM": -0.037227952619804355,
+          "modelCOMOffsetM": 0.005566738441805783
+        },
+        {
+          "phase": 0.56,
+          "forceBW": 2.730990820370015,
+          "comOffsetM": -0.04147328376074588,
+          "modelCOMOffsetM": 0.00541686263218531
+        },
+        {
+          "phase": 0.57,
+          "forceBW": 2.987624157482221,
+          "comOffsetM": -0.04496187720050701,
+          "modelCOMOffsetM": 0.0019995882757666596
+        },
+        {
+          "phase": 0.58,
+          "forceBW": 3.2008079386743713,
+          "comOffsetM": -0.047585197669203605,
+          "modelCOMOffsetM": -0.0034528646143140024
+        },
+        {
+          "phase": 0.59,
+          "forceBW": 3.317588823165381,
+          "comOffsetM": -0.04925199110416302,
+          "modelCOMOffsetM": -0.009421208524089675
+        },
+        {
+          "phase": 0.6,
+          "forceBW": 3.3561941230547623,
+          "comOffsetM": -0.04991056578345675,
+          "modelCOMOffsetM": -0.014776510564885492
+        },
+        {
+          "phase": 0.61,
+          "forceBW": 3.332218250839033,
+          "comOffsetM": -0.049544096075529065,
+          "modelCOMOffsetM": -0.01946365239872372
+        },
+        {
+          "phase": 0.62,
+          "forceBW": 3.2478682669644976,
+          "comOffsetM": -0.04816386377968379,
+          "modelCOMOffsetM": -0.02326052291818237
+        },
+        {
+          "phase": 0.63,
+          "forceBW": 3.106202910190813,
+          "comOffsetM": -0.045806798678035276,
+          "modelCOMOffsetM": -0.025896511175986126
+        },
+        {
+          "phase": 0.64,
+          "forceBW": 2.901499396290161,
+          "comOffsetM": -0.04253400081159382,
+          "modelCOMOffsetM": -0.027027099669676757
+        },
+        {
+          "phase": 0.65,
+          "forceBW": 2.6291986149975637,
+          "comOffsetM": -0.03843426304428138,
+          "modelCOMOffsetM": -0.02553275855560566
+        },
+        {
+          "phase": 0.66,
+          "forceBW": 2.298177137889015,
+          "comOffsetM": -0.03362589718468216,
+          "modelCOMOffsetM": -0.021361640748148836
+        },
+        {
+          "phase": 0.67,
+          "forceBW": 1.9215366342513958,
+          "comOffsetM": -0.028253120860660674,
+          "modelCOMOffsetM": -0.015580492647498612
+        },
+        {
+          "phase": 0.68,
+          "forceBW": 1.5247904006453576,
+          "comOffsetM": -0.022479500965256523,
+          "modelCOMOffsetM": -0.009056702770822933
+        },
+        {
+          "phase": 0.69,
+          "forceBW": 1.1452748114531108,
+          "comOffsetM": -0.016476370337625803,
+          "modelCOMOffsetM": -0.0026716104437429777
+        },
+        {
+          "phase": 0.7,
+          "forceBW": 0.8079044108271309,
+          "comOffsetM": -0.010408549892255523,
+          "modelCOMOffsetM": 0.002745892558748242
+        },
+        {
+          "phase": 0.71,
+          "forceBW": 0.5245586613448409,
+          "comOffsetM": -0.004423076205106235,
+          "modelCOMOffsetM": 0.006554740291705663
+        },
+        {
+          "phase": 0.72,
+          "forceBW": 0.30851375653763036,
+          "comOffsetM": 0.001356954456298097,
+          "modelCOMOffsetM": 0.008375823405979976
+        },
+        {
+          "phase": 0.73,
+          "forceBW": 0.16156756462307398,
+          "comOffsetM": 0.006837920791491731,
+          "modelCOMOffsetM": 0.008054779352696384
+        },
+        {
+          "phase": 0.74,
+          "forceBW": 0.022706051712397275,
+          "comOffsetM": 0.011953997240570554,
+          "modelCOMOffsetM": 0.005540346485506609
+        },
+        {
+          "phase": 0.75,
+          "forceBW": 0,
+          "comOffsetM": 0.016650447964065528,
+          "modelCOMOffsetM": 0.0017741467458397553
+        },
+        {
+          "phase": 0.76,
+          "forceBW": 0,
+          "comOffsetM": 0.020911190955462382,
+          "modelCOMOffsetM": 0.002424552680544645
+        },
+        {
+          "phase": 0.77,
+          "forceBW": 0,
+          "comOffsetM": 0.024736082835748126,
+          "modelCOMOffsetM": 0.009088591788532052
+        },
+        {
+          "phase": 0.78,
+          "forceBW": 0,
+          "comOffsetM": 0.028125123604922763,
+          "modelCOMOffsetM": 0.01665817665296998
+        },
+        {
+          "phase": 0.79,
+          "forceBW": 0,
+          "comOffsetM": 0.031078313262986306,
+          "modelCOMOffsetM": 0.01915620183541611
+        },
+        {
+          "phase": 0.8,
+          "forceBW": 0,
+          "comOffsetM": 0.03359565180993873,
+          "modelCOMOffsetM": 0.021065451018309478
+        },
+        {
+          "phase": 0.81,
+          "forceBW": 0,
+          "comOffsetM": 0.035677139245780046,
+          "modelCOMOffsetM": 0.02253884909009174
+        },
+        {
+          "phase": 0.82,
+          "forceBW": 0,
+          "comOffsetM": 0.037322775570510267,
+          "modelCOMOffsetM": 0.023576396050762893
+        },
+        {
+          "phase": 0.83,
+          "forceBW": 0,
+          "comOffsetM": 0.038532560784129366,
+          "modelCOMOffsetM": 0.024178091900322718
+        },
+        {
+          "phase": 0.84,
+          "forceBW": 0,
+          "comOffsetM": 0.03930649488663737,
+          "modelCOMOffsetM": 0.024343936638771768
+        },
+        {
+          "phase": 0.85,
+          "forceBW": 0,
+          "comOffsetM": 0.03964457787803426,
+          "modelCOMOffsetM": 0.024073930266109822
+        },
+        {
+          "phase": 0.86,
+          "forceBW": 0,
+          "comOffsetM": 0.039546809758320034,
+          "modelCOMOffsetM": 0.02336807278233577
+        },
+        {
+          "phase": 0.87,
+          "forceBW": 0,
+          "comOffsetM": 0.03901319052749472,
+          "modelCOMOffsetM": 0.022226364187451497
+        },
+        {
+          "phase": 0.88,
+          "forceBW": 0,
+          "comOffsetM": 0.03804372018555828,
+          "modelCOMOffsetM": 0.020648804481455785
+        },
+        {
+          "phase": 0.89,
+          "forceBW": 0,
+          "comOffsetM": 0.03663839873251075,
+          "modelCOMOffsetM": 0.018635393664349187
+        },
+        {
+          "phase": 0.9,
+          "forceBW": 0,
+          "comOffsetM": 0.0347972261683521,
+          "modelCOMOffsetM": 0.016186131736131704
+        },
+        {
+          "phase": 0.91,
+          "forceBW": 0,
+          "comOffsetM": 0.03252020249308234,
+          "modelCOMOffsetM": 0.013301018696802669
+        },
+        {
+          "phase": 0.92,
+          "forceBW": 0,
+          "comOffsetM": 0.02980732770670148,
+          "modelCOMOffsetM": 0.009980054546362305
+        },
+        {
+          "phase": 0.93,
+          "forceBW": 0,
+          "comOffsetM": 0.026658601809209505,
+          "modelCOMOffsetM": 0.006223239284811499
+        },
+        {
+          "phase": 0.94,
+          "forceBW": 0,
+          "comOffsetM": 0.023074024800606434,
+          "modelCOMOffsetM": 0.002030572912148698
+        },
+        {
+          "phase": 0.95,
+          "forceBW": 0,
+          "comOffsetM": 0.019053596680892237,
+          "modelCOMOffsetM": -0.002597944571624433
+        },
+        {
+          "phase": 0.96,
+          "forceBW": 0,
+          "comOffsetM": 0.014597317450066944,
+          "modelCOMOffsetM": -0.007662313166508783
+        },
+        {
+          "phase": 0.97,
+          "forceBW": 0,
+          "comOffsetM": 0.00970518710813053,
+          "modelCOMOffsetM": -0.01663591937522224
+        },
+        {
+          "phase": 0.98,
+          "forceBW": 0,
+          "comOffsetM": 0.0043772056550830055,
+          "modelCOMOffsetM": -0.02854732120126091
+        },
+        {
+          "phase": 0.99,
+          "forceBW": 0,
+          "comOffsetM": -0.0013866269090756318,
+          "modelCOMOffsetM": -0.03458512290335436
+        },
+        {
+          "phase": 1,
+          "forceBW": 0,
+          "comOffsetM": -0.007586310584345379,
+          "modelCOMOffsetM": -0.03227829865715803
+        }
+      ]
+    }
+  ]
+}
