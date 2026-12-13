@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-13",
+  "source": "4d98c0ef2c9af04c28a51ad1a1a9b5a21b6b10b8",
+  "results": {
+    "stand": {
+      "pngs": 4,
+      "checker": true,
+      "gif": true
+    },
+    "ready": {
+      "pngs": 4,
+      "checker": true,
+      "gif": true
+    },
+    "walk": {
+      "pngs": 4,
+      "checker": true,
+      "gif": true
+    },
+    "run": {
+      "pngs": 4,
+      "checker": true,
+      "gif": true
+    }
+  },
+  "status": "internal encoder subset roundtrip; v011 injured verified separately",
+  "limits": [
+    "External decoder, browser/device, MP4 and visual not tested",
+    "Test-only profiles; no release"
+  ]
+}
