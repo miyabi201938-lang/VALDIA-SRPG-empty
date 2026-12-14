@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {transformPoint,scanClearance}=require('./hair_fk_clearance_v024');
+const I={translation:[0,0,0],rotation:[[1,0,0],[0,1,0],[0,0,1]]};
+const R={translation:[10,0,0],rotation:[[0,-1,0],[1,0,0],[0,0,1]]};
+assert.deepEqual(transformPoint([1,0,0],R),[10,1,0]);
+const hair=[{id:'tail',a:[0,0,0],b:[0,2,0],radius:.1}];
+const obs=[{id:'neck',parent:'neck',a:[1,0,0],b:[1,2,0],radius:.2}];
+let x=scanClearance(hair,obs,I,{neck:I});
+assert.equal(x.pairCount,1);assert.ok(Math.abs(x.minClearance-.7)<1e-10);assert.equal(x.hits[0].collision,false);
+x=scanClearance(hair,obs,{...I,translation:[1,0,0]},{neck:I});
+assert.equal(x.hits[0].collision,true);assert.ok(x.minClearance<0);
+assert.throws(()=>scanClearance(hair,obs,I,{}),/missing body FK/);
+assert.throws(()=>transformPoint([1,0,0],{...I,rotation:[[-1,0,0],[0,1,0],[0,0,1]]}),/reflection/);
+console.log('v024 PASS: 5 assertions');
