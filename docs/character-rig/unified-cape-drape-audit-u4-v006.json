@@ -1,0 +1,108 @@
+{
+  "sources": [
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "blob": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "unified-character-mesh-u4-v006.js",
+      "blob": "c4794448c8550f1c7561d6e58c788210541bf7bc"
+    }
+  ],
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "yaw": 18,
+      "crossings": {},
+      "clearance": {
+        "projected": 130,
+        "maxLift": 101.08776746245354,
+        "initialContacts": 149,
+        "remainingContacts": 0,
+        "passes": 2
+      },
+      "lengthStats": {
+        "beforeMeanAbsStrain": 0,
+        "acceptedPasses": 5,
+        "sum": 34821.15151725974,
+        "meanAbsStrain": 0,
+        "maxAbsStrain": 0
+      },
+      "clasp": 56,
+      "cape": 4848,
+      "headEdge": 0,
+      "closureDistance": 6,
+      "finite": true
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "yaw": 18,
+      "crossings": {},
+      "clearance": {
+        "projected": 165,
+        "maxLift": 103.14259212964322,
+        "initialContacts": 141,
+        "remainingContacts": 0,
+        "passes": 2
+      },
+      "lengthStats": {
+        "beforeMeanAbsStrain": 0.025368192025815015,
+        "acceptedPasses": 2,
+        "sum": 35022.73023000152,
+        "meanAbsStrain": 0.017159538463794588,
+        "maxAbsStrain": 0.19394967563524496
+      },
+      "clasp": 56,
+      "cape": 5235,
+      "headEdge": 0,
+      "closureDistance": 6.000000000000009,
+      "finite": true
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "yaw": 45,
+      "crossings": {},
+      "clearance": {
+        "projected": 155,
+        "maxLift": 107.4429573212766,
+        "initialContacts": 153,
+        "remainingContacts": 0,
+        "passes": 2
+      },
+      "lengthStats": {
+        "beforeMeanAbsStrain": 0.05727237958073836,
+        "acceptedPasses": 0,
+        "sum": 35975.02663004624,
+        "meanAbsStrain": 0.05727237958073836,
+        "maxAbsStrain": 1.122198806465426
+      },
+      "clasp": 34,
+      "cape": 4889,
+      "headEdge": 0,
+      "closureDistance": 5.999999999999996,
+      "finite": true
+    }
+  ],
+  "method": "real FK and mesh; local exact surface intersection correction; neutral edge lengths, scalar radial coordinate descent with collision rejection",
+  "limitations": [
+    "three representative poses; not cloth physics, gravitational sag not simulated",
+    "maxAbsStrain 1.122 on a running edge, no accepted length correction in running pose",
+    "static hair and no original atlas applied",
+    "no continuous motion or browser test"
+  ]
+}
