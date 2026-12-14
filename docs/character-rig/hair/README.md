@@ -119,3 +119,10 @@
 - `hair_fk_accel_v017.js`：結束点の世界座標を時系列で受け、差分速度・差分加速度を頭蓋ローカルに回転して返す。初期2サンプルは加速度0、resetで履歴破棄。右手系直交回転行列と入力dtを検証。v016の`step(dt,acceleration)`に入力可能な形式だが、実骨格からのデータ取得・統合接続は未実施。
 - `test_fk_accel_v017.js`：静止初期化、等速移動、加速、90度回転、リセット、異常行列・時間拒否をNodeローカルで8検査PASS。GitHub保存版の再取得Node実行は未確認。監査：`fk_accel_audit_v017.json`。
 - 数値は仮リグ単位で実測ではない。回転だけの角速度・遠心項、実FK、見た目、首・鎧・マント干渉は未検証。GitHub rawのDNS到達不能でv016依存ファイルの実行再試験は今回も不可。正式素材・髪色・統合側ファイルは変更なし。次は実FK軌跡と結束点位置を読み、v016への入力と物理/描画の検証を行う。
+
+
+## 2026-12-14 v018 FK加速度から短尾動力学への接続回帰試験
+- `test_fk_tail_integration_v018.js` を追加。v017の`createKnotAcceleration`、v016の`createTailDynamics`、v010の`correctedPonytail`を**実モジュールからrequire**し、仮の頭蓋結束点を3秒間（120Hz、360フレーム）横方向に正弦移動させる試験。48ガイド、結束点/毛根固定、頭皮から結束までの経路不変、毛先の有限値、変位上限12、非ゼロ応答、resetを検査する構成。統合側ファイルは変更しない。
+- **試験は保存したが実行未確認**。コンテナからGitHubへ`git ls-remote`を試み、DNS失敗（`Could not resolve host: github.com`）。依存ファイル一式を取得したNode CLI実行結果はない。合格件数や変位の数値を捏造しない。`fk_tail_integration_audit_v018.json`に未実行状態を記録。再現：`cd docs/character-rig/hair && node test_fk_tail_integration_v018.js`。
+- この軌跡は**合成入力**で、人体FKの実出力でも実測でもない。頭部の回転加速度、鎧・首・マントの干渉、レンダラーでの動き、自然さは未検証。v016のばね・減衰・変位上限は仮値。髪色と正式素材は変更なし。資料：Disney Animation Hair Pipeline（https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf）。毛髪物性の測定根拠ではない。
+- 次は保存済みテストを実依存で実行し、実頭蓋FK軌跡と短尾動力学を接続、描画と干渉を確認する。実用合格には未達。
