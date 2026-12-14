@@ -1,0 +1,320 @@
+{
+  "source": "mira_field_static_v004_candidate.png",
+  "sourceSHA256": "1c82a9c843f82fb0a9381da0bffae74fcc3a58eb2d691f2f7c5e3e26065181e5",
+  "size": [
+    1254,
+    1254
+  ],
+  "fieldEngine": {
+    "path": "mira-field-rig-v001.html",
+    "blob": "c1a6ebfc747e43f76d28bf3547cc3d54624a7129"
+  },
+  "polygons": {
+    "sword": [
+      [
+        [
+          836.75,
+          711
+        ],
+        [
+          845.75,
+          709.25
+        ],
+        [
+          855.75,
+          711.25
+        ],
+        [
+          863,
+          716
+        ],
+        [
+          867.75,
+          721.75
+        ],
+        [
+          869.75,
+          728
+        ],
+        [
+          868.75,
+          735
+        ],
+        [
+          865.25,
+          741
+        ],
+        [
+          859,
+          745
+        ],
+        [
+          856.5,
+          750.75
+        ],
+        [
+          834.5,
+          804.5
+        ],
+        [
+          836,
+          807.5
+        ],
+        [
+          840.5,
+          814.25
+        ],
+        [
+          838.25,
+          821.75
+        ],
+        [
+          833.5,
+          827.25
+        ],
+        [
+          826,
+          826.75
+        ],
+        [
+          803.75,
+          821
+        ],
+        [
+          798.25,
+          812
+        ],
+        [
+          794.75,
+          803
+        ],
+        [
+          794.5,
+          798.5
+        ],
+        [
+          797.25,
+          795.25
+        ],
+        [
+          805,
+          794
+        ],
+        [
+          809.75,
+          790.75
+        ],
+        [
+          832.5,
+          742.5
+        ],
+        [
+          833.5,
+          737
+        ],
+        [
+          830.5,
+          729.25
+        ],
+        [
+          831.25,
+          722
+        ],
+        [
+          833.5,
+          715.75
+        ]
+      ]
+    ],
+    "sheath": [
+      [
+        [
+          801.25,
+          820
+        ],
+        [
+          808,
+          822.75
+        ],
+        [
+          826.25,
+          827.75
+        ],
+        [
+          832.5,
+          827.75
+        ],
+        [
+          829.25,
+          833
+        ],
+        [
+          824,
+          840.25
+        ],
+        [
+          818.25,
+          851
+        ],
+        [
+          811.25,
+          866.75
+        ],
+        [
+          807,
+          861.75
+        ],
+        [
+          802,
+          844.5
+        ],
+        [
+          800.75,
+          832
+        ]
+      ],
+      [
+        [
+          694.8,
+          1036.4
+        ],
+        [
+          696,
+          1043.2
+        ],
+        [
+          696,
+          1052.2
+        ],
+        [
+          697.2,
+          1060.4
+        ],
+        [
+          699.2,
+          1068.8
+        ],
+        [
+          701.6,
+          1076
+        ],
+        [
+          704.4,
+          1086
+        ],
+        [
+          707,
+          1100
+        ],
+        [
+          704.4,
+          1104.4
+        ],
+        [
+          698.8,
+          1109.4
+        ],
+        [
+          692.4,
+          1114.4
+        ],
+        [
+          687.4,
+          1119.4
+        ],
+        [
+          683.2,
+          1121.2
+        ],
+        [
+          680.8,
+          1118.6
+        ],
+        [
+          679.4,
+          1113.2
+        ],
+        [
+          678.4,
+          1103.4
+        ],
+        [
+          678.4,
+          1085.2
+        ],
+        [
+          679.2,
+          1078
+        ],
+        [
+          681.8,
+          1072.6
+        ],
+        [
+          685.8,
+          1064
+        ],
+        [
+          689.2,
+          1056.2
+        ],
+        [
+          692,
+          1047.4
+        ]
+      ]
+    ]
+  },
+  "maskMethod": "PIL ImageDraw polygon, alpha>0, sword first then sheath, disjoint; no generated or reconstructed hidden surface",
+  "visiblePixels": {
+    "sword": 3896,
+    "sheath": 2240
+  },
+  "reassembledVisibleRGBAExact": true,
+  "stand": {
+    "mouth": [
+      810,
+      816
+    ],
+    "end": [
+      686,
+      1110
+    ]
+  },
+  "ready": {
+    "t": 0.5,
+    "mouth": [
+      802.264687891584,
+      837.7919310659518
+    ],
+    "end": [
+      678.264687891584,
+      1131.7919310659518
+    ]
+  },
+  "deltaPx": [
+    -7.735312108416,
+    21.791931065952
+  ],
+  "renderedIntegerShiftPx": [
+    -8,
+    22
+  ],
+  "axisLengthPx": 319.0799272909532,
+  "worldLength": 663.5968716310714,
+  "translatedRGBAExact": true,
+  "outputs": [
+    "mira_weapon_sword_visible_v001.png",
+    "mira_weapon_sheath_visible_v001.png",
+    "mira_weapon_visible_rest_v001.png",
+    "mira_weapon_visible_ready_v001.png",
+    "mira_weapon_layer_test_v001_compare.png",
+    "mira_weapon_layers_v001_alpha_check.png"
+  ],
+  "limits": [
+    "Manually traced approximate visible boundaries, not complete weapon geometry",
+    "No hidden shaft, occluding body fill or dynamic compositing",
+    "Only translation for representative ready pose; rotation and unsheathing not implemented for artwork",
+    "No new formal master or animation"
+  ]
+}
