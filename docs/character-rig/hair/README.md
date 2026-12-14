@@ -138,3 +138,8 @@
 - `test_tail_length_integration_v020.js` を追加。既存の実モジュールv010・v016・v019を直接読み込み、48ガイド×360フレームの合成加速度に対して毛根・結束点・頭皮経路の不変性、尾の区間長保持、毛先の非ゼロ応答、resetを検査する設計。v016本体への実装変更は行わず、後処理を明示的に呼び出す。
 - **Node実行は未実施**。検査項目と未実行状態を `tail_length_integration_audit_v020.json` に保存。数値結果やPASSは記録していない。再現：`cd docs/character-rig/hair && node test_tail_length_integration_v020.js`。
 - 合成加速度は実測ではない。実FK、頭・首・鎧・マントとの体積干渉、描画、原画との視覚照合は未完了。実用合格ではない。次は保存した実モジュール試験のNode実行を行い、結果を確認した後、実頭蓋FK・描画との接続を検証する。髪色・正式素材・統合側・人体研究ログ・ゲーム・エディタ・保管庫は変更なし。
+
+## 第21工程（2026-12-14）：v016動力学からv019区間長保持への明示的ブリッジ
+- v020はv016の出力を得た後、試験内でv019を個別に呼んでいた。実際に利用する呼出し経路を明確にするため、研究専用の `hair_tail_length_bridge_v021.js` を追加。v016の `pose.offset` とv010の**変形前**の尾をv019へ渡し、二重変位を避ける。根元・結束点・頭皮経路をコピーして保持する。既存v010/v016/v019は変更しない。
+- `test_tail_length_bridge_v021.js` に48ガイド×360フレーム、区間長、固定点、非ゼロ応答、リセット、不正入力の検査を記述。監査：`tail_length_bridge_audit_v021.json`。**Node実行は未実施、PASSではない**。コンテナからGitHubへのDNS解決が失敗したため依存コードをNode環境に取得できなかった。再現：`cd docs/character-rig/hair && node test_tail_length_bridge_v021.js`。
+- v010の寸法、v016の周波数・減衰・加速度はすべて仮値。実FK、描画、頭・首・鎧・マント干渉、承認原画との一致は未検証。髪色・正式素材・統合側・人体研究ログ・ゲーム・エディタ・保管庫は変更なし。次は保存版のNode実行と実骨格FK接続。参考：Disney Hair Pipeline https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf 。実用合格には未達。
