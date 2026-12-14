@@ -1,0 +1,23 @@
+{
+  "stage": 24,
+  "date": "2026-12-14",
+  "scope": "research-only FK coordinate adapter",
+  "files": [
+    "hair_fk_clearance_v024.js",
+    "test_fk_clearance_v024.js"
+  ],
+  "test_status": "NOT_RUN",
+  "parameters": "all synthetic; not measured",
+  "visual_status": "NOT_TESTED",
+  "real_fk_status": "NOT_CONNECTED",
+  "limitations": [
+    "no real neck/armor/cape proxy extraction",
+    "no animation frames",
+    "no thickness calibration",
+    "no approved artwork comparison"
+  ],
+  "sources": [
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf",
+    "https://www.ncbi.nlm.nih.gov/books/NBK551565/"
+  ]
+}
