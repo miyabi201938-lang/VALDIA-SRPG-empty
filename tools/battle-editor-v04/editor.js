@@ -113,6 +113,7 @@ function setImage(img,src,fallback){
  img.onerror=()=>{if(img.dataset.requested!==src)return;img.hidden=true;img.style.display="none";if(fallback)fallback.hidden=false};
  img.src=src;
 }
+function provisionalArt(side,kind){try{const u=scene.units[side];return window.ValdiaDialoguePlaceholders?.previewUrl(scene.motion?.sides?.[side]?.character||"",u.name,u.weapon,side,kind)||""}catch(_){return ""}}
 function unitImage(side,u,v){
  const a=scene.assets[side],pose=v.pose,local=localPoses[side],ms=localFrameMs[side];
  if(local[pose]?.length)return E.frameAt({poses:{[pose]:{frames:local[pose],frameMs:ms[pose]||120}}},pose,v.poseTime);
@@ -236,7 +237,7 @@ function renderFrame(frame,override=null){
   const mirror=registered?mf.mirror:a.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-a.anchorX:a.anchorX,anchorY=registered?mf.anchorY:a.anchorY,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
   Object.assign(img.style,{left:"50%",top:"100%",bottom:"auto",height:(78*scale)+"%",width:"auto",maxWidth:"none",objectFit:"contain",transformOrigin:"center center",transform:"translate("+(-anchor*100)+"%,"+(-anchorY*100)+"%) scaleX("+(mirror?-1:1)+")"});
   dummy.style.height=(78*clamp(scale,.3,2))+"%";dummy.textContent=sideLabel(side);
-  setImage(img,source||unitImage(side,u,v),dummy);
+  const art=source||unitImage(side,u,v);if(!art){img.style.transform="translate(-50%,-100%)";dummy.textContent=sideLabel(side)+"（仮）"}setImage(img,art||provisionalArt(side,"battle"),dummy);
   actor.querySelector(".pose").textContent=poseLabel(v.pose);
   hud.querySelector("strong").textContent=u.name+" ｜ "+(scene.motion?.enabled?E.templates[scene.motion.sides[side].weapon].label:u.weapon);
   const bars=hud.querySelectorAll(".meter i");bars[0].style.width=(v.hp/u.maxHp*100)+"%";bars[1].style.width=(u.maxSp?v.sp/u.maxSp*100:0)+"%";
@@ -246,7 +247,7 @@ function renderFrame(frame,override=null){
  if(f){fx.className="effect "+f.kind;fx.style.left=(f.x*100)+"%";fx.style.top=(f.y*100)+"%";fx.style.opacity=String(f.opacity);fx.textContent=f.kind==="projectile"?"":f.kind==="miss"?"MISS":f.kind==="guard"?"GUARD "+f.damage:f.kind==="critical"?"必殺 "+f.damage:String(f.damage);if(f.kind==="projectile")fx.style.background=f.style==="magic"?"#b8c6ff":"#fff1a9";else fx.style.background=""}
  const line=override?null:(E.dialogueAt(compiled,frame.time)||automaticSpeech(frame));
  $("battleLine").hidden=!line;
- if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);setImage($("battleLinePortrait"),line.portrait,$("battleLinePlaceholder"))}else{setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
+ if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);setImage($("battleLinePortrait"),line.portrait||provisionalArt(line.side,"face"),$("battleLinePlaceholder"))}else{setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
  drawMedia(frame,override);$text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
 }
 function showTime(){
