@@ -126,3 +126,10 @@
 - **試験は保存したが実行未確認**。コンテナからGitHubへ`git ls-remote`を試み、DNS失敗（`Could not resolve host: github.com`）。依存ファイル一式を取得したNode CLI実行結果はない。合格件数や変位の数値を捏造しない。`fk_tail_integration_audit_v018.json`に未実行状態を記録。再現：`cd docs/character-rig/hair && node test_fk_tail_integration_v018.js`。
 - この軌跡は**合成入力**で、人体FKの実出力でも実測でもない。頭部の回転加速度、鎧・首・マントの干渉、レンダラーでの動き、自然さは未検証。v016のばね・減衰・変位上限は仮値。髪色と正式素材は変更なし。資料：Disney Animation Hair Pipeline（https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf）。毛髪物性の測定根拠ではない。
 - 次は保存済みテストを実依存で実行し、実頭蓋FK軌跡と短尾動力学を接続、描画と干渉を確認する。実用合格には未達。
+
+
+## 第19工程（2026-12-14）：短ポニーテールの区間長保持 v019
+- v016の毛先変位は各点に t² の並進オフセットを加えるため、各尾区間の長さが変化し得る。独立した後処理 `hair_tail_length_v019.js` を作成。結束点を固定し、各区間の元の長さを保つよう前方順次投影する。既存v016には未接続。
+- `test_tail_length_v019.js` をNode.jsでローカル実行。合成5点尾を360フレーム、仮の3軸変位で検査：最大区間長誤差5.329070518200751e-15リグ単位、最大毛先変位9.568975551535774仮単位、結束点固定、退化区間拒否。結果は `tail_length_audit_v019.json`。これらは実測値ではない。
+- 限界：逐次投影は区間長を保持するが、目標の毛先変位を正確に実現する保証はない。v016実モジュール・実FK・頭/首/鎧/マントの体積衝突・視覚評価は未検証。髪色と正式素材には触れていない。次はv016の実出力に適用し、区間長・結束点・衝突・自然さを評価する。
+- CG参考：Disney Animation Hair Pipeline (2014) https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf 。区間長投影の数値は独自の仮モデル試験であり資料の実測ではない。実用合格ではない。髪専用フォルダ以外は無変更。
