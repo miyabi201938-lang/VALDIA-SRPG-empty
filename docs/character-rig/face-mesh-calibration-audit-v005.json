@@ -1,0 +1,467 @@
+{
+  "parentBlob": "24aa7a86408f4be0eb92caf753a4dd57527e1df4",
+  "landmarkBlob": "3343007deb201b89bb37af7c68e2c75f1ed4eea4",
+  "method": "Actual fetched JavaScript code; fit seven input anchors, not independent validation",
+  "points": {
+    "nearOuter": {
+      "target": [
+        -0.2477881619937695,
+        -0.06090342679127728,
+        0.24294810059436775
+      ],
+      "actual": [
+        -0.24778816199376946,
+        -0.06090342679127728,
+        0.24294810059436772
+      ],
+      "error": 3.925231146709438e-17
+    },
+    "nearInner": {
+      "target": [
+        -0.08021183800623054,
+        -0.024118380062305315,
+        0.36705189940563226
+      ],
+      "actual": [
+        -0.08021183800623051,
+        -0.024118380062305315,
+        0.36705189940563226
+      ],
+      "error": 2.7755575615628914e-17
+    },
+    "farInner": {
+      "target": [
+        0.07510280373831776,
+        -0.024118380062305315,
+        0.36705189940563226
+      ],
+      "actual": [
+        0.07510280373831779,
+        -0.02411838006230532,
+        0.36705189940563226
+      ],
+      "error": 2.797157557069881e-17
+    },
+    "farOuter": {
+      "target": [
+        0.2528971962616823,
+        -0.05885981308411217,
+        0.24294810059436775
+      ],
+      "actual": [
+        0.2528971962616823,
+        -0.05885981308411218,
+        0.2429481005943677
+      ],
+      "error": 5.594315114139762e-17
+    },
+    "noseTip": {
+      "target": [
+        -0.0025545171339563864,
+        0.1414143302180685,
+        0.4976874771017002
+      ],
+      "actual": [
+        -0.0025545171339563864,
+        0.1414143302180685,
+        0.4976874771017002
+      ],
+      "error": 0
+    },
+    "lipMid": {
+      "target": [
+        -0.0025545171339563864,
+        0.2231588785046729,
+        0.4301924286253984
+      ],
+      "actual": [
+        -0.0025545171339563864,
+        0.2231588785046729,
+        0.4301924286253984
+      ],
+      "error": 0
+    },
+    "chin": {
+      "target": [
+        -0.0025545171339563864,
+        0.37234267912772584,
+        0.3539883416360255
+      ],
+      "actual": [
+        -0.0025545171339563864,
+        0.37234267912772584,
+        0.3539883416360255
+      ],
+      "error": 0
+    }
+  },
+  "maxAnchor": 5.594315114139762e-17,
+  "finite": true,
+  "poles": [
+    1.0408340855860843e-17,
+    0
+  ],
+  "eye": {
+    "samples": [
+      {
+        "yaw": -90,
+        "eyes": [
+          0,
+          111
+        ],
+        "triangles": 48896
+      },
+      {
+        "yaw": -60,
+        "eyes": [
+          0,
+          212
+        ],
+        "triangles": 48896
+      },
+      {
+        "yaw": -45,
+        "eyes": [
+          53,
+          251
+        ],
+        "triangles": 48896
+      },
+      {
+        "yaw": -18,
+        "eyes": [
+          135,
+          253
+        ],
+        "triangles": 48896
+      },
+      {
+        "yaw": 0,
+        "eyes": [
+          197,
+          207
+        ],
+        "triangles": 48896
+      },
+      {
+        "yaw": 18,
+        "eyes": [
+          237,
+          148
+        ],
+        "triangles": 48896
+      },
+      {
+        "yaw": 45,
+        "eyes": [
+          238,
+          62
+        ],
+        "triangles": 48896
+      },
+      {
+        "yaw": 60,
+        "eyes": [
+          206,
+          0
+        ],
+        "triangles": 48896
+      },
+      {
+        "yaw": 90,
+        "eyes": [
+          106,
+          0
+        ],
+        "triangles": 48896
+      }
+    ],
+    "blink": [
+      {
+        "open": 0,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "open": 0.25,
+        "eyes": [
+          57,
+          32
+        ]
+      },
+      {
+        "open": 0.5,
+        "eyes": [
+          121,
+          75
+        ]
+      },
+      {
+        "open": 0.75,
+        "eyes": [
+          183,
+          111
+        ]
+      },
+      {
+        "open": 1,
+        "eyes": [
+          237,
+          148
+        ]
+      }
+    ],
+    "closed": [
+      {
+        "yaw": -90,
+        "pitch": -20,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": -90,
+        "pitch": 0,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": -90,
+        "pitch": 20,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": -45,
+        "pitch": -20,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": -45,
+        "pitch": 0,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": -45,
+        "pitch": 20,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": 0,
+        "pitch": -20,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": 0,
+        "pitch": 0,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": 0,
+        "pitch": 20,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": 18,
+        "pitch": -20,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": 18,
+        "pitch": 0,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": 18,
+        "pitch": 20,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": 45,
+        "pitch": -20,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": 45,
+        "pitch": 0,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": 45,
+        "pitch": 20,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": 90,
+        "pitch": -20,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": 90,
+        "pitch": 0,
+        "eyes": [
+          0,
+          0
+        ]
+      },
+      {
+        "yaw": 90,
+        "pitch": 20,
+        "eyes": [
+          0,
+          0
+        ]
+      }
+    ],
+    "orderChangedChannels": 0,
+    "gazeChangedChannels": 666,
+    "gazeDot": [
+      0.9999999999999998,
+      1
+    ],
+    "closedMax": 0,
+    "lidRadius": 0.115,
+    "eyeRadius": 0.111
+  },
+  "hair": {
+    "guides": 48,
+    "maskAccepted": 36,
+    "maskRejected": 12,
+    "rootAttach": 0,
+    "slotAttach": 0,
+    "finite": true,
+    "samples": [
+      {
+        "yaw": -90,
+        "hairPixels": 6026,
+        "orderDifference": 0,
+        "changedFromBare": 19554,
+        "eyes": [
+          0,
+          94
+        ]
+      },
+      {
+        "yaw": -45,
+        "hairPixels": 4497,
+        "orderDifference": 0,
+        "changedFromBare": 14748,
+        "eyes": [
+          45,
+          198
+        ]
+      },
+      {
+        "yaw": -18,
+        "hairPixels": 3705,
+        "orderDifference": 0,
+        "changedFromBare": 12066,
+        "eyes": [
+          107,
+          201
+        ]
+      },
+      {
+        "yaw": 0,
+        "hairPixels": 3485,
+        "orderDifference": 0,
+        "changedFromBare": 11291,
+        "eyes": [
+          154,
+          167
+        ]
+      },
+      {
+        "yaw": 18,
+        "hairPixels": 3750,
+        "orderDifference": 0,
+        "changedFromBare": 12247,
+        "eyes": [
+          190,
+          118
+        ]
+      },
+      {
+        "yaw": 45,
+        "hairPixels": 4507,
+        "orderDifference": 0,
+        "changedFromBare": 14786,
+        "eyes": [
+          191,
+          50
+        ]
+      },
+      {
+        "yaw": 90,
+        "hairPixels": 6105,
+        "orderDifference": 0,
+        "changedFromBare": 19870,
+        "eyes": [
+          84,
+          0
+        ]
+      }
+    ],
+    "motion": {
+      "frames": 240,
+      "maxOffset": 0.09537783243001821,
+      "maxRoot": 0,
+      "maxTie": 0,
+      "maxPath": 0,
+      "nonzero": 238,
+      "changedChannels": 0
+    }
+  },
+  "limitations": [
+    "No additional original image measurement in this step",
+    "eye centers and radius inferred",
+    "jaw outline, cheeks, ear and original texture not calibrated",
+    "no visual or browser validation"
+  ]
+}
