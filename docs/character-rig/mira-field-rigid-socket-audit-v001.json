@@ -1,0 +1,28 @@
+{
+  "purpose": "Rigid waist armor 2D rotation/translation adapter using measured FK sockets",
+  "version": "v001",
+  "status": "technical adapter, not a real character artwork integration",
+  "input": "rest and posed projected 2D FK anchor+angle; rotation is measured, not inferred from translation",
+  "reference": {
+    "restAnchor": [
+      4,
+      4
+    ],
+    "poseAnchor": [
+      7,
+      6
+    ],
+    "deltaAngleRadians": 1.5707963267948966,
+    "expectedPoint": [
+      7,
+      8
+    ]
+  },
+  "limits": [
+    "No real per-part FK angles are available in previous waist audit; do not claim real armor rotation validated.",
+    "Nearest-neighbor sprite warp can create jaggies and holes; original source RGBA is unchanged.",
+    "No depth or occlusion; actual v004 original PNG not retrieved.",
+    "No new master, animation, or approved art."
+  ],
+  "next": "Connect actual projected waist plate FK axes to each independent part, verify angle/pivot, then use original PNG when hash-verifiable."
+}
