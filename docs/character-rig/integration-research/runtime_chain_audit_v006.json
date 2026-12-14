@@ -1,0 +1,24 @@
+{
+  "stage": "v006",
+  "date": "2026-12-15",
+  "scope": "research-only; no production changes",
+  "implementation": "runtime_chain_v006.js",
+  "sources": [
+    "renderer_skull_runtime_bridge_v003.js",
+    "attachment_temporal_v005.js",
+    "skull_temporal_audit_v004.js"
+  ],
+  "tests": {
+    "defined": 8,
+    "executed": 0,
+    "status": "NOT_RUN",
+    "reason": "GitHub raw DNS unavailable in local Node runtime; saved code has not been executed with real dependencies"
+  },
+  "claims": {
+    "actualRendererFrames": false,
+    "visualValidation": false,
+    "anatomicalMeasurements": false,
+    "thresholds": "hypothetical"
+  },
+  "next": "Fetch saved dependencies into same Node runtime; execute v006, then supply real U4 renderer frames and compare head/face/hair attachments."
+}
