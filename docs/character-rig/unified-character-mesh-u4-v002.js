@@ -178,7 +178,23 @@ function withUnifiedNeckCollar(engines,z){
  push('collar.inset',[inset(left[0],left[1],left[2]),inset(right[0],right[1],right[2]),inset(.145,.65,.192),inset(-.145,.65,.192)],'cloth.light');
  // One provisional floral clasp on the front of the collar opening. One component,
  // not duplicated on left/right; geometry is attached to T1.
- const center=[0,.802,.345],p=(x,y,z=0)=>inset(center[0]+x,center[1]+y,center[2]+z),clasp='collar.clasp';
- for(let k=0;k<20;k++){let a=k*Math.PI/10,b=(k+1)*Math.PI/10;const r=.046*(1+.13*Math.cos(5*a)),q=.046*(1+.13*Math.cos(5*b));push(clasp,[p(0,0,.012),p(r*Math.sin(a),r*Math.cos(a)),p(q*Math.sin(b),q*Math.cos(b))],'weapon.trim');}
+ const center=[0,.835,0],clasp='collar.clasp';
+ // Project the clasp backing onto the real front-facing garment surface in the
+ // collar parent frame. This is a surface mount, not a camera-facing overlay.
+ const restToLocal=p=>p.map((v,i)=>(v-body.headCenter[i])/A.scale+master.rig.faceCenter[i]);
+ const backing=out.filter(q=>q.id==='inner.torso'||q.id==='breastplate').map(q=>q.v.map(p=>restToLocal(F[C].inverse(p))));
+ function surfaceZ(x,y){
+  let front=-Infinity;
+  for(const vs of backing)for(let j=1;j<vs.length-1;j++){
+   const [a,b,c]=[vs[0],vs[j],vs[j+1]],d=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]);if(Math.abs(d)<1e-10)continue;
+   const u=((x-a[0])*(c[1]-a[1])-(y-a[1])*(c[0]-a[0]))/d,v=((b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]))/d;
+   if(u>=-1e-8&&v>=-1e-8&&u+v<=1+1e-8)front=Math.max(front,(1-u-v)*a[2]+u*b[2]+v*c[2]);
+  }
+  return Number.isFinite(front)?front:null;
+ }
+ // Keep the backing within the existing garment; a missing surface disables it.
+ const baseZ=surfaceZ(center[0],center[1]);
+ const p=(x,y,z=0)=>inset(center[0]+x,center[1]+y,(surfaceZ(center[0]+x,center[1]+y)??baseZ)+.006+z);
+ if(baseZ!==null)for(let k=0;k<20;k++){let a=k*Math.PI/10,b=(k+1)*Math.PI/10;const r=.046*(1+.13*Math.cos(5*a)),q=.046*(1+.13*Math.cos(5*b));push(clasp,[p(0,0,.012),p(r*Math.sin(a),r*Math.cos(a)),p(q*Math.sin(b),q*Math.cos(b))],'weapon.trim');}
  return {...z,polys:[...out,...newParts],neckCollarU4:{provisional:true,neckRings:spec.neckRings.map(r=>r.parent),collarParent:C,added:newParts.length,openingDegrees:spec.openingDegrees}};
 }
