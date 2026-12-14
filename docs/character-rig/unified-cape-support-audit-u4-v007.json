@@ -1,0 +1,126 @@
+{
+  "sources": [
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "blob": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "unified-character-mesh-u4-v007.js",
+      "blob": "abf4fa0070d29d0acdab0d8be929e2e3572ae19f"
+    }
+  ],
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "yaw": 18,
+      "crossing": {},
+      "support": {
+        "count": 4,
+        "maxSupportDrop": 23.012806878102538,
+        "sagAmplitude": 9,
+        "maxFinalOffset": 0
+      },
+      "clearance": {
+        "projected": 140,
+        "maxLift": 110.40261461860388,
+        "initialContacts": 150,
+        "remainingContacts": 0,
+        "passes": 2
+      },
+      "lengthStats": {
+        "beforeMeanAbsStrain": 0,
+        "acceptedPasses": 5,
+        "sum": 34850.52014191121,
+        "meanAbsStrain": 0,
+        "maxAbsStrain": 0
+      },
+      "clasp": 56,
+      "cape": 4217,
+      "headEdge": 0,
+      "finite": true,
+      "closureDistance": 6
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "yaw": 18,
+      "crossing": {},
+      "support": {
+        "count": 4,
+        "maxSupportDrop": 21.607992061432697,
+        "sagAmplitude": 9,
+        "maxFinalOffset": 0
+      },
+      "clearance": {
+        "projected": 140,
+        "maxLift": 107.41703299145354,
+        "initialContacts": 132,
+        "remainingContacts": 0,
+        "passes": 2
+      },
+      "lengthStats": {
+        "beforeMeanAbsStrain": 0.03841283110989804,
+        "acceptedPasses": 0,
+        "sum": 34853.907311139636,
+        "meanAbsStrain": 0.03841283110989804,
+        "maxAbsStrain": 0.6489241908118669
+      },
+      "clasp": 55,
+      "cape": 4301,
+      "headEdge": 0,
+      "finite": true,
+      "closureDistance": 6.000000000000009
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "yaw": 45,
+      "crossing": {},
+      "support": {
+        "count": 4,
+        "maxSupportDrop": 26.770207275488474,
+        "sagAmplitude": 9,
+        "maxFinalOffset": 0
+      },
+      "clearance": {
+        "projected": 179,
+        "maxLift": 114.76001015832466,
+        "initialContacts": 170,
+        "remainingContacts": 0,
+        "passes": 3
+      },
+      "lengthStats": {
+        "beforeMeanAbsStrain": 0.07601058583616867,
+        "acceptedPasses": 0,
+        "sum": 36027.57450270941,
+        "meanAbsStrain": 0.07601058583616867,
+        "maxAbsStrain": 1.258703798752706
+      },
+      "clasp": 34,
+      "cape": 3828,
+      "headEdge": 0,
+      "finite": true,
+      "closureDistance": 5.999999999999996
+    }
+  ],
+  "decision": "experimental branchless version; keep v006 as baseline; v007 improves support but worsens edge strain",
+  "limitations": [
+    "local downward artistic sag, not time-integrated gravity",
+    "support vertex selection can switch across phases",
+    "no self collision or continuous animation test",
+    "no original textures or phone validation"
+  ]
+}
