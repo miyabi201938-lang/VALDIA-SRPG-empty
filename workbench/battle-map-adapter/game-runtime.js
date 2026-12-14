@@ -9,6 +9,7 @@ async function loadMedia(){if(!Composer||mediaLoading)return;mediaLoading=true;$
 const assets=A.create({read:id=>A.readLocal(root.indexedDB,id),makeURL:b=>URL.createObjectURL(b),revokeURL:u=>URL.revokeObjectURL(u),notify:()=>{if(running)running.draw()}});
 function note(s){$("qaNote").textContent=String(s)}
 function enabled(){return $("qaEnabled").checked}
+function provisionalArt(c,side,kind){try{const u=c.scene.units[side];return root.ValdiaDialoguePlaceholders?.previewUrl(c.scene.motion?.sides?.[side]?.character||"",u.name,u.weapon,side,kind)||""}catch(_){return ""}}
 function setImage(img,src,dummy){
  if(img.dataset.src===src)return;
  img.dataset.src=src;img.hidden=true;dummy.hidden=false;
@@ -66,13 +67,13 @@ function play(scene,h){
   for(const side of ["ally","enemy"]){const u=f.units[side],cfg=c.scene.units[side],b=$("qaBg"+side),node=$("qaActor"+side),img=$("qaArt"+side),dummy=$("qaDummy"+side),mf=u.motionFrame,src=assets.resolve(mf);
    b.hidden=!split&&side==="enemy";b.dataset.terrain=split?(scene.layout.sides[side].terrain==="inherit"?scene.terrain:scene.layout.sides[side].terrain):scene.terrain;b.style.clipPath=split?f.layout[side]:"none";
    node.style.left=u.x*100+"%";node.style.top=u.y*100+"%";node.style.opacity=u.opacity;node.dataset.pose=u.pose;
-   img.style.height=(cfg.heightCm/178*74)+"%";img.style.transform="translate("+(-(mf?.anchorX??.5)*100)+"%,"+(-(mf?.anchorY??.95)*100)+"%) scaleX("+(mf?.mirror?-1:1)+")";setImage(img,src,dummy);dummy.textContent=side==="ally"?"味方":"敵";
+   img.style.height=(cfg.heightCm/178*74)+"%";img.style.transform="translate("+(-(mf?.anchorX??.5)*100)+"%,"+(-(mf?.anchorY??.95)*100)+"%) scaleX("+(mf?.mirror?-1:1)+")";if(!src)img.style.transform="translate(-50%,-100%)";setImage(img,src||provisionalArt(c,side,"battle"),dummy);dummy.textContent=side==="ally"?"味方（仮）":"敵（仮）";
    $("qaPose"+side).textContent=u.pose;$("qaName"+side).textContent=cfg.name+"｜"+cfg.weapon;$("qaHp"+side).textContent="HP "+u.hp+"/"+cfg.maxHp;$("qaMeter"+side).style.width=u.hp/cfg.maxHp*100+"%";
   }
   const d=$("qaDivider");d.hidden=!split;d.style.clipPath=f.layout.divider;d.style.background=c.scene.layout.color;
   const fx=$("qaFx");fx.hidden=!f.effect;if(f.effect){const p=f.effect;fx.style.left=p.x*100+"%";fx.style.top=p.y*100+"%";fx.style.opacity=p.opacity;fx.textContent=p.kind==="projectile"?"◆":p.kind==="miss"?"MISS":p.kind==="critical"?"必殺 "+p.damage:p.kind==="guard"?"GUARD "+p.damage:String(p.damage)}
   const line=E.dialogueAt(c,t);$("qaSpeech").hidden=!line;
-  if(line){$("qaSpeechName").textContent=line.name;$("qaSpeechText").textContent=line.text;setImage($("qaSpeechPortrait"),line.portrait,$("qaSpeechDummy"))}else setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));
+  if(line){$("qaSpeechName").textContent=line.name;$("qaSpeechText").textContent=line.text;setImage($("qaSpeechPortrait"),line.portrait||provisionalArt(c,line.side,"face"),$("qaSpeechDummy"))}else setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));
   drawMedia(f);$("qaTime").textContent=t.toFixed(2)+" / "+c.duration.toFixed(2)+" 秒";
  }
  const state={stop,draw,handle:h,sounds:new Set()};running=state;
