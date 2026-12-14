@@ -1,0 +1,13 @@
+{
+  "version": "v025",
+  "date": "2026-12-14",
+  "scope": "research-only time-series clearance diagnostics",
+  "source": "hair_fk_clearance_v024.js",
+  "syntax_check": "PASS local node --check",
+  "integration_test": "NOT_RUN GitHub raw DNS failure; real dependencies unavailable in local runtime",
+  "geometry": "synthetic hypothetical rig units",
+  "measured_data_count": 0,
+  "visual_validation": false,
+  "actual_FK_connection": false,
+  "practical_acceptance": false
+}
