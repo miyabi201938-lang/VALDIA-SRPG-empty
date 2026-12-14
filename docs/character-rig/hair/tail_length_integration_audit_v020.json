@@ -1,0 +1,29 @@
+{
+  "stage": "v020",
+  "date": "2026-12-14",
+  "scope": "real module integration regression for v016 dynamics and v019 segment projection",
+  "test": "node test_tail_length_integration_v020.js",
+  "execution": "NOT_RUN",
+  "reason": "GitHub connector provides source fetch/write but no Node runtime on repository checkout; no claim of pass",
+  "coverage": [
+    "48 guides",
+    "360 synthetic acceleration frames",
+    "root and knot unchanged",
+    "scalp path unchanged",
+    "segment lengths invariant",
+    "nonzero tip response",
+    "reset"
+  ],
+  "measuredValues": null,
+  "parameters": "synthetic and hypothetical",
+  "limitations": [
+    "not integrated into v016 production pose",
+    "not real skull FK",
+    "not rendered or visually reviewed",
+    "no volumetric collisions",
+    "no approved art calibration"
+  ],
+  "references": [
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+  ]
+}
