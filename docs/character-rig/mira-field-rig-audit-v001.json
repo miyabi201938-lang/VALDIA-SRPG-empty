@@ -1,0 +1,95 @@
+{
+  "scale": 0.7662781427610524,
+  "mouthRest": [
+    202.7466306342882,
+    -830.1349441293124,
+    96.68061345630608
+  ],
+  "endRest": [
+    141.91968388894455,
+    -182.5558031485966,
+    -34.857011407692355
+  ],
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "attachmentError": 0,
+      "length": 663.5968716310714,
+      "bladeAxisError": 7.105427357601002e-15,
+      "mouth": [
+        810,
+        816,
+        -75.00000000000001
+      ],
+      "end": [
+        686,
+        1110,
+        -125.00000000000001
+      ],
+      "layeredWeaponPixels": 171,
+      "physicalWeaponPixels": 171,
+      "differingPartPixels": 0
+    },
+    {
+      "mode": "ready",
+      "t": 0.5,
+      "attachmentError": 0,
+      "length": 663.5968716310714,
+      "bladeAxisError": 7.105427357601002e-15,
+      "mouth": [
+        802.264687891584,
+        837.7919310659518,
+        -83.48528137423858
+      ],
+      "end": [
+        678.264687891584,
+        1131.7919310659518,
+        -133.48528137423858
+      ],
+      "layeredWeaponPixels": 207,
+      "physicalWeaponPixels": 207,
+      "differingPartPixels": 0
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "attachmentError": 7.305404423847349e-11,
+      "length": 663.5968716310714,
+      "bladeAxisError": 4.278033777464534e-14,
+      "mouth": [
+        1005.2625147571202,
+        818.7562776639629,
+        108.17177412434496
+      ],
+      "end": [
+        882.7048760760772,
+        1113.6478749465489,
+        88.66437958329041
+      ],
+      "layeredWeaponPixels": 166,
+      "physicalWeaponPixels": 166,
+      "differingPartPixels": 0
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "attachmentError": 9.595941072281612e-11,
+      "length": 663.5968716310714,
+      "bladeAxisError": 3.9170581571568066e-14,
+      "mouth": [
+        1783.5047975989291,
+        828.2959498208398,
+        925.1893114700669
+      ],
+      "end": [
+        1741.738745042131,
+        1128.7319464585712,
+        943.6705914016686
+      ],
+      "layeredWeaponPixels": 0,
+      "physicalWeaponPixels": 0,
+      "differingPartPixels": 0
+    }
+  ]
+}
