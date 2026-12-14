@@ -91,5 +91,19 @@
       "physicalWeaponPixels": 411,
       "differingPartPixels": 0
     }
-  ]
+  ],
+  "projection": {
+    "headOnlyScaleX": 3.15,
+    "headOnlyScaleY": 6.45,
+    "notes": "proxy shape test only, not a finished head; root-relative camera"
+  },
+  "staticRender": {
+    "headBounds": [
+      105,
+      16,
+      221,
+      128
+    ],
+    "parts": 86
+  }
 }
