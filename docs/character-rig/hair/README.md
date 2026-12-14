@@ -163,3 +163,9 @@
 - `test_fk_clearance_v024.js` は90度回転、離隔、重なり、親FK欠落、反射行列拒否の合成試験を記述。監査 `fk_clearance_audit_v024.json`。**Node実行未実施、PASS判定なし**。座標・半径は仮値で実測なし。
 - 実骨格・v021動的毛束・首/鎧/マントの実形状・連続フレーム・目視検証は未接続。次は実FK親ノード名と代理形状の読み取り専用抽出、フレームごとの診断を行う。実用合格には未達。髪色・正式素材・統合側・人体研究ログ・ゲーム・エディタ・保管庫は変更なし。
 - 参考：[Disney Hair Pipeline](https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf)（ガイド毛束設計）、[NCBI 頭皮解剖](https://www.ncbi.nlm.nih.gov/books/NBK551565/)（解剖領域）。仮のFK・半径の実測根拠ではない。
+
+## 第25工程（2026-12-14）：連続フレーム近接診断 v025
+- `hair_frame_clearance_v025.js` を追加。v024のFK世界座標変換とv023のカプセル距離を**変更せず再利用**し、時刻昇順の各フレームで最小クリアランス、衝突フレーム数、警告フレーム数、最小距離フレームを記録する。フレーム間の連続衝突・トンネリングを保証する swept 判定ではない。
+- `test_frame_clearance_v025.js` に合成3フレームと時刻/閾値の異常入力検査を記述。`frame_clearance_audit_v025.json` に実行状態を保存。ローカルの `node --check` は2ファイルPASS。ただし実依存v023/v024をNode環境に取得できず、**再現テストの実行は未実施・PASSではない**。GitHub rawへのDNS失敗を確認。再現：`cd docs/character-rig/hair && node test_frame_clearance_v025.js`。
+- 代理カプセルの寸法・時刻・FKは合成の仮値で、承認マスターや実骨格からの実測は0件。実FK接続、頭・首・鎧・マントの実形状、視覚・連続時間検証は未完了。次は読み取り専用の実骨格FKから親ノードと代理形状を抽出し、実フレームを投入して診断する。**実用合格には未達**。ミラの髪色、統合側、人体ログ、正式素材、ゲーム、エディタ、保管庫は変更なし。
+- 参考：[Disney Animation Hair Pipeline](https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf)（ガイド毛束構造の参考）。仮のカプセル半径・警告閾値の根拠ではない。
