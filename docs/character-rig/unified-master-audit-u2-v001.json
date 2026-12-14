@@ -1,0 +1,51 @@
+{
+  "sources": [
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "blob": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "unified-character-master-u2-v001.js",
+      "blob": "8f608b61220388939eb95add80504079b025582a"
+    }
+  ],
+  "method": "Actual stored master loader and both rasterizers; diagnostic palette substitution only in test memory",
+  "identity": {
+    "characterId": "mira",
+    "revision": "u2-v001"
+  },
+  "body": {
+    "hair": 391,
+    "changed": 391,
+    "outside": 0,
+    "mask": 0
+  },
+  "face": {
+    "hair": 1918,
+    "changed": 1918,
+    "outside": 0,
+    "mask": 0
+  },
+  "landmarksShared": true,
+  "paletteShared": true,
+  "rejectedInvalid": 3,
+  "guideCount": 48,
+  "limitations": [
+    "legacy body geometry and hair shape remain separate",
+    "no original atlas or browser visual test",
+    "U2 provisional master not approved",
+    "v019 tail length candidate not integrated"
+  ]
+}
