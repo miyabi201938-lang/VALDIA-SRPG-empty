@@ -127,13 +127,13 @@ function createDepthScene(D,parent,objects,el){
  let previous=null,previousSelected=null,lastRows=[],hidden=new Set(),hiddenCache=new Map();
  function attr(node,key,value){const v=String(value);if(node.getAttribute(key)!==v)node.setAttribute(key,v)}
  function update(units,selected=null){
-  const prepared=units.map(u=>({id:"unit:"+u.id,foot:u.foot??D.cellFoot(...u.cell.split(",").map(Number)),color:u.color}));
-  const same=previous&&previous.length===prepared.length&&prepared.every((u,i)=>{const p=previous[i];return u.id===p.id&&u.foot.x===p.foot.x&&u.foot.y===p.foot.y&&u.color===p.color});
+  const prepared=units.map(u=>({id:"unit:"+u.id,foot:u.foot??D.cellFoot(...u.cell.split(",").map(Number)),color:u.color,sprite:u.sprite||""}));
+  const same=previous&&previous.length===prepared.length&&prepared.every((u,i)=>{const p=previous[i];return u.id===p.id&&u.foot.x===p.foot.x&&u.foot.y===p.foot.y&&u.color===p.color&&u.sprite===p.sprite});
   if(same&&selected===previousSelected)return lastRows;
   const next=new Map(),entries=objects.slice(),nextCache=new Map(),nextHidden=new Set();
   for(const u of prepared){
-   const {id,foot}=u;let node=actors.get(id);if(!node)node=el("circle",{"data-depth-unit":id,r:radius});
-   attr(node,"cx",foot.x);attr(node,"cy",foot.y);attr(node,"fill",u.color);
+   const {id,foot}=u;let node=actors.get(id);const tag=u.sprite?"image":"circle";if(!node||node.getAttribute("data-placeholder-kind")!==tag)node=el(tag,{"data-depth-unit":id,"data-placeholder-kind":tag,...(u.sprite?{}:{r:radius})});
+   if(u.sprite){attr(node,"href",u.sprite);attr(node,"x",foot.x-radius*.75);attr(node,"y",foot.y-radius*1.25);attr(node,"width",radius*1.5);attr(node,"height",radius*1.875)}else{attr(node,"cx",foot.x);attr(node,"cy",foot.y);attr(node,"fill",u.color)}
    const entry=D.unitEntry({id,foot,box:{x:foot.x-radius,y:foot.y-radius,w:radius*2,h:radius*2},node});
    next.set(id,node);entries.push(entry);
    let cached=hiddenCache.get(id);
