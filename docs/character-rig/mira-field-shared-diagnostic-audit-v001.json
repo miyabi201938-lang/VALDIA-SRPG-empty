@@ -1,0 +1,278 @@
+{
+  "sourceBlobs": [
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "sha": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "unified-character-mesh-u4-v008.js",
+      "sha": "e7e4a6f520ab0726f8634da6a1012ea4f62d96ad"
+    },
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "sha": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "sha": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "sha": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "hair/hair_tail_length_v019.js",
+      "sha": "238f2deafce9e2d425bfd18d76be3bb054429615"
+    }
+  ],
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "fullness": 0,
+      "joints": {
+        "pelvis": [
+          676.5536526930576,
+          820.7489226064729,
+          66.1777511530157
+        ],
+        "femur.L": [
+          729.065209000817,
+          820.8285109940209,
+          8.491148918823
+        ],
+        "tibia.L": [
+          710.2362007566792,
+          1008.171325489341,
+          -2.7603677194212226
+        ],
+        "foot.talus.L": [
+          706.8657954108236,
+          1163.5213015149388,
+          -7.992602922584776
+        ],
+        "femur.R": [
+          624.0420963852981,
+          820.6693342189246,
+          123.8643533872084
+        ],
+        "tibia.R": [
+          613.6078423594233,
+          1008.1539583262606,
+          103.24292887883051
+        ],
+        "foot.talus.R": [
+          608.8343824838638,
+          1163.5341511027405,
+          99.54447818444025
+        ]
+      },
+      "stats": {
+        "sourceQuads": 24,
+        "refinedQuads": 96,
+        "maxRadialIncrease": 0,
+        "maxEndpointError": 0,
+        "skipped": 0
+      },
+      "visibleCloth": {
+        "trouser.R": 68,
+        "trouser.L": 291
+      },
+      "headPixels": 1331,
+      "hairGroups": 48,
+      "triangles": 69376,
+      "removedLegacyPolys": 5328
+    },
+    {
+      "mode": "stand",
+      "t": 0,
+      "fullness": 0.15,
+      "joints": {
+        "pelvis": [
+          676.5536526930576,
+          820.7489226064729,
+          66.1777511530157
+        ],
+        "femur.L": [
+          729.065209000817,
+          820.8285109940209,
+          8.491148918823
+        ],
+        "tibia.L": [
+          710.2362007566792,
+          1008.171325489341,
+          -2.7603677194212226
+        ],
+        "foot.talus.L": [
+          706.8657954108236,
+          1163.5213015149388,
+          -7.992602922584776
+        ],
+        "femur.R": [
+          624.0420963852981,
+          820.6693342189246,
+          123.8643533872084
+        ],
+        "tibia.R": [
+          613.6078423594233,
+          1008.1539583262606,
+          103.24292887883051
+        ],
+        "foot.talus.R": [
+          608.8343824838638,
+          1163.5341511027405,
+          99.54447818444025
+        ]
+      },
+      "stats": {
+        "sourceQuads": 24,
+        "refinedQuads": 96,
+        "maxRadialIncrease": 9.300000000000002,
+        "maxEndpointError": 0,
+        "skipped": 0
+      },
+      "visibleCloth": {
+        "trouser.R": 159,
+        "trouser.L": 297
+      },
+      "headPixels": 1331,
+      "hairGroups": 48,
+      "triangles": 69376,
+      "removedLegacyPolys": 5328
+    },
+    {
+      "mode": "ready",
+      "t": 0.5,
+      "fullness": 0,
+      "joints": {
+        "pelvis": [
+          668.8183405846415,
+          842.5408536724246,
+          57.69246977877713
+        ],
+        "femur.L": [
+          721.329896892401,
+          842.6204420599728,
+          0.005867544584430718
+        ],
+        "tibia.L": [
+          796.379283216857,
+          1021.7296926938794,
+          91.73462910476303
+        ],
+        "foot.talus.L": [
+          706.8657954108236,
+          1163.5213015149388,
+          -7.992602922584776
+        ],
+        "femur.R": [
+          616.3067842768821,
+          842.4612652848764,
+          115.37907201296983
+        ],
+        "tibia.R": [
+          699.8028219619034,
+          1021.7265459128266,
+          197.79485447961514
+        ],
+        "foot.talus.R": [
+          608.8343824838638,
+          1163.5341511027405,
+          99.54447818444025
+        ]
+      },
+      "stats": {
+        "sourceQuads": 24,
+        "refinedQuads": 96,
+        "maxRadialIncrease": 0,
+        "maxEndpointError": 0,
+        "skipped": 0
+      },
+      "visibleCloth": {
+        "trouser.R": 80,
+        "trouser.L": 278
+      },
+      "headPixels": 1341,
+      "hairGroups": 48,
+      "triangles": 69376,
+      "removedLegacyPolys": 5328
+    },
+    {
+      "mode": "ready",
+      "t": 0.5,
+      "fullness": 0.15,
+      "joints": {
+        "pelvis": [
+          668.8183405846415,
+          842.5408536724246,
+          57.69246977877713
+        ],
+        "femur.L": [
+          721.329896892401,
+          842.6204420599728,
+          0.005867544584430718
+        ],
+        "tibia.L": [
+          796.379283216857,
+          1021.7296926938794,
+          91.73462910476303
+        ],
+        "foot.talus.L": [
+          706.8657954108236,
+          1163.5213015149388,
+          -7.992602922584776
+        ],
+        "femur.R": [
+          616.3067842768821,
+          842.4612652848764,
+          115.37907201296983
+        ],
+        "tibia.R": [
+          699.8028219619034,
+          1021.7265459128266,
+          197.79485447961514
+        ],
+        "foot.talus.R": [
+          608.8343824838638,
+          1163.5341511027405,
+          99.54447818444025
+        ]
+      },
+      "stats": {
+        "sourceQuads": 24,
+        "refinedQuads": 96,
+        "maxRadialIncrease": 9.300000000000002,
+        "maxEndpointError": 0,
+        "skipped": 0
+      },
+      "visibleCloth": {
+        "trouser.R": 200,
+        "trouser.L": 290
+      },
+      "headPixels": 1341,
+      "hairGroups": 48,
+      "triangles": 69376,
+      "removedLegacyPolys": 5328
+    }
+  ],
+  "staticTargetErrorPx": {
+    "pelvis": 37.09759767250072,
+    "femur.L": 36.17610433258347,
+    "tibia.L": 49.15275551724731,
+    "foot.talus.L": 38.409935340114124,
+    "femur.R": 10.72010529572203,
+    "tibia.R": 45.03033203346956,
+    "foot.talus.R": 79.10470903963667
+  },
+  "rms": 46.25467580744704,
+  "ankleMotionPx": {
+    "L": 0,
+    "R": 0
+  },
+  "notes": [
+    "Targets are previous hand-estimated art landmarks, not confirmed anatomy.",
+    "Under.thigh is a legacy undersuit proxy, not calibrated muscle surface.",
+    "Fullness +15% is a test parameter, not approved art; no collision or texture verification.",
+    "U4 shared loader and head/hair used; upper armor refinement and field weapon adapter not invoked."
+  ]
+}
