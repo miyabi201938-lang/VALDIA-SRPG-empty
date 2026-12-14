@@ -1,0 +1,25 @@
+{
+  "version": 27,
+  "date": "2026-12-14",
+  "renderer": "docs/character-rig/sprite-engine-bridge-v020.html",
+  "renderer_sha": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52",
+  "mapping": {
+    "skull": "skull",
+    "neck": "cervical.C7",
+    "leftShoulder": "humerus.L",
+    "rightShoulder": "humerus.R",
+    "cape": "thoracic.T6"
+  },
+  "capeCaveat": "thoracic.T6 is only cape parent; cloth vertices generated dynamically by cape39",
+  "test": {
+    "syntheticAssertionsPassed": 8,
+    "total": 8,
+    "actualV026DependencyExecution": false,
+    "reason": "DNS unavailable in local container; a reduced local compatibility stub was used for one assertion",
+    "realRendererExecution": false
+  },
+  "measurements": 0,
+  "visualVerified": false,
+  "practicalPass": false,
+  "reference": "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+}
