@@ -1,0 +1,41 @@
+{
+  "stage": "integration-research-v008",
+  "date": "2026-12-15",
+  "scope": "spatial FK rigidity across 16 synthetic probes",
+  "reference": "docs/character-rig/integration-research/skull_fk_affinity_gate_v007.js",
+  "method": "compare actual renderer.F.skull.apply at 16 fixed probes against rigid transform reconstructed from origin and unit axes; retain existing v007 checks",
+  "test": {
+    "command": "node docs/character-rig/integration-research/skull_fk_spatial_gate_v008.js",
+    "environment": "Node.js v22.16.0 local with v007 compatible source",
+    "passed": 8,
+    "total": 8,
+    "github_saved_version_reexecuted": false,
+    "live_renderer_tested": false,
+    "visual_validation": false
+  },
+  "data": {
+    "probe_coordinates": "synthetic normalized units",
+    "tolerance": 0.000001,
+    "anatomical_measurements": false
+  },
+  "references": [
+    {
+      "name": "Disney Animation Hair Pipeline (2014)",
+      "url": "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf",
+      "use": "guide curves and attachment design; not numeric validation"
+    },
+    {
+      "name": "NCBI StatPearls Scalp Anatomy",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK551565/",
+      "use": "anatomical context; no measured scalp dimensions used"
+    }
+  ],
+  "limitations": [
+    "Finite probes cannot prove global rigidity",
+    "Synthetic renderer only, no U4 runtime capture",
+    "No actual face/hair attachment or image inspection",
+    "No anatomy-derived measurements"
+  ],
+  "next": "Capture actual U4 renderer.F.skull.apply across frames and run this spatial gate alongside temporal gate; inspect face/hair attachment and visual output.",
+  "status": "research test passed locally; practical integration NOT passed"
+}
