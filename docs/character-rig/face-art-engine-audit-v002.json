@@ -1,0 +1,270 @@
+{
+  "parentBlob": "5262e54b780fe5406ce197964234bf6c103f2cd9",
+  "method": "Actual JavaScript rasterizer; no browser or visual validation",
+  "samples": [
+    {
+      "yaw": -90,
+      "eyes": [
+        0,
+        60
+      ],
+      "triangles": 48896
+    },
+    {
+      "yaw": -60,
+      "eyes": [
+        43,
+        156
+      ],
+      "triangles": 48896
+    },
+    {
+      "yaw": -45,
+      "eyes": [
+        77,
+        201
+      ],
+      "triangles": 48896
+    },
+    {
+      "yaw": -18,
+      "eyes": [
+        164,
+        243
+      ],
+      "triangles": 48896
+    },
+    {
+      "yaw": 0,
+      "eyes": [
+        219,
+        219
+      ],
+      "triangles": 48896
+    },
+    {
+      "yaw": 18,
+      "eyes": [
+        243,
+        164
+      ],
+      "triangles": 48896
+    },
+    {
+      "yaw": 45,
+      "eyes": [
+        201,
+        77
+      ],
+      "triangles": 48896
+    },
+    {
+      "yaw": 60,
+      "eyes": [
+        156,
+        43
+      ],
+      "triangles": 48896
+    },
+    {
+      "yaw": 90,
+      "eyes": [
+        60,
+        0
+      ],
+      "triangles": 48896
+    }
+  ],
+  "blink": [
+    {
+      "open": 0,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "open": 0.25,
+      "eyes": [
+        63,
+        42
+      ]
+    },
+    {
+      "open": 0.5,
+      "eyes": [
+        123,
+        82
+      ]
+    },
+    {
+      "open": 0.75,
+      "eyes": [
+        186,
+        126
+      ]
+    },
+    {
+      "open": 1,
+      "eyes": [
+        243,
+        164
+      ]
+    }
+  ],
+  "closed": [
+    {
+      "yaw": -90,
+      "pitch": -20,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": -90,
+      "pitch": 0,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": -90,
+      "pitch": 20,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": -45,
+      "pitch": -20,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": -45,
+      "pitch": 0,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": -45,
+      "pitch": 20,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": 0,
+      "pitch": -20,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": 0,
+      "pitch": 0,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": 0,
+      "pitch": 20,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": 18,
+      "pitch": -20,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": 18,
+      "pitch": 0,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": 18,
+      "pitch": 20,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": 45,
+      "pitch": -20,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": 45,
+      "pitch": 0,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": 45,
+      "pitch": 20,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": 90,
+      "pitch": -20,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": 90,
+      "pitch": 0,
+      "eyes": [
+        0,
+        0
+      ]
+    },
+    {
+      "yaw": 90,
+      "pitch": 20,
+      "eyes": [
+        0,
+        0
+      ]
+    }
+  ],
+  "orderChangedChannels": 0,
+  "gazeChangedChannels": 774,
+  "gazeDot": [
+    1.0000000000000002,
+    1
+  ],
+  "closedMax": 0,
+  "lidRadius": 0.115,
+  "eyeRadius": 0.111
+}
