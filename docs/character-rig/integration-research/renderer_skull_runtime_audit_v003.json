@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-14",
+  "stage": "integration research v003",
+  "file": "docs/character-rig/integration-research/renderer_skull_runtime_bridge_v003.js",
+  "main_commit": "3dc1097db5d4587b77ed6535fc516693ac788381",
+  "purpose": "Read-only runtime skull FK snapshot, single shared attachment for face/hair/bone",
+  "test_environment": "Node.js v22.16.0",
+  "local_prototype_test": {
+    "passed": 8,
+    "total": 8,
+    "note": "Local prototype ran; saved GitHub version has minor formatting and test-harness differences and has not been executed from GitHub."
+  },
+  "saved_version_test": "NOT RUN",
+  "live_renderer_test": "NOT RUN",
+  "visual_test": "NOT RUN",
+  "actual_anatomical_measurements": 0,
+  "synthetic_values": "translation [10,20,30], 90-degree z rotation; purely synthetic",
+  "limitations": [
+    "No real renderer transform() invocation",
+    "No face or hair geometry connection",
+    "No cape or armor collision",
+    "No original-art visual check"
+  ],
+  "references": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK551565/",
+    "https://www.pixar.com/graphics"
+  ],
+  "next": "Execute GitHub-saved module against real renderer FK frames in read-only harness; compare face and hair anchors across animated frames."
+}
