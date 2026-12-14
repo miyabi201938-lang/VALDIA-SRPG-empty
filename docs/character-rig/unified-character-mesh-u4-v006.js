@@ -229,8 +229,9 @@ function renderUnifiedPortrait(engines,z,yaw=18,{size=300,open=1,hair=engines.fa
 /* T6-local working dimensions. Original design lock supplies qualitative geometry,
    not numeric radii. The cape reuses the original moving lower rows and replaces
    only its upper attachment region with a continuous wrapped sheet. */
-function withCurvedUpperArmor(engines,z){
+function withCurvedUpperArmor(engines,z,referenceOnly=false){
  if(z.curvedUpperU4)return z;
+ if(!referenceOnly&&!engines.capeRestLengthsU4){const ref=withCurvedUpperArmor(engines,engines.body.pose(0,'stand'),true);engines.capeRestLengthsU4=ref.curvedUpperU4.edgeLengths.slice();}
  const {body,master}=engines,F=z.r.F["thoracic.T6"],origin=body.N["thoracic.T6"].pivot;
  const local=p=>F.inverse(p).map((v,i)=>v-origin[i]),world=p=>F.apply(p.map((v,i)=>v+origin[i]));
  const out=z.polys.filter(q=>q.id!=="breastplate"&&q.id!=="inner.torso"&&q.id!=="cape"),added=[];
@@ -330,12 +331,35 @@ function withCurvedUpperArmor(engines,z){
   const hit=[...contact.bad];for(const k of hit){const j=Math.floor(k/cols),i=k%cols;radii[j][i]+=7;}
   contact=findContacts();
  }
- const cloth=raw.map((row,j)=>row.map((p,i)=>{const r=radii[j][i],lift=r-p.r;if(lift>1e-8){projected++;maxLift=Math.max(maxLift,lift);}return point(j,i);}));
+
  const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
- const edgeLengths=cloth.flatMap((row,j)=>row.flatMap((p,i)=>[...(i+1<cols?[distance(p,row[i+1])]:[]),...(j+1<cloth.length?[distance(p,cloth[j+1][i])]:[])]));
- const neutral=engines.capeRestLengthsU4;
- const edgeStrain=neutral&&neutral.length===edgeLengths.length?edgeLengths.map((v,i)=>(v-neutral[i])/Math.max(neutral[i],1e-6)):null;
- const lengthStats={sum:edgeLengths.reduce((a,b)=>a+b,0),meanAbsStrain:edgeStrain?edgeStrain.reduce((s,v)=>s+Math.abs(v),0)/edgeStrain.length:null,maxAbsStrain:edgeStrain?Math.max(...edgeStrain.map(Math.abs)):null};
+ const edges=[];for(let j=0;j<raw.length;j++)for(let i=0;i<cols;i++){if(i+1<cols)edges.push([j,i,j,i+1]);if(j+1<raw.length)edges.push([j,i,j+1,i]);}
+ const lengths=()=>edges.map(([j,i,k,l])=>distance(point(j,i),point(k,l)));
+ const neutral=referenceOnly?null:engines.capeRestLengthsU4;
+ const strain=v=>neutral&&neutral.length===v.length?v.map((x,i)=>(x-neutral[i])/Math.max(neutral[i],1e-6)):null;
+ const mean=v=>v?v.reduce((s,x)=>s+Math.abs(x),0)/v.length:null;
+ const beforeStrain=mean(strain(lengths()));let lengthPasses=0;
+ if(neutral&&neutral.length===edges.length&&contact.count===0){
+  const adjacent=Array.from({length:raw.length*cols},()=>[]);
+  edges.forEach(([j,i,k,l],id)=>{adjacent[j*cols+i].push({j:k,i:l,id});adjacent[k*cols+l].push({j,i,id});});
+  const score=(j,i)=>adjacent[j*cols+i].reduce((sum,q)=>{const l=distance(point(j,i),point(q.j,q.i)),ref=neutral[q.id];return sum+((l-ref)/Math.max(ref,12))**2;},0);
+  // Conservative scalar position constraints: no change to the angular or vertical
+  // cloth coordinates, no change to fixed closure; reject collision regressions.
+  for(let pass=0;pass<5;pass++){
+   const saved=radii.map(row=>row.slice()),startScore=mean(strain(lengths()));
+   for(let j=0;j<raw.length;j++)for(let i=0;i<cols;i++){
+    if(fixed(j,i))continue;const old=radii[j][i];let best=old,bestScore=score(j,i);
+    for(const d of [-4,-2,2,4]){const cand=Math.max(req[j][i],old+d);if(cand>old+4)continue;radii[j][i]=cand;const v=score(j,i);if(v<bestScore){bestScore=v;best=cand;}}
+    radii[j][i]=best;
+   }
+   const next=mean(strain(lengths())),test=findContacts();
+   if(test.count||next>startScore+1e-10){for(let j=0;j<radii.length;j++)for(let i=0;i<cols;i++)radii[j][i]=saved[j][i];break;}
+   contact=test;lengthPasses++;
+  }
+ }
+ const cloth=raw.map((row,j)=>row.map((p,i)=>{const r=radii[j][i],lift=r-p.r;if(lift>1e-8){projected++;maxLift=Math.max(maxLift,lift);}return point(j,i);}));
+ const edgeLengths=lengths(),edgeStrain=strain(edgeLengths);
+ const lengthStats={beforeMeanAbsStrain:beforeStrain,acceptedPasses:lengthPasses,sum:edgeLengths.reduce((a,b)=>a+b,0),meanAbsStrain:edgeStrain?edgeStrain.reduce((s,v)=>s+Math.abs(v),0)/edgeStrain.length:null,maxAbsStrain:edgeStrain?Math.max(...edgeStrain.map(Math.abs)):null};
  for(let j=0;j<cloth.length-1;j++)for(let i=0;i<cols-1;i++){
   const v=[cloth[j][i],cloth[j][i+1],cloth[j+1][i+1],cloth[j+1][i]];
   // Back-side material remains a separate surface property of the same sheet.
