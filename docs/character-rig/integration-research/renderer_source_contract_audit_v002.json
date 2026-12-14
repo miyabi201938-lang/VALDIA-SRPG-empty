@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-14",
+  "stage": "integration-research v002",
+  "source": "docs/character-rig/sprite-engine-bridge-v020.html",
+  "source_blob_sha": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52",
+  "method": "GitHub fetch_file main, literal static checks against fetched source",
+  "checks_passed": 9,
+  "checks_total": 9,
+  "scope": "Source contract only; no runtime FK, no visual or collision verification",
+  "actual_anatomical_measurements": 0,
+  "synthetic_parameters": "none",
+  "references": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK551565/",
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+  ],
+  "next": "Extract renderer runtime FK and cape polygon frames read-only; connect hair and face common skull transforms"
+}
