@@ -1,0 +1,211 @@
+{
+  "schema": "valdia-adv-dialogue",
+  "version": 1,
+  "title": "第1章・勝利会話（未採用案）",
+  "assets": {},
+  "lines": [
+    {
+      "name": "ガレス",
+      "text": "終わったな。こちらは全員無事だ。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ルーカス",
+      "text": "隊長！　任務完了です。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ジーナ",
+      "text": "もう少し静かに喜びな。まだ敵地だよ。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "フェリックス",
+      "text": "……明日、この場所を訪れる人間は驚くでしょうね。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ミラ",
+      "text": "ここに長居はしない。次の任務に移る。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "",
+      "text": "やがて、駐屯兵たちが森から姿を消したという噂が広まった。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "",
+      "text": "人々は、古くからこの森に伝わる亡霊の話を思い出すことになる。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  ]
+}
