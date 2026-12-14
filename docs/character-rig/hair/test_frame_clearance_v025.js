@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {scanFrames}=require('./hair_frame_clearance_v025');
+const I={translation:[0,0,0],rotation:[[1,0,0],[0,1,0],[0,0,1]]};
+const hairSegments=[{id:'tail',a:[0,0,0],b:[0,2,0],radius:.1}];
+const obstacles=[{id:'neck',parent:'neck',a:[1,0,0],b:[1,2,0],radius:.2}];
+const frame=(time,x)=>({time,hairSegments,obstacles,skullPose:{...I,translation:[x,0,0]},bodyPoses:{neck:I}});
+const result=scanFrames([frame(0,0),frame(.1,.5),frame(.2,1)],{warningClearance:.25});
+assert.equal(result.frameCount,3);
+assert.equal(result.pairCount,1);
+assert.equal(result.collisionFrames,1);
+assert.equal(result.warningFrames,2);
+assert.equal(result.minClearanceFrame,2);
+assert.ok(Math.abs(result.minClearance+.3)<1e-10);
+assert.throws(()=>scanFrames([]),/frames required/);
+assert.throws(()=>scanFrames([frame(0,0),frame(0,1)]),/nonmonotonic/);
+assert.throws(()=>scanFrames([frame(0,0)],{warningClearance:-1}),/invalid warning/);
+console.log('v025 PASS: 9 assertions');
