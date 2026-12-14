@@ -1,0 +1,7 @@
+'use strict';
+// Research-only segment/capsule proximity; all coordinates/radii are caller-supplied hypothetical units.
+function vec(p){if(!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite))throw Error('invalid vec3');return p;}
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),add=(a,b,t)=>a.map((v,i)=>v+t*b[i]);
+function closestSegments(a,b,c,d){[a,b,c,d].forEach(vec);const u=sub(b,a),v=sub(d,c),w=sub(a,c),A=dot(u,u),B=dot(u,v),C=dot(v,v),D=dot(u,w),E=dot(v,w);if(A<1e-12||C<1e-12)throw Error('degenerate segment');let sN,sD=A*C-B*B,tN,tD=sD;if(sD<1e-12){sN=0;sD=1;tN=E;tD=C;}else{sN=B*E-C*D;tN=A*E-B*D;if(sN<0){sN=0;tN=E;tD=C;}else if(sN>sD){sN=sD;tN=E+B;tD=C;}}if(tN<0){tN=0;if(-D<0)sN=0;else if(-D>A)sN=sD;else{sN=-D;sD=A;}}else if(tN>tD){tN=tD;if(-D+B<0)sN=0;else if(-D+B>A)sN=sD;else{sN=-D+B;sD=A;}}const s=Math.abs(sN)<1e-12?0:sN/sD,t=Math.abs(tN)<1e-12?0:tN/tD,p=add(a,u,s),q=add(c,v,t);return {distance:Math.hypot(...sub(p,q)),s,t,p,q};}
+function capsuleClearance(hair,obstacle){if(!hair||!obstacle||!Number.isFinite(hair.radius)||!Number.isFinite(obstacle.radius)||hair.radius<0||obstacle.radius<0)throw Error('invalid radius');const x=closestSegments(hair.a,hair.b,obstacle.a,obstacle.b);return {...x,clearance:x.distance-hair.radius-obstacle.radius,collision:x.distance<hair.radius+obstacle.radius};}
+module.exports={closestSegments,capsuleClearance};
