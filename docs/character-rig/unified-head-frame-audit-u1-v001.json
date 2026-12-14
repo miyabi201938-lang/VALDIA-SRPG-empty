@@ -163,9 +163,18 @@
       "scale": 211.9815668202765
     }
   ],
-  "renderTest": "pending",
+  "renderTest": {
+    "neckRotationChangedChannels": 14168,
+    "neutralEyes": 110,
+    "rotatedEyes": 57,
+    "closedEyes": 0,
+    "neutralHair": 1918,
+    "rotatedHair": 1980,
+    "effectiveYaw": 53.08353801669629
+  },
   "limitations": [
     "scale provisional, not anatomical measurement",
     "no shared surface, texture, dynamics or browser validation"
-  ]
+  ],
+  "renderMethod": "Actual body transform for neutral and C3/skull rotated pose; actual face renderer with externalPose, 100px; not a visual check."
 }
