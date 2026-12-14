@@ -143,3 +143,9 @@
 - v020はv016の出力を得た後、試験内でv019を個別に呼んでいた。実際に利用する呼出し経路を明確にするため、研究専用の `hair_tail_length_bridge_v021.js` を追加。v016の `pose.offset` とv010の**変形前**の尾をv019へ渡し、二重変位を避ける。根元・結束点・頭皮経路をコピーして保持する。既存v010/v016/v019は変更しない。
 - `test_tail_length_bridge_v021.js` に48ガイド×360フレーム、区間長、固定点、非ゼロ応答、リセット、不正入力の検査を記述。監査：`tail_length_bridge_audit_v021.json`。**Node実行は未実施、PASSではない**。コンテナからGitHubへのDNS解決が失敗したため依存コードをNode環境に取得できなかった。再現：`cd docs/character-rig/hair && node test_tail_length_bridge_v021.js`。
 - v010の寸法、v016の周波数・減衰・加速度はすべて仮値。実FK、描画、頭・首・鎧・マント干渉、承認原画との一致は未検証。髪色・正式素材・統合側・人体研究ログ・ゲーム・エディタ・保管庫は変更なし。次は保存版のNode実行と実骨格FK接続。参考：Disney Hair Pipeline https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf 。実用合格には未達。
+
+## 第22工程（2026-12-14）：動的毛束入力の契約検査 v022
+- `hair_pose_contract_v022.js` を追加。v016 の動的ポーズを v021 の区間長保持ブリッジへ渡す前に、親ノード skull、48本のID/順序、固定毛根・結束点・頭皮経路、尾の点数・有限性、毛先変位の式との一致を確認する。二重変位・古いポーズ・外部で変更された毛束を無言で通さない研究用ラッパー。元のv016/v021や統合側は変更しない。
+- `test_pose_contract_v022.js` は正常系と7種の拒否検査を記述。`pose_contract_audit_v022.json` に実行状態を記録。**Node実行は未実施、合格判定なし**。コンテナからgithub.comのDNS解決ができず依存コード一式を実行環境へ取得できないため。GitHubコネクタでコードを読み、mainへ保存した。
+- 参考：Disney Animation Hair Pipeline (2014) https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf （ガイドとアニメーションの分離設計）。寸法・運動パラメータはすべて仮値。実FK、原画目視、頭首鎧マントとの衝突は未検証で実用合格ではない。髪色・正式素材・統合側・人体ログ・ゲーム・エディタ・保管庫は無変更。
+- 次：Node実依存によるv022試験実行後、頭部FKの実軌跡と動的ポーズを接続し、描画・干渉を確認。
