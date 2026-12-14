@@ -1,0 +1,127 @@
+{
+  "sources": [
+    {
+      "path": "hair/hair_root_v001.js",
+      "blob": "d27dee5c5fa32fcfebe62a136f2fec02d355f6a6"
+    },
+    {
+      "path": "hair/hair_corrected_route_v010.js",
+      "blob": "fdf5115d4d7ba7505c69def42921e3fd08cc438d"
+    },
+    {
+      "path": "hair/hair_region_mask_v012.js",
+      "blob": "b6689c2b7eb4ede7fd9c5a8e5e52ce964568e72c"
+    },
+    {
+      "path": "hair/hair_tail_dynamics_v016.js",
+      "blob": "03b6afeaf54373bc06e8b1427f16e430730ec9ca"
+    },
+    {
+      "path": "hair/hair_fk_accel_v017.js",
+      "blob": "d6328f2bc225a1c700028235e321670bfb3d8459"
+    },
+    {
+      "path": "face-art-engine-v002.html",
+      "blob": "29899d12e4bd668e3e636bdcb876f80ac4111e54"
+    },
+    {
+      "path": "mira-face-landmarks-v003.json",
+      "blob": "3343007deb201b89bb37af7c68e2c75f1ed4eea4"
+    }
+  ],
+  "method": "Actual fetched modules, evaluated together with existing head33 and face renderer",
+  "guides": 48,
+  "maskAccepted": 36,
+  "maskRejected": 12,
+  "rootAttach": 0,
+  "slotAttach": 0,
+  "finite": true,
+  "samples": [
+    {
+      "yaw": -90,
+      "hairPixels": 6026,
+      "orderDifference": 0,
+      "changedFromBare": 19533,
+      "eyes": [
+        0,
+        50
+      ]
+    },
+    {
+      "yaw": -45,
+      "hairPixels": 4498,
+      "orderDifference": 0,
+      "changedFromBare": 14736,
+      "eyes": [
+        65,
+        164
+      ]
+    },
+    {
+      "yaw": -18,
+      "hairPixels": 3709,
+      "orderDifference": 0,
+      "changedFromBare": 12073,
+      "eyes": [
+        129,
+        195
+      ]
+    },
+    {
+      "yaw": 0,
+      "hairPixels": 3490,
+      "orderDifference": 0,
+      "changedFromBare": 11303,
+      "eyes": [
+        170,
+        170
+      ]
+    },
+    {
+      "yaw": 18,
+      "hairPixels": 3751,
+      "orderDifference": 0,
+      "changedFromBare": 12242,
+      "eyes": [
+        195,
+        129
+      ]
+    },
+    {
+      "yaw": 45,
+      "hairPixels": 4508,
+      "orderDifference": 0,
+      "changedFromBare": 14774,
+      "eyes": [
+        164,
+        65
+      ]
+    },
+    {
+      "yaw": 90,
+      "hairPixels": 6105,
+      "orderDifference": 0,
+      "changedFromBare": 19849,
+      "eyes": [
+        50,
+        0
+      ]
+    }
+  ],
+  "motion": {
+    "frames": 240,
+    "maxOffset": 0.09537783243001821,
+    "maxRoot": 0,
+    "maxTie": 0,
+    "maxPath": 0,
+    "nonzero": 238,
+    "changedChannels": 0
+  },
+  "limitations": [
+    "head surface provisional; no original texture or hairline fit",
+    "all 48 guides rendered; mask flags diagnostic",
+    "anisotropic mapping and root adjustment not physical calibration",
+    "no full hair thickness collision, neck/armor/cape check, visual or browser test",
+    "motion synthetic pose inputs but real FK outputs; not measured"
+  ]
+}
