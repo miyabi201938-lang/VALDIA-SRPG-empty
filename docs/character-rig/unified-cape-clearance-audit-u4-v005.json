@@ -1,0 +1,73 @@
+{
+  "sources": [
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "blob": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "unified-character-mesh-u4-v005.js",
+      "blob": "71777fe153d01960772ed5fd7c891e4e454ca292"
+    }
+  ],
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "yaw": 18,
+      "crossing": {},
+      "clearance": {
+        "projected": 168,
+        "maxLift": 104.46657721619411
+      },
+      "headEdge": 0,
+      "clasp": 56,
+      "cape": 4714,
+      "closureDistance": 6
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "yaw": 45,
+      "crossing": {},
+      "clearance": {
+        "projected": 238,
+        "maxLift": 113.92905464620472
+      },
+      "headEdge": 0,
+      "clasp": 34,
+      "cape": 5140,
+      "closureDistance": 5.999999999999996
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "yaw": 18,
+      "crossing": {},
+      "clearance": {
+        "projected": 171,
+        "maxLift": 100.51432143474727
+      },
+      "headEdge": 0,
+      "clasp": 56,
+      "cape": 5109,
+      "closureDistance": 6.000000000000009
+    }
+  ],
+  "limitations": [
+    "surface crossings only; no solid containment or self-collision test",
+    "radial correction up to 114 provisional units can balloon cloth; not a length-preserving solver",
+    "static hair, representative poses, original texture and browser not verified"
+  ]
+}
