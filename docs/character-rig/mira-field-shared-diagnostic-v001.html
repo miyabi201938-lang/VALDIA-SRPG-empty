@@ -1,0 +1,40 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ミラ 共通エンジン フィールド診断 v001</title><style>body{font:15px system-ui;background:#20252d;color:#eee;margin:12px}canvas{width:100%;height:auto;background:repeating-conic-gradient(#777 0 25%,#aaa 0 50%) 0 0/20px 20px}main{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px}input{max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:block;margin:8px 0}</style><h1>ミラ：共通骨格・顔・髪／脚衣試験 v001</h1><p>技術診断のみ。左はv003を端末から読込。右は実FK・共通顔・動的髪と脚衣の仮形状。完成作画ではない。武器・上半身の最新個別アダプタは未適用。</p><label>原画PNG<input id="art" type="file" accept="image/png"></label><label>姿勢<select id="pose"><option value="stand">静止</option><option value="ready">膝屈伸</option></select></label><label>脚衣の中間断面の膨らみ（仮）<input id="fullness" type="range" min="0" max="25" value="15"><output id="amount">15%</output></label><label><input id="bones" type="checkbox" checked>関節位置を表示（原画側は推定目標、描画側は実FK）</label><main><section>原画・推定関節<canvas id="ref" width="360" height="360"></canvas></section><section>共通エンジン実描画<canvas id="render" width="360" height="360"></canvas></section></main><pre id="status">読込中</pre><script src="unified-head-frame-u1-v001.js"></script><script src="unified-character-mesh-u4-v008.js"></script><script>
+/* Field diagnostic; existing shared FK, face and dynamic hair. No formal assets. */
+const fieldSourceTargets={"pelvis":[700,792],"femur.L":[765,825],"tibia.L":[759,1002],"foot.talus.L":[742,1148],"femur.R":[623,810],"tibia.R":[569,1002],"foot.talus.R":[530,1157]};
+const fieldKeys=Object.keys(fieldSourceTargets);
+function fieldClothSections(engines,z,fullness=0){
+ const polys=[],stats={sourceQuads:0,refinedQuads:0,maxRadialIncrease:0,maxEndpointError:0,skipped:0};
+ const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ for(const q of z.polys){
+  const match=/^trouser\.([LR])$/.exec(q.id);
+  if(!match){polys.push(q);continue;}
+  const h="femur."+match[1],k="tibia."+match[1],F=z.r.F[h],A=engines.body.N[h].pivot,B=engines.body.N[k].pivot,D=B.map((v,i)=>v-A[i]),d2=D.reduce((s,v)=>s+v*v,0);
+  const u=p=>p.reduce((s,v,i)=>s+(v-A[i])*D[i],0)/d2;
+  let v=q.v.map(p=>F.inverse(p)),j=v.findIndex((p,i)=>Math.abs(u(p))<1e-5&&Math.abs(u(v[(i+1)%v.length]))<1e-5&&Math.abs(u(v[(i+2)%v.length])-1)<1e-5&&Math.abs(u(v[(i+3)%v.length])-1)<1e-5);
+  if(v.length!==4||j<0){stats.skipped++;polys.push(q);continue;}
+  v=Array.from({length:4},(_,i)=>v[(i+j)%4]);stats.sourceQuads++;
+  const point=(i,t)=>{const raw=mix(v[i],v[3-i],t),center=mix(A,B,t),rad=raw.map((x,j)=>x-center[j]),amount=fullness*Math.sin(Math.PI*t),out=raw.map((x,j)=>x+amount*rad[j]);stats.maxRadialIncrease=Math.max(stats.maxRadialIncrease,Math.hypot(...rad)*Math.abs(amount));if(t===0||t===1)stats.maxEndpointError=Math.max(stats.maxEndpointError,Math.hypot(...out.map((x,j)=>x-raw[j])));return F.apply(out);};
+  for(let n=0;n<4;n++){const t=n/4,s=(n+1)/4;polys.push({...q,v:[point(0,t),point(1,t),point(1,s),point(0,s)]});stats.refinedQuads++;}
+ }
+ return {z:{...z,polys},stats};
+}
+function fieldSharedRender(engines,lengthModule,mode,t,fullness=0,size=180){
+ const {body,face,master}=engines,raw=body.pose(t,mode),adjusted=fieldClothSections(engines,raw,fullness),z=adjusted.z,o=z.r.ground||z.r.T;
+ const hair=createSharedTailTrack(engines,lengthModule,{mode,samples:8,period:mode==="stand"?1:1.4}).at(t);
+ const A=createUnifiedHeadFrame({frames:z.r.F,nodes:body.N,headCenter:body.headCenter,bodyRadius:body.bodyRadius,faceCenter:master.rig.faceCenter,faceRadius:master.rig.faceRadius,cameraYaw:45});
+ const project=p=>{const x=p[0]-o[0],d=p[2]-o[2];return [(616.9864010996995+.911615274409227*(x+d)*Math.SQRT1_2)/1254*size,(1197.865522502892+.4539985638739945*p[1])/1254*size,(-x+d)*Math.SQRT1_2];};
+ const skull=project(z.r.F.skull.apply(body.N.skull.pivot)),headProject=v=>{const p=project(A.world(v));return [skull[0]+(p[0]-skull[0])*1.8,skull[1]+(p[1]-skull[1])*2.7,p[2]];};
+ const clean={...z,polys:z.polys.filter(q=>q.id!=="head.proxy"&&!q.id.startsWith("hair."))},base=body.raster(clean,45,true,{width:size,height:size,project}),img=face.render({yaw:A.effectiveYaw,open:1,hair,externalPose:A.cameraPose,target:{width:size,height:size,project:headProject,base}});
+ const joints=Object.fromEntries(fieldKeys.map(k=>[k,project(z.r.F[k].apply(body.N[k].pivot)).map((v,i)=>i<2?v*1254/size:v)]));
+ const visibleCloth={};for(let i=0;i<base.ids.length;i++){const name=base.names[base.ids[i]];if(name&&/^trouser\./.test(name))visibleCloth[name]=(visibleCloth[name]||0)+1;}
+ return {img,joints,stats:adjusted.stats,visibleCloth,headPixels:img.ids.reduce((s,v)=>s+Number(!!v),0),hairGroups:hair.length,triangles:img.triangles,removed:z.polys.length-clean.polys.length};
+}
+function fieldSharedAudit(engines,lm){
+ const rows=[];for(const [mode,t] of [["stand",0],["ready",.5]])for(const fullness of [0,.15]){
+  const q=fieldSharedRender(engines,lm,mode,t,fullness);
+  rows.push({mode,t,fullness,joints:q.joints,stats:q.stats,visibleCloth:q.visibleCloth,headPixels:q.headPixels,hairGroups:q.hairGroups,triangles:q.triangles,removedLegacyPolys:q.removed});
+ }
+ const stand=rows[0].joints,ready=rows[2].joints,errors=Object.fromEntries(fieldKeys.map(k=>[k,Math.hypot(...stand[k].slice(0,2).map((v,i)=>v-fieldSourceTargets[k][i]))]));
+ return {rows,staticTargetErrorPx:errors,rms:Math.sqrt(Object.values(errors).reduce((s,v)=>s+v*v,0)/fieldKeys.length),ankleMotionPx:Object.fromEntries(["L","R"].map(s=>[s,Math.hypot(...stand["foot.talus."+s].slice(0,2).map((v,i)=>v-ready["foot.talus."+s][i]))])),notes:["Targets are previous hand-estimated art landmarks, not confirmed anatomy.","Under.thigh is a legacy undersuit proxy, not calibrated muscle surface.","Fullness +15% is a test parameter, not approved art; no collision or texture verification.","U4 shared loader and head/hair used; upper armor refinement and field weapon adapter not invoked."]};
+}
+(async()=>{const E=id=>document.getElementById(id);try{const load=async p=>{const r=await fetch(p);if(!r.ok)throw Error(p+': '+r.status);return r.text()};const [b,f,m,h]=await Promise.all(["sprite-engine-bridge-v020.html","face-art-engine-v007.html","mira-character-art-master-u2-v001.json","hair/hair_tail_length_v019.js"].map(load)),e=loadSharedMeshEngines(b,f,JSON.parse(m)),lm={exports:{}};new Function("module","exports",h)(lm,lm.exports);let art=null;const overlay=(ctx,j)=>{ctx.lineWidth=2;ctx.strokeStyle="#ffcf5a";ctx.fillStyle="#66e2ff";const p=k=>j[k].slice(0,2).map(x=>x/1254*360);for(const s of ["L","R"]){const a=["pelvis","femur."+s,"tibia."+s,"foot.talus."+s];ctx.beginPath();a.forEach((k,i)=>i?ctx.lineTo(...p(k)):ctx.moveTo(...p(k)));ctx.stroke();}for(const k of Object.keys(j)){ctx.beginPath();ctx.arc(...p(k),3,0,Math.PI*2);ctx.fill();}};function draw(){try{const mode=E("pose").value,t=mode==="stand"?0:.5,fullness=+E("fullness").value/100,q=fieldSharedRender(e,lm.exports,mode,t,fullness,360),a=E("ref").getContext("2d"),c=E("render").getContext("2d");a.clearRect(0,0,360,360);if(art)a.drawImage(art,0,0,360,360);c.putImageData(new ImageData(q.img.rgba,360,360),0,0);if(E("bones").checked){overlay(a,fieldSourceTargets);overlay(c,q.joints);}E("amount").textContent=Math.round(fullness*100)+"%";E("status").textContent=JSON.stringify({mode,t,cloth:q.stats,headPixels:q.headPixels,hairGroups:q.hairGroups,triangles:q.triangles,visibleCloth:q.visibleCloth},null,2);}catch(err){E("status").textContent=String(err)}}E("art").onchange=async ev=>{if(ev.target.files[0]){if(art)art.close();art=await createImageBitmap(ev.target.files[0]);draw()}};for(const id of ["pose","fullness","bones"])E(id).onchange=draw;draw();}catch(err){E("status").textContent=String(err)}})();</script></html>
