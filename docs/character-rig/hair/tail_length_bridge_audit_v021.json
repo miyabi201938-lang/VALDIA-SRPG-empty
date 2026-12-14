@@ -1,0 +1,24 @@
+{
+  "version": "v021",
+  "date": "2026-12-14",
+  "scope": "research only",
+  "finding": "v020 tested v019 projection by separately invoking it on reference tails; v021 exposes an explicit bridge from v016 pose offset to v019 length-preserving output, without double-applying offset",
+  "sources": {
+    "v010": "fdf5115d4d7ba7505c69def42921e3fd08cc438d",
+    "v016": "03b6afeaf54373bc06e8b1427f16e430730ec9ca",
+    "v019": "238f2deafce9e2d425bfd18d76be3bb054429615"
+  },
+  "test": {
+    "command": "node test_tail_length_bridge_v021.js",
+    "status": "NOT_EXECUTED",
+    "reason": "container DNS could not resolve github.com; no claim of passing tests"
+  },
+  "parameters": "All physical and geometry parameters inherited from v010/v016 are hypothetical, not measured.",
+  "limitations": [
+    "actual FK not connected",
+    "visual check absent",
+    "collision with head neck armor cloak not verified",
+    "master art landmarks not measured"
+  ],
+  "reference": "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+}
