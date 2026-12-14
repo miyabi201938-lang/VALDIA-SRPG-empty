@@ -1,0 +1,68 @@
+{
+  "method": "Actual v006/v008 body mesh and raster comparison, three representative FK poses; original texture not applied",
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "yaw": 18,
+      "capeMaxCoordinateDelta": 0,
+      "visible": {
+        "breastplate.seam.L": 16,
+        "breastplate.seam.R": 21,
+        "breastplate.buckle": 23,
+        "breastplate.belt": 226
+      },
+      "capeDetailCrossings": {},
+      "finite": true
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "yaw": 18,
+      "capeMaxCoordinateDelta": 0,
+      "visible": {
+        "breastplate.seam.L": 14,
+        "breastplate.seam.R": 17,
+        "breastplate.belt": 230,
+        "breastplate.buckle": 22
+      },
+      "capeDetailCrossings": {},
+      "finite": true
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "yaw": 45,
+      "capeMaxCoordinateDelta": 0,
+      "visible": {
+        "breastplate.seam.L": 7,
+        "breastplate.seam.R": 16,
+        "breastplate.belt": 179,
+        "breastplate.buckle": 8
+      },
+      "capeDetailCrossings": {},
+      "finite": true
+    }
+  ],
+  "detailCounts": {
+    "seams": 2,
+    "belts": 1,
+    "holes": 5,
+    "buckles": 1,
+    "buckleTongues": 1
+  },
+  "portrait": {
+    "size": 300,
+    "yaw": 18,
+    "seamL": 50,
+    "seamR": 45,
+    "beltVisible": 0,
+    "buckleVisible": 0
+  },
+  "limitations": [
+    "Dimensions and number of holes are provisional",
+    "No physical leather thickness or complete buckle side walls",
+    "No continuous pose, original texture, reflection or phone test",
+    "Portrait belt visibility not established: crop and occlusion not separately tested"
+  ]
+}
