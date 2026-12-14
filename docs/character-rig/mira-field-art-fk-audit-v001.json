@@ -1,0 +1,383 @@
+{
+  "source": "mira-field-rig-v001.html",
+  "sourceBlob": "c1a6ebfc747e43f76d28bf3547cc3d54624a7129",
+  "sourceArtSha256": "7ee8c030dea2f32ef30a1542813c4e50661105c202c359e757939d63f1b61b69",
+  "gain": 0.45,
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "delta": {
+        "skull": [
+          0,
+          0
+        ],
+        "thoracic.T6": [
+          0,
+          0
+        ],
+        "pelvis": [
+          0,
+          0
+        ],
+        "tibia.L": [
+          0,
+          0
+        ],
+        "tibia.R": [
+          0,
+          0
+        ],
+        "foot.talus.L": [
+          0,
+          0
+        ],
+        "foot.talus.R": [
+          0,
+          0
+        ]
+      },
+      "minSampledJacobian": 1,
+      "maxInverseResidualPx": 0,
+      "maxFootDisplacementPx": 0
+    },
+    {
+      "mode": "ready",
+      "t": 0,
+      "delta": {
+        "skull": [
+          3.42004429161193,
+          5.640873567689596
+        ],
+        "thoracic.T6": [
+          1.0146715568329228,
+          5.248630342298043
+        ],
+        "pelvis": [
+          -1.9338280271040276,
+          5.447982766487939
+        ],
+        "tibia.L": [
+          46.85941195631767,
+          4.1706150777423545
+        ],
+        "tibia.R": [
+          46.901959226826875,
+          4.177265074288016
+        ],
+        "foot.talus.L": [
+          0,
+          0
+        ],
+        "foot.talus.R": [
+          0,
+          0
+        ]
+      },
+      "minSampledJacobian": 0.6856632497474248,
+      "maxInverseResidualPx": 5.990217721066092e-7,
+      "maxFootDisplacementPx": 0
+    },
+    {
+      "mode": "ready",
+      "t": 0.125,
+      "delta": {
+        "skull": [
+          5.52331428855905,
+          9.147142300178984
+        ],
+        "thoracic.T6": [
+          1.6416446351879586,
+          8.496479461534818
+        ],
+        "pelvis": [
+          -3.1252914282428037,
+          8.804574968756015
+        ],
+        "tibia.L": [
+          57.829293981019646,
+          6.214996828441372
+        ],
+        "tibia.R": [
+          57.87409900142006,
+          6.223429271304894
+        ],
+        "foot.talus.L": [
+          0,
+          0
+        ],
+        "foot.talus.R": [
+          0,
+          0
+        ]
+      },
+      "minSampledJacobian": 0.6120116736858645,
+      "maxInverseResidualPx": 0.000010544003522516513,
+      "maxFootDisplacementPx": 0
+    },
+    {
+      "mode": "ready",
+      "t": 0.25,
+      "delta": {
+        "skull": [
+          9.385029237986146,
+          15.661304245130395
+        ],
+        "thoracic.T6": [
+          2.7986320365091615,
+          14.501820547261673
+        ],
+        "pelvis": [
+          -5.318027074536076,
+          14.981952607841777
+        ],
+        "tibia.L": [
+          73.09741249975048,
+          9.788966232366192
+        ],
+        "tibia.R": [
+          73.14585058929583,
+          9.800276347524004
+        ],
+        "foot.talus.L": [
+          0,
+          0
+        ],
+        "foot.talus.R": [
+          0,
+          0
+        ]
+      },
+      "minSampledJacobian": 0.5096288089367748,
+      "maxInverseResidualPx": 0.00042643948953461085,
+      "maxFootDisplacementPx": 0
+    },
+    {
+      "mode": "ready",
+      "t": 0.375,
+      "delta": {
+        "skull": [
+          12.736970384441634,
+          21.398720602258436
+        ],
+        "thoracic.T6": [
+          3.8089631569172298,
+          19.761222482384028
+        ],
+        "pelvis": [
+          -7.227560163084263,
+          20.361491642669193
+        ],
+        "tibia.L": [
+          83.62885319665031,
+          12.778083850182497
+        ],
+        "tibia.R": [
+          83.6800593236344,
+          12.791705760024229
+        ],
+        "foot.talus.L": [
+          0,
+          0
+        ],
+        "foot.talus.R": [
+          0,
+          0
+        ]
+      },
+      "minSampledJacobian": 0.4387240456636577,
+      "maxInverseResidualPx": 0.0028938953605764026,
+      "maxFootDisplacementPx": 0
+    },
+    {
+      "mode": "ready",
+      "t": 0.5,
+      "delta": {
+        "skull": [
+          13.626344183687479,
+          22.93441976701922
+        ],
+        "thoracic.T6": [
+          4.077977202350894,
+          21.16437052660126
+        ],
+        "pelvis": [
+          -7.735312108415997,
+          21.791931065951758
+        ],
+        "tibia.L": [
+          86.14308246017777,
+          13.558367204538513
+        ],
+        "tibia.R": [
+          86.19497960248009,
+          13.572587586565987
+        ],
+        "foot.talus.L": [
+          0,
+          0
+        ],
+        "foot.talus.R": [
+          0,
+          0
+        ]
+      },
+      "minSampledJacobian": 0.42170391816616853,
+      "maxInverseResidualPx": 0.004178712880807651,
+      "maxFootDisplacementPx": 0
+    },
+    {
+      "mode": "ready",
+      "t": 0.625,
+      "delta": {
+        "skull": [
+          11.538079094071009,
+          19.33752936098267
+        ],
+        "thoracic.T6": [
+          3.4469517879124396,
+          17.874907857132257
+        ],
+        "pelvis": [
+          -6.543848707277334,
+          18.435338863683683
+        ],
+        "tibia.L": [
+          80.0705284803031,
+          11.71831899488916
+        ],
+        "tibia.R": [
+          80.12077658757153,
+          11.731125921785406
+        ],
+        "foot.talus.L": [
+          0,
+          0
+        ],
+        "foot.talus.R": [
+          0,
+          0
+        ]
+      },
+      "minSampledJacobian": 0.46279579584703906,
+      "maxInverseResidualPx": 0.0016153439342164776,
+      "maxFootDisplacementPx": 0
+    },
+    {
+      "mode": "ready",
+      "t": 0.75,
+      "delta": {
+        "skull": [
+          7.6837075776877555,
+          12.779018220783655
+        ],
+        "thoracic.T6": [
+          2.2879812615102537,
+          11.849202005633742
+        ],
+        "pelvis": [
+          -4.351113060984062,
+          12.257961224597807
+        ],
+        "tibia.L": [
+          66.9114115135967,
+          8.235726440106646
+        ],
+        "tibia.R": [
+          66.95832010853212,
+          8.245809292905847
+        ],
+        "foot.talus.L": [
+          0,
+          0
+        ],
+        "foot.talus.R": [
+          0,
+          0
+        ]
+      },
+      "minSampledJacobian": 0.5510848018937201,
+      "maxInverseResidualPx": 0.00010826331500205937,
+      "maxFootDisplacementPx": 0
+    },
+    {
+      "mode": "ready",
+      "t": 0.875,
+      "delta": {
+        "skull": [
+          4.316760710064386,
+          7.132226785333614
+        ],
+        "thoracic.T6": [
+          1.2817025671536157,
+          6.631414544625159
+        ],
+        "pelvis": [
+          -2.441579972435875,
+          6.87842218977039
+        ],
+        "tibia.L": [
+          51.88415493050775,
+          5.054284757442929
+        ],
+        "tibia.R": [
+          51.92769075881813,
+          5.0617244480480394
+        ],
+        "foot.talus.L": [
+          0,
+          0
+        ],
+        "foot.talus.R": [
+          0,
+          0
+        ]
+      },
+      "minSampledJacobian": 0.6519217840431734,
+      "maxInverseResidualPx": 0.000002231718101407508,
+      "maxFootDisplacementPx": 0
+    },
+    {
+      "mode": "ready",
+      "t": 1,
+      "delta": {
+        "skull": [
+          3.42004429161193,
+          5.640873567689596
+        ],
+        "thoracic.T6": [
+          1.0146715568329228,
+          5.248630342298043
+        ],
+        "pelvis": [
+          -1.9338280271040276,
+          5.447982766487939
+        ],
+        "tibia.L": [
+          46.85941195631767,
+          4.1706150777423545
+        ],
+        "tibia.R": [
+          46.901959226826875,
+          4.177265074288016
+        ],
+        "foot.talus.L": [
+          0,
+          0
+        ],
+        "foot.talus.R": [
+          0,
+          0
+        ]
+      },
+      "minSampledJacobian": 0.6856632497474248,
+      "maxInverseResidualPx": 5.990217721066092e-7,
+      "maxFootDisplacementPx": 0
+    }
+  ],
+  "limits": [
+    "Sampled deformation Jacobian only, not collision or anatomy proof",
+    "Original image is one texture; no hidden surface recovery, no independent face/hair or rigid armor",
+    "Browser UI untested"
+  ]
+}
