@@ -1,0 +1,121 @@
+{
+  "sourceBlob": "b287032b1eba568de40400066f50881d24a7cca1",
+  "method": "actual JS renderer execution; browser and visual not checked",
+  "samples": [
+    {
+      "yaw": 0,
+      "counts": [
+        19820,
+        137,
+        137,
+        169,
+        169,
+        10748,
+        516,
+        118,
+        208,
+        42,
+        336
+      ],
+      "triangles": 38656,
+      "gazeLocal": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "yaw": 18,
+      "counts": [
+        19761,
+        139,
+        116,
+        155,
+        151,
+        11029,
+        383,
+        115,
+        199,
+        37,
+        315
+      ],
+      "triangles": 38656,
+      "gazeLocal": [
+        -0.30901699437494756,
+        0,
+        0.9510565162951536
+      ]
+    },
+    {
+      "yaw": 45,
+      "counts": [
+        19373,
+        112,
+        87,
+        101,
+        75,
+        11691,
+        430,
+        86,
+        144,
+        28,
+        273
+      ],
+      "triangles": 38656,
+      "gazeLocal": [
+        -0.7071067811865476,
+        0,
+        0.7071067811865474
+      ]
+    },
+    {
+      "yaw": 90,
+      "counts": [
+        19318,
+        62,
+        6,
+        1,
+        0,
+        12297,
+        476,
+        35,
+        43,
+        4,
+        158
+      ],
+      "triangles": 38656,
+      "gazeLocal": [
+        -1,
+        0,
+        1.387778780781446e-17
+      ]
+    },
+    {
+      "yaw": -18,
+      "counts": [
+        19761,
+        117,
+        139,
+        151,
+        155,
+        11027,
+        383,
+        114,
+        200,
+        37,
+        316
+      ],
+      "triangles": 38656,
+      "gazeLocal": [
+        0.30901699437494756,
+        0,
+        0.9510565162951536
+      ]
+    }
+  ],
+  "orderChangedChannels": 0,
+  "blinkOpenEyePixels": 561,
+  "blinkClosedEyePixels": 9,
+  "gazeChangedChannels": 993,
+  "cameraGazeDot": 1
+}
