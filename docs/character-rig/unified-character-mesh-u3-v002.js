@@ -39,7 +39,7 @@ function loadSharedMeshEngines(bodyHTML,faceHTML,master){
  patch(/j=>sourceView\?/,'j=>(sourceView||target)?');
  // source projection remains independent; target camera is used only for final rendering.
 
- const body=new Function(bodyCode+'\nreturn {pose:bridgePose,raster,transform,N,headCenter:headCenter49,bodyRadius:hairScale49,profile:profile50,width:W,height:H,pixelScale:SC,sampleFK:(t,mode)=>mode==='injured'?injured48(t):mode==='stand'||mode==='ready'?planted42(mode==='stand'?0:t,mode,0,15):gait47(t,mode)};')();
+ const body=new Function(bodyCode+'\nreturn {pose:bridgePose,raster,transform,N,headCenter:headCenter49,bodyRadius:hairScale49,profile:profile50,width:W,height:H,pixelScale:SC,sampleFK:(t,mode)=>mode==="injured"?injured48(t):mode==="stand"||mode==="ready"?planted42(mode==="stand"?0:t,mode,0,15):gait47(t,mode)};')();
  const legacyRaster=body.raster,profile={...body.profile,characterId:m.characterId,profileId:m.characterId+'.'+m.revision,palette:m.materials.palette};
  for(const key of Object.keys(body.profile.palette))if(!profile.palette[key])throw Error('missing legacy material '+key);
  body.raster=(z,yaw)=>legacyRaster(z,yaw,false,profile);
