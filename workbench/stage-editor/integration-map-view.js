@@ -132,8 +132,8 @@ function createDepthScene(D,parent,objects,el){
   if(same&&selected===previousSelected)return lastRows;
   const next=new Map(),entries=objects.slice(),nextCache=new Map(),nextHidden=new Set();
   for(const u of prepared){
-   const {id,foot}=u;let node=actors.get(id);const tag=u.sprite?"image":"circle";if(!node||node.getAttribute("data-placeholder-kind")!==tag)node=el(tag,{"data-depth-unit":id,"data-placeholder-kind":tag,...(u.sprite?{}:{r:radius})});
-   if(u.sprite){attr(node,"href",u.sprite);attr(node,"x",foot.x-radius*.75);attr(node,"y",foot.y-radius*1.25);attr(node,"width",radius*1.5);attr(node,"height",radius*1.875)}else{attr(node,"cx",foot.x);attr(node,"cy",foot.y);attr(node,"fill",u.color)}
+   const {id,foot}=u;let node=actors.get(id);const tag=u.sprite?"g":"circle";if(!node||node.getAttribute("data-placeholder-kind")!==tag){node=el(tag,{"data-depth-unit":id,"data-placeholder-kind":tag,...(u.sprite?{}:{r:radius})});if(u.sprite)node.append(el("circle",{r:radius}),el("image",{}))}
+   if(u.sprite){const [badge,art]=node.children;attr(badge,"cx",foot.x);attr(badge,"cy",foot.y);attr(badge,"fill",u.color);attr(art,"href",u.sprite);attr(art,"x",foot.x-radius*.75);attr(art,"y",foot.y-radius*1.25);attr(art,"width",radius*1.5);attr(art,"height",radius*1.875)}else{attr(node,"cx",foot.x);attr(node,"cy",foot.y);attr(node,"fill",u.color)}
    const entry=D.unitEntry({id,foot,box:{x:foot.x-radius,y:foot.y-radius,w:radius*2,h:radius*2},node});
    next.set(id,node);entries.push(entry);
    let cached=hiddenCache.get(id);
