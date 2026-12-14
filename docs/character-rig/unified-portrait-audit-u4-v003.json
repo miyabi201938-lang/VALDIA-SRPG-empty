@@ -1,0 +1,108 @@
+{
+  "sources": [
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "blob": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "unified-character-mesh-u4-v003.js",
+      "blob": "7e5abba79da4cc04a0b34afa9f8fe09845849540"
+    }
+  ],
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "yaw": 18,
+      "headEdge": 0,
+      "visibleParts": {
+        "under.neck": 874,
+        "collar.panel.R": 397,
+        "collar.trim.R": 64,
+        "collar.panel.L": 221,
+        "collar.trim.L": 47,
+        "cape": 1040,
+        "collar.inset": 335,
+        "shoulder.1.L": 509,
+        "shoulder.1.R": 868,
+        "inner.torso": 768,
+        "collar.clasp": 54,
+        "breastplate": 3062,
+        "sleeve.L": 185,
+        "sleeve.R": 38
+      },
+      "behind": 0,
+      "eyes": 133,
+      "hair": 3009
+    },
+    {
+      "mode": "injured",
+      "t": 0.25,
+      "yaw": 18,
+      "headEdge": 0,
+      "visibleParts": {
+        "cape": 2250,
+        "under.neck": 802,
+        "collar.trim.R": 102,
+        "collar.panel.R": 719,
+        "collar.trim.L": 73,
+        "collar.panel.L": 302,
+        "inner.torso": 2706,
+        "shoulder.1.L": 766,
+        "collar.inset": 681,
+        "breastplate": 1487,
+        "sleeve.L": 529,
+        "shoulder.2.L": 1,
+        "shoulder.1.R": 817,
+        "collar.clasp": 61,
+        "sleeve.R": 20
+      },
+      "behind": 0,
+      "eyes": 133,
+      "hair": 3712
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "yaw": 45,
+      "headEdge": 0,
+      "visibleParts": {
+        "cape": 1239,
+        "under.neck": 650,
+        "collar.trim.R": 106,
+        "collar.panel.R": 1118,
+        "collar.panel.L": 257,
+        "collar.trim.L": 48,
+        "inner.torso": 2137,
+        "shoulder.1.L": 911,
+        "breastplate": 1110,
+        "shoulder.1.R": 1184,
+        "collar.inset": 490,
+        "shoulder.2.L": 219,
+        "sleeve.L": 173,
+        "collar.clasp": 40,
+        "shoulder.3.L": 18,
+        "shoulder.2.R": 4
+      },
+      "behind": 0,
+      "eyes": 100,
+      "hair": 3926
+    }
+  ],
+  "closedEyes": 0,
+  "limitations": [
+    "three poses, provisional crop and geometry, no full original texture or browser validation"
+  ]
+}
