@@ -1,0 +1,85 @@
+{
+  "parentBlob": "30da169360d71cc95360e307b0bcc097bcde7fd7",
+  "landmarkBlob": "3343007deb201b89bb37af7c68e2c75f1ed4eea4",
+  "hairReadmeBlob": "2342baec0dc3f34ddaddc0757d8df37dccf79c20",
+  "method": "Executed actual JS rasterizer with synthetic material colors; original atlas PNGs prepared separately, not loaded in JS test",
+  "rows": [
+    {
+      "yaw": 0,
+      "eligible": 13126,
+      "covered": 12976,
+      "fallback": 150,
+      "views": [
+        12847,
+        129,
+        0
+      ],
+      "wrong": 0,
+      "wrongColor": 0
+    },
+    {
+      "yaw": 18,
+      "eligible": 13373,
+      "covered": 13138,
+      "fallback": 235,
+      "views": [
+        12291,
+        809,
+        38
+      ],
+      "wrong": 0,
+      "wrongColor": 0
+    },
+    {
+      "yaw": 45,
+      "eligible": 14192,
+      "covered": 13975,
+      "fallback": 217,
+      "views": [
+        153,
+        13623,
+        199
+      ],
+      "wrong": 0,
+      "wrongColor": 0
+    },
+    {
+      "yaw": 90,
+      "eligible": 14376,
+      "covered": 14087,
+      "fallback": 289,
+      "views": [
+        0,
+        189,
+        13898
+      ],
+      "wrong": 0,
+      "wrongColor": 0
+    },
+    {
+      "yaw": -45,
+      "eligible": 13912,
+      "covered": 10601,
+      "fallback": 3311,
+      "views": [
+        10601,
+        0,
+        0
+      ],
+      "wrong": 0,
+      "wrongColor": 0
+    }
+  ],
+  "emptyDiff": 0,
+  "visibleAccepted": true,
+  "hiddenAccepted": false,
+  "wrongGroupAccepted": false,
+  "eyeAccepted": false,
+  "limitations": [
+    "source alignment weak orthographic and provisional mesh",
+    "eye texture intentionally excluded, original line alignment unverified",
+    "source mask and browser upload not visually validated in renderer",
+    "no rear source, fallback shader",
+    "hair research files unchanged"
+  ]
+}
