@@ -305,7 +305,7 @@ function withCurvedUpperArmor(engines,z){
  }
  for(const row of rows.slice(3))raw.push(polarRow(refine(row)));
  let projected=0,maxLift=0;
- const req=raw.map(row=>row.map(p=>{let e=0;for(const da of [-.045,0,.045])for(const dy of [-5,0,5])e=Math.max(e,envelope(p.a+da,p.y+dy));return Math.max(p.r,e?e+11:p.r);}));
+ const req=raw.map(row=>row.map(p=>{let e=0;for(const da of [-.09,-.045,0,.045,.09])for(const dy of [-10,-5,0,5,10])e=Math.max(e,envelope(p.a+da,p.y+dy));return Math.max(p.r,e?e+15:p.r);}));
  // Spread sharp changes over neighbouring cloth vertices without reducing clearance.
  const radii=req.map((row,j)=>row.map((r,i)=>{let v=r;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const q=req[j+dj]?.[i+di];if(q!==undefined)v=Math.max(v,q-24*Math.hypot(di,dj));}return v;}));
  const cloth=raw.map((row,j)=>row.map((p,i)=>{const r=radii[j][i],lift=r-p.r;if(lift>1e-8){projected++;maxLift=Math.max(maxLift,lift);}return [r*Math.sin(p.a),p.y,centerZ+r*Math.cos(p.a)];}));
