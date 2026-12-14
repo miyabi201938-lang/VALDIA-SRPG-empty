@@ -1,0 +1,219 @@
+{
+  "engineBlob": "c1a6ebfc747e43f76d28bf3547cc3d54624a7129",
+  "coordinate": "fieldProject(F.pelvis.apply(N.pelvis.pivot)); x/y basis = +100 engine local units",
+  "source": "mira-field-rig-v001.html actual bridgePose/fieldPose evaluated 2026-12-15",
+  "rest": {
+    "origin": [
+      676.5536526930576,
+      820.7489226064729
+    ],
+    "x": [
+      64.46093423679997,
+      0
+    ],
+    "y": [
+      0,
+      45.399856387399495
+    ]
+  },
+  "poses": {
+    "ready": {
+      "origin": [
+        668.8183405846416,
+        842.5408536724246
+      ],
+      "x": [
+        64.46093423679997,
+        0
+      ],
+      "y": [
+        0,
+        45.39985638739938
+      ]
+    },
+    "walk": {
+      "origin": [
+        871.9033409153805,
+        820.658593070322
+      ],
+      "x": [
+        64.42912665698555,
+        1.4260439511660934
+      ],
+      "y": [
+        0.2261207198472448,
+        45.34981157976665
+      ]
+    },
+    "run": {
+      "origin": [
+        1646.7363863347282,
+        835.3102229513595
+      ],
+      "x": [
+        66.7869229053349,
+        -1.0077571897586495
+      ],
+      "y": [
+        12.181711546525548,
+        44.705581215688426
+      ]
+    }
+  },
+  "partOrigins": [
+    [
+      712,
+      877
+    ],
+    [
+      603,
+      819
+    ],
+    [
+      797,
+      873
+    ]
+  ],
+  "partOriginsSource": "approximate 2D centers within manually traced visible polygon masks, NOT individually measured FK joints",
+  "gain": 0.45,
+  "results": {
+    "ready": {
+      "angle": 0,
+      "delta": [
+        -3.4808904487871986,
+        9.806368979678291
+      ],
+      "projectedResidual": 1.1368683772161603e-13,
+      "scaleResidual": 0,
+      "parts": [
+        {
+          "origin": [
+            712,
+            877
+          ],
+          "translation": [
+            -3.4808904487871986,
+            9.806368979678291
+          ],
+          "angle": 0
+        },
+        {
+          "origin": [
+            603,
+            819
+          ],
+          "translation": [
+            -3.4808904487871986,
+            9.806368979678291
+          ],
+          "angle": 0
+        },
+        {
+          "origin": [
+            797,
+            873
+          ],
+          "translation": [
+            -3.4808904487871986,
+            9.806368979678291
+          ],
+          "angle": 0
+        }
+      ]
+    },
+    "walk": {
+      "angle": 0.022129915829513715,
+      "delta": [
+        87.90735970004526,
+        -0.04064829126789391
+      ],
+      "projectedResidual": 1.23134921885828,
+      "scaleResidual": 0.000248643922173164,
+      "parts": [
+        {
+          "origin": [
+            712,
+            877
+          ],
+          "translation": [
+            87.34332552561335,
+            0.3061159533394292
+          ],
+          "angle": 0.022129915829513715
+        },
+        {
+          "origin": [
+            603,
+            819
+          ],
+          "translation": [
+            87.93287940163393,
+            -0.7728770645206654
+          ],
+          "angle": 0.022129915829513715
+        },
+        {
+          "origin": [
+            797,
+            873
+          ],
+          "translation": [
+            87.37379035813177,
+            1.152956886698343
+          ],
+          "angle": 0.022129915829513715
+        }
+      ]
+    },
+    "run": {
+      "angle": -0.015087994379774318,
+      "delta": [
+        436.58223013875175,
+        6.552585155198972
+      ],
+      "projectedResidual": 11.517378583120573,
+      "scaleResidual": 0.03620163681770183,
+      "parts": [
+        {
+          "origin": [
+            712,
+            877
+          ],
+          "translation": [
+            436.96232226868443,
+            6.309046691115145
+          ],
+          "angle": -0.015087994379774318
+        },
+        {
+          "origin": [
+            603,
+            819
+          ],
+          "translation": [
+            436.5741235071934,
+            7.052055481208095
+          ],
+          "angle": -0.015087994379774318
+        },
+        {
+          "origin": [
+            797,
+            873
+          ],
+          "translation": [
+            436.9308112319452,
+            5.732157681271215
+          ],
+          "angle": -0.015087994379774318
+        }
+      ]
+    }
+  },
+  "limits": [
+    "Part pivots are manual 2D centers, not individual waist plate joints.",
+    "2D rigid projection approximates FK 3D orientation; residual measures y-axis disagreement.",
+    "Walk and run contain global root motion; do not directly composite over static original without root compensation.",
+    "No original PNG was fetched; no visual approval or actual underlay drawing."
+  ]
+}
