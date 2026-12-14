@@ -149,3 +149,10 @@
 - `test_pose_contract_v022.js` は正常系と7種の拒否検査を記述。`pose_contract_audit_v022.json` に実行状態を記録。**Node実行は未実施、合格判定なし**。コンテナからgithub.comのDNS解決ができず依存コード一式を実行環境へ取得できないため。GitHubコネクタでコードを読み、mainへ保存した。
 - 参考：Disney Animation Hair Pipeline (2014) https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf （ガイドとアニメーションの分離設計）。寸法・運動パラメータはすべて仮値。実FK、原画目視、頭首鎧マントとの衝突は未検証で実用合格ではない。髪色・正式素材・統合側・人体ログ・ゲーム・エディタ・保管庫は無変更。
 - 次：Node実依存によるv022試験実行後、頭部FKの実軌跡と動的ポーズを接続し、描画・干渉を確認。
+
+## 第23工程（2026-12-14）：毛束と首・鎧・マントのカプセル近接診断（研究独立版）
+- `hair_capsule_clearance_v023.js`：毛束線分と障害物線分の最近接距離を求め、各々の仮半径を差し引いたクリアランスと重なりフラグを返す。頭・首・肩鎧・マントの**代理形状**を今後接続するための検査であり、衝突応答・体積メッシュ判定ではない。
+- `test_capsule_clearance_v023.js` をNode.js v22.16.0でローカル実行し、交差・平行分離・重なり・端点距離・退化区間・不正半径・NaNの8検査PASS。監査 `capsule_clearance_audit_v023.json`。合成座標と半径は**すべて仮値**。GitHub保存版のNode再取得実行は未確認。
+- 実FK、v021/v022の動的毛束、首・鎧・マントの実形状、目視照合は未接続・未検証。合格は数値関数の単体試験に限定し、実用合格とはしない。ミラのダークブラウン、正式素材、統合側、人体ログ、ゲーム、エディタ、保管庫は変更なし。
+- 参考：[Disney Animation Hair Pipeline](https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf)（ガイド毛束構造）、[NCBI StatPearls 頭皮解剖](https://www.ncbi.nlm.nih.gov/books/NBK551565/)（解剖学的背景）。仮半径やクリアランス閾値の実測根拠ではない。
+- 次：実FK・毛束ガイド・首/肩/マントの代理線分を同じ座標系へ変換して近接診断、動的フレームごとの可視検証。
