@@ -312,7 +312,7 @@ function withCurvedUpperArmor(engines,z,referenceOnly=false){
   return Number.isFinite(top)?top:null;
  }
 
- let supportCount=0,maxSupportDrop=0;
+ let supportCount=0,maxSupportDrop=0;const supportIndices=[];
  // Choose four real upper shoulder vertices nearest the original attachment
  // locations, rejecting lower faces of the shoulder shell.
  for(const i of [4,8,16,20]){
@@ -326,7 +326,7 @@ function withCurvedUpperArmor(engines,z,referenceOnly=false){
   const q=[v[0],y,v[2]],change=Math.hypot(...q.map((x,k)=>x-p[k]));
   if(change>95)continue;
   maxSupportDrop=Math.max(maxSupportDrop,Math.abs(y-p[1]));start[i]=q;
-  const n=polar(q);A[i]={...n,a:unwrap(n.a,i)};supportCount++;
+  const n=polar(q);A[i]={...n,a:unwrap(n.a,i)};supportCount++;supportIndices.push(i);
  }
  // Blend the anchor changes across the first row to avoid a kink.
  for(let i=1;i<cols-1;i++)if(![4,8,16,20].includes(i)){
@@ -345,7 +345,7 @@ function withCurvedUpperArmor(engines,z,referenceOnly=false){
  let projected=0,maxLift=0;
  const req=raw.map(row=>row.map(p=>{let e=0;for(const da of [-.035,0,.035])for(const dy of [-4,0,4])e=Math.max(e,envelope(p.a+da,p.y+dy));return Math.max(p.r,e?e+5:p.r);}));
  const radii=req.map((row,j)=>row.map((r,i)=>{let v=r;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const q=req[j+dj]?.[i+di];if(q!==undefined)v=Math.max(v,q-30*Math.hypot(di,dj));}return v;}));
- const fixed=(j,i)=>j===0&&(i===0||i===cols-1);
+ const fixed=(j,i)=>j===0&&(i===0||i===cols-1||supportIndices.includes(i));
  const point=(j,i)=>{if(fixed(j,i))return start[i];const p=raw[j][i],r=radii[j][i];return [r*Math.sin(p.a),p.y,centerZ+r*Math.cos(p.a)];};
  const box=v=>({v,lo:[0,1,2].map(k=>Math.min(...v.map(p=>p[k]))),hi:[0,1,2].map(k=>Math.max(...v.map(p=>p[k])))});
  const colliders=tris.map(t=>box(t.v)),bins=new Map(),binSize=24;
@@ -402,5 +402,5 @@ function withCurvedUpperArmor(engines,z,referenceOnly=false){
   push("cape",v,"cape.outer","cape.lining");
  }
 
- return {...z,polys:[...out,...added],curvedUpperU4:{provisional:true,chestRings:R+1,capeRows:cloth.length,capeColumns:cols,oneSheet:true,frontClosure:[world(cloth[0][0]),world(cloth[0][cols-1])],clearance:{projected,maxLift,initialContacts,remainingContacts:contact.count,passes},support:{count:supportCount,maxSupportDrop,sagAmplitude:9},edgeLengths,lengthStats,oldCapePolys:old.length,newCapePolys:(cloth.length-1)*(cols-1),added:added.length}};
+ return {...z,polys:[...out,...added],curvedUpperU4:{provisional:true,chestRings:R+1,capeRows:cloth.length,capeColumns:cols,oneSheet:true,frontClosure:[world(cloth[0][0]),world(cloth[0][cols-1])],clearance:{projected,maxLift,initialContacts,remainingContacts:contact.count,passes},support:{count:supportCount,maxSupportDrop,sagAmplitude:9,maxFinalOffset:Math.max(0,...supportIndices.map(i=>Math.hypot(...point(0,i).map((v,k)=>v-start[i][k]))))},edgeLengths,lengthStats,oldCapePolys:old.length,newCapePolys:(cloth.length-1)*(cols-1),added:added.length}};
 }
