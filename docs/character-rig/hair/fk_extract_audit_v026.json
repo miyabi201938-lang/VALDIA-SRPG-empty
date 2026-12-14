@@ -1,0 +1,14 @@
+{
+  "version": "v026",
+  "date": "2026-12-14",
+  "status": "NOT_RUN",
+  "files": [
+    "hair_fk_extract_v026.js",
+    "test_fk_extract_v026.js"
+  ],
+  "checks": "6 synthetic assertions written, not executed",
+  "measurements": 0,
+  "realFK": false,
+  "visual": false,
+  "notes": "No real bone names or geometry inferred; requires explicit mapping."
+}
