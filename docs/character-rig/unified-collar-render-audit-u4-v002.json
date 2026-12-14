@@ -1,0 +1,66 @@
+{
+  "sources": [
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "blob": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "unified-character-mesh-u4-v002.js",
+      "blob": "2dfcb4c58ab738d0421cf57768c3ca83fc24d78c"
+    }
+  ],
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "yaw": 18,
+      "parts": {
+        "collar.trim.R": 15,
+        "collar.panel.R": 85,
+        "collar.panel.L": 51,
+        "collar.trim.L": 10,
+        "collar.inset": 72
+      },
+      "changed": 262,
+      "behind": 0,
+      "crossings": {
+        "collar.inset / under.neck": 9
+      }
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "yaw": 45,
+      "parts": {
+        "collar.trim.R": 27,
+        "collar.panel.R": 248,
+        "collar.panel.L": 54,
+        "collar.trim.L": 13,
+        "collar.inset": 112,
+        "collar.clasp": 6
+      },
+      "changed": 379,
+      "behind": 0,
+      "crossings": {
+        "collar.inset / under.neck": 9
+      }
+    }
+  ],
+  "limitations": [
+    "two representative poses",
+    "strict surface crossings not volume collision",
+    "provisional geometry; visual and original match not verified"
+  ]
+}
