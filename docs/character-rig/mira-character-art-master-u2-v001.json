@@ -1,0 +1,523 @@
+{
+  "schema": "valdia.character-art-master",
+  "schemaVersion": 1,
+  "characterId": "mira",
+  "revision": "u2-v001",
+  "approval": "test-only",
+  "approvedMaster": null,
+  "identity": {
+    "name": "ミラ",
+    "heightCm": 178,
+    "heightStatus": "established-setting",
+    "headRatio": {
+      "range": [
+        7,
+        7.5
+      ],
+      "status": "provisional"
+    }
+  },
+  "sources": [
+    {
+      "path": "MIRA_DESIGN_REFERENCE_LOCK_v001.md",
+      "blob": "2013c95363f9976444af970911d56a21f48852fa"
+    },
+    {
+      "path": "mira-face-landmarks-v003.json",
+      "blob": "3343007deb201b89bb37af7c68e2c75f1ed4eea4"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "hair/hair_tail_length_v019.js",
+      "blob": "238f2deafce9e2d425bfd18d76be3bb054429615"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    }
+  ],
+  "originalReferences": [
+    {
+      "filename": "mira_field_master_sheath_fixed(3).png",
+      "sha256": "2b33c2e3d202d890d56027f9c1a925409b7631cfb11645e3a1662e8f6a7380ea",
+      "role": "フィールド形状、腰・脚、佩剣",
+      "availability": "not guaranteed; original lock reference only"
+    },
+    {
+      "filename": "mira_retreat_bands_calm(2).png",
+      "sha256": "ee98333a85437da99002ffe11df5812390f56da26ecd64e40e17465584a50d3e",
+      "role": "撤退・肘・小手・手",
+      "availability": "not guaranteed; original lock reference only"
+    },
+    {
+      "filename": "mira_bust_right90(1).png",
+      "sha256": "84842e1ad9f737cb1a647547d647998f3e69392bf5ac4f15dbb387ba701c1884",
+      "role": "真横の顔・頭蓋・胸肩奥行き",
+      "availability": "not guaranteed; original lock reference only"
+    },
+    {
+      "filename": "mira_pointing_darkbrown_calm(1).png",
+      "sha256": "1fa0d73888a10ab402791a49491bffba68400c9a7c50137e390838e9716bd72f",
+      "role": "指差し・手の向き",
+      "availability": "not guaranteed; original lock reference only"
+    },
+    {
+      "filename": "mira_back180_full_cape(1).png",
+      "sha256": "cd807dc9207e8c630f930457c508df25172e1c88408b6b28bdd0ed9dae006757",
+      "role": "背面・髪結束・マント外面",
+      "availability": "not guaranteed; original lock reference only"
+    },
+    {
+      "filename": "mira_inner_calm_mastercolor(4).png",
+      "sha256": "da45f0a264f6953cd790d37f7c56728082d2613f08386fa1cd098c0dee0a45e9",
+      "role": "素体・顔・白インナー",
+      "availability": "not guaranteed; original lock reference only"
+    },
+    {
+      "filename": "mira_charge_master_hair(1).png",
+      "sha256": "b5adc7ffe76bd94eb852bb63db7444628a29984b3db4b6ce11601808f787ab49",
+      "role": "突撃指示・手袋・肩・袖",
+      "availability": "not guaranteed; original lock reference only"
+    },
+    {
+      "filename": "mira_rain_command_normal_skin(1).png",
+      "sha256": "41485d5aacb2c6b871f9836025fab15eab038ccd11bf663ca27d8f113ba00cfc",
+      "role": "濡れ髪・濡れ布のみ",
+      "availability": "not guaranteed; original lock reference only"
+    },
+    {
+      "filename": "mira_front_arms_crossed_ring_elbow(9).png",
+      "sha256": "321c1fccf00075bf6fdd390a75e13c44cc0e9464bbb5e225711285adeac1389c",
+      "role": "正面の顔・胸・肩・肘",
+      "availability": "not guaranteed; original lock reference only"
+    },
+    {
+      "filename": "mira_bust_right45(3).png",
+      "sha256": "d7725fea0fd14dcdd26dfe3c067e9c0b89284aed86f0d1b48a9f883be4cd6bae",
+      "role": "戦闘用作画の最優先斜め参照",
+      "availability": "not guaranteed; original lock reference only"
+    }
+  ],
+  "observedColors": {
+    "source": "mira_bust_right45(3).png",
+    "status": "local sampled colors, not flat material colors",
+    "samples": [
+      {
+        "region": "髪・暗部",
+        "x": 435,
+        "y": 440,
+        "rgb": "#231617"
+      },
+      {
+        "region": "髪・中暗部",
+        "x": 560,
+        "y": 187,
+        "rgb": "#462f2f"
+      },
+      {
+        "region": "髪・中間",
+        "x": 575,
+        "y": 290,
+        "rgb": "#523838"
+      },
+      {
+        "region": "髪・反射",
+        "x": 707,
+        "y": 256,
+        "rgb": "#896161"
+      },
+      {
+        "region": "鎧・暗部",
+        "x": 488,
+        "y": 966,
+        "rgb": "#3c2f39"
+      },
+      {
+        "region": "鎧・中暗部",
+        "x": 256,
+        "y": 860,
+        "rgb": "#4c404a"
+      },
+      {
+        "region": "鎧・中間",
+        "x": 370,
+        "y": 865,
+        "rgb": "#7d6879"
+      },
+      {
+        "region": "鎧・鏡面反射",
+        "x": 345,
+        "y": 826,
+        "rgb": "#fdfcfc"
+      },
+      {
+        "region": "金・暗め",
+        "x": 227,
+        "y": 945,
+        "rgb": "#d16e01"
+      },
+      {
+        "region": "金・中間",
+        "x": 351,
+        "y": 947,
+        "rgb": "#f9a007"
+      },
+      {
+        "region": "金・鏡面反射",
+        "x": 299,
+        "y": 944,
+        "rgb": "#fdfdfd"
+      },
+      {
+        "region": "マント表・暗部",
+        "x": 371,
+        "y": 741,
+        "rgb": "#191419"
+      },
+      {
+        "region": "マント表・折り目",
+        "x": 323,
+        "y": 695,
+        "rgb": "#221a21"
+      },
+      {
+        "region": "マント裏",
+        "x": 87,
+        "y": 1162,
+        "rgb": "#7c121a"
+      },
+      {
+        "region": "革ベルト",
+        "x": 692,
+        "y": 1031,
+        "rgb": "#7b423c"
+      },
+      {
+        "region": "白袖・影",
+        "x": 270,
+        "y": 1147,
+        "rgb": "#ad94a8"
+      },
+      {
+        "region": "白袖・明部",
+        "x": 286,
+        "y": 1120,
+        "rgb": "#f4ecf1"
+      },
+      {
+        "region": "肌・明部",
+        "x": 733,
+        "y": 500,
+        "rgb": "#fbc0a2"
+      }
+    ]
+  },
+  "design": {
+    "status": "existing design contract; new master not approved",
+    "rules": [
+      "顔：正面・45°・90°を同一人物の基準にする。切れ長の茶眼、黒に近い明瞭な上まつ毛、目尻が鋭い輪郭、内側が下がる太めの眉、鼻・唇は控えめ、顎はすっきり。別の美人顔に置換しない。45°から60〜75°への補間は横顔と照合する。",
+      "髪：暗いダークブラウン。高めの結束から後方〜下へまとまる短めの尾、耳前の長い房、中央寄りの分け目と左右非対称の前髪。根元から先端まで連続。真横と背面で結束を確認。ミニの大きな頭と髪の誇張を等身大にそのまま拡大しない。濡れ髪は別状態。",
+      "画風：明瞭な濃い輪郭、金属の曲率に沿った局所的な細い明反射、なだらかな紫灰色の陰影と微細な表面模様。輪郭を消す厚塗り・過剰な写実化・全面的な赤/茶色フィルターは禁止。反射色を素材の基調色と混同しない。",
+      "胸当て：丸い左右の曲面、細い中央銀線と左右の曲線継ぎ目、穴あきの茶革横ベルト1本と金色の四角バックル。ベルト下の金色斜線・縦方向の金装飾を原画形状に沿わせる。新規のV字胸当て・交差ベルト・余計な装飾を足さない。",
+      "首：左右に開いた高い暗紫灰の立襟、金縁、中央に白インナーが見える。花形の円い金留め具1個。",
+      "肩：大きい曲面上段（縁は金、内側に小リベット）、下の2枚は銀系で細い銀縁・円筒曲面。下2枚を金縁にしない。上腕に巻く下段と肩当ての重なりを維持。フィールド原画で見える板の省略は等身大へ転用しない。",
+      "腕：白い布袖、茶手袋、小手外側の金属板と2本の茶革バンド、金色角バックル。肘当ては常にあり、腕組みと撤退の曲面・位置を参照。小手内側全面金属化やバンドの追加は禁止。",
+      "マント：一枚布、肩当ての上を覆い、前で花形留め具。表は黒〜暗紫灰、裏は暗赤。背面は覆いの大きな一続きの布と縦の皺。肩の上に置く布を別のフードや二重マントに変えない。",
+      "腰脚：フィールド原画の斜めの腰革ベルトと金角バックル、重なる曲面腰板、下縁金、中央に長い金縁の暗紫灰の前垂れと細い銀中央線、暗色の脚衣、角形膝当て、段状銀脛当て、足首付近のV字金縁、銀装甲靴を意匠の原典にする。高頭身での各板の実寸・裏側は未確定。勝手に前垂れを削除したり布地や色を置換しない。",
+      "武器：ミニの丸い金柄頭、茶の巻き柄、金鍔、佩剣の見え方。剣鞘は身体の後ろに遮蔽され、軸を一直線にする。原画に露出刀身の資料はない。長剣全長105cm・刀身85cmは前工程の仮案であり、原画測定値でも承認値でもない。剣と鞘を別剛体とし、手の握り/骨盤に接続する。柄頭〜切っ先まで同一変換。"
+    ],
+    "hair": "dark brown, short high ponytail, asymmetric fringe and long ear-side locks",
+    "armor": {
+      "shoulderPlatesPerSide": 3,
+      "shoulderGoldTrim": "top only",
+      "gauntletBands": 2,
+      "elbowGuard": true,
+      "cape": "one cloth over pauldrons",
+      "collarClasp": "one floral gold clasp"
+    }
+  },
+  "rig": {
+    "axis": "+Y inferior; +Z anterior",
+    "parent": "skull",
+    "faceCenter": [
+      0,
+      -0.06,
+      0.015
+    ],
+    "faceRadius": 0.35,
+    "status": "provisional U1 proxy calibration"
+  },
+  "face": {
+    "landmarks": {
+      "nearOuter": [
+        -0.2477881619937695,
+        -0.06090342679127728,
+        0.24294810059436775
+      ],
+      "nearInner": [
+        -0.08021183800623054,
+        -0.024118380062305315,
+        0.36705189940563226
+      ],
+      "farInner": [
+        0.07510280373831776,
+        -0.024118380062305315,
+        0.36705189940563226
+      ],
+      "farOuter": [
+        0.2528971962616823,
+        -0.05885981308411217,
+        0.24294810059436775
+      ],
+      "noseTip": [
+        -0.0025545171339563864,
+        0.1414143302180685,
+        0.4976874771017002
+      ],
+      "lipMid": [
+        -0.0025545171339563864,
+        0.2231588785046729,
+        0.4301924286253984
+      ],
+      "chin": [
+        -0.0025545171339563864,
+        0.37234267912772584,
+        0.3539883416360255
+      ]
+    },
+    "rows": [
+      [
+        -0.54,
+        0,
+        0,
+        0
+      ],
+      [
+        -0.49,
+        0.16,
+        0.25,
+        0.23
+      ],
+      [
+        -0.39,
+        0.285,
+        0.34,
+        0.32
+      ],
+      [
+        -0.24,
+        0.342,
+        0.36,
+        0.37
+      ],
+      [
+        -0.08,
+        0.355,
+        0.365,
+        0.36
+      ],
+      [
+        0.075,
+        0.345,
+        0.365,
+        0.31
+      ],
+      [
+        0.2,
+        0.3,
+        0.35,
+        0.23
+      ],
+      [
+        0.29,
+        0.224,
+        0.33,
+        0.12
+      ],
+      [
+        0.345,
+        0.12,
+        0.325,
+        0.035
+      ],
+      [
+        0.37234267912772584,
+        0,
+        0,
+        0
+      ]
+    ],
+    "eyeRadius": 0.111,
+    "lidRadius": 0.115,
+    "sourceViews": {
+      "front": {
+        "scale": 244.66463414634146,
+        "x": 325.625,
+        "y": 231.90091463414635
+      },
+      "profile": {
+        "scale": 229.6464755550508,
+        "x": 337.76312782238375,
+        "y": 204.2589643727733
+      },
+      "oblique": {
+        "scale": 239.07777291447007,
+        "x": 325.93612588006704,
+        "y": 224.28355093672172
+      }
+    },
+    "calibrationImageHashes": [
+      {
+        "view": "front",
+        "sha256": "62c243cef8ef10a7d8acd3b1011554103f9ad78a128b851f734d2fcdaa0fcc7f"
+      },
+      {
+        "view": "oblique",
+        "sha256": "e4344cbcd56797e50f65aac70abfc19da38f0f00fba384551e35526aec784b9d"
+      },
+      {
+        "view": "profile",
+        "sha256": "07fc206ac414719e3c155ebd1ffd7c36d2bc40c3b8675aecbb96464673d67a42"
+      }
+    ],
+    "status": "provisional fitted geometry"
+  },
+  "hair": {
+    "observations": {
+      "part": {
+        "front": [
+          349,
+          157
+        ],
+        "profile": [
+          418,
+          137
+        ],
+        "oblique": [
+          403,
+          150
+        ]
+      },
+      "nearTip": {
+        "front": [
+          273,
+          315
+        ],
+        "profile": [
+          370,
+          309
+        ],
+        "oblique": [
+          329,
+          320
+        ]
+      },
+      "farTip": {
+        "front": [
+          380,
+          310
+        ]
+      },
+      "tie": {
+        "profile": [
+          265,
+          77
+        ],
+        "oblique": [
+          284,
+          68
+        ]
+      },
+      "tailEnd": {
+        "profile": [
+          224,
+          288
+        ]
+      }
+    },
+    "center": [
+      0,
+      -0.06,
+      0.015
+    ],
+    "scale": [
+      0.0038888888888888888,
+      0.005111111111111111,
+      0.004111111111111111
+    ],
+    "guideCount": 48,
+    "modules": [
+      "hair_root_v001",
+      "hair_corrected_route_v010",
+      "hair_region_mask_v012",
+      "hair_tail_dynamics_v016",
+      "hair_fk_accel_v017"
+    ],
+    "researchCandidate": {
+      "module": "hair_tail_length_v019",
+      "blob": "238f2deafce9e2d425bfd18d76be3bb054429615",
+      "status": "not integrated; requires v016 output and actual FK test"
+    },
+    "status": "provisional geometry"
+  },
+  "materials": {
+    "status": "diagnostic flat palette; samples are not final base colors",
+    "palette": {
+      "hair.base": "#231617",
+      "hair.highlight": "#462f2f",
+      "skin.base": "#e8b296",
+      "metal.plate": "#7d6879",
+      "metal.chest": "#7d6879",
+      "metal.upper": "#4c404a",
+      "leather.strap": "#7b423c",
+      "leather.glove": "#79543b",
+      "cloth.light": "#f4ecf1",
+      "cloth.lightShade": "#ad94a8",
+      "cloth.leg": "#62616b",
+      "cloth.under": "#494956",
+      "cape.outer": "#191419",
+      "cape.lining": "#7c121a",
+      "weapon.sheath": "#69513f",
+      "weapon.trim": "#c3ad83",
+      "weapon.grip": "#604431",
+      "weapon.blade": "#b7c6d4",
+      "weapon.axeWood": "#896e52",
+      "weapon.axeHead": "#aebaca",
+      "weapon.spearWood": "#967657",
+      "weapon.bowWood": "#a3865b",
+      "weapon.string": "#e8e1c9"
+    }
+  },
+  "outputs": {
+    "field": {
+      "projection": "mini",
+      "identityOverride": false
+    },
+    "battle": {
+      "projection": "fullbody",
+      "identityOverride": false
+    },
+    "battleFace": {
+      "yaw": 18,
+      "gaze": "camera",
+      "crop": "head to clavicles",
+      "identityOverride": false
+    },
+    "adv": {
+      "projection": "bust",
+      "identityOverride": false
+    }
+  },
+  "export": {
+    "formalAllowed": false,
+    "requireRGBA": true,
+    "requireCheckerboard": true
+  }
+}
