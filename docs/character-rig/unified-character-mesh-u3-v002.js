@@ -1,0 +1,81 @@
+/* U3 v002 shared mesh renderer and tail dynamics. Diagnostic only; no formal export. */
+function validateArtMaster(m){
+ const vec=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
+ if(!m||m.schema!=='valdia.character-art-master'||m.schemaVersion!==1||!m.characterId||!m.revision||m.approval!=='test-only'||m.approvedMaster!==null||m.export?.formalAllowed!==false)throw Error('invalid or unapproved master');
+ if(m.rig?.parent!=='skull'||!vec(m.rig.faceCenter)||!(m.rig.faceRadius>0)||!vec(m.hair?.center)||!vec(m.hair?.scale)||m.hair.scale.some(x=>x<=0))throw Error('invalid coordinate data');
+ const keys=['nearOuter','nearInner','farInner','farOuter','noseTip','lipMid','chin'];
+ if(!keys.every(k=>vec(m.face?.landmarks?.[k]))||!(m.face.eyeRadius>0)||!(m.face.lidRadius>m.face.eyeRadius)||!Array.isArray(m.face.rows)||m.face.rows.some(r=>r.length!==4||!r.every(Number.isFinite)))throw Error('invalid face data');
+ for(const k of ['field','battle','battleFace','adv'])if(m.outputs?.[k]?.identityOverride!==false)throw Error('identity override forbidden');
+ if(!m.materials?.palette||Object.values(m.materials.palette).some(c=>!/^#[0-9a-f]{6}$/i.test(c)))throw Error('invalid palette');
+ for(const k of ['hair.base','hair.highlight','skin.base'])if(!m.materials.palette[k])throw Error('missing '+k);
+ return m;
+}
+function loadSharedMeshEngines(bodyHTML,faceHTML,master){
+ const m=validateArtMaster(master),script=s=>s.split('<'+'script>')[1],rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+ let bodyCode=script(bodyHTML).split('const c=document.getElementById("c")')[0];
+ if(!bodyCode.includes('return {rgba,ids,planes,names};'))throw Error('body depth contract mismatch');
+ bodyCode=bodyCode.replace('return {rgba,ids,planes,names};','return {rgba,ids,planes,names,depth};');
+ let fc=script(faceHTML).split('const FEl=')[0];
+ const patch=(re,replacement)=>{if(!re.test(fc))throw Error('incompatible face source: '+re);fc=fc.replace(re,replacement);};
+ patch(/const MIRA_POINTS=.*?;/,'const MIRA_POINTS=MASTER.face.landmarks;');
+ patch(/const ER=.*?;/,'const ER=MASTER.face.eyeRadius,LID_R=MASTER.face.lidRadius;');
+ patch(/const Frows=.*?;/,'const Frows=MASTER.face.rows;');
+ patch(/const Hcenter=.*?;/,'const Hcenter=MASTER.hair.center,Hscale=MASTER.hair.scale;');
+ patch(/const HairObserved=.*?;/,'const HairObserved=MASTER.hair.observations,HairViews=MASTER.face.sourceViews;');
+ patch(/const Tviews=.*?;/,'const Tviews=MASTER.face.sourceViews;');
+ patch(/sourceView=null,textures=null}=\{\}/,'sourceView=null,textures=null,externalPose=null}={}');
+ patch(/const P=poseFace\(yaw,pitch,roll\),D=3\.4/,'const P=externalPose||poseFace(yaw,pitch,roll),D=3.4');
+ patch(/return kind==='hairLock'\?\[70\*light,47\*light,47\*light,12\]:\[45\*light,29\*light,30\*light,11\];/,"return [...RGB(MASTER.materials.palette[kind==='hairLock'?'hair.highlight':'hair.base']).map(x=>x*light),kind==='hairLock'?12:11];");
+ patch(/\[232\*light,178\*light,150\*light\]/g,"RGB(MASTER.materials.palette['skin.base']).map(x=>x*light)");
+
+ // Target mode uses the body raster's exact orthographic camera and visible depth.
+ patch(/externalPose=null}=\{\}/,'externalPose=null,target=null}={}');
+ patch(/const rgba=new Uint8ClampedArray\(size\*size\*4\),depth=new Float64Array\(size\*size\).fill\(-Infinity\),ids=new Uint8Array\(size\*size\);/,'const width=target?target.width:size,height=target?target.height:size;const rgba=target?new Uint8ClampedArray(target.base.rgba):new Uint8ClampedArray(width*height*4),depth=target?new Float64Array(target.base.depth):new Float64Array(width*height).fill(-Infinity),ids=new Uint8Array(width*height);');
+ patch(/const proj=v=>\{const p=P.world\(v\),w=D-p\[2\];/,'const proj=v=>{if(target)return target.project(v);const p=P.world(v),w=D-p[2];');
+ patch(/const texIds=new Uint8Array\(size\*size\);/,'const texIds=new Uint8Array(width*height);');
+ patch(/hiX=Math.min\(size-1,/,'hiX=Math.min(width-1,');
+ patch(/hiY=Math.min\(size-1,/,'hiY=Math.min(height-1,');
+ patch(/i=y\*size\+x;/,'i=y*width+x;');
+ patch(/j=>sourceView\?/,'j=>(sourceView||target)?');
+ // source projection remains independent; target camera is used only for final rendering.
+
+ const body=new Function(bodyCode+'\nreturn {pose:bridgePose,raster,transform,N,headCenter:headCenter49,bodyRadius:hairScale49,profile:profile50,width:W,height:H,pixelScale:SC,sampleFK:(t,mode)=>mode==='injured'?injured48(t):mode==='stand'||mode==='ready'?planted42(mode==='stand'?0:t,mode,0,15):gait47(t,mode)};')();
+ const legacyRaster=body.raster,profile={...body.profile,characterId:m.characterId,profileId:m.characterId+'.'+m.revision,palette:m.materials.palette};
+ for(const key of Object.keys(body.profile.palette))if(!profile.palette[key])throw Error('missing legacy material '+key);
+ body.raster=(z,yaw)=>legacyRaster(z,yaw,false,profile);
+ const face=new Function('MASTER','RGB',fc+'\nreturn {render:faceRender,mesh:faceMesh,hairMesh:Hmesh,hair:Hrest,points:MIRA_POINTS,faceCenter:Hcenter,prepareTexture:Tprepare,textureStats:Tstats,createTailDynamics:Hdyn,createKnotAcceleration:Hacc,knot:HairFit.tie};')(m,rgb);
+ return {body,face,master:m,identity:{characterId:m.characterId,revision:m.revision},profile};
+}
+
+function renderUnifiedBody(engines,z,yaw=18,{open=1,hair=engines.face.hair,textures=null}={}){
+ const {body,face,master}=engines;
+ const A=createUnifiedHeadFrame({frames:z.r.F,nodes:body.N,headCenter:body.headCenter,bodyRadius:body.bodyRadius,faceCenter:master.rig.faceCenter,faceRadius:master.rig.faceRadius,cameraYaw:yaw});
+ const removed=z.polys.filter(p=>p.id==='head.proxy'||p.id.startsWith('hair.'));
+ if(!removed.length)throw Error('legacy head/hair absent');
+ const clean={...z,polys:z.polys.filter(p=>p.id!=='head.proxy'&&!p.id.startsWith('hair.'))};
+ const base=body.raster(clean,yaw),o=z.r.ground||z.r.T,ang=yaw*Math.PI/180,c=Math.cos(ang),s=Math.sin(ang),SC=body.pixelScale;
+ const project=v=>{const p=A.world(v),x=p[0]-o[0],zz=p[2]-o[2];return [body.width/2+SC*(x*c+zz*s),365+SC*p[1],-x*s+zz*c];};
+ const image=face.render({yaw:A.effectiveYaw,open,hair,textures,externalPose:A.cameraPose,target:{width:body.width,height:body.height,project,base}});
+ return {...image,base,removedCount:removed.length,retainedCount:clean.polys.length,frame:A,project};
+}
+
+/* Convert the actual body FK knot trajectory into v017 research units.
+   Apply v019 to the calibrated common head-local tail, not to the old body proxy. */
+function createSharedTailTrack(engines,lengthModule,{mode='walk',samples=48,period=1.1}={}){
+ const {body,face,master}=engines,dt=period/samples;
+ if(!Number.isInteger(samples)||samples<4||!(dt>0&&dt<=.25)||typeof lengthModule.preserveTailLengths!=='function')throw Error('invalid tail track');
+ const Facc=face.createKnotAcceleration(),dyn=face.createTailDynamics(),offsets=[],scale=master.hair.scale[0];
+ for(let i=0;i<=samples;i++){
+  const r=body.sampleFK(i/samples,mode),A=createUnifiedHeadFrame({frames:r.F,nodes:body.N,headCenter:body.headCenter,bodyRadius:body.bodyRadius,faceCenter:master.rig.faceCenter,faceRadius:master.rig.faceRadius});
+  const position=A.world(face.knot).map(v=>v/(A.scale*scale)),rotation=[0,1,2].map(j=>A.axes.map(b=>b[j]));
+  const offset=dyn.step(dt,Facc.sample(position,rotation,dt)).map((v,j)=>v*master.hair.scale[j]);
+  offsets.push(offset);
+ }
+ const at=phase=>{
+  if(!Number.isFinite(phase))throw Error('phase');
+  const p=Math.max(0,Math.min(1,phase))*samples,i=Math.min(samples-1,Math.floor(p)),t=p-i;
+  const offset=offsets[i].map((v,j)=>v*(1-t)+offsets[i+1][j]*t);
+  return face.hair.map(g=>({...g,tail:lengthModule.preserveTailLengths(g.tail,offset)}));
+ };
+ return {mode,period,samples,offsets,at};
+}
