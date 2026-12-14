@@ -1,0 +1,39 @@
+{
+  "stage": "v010",
+  "date": "2026-12-15",
+  "source": "GitHub main",
+  "file": "recorded_fk_gate_v010.js",
+  "purpose": "Offline deterministic gate for serialized skull FK origin and 3 basis axes, separate from live renderer",
+  "test": {
+    "localPrototype": {
+      "runtime": "Node.js v22.16.0",
+      "passed": 8,
+      "total": 8,
+      "scope": "equivalent standalone algorithm, synthetic FK"
+    },
+    "savedGitHubVersion": {
+      "retrieved": false,
+      "executed": false,
+      "status": "UNVERIFIED"
+    }
+  },
+  "limitations": [
+    "No U4 real renderer frames captured",
+    "No hair dynamics, face mesh, or visual verification",
+    "Synthetic speed/angle/orthogonality limits; not anatomical measurements",
+    "No change to approved Mira palette"
+  ],
+  "references": [
+    {
+      "title": "Hair Emoting with Style Guides in Turning Red",
+      "url": "https://graphics.pixar.com/library/HairEmoting/paper.pdf",
+      "relevance": "scalp-attached guide curves and animation controls"
+    },
+    {
+      "title": "Wig Refitting in Pixar's Inside Out 2",
+      "url": "https://graphics.pixar.com/library//InsideOut2WigRefit/paper.pdf",
+      "relevance": "hair/scalp registration and deformation"
+    }
+  ],
+  "next": "Read-only record real U4 skull FK across sequential frames, then run saved v010 and v009 and compare; no practical pass until live and visual tests."
+}
