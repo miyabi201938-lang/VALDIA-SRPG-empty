@@ -1,0 +1,18 @@
+{
+  "stage": 23,
+  "date": "2026-12-14",
+  "scope": "research-only capsule proximity, not collision resolution",
+  "test": "node test_capsule_clearance_v023.js",
+  "local_node": "v22.16.0",
+  "status": "PASS",
+  "checks": 8,
+  "inputs": "synthetic, unmeasured",
+  "integration": "not tested",
+  "visual": "not tested",
+  "approved_master": "not measured",
+  "sources": [
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf",
+    "https://www.ncbi.nlm.nih.gov/books/NBK551565/"
+  ],
+  "next": "connect real skull FK and hair segment geometry, neck/armor/cape proxy geometry, visual inspection"
+}
