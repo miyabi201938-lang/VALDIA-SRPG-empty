@@ -123,5 +123,28 @@
     "anisotropic mapping and root adjustment not physical calibration",
     "no full hair thickness collision, neck/armor/cape check, visual or browser test",
     "motion synthetic pose inputs but real FK outputs; not measured"
-  ]
+  ],
+  "peakComparison450": [
+    {
+      "yaw": 18,
+      "changedChannels": 0,
+      "hairPixels": 29655
+    },
+    {
+      "yaw": 45,
+      "changedChannels": 0,
+      "hairPixels": 35609
+    },
+    {
+      "yaw": 90,
+      "changedChannels": 0,
+      "hairPixels": 48330
+    },
+    {
+      "yaw": -90,
+      "changedChannels": 8,
+      "hairPixels": 47732
+    }
+  ],
+  "peakComparisonNote": "Peak local tail offset compared in same static pose, not animation; motion visibility varies by angle."
 }
