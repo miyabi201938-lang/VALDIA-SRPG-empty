@@ -1,0 +1,157 @@
+{
+  "sources": [
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "blob": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "unified-character-mesh-u4-v001.js",
+      "blob": "019137096ca98dce3cb9d6e3086627c5ed23a9b7"
+    },
+    {
+      "path": "hair/hair_tail_length_v019.js",
+      "blob": "238f2deafce9e2d425bfd18d76be3bb054429615"
+    }
+  ],
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "headTriangles": 69376,
+      "bodyParts": [
+        "inner.torso",
+        "breastplate",
+        "shoulder.1.L",
+        "shoulder.2.L",
+        "shoulder.3.L",
+        "shoulder.1.R",
+        "shoulder.2.R",
+        "shoulder.3.R",
+        "cape",
+        "under.neck"
+      ],
+      "collarAvailable": false,
+      "candidates": 15782,
+      "tested": 2421,
+      "crossings": {
+        "face / under.neck": 326
+      },
+      "method": "strict triangle surface crossing; not closed-volume collision"
+    },
+    {
+      "mode": "ready",
+      "t": 0.5,
+      "headTriangles": 69376,
+      "bodyParts": [
+        "inner.torso",
+        "breastplate",
+        "shoulder.1.L",
+        "shoulder.2.L",
+        "shoulder.3.L",
+        "shoulder.1.R",
+        "shoulder.2.R",
+        "shoulder.3.R",
+        "cape",
+        "under.neck"
+      ],
+      "collarAvailable": false,
+      "candidates": 25738,
+      "tested": 2800,
+      "crossings": {
+        "face / under.neck": 330
+      },
+      "method": "strict triangle surface crossing; not closed-volume collision"
+    },
+    {
+      "mode": "injured",
+      "t": 0.25,
+      "headTriangles": 69376,
+      "bodyParts": [
+        "inner.torso",
+        "breastplate",
+        "shoulder.1.L",
+        "shoulder.2.L",
+        "shoulder.3.L",
+        "shoulder.1.R",
+        "shoulder.2.R",
+        "shoulder.3.R",
+        "cape",
+        "under.neck"
+      ],
+      "collarAvailable": false,
+      "candidates": 26982,
+      "tested": 5542,
+      "crossings": {
+        "face / under.neck": 330
+      },
+      "method": "strict triangle surface crossing; not closed-volume collision"
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "headTriangles": 69376,
+      "bodyParts": [
+        "inner.torso",
+        "breastplate",
+        "shoulder.1.L",
+        "shoulder.2.L",
+        "shoulder.3.L",
+        "shoulder.1.R",
+        "shoulder.2.R",
+        "shoulder.3.R",
+        "cape",
+        "under.neck"
+      ],
+      "collarAvailable": false,
+      "candidates": 20455,
+      "tested": 3010,
+      "crossings": {
+        "face / under.neck": 328
+      },
+      "method": "strict triangle surface crossing; not closed-volume collision"
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "headTriangles": 69376,
+      "bodyParts": [
+        "inner.torso",
+        "breastplate",
+        "shoulder.1.L",
+        "shoulder.2.L",
+        "shoulder.3.L",
+        "shoulder.1.R",
+        "shoulder.2.R",
+        "shoulder.3.R",
+        "cape",
+        "under.neck"
+      ],
+      "collarAvailable": false,
+      "candidates": 27391,
+      "tested": 4301,
+      "crossings": {
+        "face / under.neck": 326
+      },
+      "method": "strict triangle surface crossing; not closed-volume collision"
+    }
+  ],
+  "limitations": [
+    "one phase each mode",
+    "strict transverse surface crossings, not solid penetration or clearance",
+    "collar not present in current body",
+    "neck seam may be intentional",
+    "no visual test"
+  ]
+}
