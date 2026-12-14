@@ -62,5 +62,44 @@
     "two representative poses",
     "strict surface crossings not volume collision",
     "provisional geometry; visual and original match not verified"
-  ]
+  ],
+  "afterSurfaceMount": {
+    "sourceBlob": "9b8e267e33e4793667cdba6c385de3d4004ac939",
+    "rows": [
+      {
+        "mode": "stand",
+        "t": 0,
+        "yaw": 18,
+        "parts": {
+          "collar.trim.R": 15,
+          "collar.panel.R": 85,
+          "collar.panel.L": 51,
+          "collar.trim.L": 10,
+          "collar.inset": 72,
+          "collar.clasp": 13
+        },
+        "behind": 0,
+        "crossings": {
+          "collar.inset / under.neck": 9
+        }
+      },
+      {
+        "mode": "run",
+        "t": 0.625,
+        "yaw": 45,
+        "parts": {
+          "collar.trim.R": 27,
+          "collar.panel.R": 248,
+          "collar.panel.L": 54,
+          "collar.trim.L": 13,
+          "collar.inset": 116,
+          "collar.clasp": 10
+        },
+        "behind": 0,
+        "crossings": {
+          "collar.inset / under.neck": 9
+        }
+      }
+    ]
+  }
 }
