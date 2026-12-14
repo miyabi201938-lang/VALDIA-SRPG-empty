@@ -1,0 +1,28 @@
+{
+  "stage": "v004",
+  "date": "2026-12-15",
+  "scope": "temporal skull FK consistency gate",
+  "sources": [
+    "docs/character-rig/SPRITE_ENGINE_COMPLETION_PLAN.md",
+    "docs/character-rig/CHARACTER_ART_ENGINE_INTEGRATION_PLAN.md",
+    "docs/character-rig/integration-research/renderer_skull_runtime_bridge_v003.js",
+    "docs/character-rig/hair/README.md"
+  ],
+  "implementation": "skull_temporal_audit_v004.js",
+  "git_commit": "72a3ecc511255fc2ff45d1770d1442c317f36e6c",
+  "test_status": "UNVERIFIED_GITHUB_VERSION",
+  "local_preliminary": "8 synthetic checks passed in a separate local prototype; GitHub committed version not executed",
+  "measurement": "No anatomical measurements; speed limits 1000 renderer-units/s and 20 rad/s are hypothetical",
+  "unverified": [
+    "actual renderer frame capture",
+    "GitHub version Node execution",
+    "visual consistency",
+    "face and hair attachment across time",
+    "hair collision"
+  ],
+  "reference_urls": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK551565/",
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+  ],
+  "next": "Fetch saved v004 and execute Node against live U4 renderer FK frames; distinguish animation discontinuities from normal fast motion."
+}
