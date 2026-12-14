@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {validateFrame,toWorld,fromWorld,sharedHeadSample}=require('./head_frame_contract_v001');
+const f={parent:'skull',origin:[12,-4,7],axes:[[0,1,0],[-1,0,0],[0,0,1]]};
+let count=0;const test=(n,fn)=>{fn();count++;console.log('PASS',n)};
+test('right-handed rotation',()=>assert.equal(validateFrame(f),true));
+test('forward inverse',()=>{const p=[3,5,-2],q=toWorld(f,p);assert.deepEqual(q,[7,-1,5]);assert.deepEqual(fromWorld(f,q),p)});
+test('shared bone face hair anchor',()=>{const v=sharedHeadSample(f,[1,2,3]);assert.deepEqual(v.face,v.hair);assert.deepEqual(v.hair,v.bone)});
+test('reflection rejected',()=>assert.throws(()=>validateFrame({...f,axes:[[1,0,0],[0,1,0],[0,0,-1]]})));
+test('scale rejected',()=>assert.throws(()=>validateFrame({...f,axes:[[2,0,0],[0,1,0],[0,0,1]]})));
+test('nan rejected',()=>assert.throws(()=>toWorld(f,[NaN,0,0])));
+test('non skull attachment rejected',()=>assert.throws(()=>sharedHeadSample({...f,parent:'cervical.C7'},[0,0,0])));
+console.log(JSON.stringify({tests:count,passed:count,kind:'synthetic',realRendererConnected:false,visualVerified:false}));
