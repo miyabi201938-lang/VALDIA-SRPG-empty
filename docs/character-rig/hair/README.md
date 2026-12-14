@@ -169,3 +169,8 @@
 - `test_frame_clearance_v025.js` に合成3フレームと時刻/閾値の異常入力検査を記述。`frame_clearance_audit_v025.json` に実行状態を保存。ローカルの `node --check` は2ファイルPASS。ただし実依存v023/v024をNode環境に取得できず、**再現テストの実行は未実施・PASSではない**。GitHub rawへのDNS失敗を確認。再現：`cd docs/character-rig/hair && node test_frame_clearance_v025.js`。
 - 代理カプセルの寸法・時刻・FKは合成の仮値で、承認マスターや実骨格からの実測は0件。実FK接続、頭・首・鎧・マントの実形状、視覚・連続時間検証は未完了。次は読み取り専用の実骨格FKから親ノードと代理形状を抽出し、実フレームを投入して診断する。**実用合格には未達**。ミラの髪色、統合側、人体ログ、正式素材、ゲーム、エディタ、保管庫は変更なし。
 - 参考：[Disney Animation Hair Pipeline](https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf)（ガイド毛束構造の参考）。仮のカプセル半径・警告閾値の根拠ではない。
+
+## 第26工程（2026-12-14）：FK親ノードの読み取り専用抽出契約
+- `hair_fk_extract_v026.js` と `test_fk_extract_v026.js` を追加。外部から与える**明示的なノード名対応表**に基づき、頭蓋・首・左右肩・マントの剛体FKをコピーしてv024の入力形式へ変換する。ノード名・骨格構造を推測しない。回転の直交性・右手系・有限値・重複マッピングを拒否する。
+- 合成FKを用いた6アサーションのNode試験を保存したが、**実行は未実施**。実人体リグの親ノード名・FKフレーム・代理カプセル寸法を取得していないため、実骨格接続や衝突改善の合格判定はしない。再現：`cd docs/character-rig/hair && node test_fk_extract_v026.js`。
+- 参考：Disney Animation *Hair Pipeline* https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf （ガイド毛束とアニメーション制御の参考。FKノード名や仮値の根拠ではない）。実測値0件、仮の合成座標のみ。次は統合レンダラーの実FKノード名を**読み取り専用**で確認し、対応表を埋めてv025の連続フレーム診断に渡す。実形状・承認原画・目視検証は未完了、実用合格には未達。髪色、統合側、人体ログ、正式素材、ゲーム、エディタ、保管庫は無変更。
