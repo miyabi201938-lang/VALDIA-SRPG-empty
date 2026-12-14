@@ -1,0 +1,30 @@
+{
+  "stage": "v005",
+  "date": "2026-12-15",
+  "scope": "Rigid face/hair/bone attachment pairwise distance invariant under synthetic skull FK",
+  "code": "attachment_temporal_v005.js",
+  "local_test": {
+    "command": "node --check attachment_temporal_v005.js && node attachment_temporal_v005.js",
+    "passed": 8,
+    "total": 8,
+    "scope": "Local prototype of same logic; committed GitHub file itself not rerun",
+    "example": {
+      "maxPairDistanceError": 0,
+      "maxFrameDisplacement": 3.1622776601683795
+    }
+  },
+  "measurement": "All anchor coordinates, tolerances and frame times are synthetic; anatomical measurements: 0",
+  "references": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK551565/",
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+  ],
+  "unverified": [
+    "committed file execution",
+    "live U4 renderer frame capture",
+    "face/hair dynamic motion",
+    "hair collision",
+    "visual alignment"
+  ],
+  "next": "Run committed v004/v005 with real U4 FK sampled frames; compare skull-driven face/hair anchors and review rendered output.",
+  "restrictions": "Only integration-research new files; no formal assets, game, editor, hair/body logs, or color changes."
+}
