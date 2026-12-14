@@ -73,7 +73,7 @@ function play(scene,h){
   const d=$("qaDivider");d.hidden=!split;d.style.clipPath=f.layout.divider;d.style.background=c.scene.layout.color;
   const fx=$("qaFx");fx.hidden=!f.effect;if(f.effect){const p=f.effect;fx.style.left=p.x*100+"%";fx.style.top=p.y*100+"%";fx.style.opacity=p.opacity;fx.textContent=p.kind==="projectile"?"◆":p.kind==="miss"?"MISS":p.kind==="critical"?"必殺 "+p.damage:p.kind==="guard"?"GUARD "+p.damage:String(p.damage)}
   const line=E.dialogueAt(c,t);$("qaSpeech").hidden=!line;
-  if(line){$("qaSpeechName").textContent=line.name;$("qaSpeechText").textContent=line.text;setImage($("qaSpeechPortrait"),line.portrait||provisionalArt(c,line.side,"face"),$("qaSpeechDummy"))}else setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));
+  if(line){$("qaSpeechName").textContent=line.name;$("qaSpeechText").textContent=line.text;setImage($("qaSpeechPortrait"),line.portrait||"",$("qaSpeechDummy"))}else setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));
   drawMedia(f);$("qaTime").textContent=t.toFixed(2)+" / "+c.duration.toFixed(2)+" 秒";
  }
  const state={stop,draw,handle:h,sounds:new Set()};running=state;
