@@ -1,0 +1,356 @@
+{
+  "schema": "valdia-adv-dialogue",
+  "version": 1,
+  "title": "第1章・章前会話（未採用案）",
+  "assets": {},
+  "lines": [
+    {
+      "name": "",
+      "text": "ローデンの森。夜。帝国主力はアルメリアの防衛線の前に展開していた。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ジーナ",
+      "text": "……静かすぎるね。こんな森にまで兵を置いてるとは。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ガレス",
+      "text": "小さな駐屯地だ。だが、この先の任務を考えれば見過ごせん。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "フェリックス",
+      "text": "どうやら、あちらは今夜も何事もなく終わると思っているようですね。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ルーカス",
+      "text": "隊長、ご命令を。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ミラ",
+      "text": "我々の任務は敵の後方を撹乱することだ。ここで足を止めるわけにはいかない。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ミラ",
+      "text": "ルーカスは別行動。ガレス、ジーナ、フェリックスは私と来い。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ルーカス",
+      "text": "了解しました。ヴェル・ヴァルグラン！",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ジーナ",
+      "text": "はいはい。声はもう少し小さくね、新米。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ガレス",
+      "text": "油断するな。相手も兵士だ。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "フェリックス",
+      "text": "では、皆さん。無事にまたお会いしましょう。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ミラ",
+      "text": "行くぞ。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  ]
+}
