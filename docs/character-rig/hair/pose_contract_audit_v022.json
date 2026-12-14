@@ -1,0 +1,19 @@
+{
+  "version": "v022",
+  "date": "2026-12-14",
+  "scope": "research-only",
+  "task": "Validate v016 dynamic pose against v021 bridge input; reject stale/mutated tail and fixed-guide drift",
+  "status": "CODE_SAVED_TEST_NOT_EXECUTED",
+  "reason": "GitHub connector can read/write but container DNS cannot resolve github.com; no complete dependency execution",
+  "command": "cd docs/character-rig/hair && node test_pose_contract_v022.js",
+  "parameters": "All geometry and dynamics values inherited from v010/v016 are hypothetical, not measured.",
+  "references": [
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+  ],
+  "limitations": [
+    "visual master comparison absent",
+    "real FK absent",
+    "collision absent",
+    "formal material and color untouched"
+  ]
+}
