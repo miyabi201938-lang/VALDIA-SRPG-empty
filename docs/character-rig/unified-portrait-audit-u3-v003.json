@@ -1,0 +1,64 @@
+{
+  "sources": [
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "blob": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "unified-character-mesh-u3-v003.js",
+      "blob": "223a6c35b7fceb0e246896868b271e6a575bd16a"
+    }
+  ],
+  "method": "actual renderer, static 18 degree pose; UV-coordinate encoded synthetic atlas for guard tests; source original grid used to estimate exclusion rectangles",
+  "size": 180,
+  "bounds": [
+    54,
+    42,
+    125,
+    141
+  ],
+  "edge": 0,
+  "unprotected": {
+    "eligible": 5354,
+    "covered": 4876,
+    "fallback": 478,
+    "views": [
+      4876,
+      0,
+      0
+    ],
+    "wrong": 0
+  },
+  "protected": {
+    "eligible": 5354,
+    "covered": 4450,
+    "fallback": 904,
+    "views": [
+      4450,
+      0,
+      0
+    ],
+    "wrong": 0
+  },
+  "rejected": 426,
+  "unsafe": 0,
+  "hairChanged": 0,
+  "nonGuardRejected": 0,
+  "limitations": [
+    "not full original texture render",
+    "rectangular guard approximate; eye style remains provisional",
+    "head-only framing, no clavicle crop yet"
+  ]
+}
