@@ -1,0 +1,183 @@
+{
+  "id": "mira.weapon.simple.v001",
+  "status": "design candidate",
+  "units": "fictional art scale mm",
+  "axes": {
+    "u": "blade base toward tip",
+    "x": "width",
+    "z": "depth"
+  },
+  "sword": {
+    "length": 1050,
+    "blade_length": 850,
+    "stations_half_width_depth": [
+      [
+        0,
+        24,
+        2.5
+      ],
+      [
+        300,
+        22,
+        2.4
+      ],
+      [
+        600,
+        19,
+        2
+      ],
+      [
+        760,
+        14,
+        1.5
+      ],
+      [
+        850,
+        0,
+        0
+      ]
+    ],
+    "nodes": {
+      "grip": [
+        0,
+        -100,
+        0
+      ],
+      "guard": [
+        0,
+        -7,
+        0
+      ],
+      "bladeBase": [
+        0,
+        0,
+        0
+      ],
+      "tip": [
+        0,
+        850,
+        0
+      ],
+      "pommel": [
+        0,
+        -177,
+        0
+      ],
+      "pommelEnd": [
+        0,
+        -200,
+        0
+      ]
+    },
+    "guard_span": 140
+  },
+  "scabbard": {
+    "length": 866,
+    "cavity_depth": 856,
+    "cavity_stations_half_width_depth": [
+      [
+        0,
+        27,
+        4.5
+      ],
+      [
+        300,
+        25,
+        4.4
+      ],
+      [
+        600,
+        22,
+        4
+      ],
+      [
+        760,
+        17,
+        3.5
+      ],
+      [
+        850,
+        3,
+        2
+      ],
+      [
+        856,
+        3,
+        2
+      ]
+    ],
+    "outer_stations_half_width_depth": [
+      [
+        0,
+        30,
+        7.5
+      ],
+      [
+        300,
+        28,
+        7.4
+      ],
+      [
+        600,
+        25,
+        7
+      ],
+      [
+        760,
+        20,
+        6.5
+      ],
+      [
+        850,
+        6,
+        5
+      ],
+      [
+        856,
+        6,
+        5
+      ],
+      [
+        866,
+        0,
+        0
+      ]
+    ],
+    "nodes": {
+      "mouth": [
+        0,
+        0,
+        0
+      ],
+      "hanger": [
+        0,
+        65,
+        0
+      ],
+      "end": [
+        0,
+        866,
+        0
+      ]
+    },
+    "material": "dark brown leather, plain silver throat and chape"
+  },
+  "rig_adapter": {
+    "source": "sprite-engine-bridge-v020.html weaponFrame39",
+    "source_blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52",
+    "scale": 0.4117647058823529,
+    "sword_local": "[x*s,-(u+100)*s,z*s] in held grip frame",
+    "sheath_local": "[x*s,-u*s,z*s] from mouth frame",
+    "legacy_mouth": "weaponFrame39(r,side,true).apply([0,-65,0]); initial world anchor only",
+    "parent": "pelvis; mouth fixed; rigid frame; stored bladeBase coincides with mouth",
+    "limits": "proposed adapter, not integrated; illustration calibration and collisions untested"
+  },
+  "validation": {
+    "samples": 851,
+    "min_half_width_clearance": 3,
+    "min_half_depth_clearance": 2,
+    "tip_clearance": 6,
+    "outer_extra_length": 16,
+    "all_pass": true
+  }
+}
