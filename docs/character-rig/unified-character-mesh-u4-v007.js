@@ -311,11 +311,32 @@ function withCurvedUpperArmor(engines,z,referenceOnly=false){
    if(u>=-1e-7&&v>=-1e-7&&u+v<=1+1e-7)top=Math.min(top,(1-u-v)*a[1]+u*b[1]+v*c[1]);}
   return Number.isFinite(top)?top:null;
  }
+
  let supportCount=0,maxSupportDrop=0;
- for(let i=1;i<cols-1;i++){const p=start[i],top=supportY(p[0],p[2]);if(top===null)continue;const y=top-4;maxSupportDrop=Math.max(maxSupportDrop,Math.abs(y-p[1]));p[1]=y;A[i].y=y;supportCount++;}
+ // Choose four real upper shoulder vertices nearest the original attachment
+ // locations, rejecting lower faces of the shoulder shell.
+ for(const i of [4,8,16,20]){
+  const p=start[i],side=i<12?"R":"L";
+  const verts=out.filter(q=>q.id==="shoulder.1."+side).flatMap(q=>q.v.map(local));
+  const minY=Math.min(...verts.map(v=>v[1]));
+  const candidates=verts.filter(v=>v[1]<=minY+24).sort((a,b)=>Math.hypot(a[0]-p[0],a[2]-p[2])-Math.hypot(b[0]-p[0],b[2]-p[2]));
+  if(!candidates.length)continue;
+  const v=candidates[0],y=v[1]-5;
+  // Support points are on the real shoulder's upper band, with a small gap.
+  const q=[v[0],y,v[2]],change=Math.hypot(...q.map((x,k)=>x-p[k]));
+  if(change>95)continue;
+  maxSupportDrop=Math.max(maxSupportDrop,Math.abs(y-p[1]));start[i]=q;
+  const n=polar(q);A[i]={...n,a:unwrap(n.a,i)};supportCount++;
+ }
+ // Blend the anchor changes across the first row to avoid a kink.
+ for(let i=1;i<cols-1;i++)if(![4,8,16,20].includes(i)){
+  const k=Math.floor(i/4)*4,l=Math.min(cols-1,k+4),t=(i-k)/(l-k);
+  if(k===8||k===12||l===12)continue;
+  start[i]=interp(start[k],start[l],t);const n=polar(start[i]);A[i]={...n,a:unwrap(n.a,i)};
+ }
  const raw=[];
  for(let j=0;j<=12;j++){const t=j/12,w=Math.sin(Math.PI*t);
-  raw.push(A.map((p,i)=>{const edge=Math.abs(i-(cols-1)/2)/((cols-1)/2),sag=18*w*(.35+.65*edge*edge);
+  raw.push(A.map((p,i)=>{const edge=Math.abs(i-(cols-1)/2)/((cols-1)/2),sag=9*w*(.35+.65*edge*edge);
    return {a:p.a+(B[i].a-p.a)*t,y:p.y+(B[i].y-p.y)*t+12*w+sag,r:p.r+(B[i].r-p.r)*t};}));
  }
 
@@ -381,5 +402,5 @@ function withCurvedUpperArmor(engines,z,referenceOnly=false){
   push("cape",v,"cape.outer","cape.lining");
  }
 
- return {...z,polys:[...out,...added],curvedUpperU4:{provisional:true,chestRings:R+1,capeRows:cloth.length,capeColumns:cols,oneSheet:true,frontClosure:[world(cloth[0][0]),world(cloth[0][cols-1])],clearance:{projected,maxLift,initialContacts,remainingContacts:contact.count,passes},support:{count:supportCount,maxSupportDrop,sagAmplitude:18},edgeLengths,lengthStats,oldCapePolys:old.length,newCapePolys:(cloth.length-1)*(cols-1),added:added.length}};
+ return {...z,polys:[...out,...added],curvedUpperU4:{provisional:true,chestRings:R+1,capeRows:cloth.length,capeColumns:cols,oneSheet:true,frontClosure:[world(cloth[0][0]),world(cloth[0][cols-1])],clearance:{projected,maxLift,initialContacts,remainingContacts:contact.count,passes},support:{count:supportCount,maxSupportDrop,sagAmplitude:9},edgeLengths,lengthStats,oldCapePolys:old.length,newCapePolys:(cloth.length-1)*(cols-1),added:added.length}};
 }
