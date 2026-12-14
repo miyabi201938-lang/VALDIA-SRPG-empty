@@ -1,0 +1,17 @@
+{
+  "version": "v019",
+  "date": "2026-12-14",
+  "scope": "independent tail segment-length preservation",
+  "test": "node test_tail_length_v019.js",
+  "status": "PASS",
+  "frames": 360,
+  "maxSegmentLengthError": 5.329070518200751e-15,
+  "maxTipMotion": 9.568975551535774,
+  "units": "hypothetical rig units",
+  "measured": false,
+  "visualApproved": false,
+  "collisionTested": false,
+  "realFKTested": false,
+  "limitation": "synthetic five-point tail only; not yet wired into v016 pose or actual skull FK",
+  "reference": "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+}
