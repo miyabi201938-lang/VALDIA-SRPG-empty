@@ -1,0 +1,66 @@
+{
+  "sources": [
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "blob": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "unified-character-mesh-u3-v002.js",
+      "blob": "1ce8fb72716a958a0a90d525418a34aed1fca8d2"
+    },
+    {
+      "path": "hair/hair_tail_length_v019.js",
+      "blob": "238f2deafce9e2d425bfd18d76be3bb054429615"
+    }
+  ],
+  "method": "Actual FK modes sampled at 16 subdivisions; actual v016, v017 and v019 modules, calibrated common tail",
+  "rows": [
+    {
+      "mode": "stand",
+      "period": 1,
+      "samples": 17,
+      "root": 0,
+      "tie": 0,
+      "seg": 0,
+      "tip": 0,
+      "peak": 0
+    },
+    {
+      "mode": "walk",
+      "period": 1.1,
+      "samples": 17,
+      "root": 0,
+      "tie": 0,
+      "seg": 8.326672684688674e-17,
+      "tip": 0.0017115141548663846,
+      "peak": 0.001863533008883764
+    },
+    {
+      "mode": "run",
+      "period": 0.65,
+      "samples": 17,
+      "root": 0,
+      "tie": 0,
+      "seg": 5.551115123125783e-17,
+      "tip": 0.004663613140117023,
+      "peak": 0.008321899866821799
+    }
+  ],
+  "limitations": [
+    "first-cycle response, not loop closure",
+    "provisional scale and dynamics",
+    "no collision, visual or continuous-frame validation"
+  ]
+}
