@@ -1,0 +1,25 @@
+{
+  "stage": "v007",
+  "date": "2026-12-15",
+  "commit": "eb678b07bd48a6ac90f877c391657ea2f557eaf4",
+  "purpose": "Reject non-affine/nonrigid skull FK before shared face-hair-body attachment sampling",
+  "checks": {
+    "inline_math_rigid_affine_error": 0,
+    "inline_math_nonlinear_affine_error": 0.2331,
+    "stored_node_test": "NOT_RUN",
+    "real_renderer": "NOT_RUN",
+    "visual": "NOT_RUN"
+  },
+  "measurement": "Synthetic coordinates and tolerance 1e-6; no anatomical measurements",
+  "source": "https://github.com/miyabi201938-lang/VALDIA-SRPG-empty/blob/main/docs/character-rig/SPRITE_ENGINE_COMPLETION_PLAN.md",
+  "references": [
+    "https://www.pixar.com/openusd",
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+  ],
+  "limitations": [
+    "No live U4 renderer frame captured",
+    "No real FK shape or hair collision tested",
+    "No source code was changed outside integration-research",
+    "No formal acceptance"
+  ]
+}
