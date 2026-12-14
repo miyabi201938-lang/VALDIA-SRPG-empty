@@ -1,0 +1,197 @@
+{
+  "sources": [
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "blob": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "unified-character-mesh-u4-v002.js",
+      "blob": "2dfcb4c58ab738d0421cf57768c3ca83fc24d78c"
+    },
+    {
+      "path": "hair/hair_tail_length_v019.js",
+      "blob": "238f2deafce9e2d425bfd18d76be3bb054429615"
+    }
+  ],
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "headTriangles": 69376,
+      "bodyParts": [
+        "inner.torso",
+        "breastplate",
+        "shoulder.1.L",
+        "shoulder.2.L",
+        "shoulder.3.L",
+        "shoulder.1.R",
+        "shoulder.2.R",
+        "shoulder.3.R",
+        "cape",
+        "under.neck",
+        "collar.panel.R",
+        "collar.trim.R",
+        "collar.panel.L",
+        "collar.trim.L",
+        "collar.inset",
+        "collar.clasp"
+      ],
+      "collarAvailable": true,
+      "candidates": 32389,
+      "tested": 2468,
+      "crossings": {
+        "face / under.neck": 324
+      },
+      "method": "strict triangle surface crossing; not closed-volume collision",
+      "added": 281,
+      "neckFinite": true
+    },
+    {
+      "mode": "ready",
+      "t": 0.5,
+      "headTriangles": 69376,
+      "bodyParts": [
+        "inner.torso",
+        "breastplate",
+        "shoulder.1.L",
+        "shoulder.2.L",
+        "shoulder.3.L",
+        "shoulder.1.R",
+        "shoulder.2.R",
+        "shoulder.3.R",
+        "cape",
+        "under.neck",
+        "collar.panel.R",
+        "collar.trim.R",
+        "collar.panel.L",
+        "collar.trim.L",
+        "collar.inset",
+        "collar.clasp"
+      ],
+      "collarAvailable": true,
+      "candidates": 43317,
+      "tested": 2468,
+      "crossings": {
+        "face / under.neck": 324
+      },
+      "method": "strict triangle surface crossing; not closed-volume collision",
+      "added": 281,
+      "neckFinite": true
+    },
+    {
+      "mode": "injured",
+      "t": 0.25,
+      "headTriangles": 69376,
+      "bodyParts": [
+        "inner.torso",
+        "breastplate",
+        "shoulder.1.L",
+        "shoulder.2.L",
+        "shoulder.3.L",
+        "shoulder.1.R",
+        "shoulder.2.R",
+        "shoulder.3.R",
+        "cape",
+        "under.neck",
+        "collar.panel.R",
+        "collar.trim.R",
+        "collar.panel.L",
+        "collar.trim.L",
+        "collar.inset",
+        "collar.clasp"
+      ],
+      "collarAvailable": true,
+      "candidates": 35139,
+      "tested": 3462,
+      "crossings": {
+        "face / under.neck": 324
+      },
+      "method": "strict triangle surface crossing; not closed-volume collision",
+      "added": 281,
+      "neckFinite": true
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "headTriangles": 69376,
+      "bodyParts": [
+        "inner.torso",
+        "breastplate",
+        "shoulder.1.L",
+        "shoulder.2.L",
+        "shoulder.3.L",
+        "shoulder.1.R",
+        "shoulder.2.R",
+        "shoulder.3.R",
+        "cape",
+        "under.neck",
+        "collar.panel.R",
+        "collar.trim.R",
+        "collar.panel.L",
+        "collar.trim.L",
+        "collar.inset",
+        "collar.clasp"
+      ],
+      "collarAvailable": true,
+      "candidates": 47042,
+      "tested": 2983,
+      "crossings": {
+        "face / under.neck": 324
+      },
+      "method": "strict triangle surface crossing; not closed-volume collision",
+      "added": 281,
+      "neckFinite": true
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "headTriangles": 69376,
+      "bodyParts": [
+        "inner.torso",
+        "breastplate",
+        "shoulder.1.L",
+        "shoulder.2.L",
+        "shoulder.3.L",
+        "shoulder.1.R",
+        "shoulder.2.R",
+        "shoulder.3.R",
+        "cape",
+        "under.neck",
+        "collar.panel.R",
+        "collar.trim.R",
+        "collar.panel.L",
+        "collar.trim.L",
+        "collar.inset",
+        "collar.clasp"
+      ],
+      "collarAvailable": true,
+      "candidates": 41846,
+      "tested": 3650,
+      "crossings": {
+        "face / under.neck": 324
+      },
+      "method": "strict triangle surface crossing; not closed-volume collision",
+      "added": 281,
+      "neckFinite": true
+    }
+  ],
+  "limitations": [
+    "provisional dimensions from design rules, not measured original",
+    "strict triangle crossing not solid penetration",
+    "five representative phases",
+    "no collar-to-shoulder/cape surface check yet",
+    "no visual validation"
+  ]
+}
