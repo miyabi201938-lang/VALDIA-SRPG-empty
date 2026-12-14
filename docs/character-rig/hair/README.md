@@ -156,3 +156,10 @@
 - 実FK、v021/v022の動的毛束、首・鎧・マントの実形状、目視照合は未接続・未検証。合格は数値関数の単体試験に限定し、実用合格とはしない。ミラのダークブラウン、正式素材、統合側、人体ログ、ゲーム、エディタ、保管庫は変更なし。
 - 参考：[Disney Animation Hair Pipeline](https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf)（ガイド毛束構造）、[NCBI StatPearls 頭皮解剖](https://www.ncbi.nlm.nih.gov/books/NBK551565/)（解剖学的背景）。仮半径やクリアランス閾値の実測根拠ではない。
 - 次：実FK・毛束ガイド・首/肩/マントの代理線分を同じ座標系へ変換して近接診断、動的フレームごとの可視検証。
+
+
+## 第24工程（2026-12-14）：頭部FK・身体FKの共通世界座標への近接診断アダプタ
+- `hair_fk_clearance_v024.js` を追加。v023のカプセル距離診断を再利用し、頭蓋ローカル毛束と首・鎧・マント等のローカル代理線分を、それぞれの剛体FK（3×3回転と平行移動）で共通世界座標に変換して全ペアのクリアランスを返す。回転の直交性・行列式、未定義の親FK、非有限座標を拒否する。実人体FKからの代理形状抽出は行わない。
+- `test_fk_clearance_v024.js` は90度回転、離隔、重なり、親FK欠落、反射行列拒否の合成試験を記述。監査 `fk_clearance_audit_v024.json`。**Node実行未実施、PASS判定なし**。座標・半径は仮値で実測なし。
+- 実骨格・v021動的毛束・首/鎧/マントの実形状・連続フレーム・目視検証は未接続。次は実FK親ノード名と代理形状の読み取り専用抽出、フレームごとの診断を行う。実用合格には未達。髪色・正式素材・統合側・人体研究ログ・ゲーム・エディタ・保管庫は変更なし。
+- 参考：[Disney Hair Pipeline](https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf)（ガイド毛束設計）、[NCBI 頭皮解剖](https://www.ncbi.nlm.nih.gov/books/NBK551565/)（解剖領域）。仮のFK・半径の実測根拠ではない。
