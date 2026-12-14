@@ -1,0 +1,12 @@
+require("./mira-field-underlay-plan-v001.js");
+require("./mira-field-underlay-envelope-v001.js");
+const P=globalThis.MiraFieldUnderlayEnvelopeV001;
+const part={plate:[[1,1],[4,1],[4,4],[1,4]]};
+const a=P.plan(8,8,part,[{name:"rest",dx:0,dy:0},{name:"right",dx:1,dy:0},{name:"down",dx:0,dy:1}]);
+if(a.unionUnknownPixels!==5)throw Error("union "+a.unionUnknownPixels);
+if(a.perPose.map(x=>x.unknownPixels).join(",")!=="0,3,3")throw Error("per-pose");
+if(a.unionBBox.join(",")!=="1,1,3,3")throw Error("bbox");
+const known=new Uint8Array(64);known[1*8+1]=1;
+if(P.plan(8,8,part,[{dx:1,dy:0},{dx:0,dy:1}],known).unionUnknownPixels!==4)throw Error("known");
+let bad=false;try{P.plan(8,8,part,[{dx:.5,dy:0}]);}catch(e){bad=true}if(!bad)throw Error("invalid");
+console.log(JSON.stringify({passed:5,unionUnknownPixels:a.unionUnknownPixels,perPose:a.perPose}));
