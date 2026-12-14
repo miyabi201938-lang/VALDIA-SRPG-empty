@@ -1,0 +1,29 @@
+{
+  "stage": "v011",
+  "date": "2026-12-15",
+  "purpose": "Guard input schema and provenance labels before offline v010 audit",
+  "execution": {
+    "runtime": "Node.js v22.16.0",
+    "localCodeTests": {
+      "passed": 6,
+      "total": 6
+    },
+    "savedGitHubCodeExecuted": false,
+    "liveU4FramesCaptured": false,
+    "visualValidation": false
+  },
+  "limits": "No anatomical measurements; synthetic data only",
+  "caveat": "source field is an unverified claim, not proof of live provenance",
+  "references": [
+    "https://openusd.org/release/api/usd_skel_page_front.html",
+    "https://openusd.org/23.05/api/_usd_skel__intro.html"
+  ],
+  "next": "Capture actual U4 skull FK with trusted capture metadata, then run v011 and v010; validate visual attachment and dynamics separately",
+  "unchanged": [
+    "production assets",
+    "game",
+    "editors",
+    "repository palette",
+    "Mira approved hair color"
+  ]
+}
