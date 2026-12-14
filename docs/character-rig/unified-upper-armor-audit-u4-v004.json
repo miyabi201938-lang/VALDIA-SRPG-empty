@@ -1,0 +1,111 @@
+{
+  "sources": [
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "blob": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "unified-character-mesh-u4-v004.js",
+      "blob": "0345a7ceeec51745e08d85ec511bac1e3136ef79"
+    }
+  ],
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "yaw": 18,
+      "geometry": {
+        "provisional": true,
+        "chestRings": 13,
+        "capeRows": 11,
+        "capeColumns": 13,
+        "oneSheet": true,
+        "oldCapePolys": 48,
+        "newCapePolys": 120,
+        "added": 1092
+      },
+      "finite": true,
+      "headEdge": 0,
+      "visible": {
+        "under.neck": 873,
+        "collar.panel.R": 345,
+        "collar.trim.R": 62,
+        "collar.panel.L": 233,
+        "collar.trim.L": 50,
+        "cape": 2191,
+        "collar.inset": 464,
+        "inner.torso": 256,
+        "shoulder.1.R": 868,
+        "shoulder.1.L": 306,
+        "breastplate": 3179,
+        "sleeve.L": 112,
+        "sleeve.R": 10
+      },
+      "depthRegression": 0,
+      "capeSurfaceCrossings": {
+        "shoulder.1.L": 3,
+        "shoulder.1.R": 4,
+        "breastplate": 77
+      }
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "yaw": 45,
+      "geometry": {
+        "provisional": true,
+        "chestRings": 13,
+        "capeRows": 11,
+        "capeColumns": 13,
+        "oneSheet": true,
+        "oldCapePolys": 48,
+        "newCapePolys": 120,
+        "added": 1092
+      },
+      "finite": true,
+      "headEdge": 0,
+      "visible": {
+        "cape": 3190,
+        "under.neck": 650,
+        "collar.trim.R": 101,
+        "collar.panel.R": 964,
+        "collar.panel.L": 257,
+        "collar.trim.L": 48,
+        "inner.torso": 1410,
+        "breastplate": 1328,
+        "collar.clasp": 69,
+        "shoulder.1.L": 283,
+        "shoulder.1.R": 1184,
+        "collar.inset": 483,
+        "shoulder.2.L": 167,
+        "sleeve.L": 100,
+        "shoulder.3.L": 18,
+        "shoulder.2.R": 4
+      },
+      "depthRegression": 0,
+      "capeSurfaceCrossings": {
+        "shoulder.1.L": 6,
+        "shoulder.1.R": 4,
+        "breastplate": 71
+      }
+    }
+  ],
+  "limitations": [
+    "provisional geometry, no measured original dimensions",
+    "static hair, two representative poses",
+    "surface intersection counts not volumetric penetration or continuous motion validation",
+    "original atlas not applied, smartphone not tested"
+  ]
+}
