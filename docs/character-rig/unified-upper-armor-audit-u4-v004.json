@@ -107,5 +107,70 @@
     "static hair, two representative poses",
     "surface intersection counts not volumetric penetration or continuous motion validation",
     "original atlas not applied, smartphone not tested"
-  ]
+  ],
+  "finalClosureMount": {
+    "sourceBlob": "dd535e155d679858ac33a65e95201b45f60c9cc3",
+    "rows": [
+      {
+        "mode": "stand",
+        "t": 0,
+        "yaw": 18,
+        "finite": true,
+        "headEdge": 0,
+        "visible": {
+          "under.neck": 873,
+          "collar.panel.R": 339,
+          "collar.trim.R": 60,
+          "collar.panel.L": 229,
+          "collar.trim.L": 50,
+          "cape": 2233,
+          "collar.inset": 371,
+          "inner.torso": 217,
+          "shoulder.1.R": 868,
+          "collar.clasp": 56,
+          "shoulder.1.L": 306,
+          "breastplate": 3225,
+          "sleeve.L": 112,
+          "sleeve.R": 10
+        },
+        "capeSurfaceCrossings": {
+          "shoulder.1.L": 3,
+          "shoulder.1.R": 4,
+          "breastplate": 71
+        },
+        "frontClosureDistance": 6
+      },
+      {
+        "mode": "run",
+        "t": 0.625,
+        "yaw": 45,
+        "finite": true,
+        "headEdge": 0,
+        "visible": {
+          "cape": 3162,
+          "under.neck": 650,
+          "collar.trim.R": 101,
+          "collar.panel.R": 964,
+          "collar.panel.L": 257,
+          "collar.trim.L": 48,
+          "inner.torso": 1429,
+          "breastplate": 1352,
+          "shoulder.1.L": 291,
+          "shoulder.1.R": 1184,
+          "collar.inset": 482,
+          "shoulder.2.L": 171,
+          "sleeve.L": 106,
+          "collar.clasp": 34,
+          "shoulder.3.L": 18,
+          "shoulder.2.R": 4
+        },
+        "capeSurfaceCrossings": {
+          "shoulder.1.L": 6,
+          "shoulder.1.R": 4,
+          "breastplate": 71
+        },
+        "frontClosureDistance": 5.999999999999996
+      }
+    ]
+  }
 }
