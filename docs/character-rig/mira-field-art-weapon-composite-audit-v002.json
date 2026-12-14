@@ -1,0 +1,89 @@
+{
+  "source": "mira_field_static_v004_candidate.png",
+  "sourceSHA256": "1c82a9c843f82fb0a9381da0bffae74fcc3a58eb2d691f2f7c5e3e26065181e5",
+  "engineBlob": "c1a6ebfc747e43f76d28bf3547cc3d54624a7129",
+  "previousMaskAudit": "mira-field-art-weapon-layer-audit-v001.json",
+  "mode": "ready",
+  "phase": 0.5,
+  "illustrationGain": 0.45,
+  "actualFKDeltaPx": [
+    -7.735312108415997,
+    21.791931065951758
+  ],
+  "integerTranslationPx": [
+    -3,
+    10
+  ],
+  "worldAxisLengthRest": 663.5968716310714,
+  "worldAxisLengthReady": 663.5968716310714,
+  "restExact": true,
+  "sourceVisibleWeaponPixels": 6136,
+  "shaft": {
+    "mouth": [
+      810,
+      816
+    ],
+    "end": [
+      686,
+      1110
+    ],
+    "radiusPx": [
+      11,
+      6
+    ],
+    "baseRGB": [
+      48,
+      31,
+      34
+    ],
+    "method": "analytic provisional shaft with transverse shading; original sheath fragments overlaid",
+    "inferredPixelsBeforeOcclusion": 4847,
+    "visibleInferredPixels": 637,
+    "occludedInferredPixels": 4210
+  },
+  "foregroundMatte": {
+    "sourceY": [
+      960,
+      980,
+      1000,
+      1020,
+      1040,
+      1060,
+      1080,
+      1100,
+      1132
+    ],
+    "sourceX": [
+      660,
+      673,
+      678,
+      675,
+      684,
+      687,
+      692,
+      700,
+      719
+    ],
+    "rule": "shaft and lower tip clipped outside y interval or right of interpolated leg edge; matte warped with existing body field",
+    "status": "manual approximation for one view only"
+  },
+  "bodyFill": "local Telea inpaint and nearest alpha; provisional cape edge y=1093-.16*(x-680) and nearby cape pixel samples; body warp from previous diagnostic",
+  "originalTipPixels": 1426,
+  "visibleTipAfterOcclusion": 1426,
+  "footRowsExact": true,
+  "outputSHA256": "685ff410626a5a73b9be395ac31d61f0bce4ab22def90add8f0aff5526960019",
+  "visualGate": "not approved; visible shaft seam and local cape silhouette reconstruction imperfect; front plate still bends with body warp",
+  "outputs": [
+    "mira_weapon_sheath_complete_test_v002.png",
+    "mira_weapon_composite_ready_test_v002.png",
+    "mira_weapon_composite_ready_v002_alpha_check.png",
+    "mira_weapon_composite_v002_compare.png"
+  ],
+  "limits": [
+    "manual 2D depth matte, not geometry-derived per-pixel depth",
+    "no blade or hidden original pixels exist",
+    "only two representative poses",
+    "no formal master or animation",
+    "separate sword/sheath rotation and unsheathing not yet implemented"
+  ]
+}
