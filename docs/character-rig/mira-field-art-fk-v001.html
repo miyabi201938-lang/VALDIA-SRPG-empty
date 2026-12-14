@@ -1,0 +1,36 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ミラ 原画保持FK試験 v001</title><style>body{font:15px system-ui;background:#222832;color:#eee;margin:12px}main{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:760px}canvas{width:100%;height:auto;background:repeating-conic-gradient(#bcbcbc 0 25%,#e1e1e1 0 50%) 0/20px 20px}label{display:block;margin:12px 0}input[type=range]{width:min(90%,400px)}pre{white-space:pre-wrap}button{padding:8px}</style><h1>ミラ：原画を保持する骨格追従試験</h1><p>v003原画を読み込み、共通骨格の膝屈伸を弱めて原画全体に適用する診断。顔・髪の独立変形、装甲の剛体分離、布の物理・遮蔽補完は未実装。正式素材ではない。</p><label>v003透過PNG（1254×1254）<input id="file" type="file" accept="image/png"></label><label>屈伸位相<input id="phase" type="range" min="0" max="100" value="50"></label><label>演出強度<input id="gain" type="range" min="0" max="45" value="45"></label><button id="rest">静止／屈伸切替</button><main><section>原画<canvas id="original" width="360" height="360"></canvas></section><section>骨格追従（試験）<canvas id="result" width="360" height="360"></canvas></section></main><pre id="info">読み込み中</pre><script>
+/* Art-retaining field diagnostic, not a formal sprite. Actual FK from existing v020 field bridge. */
+function artFkDriver(source){
+ const js=source.split("<"+"script>")[1].split("let physical=false;")[0];
+ return new Function(js+'\nreturn function(mode,t){const {z}=fieldPose(t,mode),o=z.r.ground||z.r.T,pr=p=>fieldProject([p[0]-o[0],p[1],p[2]-o[2]]);return Object.fromEntries(["skull","thoracic.T6","pelvis","tibia.L","tibia.R","foot.talus.L","foot.talus.R"].map(k=>[k,pr(z.r.F[k].apply(N[k].pivot)).slice(0,2)]));};')();
+}
+function artDelta(driver,mode,t){const a=driver("stand",0),b=driver(mode,t);return Object.fromEntries(Object.keys(a).map(k=>[k,b[k].map((v,i)=>v-a[k][i])]));}
+const artSmooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+function artDisplacement(x,y,d,gain=.45){
+ const t=artSmooth((y-460)/160),u=artSmooth((y-620)/180),k=artSmooth((y-800)/200),f=1-artSmooth((y-1000)/157),legs=artSmooth((x-380)/130)*(1-artSmooth((x-810)/100)),side=artSmooth((x-630)/80);
+ return [0,1].map(j=>{const head=d.skull[j]*(1-t)+d["thoracic.T6"][j]*t,upper=head*(1-u)+d.pelvis[j]*u,knee=d["tibia.R"][j]*(1-side)+d["tibia.L"][j]*side,lo=(d.pelvis[j]*(1-k)+knee*k*legs)*f;return (y<=800?upper:lo)*gain;});
+}
+function artInverse(X,Y,d,gain){let x=X,y=Y;for(let i=0;i<14;i++){const [dx,dy]=artDisplacement(x,y,d,gain);x=X-dx;y=Y-dy;}return [x,y];}
+function artRaster(src,mode,d,gain,size=360){
+ const out=new Uint8ClampedArray(size*size*4),step=1254/size;
+ for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+  const X=(i+.5)*step-.5,Y=(j+.5)*step-.5,[x,y]=mode==="stand"?[X,Y]:artInverse(X,Y,d,gain);
+  const l=Math.floor(x),t=Math.floor(y),fx=x-l,fy=y-t,weights=[(1-fx)*(1-fy),fx*(1-fy),(1-fx)*fy,fx*fy],ij=[[l,t],[l+1,t],[l,t+1],[l+1,t+1]],v=[0,0,0,0];
+  for(let k=0;k<4;k++){const [xx,yy]=ij[k];if(xx<0||xx>=1254||yy<0||yy>=1254)continue;const n=(yy*1254+xx)*4,a=src.data[n+3]/255*weights[k];v[3]+=a;for(let c=0;c<3;c++)v[c]+=src.data[n+c]*a;}
+  const n=(j*size+i)*4;for(let c=0;c<3;c++)out[n+c]=v[3]>0?v[c]/v[3]:0;out[n+3]=255*v[3];
+ }
+ return out;
+}
+function artAudit(driver){
+ const rows=[];for(const [mode,t] of [["stand",0],...Array.from({length:9},(_,i)=>["ready",i/8])]){
+  const d=artDelta(driver,mode,t);let minDet=Infinity,maxResidual=0,maxFoot=0;
+  for(let y=0;y<=1254;y+=12)for(let x=0;x<=1254;x+=12){
+   const a=artDisplacement(x,y,d),b=artDisplacement(x+.1,y,d),c=artDisplacement(x,y+.1,d);
+   const det=(1+(b[0]-a[0])/.1)*(1+(c[1]-a[1])/.1)-(c[0]-a[0])/.1*(b[1]-a[1])/.1;
+   minDet=Math.min(minDet,det);const [u,v]=artInverse(x,y,d,.45),q=artDisplacement(u,v,d,.45);maxResidual=Math.max(maxResidual,Math.hypot(u+q[0]-x,v+q[1]-y));if(y>=1157)maxFoot=Math.max(maxFoot,Math.hypot(...a));
+  }
+  rows.push({mode,t,delta:d,minSampledJacobian:minDet,maxInverseResidualPx:maxResidual,maxFootDisplacementPx:maxFoot});
+ }
+ return rows;
+}
+(async()=>{const E=id=>document.getElementById(id);try{const r=await fetch('mira-field-rig-v001.html');if(!r.ok)throw Error(r.status);const driver=artFkDriver(await r.text());let src=null,mode="ready";function draw(){if(!src)return;const t=+E("phase").value/100,gain=+E("gain").value/100,d=artDelta(driver,mode,t),size=360;E("original").getContext("2d").putImageData(new ImageData(artRaster(src,"stand",d,0,size),size,size),0,0);E("result").getContext("2d").putImageData(new ImageData(artRaster(src,mode,d,gain,size),size,size),0,0);E("info").textContent=mode+" / 位相 "+t+" / 演出強度 "+Math.round(gain*100)+"%";}E("file").onchange=async ev=>{try{const file=ev.target.files[0];if(!file)return;const im=await createImageBitmap(file);if(im.width!==1254||im.height!==1254){im.close();throw Error("1254×1254 PNGが必要");}const c=document.createElement("canvas");c.width=c.height=1254;const ctx=c.getContext("2d");ctx.drawImage(im,0,0);im.close();src=ctx.getImageData(0,0,1254,1254);draw();}catch(err){E("info").textContent=String(err)}};E("rest").onclick=()=>{mode=mode==="stand"?"ready":"stand";draw()};for(const k of ["phase","gain"])E(k).onchange=draw;E("info").textContent="v003透過PNGを選択";}catch(err){E("info").textContent=String(err)}})();</script></html>
