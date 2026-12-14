@@ -1,0 +1,29 @@
+{
+  "stage": "v018",
+  "date": "2026-12-14",
+  "scope": "real module integration harness using synthetic FK translation",
+  "files": [
+    "test_fk_tail_integration_v018.js"
+  ],
+  "status": "TEST_SAVED_NOT_EXECUTED",
+  "reason": "container git ls-remote failed: Could not resolve host github.com; no verified local copy of full dependencies",
+  "expected_checks": [
+    "48 guides",
+    "360 frames at 120 Hz",
+    "fixed roots/tie slots",
+    "finite tail positions",
+    "bounded offset <=12",
+    "nonzero dynamic response",
+    "reset"
+  ],
+  "verified_checks": [],
+  "measurements": "none; synthetic movement and parameters only",
+  "visual_check": false,
+  "actual_fk": false,
+  "collision_check": false,
+  "production_approval": false,
+  "external_references": [
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+  ],
+  "next": "Execute checked-in test with all repository dependencies; connect real skull FK motion and check collisions and rendered motion."
+}
