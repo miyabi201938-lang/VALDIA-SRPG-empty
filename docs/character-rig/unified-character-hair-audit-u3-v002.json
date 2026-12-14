@@ -62,5 +62,15 @@
     "first-cycle response, not loop closure",
     "provisional scale and dynamics",
     "no collision, visual or continuous-frame validation"
-  ]
+  ],
+  "renderComparison": {
+    "mode": "run",
+    "phase": 0.625,
+    "yaw": 90,
+    "bodyChangedChannels": 16,
+    "faceChangedChannels": 300,
+    "bodyHairPixels": 843,
+    "faceHairPixels": 10028
+  },
+  "renderNote": "Same actual run pose, same dynamic hair guides passed to both renderers; pixel difference is not natural motion validation."
 }
