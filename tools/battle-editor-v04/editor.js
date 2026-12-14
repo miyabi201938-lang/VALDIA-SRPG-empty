@@ -247,7 +247,7 @@ function renderFrame(frame,override=null){
  if(f){fx.className="effect "+f.kind;fx.style.left=(f.x*100)+"%";fx.style.top=(f.y*100)+"%";fx.style.opacity=String(f.opacity);fx.textContent=f.kind==="projectile"?"":f.kind==="miss"?"MISS":f.kind==="guard"?"GUARD "+f.damage:f.kind==="critical"?"必殺 "+f.damage:String(f.damage);if(f.kind==="projectile")fx.style.background=f.style==="magic"?"#b8c6ff":"#fff1a9";else fx.style.background=""}
  const line=override?null:(E.dialogueAt(compiled,frame.time)||automaticSpeech(frame));
  $("battleLine").hidden=!line;
- if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);setImage($("battleLinePortrait"),line.portrait||provisionalArt(line.side,"face"),$("battleLinePlaceholder"))}else{setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
+ if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);setImage($("battleLinePortrait"),line.portrait||"",$("battleLinePlaceholder"))}else{setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
  drawMedia(frame,override);$text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
 }
 function showTime(){
