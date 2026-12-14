@@ -1,0 +1,699 @@
+{
+  "parentBlob": "1c3cae9408598e71ede945033a395ddab76ed8e3",
+  "landmarkBlob": "3343007deb201b89bb37af7c68e2c75f1ed4eea4",
+  "source": "mira_three_view_measure.png, manually estimated half-resolution visible hair marks; not measured follicles",
+  "observed": {
+    "part": {
+      "front": [
+        349,
+        157
+      ],
+      "profile": [
+        418,
+        137
+      ],
+      "oblique": [
+        403,
+        150
+      ]
+    },
+    "nearTip": {
+      "front": [
+        273,
+        315
+      ],
+      "profile": [
+        370,
+        309
+      ],
+      "oblique": [
+        329,
+        320
+      ]
+    },
+    "farTip": {
+      "front": [
+        380,
+        310
+      ]
+    },
+    "tie": {
+      "profile": [
+        265,
+        77
+      ],
+      "oblique": [
+        284,
+        68
+      ]
+    },
+    "tailEnd": {
+      "profile": [
+        224,
+        288
+      ]
+    }
+  },
+  "fit": {
+    "part": [
+      0.09553894080996884,
+      -0.3061370716510904,
+      0.34939300498161524
+    ],
+    "nearTip": [
+      -0.21509034267912774,
+      0.3396448598130841,
+      0.14037608066790658
+    ],
+    "farTip": [
+      0.2222429906542056,
+      0.319208722741433,
+      0.14037608066790658
+    ],
+    "tie": [
+      0,
+      -0.5541516109280188,
+      -0.3168484412683311
+    ],
+    "tailEnd": [
+      0,
+      0.3646519522009921,
+      -0.49538373078629055
+    ]
+  },
+  "locks": [
+    {
+      "id": "bang.near",
+      "root": [
+        0.0704550584730027,
+        -0.36,
+        0.34914026360134115
+      ],
+      "tip": [
+        -0.18,
+        -0.105,
+        0.372
+      ],
+      "target": [
+        -0.18,
+        -0.105,
+        0.372
+      ],
+      "rootError": 0,
+      "tipError": 0,
+      "finite": true
+    },
+    {
+      "id": "bang.far",
+      "root": [
+        0.12831283298771107,
+        -0.33,
+        0.3313200930955398
+      ],
+      "tip": [
+        0.275,
+        -0.035,
+        0.32
+      ],
+      "target": [
+        0.275,
+        -0.035,
+        0.32
+      ],
+      "rootError": 0,
+      "tipError": 0,
+      "finite": true
+    },
+    {
+      "id": "side.near",
+      "root": [
+        -0.2429408191668219,
+        -0.24,
+        0.26839084782419426
+      ],
+      "tip": [
+        -0.21509034267912774,
+        0.3396448598130841,
+        0.14037608066790658
+      ],
+      "target": [
+        -0.21509034267912774,
+        0.3396448598130841,
+        0.14037608066790658
+      ],
+      "rootError": 0,
+      "tipError": 0,
+      "finite": true
+    },
+    {
+      "id": "side.far",
+      "root": [
+        0.26702127924390484,
+        -0.22,
+        0.24199574047680106
+      ],
+      "tip": [
+        0.2222429906542056,
+        0.319208722741433,
+        0.14037608066790658
+      ],
+      "target": [
+        0.2222429906542056,
+        0.319208722741433,
+        0.14037608066790658
+      ],
+      "rootError": 0,
+      "tipError": 0,
+      "finite": true
+    }
+  ],
+  "views": [
+    {
+      "yaw": -90,
+      "locks": 298,
+      "hair": 8331,
+      "eyes": [
+        0,
+        89
+      ]
+    },
+    {
+      "yaw": -45,
+      "locks": 1061,
+      "hair": 5942,
+      "eyes": [
+        53,
+        229
+      ]
+    },
+    {
+      "yaw": -18,
+      "locks": 1821,
+      "hair": 4532,
+      "eyes": [
+        135,
+        247
+      ]
+    },
+    {
+      "yaw": 0,
+      "locks": 1878,
+      "hair": 4320,
+      "eyes": [
+        191,
+        207
+      ]
+    },
+    {
+      "yaw": 18,
+      "locks": 1687,
+      "hair": 4513,
+      "eyes": [
+        221,
+        148
+      ]
+    },
+    {
+      "yaw": 45,
+      "locks": 1044,
+      "hair": 5826,
+      "eyes": [
+        206,
+        62
+      ]
+    },
+    {
+      "yaw": 90,
+      "locks": 259,
+      "hair": 7845,
+      "eyes": [
+        89,
+        0
+      ]
+    }
+  ],
+  "regression": {
+    "points": {
+      "nearOuter": {
+        "target": [
+          -0.2477881619937695,
+          -0.06090342679127728,
+          0.24294810059436775
+        ],
+        "actual": [
+          -0.24778816199376946,
+          -0.06090342679127728,
+          0.24294810059436772
+        ],
+        "error": 3.925231146709438e-17
+      },
+      "nearInner": {
+        "target": [
+          -0.08021183800623054,
+          -0.024118380062305315,
+          0.36705189940563226
+        ],
+        "actual": [
+          -0.08021183800623051,
+          -0.024118380062305315,
+          0.36705189940563226
+        ],
+        "error": 2.7755575615628914e-17
+      },
+      "farInner": {
+        "target": [
+          0.07510280373831776,
+          -0.024118380062305315,
+          0.36705189940563226
+        ],
+        "actual": [
+          0.07510280373831779,
+          -0.02411838006230532,
+          0.36705189940563226
+        ],
+        "error": 2.797157557069881e-17
+      },
+      "farOuter": {
+        "target": [
+          0.2528971962616823,
+          -0.05885981308411217,
+          0.24294810059436775
+        ],
+        "actual": [
+          0.2528971962616823,
+          -0.05885981308411218,
+          0.2429481005943677
+        ],
+        "error": 5.594315114139762e-17
+      },
+      "noseTip": {
+        "target": [
+          -0.0025545171339563864,
+          0.1414143302180685,
+          0.4976874771017002
+        ],
+        "actual": [
+          -0.0025545171339563864,
+          0.1414143302180685,
+          0.4976874771017002
+        ],
+        "error": 0
+      },
+      "lipMid": {
+        "target": [
+          -0.0025545171339563864,
+          0.2231588785046729,
+          0.4301924286253984
+        ],
+        "actual": [
+          -0.0025545171339563864,
+          0.2231588785046729,
+          0.4301924286253984
+        ],
+        "error": 0
+      },
+      "chin": {
+        "target": [
+          -0.0025545171339563864,
+          0.37234267912772584,
+          0.3539883416360255
+        ],
+        "actual": [
+          -0.0025545171339563864,
+          0.37234267912772584,
+          0.3539883416360255
+        ],
+        "error": 0
+      }
+    },
+    "maxAnchor": 5.594315114139762e-17,
+    "finite": true,
+    "poles": [
+      1.0408340855860843e-17,
+      0
+    ],
+    "eye": {
+      "samples": [
+        {
+          "yaw": -90,
+          "eyes": [
+            0,
+            111
+          ],
+          "triangles": 48896
+        },
+        {
+          "yaw": -60,
+          "eyes": [
+            0,
+            212
+          ],
+          "triangles": 48896
+        },
+        {
+          "yaw": -45,
+          "eyes": [
+            53,
+            251
+          ],
+          "triangles": 48896
+        },
+        {
+          "yaw": -18,
+          "eyes": [
+            135,
+            253
+          ],
+          "triangles": 48896
+        },
+        {
+          "yaw": 0,
+          "eyes": [
+            197,
+            207
+          ],
+          "triangles": 48896
+        },
+        {
+          "yaw": 18,
+          "eyes": [
+            237,
+            148
+          ],
+          "triangles": 48896
+        },
+        {
+          "yaw": 45,
+          "eyes": [
+            238,
+            62
+          ],
+          "triangles": 48896
+        },
+        {
+          "yaw": 60,
+          "eyes": [
+            206,
+            0
+          ],
+          "triangles": 48896
+        },
+        {
+          "yaw": 90,
+          "eyes": [
+            106,
+            0
+          ],
+          "triangles": 48896
+        }
+      ],
+      "blink": [
+        {
+          "open": 0,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "open": 0.25,
+          "eyes": [
+            57,
+            32
+          ]
+        },
+        {
+          "open": 0.5,
+          "eyes": [
+            121,
+            75
+          ]
+        },
+        {
+          "open": 0.75,
+          "eyes": [
+            183,
+            111
+          ]
+        },
+        {
+          "open": 1,
+          "eyes": [
+            237,
+            148
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "yaw": -90,
+          "pitch": -20,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": -90,
+          "pitch": 0,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": -90,
+          "pitch": 20,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": -45,
+          "pitch": -20,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": -45,
+          "pitch": 0,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": -45,
+          "pitch": 20,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": 0,
+          "pitch": -20,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": 0,
+          "pitch": 0,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": 0,
+          "pitch": 20,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": 18,
+          "pitch": -20,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": 18,
+          "pitch": 0,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": 18,
+          "pitch": 20,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": 45,
+          "pitch": -20,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": 45,
+          "pitch": 0,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": 45,
+          "pitch": 20,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": 90,
+          "pitch": -20,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": 90,
+          "pitch": 0,
+          "eyes": [
+            0,
+            0
+          ]
+        },
+        {
+          "yaw": 90,
+          "pitch": 20,
+          "eyes": [
+            0,
+            0
+          ]
+        }
+      ],
+      "orderChangedChannels": 0,
+      "gazeChangedChannels": 666,
+      "gazeDot": [
+        0.9999999999999998,
+        1
+      ],
+      "closedMax": 0,
+      "lidRadius": 0.115,
+      "eyeRadius": 0.111
+    },
+    "hair": {
+      "guides": 48,
+      "maskAccepted": 36,
+      "maskRejected": 12,
+      "rootAttach": 0,
+      "slotAttach": 0,
+      "finite": true,
+      "samples": [
+        {
+          "yaw": -90,
+          "hairPixels": 6577,
+          "orderDifference": 0,
+          "changedFromBare": 22329,
+          "eyes": [
+            0,
+            77
+          ]
+        },
+        {
+          "yaw": -45,
+          "hairPixels": 4682,
+          "orderDifference": 0,
+          "changedFromBare": 18411,
+          "eyes": [
+            45,
+            181
+          ]
+        },
+        {
+          "yaw": -18,
+          "hairPixels": 3589,
+          "orderDifference": 0,
+          "changedFromBare": 16638,
+          "eyes": [
+            107,
+            195
+          ]
+        },
+        {
+          "yaw": 0,
+          "hairPixels": 3396,
+          "orderDifference": 0,
+          "changedFromBare": 16084,
+          "eyes": [
+            151,
+            167
+          ]
+        },
+        {
+          "yaw": 18,
+          "hairPixels": 3561,
+          "orderDifference": 0,
+          "changedFromBare": 16339,
+          "eyes": [
+            177,
+            118
+          ]
+        },
+        {
+          "yaw": 45,
+          "hairPixels": 4599,
+          "orderDifference": 0,
+          "changedFromBare": 18264,
+          "eyes": [
+            164,
+            50
+          ]
+        },
+        {
+          "yaw": 90,
+          "hairPixels": 6197,
+          "orderDifference": 0,
+          "changedFromBare": 21085,
+          "eyes": [
+            70,
+            0
+          ]
+        }
+      ],
+      "motion": {
+        "frames": 240,
+        "maxOffset": 0.07074402421918898,
+        "maxRoot": 0,
+        "maxTie": 0,
+        "maxPath": 0,
+        "nonzero": 238,
+        "changedChannels": 0
+      }
+    }
+  },
+  "limitations": [
+    "Part observation stored but not exact part geometry calibration; hidden roots inferred",
+    "near tip correspondence approximate; far tip depth mirrored; tie x assumed zero",
+    "tail shape and lock width provisional; no full volume collision or original texture",
+    "No browser or visual validation"
+  ]
+}
