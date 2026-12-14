@@ -1,0 +1,84 @@
+{
+  "sourceBlob": "c1a6ebfc747e43f76d28bf3547cc3d54624a7129",
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "visible": {
+        "knee.new.R": 199,
+        "knee.new.L": 202,
+        "knee.rim.R": 9,
+        "knee.rim.L": 6,
+        "knee.belt.R": 12,
+        "knee.belt.L": 10
+      },
+      "rigidity": 1.5987211554602254e-14,
+      "attach": 1.5888218580782548e-14,
+      "faces": [
+        94,
+        94
+      ],
+      "finite": true
+    },
+    {
+      "mode": "ready",
+      "t": 0.5,
+      "visible": {
+        "knee.rim.R": 9,
+        "knee.rim.L": 11,
+        "knee.new.R": 202,
+        "knee.new.L": 200,
+        "knee.belt.R": 16,
+        "knee.belt.L": 11
+      },
+      "rigidity": 1.3145040611561853e-13,
+      "attach": 4.095367143246862e-11,
+      "faces": [
+        94,
+        94
+      ],
+      "finite": true
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "visible": {
+        "knee.rim.R": 12,
+        "knee.new.R": 191,
+        "knee.belt.R": 16,
+        "knee.new.L": 33
+      },
+      "rigidity": 1.9539925233402755e-13,
+      "attach": 1.0368573051308678e-10,
+      "faces": [
+        94,
+        94
+      ],
+      "finite": true
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "visible": {
+        "knee.rim.L": 11,
+        "knee.new.L": 187,
+        "knee.belt.L": 16,
+        "knee.rim.R": 11,
+        "knee.new.R": 209,
+        "knee.belt.R": 13
+      },
+      "rigidity": 4.121147867408581e-13,
+      "attach": 1.170940653552101e-10,
+      "faces": [
+        94,
+        94
+      ],
+      "finite": true
+    }
+  ],
+  "limits": [
+    "Provisional geometry; no artwork projection",
+    "Representative poses, no collision or continuous motion",
+    "Browser UI not tested"
+  ]
+}
