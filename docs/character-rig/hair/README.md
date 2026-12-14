@@ -174,3 +174,10 @@
 - `hair_fk_extract_v026.js` と `test_fk_extract_v026.js` を追加。外部から与える**明示的なノード名対応表**に基づき、頭蓋・首・左右肩・マントの剛体FKをコピーしてv024の入力形式へ変換する。ノード名・骨格構造を推測しない。回転の直交性・右手系・有限値・重複マッピングを拒否する。
 - 合成FKを用いた6アサーションのNode試験を保存したが、**実行は未実施**。実人体リグの親ノード名・FKフレーム・代理カプセル寸法を取得していないため、実骨格接続や衝突改善の合格判定はしない。再現：`cd docs/character-rig/hair && node test_fk_extract_v026.js`。
 - 参考：Disney Animation *Hair Pipeline* https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf （ガイド毛束とアニメーション制御の参考。FKノード名や仮値の根拠ではない）。実測値0件、仮の合成座標のみ。次は統合レンダラーの実FKノード名を**読み取り専用**で確認し、対応表を埋めてv025の連続フレーム診断に渡す。実形状・承認原画・目視検証は未完了、実用合格には未達。髪色、統合側、人体ログ、正式素材、ゲーム、エディタ、保管庫は無変更。
+
+## 第27工程（2026-12-14）：統合v020の実FKノード名調査と読み取り専用アダプタ
+- 統合側 `sprite-engine-bridge-v020.html`（読取時SHA `85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52`）を確認。実ノードは `skull`、`cervical.C7`、`humerus.L`、`humerus.R`、`thoracic.T6`。マントは独立FKノードではなく `cape39` が `thoracic.T6` を親として布頂点を生成する。肩装甲の実ポリゴンは上腕FKに追従するため、上腕FKは肩装甲の正確な衝突形状そのものではない。
+- `hair_renderer_fk_adapter_v027.js` を追加。既存レンダラーの `F[node].apply` を原点・3基底で標本化し、v026入力用のtranslation/rotationに変換。直交性・反射・有限値・欠落ノードを拒否。既存統合レンダラーは変更しない。
+- `test_renderer_fk_adapter_v027.js` と `renderer_fk_audit_v027.json` を保存。Node.jsで合成FK 8検査合格。ただしローカルDNS障害のため実v026依存ファイルを直接取得できず、v026の縮小互換スタブを用いた検査を含む。**保存したテストの実依存込み実行および実レンダラーの動的FK呼び出しは未実施**。合格と混同しない。
+- 参照：Disney Animation *Hair Pipeline* https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf （ガイド髪のCG設計背景。骨格ノード名や仮の寸法の根拠ではない）。実測値0件、正式色・正式素材・統合側・人体研究ログ・ゲーム・エディタ・保管庫は変更なし。
+- 次はv020実レンダラーの`transform()`から実際のFKを採取し、マント布の動的頂点・肩装甲の実ポリゴンを独立に取得してv025の連続フレーム診断へ接続する。実用合格未達、目視検証未実施。
