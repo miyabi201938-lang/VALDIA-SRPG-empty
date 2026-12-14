@@ -1,0 +1,25 @@
+{
+  "stage": "v012",
+  "date": "2026-12-15",
+  "sourceFile": "docs/character-rig/integration-research/skull_fk_provenance_gate_v012.js",
+  "sourceBlobSha": "755bc982d2991a99605422cf01603c90dfd5d17f",
+  "staticInspection": {
+    "passed": 5,
+    "total": 5
+  },
+  "runtime": {
+    "nodeExecuted": false,
+    "reason": "GitHub raw DNS unavailable in Node environment; source fetched via authenticated connector only",
+    "syntheticTests": "NOT_RUN",
+    "realU4Capture": "NOT_RUN"
+  },
+  "practicalPass": false,
+  "measurements": "No anatomical measurements; example hashes and coordinates are synthetic",
+  "references": [
+    "https://openusd.org/release/api/usd_skel_page_front.html",
+    "https://openusd.org/release/api/_usd_skel__schemas.html",
+    "https://media.disneyanimation.com/uploads/production/publication_asset/121/asset/hairPipeline.pdf"
+  ],
+  "scope": "Research-only; no official assets, palette, game, editor or vault changed",
+  "next": "Run exact saved source with Node; capture real U4 FK with independently computed frame hashes and validate v010/v011/v012."
+}
