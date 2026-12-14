@@ -1,0 +1,23 @@
+{
+  "stage": "v009",
+  "date": "2026-12-15",
+  "mainCommit": "820b2f6bcf6361677dda4708acd09a4665dd412c",
+  "scope": "research-only combined spatial+temporal skull FK gate",
+  "dependencies": [
+    "skull_fk_spatial_gate_v008.js",
+    "runtime_chain_v006.js"
+  ],
+  "syntheticTestsDefined": 6,
+  "syntheticTestsExecuted": false,
+  "liveRendererExecuted": false,
+  "visualValidation": false,
+  "anatomicalMeasurements": false,
+  "thresholds": "hypothetical; not calibrated",
+  "externalResearch": "Prior plan cites Toon Boom follow-through and Disney hair pipeline; no new external source verified this run",
+  "limitations": [
+    "Container raw.githubusercontent.com retrieval failed (HTTP 000); saved dependencies not executable in local runtime",
+    "Combined gate is not a substitute for actual U4 runtime frame sampling",
+    "No real face/hair motion or occlusion verified"
+  ],
+  "next": "Retrieve saved module and dependencies in executable environment; run Node test and U4 live FK samples before accepting"
+}
