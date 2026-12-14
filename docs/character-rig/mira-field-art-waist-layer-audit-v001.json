@@ -1,0 +1,247 @@
+{
+  "source": "mira_field_static_v004_candidate.png",
+  "sourceSHA256": "1c82a9c843f82fb0a9381da0bffae74fcc3a58eb2d691f2f7c5e3e26065181e5",
+  "engineBlob": "c1a6ebfc747e43f76d28bf3547cc3d54624a7129",
+  "previousComposite": "mira-field-art-weapon-composite-audit-v002.json",
+  "polygons": {
+    "center": [
+      [
+        683,
+        790
+      ],
+      [
+        695,
+        793
+      ],
+      [
+        715,
+        800
+      ],
+      [
+        715,
+        808
+      ],
+      [
+        739,
+        816
+      ],
+      [
+        760,
+        823
+      ],
+      [
+        779,
+        829
+      ],
+      [
+        775,
+        904
+      ],
+      [
+        772,
+        964
+      ],
+      [
+        743,
+        996
+      ],
+      [
+        698,
+        971
+      ],
+      [
+        691,
+        927
+      ]
+    ],
+    "screen_left": [
+      [
+        571,
+        733
+      ],
+      [
+        583,
+        729
+      ],
+      [
+        612,
+        737
+      ],
+      [
+        642,
+        747
+      ],
+      [
+        668,
+        751
+      ],
+      [
+        681,
+        755
+      ],
+      [
+        674,
+        776
+      ],
+      [
+        660,
+        786
+      ],
+      [
+        669,
+        789
+      ],
+      [
+        658,
+        822
+      ],
+      [
+        646,
+        859
+      ],
+      [
+        631,
+        869
+      ],
+      [
+        540,
+        901
+      ],
+      [
+        532,
+        906
+      ],
+      [
+        544,
+        889
+      ],
+      [
+        540,
+        866
+      ],
+      [
+        537,
+        857
+      ],
+      [
+        547,
+        837
+      ],
+      [
+        550,
+        819
+      ],
+      [
+        558,
+        803
+      ],
+      [
+        550,
+        802
+      ],
+      [
+        568,
+        778
+      ],
+      [
+        576,
+        762
+      ],
+      [
+        565,
+        760
+      ]
+    ],
+    "screen_right": [
+      [
+        778,
+        825
+      ],
+      [
+        797,
+        831
+      ],
+      [
+        806,
+        841
+      ],
+      [
+        803,
+        851
+      ],
+      [
+        808,
+        865
+      ],
+      [
+        815,
+        883
+      ],
+      [
+        819,
+        901
+      ],
+      [
+        815,
+        920
+      ],
+      [
+        799,
+        906
+      ],
+      [
+        780,
+        892
+      ]
+    ]
+  },
+  "coordinateConvention": "screen sides, not anatomical side; manually traced visible contours; PIL polygon inclusive, alpha>0 and disjoint",
+  "parts": {
+    "center": {
+      "visiblePixels": 14841,
+      "inverseTranslationRGBAExact": true
+    },
+    "screen_left": {
+      "visiblePixels": 15292,
+      "inverseTranslationRGBAExact": true
+    },
+    "screen_right": {
+      "visiblePixels": 2424,
+      "inverseTranslationRGBAExact": true
+    }
+  },
+  "restExact": true,
+  "mode": "ready",
+  "phase": 0.5,
+  "gain": 0.45,
+  "fkDeltaPx": [
+    -7.735312108415997,
+    21.791931065951758
+  ],
+  "shiftPx": [
+    -3,
+    10
+  ],
+  "footRowsExact": true,
+  "alphaRange": [
+    0,
+    255
+  ],
+  "outputSHA256": "1a546bf1adb46554dfc14e6c0a52332e2e87ba8c5c13a5bee59a3c0795b75f2e",
+  "limits": [
+    "Visible fragments only; left stacked waist plates grouped, not independently articulated yet.",
+    "Manual mask boundaries include minor neighboring pixels.",
+    "Inpaint of hidden cloth produces visibly incorrect dark/gold streaks below center and right tasset; composite not approved.",
+    "Only translation in representative knee-flex pose; rotation, true depth and continuous animation not tested.",
+    "Existing weapon occlusion remains a manual approximation; face/hair independently not integrated."
+  ],
+  "outputs": [
+    "mira_waist_center_visible_v001.png",
+    "mira_waist_screen_left_visible_v001.png",
+    "mira_waist_screen_right_visible_v001.png",
+    "mira_waist_layers_v001_alpha_check.png",
+    "mira_waist_composite_ready_test_v001.png",
+    "mira_waist_composite_ready_v001_alpha_check.png",
+    "mira_waist_composite_v001_compare.png"
+  ]
+}
