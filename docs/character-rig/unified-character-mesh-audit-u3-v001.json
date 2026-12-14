@@ -1,0 +1,58 @@
+{
+  "sources": [
+    {
+      "path": "sprite-engine-bridge-v020.html",
+      "blob": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52"
+    },
+    {
+      "path": "face-art-engine-v007.html",
+      "blob": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db"
+    },
+    {
+      "path": "unified-head-frame-u1-v001.js",
+      "blob": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+    },
+    {
+      "path": "mira-character-art-master-u2-v001.json",
+      "blob": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+    },
+    {
+      "path": "unified-character-mesh-u3-v001.js",
+      "blob": "6ce10eb4ef24ebc12f58e7e6d2fbbe360639fb03"
+    }
+  ],
+  "method": "Actual JS body and shared face mesh rasterizers, same body projection and depth comparison",
+  "rows": [
+    {
+      "yaw": 18,
+      "skin": 631,
+      "hair": 680,
+      "eyes": 27,
+      "retained": 21575,
+      "leak": 0,
+      "occludedBody": 101,
+      "removed": 5328,
+      "retainedPolys": 925,
+      "triangles": 69376
+    },
+    {
+      "yaw": 90,
+      "skin": 561,
+      "hair": 854,
+      "eyes": 11,
+      "retained": 10793,
+      "leak": 0,
+      "occludedBody": 53,
+      "removed": 5328,
+      "retainedPolys": 925,
+      "triangles": 69376
+    }
+  ],
+  "closedEyes": 0,
+  "limitations": [
+    "static only; full body legacy priority layers retained",
+    "provisional head scale and neck overlap",
+    "no source atlas loaded, no visual/browser validation",
+    "v019 dynamic hair not yet connected"
+  ]
+}
