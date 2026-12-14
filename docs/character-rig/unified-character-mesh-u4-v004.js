@@ -181,11 +181,11 @@ function withUnifiedNeckCollar(engines,z){
  push('collar.inset',[inset(left[0],left[1],left[2]),inset(right[0],right[1],right[2]),inset(.145,.65,.192),inset(-.145,.65,.192)],'cloth.light');
  // One provisional floral clasp on the front of the collar opening. One component,
  // not duplicated on left/right; geometry is attached to T1.
- const center=[0,.835,0],clasp='collar.clasp';
+ const center=[0,.80,0],clasp='collar.clasp';
  // Project the clasp backing onto the real front-facing garment surface in the
  // collar parent frame. This is a surface mount, not a camera-facing overlay.
  const restToLocal=p=>p.map((v,i)=>(v-body.headCenter[i])/A.scale+master.rig.faceCenter[i]);
- const backing=out.filter(q=>q.id==='inner.torso'||q.id==='breastplate').map(q=>q.v.map(p=>restToLocal(F[C].inverse(p))));
+ const backing=out.filter(q=>q.id==='inner.torso'||q.id==='breastplate'||q.id==='cape').map(q=>q.v.map(p=>restToLocal(F[C].inverse(p))));
  function surfaceZ(x,y){
   let front=-Infinity;
   for(const vs of backing)for(let j=1;j<vs.length-1;j++){
@@ -254,8 +254,8 @@ function withCurvedUpperArmor(engines,z){
  // Thin central silver seam, on the actual curved front. No extra belts or ornament.
  for(let j=0;j<R;j++){
   const p=[torso(-.010,j/R,true),torso(.010,j/R,true),torso(.010,(j+1)/R,true),torso(-.010,(j+1)/R,true)];
-  for(const v of p)v[2]+=.8;
-  push("breastplate",p,"metal.plate");
+  for(const v of p)v[2]+=1.5;
+  push("breastplate",p,"weapon.blade");
  }
  const old=z.polys.filter(q=>q.id==="cape");
  if(old.length!==48)throw Error("legacy cape topology changed");
@@ -268,14 +268,19 @@ function withCurvedUpperArmor(engines,z){
  const shoulder=(side)=>{const p=z.polys.filter(q=>q.id==="shoulder.1."+side).flatMap(q=>q.v.map(local));
   return [0,1,2].map(k=>[Math.min(...p.map(v=>v[k])),Math.max(...p.map(v=>v[k]))]);};
  const L=shoulder("L"),Q=shoulder("R"),anchor=(b,front)=>[(b[0][0]+b[0][1])/2,b[1][0]-9,front?b[2][1]+7:b[2][0]-9];
- const top=[[-24,-110,153],anchor(Q,true),anchor(Q,false),[0,-155,-150],anchor(L,false),anchor(L,true),[24,-110,153]];
+ const top=[[-13,-112,170],anchor(Q,true),anchor(Q,false),[0,-155,-150],anchor(L,false),anchor(L,true),[13,-112,170]];
  const interp=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t);
  const subdiv=row=>Array.from({length:13},(_,i)=>i%2?interp(row[(i-1)/2],row[(i+1)/2],.5):row[i/2]);
  const start=subdiv(top),join=subdiv(rows[2]),cloth=[start];
+ // Lift the attachment row into a curved shoulder arc rather than a horizontal bar.
+ for(let i=1;i<12;i++){const u=Math.abs(i-6)/6;start[i][1]-=8*Math.sin(Math.PI*u);}
  for(const t of [.25,.5,.75]){
   cloth.push(start.map((p,i)=>{const q=interp(p,join[i],t),w=Math.sin(Math.PI*t);q[1]+=12*w;q[2]-=10*w;return q;}));
  }
  cloth.push(join,...rows.slice(3).map(subdiv));
- for(let j=0;j<cloth.length-1;j++)for(let i=0;i<12;i++)push("cape",[cloth[j][i],cloth[j][i+1],cloth[j+1][i+1],cloth[j+1][i]],"cape.outer","cape.lining");
+ for(let j=0;j<cloth.length-1;j++)for(let i=0;i<12;i++){
+  const v=[cloth[j][i],cloth[j][i+1],cloth[j+1][i+1],cloth[j+1][i]];
+  push("cape",v,"cape.outer","cape.lining");
+ }
  return {...z,polys:[...out,...added],curvedUpperU4:{provisional:true,chestRings:R+1,capeRows:cloth.length,capeColumns:13,oneSheet:true,oldCapePolys:old.length,newCapePolys:(cloth.length-1)*12,added:added.length}};
 }
