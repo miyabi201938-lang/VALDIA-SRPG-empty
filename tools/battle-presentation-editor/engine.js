@@ -61,20 +61,30 @@ function normalizeDialogue(raw){
  for(const phase of ["attack","reaction"]){const v=raw[phase];if(v===undefined)continue;if(!v||typeof v!=="object"||Array.isArray(v))throw Error("戦闘セリフが不正です");const text=string(v.text??"","戦闘セリフ",240),portrait=ref(v.portrait);if(text||portrait)result[phase]={text,portrait}}
  return result;
 }
-function compile(input){const scene=normalize(input),hp={ally:scene.units.ally.hp,enemy:scene.units.enemy.hp},sp={ally:scene.units.ally.sp,enemy:scene.units.enemy.sp},segments=[],cues=[];let cursor=.35;
-for(const [index,s] of scene.strikes.entries()){const a=s.actor,b=other(a);if(!hp[a]||!hp[b])throw Error("撃破後の攻撃は登録できません（"+(index+1)+"件目）");if(sp[a]<s.spCost)throw Error("SP不足（"+(index+1)+"件目）");const start=cursor,launch=start+s.timing.windup,impact=launch+s.timing.travel,settle=impact+s.timing.impact,end=settle+s.timing.recover;const before={hp:{...hp},sp:{...sp}};sp[a]-=s.spCost;hp[b]=Math.max(0,hp[b]-s.damage);segments.push({...s,index,target:b,start,launch,impact,settle,end,before,after:{hp:{...hp},sp:{...sp}}});cues.push({time:impact,kind:"impact",index,actor:a,target:b,outcome:s.outcome,damage:s.damage,sound:s.sound});cursor=end+.18}
+// Deterministic positions shared by manual and registered-motion playback.
+const initialPositions=()=>({ally:.24,enemy:.76});
+function positionPlan(previous,actor,style,reach=.13,nextStyle=null,charge=false){
+ const start={...(previous||initialPositions())},target=other(actor),dir=actor==="ally"?1:-1;
+ if(charge&&!previous&&style==="melee")start[actor]-=dir*.15;
+ const contact={...start};
+ if(style==="melee")contact[actor]+=dir*Math.max(0,(start[target]-start[actor])*dir-reach);
+ const end=style==="melee"&&nextStyle&&nextStyle!=="melee"?initialPositions():{...contact};
+ return {start,contact,end,advance:Math.abs(contact[actor]-start[actor]),engaged:!!previous&&Math.abs(start.ally-start.enemy)<.50};
+}
+function compile(input){const scene=normalize(input),hp={ally:scene.units.ally.hp,enemy:scene.units.enemy.hp},sp={ally:scene.units.ally.sp,enemy:scene.units.enemy.sp},segments=[],cues=[];let cursor=.35,previous=null;
+for(const [index,s] of scene.strikes.entries()){const a=s.actor,b=other(a);if(!hp[a]||!hp[b])throw Error("撃破後の攻撃は登録できません（"+(index+1)+"件目）");if(sp[a]<s.spCost)throw Error("SP不足（"+(index+1)+"件目）");const positions=positionPlan(previous,a,s.style,.13,scene.strikes[index+1]?.style),timing={...s.timing};if(s.style==="melee"&&positions.engaged)timing.travel=Math.max(.05,timing.travel*(.32+.68*Math.min(1,positions.advance/.39)));const start=cursor,launch=start+timing.windup,impact=launch+timing.travel,settle=impact+timing.impact,end=settle+timing.recover;const before={hp:{...hp},sp:{...sp}};sp[a]-=s.spCost;hp[b]=Math.max(0,hp[b]-s.damage);segments.push({...s,timing,positions,index,target:b,start,launch,impact,settle,end,before,after:{hp:{...hp},sp:{...sp}}});cues.push({time:impact,kind:"impact",index,actor:a,target:b,outcome:s.outcome,damage:s.damage,sound:s.sound});previous=positions.end;cursor=end+(s.style==="melee"&&scene.strikes[index+1]?.style==="melee"?.06:.18)}
 const duration=cursor+.65;return {scene,segments,cues,duration,final:{hp:{...hp},sp:{...sp}}}}
 function evaluate(compiled,time){const t=clamp(Number.isFinite(time)?time:0,0,compiled.duration),{scene,segments}=compiled;
 const u={};for(const side of SIDES){const v=scene.units[side];u[side]={x:side==="ally"?.24:.76,y:.80,pose:"idle",poseTime:t,hp:v.hp,sp:v.sp,opacity:1}}
 let effect=null,camera={zoom:1,shake:0},active=-1,phase="待機";
-for(const s of segments){const a=u[s.actor],b=u[s.target],dir=s.actor==="ally"?1:-1;if(t<s.start)break;a.sp=s.after.sp[s.actor];if(t>=s.impact)b.hp=s.after.hp[s.target];if(t>=s.end){if(!b.hp){b.pose="defeat";b.poseTime=t-s.impact;b.opacity=.42}continue}
-active=s.index;const distance=s.style==="melee"?.39:.045;
-if(t<s.launch){phase="構え";a.pose="ready";a.poseTime=t-s.start;a.x-=dir*.018*clamp((t-s.start)/s.timing.windup,0,1)}
-else if(t<s.impact){phase=s.style==="melee"?"突撃":"発射";const p=(t-s.launch)/s.timing.travel;a.pose="attack";a.poseTime=t-s.launch;a.x+=dir*lerp(-.018,distance,p);if(s.style!=="melee")effect={kind:"projectile",style:s.style,x:lerp(a.x,b.x,p),y:.55,opacity:1}}
+for(const s of segments){const a=u[s.actor],b=u[s.target],dir=s.actor==="ally"?1:-1;if(t<s.start)break;a.sp=s.after.sp[s.actor];if(t>=s.impact)b.hp=s.after.hp[s.target];if(t>=s.end){if(s.positions)for(const side of SIDES)u[side].x=s.positions.end[side];if(!b.hp){b.pose="defeat";b.poseTime=t-s.impact;b.opacity=.42}continue}
+active=s.index;const pos=s.positions||positionPlan(null,s.actor,s.style),distance=s.style==="melee"?pos.advance:.045;for(const side of SIDES)u[side].x=pos.start[side];
+if(t<s.launch){phase="構え";a.pose="ready";a.poseTime=t-s.start;a.x-=dir*(s.style==="melee"&&pos.engaged?.008:.018)*clamp((t-s.start)/s.timing.windup,0,1)}
+else if(t<s.impact){phase=s.style==="melee"?"突撃":"発射";const p=(t-s.launch)/s.timing.travel;a.pose="attack";a.poseTime=t-s.launch;a.x+=dir*lerp(s.style==="melee"&&pos.engaged?-.008:-.018,distance,p);if(s.style!=="melee")effect={kind:"projectile",style:s.style,x:lerp(a.x,b.x,p),y:.55,opacity:1}}
 else if(t<s.settle){phase={hit:"命中",miss:"回避",guard:"防御",critical:"必殺"}[s.outcome];const p=(t-s.impact)/s.timing.impact;a.pose="attack";a.poseTime=t-s.launch;a.x+=dir*distance;b.pose=b.hp===0?"defeat":({miss:"evade",guard:"guard",hit:"hit",critical:"hit"}[s.outcome]);b.poseTime=t-s.impact;b.x+=dir*(s.outcome==="miss"?.08:.035)*Math.sin(p*Math.PI);if(!b.hp)b.opacity=lerp(1,.42,p);effect={kind:s.outcome,style:s.style,x:b.x,y:.49,opacity:1-p,damage:s.damage};camera={zoom:1+(.04+(s.outcome==="critical"?.10:0))*Math.sin(Math.PI*p)*s.camera,shake:s.outcome==="miss"?0:Math.sin(p*45)*(1-p)*(s.outcome==="critical"?9:4)*s.camera}}
-else{phase="復帰";const p=(t-s.settle)/s.timing.recover;a.pose="ready";a.poseTime=t-s.settle;a.x+=dir*distance*(1-p);if(!b.hp){b.pose="defeat";b.poseTime=t-s.impact;b.opacity=.42}}
+else{phase="復帰";const p=(t-s.settle)/s.timing.recover;a.pose="ready";a.poseTime=t-s.settle;a.x=lerp(s.style==="melee"?pos.contact[s.actor]:pos.start[s.actor]+dir*distance,pos.end[s.actor],p);b.x=lerp(pos.contact[s.target],pos.end[s.target],p);if(!b.hp){b.pose="defeat";b.poseTime=t-s.impact;b.opacity=.42}}
 break}
 return {time:t,units:u,effect,camera,layout:layoutAt(compiled,t),active,phase,done:t>=compiled.duration}}
 function frameAt(asset,pose,seconds){const actual=asset?.poses?.[pose]?pose:"idle",p=asset?.poses?.[actual];if(!p?.frames?.length)return "";const i=Math.floor(Math.max(0,seconds)*1000/p.frameMs);return p.frames[actual==="idle"||actual==="ready"?i%p.frames.length:Math.min(i,p.frames.length-1)]}
-return {SIDES,OUTCOMES,STYLES,POSES,terrainNames,defaults,example,normalize,compile,evaluate,frameAt,layoutAt,splitGeometry,copy,dialogueAt}
+return {SIDES,OUTCOMES,STYLES,POSES,terrainNames,defaults,example,normalize,compile,evaluate,frameAt,layoutAt,splitGeometry,copy,dialogueAt,positionPlan,initialPositions}
 });
