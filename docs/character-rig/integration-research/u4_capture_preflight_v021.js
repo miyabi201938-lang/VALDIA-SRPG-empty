@@ -1,7 +1,7 @@
 'use strict';
 // Research-only preflight; does not execute U4 or attest provenance.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const FILES=['mira-character-art-master-u2-v001.json','unified-head-frame-u1-v001.js','unified-character-mesh-u4-v008.js','fullbody-v020.html','face-art-engine-v007.html'];
+const FILES=['mira-character-art-master-u2-v001.json','unified-head-frame-u1-v001.js','unified-character-mesh-u4-v008.js','sprite-engine-bridge-v020.html','face-art-engine-v007.html'];
 function preflight(root){
  const rig=path.join(root,'docs/character-rig'),issues=[],found=[];
  for(const f of FILES){const p=path.join(rig,f);if(!fs.existsSync(p)){issues.push('MISSING:'+f);continue;}const s=fs.readFileSync(p,'utf8');if(!s.trim())issues.push('EMPTY:'+f);else found.push(f);}
@@ -13,7 +13,7 @@ function preflight(root){
 function selftest(){const os=require('node:os'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'valdia-v021-'));try{
  const rig=path.join(dir,'docs/character-rig');fs.mkdirSync(rig,{recursive:true});
  assert.equal(preflight(dir).issues.length,5);
- const samples={'mira-character-art-master-u2-v001.json':JSON.stringify({approval:'test-only',export:{formalAllowed:false}}),'unified-head-frame-u1-v001.js':'function createUnifiedHeadFrame(){}','unified-character-mesh-u4-v008.js':'function loadSharedMeshEngines(){}','fullbody-v020.html':'<script>body</script>','face-art-engine-v007.html':'<script>face</script>'};
+ const samples={'mira-character-art-master-u2-v001.json':JSON.stringify({approval:'test-only',export:{formalAllowed:false}}),'unified-head-frame-u1-v001.js':'function createUnifiedHeadFrame(){}','unified-character-mesh-u4-v008.js':'function loadSharedMeshEngines(){}','sprite-engine-bridge-v020.html':'<script>body</script>','face-art-engine-v007.html':'<script>face</script>'};
  for(const [name,s] of Object.entries(samples))fs.writeFileSync(path.join(rig,name),s);
  assert.equal(preflight(dir).sourcePreflightPass,true);
  fs.writeFileSync(path.join(rig,'unified-head-frame-u1-v001.js'),'bad');assert(preflight(dir).issues.includes('U1_FRAME_MISSING'));
