@@ -5,9 +5,11 @@ const clone=x=>JSON.parse(JSON.stringify(x)),need=(x,m)=>{if(!x)throw Error(m)},
 const safePath=x=>typeof x==="string"&&/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/[A-Za-z0-9_.-]+\.json$/.test(x)&&!x.includes("..");
 // Optional per-placement trait; accepted IDs mirror the shared combat catalog (regression tested).
 const enemyWeaponTraitIds=Object.freeze(["standard","fatigue","light","pierce","critical","precision","guard","counter","heavy","break"]);
-const triggerTypes=["stageStart","round","factionStart","factionEnd","reinforcementArrival","enterZone","beforeBattle","firstAllyAttack","defeated","hpBelow","adjacent","victory","defeat"];
+const triggerTypes=["stageStart","round","factionStart","factionEnd","reinforcementArrival","zoneArrival","enterZone","beforeBattle","firstAllyAttack","defeated","hpBelow","adjacent","victory","defeat"];
 function matchSpawnCells(rows){const assigned=new Map(),owners=new Map();function find(row,seen){for(const k of row.cells){if(seen.has(k)||owners.has(k))continue;seen.add(k);owners.set(k,row);assigned.set(row.id,k);return true}for(const k of row.cells){if(seen.has(k))continue;seen.add(k);const old=owners.get(k);if(old&&find(old,seen)){owners.set(k,row);assigned.set(row.id,k);return true}}return false}for(const row of rows)find(row,new Set());return assigned}
 function spawnCandidates(action,unit){return action.spawnCells??unit.cells}
+function arrivalKey(t){return [t.zoneId,t.mode,t.mode==="count"?t.count:t.mode==="specific"?t.requiredActorId:""].join("/")}
+function arrivalMet(t,actorId,inside,total){return t.mode==="specific"?actorId===t.requiredActorId:t.mode==="all"?total>0&&inside>=total:t.mode==="count"?inside>=t.count:inside>=1}
 function fresh(map,designVersion){return {schema:"valdia-stage-draft",version:1,status:"draft",id:"stage-draft",title:"新規ステージ",map:clone(map),designVersion,placements:[],deployment:{cells:[],min:0,max:5,required:[]},alertMode:"immediate",groups:[],zones:[],events:[],victory:{type:"allEnemies"},defeat:{type:"allAllies"}}}
 function open(raw,rules,characters){
  need(raw?.schema==="valdia-stage-draft"&&raw.version===1&&raw.status==="draft"&&id(raw.id)&&str(raw.title)&&id(raw.designVersion),"ステージ形式が不正");
@@ -93,6 +95,7 @@ function open(raw,rules,characters){
  function condition(c){
   need(c&&triggerTypes.includes(c.type),"イベント条件が不正");
   if(c.type==="firstAllyAttack"&&c.actorId!==undefined){character(c.actorId);need(!known(c.actorId)||chars[c.actorId].faction==="ally","初回攻撃者は味方人物")}
+  if(c.type==="zoneArrival"){need(zoneIds.has(c.zoneId)&&["any","specific","count","all"].includes(c.mode),"到達区域・条件不正");if(c.mode==="count")need(int(c.count,1,50),"到達人数不正");for(const k of ["actorId","requiredActorId"])if(c[k]!==undefined){character(c[k]);need(!known(c[k])||chars[c[k]].faction==="ally","到達人物は味方人物")}need(c.mode!=="specific"||id(c.requiredActorId),"特定到達人物を指定してください");need(c.mode==="specific"||c.requiredActorId===undefined,"不要な到達人物指定");need(c.mode==="count"||c.count===undefined,"不要な到達人数指定")}
   if(c.type==="round")need(int(c.round,1,9999),"ターンが不正");
   if(["factionStart","factionEnd"].includes(c.type))need(int(c.round,1,9999)&&(factions?factionIds.has(c.factionId):["ally","enemy"].includes(c.factionId)),"ターン・陣営指定不正");
   if(c.type==="reinforcementArrival")need(reinforcementWaves.some(w=>w.key===c.waveKey),"連動する増援が未登録");
@@ -103,7 +106,7 @@ function open(raw,rules,characters){
  }
  need(arr(d.events)&&d.events.length<=200&&unique(d.events.map(e=>e.id)),"イベント件数・ID不正");
  for(const e of d.events){
-  need(id(e.id)&&str(e.name)&&typeof e.once==="boolean"&&arr(e.actions)&&e.actions.length>=1&&e.actions.length<=20,"イベント形式不正");condition(e.trigger);if(e.trigger.type==="firstAllyAttack")need(e.once&&e.actions.every(a=>["dialogue","movie"].includes(a.type)),"初回攻撃は一度限りの会話・映像");if(e.trigger.type==="reinforcementArrival")need(e.once&&e.actions.every(a=>["dialogue","movie","signal"].includes(a.type)),"増援出現時は一度限りの会話・映像・合図");
+  need(id(e.id)&&str(e.name)&&typeof e.once==="boolean"&&arr(e.actions)&&e.actions.length>=1&&e.actions.length<=20,"イベント形式不正");condition(e.trigger);if(e.trigger.type==="zoneArrival")need(e.once&&e.actions.every(a=>["dialogue","movie"].includes(a.type)),"区域到達は一度限りの会話・映像");if(e.trigger.type==="firstAllyAttack")need(e.once&&e.actions.every(a=>["dialogue","movie"].includes(a.type)),"初回攻撃は一度限りの会話・映像");if(e.trigger.type==="reinforcementArrival")need(e.once&&e.actions.every(a=>["dialogue","movie","signal"].includes(a.type)),"増援出現時は一度限りの会話・映像・合図");
   for(const a of e.actions){need(a&&["dialogue","movie","signal","reinforcement","recruit","changeGoals","changeRelation"].includes(a.type),"実行内容不正");
    if(["dialogue","movie"].includes(a.type)||a.type==="reinforcement"&&a.units===undefined){need(safePath(a.path),"リポジトリ相対JSONパスが不正");if(a.type==="reinforcement")warnings.push("旧参照型増援は未接続: "+e.id)}
    if(a.type==="changeRelation"){
@@ -146,9 +149,10 @@ function validateDeployment(stage,choices,rules,characters,availableIds){
 }
 function matchingEvents(events,notice,history=[]){
  need(arr(events)&&arr(history)&&notice&&typeof notice.type==="string","イベント通知不正");if(notice.confirmed!==true)return [];
- const seen=new Set(history);const hasActorBranch=notice.type==="firstAllyAttack"&&events.some(e=>e.trigger.type==="firstAllyAttack"&&e.trigger.actorId===notice.actorId);
+ const seen=new Set(history);const zoneActorBranch=notice.type==="zoneArrival"&&events.some(e=>e.trigger.type==="zoneArrival"&&arrivalKey(e.trigger)===notice.conditionKey&&e.trigger.actorId===notice.actorId);const hasActorBranch=notice.type==="firstAllyAttack"&&events.some(e=>e.trigger.type==="firstAllyAttack"&&e.trigger.actorId===notice.actorId);
  return events.filter(e=>{
   if(e.once&&seen.has(e.id))return false;const t=e.trigger;if(t.type!==notice.type)return false;
+  if(t.type==="zoneArrival")return arrivalKey(t)===notice.conditionKey&&(zoneActorBranch?t.actorId===notice.actorId:t.actorId===undefined);
   if(t.type==="firstAllyAttack")return hasActorBranch?t.actorId===notice.actorId:t.actorId===undefined;
   if(t.type==="round")return t.round===notice.round;
   if(["factionStart","factionEnd"].includes(t.type))return t.round===notice.round&&t.factionId===notice.factionId;
@@ -175,5 +179,5 @@ function describeGoal(g,stage,characters={}){
  default:return "未対応の条件";
  }
 }
-return {fresh,open,validateDeployment,matchingEvents,triggerTypes,enemyWeaponTraitIds,describeGoal,matchSpawnCells,spawnCandidates};
+return {fresh,open,validateDeployment,matchingEvents,triggerTypes,enemyWeaponTraitIds,describeGoal,matchSpawnCells,spawnCandidates,arrivalKey,arrivalMet};
 })(T,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStage=api;})(typeof globalThis!=="undefined"?globalThis:this);
