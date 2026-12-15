@@ -1,0 +1,21 @@
+{
+  "stage": "v014",
+  "date": "2026-12-15",
+  "purpose": "Regression of v013 hash integrity and explicit demonstration that hashes do not validate frame chronology",
+  "source": "fk_hash_regression_v014.js",
+  "test": {
+    "command": "node fk_hash_regression_v014.js",
+    "passed": 9,
+    "total": 9,
+    "scope": "synthetic only; local recreation of v013 source from fetched main"
+  },
+  "observed": "Reverse and duplicate timestamps pass hash verification when hashes are recomputed; chronology must be checked by v010/v011 separately",
+  "githubSavedVersionRerun": "NOT_RUN",
+  "realU4Capture": "NOT_RUN",
+  "practicalPass": false,
+  "measurements": "No human measurements; test vectors are synthetic",
+  "references": [
+    "https://openusd.org/release/api/_usd_skel__schemas.html"
+  ],
+  "scope": "Research only; no formal assets, game, editor, vault or Mira palette changed"
+}
