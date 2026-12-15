@@ -17,10 +17,11 @@ function normalizeLayout(input){
  const l=input.layout??{},mode=l.mode??"auto";if(!["auto","shared","split"].includes(mode))throw Error("画面方式が不正です");
  const sides={};for(const side of SIDES){const a=l.sides?.[side]??{},terrain=a.terrain??"inherit";if(terrain!=="inherit"&&!Object.hasOwn(terrainNames,terrain))throw Error("左右背景分類が不正です");sides[side]={terrain,background:ref(a.background),zoom:number(a.zoom??1,1,2.5,"背景倍率"),x:number(a.x??50,0,100,"背景位置X"),y:number(a.y??50,0,100,"背景位置Y")}}
  const color=l.color??"#17191d";if(typeof color!=="string"||!/^#[0-9a-f]{6}$/i.test(color))throw Error("分割線の色が不正です");
- return {mode,angle:number(l.angle??15,-30,30,"分割角度"),width:number(l.width??1.2,.2,4,"分割線幅"),color,sides};
+ const c=l.charge??{},scroll=c.scroll??true;if(typeof scroll!=="boolean")throw Error("突撃背景設定が不正です");
+ return {mode,angle:number(l.angle??15,-30,30,"分割角度"),width:number(l.width??1.2,.2,4,"分割線幅"),color,sides,charge:{scroll,speed:number(c.speed??100,0,200,"突撃背景速度"),duration:number(c.duration??2,1.4,4,"突撃走行時間")}};
 }
-function splitGeometry(layout){
- const offset=Math.tan(layout.angle*Math.PI/180)*9/16*50,top=50-offset,bottom=50+offset,h=layout.width/2;
+function splitGeometry(layout,center=50){
+ const offset=Math.tan(layout.angle*Math.PI/180)*9/16*50,top=center-offset,bottom=center+offset,h=layout.width/2;
  return {top,bottom,ally:"polygon(0 0, "+top+"% 0, "+bottom+"% 100%, 0 100%)",enemy:"polygon("+top+"% 0, 100% 0, 100% 100%, "+bottom+"% 100%)",divider:"polygon("+(top-h)+"% 0, "+(top+h)+"% 0, "+(bottom+h)+"% 100%, "+(bottom-h)+"% 100%)"};
 }
 function layoutAt(compiled,time){
