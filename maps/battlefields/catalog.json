@@ -1,5 +1,15 @@
 {
   "format": "valdia-shared-maps",
   "version": 1,
-  "maps": []
+  "maps": [
+    {
+      "id": "map-mxo7cq09-t13nymom",
+      "name": "ステージ１途中",
+      "path": "maps/battlefields/map-mxo7cq09-t13nymom.json",
+      "revision": "mxo7cq09-t13nymom",
+      "updatedAt": "2026-12-15T04:34:57.528Z",
+      "cols": 22,
+      "rows": 16
+    }
+  ]
 }
