@@ -11,3 +11,8 @@ add("m","before",1,"movie");S.adopt(x,"m");S.adopt(x,"b");assert.equal(req().fil
 const legacy=S.initial();delete legacy.scenes[0].adopted;legacy.scenes[0].phase="unused";const migrated=S.validate(legacy);assert.equal(migrated.scenes[0].phase,"before");assert.equal(migrated.scenes[0].adopted,false);
 const old={...legacy.scenes[0],id:"legacy-custom",phase:"before",source:"stages/"+c.id+"/custom.json"};legacy.scenes.push(old);assert.equal(S.validate(legacy).scenes.at(-1).adopted,true);
 console.log("scenario adoption PASS");
+
+const beforeDelete=JSON.stringify(x),removed=S.removeScene(x,"b");assert.equal(JSON.stringify(x),beforeDelete);assert.equal(removed.scenes.some(v=>v.id==="b"),false);assert.equal(removed.scenes.length,x.scenes.length-1);assert.equal(removed.scenes.some(v=>v.id==="a"),true);assert.equal(removed.scenes.some(v=>v.id==="m"),true);assert.equal(S.buildRequest(removed,{},v=>v,v=>v).files["stages/story-manifest.json"].stageScenes[c.id].before.length,1);
+const noCandidate=S.removeScene(x,"ch1-pre");assert.equal(noCandidate.scenes.some(v=>v.id==="ch1-pre"),false);
+assert.throws(()=>S.removeScene(x,"missing"),/対象/);assert.throws(()=>S.removeScene(x,"m"),/会話案/);
+console.log("scenario delete PASS");
