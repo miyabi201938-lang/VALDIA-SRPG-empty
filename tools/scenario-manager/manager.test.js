@@ -16,3 +16,10 @@ const beforeDelete=JSON.stringify(x),removed=S.removeScene(x,"b");assert.equal(J
 const noCandidate=S.removeScene(x,"ch1-pre");assert.equal(noCandidate.scenes.some(v=>v.id==="ch1-pre"),false);
 assert.throws(()=>S.removeScene(x,"missing"),/対象/);assert.throws(()=>S.removeScene(x,"m"),/会話案/);
 console.log("scenario delete PASS");
+
+add("r10","round",10);add("r3","round",3);add("r3b","round",3);add("r2b","round",2);
+assert.equal(JSON.stringify(S.roundGroups(x.scenes).map(([n,g])=>[n,g.map(v=>v.id)])),JSON.stringify([[1,["r1"]],[2,["r2","r2b"]],[3,["r3","r3b"]],[10,["r10"]]]));
+S.adopt(x,"r3");S.adopt(x,"r3b");assert.equal(x.scenes.find(v=>v.id==="r3").adopted,false);assert.equal(x.scenes.find(v=>v.id==="r2").adopted,true);assert.equal(x.scenes.find(v=>v.id==="r3b").adopted,true);
+assert.equal(S.samePlace(x.scenes.find(v=>v.id==="r3"),x.scenes.find(v=>v.id==="r3b")),true);assert.equal(S.samePlace(x.scenes.find(v=>v.id==="r3"),x.scenes.find(v=>v.id==="r2")),false);
+const rr=S.removeScene(x,"r10");assert.equal(S.roundGroups(rr.scenes).some(([n])=>n===10),false);
+console.log("scenario round grouping PASS");
