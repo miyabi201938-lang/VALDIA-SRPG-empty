@@ -1,0 +1,90 @@
+{
+  "stage": "v035",
+  "date": "2026-12-16",
+  "scope": "research-only",
+  "sourceBlobs": {
+    "u4": "e7e4a6f520ab0726f8634da6a1012ea4f62d96ad",
+    "u1": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7",
+    "body": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52",
+    "face": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db",
+    "master": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa",
+    "bridge": "1b85ee3fb7942a020598c590e57f41825d7470af"
+  },
+  "execution": "Actual repository source evaluated in V8; GitHub saved Node script not separately executed",
+  "modes": [
+    "stand",
+    "walk",
+    "run"
+  ],
+  "phase": 0.25,
+  "realSourceSampledFrames": 3,
+  "actualFaceFrames": 3,
+  "actualHairFrames": 3,
+  "trianglesPerFrame": {
+    "face": 48896,
+    "hair": 20480
+  },
+  "localCentroids": {
+    "face": [
+      [
+        0.0011492424830552676,
+        -0.053569344464809605,
+        0.1464154877091095
+      ],
+      [
+        0.0011492424830599562,
+        -0.05356934446553147,
+        0.1464154877092379
+      ],
+      [
+        0.0011492424830597215,
+        -0.053569344465837165,
+        0.14641548770910245
+      ]
+    ],
+    "hair": [
+      [
+        0.0028871258448526257,
+        -0.3553141261973732,
+        -0.1196550333173526
+      ],
+      [
+        0.002887125844852716,
+        -0.35531412619719727,
+        -0.11965503331737666
+      ],
+      [
+        0.0028871258448514305,
+        -0.35531412619733455,
+        -0.1196550333173572
+      ]
+    ]
+  },
+  "maxLocalDrift": {
+    "face": 1.0275938177339119e-12,
+    "hair": 1.7755314301869535e-13
+  },
+  "engineeringTolerance": 1e-8,
+  "numericalRigidFollowCheck": true,
+  "dynamicHairVerified": false,
+  "visualFrames": 0,
+  "originalArtCompared": false,
+  "practicalPass": false,
+  "measurement": "Internal provisional engine coordinates; no anatomical measurements",
+  "limitations": [
+    "Only one phase per mode",
+    "v034 face.mesh and face.hairMesh are static geometry; hair dynamics not proven",
+    "v034 accepts supplied skull frame and does not independently verify FK provenance",
+    "No real raster, original art comparison, mobile playback or formal approval",
+    "Saved Node script has not been executed in checked-out main"
+  ],
+  "reference": "https://openusd.org/release/api/_usd_skel__intro.html",
+  "unchanged": [
+    "formal assets",
+    "game",
+    "editors",
+    "library",
+    "approved Mira dark brown hair"
+  ],
+  "next": "Execute saved v035 in checked-out main, sample continuous phases and dynamic hair geometry, then raster/original-art comparison"
+}
