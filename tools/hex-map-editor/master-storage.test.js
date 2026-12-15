@@ -32,6 +32,10 @@ const glow=light.lightNode(doc,{glowRadius:2,glowIntensity:.6},box,300,"flame",f
 assert.equal(glow.attrs.cx,"60");assert.equal(glow.attrs.cy,"180");assert.equal(glow.attrs.display,"none");assert.equal(glow.attrs.filter,"url(#blur)");
 const flies=light.lightNode(doc,{lightEffect:"firefly",fireflyCount:3},box,0,"fly",true);
 assert.equal(flies.children.length,3);assert.equal(flies.attrs.display,undefined);
+const compositeLayout=require("../object-asset-editor/composite-layout.js");
+assert.deepEqual(compositeLayout.dragPosition(10,-20,30.4,-5.7),{x:40,y:-26});
+assert.deepEqual(compositeLayout.dragPosition(590,-590,30,-30),{x:600,y:-600});
+assert.deepEqual(compositeLayout.dragPosition(0,0,0,0),{x:0,y:0});
 const workshop=fs.readFileSync(path.join(__dirname,"../object-asset-editor/composite.html"),"utf8");
 new vm.Script(workshop.match(/<script>\s*([\s\S]*?)<\/script>/)[1],{filename:"composite-inline.js"});
 const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");

@@ -37,5 +37,6 @@ function plan(layers){
  if(Math.abs(defaultOffsetX)>1536||Math.abs(defaultOffsetY)>1536)throw Error("合成位置が保存範囲外だよ");
  return {rects,left,top,width:width*density,height:height*density,density,baseScalePercent:100/density,defaultOffsetX,defaultOffsetY};
 }
-const api={W,H,rect,plan,flipMatrix,svgTransform,drawPart};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaCompositeLayout=api;
+function dragPosition(startX,startY,dx,dy){const limit=v=>Math.max(-600,Math.min(600,Math.round(v)));return {x:limit(startX+dx),y:limit(startY+dy)}}
+const api={W,H,rect,plan,flipMatrix,svgTransform,drawPart,dragPosition};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaCompositeLayout=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
