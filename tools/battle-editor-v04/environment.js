@@ -179,9 +179,28 @@ function backgroundGrade(e){
  if(sat===100&&exposure===100&&warm===0)return "";
  return "saturate("+sat/100+") brightness("+exposure/100+") sepia("+warm/100*.72+") saturate("+(1+warm/100*.24)+")";
 }
+function ambientWeatherShade(e,sky=skyState(e)){
+ const base={clear:0,cloudy:.10,rain:.14,heavyRain:.22,fog:.045,denseFog:.07,snow:.06,blizzard:.18,sandstorm:.18}[e.weather]??0;
+ const intensity=Math.max(0,Math.min(1,(e.intensity??50)/100));
+ return Math.min(.30,Math.max(base*(.55+.9*intensity),sky.cover*(sky.mode==="storm"?.20:.10)));
+}
 function create(rear,light,front){
  const canvases=[rear,light,front], contexts=canvases.map(c=>c.getContext("2d"));
- const flameCache=new Map();
+ const flameCache=new Map(),fogCache=new Map(),patternCaches=new WeakMap();
+ function cloudTexture(color,layer){
+  const key=color+":"+layer;if(fogCache.has(key))return fogCache.get(key);
+  const size=128,canvas=rear.ownerDocument.createElement("canvas");canvas.width=canvas.height=size;const ctx=canvas.getContext("2d");if(!ctx)return null;
+  const im=ctx.createImageData(size,size),rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)),octaves=[[4,.55],[8,.25],[16,.14],[32,.06]];
+  const noise=(x,y,n)=>{const hash=(a,b)=>{a=mod(a,n);b=mod(b,n);let v=Math.imul(a+31+layer*103,374761393)^Math.imul(b+17,668265263);v=Math.imul(v^(v>>>13),1274126177);return ((v^(v>>>16))>>>0)/4294967295};const ix=Math.floor(x),iy=Math.floor(y),u=smooth(x-ix),v=smooth(y-iy);return mix(mix(hash(ix,iy),hash(ix+1,iy),u),mix(hash(ix,iy+1),hash(ix+1,iy+1),u),v)};
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){let sum=0;for(const [n,weight] of octaves)sum+=weight*noise(x*n/size,y*n/size,n);const a=Math.max(0,Math.min(1,(sum-.31)/.49)),j=(y*size+x)*4;im.data[j]=rgb[0];im.data[j+1]=rgb[1];im.data[j+2]=rgb[2];im.data[j+3]=Math.round(255*a*a)}
+  ctx.putImageData(im,0,0);fogCache.set(key,canvas);return canvas;
+ }
+ function cloudField(ctx,color,layer,W,H,t,speed,opacity,stretch=1){
+  if(opacity<=0)return;const texture=cloudTexture(color,layer);if(!texture)return;
+  let patterns=patternCaches.get(ctx);if(!patterns){patterns=new Map();patternCaches.set(ctx,patterns)}let pattern=patterns.get(texture);if(!pattern){pattern=ctx.createPattern(texture,"repeat");if(!pattern)return;patterns.set(texture,pattern)}
+  const tw=W*(layer===0?.85:1.25)*stretch,th=H*(layer===0?.58:.82),x=-mod(t*speed,tw),y=-mod(t*Math.abs(speed)*.08,th),size=texture.width;
+  ctx.save();ctx.globalAlpha=opacity;ctx.translate(x,y);ctx.scale(tw/size,th/size);ctx.fillStyle=pattern;ctx.fillRect(-x*size/tw,-y*size/th,W*size/tw,H*size/th);ctx.restore();
+ }
  function flameTexture(variant,t,wind){
   let cache=flameCache.get(variant);if(!cache){const canvas=rear.ownerDocument.createElement("canvas");canvas.width=112;canvas.height=96;cache={canvas,ctx:canvas.getContext("2d"),key:""};flameCache.set(variant,cache)}
   if(!cache.ctx)return null;const frame=Math.floor(t*24),key=frame+":"+wind;if(cache.key!==key){const im=cache.ctx.createImageData(112,96);im.data.set(fireField(112,96,frame/24+variant*2.13,1,wind));cache.ctx.putImageData(im,0,0);cache.key=key}return cache.canvas;
@@ -210,32 +229,22 @@ function create(rear,light,front){
     r.restore();
    }
    // Ambient shade affects sprites and terrain, not HUD; independent from cloud height.
-   fill(l,"rgba(39,47,59,"+(cover*(storm?.24:.13))+")");
+   // Ambient shading is applied once below, before warm fire illumination.
   }
-  if(vs.obscurity>0){
+  const shade=ambientWeatherShade(e,sky)*(night?.55:1);
+   if(shade>0){fill(l,"rgba(39,47,59,"+shade+")");cloudField(l,"#263345",0,W,H,t,(wind<0?-1:1)*(4+Math.abs(wind)*8),Math.min(.14,shade*.55),1.45)}
+   if(vs.obscurity>0){
    const dense=vs.obscurity,storm=weather==="blizzard"||weather==="sandstorm",fog=weather==="fog"||weather==="denseFog";
    const color=weather==="sandstorm"?(night?"#99846b":"#cfb58b"):(night?"#8e9fb5":"#dce5e8");
-   // Distance haze obscures terrain first; a separate front veil obscures actors without covering HUD.
-   r.save();r.globalAlpha=dense*.82;fill(r,color);r.restore();
-   const horizon=r.createLinearGradient(0,0,0,H);
-   horizon.addColorStop(0,"transparent");horizon.addColorStop(.32,color);horizon.addColorStop(.58,color);horizon.addColorStop(1,"transparent");
-   r.save();r.globalAlpha=dense*.28;r.fillStyle=horizon;r.fillRect(0,0,W,H);r.restore();
-   p.save();p.globalAlpha=dense*(storm?.73:fog?.64:.34);fill(p,color);p.restore();
-   // Broad, feathered, repeating bands drift gently in fog and rapidly in a snowstorm.
-   const signed=wind<0?-1:wind>0?1:e.windDirection==="left"?-1:1;
-   const speed=(storm?Math.min(115,16+Math.abs(wind)*48):Math.min(18,2+Math.abs(wind)*26))*signed*vs.drift;
-   for(let layer=0;layer<2;layer++){
-    const ctx=layer?p:r,period=900;
-    for(let i=0;i<6;i++){
-     const seed=1000+layer*100+i*13;
-     const x=mod(rand(seed)*period+t*speed*(layer?1.25:.68),period);
-     const y=H*(.18+.72*rand(seed+1)) + Math.sin(t*.16*vs.drift+i)*8*vs.drift;
-     const rx=145+rand(seed+2)*110,ry=28+rand(seed+3)*(storm?52:33);
-     for(const offset of [-period,0,period]){const xx=x+offset;if(xx+rx>0&&xx-rx<W)haze(ctx,xx,y,rx,ry,color,dense*(layer?.32:.45))}
-    }
+   // Preserve a little distance haze, but use moving cloud density rather than a flat white veil.
+    r.save();r.globalAlpha=dense*(fog?.12:.20);fill(r,color);r.restore();
+    p.save();p.globalAlpha=dense*(fog?.045:.12);fill(p,color);p.restore();
+    const signed=wind<0?-1:wind>0?1:e.windDirection==="left"?-1:1;
+    const speed=(storm?Math.min(115,16+Math.abs(wind)*48):Math.min(18,2+Math.abs(wind)*26))*signed*vs.drift;
+    cloudField(r,color,0,W,H,t,speed*.68,dense*(fog?.88:.70),storm?1.4:1);
+    cloudField(p,color,1,W,H,t,speed*1.25,dense*(fog?.75:.52),storm?1.4:1);
    }
-  }
-  if(ws.amount>0){
+   if(ws.amount>0){
    const rain=weather==="rain"||weather==="heavyRain",sand=weather==="sandstorm",fast=weather==="heavyRain"||weather==="blizzard";
    // Two depths, two width bands. Batch paths instead of stroking every particle.
    for(let depth=0;depth<2;depth++)for(let band=0;band<2;band++){
@@ -319,5 +328,5 @@ function create(rear,light,front){
  }
  return {draw};
 }
-const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,fireLayerState,emberAt,emberState,backgroundGrade};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
+const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,fireLayerState,emberAt,emberState,backgroundGrade,ambientWeatherShade};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
