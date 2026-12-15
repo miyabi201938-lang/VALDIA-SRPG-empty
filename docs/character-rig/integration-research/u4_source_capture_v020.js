@@ -13,7 +13,7 @@ function run(){
  const load=vm.runInContext('loadSharedMeshEngines',ctx);
  const makeFrame=vm.runInContext('createUnifiedHeadFrame',ctx);
  if(typeof load!=='function'||typeof makeFrame!=='function')throw Error('real source exports unavailable');
- const engines=load(read('fullbody-v020.html'),read('face-art-engine-v007.html'),master);
+ const engines=load(read('sprite-engine-bridge-v020.html'),read('face-art-engine-v007.html'),master);
  const commit=process.env.VALDIA_SOURCE_COMMIT;
  if(!/^[0-9a-f]{40}$/.test(commit||''))throw Error('40-character source commit required: VALDIA_SOURCE_COMMIT');
  const results={};
