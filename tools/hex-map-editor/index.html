@@ -665,12 +665,12 @@ function updateLightViewButton(){
 }
 updateLightViewButton();
 $("lightView").onclick=()=>{lightView=!lightView;updateLightViewButton();renderBoard();toast(lightView?"軽量表示：ON":"高精細表示：ON")};
-var mapPan=null,panFrame=null,panIdleTimer=null,panSession=false;
+var mapPan=null,panFrame=null,panIdleTimer=null,panSession=false,panResumeFrame=null,panResumeGeneration=0;
 function freshNavigationEvent(e){const age=performance.now()-e.timeStamp;return !Number.isFinite(age)||age<0||age>1e9||age<=120}
 function flushMapPan(){panFrame=null;if(!mapPan)return;boardWrap.scrollTo(mapPan.nextLeft,mapPan.nextTop);}
-function beginPanSession(){clearTimeout(panIdleTimer);panIdleTimer=null;if(panSession)return;panSession=true;clearInterval(animationTimer);animationTimer=null;board.classList.add("offscreen-paused");board.pauseAnimations?.();board.style.willChange="transform";}
+function beginPanSession(){clearTimeout(panIdleTimer);panIdleTimer=null;++panResumeGeneration;if(panResumeFrame!==null)cancelAnimationFrame(panResumeFrame);panResumeFrame=null;if(panSession)return;panSession=true;clearInterval(animationTimer);animationTimer=null;board.classList.add("offscreen-paused");board.pauseAnimations?.();board.style.willChange="transform";}
 function finishPanSession(){clearTimeout(panIdleTimer);panIdleTimer=null;if(!panSession||mapPan)return;panSession=false;if(!zoomActive){if(zoomRasterScale!==null){commitBoardZoom();applyZoomBleed()}board.style.willChange="";syncBoardActivity()}}
-function schedulePanIdle(){clearTimeout(panIdleTimer);panIdleTimer=setTimeout(finishPanSession,500)}
+function schedulePanIdle(){clearTimeout(panIdleTimer);const generation=++panResumeGeneration;panIdleTimer=setTimeout(()=>{panIdleTimer=null;if(mapPan||generation!==panResumeGeneration)return;panResumeFrame=requestAnimationFrame(()=>{panResumeFrame=null;if(!mapPan&&generation===panResumeGeneration)finishPanSession()})},1000)}
 function queueMapPan(e){if(!mapPan||!freshNavigationEvent(e))return;mapPan.nextLeft=mapPan.left-(e.clientX-mapPan.x);mapPan.nextTop=mapPan.top-(e.clientY-mapPan.y);if(panFrame===null)panFrame=requestAnimationFrame(flushMapPan)}
 // マウスホイール回転で倍率変更。中央ボタンの押し込み操作は割り当てない。
 for(const id of ["exteriorVisible","boundaryVisible","exteriorDim"]){const pref="valdia-map-"+id+"-v1";try{state[id]=localStorage.getItem(pref)!=="off"}catch(_e){}$(id).checked=state[id];$(id).onchange=e=>{state[id]=e.target.checked;try{localStorage.setItem(pref,state[id]?"on":"off")}catch(_e){}if(id==="exteriorVisible"){renderBoard();requestAnimationFrame(fitBoard)}else{const node=$("board").querySelector(id==="boundaryVisible"?"[data-battle-boundary]":"[data-exterior-dim]");if(node){if(state[id])node.removeAttribute("display");else node.setAttribute("display","none")}}}}
