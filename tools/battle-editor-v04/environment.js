@@ -115,7 +115,7 @@ function thunderSamples(rate=22050){
  function setRain(volume){
   volume=Math.max(0,Math.min(1,Number(volume)||0));if(!volume){stopRain();return false}
   if(!context||context.state!=="running")return false;
-  try{rainBuffer??=makeBuffer(rainSamples());if(!rain){rain=voice(rainBuffer,volume,true,0,undefined,v=>{if(rain===v)rain=null})}else{const gain=rain.gain.gain;gain.cancelScheduledValues(context.currentTime);gain.setTargetAtTime(volume*.20,context.currentTime,.12)}return true}catch(_){stopRain();return false}
+  try{rainBuffer??=makeBuffer(rainSamples());if(!rain){rain=voice(rainBuffer,volume,true,0,undefined,v=>{if(rain===v)rain=null})}const gain=rain.gain.gain;gain.cancelScheduledValues(context.currentTime);gain.setTargetAtTime(volume*.48,context.currentTime,.15);return true}catch(_){stopRain();return false}
  }
  return {unlock,play,startRumble,stopRumble,setRain,stopRain,stop};
 }
@@ -217,7 +217,7 @@ function create(rear,light,front){
   let cache=flameCache.get(variant);if(!cache){const canvas=rear.ownerDocument.createElement("canvas");canvas.width=112;canvas.height=96;cache={canvas,ctx:canvas.getContext("2d"),key:""};flameCache.set(variant,cache)}
   if(!cache.ctx)return null;const frame=Math.floor(t*24),key=frame+":"+wind;if(cache.key!==key){const im=cache.ctx.createImageData(112,96);im.data.set(fireField(112,96,frame/24+variant*2.13,1,wind));cache.ctx.putImageData(im,0,0);cache.key=key}return cache.canvas;
  }
- function draw(e,time,night=false,reduced=false,ambientTime=time){
+ function draw(e,time,night=false,reduced=false,ambientTime=time,idle=false){
   if(!e||contexts.some(c=>!c))return;
   const W=640,H=360,t=Number.isFinite(ambientTime)?ambientTime:(Number.isFinite(time)?time:0),driftTime=t,a=e.intensity/100,ws=weatherState(e),vs=visibilityState(e),wind=ws.wind;
   for(const [i,c] of canvases.entries()){const rect=c.getBoundingClientRect(),w=Math.max(1,Math.min(1280,Math.round(rect.width))),h=Math.max(1,Math.min(720,Math.round(rect.height)));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const ctx=contexts[i];ctx.setTransform(w/W,0,0,h/H,0,0);ctx.clearRect(0,0,W,H)}
@@ -293,7 +293,7 @@ function create(rear,light,front){
     }
     if(fire<=0)continue;
     haze(ctx,x,y-h*.20,width*.65+12,h*.78,"#f65a13",fire*.34*flicker);
-    const texture=flameTexture(s.variant,t,wind);
+    const texture=flameTexture(s.variant,idle?Math.floor(t*4)/4:t,wind);
     if(texture){ctx.save();ctx.globalAlpha=Math.min(1,fire*1.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(texture,x-width/2,y-h,width,h);ctx.restore()}
     for(let i=0;i<Math.ceil(fire*72/sites.length);i++){
      const z=seed+400+i*19,age=mod(t*(.27+rand(z)*.48)+rand(z+1),1);
