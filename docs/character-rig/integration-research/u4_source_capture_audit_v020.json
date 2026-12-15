@@ -1,0 +1,34 @@
+{
+  "stage": "v020",
+  "date": "2026-12-15",
+  "objective": "Connect existing v018 capture to checked-out U4 v008 loader, U1 frame and real HTML/master sources; do not treat injected fixtures as real renderer.",
+  "execution": {
+    "environment": "GitHub connector + isolated JS runtime",
+    "sourceRead": [
+      "CHARACTER_ART_ENGINE_INTEGRATION_PLAN.md",
+      "unified-character-mesh-u4-v008.js",
+      "unified-head-frame-u1-v001.js",
+      "u4_fk_live_bridge_v018.js",
+      "u4_fk_capture_adapter_v017.js",
+      "u4_fk_bridge_dependency_regression_v019.js"
+    ],
+    "checks": [
+      "code constructed",
+      "source paths verified from GitHub directory listing",
+      "fail-closed on missing 40-character source commit",
+      "output exclusive-create avoids overwriting concurrent evidence"
+    ],
+    "realU4Frames": 0,
+    "actualU4Execution": "NOT_RUN",
+    "savedVersionExecution": "NOT_RUN",
+    "syntheticTests": "NOT_RUN",
+    "practicalPass": false
+  },
+  "sources": [
+    "https://openusd.org/release/api/usd_skel_page_front.html"
+  ],
+  "limitations": [
+    "Runner requires a checked-out repository and source commit; network access to GitHub from Node runtime failed DNS.",
+    "No face/hair visual validation, no physical measurements; no formal material changes."
+  ]
+}
