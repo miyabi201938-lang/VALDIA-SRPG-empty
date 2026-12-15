@@ -86,18 +86,33 @@ function thunderSamples(rate=22050){
  }
  // A separate, softly gusting wind loop. No audio assets or per-frame synthesis.
  function windSamples(rate=22050){
-  const n=Math.round(rate*8),fade=Math.round(rate*.6),raw=new Float32Array(n+fade),out=new Float32Array(n);
-  let seed=943219,low=0,mid=0,high=0,gust=0;
-  const a=1-Math.exp(-2*Math.PI*85/rate),b=1-Math.exp(-2*Math.PI*410/rate),c=1-Math.exp(-2*Math.PI*1250/rate),d=1-Math.exp(-2*Math.PI*1.1/rate);
-  for(let i=0;i<raw.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const white=seed/2147483648-1,t=i/rate;low+=a*(white-low);mid+=b*(white-mid);high+=c*(white-high);gust+=d*(white-gust);
-   const swell=.56+.22*Math.sin(t*1.27)+.12*Math.sin(t*2.81+1.4)+.08*Math.sin(t*.51+2)+Math.max(-.08,Math.min(.08,gust*3));
-   raw[i]=Math.tanh((low*2.7+(mid-low)*1.2+(high-mid)*.38)*swell)*.85;
+  // Wind whistles are broad moving resonances excited by filtered air noise,
+  // not an unpitched hiss or a fixed musical tone.
+  const n=Math.round(rate*12),fade=Math.round(rate*.7),raw=new Float32Array(n+fade),out=new Float32Array(n);
+  let seed=943219,air=0,slow=0;
+  const bands=[{y1:0,y2:0,c:0,r:.975},{y1:0,y2:0,c:0,r:.988},{y1:0,y2:0,c:0,r:.985}];
+  const airK=1-Math.exp(-2*Math.PI*160/rate),slowK=1-Math.exp(-2*Math.PI*55/rate);
+  const clamp01=x=>Math.max(0,Math.min(1,x));
+  let gust=0,thin=0;
+  for(let i=0;i<raw.length;i++){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;const white=seed/2147483648-1,t=i/rate;
+   air+=airK*(white-air);slow+=slowK*(white-slow);
+   if(i%32===0){
+    gust=clamp01(.49+.29*Math.sin(t*1.12+.4)+.15*Math.sin(t*2.37+1.5)+.09*Math.sin(t*.53));
+    thin=.5+.5*Math.sin(t*1.72+.6);
+    const f=[155+gust*160,330+gust*240+35*Math.sin(t*.9),610+gust*220+45*Math.sin(t*1.13+2)];
+    for(let k=0;k<3;k++)bands[k].c=2*bands[k].r*Math.cos(2*Math.PI*f[k]/rate);
+   }
+   const input=white-air;
+   for(const band of bands){const v=(1-band.r)*input+band.c*band.y1-band.r*band.r*band.y2;band.y2=band.y1;band.y1=v}
+   const body=bands[0].y1*.60+bands[1].y1*.28+bands[2].y1*(.07+.10*thin);
+   raw[i]=Math.tanh(body*(.26+.95*gust)+(air-slow)*.095)*.68;
   }
   for(let i=0;i<n;i++){const u=i/fade;out[i]=i<fade?raw[n+i]*Math.cos(u*Math.PI/2)+raw[i]*Math.sin(u*Math.PI/2):raw[i]}return out;
  }
  function windAudioState(e){
   const speed=Math.max(0,Math.min(200,weatherState(e).windSpeed));
-  return {speed,volume:Math.min(1,Math.pow(speed/200,.82)*.9)*Math.max(0,Math.min(100,e.windVolume??75))/100,rate:.75+speed/200*.65};
+  return {speed,volume:Math.min(1,Math.pow(speed/200,.82)*.9)*Math.max(0,Math.min(100,e.windVolume??75))/100,rate:.82+speed/200*.45};
  }
  function createThunderAudio(){
  let context=null,rumbleBuffer=null,crashBuffer=null,rainBuffer=null,windBuffer=null,rumble=null,crash=null,rain=null,windVoice=null;
