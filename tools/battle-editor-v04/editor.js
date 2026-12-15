@@ -103,7 +103,7 @@ function field(parent,label,value,opts,onChange){
  input.value=value;input.addEventListener("change",()=>onChange(opts.type==="number"?Number(input.value):input.value));wrap.append(input);parent.append(wrap);return input
 }
 function stopAudio(includeThunder=true){if(audio){audio.pause();audio=null}stopMediaSound();if(includeThunder){thunderStartToken++;thunderAudio.stop()}}
-function stop(){playing=false;poseMode=null;cancelAnimationFrame(raf);raf=0;lastStamp=0;stopAudio()}
+function stop(){stopAmbientPreview();playing=false;poseMode=null;cancelAnimationFrame(raf);raf=0;lastStamp=0;stopAudio()}
 function status(message){$text("fileStatus",message)}
 function setImage(img,src,fallback){
  if(!src){img.removeAttribute("src");img.hidden=true;img.style.display="none";if(fallback)fallback.hidden=false;img.dataset.requested="";return}
@@ -200,6 +200,22 @@ const thunderAudio=Env.createThunderAudio();
 let thunderStartToken=0;
 function syncRumble(){const token=++thunderStartToken;if(!playing||!scene.environment.lightning||!$("soundOn").checked||document.hidden)return;thunderAudio.unlock().then(ok=>{if(ok&&token===thunderStartToken&&playing&&scene.environment.lightning&&$("soundOn").checked&&!document.hidden)thunderAudio.startRumble(scene.environment.rumbleVolume/100)});}
 const reducedFlashes=()=>!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+let ambientTimer=0,ambientStart=performance.now(),ambientVisible=true;
+function stopAmbientPreview(){clearTimeout(ambientTimer);ambientTimer=0}
+function canAmbientPreview(){
+ if(!compiled||playing||poseMode||document.hidden||!ambientVisible||reducedFlashes()||!$("ambientPreview").checked)return false;
+ const e=scene.environment;return (Env.visibilityState(e).obscurity>0&&(e.fogSpeed??100)>0)||Env.ambientWeatherShade(e)>0;
+}
+function scheduleAmbientPreview(){
+ stopAmbientPreview();if(!canAmbientPreview())return;
+ ambientTimer=setTimeout(()=>{ambientTimer=0;if(!canAmbientPreview())return;
+  const seconds=t+(performance.now()-ambientStart)/1000;
+  environmentRenderer.draw(scene.environment,t,scene.night,true,seconds);scheduleAmbientPreview();
+ },window.matchMedia("(pointer:coarse), (max-width:760px)").matches?125:65);
+}
+$("ambientPreview").addEventListener("change",()=>{ambientStart=performance.now();if(!playing&&!poseMode)showTime();scheduleAmbientPreview()});
+if(typeof IntersectionObserver==="function"){const observer=new IntersectionObserver(entries=>{ambientVisible=entries[0]?.isIntersecting===true;ambientStart=performance.now();scheduleAmbientPreview()});observer.observe($("preview"))}
+window.addEventListener("pageshow",()=>{ambientStart=performance.now();scheduleAmbientPreview()});
 $("envThunderTest").onclick=async()=>{
  stop();const token=++thunderStartToken,ok=await thunderAudio.unlock();
  if(token!==thunderStartToken||document.hidden)return;
@@ -210,6 +226,7 @@ $("envThunderTest").onclick=async()=>{
 };
 
 function renderFrame(frame,override=null){
+ ambientStart=performance.now();scheduleAmbientPreview();
  environmentRenderer.draw(scene.environment,override?.seconds??frame.time,scene.night,reducedFlashes()||Number($("speed").value)>1);
  const units=frame.units;
  $("preview").classList.toggle("night",scene.night);
@@ -272,7 +289,7 @@ function loop(stamp){
  if(!lastStamp)lastStamp=stamp;
  const prev=t,dt=Math.max(0,Math.min(.25,(stamp-lastStamp)/1000));lastStamp=stamp;
  t=Math.min(compiled.duration,t+dt*Number($("speed").value));cueSound(prev,t);showTime();
- if(t>=compiled.duration){playing=false;lastStamp=0;raf=0;thunderStartToken++;thunderAudio.stopRumble();stopAudio(false);return}raf=requestAnimationFrame(loop);
+ if(t>=compiled.duration){playing=false;lastStamp=0;raf=0;thunderStartToken++;thunderAudio.stopRumble();stopAudio(false);ambientStart=performance.now();scheduleAmbientPreview();return}raf=requestAnimationFrame(loop);
 }
 function play(){if(!compiled)return;stop();if(t>=compiled.duration){t=0;mediaCursor?.reset()}mediaCursor?.seek(t);playing=true;syncRumble();showTime();raf=requestAnimationFrame(loop)}
 function renderTimeline(){
@@ -391,7 +408,7 @@ $("clearBg").onclick=()=>{releaseURL(localBackground);localBackground="";assetVe
 $("assetSide").addEventListener("change",renderAssetFields);$("assetPose").addEventListener("change",renderAssetFields);$("applyPose").onclick=applyAsset;
 $("poseFiles").addEventListener("change",e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;const side=$("assetSide").value,pose=$("assetPose").value;if(files.length>16||files.some(f=>!f.name.toLowerCase().endsWith(".png"))){$text("localAssetStatus","PNGを1〜16枚選んでください。");e.target.value="";return}clearLocalPose(side,pose);localPoses[side][pose]=files.map(localURL);assetVersion();localFrameMs[side][pose]=clamp(Math.round(Number($("frameMs").value)||120),40,3000);renderAssetFields();showTime();persistDraft();e.target.value=""});
 $("clearPose").onclick=()=>{clearLocalPose($("assetSide").value,$("assetPose").value);assetVersion();renderAssetFields();showTime();persistDraft()};$("posePreview").onclick=previewPose;
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();showTime()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();showTime()}else{ambientStart=performance.now();scheduleAmbientPreview()}});
 window.addEventListener("pagehide",e=>{stop();if(!e.persisted){motionAssets?.clear();clearMediaNodes()}});
 $("speed").addEventListener("change",()=>persistDraft());$("mediaEnabled").addEventListener("change",rebuild);$("mediaRefresh").onclick=loadMedia;
 if(E.setLibraries&&M&&S){
