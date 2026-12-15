@@ -1,0 +1,19 @@
+{
+  "stage": "v024",
+  "date": "2026-12-15",
+  "scope": "research-only executable checkout/provenance environment preflight",
+  "node": "v22.16.0",
+  "syntheticTestsPassed": 4,
+  "syntheticTestsTotal": 4,
+  "actualCheckout": "UNAVAILABLE_CONTAINER_DNS",
+  "realU4Frames": 0,
+  "practicalPass": false,
+  "source": "https://openusd.org/release/api/usd_skel_page_front.html",
+  "limitations": [
+    "Synthetic fixtures are not U4 runtime",
+    "No original-art visual verification",
+    "No anatomy measurements",
+    "Approved hair palette unchanged"
+  ],
+  "next": "Run v024 in a real main checkout, then v021 and v020 with independently verified commit"
+}
