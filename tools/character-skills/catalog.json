@@ -695,7 +695,7 @@
     },
     {
       "id": "level_focus",
-      "name": "集中",
+      "name": "静心",
       "kind": "active",
       "status": "candidate",
       "classIds": null,
@@ -730,7 +730,7 @@
     },
     {
       "id": "sure_hit",
-      "name": "必中",
+      "name": "見極め",
       "kind": "active",
       "status": "candidate",
       "classIds": null,
@@ -761,7 +761,7 @@
     },
     {
       "id": "indomitable",
-      "name": "不屈",
+      "name": "戦意堅守",
       "kind": "active",
       "status": "candidate",
       "classIds": null,
@@ -792,7 +792,7 @@
     },
     {
       "id": "fighting_spirit",
-      "name": "闘志",
+      "name": "会心の一閃",
       "kind": "active",
       "status": "candidate",
       "classIds": null,
@@ -823,7 +823,7 @@
     },
     {
       "id": "awakening",
-      "name": "覚醒",
+      "name": "限界突破",
       "kind": "active",
       "status": "candidate",
       "classIds": null,
@@ -854,7 +854,7 @@
     },
     {
       "id": "soul_strike",
-      "name": "魂撃",
+      "name": "破軍の剣",
       "kind": "active",
       "status": "candidate",
       "classIds": null,
