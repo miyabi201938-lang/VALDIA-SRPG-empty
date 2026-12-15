@@ -706,8 +706,44 @@ function makeDragGhost(index,x,y){
  g.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;width:"+displayW+"px;height:"+displayH+"px;background:url('"+imageSource(t)+"') center/contain no-repeat;transform:translate(-50%,-50%)"+" rotate("+(Number(o.rotation)||0)+"deg) scale("+(o.flipX?-1:1)+","+(o.flipY?-1:1)+")"+";opacity:.78;pointer-events:none;z-index:9999;filter:drop-shadow(0 4px 8px #000b)";
  document.body.append(g);dragGhost=g;
 }
+// Edge scrolling is limited to placed-object drags; no map data changes until drop.
+let objectEdgeFrame=null,objectEdgePoint=null,objectEdgeLast=0;
+function stopObjectEdgeScroll(){
+ if(objectEdgeFrame!==null)cancelAnimationFrame(objectEdgeFrame);
+ objectEdgeFrame=null;objectEdgePoint=null;objectEdgeLast=0;
+}
+function updateObjectDragTarget(x,y){
+ const cell=cellAtPoint(x,y),next=cellCoords(cell);
+ if((next?.c??-1)===(dragTarget?.c??-1)&&(next?.r??-1)===(dragTarget?.r??-1))return;
+ dragTarget=next;updateDragTargetHighlight(cell);
+}
+function objectEdgeVelocity(x,y){
+ const r=boardWrap.getBoundingClientRect(),left=r.left+boardWrap.clientLeft,top=r.top+boardWrap.clientTop,w=boardWrap.clientWidth,h=boardWrap.clientHeight;
+ if(x<left||x>left+w||y<top||y>top+h)return {x:0,y:0};
+ const axis=(v,size)=>{const edge=Math.min(60,size*.25);if(edge<=0)return 0;const strength=v<edge?-(1-v/edge):v>size-edge?(v-size+edge)/edge:0;return Math.sign(strength)*strength*strength*720};
+ return {x:axis(x-left,w),y:axis(y-top,h)};
+}
+function tickObjectEdgeScroll(now){
+ objectEdgeFrame=null;
+ if(!pendingObjectDrag?.dragging||!objectEdgePoint){stopObjectEdgeScroll();return}
+ const p=objectEdgePoint,v=objectEdgeVelocity(p.x,p.y),dt=objectEdgeLast?Math.min(32,now-objectEdgeLast)/1000:1/60;
+ objectEdgeLast=now;
+ if(!v.x&&!v.y){objectEdgeLast=0;return}
+ const left=boardWrap.scrollLeft,top=boardWrap.scrollTop;
+ // Accumulate fractional movement to avoid stalling near the inner edge.
+ p.fx=(p.fx||0)+v.x*dt;p.fy=(p.fy||0)+v.y*dt;
+ const dx=Math.trunc(p.fx),dy=Math.trunc(p.fy);p.fx-=dx;p.fy-=dy;
+ if(dx||dy){boardWrap.scrollTo(left+dx,top+dy);if(boardWrap.scrollLeft!==left||boardWrap.scrollTop!==top)updateObjectDragTarget(p.x,p.y)}
+ objectEdgeFrame=requestAnimationFrame(tickObjectEdgeScroll);
+}
+function queueObjectEdgeScroll(x,y){
+ if(objectEdgePoint){objectEdgePoint.x=x;objectEdgePoint.y=y}else objectEdgePoint={x,y,fx:0,fy:0};
+ const v=objectEdgeVelocity(x,y);
+ if(!v.x&&!v.y){stopObjectEdgeScroll();return}
+ if(objectEdgeFrame===null)objectEdgeFrame=requestAnimationFrame(tickObjectEdgeScroll);
+}
 function finishObjectDrag(e,cancelled=false){
- const p=pendingObjectDrag;if(!p)return;pendingObjectDrag=null;if(dragGhost){dragGhost.remove();dragGhost=null}
+ const p=pendingObjectDrag;if(!p)return;stopObjectEdgeScroll();pendingObjectDrag=null;if(dragGhost){dragGhost.remove();dragGhost=null}
  if(p.dragging){
   const o=state.objects[p.index],target=!cancelled?cellAtPoint(e.clientX,e.clientY):null;
   if(o&&target){
@@ -781,7 +817,7 @@ window.addEventListener("pointermove",e=>{
  if(pendingObjectDrag){const p=pendingObjectDrag;if(p.pointerId!==e.pointerId)return;const dist=Math.hypot(e.clientX-p.x,e.clientY-p.y);
   if(!p.tapOnly&&(p.dragging||dist>6)){if(!p.dragging){p.dragging=true;makeDragGhost(p.index,e.clientX,e.clientY)}
    if(dragGhost){dragGhost.style.left=e.clientX+"px";dragGhost.style.top=e.clientY+"px"}
-   const cell=cellAtPoint(e.clientX,e.clientY);if(cell){const next=cellCoords(cell);if(!dragTarget||next.c!==dragTarget.c||next.r!==dragTarget.r){dragTarget=next;updateDragTargetHighlight(cell)}}else{dragTarget=null;updateDragTargetHighlight(null)}
+   updateObjectDragTarget(e.clientX,e.clientY);queueObjectEdgeScroll(e.clientX,e.clientY);
   }return;
  }
  if(paintStroke){if(paintStroke.pointerId===e.pointerId)extendStroke(e.clientX,e.clientY);return}
@@ -806,6 +842,7 @@ window.addEventListener("pointerup",e=>{
  }
  lastObjectPlacementTap=null;if(state.selected||state.mode==="erase"||pasteMode)pushHistory();applyCell(p.c,p.r);
 });
+board.addEventListener("lostpointercapture",e=>{if(pendingObjectDrag?.pointerId===e.pointerId)finishObjectDrag(e,true)});
 window.addEventListener("pointercancel",e=>{if(pendingObjectDrag?.pointerId===e.pointerId)finishObjectDrag(e,true);if(paintStroke?.pointerId===e.pointerId)finishStroke(true);if(pendingCellTap?.pointerId===e.pointerId)pendingCellTap=null});
 window.addEventListener("blur",()=>{if(pendingObjectDrag)finishObjectDrag({},true);if(paintStroke)finishStroke(true);pendingCellTap=null;finishPaletteDrag()});
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(pendingObjectDrag)finishObjectDrag({},true);if(paintStroke)finishStroke(true);pendingCellTap=null;finishPaletteDrag()}});
