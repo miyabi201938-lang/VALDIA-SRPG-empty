@@ -128,7 +128,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  .board-wrap{overflow-anchor:none;scrollbar-gutter:stable}
  .board-stage>.map-bottom-controls{width:clamp(140px,19vw,230px)}
 }
-</style>
+#weatherCanvas{grid-row:2;grid-column:1/-1;align-self:start;justify-self:start;width:100%;height:100%;min-width:0;min-height:0;z-index:3;pointer-events:none}#weatherCanvas[hidden]{display:none}#weatherDialog{width:min(340px,88vw);padding:18px;color:inherit;background:var(--panel,#17212b);border:1px solid #71808a;border-radius:12px}#weatherDialog::backdrop{background:#0008}#weatherDialog label{display:grid;grid-template-columns:3em 1fr 3em;align-items:center;gap:8px;margin:14px 0}#weatherDialog input[type=range]{min-width:0;width:100%}#weatherDialog .night-setting{display:flex;gap:8px}#weatherDialog output{text-align:right;font-size:13px}</style>
 </head>
 <body>
 <header><div><nav class="tool-navigation" aria-label="開発ツール移動"><a href="../" data-save-navigation>⌂ エディタ選択（ホーム）</a><a href="../object-asset-editor/" data-save-navigation>オブジェクト制作</a><a href="../../workbench/hex-engine/palette-authoring/" data-save-navigation>道路素材制作</a><a href="../../workbench/hex-engine/palette-authoring/river.html" data-save-navigation>河川素材制作</a><button id="importEngineTop" type="button">道路・河川JSON取込</button><input id="importEngineFile" type="file" accept=".json,application/json" hidden></nav><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><button id="publishMap" type="button" title="必要素材とマップを共有依頼JSONにまとめる">共有マップ保存</button><button id="openSharedMaps" type="button">共有マップ読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
@@ -163,8 +163,8 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <div class="row"><button id="objectSmaller" type="button" aria-label="小さくする">−</button><input id="objectScale" type="range" min="25" max="250" step="1" value="100"><button id="objectLarger" type="button" aria-label="大きくする">＋</button><b id="objectScaleLabel">100%</b></div><label id="depthControls" hidden>奥行き <select id="objectDepth" aria-label="オブジェクトの描画奥行き"><option value="-2">さらに奥</option><option value="-1">奥へ</option><option value="0" selected>自動</option><option value="1">手前へ</option><option value="2">さらに手前</option></select></label><div id="bridgeInitialControls" hidden><button id="toggleBridgeInitial" type="button" aria-pressed="false">初期状態：正常</button><p id="bridgeInitialHelp" class="note"></p></div>
 </div>
 
-<div class="board-stage"><div id="historyControls" class="history-controls" aria-label="編集操作"><button id="undo" type="button" title="元に戻す" aria-label="元に戻す">↶</button><button id="redo" type="button" title="やり直す" aria-label="やり直す">↷</button><button id="clearObjectSelection" type="button" title="マップ・パレットの選択解除" aria-label="マップ・パレットの選択解除">×</button><button id="flipObject" type="button" title="左右反転" aria-label="左右反転" disabled>↔</button><button id="rotateObjectLeft" type="button" title="反時計回り60度" aria-label="反時計回り60度" disabled>↺60°</button><button id="flipObjectY" type="button" title="時計回り60度" aria-label="時計回り60度" disabled>↻60°</button><button id="eyedropper" type="button" title="盤面から素材・配置設定を取得" aria-label="盤面から素材・配置設定を取得" aria-pressed="false">💧</button><button id="deleteObject" type="button" title="選択オブジェクトを削除" aria-label="選択オブジェクトを削除" disabled>🗑</button></div><div class="board-wrap" id="boardWrap"><div id="boardZoomSurface"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ヘックスマップ編集盤面"></svg></div></div>
-<div class="map-quick-controls" role="group" aria-label="盤面クイック操作"><button id="groundTab" class="active" type="button" title="地面レイヤー" aria-label="地面レイヤー">▦</button><button id="decalTab" type="button" title="中間レイヤー" aria-label="中間レイヤー">◇</button><button id="objectTab" type="button" title="オブジェクトレイヤー" aria-label="オブジェクトレイヤー">▣</button><button id="toggleOutline" class="active" type="button" title="ヘックス線 ON" aria-label="ヘックス線 ON">⬡</button><button id="toggleNight" type="button" title="夜間フィルター OFF" aria-label="夜間フィルター OFF">☾</button><button id="terrainOverlayToggle" type="button" title="地形効果表示 OFF" aria-pressed="false">地形</button><button id="zoomOut" type="button" aria-label="1%縮小" title="1%縮小">−</button><button id="zoomIn" type="button" aria-label="1%拡大" title="1%拡大">＋</button></div><div class="map-bottom-controls" aria-label="対象選択"><div class="object-choice-wrap"><span class="object-choice-label">対象</span><select id="objectChoice" aria-label="ヘックス内のオブジェクト" disabled><option value="">対象なし</option></select></div></div></div>
+<div class="board-stage"><div id="historyControls" class="history-controls" aria-label="編集操作"><button id="undo" type="button" title="元に戻す" aria-label="元に戻す">↶</button><button id="redo" type="button" title="やり直す" aria-label="やり直す">↷</button><button id="clearObjectSelection" type="button" title="マップ・パレットの選択解除" aria-label="マップ・パレットの選択解除">×</button><button id="flipObject" type="button" title="左右反転" aria-label="左右反転" disabled>↔</button><button id="rotateObjectLeft" type="button" title="反時計回り60度" aria-label="反時計回り60度" disabled>↺60°</button><button id="flipObjectY" type="button" title="時計回り60度" aria-label="時計回り60度" disabled>↻60°</button><button id="eyedropper" type="button" title="盤面から素材・配置設定を取得" aria-label="盤面から素材・配置設定を取得" aria-pressed="false">💧</button><button id="deleteObject" type="button" title="選択オブジェクトを削除" aria-label="選択オブジェクトを削除" disabled>🗑</button></div><div class="board-wrap" id="boardWrap"><div id="boardZoomSurface"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ヘックスマップ編集盤面"></svg></div></div><canvas id="weatherCanvas" aria-hidden="true" hidden></canvas>
+<dialog id="weatherDialog" aria-labelledby="weatherTitle"><h3 id="weatherTitle">時間帯・天候</h3><label class="night-setting"><input id="weatherNight" type="checkbox">夜間フィルター</label><label>雨<input id="weather-rain" type="range" min="0" max="3" step="1" value="0"><output id="weather-rain-value">なし</output></label><label>雪<input id="weather-snow" type="range" min="0" max="3" step="1" value="0"><output id="weather-snow-value">なし</output></label><label>霧<input id="weather-fog" type="range" min="0" max="3" step="1" value="0"><output id="weather-fog-value">なし</output></label><p class="note">組み合わせ可能。演出のみで地形効果には影響しません。</p><div class="row"><button id="weatherClear" type="button">すべて解除</button><button id="weatherClose" type="button">閉じる</button></div></dialog><div class="map-quick-controls" role="group" aria-label="盤面クイック操作"><button id="groundTab" class="active" type="button" title="地面レイヤー" aria-label="地面レイヤー">▦</button><button id="decalTab" type="button" title="中間レイヤー" aria-label="中間レイヤー">◇</button><button id="objectTab" type="button" title="オブジェクトレイヤー" aria-label="オブジェクトレイヤー">▣</button><button id="toggleOutline" class="active" type="button" title="ヘックス線 ON" aria-label="ヘックス線 ON">⬡</button><button id="toggleNight" type="button" title="時間帯・天候" aria-label="時間帯・天候" aria-haspopup="dialog">☾</button><button id="terrainOverlayToggle" type="button" title="地形効果表示 OFF" aria-pressed="false">地形</button><button id="zoomOut" type="button" aria-label="1%縮小" title="1%縮小">−</button><button id="zoomIn" type="button" aria-label="1%拡大" title="1%拡大">＋</button></div><div class="map-bottom-controls" aria-label="対象選択"><div class="object-choice-wrap"><span class="object-choice-label">対象</span><select id="objectChoice" aria-label="ヘックス内のオブジェクト" disabled><option value="">対象なし</option></select></div></div></div>
 <div id="terrainOverlayMobileHost"><div id="terrainOverlayPanel" hidden style="padding:6px"><div class="row"><label>表示 <select id="terrainOverlayMode"><option value="pass">通行・移動</option><option value="defense">防御</option><option value="avoid">回避</option><option value="hit">命中</option></select></label><label>兵種 <select id="terrainOverlayClass"></select></label></div><p class="note" id="terrainOverlayLegend"></p><p class="note" id="terrainOverlayDetail" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></p><button id="editCellTerrain" type="button" disabled>このヘックスの個別設定</button><p class="note">開発専用。盤面タップは確認のみ。通常編集はOFFに戻してね。</p></div></div><div class="status"><span>編集層：<b id="activeLayerLabel">地面</b></span><span>選択マスター：<b id="selectedTileLabel">なし</b></span><span>盤面：<b id="mapSizeLabel">12×8</b></span><span id="saveStatus">未保存の変更なし</span></div>
 <p class="note warning">この初期版はマップ配置・マスター登録の土台。画像の描画編集機能、地面はブラウザ内保存。オブジェクトはGitHub接続後に共有ライブラリへ直接保存。ゲーム本体への取り込みはまだ未実装。</p>
 </main>
@@ -192,7 +192,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 "use strict";
 const BASE={w:513.4,h:592.777,dx:513.4,dy:444.583,odd:256.7,points:"256.7,0 513.4,148.194 513.4,444.583 256.7,592.777 0,444.583 0,148.194"};
 const $=id=>document.getElementById(id);
-const state={cols:12,rows:8,cells:{},objects:[],terrainOverrides:{},tiles:[],selected:null,zoom:1,activePalette:"ground",sortDesc:false,mode:"paint",outline:true,night:false,exteriorVisible:true,boundaryVisible:true,exteriorDim:true,history:[],future:[],dirty:false,selectedCell:null,mapName:"",draftSaved:false};
+const state={cols:12,rows:8,cells:{},objects:[],terrainOverrides:{},tiles:[],selected:null,zoom:1,activePalette:"ground",sortDesc:false,mode:"paint",outline:true,night:false,weather:{rain:0,snow:0,fog:0},exteriorVisible:true,boundaryVisible:true,exteriorDim:true,history:[],future:[],dirty:false,selectedCell:null,mapName:"",draftSaved:false};
 let sampledPlacement=null,sharedMapCurrent=null,sharedMapSnapshot=null,sharedMapCatalog=null,sharedMapBusy=false;
 let db, pendingImage=null, pendingFileName="",pendingKind="ground";
 const GH_OWNER="miyabi201938-lang",GH_REPO="VALDIA-SRPG-empty",GH_BRANCH="main",GH_INDEX="maps/terrain/masters/library-index.json";
@@ -269,7 +269,7 @@ function refreshAnimationTimer(){
  tickAnimation();
  if(!objectScaleEdit&&!zoomActive&&!panSession&&previewAnimation&&boardVisible&&!document.hidden&&(animatedNodes.length||riverAnimatedNodes.length))animationTimer=setInterval(tickAnimation,100);
 }
-$("animationPreview").onclick=()=>{previewAnimation=!previewAnimation;$("animationPreview").textContent="アニメーション "+(previewAnimation?"ON":"OFF");$("animationPreview").setAttribute("aria-pressed",String(previewAnimation));refreshAnimationTimer()};
+$("animationPreview").onclick=()=>{previewAnimation=!previewAnimation;$("animationPreview").textContent="アニメーション "+(previewAnimation?"ON":"OFF");$("animationPreview").setAttribute("aria-pressed",String(previewAnimation));refreshAnimationTimer();syncWeather()};
 async function readSecondFrame(file,kind,dims){
  if(!file)return null;
  if(file.type!=="image/png")throw Error("2枚目もPNGにしてね");
@@ -655,7 +655,7 @@ function changeSelectedObjectScale(value){
  if(!objectScaleEdit){
   const index=state.objects.indexOf(o),t=state.tiles.find(t=>t.id===o.id),p=pos(o.c,o.r),road=o.layer==="decoration"&&t&&(t.type==="road"||/道|road/i.test((t.id||"")+" "+(t.name||"")));
   pushHistory();objectScaleEdit={o,start:Number(o.scale)||100,x:p.x+BASE.w/2+(o.offsetX||0),y:p.y+(road?BASE.h/2:BASE.h)+(o.offsetY||0),changed:false,nodes:Array.from($("board").querySelectorAll('[data-edit-image="'+index+'"],.object-hit[data-object-index="'+index+'"],[data-scale-glow="'+index+'"]')).map(node=>({node,transform:node.getAttribute("transform")}))};
-  clearInterval(animationTimer);animationTimer=null;$("board").classList.add("offscreen-paused");$("board").pauseAnimations?.();
+  clearInterval(animationTimer);animationTimer=null;$("board").classList.add("offscreen-paused");$("board").pauseAnimations?.();syncWeather();
  }
  o.scale=next;objectScaleEdit.changed=true;$("objectScale").value=String(next);$("objectScaleLabel").textContent=next+"%";
  if(objectScaleFrame===null)objectScaleFrame=requestAnimationFrame(previewObjectScale);
@@ -681,7 +681,7 @@ function syncBoardActivity(){
  const running=!objectScaleEdit&&!zoomActive&&!panSession&&boardVisible&&!document.hidden;
  board.classList.toggle("offscreen-paused",!running);
  if(running)board.unpauseAnimations?.();else board.pauseAnimations?.();
- refreshAnimationTimer();
+ refreshAnimationTimer();syncWeather();
 }
 if(typeof IntersectionObserver==="function"){
  const observer=new IntersectionObserver(entries=>{const visible=entries[0]?.isIntersecting===true;if(visible!==boardVisible){boardVisible=visible;syncBoardActivity()}});
@@ -696,7 +696,7 @@ $("lightView").onclick=()=>{lightView=!lightView;updateLightViewButton();renderB
 var mapPan=null,panFrame=null,panIdleTimer=null,panSession=false,panResumeFrame=null,panResumeGeneration=0;
 function freshNavigationEvent(e){const age=performance.now()-e.timeStamp;return !Number.isFinite(age)||age<0||age>1e9||age<=120}
 function flushMapPan(){panFrame=null;if(!mapPan)return;boardWrap.scrollTo(mapPan.nextLeft,mapPan.nextTop);}
-function beginPanSession(){clearTimeout(panIdleTimer);panIdleTimer=null;++panResumeGeneration;if(panResumeFrame!==null)cancelAnimationFrame(panResumeFrame);panResumeFrame=null;if(panSession)return;panSession=true;clearInterval(animationTimer);animationTimer=null;board.classList.add("offscreen-paused");board.pauseAnimations?.();board.style.willChange="transform";}
+function beginPanSession(){clearTimeout(panIdleTimer);panIdleTimer=null;++panResumeGeneration;if(panResumeFrame!==null)cancelAnimationFrame(panResumeFrame);panResumeFrame=null;if(panSession)return;panSession=true;clearInterval(animationTimer);animationTimer=null;board.classList.add("offscreen-paused");board.pauseAnimations?.();board.style.willChange="transform";syncWeather();}
 function finishPanSession(){clearTimeout(panIdleTimer);panIdleTimer=null;if(!panSession||mapPan)return;panSession=false;if(!zoomActive){if(zoomRasterScale!==null){commitBoardZoom();applyZoomBleed()}board.style.willChange="";syncBoardActivity()}}
 function schedulePanIdle(){clearTimeout(panIdleTimer);const generation=++panResumeGeneration;panIdleTimer=setTimeout(()=>{panIdleTimer=null;if(mapPan||generation!==panResumeGeneration)return;panResumeFrame=requestAnimationFrame(()=>{panResumeFrame=null;if(!mapPan&&generation===panResumeGeneration)finishPanSession()})},1000)}
 function queueMapPan(e){if(!mapPan||!freshNavigationEvent(e))return;mapPan.nextLeft=mapPan.left-(e.clientX-mapPan.x);mapPan.nextTop=mapPan.top-(e.clientY-mapPan.y);if(panFrame===null)panFrame=requestAnimationFrame(flushMapPan)}
@@ -790,7 +790,7 @@ function finishObjectDrag(e,cancelled=false){
   const list=objectsInActiveLayer(p.originC,p.originR);
   selectedObjectIndex=Math.max(0,list.indexOf(state.objects[p.index]));showCell(p.originC,p.originR);refreshSelectionHalo();
  }
- dragTarget=null;updateDragTargetHighlight(null);
+ dragTarget=null;updateDragTargetHighlight(null);syncWeather();
 }
 
 let paletteDragId=null,paintStroke=null;
@@ -849,7 +849,7 @@ board.addEventListener("pointerdown",e=>{
 });
 window.addEventListener("pointermove",e=>{
  if(pendingObjectDrag){const p=pendingObjectDrag;if(p.pointerId!==e.pointerId)return;if(e.pointerType==="mouse"&&(e.buttons&2)){cancelPlacedDragByRightClick(e);return}const dist=Math.hypot(e.clientX-p.x,e.clientY-p.y);
-  if(!p.tapOnly&&(p.dragging||dist>6)){if(!p.dragging){p.dragging=true;makeDragGhost(p.index,e.clientX,e.clientY)}
+  if(!p.tapOnly&&(p.dragging||dist>6)){if(!p.dragging){p.dragging=true;makeDragGhost(p.index,e.clientX,e.clientY);syncWeather()}
    if(dragGhost){dragGhost.style.left=e.clientX+"px";dragGhost.style.top=e.clientY+"px"}
    updateObjectDragTarget(e.clientX,e.clientY);queueObjectEdgeScroll(e.clientX,e.clientY);
   }return;
@@ -885,8 +885,58 @@ window.addEventListener("keydown",e=>{if(e.altKey||e.metaKey||e.shiftKey)return;
 $("erase").onclick=()=>{state.mode="erase";state.selected=null;renderPalette();updateStatus();toast("消去モード")};
 $("fill").onclick=()=>{if(!state.selected){toast("先にマスターを選んでね");return}pushHistory();const t=state.tiles.find(x=>x.id===state.selected);if(selectedMasterIsObject()){state.objects=state.objects.filter(o=>o.layer==="decoration");for(let c=0;c<state.cols;c++)for(let r=0;r<state.rows;r++)state.objects.push(newPlacement(t,c,r,"object"))}else if(selectedMasterIsDecoration()){state.objects=state.objects.filter(o=>o.layer!=="decoration");for(let c=0;c<state.cols;c++)for(let r=0;r<state.rows;r++)state.objects.push(newPlacement(t,c,r,"decal"))}else if(t){for(let c=0;c<state.cols;c++)for(let r=0;r<state.rows;r++)state.cells[key(c,r)]=state.selected}pendingCellTap=null;renderBoard();updateStatus();scheduleDraftSave();toast("盤面全体に配置したよ")};
 $("toggleOutline").onclick=()=>{state.outline=!state.outline;$("toggleOutline").title="ヘックス線 "+(state.outline?"ON":"OFF");$("toggleOutline").setAttribute("aria-label","ヘックス線 "+(state.outline?"ON":"OFF"));$("toggleOutline").classList.toggle("active",state.outline);applyOutlineView()};
-function updateNightButton(){$("toggleNight").title="夜間フィルター "+(state.night?"ON":"OFF");$("toggleNight").setAttribute("aria-label","夜間フィルター "+(state.night?"ON":"OFF"));$("toggleNight").classList.toggle("active",state.night)}
-$("toggleNight").onclick=()=>{state.night=!state.night;updateNightButton();applyNightView();scheduleDraftSave();toast(state.night?"夜間フィルターをONにしたよ":"昼間表示に戻したよ")};
+function normalizeWeather(v){const out={};for(const k of ["rain","snow","fog"])out[k]=Math.max(0,Math.min(3,Math.round(Number(v?.[k])||0)));return out}
+const weatherCanvas=$("weatherCanvas"),weatherCtx=weatherCanvas.getContext("2d"),weatherNames=["なし","弱","中","強"];
+let weatherFrame=null,weatherLast=0,weatherTime=0,weatherGeometry=null;
+const weatherParticles=Array.from({length:180},(_,i)=>({x:((i*137.508)%360)/360,y:((i*97.713)%360)/360,s:.65+((i*37)%100)/100}));
+function weatherEnabled(){return Object.values(state.weather).some(Boolean)}
+function weatherRunning(){return previewAnimation&&!zoomActive&&!panSession&&!objectScaleEdit&&!pendingObjectDrag?.dragging&&boardVisible&&!document.hidden}
+function measureWeather(){
+ if(!weatherEnabled()||!weatherCtx)return;
+ const w=boardWrap.clientWidth,h=boardWrap.clientHeight;if(!w||!h)return;
+ const r=boardWrap.getBoundingClientRect(),b=$("boardZoomSurface").getBoundingClientRect(),q=weatherCanvas.getBoundingClientRect();
+ const scale=Math.min(1,960/Math.max(w,h));
+ const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+ if(weatherCanvas.width!==cw)weatherCanvas.width=cw;if(weatherCanvas.height!==ch)weatherCanvas.height=ch;
+ weatherCanvas.style.width=w+"px";weatherCanvas.style.height=h+"px";
+ weatherGeometry={w,h,sx:cw/w,sy:ch/h,x:Math.max(0,b.left-r.left),y:Math.max(0,b.top-r.top),right:Math.min(w,b.right-r.left),bottom:Math.min(h,b.bottom-r.top)};
+}
+function paintWeather(){
+ const g=weatherGeometry,c=weatherCtx;if(!g||!c)return;
+ c.setTransform(g.sx,0,0,g.sy,0,0);c.clearRect(0,0,g.w,g.h);
+ if(g.right<=g.x||g.bottom<=g.y)return;
+ c.save();c.beginPath();c.rect(g.x,g.y,g.right-g.x,g.bottom-g.y);c.clip();
+ const {rain,snow,fog}=state.weather,t=weatherTime,w=g.w,h=g.h;
+ if(fog){for(let i=0;i<4;i++){const x=(.15+i*.28+Math.sin(t*.055+i*2)*.12)*w,y=(.18+i*.23)*h,r=Math.max(w,h)*.63;const grad=c.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,"rgba(208,222,229,"+(fog*.095)+")");grad.addColorStop(1,"rgba(208,222,229,0)");c.fillStyle=grad;c.fillRect(0,0,w,h)}}
+ if(rain){c.strokeStyle="rgba(190,218,245,"+(.28+rain*.09)+")";c.lineWidth=1;c.beginPath();const n=Math.min(180,Math.round((25+rain*35)*Math.max(.5,Math.min(1.3,w*h/450000))));for(let i=0;i<n;i++){const p=weatherParticles[i],x=((p.x*w-t*110*p.s)%w+w)%w,y=(p.y*h+t*540*p.s)%h;c.moveTo(x,y);c.lineTo(x-6*p.s,y+22*p.s)}c.stroke()}
+ if(snow){c.fillStyle="rgba(250,250,255,"+(.5+snow*.1)+")";c.beginPath();const n=Math.min(180,Math.round((18+snow*27)*Math.max(.5,Math.min(1.3,w*h/450000))));for(let i=0;i<n;i++){const p=weatherParticles[179-i],x=((p.x*w+Math.sin(t*.7+i)*22+t*12*p.s)%w+w)%w,y=(p.y*h+t*36*p.s)%h;c.moveTo(x+1.6*p.s,y);c.arc(x,y,1.6*p.s,0,Math.PI*2)}c.fill()}
+ c.restore();
+}
+function weatherTick(now){
+ weatherFrame=null;if(!weatherEnabled()||!weatherRunning()){weatherLast=0;return}
+ if(!weatherLast||now-weatherLast>=32){weatherTime+=weatherLast?Math.min(.07,(now-weatherLast)/1000):0;weatherLast=now;paintWeather()}
+ weatherFrame=requestAnimationFrame(weatherTick);
+}
+function syncWeather(){
+ if(weatherFrame!==null)cancelAnimationFrame(weatherFrame);weatherFrame=null;weatherLast=0;
+ weatherCanvas.hidden=!weatherEnabled()||!weatherCtx;if(weatherCanvas.hidden)return;
+ measureWeather();paintWeather();if(weatherRunning())weatherFrame=requestAnimationFrame(weatherTick);
+}
+function updateNightButton(){
+ const names=[state.night?"夜":null,state.weather.rain?"雨":null,state.weather.snow?"雪":null,state.weather.fog?"霧":null].filter(Boolean);
+ const btn=$("toggleNight");btn.title="時間帯・天候："+(names.join("＋")||"昼・晴れ");btn.setAttribute("aria-label",btn.title);btn.classList.toggle("active",!!names.length);btn.textContent=state.night?"☾":state.weather.rain?"☂":state.weather.snow?"❄":state.weather.fog?"≋":"☾";
+ $("weatherNight").checked=state.night;
+ for(const k of ["rain","snow","fog"]){$("weather-"+k).value=state.weather[k];$("weather-"+k+"-value").textContent=weatherNames[state.weather[k]]}
+ syncWeather();
+}
+$("toggleNight").onclick=()=>{updateNightButton();$("weatherDialog").showModal()};
+$("weatherClose").onclick=()=>$("weatherDialog").close();
+$("weatherNight").onchange=e=>{state.night=e.target.checked;applyNightView();updateNightButton();scheduleDraftSave()};
+for(const k of ["rain","snow","fog"]){$("weather-"+k).oninput=e=>{state.weather[k]=Number(e.target.value);updateNightButton();scheduleDraftSave()}}
+$("weatherClear").onclick=()=>{state.night=false;state.weather=normalizeWeather(null);applyNightView();updateNightButton();scheduleDraftSave()};
+boardWrap.addEventListener("scroll",()=>{if(weatherEnabled()){measureWeather();if(!weatherRunning())paintWeather()}},{passive:true});
+if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(()=>{if(weatherEnabled())syncWeather()});observer.observe(boardWrap);observer.observe($("boardZoomSurface"))}
+
 $("resize").onclick=()=>{const nc=Math.max(1,Math.min(80,parseInt($("cols").value)||1)),nr=Math.max(1,Math.min(80,parseInt($("rows").value)||1));pushHistory();const next={};Object.entries(state.cells).forEach(([k,v])=>{const [c,r]=k.split(",").map(Number);if(c<nc&&r<nr)next[k]=v});state.cells=next;state.terrainOverrides=window.ValdiaCellOverrides.normalize(state.terrainOverrides,nc,nr,{crop:true});state.objects=state.objects.filter(o=>o.c<nc&&o.r<nr);state.cols=nc;state.rows=nr;$("cols").value=nc;$("rows").value=nr;renderBoard();requestAnimationFrame(fitBoard);updateStatus();scheduleDraftSave()};
 function boardDimensions(){const b=boardBounds();return {w:b.w,h:b.h}}
 let minZoom=.01;
@@ -927,7 +977,7 @@ function finishZoom(){
  try{commitBoardZoom();applyZoomBleed()}finally{syncBoardActivity()}
 }
 function beginZoom(){
- if(!zoomActive){zoomActive=true;zoomRasterScale=zoomRasterScale??state.zoom;board.style.willChange="transform";clearInterval(animationTimer);animationTimer=null;board.classList.add("offscreen-paused");board.pauseAnimations?.()}
+ if(!zoomActive){zoomActive=true;zoomRasterScale=zoomRasterScale??state.zoom;board.style.willChange="transform";clearInterval(animationTimer);animationTimer=null;board.classList.add("offscreen-paused");board.pauseAnimations?.();syncWeather()}
  clearTimeout(zoomFinishTimer);zoomFinishTimer=setTimeout(finishZoom,500);
 }
 function cancelQueuedWheelZoom(){
@@ -961,7 +1011,7 @@ function adaptMapGeometry(input){
  d.version=3;
  return d;
 }
-function mapData(){return {format:"valdia-hex-map",version:3,name:state.mapName||"",view:{night:state.night},geometry:{type:"regular-hex-flat-side",cellWidth:BASE.w,cellHeight:BASE.h,horizontalPitch:BASE.dx,verticalPitch:BASE.dy,oddRowOffsetX:BASE.odd,vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]},cols:state.cols,rows:state.rows,cells:clone(state.cells),objects:clone(state.objects),...(Object.keys(state.terrainOverrides).length?{terrainOverrides:clone(state.terrainOverrides)}:{}),createdWith:"Valdia Hex Map Editor MVP"}}
+function mapData(){return {format:"valdia-hex-map",version:3,name:state.mapName||"",view:{night:state.night,weather:clone(state.weather)},geometry:{type:"regular-hex-flat-side",cellWidth:BASE.w,cellHeight:BASE.h,horizontalPitch:BASE.dx,verticalPitch:BASE.dy,oddRowOffsetX:BASE.odd,vertices:[[256.7,0],[513.4,148.194],[513.4,444.583],[256.7,592.777],[0,444.583],[0,148.194]]},cols:state.cols,rows:state.rows,cells:clone(state.cells),objects:clone(state.objects),...(Object.keys(state.terrainOverrides).length?{terrainOverrides:clone(state.terrainOverrides)}:{}),createdWith:"Valdia Hex Map Editor MVP"}}
 $("saveMap").onclick=async()=>{try{const broken=state.objects.filter(o=>o.bridgeState!==undefined);if(broken.length){const rules=await loadTerrainRules();for(const o of broken){if(o.bridgeState!=="destroyed")throw Error("不明な橋状態");const error=bridgePlacementError(o,rules);if(error)throw Error(key(o.c,o.r)+"： "+error);}if(broken.some(o=>!state.tiles.find(t=>t.id===o.id)?.remoteRegistered)&&!confirm("初期破損橋の素材が未共有です。マップは保存できるけど、戦闘に使う前に共同保管庫へ登録してね。保存する？"))return}}catch(e){toast(e.message);return}const entered=prompt("戦闘マップの名前を入力してね（例：第一章・夜の森）",state.mapName||"");if(entered===null)return;const name=entered.trim();if(!name){toast("マップ名を入力してね");return}state.mapName=name;const safe=name.replace(/[\\/:*?\\"<>|]/g,"-").replace(/\s+/g,"_").slice(0,60)||"battlefield";download(safe+".json",new Blob([JSON.stringify(mapData(),null,2)],{type:"application/json"}));state.dirty=false;scheduleDraftSave();updateStatus();toast("名前付きマップJSONを書き出したよ。GitHubのmaps/battlefields/へ登録してね")};
 $("loadMapBtn").onclick=()=>$("loadMapFile").click();
 
@@ -1004,9 +1054,9 @@ $("publishMap").onclick=async()=>{if(!draftReady||startupSync||sharedMapBusy||ba
  masterCapacitySnapshot=null;await loadRemoteLibrary({head:result.sha,index:plan.index});state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));renderPalette();renderBoard();scheduleDraftSave();toast("共有マップと必要素材を保存したよ");
  }catch(e){alert((committed?"GitHubへの保存は完了。端末更新のみ失敗：":"共有保存できなかった：")+e.message)}finally{batchBusy=false;lockSharedMap(false);updateStatus()}};
 
-function applyImportedMap(d){resetTerrainEyedropper();if(!d.cols||!d.rows||!d.cells)throw Error("形式が違うよ");const overrides=window.ValdiaCellOverrides.normalize(d.terrainOverrides,Math.max(1,Math.min(80,d.cols)),Math.max(1,Math.min(80,d.rows)));pushHistory();sampledPlacement=null;state.terrainOverrides=overrides;state.selectedCell=null;state.cols=Math.max(1,Math.min(80,d.cols));state.rows=Math.max(1,Math.min(80,d.rows));state.cells=d.cells;const incomingObjects=Array.isArray(d.objects)?d.objects:[],seenObjects=new Set();let duplicateObjects=0;state.objects=incomingObjects.filter(o=>{const signature=[o.id,o.c,o.r,o.layer==="decoration"?"decoration":"object"].join("|");if(seenObjects.has(signature)){duplicateObjects++;return false}seenObjects.add(signature);return true});state.night=!!d.view?.night;state.mapName=String(d.name||"");updateNightButton();state.dirty=false;$("cols").value=state.cols;$("rows").value=state.rows;renderBoard();requestAnimationFrame(fitBoard);updateStatus();scheduleDraftSave();toast(duplicateObjects?"マップを読み込んだよ。同じ画像の重複配置 "+duplicateObjects+" 件を除外したよ":"マップを読み込んだよ")}
+function applyImportedMap(d){resetTerrainEyedropper();if(!d.cols||!d.rows||!d.cells)throw Error("形式が違うよ");const overrides=window.ValdiaCellOverrides.normalize(d.terrainOverrides,Math.max(1,Math.min(80,d.cols)),Math.max(1,Math.min(80,d.rows)));pushHistory();sampledPlacement=null;state.terrainOverrides=overrides;state.selectedCell=null;state.cols=Math.max(1,Math.min(80,d.cols));state.rows=Math.max(1,Math.min(80,d.rows));state.cells=d.cells;const incomingObjects=Array.isArray(d.objects)?d.objects:[],seenObjects=new Set();let duplicateObjects=0;state.objects=incomingObjects.filter(o=>{const signature=[o.id,o.c,o.r,o.layer==="decoration"?"decoration":"object"].join("|");if(seenObjects.has(signature)){duplicateObjects++;return false}seenObjects.add(signature);return true});state.night=!!d.view?.night;state.weather=normalizeWeather(d.view?.weather);state.mapName=String(d.name||"");updateNightButton();state.dirty=false;$("cols").value=state.cols;$("rows").value=state.rows;renderBoard();requestAnimationFrame(fitBoard);updateStatus();scheduleDraftSave();toast(duplicateObjects?"マップを読み込んだよ。同じ画像の重複配置 "+duplicateObjects+" 件を除外したよ":"マップを読み込んだよ")}
 $("loadMapFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=adaptMapGeometry(JSON.parse(await file.text()));applyImportedMap(d);sharedMapCurrent=null}catch(err){toast("JSONを読み込めなかった")}e.target.value=""};
-$("newMap").onclick=async()=>{if(!confirm("現在の作業中マップを新しいマップに切り替える？現在の仮保存は新しいマップで置き換わるよ。必要なら先にJSON保存してね。"))return;clearTimeout(draftTimer);resetTerrainEyedropper();sharedMapCurrent=null;sampledPlacement=null;state.cells={};state.objects=[];state.terrainOverrides={};state.selectedCell=null;state.cols=12;state.rows=8;state.mapName="";state.history=[];state.future=[];state.dirty=true;$("cols").value=12;$("rows").value=8;renderBoard();updateStatus();scheduleDraftSave()};
+$("newMap").onclick=async()=>{if(!confirm("現在の作業中マップを新しいマップに切り替える？現在の仮保存は新しいマップで置き換わるよ。必要なら先にJSON保存してね。"))return;clearTimeout(draftTimer);resetTerrainEyedropper();sharedMapCurrent=null;sampledPlacement=null;state.cells={};state.objects=[];state.terrainOverrides={};state.weather=normalizeWeather(null);state.night=false;updateNightButton();state.selectedCell=null;state.cols=12;state.rows=8;state.mapName="";state.history=[];state.future=[];state.dirty=true;$("cols").value=12;$("rows").value=8;renderBoard();updateStatus();scheduleDraftSave()};
 function sampleMasterAtCell(c,r,hitIndex){const k=key(c,r);let id=null,label="",picked=null;if(state.activePalette==="ground"){id=state.cells[k]||null;label="地面"}else{const candidates=state.objects.filter(o=>o.c===c&&o.r===r&&(state.activePalette==="decal"?o.layer==="decoration":o.layer!=="decoration"));const hit=Number.isInteger(hitIndex)&&hitIndex>=0?state.objects[hitIndex]:null;if(state.activePalette==="object"){const tiles=new Map(state.tiles.map(t=>[t.id,t]));candidates.sort((a,b)=>ValdiaDepthOrder.compare(objectDepthEntry(a,state.objects.indexOf(a),tiles.get(a.id)||{}),objectDepthEntry(b,state.objects.indexOf(b),tiles.get(b.id)||{})))}picked=hit&&objectsInActiveLayer(hit.c,hit.r).includes(hit)?hit:candidates[candidates.length-1];id=picked?.id||null;label=state.activePalette==="decal"?"中間":"オブジェクト"}const tile=id?state.tiles.find(t=>t.id===id):null;if(!tile){toast(label+"：このヘックスには取得できる画像がないよ");return false}enginePaletteOnly=isEngineMaster(tile);if(enginePaletteOnly){engineSeriesChoice=engineSeriesKey(tile);$("paletteCategory").value="all"}state.selected=tile.id;state.activePalette=label==="地面"?"ground":label==="中間"?"decal":"object";state.mode=state.activePalette==="object"?"object":state.activePalette==="decal"?"decal":"paint";sampledPlacement=picked?ValdiaPlacementSample.capture(picked,state.activePalette,defaultPlacement(tile)):null;lastObjectPlacementTap=null;selectedObjectIndex=0;renderPalette();updateStatus();toast(label+"から「"+tile.name+"」"+(sampledPlacement?"のサイズ・回転・反転・位置も記憶したよ":"を記憶したよ")+"。続けて配置できるよ");return true}
 $("eyedropper").onclick=()=>{eyedropperMode=!eyedropperMode;eyedropperSampled=false;terrainSample=null;$("eyedropper").classList.toggle("active",eyedropperMode);$("eyedropper").setAttribute("aria-pressed",String(eyedropperMode));toast(eyedropperMode?(terrainOverlayOn?"地形スポイト：コピー元のヘックスを選んでね":"スポイト中：下のレイヤーボタンに対応する画像を盤面から選んでね"):"スポイトを終了したよ")};
 function activatePalette(kind){sampledPlacement=null;enginePaletteOnly=false;state.activePalette=kind;state.selected=null;selectedObjectIndex=0;pendingCellTap=null;lastObjectPlacementTap=null;renderPalette();if(state.selectedCell)showCell(...state.selectedCell.split(",").map(Number));else updateFlipButton();refreshSelectionHalo();updateStatus()}$("engineSeriesChoice").onchange=e=>{engineSeriesChoice=e.target.value;state.selected=null;state.mode="paint";lastObjectPlacementTap=null;$("paletteCategory").value="all";renderPalette();updateStatus()};$("enginePaletteToggle").onclick=()=>{enginePaletteOnly=!enginePaletteOnly;state.selected=null;state.mode="paint";lastObjectPlacementTap=null;$("paletteCategory").value="all";renderPalette();updateStatus()};$("groundTab").onclick=()=>activatePalette("ground");$("decalTab").onclick=()=>activatePalette("decal");$("objectTab").onclick=()=>activatePalette("object");$("paletteGroundTab").onclick=()=>activatePalette("ground");$("paletteDecalTab").onclick=()=>activatePalette("decal");$("paletteObjectTab").onclick=()=>activatePalette("object");$("clearObjectSelection").onclick=()=>{sampledPlacement=null;state.selectedCell=null;state.selected=null;state.mode="paint";selectedObjectIndex=0;selectingPlacementCell=false;pendingCellTap=null;lastObjectPlacementTap=null;pasteMode=false;pasteTarget=null;eyedropperMode=false;eyedropperSampled=false;terrainSample=null;$("eyedropper").classList.remove("active");$("eyedropper").setAttribute("aria-pressed","false");$("selectPlacementCell").classList.remove("active");$("placementModeHelp").textContent="配置先を選ぶボタンを押してから、盤面のヘックスをタップしてね。";$("objectEditor").style.display="none";$("cellInfo").textContent="セルを選択してね";$("objectChoice").innerHTML="<option value=\"\">対象なし</option>";$("objectChoice").disabled=true;for(const node of $("palette").querySelectorAll(".tile.selected"))node.classList.remove("selected");for(const node of $("board").querySelectorAll("[data-selection-halo],[data-paste-marker],[data-selected-hex]"))node.remove();animatedNodes=animatedNodes.filter(a=>a.node.isConnected);refreshAnimationTimer();updateFlipButton();updateStatus();toast("マップとパレットの選択を解除したよ")};$("deleteMasterLocal").onclick=async()=>{if(!state.selected)return toast("先に削除するマスターを選んでね");await runLocalCleanup([state.selected])};
@@ -1458,7 +1508,7 @@ async function init(){
   db=await openDB();
   let remoteCount=null;
   state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));
-  let restored=false;try{const draft=await dbLoadDraft();if(draft?.data?.map){const d=adaptMapGeometry(draft.data.map);state.terrainOverrides=window.ValdiaCellOverrides.normalize(d.terrainOverrides,Math.max(1,Math.min(80,Number(d.cols)||12)),Math.max(1,Math.min(80,Number(d.rows)||8)));state.cols=Math.max(1,Math.min(80,Number(d.cols)||12));state.rows=Math.max(1,Math.min(80,Number(d.rows)||8));state.cells=d.cells&&typeof d.cells==="object"?d.cells:{};state.objects=Array.isArray(d.objects)?d.objects:[];state.night=!!d.view?.night;state.mapName=String(draft.data.mapName||d.name||"");state.draftSaved=true;state.dirty=false;restored=true;updateNightButton();$("cols").value=state.cols;$("rows").value=state.rows;}draftReady=true}catch(e){console.warn("作業中マップを復元できなかった",e);draftReady=true;draftRecoveryProtected=true;toast("仮保存を保護したよ。作業内容はJSONで保存してね")}
+  let restored=false;try{const draft=await dbLoadDraft();if(draft?.data?.map){const d=adaptMapGeometry(draft.data.map);state.terrainOverrides=window.ValdiaCellOverrides.normalize(d.terrainOverrides,Math.max(1,Math.min(80,Number(d.cols)||12)),Math.max(1,Math.min(80,Number(d.rows)||8)));state.cols=Math.max(1,Math.min(80,Number(d.cols)||12));state.rows=Math.max(1,Math.min(80,Number(d.rows)||8));state.cells=d.cells&&typeof d.cells==="object"?d.cells:{};state.objects=Array.isArray(d.objects)?d.objects:[];state.night=!!d.view?.night;state.weather=normalizeWeather(d.view?.weather);state.mapName=String(draft.data.mapName||d.name||"");state.draftSaved=true;state.dirty=false;restored=true;updateNightButton();$("cols").value=state.cols;$("rows").value=state.rows;}draftReady=true}catch(e){console.warn("作業中マップを復元できなかった",e);draftReady=true;draftRecoveryProtected=true;toast("仮保存を保護したよ。作業内容はJSONで保存してね")}
   startupSync=true;masterBusy=true;
   renderPalette();renderBoard();updateStatus();$("cols").value=state.cols;$("rows").value=state.rows;requestAnimationFrame(fitBoard);
   try{remoteCount=await loadRemoteLibrary(null,{progress:(n,total)=>{$("saveStatus").textContent="共有素材を確認中 "+n+"/"+total}});state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));renderPalette();renderBoard()}
