@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict"),S=require("./manager.js");
+const x=S.initial(),c=x.chapters[0];c.stage={schema:"valdia-stage-draft",version:1,id:c.id,designVersion:x.designVersion,events:[],map:{}};
+const add=(id,phase="before",round=1,type="dialogue")=>x.scenes.push({id,chapter:c.id,title:id,type,phase,round,source:"stages/"+c.id+"/"+id+".json",adopted:false});
+const req=()=>S.buildRequest(x,{},v=>v,v=>v);
+assert.equal(req().files["stages/story-manifest.json"].stageScenes[c.id].before.length,0);
+add("a");add("b");S.adopt(x,"a");assert.equal(req().files["stages/story-manifest.json"].stageScenes[c.id].before.length,1);
+S.adopt(x,"b");assert.equal(x.scenes.find(v=>v.id==="a").adopted,false);assert.equal(x.scenes.length,5);assert.match(req().files["stages/story-manifest.json"].stageScenes[c.id].before[0].path,/b\.json$/);
+S.adopt(x,"a",false);assert.equal(req().files["stages/story-manifest.json"].stageScenes[c.id].before.length,2);
+add("r1","round",1);add("r2","round",2);S.adopt(x,"r1");S.adopt(x,"r2");assert.equal(req().files["stages/"+c.id+"/stage.json"].events.length,2);
+add("m","before",1,"movie");S.adopt(x,"m");S.adopt(x,"b");assert.equal(req().files["stages/story-manifest.json"].stageScenes[c.id].before.length,2);
+const legacy=S.initial();delete legacy.scenes[0].adopted;legacy.scenes[0].phase="unused";const migrated=S.validate(legacy);assert.equal(migrated.scenes[0].phase,"before");assert.equal(migrated.scenes[0].adopted,false);
+const old={...legacy.scenes[0],id:"legacy-custom",phase:"before",source:"stages/"+c.id+"/custom.json"};legacy.scenes.push(old);assert.equal(S.validate(legacy).scenes.at(-1).adopted,true);
+console.log("scenario adoption PASS");
