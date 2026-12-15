@@ -297,19 +297,19 @@ function render(target,state,options){
  let texturedJunctionCount=0,texturedJunctionPolygons=0,texturedRiverMouthCount=0;
  let texturedRoadTriangles=0,texturedRiverTriangles=0;
  const markRoadNight=node=>{node.setAttribute("data-night-tone","true");if(state.night)node.setAttribute("filter","url(#nightTone)");return node};
- const exteriorPort=(cell,direction)=>{const p=report.placements.find(p=>p.connectionGroup==="road"&&p.col===cell?.col&&p.row===cell?.row),n=p?.ports.find(q=>q.direction===direction)?.neighbor;return !!n&&(n.col<0||n.row<0||n.col>=source.map.cols||n.row>=source.map.rows)};
+ const exteriorPort=(cell,direction)=>{const p=report.placements.find(p=>p.connectionGroup===(cell?.connectionGroup||"road")&&p.col===cell?.col&&p.row===cell?.row),n=p?.ports.find(q=>q.direction===direction)?.neighbor;return !!n&&(n.col<0||n.row<0||n.col>=source.map.cols||n.row>=source.map.rows)};
  const roadOpen=(cell,direction)=>!!cell&&!exteriorPort(cell,direction)&&report.unconnectedPorts.some(p=>p.connectionGroup==="road"&&p.col===cell.col&&p.row===cell.row&&p.direction===direction);
  const drawRoad=(mesh,material,key,start=false,end=false)=>{const surface=markRoadNight(document.createElementNS(NS,"g"));surface.setAttribute("data-road-night-surface",key);group.append(surface);const tapered=terminalRoadMesh(mesh,start,end);roadEndMask(surface,tapered,start,end,"road-"+key);const n=drawTexturedMesh(surface,tapered,material,"road-"+key);if(n){texturedRoadTriangles+=n;return}addPolygon(surface,polygonFromMesh(tapered),colors.road)};
- const drawRiver=(meshes,routeKey)=>{
+ const drawRiver=(meshes,routeKey,parent=group)=>{
   if(!meshes)return;
   const drawBand=(mesh,color,key)=>{
    if(!mesh)return;
    const material=mesh.material;
    if(material&&typeof material==="object"&&material.textureImage){
-    const n=drawTexturedMesh(group,mesh,material,"river-"+routeKey+"-"+key);
+    const n=drawTexturedMesh(parent,mesh,material,"river-"+routeKey+"-"+key);
     if(n){texturedRiverTriangles+=n;return}
    }
-   const poly=addPolygon(group,polygonFromMesh(mesh),color);if(poly)markRiverNight(poly,key==="water"?"water":"bank",state.night);
+   const poly=addPolygon(parent,polygonFromMesh(mesh),color);if(poly)markRiverNight(poly,key==="water"?"water":"bank",state.night);
   };
   drawBand(meshes.leftBank,colors.left,"left-bank");
   drawBand(meshes.water,colors.water,"water");
@@ -471,11 +471,23 @@ function render(target,state,options){
  }
  // Outside roads are visual continuations only; no extra connection cells are created.
  if(report.ok&&state.exteriorVisible){
-  const outside=document.createElementNS(NS,"g");outside.setAttribute("clip-path","url(#exteriorClip)");outside.setAttribute("data-exterior-roads","true");group.append(outside);
-  for(const p of report.placements){if(p.connectionGroup!=="road")continue;for(const port of p.ports){if(!exteriorPort(p,port.direction))continue;
+  const outside=document.createElementNS(NS,"g");outside.setAttribute("clip-path","url(#exteriorClip)");outside.setAttribute("data-exterior-roads","true");outside.setAttribute("data-exterior-connections","true");group.append(outside);
+  for(const p of report.placements){if(!["road","river"].includes(p.connectionGroup)||p.isRiverMouth)continue;for(const port of p.ports){if(!exteriorPort(p,port.direction))continue;
    const start=port.world,origin={x:p.col*513.4+(p.row%2)*256.7+256.7,y:p.row*444.583+296.3885},dx=start.x-origin.x,dy=start.y-origin.y,len=Math.hypot(dx,dy);if(len<1)continue;
-   const width=Number(p.material.bodyWidth||port.bodyWidth);if(!(width>0))continue;
    const finish={x:start.x+dx/len*1200,y:start.y+dy/len*1200},material=p.material||{},tw=Number(material.textureWidthPx)||0,th=Number(material.textureHeightPx)||0;
+   if(p.connectionGroup==="river"){
+    const width=Number(material.waterWidth||material.bodyWidth||port.bodyWidth);if(!(width>0))continue;
+    const profile=root.ValdiaHexTerrain.createRiverProfile({waterWidth:width,leftBankWidth:Number(material.leftBankWidth||0),rightBankWidth:Number(material.rightBankWidth||0),waterMaterial:material.waterMaterial||"river-water",leftBankMaterial:material.leftBankMaterial||"river-left-bank",rightBankMaterial:material.rightBankMaterial||"river-right-bank"});
+    // Preserve the orientation of unequal banks at each terminal. Merged routes
+    // may traverse the source master in reverse; junction branches run outward.
+    const route=report.routes.find(r=>r.connectionGroup==="river"&&r.placements.some(c=>c.col===p.col&&c.row===p.row));
+    const routeCell=route?.cells.find(c=>c.col===p.col&&c.row===p.row);
+    const junctionBranch=(report.junctionNetworks||[]).some(j=>j.connectionGroup==="river"&&j.branches.some(b=>b.cells.some(c=>c.col===p.col&&c.row===p.row)));
+    const reverse=!junctionBranch&&(routeCell?routeCell.entryDirection===port.direction:p.ports[0]?.direction===port.direction);
+    const meshes=root.ValdiaHexTerrain.buildRiverTexturedMeshes(reverse?[finish,start]:[start,finish],profile,{});
+    drawRiver(meshes,"exterior-"+p.col+"-"+p.row+"-"+port.direction,outside);continue;
+   }
+   const width=Number(material.bodyWidth||port.bodyWidth);if(!(width>0))continue;
    const mesh=root.ValdiaHexTerrain.buildTexturedRibbonMesh([start,finish],width,{textureWidthPx:tw,textureHeightPx:th,...(Number(material.textureRepeatLength)>0?{repeatLength:Number(material.textureRepeatLength)}:{})});
    const surface=markRoadNight(document.createElementNS(NS,"g"));outside.append(surface);const n=drawTexturedMesh(surface,mesh,material,"exterior-road-"+p.col+"-"+p.row+"-"+port.direction);if(n)texturedRoadTriangles+=n;else addPolygon(surface,polygonFromMesh(mesh),colors.road);
   }}
