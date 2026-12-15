@@ -1,0 +1,25 @@
+{
+  "stage": "v019",
+  "date": "2026-12-15",
+  "scope": "research-only",
+  "sourceFiles": [
+    "u4_fk_capture_adapter_v017.js",
+    "u4_fk_live_bridge_v018.js"
+  ],
+  "execution": {
+    "environment": "Node.js v22.16.0",
+    "mode": "local copies of GitHub main fetched source plus v019 fixture",
+    "passed": 7,
+    "total": 7,
+    "savedGithubV019Execution": "NOT_RUN",
+    "realU4Frames": 0,
+    "practicalPass": false
+  },
+  "evidenceClass": "synthetic fixture, not anatomical measurement or actual renderer capture",
+  "next": "Execute GitHub-saved v019 with fetched dependencies; locate and invoke actual U4 sampleFK and U1 makeHeadFrame; independently validate real continuous frames.",
+  "references": [
+    "https://openusd.org/release/api/usd_skel_page_front.html",
+    "https://www.forum.openusd.org/release/api/_usd_skel__best_practices.html"
+  ],
+  "restrictions": "No production assets, editor, game, storage, or approved Mira hair color changed."
+}
