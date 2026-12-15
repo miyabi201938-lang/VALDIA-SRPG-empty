@@ -21,7 +21,7 @@ export function creatorPanel(D,P,host,onSelect=null,passiveRules=null){
   const M=data.masters,allDefs=D.definitions(data),defs=passiveRules?allDefs.filter(s=>s.kind==="active"):allDefs,root=D.base.C[p.rootClassId],ws=[["","なし"],...Object.values(M.weapons).filter(w=>root.weaponTypes.includes(w.type)).map(w=>[w.id,w.name])];
   add(node("h2","初期装備"),node("p","初期5人は固定標準武器と専用防具一式。副武器はインターミッションで選択。敵・追加人物は従来の制作設定を使用します。"));
   const fixed=p.faction==="ally"&&D.base.initials[id]?.weapons[0],standard=fixed&&M.weapons[fixed];
-  if(standard){add(node("p","固定標準武器："+standard.name+" ／ 副武器はゲームのインターミッションで選択"));
+  if(standard){add(node("p","固定標準武器："+standard.name+" ／ 副武器はゲームのインターミッションで選択"));const CR=window.ValdiaCombat;if(CR){const fold=node("details");fold.open=true;fold.append(node("summary","武器特性一覧（標準＋9種類）"));for(const [k,t] of Object.entries(CR.weaponTraits))fold.append(node("p",t.name+"型： "+CR.describeWeapon(k)));fold.append(node("p","副武器の選択・戦闘比較は「制作設定で育成を試す」または「装備」で行えます。"));add(fold)}
    if(p.equipment.weapons.length!==1||p.equipment.weapons[0]!==fixed||p.equipment.activeWeapon!==fixed)add(node("p","旧制作設定の武器を保全中："+p.equipment.weapons.map(k=>M.weapons[k]?.name??k).join("・")),button("固定標準武器へ変更",()=>{if(confirm("この制作下書きの初期武器を "+standard.name+" に変更する？"))edit("character",id,x=>{x.equipment.weapons=[fixed];x.equipment.activeWeapon=fixed})}));
   }else{
   for(let i=0;i<2;i++)add(label("初期武器"+(i+1),select(ws,p.equipment.weapons[i]||"",v=>edit("character",id,x=>{const list=[x.equipment.weapons[0]||"",x.equipment.weapons[1]||""];list[i]=v;x.equipment.weapons=list.filter(Boolean);if(!x.equipment.weapons.includes(x.equipment.activeWeapon))x.equipment.activeWeapon=x.equipment.weapons[0]??null}))));
