@@ -19,7 +19,7 @@ function visibilityState(e){
  const atHalf={fog:58,denseFog:20,blizzard:26,sandstorm:45,snow:90,rain:94,heavyRain:75}[e.weather]??100;
  const auto=100-(100-atHalf)*Math.min(1.25,2*a);
  const visibility=Math.max(0,Math.min(100,e.visibility??auto));
- return {visibility,obscurity:1-visibility/100,drift:(e.fogSpeed??100)/100};
+ const extraFog=Math.max(0,Math.min(1,(e.fogOverlay??0)/100));const obscurity=1-(visibility/100)*(1-extraFog*.80);return {visibility:(1-obscurity)*100,obscurity,extraFog,drift:(e.fogSpeed??100)/100};
 }
 // Three spaced warning flashes and one sustained, smoothly decaying strike flash.
 // The strike peak uses the same timeline offset as the audio cue.
@@ -112,12 +112,13 @@ function thunderSamples(rate=22050){
   if(!context||context.state!=="running"||!(volume>0))return false;
   try{stopCrash();crashBuffer??=makeBuffer(thunderSamples());crash=voice(crashBuffer,volume,false,delay,undefined,v=>{if(crash===v)crash=null});return true}catch(_){stopCrash();return false}
  }
+ function isRunning(){return context?.state==="running"}
  function setRain(volume){
   volume=Math.max(0,Math.min(1,Number(volume)||0));if(!volume){stopRain();return false}
   if(!context||context.state!=="running")return false;
-  try{rainBuffer??=makeBuffer(rainSamples());if(!rain){rain=voice(rainBuffer,volume,true,0,undefined,v=>{if(rain===v)rain=null})}const gain=rain.gain.gain;gain.cancelScheduledValues(context.currentTime);gain.setTargetAtTime(volume*.48,context.currentTime,.15);return true}catch(_){stopRain();return false}
+  try{rainBuffer??=makeBuffer(rainSamples());if(!rain){rain=voice(rainBuffer,volume,true,0,undefined,v=>{if(rain===v)rain=null})}const gain=rain.gain.gain;gain.cancelScheduledValues(context.currentTime);gain.setTargetAtTime(volume*.85,context.currentTime,.15);return true}catch(_){stopRain();return false}
  }
- return {unlock,play,startRumble,stopRumble,setRain,stopRain,stop};
+ return {unlock,play,startRumble,stopRumble,setRain,stopRain,stop,isRunning};
 }
 // A low-resolution advected heat field, upscaled with smooth sampling.
 // The flame is coherent between frames, not a collection of fixed triangular sprites.
@@ -246,7 +247,7 @@ function create(rear,light,front){
   const shade=ambientWeatherShade(e,sky)*(night?.55:1);
    if(shade>0){fill(l,"rgba(39,47,59,"+shade+")");cloudField(l,"#263345",0,W,H,driftTime,(wind<0?-1:1)*(4+Math.abs(wind)*8),Math.min(.14,shade*.55),1.45)}
    if(vs.obscurity>0){
-   const dense=vs.obscurity,storm=weather==="blizzard"||weather==="sandstorm",fog=weather==="fog"||weather==="denseFog";
+   const dense=vs.obscurity,storm=weather==="blizzard"||weather==="sandstorm",fog=weather==="fog"||weather==="denseFog"||vs.extraFog>0;
    const color=weather==="sandstorm"?(night?"#99846b":"#cfb58b"):(night?"#8e9fb5":"#dce5e8");
    // Preserve a little distance haze, but use moving cloud density rather than a flat white veil.
     r.save();r.globalAlpha=dense*(fog?.12:.20);fill(r,color);r.restore();
