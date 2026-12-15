@@ -1,0 +1,19 @@
+{
+  "stage": "v026",
+  "date": "2026-12-15",
+  "input": "u4_actual_source_sampling_audit_v025.json",
+  "execution": "Independent numeric calculation over saved v025 real-source-derived samples in tool JS runtime; GitHub-saved Node rerun not performed",
+  "results": {
+    "stand": 0,
+    "walk": 1034.3581016541775,
+    "run": 1997.235635447002
+  },
+  "checks": "6 finite/relative checks passed in calculation; no face/hair geometry was sampled",
+  "interpretation": "Walk/run endpoints contain root displacement, so naive world-space endpoint closure is not a valid attachment criterion; compare anchors per frame in skull-local coordinates.",
+  "units": "provisional U4 units, not anatomical measurements",
+  "practicalPass": false,
+  "visualFrames": 0,
+  "faceHairTracking": false,
+  "reference": "https://openusd.org/release/api/_usd_skel__intro.html",
+  "changes": "research-only; no formal asset, game, editor, storage or approved hair-color change"
+}
