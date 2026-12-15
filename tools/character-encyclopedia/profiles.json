@@ -76,14 +76,14 @@
           "level": 10,
           "sp": 4,
           "growth": [
-            40,
-            46,
-            16,
-            12,
-            12
+            48,
+            60,
+            27,
+            23,
+            22
           ],
           "effect": "通常防御の軽減率−30pt、攻撃威力1.2倍",
-          "version": "chapter-one-roster-v5"
+          "version": "chapter-one-roster-v7"
         },
         {
           "classId": "scout-infantry",
@@ -93,14 +93,14 @@
           "level": 10,
           "sp": 3,
           "growth": [
-            34,
-            30,
-            12,
-            28,
-            22
+            40,
+            35,
+            10,
+            60,
+            35
           ],
           "effect": "回避選択時、回避＋30pt",
-          "version": "chapter-one-roster-v5"
+          "version": "chapter-one-roster-v7"
         }
       ]
     },
@@ -177,14 +177,14 @@
           "level": 10,
           "sp": 4,
           "growth": [
-            55,
-            22,
-            40,
+            70,
+            32,
+            60,
             5,
-            8
+            13
           ],
           "effect": "防御選択時、被害軽減率85%",
-          "version": "chapter-one-roster-v5"
+          "version": "chapter-one-roster-v7"
         },
         {
           "classId": "assault-armor",
@@ -194,14 +194,14 @@
           "level": 10,
           "sp": 4,
           "growth": [
-            49,
-            44,
-            24,
-            5,
-            8
+            60,
+            60,
+            40,
+            8,
+            12
           ],
           "effect": "隣接扇形の敵に威力0.8倍の範囲攻撃、移動後可",
-          "version": "chapter-one-roster-v5"
+          "version": "chapter-one-roster-v7"
         }
       ]
     },
@@ -278,14 +278,14 @@
           "level": 10,
           "sp": 5,
           "growth": [
-            39,
-            45,
-            18,
-            10,
-            8
+            53,
+            64,
+            30,
+            17,
+            16
           ],
           "effect": "3歩以上移動して攻撃、威力1.3倍・追加STA損失2",
-          "version": "chapter-one-roster-v5"
+          "version": "chapter-one-roster-v7"
         },
         {
           "classId": "scout-cavalry",
@@ -295,14 +295,14 @@
           "level": 10,
           "sp": 3,
           "growth": [
-            30,
-            31,
-            10,
-            30,
-            19
+            43,
+            40,
+            16,
+            52,
+            29
           ],
           "effect": "1歩以上移動して攻撃、命中＋10pt・命中時DEF25%低下",
-          "version": "chapter-one-roster-v5"
+          "version": "chapter-one-roster-v7"
         }
       ]
     },
@@ -379,14 +379,14 @@
           "level": 10,
           "sp": 4,
           "growth": [
-            30,
-            37,
-            9,
-            8,
-            25
+            40,
+            49,
+            12,
+            19,
+            60
           ],
           "effect": "距離2〜5の地点周囲に威力0.7倍、移動後不可",
-          "version": "chapter-one-roster-v5"
+          "version": "chapter-one-roster-v7"
         },
         {
           "classId": "mobile-archer",
@@ -396,14 +396,14 @@
           "level": 10,
           "sp": 3,
           "growth": [
-            28,
-            28,
-            10,
-            23,
-            20
+            38,
+            35,
+            12,
+            45,
+            50
           ],
           "effect": "1歩以上移動して攻撃、最大射程＋1・命中＋20pt",
-          "version": "chapter-one-roster-v5"
+          "version": "chapter-one-roster-v7"
         }
       ]
     },
@@ -480,14 +480,14 @@
           "level": 10,
           "sp": 4,
           "growth": [
-            35,
-            32,
-            18,
-            9,
-            13
+            50,
+            43,
+            30,
+            22,
+            35
           ],
           "effect": "2ヘックス以内の味方攻撃を威力1.3倍・命中＋20pt、攻撃指揮枠共有",
-          "version": "chapter-one-roster-v5"
+          "version": "chapter-one-roster-v7"
         },
         {
           "classId": "signal-officer",
@@ -497,14 +497,14 @@
           "level": 10,
           "sp": 4,
           "growth": [
-            30,
-            23,
-            12,
-            19,
-            23
+            43,
+            28,
+            17,
+            38,
+            54
           ],
           "effect": "4ヘックス以内の味方の被害30%軽減、防御指揮枠共有",
-          "version": "chapter-one-roster-v5"
+          "version": "chapter-one-roster-v7"
         }
       ]
     },
