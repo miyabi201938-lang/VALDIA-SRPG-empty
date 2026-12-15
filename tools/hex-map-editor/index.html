@@ -229,6 +229,7 @@ $("bridgePairDialog").addEventListener("close",()=>{bridgePairGeneration++;for(c
 function syncDestroyedField(){const visible=pendingKind==="object"&&$("tileType").value==="bridge";$("tileDestroyedField").hidden=!visible;if(!visible)$("tileDestroyed").value=""}
 $("tileType").addEventListener("change",()=>{syncDestroyedField();if(pendingKind==="object"&&$("tileType").value==="bridge"&&!$("tileTerrainEffect").value&&terrainRules?.definitions?.bridge){$("tileTerrainEffect").value="bridge";terrainPreview($("tileTerrainEffect"),"tileTerrainPreview")}});
 async function readDestroyed(file,dims,kind,type,animation){if(!file)return null;if(kind!=="object"||type!=="bridge"||animation)throw Error("破壊後画像は静止木橋専用");if(file.type!=="image/png")throw Error("破壊後もPNGを選んでね");if(file.size>6*1024*1024)throw Error("破壊後画像は6MB以下");const dataUrl=await fileData(file),im=new Image();await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(Error("破壊後PNGを読み込めない"));im.src=dataUrl});if(im.naturalWidth!==dims[0]||im.naturalHeight!==dims[1])throw Error("通常と破壊後の画像サイズを同じにしてね");return {kind:"bridge",repairable:true,dataUrl}}
+let zoomActive=false,zoomFinishTimer=null,zoomFrame=null,pendingWheelZoom=null;
 let previewAnimation=true,animationTimer=null,animatedNodes=[],riverAnimatedNodes=[],boardVisible=true,lightView=matchMedia("(max-width:760px)").matches;
 const animationStart=Date.now(),preloadedFrames=new Map();
 function trackAnimation(node,t,c,r,extraPhase=0){
@@ -265,7 +266,7 @@ function refreshAnimationTimer(){
  const used=new Set(animatedNodes.concat(riverAnimatedNodes).map(a=>a.second));
  for(const src of preloadedFrames.keys())if(!used.has(src))preloadedFrames.delete(src);
  tickAnimation();
- if(previewAnimation&&boardVisible&&!document.hidden&&(animatedNodes.length||riverAnimatedNodes.length))animationTimer=setInterval(tickAnimation,100);
+ if(!zoomActive&&previewAnimation&&boardVisible&&!document.hidden&&(animatedNodes.length||riverAnimatedNodes.length))animationTimer=setInterval(tickAnimation,100);
 }
 $("animationPreview").onclick=()=>{previewAnimation=!previewAnimation;$("animationPreview").textContent="アニメーション "+(previewAnimation?"ON":"OFF");$("animationPreview").setAttribute("aria-pressed",String(previewAnimation));refreshAnimationTimer()};
 async function readSecondFrame(file,kind,dims){
@@ -648,7 +649,7 @@ function syncDesktopLayout(){for(const fold of document.querySelectorAll(".pc-fo
 syncDesktopLayout();desktopLayout.addEventListener("change",syncDesktopLayout);desktopWorkspace.addEventListener("change",syncDesktopLayout);
 $("togglePalette").onclick=()=>{const collapsed=document.querySelector(".layout").classList.toggle("palette-collapsed");$("togglePalette").setAttribute("aria-expanded",String(!collapsed));$("togglePalette").textContent=collapsed?"▶ パレット":"◀ パレット";requestAnimationFrame(fitBoard)};
 function syncBoardActivity(){
- const running=boardVisible&&!document.hidden;
+ const running=!zoomActive&&boardVisible&&!document.hidden;
  board.classList.toggle("offscreen-paused",!running);
  if(running)board.unpauseAnimations?.();else board.pauseAnimations?.();
  refreshAnimationTimer();
@@ -669,7 +670,7 @@ for(const id of ["exteriorVisible","boundaryVisible","exteriorDim"]){const pref=
 const wheelPref="valdia-map-wheel-zoom-direction-v1";let wheelZoomDirection="toward";try{if(localStorage.getItem(wheelPref)==="away")wheelZoomDirection="away"}catch(_e){}$("wheelZoomDirection").value=wheelZoomDirection;$("wheelZoomDirection").onchange=e=>{wheelZoomDirection=e.target.value==="away"?"away":"toward";try{localStorage.setItem(wheelPref,wheelZoomDirection)}catch(_e){}};
 // A wheel notch changes at most one percentage point, and less when zoomed out.
 function wheelZoomStep(zoom,delta,mode){const px=Math.abs(delta)*(mode===1?40:mode===2?100:1);return Math.min(.01,Math.max(.0001,Math.min(px/100,1)*Math.min(.01,zoom*.045)))}
-boardWrap.addEventListener("wheel",e=>{if(!e.deltaY)return;e.preventDefault();const direction=(e.deltaY>0?1:-1)*(wheelZoomDirection==="toward"?1:-1);setZoom(state.zoom+direction*wheelZoomStep(state.zoom,e.deltaY,e.deltaMode))},{passive:false});
+boardWrap.addEventListener("wheel",e=>{if(!e.deltaY)return;e.preventDefault();const direction=(e.deltaY>0?1:-1)*(wheelZoomDirection==="toward"?1:-1);queueWheelZoom(direction,e.deltaY,e.deltaMode)},{passive:false});
 boardWrap.addEventListener("pointerdown",e=>{if(e.button!==2)return;e.preventDefault();e.stopPropagation();mapPan={x:e.clientX,y:e.clientY,left:boardWrap.scrollLeft,top:boardWrap.scrollTop,pointerId:e.pointerId};boardWrap.classList.add("panning");try{boardWrap.setPointerCapture(e.pointerId)}catch(_){}},{capture:true});
 boardWrap.addEventListener("pointermove",e=>{if(!mapPan||e.pointerId!==mapPan.pointerId)return;e.preventDefault();boardWrap.scrollLeft=mapPan.left-(e.clientX-mapPan.x);boardWrap.scrollTop=mapPan.top-(e.clientY-mapPan.y)});
 function endMapPan(e){if(!mapPan||e.pointerId!==mapPan.pointerId)return;mapPan=null;boardWrap.classList.remove("panning")}
@@ -825,7 +826,27 @@ function restoreViewportZoomCenter(point){
  wrap.scrollLeft+=screen.x-(rect.left+wrap.clientLeft+wrap.clientWidth/2);
  wrap.scrollTop+=screen.y-(rect.top+wrap.clientTop+wrap.clientHeight/2);
 }
-function setZoom(z,preserveCenter=true){const previous=state.zoom,anchor=preserveCenter?viewportZoomCenter():null;state.zoom=Math.max(minZoom,Math.min(1,z));applyZoomBleed();const d=boardDimensions();$("board").style.width=(d.w*state.zoom)+"px";$("board").style.height=(d.h*state.zoom)+"px";$("zoomSlider").min=String(Math.round(minZoom*1000)/10);$("zoomSlider").max="100";$("zoomSlider").step="0.1";$("zoomSlider").value=String(Math.round(state.zoom*1000)/10);$("zoomLabel").textContent=(Math.round(state.zoom*1000)/10)+"%";if(anchor&&state.zoom!==previous)restoreViewportZoomCenter(anchor)}
+function finishZoom(){
+ clearTimeout(zoomFinishTimer);zoomFinishTimer=null;
+ if(!zoomActive)return;
+ zoomActive=false;
+ try{applyZoomBleed()}finally{syncBoardActivity()}
+}
+function beginZoom(){
+ if(!zoomActive){zoomActive=true;syncBoardActivity()}
+ clearTimeout(zoomFinishTimer);zoomFinishTimer=setTimeout(finishZoom,150);
+}
+function cancelQueuedWheelZoom(){
+ if(zoomFrame!==null)cancelAnimationFrame(zoomFrame);
+ zoomFrame=null;pendingWheelZoom=null;
+}
+function queueWheelZoom(direction,delta,mode){
+ const base=pendingWheelZoom??state.zoom;
+ pendingWheelZoom=Math.max(minZoom,Math.min(1,base+direction*wheelZoomStep(base,delta,mode)));
+ if(zoomFrame!==null)return;
+ zoomFrame=requestAnimationFrame(()=>{const target=pendingWheelZoom;zoomFrame=null;pendingWheelZoom=null;if(target!==null)setZoom(target)});
+}
+function setZoom(z,preserveCenter=true){cancelQueuedWheelZoom();const previous=state.zoom,next=Math.max(minZoom,Math.min(1,z)),changed=next!==previous,anchor=preserveCenter&&changed?viewportZoomCenter():null;if(preserveCenter&&changed)beginZoom();state.zoom=next;if(!preserveCenter){finishZoom();applyZoomBleed()}const d=boardDimensions();$("board").style.width=(d.w*state.zoom)+"px";$("board").style.height=(d.h*state.zoom)+"px";$("zoomSlider").min=String(Math.round(minZoom*1000)/10);$("zoomSlider").max="100";$("zoomSlider").step="0.1";$("zoomSlider").value=String(Math.round(state.zoom*1000)/10);$("zoomLabel").textContent=(Math.round(state.zoom*1000)/10)+"%";if(anchor&&changed)restoreViewportZoomCenter(anchor)}
 function fitBoard(){const b=$("boardWrap"),d=boardDimensions();if(!b.clientWidth||!b.clientHeight)return;const fitScale=Math.min(1,(b.clientWidth-24)/d.w,(b.clientHeight-24)/d.h);const scale=Math.min(1,fitScale*(desktopLayout.matches?1:1.15));minZoom=Math.max(.01,fitScale);setZoom(scale,false)}
 window.addEventListener("resize",()=>{if(window.innerWidth>760)requestAnimationFrame(fitBoard)});
 $("zoomOut").onclick=()=>setZoom(Math.round((state.zoom-.01)*100)/100);$("zoomIn").onclick=()=>setZoom(Math.round((state.zoom+.01)*100)/100);$("zoomSlider").oninput=e=>setZoom(+e.target.value/100);$("zoomReset").onclick=()=>setZoom(1);$("fit").onclick=fitBoard;$("fitSidebar").onclick=fitBoard;
