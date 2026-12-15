@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-15",
+  "stage": "v008",
+  "status": "executed actual checked-in fieldPose/fieldProject in JS isolate",
+  "sources": {
+    "mira-field-rig-v001.html": "c1a6ebfc747e43f76d28bf3547cc3d54624a7129",
+    "mira-field-waist-fk-adapter-v002.js": "73e6ed13dc803bb163822f07e4522c0672005d34",
+    "mira-field-waist-root-comp-v003.js": "490aeac9b181a80b4d3284609f71bc0bc625de28",
+    "mira-field-waist-pose-capture-v005.js": "7fb5d6a3829c13e2cbb223e816ea742e1e7caae7"
+  },
+  "poses": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "rootWorld": [
+        0,
+        -10.981202239990232,
+        0
+      ],
+      "rootScreen": [
+        616.9864010996995,
+        1192.8800724563266
+      ],
+      "pelvisOrigin": [
+        616.9864010996995,
+        1192.8800724563266
+      ],
+      "measuredRootMotion": [
+        0,
+        0
+      ],
+      "localizedOrigin": [
+        616.9864010996995,
+        1192.8800724563266
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "angle": 0
+    },
+    {
+      "mode": "ready",
+      "t": 0.5,
+      "rootWorld": [
+        0,
+        37.01879776000977,
+        -12
+      ],
+      "rootScreen": [
+        609.2510889912835,
+        1214.6720035222781
+      ],
+      "pelvisOrigin": [
+        609.2510889912835,
+        1214.6720035222781
+      ],
+      "measuredRootMotion": [
+        -7.735312108415997,
+        21.79193106595153
+      ],
+      "localizedOrigin": [
+        616.9864010996995,
+        1192.8800724563266
+      ],
+      "delta": [
+        0,
+        0
+      ],
+      "angle": 0
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "rootWorld": [
+        21.7039561158999,
+        -11.180166605384102,
+        281.3473268591459
+      ],
+      "rootScreen": [
+        812.3360893220223,
+        1192.7897429201755
+      ],
+      "pelvisOrigin": [
+        814.1601584166408,
+        1193.8607374632147
+      ],
+      "measuredRootMotion": [
+        195.3496882223228,
+        -0.09032953615110273
+      ],
+      "localizedOrigin": [
+        618.810470194318,
+        1193.9510669993658
+      ],
+      "delta": [
+        0.8208310925783223,
+        0.4819475443676424
+      ],
+      "angle": 0.0221299158294916
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "rootWorld": [
+        48.371049816823955,
+        21.092247994376862,
+        1456.6998045360826
+      ],
+      "rootScreen": [
+        1587.16913474137,
+        1207.4413728012132
+      ],
+      "pelvisOrigin": [
+        1690.4004719819527,
+        1209.0402888155609
+      ],
+      "measuredRootMotion": [
+        970.1827336416706,
+        14.561300344886604
+      ],
+      "localizedOrigin": [
+        720.2177383402822,
+        1194.4789884706743
+      ],
+      "delta": [
+        46.4541017582622,
+        0.719512206456443
+      ],
+      "angle": -0.015087994379575878
+    }
+  ],
+  "findings": [
+    "ready(.5) pelvis displacement equals root translation; root compensation correctly gives zero residual, unlike earlier un-compensated ready shift",
+    "walk(.25) localized socket delta 0.821,0.482 px at gain .45, angle 0.02213 rad",
+    "run(.625) localized delta 46.454,0.720 px at gain .45; this is not approved plate motion, investigate pelvis pose/coordinate contract before rendering"
+  ],
+  "limitations": [
+    "No original v004 PNG binary/hash verified",
+    "partOrigins are provisional image coordinates",
+    "No individual armor hinges, actual pixel compositing, visual approval, mobile validation"
+  ],
+  "approval": "NOT_APPROVED",
+  "formalAssetsChanged": false,
+  "next": "Inspect large run residual and pelvis transform contract; do not use run delta as plate deformation; then verify original v004 PNG SHA and composite underlay."
+}
