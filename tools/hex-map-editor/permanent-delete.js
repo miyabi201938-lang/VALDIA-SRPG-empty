@@ -15,7 +15,7 @@ function candidates(index,ids,localTiles=[]){
  for(const t of targets)for(const p of textures(t)){files.add(p);textureFiles.add(p)}
  for(const t of [...all,...localTiles])if(!selected.has(t.id)){
  if((t.compositeParts||[]).some(part=>selected.has(part.id)))throw Error("残す複合素材「"+(t.name||t.id)+"」が参照中");
- for(const p of [t.image,t.remoteImage,t.animation?.frame2Image,t.destruction?.image,...textures(t)])if(files.has(p)){if(!textureFiles.has(p))throw Error("他の素材と画像を共有："+t.id);retained.add(p)}
+ for(const p of [t.image,t.remoteImage,t.animation?.frame2Image,t.destruction?.image,...textures(t)])if(files.has(p)){retained.add(p)}
  }
  return {targets,deletePaths:[...files].filter(p=>!retained.has(p)).sort().map(path=>DIR+path),retainedPaths:[...retained].sort().map(path=>DIR+path)};
 }
@@ -38,6 +38,7 @@ function previewPlan(index,request){
  const ids=request.items.map(t=>t.id),{targets,deletePaths,retainedPaths}=candidates(index,ids);
  for(let i=0;i<targets.length;i++){const t=targets[i],e=request.items[i];if(t.name!==e.name||t.image!==e.image||(t.animation?.frame2Image||null)!==e.frame2Image||(t.destruction?.image||null)!==(e.destroyedImage||null)||t.archived!==e.archived||JSON.stringify(textures(t))!==JSON.stringify(e.texturePaths||[]))throw Error("対象が更新されたよ："+t.id)}
  const chosen=new Set(ids),next=JSON.parse(JSON.stringify(index));next.tiles=next.tiles.filter(t=>!chosen.has(t.id));next.archivedTiles=(next.archivedTiles||[]).filter(t=>!chosen.has(t.id));
+ if(next.imageHashes)for(const p of deletePaths)delete next.imageHashes[p.slice(DIR.length)];
  return {index:next,deletePaths,retainedPaths,requiresRepositoryAudit:true};
 }
 const api=Object.freeze({eligible,makeRequest,previewPlan});if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaPermanentDelete=api;

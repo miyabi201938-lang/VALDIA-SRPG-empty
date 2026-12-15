@@ -2636,5 +2636,10 @@
     "obj-tree-large-a",
     "obj-tree-small-a-transparent-fixed",
     "obj-valdia-campfire-extinguished-matched"
-  ]
+  ],
+  "imageHashes": {
+    "decoration/river-composite-texture-256x96.png": "d235ce8ceaf797e8e5a01572d70d7dbbc18e1b2a",
+    "decoration/road-reference-440x560.png": "bfa3630162c6f4f1a182f5734640407998603427",
+    "ground/plain-grass-day-master-no-tufts-560x440.png": "b595fc363ffc3a3a325cc986b746819040061f96"
+  }
 }

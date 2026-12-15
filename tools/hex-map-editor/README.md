@@ -280,3 +280,6 @@ https://miyabi201938-lang.github.io/VALDIA-SRPG-empty/tools/hex-map-editor/
 ## 2026-12-15 トークン不要の共有マップ依頼
 - 未接続の「共有マップ保存」は認証を求めず、マップJSONと必要未共有PNG（2フレーム・破損橋・複合元素材・接続3形状含む）を1つの valdia-shared-map-request JSON にまとめる。鍵・既登録画像は含めない。25MiB超は先に素材一括登録を案内。接続済みなら直接保存も選択可。
 - チャット受領後は最新mainから素材索引/catalogを読み、shared-maps.js requestPlan と既存master-batch.js planで検証・再計画。baseHeadは参考、expectedRevisionは厳守、非force単一コミットで画像・索引・マップ・catalogを反映。出力時点では登録済みフラグや共有マップrevisionを更新しない。
+
+## 2026-12-15 素材重複管理
+- 既存PNGのGit blob SHA-1を共有索引imageHashesへ記録。通常素材の登録時に端末・共有索引を照合、画像・設定が完全一致なら既存IDを再利用。設定違いは別IDのまま同じフォルダ内の既存参照PNGを共用。削除時は残存IDが参照する画像を保持。共有マップ使用中の素材は完全削除依頼を禁止。既存IDを変更しない。再エンコード・専用工房・検索取得UIは次工程。実機未確認。

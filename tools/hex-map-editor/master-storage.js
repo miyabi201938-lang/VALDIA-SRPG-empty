@@ -4,6 +4,7 @@
 "use strict";
 const REPO="miyabi201938-lang/VALDIA-SRPG-empty",BRANCH="main",DIR="maps/terrain/masters",INDEX=DIR+"/library-index.json";
 const copy=value=>JSON.parse(JSON.stringify(value));
+const H=typeof module==="object"&&module.exports?require("./asset-hashes.js"):root.ValdiaAssetHashes;
 const pngBase64=data=>{
  if(typeof data!=="string"||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data))throw Error("PNGデータが必要");
  const encoded=data.slice("data:image/png;base64,".length);
@@ -41,10 +42,10 @@ function savePlan(index,tile,first,second,nonce,destroyed=null){
    return {id:p.id,x:p.x,y:p.y,w:p.w,h:p.h,flipX:!!p.flipX,flipY:!!p.flipY,rotation:[0,60,120,180,240,300].includes(p.rotation)?p.rotation:0,phase:p.phase};
   });
  }
- const files=[{path:DIR+"/"+record.image,base64:pngBase64(first)}];
+ const files=[];record.image=H.placeFile(next,files,record.image,pngBase64(first));
  if(second){
   record.animation={frameMs:Math.max(200,Math.min(5000,Number(tile.animation?.frameMs)||800)),frame2Image:stem+"-f2.png"};
-  files.push({path:DIR+"/"+record.animation.frame2Image,base64:pngBase64(second)});
+  record.animation.frame2Image=H.placeFile(next,files,record.animation.frame2Image,pngBase64(second));
  }
  if(tile.destruction||destroyed){
   if(tile.kind!=="object"||tile.type!=="bridge"||tile.animation||second||tile.compositeParts||tile.lightSource||!destroyed||tile.destruction?.kind!=="bridge"||tile.destruction.repairable!==true)throw Error("破壊後画像は静止木橋専用");
@@ -52,7 +53,7 @@ function savePlan(index,tile,first,second,nonce,destroyed=null){
   const [w,h]=dims(first),[dw,dh]=dims(destroyed);
   if(w!==dw||h!==dh||w!==tile.width||h!==tile.height||w<1||h<1)throw Error("通常と破壊後のPNG寸法を一致させてね");
   record.destruction={kind:"bridge",repairable:true,image:stem+"-destroyed.png"};
-  files.push({path:DIR+"/"+record.destruction.image,base64:pngBase64(destroyed)});
+  record.destruction.image=H.placeFile(next,files,record.destruction.image,pngBase64(destroyed));
  }
  next.tiles.push(record);return {index:next,files,record};
 }
