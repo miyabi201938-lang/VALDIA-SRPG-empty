@@ -6,7 +6,8 @@ export function registrationRuntime(catalog,templates,engine,G){
  try{
  if(!obj(input)||input.kind!=="valdia-character-registration-draft"||input.version!==1||input.status!=="draft"){errors.push("登録形式・版が不正");return result()}
  add(eq(input.growthPolicy,G.policy),"成長方式が未対応");
- add(eq(input.classes,catalog.classes),"兵科定義が対応版と一致しない");
+ const legacyClasses=catalog.legacyGrowthByClass?catalog.classes.map(c=>({...c,growth:catalog.legacyGrowthByClass[c.id]?.[0]??c.growth})):null;
+ add(eq(input.classes,catalog.classes)||!!legacyClasses&&eq(input.classes,legacyClasses),"兵科定義が対応版と一致しない");
  const maps={};for(const [k,max] of [["characters",500],["weapons",500],["armor",500],["skills",20000]]){const a=input[k];if(!Array.isArray(a)||a.length>max||!a.every(v=>obj(v)&&id(v.id))||new Set(a.map(v=>v.id)).size!==a.length){errors.push(k+" のID・件数が不正");return result()}maps[k]=Object.fromEntries(a.map(v=>[v.id,v]))}
  const {characters:P,weapons:W,armor:A,skills:S}=maps,C=Object.fromEntries(catalog.classes.map(c=>[c.id,c]));add(Object.keys(P).length>0,"人物がいない");
  for(const w of Object.values(W))add(name(w.name)&&types.includes(w.type)&&int(w.atk,0,999)&&int(w.hitPt,-100,100)&&(w.criticalPt===undefined||int(w.criticalPt,-100,100))&&Array.isArray(w.range)&&w.range.length===2&&int(w.range[0],1,20)&&int(w.range[1],w.range[0],20),"武器 "+w.id+" の性能が不正");
