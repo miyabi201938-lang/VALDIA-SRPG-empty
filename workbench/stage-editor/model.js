@@ -6,6 +6,8 @@ const safePath=x=>typeof x==="string"&&/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/[A
 // Optional per-placement trait; accepted IDs mirror the shared combat catalog (regression tested).
 const enemyWeaponTraitIds=Object.freeze(["standard","fatigue","light","pierce","critical","precision","guard","counter","heavy","break"]);
 const triggerTypes=["stageStart","round","factionStart","factionEnd","reinforcementArrival","enterZone","beforeBattle","defeated","hpBelow","adjacent","victory","defeat"];
+function matchSpawnCells(rows){const assigned=new Map(),owners=new Map();function find(row,seen){for(const k of row.cells){if(seen.has(k)||owners.has(k))continue;seen.add(k);owners.set(k,row);assigned.set(row.id,k);return true}for(const k of row.cells){if(seen.has(k))continue;seen.add(k);const old=owners.get(k);if(old&&find(old,seen)){owners.set(k,row);assigned.set(row.id,k);return true}}return false}for(const row of rows)find(row,new Set());return assigned}
+function spawnCandidates(action,unit){return action.spawnCells??unit.cells}
 function fresh(map,designVersion){return {schema:"valdia-stage-draft",version:1,status:"draft",id:"stage-draft",title:"新規ステージ",map:clone(map),designVersion,placements:[],deployment:{cells:[],min:0,max:5,required:[]},alertMode:"immediate",groups:[],zones:[],events:[],victory:{type:"allEnemies"},defeat:{type:"allAllies"}}}
 function open(raw,rules,characters){
  need(raw?.schema==="valdia-stage-draft"&&raw.version===1&&raw.status==="draft"&&id(raw.id)&&str(raw.title)&&id(raw.designVersion),"ステージ形式が不正");
@@ -62,16 +64,18 @@ function open(raw,rules,characters){
  need(arr(d.events)&&d.events.length<=200,"イベント件数不正");
  for(const e of d.events)for(const [i,a] of (e.actions??[]).entries())if(a?.type==="reinforcement"&&a.units!==undefined){
   need(e.once===true&&!["victory","defeat"].includes(e.trigger?.type),"増援は勝敗確定前の一度限りのイベント");
-  need(Object.keys(a).every(k=>["type","units","required","retryRounds"].includes(k))&&typeof a.required==="boolean"&&int(a.retryRounds,0,5)&&arr(a.units)&&a.units.length>=1&&a.units.length<=50,"増援設定不正");
+  need(Object.keys(a).every(k=>["type","units","required","retryRounds","spawnCells"].includes(k))&&typeof a.required==="boolean"&&int(a.retryRounds,0,5)&&arr(a.units)&&a.units.length>=1&&a.units.length<=50,"増援設定不正");
   need(!a.required||["stageStart","round","factionStart","factionEnd"].includes(e.trigger?.type),"必須増援は開始時または指定ターンのみ");
+  if(a.spawnCells!==undefined){need(arr(a.spawnCells)&&a.spawnCells.length>=Math.max(2,a.units.length)&&a.spawnCells.length<=Math.min(200,map.cols*map.rows)&&unique(a.spawnCells),"共通増援候補は人数以上・2〜200マス");a.spawnCells.forEach(coord)}
   for(const u of a.units){
    need(u&&Object.keys(u).every(k=>["id","characterId","side","level","movementClass","group","cells","medicineCount","enemySkillsEnabled","enemyWeaponTrait","factionId","persistent"].includes(k))&&id(u.id)&&!ids.has(u.id)&&u.side==="enemy"&&groupIds.has(u.group)&&int(u.level,1,50)&&own(rules.movementClasses,u.movementClass),"増援個体設定不正");ids.add(u.id);character(u.characterId);validateFactionUnit(u,true);
    need(!known(u.characterId)||chars[u.characterId].faction==="enemy","増援は敵人物のみ");
-   need(arr(u.cells)&&u.cells.length>=1&&u.cells.length<=20&&unique(u.cells)&&u.cells.every(k=>pass(k,u.movementClass)),"増援候補セル不正");
+   if(a.spawnCells===undefined)need(arr(u.cells)&&u.cells.length>=1&&u.cells.length<=20&&unique(u.cells)&&u.cells.every(k=>pass(k,u.movementClass)),"増援候補セル不正");else{need(u.cells===undefined||arr(u.cells)&&u.cells.length===0,"共通候補と個別候補は併用できません");need(a.spawnCells.some(k=>pass(k,u.movementClass)),"この兵種が進入できる共通候補がありません")}
    if(u.medicineCount!==undefined)need(int(u.medicineCount,0,9),"増援傷薬数不正");
    if(u.enemySkillsEnabled!==undefined)need(typeof u.enemySkillsEnabled==="boolean","増援技能設定不正");
    if(u.enemyWeaponTrait!==undefined)need(enemyWeaponTraitIds.includes(u.enemyWeaponTrait),"増援武器特性不正");
   }
+  if(a.spawnCells!==undefined){need(matchSpawnCells(a.units.map(u=>({id:u.id,cells:a.spawnCells.filter(k=>pass(k,u.movementClass))}))).size===a.units.length,"全増援を重ならずに配置できる共通候補が不足しています");if(a.spawnCells.length===a.units.length)warnings.push("増援候補に予備マスがありません: "+e.id)}
   if(factions){need(a.units.every(u=>u.factionId===a.units[0].factionId),"増援1波は同一陣営");if(a.required)need(factions.relation(factions.player,a.units[0].factionId)==="hostile","必須増援は初期敵対陣営のみ（暫定）")}
   reinforcementWaves.push({key:e.id+"/"+i,eventId:e.id,action:a});
  }
@@ -169,5 +173,5 @@ function describeGoal(g,stage,characters={}){
  default:return "未対応の条件";
  }
 }
-return {fresh,open,validateDeployment,matchingEvents,triggerTypes,enemyWeaponTraitIds,describeGoal};
+return {fresh,open,validateDeployment,matchingEvents,triggerTypes,enemyWeaponTraitIds,describeGoal,matchSpawnCells,spawnCandidates};
 })(T,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStage=api;})(typeof globalThis!=="undefined"?globalThis:this);

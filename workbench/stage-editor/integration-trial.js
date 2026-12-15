@@ -343,16 +343,13 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  const pendingFactions=()=>factions?[...new Set(pendingWaves().map(w=>w.action.units[0].factionId))]:[];
  const pendingEnemyReinforcement=()=>factions?pendingFactions().some(id=>factions.relation(factions.player,id)==="hostile"):pendingWaves().length>0;
  function tryWave(w){
-  const h=activatedWaves.get(w.key);if(!h||expiredWaves.has(w.key))return;const hadArrival=w.action.units.some(u=>spawnedIds.has(u.id));
-  for(const spec of w.action.units){
-   if(spawnedIds.has(spec.id))continue;
-   const {cells,...p}=spec;
-   const u=makeUnits([{...p,cell:cells[0]}])[0];
-   const cell=cells.find(k=>!units.some(v=>v.hp>0&&v.cell===k)&&map.effect(k,terrainClass(u)).canEnter);
-   if(!cell)continue;
+  const h=activatedWaves.get(w.key);if(!h||expiredWaves.has(w.key))return;const shared=Array.isArray(w.action.spawnCells),arrived=()=>shared?w.action.units.every(u=>spawnedIds.has(u.id)):w.action.units.some(u=>spawnedIds.has(u.id)),hadArrival=arrived();
+  const occupied=new Set(units.filter(v=>v.hp>0).map(v=>v.cell)),pending=w.action.units.filter(u=>!spawnedIds.has(u.id)).map(spec=>{const {cells,...p}=spec,options=M.spawnCandidates(w.action,spec),u=makeUnits([{...p,cell:options[0]}])[0];return {id:u.id,u,cells:options.filter(k=>!occupied.has(k)&&map.effect(k,terrainClass(u)).canEnter)}});
+  const placement=shared?M.matchSpawnCells(pending):null;
+  for(const row of pending){const u=row.u,cell=shared?placement.get(u.id):row.cells.find(k=>!occupied.has(k));if(!cell)continue;occupied.add(cell);
    u.cell=cell;u.acted=true;units.push(u);spawnedIds.add(u.id);reinforcementSpawns.push({id:u.id,cell,completedRounds});say((factions?stage.factionConfig.factions.find(f=>f.id===u.factionId).name+"増援出現： ":"敵増援出現： ")+u.name+"（"+cell+"）");
   }
-  if(!hadArrival&&w.action.units.some(u=>spawnedIds.has(u.id))&&stage.events.some(e=>e.trigger.type==="reinforcementArrival"&&e.trigger.waveKey===w.key))arrivalQueue.push(w.key);
+  if(!hadArrival&&arrived()&&stage.events.some(e=>e.trigger.type==="reinforcementArrival"&&e.trigger.waveKey===w.key))arrivalQueue.push(w.key);
   if(completedRounds>=h.completedRounds+w.action.retryRounds&&w.action.units.some(u=>!spawnedIds.has(u.id))){expiredWaves.add(w.key);say("増援出現期限終了：出現できなかった部隊は到着せず")}
  }
  function restoreReinforcements(c){
@@ -368,7 +365,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   let lastRound=0;
   for(const row of h.spawned){
    const w=waves.find(v=>v.action.units.some(u=>u.id===row?.id)),spec=w?.action.units.find(u=>u.id===row.id),a=w&&activatedWaves.get(w.key);
-   need(spec&&a&&!spawnedIds.has(row.id)&&spec.cells.includes(row.cell)&&integer(row.completedRounds,Math.max(lastRound,a.completedRounds),Math.min(c.completedRounds,a.completedRounds+w.action.retryRounds)),"増援出現履歴不正");
+   need(spec&&a&&!spawnedIds.has(row.id)&&M.spawnCandidates(w.action,spec).includes(row.cell)&&integer(row.completedRounds,Math.max(lastRound,a.completedRounds),Math.min(c.completedRounds,a.completedRounds+w.action.retryRounds)),"増援出現履歴不正");
    const {cells,...p}=spec;units.push(makeUnits([{...p,cell:row.cell}])[0]);spawnedIds.add(row.id);reinforcementSpawns.push(clone(row));lastRound=row.completedRounds;
   }
   for(const w of expected){const a=activatedWaves.get(w.key);if(c.completedRounds>=a.completedRounds+w.action.retryRounds&&w.action.units.some(u=>!spawnedIds.has(u.id)))expiredWaves.add(w.key)}
