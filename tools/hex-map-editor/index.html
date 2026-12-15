@@ -128,7 +128,9 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  .board-wrap{overflow-anchor:none;scrollbar-gutter:stable}
  .board-stage>.map-bottom-controls{width:clamp(140px,19vw,230px)}
 }
-#boardViewport{position:relative;grid-row:2;grid-column:1/-1;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;isolation:isolate}#boardViewport>.board-wrap{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box}#weatherCanvas{position:absolute;left:0;top:0;display:block;width:100%;height:100%;min-width:0;min-height:0;z-index:3;pointer-events:none}@media(max-width:760px){.board-stage{grid-template-columns:minmax(0,1fr)}.board-stage>.history-controls,.board-stage>.map-quick-controls,.board-stage>.map-bottom-controls{grid-column:1;min-width:0}}#weatherCanvas[hidden]{display:none}#weatherDialog{width:min(340px,88vw);max-height:85dvh;overflow-y:auto;box-sizing:border-box;padding:18px;color:inherit;background:var(--panel,#17212b);border:1px solid #71808a;border-radius:12px}#weatherDialog::backdrop{background:#0008}#weatherDialog label{display:grid;grid-template-columns:3em 1fr 3em;align-items:center;gap:8px;margin:14px 0}#weatherDialog input[type=range]{min-width:0;width:100%}#weatherDialog .night-setting{display:flex;gap:8px}#weatherDialog output{text-align:right;font-size:13px}</style>
+#boardViewport{position:relative;grid-row:2;grid-column:1/-1;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;isolation:isolate}#boardViewport>.board-wrap{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box}#weatherCanvas{position:absolute;left:0;top:0;display:block;width:100%;height:100%;min-width:0;min-height:0;z-index:3;pointer-events:none}@media(max-width:760px){.board-stage{grid-template-columns:minmax(0,1fr)}.board-stage>.history-controls,.board-stage>.map-quick-controls,.board-stage>.map-bottom-controls{grid-column:1;min-width:0}}#weatherCanvas[hidden]{display:none}
+#board.weather-dim:not(.weather-night) :is([data-night-tone],[data-river-night],[data-junction-fallback="true"]):not([data-selection-halo]):not([data-night-glow]){filter:brightness(var(--weather-brightness))}
+#board.weather-dim.weather-night :is([data-night-tone],[data-river-night],[data-junction-fallback="true"]):not([data-selection-halo]):not([data-night-glow]){filter:url(#nightTone) brightness(var(--weather-brightness))}#weatherDialog{width:min(340px,88vw);max-height:85dvh;overflow-y:auto;box-sizing:border-box;padding:18px;color:inherit;background:var(--panel,#17212b);border:1px solid #71808a;border-radius:12px}#weatherDialog::backdrop{background:#0008}#weatherDialog label{display:grid;grid-template-columns:3em 1fr 3em;align-items:center;gap:8px;margin:14px 0}#weatherDialog input[type=range]{min-width:0;width:100%}#weatherDialog .night-setting{display:flex;gap:8px}#weatherDialog output{text-align:right;font-size:13px}</style>
 </head>
 <body>
 <header><div><nav class="tool-navigation" aria-label="開発ツール移動"><a href="../" data-save-navigation>⌂ エディタ選択（ホーム）</a><a href="../object-asset-editor/" data-save-navigation>オブジェクト制作</a><a href="../../workbench/hex-engine/palette-authoring/" data-save-navigation>道路素材制作</a><a href="../../workbench/hex-engine/palette-authoring/river.html" data-save-navigation>河川素材制作</a><button id="importEngineTop" type="button">道路・河川JSON取込</button><input id="importEngineFile" type="file" accept=".json,application/json" hidden></nav><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><button id="publishMap" type="button" title="必要素材とマップを共有依頼JSONにまとめる">共有マップ保存</button><button id="openSharedMaps" type="button">共有マップ読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
@@ -911,6 +913,7 @@ const weatherCanvas=$("weatherCanvas"),weatherCtx=weatherCanvas.getContext("2d")
 let weatherFrame=null,weatherLast=0,weatherTime=0,weatherGeometry=null,weatherRefreshTimer=null,weatherScrollFrame=null,weatherDialogDraft=null;
 const mobileWeather=()=>matchMedia("(max-width:760px), (pointer:coarse)").matches;
 const weatherParticles=Array.from({length:180},(_,i)=>({x:((i*137.508)%360)/360,y:((i*97.713)%360)/360,s:.65+((i*37)%100)/100}));
+function weatherBrightness(w){return Math.max(.70,1-Math.max(w.rain*.065,w.snow*.025,w.fog*.018,w.thunder*.025)-(w.rain&&w.wind>=2?.04:0)-(w.rain&&w.thunder?.03:0))}
 function weatherEnabled(){const {rain,snow,fog,thunder}=state.weather;return !!(rain||snow||fog||thunder)}
 function weatherRunning(){return previewAnimation&&!$("weatherDialog").open&&!zoomActive&&!panSession&&!objectScaleEdit&&!pendingObjectDrag?.dragging&&boardVisible&&!document.hidden}
 function measureWeather(){
@@ -923,7 +926,7 @@ function measureWeather(){
  weatherCanvas.style.left=boardWrap.clientLeft+"px";weatherCanvas.style.top=boardWrap.clientTop+"px";weatherCanvas.style.width=w+"px";weatherCanvas.style.height=h+"px";
  weatherGeometry={w,h,sx:cw/w,sy:ch/h,x:Math.max(0,b.left-left),y:Math.max(0,b.top-top),right:Math.min(w,b.right-left),bottom:Math.min(h,b.bottom-top)};
 }
-let fogTextures=null,fogPatterns=null;
+let fogTextures=null,fogPatterns=null,shadowPattern=null;
 function buildFogTextures(){
  const size=mobileWeather()?96:256,octaves=[[4,.55],[8,.25],[16,.14],[32,.06]];
  return [0,1].map(layer=>{
@@ -938,12 +941,19 @@ function drawFlowingFog(c,w,h,t,intensity,wind){
  if(!fogPatterns)fogPatterns=fogTextures.map(texture=>c.createPattern(texture,"repeat"));for(let i=0;i<2;i++){const tw=Math.max(440,w*.85)*(i?1.35:1),th=Math.max(180,h*.60)*(i?1.2:1),ox=-((t*(i?10:22)*(1+wind*.75))%tw),oy=-((t*(i?2:4))%th);c.save();c.globalAlpha=(state.night?.72:1)*intensity*(i?.12:.20);c.translate(ox,oy);const size=fogTextures[i].width;c.scale(tw/size,th/size);c.fillStyle=fogPatterns[i];c.fillRect(-ox*size/tw,-oy*size/th,w*size/tw,h*size/th);c.restore()}
  c.globalAlpha=1;
 }
+function drawCloudShadow(c,w,h,t,intensity,wind){
+ if(!fogTextures)fogTextures=buildFogTextures();
+ if(!shadowPattern){const texture=fogTextures[0],canvas=document.createElement("canvas");canvas.width=texture.width;canvas.height=texture.height;const ctx=canvas.getContext("2d");ctx.drawImage(texture,0,0);ctx.globalCompositeOperation="source-in";ctx.fillStyle="#263345";ctx.fillRect(0,0,canvas.width,canvas.height);shadowPattern=c.createPattern(canvas,"repeat")}
+ const size=fogTextures[0].width,tw=Math.max(w*1.2,480),th=Math.max(h*.85,300),x=-((t*(5+wind*4))%tw),y=-((t*1.2)%th);
+ c.save();c.globalAlpha=intensity;c.translate(x,y);c.scale(tw/size,th/size);c.fillStyle=shadowPattern;c.fillRect(-x*size/tw,-y*size/th,w*size/tw,h*size/th);c.restore();
+}
 function paintWeather(){
  const g=weatherGeometry,c=weatherCtx;if(!g||!c)return;
  c.setTransform(g.sx,0,0,g.sy,0,0);c.clearRect(0,0,g.w,g.h);
  if(g.right<=g.x||g.bottom<=g.y)return;
  c.save();c.beginPath();c.rect(g.x,g.y,g.right-g.x,g.bottom-g.y);c.clip();
  const {rain,snow,fog,wind=0,thunder=0}=state.weather,t=weatherTime,w=g.w,h=g.h;
+ if(rain||snow||thunder)drawCloudShadow(c,w,h,t,(state.night?.45:1)*Math.min(.15,rain*.035+snow*.012+thunder*.015),wind);
  if(fog)drawFlowingFog(c,w,h,t,fog,wind);
  if(rain){c.strokeStyle="rgba(190,218,245,"+(.28+rain*.09)+")";c.lineWidth=1;c.beginPath();const n=Math.min(mobileWeather()?55:180,Math.round((25+rain*35)*Math.max(.5,Math.min(1.3,w*h/450000))));for(let i=0;i<n;i++){const p=weatherParticles[i],x=((p.x*w-t*(110+wind*150)*p.s)%w+w)%w,y=(p.y*h+t*(540+wind*35)*p.s)%h;c.moveTo(x,y);c.lineTo(x-(6+wind*6)*p.s,y+22*p.s)}c.stroke()}
  if(snow){c.fillStyle="rgba(250,250,255,"+(.5+snow*.1)+")";c.beginPath();const n=Math.min(mobileWeather()?45:180,Math.round((18+snow*27)*Math.max(.5,Math.min(1.3,w*h/450000))));for(let i=0;i<n;i++){const p=weatherParticles[179-i],x=((p.x*w+Math.sin(t*.7+i)*(22+wind*8)-t*(12+wind*85)*p.s)%w+w)%w,y=(p.y*h+t*(36+wind*14)*p.s)%h;c.moveTo(x+1.6*p.s,y);c.arc(x,y,1.6*p.s,0,Math.PI*2)}c.fill()}
@@ -968,6 +978,7 @@ function syncWeather(){
  if(mobileWeather())weatherRefreshTimer=setTimeout(refresh,70);else refresh();
 }
 function updateNightButton(){
+ const brightness=weatherBrightness(state.weather),b=$("board");b.style.setProperty("--weather-brightness",String(brightness));b.classList.toggle("weather-dim",brightness<1);b.classList.toggle("weather-night",state.night);
  const names=[state.night?"夜":null,state.weather.rain?"雨":null,state.weather.snow?"雪":null,state.weather.fog?"霧":null,state.weather.wind?"風":null,state.weather.thunder?"雷":null].filter(Boolean);
  const btn=$("toggleNight");btn.title="時間帯・天候："+(names.join("＋")||"昼・晴れ");btn.setAttribute("aria-label",btn.title);btn.classList.toggle("active",!!names.length);btn.textContent=state.night?"☾":state.weather.rain?"☂":state.weather.snow?"❄":state.weather.fog?"≋":state.weather.thunder?"ϟ":state.weather.wind?"↝":"☾";
  syncWeather();
