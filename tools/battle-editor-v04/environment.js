@@ -78,15 +78,22 @@ function thunderSamples(rate=22050){
  }
  return out;
 }
-function createThunderAudio(){
- let context=null,rumbleBuffer=null,crashBuffer=null,rumble=null,crash=null;
+// Original continuous rain texture, looped with a short equal-power crossfade.
+ function rainSamples(rate=22050){
+  const n=rate*5,fade=Math.round(rate*.35),raw=new Float32Array(n+fade),out=new Float32Array(n);let seed=763201,low=0,body=0;
+  for(let i=0;i<raw.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const white=seed/2147483648-1;low+=.025*(white-low);body+=.24*(white-body);raw[i]=Math.tanh((white-body)*.27+body*.72+low*.55)*.72}
+  for(let i=0;i<n;i++){const u=i/fade;out[i]=i<fade?raw[n+i]*Math.cos(u*Math.PI/2)+raw[i]*Math.sin(u*Math.PI/2):raw[i]}return out;
+ }
+ function createThunderAudio(){
+ let context=null,rumbleBuffer=null,crashBuffer=null,rainBuffer=null,rumble=null,crash=null,rain=null;
  async function unlock(){
   try{const C=root.AudioContext||root.webkitAudioContext;if(!C)return false;context??=new C();if(context.state!=="running")await context.resume();return context.state==="running"}catch(_){return false}
  }
  function stopVoice(v){if(v)try{v.source.stop()}catch(_){}}
  function stopRumble(){const v=rumble;rumble=null;stopVoice(v)}
  function stopCrash(){const v=crash;crash=null;stopVoice(v)}
- function stop(){stopRumble();stopCrash()}
+ function stopRain(){const v=rain;rain=null;stopVoice(v)}
+ function stop(){stopRumble();stopCrash();stopRain()}
  function makeBuffer(samples){const b=context.createBuffer(1,samples.length,22050);b.getChannelData(0).set(samples);return b}
  function voice(buffer,volume,loop,delay,duration,onEnd){
   const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;source.loop=loop;
@@ -105,7 +112,12 @@ function createThunderAudio(){
   if(!context||context.state!=="running"||!(volume>0))return false;
   try{stopCrash();crashBuffer??=makeBuffer(thunderSamples());crash=voice(crashBuffer,volume,false,delay,undefined,v=>{if(crash===v)crash=null});return true}catch(_){stopCrash();return false}
  }
- return {unlock,play,startRumble,stopRumble,stop};
+ function setRain(volume){
+  volume=Math.max(0,Math.min(1,Number(volume)||0));if(!volume){stopRain();return false}
+  if(!context||context.state!=="running")return false;
+  try{rainBuffer??=makeBuffer(rainSamples());if(!rain){rain=voice(rainBuffer,volume,true,0,undefined,v=>{if(rain===v)rain=null})}else{const gain=rain.gain.gain;gain.cancelScheduledValues(context.currentTime);gain.setTargetAtTime(volume*.20,context.currentTime,.12)}return true}catch(_){stopRain();return false}
+ }
+ return {unlock,play,startRumble,stopRumble,setRain,stopRain,stop};
 }
 // A low-resolution advected heat field, upscaled with smooth sampling.
 // The flame is coherent between frames, not a collection of fixed triangular sprites.
@@ -207,7 +219,7 @@ function create(rear,light,front){
  }
  function draw(e,time,night=false,reduced=false,ambientTime=time){
   if(!e||contexts.some(c=>!c))return;
-  const W=640,H=360,t=Number.isFinite(time)?time:0,driftTime=Number.isFinite(ambientTime)?ambientTime:t,a=e.intensity/100,ws=weatherState(e),vs=visibilityState(e),wind=ws.wind;
+  const W=640,H=360,t=Number.isFinite(ambientTime)?ambientTime:(Number.isFinite(time)?time:0),driftTime=t,a=e.intensity/100,ws=weatherState(e),vs=visibilityState(e),wind=ws.wind;
   for(const [i,c] of canvases.entries()){const rect=c.getBoundingClientRect(),w=Math.max(1,Math.min(1280,Math.round(rect.width))),h=Math.max(1,Math.min(720,Math.round(rect.height)));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const ctx=contexts[i];ctx.setTransform(w/W,0,0,h/H,0,0);ctx.clearRect(0,0,W,H)}
   const [r,l,p]=contexts;
   function fill(ctx,col){ctx.fillStyle=col;ctx.fillRect(0,0,W,H)}
@@ -328,5 +340,5 @@ function create(rear,light,front){
  }
  return {draw};
 }
-const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,fireLayerState,emberAt,emberState,backgroundGrade,ambientWeatherShade};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
+const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,fireLayerState,emberAt,emberState,backgroundGrade,ambientWeatherShade,rainSamples};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
