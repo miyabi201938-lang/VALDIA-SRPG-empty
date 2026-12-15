@@ -78,8 +78,9 @@ function speechProfiles(shared,local){
 }
 
 // Read-only bridge from a confirmed stage strike. Combat remains authoritative.
-function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=null,night=false,dialogue,approach,kind}){
+function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=null,night=false,dialogue,approach,kind,battleTerrain}){
  if(!attacker||!defender||attacker.side===defender.side||!B.SIDES.includes(attacker.side)||!B.SIDES.includes(defender.side))throw Error("戦闘参加者が不正です");
+ terrain=battleTerrain??terrains?.[defender.side]??terrain;
  const scene={format:"valdia-battle-presentation",version:1,title:attacker.name+" → "+defender.name,terrain,night,...(terrains?{layout:{sides:Object.fromEntries(B.SIDES.map(side=>[side,{terrain:terrains[side]??terrain}]))}}:{}),units:{},strikes:[],motion:{enabled:true,range,sides:{}}};
  const types={lance:"spear",dagger:"sword",crossbow:"bow"};
  for(const u of [attacker,defender]){
@@ -95,7 +96,8 @@ function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=n
 
 function fromExchange(events){
  if(!Array.isArray(events)||events.length<1||events.length>3)throw Error("攻防イベント数が不正です");
- const scene=fromStrike(events[0]);
+ const first=events[0],primary=events.find(e=>!e.kind),battleTerrain=first.battleTerrain??(primary?primary.terrains?.[primary.defender.side]??primary.terrain:undefined);
+ const scene=fromStrike({...first,battleTerrain});
  const hp=Object.fromEntries(B.SIDES.map(s=>[s,scene.units[s].hp]));
  const ids=Object.fromEntries([events[0].attacker,events[0].defender].map(u=>[u.side,u.id]));
  for(const [i,event] of events.entries()){
