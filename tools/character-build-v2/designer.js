@@ -22,6 +22,16 @@ export function designer(catalog,skills,engine,G=null){
  for(const s of defs){const o=x.skills[s.id];if(!o||typeof o.name!=="string"||!o.name.trim()||o.name.length>80||!int(o.cost,s.kind==="active"?0:1,149)||!Array.isArray(o.effects)||o.effects.length!==s.effects.length||!o.effects.every((v,i)=>validEffect(v,s.effects[i]))||(Object.hasOwn(o,"allowAfterMove")&&(!s.area||typeof o.allowAfterMove!=="boolean")))return false}
  return true}catch{return false}}
  function load(x){need(check(x),"制作データ形式・数値が不正");const n=clone(x);n.masters=clone(masters(n));for(const id of roster(n)){const p=n.characters[id];p.rootClassId=rootFor(id,p);p.faction=p.faction??"ally";p.equipment=gearFor(id,p)}return n}
+ // Editing-copy upgrade only. Historical registrations/library records still use load().
+ function withPersonalKits(x){
+  const n=load(x),defs=catalog.armorSets??[];
+  for(const id of ids){const p=n.characters[id],kits=defs.filter(a=>a.characterId===id);if(!kits.length||p.faction!=="ally")continue;
+   for(const k of kits)if(!Object.hasOwn(n.masters.armor,k.id)){need(!Object.hasOwn(n.masters.weapons,k.id),"専用防具IDが武器と重複："+k.id);n.masters.armor[k.id]={id:k.id,name:k.name,type:"light",slot:"body",stats:clone(k.stats)}}
+   const g=p.equipment;if(!kits.some(k=>k.id===g.armor.body))g.armor={body:kits[0].id};
+   const std=base.initials[id]?.weapons[0];if(std&&n.masters.weapons[std]&&base.C[p.rootClassId].weaponTypes.includes(n.masters.weapons[std].type)){g.weapons=[std];g.activeWeapon=std}
+  }
+  return load(n)
+ }
  function enableOptionalSkills(x){const n=load(x);for(const s of skills.filter(s=>s.compatibilityOptional===true))if(!Object.hasOwn(n.skills,s.id)){n.skills[s.id]={name:s.name,cost:s.kind==="active"?s.spCost:s.pointCost,effects:s.effects.map(e=>e.value)};if(s.unlock.type==="character_level")for(const id of s.characterIds??[])if(Object.hasOwn(n.characters,id))n.characters[id].personal[s.id]=s.unlock.minLevel}return load(n)}
  function change(x,id,section,value){const n=load(x);if(section==="character"){need(Object.hasOwn(n.characters,id),"人物不正");n.characters[id]=clone(value)}else if(section==="skill"){need(Object.hasOwn(n.skills,id),"スキル不正");n.skills[id]=clone(value)}else throw Error("設定種別不正");return load(n)}
  function changeMaster(x,kind,id,value){const n=load(x);need(["weapons","armor"].includes(kind)&&Object.hasOwn(n.masters[kind],id),"装備ID不正");n.masters[kind][id]=clone(value);return load(n)}
@@ -31,5 +41,5 @@ export function designer(catalog,skills,engine,G=null){
  function preview(x,id,lv,branchId=null,branchLv=null){need(Object.hasOwn(x.characters,id)&&int(lv,1,50),"比較条件不正");const {E}=compile(x);let t=E.initial(id);const advance=()=>{const r=E.apply(t,{type:"level"});need(r.ok,r.error);t=r.state};while(t.lv<lv)advance();return {base:E.intrinsic(t),combat:E.combat(t),schedule:E.schedule(t,t.classId),history:t.history,points:E.remain(t)}}
  function randomPreview(x,id,lv,seed){need(G&&Object.hasOwn(x.characters,id)&&int(lv,1,50),"ランダム成長比較条件不正");const {E,growth}=compile(x),root=E.initials[id].classId,rng=G.seeded(seed);let t=E.initial(id),g=G.initial();while(t.lv<lv){const r=E.apply(t,{type:"level"});need(r.ok,r.error);g=G.advance(g,growth[id][root],rng).state;t=r.state;t.auto=g.gained.map(v=>v*100);need(E.validate(t),"成長状態不正")}return {base:E.intrinsic(t),combat:E.combat(t),growth:g,minimum:g.expected.map(G.minimum),seed}}
  function registration(x){const d=load(x),{defs,initial}=compile(d),ids=roster(d);return {kind:"valdia-character-registration-draft",version:1,status:"draft",...(G?{growthPolicy:clone(G.policy)}:{}),characters:ids.map(id=>({id,name:d.characters[id].name,baseLevel:1,joinLevel:d.characters[id].joinLevel,baseStats:Object.fromEntries(keys.map((k,i)=>[k,d.characters[id].base[i]])),rootClassId:d.characters[id].rootClassId,faction:d.characters[id].faction,growthByClass:d.characters[id].growth,personalSkills:defs.filter(s=>s.unlock.type==="character_level"&&s.characterIds?.includes(id)).map(s=>({skillId:s.id,level:s.unlock.minLevel})),initialEquipment:clone(initial.find(i=>i.characterId===id))})),classes:clone(catalog.classes),weapons:Object.values(d.masters.weapons),armor:Object.values(d.masters.armor),skills:defs}}
- return {armorSets:clone(catalog.armorSets??[]),fresh,check,load,enableOptionalSkills,change,addCharacter,changeMaster,addMaster,masters,definitions,weaponTypes,armorTypes,compile,preview,randomPreview,registration,ids,roster,roots,factions,keys,base,personal,skills};
+ return {armorSets:clone(catalog.armorSets??[]),withPersonalKits,fresh,check,load,enableOptionalSkills,change,addCharacter,changeMaster,addMaster,masters,definitions,weaponTypes,armorTypes,compile,preview,randomPreview,registration,ids,roster,roots,factions,keys,base,personal,skills};
 }
