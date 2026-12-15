@@ -1,0 +1,34 @@
+{
+  "stage": "v017",
+  "date": "2026-12-15",
+  "scope": "research-only",
+  "step": "Read-only FK capture adapter contract",
+  "sourceReview": [
+    "CHARACTER_ART_ENGINE_INTEGRATION_PLAN.md U4 v008",
+    "MIRA_FIELD_PRODUCTION_v001.md",
+    "MIRA_DESIGN_REFERENCE_LOCK_v001.md",
+    "recorded_fk_gate_v010.js",
+    "skull_fk_record_schema_v011.js",
+    "fk_hash_v013.js",
+    "fk_integrity_temporal_gate_v015.js",
+    "practical_evidence_gate_v016.js"
+  ],
+  "test": {
+    "runtime": "Node.js local",
+    "passed": 6,
+    "total": 6,
+    "synthetic": true,
+    "githubSavedVersionExecuted": false,
+    "realU4Frames": 0
+  },
+  "measurement": "All test coordinates synthetic; no anatomical measurements",
+  "reference": "https://openusd.org/dev/api/_usd_skel__schemas.html",
+  "limitations": [
+    "Caller must wire sampler to actual U4 skull FK, with joint-local/world-space conventions checked",
+    "Source string and commit are claims, not authenticated capture",
+    "No live U4 continuous frame verification, face/hair tracking, original-art visual or mobile review"
+  ],
+  "practicalPass": false,
+  "changedOfficialAssets": false,
+  "changedHairColors": false
+}
