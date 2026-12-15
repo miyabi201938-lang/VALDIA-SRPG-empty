@@ -253,9 +253,11 @@ function renderFrame(frame,override=null){
  setImage($("bgImg"),localBackground||scene.assets.background||common?.url||"");$("background").style.filter=!localBackground&&!scene.assets.background&&scene.night&&common?.time==="night"?"none":"";
  const layout=frame.layout||E.layoutAt(compiled,frame.time);
  $("background").hidden=layout.split&&!layout.chargeTransition;
- for(const side of E.SIDES){const b=$(side+"Background"),im=$(side+"BgImg"),a=scene.layout.sides[side];b.hidden=!layout.split;b.style.opacity=String(layout.splitOpacity??1);b.style.clipPath=layout[side];b.dataset.terrain=a.terrain==="inherit"?scene.terrain:a.terrain;
+ for(const side of E.SIDES){const b=$(side+"Background"),im=$(side+"BgImg"),a=scene.layout.sides[side];b.hidden=!(layout.split||layout.chargeTransition&&side===layout.chargeActor);b.style.opacity=String(layout.splitOpacity??1);b.style.clipPath=layout[side];b.dataset.terrain=a.terrain==="inherit"?scene.terrain:a.terrain;
   const manual=localSplit[side]||a.background||(a.terrain==="inherit"?(localBackground||scene.assets.background):"");const item=mediaPlan?.backgrounds[side];const source=manual||item?.url||"";b.style.filter=!manual&&scene.night&&item?.time==="night"?"none":"";
-  setImage(im,source);im.style.objectPosition=a.x+"% "+a.y+"%";im.style.transformOrigin=a.x+"% "+a.y+"%";im.style.transform="scale("+a.zoom+")";
+  setImage(im,source);im.style.objectPosition=a.x+"% "+a.y+"%";im.style.transformOrigin=a.x+"% "+a.y+"%";const moving=layout.chargeTransition&&side===layout.chargeActor&&layout.chargeScroll>0,dir=side==="ally"?-1:1,flow=moving?layout.chargeScrollTime*layout.chargeScroll:0,pan=dir*Math.min(17,flow*5.2);
+  b.classList.toggle("charge-flow",moving);b.style.setProperty("--flow-near",dir*flow*280+"px");b.style.setProperty("--flow-far",dir*flow*85+"px");b.style.setProperty("--flow-opacity",moving?String(Math.min(.55,layout.chargeScroll*.28)):"0");
+  im.style.transformOrigin=moving?"center center":a.x+"% "+a.y+"%";im.style.transform=moving?"translateX("+pan+"%) scale("+Math.max(1.38,a.zoom)+")":"scale("+a.zoom+")";
  }
  const sky=window.ValdiaBattleEnvironment.skyState(scene.environment);if(sky.cover>0){for(const id of ["background","allyBackground","enemyBackground"]){const node=$(id);const base=node.style.filter|| (scene.night?"brightness(.48) saturate(.75) hue-rotate(12deg)":"");const strength=sky.cover*(sky.mode==="storm"?1:.75);node.style.filter=(base==="none"?"":base+" ")+"saturate("+(1-strength*.82)+") brightness("+(1-strength*.28)+")";}}
  const grade=window.ValdiaBattleEnvironment.backgroundGrade(scene.environment);
@@ -263,11 +265,11 @@ function renderFrame(frame,override=null){
 
  const divider=$("splitDivider");divider.hidden=!layout.split;divider.style.opacity=String(layout.splitOpacity??1);divider.style.clipPath=layout.divider;divider.style.background=scene.layout.color;
  const terrainFor=side=>E.terrainNames[scene.layout.sides[side].terrain==="inherit"?scene.terrain:scene.layout.sides[side].terrain];
- $text("backgroundLabel",(layout.split?"左："+terrainFor("ally")+" ／ 右："+terrainFor("enemy"):E.terrainNames[scene.terrain])+"／"+(scene.night?"夜":"昼"));
+ $text("backgroundLabel",layout.chargeStage==="solo"?"騎兵疾走（全画面）":(layout.split?"左："+terrainFor("ally")+" ／ 右："+terrainFor("enemy"):E.terrainNames[scene.terrain])+"／"+(scene.night?"夜":"昼"));
  $("world").style.transform="translateX("+frame.camera.shake+"px) scale("+frame.camera.zoom+")";
  for(const side of E.SIDES){
   const u=scene.units[side],v=override?.side===side?{...units[side],pose:override.pose,poseTime:override.seconds}:units[side],a=scene.assets[side],actor=$(side+"Actor"),hud=$(side+"Hud"),img=actor.querySelector("img"),dummy=actor.querySelector(".dummy");
-  actor.style.left=(v.x*100)+"%";actor.style.top=(v.y*100)+"%";actor.style.opacity=String(v.opacity);actor.dataset.pose=v.pose;
+  actor.style.left=(v.x*100)+"%";actor.style.top=(v.y*100)+"%";actor.style.opacity=String(v.opacity);actor.dataset.pose=v.pose;hud.style.opacity=layout.chargeTransition&&side!==layout.chargeActor?String(layout.chargeTargetOpacity):"1";
   const mf=override?null:v.motionFrame,source=motionAssets?.resolve(mf)||"",registered=!!source;
   const mirror=registered?mf.mirror:a.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-a.anchorX:a.anchorX,anchorY=registered?mf.anchorY:a.anchorY,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
   Object.assign(img.style,{left:"50%",top:"100%",bottom:"auto",height:(78*scale)+"%",width:"auto",maxWidth:"none",objectFit:"contain",transformOrigin:"center center",transform:"translate("+(-anchor*100)+"%,"+(-anchorY*100)+"%) scaleX("+(mirror?-1:1)+")"});
@@ -428,9 +430,13 @@ function chargeSegment(){return compiled?.segments.find(s=>s.weaponMotion?.charg
 function updateChargePreview(){
  const charge=chargeSegment();$("chargeCheck").hidden=!charge;
  $text("previewSceneName",scene.title||"戦闘シーン");
- if(charge)$text("chargeCheckStatus","突撃の走行 "+(charge.launch-charge.start).toFixed(2)+"秒（等速）：分割画面 → 同一画面。正式騎乗モーション未登録時は仮画像。");
+ if(charge)$text("chargeCheckStatus","突撃の走行 "+(charge.launch-charge.start).toFixed(2)+"秒（等速）：全画面疾走 → 分割で敵出現 → 同一画面。正式騎乗モーション未登録時は仮画像。");
+ const cfg=scene.layout.charge;$("chargeScroll").checked=cfg.scroll;$("chargeSpeed").value=cfg.speed;$text("chargeSpeedValue",cfg.speed+"%");$("chargeDuration").value=cfg.duration;
 }
 $("chargeStart").onclick=()=>{const s=chargeSegment();if(s)seekTo(s.start)};
+$("chargeSplit").onclick=()=>{const s=chargeSegment();if(s)seekTo(s.start+(s.launch-s.start)*.65)};
+for(const [id,key] of [["chargeScroll","scroll"],["chargeSpeed","speed"],["chargeDuration","duration"]])$(id).addEventListener("change",()=>{const n=$(id);scene.layout.charge[key]=key==="scroll"?n.checked:Number(n.value);rebuild();const s=chargeSegment();if(s)seekTo(s.start)});
+$("chargeSpeed").addEventListener("input",()=>{$text("chargeSpeedValue",$("chargeSpeed").value+"%")});
 $("chargeContact").onclick=()=>{const s=chargeSegment();if(s)seekTo(s.launch)};
 $("chargeReplay").onclick=()=>{const s=chargeSegment();if(s){$("speed").value=".5";seekTo(s.start);play()}};
 $("chargeExample").onclick=()=>{
