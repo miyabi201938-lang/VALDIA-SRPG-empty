@@ -84,8 +84,23 @@ function thunderSamples(rate=22050){
   for(let i=0;i<raw.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const white=seed/2147483648-1;low+=.025*(white-low);body+=.24*(white-body);raw[i]=Math.tanh((white-body)*.27+body*.72+low*.55)*.72}
   for(let i=0;i<n;i++){const u=i/fade;out[i]=i<fade?raw[n+i]*Math.cos(u*Math.PI/2)+raw[i]*Math.sin(u*Math.PI/2):raw[i]}return out;
  }
+ // A separate, softly gusting wind loop. No audio assets or per-frame synthesis.
+ function windSamples(rate=22050){
+  const n=Math.round(rate*8),fade=Math.round(rate*.6),raw=new Float32Array(n+fade),out=new Float32Array(n);
+  let seed=943219,low=0,mid=0,high=0,gust=0;
+  const a=1-Math.exp(-2*Math.PI*85/rate),b=1-Math.exp(-2*Math.PI*410/rate),c=1-Math.exp(-2*Math.PI*1250/rate),d=1-Math.exp(-2*Math.PI*1.1/rate);
+  for(let i=0;i<raw.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const white=seed/2147483648-1,t=i/rate;low+=a*(white-low);mid+=b*(white-mid);high+=c*(white-high);gust+=d*(white-gust);
+   const swell=.56+.22*Math.sin(t*1.27)+.12*Math.sin(t*2.81+1.4)+.08*Math.sin(t*.51+2)+Math.max(-.08,Math.min(.08,gust*3));
+   raw[i]=Math.tanh((low*2.7+(mid-low)*1.2+(high-mid)*.38)*swell)*.85;
+  }
+  for(let i=0;i<n;i++){const u=i/fade;out[i]=i<fade?raw[n+i]*Math.cos(u*Math.PI/2)+raw[i]*Math.sin(u*Math.PI/2):raw[i]}return out;
+ }
+ function windAudioState(e){
+  const speed=Math.max(0,Math.min(200,weatherState(e).windSpeed));
+  return {speed,volume:Math.min(1,Math.pow(speed/200,.82)*.9)*Math.max(0,Math.min(100,e.windVolume??75))/100,rate:.75+speed/200*.65};
+ }
  function createThunderAudio(){
- let context=null,rumbleBuffer=null,crashBuffer=null,rainBuffer=null,rumble=null,crash=null,rain=null;
+ let context=null,rumbleBuffer=null,crashBuffer=null,rainBuffer=null,windBuffer=null,rumble=null,crash=null,rain=null,windVoice=null;
  async function unlock(){
   try{const C=root.AudioContext||root.webkitAudioContext;if(!C)return false;context??=new C();if(context.state!=="running")await context.resume();return context.state==="running"}catch(_){return false}
  }
@@ -93,7 +108,8 @@ function thunderSamples(rate=22050){
  function stopRumble(){const v=rumble;rumble=null;stopVoice(v)}
  function stopCrash(){const v=crash;crash=null;stopVoice(v)}
  function stopRain(){const v=rain;rain=null;stopVoice(v)}
- function stop(){stopRumble();stopCrash();stopRain()}
+ function stopWind(){const v=windVoice;windVoice=null;stopVoice(v)}
+ function stop(){stopRumble();stopCrash();stopRain();stopWind()}
  function makeBuffer(samples){const b=context.createBuffer(1,samples.length,22050);b.getChannelData(0).set(samples);return b}
  function voice(buffer,volume,loop,delay,duration,onEnd){
   const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;source.loop=loop;
@@ -118,7 +134,15 @@ function thunderSamples(rate=22050){
   if(!context||context.state!=="running")return false;
   try{rainBuffer??=makeBuffer(rainSamples());if(!rain){rain=voice(rainBuffer,volume,true,0,undefined,v=>{if(rain===v)rain=null})}const gain=rain.gain.gain;gain.cancelScheduledValues(context.currentTime);gain.setTargetAtTime(volume*.85,context.currentTime,.15);return true}catch(_){stopRain();return false}
  }
- return {unlock,play,startRumble,stopRumble,setRain,stopRain,stop,isRunning};
+ function setWind(volume,rate=1){
+  volume=Math.max(0,Math.min(1,Number(volume)||0));if(!volume){stopWind();return false}
+  if(!isRunning())return false;
+  try{windBuffer??=makeBuffer(windSamples());if(!windVoice)windVoice=voice(windBuffer,volume,true,0,undefined,v=>{if(windVoice===v)windVoice=null});
+   const now=context.currentTime,gain=windVoice.gain.gain;gain.cancelScheduledValues(now);gain.setTargetAtTime(volume*.75,now,.24);
+   windVoice.source.playbackRate?.setTargetAtTime(Math.max(.5,Math.min(2,rate)),now,.3);return true;
+  }catch(_){stopWind();return false}
+ }
+ return {unlock,play,startRumble,stopRumble,setRain,stopRain,setWind,stopWind,stop,isRunning};
 }
 // A low-resolution advected heat field, upscaled with smooth sampling.
 // The flame is coherent between frames, not a collection of fixed triangular sprites.
@@ -341,5 +365,5 @@ function create(rear,light,front){
  }
  return {draw};
 }
-const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,fireLayerState,emberAt,emberState,backgroundGrade,ambientWeatherShade,rainSamples};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
+const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,fireLayerState,emberAt,emberState,backgroundGrade,ambientWeatherShade,rainSamples,windSamples,windAudioState};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
