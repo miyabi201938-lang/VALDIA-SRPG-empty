@@ -1,0 +1,34 @@
+{
+  "stage": "v018",
+  "date": "2026-12-15",
+  "scope": "research-only",
+  "step": "U4 sampleFK to U1 skull frame to v017 capture bridge",
+  "reviewed": [
+    "CHARACTER_ART_ENGINE_INTEGRATION_PLAN.md",
+    "MIRA_FIELD_PRODUCTION_v001.md",
+    "MIRA_DESIGN_REFERENCE_LOCK_v001.md",
+    "unified-character-mesh-u4-v008.js",
+    "unified-head-frame-u1-v001.js",
+    "u4_fk_capture_adapter_v017.js",
+    "fk_integrity_temporal_gate_v015.js"
+  ],
+  "test": {
+    "runtime": "Node.js local",
+    "passed": 6,
+    "total": 6,
+    "synthetic": true,
+    "githubSavedVersionExecuted": false,
+    "realU4Frames": 0
+  },
+  "reference": "https://openusd.org/release/api/usd_skel_page_front.html",
+  "measurement": "Synthetic coordinates; provisional faceCenter and faceRadius; no anatomical measurement",
+  "limitations": [
+    "Actual U4 loadSharedMeshEngines invocation and real frame capture not executed",
+    "No independent renderer provenance attestation",
+    "No facial/hair follow-through or original art visual review",
+    "Phase is normalized animation phase, not elapsed seconds; temporal velocity gate requires real timestamps"
+  ],
+  "practicalPass": false,
+  "changedOfficialAssets": false,
+  "changedHairColors": false
+}
