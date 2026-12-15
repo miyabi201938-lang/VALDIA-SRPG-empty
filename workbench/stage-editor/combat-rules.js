@@ -2,7 +2,7 @@
 (function(root){const api=(function combatRules(){
 "use strict";
 const need=(v,m)=>{if(!v)throw Error(m)},clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),finite=(x,d=0)=>Number.isFinite(x)?x:d;
-const config=Object.freeze({criticalRate:10,criticalMultiplier:1.5,minHit:0,maxHit:100,minEvade:0,maxEvade:100,defendReduction:50});
+const config=Object.freeze({criticalRate:10,criticalMultiplier:1.5,minHit:0,maxHit:100,minEvade:0,maxEvade:100,defendReduction:50,followUpRatio:1.5});
 // 武器特性 v1 暫定値。旧武器は standard と同等。ステータスではなく最終戦闘計算に適用。
 const weaponTraits=Object.freeze(Object.fromEntries(Object.entries({
  standard:{name:"標準",power:1},fatigue:{name:"疲労",power:.8,fatigue:.4},light:{name:"軽量",power:.8,cost:.5},
@@ -87,6 +87,17 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   return {weaponTrait:a.weaponTrait??"standard",weaponPower,weaponFatigueOnHit,attackStaCost:stamina.cost(a),defendStaCost:stamina.cost(b,response==="counter"),encirclement,hit,evade,rawHit,rawEvade,guaranteedHit,gritNormal,gritCritical,extraFatigue,ignoreDefPercent,effectiveDef,guardFatiguePenalty:response==="defend"?guardFatiguePenalty:0,guardReduction:reduction,armorBreakOnHit:clamp(finite(mods.armorBreakPercent),0,100),passiveEffects:[...(passive.names??[]),...(gritNormal||gritCritical?[{id:"grit",name:"底力（致死時）",side:"defender"}]:[])],attackerFatigue,defenderFatigue,attackerSta:stamina.read(a),defenderSta:stamina.read(b),hitChance:hit/100*(1-evade/100),damage,criticalDamage,criticalRate,criticalMultiplier,terrainDefense:def,terrainDefensePercent:defPercent,terrainAvoid:avoid,terrainHit}
  }
  function chooseReaction(a,b){if(canAttack(b,a))return "counter";return strike(a,b,"evade").evade>=40?"evade":"defend"}
+ function followUpSide(a,b,response,mods={}){
+  if((mods.attackKind??"primary")!=="primary"||!Number.isFinite(a.agi)||!Number.isFinite(b.agi))return null;
+  const qualifies=(x,y)=>x.agi>y.agi&&x.agi>=y.agi*config.followUpRatio;
+  const ordinary={...a,range:a.baseAttackRange??a.range,minRange:a.baseMinRange??a.minRange};
+  if(qualifies(a,b)&&canAttack(ordinary,b))return "attacker";
+  if(response==="counter"&&qualifies(b,a)&&canAttack(b,a))return "defender";
+  return null
+ }
+ function followForecast(a,b,response,side){
+  return side==="attacker"?strike(a,b,response,{attackKind:"followup"}):strike(b,a,"normal",{attackKind:"followup"})
+ }
  function forecast(a,b,response=chooseReaction(a,b),mods={}){
   need(response!=="counter"||canAttack(b,a),"反撃不可");
   const first=strike(a,b,response,mods),counter=response==="counter"?strike(b,a,"normal",{attackKind:"counter"}):null;
@@ -94,7 +105,20 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
   const survival=1-lethal(first,b.hp),preemptiveChance=counter&&(mods.attackKind??"primary")==="primary"&&passiveRules?.has(b,"preemptive_counter")?.5:0;
   const interruptedChance=preemptiveChance*lethal(counter??first,a.hp);
   const expected=(s,hp)=>s.hitChance*((1-s.criticalRate/100)*Math.min(s.damage,hp)+s.criticalRate/100*Math.min(s.criticalDamage,hp));
-  return {...first,response,counter,canCounter:canAttack(b,a),preemptiveChance,interruptedChance,counterExpected:counter?(preemptiveChance+(1-preemptiveChance)*survival)*expected(counter,a.hp):0,expectedDamage:(1-interruptedChance)*expected(first,b.hp),killChance:(1-interruptedChance)*(1-survival)}
+  const result={...first,response,counter,canCounter:canAttack(b,a),preemptiveChance,interruptedChance,counterExpected:counter?(preemptiveChance+(1-preemptiveChance)*survival)*expected(counter,a.hp):0,expectedDamage:(1-interruptedChance)*expected(first,b.hp),killChance:(1-interruptedChance)*(1-survival)};
+  const side=followUpSide(a,b,response,mods);if(!side)return {...result,followUp:null,followUpSide:null,followUpChance:0};
+  // Enumerate hit/miss/critical branches without consuming RNG. Follow-up only
+  // happens if both are alive after the ordinary exchange.
+  const outcomes=(s,hp)=>s?[{p:1-s.hitChance,hp},{p:s.hitChance*(1-s.criticalRate/100),hp:Math.max(0,hp-s.damage),grit:s.gritNormal},{p:s.hitChance*s.criticalRate/100,hp:Math.max(0,hp-s.criticalDamage),grit:s.gritCritical}].filter(v=>v.p>0):[{p:1,hp}];
+  let extraA=0,extraB=0,extraKill=0,chance=0;
+  for(const pre of [{p:1-preemptiveChance,on:false},{p:preemptiveChance,on:true}])if(pre.p>0)
+   for(const f of outcomes(first,b.hp))for(const c of outcomes(counter,a.hp)){
+    if(f.hp<=0||c.hp<=0)continue;const p=pre.p*f.p*c.p;chance+=p;
+    const aa={...a,hp:c.hp,gritUsed:a.gritUsed||!!c.grit},bb={...b,hp:f.hp,gritUsed:b.gritUsed||!!f.grit};
+    const q=followForecast(aa,bb,response,side),hp=side==="attacker"?bb.hp:aa.hp;
+    if(side==="attacker"){extraB+=p*expected(q,hp);extraKill+=p*lethal(q,hp)}else extraA+=p*expected(q,hp)
+   }
+  return {...result,followUpSide:side,followUp:followForecast(a,b,response,side),followUpChance:chance,expectedDamage:result.expectedDamage+extraB,counterExpected:result.counterExpected+extraA,killChance:Math.min(1,result.killChance+extraKill)}
  }
  function draw(){const x=rng();need(Number.isFinite(x)&&x>=0&&x<1,"乱数が不正");return x*100}
  function roll(s,hp,miss){
@@ -114,7 +138,9 @@ function create({distance,terrain,rng=Math.random,passiveRules=null,readUnits=()
  function resolve(a,b,response=chooseReaction(a,b),opts={}){
   const opening=resolveOpening(a,b,response,opts),p=opening.prediction;
   const counter=opening.preemptive?opening.counter:p.counter&&opening.first.hpAfter>0?roll(p.counter,a.hp,false):null;
-  return {...opening,counter}
+  const side=p.followUpSide,ahp=counter?.hpAfter??a.hp,bhp=opening.first?.hpAfter??b.hp;let followUp=null;
+  if(side&&ahp>0&&bhp>0){const aa={...a,hp:ahp,gritUsed:a.gritUsed||!!counter?.gritUsed},bb={...b,hp:bhp,gritUsed:b.gritUsed||!!opening.first?.gritUsed};const q=followForecast(aa,bb,response,side);followUp=roll(q,side==="attacker"?bhp:ahp,false)}
+  return {...opening,counter,followUp,followUpSide:side}
  }
  return {canAttack,chooseReaction,forecast,resolvePrimary,resolveOpening,resolve}
 }
