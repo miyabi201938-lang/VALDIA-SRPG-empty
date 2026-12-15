@@ -415,7 +415,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[],confirmedAttack=null,xp=null,xpSerial=0,xpAreaGroup=null;
  const bridgeUses={bridge_destroy:0,bridge_repair:0},bridgeHistory=[];let deploymentChoices=null;
  const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
- const snapshot=()=>({stageId:stage.id,designVersion:stage.designVersion,phase,busy,fault,result,goals:clone(goals),goalRevision:goalHistory.length,round:runtime?.snapshot().state.round??1,completedRounds,squads:runtime?.snapshot().state.facts??{},alerted:runtime?.snapshot().state.alerted??false,units:clone(units),logs:[...logs],experience:xp?.snapshot()??null,...(factions?{activeFaction:activeFaction??factions.player,factionRelations:factions.snapshot()}: {})});
+ const snapshot=()=>({stageId:stage.id,designVersion:stage.designVersion,phase,busy,fault,result,goals:clone(goals),goalRevision:goalHistory.length,round:phase==="enemy"?completedRounds+1:runtime?.snapshot().state.round??1,completedRounds,squads:runtime?.snapshot().state.facts??{},alerted:runtime?.snapshot().state.alerted??false,units:clone(units),logs:[...logs],experience:xp?.snapshot()??null,...(factions?{activeFaction:activeFaction??factions.player,factionRelations:factions.snapshot()}: {})});
  function changed(){onChange()}
  async function run(fn){need(!busy&&!fault,"処理中または試験停止中");busy=true;changed();try{return await fn()}catch(e){fault=String(e.message??e);phase="fault";say("試験停止: "+fault);throw e}finally{busy=false;changed()}}
  function find(id){return units.find(u=>u.id===id)}
