@@ -1,0 +1,31 @@
+{
+  "stage": "v015",
+  "date": "2026-12-15",
+  "purpose": "Combine v013 SHA-256 integrity and v010 temporal/rigid motion validation; no changes to either dependency",
+  "code": "fk_integrity_temporal_gate_v015.js",
+  "local_test": {
+    "runtime": "Node.js v22.16.0",
+    "passed": 8,
+    "total": 8,
+    "scope": "synthetic fixtures",
+    "note": "Local tests used copied dependency implementations matching inspected main contents; GitHub-saved exact version not executed"
+  },
+  "saved_version_test": "not executed",
+  "real_U4_capture": "not performed",
+  "visual_validation": "not performed",
+  "practical_pass": false,
+  "limits": "synthetic defaults; not anatomical measurements",
+  "findings": [
+    "matching hashes alone do not detect reversed or duplicate timestamps",
+    "integrity and temporal validation independently reject mutation, overspeed and reflection"
+  ],
+  "reference": "https://openusd.org/dev/api/_usd_skel__schemas.html",
+  "next": "Run saved version against exact main dependencies, then obtain read-only U4 FK capture with independently verified provenance",
+  "protected": [
+    "formal assets",
+    "game",
+    "editors",
+    "shared asset library",
+    "Mira approved dark-brown hair color"
+  ]
+}
