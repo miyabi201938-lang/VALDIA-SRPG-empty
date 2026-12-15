@@ -1,0 +1,23 @@
+{
+  "stage": "v027",
+  "date": "2026-12-16",
+  "purpose": "Fail-closed distinction between real-source-derived U4 skull origins and actual face/hair anchor tracking",
+  "input": "u4_actual_source_sampling_audit_v025.json",
+  "sourceFrames": 15,
+  "actualFaceHairAnchorFrames": 0,
+  "syntheticTestsPassed": 6,
+  "syntheticTestsTotal": 6,
+  "realSourceRerun": false,
+  "githubSavedNodeRerun": false,
+  "attachmentVerified": false,
+  "visualVerified": false,
+  "originalArtVerified": false,
+  "practicalPass": false,
+  "units": "provisional U4 engine units; no human measurements",
+  "references": [
+    "https://openusd.org/release/api/_usd_skel__intro.html",
+    "https://openusd.org/release/api/_usd_skel__best_practices.html"
+  ],
+  "next": "Extract actual face and hair anchor coordinates per U4 frame, invert skull transform, compare local offsets, render and visually compare against approved originals",
+  "scope": "research only; no changes to formal art, game, editor, storage or approved dark brown hair"
+}
