@@ -277,7 +277,8 @@ function render(target,state,options){
  const routed=new Set(),roadJunctionOwned=new Set(),riverJunctionOwned=new Set(),colors={road:"#987348",left:"#9a8a60",right:"#8c805e",water:"#4f91ad"};
  let texturedJunctionCount=0,texturedJunctionPolygons=0,texturedRiverMouthCount=0;
  let texturedRoadTriangles=0,texturedRiverTriangles=0;
- const drawRoad=(mesh,material,key)=>{const n=drawTexturedMesh(group,mesh,material,"road-"+key);if(n){texturedRoadTriangles+=n;return}addPolygon(group,polygonFromMesh(mesh),colors.road)};
+ const markRoadNight=node=>{node.setAttribute("data-night-tone","true");if(state.night)node.setAttribute("filter","url(#nightTone)");return node};
+ const drawRoad=(mesh,material,key)=>{const surface=markRoadNight(document.createElementNS(NS,"g"));surface.setAttribute("data-road-night-surface",key);group.append(surface);const n=drawTexturedMesh(surface,mesh,material,"road-"+key);if(n){texturedRoadTriangles+=n;return}addPolygon(surface,polygonFromMesh(mesh),colors.road)};
  const drawRiver=(meshes,routeKey)=>{
   if(!meshes)return;
   const drawBand=(mesh,color,key)=>{
@@ -339,7 +340,7 @@ function render(target,state,options){
     // The geometric union is the authoritative outer contour. The extended
     // branch ribbons overlap inside the hub but must never protrude beyond it.
     const junctionPrefix="road-junction-"+junction.col+"-"+junction.row;
-    const roadSurface=document.createElementNS(NS,"g");
+    const roadSurface=markRoadNight(document.createElementNS(NS,"g"));
     if(network.unionLoops?.length){
      const defs=document.createElementNS(NS,"defs"),clip=document.createElementNS(NS,"clipPath"),outline=document.createElementNS(NS,"path");
      const id=junctionPrefix+"-union-clip";

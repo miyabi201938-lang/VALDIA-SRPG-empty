@@ -86,6 +86,9 @@ assert.equal(context.ValdiaHexConnectionRuntime.render(element("cache-host-7"),c
 cacheState.objects.push({id:"missing-master",c:0,r:0,layer:"decoration"});
 assert.equal(context.ValdiaHexConnectionRuntime.render(element("cache-host-8"),cacheState,{cacheOwner}).cacheHit,false,"validation warnings must not be hidden by cache reuse");
 console.log("PASS: persistent connection layer cache invalidation and reuse");
+const daytimeRoadSurfaces=findElements(result.group,"g").filter(x=>x.attrs["data-road-night-surface"]);
+assert.ok(daytimeRoadSurfaces.length>0);
+assert.ok(daytimeRoadSurfaces.every(x=>x.attrs["data-night-tone"]==="true"&&!x.attrs.filter));
 const roadTextureImages=findElements(result.group,"image");
 assert.ok(roadTextureImages.some(x=>x.attrs.href==="road.png"),"road source image must be referenced directly by the live SVG pattern");
 const roadCropViewports=findElements(result.group,"svg").filter(x=>x.attrs.viewBox==="0 116 440 314");
@@ -300,6 +303,7 @@ assert.equal(junctionResult.group.attrs["data-road-junction-owned-cells"],"3","c
 assert.equal(findElements(junctionResult.group,"pattern").filter(x=>String(x.attrs.id||"").startsWith("road-cell-")).length,0,"junction-owned road cells must not be drawn again");
 const roadSurface=findElements(junctionResult.group,"g").find(x=>x.attrs["data-road-junction-surface"]);
 assert.ok(roadSurface,"road junction branches must share one union-clipped surface");
+assert.equal(roadSurface.attrs["data-night-tone"],"true","road junction participates in live night toggle");
 assert.ok(String(roadSurface.attrs["clip-path"]).endsWith("-union-clip)"),"junction overlap must be clipped to its authoritative union");
 assert.ok(findElements(junctionResult.group,"clipPath").some(x=>String(x.attrs.id).endsWith("-union-clip")),"junction union boundary must exist");
 assert.ok(findElements(roadSurface,"polygon").length>0&&findElements(roadSurface,"path").some(x=>x.attrs["data-junction-texture"]),"both branches and hub must render within the union clip");
