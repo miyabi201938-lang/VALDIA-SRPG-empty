@@ -134,7 +134,7 @@ function create(){
    const elapsed=Math.max(0,t-s.start),p=Math.max(0,Math.min(1,elapsed/Math.max(.001,s.launch-s.start))),ease=x=>{const v=Math.max(0,Math.min(1,x));return v*v*(3-2*v)};
    const reveal=ease((p-.36)/.18),merge=ease((p-.77)/.17),dir=s.actor==="ally"?1:-1,center=50+dir*66*(1-reveal),cfg=l.charge;
    const stage=p<.36?"solo":p<.54?"reveal":p<.77?"split":p<.94?"merge":"contact";
-   return {split:p>=.36&&merge<1,chargeTransition:merge<1,chargeActor:s.actor,chargeStage:stage,chargeReveal:reveal,chargeMerge:merge,splitOpacity:1-merge,chargeTargetOpacity:ease((reveal-.18)/.65),chargeScroll:cfg.scroll?cfg.speed/100*(1-merge):0,chargeScrollTime:Math.min(elapsed,(s.launch-s.start)*.77),...B.splitGeometry(l,center)};
+   return {split:p>=.36&&merge<1,chargeTransition:merge<1,chargeActor:s.actor,chargeStage:stage,chargeReveal:reveal,chargeMerge:merge,splitOpacity:1-merge,chargeTargetOpacity:ease((reveal-.18)/.65),chargeScroll:cfg.scroll?cfg.speed/100:0,chargeScrollTime:Math.min(elapsed,(s.launch-s.start)*.77),...B.splitGeometry(l,center)};
   }
   return {split:l.mode!=="shared"&&!!w?.split,splitOpacity:1,...geometry}
  }
