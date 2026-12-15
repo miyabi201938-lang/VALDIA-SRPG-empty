@@ -198,7 +198,7 @@ let db, pendingImage=null, pendingFileName="",pendingKind="ground";
 const GH_OWNER="miyabi201938-lang",GH_REPO="VALDIA-SRPG-empty",GH_BRANCH="main",GH_INDEX="maps/terrain/masters/library-index.json";
 let masterSession=null,masterBusy=false;
 const DB_NAME="valdia-hex-editor-v1", STORE="tiles", DRAFT_STORE="drafts";
-let draftTimer=null,draftReady=false,navigationPending=false;
+let draftTimer=null,draftReady=false,navigationPending=false,draftRecoveryProtected=false,startupSync=false;
 function toast(s){const t=$("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function imageSource(t){return t?.dataUrl||t?.src||""}
@@ -282,13 +282,13 @@ async function readSecondFrame(file,kind,dims){
 }
 function key(c,r){return c+","+r}
 function pushHistory(){state.history.push(JSON.stringify({cells:state.cells,objects:state.objects,terrainOverrides:state.terrainOverrides,cols:state.cols,rows:state.rows}));if(state.history.length>80)state.history.shift();state.future=[];state.dirty=true;updateStatus()}
-function updateStatus(){if(sampledPlacement&&(sampledPlacement.id!==state.selected||sampledPlacement.kind!==state.activePalette))sampledPlacement=null;const sample=sampledPlacement;const detail=$("selectedMasterDetail"),tile=state.tiles.find(t=>t.id===state.selected);detail.textContent="選択素材："+(tile?.name||"なし")+(sample?" ／ スポイト "+sample.pose.scale+"%・"+sample.pose.rotation+"°":"");detail.title=detail.textContent;updateBridgeInitialControl();updateMasterQuickActions();updateBridgePairButton();const selectedMaster=state.tiles.find(t=>t.id===state.selected);$("deleteMasterLocal").disabled=isProtectedConnection(selectedMaster)||batchBusy;$("deleteMasterRemote").disabled=isEngineMaster(selectedMaster);updateLayerIndicator();$("saveStatus").textContent=state.draftSaved?(state.dirty?"変更あり・自動仮保存済み":"自動仮保存済み"):"未保存の変更あり";$("mapSizeLabel").textContent=state.cols+"×"+state.rows;$("selectedTileLabel").textContent=state.tiles.find(t=>t.id===state.selected)?.name||"なし";$("undo").disabled=!state.history.length;$("redo").disabled=!state.future.length}
+function updateStatus(){if(sampledPlacement&&(sampledPlacement.id!==state.selected||sampledPlacement.kind!==state.activePalette))sampledPlacement=null;const sample=sampledPlacement;const detail=$("selectedMasterDetail"),tile=state.tiles.find(t=>t.id===state.selected);detail.textContent="選択素材："+(tile?.name||"なし")+(sample?" ／ スポイト "+sample.pose.scale+"%・"+sample.pose.rotation+"°":"");detail.title=detail.textContent;updateBridgeInitialControl();updateMasterQuickActions();updateBridgePairButton();const selectedMaster=state.tiles.find(t=>t.id===state.selected);$("deleteMasterLocal").disabled=isProtectedConnection(selectedMaster)||batchBusy;$("deleteMasterRemote").disabled=isEngineMaster(selectedMaster);updateLayerIndicator();$("saveStatus").textContent=draftRecoveryProtected?"仮保存保護中・JSON保存を使用":startupSync?"共有素材を確認中…":state.draftSaved?(state.dirty?"変更あり・自動仮保存済み":"自動仮保存済み"):"未保存の変更あり";$("mapSizeLabel").textContent=state.cols+"×"+state.rows;$("selectedTileLabel").textContent=state.tiles.find(t=>t.id===state.selected)?.name||"なし";$("undo").disabled=!state.history.length;$("redo").disabled=!state.future.length}
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,2);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:"id"});if(!d.objectStoreNames.contains(DRAFT_STORE))d.createObjectStore(DRAFT_STORE,{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-function dbSaveDraft(data){return new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,"readwrite");tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||Error("仮保存エラー"));tx.onabort=()=>reject(tx.error||Error("仮保存中断"));tx.objectStore(DRAFT_STORE).put({id:"current",data,savedAt:new Date().toISOString()})})}
+function dbSaveDraft(data){if(draftRecoveryProtected)return Promise.reject(Error("復元に失敗した仮保存を保護中。JSON保存して再起動してね"));return new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,"readwrite");tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||Error("仮保存エラー"));tx.onabort=()=>reject(tx.error||Error("仮保存中断"));tx.objectStore(DRAFT_STORE).put({id:"current",data,savedAt:new Date().toISOString()})})}
 function dbLoadDraft(){return new Promise((resolve,reject)=>{const q=db.transaction(DRAFT_STORE).objectStore(DRAFT_STORE).get("current");q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error)})}
 function dbDeleteDraft(){return new Promise((resolve,reject)=>{const q=db.transaction(DRAFT_STORE,"readwrite").objectStore(DRAFT_STORE).delete("current");q.onsuccess=resolve;q.onerror=()=>reject(q.error)})}
-function scheduleDraftSave(){if(!db||!draftReady)return;clearTimeout(draftTimer);draftTimer=setTimeout(async()=>{try{await dbSaveDraft({map:mapData(),mapName:state.mapName||""});state.draftSaved=true;updateStatus()}catch(e){console.error("作業中マップの仮保存に失敗",e);toast("仮保存に失敗したよ。JSON保存も使ってね")}},350)}
-window.addEventListener("pagehide",()=>{clearTimeout(draftTimer);if(db&&draftReady&&!navigationPending)dbSaveDraft({map:mapData(),mapName:state.mapName||""}).catch(e=>console.error("終了時の仮保存に失敗",e))});
+function scheduleDraftSave(){if(!db||!draftReady||draftRecoveryProtected)return;clearTimeout(draftTimer);draftTimer=setTimeout(async()=>{try{await dbSaveDraft({map:mapData(),mapName:state.mapName||""});state.draftSaved=true;updateStatus()}catch(e){console.error("作業中マップの仮保存に失敗",e);toast("仮保存に失敗したよ。JSON保存も使ってね")}},350)}
+window.addEventListener("pagehide",()=>{clearTimeout(draftTimer);if(db&&draftReady&&!navigationPending&&!draftRecoveryProtected)dbSaveDraft({map:mapData(),mapName:state.mapName||""}).catch(e=>console.error("終了時の仮保存に失敗",e))});
 for(const link of document.querySelectorAll("[data-save-navigation]"))link.addEventListener("click",async e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();if(navigationPending)return;
@@ -846,19 +846,19 @@ $("saveMap").onclick=async()=>{try{const broken=state.objects.filter(o=>o.bridge
 $("loadMapBtn").onclick=()=>$("loadMapFile").click();
 
 function sharedRaw(head,path){return "https://raw.githubusercontent.com/"+GH_OWNER+"/"+GH_REPO+"/"+head+"/"+path}
-async function sharedRead(head,path){const res=await fetch(sharedRaw(head,path),{cache:"no-store"});if(!res.ok)throw Error("共有ファイルを取得できない："+path+" ("+res.status+")");return res.json()}
+async function sharedRead(head,path){const res=await fetch(sharedRaw(head,path),{cache:"force-cache"});if(!res.ok)throw Error("共有ファイルを取得できない："+path+" ("+res.status+")");return res.json()}
 function lockSharedMap(on){sharedMapBusy=on;for(const id of ["publishMap","openSharedMaps","refreshSharedMaps","closeSharedMaps"])$(id).disabled=on;$("takeSharedMap").disabled=on||!$("sharedMapChoice").value}
 async function refreshSharedMapList(){if(sharedMapBusy)return;lockSharedMap(true);$("sharedMapStatus").textContent="一覧を取得中…";$("sharedMapChoice").replaceChildren();try{sharedMapSnapshot=masterSession?await masterSession.read():await capReadPublic();sharedMapCatalog=ValdiaSharedMaps.catalog(await sharedRead(sharedMapSnapshot.head,ValdiaSharedMaps.CATALOG));for(const m of sharedMapCatalog.maps.slice().sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)))){const o=document.createElement("option");o.value=m.id;o.textContent=m.name+" ("+m.cols+"×"+m.rows+")";$("sharedMapChoice").append(o)}$("sharedMapStatus").textContent=sharedMapCatalog.maps.length?sharedMapCatalog.maps.length+"件の共有マップ":"共有マップはまだないよ"}catch(e){sharedMapSnapshot=null;sharedMapCatalog=null;$("sharedMapStatus").textContent=e.message}finally{lockSharedMap(false)}}
-$("openSharedMaps").onclick=()=>{if(!draftReady)return toast("端末の保存準備ができていないよ。ページを再読み込みしてね");if(sharedMapBusy||batchBusy||masterBusy)return toast("別の共有・素材操作中だよ");$("sharedMapDialog").showModal();refreshSharedMapList()};
+$("openSharedMaps").onclick=()=>{if(!draftReady)return toast("端末の保存準備ができていないよ。ページを再読み込みしてね");if(startupSync||sharedMapBusy||batchBusy||masterBusy)return toast("共有素材の確認・別の素材操作中だよ");$("sharedMapDialog").showModal();refreshSharedMapList()};
 $("refreshSharedMaps").onclick=refreshSharedMapList;$("closeSharedMaps").onclick=()=>{if(!sharedMapBusy)$("sharedMapDialog").close()};$("sharedMapDialog").addEventListener("cancel",e=>{if(sharedMapBusy)e.preventDefault()});
 $("takeSharedMap").onclick=async()=>{if(sharedMapBusy||!sharedMapSnapshot||!sharedMapCatalog)return;const record=sharedMapCatalog.maps.find(m=>m.id===$("sharedMapChoice").value);if(!record)return;if(!confirm("「"+record.name+"」を読み込む？ 作業中のマップは置き換わるよ。必要なら先にJSON保存してね。"))return;
  lockSharedMap(true);try{const snap=sharedMapSnapshot,d=adaptMapGeometry(await sharedRead(snap.head,record.path));ValdiaSharedMaps.mapIds(d);
  const remoteCheck=ValdiaSharedMaps.dependencies(d,[],snap.index);if(remoteCheck.errors.length||remoteCheck.pending.length)throw Error("共有素材が不足："+remoteCheck.errors.join("、"));
- $("sharedMapStatus").textContent="共有素材を取得中…";await loadRemoteLibrary(snap);state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));
+ $("sharedMapStatus").textContent="共有素材を確認中…";await loadRemoteLibrary(snap,{required:new Set(remoteCheck.required),progress:(n,total)=>{$("sharedMapStatus").textContent="必要な共有素材を確認中 "+n+"/"+total}});state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));
  const check=ValdiaSharedMaps.dependencies(d,state.tiles,snap.index);if(check.errors.length||check.pending.length||check.required.some(id=>!state.tiles.some(t=>t.id===id&&t.remoteRegistered&&imageSource(t))))throw Error("素材の端末競合・不足："+check.errors.join("、"));
  applyImportedMap(d);sharedMapCurrent=record;renderPalette();$("sharedMapDialog").close();toast("共有マップを読み込んだよ");
  }catch(e){$("sharedMapStatus").textContent=e.message}finally{lockSharedMap(false)}};
-$("publishMap").onclick=async()=>{if(!draftReady||sharedMapBusy||batchBusy||masterBusy)return;const name=prompt("共有するマップ名",state.mapName||"");if(name===null||!name.trim())return;const d=mapData();d.name=name.trim();const current=sharedMapCurrent&&sharedMapCurrent.name===d.name?sharedMapCurrent:null;
+$("publishMap").onclick=async()=>{if(!draftReady||startupSync||sharedMapBusy||batchBusy||masterBusy)return toast("共有素材の確認・別の素材操作中だよ");const name=prompt("共有するマップ名",state.mapName||"");if(name===null||!name.trim())return;const d=mapData();d.name=name.trim();const current=sharedMapCurrent&&sharedMapCurrent.name===d.name?sharedMapCurrent:null;
  if(current&&!confirm("共有マップ「"+d.name+"」を更新する？"))return;
  const direct=!!masterSession&&confirm("GitHubに接続済みです。直接保存しますか？\nOK：直接保存／キャンセル：依頼JSONを出力");
  lockSharedMap(true);batchBusy=true;let committed=false;try{
@@ -1292,7 +1292,7 @@ $("exportPng").onclick=async()=>{
  }catch(e){console.warn(e);toast("PNG出力に失敗："+e.message)}
  finally{if(url)URL.revokeObjectURL(url);button.disabled=false;button.textContent="PNGプレビュー出力"}
 };
-async function loadRemoteLibrary(pinnedSnapshot=null){
+async function loadRemoteLibrary(pinnedSnapshot=null,options={}){
   let data,assetBase="../../maps/terrain/masters/";
   if(pinnedSnapshot||masterSession){const snapshot=pinnedSnapshot||await masterSession.read();data=snapshot.index;assetBase="https://raw.githubusercontent.com/"+GH_OWNER+"/"+GH_REPO+"/"+snapshot.head+"/maps/terrain/masters/"}
   else {const response=await fetch("../../maps/terrain/masters/library-index.json",{cache:"no-cache"});if(!response.ok)throw new Error("GitHub master index HTTP "+response.status);data=await response.json()}
@@ -1310,7 +1310,9 @@ async function loadRemoteLibrary(pinnedSnapshot=null){
     await dbDelete(id);priorTiles.delete(id);
    }
   }
-  for(const tile of [...data.tiles.map(t=>({...t,archived:false})),...(Array.isArray(data.archivedTiles)?data.archivedTiles.map(t=>({...t,archived:true})):[])]){
+  const candidates=[...data.tiles.map(t=>({...t,archived:false})),...(Array.isArray(data.archivedTiles)?data.archivedTiles.map(t=>({...t,archived:true})):[])].filter(t=>!options.required||options.required.has(t.id));
+  let processed=0;for(const tile of candidates){
+    options.progress?.(++processed,candidates.length);
     if(!tile.id||!tile.name||!tile.image)continue;
     const previous=priorTiles.get(tile.id);
     if(previous&&!previous.remoteRegistered){
@@ -1328,20 +1330,20 @@ async function loadRemoteLibrary(pinnedSnapshot=null){
     if(tile.animation?.frame2Image)remoteTile.animation={frameMs:tile.animation.frameMs,frame2Src:assetBase+tile.animation.frame2Image};
      if(tile.destruction){const d=tile.destruction;if(tile.kind!=="object"||tile.type!=="bridge"||d.kind!=="bridge"||d.repairable!==true||!/^objects\/[a-z0-9-]+\.png$/.test(d.image)||tile.animation)throw Error("橋の共有画像情報が不正："+tile.id);remoteTile.destruction={...d,src:assetBase+d.image}}
      delete remoteTile.image;delete remoteTile.dataUrl;
-    await dbPut(remoteTile);
+    if(!previous||JSON.stringify(previous)!==JSON.stringify(remoteTile))await dbPut(remoteTile);
   }
   return data.tiles.length;
 }
 async function init(){
   db=await openDB();
   let remoteCount=null;
-  try{remoteCount=await loadRemoteLibrary()}
-  catch(e){console.warn("GitHubのマスター一覧を読み込めなかった。ブラウザ内保存を使用するよ。",e)}
   state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));
-  renderPalette();renderBoard();updateStatus();
-  $("cols").value=state.cols;$("rows").value=state.rows;requestAnimationFrame(fitBoard);
-  let restored=false;try{const draft=await dbLoadDraft();if(draft?.data?.map){const d=adaptMapGeometry(draft.data.map);state.terrainOverrides=window.ValdiaCellOverrides.normalize(d.terrainOverrides,Math.max(1,Math.min(80,Number(d.cols)||12)),Math.max(1,Math.min(80,Number(d.rows)||8)));state.cols=Math.max(1,Math.min(80,Number(d.cols)||12));state.rows=Math.max(1,Math.min(80,Number(d.rows)||8));state.cells=d.cells&&typeof d.cells==="object"?d.cells:{};state.objects=Array.isArray(d.objects)?d.objects:[];state.night=!!d.view?.night;state.mapName=String(draft.data.mapName||d.name||"");state.draftSaved=true;state.dirty=false;restored=true;updateNightButton();$("cols").value=state.cols;$("rows").value=state.rows;renderBoard();updateStatus()}draftReady=true}catch(e){console.warn("作業中マップを復元できなかった",e);draftReady=true;toast("前回の仮保存を復元できなかったよ。共有マップやJSONから読み込めるよ")}
-  updateMasterQuickActions();if(!restored){state.draftSaved=false;scheduleDraftSave()}
+  let restored=false;try{const draft=await dbLoadDraft();if(draft?.data?.map){const d=adaptMapGeometry(draft.data.map);state.terrainOverrides=window.ValdiaCellOverrides.normalize(d.terrainOverrides,Math.max(1,Math.min(80,Number(d.cols)||12)),Math.max(1,Math.min(80,Number(d.rows)||8)));state.cols=Math.max(1,Math.min(80,Number(d.cols)||12));state.rows=Math.max(1,Math.min(80,Number(d.rows)||8));state.cells=d.cells&&typeof d.cells==="object"?d.cells:{};state.objects=Array.isArray(d.objects)?d.objects:[];state.night=!!d.view?.night;state.mapName=String(draft.data.mapName||d.name||"");state.draftSaved=true;state.dirty=false;restored=true;updateNightButton();$("cols").value=state.cols;$("rows").value=state.rows;}draftReady=true}catch(e){console.warn("作業中マップを復元できなかった",e);draftReady=true;draftRecoveryProtected=true;toast("仮保存を保護したよ。作業内容はJSONで保存してね")}
+  startupSync=true;masterBusy=true;
+  renderPalette();renderBoard();updateStatus();$("cols").value=state.cols;$("rows").value=state.rows;requestAnimationFrame(fitBoard);
+  try{remoteCount=await loadRemoteLibrary(null,{progress:(n,total)=>{$("saveStatus").textContent="共有素材を確認中 "+n+"/"+total}});state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));renderPalette();renderBoard()}
+  catch(e){console.warn("GitHubのマスター一覧を読み込めなかった。ブラウザ内保存を使用するよ。",e)}
+  finally{startupSync=false;masterBusy=false;updateStatus();updateMasterQuickActions()}
   const requestedAsset=new URLSearchParams(location.search).get("asset");const created=state.tiles.find(t=>t.id===requestedAsset&&!t.archived&&["object","decal","ground"].includes(t.kind));
   if(created){state.activePalette=created.kind;state.selected=created.id;state.mode=created.kind==="ground"?"paint":created.kind;renderPalette();updateStatus();history.replaceState(null,"",location.pathname);toast("登録素材「"+created.name+"」を選択したよ。盤面に配置して確認してね");}
 
