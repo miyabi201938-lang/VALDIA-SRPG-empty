@@ -5,7 +5,7 @@ const clone=x=>JSON.parse(JSON.stringify(x)),need=(x,m)=>{if(!x)throw Error(m)},
 const safePath=x=>typeof x==="string"&&/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/[A-Za-z0-9_.-]+\.json$/.test(x)&&!x.includes("..");
 // Optional per-placement trait; accepted IDs mirror the shared combat catalog (regression tested).
 const enemyWeaponTraitIds=Object.freeze(["standard","fatigue","light","pierce","critical","precision","guard","counter","heavy","break"]);
-const triggerTypes=["stageStart","round","enterZone","beforeBattle","defeated","hpBelow","adjacent","victory","defeat"];
+const triggerTypes=["stageStart","round","factionStart","factionEnd","reinforcementArrival","enterZone","beforeBattle","defeated","hpBelow","adjacent","victory","defeat"];
 function fresh(map,designVersion){return {schema:"valdia-stage-draft",version:1,status:"draft",id:"stage-draft",title:"新規ステージ",map:clone(map),designVersion,placements:[],deployment:{cells:[],min:0,max:5,required:[]},alertMode:"immediate",groups:[],zones:[],events:[],victory:{type:"allEnemies"},defeat:{type:"allAllies"}}}
 function open(raw,rules,characters){
  need(raw?.schema==="valdia-stage-draft"&&raw.version===1&&raw.status==="draft"&&id(raw.id)&&str(raw.title)&&id(raw.designVersion),"ステージ形式が不正");
@@ -63,7 +63,7 @@ function open(raw,rules,characters){
  for(const e of d.events)for(const [i,a] of (e.actions??[]).entries())if(a?.type==="reinforcement"&&a.units!==undefined){
   need(e.once===true&&!["victory","defeat"].includes(e.trigger?.type),"増援は勝敗確定前の一度限りのイベント");
   need(Object.keys(a).every(k=>["type","units","required","retryRounds"].includes(k))&&typeof a.required==="boolean"&&int(a.retryRounds,0,5)&&arr(a.units)&&a.units.length>=1&&a.units.length<=50,"増援設定不正");
-  need(!a.required||["stageStart","round"].includes(e.trigger?.type),"必須増援は開始時または指定ターンのみ");
+  need(!a.required||["stageStart","round","factionStart","factionEnd"].includes(e.trigger?.type),"必須増援は開始時または指定ターンのみ");
   for(const u of a.units){
    need(u&&Object.keys(u).every(k=>["id","characterId","side","level","movementClass","group","cells","medicineCount","enemySkillsEnabled","enemyWeaponTrait","factionId","persistent"].includes(k))&&id(u.id)&&!ids.has(u.id)&&u.side==="enemy"&&groupIds.has(u.group)&&int(u.level,1,50)&&own(rules.movementClasses,u.movementClass),"増援個体設定不正");ids.add(u.id);character(u.characterId);validateFactionUnit(u,true);
    need(!known(u.characterId)||chars[u.characterId].faction==="enemy","増援は敵人物のみ");
@@ -89,6 +89,8 @@ function open(raw,rules,characters){
  function condition(c){
   need(c&&triggerTypes.includes(c.type),"イベント条件が不正");
   if(c.type==="round")need(int(c.round,1,9999),"ターンが不正");
+  if(["factionStart","factionEnd"].includes(c.type))need(int(c.round,1,9999)&&(factions?factionIds.has(c.factionId):["ally","enemy"].includes(c.factionId)),"ターン・陣営指定不正");
+  if(c.type==="reinforcementArrival")need(reinforcementWaves.some(w=>w.key===c.waveKey),"連動する増援が未登録");
   if(c.type==="enterZone"){need(zoneIds.has(c.zoneId)&&["ally","enemy","any"].includes(c.side),"区域条件が不正")}
   if(["beforeBattle","adjacent"].includes(c.type)){character(c.first);character(c.second);need(c.first!==c.second&&typeof c.directional==="boolean","人物組合せ不正")}
   if(["defeated","hpBelow"].includes(c.type))character(c.characterId);
@@ -96,7 +98,7 @@ function open(raw,rules,characters){
  }
  need(arr(d.events)&&d.events.length<=200&&unique(d.events.map(e=>e.id)),"イベント件数・ID不正");
  for(const e of d.events){
-  need(id(e.id)&&str(e.name)&&typeof e.once==="boolean"&&arr(e.actions)&&e.actions.length>=1&&e.actions.length<=20,"イベント形式不正");condition(e.trigger);
+  need(id(e.id)&&str(e.name)&&typeof e.once==="boolean"&&arr(e.actions)&&e.actions.length>=1&&e.actions.length<=20,"イベント形式不正");condition(e.trigger);if(e.trigger.type==="reinforcementArrival")need(e.once&&e.actions.every(a=>["dialogue","movie","signal"].includes(a.type)),"増援出現時は一度限りの会話・映像・合図");
   for(const a of e.actions){need(a&&["dialogue","movie","signal","reinforcement","recruit","changeGoals","changeRelation"].includes(a.type),"実行内容不正");
    if(["dialogue","movie"].includes(a.type)||a.type==="reinforcement"&&a.units===undefined){need(safePath(a.path),"リポジトリ相対JSONパスが不正");if(a.type==="reinforcement")warnings.push("旧参照型増援は未接続: "+e.id)}
    if(a.type==="changeRelation"){
@@ -143,6 +145,8 @@ function matchingEvents(events,notice,history=[]){
  return events.filter(e=>{
   if(e.once&&seen.has(e.id))return false;const t=e.trigger;if(t.type!==notice.type)return false;
   if(t.type==="round")return t.round===notice.round;
+  if(["factionStart","factionEnd"].includes(t.type))return t.round===notice.round&&t.factionId===notice.factionId;
+  if(t.type==="reinforcementArrival")return t.waveKey===notice.waveKey;
   if(t.type==="enterZone")return notice.zoneId===t.zoneId&&(t.side==="any"||t.side===notice.side);
   if(["beforeBattle","adjacent"].includes(t.type))return (notice.first===t.first&&notice.second===t.second)||(!t.directional&&notice.first===t.second&&notice.second===t.first);
   if(t.type==="defeated")return t.characterId===notice.characterId;

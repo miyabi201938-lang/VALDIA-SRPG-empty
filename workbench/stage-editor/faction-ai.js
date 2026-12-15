@@ -18,14 +18,14 @@ function create({factions,turnOrder,map,ai,combat,readUnits,distance,settings=()
  let busy=false;
  // The battle host owns confirmed movement, exchange, recovery, event and save mutations.
  // Snapshot the eligible IDs at the start of the entire NPC cycle so new waves cannot act early.
- async function runNpcCycle({beginPhase=async()=>{},execute,endPhase=async()=>{},battleEnded=()=>false}){
+ async function runNpcCycle({beginPhase=async()=>{},execute,endPhase=async()=>{},battleEnded=()=>false,includeEmptyPhase=()=>false}){
   need(!busy&&typeof execute==="function","NPCフェーズ処理中または実行処理未接続");busy=true;
   const roster=get().filter(u=>alive(u)&&!factions.playerControlled(u)).map(u=>({id:u.id,factionId:u.factionId})),done=new Set(),report=[];
   try{
    for(const factionId of turnOrder.slice(1)){
     if(battleEnded())break;
     const phaseIds=roster.filter(r=>r.factionId===factionId).map(r=>r.id);
-    if(!phaseIds.some(id=>get().some(u=>u.id===id&&alive(u)&&u.factionId===factionId)))continue;
+    if(!phaseIds.some(id=>get().some(u=>u.id===id&&alive(u)&&u.factionId===factionId))&&!includeEmptyPhase(factionId))continue;
     await beginPhase(factionId,phaseIds.slice());
     for(const id of phaseIds){
      if(battleEnded())break;

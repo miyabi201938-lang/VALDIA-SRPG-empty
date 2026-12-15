@@ -337,12 +337,13 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  const inputId=fingerprint({stage,characters,rules,availableIds,levels,skillCatalog,areaDefinitions,passiveLoadouts,initialExperience,zocEnabled,trialTaunt,common:!!combatFactory,skills:!!skillFactory,area:!!areaFactory,support:!!supportFactory,passive:!!passiveFactory});
  const initialOverrides=map.exportOverrides();
  const waves=opened.reinforcementWaves,activatedWaves=new Map(),reinforcementSpawns=[],spawnedIds=new Set(),expiredWaves=new Set();
+ const arrivalQueue=[];
  const waveByKey=new Map(waves.map(w=>[w.key,w])),futureEnemyIds=waves.flatMap(w=>w.action.units.map(u=>u.id));
  const pendingWaves=()=>waves.filter(w=>w.action.required&&(!activatedWaves.has(w.key)||!expiredWaves.has(w.key)&&w.action.units.some(u=>!spawnedIds.has(u.id))));
  const pendingFactions=()=>factions?[...new Set(pendingWaves().map(w=>w.action.units[0].factionId))]:[];
  const pendingEnemyReinforcement=()=>factions?pendingFactions().some(id=>factions.relation(factions.player,id)==="hostile"):pendingWaves().length>0;
  function tryWave(w){
-  const h=activatedWaves.get(w.key);if(!h||expiredWaves.has(w.key))return;
+  const h=activatedWaves.get(w.key);if(!h||expiredWaves.has(w.key))return;const hadArrival=w.action.units.some(u=>spawnedIds.has(u.id));
   for(const spec of w.action.units){
    if(spawnedIds.has(spec.id))continue;
    const {cells,...p}=spec;
@@ -351,6 +352,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    if(!cell)continue;
    u.cell=cell;u.acted=true;units.push(u);spawnedIds.add(u.id);reinforcementSpawns.push({id:u.id,cell,completedRounds});say((factions?stage.factionConfig.factions.find(f=>f.id===u.factionId).name+"増援出現： ":"敵増援出現： ")+u.name+"（"+cell+"）");
   }
+  if(!hadArrival&&w.action.units.some(u=>spawnedIds.has(u.id))&&stage.events.some(e=>e.trigger.type==="reinforcementArrival"&&e.trigger.waveKey===w.key))arrivalQueue.push(w.key);
   if(completedRounds>=h.completedRounds+w.action.retryRounds&&w.action.units.some(u=>!spawnedIds.has(u.id))){expiredWaves.add(w.key);say("増援出現期限終了：出現できなかった部隊は到着せず")}
  }
  function restoreReinforcements(c){
@@ -598,7 +600,11 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  }
  function pathLength(route,start,end){let n=0,k=end;while(k!==start){k=route.previous.get(k);need(k&&++n<=map.cols*map.rows,"移動経路不正")}return n}
  const available=id=>{const a=find(id);return phase==="ally"&&a?.side==="ally"&&a.hp>0&&!a.acted};
- const notice=async(type,extra={})=>events.dispatch({type,noticeId:"n-"+(++serial),confirmed:true,...extra});
+ const rawNotice=async(type,extra={})=>events.dispatch({type,noticeId:"n-"+(++serial),confirmed:true,...extra});
+ async function flushArrivals(){while(arrivalQueue.length)await rawNotice("reinforcementArrival",{waveKey:arrivalQueue.shift(),round:completedRounds+1})}
+ const notice=async(type,extra={})=>{const out=await rawNotice(type,extra);await flushArrivals();return out};
+ const factionNotice=async(type,factionId)=>{const round=completedRounds+1;if(stage.events.some(e=>e.trigger.type===type&&e.trigger.round===round&&e.trigger.factionId===factionId))await notice(type,{round,factionId})};
+ const playerId=()=>factions?factions.player:"ally";
  function scanFactionSight(){if(!factions||stage.alertMode!=="sight"||runtime.snapshot().state.alerted)return;const radius=stage.factionConfig.sightRadius??3;for(const observer of units.filter(u=>u.side==="enemy"&&u.hp>0)){const target=units.find(u=>u.hp>0&&hostile(observer,u)&&distance(observer.cell,u.cell)<=radius);if(target){runtime.notify({type:"detected",observerId:observer.id,detectedId:target.id,confirmed:true});break}}}
  async function afterMove(a,oldCell){
   if(oldCell===a.cell)return;
@@ -781,7 +787,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    runtime=A.create({map,config:final.squad,futureEnemyIds,...(factions?{externalFactionCycle:true,areHostile:hostile,areFriendly:friendly}:{}),savedCheckpoint:saved?.enemy??null,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>(factions?hostile(a,u):u.side==="ally")&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,recoveryInfo:a=>{if(!sta)return null;const s=sta.read(a);let medicineGain=0;if((a.items?.medicine??0)>0&&a.hp<a.maxHp){try{medicineGain=recoveryPlan(a,a,"item","medicine",{distance,passiveFactory,...relations}).amount/a.maxHp}catch{}}return {staRatio:s.current/s.max,restGain:Math.min(s.max-s.current,sta.config.restRecovery+(a.staminaTraits?.restBonus??0))/s.max,medicineGain}},supportOptions:(a,friends)=>combat?enemyRecoveryOptions(a,friends,{distance,passiveFactory,...relations}):[],tacticOptions:(a,friends,foes)=>combat?enemyMoraleOptions(a,friends,foes,distance,relations):[],areaOptions:(a,foes)=>enemyAreaOptions(a,foes,areaBattle,relations),skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a,k,us).length>0,onRelief:({actorId,groupId})=>{if(!combat)return;const actor=find(actorId);if(factions)say(actor.name+" "+groupId+"部隊救援合流");moraleOne(actor,moralePolicy.relief,"救援合流");for(const u of units.filter(u=>u.side==="enemy"&&u.hp>0&&u.group===groupId))moraleOne(u,moralePolicy.relief,"救援到着")},battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
    if(factions){const FAI=typeof module!=="undefined"&&module.exports?require("./faction-ai.js"):root.ValdiaFactionAI,EA=typeof module!=="undefined"&&module.exports?require("../enemy-ai/engine.js"):root.ValdiaEnemyAI;factionAI=FAI.create({factions,turnOrder:stage.factionConfig.turnOrder,map,ai:EA,combat,readUnits:()=>units,distance,zocEnabled,planOverride:runtime.externalPlan})}
    events=R.createEvents(final.events,{dialogue:async(a,ctx)=>dialogue(a,ctx),...(movie?{movie:async(a,ctx)=>movie(a,ctx)}:{}),signal:async a=>{runtime.notify({type:"signal",signalId:a.signalId,confirmed:true});say("合図 "+a.signalId);return true},reinforcement:async(a,ctx)=>{const key=ctx.token.split("/").slice(1).join("/"),w=waveByKey.get(key);need(w&&!activatedWaves.has(key)&&!result,"増援実行不正");activatedWaves.set(key,{key,token:ctx.token,completedRounds});tryWave(w);return true},changeRelation:async(a,ctx)=>{need(factions&&!result,"陣営関係変更不可");applyRelation(a);for(const u of units)if(u.tauntedBy){const v=find(u.tauntedBy);if(!v||!hostile(u,v))delete u.tauntedBy}relationHistory.push({token:ctx.token,completedRounds});say("陣営関係変更： "+a.a+" / "+a.b+" → "+a.relation);scanFactionSight();return true},changeGoals:async(a,ctx)=>{need(!result,"勝敗確定後の目標変更不可");applyGoalChange(a,completedRounds);goalHistory.push({token:ctx.token,completedRounds});say("作戦目標変更：勝利 "+M.describeGoal(goals.victory,stage,characters)+" ／ 敗北 "+M.describeGoal(goals.defeat,stage,characters));return true}},saved?.events??null);
-   phase="ally";if(saved){need(runtime.checkpoint().state.round===completedRounds+1&&outcomeNow()===null,"戦闘中断ターン・勝敗状態不正");return snapshot()}say("出撃確定");await notice("stageStart");await notice("round",{round:1});scanFactionSight();await checkEnd();return snapshot()
+   phase="ally";if(saved){need(runtime.checkpoint().state.round===completedRounds+1&&outcomeNow()===null,"戦闘中断ターン・勝敗状態不正");return snapshot()}say("出撃確定");await notice("stageStart");await notice("round",{round:1});await factionNotice("factionStart",playerId());scanFactionSight();await checkEnd();return snapshot()
   })
  }
  // Restore only into a fresh deployment host. Never dispatch stageStart/round again.
@@ -1028,10 +1034,10 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    const reset=u=>{u.acted=false;u.moved=false;u.movedSteps=0;u.moveCostUsed=0;u.zocStopped=false;delete u.moveBudgetUsed;u.cantoPending=false};
    function upkeep(u,sp=true){passiveFactory?.resetCycle(u);delete u.armorBreakPercent;sta.recover(u);if(sp){skills?.recover(u);passiveFactory?.recoverSp(u)}passiveFactory?.recoverHp(u);
     const g=runtime.groupFor(u.id),s=runtime.snapshot().state;if(u.hp>0&&u.currentMorale<u.initialMorale&&!u.aiPanic&&(!g||s.facts[g]?.active)&&units.some(v=>v.id!==u.id&&v.hp>0&&friendly(u,v)&&distance(u.cell,v.cell)<=2)&&!units.some(v=>v.hp>0&&canAttack(v,u)))moraleOne(u,Math.min(moralePolicy.recover,u.initialMorale-u.currentMorale),"再集結")}
-   for(const u of units)u.cantoPending=false;phase="enemy";
-   await factionAI.runNpcCycle({battleEnded:()=>!!result,beginPhase:async(factionId,ids)=>{
-    activeFaction=factionId;const batch=units.filter(u=>ids.includes(u.id)&&u.hp>0);support?.resetFaction(factionId,batch);for(const u of batch){reset(u);upkeep(u,completedRounds>0)}say(stage.factionConfig.factions.find(f=>f.id===factionId).name+"ターン");
-   },execute:async plan=>{
+   for(const u of units)u.cantoPending=false;await factionNotice("factionEnd",playerId());await checkEnd();if(result)return snapshot();phase="enemy";
+   await factionAI.runNpcCycle({battleEnded:()=>!!result,includeEmptyPhase:id=>stage.events.some(e=>["factionStart","factionEnd"].includes(e.trigger.type)&&e.trigger.factionId===id&&e.trigger.round===completedRounds+1),beginPhase:async(factionId,ids)=>{
+    activeFaction=factionId;const batch=units.filter(u=>ids.includes(u.id)&&u.hp>0);support?.resetFaction(factionId,batch);for(const u of batch){reset(u);upkeep(u,completedRounds>0)}say(stage.factionConfig.factions.find(f=>f.id===factionId).name+"ターン");await factionNotice("factionStart",factionId);scanFactionSight();await checkEnd();
+   },endPhase:async factionId=>{if(!result){await factionNotice("factionEnd",factionId);await checkEnd()}},execute:async plan=>{
     const a=find(plan.actorId),old=a.cell,mp=skillPlan(a,plan.moveSkillIds??[],"before_move"),route=reach(a,mp);need(route.distance.get(plan.moveTo)===plan.moveCost,"多陣営移動経路不正");
     if(plan.inactive){a.acted=true;return {accepted:true}}
     if(mp.cost){need(plan.moveCost>a.move,"移動スキル不要");skills.spend(a,mp);say(a.name+" "+mp.names.join("・")+"（SP -"+mp.cost+"）")}
@@ -1052,15 +1058,16 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
     if(!plan.panic&&!plan.tauntTargetId&&!plan.recoveryMode){const f=chooseEnemyFatigue({actor:a,units,distance,stamina:sta,passiveFactory,cells:fatigueCells,...relations});if(f){commitFatigue(a,f);return finish({accepted:true})}}
     a.acted=true;say(a.name+" 待機");return finish({accepted:true})
    }});
-   for(const u of units){delete u.tauntedBy;delete u.falseReport}activeFaction=null;if(!result){completedRounds++;runtime.completeExternalRound();phase="ally";const batch=units.filter(u=>factions.playerControlled(u));support?.resetFaction(factions.player,batch);for(const u of batch){reset(u);upkeep(u)}await notice("round",{round:completedRounds+1});for(const w of waves)tryWave(w);scanFactionSight();await checkEnd()}return snapshot()
+   for(const u of units){delete u.tauntedBy;delete u.falseReport}activeFaction=null;if(!result){completedRounds++;runtime.completeExternalRound();phase="ally";const batch=units.filter(u=>factions.playerControlled(u));support?.resetFaction(factions.player,batch);for(const u of batch){reset(u);upkeep(u)}await notice("round",{round:completedRounds+1});for(const w of waves)tryWave(w);await flushArrivals();await factionNotice("factionStart",playerId());scanFactionSight();await checkEnd()}return snapshot()
   })
  }
  async function enemyTurn(){
   if(factions)return multiFactionTurn();
   need(phase==="ally"&&!busy&&!fault,"ターン終了不可");return run(async()=>{
+   await factionNotice("factionEnd","ally");await checkEnd();if(result)return snapshot();
    for(const u of units.filter(u=>u.side==="enemy")){u.acted=false;u.moved=false;u.movedSteps=0;u.moveCostUsed=0;u.zocStopped=false;delete u.moveBudgetUsed;u.cantoPending=false}
    for(const u of units)u.cantoPending=false;
-   phase="enemy";support?.reset("enemy",units);const start=runtime.beginEnemyTurn();recoverSta("enemy");if(start&&completedRounds>0)recover("enemy");recoverPassiveHp("enemy");if(start)moraleRecover("enemy");say(start?"敵ターン":"未警戒：敵行動なし");
+   phase="enemy";support?.reset("enemy",units);await factionNotice("factionStart","enemy");await checkEnd();if(result)return snapshot();const start=runtime.beginEnemyTurn();recoverSta("enemy");if(start&&completedRounds>0)recover("enemy");recoverPassiveHp("enemy");if(start)moraleRecover("enemy");say(start?"敵ターン":"未警戒：敵行動なし");
    if(start){let steps=0;while(runtime.snapshot().phase==="enemy"&&!result){need(++steps<=units.length+1,"敵ターンのループ");await runtime.stepAsync(async plan=>{
     const a=find(plan.actorId),old=a.cell,mp=skillPlan(a,plan.moveSkillIds??[],"before_move");
     if(mp.cost){need(plan.moveTo!==old&&plan.moveCost>a.move&&reach(a,mp).distance.get(plan.moveTo)===plan.moveCost,"敵移動スキル経路不正");skills.spend(a,mp);say(a.name+" "+mp.names.join("・")+"（SP -"+mp.cost+"）")}
@@ -1116,8 +1123,9 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
     if(fatigue){commitFatigue(a,fatigue);return {accepted:true,damage:0,action:"fatigue"}}
     a.acted=true;say(a.name+" 待機");return {accepted:true,damage:0}
    });changed()}}
+   if(!result){await factionNotice("factionEnd","enemy");await checkEnd()}
    for(const u of units){delete u.tauntedBy;delete u.falseReport;}
-   if(!result){completedRounds++;for(const u of units.filter(u=>u.side==="ally")){u.acted=false;u.moved=false;u.movedSteps=0;u.moveCostUsed=0;u.zocStopped=false;delete u.moveBudgetUsed;u.cantoPending=false}phase="ally";support?.reset("ally",units);recover("ally");recoverSta("ally");recoverPassiveHp("ally");moraleRecover("ally");await notice("round",{round:runtime.snapshot().state.round});for(const w of waves)tryWave(w);await checkEnd()}
+   if(!result){completedRounds++;for(const u of units.filter(u=>u.side==="ally")){u.acted=false;u.moved=false;u.movedSteps=0;u.moveCostUsed=0;u.zocStopped=false;delete u.moveBudgetUsed;u.cantoPending=false}phase="ally";support?.reset("ally",units);recover("ally");recoverSta("ally");recoverPassiveHp("ally");moraleRecover("ally");await notice("round",{round:runtime.snapshot().state.round});for(const w of waves)tryWave(w);await flushArrivals();await factionNotice("factionStart","ally");await checkEnd()}
    return snapshot()
   })
  }
