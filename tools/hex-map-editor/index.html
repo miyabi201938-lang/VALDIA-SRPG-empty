@@ -678,7 +678,7 @@ const wheelPref="valdia-map-wheel-zoom-direction-v1";let wheelZoomDirection="tow
 // A wheel notch changes at most one percentage point, and less when zoomed out.
 function wheelZoomStep(zoom,delta,mode){const px=Math.abs(delta)*(mode===1?40:mode===2?100:1);return Math.min(.01,Math.max(.0001,Math.min(px/100,1)*Math.min(.01,zoom*.045)))}
 boardWrap.addEventListener("wheel",e=>{if(!e.deltaY)return;e.preventDefault();if(!freshNavigationEvent(e)||mapPan)return;const direction=(e.deltaY>0?1:-1)*(wheelZoomDirection==="toward"?1:-1);queueWheelZoom(direction,e.deltaY,e.deltaMode)},{passive:false});
-boardWrap.addEventListener("pointerdown",e=>{if(e.button!==2)return;e.preventDefault();e.stopPropagation();cancelQueuedWheelZoom();beginPanSession();if(zoomActive){clearTimeout(zoomFinishTimer);zoomFinishTimer=null;zoomActive=false;}mapPan={x:e.clientX,y:e.clientY,left:boardWrap.scrollLeft,top:boardWrap.scrollTop,nextLeft:boardWrap.scrollLeft,nextTop:boardWrap.scrollTop,pointerId:e.pointerId};boardWrap.classList.add("panning");board.style.willChange="transform";try{boardWrap.setPointerCapture(e.pointerId)}catch(_){}},{capture:true});
+boardWrap.addEventListener("pointerdown",e=>{if(e.button!==2)return;e.preventDefault();e.stopPropagation();if(pendingObjectDrag){cancelPlacedDragByRightClick(e);return}if(cancelledDragButtons)return;cancelQueuedWheelZoom();beginPanSession();if(zoomActive){clearTimeout(zoomFinishTimer);zoomFinishTimer=null;zoomActive=false;}mapPan={x:e.clientX,y:e.clientY,left:boardWrap.scrollLeft,top:boardWrap.scrollTop,nextLeft:boardWrap.scrollLeft,nextTop:boardWrap.scrollTop,pointerId:e.pointerId};boardWrap.classList.add("panning");board.style.willChange="transform";try{boardWrap.setPointerCapture(e.pointerId)}catch(_){}},{capture:true});
 boardWrap.addEventListener("pointermove",e=>{if(!mapPan||e.pointerId!==mapPan.pointerId)return;e.preventDefault();queueMapPan(e)});
 function endMapPan(e){if(!mapPan||e.pointerId!==mapPan.pointerId)return;if(panFrame!==null)cancelAnimationFrame(panFrame);panFrame=null;if(e.type==="pointerup"&&freshNavigationEvent(e)){mapPan.nextLeft=mapPan.left-(e.clientX-mapPan.x);mapPan.nextTop=mapPan.top-(e.clientY-mapPan.y);flushMapPan()}mapPan=null;boardWrap.classList.remove("panning");schedulePanIdle()}
 boardWrap.addEventListener("pointerup",endMapPan);
@@ -742,15 +742,21 @@ function queueObjectEdgeScroll(x,y){
  if(!v.x&&!v.y){stopObjectEdgeScroll();return}
  if(objectEdgeFrame===null)objectEdgeFrame=requestAnimationFrame(tickObjectEdgeScroll);
 }
+let cancelledDragButtons=false;
+function cancelPlacedDragByRightClick(e){if(!pendingObjectDrag)return;e.preventDefault();e.stopImmediatePropagation();cancelledDragButtons=true;finishObjectDrag(e,true);toast("オブジェクト移動をキャンセルしたよ")}
+// Mouse pointerdown fires only for the first pressed button; mousedown also catches the second button.
+window.addEventListener("mousedown",e=>{if(e.button===2&&pendingObjectDrag)cancelPlacedDragByRightClick(e);else if(cancelledDragButtons){e.preventDefault();e.stopImmediatePropagation()}},true);
+window.addEventListener("mouseup",e=>{if(cancelledDragButtons&&e.buttons===0)cancelledDragButtons=false},true);
+window.addEventListener("blur",()=>{cancelledDragButtons=false});
 function finishObjectDrag(e,cancelled=false){
- const p=pendingObjectDrag;if(!p)return;stopObjectEdgeScroll();pendingObjectDrag=null;if(dragGhost){dragGhost.remove();dragGhost=null}
+ const p=pendingObjectDrag;if(!p)return;stopObjectEdgeScroll();pendingObjectDrag=null;if(board.hasPointerCapture?.(p.pointerId))try{board.releasePointerCapture(p.pointerId)}catch(_){}if(dragGhost){dragGhost.remove();dragGhost=null}
  if(p.dragging){
   const o=state.objects[p.index],target=!cancelled?cellAtPoint(e.clientX,e.clientY):null;
   if(o&&target){
    const nextC=Number(target.dataset.c),nextR=Number(target.dataset.r);
    if(nextC!==p.originC||nextR!==p.originR){const duplicate=state.objects.some(v=>v!==o&&v.id===o.id&&v.c===nextC&&v.r===nextR&&(v.layer==="decoration")===(o.layer==="decoration"));if(duplicate){toast("移動先には同じ画像が配置済みだよ");state.selectedCell=key(p.originC,p.originR);selectedObjectIndex=Math.max(0,objectsInActiveLayer(p.originC,p.originR).indexOf(o))}else{pushHistory();state.objects.splice(state.objects.indexOf(o),1);o.c=nextC;o.r=nextR;state.objects.push(o);state.selectedCell=key(nextC,nextR);selectedObjectIndex=Math.max(0,objectsInActiveLayer(nextC,nextR).indexOf(o));toast("移動したよ。奥行き順に表示したよ")}}else{state.selectedCell=key(nextC,nextR);selectedObjectIndex=Math.max(0,objectsInActiveLayer(nextC,nextR).indexOf(o))}
   }else if(o){state.selectedCell=key(p.originC,p.originR);selectedObjectIndex=Math.max(0,objectsInActiveLayer(p.originC,p.originR).indexOf(o))}
-  if(state.selectedCell){renderBoard();showCell(...state.selectedCell.split(",").map(Number));updateStatus();if(!cancelled&&target)scheduleDraftSave()}
+  if(state.selectedCell){if(cancelled){showCell(...state.selectedCell.split(",").map(Number));refreshSelectionHalo()}else{renderBoard();showCell(...state.selectedCell.split(",").map(Number));if(target)scheduleDraftSave()}updateStatus()}
  }else if(!cancelled){
   state.selectedCell=key(p.originC,p.originR);
   const list=objectsInActiveLayer(p.originC,p.originR);
@@ -796,7 +802,7 @@ boardWrap.addEventListener("drop",e=>{if(terrainOverlayOn){e.preventDefault();fi
  pushHistory();applyCell(c,r);
 });
 board.addEventListener("pointerdown",e=>{
- if(e.pointerType==="mouse"&&e.button!==0)return;
+ if(cancelledDragButtons||(e.pointerType==="mouse"&&e.button!==0))return;
  const cell=cellAtPoint(e.clientX,e.clientY),mouse=e.pointerType==="mouse";
  const tap=()=>{if(cell)pendingCellTap={c:+cell.dataset.c,r:+cell.dataset.r,x:e.clientX,y:e.clientY,moved:false,pointerId:e.pointerId}};
  if(terrainOverlayOn){tap();return}
@@ -814,7 +820,7 @@ board.addEventListener("pointerdown",e=>{
  const g=e.target.closest(".cell");if(g)pendingCellTap={c:+g.dataset.c,r:+g.dataset.r,x:e.clientX,y:e.clientY,moved:false,pointerId:e.pointerId};
 });
 window.addEventListener("pointermove",e=>{
- if(pendingObjectDrag){const p=pendingObjectDrag;if(p.pointerId!==e.pointerId)return;const dist=Math.hypot(e.clientX-p.x,e.clientY-p.y);
+ if(pendingObjectDrag){const p=pendingObjectDrag;if(p.pointerId!==e.pointerId)return;if(e.pointerType==="mouse"&&(e.buttons&2)){cancelPlacedDragByRightClick(e);return}const dist=Math.hypot(e.clientX-p.x,e.clientY-p.y);
   if(!p.tapOnly&&(p.dragging||dist>6)){if(!p.dragging){p.dragging=true;makeDragGhost(p.index,e.clientX,e.clientY)}
    if(dragGhost){dragGhost.style.left=e.clientX+"px";dragGhost.style.top=e.clientY+"px"}
    updateObjectDragTarget(e.clientX,e.clientY);queueObjectEdgeScroll(e.clientX,e.clientY);
