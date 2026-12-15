@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-15",
+  "source": {
+    "path": "docs/character-rig/mira-field-rig-v001.html",
+    "blob_sha": "c1a6ebfc747e43f76d28bf3547cc3d54624a7129"
+  },
+  "method": "Executed checked-in fieldPose/fieldProject JS with static camera; subtract projected root; compare FK origin vs pelvis rest pivot",
+  "pivot": [
+    -0.59058807694813,
+    -819.6747290882117,
+    92.99888513099839
+  ],
+  "rows": [
+    {
+      "mode": "stand",
+      "t": 0,
+      "root": [
+        616.9864010996995,
+        1192.8800724563266
+      ],
+      "origin": [
+        616.9864010996995,
+        1192.8800724563266
+      ],
+      "pivot": [
+        676.5536526930576,
+        820.7489226064729
+      ],
+      "originLocalDelta": [
+        0,
+        0
+      ],
+      "originResidual": 0,
+      "pivotLocalDelta": [
+        0,
+        0
+      ],
+      "pivotResidual": 0
+    },
+    {
+      "mode": "ready",
+      "t": 0.5,
+      "root": [
+        609.2510889912835,
+        1214.6720035222781
+      ],
+      "origin": [
+        609.2510889912835,
+        1214.6720035222781
+      ],
+      "pivot": [
+        668.8183405846416,
+        842.5408536724246
+      ],
+      "originLocalDelta": [
+        0,
+        0
+      ],
+      "originResidual": 0,
+      "pivotLocalDelta": [
+        0,
+        2.2737367544323206e-13
+      ],
+      "pivotResidual": 2.2737367544323206e-13
+    },
+    {
+      "mode": "walk",
+      "t": 0.25,
+      "root": [
+        812.3360893220223,
+        1192.7897429201755
+      ],
+      "origin": [
+        814.1601584166408,
+        1193.8607374632147
+      ],
+      "pivot": [
+        871.9033409153805,
+        820.658593070322
+      ],
+      "originLocalDelta": [
+        1.824069094618494,
+        1.0709945430392054
+      ],
+      "originResidual": 2.115244045769208,
+      "pivotLocalDelta": [
+        0,
+        2.2737367544323206e-13
+      ],
+      "pivotResidual": 2.2737367544323206e-13
+    },
+    {
+      "mode": "run",
+      "t": 0.625,
+      "root": [
+        1587.16913474137,
+        1207.4413728012132
+      ],
+      "origin": [
+        1690.4004719819527,
+        1209.0402888155609
+      ],
+      "pivot": [
+        1646.7363863347282,
+        835.3102229513595
+      ],
+      "originLocalDelta": [
+        103.23133724058266,
+        1.598916014347651
+      ],
+      "originResidual": 103.24371903849573,
+      "pivotLocalDelta": [
+        0,
+        0
+      ],
+      "pivotResidual": 0
+    }
+  ],
+  "conclusion": "Run 103.2437px origin residual vanishes at anatomical pelvis pivot (0px). Prior 46.454px at gain .45 is coordinate-origin artifact, not independent waist plate motion.",
+  "limitations": "Pelvis pivot is not a measured hinge for any of three waist armor plates; no source PNG/hash or appearance approval."
+}
