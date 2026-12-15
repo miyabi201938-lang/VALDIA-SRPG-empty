@@ -519,8 +519,8 @@ function clearHaloNightTone(halo){
  halo.removeAttribute("data-night-tone");
  for(const child of halo.querySelectorAll("[data-night-tone]")){child.removeAttribute("data-night-tone");child.removeAttribute("filter")}
 }
-function updateOverlapOutline(){
- const b=$("board");b.querySelector(".overlap-selection-outline")?.remove();const o=selectedObject(),index=state.objects.indexOf(o);if(index<0)return;
+function updateOverlapOutline(o=selectedObject()){
+ const b=$("board");b.querySelector(".overlap-selection-outline")?.remove();const index=state.objects.indexOf(o);if(index<0)return;
  const im=b.querySelector('[data-edit-image="'+index+'"]:not([data-selection-halo])');if(!im)return;
  const ns=b.namespaceURI,defs=b.querySelector("defs");if(!defs)return;
  let f=defs.querySelector("#overlapSilhouette");if(!f){f=document.createElementNS(ns,"filter");f.id="overlapSilhouette";for(const [k,v] of Object.entries({x:"-30%",y:"-30%",width:"160%",height:"160%","color-interpolation-filters":"sRGB"}))f.setAttribute(k,v);
@@ -534,13 +534,13 @@ function refreshSelectionHalo(){
  animatedNodes=animatedNodes.filter(a=>a.node.isConnected);
  const o=selectedObject(),index=state.objects.indexOf(o);
  if(index>=0){
-  const im=board.querySelector('[data-edit-image="'+index+'"]'),t=state.tiles.find(t=>t.id===o.id);
-  if(im&&t&&!im.hasAttribute("data-firefly-cluster")){
+  const im=board.querySelector('[data-edit-image="'+index+'"]:not([data-selection-halo])'),t=state.tiles.find(t=>t.id===o.id);
+  if(im&&t&&!im.hasAttribute("data-firefly-cluster")&&!(overlapClick?.objects.length>1&&overlapClick.selected===o)){
    const halo=im.cloneNode(true);clearHaloNightTone(halo);halo.setAttribute("data-selection-halo","true");halo.setAttribute("filter","url(#selectedObjectGlow)");
    trackAnimation(halo,t,o.c,o.r);im.parentNode.insertBefore(halo,im);
   }
  }
- updateSelectedHex();refreshAnimationTimer();if(overlapClick?.objects.length>1)updateOverlapOutline();else $("board").querySelector(".overlap-selection-outline")?.remove();
+ updateSelectedHex();refreshAnimationTimer();if(overlapClick?.objects.length>1&&overlapClick.selected===o)updateOverlapOutline(o);else $("board").querySelector(".overlap-selection-outline")?.remove();
 }
 function groundBleedForZoom(){return Math.min(4,Math.max(.5,.75/Math.max(.01,state.zoom||1)))}
 function applyZoomBleed(){
@@ -803,9 +803,15 @@ function finishObjectDrag(e,cancelled=false){
 let paletteDragId=null,paintStroke=null;
 const cellCoords=cell=>cell?{c:Number(cell.dataset.c),r:Number(cell.dataset.r)}:null;
 function desktopObjectCandidates(e,cell){
- const hits=document.elementsFromPoint(e.clientX,e.clientY).map(el=>el.closest?.(".object-hit")).filter(Boolean),indices=[];
- for(const hit of hits){const index=Number(hit.dataset.objectIndex),o=state.objects[index];if(!o||!objectsInActiveLayer(o.c,o.r).includes(o)||indices.includes(index))continue;
-  const t=state.tiles.find(v=>v.id===o.id);if(t?.connection&&(!cell||o.c!==+cell.dataset.c||o.r!==+cell.dataset.r))continue;indices.push(index)}
+ const indices=[],svg=$("board"),matrix=svg.getScreenCTM();if(!matrix)return indices;
+ // Use all placed hit geometries in actual reverse paint order, not browser hit-stack visibility.
+ const point=new DOMPoint(e.clientX,e.clientY);
+ for(const hit of Array.from(svg.querySelectorAll(".object-hit[data-object-index]")).reverse()){
+  const index=Number(hit.dataset.objectIndex),o=state.objects[index];if(!o||indices.includes(index)||!objectsInActiveLayer(o.c,o.r).includes(o))continue;
+  const t=state.tiles.find(v=>v.id===o.id);if(t?.connection&&(!cell||o.c!==+cell.dataset.c||o.r!==+cell.dataset.r))continue;
+  const m=hit.getScreenCTM();if(!m)continue;const p=point.matrixTransform(m.inverse()),x=Number(hit.getAttribute("x")),y=Number(hit.getAttribute("y")),w=Number(hit.getAttribute("width")),h=Number(hit.getAttribute("height"));
+  if(p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h)indices.push(index);
+ }
  if(cell&&state.activePalette==="decal"){const list=objectsInActiveLayer(+cell.dataset.c,+cell.dataset.r);for(let i=list.length-1;i>=0;i--){const index=state.objects.indexOf(list[i]);if(state.tiles.find(t=>t.id===list[i].id)?.connection&&!indices.includes(index))indices.push(index)}}
  return indices;
 }
@@ -813,8 +819,8 @@ function desktopObjectAt(e,cell){return desktopObjectCandidates(e,cell)[0]??-1}
 let overlapClick=null;
 function chooseOverlapClick(p){
  const candidates=p.candidates||[p.index],objects=candidates.map(i=>state.objects[i]).filter(Boolean);
- const same=overlapClick&&Math.hypot(p.x-overlapClick.x,p.y-overlapClick.y)<=8&&overlapClick.layer===state.activePalette&&objects.length===overlapClick.objects.length&&objects.every((o,i)=>o===overlapClick.objects[i])&&selectedObject()===overlapClick.selected;
- const n=same?(overlapClick.n+1)%objects.length:0,o=objects[n];
+ const same=overlapClick&&Math.hypot(p.x-overlapClick.x,p.y-overlapClick.y)<=8&&overlapClick.layer===state.activePalette&&objects.includes(overlapClick.selected)&&selectedObject()===overlapClick.selected;
+ const n=same?(objects.indexOf(overlapClick.selected)+1)%objects.length:0,o=objects[n];
  if(!o)return state.objects[p.index];
  overlapClick={x:p.x,y:p.y,layer:state.activePalette,objects,n,selected:o};return o;
 }
