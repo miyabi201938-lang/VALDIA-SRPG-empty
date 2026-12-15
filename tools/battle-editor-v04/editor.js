@@ -4,7 +4,7 @@
 "use strict";
 const M=window.ValdiaMotionModel,S=window.ValdiaMotionStorage,A=window.ValdiaBattleMotionAssets,E=window.ValdiaBattleMotion?.create()||window.ValdiaBattlePresentation,$=id=>document.getElementById(id);
 if(!E)throw Error("戦闘演出エンジンを読み込めません");
-const labels={ally:"味方",enemy:"敵",hit:"命中",miss:"回避",guard:"防御",critical:"必殺",melee:"近接",ranged:"遠距離",magic:"魔法",idle:"待機",ready:"構え",attack:"攻撃",evade:"回避",defeat:"撃破"};
+const labels={move:"走行",recover:"構え直し",ally:"味方",enemy:"敵",hit:"命中",miss:"回避",guard:"防御",critical:"必殺",melee:"近接",ranged:"遠距離",magic:"魔法",idle:"待機",ready:"構え",attack:"攻撃",evade:"回避",defeat:"撃破"};
 const timingLabels={windup:"構え",travel:"突撃／発射",impact:"命中・反応",recover:"復帰"};
 const sideLabel=s=>labels[s]||s, poseLabel=p=>p==="hit"?"被弾":(labels[p]||p), $text=(id,t)=>{$(id).textContent=t};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -49,8 +49,8 @@ function persistDraft(manual=false){
  return task.then(ok=>{if(ok&&serial===draftSerial)draftNotice("一時保存済み "+new Date(record.savedAt).toLocaleTimeString("ja-JP"));return ok},err=>{if(serial===draftSerial)draftNotice(settingsSaved?"設定のみ保存・仮画像保存失敗："+err.message:"一時保存失敗："+err.message);return false});
 }
 async function restoreDraft(initial=false){
- draftBusy=true;const main=document.querySelector("main"),aside=document.querySelector("aside");if(main)main.inert=true;if(aside)aside.inert=true;
- for(const id of ["reset","draftSave","draftLoad"])$(id).disabled=true;
+ draftBusy=true;const layout=$("editorLayout");if(layout)layout.inert=true;const main=document.querySelector("main"),aside=document.querySelector("aside");if(main)main.inert=true;if(aside)aside.inert=true;
+ for(const id of ["reset","draftSave","draftLoad","chargeExample"])$(id).disabled=true;
  let meta=null,stored=null,problem="";
  try{const raw=localStorage.getItem(autoDraftKey);if(raw)meta=JSON.parse(raw)}catch(e){problem="設定の読込失敗"}
  try{await draftQueue.catch(()=>{});stored=await readDraft()}catch(e){problem="仮画像の保存庫を読めません"}
@@ -65,7 +65,7 @@ async function restoreDraft(initial=false){
    draftBlocked=!!missing||!!problem;draftNotice(missing?"設定を復元・仮画像は復元できませんでした":problem?"設定を復元・"+problem:"一時保存から復元しました");
   }else{draftBlocked=!!problem;draftNotice(problem||"新規シーン（編集時に自動保存）")}
  }catch(e){draftBlocked=true;draftNotice("復元失敗（保存データを保持）："+e.message)}
- finally{renderAll();draftBusy=false;draftReady=true;if(main)main.inert=false;if(aside)aside.inert=false;for(const id of ["reset","draftLoad"])$(id).disabled=false;$("draftSave").disabled=!compiled}
+ finally{renderAll();draftBusy=false;draftReady=true;if(layout)layout.inert=false;if(main)main.inert=false;if(aside)aside.inert=false;for(const id of ["reset","draftLoad","chargeExample"])$(id).disabled=false;$("draftSave").disabled=!compiled}
 }
 const Composer=window.ValdiaBattleComposer;let media=Composer?.create(),mediaPlan=null,mediaCursor=null,mediaLoading=false;
 const mediaNodes=new Map(),mediaSounds=new Set();
@@ -76,7 +76,7 @@ function rebuildMedia(){clearMediaNodes();mediaPlan=media&&$("mediaEnabled").che
  const lines=mediaPlan?["共通背景："+(mediaPlan.backgrounds.common?.id||"仮表示"),"左："+(mediaPlan.backgrounds.ally?.id||"仮表示")+" ／ 右："+(mediaPlan.backgrounds.enemy?.id||"仮表示"),...mediaPlan.events.map(e=>e.time.toFixed(2)+"s "+e.kind+"｜SE "+(e.seId||(e.sound?"手動":"—"))+"｜効果 "+(e.effectId||"—"))]:["自動選択OFF・手動演出"];
  $text("mediaDetails",lines.join("\n"));
 }
-async function loadMedia(){if(!Composer||mediaLoading)return;mediaLoading=true;$("mediaRefresh").disabled=true;try{const next=await Composer.load(window.fetch.bind(window),"../../assets/battle-library/index.json");media=next;$text("mediaStatus","共有素材 "+media.count+"件");rebuild()}catch(e){$text("mediaStatus","索引取得失敗・既存/仮表示を継続")}finally{mediaLoading=false;$("mediaRefresh").disabled=false}}
+async function loadMedia(){if(!Composer||mediaLoading)return;mediaLoading=true;$("mediaRefresh").disabled=true;try{const next=await Composer.load(window.fetch.bind(window),"../../assets/battle-library/index.json");media=next;$text("mediaStatus","共有素材 "+media.count+"件");if(compiled&&!draftBusy){rebuildMedia();showTime()}}catch(e){$text("mediaStatus","索引取得失敗・既存/仮表示を継続")}finally{mediaLoading=false;$("mediaRefresh").disabled=false}}
 function drawMedia(frame,override){if(!mediaPlan||override){clearMediaNodes();return}const m=media.frame(mediaPlan,frame),seen=new Set();for(const f of m.effects){seen.add(f.id);let n=mediaNodes.get(f.id);if(!n){n=el("img",{alt:""});$("mediaOverlay").append(n);mediaNodes.set(f.id,n)}setImage(n,f.url);n.style.left=f.x*100+"%";n.style.top=f.y*100+"%";n.style.transform="translate(-50%,-50%) scaleX("+(f.mirror?-1:1)+")"}for(const [id,n] of mediaNodes)if(!seen.has(id)){n.remove();mediaNodes.delete(id)}}
 
 let localLibrary=M?.empty(),sharedLibrary=M?.empty(),catalog=null,loadToken=0;
@@ -272,7 +272,7 @@ function renderFrame(frame,override=null){
   const mirror=registered?mf.mirror:a.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-a.anchorX:a.anchorX,anchorY=registered?mf.anchorY:a.anchorY,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
   Object.assign(img.style,{left:"50%",top:"100%",bottom:"auto",height:(78*scale)+"%",width:"auto",maxWidth:"none",objectFit:"contain",transformOrigin:"center center",transform:"translate("+(-anchor*100)+"%,"+(-anchorY*100)+"%) scaleX("+(mirror?-1:1)+")"});
   dummy.style.height=(78*clamp(scale,.3,2))+"%";dummy.textContent=sideLabel(side);
-  const art=source||unitImage(side,u,v);if(!art){img.style.transform="translate(-50%,-100%)";dummy.textContent=sideLabel(side)+"（仮）"}setImage(img,art||provisionalArt(side,"battle"),dummy);
+  const art=source||unitImage(side,u,v);if(!art){img.style.transform="translate(-50%,-100%) scaleX("+(side==="enemy"?-1:1)+")";dummy.textContent=sideLabel(side)+"（仮）"}setImage(img,art||provisionalArt(side,"battle"),dummy);
   actor.querySelector(".pose").textContent=poseLabel(v.pose);
   hud.querySelector("strong").textContent=u.name+" ｜ "+(scene.motion?.enabled?E.templates[scene.motion.sides[side].weapon].label:u.weapon);
   const bars=hud.querySelectorAll(".meter i");bars[0].style.width=(v.hp/u.maxHp*100)+"%";bars[1].style.width=(u.maxSp?v.sp/u.maxSp*100:0)+"%";
@@ -333,7 +333,7 @@ function renderTimeline(){
 function rebuild(){
  stop();try{compiled=E.compile(scene);scene=compiled.scene;rebuildMedia();$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
  catch(err){compiled=null;stopAmbientAudio();mediaPlan=null;mediaCursor=null;clearMediaNodes();$text("error",err.message||String(err));$text("result","入力を修正すると再生できます。");$("timeline").replaceChildren();$("ruler").replaceChildren();}
- for(const id of ["play","pause","rewind","skip","seek","download","draftSave","posePreview"])$(id).disabled=!compiled;if(compiled)persistDraft();
+ for(const id of ["play","pause","rewind","skip","seek","download","draftSave","posePreview"])$(id).disabled=!compiled;updateChargePreview();if(compiled)persistDraft();
 }
 function editUnit(side){
  const root=$(side+"Fields"),u=scene.units[side];root.replaceChildren();const g=el("div",{class:"grid2"});root.append(g);
@@ -424,14 +424,24 @@ let guidePreference="guided";try{guidePreference=localStorage.getItem("valdia-ba
 setGuideMode(guidePreference);
 $("guideMode").addEventListener("change",()=>setGuideMode($("guideMode").value));
 document.addEventListener("click",e=>{const a=e.target.closest?.('a[href="#environmentPanel"]');if(a)$("environmentPanel").open=true});
+function chargeSegment(){return compiled?.segments.find(s=>s.weaponMotion?.charge)}
+function updateChargePreview(){
+ const charge=chargeSegment();$("chargeCheck").hidden=!charge;
+ $text("previewSceneName",scene.title||"戦闘シーン");
+ if(charge)$text("chargeCheckStatus","突撃の確認：分割画面 → 同一画面（正式騎乗モーション未登録時は仮画像）");
+}
+$("chargeStart").onclick=()=>{const s=chargeSegment();if(s)seekTo(s.start)};
+$("chargeContact").onclick=()=>{const s=chargeSegment();if(s)seekTo(s.launch)};
+$("chargeReplay").onclick=()=>{const s=chargeSegment();if(s){$("speed").value=".5";seekTo(s.start);play()}};
 $("chargeExample").onclick=()=>{
+ if(draftBusy||!draftReady){$text("chargeExampleStatus","一時保存の復元が終わってから試してください。");return}
  if(!E.templates?.cavalry){status("武器別共通モーションの読込が必要です。");return}
  if(!confirm("現在のシーンを騎兵突撃の例に置き換えます。自動保存も更新され、端末の仮画像は解除されます。続けますか？"))return;
  const x=E.example();x.title="騎兵突撃の例（仮）";x.terrain="plain";x.units.ally.name="味方騎兵（仮）";x.units.ally.weapon="騎兵槍";x.units.enemy.name="敵歩兵（仮）";x.units.enemy.weapon="剣";
  x.layout={mode:"auto",angle:15,sides:{ally:{terrain:"road"},enemy:{terrain:"plain"}}};
- x.motion={enabled:true,range:1,sides:{ally:{character:"lucas-ritter",weapon:"cavalry",source:"auto"},enemy:{character:"enemy",weapon:"sword",source:"auto"}}};
+ x.motion={enabled:true,range:1,sides:{ally:{character:"lucas",weapon:"cavalry",source:"auto"},enemy:{character:"enemy-infantry",weapon:"sword",source:"auto"}}};
  x.strikes=[{actor:"ally",outcome:"hit",style:"melee",damage:12,spCost:0,approach:"charge"},{actor:"enemy",outcome:"guard",style:"melee",damage:4,spCost:0},{actor:"ally",outcome:"hit",style:"melee",damage:8,spCost:0}];
- acceptScene(x);status("騎兵突撃の例を読み込みました。");$("previewPanel").scrollIntoView({block:"start"});play();
+ try{acceptScene(x);$("speed").value=".5";seekTo(0);persistDraft();const msg="騎兵突撃の例を読み込みました。開始画面で停止中。";status(msg);$text("chargeExampleStatus",msg);$("previewPanel").scrollIntoView({block:"start",behavior:"instant"})}catch(e){$text("chargeExampleStatus","読込失敗："+e.message)}
 };
 $("rangedExample").onclick=()=>{if(!confirm("編集中のシーンを遠距離の例に置き換えますか？"))return;const x=E.example();x.title="弓による遠距離戦闘（仮）";x.units.ally.name="味方弓兵";x.units.ally.weapon="弓";x.strikes=[{actor:"ally",outcome:"hit",style:"ranged",damage:12,spCost:0,timing:{...E.defaults,travel:.7}}];x.layout={mode:"auto",angle:15,sides:{ally:{terrain:"forest"},enemy:{terrain:"plain"}}};acceptScene(x);status("遠距離戦闘の例を読み込みました。")};
 options($("terrain"),Object.entries(E.terrainNames));options($("assetPose"),E.POSES.map(p=>[p,poseLabel(p)]));
