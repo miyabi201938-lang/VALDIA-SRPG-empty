@@ -1,0 +1,38 @@
+{
+  "stage": "v034",
+  "date": "2026-12-16",
+  "scope": "research-only",
+  "source": "docs/character-rig/unified-character-mesh-u4-v008.js",
+  "sourceBlobSha": "e7e4a6f520ab0726f8634da6a1012ea4f62d96ad",
+  "realSourceContracts": {
+    "faceMesh": true,
+    "hairMesh": true,
+    "skullFrame": true,
+    "worldTransformUsed": true
+  },
+  "syntheticExecution": {
+    "passed": 7,
+    "total": 7,
+    "runtime": "V8 JavaScript evaluation of authored module; not Node.js GitHub saved file"
+  },
+  "actualU4Frames": 0,
+  "actualFaceFrames": 0,
+  "actualHairFrames": 0,
+  "practicalPass": false,
+  "measurement": "Synthetic internal coordinates only; no anatomical measurements",
+  "limitations": [
+    "real U4 HTML dependencies not instantiated",
+    "no actual FK/face/hair mesh frame captured",
+    "no rendering or source-art visual comparison",
+    "frame lineage must be proven by caller"
+  ],
+  "next": "Load actual U4 body/face HTML and master in isolated runtime; call sampleFK and createUnifiedHeadFrame for each time; pass real mesh arrays to capture; audit per-frame anchors",
+  "reference": "https://openusd.org/release/api/_usd_skel__intro.html",
+  "unchanged": [
+    "formal assets",
+    "game",
+    "editors",
+    "library",
+    "approved Mira dark brown hair"
+  ]
+}
