@@ -94,7 +94,7 @@ function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=n
 
 
 function fromExchange(events){
- if(!Array.isArray(events)||events.length<1||events.length>2)throw Error("攻防イベント数が不正です");
+ if(!Array.isArray(events)||events.length<1||events.length>3)throw Error("攻防イベント数が不正です");
  const scene=fromStrike(events[0]);
  const hp=Object.fromEntries(B.SIDES.map(s=>[s,scene.units[s].hp]));
  const ids=Object.fromEntries([events[0].attacker,events[0].defender].map(u=>[u.side,u.id]));
@@ -129,7 +129,12 @@ function create(){
  function segmentAt(c,t){return c.segments.find(s=>t<s.end)||c.segments[c.segments.length-1]}
  function layoutAt(c,t){
   if(!c.scene.motion?.enabled)return B.layoutAt(c,t);
-  const s=segmentAt(c,t),l=c.scene.layout;return {split:l.mode!=="shared"&&!!s?.weaponMotion?.split,...B.splitGeometry(l)}
+  const s=segmentAt(c,t),l=c.scene.layout,w=s?.weaponMotion,geometry=B.splitGeometry(l);
+  if(l.mode!=="shared"&&w?.charge&&t<s.launch){
+   const p=Math.max(0,Math.min(1,(t-s.start)/Math.max(.001,s.launch-s.start))),u=Math.max(0,Math.min(1,(p-.24)/.58)),fade=u*u*(3-2*u);
+   return {split:fade<1,chargeTransition:true,splitOpacity:1-fade,...geometry};
+  }
+  return {split:l.mode!=="shared"&&!!w?.split,splitOpacity:1,...geometry}
  }
  function evaluate(c,t){
   const f=B.evaluate(c,t);if(!c.scene.motion?.enabled)return f;
