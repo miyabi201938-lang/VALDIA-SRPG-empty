@@ -466,7 +466,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  }
  function presentationContext(a,b){
   const sides=a.side===b.side&&factions?{ally:presentationTerrain(a.cell),enemy:presentationTerrain(b.cell)}:{[a.side]:presentationTerrain(a.cell),[b.side]:presentationTerrain(b.cell)};
-  return {terrain:sides[b.side],terrains:sides,night:stage.map.view?.night===true};
+  return {terrain:presentationTerrain(b.cell),terrains:sides,night:stage.map.view?.night===true};
  }
  function goalProtects(g,cell){return g?.type==="reachCell"?g.cell===cell:g?.type==="reachZone"?stage.zones.some(z=>z.id===g.zoneId&&z.cells.includes(cell)):g?.goals?.some(x=>goalProtects(x,cell))??false}
  function outcomeNow(){return R.outcome({...stage,...goals},{units,completedRounds,defeatedCharacterIds:defeated,pendingEnemyReinforcement:pendingEnemyReinforcement(),...(factions?{factions,pendingFactions:pendingFactions()}: {})})}
@@ -475,8 +475,9 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   const events=onConfirmedExchange&&!splitGoalExchange?[]:null,after=events?[]:null;
   exchangeSta([a,b],[...(exchange.first?[a.id]:[]),...(exchange.counter?[b.id]:[])]);
   let ended=false;
+  const battleTerrain=presentationTerrain(b.cell);
   async function strike(actor,target,value,kind){
-   await applyStrike(actor,target,value,kind,events,after,charge&&kind===""?{approach:"charge",skillId:"cavalry_charge",movedSteps:a.movedSteps}:null);
+   await applyStrike(actor,target,value,kind,events,after,{battleTerrain,...(charge&&kind===""?{approach:"charge",skillId:"cavalry_charge",movedSteps:a.movedSteps}:{})});
    if(after)ended=!!outcomeNow();else{await checkEnd();ended=!!result}
   }
   if(exchange.preemptive){say(b.name+" 先制反撃発動");await strike(b,a,exchange.counter,"先制反撃：")}
