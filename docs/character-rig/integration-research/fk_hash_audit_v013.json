@@ -1,0 +1,24 @@
+{
+  "stage": "v013",
+  "date": "2026-12-15",
+  "purpose": "Deterministic SHA-256 over canonical FK frame fields; detect recorded data modification, not authenticate U4 source",
+  "source": "docs/character-rig/integration-research/fk_hash_v013.js",
+  "sourceCommit": "3c9b1565dca58f40b79be916d3b842b5b20d7d97",
+  "localTest": {
+    "command": "node fk_hash_v013.js",
+    "passed": 7,
+    "total": 7,
+    "scope": "synthetic FK only"
+  },
+  "githubSavedVersionRerun": "NOT_RUN",
+  "realU4Capture": "NOT_RUN",
+  "independentCaptureVerification": "NOT_RUN",
+  "practicalPass": false,
+  "limits": "No anatomical measurements; coordinates synthetic. Canonicalization uses JS JSON.stringify ordered fields, not universal cross-language canonical JSON.",
+  "references": [
+    "https://openusd.org/release/api/usd_skel_page_front.html",
+    "https://openusd.org/release/api/_usd_skel__schemas.html"
+  ],
+  "scope": "Research-only, no formal assets, game, editor, vault or Mira palette changed",
+  "next": "Re-fetch exact saved source and execute, then independently capture actual U4 frames and verify hashes alongside v010-v012."
+}
