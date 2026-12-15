@@ -78,10 +78,18 @@ function speechProfiles(shared,local){
 }
 
 // Read-only bridge from a confirmed stage strike. Combat remains authoritative.
-function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=null,night=false,dialogue,approach,kind,battleTerrain}){
+// Map weather levels 0..3 are fixed per stage. Battle-only settings are derived, not saved twice.
+function environmentFromMap(raw){
+ const level=k=>Math.max(0,Math.min(3,Math.round(Number(raw?.[k])||0))),rain=level("rain"),snow=level("snow"),fog=level("fog"),wind=level("wind"),thunder=level("thunder"),strength=[0,35,65,100];
+ // One precipitation type is supported; choose the stronger, rain on ties.
+ const wet=rain>0&&rain>=snow,icy=snow>rain;
+ const weather=wet?(rain===3?"heavyRain":"rain"):icy?(snow===3?"blizzard":"snow"):fog?(fog===3?"denseFog":"fog"):thunder?"cloudy":"clear";
+ return {weather,intensity:strength[wet?rain:icy?snow:fog||thunder],fogOverlay:wet||icy?strength[fog]:0,windDirection:"right",windSpeed:[0,35,85,150][wind],lightning:thunder>0,lightningInterval:[60,24,14,8][thunder],lightningStrength:[0,35,65,85][thunder],rainVolume:wet?strength[rain]:0,windVolume:strength[wind],thunderVolume:strength[thunder],rumbleVolume:[0,12,24,35][thunder]};
+}
+function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=null,night=false,dialogue,approach,kind,battleTerrain,mapWeather}){
  if(!attacker||!defender||attacker.side===defender.side||!B.SIDES.includes(attacker.side)||!B.SIDES.includes(defender.side))throw Error("戦闘参加者が不正です");
  terrain=battleTerrain??terrains?.[defender.side]??terrain;
- const scene={format:"valdia-battle-presentation",version:1,title:attacker.name+" → "+defender.name,terrain,night,...(terrains?{layout:{sides:Object.fromEntries(B.SIDES.map(side=>[side,{terrain:terrains[side]??terrain}]))}}:{}),units:{},strikes:[],motion:{enabled:true,range,sides:{}}};
+ const scene={format:"valdia-battle-presentation",version:1,title:attacker.name+" → "+defender.name,terrain,night,...(mapWeather===undefined?{}:{environment:environmentFromMap(mapWeather)}),...(terrains?{layout:{sides:Object.fromEntries(B.SIDES.map(side=>[side,{terrain:terrains[side]??terrain}]))}}:{}),units:{},strikes:[],motion:{enabled:true,range,sides:{}}};
  const types={lance:"spear",dagger:"sword",crossbow:"bow"};
  for(const u of [attacker,defender]){
   const mapped=types[u.weaponType]??u.weaponType,weapon=Object.hasOwn(W.templates,mapped)?mapped:u.weaponType==null?"unarmed":"common";
@@ -163,5 +171,5 @@ function create(){
  function choices(sideConfig,pose){const a=sideConfig,l=getLibrary(a);const choice=W.pick(l,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId);return l.motions.filter(m=>choice.alternatives.includes(m.id))}
  return {...B,normalize,compile,evaluate,layoutAt,setLibraries,choices,templates:W.templates,motionPoses:M.poses,settings}
 }
-return {create,settings,fromStrike,fromExchange,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank,emptySpeech,normalizeSpeech,speechStorageKey,faceIndex,faceURL,speechProfiles}
+return {create,settings,environmentFromMap,fromStrike,fromExchange,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank,emptySpeech,normalizeSpeech,speechStorageKey,faceIndex,faceURL,speechProfiles}
 });
