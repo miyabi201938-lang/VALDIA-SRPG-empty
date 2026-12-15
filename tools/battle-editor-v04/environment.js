@@ -205,9 +205,9 @@ function create(rear,light,front){
   let cache=flameCache.get(variant);if(!cache){const canvas=rear.ownerDocument.createElement("canvas");canvas.width=112;canvas.height=96;cache={canvas,ctx:canvas.getContext("2d"),key:""};flameCache.set(variant,cache)}
   if(!cache.ctx)return null;const frame=Math.floor(t*24),key=frame+":"+wind;if(cache.key!==key){const im=cache.ctx.createImageData(112,96);im.data.set(fireField(112,96,frame/24+variant*2.13,1,wind));cache.ctx.putImageData(im,0,0);cache.key=key}return cache.canvas;
  }
- function draw(e,time,night=false,reduced=false){
+ function draw(e,time,night=false,reduced=false,ambientTime=time){
   if(!e||contexts.some(c=>!c))return;
-  const W=640,H=360,t=Number.isFinite(time)?time:0,a=e.intensity/100,ws=weatherState(e),vs=visibilityState(e),wind=ws.wind;
+  const W=640,H=360,t=Number.isFinite(time)?time:0,driftTime=Number.isFinite(ambientTime)?ambientTime:t,a=e.intensity/100,ws=weatherState(e),vs=visibilityState(e),wind=ws.wind;
   for(const [i,c] of canvases.entries()){const rect=c.getBoundingClientRect(),w=Math.max(1,Math.min(1280,Math.round(rect.width))),h=Math.max(1,Math.min(720,Math.round(rect.height)));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const ctx=contexts[i];ctx.setTransform(w/W,0,0,h/H,0,0);ctx.clearRect(0,0,W,H)}
   const [r,l,p]=contexts;
   function fill(ctx,col){ctx.fillStyle=col;ctx.fillRect(0,0,W,H)}
@@ -225,14 +225,14 @@ function create(rear,light,front){
     const bottom=night?"76,87,103":storm?"134,140,148":"192,198,201";
     g.addColorStop(0,"rgba("+top+","+cover+")");g.addColorStop(.52,"rgba("+bottom+","+cover*.98+")");g.addColorStop(.78,"rgba("+bottom+","+cover*.62+")");g.addColorStop(1,"rgba("+bottom+",0)");
     r.fillStyle=g;r.fillRect(0,0,W,depth);
-    for(let i=0;i<12;i++){const x=mod(rand(i+800)*900+t*wind*28,900)-130,y=depth*(.05+.52*rand(i+811));haze(r,x,y,95+rand(i+823)*125,depth*(.12+.15*rand(i+829)),night?(i%2?"#717e91":"#232c40"):(i%2?"#e1e3e5":"#59636f"),cover*(storm?.38:.28))}
+    for(let i=0;i<12;i++){const x=mod(rand(i+800)*900+driftTime*wind*28,900)-130,y=depth*(.05+.52*rand(i+811));haze(r,x,y,95+rand(i+823)*125,depth*(.12+.15*rand(i+829)),night?(i%2?"#717e91":"#232c40"):(i%2?"#e1e3e5":"#59636f"),cover*(storm?.38:.28))}
     r.restore();
    }
    // Ambient shade affects sprites and terrain, not HUD; independent from cloud height.
    // Ambient shading is applied once below, before warm fire illumination.
   }
   const shade=ambientWeatherShade(e,sky)*(night?.55:1);
-   if(shade>0){fill(l,"rgba(39,47,59,"+shade+")");cloudField(l,"#263345",0,W,H,t,(wind<0?-1:1)*(4+Math.abs(wind)*8),Math.min(.14,shade*.55),1.45)}
+   if(shade>0){fill(l,"rgba(39,47,59,"+shade+")");cloudField(l,"#263345",0,W,H,driftTime,(wind<0?-1:1)*(4+Math.abs(wind)*8),Math.min(.14,shade*.55),1.45)}
    if(vs.obscurity>0){
    const dense=vs.obscurity,storm=weather==="blizzard"||weather==="sandstorm",fog=weather==="fog"||weather==="denseFog";
    const color=weather==="sandstorm"?(night?"#99846b":"#cfb58b"):(night?"#8e9fb5":"#dce5e8");
@@ -240,9 +240,9 @@ function create(rear,light,front){
     r.save();r.globalAlpha=dense*(fog?.12:.20);fill(r,color);r.restore();
     p.save();p.globalAlpha=dense*(fog?.045:.12);fill(p,color);p.restore();
     const signed=wind<0?-1:wind>0?1:e.windDirection==="left"?-1:1;
-    const speed=(storm?Math.min(115,16+Math.abs(wind)*48):Math.min(18,2+Math.abs(wind)*26))*signed*vs.drift;
-    cloudField(r,color,0,W,H,t,speed*.68,dense*(fog?.88:.70),storm?1.4:1);
-    cloudField(p,color,1,W,H,t,speed*1.25,dense*(fog?.75:.52),storm?1.4:1);
+    const speed=(storm?Math.min(115,16+Math.abs(wind)*48):Math.min(40,13+Math.abs(wind)*35))*signed*vs.drift;
+    cloudField(r,color,0,W,H,driftTime,speed*.68,dense*(fog?.88:.70),storm?1.4:1);
+    cloudField(p,color,1,W,H,driftTime,speed*1.25,dense*(fog?.75:.52),storm?1.4:1);
    }
    if(ws.amount>0){
    const rain=weather==="rain"||weather==="heavyRain",sand=weather==="sandstorm",fast=weather==="heavyRain"||weather==="blizzard";
