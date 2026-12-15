@@ -1,0 +1,22 @@
+{
+  "stage": "v030",
+  "date": "2026-12-16",
+  "source": "main v025/v029 and design lock",
+  "syntheticTests": {
+    "passed": 7,
+    "total": 7
+  },
+  "execution": "Equivalent v030 gate independently tested in local Node.js v22.16.0; GitHub saved code not yet rerun",
+  "previousU4SkullSamples": 15,
+  "independentFaceSamples": 0,
+  "independentHairSamples": 0,
+  "realTrackingPass": false,
+  "practicalPass": false,
+  "threshold": "1e-3 provisional U4 internal units; test-only, not anatomy",
+  "limitations": "Independent renderer geometry and complete per-frame U4 skull transforms still missing; no render or original-art comparison",
+  "references": [
+    "https://openusd.org/release/api/_usd_skel__intro.html",
+    "https://openusd.org/release/api/_usd_skel__best_practices.html"
+  ],
+  "scope": "research only; approved Mira dark brown hair unchanged; no formal assets/game/editor/library changed"
+}
