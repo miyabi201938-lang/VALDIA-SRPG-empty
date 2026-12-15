@@ -428,7 +428,7 @@ function chargeSegment(){return compiled?.segments.find(s=>s.weaponMotion?.charg
 function updateChargePreview(){
  const charge=chargeSegment();$("chargeCheck").hidden=!charge;
  $text("previewSceneName",scene.title||"戦闘シーン");
- if(charge)$text("chargeCheckStatus","突撃の確認：分割画面 → 同一画面（正式騎乗モーション未登録時は仮画像）");
+ if(charge)$text("chargeCheckStatus","突撃の走行 "+(charge.launch-charge.start).toFixed(2)+"秒（等速）：分割画面 → 同一画面。正式騎乗モーション未登録時は仮画像。");
 }
 $("chargeStart").onclick=()=>{const s=chargeSegment();if(s)seekTo(s.start)};
 $("chargeContact").onclick=()=>{const s=chargeSegment();if(s)seekTo(s.launch)};
