@@ -1,25 +1,25 @@
 // 作業中・未採用・公開機能から未接続
 export function creatorPanel(D,P,host,onSelect=null,passiveRules=null){
- const opened=P.start();let data=D.load(opened.data),error=opened.error,level=10,growthClass="",skillId=D.skills[0].id,currentId=null,seed=1,newId="",newName="",newRoot=D.roots[0].id,newFaction="ally",masterKind="weapons",masterId="",masterNewId="",masterNewName="";
+ const opened=P.start();let data=D.load(opened.data),error=opened.error,notice=opened.notice||"",level=10,growthClass="",skillId=D.skills[0].id,currentId=null,seed=1,newId="",newName="",newRoot=D.roots[0].id,newFaction="ally",masterKind="weapons",masterId="",masterNewId="",masterNewName="";
  const node=(tag,text="")=>{const n=document.createElement(tag);n.textContent=text;return n},button=(text,fn)=>{const n=node("button",text);n.onclick=fn;return n},input=(value,type,fn,min,max,step)=>{const n=node("input");n.type=type;n.value=value??"";if(min!==undefined)n.min=min;if(max!==undefined)n.max=max;if(step!==undefined)n.step=step;n.onchange=()=>fn(type==="number"?(n.value===""?null:Number(n.value)):n.value);return n},label=(text,el)=>{const n=node("label",text+" ");n.append(el);return n},select=(items,value,fn)=>{const n=node("select");for(const [k,v] of items){const o=node("option",v);o.value=k;n.append(o)}n.value=value;n.onchange=()=>fn(n.value);return n};
  const clone=x=>JSON.parse(JSON.stringify(x));
  const status=node("p");status.setAttribute?.("role","status");
  function feedback(s){status.textContent=s}
- function write(next,selected=currentId){try{P.save(next);data=D.load(next);error="";const chosen=Object.hasOwn(data.characters,selected)?selected:D.ids[0];if(onSelect)onSelect(chosen);else render(chosen);feedback("制作データを保存したよ。");return true}catch(e){feedback("保存できなかった："+e.message);return false}}
+ function write(next,selected=currentId){try{next=D.withPersonalKits?D.withPersonalKits(next):next;P.save(next);data=D.load(next);error="";notice="";const chosen=Object.hasOwn(data.characters,selected)?selected:D.ids[0];if(onSelect)onSelect(chosen);else render(chosen);feedback("制作データを保存したよ。");return true}catch(e){feedback("保存できなかった："+e.message);return false}}
  function edit(section,id,fn){try{const item=clone(section==="character"?data.characters[id]:data.skills[id]);fn(item);write(D.change(data,id,section,item))}catch(e){feedback(e.message)}}
  function download(x,name){const u=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)],{type:"application/json"}));const a=node("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
  function render(id){
   if(!Object.hasOwn(data.characters,id))id=D.ids[0];if(currentId!==id||!Object.hasOwn(data.characters[id].growth,growthClass)){currentId=id;growthClass=data.characters[id].rootClassId;level=10}
   host.replaceChildren();const add=(...x)=>host.append(...x),p=data.characters[id];
   add(node("h2","キャラクター制作（設定原本の下書き）"),node("p","この画面で作るのはゲーム制作用の定義。育成試算の現在Lv・能力・装備とは別保存。変更はこの制作画面内の成長予測と登録用JSONに反映する。"),status);
-  feedback(error||"制作データ専用の自動保存");
+  feedback(error||notice||"制作データ専用の自動保存");
   const factionNames={ally:"味方",enemy:"敵",neutral:"中立"};
   const newText=(value,fn)=>{const n=node("input");n.value=value;n.oninput=()=>fn(n.value);return n};
   add(node("h2","新規キャラクター追加"),label("新規ID（半角英小文字・数字・_-）",newText(newId,v=>{newId=v})),label("新規の名前",newText(newName,v=>{newName=v})),label("基礎兵科",select(D.roots.map(c=>[c.id,c.name]),newRoot,v=>{newRoot=v})),label("初期陣営",select(D.factions.map(k=>[k,factionNames[k]]),newFaction,v=>{newFaction=v})),button("キャラクターを追加",()=>{try{const next=D.addCharacter(data,newId.trim(),newName.trim(),newRoot,newFaction),chosen=newId.trim();if(write(next,chosen)){newId="";newName="";if(onSelect)onSelect(chosen);else render(chosen);feedback("キャラクターを追加したよ。")}}catch(e){feedback(e.message)}}),node("h2","選択中のキャラクター設定"),node("p","ID："+id+" ／ 基礎兵科："+D.base.C[p.rootClassId].name),label("陣営",select(D.factions.map(k=>[k,factionNames[k]]),p.faction,v=>edit("character",id,x=>{x.faction=v}))));
   add(label("表示名",input(p.name,"text",v=>edit("character",id,x=>{x.name=v}))),label("加入Lv（空欄＝未定）",input(p.joinLevel,"number",v=>edit("character",id,x=>{x.joinLevel=v}),1,50,1)),node("h2","Lv1基礎能力（装備なし）"));
   for(let i=0;i<D.keys.length;i++)add(label(D.keys[i],input(p.base[i],"number",v=>edit("character",id,x=>{x.base[i]=v}),i===0?1:0,999,1)));
   const M=data.masters,allDefs=D.definitions(data),defs=passiveRules?allDefs.filter(s=>s.kind==="active"):allDefs,root=D.base.C[p.rootClassId],ws=[["","なし"],...Object.values(M.weapons).filter(w=>root.weaponTypes.includes(w.type)).map(w=>[w.id,w.name])];
-  add(node("h2","初期装備"));
+  add(node("h2","初期装備"),node("p","初期5人は固定標準武器と専用防具一式。副武器はインターミッションで選択。敵・追加人物は従来の制作設定を使用します。"));
   const fixed=p.faction==="ally"&&D.base.initials[id]?.weapons[0],standard=fixed&&M.weapons[fixed];
   if(standard){add(node("p","固定標準武器："+standard.name+" ／ 副武器はゲームのインターミッションで選択"));
    if(p.equipment.weapons.length!==1||p.equipment.weapons[0]!==fixed||p.equipment.activeWeapon!==fixed)add(node("p","旧制作設定の武器を保全中："+p.equipment.weapons.map(k=>M.weapons[k]?.name??k).join("・")),button("固定標準武器へ変更",()=>{if(confirm("この制作下書きの初期武器を "+standard.name+" に変更する？"))edit("character",id,x=>{x.equipment.weapons=[fixed];x.equipment.activeWeapon=fixed})}));
@@ -27,7 +27,7 @@ export function creatorPanel(D,P,host,onSelect=null,passiveRules=null){
   for(let i=0;i<2;i++)add(label("初期武器"+(i+1),select(ws,p.equipment.weapons[i]||"",v=>edit("character",id,x=>{const list=[x.equipment.weapons[0]||"",x.equipment.weapons[1]||""];list[i]=v;x.equipment.weapons=list.filter(Boolean);if(!x.equipment.weapons.includes(x.equipment.activeWeapon))x.equipment.activeWeapon=x.equipment.weapons[0]??null}))));
   if(p.equipment.weapons.length)add(label("開始時の武器",select(p.equipment.weapons.map(k=>[k,M.weapons[k].name]),p.equipment.activeWeapon,v=>edit("character",id,x=>{x.equipment.activeWeapon=v}))));
   }
-  const kits=(D.armorSets??[]).filter(a=>a.characterId===id&&M.armor[a.id]);if(kits.some(a=>a.id===p.equipment.armor.body)){add(label("専用防具一式",select(kits.map(a=>[a.id,a.name+" ｜ "+a.description]),p.equipment.armor.body,v=>edit("character",id,x=>{x.equipment.armor={body:v}}))))}else for(const slot of D.base.slots)add(label(({head:"頭",body:"胴",hands:"手",feet:"足",accessory:"装飾"})[slot],select([["","なし"],...Object.values(M.armor).filter(a=>!(D.armorSets??[]).some(k=>k.id===a.id)&&a.slot===slot&&(a.type==="accessory"||root.armorTypes.includes(a.type))).map(a=>[a.id,a.name])],p.equipment.armor[slot]||"",v=>edit("character",id,x=>{if(v)x.equipment.armor[slot]=v;else delete x.equipment.armor[slot]}))));
+  const kits=(D.armorSets??[]).filter(a=>a.characterId===id&&M.armor[a.id]);if(kits.some(a=>a.id===p.equipment.armor.body)){add(node("p","専用防具3種は最初から使用可能。ここでは出撃時の初期一式を指定します。"),label("専用防具一式",select(kits.map(a=>[a.id,a.name+" ｜ "+a.description]),p.equipment.armor.body,v=>edit("character",id,x=>{x.equipment.armor={body:v}}))))}else for(const slot of D.base.slots)add(label(({head:"頭",body:"胴",hands:"手",feet:"足",accessory:"装飾"})[slot],select([["","なし"],...Object.values(M.armor).filter(a=>!(D.armorSets??[]).some(k=>k.id===a.id)&&a.slot===slot&&(a.type==="accessory"||root.armorTypes.includes(a.type))).map(a=>[a.id,a.name])],p.equipment.armor[slot]||"",v=>edit("character",id,x=>{if(v)x.equipment.armor[slot]=v;else delete x.equipment.armor[slot]}))));
   add(node("h2","成長率（兵科ごと）"),select(Object.keys(p.growth).map(k=>[k,D.base.C[k].name]),growthClass,v=>{growthClass=v;render(id)}));
   for(let i=0;i<D.keys.length;i++)add(label(D.keys[i]+" %",input(p.growth[growthClass][i],"number",v=>edit("character",id,x=>{x.growth[growthClass][i]=v}),0,100,1)));
   add(node("h2","個人レベル習得アクティブ"),node("p","空欄は習得なし。既存の個人スキル候補から各人物の習得Lvを設定する。名称・効果は下の共通スキル設定で編集。"));
@@ -65,7 +65,7 @@ export function creatorPanel(D,P,host,onSelect=null,passiveRules=null){
    add(old);
   }
   add(node("h2","制作データの保存・出力"),button("制作JSON保存",()=>download(data,"valdia-character-design.json")),button("ゲーム登録用下書きJSON",()=>download(D.registration(data),"valdia-character-registration-draft.json")));
-  const file=node("input");file.type="file";file.accept=".json,application/json";file.hidden=true;file.onchange=async()=>{try{const f=file.files[0];if(!f)return;const next=D.load(JSON.parse(await f.text()));if(!confirm("制作データを読み込んで置き換える？ 育成試算データは変更しない。"))return;P.allowRecovery(next);write(next)}catch(e){feedback(e.message)}finally{file.value=""}};
+  const file=node("input");file.type="file";file.accept=".json,application/json";file.hidden=true;file.onchange=async()=>{try{const f=file.files[0];if(!f)return;const next=D.load(JSON.parse(await f.text()));if(!confirm("制作データを読み込んで置き換える？ 初期5人の旧装備は現行方式へ変換します。育成試算は変更しません。"))return;P.allowRecovery(next);write(next)}catch(e){feedback(e.message)}finally{file.value=""}};
   add(button("制作JSON読込",()=>file.click()),file,button("前回制作保存を復元",()=>{try{const next=P.previousData();if(!confirm("前回保存した制作データに戻す？"))return;P.allowRecovery(next);write(next)}catch(e){feedback(e.message)}}),node("p","ゲーム登録用JSONは未採用の下書き。実加入Lv・正式スキル・ゲーム側の読込は別工程。制作設定はキャラクター設定共同保管庫で共有できる。"));
  }
  return {render,getData:()=>clone(data),replaceDesign:next=>{try{const validated=D.load(next);P.allowRecovery(validated);return write(validated)}catch(e){feedback(e.message);return false}}};
