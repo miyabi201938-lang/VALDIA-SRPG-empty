@@ -131,7 +131,7 @@ function create(){
   if(!c.scene.motion?.enabled)return B.layoutAt(c,t);
   const s=segmentAt(c,t),l=c.scene.layout,w=s?.weaponMotion,geometry=B.splitGeometry(l);
   if(l.mode!=="shared"&&w?.charge&&t<s.launch){
-   const p=Math.max(0,Math.min(1,(t-s.start)/Math.max(.001,s.launch-s.start))),u=Math.max(0,Math.min(1,(p-.24)/.58)),fade=u*u*(3-2*u);
+   const p=Math.max(0,Math.min(1,(t-s.start)/Math.max(.001,s.launch-s.start))),u=Math.max(0,Math.min(1,(p-.60)/.30)),fade=u*u*(3-2*u);
    return {split:fade<1,chargeTransition:true,splitOpacity:1-fade,...geometry};
   }
   return {split:l.mode!=="shared"&&!!w?.split,splitOpacity:1,...geometry}
