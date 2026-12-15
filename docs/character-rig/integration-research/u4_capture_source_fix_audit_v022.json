@@ -1,0 +1,34 @@
+{
+  "stage": "v022",
+  "date": "2026-12-15",
+  "finding": "v020/v021 incorrectly referenced fullbody-v020.html; U4 loader expects sprite-engine-bridge-v020.html",
+  "correction": [
+    "u4_source_capture_v020.js",
+    "u4_capture_preflight_v021.js"
+  ],
+  "realSourceStaticChecks": {
+    "passed": 9,
+    "total": 9,
+    "source": "GitHub main file contents, inspected in connector JS runtime",
+    "result": "PASS_STATIC_ONLY"
+  },
+  "sourceBlobs": {
+    "sprite-engine-bridge-v020.html": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52",
+    "face-art-engine-v007.html": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db",
+    "unified-character-mesh-u4-v008.js": "e7e4a6f520ab0726f8634da6a1012ea4f62d96ad",
+    "unified-head-frame-u1-v001.js": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7"
+  },
+  "execution": {
+    "nodeGitHubCheckout": "NOT_RUN",
+    "realU4Frames": 0,
+    "practicalPass": false
+  },
+  "limitations": [
+    "Static markers do not establish runtime compatibility",
+    "No real U4 execution or independently attested provenance",
+    "No face/hair motion or original art comparison",
+    "Approved hair colors untouched"
+  ],
+  "reference": "https://openusd.org/dev/api/usd_skel_page_front.html",
+  "next": "Run corrected v021 preflight and v020 capture in checked-out repository with VALDIA_SOURCE_COMMIT; inspect actual errors and frame output."
+}
