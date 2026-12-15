@@ -811,17 +811,21 @@ $("toggleNight").onclick=()=>{state.night=!state.night;updateNightButton();apply
 $("resize").onclick=()=>{const nc=Math.max(1,Math.min(80,parseInt($("cols").value)||1)),nr=Math.max(1,Math.min(80,parseInt($("rows").value)||1));pushHistory();const next={};Object.entries(state.cells).forEach(([k,v])=>{const [c,r]=k.split(",").map(Number);if(c<nc&&r<nr)next[k]=v});state.cells=next;state.terrainOverrides=window.ValdiaCellOverrides.normalize(state.terrainOverrides,nc,nr,{crop:true});state.objects=state.objects.filter(o=>o.c<nc&&o.r<nr);state.cols=nc;state.rows=nr;$("cols").value=nc;$("rows").value=nr;renderBoard();requestAnimationFrame(fitBoard);updateStatus();scheduleDraftSave()};
 function boardDimensions(){const b=boardBounds();return {w:b.w,h:b.h}}
 let minZoom=.01;
-function centerSelectedZoomCell(){
- const [c,r]=String(state.selectedCell||"").split(",").map(Number);
- if(!state.selectedCell||!Number.isInteger(c)||!Number.isInteger(r)||c<0||r<0||c>=state.cols||r>=state.rows)return;
- const board=$("board"),wrap=$("boardWrap"),p=pos(c,r),matrix=board.getScreenCTM();
+function viewportZoomCenter(){
+ const board=$("board"),wrap=$("boardWrap"),matrix=board.getScreenCTM(),rect=wrap.getBoundingClientRect();
+ if(!matrix||!wrap.clientWidth||!wrap.clientHeight)return null;
+ const point=board.createSVGPoint();point.x=rect.left+wrap.clientLeft+wrap.clientWidth/2;point.y=rect.top+wrap.clientTop+wrap.clientHeight/2;
+ try{return point.matrixTransform(matrix.inverse())}catch(e){return null}
+}
+function restoreViewportZoomCenter(point){
+ if(!point)return;
+ const board=$("board"),wrap=$("boardWrap"),matrix=board.getScreenCTM(),rect=wrap.getBoundingClientRect();
  if(!matrix)return;
- const point=board.createSVGPoint();point.x=p.x+BASE.w/2;point.y=p.y+BASE.h/2;
- const screen=point.matrixTransform(matrix),rect=wrap.getBoundingClientRect();
+ const screen=point.matrixTransform(matrix);
  wrap.scrollLeft+=screen.x-(rect.left+wrap.clientLeft+wrap.clientWidth/2);
  wrap.scrollTop+=screen.y-(rect.top+wrap.clientTop+wrap.clientHeight/2);
 }
-function setZoom(z,focusSelection=true){const previous=state.zoom;state.zoom=Math.max(minZoom,Math.min(1,z));applyZoomBleed();const d=boardDimensions();$("board").style.width=(d.w*state.zoom)+"px";$("board").style.height=(d.h*state.zoom)+"px";$("zoomSlider").min=String(Math.round(minZoom*1000)/10);$("zoomSlider").max="100";$("zoomSlider").step="0.1";$("zoomSlider").value=String(Math.round(state.zoom*1000)/10);$("zoomLabel").textContent=(Math.round(state.zoom*1000)/10)+"%";if(focusSelection&&state.zoom!==previous)centerSelectedZoomCell()}
+function setZoom(z,preserveCenter=true){const previous=state.zoom,anchor=preserveCenter?viewportZoomCenter():null;state.zoom=Math.max(minZoom,Math.min(1,z));applyZoomBleed();const d=boardDimensions();$("board").style.width=(d.w*state.zoom)+"px";$("board").style.height=(d.h*state.zoom)+"px";$("zoomSlider").min=String(Math.round(minZoom*1000)/10);$("zoomSlider").max="100";$("zoomSlider").step="0.1";$("zoomSlider").value=String(Math.round(state.zoom*1000)/10);$("zoomLabel").textContent=(Math.round(state.zoom*1000)/10)+"%";if(anchor&&state.zoom!==previous)restoreViewportZoomCenter(anchor)}
 function fitBoard(){const b=$("boardWrap"),d=boardDimensions();if(!b.clientWidth||!b.clientHeight)return;const fitScale=Math.min(1,(b.clientWidth-24)/d.w,(b.clientHeight-24)/d.h);const scale=Math.min(1,fitScale*(desktopLayout.matches?1:1.15));minZoom=Math.max(.01,fitScale);setZoom(scale,false)}
 window.addEventListener("resize",()=>{if(window.innerWidth>760)requestAnimationFrame(fitBoard)});
 $("zoomOut").onclick=()=>setZoom(Math.round((state.zoom-.01)*100)/100);$("zoomIn").onclick=()=>setZoom(Math.round((state.zoom+.01)*100)/100);$("zoomSlider").oninput=e=>setZoom(+e.target.value/100);$("zoomReset").onclick=()=>setZoom(1);$("fit").onclick=fitBoard;$("fitSidebar").onclick=fitBoard;
