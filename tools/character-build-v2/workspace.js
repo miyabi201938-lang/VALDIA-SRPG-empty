@@ -25,3 +25,22 @@ export function workspace(E,passiveRules=null,combatRules=null){
  function forecast(t,lv){if(!Number.isInteger(lv)||lv<t.lv||lv>50)throw Error("目標Lv不正");let n=clone(t);while(n.lv<lv){const r=E.apply(n,{type:"level"});if(!r.ok)throw Error(r.error);n=r.state}return n}
  return {fresh,check,load,legacyOK,attachLegacy,compare,forecast};
 }
+
+// Current default trial uses the same personal kits as roster v6.
+// Old catalog and saved drafts remain independently readable.
+export function personalKitCatalog(catalog){
+ const sets=catalog.armorSets??[],initial=catalog.initial.map(p=>{const kit=sets.find(k=>k.characterId===p.characterId);if(!kit)throw Error("専用防具未登録: "+p.characterId);return {...p,armor:{body:kit.id}}});
+ const armor=[...catalog.armor,...sets.filter(k=>!catalog.armor.some(a=>a.id===k.id)).map(k=>({id:k.id,name:k.name,type:"light",slot:"body",stats:{...k.stats}}))];
+ return {...catalog,initial,armor}
+}
+export function personalKitWorkspace(E,D,oldD){
+ function migrate(raw){
+  if(D.check(raw))return D.load(raw);
+  const x=oldD.load(raw);
+  for(const [id,t] of Object.entries(x.states)){const policy=E.policyFor(id),standard=policy.standardId,trait=t.weapons.map(w=>E.W[w]?.traitId).find(v=>v&&v!=="standard"),secondary=trait?policy.secondaryIds.find(w=>E.W[w].traitId===trait):null,activeTrait=E.W[t.activeWeapon]?.traitId;
+   t.armor={...E.initial(id).armor};t.weapons=[standard,...(secondary?[secondary]:[])];t.activeWeapon=secondary&&activeTrait===trait?secondary:standard;
+  }
+  return D.load(x)
+ }
+ return {...D,load:migrate,migrate}
+}
