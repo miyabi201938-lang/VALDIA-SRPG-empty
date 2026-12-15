@@ -31,7 +31,9 @@ $("image").onchange=async()=>{const target=imageTarget,f=$("image").files[0];try
 $("bgadd").onclick=()=>pick("background");$("bgpath").onclick=()=>pathPick("background");$("bgselect").onchange=async()=>{const l=current(),v=$("bgselect").value;try{l.bg=await use(v);renderPreview();}catch(e){status(e.message);}};
 $("title").oninput=()=>{project.title=$("title").value;draft.save();};$("name").oninput=()=>{current().name=$("name").value;renderList();renderPreview();};$("position").onchange=()=>{current().position=$("position").value;renderPreview();};$("text").oninput=()=>{current().text=$("text").value;renderList();renderPreview();};
 $("first").onclick=()=>go(0);$("prev").onclick=()=>go(index-1);$("next").onclick=()=>go(index+1);$("add").onclick=()=>add(false);$("dup").onclick=()=>add(true);$("up").onclick=()=>move(-1);$("down").onclick=()=>move(1);$("delete").onclick=()=>{if(project.lines.length===1){if(confirm("最後の台詞を空にしますか？")){project.lines[0]=blankLine();go(0);}return;}project.lines.splice(index,1);go(index);};$("stage").onclick=e=>{if(!e.target.closest(".dialogtext")||!window.getSelection()?.toString())go(index+1);};
-const draft=ValdiaEditorDraft.create({key:"adv-dialogue",snapshot:()=>({project,index}),restore:d=>{project=validate(d.project);index=Math.max(0,Math.min(project.lines.length-1,Math.trunc(Number(d.index)||0)));render()},notice:s=>$("draftStatus").textContent=s,reset:()=>{project=blank();go(0)}});
+const params=new URLSearchParams(location.search),scenarioId=params.get("scene"),scenarioMode=!!scenarioId&&/^[a-zA-Z0-9_-]{1,128}$/.test(scenarioId),scenarioKey=scenarioMode?"adv-dialogue:scenario:"+scenarioId:"adv-dialogue";
+let restoredScenario=false;
+const draft=ValdiaEditorDraft.create({key:scenarioKey,snapshot:()=>({project,index}),restore:d=>{restoredScenario=true;project=validate(d.project);index=Math.max(0,Math.min(project.lines.length-1,Math.trunc(Number(d.index)||0)));render()},notice:s=>$("draftStatus").textContent=s,reset:()=>{project=blank();go(0)}});
 draft.bind({saveButton:$("draftSave"),restoreButton:$("draftRestore"),resetButton:$("draftReset")});
 $("save").onclick=()=>{const b=new Blob([JSON.stringify(project,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=(project.title.replace(/[\\/:*?"<>|]/g,"_")||"valdia-dialogue")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status("JSONの保存を開始しました");};
 
@@ -66,5 +68,16 @@ $("sharedPortraitList").onchange=sharedPreview;
 $("sharedPortraitArchive").onclick=()=>{const a=library[$("sharedPortraitList").value];if(!a?.sharedId)return;if(!confirm("共通一覧から「"+a.name+"」を外す申請を出力しますか？ 原本と過去の会話は残ります。"))return;downloadRequest({schema:"valdia-shared-portrait-request",version:1,action:"archive",id:a.sharedId},"archive-"+a.sharedId+".json");portraitStatus("非表示申請JSONを出力しました。GitHub登録窓口にアップロードしてください。");};
 
 $("customSave").onclick=()=>{try{const p=window.ValdiaDialoguePlaceholders.saveCustom({id:$("customId").value,name:$("customName").value,faction:$("customFaction").value,color:$("customColor").value,role:$("customRole").value,look:$("customLook").value});$("customStatus").textContent=p.name+"（仮）を端末に登録しました。各配置欄から選択できます。ID: "+p.id;$("customId").value="";$("customName").value="";render();}catch(e){$("customStatus").textContent=e.message}};
-$("refresh").onclick=()=>{refresh();refreshPortraits();};draft.start().finally(()=>{render();refresh();refreshPortraits()});
+$("refresh").onclick=()=>{refresh();refreshPortraits();};async function startEditor(){
+ if(scenarioMode){
+  $("scenarioBar").hidden=false;$("scenarioTitle").textContent=params.get("title")||"会話シーン";
+  const source=params.get("source");
+  // Load the registered original only for a new isolated draft.
+  try{const saved=await ValdiaEditorDraft.readWorking(scenarioKey);if(!saved){if(source){if(!/^stages\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.json$/.test(source))throw Error("会話参照不正");const r=await fetch(new URL(source,root),{cache:"no-store"});if(!r.ok)throw Error("会話取得失敗 HTTP "+r.status);project=validate(await r.json())}else project.title=params.get("title")||project.title}}
+  catch(e){$("scenarioTitle").textContent="元データを取得できません："+e.message;$("scenarioSaveBack").disabled=true;return}
+  $("scenarioSaveBack").onclick=async()=>{if(await draft.save())location.href="../scenario-manager/";else status("保存できません。JSON保存でバックアップしてください。")};
+ }
+ await draft.start();render();refresh();refreshPortraits();
+}
+startEditor();
 })();
