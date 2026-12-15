@@ -2,7 +2,7 @@ import {workspace} from "./workspace.js?v=20261212-armor-kit";
 // 作業中・未採用・公開機能から未接続
 export function designTrial(CD,G,passiveRules=null,combatRules=null){
  const clone=x=>JSON.parse(JSON.stringify(x)),need=(v,m)=>{if(!v)throw Error(m)},int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
- function create(design){const snapshot=CD.load(design),{E,growth}=CD.compile(snapshot,{passiveRules});
+ function create(design){const snapshot=CD.load(design),{E,growth}=CD.compile(snapshot,{passiveRules,combatRules});
   function initial(id,seed=1){need(int(seed,0,4294967295),"シード不正");return {state:E.initial(id),ledger:G.initial(),seed}}
   function valid(t){return !!t&&E.validate(t.state)&&G.check(t.ledger)&&t.ledger.steps===t.state.lv-1&&t.state.auto.every((v,i)=>v===t.ledger.gained[i]*100)&&int(t.seed,0,4294967295)}
   function apply(t,o){need(valid(t),"試算状態不正");let n=clone(t);if(o.type==="restart_growth")return {ok:true,trial:initial(t.state.id,o.seed??t.seed)};
