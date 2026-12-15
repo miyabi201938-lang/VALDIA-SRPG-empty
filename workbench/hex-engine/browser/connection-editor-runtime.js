@@ -5,6 +5,30 @@ function polygonFromMesh(mesh){
  if(!mesh||!Array.isArray(mesh.sections)||mesh.sections.length<2)return null;
  return mesh.sections.map(s=>s.left).concat(mesh.sections.slice().reverse().map(s=>s.right));
 }
+// Road end treatment is display-only. Keep ports and original mesh immutable.
+// A short taper plus a continuous SVG luminance mask avoids a flat cut.
+function terminalRoadMesh(mesh,start,end){
+ if(!mesh?.sections||mesh.sections.length<2||!mesh.width||!mesh.totalLength||(!start&&!end))return mesh;
+ const fade=Math.min(mesh.width*1.8,mesh.totalLength*.28),smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const sections=mesh.sections.map(s=>{const t=Math.min(start?smooth(s.distance/fade):1,end?smooth((mesh.totalLength-s.distance)/fade):1),scale=.38+.62*t;const edge=p=>({x:s.center.x+(p.x-s.center.x)*scale,y:s.center.y+(p.y-s.center.y)*scale});return {...s,left:edge(s.left),right:edge(s.right),offset:s.offset*scale}});
+ const vertices=mesh.vertices.map((v,i)=>({...v,...sections[Math.floor(i/2)][i%2?"right":"left"]}));
+ return {...mesh,sections,vertices,terminalFade:fade};
+}
+function roadEndMask(surface,mesh,start,end,prefix){
+ if(!mesh?.terminalFade)return;
+ const sections=mesh.sections,fade=mesh.terminalFade,w=mesh.width,pts=sections.flatMap(s=>[s.left,s.right]);
+ const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),pad=w*2,x=Math.min(...xs)-pad,y=Math.min(...ys)-pad,ww=Math.max(...xs)-x+pad,hh=Math.max(...ys)-y+pad;
+ const make=(tag,attrs)=>{const node=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));return node};
+ const defs=make("defs",{}),id=prefix+"-terminal-mask",mask=make("mask",{id,maskUnits:"userSpaceOnUse",maskContentUnits:"userSpaceOnUse",x,y,width:ww,height:hh,"mask-type":"luminance"});
+ mask.append(make("rect",{x,y,width:ww,height:hh,fill:"white"}));
+ for(const [active,atStart] of [[start,true],[end,false]])if(active){
+  const a=sections[atStart?0:sections.length-1].center,b=sections[atStart?1:sections.length-2].center,angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+  const gid=id+(atStart?"-start":"-end"),gradient=make("linearGradient",{id:gid,gradientUnits:"userSpaceOnUse",x1:0,y1:0,x2:fade,y2:0});
+  for(const [offset,opacity] of [[0,1],[.2,.94],[.5,.5],[.8,.06],[1,0]])gradient.append(make("stop",{offset,"stop-color":"black","stop-opacity":opacity}));
+  defs.append(gradient);mask.append(make("rect",{x:-w*.25,y:-w*.8,width:fade+w*.25,height:w*1.6,fill:"url(#"+gid+")",transform:"translate("+a.x+" "+a.y+") rotate("+angle+")"}));
+ }
+ defs.append(mask);surface.append(defs);surface.setAttribute("mask","url(#"+id+")");surface.setAttribute("data-road-terminal",start&&end?"both":start?"start":"end");
+}
 function escapeXml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));}
 function affine(source,dest){
  const [p0,p1,p2]=source,[q0,q1,q2]=dest;
@@ -273,7 +297,8 @@ function render(target,state,options){
  let texturedJunctionCount=0,texturedJunctionPolygons=0,texturedRiverMouthCount=0;
  let texturedRoadTriangles=0,texturedRiverTriangles=0;
  const markRoadNight=node=>{node.setAttribute("data-night-tone","true");if(state.night)node.setAttribute("filter","url(#nightTone)");return node};
- const drawRoad=(mesh,material,key)=>{const surface=markRoadNight(document.createElementNS(NS,"g"));surface.setAttribute("data-road-night-surface",key);group.append(surface);const n=drawTexturedMesh(surface,mesh,material,"road-"+key);if(n){texturedRoadTriangles+=n;return}addPolygon(surface,polygonFromMesh(mesh),colors.road)};
+ const roadOpen=(cell,direction)=>!!cell&&report.unconnectedPorts.some(p=>p.connectionGroup==="road"&&p.col===cell.col&&p.row===cell.row&&p.direction===direction);
+ const drawRoad=(mesh,material,key,start=false,end=false)=>{const surface=markRoadNight(document.createElementNS(NS,"g"));surface.setAttribute("data-road-night-surface",key);group.append(surface);const tapered=terminalRoadMesh(mesh,start,end);roadEndMask(surface,tapered,start,end,"road-"+key);const n=drawTexturedMesh(surface,tapered,material,"road-"+key);if(n){texturedRoadTriangles+=n;return}addPolygon(surface,polygonFromMesh(tapered),colors.road)};
  const drawRiver=(meshes,routeKey)=>{
   if(!meshes)return;
   const drawBand=(mesh,color,key)=>{
@@ -351,15 +376,17 @@ function render(target,state,options){
      const directions={upperRight:"NE",right:"E",lowerRight:"SE",lowerLeft:"SW",left:"W",upperLeft:"NW"};
      const open=terminal&&report.unconnectedPorts.some(p=>p.connectionGroup==="road"&&p.col===terminal.col&&p.row===terminal.row&&p.direction===directions[terminal.exitDirection]);
      const mesh=root.ValdiaHexTerrain.buildTexturedRibbonMesh(
-      {samples:[network.junction.center,...branch.samples]},network.width,{...meshOptions,fadeEndLength:open?Math.min(150,network.width*1.5):0}
+      {samples:[network.junction.center,...branch.samples]},network.width,meshOptions
      );
-     branchMeshes.push(mesh);
+     branchMeshes.push({mesh:terminalRoadMesh(mesh,false,open),open});
     }
     // The complete network owns the branch cells; don't paint their cell
     // meshes again over a curve. Draw the hub last, using the soil-only
     // center of the texture rather than a directional strip with grass edges.
     for(let i=0;i<branchMeshes.length;i++){
-     const n=drawTexturedMesh(roadSurface,branchMeshes[i],material,"road-junction-branch-"+junction.col+"-"+junction.row+"-"+i);
+     const branchSurface=document.createElementNS(NS,"g"),prefix="road-junction-branch-"+junction.col+"-"+junction.row+"-"+i;roadSurface.append(branchSurface);
+     const {mesh,open}=branchMeshes[i];roadEndMask(branchSurface,mesh,false,open,prefix);
+     const n=drawTexturedMesh(branchSurface,mesh,material,prefix);
      if(n){texturedRoadTriangles+=n;rendered++}
     }
     // Use one continuous soil patch, not a tiny repeating tile: repetition
@@ -433,12 +460,12 @@ function render(target,state,options){
    // suppressing an entire route which extends beyond a junction.
    if(keys.some(key=>roadJunctionOwned.has(key)||riverJunctionOwned.has(key)))continue;
    for(const key of keys)routed.add(key);
-   if(route.connectionGroup==="road")drawRoad(route.mesh,route.material,"route-"+routed.size);else if(route.connectionGroup==="river")drawRiver(route.meshes,"route-"+routed.size);
+   if(route.connectionGroup==="road"){const first=route.cells[0],last=route.cells[route.cells.length-1];drawRoad(route.mesh,route.material,"route-"+routed.size,roadOpen(first,first.entryDirection),roadOpen(last,last.exitDirection))}else if(route.connectionGroup==="river")drawRiver(route.meshes,"route-"+routed.size);
   }
   for(const mesh of report.meshes){
    const key=mesh.connectionGroup+"|"+mesh.col+","+mesh.row;
    if(routed.has(key)||roadJunctionOwned.has(key)||riverJunctionOwned.has(key))continue;
-   if(mesh.connectionGroup==="road")drawRoad(mesh.mesh,mesh.material,"cell-"+mesh.col+"-"+mesh.row);else if(mesh.connectionGroup==="river")drawRiver(mesh.meshes,"cell-"+mesh.col+"-"+mesh.row);
+   if(mesh.connectionGroup==="road"){const placement=report.placements.find(p=>p.connectionGroup==="road"&&p.masterId===mesh.masterId&&p.col===mesh.col&&p.row===mesh.row);drawRoad(mesh.mesh,mesh.material,"cell-"+mesh.col+"-"+mesh.row,roadOpen(placement,placement?.ports[0]?.direction),roadOpen(placement,placement?.ports[1]?.direction))}else if(mesh.connectionGroup==="river")drawRiver(mesh.meshes,"cell-"+mesh.col+"-"+mesh.row);
   }
  }
  // River mouths are part of the live editor render path, not just adapter data.
