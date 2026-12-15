@@ -253,7 +253,7 @@ function connectionSnapshot(source,state,tolerance,riverJunctionCellLimit,riverJ
  if(!library.ok||!map.ok||library.warnings.length||map.warnings.length)return null;
  const connectionTiles=library.tiles.filter(t=>t.connectionEligible);
  return {
-  key:JSON.stringify([source.map.cols,source.map.rows,!!state.night,tolerance,riverJunctionCellLimit,riverJunctionSamples,document.baseURI||"",
+  key:JSON.stringify([source.map.cols,source.map.rows,!!state.night,!!state.exteriorVisible,tolerance,riverJunctionCellLimit,riverJunctionSamples,document.baseURI||"",
    source.library.tiles.map(t=>[t.id,t.name,t.kind,t.type,t.width,t.height,t.connection||null,t.connection?.assetType==="river"?t.animation||null:null]),
    map.connectionCandidates.map(o=>o.placement)]),
   images:connectionTiles.map(t=>t.image)
@@ -292,12 +292,13 @@ function render(target,state,options){
  const group=document.createElementNS(NS,"g");group.setAttribute("class","connection-engine-layer");group.setAttribute("data-engine","valdia-hex-terrain-v1");group.setAttribute("data-connection-status",status);
  group.setAttribute("data-road-candidates",String(counts.roadCandidates));group.setAttribute("data-river-candidates",String(counts.riverCandidates));
  group.setAttribute("data-eligible-road",String(counts.eligibleRoad));group.setAttribute("data-eligible-river",String(counts.eligibleRiver));group.setAttribute("data-approved-road-masters",String(counts.approvedRoadMasters));group.setAttribute("data-approved-river-masters",String(counts.approvedRiverMasters));
- group.setAttribute("pointer-events","none");group.setAttribute("clip-path","url(#boardClip)");
+ group.setAttribute("pointer-events","none");group.setAttribute("clip-path",state.exteriorVisible?"url(#exteriorSceneClip)":"url(#boardClip)");
  const routed=new Set(),roadJunctionOwned=new Set(),riverJunctionOwned=new Set(),colors={road:"#987348",left:"#9a8a60",right:"#8c805e",water:"#4f91ad"};
  let texturedJunctionCount=0,texturedJunctionPolygons=0,texturedRiverMouthCount=0;
  let texturedRoadTriangles=0,texturedRiverTriangles=0;
  const markRoadNight=node=>{node.setAttribute("data-night-tone","true");if(state.night)node.setAttribute("filter","url(#nightTone)");return node};
- const roadOpen=(cell,direction)=>!!cell&&report.unconnectedPorts.some(p=>p.connectionGroup==="road"&&p.col===cell.col&&p.row===cell.row&&p.direction===direction);
+ const exteriorPort=(cell,direction)=>{const p=report.placements.find(p=>p.connectionGroup==="road"&&p.col===cell?.col&&p.row===cell?.row),n=p?.ports.find(q=>q.direction===direction)?.neighbor;return !!n&&(n.col<0||n.row<0||n.col>=source.map.cols||n.row>=source.map.rows)};
+ const roadOpen=(cell,direction)=>!!cell&&!exteriorPort(cell,direction)&&report.unconnectedPorts.some(p=>p.connectionGroup==="road"&&p.col===cell.col&&p.row===cell.row&&p.direction===direction);
  const drawRoad=(mesh,material,key,start=false,end=false)=>{const surface=markRoadNight(document.createElementNS(NS,"g"));surface.setAttribute("data-road-night-surface",key);group.append(surface);const tapered=terminalRoadMesh(mesh,start,end);roadEndMask(surface,tapered,start,end,"road-"+key);const n=drawTexturedMesh(surface,tapered,material,"road-"+key);if(n){texturedRoadTriangles+=n;return}addPolygon(surface,polygonFromMesh(tapered),colors.road)};
  const drawRiver=(meshes,routeKey)=>{
   if(!meshes)return;
@@ -374,7 +375,7 @@ function render(target,state,options){
      const branch=network.branches[i];
      const cells=junction.branches[i]?.cells||[],terminal=cells[cells.length-1];
      const directions={upperRight:"NE",right:"E",lowerRight:"SE",lowerLeft:"SW",left:"W",upperLeft:"NW"};
-     const open=terminal&&report.unconnectedPorts.some(p=>p.connectionGroup==="road"&&p.col===terminal.col&&p.row===terminal.row&&p.direction===directions[terminal.exitDirection]);
+     const open=roadOpen(terminal,directions[terminal?.exitDirection]);
      const mesh=root.ValdiaHexTerrain.buildTexturedRibbonMesh(
       {samples:[network.junction.center,...branch.samples]},network.width,meshOptions
      );
@@ -467,6 +468,17 @@ function render(target,state,options){
    if(routed.has(key)||roadJunctionOwned.has(key)||riverJunctionOwned.has(key))continue;
    if(mesh.connectionGroup==="road"){const placement=report.placements.find(p=>p.connectionGroup==="road"&&p.masterId===mesh.masterId&&p.col===mesh.col&&p.row===mesh.row);drawRoad(mesh.mesh,mesh.material,"cell-"+mesh.col+"-"+mesh.row,roadOpen(placement,placement?.ports[0]?.direction),roadOpen(placement,placement?.ports[1]?.direction))}else if(mesh.connectionGroup==="river")drawRiver(mesh.meshes,"cell-"+mesh.col+"-"+mesh.row);
   }
+ }
+ // Outside roads are visual continuations only; no extra connection cells are created.
+ if(report.ok&&state.exteriorVisible){
+  const outside=document.createElementNS(NS,"g");outside.setAttribute("clip-path","url(#exteriorClip)");outside.setAttribute("data-exterior-roads","true");group.append(outside);
+  for(const p of report.placements){if(p.connectionGroup!=="road")continue;for(const port of p.ports){if(!exteriorPort(p,port.direction))continue;
+   const start=port.world,origin={x:p.col*513.4+(p.row%2)*256.7+256.7,y:p.row*444.583+296.3885},dx=start.x-origin.x,dy=start.y-origin.y,len=Math.hypot(dx,dy);if(len<1)continue;
+   const width=Number(p.material.bodyWidth||port.bodyWidth);if(!(width>0))continue;
+   const finish={x:start.x+dx/len*1200,y:start.y+dy/len*1200},material=p.material||{},tw=Number(material.textureWidthPx)||0,th=Number(material.textureHeightPx)||0;
+   const mesh=root.ValdiaHexTerrain.buildTexturedRibbonMesh([start,finish],width,{textureWidthPx:tw,textureHeightPx:th,...(Number(material.textureRepeatLength)>0?{repeatLength:Number(material.textureRepeatLength)}:{})});
+   const surface=markRoadNight(document.createElementNS(NS,"g"));outside.append(surface);const n=drawTexturedMesh(surface,mesh,material,"exterior-road-"+p.col+"-"+p.row+"-"+port.direction);if(n)texturedRoadTriangles+=n;else addPolygon(surface,polygonFromMesh(mesh),colors.road);
+  }}
  }
  // River mouths are part of the live editor render path, not just adapter data.
  // Continue the same water/bank textures through the shoreline bridge and shallow delta.
