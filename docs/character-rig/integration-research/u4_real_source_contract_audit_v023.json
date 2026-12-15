@@ -1,0 +1,93 @@
+{
+  "stage": "v023",
+  "date": "2026-12-15",
+  "scope": "real GitHub main source static interface contract verification (connector JS execution)",
+  "checks": [
+    {
+      "name": "capture_correct_body_html",
+      "pass": true
+    },
+    {
+      "name": "preflight_correct_body_html",
+      "pass": true
+    },
+    {
+      "name": "u4_loader_export",
+      "pass": true
+    },
+    {
+      "name": "u4_sampleFK_export",
+      "pass": true
+    },
+    {
+      "name": "u1_frame_export",
+      "pass": true
+    },
+    {
+      "name": "u1_requires_cervical_frames",
+      "pass": true
+    },
+    {
+      "name": "u4_sample_returns_fk",
+      "pass": true
+    },
+    {
+      "name": "bridge_consumes_skull",
+      "pass": true
+    },
+    {
+      "name": "body_script_single",
+      "pass": true
+    },
+    {
+      "name": "face_script_single",
+      "pass": true
+    },
+    {
+      "name": "body_anchor",
+      "pass": true
+    },
+    {
+      "name": "face_anchor",
+      "pass": true
+    },
+    {
+      "name": "master_test_only",
+      "pass": true
+    },
+    {
+      "name": "approved_hair_preserved",
+      "pass": true
+    },
+    {
+      "name": "runtime_not_attested",
+      "pass": true
+    }
+  ],
+  "passed": 15,
+  "total": 15,
+  "sourceBlobs": {
+    "integration-research/u4_source_capture_v020.js": "3731dad1c2d2d4de1b406b6c0a6359f9d00f6460",
+    "integration-research/u4_capture_preflight_v021.js": "e8d3ae711a7f90127432753d1438841b78fbd46b",
+    "integration-research/u4_fk_live_bridge_v018.js": "3e52de178a6284e8afa83aa940f4af9aefdec78b",
+    "unified-character-mesh-u4-v008.js": "e7e4a6f520ab0726f8634da6a1012ea4f62d96ad",
+    "unified-head-frame-u1-v001.js": "420acd3310cf1677e42ceca05e1e5d8ba9d9bab7",
+    "sprite-engine-bridge-v020.html": "85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52",
+    "face-art-engine-v007.html": "fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db",
+    "mira-character-art-master-u2-v001.json": "1da29fd9258a3e8400dcd1b87f60e71ab5a490aa"
+  },
+  "execution": {
+    "staticChecks": "EXECUTED",
+    "nodeCheckout": "BLOCKED_CONTAINER_DNS",
+    "realU4Frames": 0,
+    "practicalPass": false
+  },
+  "reference": "https://openusd.org/dev/api/usd_skel_page_front.html",
+  "limitations": [
+    "Static interface checks are not U4 runtime execution",
+    "Source commit not independently attested",
+    "No face/hair tracking or original art visual review",
+    "No measured anatomy; palette unchanged"
+  ],
+  "next": "Execute v021 and v020 from a checked-out main with VALDIA_SOURCE_COMMIT, then independently verify frame provenance and head/hair tracking."
+}
