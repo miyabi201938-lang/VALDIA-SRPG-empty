@@ -202,7 +202,7 @@ const reducedFlashes=()=>!!window.matchMedia?.("(prefers-reduced-motion: reduce)
 let ambientTimer=0,ambientOrigin=performance.now(),ambientVisible=true;
 const ambientNow=()=>Math.max(0,(performance.now()-ambientOrigin)/1000);
 function stopAmbientAudio(){ambientAudioToken++;ambientAudioKey="";ambientLastCue=null;thunderAudio.stop()}
-function audioAllowed(){return !!compiled&&$("soundOn").checked&&!document.hidden&&(ambientVisible||playing)}
+function audioAllowed(){return !!compiled&&$("soundOn").checked&&!document.hidden&&(ambientVisible||playing)&&($("ambientPreview").checked||playing||poseMode)}
 function tickAmbientAudio(seconds){
  if(!audioAllowed()){if(ambientAudioKey||ambientLastCue!==null)stopAmbientAudio();return}
  if(!ambientAudioReady)return;
@@ -221,10 +221,10 @@ function canAmbientPreview(){
 function scheduleAmbientPreview(){
  stopAmbientPreview();if(!canAmbientPreview())return;
  ambientTimer=setTimeout(()=>{ambientTimer=0;if(!canAmbientPreview())return;
-  const seconds=ambientNow();environmentRenderer.draw(scene.environment,t,scene.night,reducedFlashes(),seconds);tickAmbientAudio(seconds);scheduleAmbientPreview();
+  const seconds=ambientNow();environmentRenderer.draw(scene.environment,t,scene.night,reducedFlashes(),seconds,true);tickAmbientAudio(seconds);scheduleAmbientPreview();
  },window.matchMedia("(pointer:coarse), (max-width:760px)").matches?125:65);
 }
-$("ambientPreview").addEventListener("change",()=>{if(!playing&&!poseMode)showTime();scheduleAmbientPreview()});
+$("ambientPreview").addEventListener("change",()=>{if(!playing&&!poseMode)showTime();if(audioAllowed())syncRumble();else stopAmbientAudio();scheduleAmbientPreview()});
 if(typeof IntersectionObserver==="function"){const observer=new IntersectionObserver(entries=>{ambientVisible=entries[0]?.isIntersecting===true;if(!ambientVisible&&!playing)stopAmbientAudio();else if(ambientAudioReady)tickAmbientAudio(ambientNow());scheduleAmbientPreview()});observer.observe($("preview"))}
 window.addEventListener("pageshow",()=>{if(ambientAudioReady)tickAmbientAudio(ambientNow());scheduleAmbientPreview()});
 $("envThunderTest").onclick=async()=>{
