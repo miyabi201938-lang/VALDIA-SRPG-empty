@@ -1,0 +1,21 @@
+{
+  "stage": "v021",
+  "date": "2026-12-15",
+  "scope": "research-only source preflight for v020 U4 runner",
+  "execution": {
+    "environment": "Node.js local synthetic fixture",
+    "syntheticTestsPassed": 4,
+    "syntheticTestsTotal": 4,
+    "actualGitHubCheckoutPreflight": "NOT_RUN",
+    "actualU4Execution": "NOT_RUN",
+    "realU4Frames": 0,
+    "practicalPass": false
+  },
+  "limitations": [
+    "Static source marker checks do not establish executable compatibility.",
+    "No independent provenance, face/hair tracking, original art comparison, or actual renderer output.",
+    "Container cannot resolve github.com; connector used for source review and save."
+  ],
+  "reference": "https://openusd.org/dev/api/usd_skel_page_front.html",
+  "next": "Run preflight in checked-out repository; then run v020 source capture against actual U4."
+}
