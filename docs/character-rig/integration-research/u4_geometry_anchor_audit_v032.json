@@ -1,0 +1,31 @@
+{
+  "stage": "v032",
+  "date": "2026-12-16",
+  "scope": "research-only",
+  "sourceFiles": [
+    "docs/character-rig/CHARACTER_ART_ENGINE_INTEGRATION_PLAN.md",
+    "docs/character-rig/MIRA_DESIGN_REFERENCE_LOCK_v001.md",
+    "docs/character-rig/integration-research/u4_actual_source_sampling_v025.js",
+    "docs/character-rig/integration-research/u4_anchor_temporal_gate_v031.js",
+    "docs/character-rig/unified-character-mesh-u4-v008.js"
+  ],
+  "change": "Prototype independent vertex-derived world centroid anchor with explicit provenance and strict invalid-input rejection; U4 renderer integration not performed.",
+  "test": {
+    "runtime": "Node.js local",
+    "passed": 6,
+    "total": 6,
+    "synthetic": true
+  },
+  "actualSourceFaceFrames": 0,
+  "actualSourceHairFrames": 0,
+  "practicalPass": false,
+  "reference": "https://openusd.org/dev/api/usd_skel_page_front.html",
+  "limits": "Synthetic vertices and translation only. Real U4 geometry, per-frame skull transforms, animation, texture, artwork and visual identity not validated. Centroid is diagnostic only, not a stable anatomical landmark. No measured anatomy used.",
+  "unchanged": [
+    "formal assets",
+    "game",
+    "editors",
+    "library",
+    "Mira approved dark-brown hair"
+  ]
+}
