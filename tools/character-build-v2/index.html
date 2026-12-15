@@ -7,9 +7,9 @@ const renderPassiveTree=createPassiveTree();
 import {workspace,personalKitCatalog,personalKitWorkspace} from "./workspace.js?v=20261215-kit-unified";
 import {sharedStore} from "./shared.js";
 import {storageManager} from "./storage.js";
-import {designer} from "./designer.js?v=20261215-mira-skill-names";
+import {designer} from "./designer.js?v=20261215-growth180";
 import {growthRules} from "./growth-rules.js";
-import {creatorPanel} from "./creator-panel.js?v=20261215-weapon-traits";
+import {creatorPanel} from "./creator-panel.js?v=20261215-growth180";
 import {designTrial} from "./design-trial.js?v=20261215-weapon-traits";
 import {trialPanel} from "./trial-panel.js?v=20261215-weapon-traits";
 import {registrationRuntime} from "./registration-runtime.js?v=20261212-armor-kit";
@@ -17,7 +17,7 @@ import {registrationPanel} from "./registration-panel.js?v=20261212-passive-comm
 import {designLibrary} from "./design-library.js";
 import {designLibraryPanel} from "./design-library-panel.js";
 const $=id=>document.getElementById(id),key="valdia-character-build-draft-v2-kit",oldTrialKey="valdia-character-build-draft-v2",legacyKey="valdia-character-build-editor-v1";
-const [catalog,skillCatalog]=await Promise.all(["../class-equipment/catalog.json?v=20261212-armor-kit","../character-skills/catalog.json?v=20261215-mira-skill-names"].map(async p=>{const r=await fetch(p);if(!r.ok)throw Error("カタログ読み込み失敗");return r.json()})).catch(e=>{$("error").textContent=e.message;throw e});
+const [catalog,skillCatalog]=await Promise.all(["../class-equipment/catalog.json?v=20261215-growth180","../character-skills/catalog.json?v=20261215-mira-skill-names"].map(async p=>{const r=await fetch(p);if(!r.ok)throw Error("カタログ読み込み失敗");return r.json()})).catch(e=>{$("error").textContent=e.message;throw e});
 const PS=window.ValdiaPassives,CR=window.ValdiaCombat,weaponCatalog=CR.expandWeaponCatalog({weapons:catalog.weapons,armor:catalog.armor,people:catalog.initial.map(p=>({id:p.characterId,standardId:p.weapons[0]}))}),oldE=engine({...catalog,weapons:weaponCatalog.weapons},PS.catalogSkills(skillCatalog.skills),null,weaponCatalog.policies),oldD=workspace(oldE,PS,CR),E=engine(personalKitCatalog({...catalog,weapons:weaponCatalog.weapons}),PS.catalogSkills(skillCatalog.skills),null,weaponCatalog.policies),D=personalKitWorkspace(E,workspace(E,PS,CR),oldD),B=sharedStore(oldE,oldD);
 for(const [person,ids] of Object.entries(catalog.fixedWeaponLegacyStandards??{})){if(weaponCatalog.policies[person])weaponCatalog.policies[person].legacyStandardIds=[...ids]}
 let shared=null,sharedId="",shareName="",shareId="",sharedError="";
@@ -26,8 +26,8 @@ $("encyclopediaLink").addEventListener("click",()=>{$("encyclopediaLink").href="
 const node=(tag,text="")=>{const n=document.createElement(tag);n.textContent=text;return n},button=(text,fn,disabled=false)=>{const n=node("button",text);n.onclick=fn;n.disabled=disabled;return n},option=(value,text)=>{const n=node("option",text);n.value=value;return n};
 const msg=s=>$("msg").textContent=s,cur=()=>data.states[id],view=$("view");
 const P=storageManager(D,{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},key);
-const CD=designer(catalog,skillCatalog.skills,engine,growthRules()),creatorKey="valdia-character-design-v1-kit",creatorStore=storageManager(CD,{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},creatorKey);
-const creatorStorage={...creatorStore,start(){const opened=creatorStore.start();try{const legacy=!opened.error&&!localStorage.getItem(creatorKey)?localStorage.getItem("valdia-character-design-v1"):null;return {...opened,data:CD.withPersonalKits(legacy?JSON.parse(legacy):opened.data),notice:legacy?"旧制作設定を新装備方式の編集用コピーに変換しました。旧保存は保持しています。":""}}catch(e){return {...opened,error:"旧制作設定を変換できません："+e.message}}},save(x){return creatorStore.save(CD.withPersonalKits(x))}};
+const CD=designer(catalog,skillCatalog.skills,engine,growthRules()),creatorKey="valdia-character-design-v1-growth180",creatorStore=storageManager(CD,{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},creatorKey);
+const creatorStorage={...creatorStore,start(){const opened=creatorStore.start();try{const legacy=!opened.error&&!localStorage.getItem(creatorKey)?(localStorage.getItem("valdia-character-design-v1-kit")??localStorage.getItem("valdia-character-design-v1")):null;return {...opened,data:CD.withPersonalKits(legacy?CD.withGrowth180(JSON.parse(legacy)):opened.data),notice:legacy?"既定の旧成長率を180%方式に更新しました。独自調整と旧保存は保持しています。":""}}catch(e){return {...opened,error:"旧制作設定を変換できません："+e.message}}},save(x){return creatorStore.save(CD.withPersonalKits(x))}};
 const CP=creatorPanel(CD,creatorStorage,view,chosen=>{id=chosen;render()},PS);
 const TP=trialPanel(designTrial(CD,growthRules(),PS,CR),()=>CP.getData(),view,()=>render(),()=>buildDraft?.save());
 const RP=registrationPanel(registrationRuntime(catalog,skillCatalog.skills,engine,growthRules()),()=>CD.registration(CP.getData()),view,PS);
