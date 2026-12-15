@@ -252,8 +252,8 @@ function renderFrame(frame,override=null){
  const common=mediaPlan?.backgrounds.common;
  setImage($("bgImg"),localBackground||scene.assets.background||common?.url||"");$("background").style.filter=!localBackground&&!scene.assets.background&&scene.night&&common?.time==="night"?"none":"";
  const layout=frame.layout||E.layoutAt(compiled,frame.time);
- $("background").hidden=layout.split;
- for(const side of E.SIDES){const b=$(side+"Background"),im=$(side+"BgImg"),a=scene.layout.sides[side];b.hidden=!layout.split;b.style.clipPath=layout[side];b.dataset.terrain=a.terrain==="inherit"?scene.terrain:a.terrain;
+ $("background").hidden=layout.split&&!layout.chargeTransition;
+ for(const side of E.SIDES){const b=$(side+"Background"),im=$(side+"BgImg"),a=scene.layout.sides[side];b.hidden=!layout.split;b.style.opacity=String(layout.splitOpacity??1);b.style.clipPath=layout[side];b.dataset.terrain=a.terrain==="inherit"?scene.terrain:a.terrain;
   const manual=localSplit[side]||a.background||(a.terrain==="inherit"?(localBackground||scene.assets.background):"");const item=mediaPlan?.backgrounds[side];const source=manual||item?.url||"";b.style.filter=!manual&&scene.night&&item?.time==="night"?"none":"";
   setImage(im,source);im.style.objectPosition=a.x+"% "+a.y+"%";im.style.transformOrigin=a.x+"% "+a.y+"%";im.style.transform="scale("+a.zoom+")";
  }
@@ -261,7 +261,7 @@ function renderFrame(frame,override=null){
  const grade=window.ValdiaBattleEnvironment.backgroundGrade(scene.environment);
  if(grade){for(const id of ["background","allyBackground","enemyBackground"]){const node=$(id),base=node.style.filter||(scene.night?"brightness(.48) saturate(.75) hue-rotate(12deg)":"");node.style.filter=(base==="none"?"":base+" ")+grade;}}
 
- const divider=$("splitDivider");divider.hidden=!layout.split;divider.style.clipPath=layout.divider;divider.style.background=scene.layout.color;
+ const divider=$("splitDivider");divider.hidden=!layout.split;divider.style.opacity=String(layout.splitOpacity??1);divider.style.clipPath=layout.divider;divider.style.background=scene.layout.color;
  const terrainFor=side=>E.terrainNames[scene.layout.sides[side].terrain==="inherit"?scene.terrain:scene.layout.sides[side].terrain];
  $text("backgroundLabel",(layout.split?"左："+terrainFor("ally")+" ／ 右："+terrainFor("enemy"):E.terrainNames[scene.terrain])+"／"+(scene.night?"夜":"昼"));
  $("world").style.transform="translateX("+frame.camera.shake+"px) scale("+frame.camera.zoom+")";
