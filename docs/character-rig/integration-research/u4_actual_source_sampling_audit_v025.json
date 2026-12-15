@@ -1,0 +1,67 @@
+{
+  "stage": "v025",
+  "date": "2026-12-15",
+  "execution": "GitHub connector returned actual main file contents; executed JS sources using Function in isolated tool runtime",
+  "files": [
+    "mira-character-art-master-u2-v001.json",
+    "unified-head-frame-u1-v001.js",
+    "unified-character-mesh-u4-v008.js",
+    "sprite-engine-bridge-v020.html",
+    "face-art-engine-v007.html"
+  ],
+  "results": {
+    "stand": {
+      "frames": 5,
+      "firstOrigin": [
+        -1.0019448280334462,
+        -1546.8090977815548,
+        73.99837098011773
+      ],
+      "lastOrigin": [
+        -1.0019448280334462,
+        -1546.8090977815548,
+        73.99837098011773
+      ]
+    },
+    "walk": {
+      "frames": 5,
+      "firstOrigin": [
+        -3.5712855663772727,
+        -1526.5879055937628,
+        142.68362872768273
+      ],
+      "lastOrigin": [
+        -3.5712855663772585,
+        -1526.5879055937628,
+        1177.0417303818604
+      ]
+    },
+    "run": {
+      "frames": 5,
+      "firstOrigin": [
+        -4.277502267592627,
+        -1381.6601065012483,
+        247.18375018789501
+      ],
+      "lastOrigin": [
+        -4.277502267592615,
+        -1381.6601065012483,
+        2244.419385634897
+      ]
+    }
+  },
+  "checks": {
+    "actualSourceExecuted": true,
+    "finiteOriginsAndAxes": true,
+    "realSourceSampledFrames": 15,
+    "visualFrames": 0,
+    "githubSavedNodeRerun": false,
+    "faceHairTracking": false,
+    "originalArtCompared": false,
+    "practicalPass": false
+  },
+  "units": "U4 provisional internal units, not human anatomical measurements",
+  "hairColor": "untouched; original dark brown reference locked",
+  "reference": "https://openusd.org/release/api/usd_skel_page_front.html",
+  "limitations": "Executed source functions via connector-loaded source, not an independent browser rendering or Node checkout; source provenance not cryptographically attested; no image generated."
+}
