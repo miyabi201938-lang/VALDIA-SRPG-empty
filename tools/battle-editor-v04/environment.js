@@ -86,27 +86,26 @@ function thunderSamples(rate=22050){
  }
  // A separate, softly gusting wind loop. No audio assets or per-frame synthesis.
  function windSamples(rate=22050){
-  // Wind whistles are broad moving resonances excited by filtered air noise,
-  // not an unpitched hiss or a fixed musical tone.
-  const n=Math.round(rate*12),fade=Math.round(rate*.7),raw=new Float32Array(n+fade),out=new Float32Array(n);
+  // Air passing through gaps: bright, moving, noise-driven whistles.
+  // Suppress the low-frequency swell that resembles surf.
+  const n=Math.round(rate*13),fade=Math.round(rate*.65),raw=new Float32Array(n+fade),out=new Float32Array(n);
   let seed=943219,air=0,slow=0;
-  const bands=[{y1:0,y2:0,c:0,r:.975},{y1:0,y2:0,c:0,r:.988},{y1:0,y2:0,c:0,r:.985}];
-  const airK=1-Math.exp(-2*Math.PI*160/rate),slowK=1-Math.exp(-2*Math.PI*55/rate);
-  const clamp01=x=>Math.max(0,Math.min(1,x));
-  let gust=0,thin=0;
+  const bands=[{y1:0,y2:0,c:0,r:.987},{y1:0,y2:0,c:0,r:.993},{y1:0,y2:0,c:0,r:.990}];
+  const airK=1-Math.exp(-2*Math.PI*620/rate),slowK=1-Math.exp(-2*Math.PI*260/rate);
+  const clamp01=x=>Math.max(0,Math.min(1,x));let gust=0,thin=0;
   for(let i=0;i<raw.length;i++){
    seed=(Math.imul(seed,1664525)+1013904223)>>>0;const white=seed/2147483648-1,t=i/rate;
    air+=airK*(white-air);slow+=slowK*(white-slow);
    if(i%32===0){
-    gust=clamp01(.49+.29*Math.sin(t*1.12+.4)+.15*Math.sin(t*2.37+1.5)+.09*Math.sin(t*.53));
+    gust=clamp01(.52+.24*Math.sin(t*1.03+.4)+.16*Math.sin(t*2.37+1.5)+.08*Math.sin(t*.53));
     thin=.5+.5*Math.sin(t*1.72+.6);
-    const f=[155+gust*160,330+gust*240+35*Math.sin(t*.9),610+gust*220+45*Math.sin(t*1.13+2)];
+    const f=[490+gust*280+35*Math.sin(t*.91),810+gust*420+55*Math.sin(t*1.19+1),1370+gust*410+80*Math.sin(t*.77+2)];
     for(let k=0;k<3;k++)bands[k].c=2*bands[k].r*Math.cos(2*Math.PI*f[k]/rate);
    }
    const input=white-air;
    for(const band of bands){const v=(1-band.r)*input+band.c*band.y1-band.r*band.r*band.y2;band.y2=band.y1;band.y1=v}
-   const body=bands[0].y1*.60+bands[1].y1*.28+bands[2].y1*(.07+.10*thin);
-   raw[i]=Math.tanh(body*(.26+.95*gust)+(air-slow)*.095)*.68;
+   const body=bands[0].y1*.28+bands[1].y1*.58+bands[2].y1*(.17+.11*thin);
+   raw[i]=Math.tanh(body*(1.45+.95*gust)+(air-slow)*.075)*.82;
   }
   for(let i=0;i<n;i++){const u=i/fade;out[i]=i<fade?raw[n+i]*Math.cos(u*Math.PI/2)+raw[i]*Math.sin(u*Math.PI/2):raw[i]}return out;
  }
