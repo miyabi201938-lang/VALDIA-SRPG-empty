@@ -1,0 +1,25 @@
+{
+  "stage": "v029",
+  "date": "2026-12-16",
+  "source": "main v025/v028 audit and design lock",
+  "execution": "Node.js v22.16.0 local synthetic regression on equivalent v029 contract; 7/7 pass",
+  "syntheticTests": {
+    "passed": 7,
+    "total": 7
+  },
+  "realSourceReexecution": false,
+  "previousSourceFrames": 15,
+  "completeSkullFrameCount": 0,
+  "independentFaceAnchorFrames": 0,
+  "independentHairAnchorFrames": 0,
+  "trackingVerified": false,
+  "practicalPass": false,
+  "units": "U4 provisional internal units; no anatomical measurements",
+  "limitations": "Skull transform validation and inverse mapping tested with synthetic orthonormal right-handed frame only. Actual U4 per-frame transforms and independent face/hair geometry remain unmeasured. GitHub saved file rerun not performed.",
+  "next": "Capture actual U4 origin and axes for every frame; obtain independently sampled face and hair geometry anchors, inverse-transform and compare; render and compare original art.",
+  "reference": [
+    "https://openusd.org/release/api/_usd_skel__intro.html",
+    "https://openusd.org/release/api/_usd_skel__best_practices.html"
+  ],
+  "scope": "research only; no formal assets, game, editor or library changed; approved dark brown Mira hair unchanged"
+}
