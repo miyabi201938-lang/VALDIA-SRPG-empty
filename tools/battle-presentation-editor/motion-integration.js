@@ -148,7 +148,7 @@ function create(){
   }else motion=W.evaluate(w,Math.min(w.end,(f.time-s.start)*1000+1e-7));
   for(const side of B.SIDES){const u=motion.units[side];f.units[side]={...f.units[side],x:u.x,y:u.y,pose:u.pose,poseTime:f.units[side].poseTime,motionFrame:{...u,character:c.scene.motion.sides[side].character}}}
   if(f.layout.chargeTransition){
-   const l=f.layout,a=f.units[s.actor],b=f.units[s.target],dir=s.actor==="ally"?1:-1,solo=.5-dir*.04,sideX=.5-dir*.16,staged=solo+(sideX-solo)*l.chargeReveal;
+   const l=f.layout,a=f.units[s.actor],b=f.units[s.target],dir=s.actor==="ally"?1:-1,solo=.5-dir*.04,sideX=.5-dir*.25,staged=solo+(sideX-solo)*l.chargeReveal;
    a.x=staged+(a.x-staged)*l.chargeMerge;b.opacity*=l.chargeTargetOpacity;
   }
   if(f.time>=s.start&&f.time<s.end){
