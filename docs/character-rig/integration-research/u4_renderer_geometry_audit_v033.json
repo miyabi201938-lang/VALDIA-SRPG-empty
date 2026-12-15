@@ -1,0 +1,33 @@
+{
+  "stage": "v033",
+  "date": "2026-12-16",
+  "scope": "research-only",
+  "source": "docs/character-rig/unified-character-mesh-u4-v008.js",
+  "sourceBlobSha": "e7e4a6f520ab0726f8634da6a1012ea4f62d96ad",
+  "sourceLength": 31294,
+  "sourceProbe": {
+    "hasMeshEngine": true,
+    "hasBodyRaster": true,
+    "hasVertexEmission": false,
+    "hasIndependentFaceHairCapture": false
+  },
+  "syntheticTests": {
+    "passed": 6,
+    "total": 6,
+    "runtime": "Node.js",
+    "realSourceRuntimeNotExecuted": true
+  },
+  "actualFaceFrames": 0,
+  "actualHairFrames": 0,
+  "practicalPass": false,
+  "conclusion": "Real U4 source inspected; no explicit independent face/hair vertex capture interface detected by conservative named-contract probe. Absence of named interface is not proof that geometry cannot be extracted. Next step: instrument research-only renderer copy to capture geometry and skull transforms.",
+  "reference": "https://openusd.org/release/api/_usd_skel__best_practices.html",
+  "measurement": "No anatomical measurements; test inputs synthetic.",
+  "unchanged": [
+    "formal assets",
+    "game",
+    "editors",
+    "library",
+    "approved Mira dark brown hair"
+  ]
+}
