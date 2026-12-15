@@ -450,7 +450,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  const terrainClass=u=>u.terrainClassId??u.movementClass??"infantry";
   const damage=(a,b)=>{const t=map.effect(b.cell,terrainClass(b));return Math.max(1,Math.floor(a.atk-b.def*(1+(t.defensePercent??0)/100)-t.defenseBonus+1e-9))};
  const forecast=(a,b)=>{if(!combat)return {damage:damage(a,b),hitChance:1,counterExpected:0};const f=combat.forecast(a,b);return {...f,supportBonus:enemyAttackSupportValue(a,b,{},f)}};
- const attackView=(a,p)=>p.modifiers.rangeAdd&&a.range>0?{...a,range:a.range+p.modifiers.rangeAdd}:a;
+ const attackView=(a,p)=>p.modifiers.rangeAdd&&a.range>0?{...a,baseAttackRange:a.range,baseMinRange:a.minRange,range:a.range+p.modifiers.rangeAdd}:a;
  const moveBudget=(a,p={modifiers:{}})=>Math.min(80,a.move+(p.modifiers.moveAdd??0));
  const routeFor=(a,budget)=>map.reachable(a.cell,budget,terrainClass(a),k=>units.some(u=>u.id!==a.id&&u.hp>0&&u.cell===k),a.moveCostDiscount??0,k=>zoc(a,k).length>0);
  const reach=(a,p={modifiers:{}})=>routeFor(a,a.moved?0:moveBudget(a,p));
@@ -482,6 +482,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   if(exchange.preemptive){say(b.name+" 先制反撃発動");await strike(b,a,exchange.counter,"先制反撃：")}
   if(!ended&&!result&&exchange.first&&a.hp>0&&b.hp>0&&(!factions||hostile(a,b)))await strike(a,b,exchange.first,"");
   if(!ended&&!result&&!exchange.preemptive&&exchange.counter&&(!factions||hostile(b,a)))await strike(b,a,exchange.counter,"反撃：");
+  if(!ended&&!result&&exchange.followUp&&a.hp>0&&b.hp>0){const actor=exchange.followUpSide==="attacker"?a:b,target=actor===a?b:a;if(!factions||hostile(actor,target)){if(sta){sta.adjust(actor,-sta.cost(actor));sta.adjust(target,-sta.cost(target,false))}await strike(actor,target,exchange.followUp,"追撃：")}}
   if(events?.length){try{await onConfirmedExchange(events)}catch(e){console.warn("Battle presentation failed",e)}}
   if(after){for(const dispatch of after)await dispatch();await checkEnd()}
  }
@@ -710,7 +711,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   a.acted=true;await applyExchange(a,b,exchange,confirmed.offensive);
   if(!result&&a.hp>0&&b.hp>0&&confirmed.cover){const o=support.options("cover_shot",{actor:a,target:b,units}).find(o=>o.id===confirmed.cover.id);if(o){commitSupport("cover_shot",a,b,o);const u=find(o.unitId),{first}=combat.resolvePrimary(u,b,combat.chooseReaction(u,b),{modifiers:{damageMultiplier:o.effects.additional_strike_percent/100,attackKind:"cover"}});exchangeSta([u,b],[u.id]);await applyStrike(u,b,first,"援護：");await checkEnd()}}
   if(a.side==="enemy")await cover(a,[b]);
-  offerCanto(a);return {accepted:true,damage:exchange.first?.damage??0,counterDamage:exchange.counter?.damage??0,targetId:b.id,preemptive:!!exchange.preemptive,interrupted:!exchange.first}
+  offerCanto(a);return {accepted:true,damage:(exchange.first?.damage??0)+(exchange.followUpSide==="attacker"?(exchange.followUp?.damage??0):0),counterDamage:(exchange.counter?.damage??0)+(exchange.followUpSide==="defender"?(exchange.followUp?.damage??0):0),followUpDamage:exchange.followUp?.damage??0,followUpSide:exchange.followUpSide??null,targetId:b.id,preemptive:!!exchange.preemptive,interrupted:!exchange.first}
  }
  async function attack(a,b,miss,attackIds=[],selection=null){
   if(support&&selection!==null)return plannedAttack(a,b,miss,attackIds,selection);
@@ -743,7 +744,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
 
   a.acted=true;await applyExchange(a,b,exchange,offensive);
   await cover(a,[b]);
-  offerCanto(a);return {accepted:true,damage:exchange.first?.damage??0,counterDamage:exchange.counter?.damage??0,targetId:b.id,preemptive:!!exchange.preemptive,interrupted:!exchange.first}
+  offerCanto(a);return {accepted:true,damage:(exchange.first?.damage??0)+(exchange.followUpSide==="attacker"?(exchange.followUp?.damage??0):0),counterDamage:(exchange.counter?.damage??0)+(exchange.followUpSide==="defender"?(exchange.followUp?.damage??0):0),followUpDamage:exchange.followUp?.damage??0,followUpSide:exchange.followUpSide??null,targetId:b.id,preemptive:!!exchange.preemptive,interrupted:!exchange.first}
 
  }
  async function start(choices){return begin(choices,null)}
