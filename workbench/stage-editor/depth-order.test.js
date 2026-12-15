@@ -80,3 +80,15 @@ check(D.occludesTarget(composite,unitBox("part2",rect(121,91))));
 const partial=D.objectEntry({id:"partial",tile,placement,box:parentBox,coverage:[{...p1,mask:null},p2]});
 check(D.occludesTarget(partial,unitBox("fallbackPart",rect(11,11))));
 console.log(n+" depth assertions PASS");
+
+// Editor and battle use the same anchor, bias, and numeric placement order.
+const orderedObject=(i,r,bias=0)=>D.objectEntry({id:"object:"+i,placement:{c:2,r,depthBias:bias},tile,box});
+check(JSON.stringify(ids(D.plan([orderedObject(1,3),orderedObject(9,1)])))==='["object:9","object:1"]');
+check(JSON.stringify(ids(D.plan([orderedObject(10,2),orderedObject(2,2)])))==='["object:2","object:10"]');
+check(JSON.stringify(ids(D.plan([orderedObject(1,2,2),orderedObject(9,3)])))==='["object:9","object:1"]');
+check(JSON.stringify(ids(D.plan([orderedObject(1,2,-2),orderedObject(9,1)])))==='["object:1","object:9"]');
+check(D.depthBias({depthBias:100})===2&&D.depthBias({depthBias:"bad"})===0);
+check(D.objectFoot({c:2,r:2,depthBias:0},box).y===p.y);
+check(D.objectFoot({c:2,r:2},box,{x:.5,y:1}).y===box.y+box.h);
+check(JSON.stringify(ids(D.plan([orderedObject(1,2),unit("same",2,2)])))==='["object:1","same"]');
+console.log("editor shared depth regression PASS");

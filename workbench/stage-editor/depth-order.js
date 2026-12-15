@@ -85,9 +85,15 @@ function coverageBounds(parts){
  const x=Math.min(...boxes.map(b=>b.x)),y=Math.min(...boxes.map(b=>b.y));
  return {x,y,w:Math.max(...boxes.map(b=>b.x+b.w))-x,h:Math.max(...boxes.map(b=>b.y+b.h))-y}
 }
+// Visual depth adjustment is expressed in logical row pitches, not pixels.
+function depthBias(placement){return Math.max(-2,Math.min(2,Number.isFinite(Number(placement?.depthBias))?Math.round(Number(placement.depthBias)):0))}
+function objectFoot(placement,box,anchor,foot){
+ const base=point(foot??(anchor?imageFoot(box,placement,anchor):cellFoot(placement.c,placement.r)));
+ return {x:base.x,y:base.y+depthBias(placement)*G.pitchY};
+}
 function objectEntry({id,placement,tile,box,foot,node,mask,anchor,coverage}){
  if(!placement||placement.layer==="decoration"||tile?.kind!=="object")throw Error("オブジェクト層のみ");
- return {id,kind:"object",foot:point(foot??(anchor?imageFoot(box,placement,anchor):cellFoot(placement.c,placement.r))),bounds:coverage?.length?coverageBounds(coverage):transformedBounds(box,Number(placement.rotation)||0),node,...(coverage?.length?{coverage}:{}),...(mask?{mask,sourceBox:bounds(box),placement:{rotation:placement.rotation,flipX:placement.flipX,flipY:placement.flipY}}:{}),occludes:tile.type!=="bridge"&&!tile.lightSource}
+ return {id,kind:"object",foot:objectFoot(placement,box,anchor,foot),order:/^object:\d+$/.test(id)?Number(id.slice(7)):undefined,bounds:coverage?.length?coverageBounds(coverage):transformedBounds(box,Number(placement.rotation)||0),node,...(coverage?.length?{coverage}:{}),...(mask?{mask,sourceBox:bounds(box),placement:{rotation:placement.rotation,flipX:placement.flipX,flipY:placement.flipY}}:{}),occludes:tile.type!=="bridge"&&!tile.lightSource}
 }
 function unitEntry({id,cell,foot,box,node}){
  const [c,r]=typeof cell==="string"&&/^\d+,\d+$/.test(cell)?cell.split(",").map(Number):[];
@@ -95,7 +101,7 @@ function unitEntry({id,cell,foot,box,node}){
 }
 function overlap(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
 function occludesTarget(object,target){return object.kind==="object"&&object.occludes!==false&&overlap(object.bounds,target.bounds)&&(object.coverage?object.coverage.some(p=>overlap(transformedBounds(p.box,Number(p.placement?.rotation)||0),target.bounds)&&(!p.mask||opaqueOverlap(p.mask,p.box,p.placement,target.bounds))):!object.mask||opaqueOverlap(object.mask,object.sourceBox,object.placement,target.bounds))}
-function compare(a,b){return a.foot.y-b.foot.y||(a.kind===b.kind?0:a.kind==="object"?-1:1)||a.foot.x-b.foot.x||(a.id<b.id?-1:a.id>b.id?1:0)}
+function compare(a,b){return a.foot.y-b.foot.y||(a.kind===b.kind?0:a.kind==="object"?-1:1)||(a.kind==="object"&&b.kind==="object"&&finite(a.order)&&finite(b.order)?a.order-b.order:0)||a.foot.x-b.foot.x||(a.id<b.id?-1:a.id>b.id?1:0)}
 function plan(entries,selectedId=null,{fade=.42}={}){
  if(!Array.isArray(entries)||!finite(fade)||fade<=0||fade>=1)throw Error("不正な描画設定");
  const ids=new Set();
@@ -115,5 +121,5 @@ function apply(parent,rows){
  return rows.map(r=>r.entry.id)
 }
 function interpolateFoot(from,to,t){const a=point(from),b=point(to);if(!finite(t)||t<0||t>1)throw Error("不正な移動進捗");return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}
-return {cellFoot,transformedBounds,alphaMask,unionMasks,componentBox,imageFoot,opaqueOverlap,objectEntry,unitEntry,overlap,occludesTarget,plan,apply,interpolateFoot};
+return {cellFoot,objectFoot,depthBias,compare,transformedBounds,alphaMask,unionMasks,componentBox,imageFoot,opaqueOverlap,objectEntry,unitEntry,overlap,occludesTarget,plan,apply,interpolateFoot};
 });
