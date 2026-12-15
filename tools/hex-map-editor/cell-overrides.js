@@ -26,6 +26,19 @@ function fromForm(values,prior={}){
  }
  E.validate(result);return result;
 }
-const api={normalize,fromForm};
+// Capture resolved effects across ALL movement classes, not just the displayed one.
+function sample(effectFor,classes){
+ const ids=[...new Set(["infantry",...classes])],results=ids.map(id=>[id,effectFor(id)]);
+ if(results.some(([,e])=>!e||e.warnings?.length))throw Error("地形効果が未確定のヘックスは取得できないよ");
+ const base=results[0][1],out=Object.fromEntries(fields.slice(0,9).map(k=>[k,base[k]]));
+ out.movementCosts={};out.canEnterByClass={};out.classEffects={};
+ for(const [id,e] of results){
+  out.movementCosts[id]=e.moveCost;out.canEnterByClass[id]=e.canEnter;
+  out.classEffects[id]={defensePercent:e.defensePercent,avoidBonus:e.avoidBonus,hitBonus:e.hitBonus};
+  for(const k of ["blocksMovement","defenseBonus","elevation","blocksVision"])if(e[k]!==base[k])throw Error("兵科ごとの効果を安全に複製できないよ："+k);
+ }
+ E.validate(out);return JSON.parse(JSON.stringify(out));
+}
+const api={normalize,fromForm,sample};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaCellOverrides=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
