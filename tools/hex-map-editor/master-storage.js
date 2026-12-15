@@ -111,13 +111,14 @@ function client(token,request=root.fetch?.bind(root)){
   const commit=await api("POST","/git/commits",{message,tree:tree.sha,parents:[snapshot.head]});
   await api("PATCH","/git/refs/heads/"+BRANCH,{sha:commit.sha,force:false});return {sha:commit.sha};
  }
- async function write(snapshot,plan,message){
+ async function write(snapshot,plan,message,sharedMap=null){
   const entries=[];
   for(const f of plan.files){
    const blob=await api("POST","/git/blobs",{content:f.base64,encoding:"base64"});
    entries.push({path:f.path,mode:"100644",type:"blob",sha:blob.sha});
   }
   entries.push({path:INDEX,mode:"100644",type:"blob",content:JSON.stringify(plan.index,null,2)+"\n"});
+  if(sharedMap){const id=sharedMap.record?.id,path=sharedMap.record?.path;if(!/^map-[a-z0-9-]{1,90}$/.test(id||"")||path!=="maps/battlefields/"+id+".json")throw Error("共有マップパスが不正");entries.push({path,mode:"100644",type:"blob",content:JSON.stringify(sharedMap.map,null,2)+"\n"},{path:"maps/battlefields/catalog.json",mode:"100644",type:"blob",content:JSON.stringify(sharedMap.catalog,null,2)+"\n"})}
   const tree=await api("POST","/git/trees",{base_tree:snapshot.tree,tree:entries});
   const commit=await api("POST","/git/commits",{message,tree:tree.sha,parents:[snapshot.head]});
   // No force: concurrent changes cannot be overwritten.
