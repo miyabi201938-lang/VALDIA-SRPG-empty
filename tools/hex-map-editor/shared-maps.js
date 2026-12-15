@@ -27,5 +27,19 @@ function save(c,map,id,revision,expected=null){
  const record={id,name:map.name,path:PATH+id+".json",revision,updatedAt:new Date().toISOString(),cols:map.cols,rows:map.rows};
  next.maps=next.maps.filter(m=>m.id!==id);next.maps.push(record);return {catalog:next,record,map:copy(map)};
 }
-const api={PATH,CATALOG,catalog,mapIds,dependencies,save};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaSharedMaps=api;
+// Portable, credential-free request. A trusted importer re-plans against latest main.
+function request(shared,expected,assetRequest,head){
+ if(!/^[a-f0-9]{40}$/.test(head)||!validId(shared.record.id))throw Error("共有依頼情報が不正");
+ return {format:"valdia-shared-map-request",version:1,requestedAt:new Date().toISOString(),baseHead:head,id:shared.record.id,expectedRevision:expected??null,revision:shared.record.revision,map:copy(shared.map),assets:assetRequest?copy(assetRequest):null};
+}
+function requestPlan(req,c,index,batch,storage){
+ if(!req||req.format!=="valdia-shared-map-request"||req.version!==1||!validId(req.id)||! /^[a-f0-9]{40}$/.test(req.baseHead||"")||typeof req.revision!=="string"||! /^[a-z0-9-]{1,100}$/.test(req.revision)||!(req.expectedRevision===null||typeof req.expectedRevision==="string"))throw Error("共有マップ依頼の形式が違う");
+ const shared=save(c,req.map,req.id,req.revision,req.expectedRevision);
+ const a=req.assets;if(a&&(a.action!=="save"||a.nonce!==req.revision))throw Error("素材登録依頼が不正");
+ const plan=a?batch.plan(index,a,storage):{index:copy(index),files:[],records:[]};
+ const deps=dependencies(shared.map,[],plan.index);if(deps.errors.length||deps.pending.length)throw Error("不足素材："+deps.errors.join("、"));
+ if(a){const expected=new Set(deps.required);for(const item of a.items){const t=item.tile;if(!expected.has(t.id)&&!t.connection)throw Error("未使用素材の混入："+t.id)}}
+ return {shared,plan};
+}
+const api={PATH,CATALOG,catalog,mapIds,dependencies,save,request,requestPlan};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaSharedMaps=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

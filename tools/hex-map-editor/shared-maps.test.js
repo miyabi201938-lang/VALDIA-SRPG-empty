@@ -1,0 +1,10 @@
+"use strict";
+const assert=require("node:assert/strict"),M=require("./shared-maps.js"),batch=require("./master-batch.js"),storage=require("./master-storage.js");
+const cat={format:"valdia-shared-maps",version:1,maps:[]},index={format:"valdia-hex-tile-library",version:3,tiles:[]},map={format:"valdia-hex-map",cols:1,rows:1,cells:{},objects:[{id:"tree"}],name:"森"};
+const shared=M.save(cat,map,"map-test","rev1");
+const asset={format:"valdia-master-batch-request",version:1,action:"save",nonce:"rev1",items:[{tile:{id:"tree",name:"木",kind:"object",width:100,height:200},first:"data:image/png;base64,iVBORw0KGgoAAAA="}]};
+const req=M.request(shared,null,asset,"a".repeat(40)),out=M.requestPlan(req,cat,index,batch,storage);
+assert.equal(out.plan.files.length,1);assert.equal(out.plan.index.tiles[0].id,"tree");assert.equal(out.shared.catalog.maps[0].name,"森");assert.equal(index.tiles.length,0);
+assert.throws(()=>M.requestPlan(req,out.shared.catalog,out.plan.index,batch,storage),/更新/);
+assert.throws(()=>M.requestPlan({...req,assets:null},cat,index,batch,storage),/不足素材/);
+console.log("shared map request regression PASS");
