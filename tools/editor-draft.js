@@ -30,5 +30,5 @@ function create({key,snapshot,restore,notice,reset,rootNode=document.querySelect
  }
  return {start,save,bind};
 }
-root.ValdiaEditorDraft={create};
+root.ValdiaEditorDraft={create,readWorking:async key=>{const r=await read(key);if(r&&r.version!==1)throw Error('対応しない保存形式');return r?.data??null}};
 })(globalThis);
