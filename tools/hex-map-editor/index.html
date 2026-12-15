@@ -113,6 +113,20 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  .layout.palette-collapsed:has(#terrainOverlayPanel:not([hidden])){grid-template-columns:clamp(235px,21vw,310px) minmax(0,1fr)}
  .layout.palette-collapsed:has(#terrainOverlayPanel:not([hidden])) aside{visibility:visible;padding:8px}
 }
+/* Reserve the PC editing strip even when selection changes from empty to occupied.
+   Keep its height and the board viewport independent of selected object/name. */
+@media(min-width:761px){
+ #objectEditor{display:flex!important;align-items:center;flex-wrap:nowrap;gap:8px;height:42px;min-height:42px;max-height:42px;flex:0 0 42px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+ #objectEditor[style*="display: none"],#objectEditor[style*="display:none"]{visibility:hidden;pointer-events:none}
+ #objectEditor h2{flex:0 0 auto;margin:0}
+ #objectEditor .row{flex:0 0 210px;min-width:210px;width:210px;flex-wrap:nowrap}
+ #objectEditor #bridgeInitialControls{flex:0 0 auto;white-space:nowrap}
+ #objectEditor #bridgeInitialHelp{display:none}
+ main>.status{flex-wrap:nowrap;min-width:0;overflow:hidden;white-space:nowrap;min-height:17px}
+ main>.status>span{flex:0 0 auto}main>.status>span:nth-child(2){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ .board-wrap{overflow-anchor:none;scrollbar-gutter:stable}
+ .board-stage>.map-bottom-controls{width:clamp(140px,19vw,230px)}
+}
 </style>
 </head>
 <body>
@@ -397,6 +411,7 @@ function compositeNode(t,x,y,w,h,tileById,c=0,r=0){
  }return g;
 }
 function renderBoard(){
+const viewport=$("boardWrap"),scrollLeft=viewport.scrollLeft,scrollTop=viewport.scrollTop;
 animatedNodes=[];
 const bounds=boardBounds(),w=bounds.w,h=bounds.h,fragment=document.createDocumentFragment(),tileById=new Map(state.tiles.map(t=>[t.id,t]));
 $("board").setAttribute("viewBox",bounds.minX+" "+bounds.minY+" "+w+" "+h);$("board").setAttribute("width",w);$("board").setAttribute("height",h);
@@ -439,6 +454,8 @@ const composite=compositeNode(t,x,y,iw,ih,tileById,o.c,o.r),im=composite||docume
 {const outlineLayer=document.createElementNS(defs.namespaceURI,"g");outlineLayer.setAttribute("class","outline-layer");if(!state.outline)outlineLayer.setAttribute("display","none");outlineLayer.setAttribute("pointer-events","none");for(let c=0;c<state.cols;c++)for(let r=0;r<state.rows;r++){const p=pos(c,r),line=document.createElementNS(defs.namespaceURI,"polygon");line.setAttribute("points",BASE.points);line.setAttribute("transform","translate("+p.x+" "+p.y+")");line.setAttribute("fill","none");line.setAttribute("stroke","#e5e9ed");line.setAttribute("stroke-opacity",".9");line.setAttribute("stroke-width","1");line.setAttribute("vector-effect","non-scaling-stroke");line.setAttribute("class","outline");outlineLayer.append(line)}fragment.append(outlineLayer)}
 if(pasteMode&&pasteTarget){const p=pos(pasteTarget.c,pasteTarget.r),mark=document.createElementNS(defs.namespaceURI,"polygon");mark.setAttribute("points",BASE.points);mark.setAttribute("transform","translate("+p.x+" "+p.y+")");mark.setAttribute("data-paste-marker","true");mark.setAttribute("fill","#ff3030");mark.setAttribute("fill-opacity",".32");mark.setAttribute("stroke","#ff1717");mark.setAttribute("stroke-width","16");mark.setAttribute("stroke-opacity","1");mark.setAttribute("stroke-linejoin","round");mark.setAttribute("vector-effect","non-scaling-stroke");fragment.append(mark)}
 $("board").replaceChildren(fragment);refreshTerrainOverlay();updateSelectedHex();refreshAnimationTimer();
+// Preserve the viewport when only map contents change; browser clamps on resize.
+viewport.scrollLeft=scrollLeft;viewport.scrollTop=scrollTop;
 }
 // View-only controls must not detach/rebuild the thousands of connection SVG nodes.
 const LAYER_VISUALS={ground:{name:"地面",color:"#55d9ff"},decal:{name:"中間",color:"#ffce58"},object:{name:"オブジェクト",color:"#f4a0ff"}};
@@ -564,6 +581,7 @@ function updateBridgeInitialControl(){
  $("toggleBridgeInitial").textContent=broken?"初期状態：破損 → 正常に戻す":"初期状態：正常 → 破損にする";
  $("toggleBridgeInitial").setAttribute("aria-pressed",String(!!broken));
  $("bridgeInitialHelp").textContent=broken?"戦闘開始時は通行不可。応急修復の対象候補。":"この配置だけ変更するよ。マスター画像は変更しない。";
+ $("toggleBridgeInitial").title=$("bridgeInitialHelp").textContent;
 }
 $("toggleBridgeInitial").onclick=async()=>{
  const o=selectedObject();if(!o||o.layer==="decoration")return;

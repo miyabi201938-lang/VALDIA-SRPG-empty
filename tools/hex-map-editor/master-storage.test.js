@@ -39,6 +39,8 @@ assert.deepEqual(compositeLayout.dragPosition(0,0,0,0),{x:0,y:0});
 const workshop=fs.readFileSync(path.join(__dirname,"../object-asset-editor/composite.html"),"utf8");
 new vm.Script(workshop.match(/<script>\s*([\s\S]*?)<\/script>/)[1],{filename:"composite-inline.js"});
 const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
+assert.ok(html.includes("#objectEditor[style*=\"display: none\"]"),"empty selection must reserve desktop edit strip");
+assert.ok(html.includes("viewport.scrollLeft=scrollLeft;viewport.scrollTop=scrollTop;"),"board rebuild retains scroll position");
 const script=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 new vm.Script(script,{filename:"editor-inline.js"});
 const animationCode=script.slice(script.indexOf("function imageSource(t)"),script.indexOf("function key(c,r)"));
