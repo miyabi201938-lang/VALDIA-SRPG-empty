@@ -416,14 +416,23 @@ $("clearSplitFile").onclick=()=>{const side=$("splitSide").value||"ally";release
 const guideOrder=["scenePanel","motionPanel","strikePanel","environmentPanel","previewPanel","timelinePanel","mediaPanel","speechPanel","assetPanel","savePanel"];
 const guideLayout=$("editorLayout"),guideHomes=new Map();
 for(const id of guideOrder){const node=$(id),marker=document.createComment("guide-home:"+id);node.before(marker);guideHomes.set(id,marker)}
-function setGuideMode(value){
+function setGuideMode(value,{remember=true}={}){
  const guided=value!=="columns";guideLayout.classList.toggle("guided",guided);
  for(const id of guideOrder){const node=$(id),marker=guideHomes.get(id);if(guided)guideLayout.append(node);else marker.after(node)}
  $("guideMode").value=guided?"guided":"columns";
- try{localStorage.setItem("valdia-battle-editor-guide-mode",guided?"guided":"columns")}catch(_){}
+ if(remember)try{localStorage.setItem("valdia-battle-editor-guide-mode",guided?"guided":"columns")}catch(_){}
 }
 let guidePreference="guided";try{guidePreference=localStorage.getItem("valdia-battle-editor-guide-mode")||"guided"}catch(_){}
-setGuideMode(guidePreference);
+const environmentFocus=new URLSearchParams(location.search).get("view")==="environment";
+setGuideMode(environmentFocus?"guided":guidePreference,{remember:!environmentFocus});
+if(environmentFocus){
+ document.body.classList.add("environment-focus");$("environmentFocusBar").hidden=false;$("setupGuide").hidden=true;
+ for(const id of guideOrder)if(!["previewPanel","environmentPanel"].includes(id))$(id).hidden=true;
+ const fields=$("environmentFocusScene");fields.hidden=false;for(const id of ["terrain","night"])fields.append($(id).closest("label"));
+ $("environmentPanel").open=true;
+}else if(location.hash==="#environmentPanel")$("environmentPanel").open=true;
+function revealTarget(){const id=location.hash.slice(1);if(!guideOrder.includes(id))return;const node=$(id);if(node.tagName==="DETAILS")node.open=true;if(!node.hidden)requestAnimationFrame(()=>node.scrollIntoView({block:"start",behavior:"auto"}))}
+window.addEventListener("hashchange",revealTarget);
 $("guideMode").addEventListener("change",()=>setGuideMode($("guideMode").value));
 document.addEventListener("click",e=>{const a=e.target.closest?.('a[href="#environmentPanel"]');if(a)$("environmentPanel").open=true});
 function chargeSegment(){return compiled?.segments.find(s=>s.weaponMotion?.charge)}
@@ -479,5 +488,5 @@ if(E.setLibraries&&M&&S){
  try{const saved=localStorage.getItem("valdia-character-motion-library-v1");if(saved)localLibrary=M.normalize(JSON.parse(saved));E.setLibraries(localLibrary,sharedLibrary);motionMessage("端末定義 "+localLibrary.motions.length+"件／共有未取得")}catch(e){motionMessage("端末モーション読込失敗："+e.message)}
 }else if($("motionPanel"))$("motionPanel").hidden=true;
 initSpeech();
-restoreDraft(true).finally(()=>loadMedia());
+restoreDraft(true).finally(()=>{loadMedia();if(location.hash)revealTarget()});
 })();
