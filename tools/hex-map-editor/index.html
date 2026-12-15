@@ -521,7 +521,12 @@ function clearHaloNightTone(halo){
 }
 function updateOverlapOutline(){
  const b=$("board");b.querySelector(".overlap-selection-outline")?.remove();const o=selectedObject(),index=state.objects.indexOf(o);if(index<0)return;
- const hit=b.querySelector('.object-hit[data-object-index="'+index+'"]');if(!hit)return;const mark=hit.cloneNode(false);mark.removeAttribute("data-object-index");mark.setAttribute("class","overlap-selection-outline");mark.setAttribute("pointer-events","none");mark.setAttribute("fill","none");mark.setAttribute("stroke","#ffe58a");mark.setAttribute("stroke-width","2");mark.setAttribute("stroke-dasharray","5 4");mark.setAttribute("vector-effect","non-scaling-stroke");mark.style.pointerEvents="none";const im=b.querySelector('[data-edit-image="'+index+'"]');if(im?.hasAttribute("transform"))mark.setAttribute("transform",im.getAttribute("transform"));b.append(mark);
+ const im=b.querySelector('[data-edit-image="'+index+'"]:not([data-selection-halo])');if(!im)return;
+ const ns=b.namespaceURI,defs=b.querySelector("defs");if(!defs)return;
+ let f=defs.querySelector("#overlapSilhouette");if(!f){f=document.createElementNS(ns,"filter");f.id="overlapSilhouette";for(const [k,v] of Object.entries({x:"-30%",y:"-30%",width:"160%",height:"160%","color-interpolation-filters":"sRGB"}))f.setAttribute(k,v);
+ const add=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);f.append(n)};
+ add("feMorphology",{in:"SourceAlpha",operator:"dilate",radius:String(Math.min(32,Math.max(2,2/state.zoom))),result:"expanded"});add("feComposite",{in:"expanded",in2:"SourceAlpha",operator:"out",result:"ring"});add("feFlood",{"flood-color":"#ffe58a",result:"yellow"});add("feComposite",{in:"yellow",in2:"ring",operator:"in"});defs.append(f)}
+ const mark=im.cloneNode(true);clearHaloNightTone(mark);mark.removeAttribute("data-edit-image");mark.removeAttribute("data-selection-halo");mark.setAttribute("class","overlap-selection-outline");mark.setAttribute("pointer-events","none");mark.setAttribute("filter","url(#overlapSilhouette)");mark.style.pointerEvents="none";for(const child of mark.querySelectorAll("*"))child.style.pointerEvents="none";b.append(mark);
 }
 function refreshSelectionHalo(){
  const board=$("board");
@@ -911,7 +916,7 @@ function measureWeather(){
  weatherCanvas.style.width=w+"px";weatherCanvas.style.height=h+"px";
  weatherGeometry={w,h,sx:cw/w,sy:ch/h,x:Math.max(0,b.left-r.left),y:Math.max(0,b.top-r.top),right:Math.min(w,b.right-r.left),bottom:Math.min(h,b.bottom-r.top)};
 }
-let fogTextures=null;
+let fogTextures=null,fogPatterns=null;
 function buildFogTextures(){
  const size=256;
  return [0,1].map(layer=>{
@@ -923,7 +928,7 @@ function buildFogTextures(){
 }
 function drawFlowingFog(c,w,h,t,intensity){
  if(!fogTextures)fogTextures=buildFogTextures();
- for(let i=0;i<2;i++){const tw=Math.max(440,w*.85)*(i?1.35:1),th=Math.max(180,h*.60)*(i?1.2:1),ox=-((t*(i?10:22))%tw),oy=-((t*(i?2:4))%th);c.globalAlpha=(state.night?.72:1)*intensity*(i?.12:.20);for(let y=oy;y<h;y+=th)for(let x=ox;x<w;x+=tw)c.drawImage(fogTextures[i],x,y,tw+.5,th+.5)}
+ if(!fogPatterns)fogPatterns=fogTextures.map(texture=>c.createPattern(texture,"repeat"));for(let i=0;i<2;i++){const tw=Math.max(440,w*.85)*(i?1.35:1),th=Math.max(180,h*.60)*(i?1.2:1),ox=-((t*(i?10:22))%tw),oy=-((t*(i?2:4))%th);c.save();c.globalAlpha=(state.night?.72:1)*intensity*(i?.12:.20);c.translate(ox,oy);c.scale(tw/256,th/256);c.fillStyle=fogPatterns[i];c.fillRect(-ox*256/tw,-oy*256/th,w*256/tw,h*256/th);c.restore()}
  c.globalAlpha=1;
 }
 function paintWeather(){
@@ -959,8 +964,8 @@ $("weatherClose").onclick=()=>$("weatherDialog").close();
 $("weatherNight").onchange=e=>{state.night=e.target.checked;applyNightView();updateNightButton();scheduleDraftSave()};
 for(const k of ["rain","snow","fog"]){$("weather-"+k).oninput=e=>{state.weather[k]=Number(e.target.value);updateNightButton();scheduleDraftSave()}}
 $("weatherClear").onclick=()=>{state.night=false;state.weather=normalizeWeather(null);applyNightView();updateNightButton();scheduleDraftSave()};
-boardWrap.addEventListener("scroll",()=>{if(weatherEnabled()){measureWeather();if(!weatherRunning())paintWeather()}},{passive:true});
-if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(()=>{if(weatherEnabled())syncWeather()});observer.observe(boardWrap);observer.observe($("boardZoomSurface"))}
+boardWrap.addEventListener("scroll",()=>{if(weatherEnabled()&&!zoomActive&&!panSession){measureWeather();if(!weatherRunning())paintWeather()}},{passive:true});
+if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(()=>{if(weatherEnabled()&&!zoomActive&&!panSession)syncWeather()});observer.observe(boardWrap);observer.observe($("boardZoomSurface"))}
 
 $("resize").onclick=()=>{const nc=Math.max(1,Math.min(80,parseInt($("cols").value)||1)),nr=Math.max(1,Math.min(80,parseInt($("rows").value)||1));pushHistory();const next={};Object.entries(state.cells).forEach(([k,v])=>{const [c,r]=k.split(",").map(Number);if(c<nc&&r<nr)next[k]=v});state.cells=next;state.terrainOverrides=window.ValdiaCellOverrides.normalize(state.terrainOverrides,nc,nr,{crop:true});state.objects=state.objects.filter(o=>o.c<nc&&o.r<nr);state.cols=nc;state.rows=nr;$("cols").value=nc;$("rows").value=nr;renderBoard();requestAnimationFrame(fitBoard);updateStatus();scheduleDraftSave()};
 function boardDimensions(){const b=boardBounds();return {w:b.w,h:b.h}}
@@ -998,6 +1003,7 @@ function previewBoardZoom(d){
 function finishZoom(){
  clearTimeout(zoomFinishTimer);zoomFinishTimer=null;
  if(!zoomActive)return;
+ if(sliderZoomHeld){zoomFinishTimer=setTimeout(finishZoom,500);return}
  zoomActive=false;
  try{commitBoardZoom();applyZoomBleed()}finally{syncBoardActivity()}
 }
@@ -1019,7 +1025,12 @@ function queueWheelZoom(direction,delta,mode){
 function setZoom(z,preserveCenter=true){cancelQueuedWheelZoom();const previous=state.zoom,next=Math.max(minZoom,Math.min(1,z)),changed=next!==previous,anchor=preserveCenter&&changed?viewportZoomCenter():null;if(preserveCenter&&!changed)return;if(preserveCenter&&changed)beginZoom();state.zoom=next;const d=boardDimensions();if(preserveCenter){previewBoardZoom(d)}else{finishZoom();commitBoardZoom();applyZoomBleed()}$("zoomSlider").min=String(Math.round(minZoom*1000)/10);$("zoomSlider").max="100";$("zoomSlider").step="0.1";$("zoomSlider").value=String(Math.round(state.zoom*1000)/10);$("zoomLabel").textContent=(Math.round(state.zoom*1000)/10)+"%";if(anchor&&changed)restoreViewportZoomCenter(anchor,d.w*state.zoom,d.h*state.zoom)}
 function fitBoard(){const b=$("boardWrap"),d=boardDimensions();if(!b.clientWidth||!b.clientHeight)return;const fitScale=Math.min(1,(b.clientWidth-24)/d.w,(b.clientHeight-24)/d.h);const scale=Math.min(1,fitScale*(desktopLayout.matches?1:1.15));minZoom=Math.max(.01,fitScale);setZoom(scale,false)}
 window.addEventListener("resize",()=>{if(window.innerWidth>760)requestAnimationFrame(fitBoard)});
-$("zoomOut").onclick=()=>setZoom(Math.round((state.zoom-.01)*100)/100);$("zoomIn").onclick=()=>setZoom(Math.round((state.zoom+.01)*100)/100);$("zoomSlider").oninput=e=>setZoom(+e.target.value/100);$("zoomReset").onclick=()=>setZoom(1);$("fit").onclick=fitBoard;$("fitSidebar").onclick=fitBoard;
+$("zoomOut").onclick=()=>setZoom(Math.round((state.zoom-.01)*100)/100);$("zoomIn").onclick=()=>setZoom(Math.round((state.zoom+.01)*100)/100);let sliderZoomHeld=false;
+function queueSliderZoom(value){beginZoom();pendingWheelZoom=value;if(zoomFrame!==null)return;zoomFrame=requestAnimationFrame(()=>{const target=pendingWheelZoom;zoomFrame=null;pendingWheelZoom=null;if(target!==null&&!mapPan)setZoom(target)});}
+$("zoomSlider").onpointerdown=()=>{sliderZoomHeld=true;beginZoom()};
+$("zoomSlider").oninput=e=>queueSliderZoom(+e.target.value/100);
+function releaseSliderZoom(){if(!sliderZoomHeld)return;sliderZoomHeld=false;const target=pendingWheelZoom;if(target!==null)setZoom(target);if(zoomActive)beginZoom()}
+window.addEventListener("pointerup",releaseSliderZoom);window.addEventListener("pointercancel",releaseSliderZoom);window.addEventListener("blur",releaseSliderZoom);$("zoomReset").onclick=()=>setZoom(1);$("fit").onclick=fitBoard;$("fitSidebar").onclick=fitBoard;
 $("undo").onclick=()=>{finishObjectScale();if(!state.history.length)return;state.future.push(JSON.stringify({cells:state.cells,objects:state.objects,terrainOverrides:state.terrainOverrides,cols:state.cols,rows:state.rows}));const p=JSON.parse(state.history.pop());Object.assign(state,p);$("cols").value=state.cols;$("rows").value=state.rows;renderBoard();updateStatus();scheduleDraftSave()};
 $("redo").onclick=()=>{finishObjectScale();if(!state.future.length)return;state.history.push(JSON.stringify({cells:state.cells,objects:state.objects,terrainOverrides:state.terrainOverrides,cols:state.cols,rows:state.rows}));const p=JSON.parse(state.future.pop());Object.assign(state,p);$("cols").value=state.cols;$("rows").value=state.rows;renderBoard();updateStatus();scheduleDraftSave()};
 function adaptMapGeometry(input){
