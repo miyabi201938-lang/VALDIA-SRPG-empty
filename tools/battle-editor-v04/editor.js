@@ -186,7 +186,7 @@ function automaticSpeech(frame){
  return line?{...line,side,name:scene.units[side].name,phase}:null;
 }
 
-const envFields={envWeather:["weather"],envSky:["sky"],envCloudCover:["cloudCover",0,100],envSkyHeight:["skyHeight",0,60],envIntensity:["intensity",0,100],envWindDirection:["windDirection"],envWindSpeed:["windSpeed",0,200],envVisibility:["visibility",0,100],envFogSpeed:["fogSpeed",0,200],envParticleAmount:["particleAmount",0,300],envParticleSize:["particleSize",25,150],envParticleSpeed:["particleSpeed",25,250],envLightning:["lightning"],envLightningInterval:["lightningInterval",6,60],envLightningStrength:["lightningStrength",0,100],envLightningDuration:["lightningDuration",.4,1.5],envThunderDelay:["thunderDelay",.2,4],envThunderVolume:["thunderVolume",0,100],envRumbleVolume:["rumbleVolume",0,100],envFire:["fire.intensity",0,100],envFireSmoke:["fire.smoke",0,100],envFireWidth:["fire.width",5,100],envFireX:["fire.x",0,100],envFireY:["fire.y",15,90],envFireHeight:["fire.height",25,200],envFireSpread:["fire.spread",0,100],envFireCount:["fire.count",1,8],envFireFront:["fireFront.intensity",0,100],envFireFrontSmoke:["fireFront.smoke",0,100],envFireFrontWidth:["fireFront.width",5,100],envFireFrontX:["fireFront.x",0,100],envFireFrontY:["fireFront.y",15,100],envFireFrontHeight:["fireFront.height",25,200],envFireFrontSpread:["fireFront.spread",0,100],envFireFrontCount:["fireFront.count",1,8],envFireAtmosphereStrength:["fireAtmosphereStrength",0,100],envFireTint:["fireTint",0,100],envAmbientEmbers:["ambientEmbers",0,300],envEmberDirection:["emberDirection"],envEmberWindSpeed:["emberWindSpeed",0,200],envEmberRise:["emberRise",0,200],envEmberSize:["emberSize",25,200],envEmberWaver:["emberWaver",0,200],envGradeSaturation:["gradeSaturation",0,160],envGradeExposure:["gradeExposure",40,150],envGradeWarmth:["gradeWarmth",0,100],envLightMode:["lightMode"],envLightColor:["lightColor"],envLightColor2:["lightColor2"],envLightDirection:["lightDirection"],envLightStrength:["lightStrength",0,100],envBrightness:["brightness",30,150]};
+const envFields={envWeather:["weather"],envSky:["sky"],envCloudCover:["cloudCover",0,100],envSkyHeight:["skyHeight",0,60],envIntensity:["intensity",0,100],envWindDirection:["windDirection"],envWindSpeed:["windSpeed",0,200],envVisibility:["visibility",0,100],envFogSpeed:["fogSpeed",0,200],envFogOverlay:["fogOverlay",0,100],envRainVolume:["rainVolume",0,100],envParticleAmount:["particleAmount",0,300],envParticleSize:["particleSize",25,150],envParticleSpeed:["particleSpeed",25,250],envLightning:["lightning"],envLightningInterval:["lightningInterval",6,60],envLightningStrength:["lightningStrength",0,100],envLightningDuration:["lightningDuration",.4,1.5],envThunderDelay:["thunderDelay",.2,4],envThunderVolume:["thunderVolume",0,100],envRumbleVolume:["rumbleVolume",0,100],envFire:["fire.intensity",0,100],envFireSmoke:["fire.smoke",0,100],envFireWidth:["fire.width",5,100],envFireX:["fire.x",0,100],envFireY:["fire.y",15,90],envFireHeight:["fire.height",25,200],envFireSpread:["fire.spread",0,100],envFireCount:["fire.count",1,8],envFireFront:["fireFront.intensity",0,100],envFireFrontSmoke:["fireFront.smoke",0,100],envFireFrontWidth:["fireFront.width",5,100],envFireFrontX:["fireFront.x",0,100],envFireFrontY:["fireFront.y",15,100],envFireFrontHeight:["fireFront.height",25,200],envFireFrontSpread:["fireFront.spread",0,100],envFireFrontCount:["fireFront.count",1,8],envFireAtmosphereStrength:["fireAtmosphereStrength",0,100],envFireTint:["fireTint",0,100],envAmbientEmbers:["ambientEmbers",0,300],envEmberDirection:["emberDirection"],envEmberWindSpeed:["emberWindSpeed",0,200],envEmberRise:["emberRise",0,200],envEmberSize:["emberSize",25,200],envEmberWaver:["emberWaver",0,200],envGradeSaturation:["gradeSaturation",0,160],envGradeExposure:["gradeExposure",40,150],envGradeWarmth:["gradeWarmth",0,100],envLightMode:["lightMode"],envLightColor:["lightColor"],envLightColor2:["lightColor2"],envLightDirection:["lightDirection"],envLightStrength:["lightStrength",0,100],envBrightness:["brightness",30,150]};
 function envRead(key){return key.split(".").reduce((a,k)=>a[k],scene.environment)}
 function renderEnvironmentFields(){for(const [id,[key]] of Object.entries(envFields)){const el=$(id);if(el.type==="checkbox")el.checked=envRead(key);else el.value=envRead(key)??""} $("envWindSpeed").placeholder="自動 "+window.ValdiaBattleEnvironment.weatherState({...scene.environment,windSpeed:null}).windSpeed+"%"; $("envVisibility").placeholder="自動 "+Math.round(window.ValdiaBattleEnvironment.visibilityState({...scene.environment,visibility:null}).visibility)+"%";}
 for(const [id,[key,min,max]] of Object.entries(envFields))$(id).addEventListener("change",()=>{const el=$(id),parts=key.split("."),target=parts.length===2?scene.environment[parts[0]]:scene.environment;let v=el.type==="checkbox"?el.checked:el.value;if(min!==undefined){if(v===""&&["windSpeed","visibility","emberWindSpeed","fire.smoke","fireFront.smoke","fireAtmosphereStrength"].includes(key)){v=null}else{if(v===""||!Number.isFinite(Number(v))){renderEnvironmentFields();return}v=clamp(Number(v),min,max)}}if(key.endsWith(".count"))v=Math.round(v);target[parts.at(-1)]=v;renderEnvironmentFields();rebuild()});
@@ -197,22 +197,29 @@ $("envLightClear").onclick=()=>{Object.assign(scene.environment,{lightStrength:0
 const Env=window.ValdiaBattleEnvironment;
 const environmentRenderer=Env.create($("environmentRear"),$("environmentLight"),$("environmentFront"));
 const thunderAudio=Env.createThunderAudio(),testThunderAudio=Env.createThunderAudio();
-let thunderStartToken=0,ambientAudioReady=false,ambientAudioToken=0,ambientAudioKey="",ambientLastCue=null;
+let thunderStartToken=0,ambientAudioReady=false,ambientAudioToken=0,ambientAudioKey="",ambientLastCue=null,ambientAudioTimer=0;
 const reducedFlashes=()=>!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 let ambientTimer=0,ambientOrigin=performance.now(),ambientVisible=true;
 const ambientNow=()=>Math.max(0,(performance.now()-ambientOrigin)/1000);
-function stopAmbientAudio(){ambientAudioToken++;ambientAudioKey="";ambientLastCue=null;thunderAudio.stop()}
-function audioAllowed(){return !!compiled&&$("soundOn").checked&&!document.hidden&&(ambientVisible||playing)&&($("ambientPreview").checked||playing||poseMode)}
+function stopAmbientAudio(){ambientAudioToken++;ambientAudioKey="";ambientLastCue=null;clearInterval(ambientAudioTimer);ambientAudioTimer=0;thunderAudio.stop()}
+function audioAllowed(){return !!compiled&&$("soundOn").checked&&!document.hidden&&($("ambientPreview").checked||playing||poseMode)}
 function tickAmbientAudio(seconds){
  if(!audioAllowed()){if(ambientAudioKey||ambientLastCue!==null)stopAmbientAudio();return}
- if(!ambientAudioReady)return;
- const e=scene.environment,rain=["rain","heavyRain"].includes(e.weather)?Math.min(1,(e.weather==="heavyRain"?.76:.46)*(.55+(e.intensity??50)/100)):0,rumble=e.lightning?e.rumbleVolume/100:0;
+ if(!ambientAudioReady||!thunderAudio.isRunning()){ambientAudioReady=false;ambientAudioKey="";$text("ambientAudioStatus","音声が停止中。音を有効にするを押してください。");return}
+ const e=scene.environment,rain=["rain","heavyRain"].includes(e.weather)?Math.min(1,(e.weather==="heavyRain"?.76:.46)*(.55+(e.intensity??50)/100)*(e.rainVolume??85)/100):0,rumble=e.lightning?e.rumbleVolume/100:0;
  const key=[rain,rumble,!!e.lightning,e.lightningInterval,e.thunderDelay].join(":");
- if(key!==ambientAudioKey){thunderAudio.setRain(rain);if(rumble>0)thunderAudio.startRumble(rumble);else thunderAudio.stopRumble();ambientAudioKey=key;ambientLastCue=seconds}
+ if(key!==ambientAudioKey){const rainOK=thunderAudio.setRain(rain);if(rumble>0)thunderAudio.startRumble(rumble);else thunderAudio.stopRumble();if(rain>0&&!rainOK){$text("ambientAudioStatus","雨音の再生に失敗。音を有効にするを押して再試行してください。");return}ambientAudioKey=key;ambientLastCue=seconds;$text("ambientAudioStatus",rain>0?"雨音再生中":e.lightning?"雷鳴待機中":"音声有効（現在は雨音なし）")}
  if(ambientLastCue!==null&&seconds-ambientLastCue<1.5)for(const event of Env.thunderCues(e,ambientLastCue,seconds))thunderAudio.play(e.thunderVolume/100);
  ambientLastCue=seconds;
 }
-function syncRumble(){const token=++ambientAudioToken;if(!audioAllowed())return;thunderAudio.unlock().then(ok=>{if(ok&&token===ambientAudioToken&&audioAllowed()){ambientAudioReady=true;tickAmbientAudio(ambientNow())}})}
+function startAmbientAudioTimer(){if(!ambientAudioTimer)ambientAudioTimer=setInterval(()=>tickAmbientAudio(ambientNow()),200)}
+function syncRumble(){
+ const token=++ambientAudioToken;if(!$("soundOn").checked||document.hidden)return;
+ // Resume from the user's click even if the preview is offscreen or compilation is pending.
+ const result=thunderAudio.unlock();$text("ambientAudioStatus","音声を有効化中…");
+ result.then(ok=>{if(token!==ambientAudioToken)return;ambientAudioReady=ok;ambientAudioKey="";if(!ok){$text("ambientAudioStatus","ブラウザが音声を許可していません。音を有効にするを押してください。");return}if(audioAllowed()){tickAmbientAudio(ambientNow());startAmbientAudioTimer()}else $text("ambientAudioStatus","音声有効。環境プレビューまたは戦闘再生をONにしてください。")})
+}
+$("ambientAudioEnable").onclick=()=>{$("soundOn").checked=true;syncRumble()};
 function stopAmbientPreview(){clearTimeout(ambientTimer);ambientTimer=0}
 function canAmbientPreview(){
  if(!compiled||playing||poseMode||document.hidden||!ambientVisible||!$("ambientPreview").checked)return false;
@@ -225,8 +232,8 @@ function scheduleAmbientPreview(){
  },window.matchMedia("(pointer:coarse), (max-width:760px)").matches?125:65);
 }
 $("ambientPreview").addEventListener("change",()=>{if(!playing&&!poseMode)showTime();if(audioAllowed())syncRumble();else stopAmbientAudio();scheduleAmbientPreview()});
-if(typeof IntersectionObserver==="function"){const observer=new IntersectionObserver(entries=>{ambientVisible=entries[0]?.isIntersecting===true;if(!ambientVisible&&!playing)stopAmbientAudio();else if(ambientAudioReady)tickAmbientAudio(ambientNow());scheduleAmbientPreview()});observer.observe($("preview"))}
-window.addEventListener("pageshow",()=>{if(ambientAudioReady)tickAmbientAudio(ambientNow());scheduleAmbientPreview()});
+if(typeof IntersectionObserver==="function"){const observer=new IntersectionObserver(entries=>{ambientVisible=entries[0]?.isIntersecting===true;if(ambientAudioReady&&audioAllowed()){tickAmbientAudio(ambientNow());startAmbientAudioTimer()}scheduleAmbientPreview()});observer.observe($("preview"))}
+window.addEventListener("pageshow",()=>{if(ambientAudioReady&&audioAllowed()){tickAmbientAudio(ambientNow());startAmbientAudioTimer()}scheduleAmbientPreview()});
 $("envThunderTest").onclick=async()=>{
  stop();const token=++thunderStartToken,ok=await testThunderAudio.unlock();
  if(token!==thunderStartToken||document.hidden)return;
@@ -237,7 +244,7 @@ $("envThunderTest").onclick=async()=>{
 };
 
 function renderFrame(frame,override=null){
- scheduleAmbientPreview();const seconds=ambientNow();
+ scheduleAmbientPreview();const seconds=ambientNow();if(ambientAudioReady&&audioAllowed())startAmbientAudioTimer();
  environmentRenderer.draw(scene.environment,override?.seconds??frame.time,scene.night,reducedFlashes(),$("ambientPreview").checked||playing||poseMode?seconds:frame.time);tickAmbientAudio(seconds);
  const units=frame.units;
  $("preview").classList.toggle("night",scene.night);
@@ -406,7 +413,7 @@ $("rangedExample").onclick=()=>{if(!confirm("編集中のシーンを遠距離�
 options($("terrain"),Object.entries(E.terrainNames));options($("assetPose"),E.POSES.map(p=>[p,poseLabel(p)]));
 $("title").addEventListener("change",()=>{scene.title=$("title").value;rebuild()});$("terrain").addEventListener("change",()=>{scene.terrain=$("terrain").value;rebuild()});$("night").addEventListener("change",()=>{scene.night=$("night").value==="true";rebuild()});
 $("play").onclick=play;$("pause").onclick=()=>{stop();showTime()};$("rewind").onclick=()=>seekTo(0);$("skip").onclick=()=>{if(compiled)seekTo(compiled.duration)};
-$("seek").addEventListener("input",e=>seekTo(e.target.value));$("soundOn").addEventListener("change",()=>{if(!$("soundOn").checked)stopAudio();else syncRumble()});
+$("seek").addEventListener("input",e=>seekTo(e.target.value));$("soundOn").addEventListener("change",()=>{if(!$("soundOn").checked){stopAudio();$text("ambientAudioStatus","消音中")}else syncRumble()});
 $("download").onclick=download;$("importButton").onclick=()=>$("importFile").click();$("importFile").addEventListener("change",async e=>{await importFile(e.target.files[0]);e.target.value=""});
 $("draftSave").onclick=()=>persistDraft(true);
 $("draftLoad").onclick=()=>{if(confirm("現在の編集内容を最後の一時保存から復元しますか？"))restoreDraft()};
