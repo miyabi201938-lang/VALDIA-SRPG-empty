@@ -1,0 +1,21 @@
+/* v012 production regression for v011; synthetic FK, not art approval. */
+'use strict';
+const assert=require('node:assert/strict');
+const {connect,capture}=require('./mira-field-waist-pivot-socket-v011.js');
+const pivot=[-0.59058807694813,-819.6747290882117,92.99888513099839];
+const project=p=>[p[0],p[1]];
+const fieldPose=(t,mode)=>({z:{r:{T:[mode==='run'?100:0,0,0],F:{pelvis:{apply:p=>[p[0]+(mode==='run'?100:0),p[1],p[2]]}}}}});
+const stand=capture(fieldPose,project,pivot,'stand',0);
+const run=capture(fieldPose,project,pivot,'run',.625);
+const offsets=[[0,0],[20,5],[-20,5]];
+const result=connect(stand,run,offsets,.45);
+assert(result.pivotLocalDelta.every(x=>Math.abs(x)<1e-8));
+assert(result.sockets.length===3);
+assert(result.sockets.every(x=>x.delta.every(v=>Math.abs(v)<1e-8)));
+assert(result.sockets.every(x=>x.hingeStatus.includes('unmeasured')));
+const rotated=connect({root:[0,0],pivot:[0,0],basis:[1,0]},{root:[0,0],pivot:[0,0],basis:[0,1]},offsets,1);
+assert(Math.abs(rotated.sockets[1].delta[0]+25)<1e-8);
+assert(Math.abs(rotated.sockets[1].delta[1]-15)<1e-8);
+assert.throws(()=>connect(stand,{...run,basis:[0,0]},offsets));
+assert.throws(()=>connect(stand,run,offsets.slice(0,2)));
+console.log('PASS: 7 checks; synthetic FK only; v010 recorded pelvis pivot; no source image or individual hinges');
