@@ -443,8 +443,8 @@ $("chargeExample").onclick=()=>{
  if(draftBusy||!draftReady){$text("chargeExampleStatus","一時保存の復元が終わってから試してください。");return}
  if(!E.templates?.cavalry){status("武器別共通モーションの読込が必要です。");return}
  if(!confirm("現在のシーンを騎兵突撃の例に置き換えます。自動保存も更新され、端末の仮画像は解除されます。続けますか？"))return;
- const x=E.example();x.title="騎兵突撃の例（仮）";x.terrain="plain";x.units.ally.name="味方騎兵（仮）";x.units.ally.weapon="騎兵槍";x.units.enemy.name="敵歩兵（仮）";x.units.enemy.weapon="剣";
- x.layout={mode:"auto",angle:15,sides:{ally:{terrain:"road"},enemy:{terrain:"plain"}}};
+ const x=E.example();x.title="騎兵突撃の例（平地 → 森林・仮）";x.terrain="forest";x.units.ally.name="味方騎兵（仮）";x.units.ally.weapon="騎兵槍";x.units.enemy.name="敵歩兵（仮）";x.units.enemy.weapon="剣";
+ x.layout={mode:"auto",angle:15,sides:{ally:{terrain:"plain"},enemy:{terrain:"forest"}}};
  x.motion={enabled:true,range:1,sides:{ally:{character:"lucas",weapon:"cavalry",source:"auto"},enemy:{character:"enemy-infantry",weapon:"sword",source:"auto"}}};
  x.strikes=[{actor:"ally",outcome:"hit",style:"melee",damage:12,spCost:0,approach:"charge"},{actor:"enemy",outcome:"guard",style:"melee",damage:4,spCost:0},{actor:"ally",outcome:"hit",style:"melee",damage:8,spCost:0}];
  try{acceptScene(x);$("speed").value=".5";seekTo(0);persistDraft();const msg="騎兵突撃の例を読み込みました。開始画面で停止中。";status(msg);$text("chargeExampleStatus",msg);$("previewPanel").scrollIntoView({block:"start",behavior:"instant"})}catch(e){$text("chargeExampleStatus","読込失敗："+e.message)}
