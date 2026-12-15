@@ -1,0 +1,29 @@
+{
+  "stage": "v031",
+  "date": "2026-12-16",
+  "source": "main v030 gate, v029 frame contract, v025 evidence, Mira design lock",
+  "tests": {
+    "passed": 6,
+    "total": 6,
+    "synthetic": true,
+    "executed": "Node.js v22.16.0 local equivalent"
+  },
+  "checks": [
+    "5 frames positive",
+    "short sample rejected",
+    "duplicate timestamp rejected",
+    "large timestamp gap rejected",
+    "synthetic hair rejected",
+    "missing face provenance rejected"
+  ],
+  "actualSourceFaceFrames": 0,
+  "actualSourceHairFrames": 0,
+  "realTrackingPass": false,
+  "practicalPass": false,
+  "limits": "Temporal gate does not verify physical provenance, skull axes orthonormality, tracking error or artwork. maxGap=0.1 seconds is provisional test setting, not measured anatomy.",
+  "references": [
+    "https://openusd.org/release/api/_usd_skel__intro.html",
+    "https://openusd.org/release/api/_usd_skel__best_practices.html"
+  ],
+  "scope": "research-only; formal assets/game/editor/library untouched; Mira approved dark brown hair unchanged; no image generation"
+}
