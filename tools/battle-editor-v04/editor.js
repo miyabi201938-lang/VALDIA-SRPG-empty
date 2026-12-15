@@ -409,6 +409,30 @@ $("splitSide").addEventListener("change",renderSplitFields);
 for(const [id,key,num] of [["splitTerrain","terrain",false],["splitRef","background",false],["splitZoom","zoom",true],["splitX","x",true],["splitY","y",true]])$(id).addEventListener("change",()=>{scene.layout.sides[$("splitSide").value||"ally"][key]=num?Number($(id).value):$(id).value.trim();rebuild()});
 $("splitFile").addEventListener("change",e=>{const f=e.target.files[0],side=$("splitSide").value||"ally";if(!f)return;stop();releaseURL(localSplit[side]);localSplit[side]=localURL(f);assetVersion();renderSplitFields();showTime();persistDraft();e.target.value=""});
 $("clearSplitFile").onclick=()=>{const side=$("splitSide").value||"ally";releaseURL(localSplit[side]);localSplit[side]="";assetVersion();renderSplitFields();showTime();persistDraft()};
+// Guided view rearranges existing panel nodes, not copies: controls, listeners and
+// unsaved values remain intact when switching back to the familiar column view.
+const guideOrder=["scenePanel","motionPanel","strikePanel","environmentPanel","previewPanel","timelinePanel","mediaPanel","speechPanel","assetPanel","savePanel"];
+const guideLayout=$("editorLayout"),guideHomes=new Map();
+for(const id of guideOrder){const node=$(id),marker=document.createComment("guide-home:"+id);node.before(marker);guideHomes.set(id,marker)}
+function setGuideMode(value){
+ const guided=value!=="columns";guideLayout.classList.toggle("guided",guided);
+ for(const id of guideOrder){const node=$(id),marker=guideHomes.get(id);if(guided)guideLayout.append(node);else marker.after(node)}
+ $("guideMode").value=guided?"guided":"columns";
+ try{localStorage.setItem("valdia-battle-editor-guide-mode",guided?"guided":"columns")}catch(_){}
+}
+let guidePreference="guided";try{guidePreference=localStorage.getItem("valdia-battle-editor-guide-mode")||"guided"}catch(_){}
+setGuideMode(guidePreference);
+$("guideMode").addEventListener("change",()=>setGuideMode($("guideMode").value));
+document.addEventListener("click",e=>{const a=e.target.closest?.('a[href="#environmentPanel"]');if(a)$("environmentPanel").open=true});
+$("chargeExample").onclick=()=>{
+ if(!E.templates?.cavalry){status("武器別共通モーションの読込が必要です。");return}
+ if(!confirm("現在のシーンを騎兵突撃の例に置き換えます。自動保存も更新され、端末の仮画像は解除されます。続けますか？"))return;
+ const x=E.example();x.title="騎兵突撃の例（仮）";x.terrain="plain";x.units.ally.name="味方騎兵（仮）";x.units.ally.weapon="騎兵槍";x.units.enemy.name="敵歩兵（仮）";x.units.enemy.weapon="剣";
+ x.layout={mode:"auto",angle:15,sides:{ally:{terrain:"road"},enemy:{terrain:"plain"}}};
+ x.motion={enabled:true,range:1,sides:{ally:{character:"lucas-ritter",weapon:"cavalry",source:"auto"},enemy:{character:"enemy",weapon:"sword",source:"auto"}}};
+ x.strikes=[{actor:"ally",outcome:"hit",style:"melee",damage:12,spCost:0,approach:"charge"},{actor:"enemy",outcome:"guard",style:"melee",damage:4,spCost:0},{actor:"ally",outcome:"hit",style:"melee",damage:8,spCost:0}];
+ acceptScene(x);status("騎兵突撃の例を読み込みました。");$("previewPanel").scrollIntoView({block:"start"});play();
+};
 $("rangedExample").onclick=()=>{if(!confirm("編集中のシーンを遠距離の例に置き換えますか？"))return;const x=E.example();x.title="弓による遠距離戦闘（仮）";x.units.ally.name="味方弓兵";x.units.ally.weapon="弓";x.strikes=[{actor:"ally",outcome:"hit",style:"ranged",damage:12,spCost:0,timing:{...E.defaults,travel:.7}}];x.layout={mode:"auto",angle:15,sides:{ally:{terrain:"forest"},enemy:{terrain:"plain"}}};acceptScene(x);status("遠距離戦闘の例を読み込みました。")};
 options($("terrain"),Object.entries(E.terrainNames));options($("assetPose"),E.POSES.map(p=>[p,poseLabel(p)]));
 $("title").addEventListener("change",()=>{scene.title=$("title").value;rebuild()});$("terrain").addEventListener("change",()=>{scene.terrain=$("terrain").value;rebuild()});$("night").addEventListener("change",()=>{scene.night=$("night").value==="true";rebuild()});
