@@ -255,6 +255,17 @@ const combinedResult=context.ValdiaHexConnectionRuntime.render(element("combined
  cells:combinedFixture.cells,objects:combinedFixture.objects
 });
 assert.equal(combinedResult.ok,true,JSON.stringify(combinedResult.report.errors));
+const nightCombined=context.ValdiaHexConnectionRuntime.render(element("combined-night-host"),{
+ cols:combinedFixture.cols,rows:combinedFixture.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:combinedFixture.cells,objects:combinedFixture.objects,night:true
+});
+assert.equal(nightCombined.ok,true);
+const dayRiverGroups=findElements(combinedResult.group,"g").filter(x=>x.attrs["data-river-night-surface"]);
+const nightRiverGroups=findElements(nightCombined.group,"g").filter(x=>x.attrs["data-river-night-surface"]);
+assert.ok(dayRiverGroups.length>0&&nightRiverGroups.length===dayRiverGroups.length);
+assert.ok(dayRiverGroups.every(x=>!x.attrs.filter&&x.attrs["data-river-night"]));
+assert.ok(nightRiverGroups.every(x=>x.attrs.filter==="url(#nightTone)"));
+assert.ok(!findElements(nightCombined.group,"path").some(x=>x.attrs["data-river-tint"]));
+assert.equal(nightCombined.group.attrs["data-textured-river-triangles"],combinedResult.group.attrs["data-textured-river-triangles"]);
 assert.equal(combinedResult.report.connections.length,4);
 assert.equal(combinedResult.report.routes.length,2);
 assert.ok(Number(combinedResult.group.attrs["data-textured-road-triangles"])>0);
@@ -296,6 +307,13 @@ const junctionResult=context.ValdiaHexConnectionRuntime.render(element("junction
  cells:junctionMap.cells,objects:junctionMap.objects
 });
 assert.equal(junctionResult.ok,true,JSON.stringify(junctionResult.report.errors));
+const nightJunction=context.ValdiaHexConnectionRuntime.render(element("junction-night-host"),{
+ cols:junctionMap.cols,rows:junctionMap.rows,tiles:realLibrary.tiles.map(t=>({...t,src:t.image})),cells:junctionMap.cells,objects:junctionMap.objects,night:true
+});
+assert.equal(nightJunction.ok,true);
+const nightJunctionGroups=findElements(nightJunction.group,"g").filter(x=>x.attrs["data-river-night-surface"]);
+assert.ok(nightJunctionGroups.some(x=>x.attrs["data-river-night-surface"].includes("water-hub")));
+assert.ok(nightJunctionGroups.every(x=>x.attrs.filter==="url(#nightTone)"));
 assert.equal(junctionResult.group.attrs["data-junction-count"],"2");
 assert.equal(junctionResult.group.attrs["data-junction-network-count"],"2");
 assert.equal(junctionResult.group.attrs["data-junction-branch-count"],"6");

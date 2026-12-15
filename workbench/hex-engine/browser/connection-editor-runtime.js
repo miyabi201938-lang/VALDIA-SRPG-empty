@@ -39,23 +39,16 @@ function markRiverAnimation(node,first,second,ms){
 function markRiverNight(node,tone,night){
  if(!tone)return node;
  node.setAttribute("data-river-night",tone);
- if(night)node.setAttribute("filter",tone==="water"?"url(#riverMoonTone)":"url(#riverBankTone)");
+ if(night)node.setAttribute("filter","url(#nightTone)");
  return node;
 }
 function riverTone(prefix){return prefix.startsWith("river-")?(prefix.includes("water")?"water":"bank"):null}
-// Do not filter the image nested in a pattern. Safari may rasterize that
-// filtered tile at a low resolution before the affine transform. Tint the
-// finished ribbon with a plain vector overlay instead.
-function appendRiverTint(parent,d,tone,night){
- if(!d||!tone)return;
- const tint=document.createElementNS(NS,"path");
- tint.setAttribute("d",d);tint.setAttribute("fill-rule","evenodd");
- tint.setAttribute("fill",tone==="water"?"#74bde0":"#071523");
- tint.setAttribute("opacity",tone==="water"?".13":".52");
- tint.setAttribute("stroke","none");tint.setAttribute("pointer-events","none");
- tint.setAttribute("data-river-tint",tone);
- if(!night)tint.setAttribute("display","none");
- parent.append(tint);
+// Filter the finished river ribbon, never the nested source texture.
+function riverSurface(parent,prefix,night){
+ const tone=riverTone(prefix);if(!tone)return parent;
+ const surface=document.createElementNS(NS,"g");
+ surface.setAttribute("data-river-night-surface",prefix);
+ markRiverNight(surface,tone,night);parent.append(surface);return surface;
 }
 function appendCroppedRepeat(parent,href,crop,sourceWidth,sourceHeight,tileWidth,tileHeight,mirror,material,tone,night){
  const makeTile=()=>{
@@ -120,6 +113,7 @@ function drawFullTexturedMesh(parent,mesh,material,prefix,night){
  let href=material.textureImage;
  if(!href)return 0;
  try{href=new URL(href,document.baseURI).href}catch(_e){}
+ parent=riverSurface(parent,prefix,night);
  // Cover subpixel cracks between opaque triangles, without expanding the
  // outside of the road/river ribbon. The tiny overlap uses the same UV pattern.
  const outline=polygonFromMesh(mesh);
@@ -171,7 +165,7 @@ function drawFullTexturedMesh(parent,mesh,material,prefix,night){
   polygon.setAttribute("opacity",String(opacity));
   parent.append(polygon);count++;
  }
- if(count&&outline?.length>=3)appendRiverTint(parent,"M"+outline.map(p=>p.x.toFixed(3)+","+p.y.toFixed(3)).join(" L")+" Z",riverTone(prefix),night);
+ 
  return count;
 }
 function polygonFromMesh(mesh){
@@ -195,6 +189,7 @@ function drawPatternedLoops(parent,loops,material,bandWidth,center,angle,prefix,
  if(!Number.isFinite(period)||period<=0)return 0;
  let href=material.textureImage;
  try{href=new URL(href,document.baseURI).href}catch(_e){}
+ parent=riverSurface(parent,prefix,night);
  const defs=document.createElementNS(NS,"defs"),pattern=document.createElementNS(NS,"pattern");
  const patternId=prefix+"-pattern";
  pattern.setAttribute("id",patternId);pattern.setAttribute("patternUnits","userSpaceOnUse");
@@ -209,7 +204,7 @@ function drawPatternedLoops(parent,loops,material,bandWidth,center,angle,prefix,
  const path=document.createElementNS(NS,"path");
  path.setAttribute("d",d);path.setAttribute("fill","url(#"+patternId+")");path.setAttribute("fill-rule","evenodd");
  path.setAttribute("stroke","none");path.setAttribute("data-junction-texture",prefix);parent.append(path);
- appendRiverTint(parent,d,riverTone(prefix),night);
+ 
  return 1;
 }
 function buildSource(state){

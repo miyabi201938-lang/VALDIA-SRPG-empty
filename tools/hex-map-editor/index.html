@@ -185,7 +185,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <dialog id="cellTerrainDialog"><h2>ヘックス個別地形設定</h2><p id="cellTerrainTarget"></p><p class="note">空欄・自動は素材の効果を継承。入力値は加算ではなく上書き。個別設定はこの座標に残るよ。</p><label for="cellTerrainPreset">既存の地形効果から選ぶ</label><select id="cellTerrainPreset"></select><p class="note">選択すると既存の基本数値・兵科別補正をコピーします。適用するまでは保存されません。</p><div id="cellTerrainFields"></div><p class="note" id="cellTerrainPreview" style="white-space:pre-wrap"></p><p class="note" id="cellTerrainError" role="status"></p><div class="row"><button id="saveCellTerrain" type="button">適用</button><button id="resetCellTerrain" type="button">すべて自動に戻す</button><button id="cancelCellTerrain" type="button">キャンセル</button></div></dialog><dialog id="effectEditDialog"><h2>素材の地形効果</h2><select id="editTerrainChoice"></select><p id="editTerrainPreview"></p><button id="cancelTerrainEdit">キャンセル</button><button id="saveTerrainEdit">端末に保存</button><button id="exportTerrainEdit" type="button">地形効果を共同保管庫へ</button><p class="note">共有登録済み素材の効果だけを変更する。接続済みなら直接反映、未接続なら依頼ファイル。画像の再登録は不要。</p></dialog><script src="engine.js"></script><script src="master-effects.js"></script><script src="editor-overlay.js?v=20261212-bridge"></script><script src="cell-overrides.js?v=1"></script><script src="master-storage.js?v=20261215-light"></script><script src="master-batch.js?v=4"></script><script src="palette-sets.js?v=1"></script><script src="shared-palette-sets.js?v=1"></script><script src="local-cleanup.js?v=5"></script><script src="archive-audit.js?v=3"></script><script src="permanent-delete.js?v=4"></script><script src="../object-asset-editor/firefly-layout.js?v=1"></script><script src="../object-asset-editor/composite-light.js?v=1"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
 <script src="../../workbench/hex-engine/adapters/readonly-editor-adapter.js?v=20261211-1"></script><script src="../../workbench/hex-engine/palette-authoring/road-palette.js?v=20261211-1"></script><script src="../../workbench/hex-engine/palette-authoring/river-width.js?v=20261211-1"></script><script src="../../workbench/hex-engine/palette-authoring/river-palette.js?v=20261211-1"></script><script src="shared-connection-plan.js?v=2"></script>
 <script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js?v=20261209-10"></script>
-<script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261215-road-night"></script>
+<script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261215-river-night"></script>
 <script>
 (()=> {
 "use strict";
@@ -378,7 +378,7 @@ function renderConnectionsSafely(host){
    const transform=objectTransform(o,x,y,w,h);if(transform)im.setAttribute("transform",transform);if(state.night)im.setAttribute("filter","url(#nightTone)");
    // Keep the two-frame preview alive even when geometry rendering fails.
    const second=frame2Source(t);
-   if(t.connection.assetType==="river"){im.setAttribute("data-river-night","water");if(state.night)im.setAttribute("filter","url(#riverMoonTone)")}
+   if(t.connection.assetType==="river"){im.setAttribute("data-river-night","water");if(state.night)im.setAttribute("filter","url(#nightTone)")}
    if(t.connection.assetType==="river"&&second){
     im.setAttribute("data-river-animation","true");
     im.valdiaRiverAnimation={first:src,second,ms:Math.max(200,Math.min(5000,Number(t.animation.frameMs)||500))};
@@ -526,9 +526,9 @@ function applyNightView(){
   if(state.night)node.setAttribute("filter","url(#nightTone)");else node.removeAttribute("filter");
  }
  for(const node of board.querySelectorAll("[data-river-night]")){
-  if(state.night)node.setAttribute("filter",node.getAttribute("data-river-night")==="water"?"url(#riverMoonTone)":"url(#riverBankTone)");else node.removeAttribute("filter");
+  if(state.night)node.setAttribute("filter","url(#nightTone)");else node.removeAttribute("filter");
  }
- for(const node of board.querySelectorAll("[data-river-tint]")){if(state.night)node.removeAttribute("display");else node.setAttribute("display","none")}
+ for(const node of board.querySelectorAll("[data-river-tint]"))node.setAttribute("display","none"); // suppress old cached moonlight overlays
  for(const node of board.querySelectorAll("[data-night-glow]")){
   if(state.night)node.removeAttribute("display");else node.setAttribute("display","none");
  }
