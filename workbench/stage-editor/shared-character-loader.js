@@ -2,7 +2,7 @@
 import {engine} from "../../tools/character-build-v2/model.js?v=20261212-armor-kit";
 import {growthRules} from "../../tools/character-build-v2/growth-rules.js";
 import {designer} from "../../tools/character-build-v2/designer.js?v=20261215-growth180";
-import {registrationRuntime} from "../../tools/character-build-v2/registration-runtime.js?v=20261212-armor-kit";
+import {registrationRuntime} from "../../tools/character-build-v2/registration-runtime.js?v=20261215-growth180";
 export async function loadShared(designVersion="initial-five-v2"){
  const get=async path=>{const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw Error("取得失敗: "+path);return r.json()};
  const [catalog,skillData,library]=await Promise.all([get("../../tools/class-equipment/catalog.json"),get("../../tools/character-skills/catalog.json"),get("../../tools/character-build-v2/design-library.json")]);
