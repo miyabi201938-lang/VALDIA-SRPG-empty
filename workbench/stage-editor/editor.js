@@ -126,6 +126,35 @@ function formGoal(){
  if(type==="surviveRounds")return {type,round:Number($("goalRounds").value)};
  return {type};
 }
+// Keep the persisted deployment.required ID array; display names instead of requiring typing.
+function requiredPersonRows(roster,required){
+ const chosen=new Set(required);
+ const rows=Object.entries(roster).filter(([id,p])=>p.faction==="ally"||chosen.has(id)).map(([id,p])=>({id,name:p.name||id,knownAlly:p.faction==="ally",checked:chosen.has(id)}));
+ for(const id of chosen)if(!rows.some(r=>r.id===id))rows.push({id,name:"未登録人物："+id,knownAlly:false,checked:true});
+ return rows;
+}
+function renderRequiredPeople(){
+ const host=$("requiredPeople");
+ if(!host){$("required").value=data.deployment.required.join(" ");return}
+ const rows=requiredPersonRows(chars,data.deployment.required);
+ host.replaceChildren(...rows.map(row=>{
+  const label=document.createElement("label"),input=document.createElement("input"),name=document.createElement("span");
+  input.type="checkbox";input.value=row.id;input.checked=row.checked;input.dataset.knownAlly=String(row.knownAlly);name.textContent=row.name+(row.knownAlly?"":chars[row.id]?"（味方以外・既存設定）":"");
+  label.append(input,name);return label;
+ }));
+ if(!rows.length)host.append(node("small","味方人物が登録されていません。人物制作版を確認してください。"));
+ syncRequiredPeople();
+}
+function syncRequiredPeople(){
+ const host=$("requiredPeople");if(!host)return;
+ const selected=[...host.querySelectorAll('input[type="checkbox"]:checked')].map(n=>n.value);
+ $("required").value=selected.join(" ");$("requiredCount").textContent=selected.length+"人を選択中";
+}
+function setRequiredPeople(all){
+ const host=$("requiredPeople");if(!host)return;
+ for(const n of host.querySelectorAll('input[type="checkbox"]')){if(!all||n.dataset.knownAlly==="true")n.checked=all}
+ syncRequiredPeople();
+}
 function render(){
  $("stageId").value=data.id;$("title").value=data.title;
  setOptions("design",versions.map(v=>[v.id,v.name]),data.designVersion);
@@ -135,7 +164,7 @@ function render(){
  setOptions("playerPerson",Object.entries(chars).filter(([id,p])=>p.faction==="ally"&&!data.placements.some(u=>u.side==="ally"&&u.characterId===id)).map(([id,p])=>[id,p.name]));renderPlayer();
  setOptions("groupId",S.authoringGroupIds.map(x=>[x,x]));
  setOptions("unitGroup",[["","未所属"],...data.groups.map(g=>[g.id,g.name])]);renderFactions();setOptions("eventFaction",data.factionConfig?data.factionConfig.factions.map(f=>[f.id,f.name]):[["ally","味方"],["enemy","敵"]]);setOptions("eventWave",[["","増援を選択"],...data.events.flatMap(ev=>ev.actions.flatMap((a,i)=>a.type==="reinforcement"&&Array.isArray(a.units)?[[ev.id+"/"+i,ev.name+" / 増援 "+(i+1)]]:[]))]);goalFormFields();actionFields();
- $("min").value=data.deployment.min;$("max").value=data.deployment.max;$("required").value=data.deployment.required.join(" ");$("alert").value=data.alertMode;
+ $("min").value=data.deployment.min;$("max").value=data.deployment.max;renderRequiredPeople();$("alert").value=data.alertMode;
  $("bridgeAllyEnabled").checked=data.bridgeSkills?.allyEnabled!==false;$("bridgeAllowedCells").value=(data.bridgeSkills?.allowedCells??[]).join(" ");renderRelief();$("groupJson").value=JSON.stringify(data.groups,null,2);$("eventJson").value=JSON.stringify(data.events,null,2);$("goals").value=JSON.stringify({victory:data.victory,defeat:data.defeat},null,2);
  setOptions("wavePerson",Object.entries(chars).filter(([id,p])=>p.faction==="enemy").map(([id,p])=>[id,p.name+" / "+id]));setOptions("waveClass",Object.entries(rules.movementClasses));setOptions("waveGroup",data.groups.map(g=>[g.id,g.name+(data.factionConfig?"｜"+factionName(g.factionId):"")]));setOptions("waveWeapon",Object.entries(window.ValdiaCombat.weaponTraits).map(([id,v])=>[id,v.name]),$("waveWeapon").value||"standard");renderWave();renderEventActions();
  enemyWeaponField();$("placements").replaceChildren();for(const p of data.placements)item("placements",p.id+"｜"+(chars[p.characterId]?.name??p.characterId)+"｜"+(data.factionConfig?factionName(p.factionId):p.side)+" Lv"+p.level+"｜"+p.cell+(p.group?"｜"+p.group:"")+(p.side==="enemy"&&p.medicineCount?"｜傷薬"+p.medicineCount:"")+(p.side==="enemy"?"｜武器："+window.ValdiaCombat.weaponTraits[p.enemyWeaponTrait??"standard"].name+(p.enemySkillsEnabled===false?"｜スキルなし":""):""),[btn("選択",()=>{selected=p.cell;$("person").value=chars[p.characterId]?p.characterId:"";$("manualPerson").value=chars[p.characterId]?"":p.characterId;$("side").value=p.side;if(data.factionConfig){$("placementFaction").value=p.factionId;factionPlacementFields()}$("unitId").value=p.id;$("level").value=p.level;$("class").value=p.movementClass;$("unitGroup").value=p.group??"";$("enemyMedicine").value=p.medicineCount??0;$("enemyWeaponTrait").value=p.enemyWeaponTrait??"standard";$("enemySkillsEnabled").checked=p.enemySkillsEnabled!==false;enemyWeaponField();draw()}),btn("削除",()=>edit(d=>{d.placements=d.placements.filter(x=>x.id!==p.id)}))]);
@@ -241,7 +270,11 @@ try{
  bindStageNavigation();
  $("class").onchange=draw;
  $("playerMode").onclick=guard(()=>{$("mode").value="player";msg("青い出撃範囲をタップしてください")});$("playerClear").onclick=guard(()=>{playerChoices=[];renderPlayer();draw()});$("playerCheck").onclick=guard(()=>{try{M.validateDeployment(data,playerChoices,rules,chars,Object.keys(chars).filter(k=>chars[k].faction==="ally"));$("playerStatus").textContent="出撃決定可能（試験）"}catch(e){$("playerStatus").textContent="出撃不可: "+e.message}});
- $("deployApply").onclick=guard(()=>edit(d=>{d.deployment.min=Number($("min").value);d.deployment.max=Number($("max").value);d.deployment.required=$("required").value.trim().split(/\s+/).filter(Boolean)}));
+ if($("requiredPeople")){
+  $("requiredPeople").addEventListener("change",syncRequiredPeople);
+  $("requiredAll").onclick=()=>setRequiredPeople(true);$("requiredClear").onclick=()=>setRequiredPeople(false);
+ }
+ $("deployApply").onclick=guard(()=>{syncRequiredPeople();edit(d=>{d.deployment.min=Number($("min").value);d.deployment.max=Number($("max").value);d.deployment.required=$("required").value.trim().split(/\s+/).filter(Boolean)})});
  $("alertApply").onclick=guard(()=>edit(d=>{d.alertMode=$("alert").value}));
  $("groupApply").onclick=guard(()=>edit(d=>{const id=$("groupId").value,p=$("profile").value,g={id,name:$("groupName").value.trim()||id+"部隊",...(d.factionConfig?{factionId:$("groupFaction").value}:{}),start:{mode:"all",delayRounds:Number($("delay").value),conditions:[condition()]},mission:{...(d.groups.find(x=>x.id===id)?.mission??{})}};if(p)g.mission.profile=p;else delete g.mission.profile;d.groups=[...d.groups.filter(x=>x.id!==id),g]}));
  $("reliefActor").onchange=renderRelief;$("reliefApply").onclick=guard(()=>edit(d=>{const g=d.groups.find(g=>g.id===$("reliefActor").value);if(!g)throw Error("救援する部隊を選択");g.mission??={};const target=$("reliefTarget").value;if(target){g.mission.reliefGroupId=target;g.mission.reliefRadius=Number($("reliefRadius").value)}else{delete g.mission.reliefGroupId;delete g.mission.reliefRadius}}));
