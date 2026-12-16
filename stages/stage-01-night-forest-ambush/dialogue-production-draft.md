@@ -18,3 +18,7 @@
 GitHub mainから3件を再取得。現行 tools/dialogue-editor/runtime.js のvalidateを隔離JSで実行し3件PASS（画像なしのためURLコンストラクタのみスタブ、画像パス検証・ブラウザ操作・実機は未確認）。章前12行、勝利7行、敗北4行。正式採用・実章テストは未実施。
 
 参照：[設定](settings.md)、[マップ骨格](map.md)、[人物辞典](../../tools/character-encyclopedia/profiles.json)、[正式統合QA](../../docs/STORY_INTEGRATION_QA.md)、[多陣営・動的イベント](../../docs/STAGE_DYNAMIC_EVENTS_PLAN.md)。
+
+
+## 2026-12-16 導入方針更新
+[第1章導入方針](../../docs/CHAPTER_ONE_OPENING_FLOW_2026-12-16.md) に従い、章前ADVを開戦戦略地図の集中線・暗転直後に接続する。第1章勝利後のADVを経て初回インターミッション。冒頭の全国家・歴史説明を会話へ詰め込まない。既存下書きは維持し、正式台詞と素材は未採用のまま。
