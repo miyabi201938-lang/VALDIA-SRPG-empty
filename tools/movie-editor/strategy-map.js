@@ -20,6 +20,7 @@ function restoreScenes(d){const data=d.library?validateSceneLibrary(d.library,va
 function activateScene(id){const next=entries.find(x=>x.id===id);if(!next)return;syncScene();activeId=id;project=next.project;idx=next.idx;marker=-1;startPoint=false;changed()}
 function resetScene(){const name=project.scenes[0].name;project=initial();project.scenes[0].name=name;idx=0;marker=-1;startPoint=false;changed()}
 const draft=ValdiaEditorDraft.create({key:"strategy-map-movie",snapshot:sceneSnapshot,restore:restoreScenes,reset:resetScene,notice:t=>$("draftStatus").textContent=t});draft.bind({saveButton:$("saveDraft"),restoreButton:$("restoreDraft"),resetButton:$("resetDraft")});
+$("showCaption").onchange=()=>player.setPreviewCaptionVisible($("showCaption").checked);
 function stop(){seq++;playing=false;player.stop();$("play").disabled=$("playAll").disabled=false}
 async function preview(){const n=++seq;playing=false;try{await player.show({...current(),fade:0});if(n===seq){drawPatchDraft();routeControls();status(routeEdit?routeMessage():startPoint?"地図をタップして開始地点を指定":"地図編集中")}}catch(e){if(n===seq)status(e.message)}}
 // Mobile numeric controls: keep the original field and its existing change handler.
