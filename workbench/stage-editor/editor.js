@@ -3,7 +3,7 @@
 (async function(){
 const $=id=>document.getElementById(id),M=window.ValdiaStage,S=window.ValdiaSquadAI,copy=x=>JSON.parse(JSON.stringify(x)),ctx=$("board").getContext("2d"),key="valdia-stage-authoring-draft-v1";
 let rules,versions=[],chars={},data,opened,zoneCells=new Set(),selected=null,dirty=false,serial=1,playerChoices=[],waveDraft=[];
-let stageDraft=null,draftTimer=null,draftEditSerial=0,draftPending=false,draftStarted=false;
+let stageDraft=null,draftTimer=null,draftEditSerial=0,draftPending=false,draftStarted=false,deploymentFormDraft=null;
 const msg=s=>$("status").textContent=s,option=(id,name)=>{const o=document.createElement("option");o.value=id;o.textContent=name;return o},node=(tag,s)=>{const n=document.createElement(tag);n.textContent=s;return n},btn=(s,fn)=>{const n=node("button",s);n.onclick=guard(fn);return n};
 const movement=root=>({ "heavy-armor":"heavy",cavalry:"cavalry",mage:"mage"}[root]||"infantry");
 function roster(version){const v=versions.find(x=>x.id===version);return Object.fromEntries(Object.entries(v?.design?.characters??{}).map(([id,p])=>[id,{name:p.name,faction:p.faction??"ally",movementClass:movement(p.rootClassId)}]))}
@@ -51,11 +51,11 @@ function withSharedBridges(base){const bindings={...base.bindings};for(const [id
 function check(next,nextRules=rules){return M.open(next,nextRules,roster(next.designVersion))}
 function install(next,nextRules=rules,changed=true){const result=check(next,nextRules);data=result.data;opened=result;rules=nextRules;chars=roster(data.designVersion);dirty=changed;playerChoices=[];render();msg(data.factionConfig!==undefined?"多陣営データを反映しました（正式出撃は未接続）":"反映しました");if(changed)queueStageDraft();updatePlacementGuide()}
 function updatePlacementGuide(){const n=$("placementGuide");if(!n||!data)return;const allies=data.placements.filter(p=>p.side==="ally").length,enemies=data.placements.filter(p=>p.side==="enemy").length;n.textContent="配置済み：味方 "+allies+" 人 ／ 敵 "+enemies+" 人";}
-function resetTransient(){zoneCells.clear();selected=null;waveDraft=[];playerChoices=[];$("waveSharedCells").value="";$("waveShared").checked=true;$("mode").value="inspect";$("eventId").value=""}
+function resetTransient(){deploymentFormDraft=null;zoneCells.clear();selected=null;waveDraft=[];playerChoices=[];$("waveSharedCells").value="";$("waveShared").checked=true;$("mode").value="inspect";$("eventId").value=""}
 function queueStageDraft(){if(!draftStarted)return;draftEditSerial++;draftPending=true;clearTimeout(draftTimer);$("draftStatus").textContent="変更あり・自動仮保存待ち…";draftTimer=setTimeout(()=>flushStageDraft(),350)}
 async function flushStageDraft(force=false){clearTimeout(draftTimer);draftTimer=null;if(!stageDraft||!draftStarted||(!draftPending&&!force))return false;const seq=draftEditSerial;const ok=await stageDraft.save();if(ok&&seq===draftEditSerial){draftPending=false;dirty=false}return ok}
-function draftSnapshot(){return {stage:data,rules}}
-async function restoreStageDraft(snapshot){if(!snapshot?.stage||!snapshot?.rules)throw Error("ステージ仮保存形式不正");const nextRules=withSharedBridges(snapshot.rules);check(snapshot.stage,nextRules);resetTransient();install(snapshot.stage,nextRules,false);draftPending=false;dirty=false}
+function draftSnapshot(){return {stage:data,rules,deploymentFormDraft}}
+async function restoreStageDraft(snapshot){if(!snapshot?.stage||!snapshot?.rules)throw Error("ステージ仮保存形式不正");const nextRules=withSharedBridges(snapshot.rules);check(snapshot.stage,nextRules);resetTransient();deploymentFormDraft=normalizeDeploymentFormDraft(snapshot.deploymentFormDraft);install(snapshot.stage,nextRules,false);draftPending=false;dirty=false}
 async function startStageDraft(){
  const api=window.ValdiaEditorDraft;
  if(!api){$("draftStatus").textContent="自動仮保存を利用できません。JSON保存を使ってください。";return}
@@ -133,10 +133,32 @@ function requiredPersonRows(roster,required){
  for(const id of chosen)if(!rows.some(r=>r.id===id))rows.push({id,name:"未登録人物："+id,knownAlly:false,checked:true});
  return rows;
 }
+function normalizeDeploymentFormDraft(raw){
+ if(!raw||typeof raw.min!=="string"||typeof raw.max!=="string"||raw.min.length>10||raw.max.length>10||!Array.isArray(raw.required)||raw.required.length>500||raw.required.some(id=>typeof id!=="string"||id.length>128||!id))return null;
+ return {min:raw.min,max:raw.max,required:[...new Set(raw.required)]};
+}
+function updateDeploymentFormStatus(message){
+ const n=$("deploymentFormStatus");if(n)n.textContent=message??(deploymentFormDraft?"入力途中を保持中・人数を確認してください":"反映済み：必須 "+data.deployment.required.length+" 人");
+}
+function captureDeploymentForm(){
+ syncRequiredPeople();
+ const form={min:$("min").value,max:$("max").value,required:$("required").value.trim().split(/\s+/).filter(Boolean)};
+ deploymentFormDraft=form;dirty=true;queueStageDraft();updateDeploymentFormStatus();return form;
+}
+function commitDeploymentForm(){
+ const form=captureDeploymentForm();
+ try{
+  const min=Number(form.min),max=Number(form.max);
+  if(!form.min.trim()||!form.max.trim()||!Number.isInteger(min)||!Number.isInteger(max)||min<0||max<min||max>500)throw Error("最低・最大人数を確認してください");
+  const next=copy(data);Object.assign(next.deployment,{min,max,required:form.required});
+  // Validate before clearing the retained form, and never overwrite on failure.
+  check(next);deploymentFormDraft=null;install(next);updateDeploymentFormStatus("反映済み・自動仮保存対象：必須 "+form.required.length+" 人");return true;
+ }catch(e){deploymentFormDraft=form;updateDeploymentFormStatus("入力途中を保持中："+e.message);return false}
+}
 function renderRequiredPeople(){
  const host=$("requiredPeople");
  if(!host){$("required").value=data.deployment.required.join(" ");return}
- const rows=requiredPersonRows(chars,data.deployment.required);
+ const rows=requiredPersonRows(chars,deploymentFormDraft?.required??data.deployment.required);
  host.replaceChildren(...rows.map(row=>{
   const label=document.createElement("label"),input=document.createElement("input"),name=document.createElement("span");
   input.type="checkbox";input.value=row.id;input.checked=row.checked;input.dataset.knownAlly=String(row.knownAlly);name.textContent=row.name+(row.knownAlly?"":chars[row.id]?"（味方以外・既存設定）":"");
@@ -153,7 +175,7 @@ function syncRequiredPeople(){
 function setRequiredPeople(all){
  const host=$("requiredPeople");if(!host)return;
  for(const n of host.querySelectorAll('input[type="checkbox"]')){if(!all||n.dataset.knownAlly==="true")n.checked=all}
- syncRequiredPeople();
+ commitDeploymentForm();
 }
 function render(){
  $("stageId").value=data.id;$("title").value=data.title;
@@ -164,7 +186,7 @@ function render(){
  setOptions("playerPerson",Object.entries(chars).filter(([id,p])=>p.faction==="ally"&&!data.placements.some(u=>u.side==="ally"&&u.characterId===id)).map(([id,p])=>[id,p.name]));renderPlayer();
  setOptions("groupId",S.authoringGroupIds.map(x=>[x,x]));
  setOptions("unitGroup",[["","未所属"],...data.groups.map(g=>[g.id,g.name])]);renderFactions();setOptions("eventFaction",data.factionConfig?data.factionConfig.factions.map(f=>[f.id,f.name]):[["ally","味方"],["enemy","敵"]]);setOptions("eventWave",[["","増援を選択"],...data.events.flatMap(ev=>ev.actions.flatMap((a,i)=>a.type==="reinforcement"&&Array.isArray(a.units)?[[ev.id+"/"+i,ev.name+" / 増援 "+(i+1)]]:[]))]);goalFormFields();actionFields();
- $("min").value=data.deployment.min;$("max").value=data.deployment.max;renderRequiredPeople();$("alert").value=data.alertMode;
+ $("min").value=deploymentFormDraft?.min??data.deployment.min;$("max").value=deploymentFormDraft?.max??data.deployment.max;renderRequiredPeople();updateDeploymentFormStatus();$("alert").value=data.alertMode;
  $("bridgeAllyEnabled").checked=data.bridgeSkills?.allyEnabled!==false;$("bridgeAllowedCells").value=(data.bridgeSkills?.allowedCells??[]).join(" ");renderRelief();$("groupJson").value=JSON.stringify(data.groups,null,2);$("eventJson").value=JSON.stringify(data.events,null,2);$("goals").value=JSON.stringify({victory:data.victory,defeat:data.defeat},null,2);
  setOptions("wavePerson",Object.entries(chars).filter(([id,p])=>p.faction==="enemy").map(([id,p])=>[id,p.name+" / "+id]));setOptions("waveClass",Object.entries(rules.movementClasses));setOptions("waveGroup",data.groups.map(g=>[g.id,g.name+(data.factionConfig?"｜"+factionName(g.factionId):"")]));setOptions("waveWeapon",Object.entries(window.ValdiaCombat.weaponTraits).map(([id,v])=>[id,v.name]),$("waveWeapon").value||"standard");renderWave();renderEventActions();
  enemyWeaponField();$("placements").replaceChildren();for(const p of data.placements)item("placements",p.id+"｜"+(chars[p.characterId]?.name??p.characterId)+"｜"+(data.factionConfig?factionName(p.factionId):p.side)+" Lv"+p.level+"｜"+p.cell+(p.group?"｜"+p.group:"")+(p.side==="enemy"&&p.medicineCount?"｜傷薬"+p.medicineCount:"")+(p.side==="enemy"?"｜武器："+window.ValdiaCombat.weaponTraits[p.enemyWeaponTrait??"standard"].name+(p.enemySkillsEnabled===false?"｜スキルなし":""):""),[btn("選択",()=>{selected=p.cell;$("person").value=chars[p.characterId]?p.characterId:"";$("manualPerson").value=chars[p.characterId]?"":p.characterId;$("side").value=p.side;if(data.factionConfig){$("placementFaction").value=p.factionId;factionPlacementFields()}$("unitId").value=p.id;$("level").value=p.level;$("class").value=p.movementClass;$("unitGroup").value=p.group??"";$("enemyMedicine").value=p.medicineCount??0;$("enemyWeaponTrait").value=p.enemyWeaponTrait??"standard";$("enemySkillsEnabled").checked=p.enemySkillsEnabled!==false;enemyWeaponField();draw()}),btn("削除",()=>edit(d=>{d.placements=d.placements.filter(x=>x.id!==p.id)}))]);
@@ -261,20 +283,21 @@ try{
  $("factionAdd").onclick=guard(()=>edit(d=>{const id=$("factionId").value.trim(),name=$("factionName").value.trim(),cfg=d.factionConfig,existing=cfg.factions.find(f=>f.id===id);if(existing){existing.name=name;return}for(const f of cfg.factions)cfg.relations.push({a:f.id,b:id,relation:"neutral"});cfg.factions.push({id,name,control:"ai"});cfg.turnOrder.push(id)}));
  $("relationApply").onclick=guard(()=>edit(d=>{const a=$("relationA").value,b=$("relationB").value,r=d.factionConfig.relations.find(r=>r.a===a&&r.b===b||r.a===b&&r.b===a);if(!r)throw Error("異なる2陣営を選択してください");r.relation=$("relationValue").value}));
  $("factionSightApply").onclick=guard(()=>edit(d=>{d.factionConfig.sightRadius=Number($("factionSight").value)}));
- $("demo").onclick=guard(()=>{if(replaceAllowed()){zoneCells.clear();selected=null;waveDraft=[];$("waveSharedCells").value="";$("waveShared").checked=true;$("mode").value="inspect";$("eventId").value="";install(M.fresh(sample(),$("design").value))}});
- file("mapFile",x=>{if(replaceAllowed()){zoneCells.clear();selected=null;waveDraft=[];$("waveSharedCells").value="";$("waveShared").checked=true;$("mode").value="inspect";$("eventId").value="";install(M.fresh(x,$("design").value))}});file("stageFile",x=>{if(replaceAllowed()){zoneCells.clear();selected=null;waveDraft=[];$("waveSharedCells").value="";$("waveShared").checked=true;$("mode").value="inspect";$("eventId").value="";install(x)}});file("ruleFile",x=>install(data,withSharedBridges(x)));
+ $("demo").onclick=guard(()=>{if(replaceAllowed()){resetTransient();install(M.fresh(sample(),$("design").value))}});
+ file("mapFile",x=>{if(replaceAllowed()){resetTransient();install(M.fresh(x,$("design").value))}});file("stageFile",x=>{if(replaceAllowed()){resetTransient();install(x)}});file("ruleFile",x=>install(data,withSharedBridges(x)));
  $("meta").onclick=guard(()=>edit(d=>{d.id=$("stageId").value.trim();d.title=$("title").value.trim();d.designVersion=$("design").value}));
- $("save").onclick=guard(()=>{check(data);download(data,data.id+".json");dirty=false;msg("ステージJSONを出力しました")});
+ $("save").onclick=guard(()=>{if(deploymentFormDraft&&!commitDeploymentForm())throw Error("自由出撃の人数を確認してからJSON保存してください");check(data);download(data,data.id+".json");dirty=false;msg("ステージJSONを出力しました")});
  $("localSave").onclick=guard(async()=>{check(data);if(!await flushStageDraft(true))throw Error("仮保存できません。ステージJSON保存で保護してください。");msg("このブラウザに仮保存しました")});
  $("localLoad").onclick=guard(async()=>{if(!stageDraft)throw Error("仮保存を利用できません");if(!confirm("最後に保存したステージを復元しますか？"))return;clearTimeout(draftTimer);draftTimer=null;const saved=await window.ValdiaEditorDraft.readWorking("stage-authoring-v2");if(!saved)throw Error("仮保存なし");await stageDraft.start();if(!$("draftStatus").textContent.includes("復元しました"))throw Error("復元できません。元データは保持しています");msg("最後の仮保存を復元しました")});
  bindStageNavigation();
  $("class").onchange=draw;
  $("playerMode").onclick=guard(()=>{$("mode").value="player";msg("青い出撃範囲をタップしてください")});$("playerClear").onclick=guard(()=>{playerChoices=[];renderPlayer();draw()});$("playerCheck").onclick=guard(()=>{try{M.validateDeployment(data,playerChoices,rules,chars,Object.keys(chars).filter(k=>chars[k].faction==="ally"));$("playerStatus").textContent="出撃決定可能（試験）"}catch(e){$("playerStatus").textContent="出撃不可: "+e.message}});
  if($("requiredPeople")){
-  $("requiredPeople").addEventListener("change",syncRequiredPeople);
+  $("requiredPeople").addEventListener("change",commitDeploymentForm);
   $("requiredAll").onclick=()=>setRequiredPeople(true);$("requiredClear").onclick=()=>setRequiredPeople(false);
  }
- $("deployApply").onclick=guard(()=>{syncRequiredPeople();edit(d=>{d.deployment.min=Number($("min").value);d.deployment.max=Number($("max").value);d.deployment.required=$("required").value.trim().split(/\s+/).filter(Boolean)})});
+ for(const id of ["min","max"]){$(id).addEventListener("input",captureDeploymentForm);$(id).addEventListener("change",commitDeploymentForm)}
+ $("deployApply").onclick=guard(()=>{if(!commitDeploymentForm())throw Error("出撃人数の入力を確認してください")});
  $("alertApply").onclick=guard(()=>edit(d=>{d.alertMode=$("alert").value}));
  $("groupApply").onclick=guard(()=>edit(d=>{const id=$("groupId").value,p=$("profile").value,g={id,name:$("groupName").value.trim()||id+"部隊",...(d.factionConfig?{factionId:$("groupFaction").value}:{}),start:{mode:"all",delayRounds:Number($("delay").value),conditions:[condition()]},mission:{...(d.groups.find(x=>x.id===id)?.mission??{})}};if(p)g.mission.profile=p;else delete g.mission.profile;d.groups=[...d.groups.filter(x=>x.id!==id),g]}));
  $("reliefActor").onchange=renderRelief;$("reliefApply").onclick=guard(()=>edit(d=>{const g=d.groups.find(g=>g.id===$("reliefActor").value);if(!g)throw Error("救援する部隊を選択");g.mission??={};const target=$("reliefTarget").value;if(target){g.mission.reliefGroupId=target;g.mission.reliefRadius=Number($("reliefRadius").value)}else{delete g.mission.reliefGroupId;delete g.mission.reliefRadius}}));
