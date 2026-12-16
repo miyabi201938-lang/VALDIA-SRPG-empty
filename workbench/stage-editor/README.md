@@ -291,3 +291,7 @@ model.js は実地形v3 adapterとsquad.jsを利用。openは重複・範囲・�
 - ファイル選択欄は処理後に空に戻る仕様。取り込み失敗を欄直下に表示し、章ID・人物制作版の期待値と実値を明示。
 - 同じブラウザのステージ制作仮保存（stage-authoring-v2）から直接コピーする機能を追加。未反映出撃人数は拒否。初期ID stage-draft のみ確認後に対象章IDへコピーし元データを保持。他章ID・人物制作版の不一致は拒否。既存ステージ更新は確認し、会話・映像を保持。
 - 実装 `79a5c3b3daadbd157dad1f6e688fe4934b9d182f`、`4bd1ae55e760443530f97565b4c8409d33fb7cd4`。構文・取り込み条件の単体試験済み。ユーザーの実ファイル、端末IndexedDB、Pages反映は未確認。
+
+
+## 2026-12-17 第1章の暫定ゲーム統合
+- ユーザー提出の登録依頼を実データで検証し、章順・会話9本・ステージ・共有地形紐付けを登録。詳細と残課題は `stages/stage-01-night-forest-ambush/REGISTRATION_2026-12-17.md`。Node実行 `node workbench/stage-editor/chapter1-registered.test.cjs`。正式素材・戦闘バランス・実機通しは未完成。

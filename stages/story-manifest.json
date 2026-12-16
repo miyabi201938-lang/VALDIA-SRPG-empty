@@ -1,0 +1,32 @@
+{
+  "id": "valdia-main",
+  "designVersion": "chapter-one-roster-v7",
+  "stageIds": [
+    "stage-01-night-forest-ambush"
+  ],
+  "stageFiles": {
+    "stage-01-night-forest-ambush": "stages/stage-01-night-forest-ambush/stage.json"
+  },
+  "stageScenes": {
+    "stage-01-night-forest-ambush": {
+      "before": [
+        {
+          "type": "dialogue",
+          "path": "stages/stage-01-night-forest-ambush/scenes/s-afc08e3b-b501-43fd-b565-7b7e377d2e65.json"
+        }
+      ],
+      "victory": [
+        {
+          "type": "dialogue",
+          "path": "stages/stage-01-night-forest-ambush/scenes/s-ab5ca5fb-2a51-4c4a-a5f7-793636ce9452.json"
+        }
+      ],
+      "defeat": [
+        {
+          "type": "dialogue",
+          "path": "stages/stage-01-night-forest-ambush/scenes/ch1-defeat.json"
+        }
+      ]
+    }
+  }
+}

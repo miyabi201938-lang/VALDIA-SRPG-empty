@@ -1,0 +1,124 @@
+{
+  "schema": "valdia-adv-dialogue",
+  "version": 1,
+  "title": "第1章・敗北会話（未採用案）",
+  "assets": {},
+  "lines": [
+    {
+      "name": "ガレス",
+      "text": "ミラ！",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "ルーカス",
+      "text": "隊長……！",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "フェリックス",
+      "text": "……これ以上、任務は続けられません。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "",
+      "text": "作戦失敗。",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  ]
+}

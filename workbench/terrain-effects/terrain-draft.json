@@ -369,7 +369,18 @@
     "decal-road-junction-3way": "road",
     "decal-river-straight-composite": "river",
     "decal-river-curve-w-se": "river",
-    "decal-river-junction-3way": "river"
+    "decal-river-junction-3way": "river",
+    "valdia-ground-plain-grass-560x440": "plain",
+    "decal-valdia-tent-worn-earth-overlay": "plain",
+    "obj-valdia-campfire-v2-f1": "obstacle",
+    "obj-valdia-rock-large": "rocky",
+    "obj-valdia-log-bench": null,
+    "decal-river-custom-7f42f921e0f1e9d2-curve": "river",
+    "decal-river-custom-7f42f921e0f1e9d2-straight": "river",
+    "decal-road-custom-6e335eec01d90165-curve": "road",
+    "decal-road-custom-6e335eec01d90165-straight": "road",
+    "obj-513c7410b8a74d3174176312": "shrub",
+    "obj-8ffbb6f41f62d13f365e658e": "forest"
   },
   "balanceRevision": 2
 }
