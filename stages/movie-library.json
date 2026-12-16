@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "id": "ch1-opening-map",
+      "chapter": "stage-01-night-forest-ambush",
+      "title": "開戦 ― 第17独立遊撃小隊",
+      "type": "movie",
+      "phase": "before",
+      "round": 1,
+      "source": "stages/stage-01-night-forest-ambush/movie-opening.json",
+      "adopted": true
+    }
+  ]
+}

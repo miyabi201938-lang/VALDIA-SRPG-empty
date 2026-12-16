@@ -1,0 +1,806 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "name": "開戦 ― 第17独立遊撃小隊",
+      "clips": [
+        {
+          "src": "maps/reference_assets/master_map.png",
+          "ms": 4000,
+          "fade": 150,
+          "zoom": 1,
+          "x": 0,
+          "y": 0,
+          "map": {
+            "caption": "エルノヴァ大陸暦616年4月、大陸中央に位置するヴァルディア帝国は、西方のアルメリア王国への侵攻を開始した。",
+            "advance": "tap",
+            "cameraMs": 1500,
+            "markers": [],
+            "territories": {
+              "almeria": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "valdia": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "eastern_coalition": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "southern_lords": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "nordland": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "borders": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              }
+            }
+          }
+        },
+        {
+          "src": "maps/reference_assets/master_map.png",
+          "ms": 4000,
+          "fade": 150,
+          "zoom": 1.8,
+          "x": 20,
+          "y": -6,
+          "map": {
+            "caption": "エルノヴァ大陸暦616年4月、大陸中央に位置するヴァルディア帝国は、西方のアルメリア王国への侵攻を開始した。",
+            "advance": "tap",
+            "cameraMs": 1500,
+            "markers": [
+              {
+                "faction": "valdia",
+                "kind": "flag",
+                "label": "",
+                "size": 9,
+                "points": [
+                  [
+                    0.4672,
+                    0.4729
+                  ]
+                ]
+              },
+              {
+                "faction": "almeria",
+                "kind": "flag",
+                "label": "",
+                "size": 9,
+                "points": [
+                  [
+                    0.2603,
+                    0.5557
+                  ]
+                ]
+              }
+            ],
+            "territories": {
+              "almeria": {
+                "visible": true,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "valdia": {
+                "visible": true,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "eastern_coalition": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "southern_lords": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "nordland": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "borders": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              }
+            }
+          }
+        },
+        {
+          "src": "maps/reference_assets/master_map.png",
+          "ms": 4000,
+          "fade": 150,
+          "zoom": 1.8,
+          "x": 20,
+          "y": -6,
+          "map": {
+            "caption": "エルノヴァ大陸暦616年4月、大陸中央に位置するヴァルディア帝国は、西方のアルメリア王国への侵攻を開始した。",
+            "advance": "tap",
+            "cameraMs": 1500,
+            "markers": [
+              {
+                "faction": "valdia",
+                "kind": "flag",
+                "label": "",
+                "size": 9,
+                "points": [
+                  [
+                    0.4672,
+                    0.4729
+                  ]
+                ]
+              },
+              {
+                "faction": "almeria",
+                "kind": "flag",
+                "label": "",
+                "size": 9,
+                "points": [
+                  [
+                    0.2603,
+                    0.5557
+                  ]
+                ]
+              },
+              {
+                "faction": "valdia",
+                "kind": "army",
+                "label": "",
+                "size": 7,
+                "motion": {
+                  "delay": 0,
+                  "duration": null,
+                  "rotation": "fixed",
+                  "angle": -105
+                },
+                "points": [
+                  [
+                    0.4253,
+                    0.5046
+                  ],
+                  [
+                    0.3706,
+                    0.5394
+                  ]
+                ]
+              }
+            ],
+            "territories": {
+              "almeria": {
+                "visible": true,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "valdia": {
+                "visible": true,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "eastern_coalition": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "southern_lords": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "nordland": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "borders": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              }
+            }
+          }
+        },
+        {
+          "src": "maps/reference_assets/master_map.png",
+          "ms": 4000,
+          "fade": 150,
+          "zoom": 1.8,
+          "x": 20,
+          "y": -6,
+          "map": {
+            "caption": "強固な防御陣地を築くアルメリア軍に対し、帝国は通信学を駆使する複数の精鋭小隊を投入した。",
+            "advance": "tap",
+            "cameraMs": 1500,
+            "markers": [
+              {
+                "faction": "valdia",
+                "kind": "flag",
+                "label": "",
+                "size": 9,
+                "points": [
+                  [
+                    0.4672,
+                    0.4729
+                  ]
+                ]
+              },
+              {
+                "faction": "almeria",
+                "kind": "flag",
+                "label": "",
+                "size": 9,
+                "points": [
+                  [
+                    0.2603,
+                    0.5557
+                  ]
+                ]
+              },
+              {
+                "faction": "valdia",
+                "kind": "army",
+                "label": "",
+                "size": 7,
+                "motion": {
+                  "delay": 0,
+                  "duration": null,
+                  "rotation": "fixed",
+                  "angle": -105
+                },
+                "points": [
+                  [
+                    0.3706,
+                    0.5394
+                  ]
+                ]
+              }
+            ],
+            "territories": {
+              "almeria": {
+                "visible": true,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "valdia": {
+                "visible": true,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "eastern_coalition": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "southern_lords": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "nordland": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "borders": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              }
+            }
+          }
+        },
+        {
+          "src": "maps/reference_assets/master_map.png",
+          "ms": 4000,
+          "fade": 150,
+          "zoom": 2.9,
+          "x": 42,
+          "y": -10,
+          "map": {
+            "caption": "強固な防御陣地を築くアルメリア軍に対し、帝国は通信学を駆使する複数の精鋭小隊を投入した。",
+            "advance": "tap",
+            "cameraMs": 1500,
+            "markers": [
+              {
+                "faction": "valdia",
+                "kind": "flag",
+                "label": "",
+                "size": 9,
+                "points": [
+                  [
+                    0.4672,
+                    0.4729
+                  ]
+                ]
+              },
+              {
+                "faction": "almeria",
+                "kind": "flag",
+                "label": "",
+                "size": 9,
+                "points": [
+                  [
+                    0.2603,
+                    0.5557
+                  ]
+                ]
+              },
+              {
+                "faction": "valdia",
+                "kind": "army",
+                "label": "",
+                "size": 7,
+                "motion": {
+                  "delay": 0,
+                  "duration": null,
+                  "rotation": "fixed",
+                  "angle": -105
+                },
+                "points": [
+                  [
+                    0.3706,
+                    0.5394
+                  ]
+                ]
+              }
+            ],
+            "territories": {
+              "almeria": {
+                "visible": true,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "valdia": {
+                "visible": true,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "eastern_coalition": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "southern_lords": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "nordland": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "borders": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              }
+            }
+          }
+        },
+        {
+          "src": "maps/reference_assets/master_map.png",
+          "ms": 4000,
+          "fade": 150,
+          "zoom": 2.9,
+          "x": 42,
+          "y": -10,
+          "map": {
+            "caption": "強固な防御陣地を築くアルメリア軍に対し、帝国は通信学を駆使する複数の精鋭小隊を投入した。",
+            "advance": "tap",
+            "cameraMs": 1500,
+            "markers": [
+              {
+                "faction": "valdia",
+                "kind": "flag",
+                "label": "",
+                "size": 9,
+                "points": [
+                  [
+                    0.4672,
+                    0.4729
+                  ]
+                ]
+              },
+              {
+                "faction": "almeria",
+                "kind": "flag",
+                "label": "",
+                "size": 9,
+                "points": [
+                  [
+                    0.2603,
+                    0.5557
+                  ]
+                ]
+              },
+              {
+                "faction": "valdia",
+                "kind": "army",
+                "label": "",
+                "size": 7,
+                "motion": {
+                  "delay": 0,
+                  "duration": null,
+                  "rotation": "fixed",
+                  "angle": -105
+                },
+                "points": [
+                  [
+                    0.3706,
+                    0.5394
+                  ],
+                  [
+                    0.3346,
+                    0.5499
+                  ]
+                ]
+              },
+              {
+                "faction": "valdia",
+                "kind": "army",
+                "label": "",
+                "size": 3,
+                "motion": {
+                  "delay": 0,
+                  "duration": null,
+                  "rotation": "fixed",
+                  "angle": -91
+                },
+                "points": [
+                  [
+                    0.3812,
+                    0.4603
+                  ],
+                  [
+                    0.3378,
+                    0.4687
+                  ],
+                  [
+                    0.3025,
+                    0.4567
+                  ],
+                  [
+                    0.2671,
+                    0.447
+                  ],
+                  [
+                    0.2494,
+                    0.4856
+                  ]
+                ],
+                "waypointAngles": [
+                  null,
+                  null,
+                  -84,
+                  -139,
+                  -180
+                ]
+              },
+              {
+                "faction": "valdia",
+                "kind": "army",
+                "label": "",
+                "size": 3,
+                "motion": {
+                  "delay": 0,
+                  "duration": null,
+                  "rotation": "fixed",
+                  "angle": -91
+                },
+                "points": [
+                  [
+                    0.4053,
+                    0.6042
+                  ],
+                  [
+                    0.3716,
+                    0.6351
+                  ],
+                  [
+                    0.3378,
+                    0.6568
+                  ],
+                  [
+                    0.3089,
+                    0.6665
+                  ],
+                  [
+                    0.2864,
+                    0.652
+                  ]
+                ],
+                "waypointAngles": [
+                  null,
+                  -110,
+                  -109,
+                  -74,
+                  -28
+                ]
+              },
+              {
+                "faction": "valdia",
+                "kind": "army",
+                "label": "",
+                "size": 3,
+                "motion": {
+                  "delay": 0,
+                  "duration": null,
+                  "rotation": "fixed",
+                  "angle": -91
+                },
+                "points": [
+                  [
+                    0.4134,
+                    0.4563
+                  ],
+                  [
+                    0.3603,
+                    0.4623
+                  ],
+                  [
+                    0.3314,
+                    0.4647
+                  ],
+                  [
+                    0.3137,
+                    0.4743
+                  ],
+                  [
+                    0.296,
+                    0.4985
+                  ]
+                ],
+                "waypointAngles": [
+                  null,
+                  null,
+                  -101,
+                  -122,
+                  -148
+                ]
+              }
+            ],
+            "territories": {
+              "almeria": {
+                "visible": true,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "valdia": {
+                "visible": true,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "eastern_coalition": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "southern_lords": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "nordland": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "borders": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              }
+            }
+          }
+        },
+        {
+          "src": "maps/reference_assets/master_map.png",
+          "ms": 4000,
+          "fade": 150,
+          "zoom": 16,
+          "x": 272,
+          "y": 0,
+          "map": {
+            "caption": "その一つ、ヴァルディア帝国陸軍第17独立遊撃小隊は、アルメリア王国東部、ローデンの森を進んでいた。",
+            "advance": "tap",
+            "cameraMs": 1500,
+            "markers": [
+              {
+                "faction": "valdia",
+                "kind": "flag",
+                "label": "",
+                "size": 9,
+                "points": [
+                  [
+                    0.4672,
+                    0.4729
+                  ]
+                ]
+              },
+              {
+                "faction": "almeria",
+                "kind": "flag",
+                "label": "",
+                "size": 9,
+                "points": [
+                  [
+                    0.2603,
+                    0.5557
+                  ]
+                ]
+              },
+              {
+                "faction": "valdia",
+                "kind": "army",
+                "label": "",
+                "size": 7,
+                "motion": {
+                  "delay": 0,
+                  "duration": null,
+                  "rotation": "fixed",
+                  "angle": -105
+                },
+                "points": [
+                  [
+                    0.3346,
+                    0.5499
+                  ]
+                ]
+              },
+              {
+                "faction": "valdia",
+                "kind": "army",
+                "label": "",
+                "size": 3,
+                "motion": {
+                  "delay": 0,
+                  "duration": null,
+                  "rotation": "fixed",
+                  "angle": -180
+                },
+                "points": [
+                  [
+                    0.2494,
+                    0.4856
+                  ]
+                ]
+              },
+              {
+                "faction": "valdia",
+                "kind": "army",
+                "label": "",
+                "size": 3,
+                "motion": {
+                  "delay": 0,
+                  "duration": null,
+                  "rotation": "fixed",
+                  "angle": -28
+                },
+                "points": [
+                  [
+                    0.2864,
+                    0.652
+                  ]
+                ]
+              },
+              {
+                "faction": "valdia",
+                "kind": "army",
+                "label": "",
+                "size": 3,
+                "motion": {
+                  "delay": 0,
+                  "duration": null,
+                  "rotation": "fixed",
+                  "angle": -148
+                },
+                "points": [
+                  [
+                    0.296,
+                    0.4985
+                  ]
+                ]
+              }
+            ],
+            "territories": {
+              "almeria": {
+                "visible": true,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "valdia": {
+                "visible": true,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "eastern_coalition": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "southern_lords": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "nordland": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              },
+              "borders": {
+                "visible": false,
+                "opacity": 1,
+                "color": null,
+                "effect": "static"
+              }
+            },
+            "cameraEase": "rush",
+            "exitEffect": {
+              "kind": "cameraBlurFade",
+              "focusMs": 500,
+              "fadeMs": 500
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "bgm": null
+}
