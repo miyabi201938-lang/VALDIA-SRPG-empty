@@ -1,0 +1,42 @@
+{
+  "stage": "v041",
+  "date": "2026-12-16",
+  "scope": "research-only",
+  "purpose": "execute existing v040 selfTest without claiming U4 validation",
+  "source": "docs/character-rig/integration-research/u4_topology_identity_gate_v040.js",
+  "execution": {
+    "runtime": "Node.js v22.16.0",
+    "method": "local reproduction of fetched main source",
+    "command": "node v040.js",
+    "exitCode": 0,
+    "stdout": {
+      "syntheticTestsPassed": 7,
+      "actualU4Verified": false
+    },
+    "sourceSavedVersionExecuted": false
+  },
+  "evidence": {
+    "syntheticTestsPassed": 7,
+    "topologyHashIndependentlyComputed": false,
+    "actualU4Frames": 0,
+    "dynamicHairVerified": false,
+    "practicalPass": false
+  },
+  "limitations": [
+    "Execution used a local reproduction of fetched source, not a direct execution of GitHub-stored file.",
+    "Seven synthetic assertions do not establish persistent vertex identity or genuine hair dynamics.",
+    "No human anthropometric measurements were used; numeric coordinates are synthetic arbitrary units."
+  ],
+  "references": [
+    "https://openusd.org/release/api/_usd_skel__intro.html",
+    "https://openusd.org/release/api/_usd_skel__best_practices.html"
+  ],
+  "next": "Extract actual U4 topology/vertex IDs from successive rendered frames and independently recompute topology identity.",
+  "protected": [
+    "formal assets",
+    "game",
+    "editors",
+    "storage",
+    "approved Mira dark brown hair"
+  ]
+}
