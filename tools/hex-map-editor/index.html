@@ -241,6 +241,65 @@ let objectScaleEdit=null,objectScaleFrame=null,objectScaleTimer=null;
 let zoomActive=false,zoomFinishTimer=null,zoomFrame=null,pendingWheelZoom=null,zoomRasterScale=null;
 let previewAnimation=true,animationTimer=null,animatedNodes=[],riverAnimatedNodes=[],boardVisible=true,lightView=matchMedia("(max-width:760px)").matches;
 const animationStart=Date.now(),preloadedFrames=new Map();
+// Mobile-only, bounded native-resolution night raster cache. Live preview only;
+// original sources and SVG filter remain authoritative for export and fallback.
+const nightRasterCache=new Map(),nightRasterOriginal=new Map(),nightRasterFailed=new Set();
+let nightRasterBytes=0,nightRasterBusy=false,nightRasterTimer=null;
+const NIGHT_RASTER_LIMIT=24*1024*1024;
+function nightRasterPixels(p){for(let i=0;i<p.length;i+=4){p[i]=p[i]*.42;p[i+1]=p[i+1]*.47;p[i+2]=p[i+2]*.70+255*.035}return p}
+function restoreNightRaster(node,filtered=false){
+ const original=nightRasterOriginal.get(node.getAttribute("href"));
+ if(original===undefined)return;
+ node.setAttribute("href",original);
+ if(filtered)node.setAttribute("filter","url(#nightTone)");
+}
+function restoreNightRasterTree(root,filtered=false){
+ restoreNightRaster(root,filtered);
+ for(const n of root.querySelectorAll("image"))restoreNightRaster(n,filtered);
+}
+function nightRasterEligible(){return matchMedia("(max-width:760px), (pointer:coarse)").matches&&lightView&&state.night&&boardVisible&&!document.hidden&&!zoomActive&&!panSession&&!objectScaleEdit&&!$("weatherDialog").open}
+function nightRasterNodes(){
+ const animated=new Set([...animatedNodes,...riverAnimatedNodes].map(a=>a.node));
+ return [...$("board").querySelectorAll('image[data-night-tone][filter="url(#nightTone)"]')].filter(n=>!animated.has(n)&&!n.closest("[data-selection-halo],.connection-host,.overlap-selection-outline")&&n.getAttribute("href"));
+}
+function scheduleNightRaster(){
+ clearTimeout(nightRasterTimer);nightRasterTimer=null;
+ if(!nightRasterEligible()||nightRasterBusy)return;
+ nightRasterTimer=setTimeout(runNightRaster,180);
+}
+async function runNightRaster(){
+ nightRasterTimer=null;if(nightRasterBusy||!nightRasterEligible())return;
+ nightRasterBusy=true;let more=false;
+ try{
+ const nodes=nightRasterNodes(),groups=new Map();
+ for(const n of nodes){const src=n.getAttribute("href");if(!groups.has(src))groups.set(src,[]);groups.get(src).push(n)}
+ // Process common images first. Never re-encode source assets or reduce their dimensions.
+ const ordered=[...groups].sort((a,b)=>b[1].length-a[1].length);
+ for(const [src,list] of ordered){
+  const cached=nightRasterCache.get(src);
+  if(cached){for(const n of list)if(n.isConnected&&n.getAttribute("href")===src&&state.night){n.setAttribute("href",cached);n.removeAttribute("filter")}continue}
+  if(nightRasterFailed.has(src)||nightRasterBytes>=NIGHT_RASTER_LIMIT)continue;
+  if(!/^(data:image\/(?:png|jpeg|webp);base64,|blob:|https?:|[./]|[a-z0-9_-]+\/)/i.test(src)||/\.svg(?:[?#]|$)/i.test(src)){nightRasterFailed.add(src);continue}
+  if(!nightRasterEligible())break;
+  try{
+   const img=new Image();if(!src.startsWith("data:")&&!src.startsWith("blob:"))img.crossOrigin="anonymous";
+   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=src});
+   const w=img.naturalWidth,h=img.naturalHeight,bytes=w*h*4;
+   if(!w||!h||bytes>4*1024*1024||nightRasterBytes+bytes>NIGHT_RASTER_LIMIT)throw Error("preview cache budget");
+   const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)throw Error("canvas unavailable");
+   ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,w,h);nightRasterPixels(pixels.data);ctx.putImageData(pixels,0,0);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));canvas.width=canvas.height=0;if(!blob)throw Error("encoding unavailable");
+   if(nightRasterBytes+bytes+blob.size>NIGHT_RASTER_LIMIT)throw Error("preview cache budget");
+   const url=URL.createObjectURL(blob);
+   nightRasterBytes+=bytes+blob.size;nightRasterCache.set(src,url);nightRasterOriginal.set(url,src);
+   if(nightRasterEligible())for(const n of nightRasterNodes())if(n.getAttribute("href")===src){n.setAttribute("href",url);n.removeAttribute("filter")}
+  }catch(_e){nightRasterFailed.add(src)}
+  more=true;break; // yield to editing between distinct sources
+ }
+ }finally{nightRasterBusy=false;if(more)scheduleNightRaster()}
+}
+
 function trackAnimation(node,t,c,r,extraPhase=0){
  if(t?.compositeParts&&node.getAttribute("data-composite-group")==="true"){
   for(const child of node.querySelectorAll("[data-composite-part]")){
@@ -250,6 +309,7 @@ function trackAnimation(node,t,c,r,extraPhase=0){
  }
  const first=imageSource(t),second=frame2Source(t);
  if(!first||!second||t?.connection)return;
+ restoreNightRaster(node,state.night&&node.hasAttribute("data-night-tone"));
  const ms=Math.max(200,Math.min(5000,Number(t.animation.frameMs)||800));
  // Water tiles stay in sync; wind and other objects vary by placement.
  const phase=t.type==="water"?0:((c*137+r*79)%ms+ms)%ms+extraPhase*ms*2/100;
@@ -507,6 +567,7 @@ if(pasteMode&&pasteTarget){const p=pos(pasteTarget.c,pasteTarget.r),mark=documen
 $("board").replaceChildren(fragment);refreshTerrainOverlay();updateSelectedHex();refreshAnimationTimer();
 // Preserve the viewport when only map contents change; browser clamps on resize.
 commitBoardZoom();viewport.scrollLeft=scrollLeft;viewport.scrollTop=scrollTop;
+ scheduleNightRaster();
 }
 // View-only controls must not detach/rebuild the thousands of connection SVG nodes.
 const LAYER_VISUALS={ground:{name:"地面",color:"#55d9ff"},decal:{name:"中間",color:"#ffce58"},object:{name:"オブジェクト",color:"#f4a0ff"}};
@@ -538,6 +599,7 @@ function updateSelectedHex(){
  pulse.setAttribute("fill",layer.color);pulse.setAttribute("stroke",layer.color);edge.setAttribute("stroke",layer.color);
 }
 function clearHaloNightTone(halo){
+ restoreNightRasterTree(halo);
  for(const child of halo.querySelectorAll("[data-night-glow]"))child.remove();
  halo.removeAttribute("data-night-tone");
  for(const child of halo.querySelectorAll("[data-night-tone]")){child.removeAttribute("data-night-tone");child.removeAttribute("filter")}
@@ -583,6 +645,7 @@ function applyOutlineView(){
 }
 function applyNightView(){
  groundCellCache.clear();
+ restoreNightRasterTree($("board"));
  const board=$("board");
  for(const node of board.querySelectorAll('[data-night-tone], [data-junction-fallback="true"]')){
   if(state.night)node.setAttribute("filter","url(#nightTone)");else node.removeAttribute("filter");
@@ -594,6 +657,7 @@ function applyNightView(){
  for(const node of board.querySelectorAll("[data-night-glow]")){
   if(state.night)node.removeAttribute("display");else node.setAttribute("display","none");
  }
+ scheduleNightRaster();
 }
 function refreshObjectTransform(o){
  if(o.layer!=="decoration"&&state.tiles.find(t=>t.id===o.id)?.depthAnchor){renderBoard();return}
@@ -715,7 +779,7 @@ function syncBoardActivity(){
  const running=!$("weatherDialog").open&&!objectScaleEdit&&!zoomActive&&!panSession&&boardVisible&&!document.hidden;
  board.classList.toggle("offscreen-paused",!running);
  if(running)board.unpauseAnimations?.();else board.pauseAnimations?.();
- refreshAnimationTimer();syncWeather();
+ refreshAnimationTimer();syncWeather();scheduleNightRaster();
 }
 if(typeof IntersectionObserver==="function"){
  const observer=new IntersectionObserver(entries=>{const visible=entries[0]?.isIntersecting===true;if(visible!==boardVisible){boardVisible=visible;syncBoardActivity()}});
@@ -726,7 +790,7 @@ function updateLightViewButton(){
  $("lightView").textContent="軽量表示 "+(lightView?"ON":"OFF");$("lightView").setAttribute("aria-pressed",String(lightView));$("lightView").classList.toggle("active",lightView);
 }
 updateLightViewButton();
-$("lightView").onclick=()=>{lightView=!lightView;updateLightViewButton();renderBoard();toast(lightView?"軽量表示：ON":"高精細表示：ON")};
+$("lightView").onclick=()=>{lightView=!lightView;if(!lightView)restoreNightRasterTree($("board"),state.night);groundCellCache.clear();updateLightViewButton();renderBoard();toast(lightView?"軽量表示：ON":"高精細表示：ON")};
 var mapPan=null,panFrame=null,panIdleTimer=null,panSession=false,panResumeFrame=null,panResumeGeneration=0;
 function freshNavigationEvent(e){const age=performance.now()-e.timeStamp;return !Number.isFinite(age)||age<0||age>1e9||age<=120}
 function flushMapPan(){panFrame=null;if(!mapPan)return;boardWrap.scrollTo(mapPan.nextLeft,mapPan.nextTop);}
@@ -1515,7 +1579,7 @@ $("importLibraryFile").onchange=async e=>{const f=e.target.files[0];if(!f)return
 // Embed each distinct source once in a private snapshot; never mutate the live board.
 async function makeExportSvg(board){
  const NS="http://www.w3.org/2000/svg",XLINK="http://www.w3.org/1999/xlink";
- const svg=board.cloneNode(true),cache=new Map();if((lightView||riverAnimatedNodes.length)&&window.ValdiaHexConnectionRuntime){const host=svg.querySelector(".connection-host");if(host){const replacement=document.createElementNS("http://www.w3.org/2000/svg","g");const result=window.ValdiaHexConnectionRuntime.render(replacement,state,{meshTolerance:0,boundedRiverJunctions:true});if(!result.ok)throw Error("高精細の接続画像を生成できなかったよ");host.replaceChildren(...Array.from(replacement.childNodes))}}for(const node of svg.querySelectorAll("[data-river-animation]"))node.removeAttribute("data-river-animation");for(const node of svg.querySelectorAll("[data-terrain-overlay],[data-selected-hex],[data-selection-halo],[data-paste-marker],.drag-target-highlight"))node.remove();
+ const svg=board.cloneNode(true),cache=new Map();restoreNightRasterTree(svg,state.night);if((lightView||riverAnimatedNodes.length)&&window.ValdiaHexConnectionRuntime){const host=svg.querySelector(".connection-host");if(host){const replacement=document.createElementNS("http://www.w3.org/2000/svg","g");const result=window.ValdiaHexConnectionRuntime.render(replacement,state,{meshTolerance:0,boundedRiverJunctions:true});if(!result.ok)throw Error("高精細の接続画像を生成できなかったよ");host.replaceChildren(...Array.from(replacement.childNodes))}}for(const node of svg.querySelectorAll("[data-river-animation]"))node.removeAttribute("data-river-animation");for(const node of svg.querySelectorAll("[data-terrain-overlay],[data-selected-hex],[data-selection-halo],[data-paste-marker],.drag-target-highlight"))node.remove();
  const hrefOf=node=>node.getAttribute("href")||node.getAttributeNS(XLINK,"href")||"";
  const setHref=(node,value)=>{node.removeAttributeNS(XLINK,"href");node.setAttribute("href",value)};
  async function embed(source,base,chain=[]){
