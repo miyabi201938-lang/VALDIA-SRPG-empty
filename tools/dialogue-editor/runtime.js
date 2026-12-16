@@ -8,6 +8,9 @@ function image(el,src){el.hidden=!src;if(!src){el.removeAttribute("src");return}
 function renderLine(line,{background,actors,speaker,text},resolve){
  image(background,resolve(line.bg));for(const p of positions){const a=line.actors[p],el=actors[p];image(el,resolve(a.asset));el.classList.toggle("speaking",!line.position||p===line.position);el.style.transform="translate("+a.x+"%,"+a.y+"%) scale("+a.zoom+") scaleX("+(a.flip?-1:1)+")"}speaker.textContent=line.name;speaker.hidden=!line.name;text.textContent=line.text;
 }
+// Measure real wrapping in the displayed fixed-height box, preserve every character.
+function textPages(value,el){const chars=Array.from(String(value??""));if(!chars.length)return [""];const prior=el.textContent;const pages=[];let start=0;try{const height=el.clientHeight;if(!(height>0))return [chars.join("")];while(start<chars.length){let lo=1,hi=chars.length-start,best=1;while(lo<=hi){const mid=Math.floor((lo+hi)/2);el.textContent=chars.slice(start,start+mid).join("");if(el.scrollHeight<=height+1){best=mid;lo=mid+1}else hi=mid-1}pages.push(chars.slice(start,start+best).join(""));start+=best}return pages}finally{el.textContent=prior;el.scrollTop=0}}
+function showTextPage(el,pages,index){el.textContent=pages[index]??"";el.scrollTop=0}
 function assetSrc(project,id){if(!id)return "";const a=Object.hasOwn(project.assets,id)?project.assets[id]:null;if(!a)throw Error("素材未登録: "+id);return a.path?safePath(a.path):a.data;}
-return {validate,safePath,safeData,renderLine,assetSrc}
+return {validate,safePath,safeData,renderLine,assetSrc,textPages,showTextPage}
 }const api={create};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaDialogue=api})(typeof globalThis!=="undefined"?globalThis:this);
