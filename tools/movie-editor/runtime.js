@@ -35,7 +35,7 @@ function routePoint(points,t){if(points.length===1)return points[0];const lens=p
 // Reading history never changes the current event or its cursor.
 // An explicit travel time preserves speed even when a cut needs more time.
 function armyDuration(v,ms){return v.motion?.duration??Math.max(50,ms-(v.motion?.delay??0))}
-function mapDuration(c){return Math.max(c.ms,...(c.map?.markers??[]).map(v=>v.kind==="army"&&v.motion&&v.points.length>1?v.motion.delay+armyDuration(v,c.ms):v.kind==="flag"&&v.burn?v.burn.delay+v.burn.duration:0))}
+function mapDuration(c){return Math.max(c.ms,...(c.map?.markers??[]).map(v=>v.kind==="army"&&v.motion&&v.points.length>1?v.motion.delay+armyDuration(v,c.ms)+armyArrivalTurnMs(v):v.kind==="flag"&&v.burn?v.burn.delay+v.burn.duration:0))}
 function flagBurnState(b,elapsed,preview=false){const t=preview?-1:(elapsed-b.delay)/b.duration;if(t<0)return {active:false,opacity:1,clip:"none",filter:"none",fire:0,progress:0};if(t>=1)return {active:false,opacity:b.end==="vanish"?0:1,clip:"none",filter:b.end==="charred"?"grayscale(1) brightness(.23)":"none",fire:0,progress:1};const p=Math.max(0,t),s=b.end==="vanish"?Math.min(1,p/.87):0,edge=100*(1-s);const pts=Array.from({length:11},(_,i)=>i*10+"% "+Math.max(0,Math.min(100,edge+(s>0?Math.sin(i*2.3+p*20)*4*Math.sin(Math.PI*s):0)))+"%");return {active:true,opacity:b.end==="vanish"?Math.min(1,(1-p)*8):1,clip:b.end==="vanish"?"polygon(0 0,100% 0,"+pts.reverse().join(",")+")":"none",filter:"grayscale("+Math.min(1,p*1.4)+") brightness("+Math.max(.23,1-p*.85)+")",fire:Math.min(1,p*9,(1-p)*6),progress:p}}
 // Broad overlapping, asymmetric flame tongues, not evenly spaced spikes.
 let burnSerial=0;
@@ -45,9 +45,22 @@ function flameShape(i,p,seconds=p*3){const {x,y,w,height:H,lean:L}=flamePose(i,p
 function emberPose(i,p,seconds){const life=.65+fireNoise(i+80)*.9,q=(seconds/life+fireNoise(i+30))%1,x=13+fireNoise(i+12)*77+(fireNoise(i+90)-.5)*q*25+Math.sin(q*4+i)*3,y=74-Math.min(1,p/.87)*62-5-q*(20+fireNoise(i+40)*30);return {x,y,opacity:Math.sin(Math.PI*q)*(1-q*.6)}}
 
 function armyHeading(m,dx=0,dy=0,ratio=1.5){if(m.rotation==="fixed")return m.angle;const direction=dx===0&&dy===0?0:Math.atan2(dx*ratio,-dy)*180/Math.PI;return direction+(m.rotation==="routeOffset"?m.angle:0)}
-function armyPose(v,elapsed,ms,ratio=1.5){const m=v.motion,points=v.points,t=Math.max(0,Math.min(1,(elapsed-m.delay)/armyDuration(v,ms)));
+// Rotate continuously on the playback clock, rather than replacing the marker.
+function shortestTurn(from,to){return ((to-from+180)%360+360)%360-180}
+function turnMs(delta){return Math.min(300,Math.abs(delta)*2.2)}
+function turnAngle(from,to,t){const p=Math.max(0,Math.min(1,t));return from+shortestTurn(from,to)*p*p*(3-2*p)}
+function armyArrivalTurnMs(v){return v.points.length>1&&v.waypointAngles?.at(-1)!=null?300:0}
+function armyPose(v,elapsed,ms,ratio=1.5){const m=v.motion,points=v.points,duration=armyDuration(v,ms),local=Math.max(0,elapsed-m.delay),t=Math.max(0,Math.min(1,local/duration));
  const heading=(i,dx=0,dy=0)=>v.waypointAngles?.[i]??armyHeading(m,dx,dy,ratio);
- if(points.length===1)return {point:points[0],angle:heading(0)};const segments=[];for(let i=0;i<points.length-1;i++){const a=points[i],b=points[i+1],len=Math.hypot((b[0]-a[0])*ratio,b[1]-a[1]);if(len>0)segments.push({a,b,len,i})}const total=segments.reduce((sum,s)=>sum+s.len,0);if(!total)return {point:points[0],angle:heading(t>=1?points.length-1:0)};let d=t*total,seg=segments.at(-1);for(const s of segments){seg=s;if(d<s.len||s===segments.at(-1))break;d-=s.len}const {a,b,len,i}=seg,f=Math.max(0,Math.min(1,d/len));return {point:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],angle:t>=1?(v.waypointAngles?.at(-1)??heading(i,b[0]-a[0],b[1]-a[1])):heading(i,b[0]-a[0],b[1]-a[1])}}
+ if(points.length===1)return {point:points[0],angle:heading(0)};
+ const segments=[];for(let i=0;i<points.length-1;i++){const a=points[i],b=points[i+1],len=Math.hypot((b[0]-a[0])*ratio,b[1]-a[1]);if(len>0)segments.push({a,b,len,i})}
+ const total=segments.reduce((sum,s)=>sum+s.len,0);
+ if(!total){const from=heading(0),to=v.waypointAngles?.at(-1)??from,span=turnMs(shortestTurn(from,to));return {point:points[0],angle:turnAngle(from,to,span?(local-duration)/span:1)}}
+ let previous=null;for(const s of segments){const raw=heading(s.i,s.b[0]-s.a[0],s.b[1]-s.a[1]);s.from=previous??raw;s.to=s.from+shortestTurn(s.from,raw);s.turn=Math.min(turnMs(s.to-s.from),duration*s.len/total*.8);previous=s.to}
+ if(t>=1){const from=previous,to=v.waypointAngles?.at(-1)??from,span=turnMs(shortestTurn(from,to));return {point:points.at(-1),angle:turnAngle(from,to,span?(local-duration)/span:1)}}
+ let d=t*total,seg=segments.at(-1);for(const s of segments){seg=s;if(d<s.len||s===segments.at(-1))break;d-=s.len}const {a,b,len,from,to,turn}=seg,f=Math.max(0,Math.min(1,d/len)),angle=turnAngle(from,to,turn?f*duration*len/total/turn:1);
+ return {point:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],angle}
+}
 function dialogueHistory(lines,index){return lines.slice(0,index+1).map(l=>({name:l.name,text:l.text}))}
 function createClock(){let elapsed=0,last=null,paused=false;return {tick(now){if(!paused&&last!==null)elapsed+=Math.max(0,now-last);last=now;return elapsed},pause(){paused=true;last=null},resume(){paused=false;last=null},reset(){elapsed=0;last=null},get elapsed(){return elapsed},get paused(){return paused}}}
 function openBacklog(host,entries,onClose=()=>{}){const prior=document.activeElement,oldInert=host.inert,paused=[];for(const a of host.getAnimations?.({subtree:true})??[]){if(a.playState==="running"){try{a.pause();paused.push(a)}catch{}}}host.inert=true;
@@ -152,5 +165,5 @@ function create({baseUrl,layers,empty=null,onStatus=()=>{},onMusic=()=>{},loadIm
  function updatePreviewCamera(view,{editing=false}={}){const limit=editing?400:100;if(job||!plane||!cameraApply||!num(view.zoom,1,8)||!num(view.x,-limit,limit)||!num(view.y,-limit,limit))return false;cameraApply(view);return true}
  return {url,bgm,validate,show,play,stop,updatePreviewMarker,updatePreviewCamera,setPreviewCaptionVisible,mapElement:()=>plane,skip:()=>stop("skipped")}
 }
-const api={create,countries,maps,flag,routePoint,validateMap,territories,territoryPath,defaultTerritories,territoryOpacity,growClip,cameraAt,dialogueHistory,createClock,openBacklog,armyPose,armyHeading,armyDuration,mapDuration,validPolygon,validatePatches,patchReveal,sweepRect,patchBounds,validBorderPoints,validateBorders,borderReveal,flagBurnState,flameShape,flamePose,emberPose,markerKinds,markerIcon,markerStart,captionPages,captionReadMs,validateExitEffect,exitEffectDuration,exitEffectState,focusLinePath};if(typeof module!=="undefined"&&module.exports)module.exports=api;else global.ValdiaMovie=api
+const api={create,countries,maps,flag,routePoint,validateMap,territories,territoryPath,defaultTerritories,territoryOpacity,growClip,cameraAt,dialogueHistory,createClock,openBacklog,armyPose,armyHeading,armyDuration,mapDuration,shortestTurn,turnAngle,armyArrivalTurnMs,validPolygon,validatePatches,patchReveal,sweepRect,patchBounds,validBorderPoints,validateBorders,borderReveal,flagBurnState,flameShape,flamePose,emberPose,markerKinds,markerIcon,markerStart,captionPages,captionReadMs,validateExitEffect,exitEffectDuration,exitEffectState,focusLinePath};if(typeof module!=="undefined"&&module.exports)module.exports=api;else global.ValdiaMovie=api
 })(typeof globalThis!=="undefined"?globalThis:this);
