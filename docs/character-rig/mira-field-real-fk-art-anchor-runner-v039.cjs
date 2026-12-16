@@ -14,9 +14,9 @@ const expected={
  'mira-field-pose-socket-bridge-v032.js':'4b3d7fe2606facc56c2882a4df90873c8ef20f70',
  'mira-field-artwork-local-anchor-v037.cjs':'bfe6a91d6cbb6c9458d27b6bbdf697126bafa159'
 };
-const blobHash=b=>crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob '+b.length+'\\0'),b])).digest('hex');
+const blobHash=b=>crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob '+b.length+'\0'),b])).digest('hex');
 for(const [name,buf] of Object.entries(source))assert.equal(blobHash(buf),expected[name],'source changed: '+name);
-const html=source[files[0]].toString('utf8'),script=html.match(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script\\s*>/i);
+const html=source[files[0]].toString('utf8'),script=html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script\s*>/i);
 if(!script)throw Error('field rig script missing');
 const canvas={width:314,height:314,getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){},clearRect(){},fillRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fill(){},save(){},restore(){},setTransform(){}}),addEventListener(){}};
 const element={...canvas,textContent:'',style:{},addEventListener(){},appendChild(){}};
