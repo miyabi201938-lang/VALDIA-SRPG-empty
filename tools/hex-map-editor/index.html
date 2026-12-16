@@ -1378,7 +1378,7 @@ async function sharedMasterAction(action){
 $("saveMasterRemote").onclick=()=>sharedMasterAction("save");
 $("deleteMasterRemote").onclick=()=>sharedMasterAction("archive");
 $("paletteCategory").onchange=renderPalette;$("paletteSort").onchange=renderPalette;$("sortDirection").onclick=()=>{state.sortDesc=!state.sortDesc;renderPalette()};$("addTile").onclick=()=>{pendingKind="ground";$("tileFile").click()};$("addDecoration").onclick=()=>{pendingKind="decal";$("decalFile").click()};$("addObject").onclick=()=>{pendingKind="object";$("objectFile").click()};
-let terrainRules=null,terrainOverlayOn=false,terrainOverlay=null;
+let terrainRules=null,terrainOverlayOn=false,terrainOverlay=null,terrainOverlayLoading=false;
 function updateTerrainOverlayDetail(){
  if(!terrainOverlayOn||!terrainOverlay)return;
  const k=state.selectedCell;
@@ -1470,8 +1470,10 @@ function useTerrainEyedropper(c,r){
  }catch(e){toast(e.message)}
 }
 function resetTerrainEyedropper(){terrainSample=null;eyedropperSampled=false;eyedropperMode=false;$("eyedropper").classList.remove("active");$("eyedropper").setAttribute("aria-pressed","false")}
-function refreshTerrainOverlay(){
- const board=$("board");board.querySelector("[data-terrain-overlay]")?.remove();
+function refreshTerrainOverlay(reuse=false){
+ const board=$("board"),existing=board.querySelector("[data-terrain-overlay]");
+ if(reuse===true&&terrainOverlayOn&&terrainOverlay&&existing){existing.removeAttribute("display");updateTerrainOverlayDetail();return}
+ existing?.remove();
  if(!terrainOverlayOn||!terrainOverlay)return;
  try{
  terrainOverlay.sync(state);
@@ -1489,10 +1491,16 @@ function refreshTerrainOverlay(){
  }catch(e){$("terrainOverlayDetail").textContent="地形確認エラー: "+e.message}
 }
 $("terrainOverlayToggle").onclick=async()=>{
- if(terrainOverlayOn){resetTerrainEyedropper();terrainOverlayOn=false;terrainOverlay=null;$("terrainOverlayPanel").hidden=true;$("terrainOverlayToggle").setAttribute("aria-pressed","false");$("terrainOverlayToggle").classList.remove("active");refreshTerrainOverlay();return}
- try{await loadTerrainRules();terrainOverlay=window.ValdiaTerrainOverlay.create(terrainRules);
- $("terrainOverlayClass").replaceChildren(...Object.entries(terrainRules.movementClasses).map(([id,name])=>{const o=document.createElement("option");o.value=id;o.textContent=name;return o}));
- resetTerrainEyedropper();terrainOverlayOn=true;pendingCellTap=null;terrainOverlayToggleState();refreshTerrainOverlay();}catch(e){toast(e.message)}
+ if(terrainOverlayLoading)return;
+ if(terrainOverlayOn){resetTerrainEyedropper();terrainOverlayOn=false;$("terrainOverlayPanel").hidden=true;$("terrainOverlayToggle").setAttribute("aria-pressed","false");$("terrainOverlayToggle").classList.remove("active");$("board").querySelector("[data-terrain-overlay]")?.setAttribute("display","none");return}
+ terrainOverlayLoading=true;
+ try{await loadTerrainRules();
+ const existing=$("board").querySelector("[data-terrain-overlay]"),reuse=!!(existing&&terrainOverlay);
+ if(!reuse){terrainOverlay=window.ValdiaTerrainOverlay.create(terrainRules);
+ const old=$("terrainOverlayClass").value;
+ $("terrainOverlayClass").replaceChildren(...Object.entries(terrainRules.movementClasses).map(([id,name])=>{const o=document.createElement("option");o.value=id;o.textContent=name;return o}));if(Object.hasOwn(terrainRules.movementClasses,old))$("terrainOverlayClass").value=old;}
+ resetTerrainEyedropper();terrainOverlayOn=true;pendingCellTap=null;terrainOverlayToggleState();refreshTerrainOverlay(reuse);
+ }catch(e){toast(e.message)}finally{terrainOverlayLoading=false}
 };
 function terrainOverlayToggleState(){$("terrainOverlayPanel").hidden=false;$("terrainOverlayToggle").setAttribute("aria-pressed","true");$("terrainOverlayToggle").classList.add("active")}
 $("terrainOverlayMode").onchange=refreshTerrainOverlay;$("terrainOverlayClass").onchange=refreshTerrainOverlay;
