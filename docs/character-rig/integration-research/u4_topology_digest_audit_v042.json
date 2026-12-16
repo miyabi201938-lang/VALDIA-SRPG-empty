@@ -1,0 +1,38 @@
+{
+  "stage": "v042",
+  "date": "2026-12-16",
+  "scope": "research-only",
+  "code": "u4_topology_digest_gate_v042.js",
+  "purpose": "independently hash mesh vertex count, ordered triangle indices, mesh identity and reject changed topology across frames",
+  "execution": {
+    "runtime": "Node.js",
+    "method": "local equivalent implementation executed in isolated container",
+    "syntheticTestsPassed": 9,
+    "exitCode": 0,
+    "savedGitHubVersionExecuted": false
+  },
+  "evidence": {
+    "actualU4Frames": 0,
+    "actualHairFrames": 0,
+    "actualFaceFrames": 0,
+    "independentRealTopologyHash": false,
+    "practicalPass": false
+  },
+  "notes": [
+    "The synthetic digest is not a real U4 topology fingerprint.",
+    "Triangle ordering and winding are intentionally hash-sensitive.",
+    "Source provenance string U4 is asserted, not cryptographically attested.",
+    "Next: capture real U4 hair/face triangle indices and vertex IDs over consecutive frames, run saved script, compare hashes and local displacements."
+  ],
+  "references": [
+    "https://openusd.org/release/api/usd_skel_page_front.html",
+    "https://openusd.org/release/api/_usd_skel__schemas.html"
+  ],
+  "protected": [
+    "formal assets",
+    "game",
+    "editors",
+    "storage",
+    "Mira approved dark-brown hair"
+  ]
+}
