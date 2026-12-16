@@ -3,6 +3,7 @@
 (async function(){
 const $=id=>document.getElementById(id),M=window.ValdiaStage,S=window.ValdiaSquadAI,copy=x=>JSON.parse(JSON.stringify(x)),ctx=$("board").getContext("2d"),key="valdia-stage-authoring-draft-v1";
 let rules,versions=[],chars={},data,opened,zoneCells=new Set(),selected=null,dirty=false,serial=1,playerChoices=[],waveDraft=[];
+let stageDraft=null,draftTimer=null,draftEditSerial=0,draftPending=false,draftStarted=false;
 const msg=s=>$("status").textContent=s,option=(id,name)=>{const o=document.createElement("option");o.value=id;o.textContent=name;return o},node=(tag,s)=>{const n=document.createElement(tag);n.textContent=s;return n},btn=(s,fn)=>{const n=node("button",s);n.onclick=guard(fn);return n};
 const movement=root=>({ "heavy-armor":"heavy",cavalry:"cavalry",mage:"mage"}[root]||"infantry");
 function roster(version){const v=versions.find(x=>x.id===version);return Object.fromEntries(Object.entries(v?.design?.characters??{}).map(([id,p])=>[id,{name:p.name,faction:p.faction??"ally",movementClass:movement(p.rootClassId)}]))}
@@ -22,7 +23,25 @@ async function loadSharedBridges(){
 }
 function withSharedBridges(base){return {...base,bindings:{...base.bindings,...sharedBridgeBindings},bridgeMasters:{...sharedBridgeMasters}}}
 function check(next,nextRules=rules){return M.open(next,nextRules,roster(next.designVersion))}
-function install(next,nextRules=rules,changed=true){const result=check(next,nextRules);data=result.data;opened=result;rules=nextRules;chars=roster(data.designVersion);dirty=changed;playerChoices=[];render();msg(data.factionConfig!==undefined?"多陣営データを反映しました（正式出撃は未接続）":"反映しました")}
+function install(next,nextRules=rules,changed=true){const result=check(next,nextRules);data=result.data;opened=result;rules=nextRules;chars=roster(data.designVersion);dirty=changed;playerChoices=[];render();msg(data.factionConfig!==undefined?"多陣営データを反映しました（正式出撃は未接続）":"反映しました");if(changed)queueStageDraft();updatePlacementGuide()}
+function updatePlacementGuide(){const n=$("placementGuide");if(!n||!data)return;const allies=data.placements.filter(p=>p.side==="ally").length,enemies=data.placements.filter(p=>p.side==="enemy").length;n.textContent="配置済み：味方 "+allies+" 人 ／ 敵 "+enemies+" 人";}
+function resetTransient(){zoneCells.clear();selected=null;waveDraft=[];playerChoices=[];$("waveSharedCells").value="";$("waveShared").checked=true;$("mode").value="inspect";$("eventId").value=""}
+function queueStageDraft(){if(!draftStarted)return;draftEditSerial++;draftPending=true;clearTimeout(draftTimer);$("draftStatus").textContent="変更あり・自動仮保存待ち…";draftTimer=setTimeout(()=>flushStageDraft(),350)}
+async function flushStageDraft(force=false){clearTimeout(draftTimer);draftTimer=null;if(!stageDraft||!draftStarted||(!draftPending&&!force))return false;const seq=draftEditSerial;const ok=await stageDraft.save();if(ok&&seq===draftEditSerial){draftPending=false;dirty=false}return ok}
+function draftSnapshot(){return {stage:data,rules}}
+async function restoreStageDraft(snapshot){if(!snapshot?.stage||!snapshot?.rules)throw Error("ステージ仮保存形式不正");const nextRules=withSharedBridges(snapshot.rules);check(snapshot.stage,nextRules);resetTransient();install(snapshot.stage,nextRules,false);draftPending=false;dirty=false}
+async function startStageDraft(){
+ const api=window.ValdiaEditorDraft;
+ if(!api){$("draftStatus").textContent="自動仮保存を利用できません。JSON保存を使ってください。";return}
+ let restored=false;
+ stageDraft=api.create({key:"stage-authoring-v2",snapshot:draftSnapshot,restore:async x=>{await restoreStageDraft(x);restored=true},notice:s=>{$("draftStatus").textContent=s},reset:()=>{}});
+ await stageDraft.start();draftStarted=true;
+ if(!restored&&$("draftStatus").textContent.startsWith("新規")){
+  // Preserve legacy manual draft; migrate only after successful validation.
+  try{const legacy=localStorage.getItem(key);if(legacy){await restoreStageDraft({stage:JSON.parse(legacy),rules});draftPending=true;const ok=await flushStageDraft();if(ok)$("draftStatus").textContent="以前の仮保存を復元・移行しました";}}catch(e){$("draftStatus").textContent="旧仮保存の復元失敗："+e.message+"。旧データは保持しています。";draftStarted=false}
+ }
+}
+
 function edit(fn){const d=copy(data);fn(d);install(d)}
 function replaceAllowed(){return !dirty||confirm("未保存のステージ編集を置き換えますか？")}
 function sample(){const cells={};for(let y=0;y<6;y++)for(let x=0;x<10;x++)cells[x+","+y]="plain-grass-day-master-no-tufts-560x440";return {format:"valdia-hex-map",version:3,name:"配置確認用",cols:10,rows:6,geometry:{type:"regular-hex-flat-side",oddRowOffsetX:256.7},cells,objects:[]}}
@@ -154,7 +173,7 @@ try{
  const [r,c]=await Promise.all([fetch("../terrain-effects/terrain-draft.json"),fetch("../../tools/character-build-v2/design-library.json")]);if(!r.ok||!c.ok)throw Error("共通データ取得失敗");await loadSharedBridges().catch(e=>console.warn("橋の共有情報未取得",e));rules=withSharedBridges(await r.json());versions=(await c.json()).entries;if(!versions.length)throw Error("人物制作版なし");
  for(const [select,id] of [["person","manualPerson"],["first","manualFirst"],["second","manualSecond"]]){const input=document.createElement("input");input.id=id;input.placeholder="未登録IDを仮指定";input.setAttribute("aria-label","未登録人物ID");$(select).parentElement.append(input);$(select).onchange=()=>{input.value="";if(select==="person"&&chars[$(select).value]){$("side").value=chars[$(select).value].faction;if(data.factionConfig){const side=$("side").value;if(side==="ally")$("placementFaction").value=playerFaction();else if($("placementFaction").value===playerFaction())$("placementFaction").value=data.factionConfig.factions.find(f=>f.control==="ai").id;factionPlacementFields()}$("class").value=chars[$(select).value].movementClass;$("enemyWeaponTrait").value="standard";$("enemySkillsEnabled").checked=true;enemyWeaponField();draw()}}}
  setOptions("enemyWeaponTrait",Object.entries(window.ValdiaCombat.weaponTraits).map(([id,v])=>[id,v.name]),"standard");$("enemyWeaponTrait").onchange=enemyWeaponField;$("side").onchange=enemyWeaponField;$("placementFaction").onchange=factionPlacementFields;
- install(M.fresh(sample(),versions.find(v=>v.id==="initial-five-v2")?.id??versions[0].id),rules,false);
+ install(M.fresh(sample(),versions.find(v=>v.id==="chapter-one-roster-v7")?.id??versions.find(v=>v.id==="initial-five-v2")?.id??versions[0].id),rules,false);
  $("factionEnable").onclick=guard(enableFactions);
  $("factionAdd").onclick=guard(()=>edit(d=>{const id=$("factionId").value.trim(),name=$("factionName").value.trim(),cfg=d.factionConfig,existing=cfg.factions.find(f=>f.id===id);if(existing){existing.name=name;return}for(const f of cfg.factions)cfg.relations.push({a:f.id,b:id,relation:"neutral"});cfg.factions.push({id,name,control:"ai"});cfg.turnOrder.push(id)}));
  $("relationApply").onclick=guard(()=>edit(d=>{const a=$("relationA").value,b=$("relationB").value,r=d.factionConfig.relations.find(r=>r.a===a&&r.b===b||r.a===b&&r.b===a);if(!r)throw Error("異なる2陣営を選択してください");r.relation=$("relationValue").value}));
@@ -163,8 +182,8 @@ try{
  file("mapFile",x=>{if(replaceAllowed()){zoneCells.clear();selected=null;waveDraft=[];$("waveSharedCells").value="";$("waveShared").checked=true;$("mode").value="inspect";$("eventId").value="";install(M.fresh(x,$("design").value))}});file("stageFile",x=>{if(replaceAllowed()){zoneCells.clear();selected=null;waveDraft=[];$("waveSharedCells").value="";$("waveShared").checked=true;$("mode").value="inspect";$("eventId").value="";install(x)}});file("ruleFile",x=>install(data,withSharedBridges(x)));
  $("meta").onclick=guard(()=>edit(d=>{d.id=$("stageId").value.trim();d.title=$("title").value.trim();d.designVersion=$("design").value}));
  $("save").onclick=guard(()=>{check(data);download(data,data.id+".json");dirty=false;msg("ステージJSONを出力しました")});
- $("localSave").onclick=guard(()=>{check(data);localStorage.setItem(key,JSON.stringify(data));dirty=false;msg("このブラウザに仮保存しました")});
- $("localLoad").onclick=guard(()=>{if(!replaceAllowed())return;const x=localStorage.getItem(key);if(!x)throw Error("仮保存なし");zoneCells.clear();selected=null;waveDraft=[];$("waveSharedCells").value="";$("waveShared").checked=true;$("mode").value="inspect";$("eventId").value="";install(JSON.parse(x),rules,false)});
+ $("localSave").onclick=guard(async()=>{check(data);if(!await flushStageDraft(true))throw Error("仮保存できません。ステージJSON保存で保護してください。");msg("このブラウザに仮保存しました")});
+ $("localLoad").onclick=guard(async()=>{if(!stageDraft)throw Error("仮保存を利用できません");if(!confirm("最後に保存したステージを復元しますか？"))return;clearTimeout(draftTimer);draftTimer=null;const saved=await window.ValdiaEditorDraft.readWorking("stage-authoring-v2");if(!saved)throw Error("仮保存なし");await stageDraft.start();if(!$("draftStatus").textContent.includes("復元しました"))throw Error("復元できません。元データは保持しています");msg("最後の仮保存を復元しました")});
  $("board").onclick=guard(()=>{});$("board").onclick=ev=>{try{const k=cellAt(ev);if(k)place(k)}catch(e){msg(e.message);draw()}};
  $("zoom").onchange=$("class").onchange=draw;
  $("playerMode").onclick=guard(()=>{$("mode").value="player";msg("青い出撃範囲をタップしてください")});$("playerClear").onclick=guard(()=>{playerChoices=[];renderPlayer();draw()});$("playerCheck").onclick=guard(()=>{try{M.validateDeployment(data,playerChoices,rules,chars,Object.keys(chars).filter(k=>chars[k].faction==="ally"));$("playerStatus").textContent="出撃決定可能（試験）"}catch(e){$("playerStatus").textContent="出撃不可: "+e.message}});
@@ -188,6 +207,9 @@ try{
  $("eventMetaApply").onclick=guard(()=>edit(d=>{const e=d.events.find(x=>x.id===$("eventId").value.trim());if(!e)throw Error("イベントを選択してください");e.name=$("eventName").value.trim();e.once=$("once").value==="once";e.trigger=trigger()}));
  $("eventAppend").onclick=guard(()=>edit(d=>{const e=d.events.find(x=>x.id===$("eventId").value.trim());if(!e)throw Error("追加先イベントIDを入力してください");e.actions.push(action())}));
  $("eventJsonApply").onclick=guard(()=>edit(d=>{d.events=JSON.parse($("eventJson").value)}));$("check").onclick=guard(()=>{const v=check(data);msg("検証完了：警告 "+v.warnings.length+" 件")});
- window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+ await startStageDraft();
+ document.addEventListener("visibilitychange",()=>{if(document.hidden&&draftPending)flushStageDraft()});
+ window.addEventListener("pagehide",()=>{if(draftPending)flushStageDraft()});
+ window.addEventListener("beforeunload",e=>{if(draftPending||dirty){e.preventDefault();e.returnValue=""}});
 }catch(e){msg("起動失敗: "+e.message)}
 })();
