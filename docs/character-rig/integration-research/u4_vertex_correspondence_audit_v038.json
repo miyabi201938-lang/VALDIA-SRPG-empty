@@ -1,0 +1,35 @@
+{
+  "stage": "v038",
+  "date": "2026-12-16",
+  "scope": "research-only",
+  "sourceReviewed": [
+    "CHARACTER_ART_ENGINE_INTEGRATION_PLAN.md",
+    "MIRA_DESIGN_REFERENCE_LOCK_v001.md",
+    "u4_continuous_centroid_sampling_v037.js",
+    "u4_continuous_centroid_sampling_audit_v037.json",
+    "u4_real_frame_anchor_sampling_v035.js"
+  ],
+  "test": "Synthetic vertex IDs with equal centroids but nonzero per-vertex motion",
+  "syntheticTestsPassed": 6,
+  "syntheticCentroidDrift": 0,
+  "syntheticMaxVertexDisplacement": 1,
+  "units": "synthetic arbitrary units, not human measurements",
+  "actualU4Frames": 0,
+  "actualU4Verified": false,
+  "dynamicHairVerified": false,
+  "visualVerified": false,
+  "practicalPass": false,
+  "execution": "Standalone equivalent Node.js code executed locally; committed copy not yet re-executed",
+  "reference": [
+    "https://openusd.org/release/api/_usd_skel__intro.html",
+    "https://openusd.org/release/api/_usd_skel__best_practices.html"
+  ],
+  "next": "Run v037 on actual checked-out U4; add stable per-vertex identifiers to actual hair mesh and compare temporal deformation; do not claim success from centroid alone",
+  "unchanged": [
+    "formal assets",
+    "game",
+    "editors",
+    "library",
+    "approved dark-brown hair"
+  ]
+}
