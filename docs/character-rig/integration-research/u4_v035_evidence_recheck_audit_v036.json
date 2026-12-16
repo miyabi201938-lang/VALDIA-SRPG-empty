@@ -1,0 +1,22 @@
+{
+  "stage": "v036",
+  "date": "2026-12-16",
+  "scope": "research-only",
+  "execution": "Independent V8 evaluation of committed v035 audit; Node saved-script execution not verified",
+  "sourceAudit": "u4_real_frame_anchor_sampling_audit_v035.json",
+  "recomputedMaxDrift": {
+    "face": 1.0275938177339119e-12,
+    "hair": 1.7755314301869535e-13
+  },
+  "sourceFrames": 3,
+  "newActualFrames": 0,
+  "syntheticRegression": "pending saved Node execution",
+  "dynamicHairVerified": false,
+  "continuousPhaseVerified": false,
+  "visualFrames": 0,
+  "practicalPass": false,
+  "reference": "https://openusd.org/dev/api/usd_skel_page_front.html",
+  "units": "U4 provisional; not anatomical measurements",
+  "finding": "Rigid centroid stability does not prove hair dynamics, strand deformation, silhouette fidelity or original-art identity.",
+  "next": "Run saved v035/v036 in checked-out main; sample continuous FK and dynamic strand vertices with same timestamps."
+}
