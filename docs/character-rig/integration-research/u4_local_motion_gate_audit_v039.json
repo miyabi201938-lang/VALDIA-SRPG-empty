@@ -1,0 +1,27 @@
+{
+  "stage": "v039",
+  "date": "2026-12-16",
+  "purpose": "Remove rigid skull motion from hair vertex displacement; reject invalid skull frames",
+  "baseline": [
+    "v035 actual 3-pose centroid evidence",
+    "v037 27-phase sampling code (execution not established)",
+    "v038 synthetic vertex correspondence"
+  ],
+  "testEnvironment": "Node.js local equivalent implementation",
+  "syntheticTestsPassed": 6,
+  "syntheticResults": {
+    "rigidTranslationLocalDrift": 0,
+    "rigidRotationLocalDrift": 0,
+    "deformedLocalDrift": 1
+  },
+  "savedGitHubVersionExecuted": false,
+  "actualU4FramesSampledThisRun": 0,
+  "actualU4Verified": false,
+  "dynamicHairVerified": false,
+  "visualVerified": false,
+  "practicalPass": false,
+  "units": "synthetic arbitrary units, not anatomical measurements",
+  "reference": "https://openusd.org/release/api/_usd_skel__intro.html",
+  "next": "Run saved v039 against actual U4 stable-ID dynamic hair vertices at synchronized FK frames; then inspect real motion and render.",
+  "scope": "research-only; no changes to approved colors or formal assets"
+}
