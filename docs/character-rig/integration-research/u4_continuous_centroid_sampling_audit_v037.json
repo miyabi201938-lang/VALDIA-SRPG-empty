@@ -1,0 +1,53 @@
+{
+  "stage": "v037",
+  "date": "2026-12-16",
+  "scope": "research-only",
+  "code": "u4_continuous_centroid_sampling_v037.js",
+  "codeCommit": "164917f7ba7fda108f12baaa680882c45ba27f61",
+  "sourceReview": [
+    "u4_real_frame_anchor_sampling_v035.js",
+    "u4_real_frame_anchor_sampling_audit_v035.json",
+    "u4_v035_evidence_recheck_v036.js",
+    "u4_real_mesh_anchor_bridge_v034.js",
+    "MIRA_DESIGN_REFERENCE_LOCK_v001.md"
+  ],
+  "plannedPhases": [
+    0,
+    0.125,
+    0.25,
+    0.375,
+    0.5,
+    0.625,
+    0.75,
+    0.875,
+    1
+  ],
+  "plannedModes": [
+    "stand",
+    "walk",
+    "run"
+  ],
+  "plannedSamples": 27,
+  "executedActualFrames": 0,
+  "execution": "Equivalent synthetic analysis function evaluated in V8; committed Node script NOT executed; actual U4 continuous sampling NOT verified",
+  "syntheticTestsPassed": 5,
+  "actualU4ContinuousPhaseVerified": false,
+  "dynamicHairVerified": false,
+  "perVertexCorrespondenceVerified": false,
+  "visualVerified": false,
+  "practicalPass": false,
+  "sourceNote": "v035 demonstrated three actual source poses at one phase; centroid is insufficient for hair dynamics",
+  "units": "provisional engine units; no anatomical measurements",
+  "reference": [
+    "https://openusd.org/release/api/_usd_skel__intro.html",
+    "https://openusd.org/release/api/_usd_skel__best_practices.html"
+  ],
+  "unchanged": [
+    "formal assets",
+    "game",
+    "editors",
+    "library",
+    "approved Mira dark brown hair"
+  ],
+  "next": "Execute saved Node v037 in checked-out main, then capture per-vertex hair correspondence and verify deformation independently."
+}
