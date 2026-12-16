@@ -1,0 +1,37 @@
+{
+  "stage": "v040",
+  "date": "2026-12-16",
+  "scope": "research-only",
+  "sourceMain": "c58c93c9a2f868544168018b0ccbd326b95e70bc",
+  "previous": [
+    "v037",
+    "v038",
+    "v039"
+  ],
+  "newCode": "u4_topology_identity_gate_v040.js",
+  "verification": {
+    "isolatedSmoke": "passed (basic data shape only)",
+    "nodeSelfTest": "NOT RUN",
+    "actualU4": "NOT RUN",
+    "dynamicHair": "NOT VERIFIED",
+    "originalArt": "NOT COMPARED",
+    "practicalPass": false
+  },
+  "limitations": [
+    "topologyHash is declared and not independently recomputed",
+    "synthetic cases must be run in Node.js",
+    "index identity is not proven by topology hash alone"
+  ],
+  "references": [
+    "https://openusd.org/release/api/_usd_skel__intro.html",
+    "https://openusd.org/release/api/_usd_skel__schemas.html"
+  ],
+  "measurements": "none; synthetic coordinates only",
+  "preserved": [
+    "formal assets",
+    "game",
+    "editors",
+    "storage",
+    "approved Mira dark brown hair"
+  ]
+}
