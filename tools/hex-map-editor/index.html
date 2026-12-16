@@ -129,6 +129,13 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  .board-stage>.map-bottom-controls{width:clamp(140px,19vw,230px)}
 }
 #boardViewport{position:relative;grid-row:2;grid-column:1/-1;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;isolation:isolate}#boardViewport>.board-wrap{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box}#weatherCanvas{position:absolute;left:0;top:0;display:block;width:100%;height:100%;min-width:0;min-height:0;z-index:3;pointer-events:none}@media(max-width:760px){.board-stage{grid-template-columns:minmax(0,1fr)}.board-stage>.history-controls,.board-stage>.map-quick-controls,.board-stage>.map-bottom-controls{grid-column:1;min-width:0}}#weatherCanvas[hidden]{display:none}
+#mobileFogOverlay{position:absolute;z-index:4;pointer-events:none;overflow:hidden;contain:layout paint;isolation:isolate}
+#mobileFogOverlay[hidden]{display:none}
+.mobile-fog-x,.mobile-fog-y{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;animation-timing-function:linear;animation-iteration-count:infinite;animation-play-state:paused}
+.mobile-fog-x{animation-name:mobileFogX}.mobile-fog-y{animation-name:mobileFogY;background-repeat:repeat}
+#mobileFogOverlay.fog-running .mobile-fog-x,#mobileFogOverlay.fog-running .mobile-fog-y{animation-play-state:running}
+@keyframes mobileFogX{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--fog-dx),0,0)}}
+@keyframes mobileFogY{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--fog-dy),0)}}
 #weatherDialog{width:min(340px,88vw);max-height:85dvh;overflow-y:auto;box-sizing:border-box;padding:18px;color:inherit;background:var(--panel,#17212b);border:1px solid #71808a;border-radius:12px}#weatherDialog::backdrop{background:#0008}#weatherDialog label{display:grid;grid-template-columns:3em 1fr 3em;align-items:center;gap:8px;margin:14px 0}#weatherDialog input[type=range]{min-width:0;width:100%}#weatherDialog .night-setting{display:flex;gap:8px}#weatherDialog output{text-align:right;font-size:13px}</style>
 </head>
 <body>
@@ -164,7 +171,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <div class="row"><button id="objectSmaller" type="button" aria-label="小さくする">−</button><input id="objectScale" type="range" min="25" max="250" step="1" value="100"><button id="objectLarger" type="button" aria-label="大きくする">＋</button><b id="objectScaleLabel">100%</b></div><label id="depthControls" hidden>奥行き <select id="objectDepth" aria-label="オブジェクトの描画奥行き"><option value="-2">さらに奥</option><option value="-1">奥へ</option><option value="0" selected>自動</option><option value="1">手前へ</option><option value="2">さらに手前</option></select></label><div id="bridgeInitialControls" hidden><button id="toggleBridgeInitial" type="button" aria-pressed="false">初期状態：正常</button><p id="bridgeInitialHelp" class="note"></p></div>
 </div>
 
-<div class="board-stage"><div id="historyControls" class="history-controls" aria-label="編集操作"><button id="undo" type="button" title="元に戻す" aria-label="元に戻す">↶</button><button id="redo" type="button" title="やり直す" aria-label="やり直す">↷</button><button id="clearObjectSelection" type="button" title="マップ・パレットの選択解除" aria-label="マップ・パレットの選択解除">×</button><button id="flipObject" type="button" title="左右反転" aria-label="左右反転" disabled>↔</button><button id="rotateObjectLeft" type="button" title="反時計回り60度" aria-label="反時計回り60度" disabled>↺60°</button><button id="flipObjectY" type="button" title="時計回り60度" aria-label="時計回り60度" disabled>↻60°</button><button id="eyedropper" type="button" title="盤面から素材・配置設定を取得" aria-label="盤面から素材・配置設定を取得" aria-pressed="false">💧</button><button id="deleteObject" type="button" title="選択オブジェクトを削除" aria-label="選択オブジェクトを削除" disabled>🗑</button></div><div id="boardViewport"><div class="board-wrap" id="boardWrap"><div id="boardZoomSurface"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ヘックスマップ編集盤面"></svg></div></div><canvas id="weatherCanvas" aria-hidden="true" hidden></canvas></div>
+<div class="board-stage"><div id="historyControls" class="history-controls" aria-label="編集操作"><button id="undo" type="button" title="元に戻す" aria-label="元に戻す">↶</button><button id="redo" type="button" title="やり直す" aria-label="やり直す">↷</button><button id="clearObjectSelection" type="button" title="マップ・パレットの選択解除" aria-label="マップ・パレットの選択解除">×</button><button id="flipObject" type="button" title="左右反転" aria-label="左右反転" disabled>↔</button><button id="rotateObjectLeft" type="button" title="反時計回り60度" aria-label="反時計回り60度" disabled>↺60°</button><button id="flipObjectY" type="button" title="時計回り60度" aria-label="時計回り60度" disabled>↻60°</button><button id="eyedropper" type="button" title="盤面から素材・配置設定を取得" aria-label="盤面から素材・配置設定を取得" aria-pressed="false">💧</button><button id="deleteObject" type="button" title="選択オブジェクトを削除" aria-label="選択オブジェクトを削除" disabled>🗑</button></div><div id="boardViewport"><div class="board-wrap" id="boardWrap"><div id="boardZoomSurface"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ヘックスマップ編集盤面"></svg></div></div><canvas id="weatherCanvas" aria-hidden="true" hidden></canvas><div id="mobileFogOverlay" aria-hidden="true" hidden></div></div>
 <dialog id="weatherDialog" aria-labelledby="weatherTitle"><h3 id="weatherTitle">時間帯・天候</h3><label class="night-setting"><input id="weatherNight" type="checkbox">夜間フィルター</label><label>雨<input id="weather-rain" type="range" min="0" max="3" step="1" value="0"><output id="weather-rain-value">なし</output></label><label>雪<input id="weather-snow" type="range" min="0" max="3" step="1" value="0"><output id="weather-snow-value">なし</output></label><label>霧<input id="weather-fog" type="range" min="0" max="3" step="1" value="0"><output id="weather-fog-value">なし</output></label><label>風<input id="weather-wind" type="range" min="0" max="3" step="1" value="0"><output id="weather-wind-value">なし</output></label><label>雷<input id="weather-thunder" type="range" min="0" max="3" step="1" value="0"><output id="weather-thunder-value">なし</output></label><p class="note">雪＋強風＝吹雪、雨＋強風＋雷＝嵐。演出のみで地形効果には影響しません。</p><div class="row"><button id="weatherClear" type="button">すべて解除</button><button id="weatherClose" type="button">適用して閉じる</button></div></dialog><div class="map-quick-controls" role="group" aria-label="盤面クイック操作"><button id="groundTab" class="active" type="button" title="地面レイヤー" aria-label="地面レイヤー">▦</button><button id="decalTab" type="button" title="中間レイヤー" aria-label="中間レイヤー">◇</button><button id="objectTab" type="button" title="オブジェクトレイヤー" aria-label="オブジェクトレイヤー">▣</button><button id="toggleOutline" class="active" type="button" title="ヘックス線 ON" aria-label="ヘックス線 ON">⬡</button><button id="toggleNight" type="button" title="時間帯・天候" aria-label="時間帯・天候" aria-haspopup="dialog">☾</button><button id="terrainOverlayToggle" type="button" title="地形効果表示 OFF" aria-pressed="false">地形</button><button id="zoomOut" type="button" aria-label="1%縮小" title="1%縮小">−</button><button id="zoomIn" type="button" aria-label="1%拡大" title="1%拡大">＋</button></div><div class="map-bottom-controls" aria-label="対象選択"><div class="object-choice-wrap"><span class="object-choice-label">対象</span><select id="objectChoice" aria-label="ヘックス内のオブジェクト" disabled><option value="">対象なし</option></select></div></div></div>
 <div id="terrainOverlayMobileHost"><div id="terrainOverlayPanel" hidden style="padding:6px"><div class="row"><label>表示 <select id="terrainOverlayMode"><option value="pass">通行・移動</option><option value="defense">防御</option><option value="avoid">回避</option><option value="hit">命中</option></select></label><label>兵種 <select id="terrainOverlayClass"></select></label></div><p class="note" id="terrainOverlayLegend"></p><p class="note" id="terrainOverlayDetail" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></p><button id="editCellTerrain" type="button" disabled>このヘックスの個別設定</button><p class="note">開発専用。盤面タップは確認のみ。通常編集はOFFに戻してね。</p></div></div><div class="status"><span>編集層：<b id="activeLayerLabel">地面</b></span><span>選択マスター：<b id="selectedTileLabel">なし</b></span><span>盤面：<b id="mapSizeLabel">12×8</b></span><span id="saveStatus">未保存の変更なし</span></div>
 <p class="note warning">この初期版はマップ配置・マスター登録の土台。画像の描画編集機能、地面はブラウザ内保存。オブジェクトはGitHub接続後に共有ライブラリへ直接保存。ゲーム本体への取り込みはまだ未実装。</p>
@@ -955,6 +962,35 @@ function buildFogTextures(){
   ctx.putImageData(img,0,0);return canvas;
  });
 }
+// Pure fog on touch devices: reuse the original two periodic textures and animate
+// only compositor transforms. Canvas still draws the unchanged tint/light mask.
+const mobileFogOverlay=$("mobileFogOverlay");
+let mobileFogImages=null,mobileFogLayers=[],mobileFogActive=false,mobileFogKey="";
+function mobileFogEligible(){const {fog,rain,snow,thunder}=state.weather;return mobileWeather()&&fog>0&&!rain&&!snow&&!thunder&&typeof CSS!=="undefined"&&CSS.supports("transform","translate3d(1px,0,0)")}
+function mobileFogMetrics(w,h,i,wind){const tw=Math.max(440,w*.85)*(i?1.35:1),th=Math.max(180,h*.60)*(i?1.2:1);return {tw,th,dx:tw/((i?10:22)*(1+wind*.75)),dy:th/(i?2:4)}}
+function pauseMobileFog(){mobileFogOverlay.classList.remove("fog-running")}
+function disableMobileFog(){pauseMobileFog();mobileFogOverlay.hidden=true;mobileFogActive=false}
+function syncMobileFog(){
+ const g=weatherGeometry;if(!mobileFogEligible()||!g||g.right<=g.x||g.bottom<=g.y){disableMobileFog();return false}
+ try{
+  if(!fogTextures)fogTextures=buildFogTextures();
+  if(!mobileFogImages)mobileFogImages=fogTextures.map(t=>t.toDataURL("image/png"));
+  if(!mobileFogLayers.length){
+   const frag=document.createDocumentFragment();
+   for(let i=0;i<2;i++){const x=document.createElement("div"),y=document.createElement("div");x.className="mobile-fog-x";y.className="mobile-fog-y";y.style.backgroundImage='url("'+mobileFogImages[i]+'")';x.append(y);frag.append(x);mobileFogLayers.push({x,y})}
+   mobileFogOverlay.replaceChildren(frag);
+  }
+  const {fog,wind=0}=state.weather,{w,h}=g;
+  const k=[w,h,wind].join("/");
+  mobileFogOverlay.style.left=boardWrap.clientLeft+"px";mobileFogOverlay.style.top=boardWrap.clientTop+"px";mobileFogOverlay.style.width=w+"px";mobileFogOverlay.style.height=h+"px";
+  mobileFogOverlay.style.clipPath="inset("+g.y+"px "+Math.max(0,w-g.right)+"px "+Math.max(0,h-g.bottom)+"px "+g.x+"px)";
+  for(let i=0;i<2;i++){const {x,y}=mobileFogLayers[i],{tw,th,dx,dy}=mobileFogMetrics(w,h,i,wind);
+   x.style.opacity=String(Math.min(1,(state.night?.72:1)*fog*(i?.12:.20)));
+   if(k!==mobileFogKey){x.style.width=(w+tw)+"px";x.style.height=(h+th)+"px";y.style.width=(w+tw)+"px";y.style.height=(h+th)+"px";y.style.backgroundSize=tw+"px "+th+"px";x.style.setProperty("--fog-dx",(-tw)+"px");y.style.setProperty("--fog-dy",(-th)+"px");x.style.animationDuration=dx+"s";y.style.animationDuration=dy+"s";}
+  }
+  mobileFogKey=k;mobileFogActive=true;mobileFogOverlay.hidden=false;mobileFogOverlay.classList.toggle("fog-running",weatherRunning());return true
+ }catch(e){console.warn("霧の独立表示を利用できないためCanvasに戻します",e);disableMobileFog();return false}
+}
 function drawFlowingFog(c,w,h,t,intensity,wind){
  if(!fogTextures)fogTextures=buildFogTextures();
  if(!fogPatterns)fogPatterns=fogTextures.map(texture=>c.createPattern(texture,"repeat"));for(let i=0;i<2;i++){const tw=Math.max(440,w*.85)*(i?1.35:1),th=Math.max(180,h*.60)*(i?1.2:1),ox=-((t*(i?10:22)*(1+wind*.75))%tw),oy=-((t*(i?2:4))%th);c.save();c.globalAlpha=(state.night?.72:1)*intensity*(i?.12:.20);c.translate(ox,oy);const size=fogTextures[i].width;c.scale(tw/size,th/size);c.fillStyle=fogPatterns[i];c.fillRect(-ox*size/tw,-oy*size/th,w*size/tw,h*size/th);c.restore()}
@@ -982,7 +1018,7 @@ function paintWeather(){
   if(!weatherLightMask){weatherLightMask=document.createElement("canvas");weatherLightMask.width=weatherLightMask.height=64;const m=weatherLightMask.getContext("2d"),grad=m.createRadialGradient(32,32,0,32,32,32);grad.addColorStop(0,"rgba(0,0,0,.98)");grad.addColorStop(.38,"rgba(0,0,0,.82)");grad.addColorStop(1,"rgba(0,0,0,0)");m.fillStyle=grad;m.fillRect(0,0,64,64)}
   c.save();c.globalCompositeOperation="destination-out";for(const {x,y,rad} of g.lights)c.drawImage(weatherLightMask,x-rad,y-rad,rad*2,rad*2);c.restore();
  }
- if(fog)drawFlowingFog(c,w,h,t,fog,wind);
+ if(fog&&!mobileFogActive)drawFlowingFog(c,w,h,t,fog,wind);
  if(rain){c.strokeStyle="rgba(190,218,245,"+(.28+rain*.09)+")";c.lineWidth=1;c.beginPath();const n=Math.min(mobileWeather()?55:180,Math.round((25+rain*35)*Math.max(.5,Math.min(1.3,w*h/450000))));for(let i=0;i<n;i++){const p=weatherParticles[i],x=((p.x*w-t*(110+wind*150)*p.s)%w+w)%w,y=(p.y*h+t*(540+wind*35)*p.s)%h;c.moveTo(x,y);c.lineTo(x-(6+wind*6)*p.s,y+22*p.s)}c.stroke()}
  if(snow){c.fillStyle="rgba(250,250,255,"+(.5+snow*.1)+")";c.beginPath();const n=Math.min(mobileWeather()?45:180,Math.round((18+snow*27)*Math.max(.5,Math.min(1.3,w*h/450000))));for(let i=0;i<n;i++){const p=weatherParticles[179-i],x=((p.x*w+Math.sin(t*.7+i)*(22+wind*8)-t*(12+wind*85)*p.s)%w+w)%w,y=(p.y*h+t*(36+wind*14)*p.s)%h;c.moveTo(x+1.6*p.s,y);c.arc(x,y,1.6*p.s,0,Math.PI*2)}c.fill()}
  // Lightning is a single soft illumination, with long intervals and no rapid flashes.
@@ -994,15 +1030,15 @@ function paintWeather(){
 }
 function weatherTick(now){
  weatherFrame=null;if(!weatherEnabled()||!weatherRunning()){weatherLast=0;return}
- if(!weatherLast||now-weatherLast>=(mobileWeather()?100:32)){weatherTime+=weatherLast?Math.min(.15,(now-weatherLast)/1000):0;weatherLast=now;paintWeather()}
+ if(!weatherLast||now-weatherLast>=(mobileWeather()?100:32)){weatherTime+=weatherLast?(mobileWeather()?Math.max(0,(now-weatherLast)/1000):Math.min(.15,(now-weatherLast)/1000)):0;weatherLast=now;paintWeather()}
  weatherFrame=requestAnimationFrame(weatherTick);
 }
-function stopWeatherLoop(){if(weatherFrame!==null)cancelAnimationFrame(weatherFrame);weatherFrame=null;weatherLast=0}
+function stopWeatherLoop(){if(weatherFrame!==null)cancelAnimationFrame(weatherFrame);weatherFrame=null;weatherLast=0;pauseMobileFog()}
 function syncWeather(){
  stopWeatherLoop();clearTimeout(weatherRefreshTimer);weatherRefreshTimer=null;
- weatherCanvas.hidden=!weatherEnabled()||!weatherCtx;if(weatherCanvas.hidden||$("weatherDialog").open)return;
+ weatherCanvas.hidden=!weatherEnabled()||!weatherCtx;if(weatherCanvas.hidden){disableMobileFog();return}if(!mobileFogEligible())disableMobileFog();if($("weatherDialog").open)return;
  if(mobileWeather()&&(zoomActive||panSession||objectScaleEdit||pendingObjectDrag?.dragging))return;
- const refresh=()=>{weatherRefreshTimer=null;if($("weatherDialog").open||!weatherEnabled()||document.hidden)return;measureWeather();paintWeather();if(weatherRunning())weatherFrame=requestAnimationFrame(weatherTick)};
+ const refresh=()=>{weatherRefreshTimer=null;if($("weatherDialog").open||!weatherEnabled()||document.hidden)return;measureWeather();const independent=syncMobileFog();paintWeather();if(!independent&&weatherRunning())weatherFrame=requestAnimationFrame(weatherTick)};
  if(mobileWeather())weatherRefreshTimer=setTimeout(refresh,70);else refresh();
 }
 function updateNightButton(){
@@ -1027,7 +1063,7 @@ $("weatherDialog").addEventListener("close",()=>{weatherDialogDraft=null;setTime
 $("weatherNight").onchange=e=>{if(weatherDialogDraft)weatherDialogDraft.night=e.target.checked};
 for(const k of ["rain","snow","fog","wind","thunder"]){$("weather-"+k).oninput=e=>{if(weatherDialogDraft){weatherDialogDraft.weather[k]=Number(e.target.value);$("weather-"+k+"-value").textContent=weatherNames[weatherDialogDraft.weather[k]]}}}
 $("weatherClear").onclick=()=>{weatherDialogDraft={night:false,weather:normalizeWeather(null)};showWeatherDraft()};
-boardWrap.addEventListener("scroll",()=>{if(!weatherEnabled()||zoomActive||panSession||$("weatherDialog").open||weatherScrollFrame!==null)return;weatherScrollFrame=requestAnimationFrame(()=>{weatherScrollFrame=null;if(!weatherEnabled()||zoomActive||panSession||$("weatherDialog").open)return;measureWeather();if(!weatherRunning())paintWeather()})},{passive:true});
+boardWrap.addEventListener("scroll",()=>{if(!weatherEnabled()||zoomActive||panSession||$("weatherDialog").open||weatherScrollFrame!==null)return;weatherScrollFrame=requestAnimationFrame(()=>{weatherScrollFrame=null;if(!weatherEnabled()||zoomActive||panSession||$("weatherDialog").open)return;measureWeather();if(mobileFogEligible()||mobileFogActive){syncMobileFog();paintWeather()}else if(!weatherRunning())paintWeather()})},{passive:true});
 if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(()=>{if(weatherEnabled()&&!zoomActive&&!panSession)syncWeather()});observer.observe(boardWrap);observer.observe($("boardZoomSurface"))}
 
 $("resize").onclick=()=>{const nc=Math.max(1,Math.min(80,parseInt($("cols").value)||1)),nr=Math.max(1,Math.min(80,parseInt($("rows").value)||1));pushHistory();const next={};Object.entries(state.cells).forEach(([k,v])=>{const [c,r]=k.split(",").map(Number);if(c<nc&&r<nr)next[k]=v});state.cells=next;state.terrainOverrides=window.ValdiaCellOverrides.normalize(state.terrainOverrides,nc,nr,{crop:true});state.objects=state.objects.filter(o=>o.c<nc&&o.r<nr);state.cols=nc;state.rows=nr;$("cols").value=nc;$("rows").value=nr;renderBoard();requestAnimationFrame(fitBoard);updateStatus();scheduleDraftSave()};
