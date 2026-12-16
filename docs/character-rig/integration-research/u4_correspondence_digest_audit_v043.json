@@ -1,0 +1,34 @@
+{
+  "stage": "v043",
+  "date": "2026-12-16",
+  "scope": "research-only",
+  "code": "u4_correspondence_digest_gate_v043.js",
+  "localExecution": {
+    "runtime": "Node.js",
+    "syntheticTestsPassed": 10,
+    "exitCode": 0,
+    "githubSavedVersionExecuted": false
+  },
+  "actualU4Frames": 0,
+  "actualFaceFrames": 0,
+  "actualHairFrames": 0,
+  "practicalPass": false,
+  "notes": [
+    "Independent synthetic check binds ordered vertex IDs and ordered triangle indices to one digest; rejects reindexing even with unchanged triangle indices.",
+    "Local script was tested; GitHub-saved version not directly executed.",
+    "Source U4 label is declarative only. No actual U4 geometry capture or dynamic hair proof.",
+    "Values are synthetic engine coordinates, not anatomical measurements."
+  ],
+  "references": [
+    "https://openusd.org/release/api/usd_skel_page_front.html",
+    "https://openusd.org/release/api/_usd_skel__schemas.html"
+  ],
+  "protected": [
+    "formal assets",
+    "game",
+    "editors",
+    "storage",
+    "approved Mira dark-brown hair"
+  ],
+  "next": "Capture actual U4 face and hair mesh indexed vertices across consecutive FK frames and run the saved script."
+}
