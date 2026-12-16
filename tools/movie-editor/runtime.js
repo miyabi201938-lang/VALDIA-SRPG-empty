@@ -122,19 +122,21 @@ function create({baseUrl,layers,empty=null,onStatus=()=>{},onMusic=()=>{},loadIm
  const draw=elapsed=>{const t=Math.max(0,Math.min(1,(elapsed-cameraMs)/c.ms));cameraApply?.(cameraMs?cameraAt(from,c,elapsed/cameraMs):c);placeMap(t,Math.max(0,elapsed-cameraMs));placeTerritories(t);placePatches(t);placeBorders(t)};
  const finish=()=>{if(clock.paused||finished)return;finished=true;draw(total);ok()};
  const hasMore=()=>page+1<pages.length;
+ const canFinish=()=>j.allowCutSkip||clock.elapsed>=total;
  const next=c.map.advance==="tap"||pages.length>1?btn("次へ",advance):null;
- function syncNext(){if(captionMark){captionMark.disabled=c.map.advance==="auto"&&!hasMore();captionMark.setAttribute("aria-label",hasMore()?"次の文章":"次のカット")}if(!next)return;next.textContent=hasMore()?"次の文章":"次へ";next.hidden=c.map.advance==="auto"&&!hasMore()}
+ function syncNext(){const more=hasMore(),locked=!more&&!canFinish();if(captionMark){captionMark.disabled=(!more&&c.map.advance==="auto")||locked;captionMark.setAttribute("aria-label",more?"次の文章":locked?"演出中":"次のカット")}if(!next)return;next.textContent=more?"次の文章":locked?"演出中…":"次へ";next.disabled=locked;next.hidden=c.map.advance==="auto"&&!more}
  function showPage(){if(!pages.length)return;setCaptionPage(pages,page);j.history.push({name:"",text:pages[page]});pageStart=clock.elapsed;syncNext()}
- function advance(){if(clock.paused||finished)return;if(hasMore()){page++;showPage();schedule();return}if(c.map.advance==="tap")finish()}
+ function advance(){if(clock.paused||finished)return;if(hasMore()){page++;showPage();schedule();return}if(c.map.advance==="tap"&&canFinish())finish()}
  btn("バックログ",()=>{if(closeLog||finished)return;clock.pause();if(raf!==null){cancelAnimationFrame(raf);raf=null}closeLog=openBacklog(host,j.history,()=>{closeLog=null;clock.resume();schedule()})});
- btn("現在の演出を再生",()=>{if(clock.paused||finished)return;clock.reset();pageStart=0;draw(0);schedule()});
- const tick=now=>{raf=null;if(finished||clock.paused||j.reason)return;const elapsed=clock.tick(now);draw(Math.min(total,elapsed));if(c.map.advance==="auto"){if(pages.length&&elapsed-pageStart>=captionReadMs(pages[page])&&hasMore()){page++;showPage()}if(elapsed>=total&&!hasMore()&&(!pages.length||elapsed-pageStart>=captionReadMs(pages[page]))){finish();return}}else if(elapsed>=total)return;schedule()};
+ if(j.allowCutSkip)btn("カットを飛ばす（試写）",()=>{if(!clock.paused&&!finished)finish()});
+ btn("現在の演出を再生",()=>{if(clock.paused||finished)return;clock.reset();pageStart=0;draw(0);syncNext();schedule()});
+ const tick=now=>{raf=null;if(finished||clock.paused||j.reason)return;const elapsed=clock.tick(now);draw(Math.min(total,elapsed));syncNext();if(c.map.advance==="auto"){if(pages.length&&elapsed-pageStart>=captionReadMs(pages[page])&&hasMore()){page++;showPage()}if(elapsed>=total&&!hasMore()&&(!pages.length||elapsed-pageStart>=captionReadMs(pages[page]))){finish();return}}else if(elapsed>=total)return;schedule()};
  function schedule(){if(!finished&&!clock.paused&&raf===null&&!j.reason)raf=requestAnimationFrame(tick)}
  host.append(bar);if(next&&overlay&&c.map.advance==="tap"){overlay.style.pointerEvents="auto";overlay.onclick=advance}if(captionPanel){captionPanel.hidden=false;captionMark.onclick=advance}showPage();syncNext();draw(0);schedule();
  return ()=>{finished=true;if(raf!==null)cancelAnimationFrame(raf);raf=null;const close=closeLog;closeLog=null;close?.();bar.remove();if(controls===bar)controls=null;if(overlay){overlay.onclick=null;overlay.style.pointerEvents="none"}if(captionMark)captionMark.onclick=null};
  })}
  async function show(c){const j=begin();try{return await cut(c,j)}finally{if(job===j)job=null}}
- async function play(scenes,options={}){const music=bgm(options.bgm),j=begin();j.music=music;j.playing=true;j.history=[];const cuts=scenes.flatMap(s=>s.clips.map((c,i)=>({c,status:s.name+" / "+(i+1)+" / "+s.clips.length})));try{for(let i=0;i<cuts.length;){if(j.reason)return j.reason;const {c,status}=cuts[i];onStatus(status);if(!await cut(c,j))return j.reason??"stopped";if(!await (c.map?mapPlayback(c,j):wait(j,c.ms)))return j.reason??"stopped";i++}return "completed"}finally{if(job===j){releaseMusic(j);job=null}}}
+ async function play(scenes,options={}){const music=bgm(options.bgm),j=begin();j.music=music;j.playing=true;j.allowCutSkip=options.allowCutSkip===true;j.history=[];const cuts=scenes.flatMap(s=>s.clips.map((c,i)=>({c,status:s.name+" / "+(i+1)+" / "+s.clips.length})));try{for(let i=0;i<cuts.length;){if(j.reason)return j.reason;const {c,status}=cuts[i];onStatus(status);if(!await cut(c,j))return j.reason??"stopped";if(!await (c.map?mapPlayback(c,j):wait(j,c.ms)))return j.reason??"stopped";i++}return "completed"}finally{if(job===j){releaseMusic(j);job=null}}}
  function updatePreviewMarker(index,v){const a=actors[index];if(job?.playing||!plane||!a||a.v.kind!==v.kind||a.v.faction!==v.faction)return false;a.v=v;a.points=v.points;a.el.style.width=v.size+"%";placeMap(0,0,true);return true}
  function updatePreviewCamera(view){if(job||!plane||!cameraApply||!num(view.zoom,1,8)||!num(view.x,-100,100)||!num(view.y,-100,100))return false;cameraApply(view);return true}
  return {url,bgm,validate,show,play,stop,updatePreviewMarker,updatePreviewCamera,setPreviewCaptionVisible,mapElement:()=>plane,skip:()=>stop("skipped")}
