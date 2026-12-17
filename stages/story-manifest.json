@@ -11,6 +11,10 @@
     "stage-01-night-forest-ambush": {
       "before": [
         {
+          "type": "movie",
+          "path": "stages/stage-01-night-forest-ambush/movie-opening.json"
+        },
+        {
           "type": "dialogue",
           "path": "stages/stage-01-night-forest-ambush/scenes/s-afc08e3b-b501-43fd-b565-7b7e377d2e65.json"
         }

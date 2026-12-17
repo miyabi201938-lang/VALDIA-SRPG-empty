@@ -18,9 +18,20 @@ const plan=campaign.prepare(prepared.input.stage,rules,Object.keys(levels));cons
 for(const [i,k] of Object.keys(levels).entries())dep.select(k,stage.deployment.cells[i]);
 assert.equal(dep.ready(),true);
 const heard=[];const dialogue=async a=>{assert.ok(prepared.dialogues[a.path]);heard.push(a.path);return true};
-const scenes=Host.createChapterScenes(prepared,{dialogue});await scenes.run('before');assert.equal(heard.length,1);
+const moviePath='stages/stage-01-night-forest-ambush/movie-opening.json';
+assert.equal(Object.keys(prepared.movies).length,1);assert.equal(prepared.movies[moviePath].scenes[0].clips.length,7);
+assert.deepEqual(Host.openingPlan(story,stage.id,'new'),{direct:true,before:true});
+assert.deepEqual(Host.openingPlan(story,stage.id,'load',campaign.read()),{direct:true,before:true});
+assert.deepEqual(Host.openingPlan({...story,id:'qa-only'},stage.id,'new'),{direct:false,before:false});
+assert.deepEqual(Host.openingPlan(story,stage.id,'resume',{suspend:{}}),{direct:false,before:false});
+assert.deepEqual(Host.openingPlan(story,stage.id,'load',{lastDefeat:{}}),{direct:false,before:false});
+const scenes=Host.createChapterScenes(prepared,{dialogue,movie:async a=>{assert.equal(a.path,moviePath);heard.push(a.path);return true}});
+await scenes.run('before');assert.deepEqual(heard,[moviePath,story.stageScenes[stage.id].before[1].path]);
+await scenes.run('before');assert.equal(heard.length,2);
+const marked=campaign.saveDeployment(plan.ticket,[]);assert.deepEqual(marked.deployment,{stageId:stage.id,choices:[]});assert.deepEqual(Host.openingPlan(story,stage.id,'load',marked),{direct:true,before:false});
+console.log('PASS approved 7-cut map before dialogue, once per opening, saved deployment skips replay, resume/retry routes preserved');
 const game=Trial.create(plan.input,{spawn:plan.spawn,combatFactory:combat,skillFactory:require(root+'skill-rules.js'),skillCatalog:skills,passiveFactory:passive,areaFactory:require(root+'area-battle.js'),areaGeometry:require(root+'area-rules.js'),supportFactory:require(root+'support-rules.js'),dialogue,zocEnabled:true,chooseResponse:async context=>context.defaultResponse});
-await game.start(dep.list());let s=game.snapshot();console.log('phase',s.phase,'units',s.units.length,'heard',heard.length);assert.equal(s.phase,'ally');assert.equal(s.units.length,16);assert.equal(heard.length,2);
+await game.start(dep.list());let s=game.snapshot();console.log('phase',s.phase,'units',s.units.length,'heard',heard.length);assert.equal(s.phase,'ally');assert.equal(s.units.length,16);assert.equal(heard.length,3);
 const before=s.units.filter(u=>u.side==='enemy').map(u=>u.cell);
 await game.enemyTurn();s=game.snapshot();assert.deepEqual(s.units.filter(u=>u.side==='enemy').map(u=>u.cell),before);console.log('PASS no enemy motion until first attack');
 let reachable=new Set([stage.deployment.cells[0]]),todo=[...reachable];while(todo.length){let k=todo.shift();for(const n of game.map.neighbors(k))if(!reachable.has(n)&&game.map.effect(n,'mobile').canEnter){reachable.add(n);todo.push(n)}}console.log('mobile passable component',reachable.size,'enemy cells reachable',before.filter(k=>reachable.has(k)).length);
@@ -36,9 +47,9 @@ for(let round=0;round<12&&!game.snapshot().alerted&&game.snapshot().phase==='all
  }
  if(!game.snapshot().alerted)await game.enemyTurn()
 }
-s=game.snapshot();assert.equal(s.alerted,true);assert.equal(heard.length,3);assert.match(heard[2],/batch-stage/);console.log('PASS genuine first attack by',heard[2].split('-').at(-1),'round',s.round,'enemy alerted');
-const beforeAlerted=s.units.filter(u=>u.side==='enemy').map(u=>u.cell);await game.enemyTurn();s=game.snapshot();assert.ok(!s.fault);assert.notDeepEqual(s.units.filter(u=>u.side==='enemy').map(u=>u.cell),beforeAlerted);assert.equal(heard.length,3);console.log('PASS enemy action after alert; first attack scene not repeated');
+s=game.snapshot();assert.equal(s.alerted,true);assert.equal(heard.length,4);assert.match(heard[3],/batch-stage/);console.log('PASS genuine first attack by',heard[3].split('-').at(-1),'round',s.round,'enemy alerted');
+const beforeAlerted=s.units.filter(u=>u.side==='enemy').map(u=>u.cell);await game.enemyTurn();s=game.snapshot();assert.ok(!s.fault);assert.notDeepEqual(s.units.filter(u=>u.side==='enemy').map(u=>u.cell),beforeAlerted);assert.equal(heard.length,4);console.log('PASS enemy action after alert; first attack scene not repeated');
 const runtime=require(root+'runtime.js');assert.equal(runtime.outcome(stage,{units:s.units.map(u=>u.side==='enemy'?{...u,hp:0}:u),completedRounds:0,pendingEnemyReinforcement:false,defeatedCharacterIds:[]}), 'victory');assert.equal(runtime.outcome(stage,{units:s.units.map(u=>u.characterId==='mira'?{...u,hp:0}:u),completedRounds:0,pendingEnemyReinforcement:false,defeatedCharacterIds:['mira']}),'defeat');
-await scenes.run('victory');await scenes.run('defeat');assert.equal(heard.length,5);console.log('PASS scene dispatch for before/start/victory/defeat (victory/defeat invoked directly, not completed battle)');
+await scenes.run('victory');await scenes.run('defeat');assert.equal(heard.length,6);console.log('PASS scene dispatch for before/start/victory/defeat (victory/defeat invoked directly, not completed battle)');
 console.log('deployment',dep.list(),'remaining',s.round);
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

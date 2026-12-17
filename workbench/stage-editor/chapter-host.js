@@ -46,9 +46,15 @@ function deployment(input,{factionTrial=false}={}){
  }
  return {allowed:[...allowed],select,remove:id=>choices.delete(id),list,ready,restore};
 }
+// The approved opening chapter has no initial intermission. A saved deployment
+// also records that its cinematic and chapter dialogue have already completed.
+function openingPlan(story,stageId,mode,saved=null){
+ const direct=story?.id==="valdia-main"&&stageId==="stage-01-night-forest-ambush"&&story.stageIds?.[0]===stageId&&mode!=="resume"&&!saved?.lastDefeat&&!(saved?.completed?.length);
+ return {direct,before:direct&&(mode==="new"||saved?.deployment?.stageId!==stageId)};
+}
 function createChapterScenes(prepared,handlers){
  const events=R.createEvents(prepared.sceneEvents??[],handlers);
  return {run(kind){need(["before","victory","defeat"].includes(kind),"章演出区分不正");return events.dispatch({type:"chapter-"+kind,noticeId:"chapter-"+kind,confirmed:true})},status:events.status}
 }
-return {prepare,deployment,validateDialogue,createChapterScenes};
+return {prepare,deployment,validateDialogue,createChapterScenes,openingPlan};
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaChapterHost=api;})(typeof globalThis!=="undefined"?globalThis:this);

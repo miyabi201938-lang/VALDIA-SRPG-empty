@@ -1,6 +1,6 @@
 /* Adopted candidate for the existing opening choreography. Legacy title-preview is retained as reference. */
 (function(root){"use strict";
-function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{}}){
+function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{},logoPath=null,logoHoldMs=1800}){
  let job=null;
  function interrupt(reason){if(job){job.finished=true;job.resolve(reason)}}
  async function play(){
@@ -11,7 +11,7 @@ function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{}}){
   const scenes=root.ValdiaOpeningScenes,swordScene=scenes.swordClash,frameUrls=swordScene.frames.map(p=>new URL(p,baseUrl).href);
   let finished=false;const cancelled=()=>finished||j.finished;
   const wait=ms=>new Promise(r=>{const t=setTimeout(r,Math.max(0,ms));stop.then(()=>{clearTimeout(t);r()})});
-  const load=async(src)=>{await Promise.race([new Promise((ok,no)=>{let settled=false;const timer=setTimeout(()=>done(Error("オープニング画像読込タイムアウト")),10000);function done(e){if(settled)return;settled=true;clearTimeout(timer);img.onload=img.onerror=null;e?no(e):ok()}img.onload=()=>done();img.onerror=()=>done(Error("オープニング画像読込失敗"));img.src=src;if(img.complete&&img.naturalWidth)done();stop.then(()=>done())}),stop]);};
+  const load=async(src,target=img)=>{await Promise.race([new Promise((ok,no)=>{let settled=false;const timer=setTimeout(()=>done(Error("オープニング画像読込タイムアウト")),10000);function done(e){if(settled)return;settled=true;clearTimeout(timer);target.onload=target.onerror=null;e?no(e):ok()}target.onload=()=>done();target.onerror=()=>done(Error("オープニング画像読込失敗"));target.src=src;if(target.complete&&target.naturalWidth)done();stop.then(()=>done())}),stop]);};
    const playSwordClashIntro=async()=>{
   let faceImage=null,duelLayer=null;
   try{
@@ -95,7 +95,17 @@ function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{}}){
   }
  };
 
-  const sequence=async()=>{onStatus("オープニング");blackCurtain.style.clipPath="inset(100% 0 0 0)";img.style.transition="none";img.style.transform="none";img.style.opacity="1";imgNext.style.opacity="0";await load(new URL(scenes.marching.footHold,baseUrl).href);if(cancelled())return;await wait(scenes.marching.footHoldMs);if(cancelled())return;await load(new URL(scenes.marching.animation,baseUrl).href);if(cancelled())return;onMusic("opening");await wait(scenes.marching.animationToNextMs);if(cancelled())return;mv.classList.add("fadeBlack");await wait(scenes.marching.fadeMs);if(cancelled())return;await load(frameUrls[0]);if(cancelled())return;mv.classList.remove("fadeBlack");await playSwordClashIntro();return "completed"};
+  const showLogo=async()=>{
+   if(!logoPath||cancelled())return;
+   const layer=document.createElement("div"),logo=document.createElement("img");logo.alt="興亡のヴァルディア";
+   Object.assign(layer.style,{position:"absolute",inset:"0",zIndex:"40",background:"#000",opacity:"0",transition:"opacity 300ms ease"});
+   Object.assign(logo.style,{filter:"none",opacity:"1",objectFit:"contain"});
+   layer.appendChild(logo);mv.appendChild(layer);
+   await load(new URL(logoPath,baseUrl).href,logo);if(cancelled())return;
+   void layer.offsetWidth;layer.style.opacity="1";await wait(logoHoldMs);if(cancelled())return;
+   layer.style.opacity="0";await wait(300);
+  };
+  const sequence=async()=>{onStatus("オープニング");blackCurtain.style.clipPath="inset(100% 0 0 0)";img.style.transition="none";img.style.transform="none";img.style.opacity="1";imgNext.style.opacity="0";await load(new URL(scenes.marching.footHold,baseUrl).href);if(cancelled())return;await wait(scenes.marching.footHoldMs);if(cancelled())return;await load(new URL(scenes.marching.animation,baseUrl).href);if(cancelled())return;onMusic("opening");await wait(scenes.marching.animationToNextMs);if(cancelled())return;mv.classList.add("fadeBlack");await wait(scenes.marching.fadeMs);if(cancelled())return;await load(frameUrls[0]);if(cancelled())return;mv.classList.remove("fadeBlack");await playSwordClashIntro();if(!cancelled())await showLogo();return "completed"};
   try{return await Promise.race([sequence(),stop])}finally{finished=true;j.finished=true;onMusic(null);host.remove();if(job===j)job=null}
  }
  return {play,skip:()=>interrupt("skipped"),abort:()=>interrupt("aborted")}
