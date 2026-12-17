@@ -184,7 +184,7 @@ try{
  let names=await q("battleFactionList").innerText();assert.match(names,/味方友軍（友好・AI操作）/);assert.match(names,/敵友軍（敵対・AI操作）/);assert.match(names,/第三勢力（敵対・AI操作）/);assert.match(names,/中立勢力（中立・AI操作）/);
  await cell("0,1");await text("enemyWeaponInfo",/味方友軍（AI・操作不可）/);assert.equal(await q("wait").isDisabled(),true);
  const rosterBefore=(await saved()).roster;
- await click("turn");await text("state",/ターン 2 \/ ally/);await text("battleFactionList",/第三勢力（友好・AI操作）/);await text("battleFactionList",/味方友軍（敵対・AI操作）/);
+ if(await q("mapTurnConfirm").isHidden())await click("turn");await click("mapTurnYes");await text("state",/ターン 2 \/ ally/);await text("battleFactionList",/第三勢力（友好・AI操作）/);await text("battleFactionList",/味方友軍（敵対・AI操作）/);
  await text("log",/第三勢力増援出現/);assert.match(await q("log").innerText(),/味方友軍ターン/);assert.match(await q("log").innerText(),/敵軍ターン/);assert.match(await q("log").innerText(),/中立勢力ターン/);
  for(let i=0;i<4&&await q("mapSystemMenu").isHidden();i++)await click("mapCancel");
  await click("mapSystemSuspend");await text("storyInfo",/中断セーブしました/);
@@ -194,7 +194,7 @@ try{
  assert.ok(multi.xpSerial>0,"実際のNPC戦闘が必要");assert.equal(multi.experience.snapshot.events.length,0);assert.deepEqual(multiSave.roster,rosterBefore);
  await page.reload();await text("storyInfo",/qa-only/);await click("storyLoadArt");await q("storySlots").getByRole("button",{name:"中断から再開",exact:true}).click();await text("status",/中断セーブから第2ターン/);await text("battleFactionList",/味方友軍（敵対・AI操作）/);await text("battleFactionList",/第三勢力（友好・AI操作）/);
  assert.deepEqual((await saved()).suspend.checkpoint,multi);
- await click("turn");await text("state",/ターン 3 \/ ally/);assert.equal((await q("log").innerText()).split("陣営関係変更：").length-1,2);
+ if(await q("mapTurnConfirm").isHidden())await click("turn");await click("mapTurnYes");await text("state",/ターン 3 \/ ally/);assert.equal((await q("log").innerText()).split("陣営関係変更：").length-1,2);
  for(let i=0;i<4&&await q("mapSystemMenu").isHidden();i++)await click("mapCancel");
  await click("mapSystemSuspend");await text("storyInfo",/中断セーブしました/);const nextMulti=(await saved()).suspend.checkpoint;assert.equal(nextMulti.completedRounds,2);assert.equal(nextMulti.relationHistory.length,2);assert.equal(nextMulti.reinforcements.spawned.length,1);assert.equal(nextMulti.experience.snapshot.events.length,0);
  await q("storySlots").getByRole("button",{name:"中断から再開",exact:true}).click();await text("status",/中断セーブから第3ターン/);

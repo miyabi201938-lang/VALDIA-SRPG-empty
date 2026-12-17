@@ -51,6 +51,8 @@ async function main(){
  await h.cancel();check(!h.state().pendingMove&&at(origin)&&h.state().selected==="leader-fixed","cancel restores position");
  check(h.state().lastStatus.includes("取り消し"),"cancel feedback");check(tree().opacity===.42,"selected occlusion restored");
  await h.cancel();check(!h.state().selected&&tree().opacity===1,"deselect restores opacity");
+ await h.click("7,4");check(h.state().systemOpen,"unselected empty hex opens system window");
+ await h.click("7,4");check(!h.state().systemOpen,"empty hex closes system window");
  await h.click(origin);await h.click(move);await h.click("7,4");check(!h.state().pendingMove&&at(origin),"another cell cancels preview");
  check(JSON.stringify(game.snapshot())===before,"actual battle data unchanged");
  const depthParent=node.parent,otherNodes=depthParent.children.filter(n=>n!==node);

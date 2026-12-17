@@ -23,7 +23,7 @@ const server=http.createServer((req,res)=>{
   await q("start").click();await q("mapCameraStatus").waitFor({state:"hidden"});
   assert.equal(await q("mapAnimation").isChecked(),true);
   await p.evaluate(()=>{window.motionTrace=[];const svg=document.getElementById("mapMotion");new MutationObserver(()=>{const g=svg.firstElementChild;if(g&&!svg.hasAttribute("hidden")){const transform=g.getAttribute("transform");if(transform)window.motionTrace.push({id:g.dataset.motionUnit,transform})}}).observe(svg,{attributes:true,childList:true,subtree:true})});
-  await q("turn").evaluate(el=>el.click());
+  await q("turn").evaluate(el=>el.click());await q("mapTurnYes").click();
   await p.waitForFunction(()=>window.motionTrace.length>=2);
   assert.equal(await q("mapMotion").evaluate(el=>getComputedStyle(el).display!=="none"),true);
   assert.equal(await q("turn").isDisabled(),true);

@@ -39,6 +39,34 @@ function overlay(svg,ranges,width,height,{steady=false}={}){
 }
 
 function cancelLevel({attack=false,move=false,selected=false,busy=false}={}){return busy?"none":attack?"attack":move?"move":selected?"selection":"system"}
+// Player control, not friendliness, determines whose actions remain.
+function turnProgress(s,config){
+ const player=config?.factions?.find(f=>f.control==="player")?.id;
+ const alive=(s?.units??[]).filter(u=>u.hp>0&&(player?u.factionId===player:u.side==="ally"));
+ const remaining=alive.filter(u=>!u.acted||u.cantoPending===true).length;
+ return {total:alive.length,remaining,complete:alive.length>0&&remaining===0}
+}
+// UI state only: never runs the enemy turn. Re-arm after a new round or
+// newly actionable units, not on repetitive draw/busy notifications.
+function createTurnPrompt(){
+ let owner=null,round=null,offered=false,mode=null;
+ function sync(next,s,config,ready=true){
+  if(next!==owner||s?.round!==round){owner=next;round=s?.round;offered=false;mode=null}
+  const p=turnProgress(s,config),valid=!!next&&s?.phase==="ally"&&!s.fault&&!s.result;
+  if(!valid){offered=false;mode=null;return {...p,mode}}
+  if(!p.complete){offered=false;if(mode==="auto")mode=null}
+  if(s.busy||!ready){mode=null;return {...p,mode}}
+  if(p.complete&&!offered&&!mode){offered=true;mode="auto"}
+  return {...p,mode}
+ }
+ function manual(next,s,config,ready=true){sync(next,s,config,ready);if(next&&s?.phase==="ally"&&!s.busy&&!s.fault&&!s.result&&ready){mode="manual";if(turnProgress(s,config).complete)offered=true;return true}return false}
+ function dismiss(){mode=null}
+ function accept(next,s,config,ready=true){
+  const current=mode,ok=!!current&&owner===next&&round===s?.round&&s?.phase==="ally"&&!s.busy&&!s.fault&&!s.result&&ready&&(current!=="auto"||turnProgress(s,config).complete);
+  mode=null;return !!ok
+ }
+ return {sync,manual,dismiss,accept,isOpen:()=>mode!==null}
+}
 function masterTiles(index,base){
  if(index?.format!=="valdia-hex-tile-library"||index.version!==3||!Array.isArray(index.tiles))throw Error("マスター索引形式不正");
  const path=v=>typeof v==="string"&&!/[:\\?#%]/.test(v)&&!v.startsWith("/")&&v.split("/").every(s=>s&&s!=="."&&s!=="..")?new URL(v,base).href:"";
@@ -378,5 +406,5 @@ function createPan(){
 }
 
 
-return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createCameraScheduler,createTouchFence,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,nightHex,boardOutline,viewportBounds,rotatedBox,createViewportCull,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
+return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createCameraScheduler,createTouchFence,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,turnProgress,createTurnPrompt,masterTiles,placementBox,depthCoverage,nightHex,boardOutline,viewportBounds,rotatedBox,createViewportCull,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
 });
