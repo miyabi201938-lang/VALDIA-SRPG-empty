@@ -61,9 +61,9 @@ function frameRecord(node,t,c,r,extraPhase=0){
  return {node,first,second,ms,phase:t.type==="water"?0:((c*137+r*79)%ms+ms)%ms+extraPhase*ms*2/100,current:first}
 }
 function frameAt(a,elapsed,ready,enabled=true){return enabled&&ready&&Math.floor((elapsed+a.phase)/a.ms)%2?a.second:a.first}
-function createAnimator({loadImage,now=Date.now,setTimer=setInterval,clearTimer=clearInterval,visible=()=>true}){
+function createAnimator({loadImage,now=Date.now,setTimer=setInterval,clearTimer=clearInterval,visible=()=>true,suspended=()=>false}){
  let rows=[],timer=null,enabled=true,preloads=new Map(),start=now();
- function tick(){if(!visible())return;for(const a of rows){const p=preloads.get(a.second),href=frameAt(a,now()-start,!!(p?.complete&&p.naturalWidth),enabled);if(href!==a.current){a.node.setAttribute("href",href);a.current=href}}}
+ function tick(){if(!visible()||(enabled&&suspended()))return;for(const a of rows){if(enabled&&a.cull?.hidden)continue;const p=preloads.get(a.second),href=frameAt(a,now()-start,!!(p?.complete&&p.naturalWidth),enabled);if(href!==a.current){a.node.setAttribute("href",href);a.current=href}}}
  function stop(){if(timer!==null)clearTimer(timer);timer=null}
  function refresh(){stop();tick();if(enabled&&rows.length&&visible())timer=setTimer(tick,100)}
  function replace(next){stop();rows=next.slice();const used=new Set(rows.map(a=>a.second));for(const k of preloads.keys())if(!used.has(k))preloads.delete(k);for(const k of used)if(!preloads.has(k))preloads.set(k,loadImage(k));refresh()}
@@ -100,7 +100,48 @@ function nightHex(color){
  const n=Number.parseInt(color.slice(1),16),rgb=[Math.round((n>>16)*.42),Math.round(((n>>8)&255)*.47),Math.round((n&255)*.70+.035*255)];
  return "#"+rgb.map(c=>c.toString(16).padStart(2,"0")).join("")
 }
-function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null,optimized=false}={}){
+// A rectangular odd-r board is a single connected region. Cancel shared
+// lattice edges, preserving the exact outer outline (subpixel rounding only).
+function boardOutline(cols,rows){
+ const edges=new Map(),verts=[[1,0],[2,1],[2,3],[1,4],[0,3],[0,1]];
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  const p=verts.map(([x,y])=>[2*c+r%2+x,3*r+y].join(","));
+  for(let i=0;i<6;i++){const a=p[i],b=p[(i+1)%6],key=a>b?b+"|"+a:a+"|"+b;if(edges.has(key))edges.delete(key);else edges.set(key,[a,b])}
+ }
+ const next=new Map([...edges.values()]);if(!next.size||next.size!==edges.size)return null;
+ const start=next.keys().next().value,loop=[];let at=start;
+ do{if(!next.has(at)||loop.length>=edges.size)return null;const [x,y]=at.split(",").map(Number);loop.push([x*G.width/2,y*G.height/4]);at=next.get(at)}while(at!==start);
+ if(loop.length!==edges.size)return null;
+ return "M"+loop.map(p=>p.join(",")).join(" L")+" Z"
+}
+function viewportBounds(surface,board,w,h,overscan=90){
+ if(!surface||!board||!(surface.width>0&&surface.height>0&&board.width>0&&board.height>0&&w>0&&h>0))return null;
+ const sx=w/surface.width,sy=h/surface.height;
+ return {x:(board.left-surface.left-overscan)*sx,y:(board.top-surface.top-overscan)*sy,w:(board.width+overscan*2)*sx,h:(board.height+overscan*2)*sy}
+}
+function intersects(a,b){return a.x<=b.x+b.w&&a.x+a.w>=b.x&&a.y<=b.y+b.h&&a.y+a.h>=b.y}
+function rotatedBox(x,y,w,h,rotation=0){
+ const a=rotation*Math.PI/180,ww=Math.abs(Math.cos(a))*w+Math.abs(Math.sin(a))*h,hh=Math.abs(Math.sin(a))*w+Math.abs(Math.cos(a))*h;
+ return {x:x+(w-ww)/2,y:y+(h-hh)/2,w:ww,h:hh}
+}
+function createViewportCull(){
+ const entries=[];let last=null,shown=0;
+ function add(node,b,kind){
+  if(!node||![b.x,b.y,b.w,b.h].every(Number.isFinite)||b.w<=0||b.h<=0)return null;
+  const e={node,b,kind,hidden:false};entries.push(e);shown++;last=null;return e
+ }
+ function update(view){
+  if(!view||![view.x,view.y,view.w,view.h].every(Number.isFinite)||view.w<=0||view.h<=0)return null;
+  if(last&&["x","y","w","h"].every(k=>last[k]===view[k]))return null;last={...view};let changed=0,visibleGround=0,visibleObjects=0,visibleConnections=0;
+  for(const e of entries){const hide=!intersects(e.b,view);
+   if(hide!==e.hidden){e.hidden=hide;changed++;shown+=hide?-1:1;if(hide)e.node.setAttribute("display","none");else e.node.removeAttribute("display")}
+   if(!hide){if(e.kind==="ground")visibleGround++;else if(e.kind==="object")visibleObjects++;else if(e.kind==="connection")visibleConnections++}
+  }
+  return {changed,visible:shown,total:entries.length,visibleGround,visibleObjects,visibleConnections}
+ }
+ return {add,update,entries}
+}
+function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null,optimized=false,viewportOptimized=false}={}){
  const ns="http://www.w3.org/2000/svg",el=(name,attrs={},parent)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent?.append(n);return n};
  svg.setAttribute("viewBox","0 0 "+w+" "+h);
  const defs=el("defs"),world=el("g",{transform:"translate("+margin+" "+margin+") scale("+scale+")"}),night=map.view?.night===true,points=G.vertices.map(v=>v.join(",")).join(" ");
@@ -113,27 +154,41 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
  // are ready. Mixed light-source terrain retains individual filters.
  const groundBatch=optimized&&night&&Object.values(map.cells).every(id=>!tiles.get(id)?.lightSource);
  if(groundBatch)ground.setAttribute("filter","url(#nightTone)");
- const groundMasters=new Map(),nightImages=[],groundFills=[];
+ const groundMasters=new Map(),nightImages=[],groundFills=[],culling=viewportOptimized?createViewportCull():null;
+ const outline=viewportOptimized?boardOutline(map.cols,map.rows):null;
+ if(outline)el("path",{d:outline,"data-board-outline":"true"},clip);
+ const logicalBounds=(b,pad=0)=>({x:margin+b.x*scale-pad,y:margin+b.y*scale-pad,w:b.w*scale+2*pad,h:b.h*scale+2*pad});
+ let connectionGroup=null,connectionIndexed=false;
+ function registerConnectionBounds(){
+  if(!culling||connectionIndexed||!connectionGroup?.isConnected||!connectionGroup.getClientRects?.().length)return;
+  // Direct route surfaces share the same world coordinate system. Uncertain
+  // transform/geometry always stays visible. Effects receive extra padding.
+  connectionIndexed=true;
+  for(const n of connectionGroup.children){if(!["g","polygon","path","image"].includes(n.localName)||n.hasAttribute("transform")||n.hasAttribute("display")||!n.getBBox)continue;
+   try{const b=n.getBBox(),e=culling.add(n,logicalBounds({x:b.x,y:b.y,w:b.width,h:b.height},G.width*scale),"connection");if(e)for(const a of frames)if(n===a.node||n.contains?.(a.node))a.cull=e}catch(_){}
+  }
+ }
  const tone=(n,t,inGround=false)=>{if(night&&!t?.lightSource&&!(inGround&&groundBatch))n.setAttribute("filter","url(#nightTone)");return n};
- function image(parent,t,x,y,w,h,c,r,phase=0,inGround=false){const n=el("image",{href:t.image,x,y,width:w,height:h,preserveAspectRatio:t.kind==="ground"?"none":"xMidYMid meet"},parent);const a=frameRecord(n,t,c,r,phase);if(a)frames.push(a);
+ function image(parent,t,x,y,w,h,c,r,phase=0,inGround=false,cull=null){const n=el("image",{href:t.image,x,y,width:w,height:h,preserveAspectRatio:t.kind==="ground"?"none":"xMidYMid meet"},parent);const a=frameRecord(n,t,c,r,phase);if(a){a.cull=cull;frames.push(a)}
  if(optimized&&night&&!t.lightSource)nightImages.push({node:n,first:t.image,second:a?.second,frame:a,inGround});
  return tone(n,t,inGround)}
  function groundFill(parent,t){const color=t?.color||"#38473e",node=tone(el("polygon",{points,fill:color},parent),t,true);
  if(optimized&&night&&!t?.lightSource)groundFills.push({node,color});return node}
- function groundArt(parent,t,c,r){groundFill(parent,t);if(t?.kind==="ground"){const layer=el("g",{"clip-path":"url(#trialGroundClip)"},parent);image(layer,t,0,0,G.width,G.height,c,r,0,true).setAttribute("data-trial-ground-image","true")}}
+ function groundArt(parent,t,c,r,cull=null){groundFill(parent,t);if(t?.kind==="ground"){const layer=el("g",{"clip-path":"url(#trialGroundClip)"},parent);image(layer,t,0,0,G.width,G.height,c,r,0,true,cull).setAttribute("data-trial-ground-image","true")}}
 
  for(let r=0;r<map.rows;r++)for(let c=0;c<map.cols;c++){
   const x=c*G.pitchX+(r%2)*G.oddRowOffsetX,y=r*G.pitchY,transform="translate("+x+" "+y+")",t=tiles.get(map.cells[c+","+r]),g=el("g",{transform},ground);
-  el("polygon",{points,transform},clip);
+  if(!outline)el("polygon",{points,transform},clip);
+  const cellCull=culling?.add(g,logicalBounds({x,y,w:G.width,h:G.height},2),"ground");
   if(optimized&&!t?.animation?.frame2Src){
    const key=JSON.stringify([t?.kind,t?.image,t?.color,!!t?.lightSource]);let id=groundMasters.get(key);
    if(!id){id="trialGroundMaster"+groundMasters.size;groundMasters.set(key,id);groundArt(el("g",{id},defs),t,c,r)}
    el("use",{href:"#"+id},g);
-  }else groundArt(g,t,c,r);
+  }else groundArt(g,t,c,r,cellCull);
   if(t?.kind!=="ground"&&map.cells[c+","+r])missing.add(map.cells[c+","+r])
  }
  let connected=new Set();
- try{const report=connection?.render(connections,{cols:map.cols,rows:map.rows,cells:map.cells,objects:map.objects,tiles:[...tiles.values()],night},{boundedRiverJunctions:true,meshTolerance:1});if(report?.ok)connected=new Set(report.report.placements.map(p=>p.masterId+"@"+p.col+","+p.row));else connections.replaceChildren()}catch(_){connections.replaceChildren()}
+ try{const report=connection?.render(connections,{cols:map.cols,rows:map.rows,cells:map.cells,objects:map.objects,tiles:[...tiles.values()],night},{boundedRiverJunctions:true,meshTolerance:1});if(report?.ok){connected=new Set(report.report.placements.map(p=>p.masterId+"@"+p.col+","+p.row));connectionGroup=report.group??null}else connections.replaceChildren()}catch(_){connections.replaceChildren()}
  function placed(o,i,parent){
   let t=tiles.get(o.id);if(!t){missing.add(o.id);return}
   if(o.bridgeState==="destroyed"&&t.kind==="object"&&t.type==="bridge"&&t.destruction?.kind==="bridge"&&t.destruction?.repairable===true){if(!t.destruction.image){missing.add(o.id+" (破壊後)");return}t={...t,image:t.destruction.image,animation:null}}
@@ -141,6 +196,9 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
   const {x,y,w,h,road}=placementBox(o,t),cx=x+w/2,cy=y+h/2;
   const depthObject=depthGroup&&parent===objects&&t.kind==="object"&&!(t.lightEffect==="firefly"&&!night);
   const holder=el("g",{},depthObject?depthGroup:parent);
+ // Ordinary rotated sprites have exact finite bounds. Composite and glowing
+ // assets may extend outside their placement: never cull them speculatively.
+ const objectCull=!t.lightSource&&!t.compositeParts?.length?culling?.add(holder,logicalBounds(rotatedBox(x,y,w,h,Number(o.rotation)||0),2),"object"):null;
   if(depthObject){
    const a=t.depthAnchor,anchor=a&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&a.x>=0&&a.x<=1&&a.y>=0&&a.y<=1?a:undefined;
    depthEntries.push(depth.objectEntry({id:"object:"+i,placement:o,tile:t,box:{x,y,w,h},node:holder,anchor,...depthCoverage(depth,t,{x,y,w,h},o,tiles,depthMasks,maskCache)}))
@@ -157,7 +215,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
    el("animate",{attributeName:"opacity",values:[intensity*.78,intensity,intensity*.86,intensity*.96,intensity*.78].join(";"),dur:"2.6s",repeatCount:"indefinite"},glow)
   }
 
-  if(Array.isArray(t.compositeParts)&&t.compositeParts.every(p=>tiles.has(p.id))){for(const p of t.compositeParts){const xx=x+p.x*w,yy=y+p.y*h,ww=p.w*w,hh=p.h*h,px=xx+ww/2,py=yy+hh/2,part=el("g",{transform:"translate("+px+" "+py+") rotate("+(Number(p.rotation)||0)+") scale("+(p.flipX?-1:1)+" "+(p.flipY?-1:1)+") translate("+(-px)+" "+(-py)+")"},g);image(part,tiles.get(p.id),xx,yy,ww,hh,o.c,o.r,Number(p.phase)||0).setAttribute("preserveAspectRatio","none")}}else image(g,t,x,y,w,h,o.c,o.r)
+  if(Array.isArray(t.compositeParts)&&t.compositeParts.every(p=>tiles.has(p.id))){for(const p of t.compositeParts){const xx=x+p.x*w,yy=y+p.y*h,ww=p.w*w,hh=p.h*h,px=xx+ww/2,py=yy+hh/2,part=el("g",{transform:"translate("+px+" "+py+") rotate("+(Number(p.rotation)||0)+") scale("+(p.flipX?-1:1)+" "+(p.flipY?-1:1)+") translate("+(-px)+" "+(-py)+")"},g);image(part,tiles.get(p.id),xx,yy,ww,hh,o.c,o.r,Number(p.phase)||0).setAttribute("preserveAspectRatio","none")}}else image(g,t,x,y,w,h,o.c,o.r,0,false,objectCull)
  }
  (map.objects??[]).forEach((o,i)=>{if(o.layer==="decoration")placed(o,i,middle)});
  (map.objects??[]).forEach((o,i)=>{if(o.layer!=="decoration")placed(o,i,objects)});
@@ -184,7 +242,10 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
   }
   return changed
  }
- return {missing:[...missing],connections:connected.size,frames,ground,nightSources,applyNightTextures,...(scene?{scene}:{})}
+ // Never alter animation or game state when offscreen. Re-entering the
+ // viewport resumes the existing phase on the next animator tick.
+ function cullViewport(view){if(!culling)return null;registerConnectionBounds();return culling.update(view)}
+ return {missing:[...missing],connections:connected.size,frames,ground,nightSources,applyNightTextures,cullViewport,...(scene?{scene}:{})}
 }
 
 
@@ -288,5 +349,5 @@ function createPan(){
 }
 
 
-return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,nightHex,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
+return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,nightHex,boardOutline,viewportBounds,rotatedBox,createViewportCull,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
 });
