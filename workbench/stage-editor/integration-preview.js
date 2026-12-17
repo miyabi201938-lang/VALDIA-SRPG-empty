@@ -285,7 +285,9 @@ async function exitStory({suspended=false}={}){
 }
 
 const MapView=window.ValdiaStageMapView;let actionOpen=false,systemOpen=false,attackMode=false,moveAttackMode=false,moveTarget=null,infoOpen=false,committing=false;let mapZoom=1,pendingMove=null,terrainTiles=null,terrainOwner=null,terrainReady=false,terrainRevision=-1,terrainScene=null;
-const terrainAnimator=MapView.createAnimator({loadImage:src=>{const image=new Image();image.src=src;return image},visible:()=>!document.hidden&&$("qaOverlay").hidden&&$("mapSurface").getClientRects().length>0});
+ let mapAnimationVisible=null;
+ const terrainAnimator=MapView.createAnimator({loadImage:src=>{const image=new Image();image.src=src;return image},visible:()=>!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0});
+ function syncMapAnimationVisibility(){const visible=!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0;if(visible===mapAnimationVisible)return;mapAnimationVisible=visible;terrainAnimator.refresh();if(visible&&$("mapAnimation").checked)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()}
 const assetBase=new URL("../../maps/terrain/masters/",document.baseURI).href;
 const verifiedBridgeMasters={};
 const depthMasks=new Map();
@@ -362,6 +364,7 @@ function installMapPan(){
  const release=(e,cancel)=>{pan.up(e.pointerId,cancel);if(!pan.active())board.classList.remove("panning")};
  board.addEventListener("pointerup",e=>release(e,false));board.addEventListener("pointercancel",e=>release(e,true));board.addEventListener("lostpointercapture",e=>release(e,false));
  board.addEventListener("click",e=>{if(e.target===board&&game?.snapshot().phase==="ally"&&!cameraBusy&&!pan.blocked()&&!loading&&!committing){cancelMap();draw()}});
+ board.addEventListener("scroll",positionActionMenu,{passive:true});
  board.addEventListener("auxclick",e=>{if(e.button===1)e.preventDefault()});
  board.addEventListener("click",e=>{if(pan.blocked()){e.preventDefault();e.stopImmediatePropagation()}},true);
  window.addEventListener("blur",()=>{pan.reset();board.classList.remove("panning")});
@@ -370,8 +373,27 @@ function installMapPan(){
  document.addEventListener("visibilitychange",()=>{if(document.hidden&&cameraBusy)finishCamera()});
 }
 
-function resizeMap(){const b=$("canvas"),base=cameraBase();$("mapSurface").style.width=Math.round(base*mapZoom)+"px";$("mapSurface").style.maxWidth="none";MapView.applyGroundBleed($("mapTerrain"),base*mapZoom/b.width*72/592.777)}
-function changeZoom(v){if(cameraBusy)return;const b=$("canvas"),board=$("board"),ratio=$("mapSurface").offsetWidth/b.width,point=[(board.scrollLeft+board.clientWidth/2)/ratio,(board.scrollTop+board.clientHeight/2)/ratio];mapZoom=Math.max(.6,Math.min(2.5,v));resizeMap();const next=MapView.cameraOffset(point,b.width,b.height,board.clientWidth,board.clientHeight,$("mapSurface").offsetWidth/b.width);board.scrollLeft=next.x;board.scrollTop=next.y}
+function resizeMap(){const b=$("canvas"),base=cameraBase(),surface=$("mapSurface"),width=Math.round(base*mapZoom)+"px";
+  if(surface.style.width!==width)surface.style.width=width;
+  if(surface.style.maxWidth!=="none")surface.style.maxWidth="none";
+  MapView.applyGroundBleed($("mapTerrain"),base*mapZoom/b.width*72/592.777);
+  const pct=Math.round(mapZoom*100)+"%";if($("mapZoomValue").textContent!==pct)$("mapZoomValue").textContent=pct
+ }
+function changeZoom(v){if(cameraBusy)return;const b=$("canvas"),board=$("board"),ratio=$("mapSurface").offsetWidth/b.width;if(!ratio||!board.clientWidth||!board.clientHeight)return;
+  const point=[(board.scrollLeft+board.clientWidth/2)/ratio,(board.scrollTop+board.clientHeight/2)/ratio],limits=MapView.zoomBounds(b.width,b.height,board.clientWidth,board.clientHeight,cameraBase());
+  mapZoom=Math.max(limits.min,Math.min(limits.max,v));resizeMap();const next=MapView.cameraOffset(point,b.width,b.height,board.clientWidth,board.clientHeight,$("mapSurface").offsetWidth/b.width);board.scrollLeft=next.x;board.scrollTop=next.y;positionActionMenu()
+ }
+ let actionAnchorCell=null;
+ function positionActionMenu(){
+  const menu=$("mapActionMenu"),frame=$("mapFrame"),board=$("board"),canvas=$("canvas");
+  if(menu.hidden||!selected||!board.clientWidth||!board.clientHeight)return;
+  const cell=actionAnchorCell;if(!cell)return;
+  const [x,y]=MapView.center(cell),b=canvas.getBoundingClientRect(),v=frame.getBoundingClientRect(),scale=b.width/canvas.width;
+  if(!scale)return;
+  const point=MapView.actionMenuPosition(b.left-v.left+x*scale,b.top-v.top+y*scale,board.clientWidth,board.clientHeight,menu.offsetWidth,menu.offsetHeight,Math.max(8,27*scale));
+  // A narrow viewport still keeps the panel usable without covering the anchor when space permits.
+  menu.style.left=point.x+"px";menu.style.top=point.y+"px"
+ }
 let moveSkillsOpen=false,moveSkillOptions=[],moveSkillCommand=null,moveSkillPlan=null;
 function clearMoveSkills(){moveSkillsOpen=false;moveSkillOptions=[];moveSkillCommand=moveSkillPlan=null;for(const id of ["mapSkillChoice","mapSkillAnchor","mapSkillOrder","mapSkillCover"])$(id).replaceChildren()}
 function openMoveSkills(category="skill"){
@@ -438,12 +460,20 @@ async function suspendBattle(){
 function updateActionMenu(s){
  const u=s.units.find(x=>x.id===selected),ready=s.phase==="ally"&&!s.busy&&!committing&&u?.hp>0,can=ready&&(!u.acted||game.cantoRemaining(selected)>0);
  if(!ready){actionOpen=false;infoOpen=false;attackMode=false;if(moveSkillsOpen)clearMoveSkills()}if(s.phase!=="ally"||s.busy)systemOpen=false;
- $("mapActionMenu").hidden=!actionOpen||!can;$("mapSystemMenu").hidden=!systemOpen;
+ actionAnchorCell=pendingMove?.cell??u?.cell??null;$("mapActionMenu").hidden=!actionOpen||!can;$("mapSystemMenu").hidden=!systemOpen;
  $("mapSystemSuspend").hidden=!storySession;$("mapSystemSuspend").disabled=!canSuspendBattle(s);$("mapSystemSuspend").title=canSuspendBattle(s)?"現在の戦闘を保存してタイトルへ戻る":"確定済みの味方ターンで利用できます";
  $("mapActionName").textContent=u?.name??"";
- $("mapActionMove").disabled=!can||!!pendingMove||!game.reachable(selected,selectedMoveSkills()).some(k=>k!==u.cell);
- $("mapActionAttack").disabled=!can||!!(pendingMove?.canto)||!(pendingMove?movedPreview()?.targets.length:game.targets(selected,selectedSkills()).length);
- $("mapActionWait").disabled=!can;const waitPlan=can&&!u.acted&&common?game.actionPreview(selected,{kind:"wait"}):null;$("mapActionWait").textContent=can&&u.acted?"再移動せず終了":waitPlan&&waitPlan.after>waitPlan.before?"待機（STA +"+(waitPlan.after-waitPlan.before)+"）":"待機";$("mapActionSkills").disabled=!can||!!u?.acted||!!pendingMove?.canto;$("mapMoveSkills").hidden=!moveSkillsOpen||s.busy||committing;$("mapActionItems").disabled=!can||!!u?.acted||!!pendingMove?.canto;$("mapActionInfo").disabled=!ready;
+ $("mapActionMove").hidden=!!pendingMove;$("mapActionInfo").hidden=!!pendingMove;
+ $("mapActionMove").disabled=!can||!!pendingMove||!actionOpen||!game.reachable(selected,selectedMoveSkills()).some(k=>k!==u.cell);
+ $("mapActionAttack").disabled=!can||!actionOpen||!!(pendingMove?.canto)||!(pendingMove?movedPreview()?.targets.length:game.targets(selected,selectedSkills()).length);
+ $("mapActionWait").disabled=!can;const waitPlan=can&&actionOpen&&!u.acted&&common?game.actionPreview(selected,{kind:"wait"}):null;$("mapActionWait").textContent=can&&u.acted?"再移動せず終了":waitPlan&&waitPlan.after>waitPlan.before?"待機（STA +"+(waitPlan.after-waitPlan.before)+"）":"待機";$("mapActionSkills").disabled=!can||!!u?.acted||!!pendingMove?.canto;$("mapMoveSkills").hidden=!moveSkillsOpen||s.busy||committing;$("mapActionItems").disabled=!can||!!u?.acted||!!pendingMove?.canto;$("mapActionInfo").disabled=!ready;
+ if(can&&actionOpen&&!u.acted&&!pendingMove?.canto){
+  try{
+   const opts=pendingMove?game.moveActionOptions(pendingMove.id,pendingMove.cell,pendingMove.ids):game.actionOptions(selected);
+   const hasSkill=["attack","move","taunt","morale","falseReport","personalMorale"].some(k=>opts[k]?.length)||["area","fatigue","bridge"].some(k=>opts[k]?.some(x=>x.anchors?.length))||opts.recovery?.some(x=>x.kind==="skill");
+   $("mapActionSkills").disabled=!hasSkill;$("mapActionItems").disabled=!opts.recovery?.some(x=>x.kind==="item")
+  }catch(e){$("mapActionSkills").disabled=$("mapActionItems").disabled=true}
+ }
  $("mapMovePrediction").hidden=!pendingMove||!moveTarget||!moveAttackMode||s.busy||committing;
  $("mapUnitInfo").hidden=!infoOpen||!u;$("mapUnitInfo").textContent=u?u.name+"　Lv "+(u.level??1)+"\nHP "+u.hp+"/"+u.maxHp+"　SP "+(u.sp??0)+"/"+(u.maxSp??0)+"\nATK "+u.atk+"　DEF "+u.def+"　DEX "+u.dex+"　AGI "+u.agi+"　MOV "+u.move:"";
 }
@@ -551,7 +581,8 @@ function draw(){
  const fieldUrl=u=>{try{return window.ValdiaDialoguePlaceholders?.previewUrl(u.characterId,game.characters[u.characterId]?.name,u.classId??u.movementClass,u.side,"field")||""}catch(_){return ""}};
  if(terrainReady&&terrainScene){try{const rows=terrainScene.update([...occupied].map(([cell,u])=>({id:u.id,cell,color:unitColor(u),sprite:fieldUrl(u)})),selected||inspectedEnemy||null);depthActive=true;if(terrainScene.hiddenIds)possiblyHidden=terrainScene.hiddenIds();else for(let i=0;i<rows.length;i++){const e=rows[i].entry;if(e.kind==="unit"&&rows.slice(i+1).some(({entry:o})=>(window.ValdiaDepthOrder.occludesTarget?window.ValdiaDepthOrder.occludesTarget(o,e):o.kind==="object"&&o.occludes!==false&&window.ValdiaDepthOrder.overlap(o.bounds,e.bounds))))possiblyHidden.add(e.id.slice(5))}}catch(e){try{terrainScene.clear()}catch(_){}terrainScene=null;$("mapAssetStatus").textContent="奥行き描画失敗・通常表示"}}
  $("mapCommands").inert=!!pendingMove||moveSkillsOpen||committing;$("mapConfirmMove").hidden=!pendingMove||moveSkillsOpen||moveAttackMode;$("mapConfirmMove").disabled=s.busy;$("mapCancel").disabled=s.busy||s.phase!=="ally";
- for(let r=0;r<game.map.rows;r++)for(let c=0;c<game.map.cols;c++){const k=c+","+r,e=game.map.effect(k,"infantry"),u=occupied.get(k);path(k);ctx.fillStyle=!e.canEnter?"#386e87":e.moveCost>1?"#55734a":"#38473e";if(!terrainReady)ctx.fill();const stop=!deploy&&!areaActive&&selected&&possible.has(k)&&game.zocSources("ally",k).length>0;const inspectHere=deploy&&deployInspectOwner===game&&deployInspectCell===k;const selectedHere=inspectHere||!deploy&&u?.id===selected||deploy&&!deployment&&chosen===k;const placeId=deploy&&deployment?$("deployCharacter").value:null;const canTint=possible.has(k)&&(!placeId||game.map.effect(k,game.characters[placeId].movementClass).canEnter&&(!u||u.side==="ally"&&u.id==="deploy-"+placeId));const tint=MapView.cellTint({selected:selectedHere,pending:pendingMove?.cell===k,affected:affected.has(k),possible:canTint,stop});if(tint){ctx.fillStyle=tint;ctx.fill()}ctx.strokeStyle=selectedHere?"#f2d486":stop?"#ffcb76":possible.has(k)?"#70b6ff":"#89998d";ctx.lineWidth=selectedHere||possible.has(k)?3:1;if(selectedHere||$("optionHex").checked||possible.has(k)||affected.has(k)||pendingMove?.cell===k)ctx.stroke();if(u){const [x,y]=center(k);ctx.beginPath();ctx.arc(x,y,21,0,Math.PI*2);ctx.fillStyle=unitColor(u);if(!depthActive){ctx.fill();const art=fieldArt(u);if(art)ctx.drawImage(art,x-15,y-26,30,37.5)}ctx.lineWidth=3;if(u.id===selected||targets.has(u.id)){ctx.strokeStyle=u.id===selected?"#f2d486":"#ff8a80";ctx.stroke()}else if(depthActive&&possiblyHidden.has(u.id)){ctx.save();ctx.strokeStyle="#e1d9bf";ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.stroke();ctx.restore()}ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 12px sans-serif";const label=(text,xx,yy)=>{if(depthActive){ctx.save();ctx.strokeStyle="#18222bdd";ctx.lineWidth=3;ctx.lineJoin="round";ctx.strokeText(text,xx,yy);ctx.restore()}ctx.fillText(text,xx,yy)};label(u.side==="ally"?u.id==="leader-fixed"?"隊長":(game.characters[u.characterId]?.name??"味方").slice(0,3):u.group+"："+u.id,x,y-1);ctx.font="11px sans-serif";label(deploy?"初期":u.hp+"/"+u.maxHp,x,y+12);if(!deploy&&common){ctx.fillStyle="#e9d09a";ctx.font="10px sans-serif";label("STA "+u.sta+"/"+u.maxSta,x,y+29);ctx.fillStyle="#fff"}if(u.acted)label("済",x,y-13)}}
+ const showGrid=$("optionHex").checked,placeId=deploy&&deployment?$("deployCharacter").value:null;
+ for(let r=0;r<game.map.rows;r++)for(let c=0;c<game.map.cols;c++){const k=c+","+r,u=occupied.get(k);if(!terrainReady){const e=game.map.effect(k,"infantry");path(k);ctx.fillStyle=!e.canEnter?"#386e87":e.moveCost>1?"#55734a":"#38473e";ctx.fill()}const stop=!deploy&&!areaActive&&selected&&possible.has(k)&&game.zocSources("ally",k).length>0;const inspectHere=deploy&&deployInspectOwner===game&&deployInspectCell===k;const selectedHere=inspectHere||!deploy&&u?.id===selected||deploy&&!deployment&&chosen===k;const canTint=possible.has(k)&&(!placeId||game.map.effect(k,game.characters[placeId].movementClass).canEnter&&(!u||u.side==="ally"&&u.id==="deploy-"+placeId));const tint=MapView.cellTint({selected:selectedHere,pending:pendingMove?.cell===k,affected:affected.has(k),possible:canTint,stop});const outline=selectedHere||showGrid||possible.has(k)||affected.has(k)||pendingMove?.cell===k;if(tint||outline){if(terrainReady)path(k);if(tint){ctx.fillStyle=tint;ctx.fill()}if(outline){ctx.strokeStyle=selectedHere?"#f2d486":stop?"#ffcb76":possible.has(k)?"#70b6ff":"#89998d";ctx.lineWidth=selectedHere||possible.has(k)?3:1;ctx.stroke()}}if(u){const [x,y]=center(k);ctx.beginPath();ctx.arc(x,y,21,0,Math.PI*2);ctx.fillStyle=unitColor(u);if(!depthActive){ctx.fill();const art=fieldArt(u);if(art)ctx.drawImage(art,x-15,y-26,30,37.5)}ctx.lineWidth=3;if(u.id===selected||targets.has(u.id)){ctx.strokeStyle=u.id===selected?"#f2d486":"#ff8a80";ctx.stroke()}else if(depthActive&&possiblyHidden.has(u.id)){ctx.save();ctx.strokeStyle="#e1d9bf";ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.stroke();ctx.restore()}ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 12px sans-serif";const label=(text,xx,yy)=>{if(depthActive){ctx.save();ctx.strokeStyle="#18222bdd";ctx.lineWidth=3;ctx.lineJoin="round";ctx.strokeText(text,xx,yy);ctx.restore()}ctx.fillText(text,xx,yy)};label(u.side==="ally"?u.id==="leader-fixed"?"隊長":(game.characters[u.characterId]?.name??"味方").slice(0,3):u.group+"："+u.id,x,y-1);ctx.font="11px sans-serif";label(deploy?"初期":u.hp+"/"+u.maxHp,x,y+12);if(!deploy&&common){ctx.fillStyle="#e9d09a";ctx.font="10px sans-serif";label("STA "+u.sta+"/"+u.maxSta,x,y+29);ctx.fillStyle="#fff"}if(u.acted)label("済",x,y-13)}}
  const ranges=moveSkillsOpen&&!s.busy?{move:$("mapSkillChoice").value===""?[]:moveSkillOptions[Number($("mapSkillChoice").value)]?.anchors??[],attack:moveSkillPlan?.cells??[]}:moveAttackMode&&pendingMove&&!s.busy?movedPreview()?.ranges??{move:[],attack:[]}:deploy||areaActive||s.busy||pendingMove?{move:[],attack:[]}:game.displayRanges(selected||inspectedEnemy,selected?selectedMoveSkills():[],selected?selectedSkills():[]);
  if(attackMode){ranges.move=[]}
  MapView.overlay($("mapRanges"),ranges,w,h,{steady:!ranges.move.length});
@@ -564,13 +595,21 @@ function draw(){
  $("start").hidden=!deploy;$("start").disabled=loading||s.busy||(deployment?!deployment.ready():!chosen)||!!(campaign&&campaignTicket&&campaign.read().revision!==campaignTicket.revision);$("wait").hidden=$("miss").hidden=$("turn").hidden=deploy;if(deployment)$("miss").hidden=true;$("turn").disabled=s.busy||s.phase!=="ally";$("miss").disabled=s.busy||s.phase!=="ally"||!selected||!s.units.some(u=>u.id===selected&&u.hp>0&&!u.acted);$("wait").disabled=$("miss").disabled&&!(selected&&!s.busy&&game.cantoRemaining(selected)>0);$("wait").textContent=selected&&game.cantoRemaining(selected)>0?"再移動せず終了":"選択した味方を待機（STA回復）";$("miss").textContent=miss?"次の攻撃：ミス設定中":"次の攻撃をミスにする";$("reset").disabled=$("mode").disabled=$("source").disabled=$("combatMode").disabled=s.busy||loading||!!pendingMove;$("combatMode").disabled||=["area","support","passive","fatigue","canto","tactics","armor","campaign","authored"].includes($("source").value);$("trialLevel").disabled=s.busy||loading||!!pendingMove||$("source").value!=="shared";$("trialPartner").disabled=s.busy||loading||!!pendingMove||!["shared","campaign"].includes($("source").value);$("trialDesignVersion").disabled=$("trialPartner").disabled;$("log").textContent=s.logs.join("\n");$("authoredLoad").disabled=loading||!!pendingMove||!canImportAuthored(s);if(deployment){$("mode").disabled=true;$("state").textContent=game.stage.title+"\n"+$("state").textContent}
  $("offenseSupport").hidden=!common||(!pendingTarget&&!pendingArea)||s.busy; $("prediction").hidden=(!pendingTarget&&!pendingArea)||s.busy||s.phase!=="ally";$("confirmAttack").disabled=s.busy||(!pendingTarget&&!pendingArea)||!!p&&!p.targets.length;
  drawCampaign(s);drawDeploymentInspection(s);
- updateActionMenu(s);drawStoryFlow(s);syncAudio();
+ updateActionMenu(s);drawStoryFlow(s);syncAudio();syncMapAnimationVisibility();positionActionMenu();
  if(deploy&&deployment&&!loading&&!$("storyBattleView").hidden&&deployBoardOwner!==game){deployBoardOwner=game;centerCamera(placementFocusCell())}
  if(pendingMove)$("instruction").textContent=moveSkillsOpen?"仮移動中：スキル・アイテムを選択し、効果を確認して確定。":"仮移動中：攻撃・スキル・待機を選択。キャンセルで元の位置へ戻る。";
  if(s.fault)status(s.fault)
 }
 function drawCampaign(s){
  const visible=!!campaign&&!!campaignTicket;$("campaignPanel").hidden=!visible;$("optionSaveControls").hidden=!visible;$("optionSaveUnavailable").hidden=visible;if(!visible){$("campaignPlayRecord").textContent="セーブデータ未選択";return;}
+ const hiddenDuringMap=(s.phase==="deploy"&&!!deployment&&!deployBuildOpen)||(!!storySession&&["title","intro","battle"].includes(storyScreen)&&s.phase!=="ended"&&!(s.phase==="deploy"&&deployBuildOpen));
+ if(hiddenDuringMap){
+  $("campaignPanel").hidden=true;
+  const select=$("campaignCharacter"),ids=campaignTicket.availableIds,old=select.value;if(Array.from(select.options).map(o=>o.value).join()!==ids.join()){select.replaceChildren(...ids.map(id=>{const o=document.createElement("option");o.value=id;o.textContent=game.characters[id]?.name??id;return o}));if(ids.includes(old))select.value=old}
+  $("campaignRestoreLabel").hidden=$("campaignRestore").hidden=!!deployment;$("campaignRestoreFile").disabled=$("campaignRestore").disabled=true;
+  if($("playerOptions").open){const record=campaign.playRecord();$("campaignPlayRecord").textContent=storySession?formatPlayRecord(playClock.view(record)):"全滅回数："+record.defeatCount+"回 ／ プレイ時間：試作対象外"}
+  return
+ }
  const saved=campaign.read(),rows=campaign.inspect(),ended=s.phase==="ended"&&!s.busy&&!s.fault,unsettled=ended&&["victory","defeat"].includes(s.result)&&!campaignResult;
  const canRaise=!loading&&!s.busy&&(s.phase==="deploy"||campaignResult==="settled"||campaignResult==="already-settled");
  const inPrep=s.phase==="deploy"&&!!deployment&&(!storySession||storyScreen==="battle");
@@ -657,7 +696,7 @@ function followNote(p){return p.followUp?"\n追撃："+(p.followUpSide==="attack
 function describe(p){const fatigue=p.attackerSta?"\nSTA 攻撃側 "+p.attackerSta.current+"/"+p.attackerSta.max+"（命中 −"+p.attackerFatigue+"pt）／ 防御側 "+p.defenderSta.current+"/"+p.defenderSta.max+"（回避 −"+p.defenderFatigue+"pt）":"",critical=s=>s.criticalRate!==undefined?" ／ 必殺 "+s.criticalRate+"%（"+s.criticalDamage+"）":"";return "対応："+(reactionNames[p.response]??"通常")+"\n通常ダメージ "+p.damage+" ／ 命中 "+Math.round(p.hitChance*100)+"%"+(p.guaranteedHit?"（必中）":"")+critical(p)+(p.counter?"\n反撃 "+p.counter.damage+" ／ 命中 "+Math.round(p.counter.hitChance*100)+"%"+critical(p.counter) :"\n反撃なし")+fatigue+(p.terrainDefensePercent!==undefined?"\n地形：攻撃側命中 "+(p.terrainHit??0)+"pt／防御側回避 "+(p.terrainAvoid??0)+"pt・DEF "+(1+p.terrainDefensePercent/100).toFixed(2)+"倍"+(p.terrainDefense?"（旧固定 "+p.terrainDefense+"）":""):"")+(p.ignoreDefPercent?" ／ DEF無視 "+p.ignoreDefPercent+"%":"")+(p.guardFatiguePenalty?" ／ 防御疲労 −"+p.guardFatiguePenalty+"pt":"")+(p.armorBreakOnHit?" ／ 命中時DEF −"+p.armorBreakOnHit+"%":"")+zocNote(p)+preemptNote(p)+followNote(p)+fatigueNote(p)+(p.passiveEffects?.length?"\n発動パッシブ："+p.passiveEffects.map(e=>e.name).join("・"):"")+(p.counter?.passiveEffects?.length?"\n反撃パッシブ："+p.counter.passiveEffects.map(e=>e.name).join("・"):"")}
 function selectedSkills(){return $("attackSkill").value?[$("attackSkill").value]:[]}
 function selectedMoveSkills(){return $("moveSkill").value?[$("moveSkill").value]:[]}
-function optionsFor(id,items){const select=$(id),old=select.value;select.replaceChildren();for(const [k,name] of [["","通常"],...items.map(s=>[s.id,s.name+((s.sourceSkillId??s.id)==="power_strike"?"（1.3倍・最低＋"+s.effects[0].value+"）":(s.sourceSkillId??s.id)==="cavalry_charge"?"（"+(Math.min(18,14+Math.max(0,(game.snapshot().units.find(u=>u.id===selected)?.movedSteps??3)-3))/10).toFixed(1)+"倍・最低＋"+s.effects[0].value+"）":"")+"（SP "+s.spCost+"）"])]){const o=document.createElement("option");o.value=k;o.textContent=name;select.append(o)}select.value=[...select.options].some(o=>o.value===old)?old:""}
+function optionsFor(id,items){const select=$(id),old=select.value,options=[["","通常"],...items.map(s=>[s.id,s.name+((s.sourceSkillId??s.id)==="power_strike"?"（1.3倍・最低＋"+s.effects[0].value+"）":(s.sourceSkillId??s.id)==="cavalry_charge"?"（"+(Math.min(18,14+Math.max(0,(game.snapshot().units.find(u=>u.id===selected)?.movedSteps??3)-3))/10).toFixed(1)+"倍・最低＋"+s.effects[0].value+"）":"")+"（SP "+s.spCost+"）"])];if(select.options.length!==options.length||options.some(([v,n],i)=>select.options[i]?.value!==v||select.options[i]?.textContent!==n))select.replaceChildren(...options.map(([v,n])=>{const o=document.createElement("option");o.value=v;o.textContent=n;return o}));select.value=[...select.options].some(o=>o.value===old)?old:""}
 function updateWeaponOptions(s){
  const u=s.units.find(u=>u.id===selected),choices=selected?game.weaponOptions(selected):[],select=$("battleWeapon");
  $("weaponControls").hidden=!common||!u||u.side!=="ally"||s.phase!=="ally"||!u.weaponProfiles?.length;
@@ -782,11 +821,11 @@ try{
  $("authoredLoad").onclick=guard(importAuthored);$("deployCharacter").onchange=guard(()=>choosePlacementPerson($("deployCharacter").value));$("deployRemove").onclick=guard(()=>{const id=$("deployCharacter").value;if(deployment?.remove(id)){deployInspectCell=null;status(game.characters[id].name+"の配置を解除しました。")}});$("deployMode").onchange=guard(()=>{if($("deployMode").value==="place")choosePlacementPerson($("deployCharacter").value)});$("deployBuildOpen").onclick=guard(()=>{if(!deployment||game.snapshot().phase!=="deploy")return;deployBuildOpen=true;$("campaignCharacter").value=$("deployInspectPerson").value;draw();$("campaignPanel").scrollIntoView?.({block:"start"})});$("deployBuildClose").onclick=guard(()=>{deployBuildOpen=false;$("mapCommands").scrollIntoView?.({block:"start"})});$("deployRefresh").onclick=guard(()=>reset(retainedDeployment()));$("deployInspectAlly").onclick=guard(()=>{deployInspectId=$("deployInspectPerson").value;deployInspectCell=deployInspection.placements(deployment.list()).find(p=>p.side==="ally"&&p.characterId===deployInspectId)?.cell??null;$("deployUnitDetails").open=true});
  $("reset").onclick=guard(reset);$("mode").onchange=guard(reset);$("source").onchange=guard(reset);$("combatMode").onchange=guard(reset);$("trialLevel").onchange=guard(reset);$("trialPartner").onchange=guard(reset);$("trialDesignVersion").onchange=guard(reset);
  installMapPan();
- window.addEventListener("resize",()=>{if(cameraBusy)finishCamera();resizeMap()});
+ window.addEventListener("resize",()=>{if(cameraBusy)finishCamera();resizeMap();positionActionMenu()});
  $("mapAnimation").onchange=()=>{const on=$("mapAnimation").checked;saveDisplayOption("valdia_option_map_animation_v1",on);terrainAnimator.toggle(on);if(on&&!document.hidden)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()};
  document.addEventListener("visibilitychange",()=>{terrainAnimator.refresh();if(document.hidden||!$("mapAnimation").checked)$("mapTerrain").pauseAnimations?.();else $("mapTerrain").unpauseAnimations?.()});
  window.addEventListener("pagehide",()=>terrainAnimator.toggle(false));window.addEventListener("pageshow",()=>terrainAnimator.toggle($("mapAnimation").checked));
- $("mapZoomOut").onclick=()=>changeZoom(mapZoom-.2);$("mapZoomIn").onclick=()=>changeZoom(mapZoom+.2);$("mapZoomReset").onclick=()=>changeZoom(1);$("mapFocus").onclick=()=>{if(!cameraBusy)centerCamera(game?.snapshot().phase==="deploy"?placementFocusCell():captainCell())};$("mapCancel").onclick=guard(cancelMap,true);$("mapConfirmMove").onclick=guard(()=>finishPending("move"),true);
+ $("mapZoomOut").onclick=()=>changeZoom(mapZoom-.1);$("mapZoomIn").onclick=()=>changeZoom(mapZoom+.1);$("mapZoomReset").onclick=()=>changeZoom(1);$("mapZoomFit").onclick=()=>{const b=$("canvas"),v=$("board");changeZoom(MapView.overviewZoom(b.width,b.height,v.clientWidth,v.clientHeight,cameraBase()));centerCamera()};$("mapFocus").onclick=()=>{if(!cameraBusy)centerCamera(game?.snapshot().phase==="deploy"?placementFocusCell():captainCell())};$("mapCancel").onclick=guard(cancelMap,true);$("mapConfirmMove").onclick=guard(()=>finishPending("move"),true);
  $("mapActionMove").onclick=guard(()=>{actionOpen=false;attackMode=false;status("青枠の移動先を選択")});
  $("mapActionAttack").onclick=guard(()=>{actionOpen=false;if(pendingMove){pendingMove.attackIds=[];moveAttackMode=true;moveTarget=null}else{$("attackSkill").value="";attackMode=true}status("赤枠の敵を選択")},true);
  $("mapActionWait").onclick=guard(async()=>{actionOpen=false;if(pendingMove)await finishPending("wait");else{game.wait(selected);clearMapSelection()}},true);

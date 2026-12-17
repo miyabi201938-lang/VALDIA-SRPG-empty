@@ -17,12 +17,24 @@ function cellTint({selected=false,pending=false,affected=false,possible=false,st
 }
 function size(cols,rows){return {width:Math.max(600,Math.ceil(margin*2+(cols*G.pitchX+(rows>1?G.oddRowOffsetX:0))*scale)),height:Math.max(340,Math.ceil(margin*2+(G.height+(rows-1)*G.pitchY)*scale))}}
 function contains(k,x,y){const pts=vertices(k);let sign=0;for(let i=0;i<pts.length;i++){const [a,b]=pts[i],[c,d]=pts[(i+1)%pts.length],v=(c-a)*(y-b)-(d-b)*(x-a);if(Math.abs(v)<1e-8)continue;const s=Math.sign(v);if(sign&&s!==sign)return false;sign=s}return true}
-function pick(cols,rows,x,y){for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=c+","+r;if(contains(k,x,y))return k}return null}
+// At most two plausible rows and two plausible columns; retain row-major tie breaking.
+function pick(cols,rows,x,y){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+ const r0=Math.floor((y-margin)/(G.pitchY*scale));
+ for(let r=Math.max(0,r0-1);r<=Math.min(rows-1,r0+1);r++){
+  const c0=Math.floor((x-margin-(r%2)*G.oddRowOffsetX*scale)/(G.pitchX*scale));
+  for(let c=Math.max(0,c0-1);c<=Math.min(cols-1,c0+1);c++){const k=c+","+r;if(contains(k,x,y))return k}
+ }
+ return null
+}
+const overlayCache=new WeakMap();
 function overlay(svg,ranges,width,height,{steady=false}={}){
+ const signature=JSON.stringify([width,height,steady,ranges.move,ranges.attack]);
+ if(overlayCache.get(svg)===signature)return;
  svg.setAttribute("viewBox","0 0 "+width+" "+height);
  const ns="http://www.w3.org/2000/svg",frag=document.createDocumentFragment();
  for(const [kind,cells] of [["move",ranges.move],["attack",ranges.attack]])for(const k of cells){const p=document.createElementNS(ns,"polygon");p.setAttribute("points",vertices(k).map(v=>v.join(",")).join(" "));p.setAttribute("class","range-"+kind+(steady&&kind==="attack"?" range-steady":""));frag.append(p)}
- svg.replaceChildren(frag)
+ svg.replaceChildren(frag);overlayCache.set(svg,signature)
 }
 
 function cancelLevel({attack=false,move=false,selected=false,busy=false}={}){return busy?"none":attack?"attack":move?"move":selected?"selection":"system"}
@@ -57,10 +69,14 @@ function createAnimator({loadImage,now=Date.now,setTimer=setInterval,clearTimer=
  function toggle(v){enabled=!!v;refresh()}
  return {replace,refresh,toggle,tick,dispose(){stop();rows=[];preloads.clear()}}
 }
+const groundBleedCache=new WeakMap();
 function applyGroundBleed(svg,zoom=1){
- const b=Math.min(4,Math.max(.5,.75/Math.max(.01,zoom))),sx=(G.width+2*b)/G.width,sy=(G.height+2*b)/G.height;
+ const b=Math.min(4,Math.max(.5,.75/Math.max(.01,zoom)));
+ if(groundBleedCache.get(svg)===b)return false;
+ const sx=(G.width+2*b)/G.width,sy=(G.height+2*b)/G.height;
  for(const p of svg.querySelectorAll("[data-trial-ground-clip]"))p.setAttribute("transform","translate("+(-b)+" "+(-b)+") scale("+sx+" "+sy+")");
  for(const n of svg.querySelectorAll("[data-trial-ground-image]"))for(const [k,v] of Object.entries({x:-b,y:-b,width:G.width+2*b,height:G.height+2*b}))n.setAttribute(k,String(v));
+ groundBleedCache.set(svg,b);return true
 }
 
 // Cache frame unions per render: placements may share the same source tile.
@@ -122,7 +138,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
  }
  (map.objects??[]).forEach((o,i)=>{if(o.layer==="decoration")placed(o,i,middle)});
  (map.objects??[]).forEach((o,i)=>{if(o.layer!=="decoration")placed(o,i,objects)});
- svg.replaceChildren(defs,world);
+ svg.replaceChildren(defs,world);groundBleedCache.delete(svg);
  for(const node of svg.querySelectorAll?.("[data-river-animation]")??[]){const a=node.valdiaRiverAnimation;if(a)frames.push({node,...a,phase:0,current:a.first})}
  const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el):null;
  return {missing:[...missing],connections:connected.size,frames,...(scene?{scene}:{})}
@@ -165,6 +181,12 @@ function cameraOffset(point,boardWidth,boardHeight,viewportWidth,viewportHeight,
  return {x:clamp(point[0]*ratio-viewportWidth/2,0,Math.max(0,boardWidth*ratio-viewportWidth)),y:clamp(point[1]*ratio-viewportHeight/2,0,Math.max(0,boardHeight*ratio-viewportHeight))}
 }
 function overviewZoom(width,height,vw,vh,base){return Math.min(1,vw/base,vh/(height*base/width))}
+function zoomBounds(width,height,vw,vh,base){return {min:Math.max(.05,Math.min(.6,overviewZoom(width,height,vw,vh,base))),max:2.5}}
+function actionMenuPosition(x,y,viewWidth,viewHeight,menuWidth,menuHeight,gap=8){
+ const right=x+gap,left=x-menuWidth-gap,spaceRight=viewWidth-right,spaceLeft=x-gap;
+ const best=spaceRight>=menuWidth||spaceRight>=spaceLeft?right:left,pad=8;
+ return {x:clamp(best,pad,Math.max(pad,viewWidth-menuWidth-pad)),y:clamp(y-menuHeight/2,pad,Math.max(pad,viewHeight-menuHeight-pad))}
+}
 function introFrame(ms){const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};return ms<450?0:ms<1250?ease((ms-450)/800):ms<2150?1:1-ease((ms-2150)/850)}
 function createPan(){
  const points=new Map();let mouse=null,blocked=false,center=null,active=false;
@@ -191,5 +213,5 @@ function createPan(){
  return {down,move,up,reset,active:()=>active,blocked:()=>blocked,clearClick(){if(!points.size&&!mouse)blocked=false}}
 }
 
-return {cameraOffset,overviewZoom,introFrame,createPan,origin,center,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
+return {cameraOffset,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createPan,origin,center,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
 });

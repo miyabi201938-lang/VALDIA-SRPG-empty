@@ -83,3 +83,38 @@ pan.clearClick();assert.equal(pan.down(4,"mouse",0,10,10),false);
 assert.equal(pan.down(5,"mouse",1,10,10),true);assert.deepEqual(pan.move(5,40,25),{dx:30,dy:15});pan.up(5);assert.equal(pan.active(),false);assert.equal(pan.blocked(),true);
 pan.reset();assert.equal(pan.active(),false);
 console.log("Camera bounds, intro and touch/middle-button gesture state passed");
+
+// Exact hit test parity on the actual chapter's 22 x 16 scale, including shared edges.
+const cols=22,rows=16;
+function oldPick(x,y){for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=c+","+r;if(V.contains(k,x,y))return k}return null}
+const dims=V.size(cols,rows);let checks=0;
+for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+ const k=c+","+r,pts=V.vertices(k);
+ for(const [x,y] of [V.center(k),...pts,...pts.map(([x,y],i)=>[(x+pts[(i+1)%6][0])/2,(y+pts[(i+1)%6][1])/2])]){
+  assert.equal(V.pick(cols,rows,x,y),oldPick(x,y),"shared edge "+k+" "+x+","+y);checks++
+ }
+}
+let seed=123;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
+for(let i=0;i<2000;i++){const x=rand()*(dims.width+30)-15,y=rand()*(dims.height+30)-15;assert.equal(V.pick(cols,rows,x,y),oldPick(x,y));checks++}
+console.log("Optimized exact pick parity:",checks,"points");
+assert.ok(V.zoomBounds(dims.width,dims.height,320,210,dims.width).min<.6);
+assert.deepEqual(V.actionMenuPosition(80,100,320,300,150,180),{x:88,y:10});
+for(const [x,y] of [[0,0],[320,300],[160,150],[-100,600]]){
+ const p=V.actionMenuPosition(x,y,320,300,150,180,54);
+ assert.ok(p.x>=8&&p.x+150<=312&&p.y>=8&&p.y+180<=292);
+}
+let writes=0;for(const n of nodes(svg)){const original=n.setAttribute.bind(n);n.setAttribute=(k,v)=>{writes++;original(k,v)}}
+assert.equal(V.applyGroundBleed(svg,.1),false);assert.equal(writes,0);
+assert.equal(V.applyGroundBleed(svg,1),true);assert.ok(writes>0);writes=0;
+assert.equal(V.applyGroundBleed(svg,1),false);assert.equal(writes,0);
+V.renderTerrain(svg,map,more,null,600,340,{firefly});
+assert.equal(V.applyGroundBleed(svg,1),true,"rebuild invalidates bleed cache");
+global.document.createDocumentFragment=()=>new N("fragment");
+let replacements=0;const rangeSvg=new N("svg"),replace=rangeSvg.replaceChildren.bind(rangeSvg);
+rangeSvg.replaceChildren=(...a)=>{replacements++;replace(...a)};
+V.overlay(rangeSvg,{move:["0,0"],attack:["1,1"]},600,340);
+V.overlay(rangeSvg,{move:["0,0"],attack:["1,1"]},600,340);
+assert.equal(replacements,1);
+V.overlay(rangeSvg,{move:["0,0"],attack:["1,1"]},600,340,{steady:true});
+assert.equal(replacements,2);
+console.log("Fit zoom, menu bounds, ground-cache invalidation and range-cache reuse passed");

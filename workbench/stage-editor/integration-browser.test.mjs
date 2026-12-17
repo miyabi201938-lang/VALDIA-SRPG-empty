@@ -107,7 +107,24 @@ try{
   await cell("5,1");await text("deployUnitText",/ガレス.*Lv3/);await click("deploySystemOpen");await click("deployOptions");assert.equal(await q("playerOptions").evaluate(el=>el.open),true);await q("playerOptions").evaluate(el=>el.open=false);
  }
  await click("start");await text("state",/ally/);await q("mapCameraStatus").waitFor({state:"hidden",timeout:15000})}
- async function move(to){await cell("5,1");await cell(to);await click("mapConfirmMove");await text("state",/ended/)}
+ let popupChecked=false;
+ async function move(to){
+  await cell("5,1");await cell(to);
+  if(!popupChecked){
+   popupChecked=true;assert.equal(await q("mapActionMenu").isVisible(),true);
+   await click("mapZoomFit");
+   assert.equal(await q("mapSurface").evaluate(el=>el.offsetWidth<=document.querySelector("#board").clientWidth+1&&el.offsetHeight<=document.querySelector("#board").clientHeight+1),true);
+   await click("mapZoomIn");await click("mapZoomReset");
+   assert.equal(await q("mapZoomValue").innerText(),"100%");
+   const inside=await q("mapActionMenu").evaluate(el=>{const a=document.querySelector("#board").getBoundingClientRect(),b=el.getBoundingClientRect();return a.left<=b.left&&b.right<=a.right+1&&a.top<=b.top&&b.bottom<=a.bottom+1});
+   assert.equal(inside,true);
+   await click("mapActionCancel");assert.equal(await q("mapActionMenu").isHidden(),true);await text("status",/取り消し/);
+   await cell(to);assert.equal(await q("mapActionMenu").isVisible(),true);await cell("0,0");assert.equal(await q("mapActionMenu").isHidden(),true);
+   await cell(to);assert.equal(await q("mapActionMenu").isVisible(),true);
+   console.log("Map zoom, bounded action popup, button and empty-cell cancellation PASS");
+  }
+  await click("mapConfirmMove");await text("state",/ended/)
+ }
  await page.goto(url);await text("storyInfo",/qa-only/);await q("storyTitleArt").waitFor({state:"visible"});
  assert.equal(await q("optionBattleAnimation").inputValue(),"1");await click("storyOptionsArt");await q("optionBattleAnimation").selectOption("4");assert.equal(await q("qaSpeed").inputValue(),"4");assert.equal(await q("qaEnabled").isChecked(),true);
  await page.reload();await text("storyInfo",/qa-only/);await q("storyTitleArt").waitFor({state:"visible"});assert.equal(await q("optionBattleAnimation").inputValue(),"4");assert.equal(await q("qaSpeed").inputValue(),"4");
