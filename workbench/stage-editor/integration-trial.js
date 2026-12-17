@@ -521,12 +521,12 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   return withProjectedMove(id,cell,moveIds,a=>{
    const offensive=skillPlan(a,attackIds,"before_attack"),view=attackView(a,offensive),targets=units.filter(u=>u.side==="enemy"&&canAttack(view,u)).map(u=>u.id);
    const b=find(targetId),ranges=displayRanges(id,[],attackIds);
-   let prediction=null,orders=[],covers=[],chosen={order:"",cover:""};
+   let prediction=null,orders=[],covers=[],chosen={order:"",cover:""},forecastDisplay=null;
    if(targets.includes(targetId)){
-    if(support){const plan=singlePlan(a,b,attackIds,selection);prediction=plan.prediction;orders=plan.orders;covers=plan.covers;chosen=plan.selection}
+    if(support){const plan=singlePlan(a,b,attackIds,selection);prediction=plan.prediction;orders=plan.orders;covers=plan.covers;chosen=plan.selection;forecastDisplay={view:plan.view,actual:plan.actual,guard:plan.guard,defense:plan.defense,coverPrediction:plan.coverPrediction}}
     else prediction=combat?combat.forecast(view,b,combat.chooseReaction(view,b),offensive.modifiers):forecast(a,b);
    }
-   return {targets,ranges,prediction,orders,covers,selection:chosen,sp:a.sp}
+   return {targets,ranges,prediction,orders,covers,selection:chosen,sp:a.sp,forecastDisplay}
   })
  }
  // Same command eligibility and preview functions used before and after actual movement.

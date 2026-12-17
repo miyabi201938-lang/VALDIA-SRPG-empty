@@ -1,0 +1,21 @@
+const assert=require("node:assert/strict"),F=require("./forecast-view.js"),I=require("./integration-trial.js"),C=require("./combat-rules.js"),S=require("./skill-rules.js"),Support=require("./support-rules.js"),rules=require("../terrain-effects/terrain-draft.json"),skillCatalog=require("../../tools/character-skills/catalog.json").skills;
+const ally={id:"a",name:"ミラ",side:"ally",hp:15,maxHp:20},enemy={id:"e",name:"敵",side:"enemy",hp:12,maxHp:20};
+const p={damage:8,hitChance:.8,criticalRate:10,criticalDamage:12,response:"counter",counter:{damage:4,hitChance:.6,criticalRate:0,criticalDamage:6},followUp:{damage:8},followUpSide:"attacker"};
+const before=JSON.stringify([ally,enemy,p]);
+let m=F.model(ally,enemy,p);
+assert.deepEqual(m.cards.map(c=>[c.after,c.fill,c.loss,c.hit]),[[11,55,20,80],[4,20,40,60]]);
+assert.match(m.notes.join(" "),/追撃/);assert.match(m.notes.join(" "),/反撃は発生/);
+assert.equal(JSON.stringify([ally,enemy,p]),before);
+m=F.model(ally,enemy,{...p,damage:99,counter:null});assert.equal(m.cards[1].after,0);assert.equal(m.cards[1].loss,60);assert.equal(m.cards[0].after,15);
+m=F.model(enemy,ally,p);assert.equal(m.cards[0].name,"ミラ");assert.equal(m.cards[0].role,"防御");
+m=F.model(ally,enemy,p,{miss:true});assert.equal(m.cards[1].after,12);
+m=F.model(ally,enemy,{...p,guaranteedHit:true},{miss:true});assert.equal(m.cards[1].after,4);
+assert.equal(F.model(null,enemy,p),null);
+(async()=>{
+ const g=I.create(I.sample(rules),{combatFactory:C,skillFactory:S,supportFactory:Support,skillCatalog});
+ await g.start([{characterId:"partner",cell:"6,1"}]);const s=g.snapshot();
+ const v=g.previewMove("leader-fixed","4,1",[],"a1");
+ assert.ok(v.prediction);assert.equal(v.forecastDisplay.view.cell,"4,1");assert.equal(v.forecastDisplay.actual.id,"a1");
+ assert.ok(F.model(v.forecastDisplay.view,v.forecastDisplay.actual,v.prediction));assert.deepEqual(g.snapshot(),s);
+ console.log("PASS HP forecast, defeat clamp, hit/miss, side order, actual defender, projected state unchanged");
+})().catch(e=>{console.error(e);process.exitCode=1});
