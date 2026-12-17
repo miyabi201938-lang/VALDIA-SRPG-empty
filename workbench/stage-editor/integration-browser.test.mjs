@@ -112,8 +112,8 @@ try{
  assert.equal(await q("optionBattleAnimation").inputValue(),"1");await click("storyOptionsArt");await q("optionBattleAnimation").selectOption("4");assert.equal(await q("qaSpeed").inputValue(),"4");assert.equal(await q("qaEnabled").isChecked(),true);
  await page.reload();await text("storyInfo",/qa-only/);await q("storyTitleArt").waitFor({state:"visible"});assert.equal(await q("optionBattleAnimation").inputValue(),"4");assert.equal(await q("qaSpeed").inputValue(),"4");
  await click("storyOptionsArt");await q("optionBattleAnimation").selectOption("0");assert.equal(await q("qaEnabled").isChecked(),false);assert.equal(await page.evaluate(()=>window.ValdiaGamePresentation.playConfirmed({})),"disabled");await q("optionBattleAnimation").selectOption("2");assert.equal(await q("qaSpeed").inputValue(),"2");assert.equal(await q("qaEnabled").isChecked(),true);await q("optionBattleAnimation").selectOption("1");await q("playerOptions").evaluate(el=>el.open=false);
- await click("storyNewArt");await q("storySlots").getByRole("button",{name:"NEW GAME"}).first().click();await q("openingPanel").waitFor({state:"visible"});await click("openingBack");await q("openingPanel").waitFor({state:"hidden"});assert.equal(await saved(),null);
- await q("storySlots").getByRole("button",{name:"NEW GAME"}).first().click();await q("openingPanel").waitFor({state:"visible"});await click("openingSkip");await text("campaignHeading",/インターミッション/);assert.equal((await saved()).storyId,"qa-only");
+ assert.equal(await q("storySlots").isHidden(),true);await click("storyNewArt");assert.match(await q("storySlots").innerText(),/新規ゲーム：保存先を選択/);await q("storySlots").getByRole("button",{name:"新しく始める"}).first().click();await q("openingPanel").waitFor({state:"visible"});await click("openingBack");await q("openingPanel").waitFor({state:"hidden"});assert.equal(await saved(),null);
+ await q("storySlots").getByRole("button",{name:"新しく始める"}).first().click();await q("openingPanel").waitFor({state:"visible"});await click("openingSkip");await text("campaignHeading",/インターミッション/);assert.equal((await saved()).storyId,"qa-only");
  // Use the fixture's Lv3 free points; this must not modify the real shared library.
  await q("campaignCharacter").selectOption("gareth");
  const tree=q("campaignPassives"),tabs=tree.locator(".pt-tabs"),detail=tree.locator(".pt-detail");
@@ -141,7 +141,7 @@ try{
  assert.deepEqual(firstSuspend.roster,beforeSuspend.roster);
  // Copy a fixture checkpoint to slot 2 to test discard without changing the main playthrough.
  await page.evaluate(()=>localStorage.setItem("valdia-story-save-v1:2",localStorage.getItem("valdia-story-save-v1:1")));
- await page.reload();await text("storyInfo",/qa-only/);await click("storyLoadArt");assert.match(await q("storySlots").innerText(),/戦闘中断・第1ターン/);
+ await page.reload();await text("storyInfo",/qa-only/);assert.equal(await q("source").inputValue(),"sample");await click("storyLoadArt");assert.match(await q("storySlots").innerText(),/戦闘中断・第1ターン/);
  const secondRow=q("storySlots").locator("p").filter({hasText:"スロット2："}),discard=secondRow.getByRole("button",{name:"中断を破棄",exact:true});
  dismissNext=true;await discard.click();assert.equal(await discard.isVisible(),true);
  await discard.click();await text("storyInfo",/中断データを破棄しました/);
