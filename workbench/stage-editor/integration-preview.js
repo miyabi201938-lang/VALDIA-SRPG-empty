@@ -285,6 +285,17 @@ async function exitStory({suspended=false}={}){
 }
 
 const MapView=window.ValdiaStageMapView;let actionOpen=false,systemOpen=false,attackMode=false,moveAttackMode=false,moveTarget=null,infoOpen=false,committing=false;let mapZoom=1,pendingMove=null,terrainTiles=null,terrainOwner=null,terrainReady=false,terrainRevision=-1,terrainScene=null;
+ // Optional ground-only renderer. Default and every fresh page load use legacy.
+ const rendererSelect=$("mapRenderer"),rendererStatus=$("mapRendererStatus");
+ let pixiGround=null;
+ if(rendererSelect&&rendererStatus&&$("mapPixiGround")){
+  try{pixiGround=window.ValdiaPixiGround?.create({mount:$("mapPixiGround"),view:MapView,notify:(state,message)=>{rendererStatus.textContent=message;rendererStatus.dataset.renderer=state;if(state==="legacy"){rendererSelect.value="legacy";if(terrainReady)resizeMap()}}})??null}catch(e){console.warn("Pixi adapter unavailable",e)}
+  rendererSelect.value="legacy";rendererSelect.disabled=!pixiGround;
+  if(!pixiGround)rendererStatus.textContent="従来描画（試験機能なし）";
+  rendererSelect.onchange=()=>pixiGround?.setEnabled(rendererSelect.value==="pixi");
+  // A restored BFCache page keeps legacy rendering; user can opt in again.
+  window.addEventListener("pagehide",()=>{rendererSelect.value="legacy";pixiGround?.setEnabled(false)});
+ }
  let mapAnimationVisible=null;
  const terrainAnimator=MapView.createAnimator({loadImage:src=>{const image=new Image();image.src=src;return image},visible:()=>!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0});
  function syncMapAnimationVisibility(){const visible=!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0;if(visible===mapAnimationVisible)return;mapAnimationVisible=visible;terrainAnimator.refresh();if(visible&&$("mapAnimation").checked)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()}
@@ -376,7 +387,7 @@ function installMapPan(){
 function resizeMap(){const b=$("canvas"),base=cameraBase(),surface=$("mapSurface"),width=Math.round(base*mapZoom)+"px";
   if(surface.style.width!==width)surface.style.width=width;
   if(surface.style.maxWidth!=="none")surface.style.maxWidth="none";
-  MapView.applyGroundBleed($("mapTerrain"),base*mapZoom/b.width*72/592.777);
+  if(!pixiGround?.isActive())MapView.applyGroundBleed($("mapTerrain"),base*mapZoom/b.width*72/592.777);
   const pct=Math.round(mapZoom*100)+"%";if($("mapZoomValue").textContent!==pct)$("mapZoomValue").textContent=pct
  }
 function changeZoom(v){if(cameraBusy)return;const b=$("canvas"),board=$("board"),ratio=$("mapSurface").offsetWidth/b.width;if(!ratio||!board.clientWidth||!board.clientHeight)return;
@@ -573,7 +584,7 @@ function draw(){
  drawPlacementToolbar(s);updateWeaponOptions(s);updateSkillOptions(s);updateFatigueOptions(s);updateRecoveryOptions(s);updateTauntOptions(s);const areaId=$("areaSkill").value,areaActive=!!areaId&&!!selected&&!s.busy&&s.phase==="ally",p=areaActive&&pendingArea?game.areaPrediction(selected,areaId,pendingArea,offenseSelection()):null,affected=new Set(p?.cells??[]);const possible=new Set(deploy?game.stage.deployment.cells:areaActive?game.areaAnchors(selected,areaId):selected&&!attackMode&&!pendingMove?game.reachable(selected,selectedMoveSkills()):[]),targets=new Set(areaActive?(p?.targets.map(t=>t.id)??[]):selected?game.targets(selected,selectedSkills()):[]),occupied=new Map(units.map(u=>[pendingMove?.id===u.id?pendingMove.cell:u.cell,u]));
  const canvas=$("canvas"),{width:w,height:h}=MapView.size(game.map.cols,game.map.rows);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}resizeMap();ctx.clearRect(0,0,w,h);
  const currentTerrainRevision=game.map.placementRevision?.()??0;
- if(terrainOwner!==game||terrainRevision!==currentTerrainRevision){terrainOwner=game;terrainRevision=currentTerrainRevision;terrainReady=false;terrainScene=null;terrainAnimator.replace([]);$("mapTerrain").replaceChildren();if(terrainTiles){try{const v=MapView.renderTerrain($("mapTerrain"),currentTerrainRevision>0?game.map.renderMap():game.stage.map,terrainTiles,window.ValdiaHexConnectionRuntime,w,h,{firefly:window.ValdiaFireflyLayout,depth:window.ValdiaDepthOrder,depthMasks});terrainScene=v.scene??null;terrainAnimator.replace(v.frames);resizeMap();if(!$("mapAnimation").checked||document.hidden)$("mapTerrain").pauseAnimations?.();terrainReady=true;$("mapAssetStatus").textContent="共有素材表示・接続 "+v.connections+"件"+(v.missing.length?"／未登録 "+v.missing.length+"件":"")}catch(e){terrainScene=null;$("mapTerrain").replaceChildren();terrainAnimator.replace([]);$("mapAssetStatus").textContent="地形描画失敗・仮表示"}}}
+ if(terrainOwner!==game||terrainRevision!==currentTerrainRevision){terrainOwner=game;terrainRevision=currentTerrainRevision;terrainReady=false;terrainScene=null;pixiGround?.clear();terrainAnimator.replace([]);$("mapTerrain").replaceChildren();if(terrainTiles){try{const renderMap=currentTerrainRevision>0?game.map.renderMap():game.stage.map;const v=MapView.renderTerrain($("mapTerrain"),renderMap,terrainTiles,window.ValdiaHexConnectionRuntime,w,h,{firefly:window.ValdiaFireflyLayout,depth:window.ValdiaDepthOrder,depthMasks});terrainScene=v.scene??null;terrainAnimator.replace(v.frames);resizeMap();if(!$("mapAnimation").checked||document.hidden)$("mapTerrain").pauseAnimations?.();terrainReady=true;pixiGround?.setScene({map:renderMap,tiles:terrainTiles,w,h,ground:v.ground});$("mapAssetStatus").textContent="共有素材表示・接続 "+v.connections+"件"+(v.missing.length?"／未登録 "+v.missing.length+"件":"")}catch(e){terrainScene=null;$("mapTerrain").replaceChildren();terrainAnimator.replace([]);$("mapAssetStatus").textContent="地形描画失敗・仮表示"}}}
  let depthActive=false,possiblyHidden=new Set();
  const cfg=game.stage.factionConfig,playerFaction=cfg?.factions.find(f=>f.control==="player")?.id,factionName=id=>cfg?.factions.find(f=>f.id===id)?.name??id;
  const unitColor=u=>cfg?factionColors[cfg.factions.findIndex(f=>f.id===(u.factionId??playerFaction))]??"#717982":u.side==="ally"?"#447db1":s.squads[u.group]?.active?"#b34c4c":"#717982";renderFactionStatus(s,deploy);

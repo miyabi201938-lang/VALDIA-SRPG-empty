@@ -1,0 +1,33 @@
+"use strict";
+const assert=require("node:assert/strict");
+const P=require("./pixi-ground-renderer.js"),V=require("./integration-map-view.js");
+const stage=require("../../stages/stage-01-night-forest-ambush/stage.json"),index=require("../../maps/terrain/masters/library-index.json");
+const tiles=V.masterTiles(index,"https://example.test/masters/"),map=stage.map;
+const scene={map,tiles,w:V.size(map.cols,map.rows).width,h:V.size(map.cols,map.rows).height,ground:{style:{display:""}}};
+const before=JSON.stringify(map),plan=P.makePlan(scene,V);
+assert.equal(plan.cells.length,352);
+assert.equal(plan.assets.size,1);
+assert.ok([...plan.assets.values()][0].night);
+for(const [i,c] of plan.cells.entries())assert.deepEqual(c.position,V.origin(i%map.cols+","+Math.floor(i/map.cols)));
+assert.equal(JSON.stringify(map),before);
+assert.throws(()=>P.makePlan({...scene,w:4097},V),/安全上限/);
+const animated=new Map(tiles);const id=map.cells["0,0"];
+animated.set(id,{...tiles.get(id),animation:{frame2Src:"animated.png"}});
+assert.throws(()=>P.makePlan({...scene,tiles:animated},V),/動く地面/);
+let builds=[],notifications=[],disposed=0;
+const mount={hidden:true,children:[],replaceChildren(...v){this.children=v}};
+const c=P.create({mount,view:V,notify:(...v)=>notifications.push(v),buildRenderer:params=>new Promise((resolve,reject)=>builds.push({params,resolve,reject}))});
+const tick=()=>new Promise(r=>setImmediate(r));
+function result(){return {canvas:{isFakeCanvas:true},count:352,textures:1,dispose(){disposed++}}}
+(async()=>{
+ c.setScene(scene);await tick();assert.equal(builds.length,0);assert.equal(scene.ground.style.display,"");
+ c.setEnabled(true);await tick();assert.equal(builds.length,1);assert.equal(scene.ground.style.display,"");assert.ok(mount.hidden);
+ builds[0].resolve(result());await tick();assert.ok(c.isActive());assert.equal(scene.ground.style.display,"none");assert.equal(mount.children.length,1);assert.equal(notifications.at(-1)[0],"pixi");
+ c.setEnabled(false);assert.equal(scene.ground.style.display,"");assert.equal(disposed,1);assert.ok(mount.hidden);assert.equal(mount.children.length,0);
+ c.setEnabled(true);await tick();c.setEnabled(false);builds[1].resolve(result());await tick();assert.equal(disposed,2);assert.equal(scene.ground.style.display,"");assert.ok(mount.hidden);
+ c.setEnabled(true);await tick();builds[2].reject(Error("WebGL失敗"));await tick();assert.equal(notifications.at(-1)[0],"legacy");assert.match(notifications.at(-1)[1],/WebGL失敗/);
+ c.setEnabled(true);await tick();builds[3].resolve(result());await tick();builds[3].params.lost();assert.equal(notifications.at(-1)[0],"legacy");assert.equal(disposed,3);assert.equal(scene.ground.style.display,"");
+ c.setEnabled(true);await tick();const next={...scene,ground:{style:{display:""}}};c.setScene(next);await tick();builds[4].resolve(result());builds[5].resolve(result());await tick();assert.equal(disposed,4);assert.equal(next.ground.style.display,"none");assert.equal(scene.ground.style.display,"");
+ c.dispose();assert.equal(disposed,5);assert.equal(next.ground.style.display,"");assert.ok(mount.hidden);assert.equal(JSON.stringify(map),before);
+ console.log("PASS actual first chapter 352 hexes / one texture, geometry, default-off, toggle, late completion, rejected init, context loss, scene replacement, disposal and unchanged map");
+})().catch(e=>{console.error(e);process.exitCode=1});

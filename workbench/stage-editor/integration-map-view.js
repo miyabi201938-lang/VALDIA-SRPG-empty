@@ -141,7 +141,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
  svg.replaceChildren(defs,world);groundBleedCache.delete(svg);
  for(const node of svg.querySelectorAll?.("[data-river-animation]")??[]){const a=node.valdiaRiverAnimation;if(a)frames.push({node,...a,phase:0,current:a.first})}
  const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el):null;
- return {missing:[...missing],connections:connected.size,frames,...(scene?{scene}:{})}
+ return {missing:[...missing],connections:connected.size,frames,ground,...(scene?{scene}:{})}
 }
 
 

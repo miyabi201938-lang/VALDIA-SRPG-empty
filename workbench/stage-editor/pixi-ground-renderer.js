@@ -1,0 +1,121 @@
+/* Experimental, optional ground-only renderer. No game, save or editor dependencies.
+ * Original SVG always remains available. Never use Pixi for hit testing or game state. */
+(function(root){
+ "use strict";
+ const VERSION="8.12.0",INTEGRITY="sha384-wnR7YInkHLV7FqNLtaVVaPwNHeS2/lHk9D82+jHIOH/9ILkUeZXZlyDhv6me1UXn";
+ const MAX_SIDE=4096,MAX_PIXELS=4_000_000,MAX_CELLS=4096,MAX_TEXTURES=64;
+ const source=typeof document!=="undefined"&&document.currentScript?.src;
+ let loading=null;
+ function loadPixi(){
+  if(root.PIXI?.VERSION===VERSION)return Promise.resolve(root.PIXI);
+  if(root.PIXI)return Promise.reject(Error("別バージョンのPixiJSと競合"));
+  if(!loading)loading=new Promise((resolve,reject)=>{
+   const script=document.createElement("script");let timer;
+   const finish=(error)=>{clearTimeout(timer);script.onload=script.onerror=null;if(error){script.remove();reject(error)}else resolve(root.PIXI)};
+   script.src=new URL("vendor/pixi-8.12.0/pixi.min.js",source||document.baseURI).href;
+   script.integrity=INTEGRITY;script.crossOrigin="anonymous";script.async=true;
+   script.onload=()=>finish(root.PIXI?.VERSION!==VERSION?Error("PixiJSの版が不一致"):null);
+   script.onerror=()=>finish(Error("PixiJS取得・整合性確認失敗"));
+   timer=setTimeout(()=>finish(Error("PixiJS読み込み時間超過")),10000);
+   document.head.append(script);
+  }).catch(e=>{loading=null;throw e});
+  return loading;
+ }
+ function makePlan({map,tiles,w,h},view){
+  if(!Number.isInteger(map.cols)||!Number.isInteger(map.rows)||map.cols<1||map.rows<1||map.cols*map.rows>MAX_CELLS||
+    !Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>MAX_SIDE||h>MAX_SIDE||w*h>MAX_PIXELS)throw Error("試験描画の安全上限を超過");
+  const pts=view.vertices("0,0"),[ox,oy]=view.origin("0,0");
+  const points=pts.map(([x,y])=>[x-ox,y-oy]),width=Math.max(...points.map(p=>p[0])),height=Math.max(...points.map(p=>p[1]));
+  const assets=new Map(),cells=[];
+  for(let r=0;r<map.rows;r++)for(let c=0;c<map.cols;c++){
+   const k=c+","+r,id=map.cells[k],t=tiles.get(id),image=t?.kind==="ground"?t.image:null;
+   if(t?.kind==="ground"&&(t.animation?.frame2Src||t.connection))throw Error("動く地面は従来描画を維持");
+   if(t?.kind==="ground"&&!image)throw Error("地面画像なし");
+   const key=JSON.stringify([t?.color||"#38473e",image,!!(map.view?.night&&!t?.lightSource)]);
+   if(!assets.has(key))assets.set(key,{color:t?.color||"#38473e",image,night:!!(map.view?.night&&!t?.lightSource)});
+   cells.push({key,position:view.origin(k)});
+  }
+  if(assets.size>MAX_TEXTURES)throw Error("地面素材数が試験上限を超過");
+  return {points,width,height,assets,cells};
+ }
+ function loadImage(src){
+  if(!src)return Promise.resolve(null);
+  if(new URL(src,document.baseURI).origin!==location.origin)return Promise.reject(Error("地面画像は同一オリジン限定"));
+  return new Promise((resolve,reject)=>{
+   const im=new Image();let timer;const finish=(e)=>{clearTimeout(timer);im.onload=im.onerror=null;if(e)reject(e);else resolve(im)};
+   im.onload=()=>finish(im.naturalWidth&&im.naturalHeight?null:Error("地面画像が空"));
+   im.onerror=()=>finish(Error("地面画像取得失敗"));timer=setTimeout(()=>finish(Error("地面画像取得時間超過")),8000);im.src=src
+  });
+ }
+ // Rasterize each shared tile once, not one SVG filter/clip per placement.
+ // Same sRGB night matrix as MapView.renderTerrain. Apply before alpha clipping.
+ function rasterTile(plan,asset,im){
+  const bleed=im ? .45 : 0,logicalWidth=plan.width+2*bleed,logicalHeight=plan.height+2*bleed;
+  const canvas=document.createElement("canvas");canvas.width=Math.ceil(logicalWidth*2);canvas.height=Math.ceil(logicalHeight*2);
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)throw Error("素材加工Canvas不可");
+  ctx.fillStyle=asset.color;ctx.fillRect(0,0,canvas.width,canvas.height);
+  if(im)ctx.drawImage(im,0,0,canvas.width,canvas.height);
+  if(asset.night){const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),d=pixels.data;for(let i=0;i<d.length;i+=4){d[i]*=.42;d[i+1]*=.47;d[i+2]=d[i+2]*.70+.035*255}ctx.putImageData(pixels,0,0)}
+  // Use a separate alpha mask so pixels outside the polygon are actually cleared.
+  const mask=document.createElement("canvas");mask.width=canvas.width;mask.height=canvas.height;const m=mask.getContext("2d");
+  if(!m)throw Error("地面マスク不可");m.beginPath();plan.points.forEach(([x,y],i)=>m[i?"lineTo":"moveTo"](x/plan.width*mask.width,y/plan.height*mask.height));m.closePath();m.fill();
+  ctx.globalCompositeOperation="destination-in";ctx.drawImage(mask,0,0);ctx.globalCompositeOperation="source-over";
+  return {canvas,bleed,logicalWidth,logicalHeight};
+ }
+ async function build({scene,view,valid,lost,load=loadPixi}){
+  const plan=makePlan(scene,view);const P=await load();if(!valid())return null;
+  const prepared=await Promise.all([...plan.assets].map(async([key,a])=>[key,rasterTile(plan,a,await loadImage(a.image))]));
+  if(!valid())return null;
+  let renderer=null,world=null,canvas=null,disposed=false;const textures=new Map();
+  function dispose(){if(disposed)return;disposed=true;canvas?.removeEventListener("webglcontextlost",lost);canvas?.remove();
+   try{world?.destroy({children:true})}catch(e){console.warn("Pixi world dispose",e)}
+   for(const t of textures.values())try{t.texture.destroy(true)}catch(e){console.warn("Pixi texture dispose",e)}
+   textures.clear();try{renderer?.destroy({removeView:true})}catch(e){console.warn("Pixi renderer dispose",e)}
+  }
+  try{
+   renderer=new P.WebGLRenderer();
+   // No ticker, RAF loop, input events, or DPR multiplier. Static ground drawn once.
+   const resolution=Math.max(1,Math.min(1.5,Math.sqrt(MAX_PIXELS/(scene.w*scene.h)),MAX_SIDE/Math.max(scene.w,scene.h)));
+   await renderer.init({width:scene.w,height:scene.h,resolution,antialias:false,backgroundAlpha:0,preserveDrawingBuffer:true,preference:"webgl",eventMode:"none",eventFeatures:{move:false,globalMove:false,click:false,wheel:false}});
+   canvas=renderer.canvas;if(!valid()){dispose();return null}
+   canvas.addEventListener("webglcontextlost",lost);world=new P.Container();
+   for(const [key,a] of prepared)textures.set(key,{...a,texture:P.Texture.from(a.canvas,true)});
+   for(const c of plan.cells){const a=textures.get(c.key),sprite=new P.Sprite(a.texture);sprite.position.set(c.position[0]-a.bleed,c.position[1]-a.bleed);sprite.width=a.logicalWidth;sprite.height=a.logicalHeight;world.addChild(sprite)}
+   renderer.render({container:world});
+   const gl=renderer.gl;if(!gl||gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error("WebGL初回描画失敗");
+   return {canvas,dispose,count:plan.cells.length,textures:textures.size};
+  }catch(e){dispose();throw e}
+ }
+ function create({mount,view,notify,buildRenderer=build}){
+  let current=null,active=null,enabled=false,generation=0,closed=false;
+  function detach(){
+   generation++;
+   // Restore SVG before removing the GPU layer.
+   if(current?.ground)current.ground.style.display="";
+   const previous=active;active=null;
+   mount.hidden=true;mount.replaceChildren();previous?.dispose();
+  }
+  function fallback(reason){enabled=false;detach();notify("legacy",reason)}
+  function refresh(){
+   detach();if(closed||!enabled){notify("legacy","従来描画");return}
+   if(!current?.ground){notify("loading","地面読み込み待ち");return}
+   const scene=current,token=generation,valid=()=>!closed&&enabled&&generation===token&&current===scene;
+   notify("loading","PixiJS準備中（従来描画を維持）");
+   Promise.resolve().then(()=>valid()?buildRenderer({scene,view,valid,lost:()=>{if(valid())fallback("GPU接続喪失・従来描画へ復帰")}}):null).then(result=>{
+    if(!result)return;if(!valid()){result.dispose();return}
+    try{mount.replaceChildren(result.canvas);active=result;mount.hidden=false;scene.ground.style.display="none";
+     notify("pixi","PixiJS 地面 "+result.count+"枚／共有テクスチャ "+result.textures+"種")
+    }catch(e){active=result;fallback("PixiJS表示失敗・従来描画へ復帰")}
+   }).catch(e=>{if(valid()){console.warn("Pixi ground fallback",e);fallback((e?.message||"描画失敗")+"・従来描画へ復帰")}});
+  }
+  return {
+   isActive(){return !!active},
+   setEnabled(on){if(closed)return;enabled=!!on;refresh()},
+   setScene(scene){detach();current=scene;refresh()},
+   clear(){detach();current=null;if(enabled)notify("loading","地面読み込み待ち")},
+   dispose(){closed=true;enabled=false;detach();current=null}
+  };
+ }
+ const api={create,makePlan,build,rasterTile};
+ if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaPixiGround=api;
+})(typeof globalThis!=="undefined"?globalThis:this);
