@@ -318,7 +318,7 @@ const bridgeSkillSettings=Object.freeze([
  Object.freeze({id:"bridge_destroy",name:"橋梁破壊",action:"destroy",spCost:3,minLevel:5,range:1,battleLimit:1}),
  Object.freeze({id:"bridge_repair",name:"応急修復",action:"repair",spCost:5,minLevel:5,range:1,battleLimit:1})
 ]);
-function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=null,combatFactory=null,rng=null,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null,factionTrial=false}={}){
+function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=null,combatFactory=null,rng=null,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null,onUnitMove=null,factionTrial=false}={}){
  need(input?.stage?.factionConfig===undefined||factionTrial===true,"多陣営戦は実戦ホスト接続前です");
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  const factions=stage.factionConfig?(typeof module!=="undefined"&&module.exports?require("./faction-rules.js"):root.ValdiaFactionRules).create(stage.factionConfig):null;
@@ -596,6 +596,18 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   }
  }
  function pathLength(route,start,end){let n=0,k=end;while(k!==start){k=route.previous.get(k);need(k&&++n<=map.cols*map.rows,"移動経路不正")}return n}
+ // Presentation only: the confirmed cell and arrival events stay at the original
+ // state until the awaited visual move completes. No renderer is required.
+ function routePath(route,start,end){const path=[end];while(path[0]!==start){const k=route.previous.get(path[0]);need(k&&path.length<=map.cols*map.rows,"移動経路不正");path.unshift(k)}return path}
+ async function presentNpcMove(a,to,path,kind="move"){
+  if(typeof onUnitMove!=="function"||a.cell===to)return;
+  try{
+   // The AI has already selected its path. Never find a new route for presentation.
+   if(!Array.isArray(path)||path.length<2||path[0]!==a.cell||path.at(-1)!==to||path.some((k,i)=>i>0&&!map.neighbors(path[i-1]).includes(k)))throw Error("表示経路不正");
+   await onUnitMove(Object.freeze({id:a.id,from:a.cell,to,path:Object.freeze(path.slice()),kind}));
+  }catch(e){console.warn("Movement presentation failed; committing original move",e)}
+ }
+
  const available=id=>{const a=find(id);return phase==="ally"&&a?.side==="ally"&&a.hp>0&&!a.acted};
  const rawNotice=async(type,extra={})=>events.dispatch({type,noticeId:"n-"+(++serial),confirmed:true,...extra});
  async function flushArrivals(){while(arrivalQueue.length)await rawNotice("reinforcementArrival",{waveKey:arrivalQueue.shift(),round:completedRounds+1})}
@@ -934,7 +946,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   if(result||a.hp<=0||!a.acted||!passiveFactory?.has(a,"canto")||remainingMove(a)<=0)return;
   const route=routeFor(a,remainingMove(a)),cell=chooseEnemyCanto({actor:a,units,combat,route,...relations});
   if(cell===null)return;
-  const old=a.cell;a.moveCostUsed=(a.moveCostUsed??0)+route.distance.get(cell);a.cell=cell;a.moved=true;
+  const old=a.cell;if(onUnitMove)await presentNpcMove(a,cell,routePath(route,old,cell),"canto");a.moveCostUsed=(a.moveCostUsed??0)+route.distance.get(cell);a.cell=cell;a.moved=true;
   say(a.name+" 再移動 "+cell);await afterMove(a,old);await checkEnd()
  }
  const recoveryContext=a=>({distance,passiveFactory,items:a?.items??{},units,canRevive:u=>(!factions||factions.playerControlled(u))&&map.effect(u.cell,terrainClass(u)).canEnter,...relations});
@@ -1043,7 +1055,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
     if(plan.inactive){a.acted=true;return {accepted:true}}
     if(mp.cost){need(plan.moveCost>a.move,"移動スキル不要");skills.spend(a,mp);say(a.name+" "+mp.names.join("・")+"（SP -"+mp.cost+"）")}
     if(a.falseReport)say(a.name+" 偽報・救援任務一時中断");if(plan.tauntTargetId)say(a.name+" 挑発に反応");
-    a.moveBudgetUsed=moveBudget(a,mp);a.moveCostUsed=plan.moveCost;a.movedSteps=pathLength(route,old,plan.moveTo);a.cell=plan.moveTo;a.moved=old!==a.cell;a.zocStopped=a.moved&&zoc(a,a.cell).length>0;
+    if(onUnitMove)await presentNpcMove(a,plan.moveTo,plan.path);a.moveBudgetUsed=moveBudget(a,mp);a.moveCostUsed=plan.moveCost;a.movedSteps=pathLength(route,old,plan.moveTo);a.cell=plan.moveTo;a.moved=old!==a.cell;a.zocStopped=a.moved&&zoc(a,a.cell).length>0;
     if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();if(result)return {accepted:false};
     if(Object.hasOwn(plan,"panic"))a.aiPanic=plan.panic;if(Object.hasOwn(plan,"recoveryMode"))a.aiWithdrawal=plan.recoveryMode;
     const finish=out=>{runtime.completeExternalAction(plan,out);return out};
@@ -1079,7 +1091,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
     if(plan.tauntTargetId)say(a.name+" 挑発に反応");
     if(a.falseReport===true)say(a.name+" 偽報・救援任務一時中断");
     if(plan.reliefGroupId&&!plan.recoveryMode&&!plan.tauntTargetId&&!plan.panic)say(a.name+(plan.reliefMode==="fallback"?" 救援先全滅・代替任務":" "+plan.reliefGroupId+"部隊救援"));
-    a.moveBudgetUsed=moveBudget(a,mp);a.moveCostUsed=plan.moveCost;a.cell=plan.moveTo;a.moved=old!==a.cell;a.zocStopped=a.moved&&zoc(a,a.cell).length>0;a.movedSteps=a.moved?Math.max(0,plan.path.length-1):0;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
+    if(onUnitMove)await presentNpcMove(a,plan.moveTo,plan.path);a.moveBudgetUsed=moveBudget(a,mp);a.moveCostUsed=plan.moveCost;a.cell=plan.moveTo;a.moved=old!==a.cell;a.zocStopped=a.moved&&zoc(a,a.cell).length>0;a.movedSteps=a.moved?Math.max(0,plan.path.length-1):0;if(a.moved)say(a.name+" 移動 "+a.cell);await afterMove(a,old);await checkEnd();
     if(result)return {accepted:false};
     if(plan.panic){
      a.acted=true;a.cantoPending=false;

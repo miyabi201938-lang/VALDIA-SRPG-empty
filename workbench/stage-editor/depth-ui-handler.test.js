@@ -13,7 +13,7 @@ function harness(game,scene){
  const {width,height}=V.size(game.map.cols,game.map.rows);Object.assign($("canvas"),{width,height,getBoundingClientRect:()=>({left:10,top:20,width:width/2,height:height/2})});
  const code=`
  let pendingMove=null,selected=null,inspectedEnemy=null,pendingTarget=null,pendingArea=null,moveTarget=null;
- let loading=false,committing=false,cameraBusy=false,actionOpen=false,systemOpen=false,infoOpen=false,attackMode=false,moveSkillsOpen=false,moveAttackMode=false;
+ let unitMotion=null,loading=false,committing=false,cameraBusy=false,actionOpen=false,systemOpen=false,infoOpen=false,attackMode=false,moveSkillsOpen=false,moveAttackMode=false;
  let moveSkillOptions=[],moveSkillCommand=null,moveSkillPlan=null,lastStatus="",rows=[];
  function status(s){lastStatus=s}
  function draw(){const s=game.snapshot(),occupied=new Map(s.units.filter(u=>u.hp>0).map(u=>[pendingMove?.id===u.id?pendingMove.cell:u.cell,u]));rows=scene.update([...occupied].map(([cell,u])=>({id:u.id,cell,color:u.side==="ally"?"blue":"red"})),selected||inspectedEnemy||null)}
@@ -53,6 +53,14 @@ async function main(){
  await h.cancel();check(!h.state().selected&&tree().opacity===1,"deselect restores opacity");
  await h.click(origin);await h.click(move);await h.click("7,4");check(!h.state().pendingMove&&at(origin),"another cell cancels preview");
  check(JSON.stringify(game.snapshot())===before,"actual battle data unchanged");
+ const depthParent=node.parent,otherNodes=depthParent.children.filter(n=>n!==node);
+ const from=V.center(origin),to=V.center(move),mid=V.footAt([(from[0]+to[0])/2,(from[1]+to[1])/2]);
+ check(scene.moveVisual("leader-fixed",mid),"interpolated depth actor moved");
+ check(Number(node.getAttribute("cx"))===mid.x&&Number(node.getAttribute("cy"))===mid.y,"interpolated coordinates");
+ check(depthParent.children.filter(n=>n!==node).every((n,i)=>n===otherNodes[i]),"only moving unit reordered");
+ check(!scene.moveVisual("absent",mid),"missing actor rejected");
+ h.draw();check(leader().node===node&&at(origin),"normal draw restores confirmed location");
+
  return n
 }
 module.exports=main;if(require.main===module)main().then(n=>console.log(n+" depth UI handler assertions PASS")).catch(e=>{console.error(e);process.exitCode=1});

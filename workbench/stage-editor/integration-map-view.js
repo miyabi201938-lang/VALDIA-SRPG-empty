@@ -5,6 +5,7 @@
 const G=A.GEOMETRY,scale=72/G.height,margin=9;
 function origin(k){const [c,r]=k.split(",").map(Number);return [margin+(c*G.pitchX+(r%2)*G.oddRowOffsetX)*scale,margin+r*G.pitchY*scale]}
 function center(k){const [x,y]=origin(k);return [x+G.width*scale/2,y+G.height*scale/2]}
+function footAt([x,y]){return {x:(x-margin)/scale,y:(y-margin)/scale}}
 function vertices(k){const [x,y]=origin(k);return G.vertices.map(([u,v])=>[x+u*scale,y+v*scale])}
 // Same exact polygon as the ground and hit-test. Translucent tint preserves terrain artwork.
 function cellTint({selected=false,pending=false,affected=false,possible=false,stop=false}={}){
@@ -172,7 +173,24 @@ function createDepthScene(D,parent,objects,el){
   D.apply(parent,rows);actors.clear();for(const [id,node] of next)actors.set(id,node);
   previous=prepared.map(u=>({...u,foot:{...u.foot}}));previousSelected=selected;lastRows=rows;hidden=nextHidden;hiddenCache=nextCache;return rows
  }
- const scene={update,hiddenIds:()=>new Set(hidden),clear:()=>update([])};scene.clear();return scene
+ 
+ // Moving one NPC must not recreate the whole depth plan or test every alpha
+ // mask on each frame. Change its coordinates and insert only that node at
+ // its interpolated depth. The next ordinary update refreshes cached masks.
+ function moveVisual(id,foot){
+  const key="unit:"+id,index=lastRows.findIndex(r=>r.entry.id===key);
+  if(index<0||!Number.isFinite(foot?.x)||!Number.isFinite(foot?.y))return false;
+  const old=lastRows[index],node=old.entry.node;
+  if(node.getAttribute("data-placeholder-kind")==="g"){
+   const [badge,art]=node.children;attr(badge,"cx",foot.x);attr(badge,"cy",foot.y);attr(art,"x",foot.x-radius*.75);attr(art,"y",foot.y-radius*1.25)
+  }else{attr(node,"cx",foot.x);attr(node,"cy",foot.y)}
+  const row={...old,entry:D.unitEntry({id:key,foot,box:{x:foot.x-radius,y:foot.y-radius,w:radius*2,h:radius*2},node})};
+  lastRows.splice(index,1);let lo=0,hi=lastRows.length;
+  while(lo<hi){const mid=(lo+hi)>>1;if(D.compare(lastRows[mid].entry,row.entry)<=0)lo=mid+1;else hi=mid}
+  lastRows.splice(lo,0,row);if(parent.children[lo]!==node)parent.insertBefore(node,lastRows[lo+1]?.entry.node??null);
+  previous=null;hiddenCache.delete(key);hidden.delete(id);return true
+ }
+ const scene={update,moveVisual,hiddenIds:()=>new Set(hidden),clear:()=>update([])};scene.clear();return scene
 }
 
 // Camera math and gesture policy are independent from combat state.
@@ -213,5 +231,5 @@ function createPan(){
  return {down,move,up,reset,active:()=>active,blocked:()=>blocked,clearClick(){if(!points.size&&!mouse)blocked=false}}
 }
 
-return {cameraOffset,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createPan,origin,center,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
+return {cameraOffset,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
 });
