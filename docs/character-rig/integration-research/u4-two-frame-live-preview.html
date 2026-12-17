@@ -1,0 +1,27 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>U4 実FK・顔髪 二時刻プレビュー（研究専用）</title><style>body{background:#20242b;color:#eee;font:15px system-ui;margin:20px}main{display:flex;flex-wrap:wrap;gap:16px}figure{margin:0}canvas{width:240px;max-width:45vw;height:auto;image-rendering:pixelated;background:repeating-conic-gradient(#777 0 25%,#aaa 0 50%) 0 0/20px 20px}small{display:block;max-width:650px;margin:12px 0}pre{white-space:pre-wrap}</style><h2>U4 実FK＋顔・動的髪 / 二時刻</h2><small>研究専用の技術試験。原画アトラス未適用・外観未承認・正式素材ではありません。承認済み髪色設定は変更しません。GitHub main の原本をその場で取得して実描画します。</small><main><figure><canvas id="a" width="320" height="384"></canvas><figcaption>歩行位相 0</figcaption></figure><figure><canvas id="b" width="320" height="384"></canvas><figcaption>歩行位相 0.25</figcaption></figure></main><pre id="status">読み込み中…</pre><script>
+(async()=>{
+ const status=document.getElementById('status'),root='../';
+ const names=['unified-head-frame-u1-v001.js','unified-character-mesh-u4-v008.js','sprite-engine-bridge-v020.html','face-art-engine-v007.html','mira-character-art-master-u2-v001.json','hair/hair_tail_length_v019.js'];
+ try{
+ const sources=await Promise.all(names.map(async n=>{const r=await fetch(root+n,{cache:'no-store'});if(!r.ok)throw Error(n+': HTTP '+r.status);return r.text()}));
+ const master=JSON.parse(sources[4]);
+ if(master.approval!=='test-only'||master.export?.formalAllowed!==false)throw Error('研究専用承認ゲート不一致');
+ const engine=new Function(sources[0]+'\n'+sources[1]+'\nreturn {loadSharedMeshEngines,createSharedTailTrack,renderUnifiedBody};')();
+ const mod={exports:{}};new Function('module','exports',sources[5])(mod,mod.exports);
+ const e=engine.loadSharedMeshEngines(sources[2],sources[3],master);
+ const track=engine.createSharedTailTrack(e,mod.exports,{mode:'walk',samples:16,period:1.1});
+ const rows=[];
+ for(const [i,t] of [0,.25].entries()){
+  const pose=e.body.pose(t,'walk'),hair=track.at(t);
+  const frame=engine.renderUnifiedBody(e,pose,18,{hair});
+  if(frame.rgba.length!==320*384*4)throw Error('RGBA size mismatch at '+t);
+  const canvas=document.getElementById(i?'b':'a'),ctx=canvas.getContext('2d');
+  const data=new ImageData(Uint8ClampedArray.from(frame.rgba),320,384);
+  ctx.putImageData(data,0,0);
+  let pixels=0;for(let p=3;p<frame.rgba.length;p+=4)if(frame.rgba[p])pixels++;
+  rows.push('t='+t+' / visible='+pixels+'px / triangles='+frame.triangles);
+ }
+ status.textContent='実描画完了（ブラウザ上の実行結果）\n'+rows.join('\n')+'\n原画照合・個別メッシュ出力・iPhone実機検証は未実施。';
+ }catch(e){status.textContent='実行失敗: '+String(e);console.error(e)}
+})();
+</script></html>
