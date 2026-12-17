@@ -33,3 +33,10 @@ GitHub main から以下の実ソースを取得し、同一の JavaScript V8 �
 - [研究専用ライブプレビュー](u4-two-frame-live-preview.html) を追加。ブラウザでGitHub Pages上の既存ソースを取得して同じ描画をCanvasに表示し、実行時の画素数を表示する。**このHTMLのブラウザ実行・iPhone表示は今回未検証**。既存エンジン原本は無変更。ソース固定の参照blob: U1 420acd3310cf1677e42ceca05e1e5d8ba9d9bab7, U4 e7e4a6f520ab0726f8634da6a1012ea4f62d96ad, body 85cfacb4f35ddab3fbe44d00c69c1f9d2cb8cb52, face fe3cb03b93123e7f36fcbbb6a7e1dd906fc678db, U2 1da29fd9258a3e8400dcd1b87f60e71ab5a490aa, hair 238f2deafce9e2d425bfd18d76be3bb054429615。HTML自体はmainの同名ソースを相対参照するため、将来の改変時はblobを再照合すること。
 - 作画側へ：上記HTMLは原画未投影の技術プレビューであり、採用画ではない。実RGBAをCanvasで可視化する入口として利用可能。次の最短工程は**実原画アトラス投影と部位別顔髪メッシュ抽出**。承認済み暗いダークブラウン設定・正式素材・ゲーム・エディタ・保管庫は変更なし。
 - CG参照: OpenUSD公式 UsdSkel https://openusd.org/release/api/_usd_skel__schemas.html （2026-12-18確認）。FK座標系の区別のみ参照、人体・毛髪の実測値は追加していない。
+
+
+## 2026-12-18 継続：既存実描画の再実行とPNG書出し導線
+- GitHub mainのU1/U4/body/face/U2/hairの実原本6点をコネクタで取得し、同一V8内で実行。Git blob SHAは前節の固定値と全件一致。walk t=0 / 0.25 のRGBAは各491,520 byte、非透明画素22,704 / 23,129、triangles各69,376。描画戻り値には rgba / ids / depth / texIds / frame 等が存在することを実確認。
+- 既存の [二時刻ライブプレビュー](u4-two-frame-live-preview.html) に透過PNG二枚と市松比較PNG一枚の保存操作を追加（変更前blob 8f937fa74cc705fda1650262bc157bed3ffdfd09、変更後blob 40df3056888570611105c2a02cc9430eee3f2119）。新規検査ランナーは作らず既存Canvasを利用。GitHubへのコード保存は成功。
+- **検証境界**：V8での実RGBA生成は実行済み。追加したブラウザボタンの実クリック、PNGファイル生成、iPhone表示、原画一致は未検証。PNG実ファイルを取得した・合格したとは主張しない。ids/texIdsの部位意味論と個別頂点の保存も未確認。
+- 作画側引渡し：技術プレビューをブラウザで開き実行成功後に透過PNG・市松比較を保存できる導線を追加。これは仮描画で原画代替には使わない。次の最短工程はブラウザでの保存操作の実検証と、実原画取得後のアトラス投影。承認済み髪色・正式素材・ゲーム・エディタ・保管庫は無変更。
