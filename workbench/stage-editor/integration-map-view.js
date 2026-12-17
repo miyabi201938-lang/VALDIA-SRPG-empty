@@ -63,12 +63,12 @@ function frameRecord(node,t,c,r,extraPhase=0){
 function frameAt(a,elapsed,ready,enabled=true){return enabled&&ready&&Math.floor((elapsed+a.phase)/a.ms)%2?a.second:a.first}
 function createAnimator({loadImage,now=Date.now,setTimer=setInterval,clearTimer=clearInterval,visible=()=>true,suspended=()=>false}){
  let rows=[],timer=null,enabled=true,preloads=new Map(),start=now();
- function tick(){if(!visible()||(enabled&&suspended()))return;for(const a of rows){if(enabled&&a.cull?.hidden)continue;const p=preloads.get(a.second),href=frameAt(a,now()-start,!!(p?.complete&&p.naturalWidth),enabled);if(href!==a.current){a.node.setAttribute("href",href);a.current=href}}}
+ function tick(){if((enabled&&suspended())||!visible())return;for(const a of rows){if(enabled&&a.cull?.hidden)continue;const p=preloads.get(a.second),href=frameAt(a,now()-start,!!(p?.complete&&p.naturalWidth),enabled);if(href!==a.current){a.node.setAttribute("href",href);a.current=href}}}
  function stop(){if(timer!==null)clearTimer(timer);timer=null}
  function refresh(){stop();tick();if(enabled&&rows.length&&visible())timer=setTimer(tick,100)}
  function replace(next){stop();rows=next.slice();const used=new Set(rows.map(a=>a.second));for(const k of preloads.keys())if(!used.has(k))preloads.delete(k);for(const k of used)if(!preloads.has(k))preloads.set(k,loadImage(k));refresh()}
  function toggle(v){enabled=!!v;refresh()}
- return {replace,refresh,toggle,tick,dispose(){stop();rows=[];preloads.clear()}}
+ return {replace,refresh,toggle,tick,stats:()=>({frames:rows.length,preloads:preloads.size,timer:timer===null?0:1}),dispose(){stop();rows=[];preloads.clear()}}
 }
 const groundBleedCache=new WeakMap();
 function applyGroundBleed(svg,zoom=1){
@@ -313,6 +313,35 @@ function actionMenuPosition(x,y,viewWidth,viewHeight,menuWidth,menuHeight,gap=8)
  return {x:clamp(best,pad,Math.max(pad,viewWidth-menuWidth-pad)),y:clamp(y-menuHeight/2,pad,Math.max(pad,viewHeight-menuHeight-pad))}
 }
 function introFrame(ms){const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};return ms<450?0:ms<1250?ease((ms-450)/800):ms<2150?1:1-ease((ms-2150)/850)}
+// A camera owns at most one animation-frame reservation. Input distances
+// are summed, never queued as separate operations. Cancellation invalidates
+// even a callback which was already dispatched by the browser.
+function createCameraScheduler({request,cancel,apply,update}){
+ let handle=null,epoch=0,dx=0,dy=0,dirty=false,flushing=false,inputs=0,cycles=0;
+ function schedule(){
+  dirty=true;if(handle!==null||flushing)return;
+  const token=epoch;handle=request(()=>{if(token!==epoch)return;handle=null;run()})
+ }
+ function run(){
+  if(!dirty||flushing)return false;flushing=true;dirty=false;const x=dx,y=dy;dx=dy=0;cycles++;
+  try{if(x||y)apply(x,y);update();return true}
+  finally{flushing=false;if(dirty)schedule()}
+ }
+ function enqueue(x,y){if(!Number.isFinite(x)||!Number.isFinite(y)||(!x&&!y))return;dx+=x;dy+=y;inputs++;schedule()}
+ function clear(){epoch++;if(handle!==null)cancel(handle);handle=null;dirty=false;dx=dy=0}
+ function flush(){if(handle!==null){epoch++;cancel(handle);handle=null}return run()}
+ return {enqueue,schedule,flush,clear,stats:()=>({pending:handle===null?0:1,dx,dy,inputs,cycles})}
+}
+// Only touches beginning inside the battle board are fenced. Tiny taps are
+// preserved; native scrolling/pull gestures are cancelled on deliberate move.
+function createTouchFence(threshold=8){
+ const starts=new Map();let moving=false;
+ function start(touches){if(!starts.size)moving=false;for(const t of Array.from(touches))starts.set(t.identifier,{x:t.clientX,y:t.clientY});if(starts.size>1)moving=true}
+ function move(touches){let owned=false;for(const t of Array.from(touches)){const a=starts.get(t.identifier);if(!a)continue;owned=true;if(Math.hypot(t.clientX-a.x,t.clientY-a.y)>threshold)moving=true}return owned&&moving}
+ function end(touches){for(const t of Array.from(touches))starts.delete(t.identifier);if(!starts.size)moving=false}
+ function reset(){starts.clear();moving=false}
+ return {start,move,end,reset,size:()=>starts.size}
+}
 // Single-finger movement starts only after a deliberate drag. After a
 // multi-touch gesture, lifting one finger cannot turn the remaining finger into a tap.
 function createPan(){
@@ -345,9 +374,9 @@ function createPan(){
   if(!points.size)touchMode=null
  }
  function reset(){points.clear();mouse=null;center=null;active=false;blocked=true;touchMode=null}
- return {down,move,up,reset,active:()=>active,blocked:()=>blocked,clearClick(){if(!points.size&&!mouse)blocked=false}}
+ return {down,move,up,reset,has:id=>points.has(id)||mouse?.id===id,active:()=>active,blocked:()=>blocked,stats:()=>({points:points.size,mouse:!!mouse,active}),clearClick(){if(!points.size&&!mouse)blocked=false}}
 }
 
 
-return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,nightHex,boardOutline,viewportBounds,rotatedBox,createViewportCull,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
+return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createCameraScheduler,createTouchFence,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,nightHex,boardOutline,viewportBounds,rotatedBox,createViewportCull,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
 });

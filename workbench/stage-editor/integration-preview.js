@@ -305,17 +305,34 @@ const MapView=window.ValdiaStageMapView;let actionOpen=false,systemOpen=false,at
   // A restored BFCache page keeps legacy rendering; user can opt in again.
   window.addEventListener("pagehide",()=>{rendererSelect.value="legacy";pixiGround?.setEnabled(false)});
  }
- let mapAnimationVisible=null,cameraIdleAt=0;
- function holdCameraDecorations(){if(viewportOptimized)cameraIdleAt=performance.now()+170}
+ let mapAnimationVisible=null,cameraIdleAt=0,cameraIdleTimer=null;
+ function restoreCameraDecorations(){
+  if(cameraIdleTimer!==null)clearTimeout(cameraIdleTimer);cameraIdleTimer=null;cameraIdleAt=0;
+  $("board").classList.remove("camera-moving");
+  if(!document.hidden&&$("mapAnimation").checked&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length)$("mapTerrain").unpauseAnimations?.()
+ }
+ function holdCameraDecorations(){
+  if(!viewportOptimized)return;
+  cameraIdleAt=performance.now()+170;
+  if(cameraIdleTimer!==null)return;
+  $("board").classList.add("camera-moving");$("mapTerrain").pauseAnimations?.();
+  function check(){const left=cameraIdleAt-performance.now();if(left>0){cameraIdleTimer=setTimeout(check,left);return}restoreCameraDecorations()}
+  cameraIdleTimer=setTimeout(check,170)
+ }
  const terrainAnimator=MapView.createAnimator({loadImage:src=>{const image=new Image();image.src=src;return image},visible:()=>!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0,suspended:()=>viewportOptimized&&performance.now()<cameraIdleAt});
- function syncMapAnimationVisibility(){const visible=!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0;if(visible===mapAnimationVisible)return;mapAnimationVisible=visible;if(visible&&viewportOptimized)scheduleMapViewport();terrainAnimator.refresh();if(visible&&$("mapAnimation").checked)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()}
+ function syncMapAnimationVisibility(){const visible=!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0;if(visible===mapAnimationVisible)return;mapAnimationVisible=visible;if(visible&&viewportOptimized)scheduleMapViewport();terrainAnimator.refresh();if(visible&&$("mapAnimation").checked&&!cameraIdleAt)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()}
 const assetBase=new URL("../../maps/terrain/masters/",document.baseURI).href;
 const verifiedBridgeMasters={};
 const depthMasks=new Map();
 const mapPerfMode=new URLSearchParams(location.search).get("mapPerf");
 const optimizedTerrain=mapPerfMode!=="legacy",viewportOptimized=optimizedTerrain&&mapPerfMode!=="shared";
 const nightTextureCache=optimizedTerrain?window.ValdiaNightTextureCache?.create():null;
-let performanceOwner=null,performanceScene=null,maskOwner=null,viewportRAF=0,viewportStats=null;
+let performanceOwner=null,performanceScene=null,maskOwner=null,viewportStats=null,terrainBuilds=0,lastCameraScroll=null;
+const cameraQueue=MapView.createCameraScheduler({
+ request:cb=>requestAnimationFrame(cb),cancel:id=>cancelAnimationFrame(id),
+ apply:(dx,dy)=>{holdCameraDecorations();$("board").scrollBy(dx,dy)},
+ update:()=>{const board=$("board");updateMapViewport();positionActionMenu();lastCameraScroll={x:board.scrollLeft,y:board.scrollTop}}
+});
 function updateMapViewport(){
  if(!viewportOptimized||!terrainReady||!performanceScene||document.hidden)return;
  const board=$("board"),surface=$("mapSurface"),canvas=$("canvas"),r=board.getBoundingClientRect();
@@ -324,10 +341,7 @@ function updateMapViewport(){
  const stat=performanceScene.cullViewport(view);
  if(stat){viewportStats=stat;if(stat.changed)terrainAnimator.tick()}
 }
-function scheduleMapViewport(){
- if(viewportRAF)return;
- viewportRAF=requestAnimationFrame(()=>{viewportRAF=0;updateMapViewport();positionActionMenu()})
-}
+function scheduleMapViewport(){cameraQueue.schedule()}
 // Opt-in local diagnostic. No background sampling, uploads or saved data.
 // rAF intervals are a scheduling proxy, not a GPU or physical-display FPS meter.
 if(new URLSearchParams(location.search).get("mapMeasure")==="1"){
@@ -336,13 +350,13 @@ if(new URLSearchParams(location.search).get("mapMeasure")==="1"){
  button.onclick=()=>{
   if(button.disabled||!terrainReady)return;
   button.disabled=true;status.textContent="計測中・マップを動かしてください";
-  const owner=game,times=[];let start=null,last=null;
+  const owner=game,times=[],startNodes=$("mapTerrain").querySelectorAll("*").length,startBuilds=terrainBuilds,startCache=nightTextureCache?.stats().assets??0;let start=null,last=null;
   function sample(t){
    if(document.hidden||game!==owner||!terrainReady){button.disabled=false;status.textContent="計測中断";return}
    if(start===null)start=t;else times.push(t-last);last=t;
    if(t-start<4000){requestAnimationFrame(sample);return}
    const sorted=times.slice().sort((a,b)=>a-b),fps=times.length*1000/(t-start),p95=sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]??0,svg=$("mapTerrain");
-   status.textContent=(optimizedTerrain?"適正化":"従来")+"：更新 "+fps.toFixed(1)+"/秒・95%間隔 "+p95.toFixed(1)+"ms・要素 "+svg.querySelectorAll("*").length+"・フィルター "+svg.querySelectorAll("[filter]").length+"・変換素材 "+(svg.dataset.nightTextures??"0")+(viewportStats?"・範囲内 "+viewportStats.visible+"/"+viewportStats.total:"");button.disabled=false
+   status.textContent=(optimizedTerrain?"適正化":"従来")+"：更新 "+fps.toFixed(1)+"/秒・95%間隔 "+p95.toFixed(1)+"ms・フィルター "+svg.querySelectorAll("[filter]").length+"・変換素材 "+(svg.dataset.nightTextures??"0")+(viewportStats?"・範囲内 "+viewportStats.visible+"/"+viewportStats.total:"")+"・要素 "+startNodes+"→"+svg.querySelectorAll("*").length+"・地形再構築 "+(terrainBuilds-startBuilds)+"回・素材 "+startCache+"→"+(nightTextureCache?.stats().assets??0)+"・予約 "+cameraQueue.stats().pending+"・地形タイマー "+terrainAnimator.stats().timer+"・休止タイマー "+(cameraIdleTimer===null?0:1);button.disabled=false
   }
   requestAnimationFrame(sample)
  }
@@ -437,7 +451,8 @@ if($("mapMotionSkip"))$("mapMotionSkip").onclick=()=>{if(unitMotion){skipNpcMoti
 document.addEventListener("visibilitychange",()=>{if(document.hidden)unitMotion?.stop?.()});
 window.addEventListener("pagehide",()=>unitMotion?.stop?.());
 
-const pan=MapView.createPan();
+const pan=MapView.createPan(),touchFence=MapView.createTouchFence();
+function abortMapGesture({keepTouchFence=false}={}){cameraQueue.clear();lastCameraScroll=null;pan.reset();if(!keepTouchFence)touchFence.reset();$("board").classList.remove("panning");restoreCameraDecorations()}
 function captainCell(){const us=game?.snapshot().units??[];return (us.find(u=>u.side==="ally"&&u.hp>0&&(u.id==="leader-fixed"||u.role==="captain"||u.characterId==="mira"))??us.find(u=>u.side==="ally"&&u.hp>0))?.cell??null}
 function cameraBase(){const b=$("canvas"),v=$("board");return b.width<=700?Math.min(v.clientWidth||b.width,b.width):b.width}
 function centerCamera(cell=null){const b=$("canvas"),v=$("board"),point=cell?MapView.center(cell):[b.width/2,b.height/2],ratio=$("mapSurface").offsetWidth/b.width,offset=MapView.cameraOffset(point,b.width,b.height,v.clientWidth,v.clientHeight,ratio);v.scrollLeft=offset.x;v.scrollTop=offset.y}
@@ -459,28 +474,46 @@ function startCamera(){
 }
 function installMapPan(){
  const board=$("board");
- // Touchmove can arrive faster than the screen refresh. Coalesce movement
- // without discarding distance. Flush on release before click handling.
- let panRAF=0,panDX=0,panDY=0;
- function flushPan(){if(panRAF)cancelAnimationFrame(panRAF);panRAF=0;if(!panDX&&!panDY)return;const dx=panDX,dy=panDY;panDX=panDY=0;holdCameraDecorations();board.scrollBy(-dx,-dy);if(viewportOptimized)scheduleMapViewport()}
+ // In iOS, pointer capture alone cannot always block scroll chaining.
+ // Fence deliberate touches starting on the board; normal taps and the rest
+ // of the page retain native controls. A native app sheet can still dismiss.
+ board.addEventListener("touchstart",e=>touchFence.start(e.changedTouches),{passive:true,capture:true});
+ board.addEventListener("touchmove",e=>{if(touchFence.move(e.touches)&&e.cancelable)e.preventDefault()},{passive:false,capture:true});
+ document.addEventListener("touchend",e=>touchFence.end(e.changedTouches),{passive:true,capture:true});
+ board.addEventListener("touchcancel",()=>abortMapGesture(),{passive:true,capture:true});
  board.addEventListener("pointerdown",e=>{
   if(cameraBusy||unitMotion)return;
+  if(e.pointerType==="touch"&&e.isPrimary&&pan.stats().points){cameraQueue.clear();pan.reset()}
   if(e.pointerType==="mouse"&&e.button===0)pan.clearClick();
   const active=pan.down(e.pointerId,e.pointerType,e.button,e.clientX,e.clientY);
   if(e.pointerType==="touch"||active){try{e.target.setPointerCapture(e.pointerId)}catch(_){}}
   if(active){board.classList.add("panning");e.preventDefault()}
  });
- board.addEventListener("pointermove",e=>{const d=pan.move(e.pointerId,e.clientX,e.clientY);if(d){board.classList.add("panning");if(viewportOptimized){panDX+=d.dx;panDY+=d.dy;if(!panRAF)panRAF=requestAnimationFrame(flushPan)}else{board.scrollLeft-=d.dx;board.scrollTop-=d.dy}e.preventDefault()}});
- const release=(e,cancel)=>{flushPan();pan.up(e.pointerId,cancel);if(!pan.active())board.classList.remove("panning")};
- board.addEventListener("pointerup",e=>release(e,false));board.addEventListener("pointercancel",e=>release(e,true));board.addEventListener("lostpointercapture",e=>release(e,false));
+ board.addEventListener("pointermove",e=>{
+  const d=pan.move(e.pointerId,e.clientX,e.clientY);if(!d)return;
+  board.classList.add("panning");if(viewportOptimized)cameraQueue.enqueue(-d.dx,-d.dy);else{board.scrollLeft-=d.dx;board.scrollTop-=d.dy}
+  e.preventDefault()
+ });
+ function release(e,cancel){
+  if(!pan.has(e.pointerId))return;
+  if(cancel){abortMapGesture({keepTouchFence:true});return}
+  cameraQueue.flush();pan.up(e.pointerId,false);if(!pan.active())board.classList.remove("panning")
+ }
+ board.addEventListener("pointerup",e=>release(e,false));board.addEventListener("pointercancel",e=>release(e,true));board.addEventListener("lostpointercapture",e=>release(e,true));
  board.addEventListener("click",e=>{if(e.target===board&&game?.snapshot().phase==="ally"&&!cameraBusy&&!pan.blocked()&&!loading&&!committing){cancelMap();draw()}});
- board.addEventListener("scroll",viewportOptimized?()=>{holdCameraDecorations();scheduleMapViewport()}:positionActionMenu,{passive:true});
+ board.addEventListener("scroll",viewportOptimized?()=>{if(lastCameraScroll?.x===board.scrollLeft&&lastCameraScroll?.y===board.scrollTop)return;holdCameraDecorations();scheduleMapViewport()}:positionActionMenu,{passive:true});
  board.addEventListener("auxclick",e=>{if(e.button===1)e.preventDefault()});
  board.addEventListener("click",e=>{if(pan.blocked()){e.preventDefault();e.stopImmediatePropagation()}},true);
- window.addEventListener("blur",()=>{flushPan();pan.reset();board.classList.remove("panning")});
- // A skip click is consumed, never passed into selection, attack or cancellation.
+ window.addEventListener("blur",()=>{if(cameraBusy)finishCamera();abortMapGesture()});window.addEventListener("pagehide",()=>{if(cameraBusy)finishCamera();abortMapGesture();$("mapTerrain").pauseAnimations?.()});
  $("test").addEventListener("click",e=>{if(cameraBusy){e.preventDefault();e.stopImmediatePropagation();finishCamera()}},true);
- document.addEventListener("visibilitychange",()=>{if(document.hidden&&cameraBusy)finishCamera()});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){if(cameraBusy)finishCamera();abortMapGesture()}else if(viewportOptimized)scheduleMapViewport()});
+ // Tap navigation deliberately doesn't depend on a swipe gesture. Each tap
+ // shifts the view by less than one screen, preserving overlap.
+ for(const [id,x,y] of [["mapPanLeft",-1,0],["mapPanUp",0,-1],["mapPanDown",0,1],["mapPanRight",1,0]])$(id).onclick=()=>{
+  if(cameraBusy||unitMotion||!terrainReady)return;
+  const dx=x*Math.max(64,Math.round(board.clientWidth*.45)),dy=y*Math.max(64,Math.round(board.clientHeight*.45));
+  if(viewportOptimized)cameraQueue.enqueue(dx,dy);else board.scrollBy(dx,dy)
+ }
 }
 
 function resizeMap(){const b=$("canvas"),base=cameraBase(),surface=$("mapSurface"),width=Math.round(base*mapZoom)+"px";
@@ -692,13 +725,13 @@ function draw(){
  const canvas=$("canvas"),{width:w,height:h}=MapView.size(game.map.cols,game.map.rows);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}resizeMap();ctx.clearRect(0,0,w,h);
  const currentTerrainRevision=game.map.placementRevision?.()??0;
  if(terrainOwner!==game||terrainRevision!==currentTerrainRevision){terrainOwner=game;terrainRevision=currentTerrainRevision;terrainReady=false;terrainScene=null;performanceScene=null;viewportStats=null;pixiGround?.clear();terrainAnimator.replace([]);$("mapTerrain").replaceChildren();if(terrainTiles){try{const renderMap=currentTerrainRevision>0?game.map.renderMap():game.stage.map;
-  const owner=game;if(performanceOwner!==owner){performanceOwner=owner;nightTextureCache?.reset(owner);depthMasks.clear();maskOwner=null}
+  const owner=game;if(performanceOwner!==owner){abortMapGesture();performanceOwner=owner;nightTextureCache?.reset(owner);depthMasks.clear();maskOwner=null;terrainBuilds=0}
   const v=MapView.renderTerrain($("mapTerrain"),renderMap,terrainTiles,window.ValdiaHexConnectionRuntime,w,h,{firefly:window.ValdiaFireflyLayout,depth:window.ValdiaDepthOrder,depthMasks,optimized:optimizedTerrain,viewportOptimized});
-  performanceScene=v;terrainScene=v.scene??null;v.applyNightTextures(nightTextureCache);terrainAnimator.replace(v.frames);
+  performanceScene=v;terrainBuilds++;terrainScene=v.scene??null;v.applyNightTextures(nightTextureCache);terrainAnimator.replace(v.frames);
   // Reuse cached textures without reconstructing the SVG or the unit depth scene.
   if(nightTextureCache)void nightTextureCache.prepare(v.nightSources).then(()=>{if(game!==owner||performanceScene!==v)return;if(v.applyNightTextures(nightTextureCache))terrainAnimator.replace(v.frames);const stats=nightTextureCache.stats();$("mapTerrain").dataset.nightTextures=String(stats.assets);$("mapTerrain").dataset.nightTextureFailures=String(stats.failed)}).catch(e=>console.warn("夜間素材キャッシュ失敗・従来フィルター維持",e));
   if(maskOwner!==owner){maskOwner=owner;void prepareDepthMasks(terrainTiles,renderMap,owner).catch(e=>console.warn("遮蔽マスク準備失敗",e))}
-  resizeMap();if(!$("mapAnimation").checked||document.hidden)$("mapTerrain").pauseAnimations?.();terrainReady=true;if(viewportOptimized)updateMapViewport();pixiGround?.setScene({map:renderMap,tiles:terrainTiles,w,h,ground:v.ground});$("mapAssetStatus").textContent="共有素材表示・接続 "+v.connections+"件"+(v.missing.length?"／未登録 "+v.missing.length+"件":"")}catch(e){terrainScene=null;$("mapTerrain").replaceChildren();terrainAnimator.replace([]);$("mapAssetStatus").textContent="地形描画失敗・仮表示"}}}
+  resizeMap();if(!$("mapAnimation").checked||document.hidden||cameraIdleAt)$("mapTerrain").pauseAnimations?.();terrainReady=true;if(viewportOptimized)updateMapViewport();pixiGround?.setScene({map:renderMap,tiles:terrainTiles,w,h,ground:v.ground});$("mapAssetStatus").textContent="共有素材表示・接続 "+v.connections+"件"+(v.missing.length?"／未登録 "+v.missing.length+"件":"")}catch(e){terrainScene=null;$("mapTerrain").replaceChildren();terrainAnimator.replace([]);$("mapAssetStatus").textContent="地形描画失敗・仮表示"}}}
  let depthActive=false,possiblyHidden=new Set();
  const cfg=game.stage.factionConfig,playerFaction=cfg?.factions.find(f=>f.control==="player")?.id,factionName=id=>cfg?.factions.find(f=>f.id===id)?.name??id;
  const unitColor=u=>cfg?factionColors[cfg.factions.findIndex(f=>f.id===(u.factionId??playerFaction))]??"#717982":u.side==="ally"?"#447db1":s.squads[u.group]?.active?"#b34c4c":"#717982";renderFactionStatus(s,deploy);
@@ -948,8 +981,8 @@ try{
  $("reset").onclick=guard(reset);$("mode").onchange=guard(reset);$("source").onchange=guard(reset);$("combatMode").onchange=guard(reset);$("trialLevel").onchange=guard(reset);$("trialPartner").onchange=guard(reset);$("trialDesignVersion").onchange=guard(reset);
  installMapPan();
  window.addEventListener("resize",()=>{if(cameraBusy)finishCamera();resizeMap();positionActionMenu()});
- $("mapAnimation").onchange=()=>{const on=$("mapAnimation").checked;saveDisplayOption("valdia_option_map_animation_v1",on);if(!on)unitMotion?.stop?.();terrainAnimator.toggle(on);if(on&&!document.hidden)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()};
- document.addEventListener("visibilitychange",()=>{if(!document.hidden&&viewportOptimized)scheduleMapViewport();terrainAnimator.refresh();if(document.hidden||!$("mapAnimation").checked)$("mapTerrain").pauseAnimations?.();else $("mapTerrain").unpauseAnimations?.()});
+ $("mapAnimation").onchange=()=>{const on=$("mapAnimation").checked;saveDisplayOption("valdia_option_map_animation_v1",on);if(!on)unitMotion?.stop?.();terrainAnimator.toggle(on);if(on&&!document.hidden&&!cameraIdleAt)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()};
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&viewportOptimized)scheduleMapViewport();terrainAnimator.refresh();if(document.hidden||!$("mapAnimation").checked||cameraIdleAt)$("mapTerrain").pauseAnimations?.();else $("mapTerrain").unpauseAnimations?.()});
  window.addEventListener("pagehide",()=>terrainAnimator.toggle(false));window.addEventListener("pageshow",()=>terrainAnimator.toggle($("mapAnimation").checked));
  $("mapZoomOut").onclick=()=>changeZoom(mapZoom-.1);$("mapZoomIn").onclick=()=>changeZoom(mapZoom+.1);$("mapZoomReset").onclick=()=>changeZoom(1);$("mapZoomFit").onclick=()=>{if(cameraBusy||unitMotion)return;const b=$("canvas"),v=$("board");changeZoom(MapView.overviewZoom(b.width,b.height,v.clientWidth,v.clientHeight,cameraBase()));centerCamera()};$("mapFocus").onclick=()=>{if(!cameraBusy&&!unitMotion)centerCamera(game?.snapshot().phase==="deploy"?placementFocusCell():captainCell())};$("mapCancel").onclick=guard(cancelMap,true);$("mapConfirmMove").onclick=guard(()=>finishPending("move"),true);
  $("mapActionMove").onclick=guard(()=>{actionOpen=false;attackMode=false;status("青枠の移動先を選択")});
