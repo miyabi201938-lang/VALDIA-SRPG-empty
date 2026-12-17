@@ -423,8 +423,8 @@ function bridgeRules(base){const bindings={...base.bindings};for(const t of terr
 const center=MapView.center;
 function path(k){ctx.beginPath();MapView.vertices(k).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath()}
 let cameraBusy=false,cameraOwner=null,cameraRAF=0,cameraCell=null;
-let unitMotion=null,skipNpcMotionOwner=null;
-function motionEnabled(owner){return owner===game&&skipNpcMotionOwner!==owner&&$("mapAnimation").checked&&!document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&!$("storyBattleView").hidden&&$("board").clientWidth>0&&$("board").clientHeight>0}
+let unitMotion=null,skipNpcMotionOwner=null,npcFocus=null;
+function motionEnabled(owner,npc=true){return owner===game&&(!npc||skipNpcMotionOwner!==owner)&&$("mapAnimation").checked&&!document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&!$("storyBattleView").hidden&&$("board").clientWidth>0&&$("board").clientHeight>0}
 function followNpc(point,initial=false){
  const board=$("board"),surface=$("mapSurface"),b=$("canvas"),ratio=surface.offsetWidth/b.width;if(!ratio)return;
  const x=point[0]*ratio+surface.offsetLeft,y=point[1]*ratio+surface.offsetTop,w=board.clientWidth,h=board.clientHeight;
@@ -445,28 +445,62 @@ function makeMotionMarker(u,s){
  label(u.hp+"/"+u.maxHp,12,11);if(common)label("STA "+u.sta+"/"+u.maxSta,29,10,"#e9d09a");if(u.acted)label("済",-13,11);
  svg.setAttribute("viewBox","0 0 "+$("canvas").width+" "+$("canvas").height);svg.replaceChildren(g);svg.removeAttribute("hidden");return {g,body}
 }
-async function presentNpcMove(event){
- const owner=game,renderer=window.ValdiaUnitMovementView,svg=$("mapMotion"),button=$("mapMotionSkip");
- if(!owner||!renderer||!svg||!button||!motionEnabled(owner)||unitMotion)return;
- const s=owner.snapshot(),u=s.units.find(v=>v.id===event.id&&v.hp>0&&v.cell===event.from);
- if(!u||!s.busy||s.phase!=="enemy")return;
- const points=event.path.map(MapView.center),marker=makeMotionMarker(u,s),motion={owner,id:u.id,point:points[0],marker,depth:false,stop:null};
- unitMotion=motion;button.hidden=false;pan.reset();$("board").classList.remove("panning");
+// Store the player's camera once for the enemy phase, then reuse its close-up.
+function cameraFocusPoint(point){
+ const board=$("board"),surface=$("mapSurface"),canvas=$("canvas"),ratio=surface.offsetWidth/canvas.width;
+ return window.ValdiaUnitMovementView.focusOffset(point,ratio,surface.offsetLeft,surface.offsetTop,board.clientWidth,board.clientHeight,board.scrollWidth,board.scrollHeight)
+}
+function applyCameraPoint(point){const b=$("board");holdCameraDecorations();b.scrollLeft=point[0];b.scrollTop=point[1]}
+function beginNpcFocus(owner,renderer){
+ if(npcFocus?.owner===owner)return;
+ const b=$("board"),surface=$("mapSurface"),c=$("canvas"),ratio=surface.offsetWidth/c.width;
+ if(!ratio)return;
+ const point=MapView.visibleMapCenter(b.scrollLeft,b.scrollTop,b.clientWidth,b.clientHeight,surface.offsetLeft,surface.offsetTop,surface.offsetWidth,surface.offsetHeight,ratio);
+ npcFocus={owner,zoom:mapZoom,point};
+ mapZoom=renderer.focusZoom(mapZoom);resizeMap();applyCameraPoint(cameraFocusPoint(point))
+}
+function restoreNpcFocus(){
+ const saved=npcFocus;npcFocus=null;if(!saved||saved.owner!==game)return;
+ mapZoom=saved.zoom;resizeMap();applyCameraPoint(cameraFocusPoint(saved.point))
+}
+async function presentUnitRoute(owner,u,s,route,npc){
+ const renderer=window.ValdiaUnitMovementView,svg=$("mapMotion"),button=$("mapMotionSkip");
+ if(!renderer||!svg||!button||!motionEnabled(owner,npc)||unitMotion||route.length<2)return;
+ const points=route.map(MapView.center),marker=makeMotionMarker(u,s),motion={owner,id:u.id,npc,point:points[0],marker,depth:false,stop:null,skipped:false};
+ unitMotion=motion;marker.g.setAttribute("transform","translate("+points[0].join(" ")+")");button.hidden=false;button.textContent=npc?"敵移動演出をスキップ":"移動演出をスキップ";abortMapGesture();
+ const enabled=()=>unitMotion===motion&&!motion.skipped&&motionEnabled(owner,npc);
+ async function play(options){
+  if(!enabled())return;
+  const animation=renderer.play({...options,enabled});
+  motion.stop=()=>{motion.skipped=true;animation.stop()};await animation.promise
+ }
  try{
-  // One normal redraw hides the old static Canvas label; interpolated frames
-  // only move one SVG actor and one small annotation group.
   draw();
-  const play=renderer.play({points,enabled:()=>unitMotion===motion&&motionEnabled(owner),onFrame:point=>{
+  if(npc){
+   beginNpcFocus(owner,renderer);
+   const b=$("board"),from=[b.scrollLeft,b.scrollTop],to=cameraFocusPoint(points[0]);
+   if(Math.hypot(to[0]-from[0],to[1]-from[1])>2)await play({points:[from,to],stepMs:260,ease:renderer.smooth,onFrame:applyCameraPoint})
+  }
+  await play({points,onFrame:point=>{
    motion.point=point;marker.g.setAttribute("transform","translate("+point.join(" ")+")");
    if(motion.depth&&!terrainScene?.moveVisual(u.id,MapView.footAt(point)))throw Error("移動表示が切断されました");
-   followNpc(point,point===points[0]);
-  }});
-  motion.stop=play.stop;await play.promise;
+   if(npc)applyCameraPoint(cameraFocusPoint(point));else{holdCameraDecorations();followNpc(point,point===points[0])}
+  }})
  }finally{
   if(unitMotion===motion){unitMotion=null;svg.setAttribute("hidden","");svg.replaceChildren();button.hidden=true}
  }
 }
-if($("mapMotionSkip"))$("mapMotionSkip").onclick=()=>{if(unitMotion){skipNpcMotionOwner=unitMotion.owner;unitMotion.stop?.()}};
+async function presentNpcMove(event){
+ const owner=game,s=owner?.snapshot(),u=s?.units.find(v=>v.id===event.id&&v.hp>0&&v.cell===event.from);
+ if(!u||!s.busy||s.phase!=="enemy")return;
+ await presentUnitRoute(owner,u,s,event.path,true)
+}
+async function presentAllyMove(m,route){
+ const owner=m.owner,s=owner.snapshot(),u=s.units.find(v=>v.id===m.id&&v.hp>0&&v.cell===route[0]);
+ if(owner!==game||s.phase!=="ally"||s.busy||!u)return;
+ try{await presentUnitRoute(owner,u,s,route,false)}catch(e){console.warn("味方の移動演出を省略",e)}
+}
+if($("mapMotionSkip"))$("mapMotionSkip").onclick=()=>{if(unitMotion){if(unitMotion.npc)skipNpcMotionOwner=unitMotion.owner;unitMotion.skipped=true;unitMotion.stop?.()}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)unitMotion?.stop?.()});
 window.addEventListener("pagehide",()=>unitMotion?.stop?.());
 
@@ -758,7 +792,7 @@ function renderFactionStatus(s,deploy){
 }
 function draw(){
  if(!game)return;if(pendingMove&&pendingMove.owner!==game){pendingMove=null;clearMoveSkills();clearMoveAttack();actionOpen=false}const s=game.snapshot(),deploy=s.phase==="deploy",units=deploy?[...game.stage.placements,...(deployment?deployment.list().map(p=>({...p,id:"deploy-"+p.characterId,side:"ally"})):chosen?[{id:"deploy-partner",characterId:partner,side:"ally",cell:chosen}]:[])]:s.units.filter(u=>u.hp>0);
- if(s.phase!=="enemy")skipNpcMotionOwner=null;const motion=unitMotion?.owner===game?unitMotion:null;
+ if(npcFocus&&npcFocus.owner!==game)npcFocus=null;if(s.phase!=="enemy"){skipNpcMotionOwner=null;if(npcFocus)restoreNpcFocus()}const motion=unitMotion?.owner===game?unitMotion:null;
  $("battleGoalsPanel").hidden=deploy;if(goalDisplayOwner!==game){goalDisplayOwner=game;goalDisplayRevision=0;$("battleGoalsPanel").open=false}if(s.goalRevision>goalDisplayRevision){goalDisplayRevision=s.goalRevision;$("battleGoalsPanel").open=true}$("battleGoals").textContent="勝利： "+window.ValdiaStage.describeGoal(s.goals.victory,game.stage,game.characters)+"\n敗北： "+window.ValdiaStage.describeGoal(s.goals.defeat,game.stage,game.characters);
  drawPlacementToolbar(s);updateWeaponOptions(s);updateSkillOptions(s);updateFatigueOptions(s);updateRecoveryOptions(s);updateTauntOptions(s);const areaId=$("areaSkill").value,areaActive=!!areaId&&!!selected&&!s.busy&&s.phase==="ally",p=areaActive&&pendingArea?game.areaPrediction(selected,areaId,pendingArea,offenseSelection()):null,affected=new Set(p?.cells??[]);const possible=new Set(deploy?game.stage.deployment.cells:areaActive?game.areaAnchors(selected,areaId):selected&&!attackMode&&!pendingMove?game.reachable(selected,selectedMoveSkills()):[]),targets=new Set(areaActive?(p?.targets.map(t=>t.id)??[]):selected?game.targets(selected,selectedSkills()):[]),occupied=new Map(units.map(u=>[pendingMove?.id===u.id?pendingMove.cell:u.cell,u]));
  const canvas=$("canvas"),{width:w,height:h}=MapView.size(game.map.cols,game.map.rows);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}resizeMap();ctx.clearRect(0,0,w,h);
@@ -778,7 +812,7 @@ function draw(){
  const fieldUrl=u=>{try{return window.ValdiaDialoguePlaceholders?.previewUrl(u.characterId,game.characters[u.characterId]?.name,u.classId??u.movementClass,u.side,"field")||""}catch(_){return ""}};
  if(terrainReady&&terrainScene){try{const rows=terrainScene.update([...occupied].map(([cell,u])=>({id:u.id,cell,color:unitColor(u),sprite:fieldUrl(u),...(motion?.id===u.id?{foot:MapView.footAt(motion.point)}:{})})),selected||inspectedEnemy||null);depthActive=true;if(terrainScene.hiddenIds)possiblyHidden=terrainScene.hiddenIds();else for(let i=0;i<rows.length;i++){const e=rows[i].entry;if(e.kind==="unit"&&rows.slice(i+1).some(({entry:o})=>(window.ValdiaDepthOrder.occludesTarget?window.ValdiaDepthOrder.occludesTarget(o,e):o.kind==="object"&&o.occludes!==false&&window.ValdiaDepthOrder.overlap(o.bounds,e.bounds))))possiblyHidden.add(e.id.slice(5))}}catch(e){try{terrainScene.clear()}catch(_){}terrainScene=null;$("mapAssetStatus").textContent="奥行き描画失敗・通常表示"}}
  if(motion){motion.depth=depthActive;motion.marker.body.setAttribute("display",depthActive?"none":"inline")}
- $("mapCommands").inert=!!pendingMove||moveSkillsOpen||committing;$("mapConfirmMove").hidden=!pendingMove||moveSkillsOpen||moveAttackMode;$("mapConfirmMove").disabled=s.busy;$("mapCancel").disabled=s.busy||s.phase!=="ally";
+ $("mapCommands").inert=!!pendingMove||moveSkillsOpen||committing;$("mapConfirmMove").hidden=!pendingMove||moveSkillsOpen||moveAttackMode||!!unitMotion;$("mapConfirmMove").disabled=s.busy||!!unitMotion;$("mapCancel").disabled=s.busy||!!unitMotion||s.phase!=="ally";
  const showGrid=$("optionHex").checked,placeId=deploy&&deployment?$("deployCharacter").value:null;
  for(let r=0;r<game.map.rows;r++)for(let c=0;c<game.map.cols;c++){const k=c+","+r,u=occupied.get(k);if(!terrainReady){const e=game.map.effect(k,"infantry");path(k);ctx.fillStyle=!e.canEnter?"#386e87":e.moveCost>1?"#55734a":"#38473e";ctx.fill()}const stop=!deploy&&!areaActive&&selected&&possible.has(k)&&game.zocSources("ally",k).length>0;const inspectHere=deploy&&deployInspectOwner===game&&deployInspectCell===k;const selectedHere=inspectHere||!deploy&&u?.id===selected||deploy&&!deployment&&chosen===k;const canTint=possible.has(k)&&(!placeId||game.map.effect(k,game.characters[placeId].movementClass).canEnter&&(!u||u.side==="ally"&&u.id==="deploy-"+placeId));const tint=MapView.cellTint({selected:selectedHere,pending:pendingMove?.cell===k,affected:affected.has(k),possible:canTint,stop});const outline=selectedHere||showGrid||possible.has(k)||affected.has(k)||pendingMove?.cell===k;if(tint||outline){if(terrainReady)path(k);if(tint){ctx.fillStyle=tint;ctx.fill()}if(outline){ctx.strokeStyle=selectedHere?"#f2d486":stop?"#ffcb76":possible.has(k)?"#70b6ff":"#89998d";ctx.lineWidth=selectedHere||possible.has(k)?3:1;ctx.stroke()}}if(u&&motion?.id!==u.id){const [x,y]=center(k);ctx.beginPath();ctx.arc(x,y,21,0,Math.PI*2);ctx.fillStyle=unitColor(u);if(!depthActive){ctx.fill();const art=fieldArt(u);if(art)ctx.drawImage(art,x-15,y-26,30,37.5)}ctx.lineWidth=3;if(u.id===selected||targets.has(u.id)){ctx.strokeStyle=u.id===selected?"#f2d486":"#ff8a80";ctx.stroke()}else if(depthActive&&possiblyHidden.has(u.id)){ctx.save();ctx.strokeStyle="#e1d9bf";ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.stroke();ctx.restore()}ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 12px sans-serif";const label=(text,xx,yy)=>{if(depthActive){ctx.save();ctx.strokeStyle="#18222bdd";ctx.lineWidth=3;ctx.lineJoin="round";ctx.strokeText(text,xx,yy);ctx.restore()}ctx.fillText(text,xx,yy)};label(u.side==="ally"?u.id==="leader-fixed"?"隊長":(game.characters[u.characterId]?.name??"味方").slice(0,3):u.group+"："+u.id,x,y-1);ctx.font="11px sans-serif";label(deploy?"初期":u.hp+"/"+u.maxHp,x,y+12);if(!deploy&&common){ctx.fillStyle="#e9d09a";ctx.font="10px sans-serif";label("STA "+u.sta+"/"+u.maxSta,x,y+29);ctx.fillStyle="#fff"}if(u.acted)label("済",x,y-13)}}
  const ranges=moveSkillsOpen&&!s.busy?{move:$("mapSkillChoice").value===""?[]:moveSkillOptions[Number($("mapSkillChoice").value)]?.anchors??[],attack:moveSkillPlan?.cells??[]}:moveAttackMode&&pendingMove&&!s.busy?movedPreview()?.ranges??{move:[],attack:[]}:deploy||areaActive||s.busy||pendingMove?{move:[],attack:[]}:game.displayRanges(selected||inspectedEnemy,selected?selectedMoveSkills():[],selected?selectedSkills():[]);
@@ -1047,7 +1081,7 @@ try{
  $("mapSystemClose").onclick=()=>{systemOpen=false;draw()};
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&turnPrompt.isOpen()){e.preventDefault();dismissTurnEnd();return}if(e.key==="Escape"&&cameraBusy){e.preventDefault();finishCamera();return}if(e.key==="Escape"&&game&&!game.snapshot().busy&&game.snapshot().phase==="ally"&&!e.defaultPrevented){cancelMap();draw()}});
  $("canvas").onclick=guard(async ev=>{const s=game.snapshot();if(s.busy||loading)return;const k=pick(ev);if(systemOpen){systemOpen=false;return}
- if(moveSkillsOpen){const o=moveSkillOptions[Number($("mapSkillChoice").value)];if($("mapSkillChoice").value!==""&&o?.anchors?.includes(k)){$("mapSkillAnchor").value=k;refreshMoveSkill();return}cancelMap();return}if(pendingMove){if(moveAttackMode){const target=s.units.find(u=>u.hp>0&&u.side==="enemy"&&u.cell===k);if(target&&movedPreview()?.targets.includes(target.id)){if(moveTarget===target.id)return;moveTarget=target.id;$("mapMoveOrder").replaceChildren();$("mapMoveCover").replaceChildren();refreshMovePrediction();return}cancelMap();return}if(k===pendingMove.cell){actionOpen=true;return}cancelMap();return}if(!k){if(s.phase==="ally")cancelMap();return}if(s.phase==="deploy"){if(deployment&&deployInspectOwner===game){deployInspectCell=k;deployInspectId=null;if($("deployMode").value==="place"){placeOnHex(k);return}$("deployTerrainDetails").open=true;const inspected=deployInspection.placements(deployment.list()).find(x=>x.cell===k);if(inspected){$("deployUnitDetails").open=true;if(inspected.side==="ally")$("deployInspectPerson").value=inspected.characterId}return}if(game.stage.deployment.cells.includes(k)){if(deployment)deployment.select($("deployCharacter").value,k);else chosen=k}return}if(s.phase!=="ally")return;const u=s.units.find(u=>u.hp>0&&u.cell===k);inspectedEnemy=u?.side==="enemy"?u.id:null;if(selected&&$("areaSkill").value&&game.areaAnchors(selected,$("areaSkill").value).includes(k)){if(pendingArea!==k)clearOffense();pendingArea=k;pendingTarget=null;refreshArea();return}if(u?.side==="ally"){if(selected===u.id){actionOpen=true;return}actionOpen=false;infoOpen=false;attackMode=false;selected=u.id;pendingTarget=pendingArea=null;clearOffense();$("attackSkill").value=$("moveSkill").value=$("areaSkill").value="";return}if($("areaSkill").value){cancelMap();return}if(!selected){if(!u)cancelMap();return}if(u?.side==="enemy"){if(game.targets(selected,selectedSkills()).includes(u.id)){if(pendingTarget===u.id){if(!$("confirmAttack").disabled)await $("confirmAttack").onclick();return}clearOffense();pendingTarget=u.id;refreshPrediction()}return}if(attackMode||pendingTarget||pendingArea){cancelMap();return}if(game.reachable(selected,selectedMoveSkills()).includes(k)&&s.units.find(u=>u.id===selected)?.cell!==k){pendingTarget=null;clearOffense();pendingMove={owner:game,id:selected,cell:k,ids:selectedMoveSkills(),attackIds:[],canto:game.cantoRemaining(selected)>0};actionOpen=true;status("仮移動：行動を選択。空きマスで取消")}else cancelMap()},true);
+ if(moveSkillsOpen){const o=moveSkillOptions[Number($("mapSkillChoice").value)];if($("mapSkillChoice").value!==""&&o?.anchors?.includes(k)){$("mapSkillAnchor").value=k;refreshMoveSkill();return}cancelMap();return}if(pendingMove){if(moveAttackMode){const target=s.units.find(u=>u.hp>0&&u.side==="enemy"&&u.cell===k);if(target&&movedPreview()?.targets.includes(target.id)){if(moveTarget===target.id)return;moveTarget=target.id;$("mapMoveOrder").replaceChildren();$("mapMoveCover").replaceChildren();refreshMovePrediction();return}cancelMap();return}if(k===pendingMove.cell){actionOpen=true;return}cancelMap();return}if(!k){if(s.phase==="ally")cancelMap();return}if(s.phase==="deploy"){if(deployment&&deployInspectOwner===game){deployInspectCell=k;deployInspectId=null;if($("deployMode").value==="place"){placeOnHex(k);return}$("deployTerrainDetails").open=true;const inspected=deployInspection.placements(deployment.list()).find(x=>x.cell===k);if(inspected){$("deployUnitDetails").open=true;if(inspected.side==="ally")$("deployInspectPerson").value=inspected.characterId}return}if(game.stage.deployment.cells.includes(k)){if(deployment)deployment.select($("deployCharacter").value,k);else chosen=k}return}if(s.phase!=="ally")return;const u=s.units.find(u=>u.hp>0&&u.cell===k);inspectedEnemy=u?.side==="enemy"?u.id:null;if(selected&&$("areaSkill").value&&game.areaAnchors(selected,$("areaSkill").value).includes(k)){if(pendingArea!==k)clearOffense();pendingArea=k;pendingTarget=null;refreshArea();return}if(u?.side==="ally"){if(selected===u.id){actionOpen=true;return}actionOpen=false;infoOpen=false;attackMode=false;selected=u.id;pendingTarget=pendingArea=null;clearOffense();$("attackSkill").value=$("moveSkill").value=$("areaSkill").value="";return}if($("areaSkill").value){cancelMap();return}if(!selected){if(!u)cancelMap();return}if(u?.side==="enemy"){if(game.targets(selected,selectedSkills()).includes(u.id)){if(pendingTarget===u.id){if(!$("confirmAttack").disabled)await $("confirmAttack").onclick();return}clearOffense();pendingTarget=u.id;refreshPrediction()}return}if(attackMode||pendingTarget||pendingArea){cancelMap();return}if(game.reachable(selected,selectedMoveSkills()).includes(k)&&s.units.find(u=>u.id===selected)?.cell!==k){pendingTarget=null;clearOffense();const route=game.previewMovePath(selected,k,selectedMoveSkills());const m={owner:game,id:selected,cell:k,ids:selectedMoveSkills(),attackIds:[],canto:game.cantoRemaining(selected)>0};pendingMove=m;actionOpen=false;await presentAllyMove(m,route);if(pendingMove===m&&game===m.owner){actionOpen=true;status("仮移動：行動を選択。空きマスで取消")}}else cancelMap()},true);
  $("battleWeapon").onchange=guard(()=>{const id=$("battleWeapon").value;pendingTarget=pendingArea=null;clearOffense();miss=false;for(const k of ["attackSkill","moveSkill","areaSkill","recoveryChoice","fatigueSkill","fatigueTarget"])$(k).value="";game.switchWeapon(selected,id)});
  $("tauntTarget").onchange=guard(()=>{});$("tauntConfirm").onclick=guard(async()=>{const [actor,target]=JSON.parse($("tauntTarget").value);if(actor!==selected)throw Error("挑発対象を選び直してください");pendingTarget=pendingArea=null;clearOffense();$("tauntTarget").value="";await game.tauntAction(actor,target)});
  $("recoveryChoice").onchange=guard(()=>{});$("recoveryConfirm").onclick=guard(async()=>{const [actor,kind,k,target]=JSON.parse($("recoveryChoice").value);if(actor!==selected)throw Error("回復選択をやり直してください");pendingTarget=pendingArea=null;clearOffense();$("recoveryChoice").value="";await game.recoveryAction(selected,kind,k,target)});

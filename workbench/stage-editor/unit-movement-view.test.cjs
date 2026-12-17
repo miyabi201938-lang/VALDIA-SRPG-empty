@@ -21,6 +21,19 @@ async function main(){
  await assert.rejects(V.play({...opts,onFrame:()=>{throw Error("renderer")}}).promise,/renderer/);
  const skipped=V.play({...opts,enabled:()=>false});await skipped.promise;assert.equal(raf.size+timers.size,0);
  console.log("PASS interpolation, frame cap, skip, timeout, disabled, renderer exception");
+ assert.equal(V.focusZoom(.5),1.3);assert.equal(V.focusZoom(1.8),1.8);
+ assert.deepEqual(V.focusOffset([400,250],1.3,0,0,390,520,1000,900),[325,65]);
+ assert.deepEqual(V.focusOffset([0,0],1.3,0,0,390,520,1000,900),[0,0]);
+ assert.deepEqual(V.focusOffset([2000,2000],1.3,0,0,390,520,1000,900),[610,380]);
+ assert.deepEqual(V.pointAt([[0,0],[100,100]],25,100,V.smooth),[15.625,15.625]);
+ const player=I.create(I.sample(rules));await player.start([{characterId:"partner",cell:"6,1"}]);
+ const origin=player.snapshot(),id="leader-fixed",from=origin.units.find(u=>u.id===id).cell,to=player.reachable(id).find(k=>k!==from&&player.map.neighbors(from).includes(k));
+ assert.ok(to);const route=player.previewMovePath(id,to);
+ assert.equal(route[0],from);assert.equal(route.at(-1),to);assert.ok(route.slice(1).every((k,i)=>player.map.neighbors(route[i]).includes(k)));
+ assert.deepEqual(player.snapshot(),origin);assert.throws(()=>player.previewMovePath(id,from));assert.deepEqual(player.snapshot(),origin);
+ await player.move(id,to);assert.equal(player.snapshot().units.find(u=>u.id===id).cell,to);assert.throws(()=>player.previewMovePath(id,from));
+ console.log("PASS player preview route preserves live state and matches committed cell; focus bounds and eased interpolation");
+
  for(const multi of [false,true]){
   const options=multi?{factionTrial:true,combatFactory:C,rng:()=>.1}:{};
   const start=async hook=>{const g=I.create(fixture(multi),{...options,onUnitMove:hook});await g.start([{characterId:"partner",cell:"6,1"}]);return g};
