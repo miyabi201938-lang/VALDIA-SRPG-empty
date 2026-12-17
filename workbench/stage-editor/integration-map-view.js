@@ -198,6 +198,10 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function cameraOffset(point,boardWidth,boardHeight,viewportWidth,viewportHeight,ratio){
  return {x:clamp(point[0]*ratio-viewportWidth/2,0,Math.max(0,boardWidth*ratio-viewportWidth)),y:clamp(point[1]*ratio-viewportHeight/2,0,Math.max(0,boardHeight*ratio-viewportHeight))}
 }
+function visibleMapCenter(scrollX,scrollY,viewWidth,viewHeight,offsetX,offsetY,mapWidth,mapHeight,ratio){
+ const axis=(scroll,view,offset,size)=>clamp((Math.max(scroll,offset)+Math.min(scroll+view,offset+size))/2-offset,0,size)/ratio;
+ return [axis(scrollX,viewWidth,offsetX,mapWidth),axis(scrollY,viewHeight,offsetY,mapHeight)]
+}
 function overviewZoom(width,height,vw,vh,base){return Math.min(1,vw/base,vh/(height*base/width))}
 function zoomBounds(width,height,vw,vh,base){return {min:Math.max(.05,Math.min(.6,overviewZoom(width,height,vw,vh,base))),max:2.5}}
 function actionMenuPosition(x,y,viewWidth,viewHeight,menuWidth,menuHeight,gap=8){
@@ -206,30 +210,41 @@ function actionMenuPosition(x,y,viewWidth,viewHeight,menuWidth,menuHeight,gap=8)
  return {x:clamp(best,pad,Math.max(pad,viewWidth-menuWidth-pad)),y:clamp(y-menuHeight/2,pad,Math.max(pad,viewHeight-menuHeight-pad))}
 }
 function introFrame(ms){const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};return ms<450?0:ms<1250?ease((ms-450)/800):ms<2150?1:1-ease((ms-2150)/850)}
+// Single-finger movement starts only after a deliberate drag. After a
+// multi-touch gesture, lifting one finger cannot turn the remaining finger into a tap.
 function createPan(){
- const points=new Map();let mouse=null,blocked=false,center=null,active=false;
+ const points=new Map();let mouse=null,blocked=false,center=null,active=false,touchMode=null;
  const midpoint=()=>{const [a,b]=points.values();return a&&b?[(a.x+b.x)/2,(a.y+b.y)/2]:null};
  function down(id,type,button,x,y){
   if(type==="mouse"){if(button!==1)return false;mouse={id,x,y};blocked=true;active=true;return true}
   if(type!=="touch")return false;
-  if(!points.size){blocked=false;center=null}points.set(id,{x,y,startX:x,startY:y});
-  if(points.size>=2){blocked=true;active=true;center=midpoint();return true}return false
+  if(!points.size){blocked=false;center=null;touchMode=null}points.set(id,{x,y,startX:x,startY:y});
+  if(points.size>=2){blocked=true;active=true;touchMode="multi";center=points.size===2?midpoint():null;return true}return false
  }
  function move(id,x,y){
   if(mouse?.id===id){const delta={dx:x-mouse.x,dy:y-mouse.y};mouse={id,x,y};return delta}
   const p=points.get(id);if(!p)return null;
-  if(Math.hypot(x-p.startX,y-p.startY)>8)blocked=true;
-  Object.assign(p,{x,y});if(points.size!==2){center=null;return null}
+  const dx=x-p.x,dy=y-p.y,totalX=x-p.startX,totalY=y-p.startY;
+  Object.assign(p,{x,y});
+  if(points.size===1&&touchMode!=="multi"){
+   if(touchMode==="single")return {dx,dy};
+   if(Math.hypot(totalX,totalY)<=8)return null;
+   blocked=true;active=true;touchMode="single";return {dx:totalX,dy:totalY}
+  }
+  if(points.size!==2){center=null;return null}
   const next=midpoint(),delta=center?{dx:next[0]-center[0],dy:next[1]-center[1]}:null;center=next;return delta
  }
  function up(id,cancel=false){
   if(mouse?.id===id)mouse=null;
   if(points.has(id)){if(cancel)blocked=true;points.delete(id)}
-  center=points.size===2?midpoint():null;active=!!mouse||points.size>=2;
+  center=points.size===2?midpoint():null;
+  active=!!mouse||points.size>=2||(points.size===1&&touchMode==="single");
+  if(!points.size)touchMode=null
  }
- function reset(){points.clear();mouse=null;center=null;active=false;blocked=true}
+ function reset(){points.clear();mouse=null;center=null;active=false;blocked=true;touchMode=null}
  return {down,move,up,reset,active:()=>active,blocked:()=>blocked,clearClick(){if(!points.size&&!mouse)blocked=false}}
 }
 
-return {cameraOffset,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
+
+return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
 });

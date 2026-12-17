@@ -10,11 +10,25 @@ function matchSpawnCells(rows){const assigned=new Map(),owners=new Map();functio
 function spawnCandidates(action,unit){return action.spawnCells??unit.cells}
 function arrivalKey(t){return [t.zoneId,t.mode,t.mode==="count"?t.count:t.mode==="specific"?t.requiredActorId:""].join("/")}
 function arrivalMet(t,actorId,inside,total){return t.mode==="specific"?actorId===t.requiredActorId:t.mode==="all"?total>0&&inside>=total:t.mode==="count"?inside>=t.count:inside>=1}
+// Battle music is a fixed catalog of files already in this project. Stage JSON
+// stores only an optional ID (not a URL); absent ID retains the legacy battle theme.
+const BATTLE_BGM=Object.freeze([
+ {id:"default",name:"標準：Iron & Dust",scene:"battle",path:"Iron & Dust - Instrumental Take 2.mp3",volume:.5},
+ {id:"storm",name:"Storm Before the Battle",scene:"battle-storm",path:"music/Storm Before the Battle.mp3",volume:.5},
+ {id:"imperial",name:"帝国の黄昏",scene:"battle-imperial",path:"music/帝国の黄昏.mp3",volume:.5},
+ {id:"requiem",name:"興亡のレクイエム",scene:"battle-requiem",path:"music/興亡のレクイエム.mp3",volume:.5},
+ {id:"intermission",name:"インターミッション",scene:"battle-intermission",path:"music/インターミッション.mp3",volume:.5},
+ {id:"iron-chant",name:"鉄と灰（Chant）",scene:"battle-iron-chant",path:"music/鉄と灰 - Chant Take 2.mp3",volume:.5},
+ {id:"silent",name:"BGMなし",scene:"silent",path:null,volume:0}
+].map(Object.freeze));
+const battleBgmOptions=()=>BATTLE_BGM.map(v=>({...v}));
+function battleBgm(id){const found=BATTLE_BGM.find(t=>t.id===(id===undefined?"default":id));need(found,"戦場BGMの選択が不正");return {...found}}
 function fresh(map,designVersion){return {schema:"valdia-stage-draft",version:1,status:"draft",id:"stage-draft",title:"新規ステージ",map:clone(map),designVersion,placements:[],deployment:{cells:[],min:0,max:5,required:[]},alertMode:"immediate",groups:[],zones:[],events:[],victory:{type:"allEnemies"},defeat:{type:"allAllies"}}}
 function open(raw,rules,characters){
  need(raw?.schema==="valdia-stage-draft"&&raw.version===1&&raw.status==="draft"&&id(raw.id)&&str(raw.title)&&id(raw.designVersion),"ステージ形式が不正");
  need(JSON.stringify(raw).length<=4000000,"ステージデータが大きすぎます");
  const d=clone(raw),map=T.createMapAdapter(d.map,rules),warnings=[];
+ battleBgm(d.battleBgmId);
  const factionConfig=d.factionConfig;
  const F=factionConfig===undefined?null:typeof module!=="undefined"&&module.exports?require("./faction-rules.js"):root.ValdiaFactionRules;
  need(factionConfig===undefined||F,"多陣営検証エンジン未読込");
@@ -179,5 +193,5 @@ function describeGoal(g,stage,characters={}){
  default:return "未対応の条件";
  }
 }
-return {fresh,open,validateDeployment,matchingEvents,triggerTypes,enemyWeaponTraitIds,describeGoal,matchSpawnCells,spawnCandidates,arrivalKey,arrivalMet};
+return {fresh,open,battleBgm,battleBgmOptions,validateDeployment,matchingEvents,triggerTypes,enemyWeaponTraitIds,describeGoal,matchSpawnCells,spawnCandidates,arrivalKey,arrivalMet};
 })(T,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStage=api;})(typeof globalThis!=="undefined"?globalThis:this);

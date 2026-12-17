@@ -178,7 +178,7 @@ function setRequiredPeople(all){
  commitDeploymentForm();
 }
 function render(){
- $("stageId").value=data.id;$("title").value=data.title;
+ $("stageId").value=data.id;$("title").value=data.title;setOptions("stageBattleBgm",M.battleBgmOptions().map(t=>[t.id,t.name]),M.battleBgm(data.battleBgmId).id);
  setOptions("design",versions.map(v=>[v.id,v.name]),data.designVersion);
  if(!versions.some(v=>v.id===data.designVersion)){$("design").append(option(data.designVersion,"未登録版: "+data.designVersion));$("design").value=data.designVersion}
  const people=charOptions(),manual=[["","IDを入力する"],...people];const chosen=new Set([...$("goalPeople").selectedOptions].map(o=>o.value));$("goalPeople").replaceChildren(option("","指定なし"),...people.map(([k,n])=>option(k,n)));for(const o of $("goalPeople").options)o.selected=chosen.has(o.value);if(![...$("goalPeople").selectedOptions].length)$("goalPeople").options[0].selected=true;setOptions("goalZone",data.zones.map(z=>[z.id,z.name]));goalFormFields();$("goalSummary").textContent="勝利："+M.describeGoal(data.victory,data,chars)+" ／ 敗北："+M.describeGoal(data.defeat,data,chars);for(const id of ["person","first","second"])setOptions(id,manual);
@@ -285,7 +285,7 @@ try{
  $("factionSightApply").onclick=guard(()=>edit(d=>{d.factionConfig.sightRadius=Number($("factionSight").value)}));
  $("demo").onclick=guard(()=>{if(replaceAllowed()){resetTransient();install(M.fresh(sample(),$("design").value))}});
  file("mapFile",x=>{if(replaceAllowed()){resetTransient();install(M.fresh(x,$("design").value))}});file("stageFile",x=>{if(replaceAllowed()){resetTransient();install(x)}});file("ruleFile",x=>install(data,withSharedBridges(x)));
- $("meta").onclick=guard(()=>edit(d=>{d.id=$("stageId").value.trim();d.title=$("title").value.trim();d.designVersion=$("design").value}));
+ $("meta").onclick=guard(()=>edit(d=>{d.id=$("stageId").value.trim();d.title=$("title").value.trim();d.designVersion=$("design").value;const music=$("stageBattleBgm").value;M.battleBgm(music);if(music==="default")delete d.battleBgmId;else d.battleBgmId=music}));
  $("save").onclick=guard(()=>{if(deploymentFormDraft&&!commitDeploymentForm())throw Error("自由出撃の人数を確認してからJSON保存してください");check(data);download(data,data.id+".json");dirty=false;msg("ステージJSONを出力しました")});
  $("localSave").onclick=guard(async()=>{check(data);if(!await flushStageDraft(true))throw Error("仮保存できません。ステージJSON保存で保護してください。");msg("このブラウザに仮保存しました")});
  $("localLoad").onclick=guard(async()=>{if(!stageDraft)throw Error("仮保存を利用できません");if(!confirm("最後に保存したステージを復元しますか？"))return;clearTimeout(draftTimer);draftTimer=null;const saved=await window.ValdiaEditorDraft.readWorking("stage-authoring-v2");if(!saved)throw Error("仮保存なし");await stageDraft.start();if(!$("draftStatus").textContent.includes("復元しました"))throw Error("復元できません。元データは保持しています");msg("最後の仮保存を復元しました")});
