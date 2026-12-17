@@ -345,18 +345,21 @@ function scheduleMapViewport(){cameraQueue.schedule()}
 // Opt-in local diagnostic. No background sampling, uploads or saved data.
 // rAF intervals are a scheduling proxy, not a GPU or physical-display FPS meter.
 if(new URLSearchParams(location.search).get("mapMeasure")==="1"){
- const button=$("mapMeasure"),status=$("mapMeasureStatus");button.hidden=status.hidden=false;
+ const button=$("mapMeasure"),status=$("mapMeasureStatus"),routeToggle=$("mapMeasureConnections"),terrain=$("mapTerrain");button.hidden=status.hidden=$("mapMeasureConnectionsControl").hidden=false;
+ routeToggle.checked=true;
+ routeToggle.onchange=()=>{terrain.classList.toggle("measure-hide-connections",!routeToggle.checked);status.textContent=routeToggle.checked?"道・川表示ON：左側で同じ操作をしてください":"道・川表示OFF：地形効果はそのままです。同じ左側で操作してください"};
+ const mapSide=()=>{const board=$("board"),surface=$("mapSurface"),x=board.scrollLeft+board.clientWidth/2-surface.offsetLeft;return surface.offsetWidth>0?(x<surface.offsetWidth/2?"左":"右"):"不明"};
  status.textContent=viewportOptimized?"画面範囲描画版":optimizedTerrain?"適正化第1版":"従来版";
  button.onclick=()=>{
   if(button.disabled||!terrainReady)return;
-  button.disabled=true;status.textContent="計測中・マップを動かしてください";
-  const owner=game,times=[],startNodes=$("mapTerrain").querySelectorAll("*").length,startBuilds=terrainBuilds,startCache=nightTextureCache?.stats().assets??0;let start=null,last=null;
+  button.disabled=routeToggle.disabled=true;status.textContent="計測中・マップを動かしてください";
+  const owner=game,times=[],startNodes=$("mapTerrain").querySelectorAll("*").length,startBuilds=terrainBuilds,startCache=nightTextureCache?.stats().assets??0;let start=null,last=null;const startSide=mapSide(),routeOn=routeToggle.checked;
   function sample(t){
-   if(document.hidden||game!==owner||!terrainReady){button.disabled=false;status.textContent="計測中断";return}
+   if(document.hidden||game!==owner||!terrainReady){button.disabled=routeToggle.disabled=false;status.textContent="計測中断";return}
    if(start===null)start=t;else times.push(t-last);last=t;
    if(t-start<4000){requestAnimationFrame(sample);return}
    const sorted=times.slice().sort((a,b)=>a-b),fps=times.length*1000/(t-start),p95=sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]??0,svg=$("mapTerrain");
-   status.textContent=(optimizedTerrain?"適正化":"従来")+"：更新 "+fps.toFixed(1)+"/秒・95%間隔 "+p95.toFixed(1)+"ms・フィルター "+svg.querySelectorAll("[filter]").length+"・変換素材 "+(svg.dataset.nightTextures??"0")+(viewportStats?"・範囲内 "+viewportStats.visible+"/"+viewportStats.total:"")+"・要素 "+startNodes+"→"+svg.querySelectorAll("*").length+"・地形再構築 "+(terrainBuilds-startBuilds)+"回・素材 "+startCache+"→"+(nightTextureCache?.stats().assets??0)+"・予約 "+cameraQueue.stats().pending+"・地形タイマー "+terrainAnimator.stats().timer+"・休止タイマー "+(cameraIdleTimer===null?0:1);button.disabled=false
+   status.textContent=(routeOn?"道川ON":"道川OFF")+"・"+startSide+"→"+mapSide()+"・"+(optimizedTerrain?"適正化":"従来")+"：更新 "+fps.toFixed(1)+"/秒・95%間隔 "+p95.toFixed(1)+"ms・フィルター "+svg.querySelectorAll("[filter]").length+"・変換素材 "+(svg.dataset.nightTextures??"0")+(viewportStats?"・範囲内 "+viewportStats.visible+"/"+viewportStats.total:"")+"・要素 "+startNodes+"→"+svg.querySelectorAll("*").length+"・地形再構築 "+(terrainBuilds-startBuilds)+"回・素材 "+startCache+"→"+(nightTextureCache?.stats().assets??0)+"・予約 "+cameraQueue.stats().pending+"・地形タイマー "+terrainAnimator.stats().timer+"・休止タイマー "+(cameraIdleTimer===null?0:1);button.disabled=routeToggle.disabled=false
   }
   requestAnimationFrame(sample)
  }
