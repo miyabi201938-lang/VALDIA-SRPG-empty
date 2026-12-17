@@ -183,6 +183,13 @@ try{
  await q("storySlots").getByRole("button",{name:"中断から再開",exact:true}).click();await text("status",/中断セーブから第3ターン/);
  await move("6,2");await click("campaignSettle");await text("campaignNext",/全章クリア/);assert.equal((await saved()).completed.length,2);assert.deepEqual((await saved()).roster,rosterBefore);console.log("Multi-faction browser PASS: six factions, NPC exchanges, betrayal, friendly reinforcement, real suspend/reload/continue, isolated XP");
  await click("storyExit");await click("storyOptionsArt");await q("storySaveRows").waitFor({state:"visible"});assert.match(await q("storySaveRows").innerText(),/全章クリア/);const download=page.waitForEvent("download");await q("storySaveRows").getByRole("button",{name:"バックアップ"}).first().click();assert.match((await download).suggestedFilename(),/slot-1/);
+
+ // Delete only the disposable QA save, never a real user's slot. Cancel and acceptance must differ.
+ await click("storyLoadArt");const deleteRow=q("storySlots").locator("p").filter({hasText:"スロット1："}),deleteButton=deleteRow.getByRole("button",{name:"削除",exact:true});
+ const deleteBefore=await page.evaluate(()=>[localStorage.getItem("valdia-story-save-v1:1"),localStorage.getItem("valdia-story-save-v1:2")]);assert.ok(deleteBefore[0]);
+ dismissNext=true;await deleteButton.click();assert.deepEqual(await page.evaluate(()=>[localStorage.getItem("valdia-story-save-v1:1"),localStorage.getItem("valdia-story-save-v1:2")]),deleteBefore);
+ await deleteButton.click();await text("storyInfo",/スロット1を削除しました/);assert.deepEqual(await page.evaluate(()=>[localStorage.getItem("valdia-story-save-v1:1"),localStorage.getItem("valdia-story-save-v1:2")]),[null,deleteBefore[1]]);
+ await click("storyNewArt");assert.match(await q("storySlots").locator("p").filter({hasText:"スロット1："}).innerText(),/空き.*新しく始める/);
  assert.deepEqual(errors,[]);console.log("browser desktop PASS: new abort/skip, chapter dialogue/MV, suspend cancel/quota/reload/discard/re-save, resumed defeat/victory, load next, final clear, backup");
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});await mobile.route("**/stages/story-manifest.json",r=>r.fulfill({status:404,body:"not registered"}));const mp=await mobile.newPage();await mp.goto(url);await mp.waitForFunction(()=>document.getElementById("storyInfo").textContent.includes("未登録"));assert.equal(await mp.locator("#openingPanel").isVisible(),false);console.log("browser mobile viewport PASS: missing manifest preserves trial entry");
 }finally{await browser?.close();server.close()}

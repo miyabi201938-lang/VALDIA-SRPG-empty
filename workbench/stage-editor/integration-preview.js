@@ -73,6 +73,13 @@ function storyStore(config,slot){return window.ValdiaCampaignTrial.create({bridg
 // Management is intentionally title-only: never replace a live battle's save.
 let managerConfig=null,managerSignature=null,managerImport=null,managerRecordSlot=null;
 function canManageStorySlots(){return !!storyConfig&&!storySession&&storyScreen==="title"&&!loading&&!game?.snapshot().busy}
+function deleteStorySlot(cfg,slot,target,expectedRaw){
+ if(!canManageStorySlots()||storyConfig!==cfg)throw Error("タイトルで管理してください");
+ if(typeof expectedRaw!=="string"||target.managementSnapshot().raw!==expectedRaw)throw Error("保存が変更されました。選び直してください");
+ if(!window.confirm("スロット"+slot+"のセーブデータを完全に削除します。中断データ・育成・進行も消えます。必要なら先にOPTIONSのセーブデータ管理でバックアップしてください。削除しますか？"))return false;
+ target.deleteSlot(expectedRaw);const message="スロット"+slot+"を削除しました。NEW GAMEで空き枠を選択できます。";
+ $("storyInfo").textContent=message;saveMessage(message);managerRecordSlot=null;renderStorySlots();return true
+}
 function downloadSave(json,name){const url=URL.createObjectURL(new Blob([json],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 const saveMessage=t=>$("storySaveStatus").textContent=t;
 const transferStatus=t=>$("deviceStatus").textContent=t;
@@ -131,7 +138,7 @@ function renderStoryManager(){
    function add(text,disabled,fn){const b=document.createElement("button");b.textContent=text;b.disabled=disabled||loading;b.onclick=guard(()=>{if(!canManageStorySlots()||storyConfig!==cfg)throw Error("タイトルで管理してください");return fn()});bar.append(b)}
    add("バックアップ",s.raw===null,()=>{if(target.managementSnapshot().raw!==s.raw)throw Error("保存が変更されました。選び直してください");downloadSave(s.raw,"valdia-slot-"+slot+(s.valid?"":"-unreadable")+".json");saveMessage("スロット"+slot+"のバックアップを出力しました")});
    add("復元",s.occupied&&!s.valid,()=>{managerImport={cfg,slot,target,expectedRaw:s.raw};$("storySaveImport").value="";$("storySaveImport").click()});
-   add("削除",s.raw===null,()=>{if(!window.confirm("スロット"+slot+"を完全に削除します。必要な場合は先にバックアップしてください。削除しますか？"))return;target.deleteSlot(s.raw);saveMessage("スロット"+slot+"を削除しました");managerRecordSlot=null;renderStorySlots()});
+   add("削除",s.raw===null,()=>deleteStorySlot(cfg,slot,target,s.raw));
    add("プレイ記録",!s.valid,()=>{managerRecordSlot=slot});rows.append(row)
   }
  }
@@ -156,11 +163,12 @@ $("storySaveImport").onchange=async()=>{
 function renderStorySlots(){
  const list=$("storySlots");list.replaceChildren();if(!storyConfig||storyMenuMode==="choose")return;
  const title=document.createElement("h3");title.textContent=storyMenuMode==="new"?"新規ゲーム：保存先を選択":storyMenuMode==="load"?"ロード：保存データを選択":"セーブ枠を選択";list.append(title);let shown=0;
- for(let n=1;n<=5;n++){const slot=String(n),row=document.createElement("p"),button=document.createElement("button");let s;try{s=storyStore(storyConfig,slot).slotSummary()}catch(e){row.textContent="スロット"+slot+"：読込不可（"+e.message+"）";list.append(row);continue}
+ for(let n=1;n<=5;n++){const slot=String(n),row=document.createElement("p"),button=document.createElement("button"),cfg=storyConfig,target=storyStore(cfg,slot);let s;try{s=target.managementSnapshot()}catch(e){row.textContent="スロット"+slot+"：読込不可（"+e.message+"）";list.append(row);shown++;continue}
  if(storyMenuMode==="new"&&s.occupied||storyMenuMode==="load"&&!s.occupied)continue;
- shown++;row.textContent="スロット"+slot+"： "+(s.occupied?(s.progress.cleared?"全章クリア":s.progress.completed+"/"+s.progress.total+"章クリア"):"空き")+(s.suspend?" ／ 戦闘中断・第"+s.suspend.round+"ターン":"")+" ";
- button.textContent=s.suspend?"中断から再開":s.occupied?"LOAD":"新しく始める";button.disabled=!!s.progress?.cleared;button.onclick=guard(()=>openStoryChapter(storyConfig,slot,s.suspend?"resume":s.occupied?"load":"new"));row.append(button);
- if(s.suspend){const cfg=storyConfig,target=storyStore(cfg,slot),expected=target.managementSnapshot().raw,discard=document.createElement("button");discard.textContent="中断を破棄";discard.onclick=guard(()=>{if(!canManageStorySlots()||cfg!==storyConfig)throw Error("タイトルで操作してください");if(!window.confirm("スロット"+slot+"の戦闘中断データを破棄しますか？ 戦闘中に得た経験値・進行は失われます。出撃前の育成・装備・章進行は残ります。"))return;target.discardSuspend(expected);renderStorySlots();$("storyInfo").textContent="中断データを破棄しました。章の最初から再開できます。"});row.append(discard)}list.append(row)
+ shown++;row.textContent="スロット"+slot+"： "+(s.occupied?(!s.valid?"読込不可（"+s.error+"）":s.progress.cleared?"全章クリア":s.progress.completed+"/"+s.progress.total+"章クリア"):"空き")+(s.suspend?" ／ 戦闘中断・第"+s.suspend.round+"ターン":"")+" ";
+ button.textContent=s.suspend?"中断から再開":s.occupied?"LOAD":"新しく始める";button.disabled=!!s.progress?.cleared||s.occupied&&!s.valid;button.onclick=guard(()=>openStoryChapter(storyConfig,slot,s.suspend?"resume":s.occupied?"load":"new"));row.append(button);
+ if(s.suspend){const expected=s.raw,discard=document.createElement("button");discard.textContent="中断を破棄";discard.onclick=guard(()=>{if(!canManageStorySlots()||cfg!==storyConfig)throw Error("タイトルで操作してください");if(!window.confirm("スロット"+slot+"の戦闘中断データを破棄しますか？ 戦闘中に得た経験値・進行は失われます。出撃前の育成・装備・章進行は残ります。"))return;target.discardSuspend(expected);renderStorySlots();$("storyInfo").textContent="中断データを破棄しました。章の最初から再開できます。"});row.append(discard)}
+ if(s.occupied&&typeof s.raw==="string"){const del=document.createElement("button");del.textContent="削除";del.className="slotDelete";del.onclick=guard(()=>deleteStorySlot(cfg,slot,target,s.raw));row.append(del)}list.append(row)
  }
  if(!shown){const note=document.createElement("p");note.textContent=storyMenuMode==="new"?"空きセーブ枠がありません。LOAD GAMEから保存済みのゲームを再開してください。":storyMenuMode==="load"?"保存済みのゲームがありません。NEW GAMEから始めてください。":"セーブ枠を読み込めません。";list.append(note)}
 }

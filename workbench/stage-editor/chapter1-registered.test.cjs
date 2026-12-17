@@ -52,4 +52,26 @@ const beforeAlerted=s.units.filter(u=>u.side==='enemy').map(u=>u.cell);await gam
 const runtime=require(root+'runtime.js');assert.equal(runtime.outcome(stage,{units:s.units.map(u=>u.side==='enemy'?{...u,hp:0}:u),completedRounds:0,pendingEnemyReinforcement:false,defeatedCharacterIds:[]}), 'victory');assert.equal(runtime.outcome(stage,{units:s.units.map(u=>u.characterId==='mira'?{...u,hp:0}:u),completedRounds:0,pendingEnemyReinforcement:false,defeatedCharacterIds:['mira']}),'defeat');
 await scenes.run('victory');await scenes.run('defeat');assert.equal(heard.length,6);console.log('PASS scene dispatch for before/start/victory/defeat (victory/defeat invoked directly, not completed battle)');
 console.log('deployment',dep.list(),'remaining',s.round);
+{
+// Title deletion integration on fresh isolated storage with the real campaign store.
+const vm=require('node:vm'),src=fs.readFileSync(path.join(__dirname,'integration-preview.js'),'utf8');
+const getFunction=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b));
+const isolated={items:new Map(),getItem(k){return this.items.get(k)??null},setItem(k,v){this.items.set(k,v)},removeItem(k){this.items.delete(k)}};
+const cfg={story,bridge},store=(_c,slot)=>Campaign.create({bridge,storage:isolated,slot,story});
+for(const slot of ['1','2'])store(cfg,slot).initialize({campaignId:'slot-delete-test-'+slot,levels});
+const node=tag=>({tag,textContent:'',children:[],replaceChildren(){this.children=[]},append(...items){this.children.push(...items)}});
+const dom={storySlots:node('div'),storyInfo:node('p')};let allow=false,confirmCount=0,managementAllowed=true,saveNotice='';
+const sandbox=vm.createContext({document:{createElement:node},$:id=>dom[id],storyMenuMode:'load',storyConfig:cfg,storyStore:store,guard:fn=>fn,openStoryChapter:()=>{},canManageStorySlots:()=>managementAllowed,window:{confirm:()=>{confirmCount++;return allow}},saveMessage:m=>{saveNotice=m},managerRecordSlot:'1'});
+vm.runInContext(getFunction('function deleteStorySlot(', 'function downloadSave(')+getFunction('function renderStorySlots(){','function canDeploySystem'),sandbox);
+const render=()=>vm.runInContext('renderStorySlots()',sandbox),row=slot=>dom.storySlots.children.find(x=>x.textContent.startsWith('スロット'+slot+'：')),del=slot=>row(slot).children.find(x=>x.textContent==='削除');
+const one=store(cfg,'1'),two=store(cfg,'2'),raw1=one.managementSnapshot().raw,raw2=two.managementSnapshot().raw;
+render();assert.ok(del('1'));assert.ok(del('2'));assert.equal(row('3'),undefined);
+del('1').onclick();assert.equal(confirmCount,1);assert.equal(one.managementSnapshot().raw,raw1);assert.equal(two.managementSnapshot().raw,raw2);
+{allow=true;managementAllowed=false;assert.throws(()=>del('1').onclick(),/タイトル/);managementAllowed=true;assert.equal(one.managementSnapshot().raw,raw1)}
+const stale=del('1');const k=Array.from(isolated.items.keys()).find(k=>isolated.items.get(k)===raw1);isolated.setItem(k,raw1+' ');assert.throws(()=>stale.onclick(),/保存が変更/);assert.equal(isolated.getItem(k),raw1+' ');
+render();del('1').onclick();assert.equal(one.managementSnapshot().raw,null);assert.equal(two.managementSnapshot().raw,raw2);assert.equal(row('1'),undefined);assert.match(saveNotice,/スロット1を削除/);
+sandbox.storyMenuMode='new';render();assert.match(row('1').textContent,/空き/);assert.equal(del('1'),undefined);assert.equal(row('2'),undefined);
+console.log('PASS title delete: cancel, title-only, stale save refusal, exact slot removal, other slot retained, empty slot available');
+}
+
 })().catch(e=>{console.error(e.stack);process.exitCode=1});
