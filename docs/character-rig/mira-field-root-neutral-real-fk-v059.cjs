@@ -9,7 +9,7 @@ for(const [name,sha] of Object.entries(expected)){
  assert.equal(got,sha,'upstream changed: '+name);
 }
 const html=fs.readFileSync(path.join(dir,'mira-field-rig-v001.html'),'utf8');
-const script=html.match(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script\\s*>/i);
+const script=html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script\s*>/i);
 assert.ok(script,'source script missing');
 const marker='let physical=false;function display()';
 const at=script[1].indexOf(marker);assert.ok(at>0,'upstream UI boundary changed');
