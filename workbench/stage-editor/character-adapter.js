@@ -45,6 +45,16 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
   });
   return {classId:c.id,className:c.name,...(v.armorSet?{armorSetId:v.armorSet.id,armorEffects:clone(v.armorSet.effects)}:{}),armorNames:Object.values(u.state.armor).map(k=>registration.armor.find(a=>a.id===k)?.name??k),baseClassId:c.rootId,terrainClassId:terrainClass(c.rootId),weaponProfiles,name:u.name,hp:v.HP,maxHp:v.HP,atk:v.ATK,def:v.DEF,agi:v.AGI,dex:v.DEX,move:v.MOV,range:w?Number(v.RNG.split("～")[1]):0,minRange:w?Number(v.RNG.split("～")[0]):0,hitPt:v.hitPt,criticalPt:v.criticalPt??0,weaponId:w?.id??null,weaponType:w?.type??null,weaponTrait:enemyTrait??w?.traitId??"standard",sp:u.SP??Math.min(v.SP,3),maxSp:v.SP,experience:saved?.experience??0,characterState:clone(u.state),growthLedger:clone(u.growthLedger),seed:u.seed,freePoints:u.freePoints,...(passiveRules?{passiveBuild:passiveRules.fromCharacter(u.state)}:{}),skills:clone(u.skills),skillDefinitions:clone(registration.skills.filter(s=>!(p.side==="enemy"&&p.enemySkillsEnabled===false)&&s.kind==="active"&&(!s.classIds||s.classIds.includes(u.state.classId)||s.classIds.includes(c.rootId))&&(!s.characterIds||s.characterIds.includes(p.characterId))&&(s.unlock.minLevel===null||u.level>=s.unlock.minLevel))),...(u.ai?{ai:clone(u.ai)}:{})}
  }
+ // Battle-local projection from the immutable deployment record. Settlement replays
+ // the same seeded growth once from that record; it never adds the field delta twice.
+ function fieldGrowth(unit,targetLevel){
+  need(unit?.side==="ally"&&unit.characterState?.id===unit.characterId&&int(unit.level,unit.characterState.lv,50)&&int(targetLevel,unit.level,50),"フィールド育成条件不正");
+  const origin={state:unit.characterState,growthLedger:unit.growthLedger,seed:unit.seed};
+  const before=runtime.advance(origin,unit.level),after=runtime.advance(origin,targetLevel);
+  const delta=Object.fromEntries(["HP","ATK","DEF","AGI","DEX","SP"].map(k=>[k,after.stats[k]-before.stats[k]]));
+  const c=classes[after.state.classId],skillDefinitions=registration.skills.filter(s=>s.kind==="active"&&(!s.classIds||s.classIds.includes(after.state.classId)||s.classIds.includes(c.rootId))&&(!s.characterIds||s.characterIds.includes(unit.characterId))&&(s.unlock.minLevel===null||targetLevel>=s.unlock.minLevel));
+  return {level:targetLevel,delta,skills:clone(after.skills),skillDefinitions:clone(skillDefinitions),freePoints:after.freePoints,...(passiveRules?{passiveBuild:passiveRules.fromCharacter(after.state)}:{})}
+ }
  function prepare(stage,rules,availableIds,levels){
   need(stage.designVersion===entry.id,"ステージと人物制作版が一致しません");
   need(Array.isArray(availableIds)&&availableIds.every(id=>own(characters,id)&&characters[id].faction==="ally"),"出撃可能人物が不正");
@@ -85,7 +95,7 @@ function create({designer,registrationRuntime,entry,seed=12345,passiveRules=null
   });
   const kits=runtime.armorOptions(id);return {classOptions,armorPolicy:kits?"personal-kit":null,weaponPolicy:policy?clone(policy):null,weapons:clone(registration.weapons.filter(w=>c.weaponTypes.includes(w.type)&&(!policy||w.id===policy.standardId||policy.secondaryIds.includes(w.id)))),armor:kits?kits.map(k=>({...registration.armor.find(a=>a.id===k.id),description:k.description})):clone(registration.armor.filter(a=>!a.id.startsWith("kit_")&&(a.type==="accessory"||c.armorTypes.includes(a.type)))),slots:kits?["body"]:[...new Set(registration.armor.map(a=>a.slot))]}
  }
- return {designVersion:entry.id,characters:clone(characters),spawn,prepare,settle,inspectSaved,raise,edit,equipmentOptions};
+ return {designVersion:entry.id,characters:clone(characters),spawn,prepare,fieldGrowth,settle,inspectSaved,raise,edit,equipmentOptions};
 }
 return {create,movement};
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageCharacters=api;})(typeof globalThis!=="undefined"?globalThis:this);

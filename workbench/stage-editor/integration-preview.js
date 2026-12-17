@@ -531,6 +531,19 @@ function closeCombatChoice(ticket){
  // Do not scroll to any controls below the battlefield; the next NPC move remains in view.
  keepMapFrameVisible();return true
 }
+async function presentFieldLevel(event){
+ if(devFast||document.hidden||$("storyBattleView").hidden||!event.alive)return;
+ const owner=game,box=$("mapLevelUp"),b=$("board"),surface=$("mapSurface"),canvas=$("canvas"),ratio=surface.offsetWidth/canvas.width;
+ const saved=ratio?MapView.visibleMapCenter(b.scrollLeft,b.scrollTop,b.clientWidth,b.clientHeight,surface.offsetLeft,surface.offsetTop,surface.offsetWidth,surface.offsetHeight,ratio):null;
+ $("mapLevelName").textContent=event.name+"　Lv "+event.from+" → "+event.to;
+ const gained=Object.entries(event.delta).filter(([,n])=>n>0).map(([k,n])=>k+" +"+n);
+ $("mapLevelGains").textContent=gained.length?gained.join("　"):"育成ポイント獲得";
+ box.hidden=false;keepMapFrameVisible();applyCameraPoint(cameraFocusPoint(MapView.center(event.cell)));
+ try{await new Promise(resolve=>{
+  let timer=null;const done=()=>{clearTimeout(timer);box.removeEventListener("click",done);document.removeEventListener("visibilitychange",visibility);window.removeEventListener("pagehide",done);resolve()};
+  const visibility=()=>{if(document.hidden)done()};box.addEventListener("click",done,{once:true});document.addEventListener("visibilitychange",visibility);window.addEventListener("pagehide",done,{once:true});timer=setTimeout(done,1350)
+ })}finally{box.hidden=true;if(owner===game&&saved)applyCameraPoint(cameraFocusPoint(saved))}
+}
 function restoreNpcFocus(){
  const saved=npcFocus;npcFocus=null;if(!saved||saved.owner!==game)return;
  mapZoom=saved.zoom;resizeMap();applyCameraPoint(cameraFocusPoint(saved.point))
@@ -806,7 +819,7 @@ function updateActionMenu(s){
  $("mapActionBack").hidden=!pendingMove||!moveAttackMode||!!moveTarget||s.busy||committing;
  $("mapActionHint").hidden=!pendingMove||s.busy||committing;$("mapActionHint").textContent=!pendingMove?"":moveAttackMode?"攻撃対象をタップ。空きマスで仮移動取消":moveSkillsOpen?"行動を選択。空きマスで仮移動取消":"行動を選択。空きマスで仮移動取消";
  $("mapCancel").textContent=pendingMove?"仮移動を取消":"キャンセル";
- $("mapUnitInfo").hidden=!infoOpen||!u;$("mapUnitInfo").textContent=u?u.name+"　Lv "+(u.level??1)+"\nHP "+u.hp+"/"+u.maxHp+"　SP "+(u.sp??0)+"/"+(u.maxSp??0)+"\nATK "+u.atk+"　DEF "+u.def+"　DEX "+u.dex+"　AGI "+u.agi+"　MOV "+u.move:"";
+ $("mapUnitInfo").hidden=!infoOpen||!u;$("mapUnitInfo").textContent=u?u.name+"　Lv "+(u.level??1)+(s.experience?.units.find(r=>r.id===u.id)?"　EXP "+s.experience.units.find(r=>r.id===u.id).exp+"/100":"")+"\nHP "+u.hp+"/"+u.maxHp+"　SP "+(u.sp??0)+"/"+(u.maxSp??0)+"\nATK "+u.atk+"　DEF "+u.def+"　DEX "+u.dex+"　AGI "+u.agi+"　MOV "+u.move:"";
 }
 async function finishPending(kind){
  if(!pendingMove||committing||game.snapshot().busy)return;
@@ -1148,7 +1161,7 @@ async function openAuthored(retain=null,{resume=false}={}){
  const restored=keep?nextDeployment.restore(retain.choices):fromSave?nextDeployment.restore(saved.deployment.choices):null;
  const sceneOwner=story?nextCampaign.storageKey+":"+plan.ticket.campaignId+":"+stage.id:null;
  const nextScenes=sceneOwner&&chapterSceneOwner===sceneOwner&&game?.snapshot().phase==="deploy"?chapterScenes:story?host.createChapterScenes(prepared,{dialogue,movie:playMovie}):null;
- const next=I.create(plan.input,{developmentTest,factionTrial:!!stage.factionConfig,spawn:plan.spawn,combatFactory:window.ValdiaCombat,skillFactory:window.ValdiaStageSkills,skillCatalog,passiveFactory:window.ValdiaPassives,areaFactory:window.ValdiaAreaBattle,areaGeometry:window.ValdiaSkillArea,supportFactory:window.ValdiaSupport,chooseDefense:info=>{if(!devFast)return chooseDefense(info);const p=info.preview();return {selection:p.selection,response:p.response,reactionIds:p.reactionIds??[]}},chooseResponse:info=>devFast?info.defaultResponse:chooseResponse(info),dialogue:action=>devSkipBattleDialogue?true:dialogue(action),movie:playMovie,onConfirmedStrike:event=>devFast?undefined:playConfirmedStrike(event),onConfirmedExchange:event=>devFast?undefined:playConfirmedStrike(event),onUnitMove:event=>devFast?undefined:presentNpcMove(event),onChange:()=>{if(game===next)draw()},zocEnabled:true});
+ const next=I.create(plan.input,{developmentTest,factionTrial:!!stage.factionConfig,spawn:plan.spawn,fieldGrowth:bridge.fieldGrowth,onFieldLevelUp:presentFieldLevel,combatFactory:window.ValdiaCombat,skillFactory:window.ValdiaStageSkills,skillCatalog,passiveFactory:window.ValdiaPassives,areaFactory:window.ValdiaAreaBattle,areaGeometry:window.ValdiaSkillArea,supportFactory:window.ValdiaSupport,chooseDefense:info=>{if(!devFast)return chooseDefense(info);const p=info.preview();return {selection:p.selection,response:p.response,reactionIds:p.reactionIds??[]}},chooseResponse:info=>devFast?info.defaultResponse:chooseResponse(info),dialogue:action=>devSkipBattleDialogue?true:dialogue(action),movie:playMovie,onConfirmedStrike:event=>devFast?undefined:playConfirmedStrike(event),onConfirmedExchange:event=>devFast?undefined:playConfirmedStrike(event),onUnitMove:event=>devFast?undefined:presentNpcMove(event),onChange:()=>{if(game===next)draw()},zocEnabled:true});
  if(resume){await next.restore(plan.checkpoint);if(JSON.stringify(nextCampaign.read())!==JSON.stringify(saved))throw Error("戦闘復元中に保存が変更されました");}
  const nextInspection=resume?null:createDeploymentInspection(plan.input,plan.spawn,window.ValdiaPassives,window.ValdiaCombat);
  if(storySession&&story)playClock.bind(nextCampaign,nextCampaign.read());campaign=nextCampaign;campaignTicket=plan.ticket;campaignResult=null;campaignNotice="";deployment=nextDeployment;dialogues=prepared.dialogues;movies=prepared.movies;chapterScenes=nextScenes;chapterSceneOwner=sceneOwner;

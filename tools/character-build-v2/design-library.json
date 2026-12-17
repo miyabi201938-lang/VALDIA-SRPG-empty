@@ -7845,7 +7845,7 @@
               12,
               3,
               8,
-              8
+              11
             ],
             "joinLevel": 1,
             "rootClassId": "mobile-infantry",
@@ -7899,7 +7899,7 @@
               11,
               3,
               3,
-              6
+              9
             ],
             "joinLevel": 1,
             "rootClassId": "heavy-armor",
@@ -7953,7 +7953,7 @@
               12,
               3,
               8,
-              6
+              9
             ],
             "joinLevel": 1,
             "rootClassId": "cavalry",
@@ -8007,7 +8007,7 @@
               10,
               2,
               7,
-              9
+              12
             ],
             "joinLevel": 1,
             "rootClassId": "archer",
@@ -8061,7 +8061,7 @@
               10,
               3,
               6,
-              7
+              10
             ],
             "joinLevel": 1,
             "rootClassId": "tactician",
