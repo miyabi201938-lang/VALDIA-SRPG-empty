@@ -95,7 +95,12 @@ function depthCoverage(D,t,box,placement,tiles,masks,cache){
  }
  return {mask:maskFor(t)}
 }
-function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null}={}){
+function nightHex(color){
+ if(!/^#[0-9a-f]{6}$/i.test(color))return null;
+ const n=Number.parseInt(color.slice(1),16),rgb=[Math.round((n>>16)*.42),Math.round(((n>>8)&255)*.47),Math.round((n&255)*.70+.035*255)];
+ return "#"+rgb.map(c=>c.toString(16).padStart(2,"0")).join("")
+}
+function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null,optimized=false}={}){
  const ns="http://www.w3.org/2000/svg",el=(name,attrs={},parent)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent?.append(n);return n};
  svg.setAttribute("viewBox","0 0 "+w+" "+h);
  const defs=el("defs"),world=el("g",{transform:"translate("+margin+" "+margin+") scale("+scale+")"}),night=map.view?.night===true,points=G.vertices.map(v=>v.join(",")).join(" ");
@@ -103,12 +108,29 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
  for(const [id,values] of [["nightTone","0.42 0 0 0 0  0 0.47 0 0 0  0 0 0.70 0.035 0  0 0 0 1 0"],["riverMoonTone","0.87 0 0 0 0.059137255  0 0.87 0 0 0.096352941  0 0 0.87 0 0.114196078  0 0 0 1 0"],["riverBankTone","0.48 0 0 0 0.014274510  0 0.48 0 0 0.042823529  0 0 0.48 0 0.071372549  0 0 0 1 0"]])el("feColorMatrix",{type:"matrix",values},el("filter",{id,"color-interpolation-filters":"sRGB"},defs));
  const ground=el("g",{},world),middle=el("g",{"clip-path":"url(#boardClip)"},world),connections=el("g",{},world),objects=el("g",{"clip-path":"url(#boardClip)"},world),missing=new Set(),frames=[],depthEntries=[],maskCache=new Map();
  const depthGroup=depth?el("g",{"data-depth-group":"true"},objects):null;
- const tone=(n,t)=>{if(night&&!t?.lightSource)n.setAttribute("filter","url(#nightTone)");return n};
- function image(parent,t,x,y,w,h,c,r,phase=0){const n=el("image",{href:t.image,x,y,width:w,height:h,preserveAspectRatio:t.kind==="ground"?"none":"xMidYMid meet"},parent);const a=frameRecord(n,t,c,r,phase);if(a)frames.push(a);return tone(n,t)}
+ // Render-only optimization. Static ground definitions are shared, and a
+ // single night matrix covers the ground until native-resolution textures
+ // are ready. Mixed light-source terrain retains individual filters.
+ const groundBatch=optimized&&night&&Object.values(map.cells).every(id=>!tiles.get(id)?.lightSource);
+ if(groundBatch)ground.setAttribute("filter","url(#nightTone)");
+ const groundMasters=new Map(),nightImages=[],groundFills=[];
+ const tone=(n,t,inGround=false)=>{if(night&&!t?.lightSource&&!(inGround&&groundBatch))n.setAttribute("filter","url(#nightTone)");return n};
+ function image(parent,t,x,y,w,h,c,r,phase=0,inGround=false){const n=el("image",{href:t.image,x,y,width:w,height:h,preserveAspectRatio:t.kind==="ground"?"none":"xMidYMid meet"},parent);const a=frameRecord(n,t,c,r,phase);if(a)frames.push(a);
+ if(optimized&&night&&!t.lightSource)nightImages.push({node:n,first:t.image,second:a?.second,frame:a,inGround});
+ return tone(n,t,inGround)}
+ function groundFill(parent,t){const color=t?.color||"#38473e",node=tone(el("polygon",{points,fill:color},parent),t,true);
+ if(optimized&&night&&!t?.lightSource)groundFills.push({node,color});return node}
+ function groundArt(parent,t,c,r){groundFill(parent,t);if(t?.kind==="ground"){const layer=el("g",{"clip-path":"url(#trialGroundClip)"},parent);image(layer,t,0,0,G.width,G.height,c,r,0,true).setAttribute("data-trial-ground-image","true")}}
+
  for(let r=0;r<map.rows;r++)for(let c=0;c<map.cols;c++){
   const x=c*G.pitchX+(r%2)*G.oddRowOffsetX,y=r*G.pitchY,transform="translate("+x+" "+y+")",t=tiles.get(map.cells[c+","+r]),g=el("g",{transform},ground);
-  el("polygon",{points,transform},clip);tone(el("polygon",{points,fill:t?.color||"#38473e"},g),t);
-  if(t?.kind==="ground"){const layer=el("g",{"clip-path":"url(#trialGroundClip)"},g);image(layer,t,0,0,G.width,G.height,c,r).setAttribute("data-trial-ground-image","true")}else if(map.cells[c+","+r])missing.add(map.cells[c+","+r])
+  el("polygon",{points,transform},clip);
+  if(optimized&&!t?.animation?.frame2Src){
+   const key=JSON.stringify([t?.kind,t?.image,t?.color,!!t?.lightSource]);let id=groundMasters.get(key);
+   if(!id){id="trialGroundMaster"+groundMasters.size;groundMasters.set(key,id);groundArt(el("g",{id},defs),t,c,r)}
+   el("use",{href:"#"+id},g);
+  }else groundArt(g,t,c,r);
+  if(t?.kind!=="ground"&&map.cells[c+","+r])missing.add(map.cells[c+","+r])
  }
  let connected=new Set();
  try{const report=connection?.render(connections,{cols:map.cols,rows:map.rows,cells:map.cells,objects:map.objects,tiles:[...tiles.values()],night},{boundedRiverJunctions:true,meshTolerance:1});if(report?.ok)connected=new Set(report.report.placements.map(p=>p.masterId+"@"+p.col+","+p.row));else connections.replaceChildren()}catch(_){connections.replaceChildren()}
@@ -142,7 +164,27 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
  svg.replaceChildren(defs,world);groundBleedCache.delete(svg);
  for(const node of svg.querySelectorAll?.("[data-river-animation]")??[]){const a=node.valdiaRiverAnimation;if(a)frames.push({node,...a,phase:0,current:a.first})}
  const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el):null;
- return {missing:[...missing],connections:connected.size,frames,ground,...(scene?{scene}:{})}
+ // Apply atomically per two-frame sprite. No placement, depth, hit-test,
+ // or game data changes, and missing conversions retain the original SVG.
+ let batchPending=groundBatch;
+ const nightSources=[...new Set(nightImages.flatMap(e=>[e.first,e.second].filter(Boolean)))];
+ function applyNightTextures(cache){
+  if(!optimized||!cache)return false;
+  const ready=e=>cache.get(e.first)&&(!e.second||cache.get(e.second));
+  const batchReady=batchPending&&nightImages.filter(e=>e.inGround).every(ready)&&groundFills.every(e=>nightHex(e.color)!==null);
+  if(batchReady){ground.removeAttribute("filter");batchPending=false}
+  let changed=false;
+  for(const e of groundFills){if(e.done||batchPending)continue;const color=nightHex(e.color);if(color===null)continue;e.node.setAttribute("fill",color);e.node.removeAttribute("filter");e.done=true;changed=true}
+  for(const e of nightImages){if(e.done||e.inGround&&batchPending||!ready(e))continue;
+   const first=cache.get(e.first),second=e.second?cache.get(e.second):null;
+   const current=e.frame?.current===e.second&&second?second:first;
+   e.node.setAttribute("href",current);e.node.removeAttribute("filter");
+   if(e.frame){e.frame.first=first;e.frame.second=second;e.frame.current=current}
+   e.done=true;changed=true
+  }
+  return changed
+ }
+ return {missing:[...missing],connections:connected.size,frames,ground,nightSources,applyNightTextures,...(scene?{scene}:{})}
 }
 
 
@@ -246,5 +288,5 @@ function createPan(){
 }
 
 
-return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
+return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,nightHex,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
 });

@@ -311,8 +311,30 @@ const MapView=window.ValdiaStageMapView;let actionOpen=false,systemOpen=false,at
 const assetBase=new URL("../../maps/terrain/masters/",document.baseURI).href;
 const verifiedBridgeMasters={};
 const depthMasks=new Map();
+const optimizedTerrain=new URLSearchParams(location.search).get("mapPerf")!=="legacy";
+const nightTextureCache=optimizedTerrain?window.ValdiaNightTextureCache?.create():null;
+let performanceOwner=null,performanceScene=null,maskOwner=null;
+// Opt-in local diagnostic. No background sampling, uploads or saved data.
+// rAF intervals are a scheduling proxy, not a GPU or physical-display FPS meter.
+if(new URLSearchParams(location.search).get("mapMeasure")==="1"){
+ const button=$("mapMeasure"),status=$("mapMeasureStatus");button.hidden=status.hidden=false;
+ status.textContent=optimizedTerrain?"適正化版":"従来版";
+ button.onclick=()=>{
+  if(button.disabled||!terrainReady)return;
+  button.disabled=true;status.textContent="計測中・マップを動かしてください";
+  const owner=game,times=[];let start=null,last=null;
+  function sample(t){
+   if(document.hidden||game!==owner||!terrainReady){button.disabled=false;status.textContent="計測中断";return}
+   if(start===null)start=t;else times.push(t-last);last=t;
+   if(t-start<4000){requestAnimationFrame(sample);return}
+   const sorted=times.slice().sort((a,b)=>a-b),fps=times.length*1000/(t-start),p95=sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]??0,svg=$("mapTerrain");
+   status.textContent=(optimizedTerrain?"適正化":"従来")+"：更新 "+fps.toFixed(1)+"/秒・95%間隔 "+p95.toFixed(1)+"ms・要素 "+svg.querySelectorAll("*").length+"・フィルター "+svg.querySelectorAll("[filter]").length+"・変換素材 "+(svg.dataset.nightTextures??"0");button.disabled=false
+  }
+  requestAnimationFrame(sample)
+ }
+}
 // Load both frames and actual composite image parts, not unused composite thumbnails.
-async function prepareDepthMasks(tiles){
+async function prepareDepthMasks(tiles,map,owner){
  const D=window.ValdiaDepthOrder;if(!D?.alphaMask)return;
  const eligible=new Map();
  function include(t){
@@ -321,22 +343,25 @@ async function prepareDepthMasks(tiles){
    const prev=eligible.get(src);if(prev&&(prev.width!==t.width||prev.height!==t.height))eligible.set(src,{invalid:true});else if(!prev)eligible.set(src,t)
   }
  }
- for(const t of tiles.values())if(t.kind==="object"&&t.type!=="bridge"&&!t.lightSource){
+ const used=new Set((map?.objects??[]).map(o=>o.id));
+ for(const t of tiles.values())if((!optimizedTerrain||used.has(t.id))&&t.kind==="object"&&t.type!=="bridge"&&!t.lightSource){
   if(Array.isArray(t.compositeParts)&&t.compositeParts.length&&t.compositeParts.every(p=>tiles.has(p.id)))for(const p of t.compositeParts)include(tiles.get(p.id));else include(t)
  }
  let changed=false;
  for(const [src,t] of eligible){
+  if(game!==owner)return;
   if(t.invalid||depthMasks.has(src))continue;
   try{
    const im=new Image();await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error("mask timeout")),5000);im.onload=()=>{clearTimeout(timer);resolve()};im.onerror=()=>{clearTimeout(timer);reject(Error("mask image unavailable"))};im.src=src});
+   if(game!==owner)return;
    if(im.naturalWidth!==t.width||im.naturalHeight!==t.height)continue;
    const c=document.createElement("canvas");c.width=t.width;c.height=t.height;
    const ctx=c.getContext("2d",{willReadFrequently:true});if(!ctx)continue;
    ctx.drawImage(im,0,0);const data=ctx.getImageData(0,0,t.width,t.height).data;
-   depthMasks.set(src,D.alphaMask(t.width,t.height,data));changed=true;
+   depthMasks.set(src,D.alphaMask(t.width,t.height,data));c.width=c.height=1;changed=true;
   }catch(e){console.warn("遮蔽マスク未取得・矩形判定を維持",t.id,e)}
  }
- if(changed){terrainOwner=null;if(game)draw()}
+ if(changed&&game===owner){terrainOwner=null;draw()}
 }
 
 function bridgeImageSize(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve([im.naturalWidth,im.naturalHeight]);im.onerror=()=>reject(Error("橋画像を取得できない"));im.src=src})}
@@ -345,7 +370,7 @@ const terrainAssetsReady=fetch(assetBase+"library-index.json",{cache:"no-cache"}
  await Promise.all([...terrainTiles.values()].filter(t=>t.kind==="object"&&t.type==="bridge"&&t.destruction?.kind==="bridge"&&t.destruction.repairable===true&&t.destruction.image&&!t.animation&&!t.compositeParts&&!t.lightSource).map(async t=>{
   try{const [a,b]=await Promise.all([bridgeImageSize(t.image),bridgeImageSize(t.destruction.image)]);if(a[0]!==t.width||a[1]!==t.height||a[0]!==b[0]||a[1]!==b[1])throw Error("橋の画像寸法不一致");verifiedBridgeMasters[t.id]={kind:t.kind,type:t.type,name:t.name,destruction:{...t.destruction}}}catch(e){console.warn("破壊後画像を検証できないため操作対象外",t.id,e)}
  }));
- terrainOwner=null;draw();void prepareDepthMasks(terrainTiles).catch(e=>console.warn("遮蔽マスク準備失敗",e))
+ terrainOwner=null;draw()
 }).catch(()=>{$("mapAssetStatus").textContent="素材索引取得失敗・仮表示"});
 function bridgeRules(base){const bindings={...base.bindings};for(const t of terrainTiles?.values()??[]){if(t.kind==="object"&&t.type==="bridge"&&t.terrainEffectId==="bridge"&&base.definitions?.bridge)bindings[t.id]="bridge"}return {...base,bindings,bridgeMasters:{...verifiedBridgeMasters}}}
 const center=MapView.center;
@@ -647,7 +672,14 @@ function draw(){
  drawPlacementToolbar(s);updateWeaponOptions(s);updateSkillOptions(s);updateFatigueOptions(s);updateRecoveryOptions(s);updateTauntOptions(s);const areaId=$("areaSkill").value,areaActive=!!areaId&&!!selected&&!s.busy&&s.phase==="ally",p=areaActive&&pendingArea?game.areaPrediction(selected,areaId,pendingArea,offenseSelection()):null,affected=new Set(p?.cells??[]);const possible=new Set(deploy?game.stage.deployment.cells:areaActive?game.areaAnchors(selected,areaId):selected&&!attackMode&&!pendingMove?game.reachable(selected,selectedMoveSkills()):[]),targets=new Set(areaActive?(p?.targets.map(t=>t.id)??[]):selected?game.targets(selected,selectedSkills()):[]),occupied=new Map(units.map(u=>[pendingMove?.id===u.id?pendingMove.cell:u.cell,u]));
  const canvas=$("canvas"),{width:w,height:h}=MapView.size(game.map.cols,game.map.rows);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}resizeMap();ctx.clearRect(0,0,w,h);
  const currentTerrainRevision=game.map.placementRevision?.()??0;
- if(terrainOwner!==game||terrainRevision!==currentTerrainRevision){terrainOwner=game;terrainRevision=currentTerrainRevision;terrainReady=false;terrainScene=null;pixiGround?.clear();terrainAnimator.replace([]);$("mapTerrain").replaceChildren();if(terrainTiles){try{const renderMap=currentTerrainRevision>0?game.map.renderMap():game.stage.map;const v=MapView.renderTerrain($("mapTerrain"),renderMap,terrainTiles,window.ValdiaHexConnectionRuntime,w,h,{firefly:window.ValdiaFireflyLayout,depth:window.ValdiaDepthOrder,depthMasks});terrainScene=v.scene??null;terrainAnimator.replace(v.frames);resizeMap();if(!$("mapAnimation").checked||document.hidden)$("mapTerrain").pauseAnimations?.();terrainReady=true;pixiGround?.setScene({map:renderMap,tiles:terrainTiles,w,h,ground:v.ground});$("mapAssetStatus").textContent="共有素材表示・接続 "+v.connections+"件"+(v.missing.length?"／未登録 "+v.missing.length+"件":"")}catch(e){terrainScene=null;$("mapTerrain").replaceChildren();terrainAnimator.replace([]);$("mapAssetStatus").textContent="地形描画失敗・仮表示"}}}
+ if(terrainOwner!==game||terrainRevision!==currentTerrainRevision){terrainOwner=game;terrainRevision=currentTerrainRevision;terrainReady=false;terrainScene=null;performanceScene=null;pixiGround?.clear();terrainAnimator.replace([]);$("mapTerrain").replaceChildren();if(terrainTiles){try{const renderMap=currentTerrainRevision>0?game.map.renderMap():game.stage.map;
+  const owner=game;if(performanceOwner!==owner){performanceOwner=owner;nightTextureCache?.reset(owner);depthMasks.clear();maskOwner=null}
+  const v=MapView.renderTerrain($("mapTerrain"),renderMap,terrainTiles,window.ValdiaHexConnectionRuntime,w,h,{firefly:window.ValdiaFireflyLayout,depth:window.ValdiaDepthOrder,depthMasks,optimized:optimizedTerrain});
+  performanceScene=v;terrainScene=v.scene??null;v.applyNightTextures(nightTextureCache);terrainAnimator.replace(v.frames);
+  // Reuse cached textures without reconstructing the SVG or the unit depth scene.
+  if(nightTextureCache)void nightTextureCache.prepare(v.nightSources).then(()=>{if(game!==owner||performanceScene!==v)return;if(v.applyNightTextures(nightTextureCache))terrainAnimator.replace(v.frames);const stats=nightTextureCache.stats();$("mapTerrain").dataset.nightTextures=String(stats.assets);$("mapTerrain").dataset.nightTextureFailures=String(stats.failed)}).catch(e=>console.warn("夜間素材キャッシュ失敗・従来フィルター維持",e));
+  if(maskOwner!==owner){maskOwner=owner;void prepareDepthMasks(terrainTiles,renderMap,owner).catch(e=>console.warn("遮蔽マスク準備失敗",e))}
+  resizeMap();if(!$("mapAnimation").checked||document.hidden)$("mapTerrain").pauseAnimations?.();terrainReady=true;pixiGround?.setScene({map:renderMap,tiles:terrainTiles,w,h,ground:v.ground});$("mapAssetStatus").textContent="共有素材表示・接続 "+v.connections+"件"+(v.missing.length?"／未登録 "+v.missing.length+"件":"")}catch(e){terrainScene=null;$("mapTerrain").replaceChildren();terrainAnimator.replace([]);$("mapAssetStatus").textContent="地形描画失敗・仮表示"}}}
  let depthActive=false,possiblyHidden=new Set();
  const cfg=game.stage.factionConfig,playerFaction=cfg?.factions.find(f=>f.control==="player")?.id,factionName=id=>cfg?.factions.find(f=>f.id===id)?.name??id;
  const unitColor=u=>cfg?factionColors[cfg.factions.findIndex(f=>f.id===(u.factionId??playerFaction))]??"#717982":u.side==="ally"?"#447db1":s.squads[u.group]?.active?"#b34c4c":"#717982";renderFactionStatus(s,deploy);
