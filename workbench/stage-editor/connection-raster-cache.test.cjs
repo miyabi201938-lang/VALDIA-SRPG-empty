@@ -1,0 +1,25 @@
+"use strict";
+const assert=require("node:assert/strict"),C=require("./connection-raster-cache.js"),fs=require("node:fs"),path=require("node:path");
+const box=C.rasterSize({x:30,y:50,width:4500,height:6500},72/592.777);
+assert.ok(box.width*box.height<=4500000);assert.ok(box.x<30&&box.y<50);
+assert.throws(()=>C.rasterSize({x:0,y:0,width:30000,height:30000},.12),/上限/);
+assert.throws(()=>C.rasterSize({x:0,y:0,width:0,height:1},.12),/不正/);
+const group=()=>({isConnected:true,hidden:false});
+(async()=>{
+ const a=group(),b=group(),revoked=[],states=[],mounts=[];
+ const make=(g,i)=>({url:"blob:"+i,dimensions:box});
+ let calls=0;
+ const c=C.create({convert:async g=>make(g,++calls),mount:(g,item)=>{g.hidden=true;mounts.push(item.url);return ()=>{g.hidden=false}},revoke:u=>revoked.push(u),notify:s=>states.push(s)});
+ assert.equal(await c.prepare(a,{},.12),true);assert.equal(a.hidden,true);
+ assert.equal(await c.prepare(a,{},.12),false);assert.equal(calls,1);
+ assert.equal(await c.prepare(b,{},.12),true);assert.equal(a.hidden,false);assert.equal(b.hidden,true);assert.deepEqual(revoked,["blob:1"]);
+ c.clear();c.clear();assert.equal(b.hidden,false);assert.deepEqual(revoked,["blob:1","blob:2"]);
+ let finish,signal;const slow=C.create({convert:(g,svg,scale,s)=>{signal=s;return new Promise(r=>finish=r)},mount:()=>{throw Error("must not mount")},revoke:u=>revoked.push(u)});
+ const pending=slow.prepare(a,{},.12);slow.clear();assert.equal(signal.aborted,true);finish(make(a,"stale"));assert.equal(await pending,false);assert.equal(a.hidden,false);assert.ok(revoked.includes("blob:stale"));
+ const bad=C.create({convert:async()=>{throw Error("decode")},mount:()=>{throw Error("must not mount")},notify:s=>states.push(s)});
+ assert.equal(await bad.prepare(a,{},.12),false);assert.equal(a.hidden,false);assert.match(states.at(-1),/従来表示/);
+ const detached=group();detached.isConnected=false;assert.equal(await c.prepare(detached,{},.12),false);assert.equal(detached.hidden,false);assert.ok(revoked.includes("blob:3"));
+ const src=fs.readFileSync(path.join(__dirname,"integration-preview.js"),"utf8"),html=fs.readFileSync(path.join(__dirname,"integration-preview.html"),"utf8");
+ assert.match(src,/get\("mapRouteCache"\)==="1"/);assert.match(src,/terrainScene=null;clearRouteRaster\(\);performanceScene=null/);assert.match(html,/measure-hide-connections \[data-connection-raster\]/);
+ console.log("PASS bounds, opt-in, successful replacement/restoration, deduplication, stale completion/release, conversion failure, detached owner, diagnostic visibility");
+})().catch(e=>{console.error(e);process.exitCode=1});

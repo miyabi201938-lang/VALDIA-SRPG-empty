@@ -327,6 +327,21 @@ const depthMasks=new Map();
 const mapPerfMode=new URLSearchParams(location.search).get("mapPerf");
 const optimizedTerrain=mapPerfMode!=="legacy",viewportOptimized=optimizedTerrain&&mapPerfMode!=="shared";
 const nightTextureCache=optimizedTerrain?window.ValdiaNightTextureCache?.create():null;
+// Explicit opt-in; original route rendering is the normal/default path.
+const routeRasterEnabled=viewportOptimized&&new URLSearchParams(location.search).get("mapRouteCache")==="1";
+let routeRasterGroup=null;
+const routeRaster=routeRasterEnabled?window.ValdiaConnectionRasterCache?.create({notify:state=>{$("mapRouteCacheStatus").textContent="道・川："+state}}):null;
+if(routeRaster){$("mapRouteCacheStatus").hidden=false;$("mapRouteCacheStatus").textContent="道・川：従来表示（準備前）"}
+function clearRouteRaster(){routeRaster?.clear();routeRasterGroup=null;if(routeRaster)$("mapRouteCacheStatus").textContent="道・川：従来表示（準備前）"}
+function prepareRouteRaster(){
+ if(!routeRaster||routeRasterGroup||document.hidden)return;
+ const svg=$("mapTerrain"),group=svg.querySelector(".connection-engine-layer");
+ if(!group||!group.getClientRects().length)return;
+ routeRasterGroup=group;void routeRaster.prepare(group,svg,72/window.ValdiaReadonlyEditorAdapter.GEOMETRY.height)
+}
+window.addEventListener("pagehide",clearRouteRaster);
+window.addEventListener("pageshow",()=>{if(routeRaster)scheduleMapViewport()});
+
 let performanceOwner=null,performanceScene=null,maskOwner=null,viewportStats=null,terrainBuilds=0,lastCameraScroll=null;
 const cameraQueue=MapView.createCameraScheduler({
  request:cb=>requestAnimationFrame(cb),cancel:id=>cancelAnimationFrame(id),
@@ -338,6 +353,7 @@ function updateMapViewport(){
  const board=$("board"),surface=$("mapSurface"),canvas=$("canvas"),r=board.getBoundingClientRect();
  const view=MapView.viewportBounds(surface.getBoundingClientRect(),{left:r.left+board.clientLeft,top:r.top+board.clientTop,width:board.clientWidth,height:board.clientHeight},canvas.width,canvas.height);
  if(!view)return;
+ prepareRouteRaster();
  const stat=performanceScene.cullViewport(view);
  if(stat){viewportStats=stat;if(stat.changed)terrainAnimator.tick()}
 }
@@ -747,7 +763,7 @@ function draw(){
  drawPlacementToolbar(s);updateWeaponOptions(s);updateSkillOptions(s);updateFatigueOptions(s);updateRecoveryOptions(s);updateTauntOptions(s);const areaId=$("areaSkill").value,areaActive=!!areaId&&!!selected&&!s.busy&&s.phase==="ally",p=areaActive&&pendingArea?game.areaPrediction(selected,areaId,pendingArea,offenseSelection()):null,affected=new Set(p?.cells??[]);const possible=new Set(deploy?game.stage.deployment.cells:areaActive?game.areaAnchors(selected,areaId):selected&&!attackMode&&!pendingMove?game.reachable(selected,selectedMoveSkills()):[]),targets=new Set(areaActive?(p?.targets.map(t=>t.id)??[]):selected?game.targets(selected,selectedSkills()):[]),occupied=new Map(units.map(u=>[pendingMove?.id===u.id?pendingMove.cell:u.cell,u]));
  const canvas=$("canvas"),{width:w,height:h}=MapView.size(game.map.cols,game.map.rows);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}resizeMap();ctx.clearRect(0,0,w,h);
  const currentTerrainRevision=game.map.placementRevision?.()??0;
- if(terrainOwner!==game||terrainRevision!==currentTerrainRevision){terrainOwner=game;terrainRevision=currentTerrainRevision;terrainReady=false;terrainScene=null;performanceScene=null;viewportStats=null;pixiGround?.clear();terrainAnimator.replace([]);$("mapTerrain").replaceChildren();if(terrainTiles){try{const renderMap=currentTerrainRevision>0?game.map.renderMap():game.stage.map;
+ if(terrainOwner!==game||terrainRevision!==currentTerrainRevision){terrainOwner=game;terrainRevision=currentTerrainRevision;terrainReady=false;terrainScene=null;clearRouteRaster();performanceScene=null;viewportStats=null;pixiGround?.clear();terrainAnimator.replace([]);$("mapTerrain").replaceChildren();if(terrainTiles){try{const renderMap=currentTerrainRevision>0?game.map.renderMap():game.stage.map;
   const owner=game;if(performanceOwner!==owner){abortMapGesture();performanceOwner=owner;nightTextureCache?.reset(owner);depthMasks.clear();maskOwner=null;terrainBuilds=0}
   const v=MapView.renderTerrain($("mapTerrain"),renderMap,terrainTiles,window.ValdiaHexConnectionRuntime,w,h,{firefly:window.ValdiaFireflyLayout,depth:window.ValdiaDepthOrder,depthMasks,optimized:optimizedTerrain,viewportOptimized});
   performanceScene=v;terrainBuilds++;terrainScene=v.scene??null;v.applyNightTextures(nightTextureCache);terrainAnimator.replace(v.frames);
