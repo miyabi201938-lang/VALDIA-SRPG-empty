@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>U4 実FK・顔髪 二時刻プレビュー（研究専用）</title><style>body{background:#20242b;color:#eee;font:15px system-ui;margin:20px}main{display:flex;flex-wrap:wrap;gap:16px}figure{margin:0}canvas{width:240px;max-width:45vw;height:auto;image-rendering:pixelated;background:repeating-conic-gradient(#777 0 25%,#aaa 0 50%) 0 0/20px 20px}small{display:block;max-width:650px;margin:12px 0}pre{white-space:pre-wrap}</style><h2>U4 実FK＋顔・動的髪 / 二時刻</h2><small>研究専用の技術試験。原画アトラス未適用・外観未承認・正式素材ではありません。承認済み髪色設定は変更しません。GitHub main の原本をその場で取得して実描画します。</small><main><figure><canvas id="a" width="320" height="384"></canvas><figcaption>歩行位相 0</figcaption></figure><figure><canvas id="b" width="320" height="384"></canvas><figcaption>歩行位相 0.25</figcaption></figure></main><pre id="status">読み込み中…</pre><script>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>U4 実FK・顔髪 二時刻プレビュー（研究専用）</title><style>body{background:#20242b;color:#eee;font:15px system-ui;margin:20px}main{display:flex;flex-wrap:wrap;gap:16px}figure{margin:0}canvas{width:240px;max-width:45vw;height:auto;image-rendering:pixelated;background:repeating-conic-gradient(#777 0 25%,#aaa 0 50%) 0 0/20px 20px}small{display:block;max-width:650px;margin:12px 0}pre{white-space:pre-wrap}</style><h2>U4 実FK＋顔・動的髪 / 二時刻</h2><small>研究専用の技術試験。原画アトラス未適用・外観未承認・正式素材ではありません。承認済み髪色設定は変更しません。GitHub main の原本をその場で取得して実描画します。</small><main><figure><canvas id="a" width="320" height="384"></canvas><figcaption>歩行位相 0</figcaption></figure><figure><canvas id="b" width="320" height="384"></canvas><figcaption>歩行位相 0.25</figcaption></figure></main><p id="exports" hidden><button type="button" id="save0">位相0 透過PNG保存</button> <button type="button" id="save1">位相0.25 透過PNG保存</button> <button type="button" id="checker">市松比較PNG保存</button></p><pre id="status">読み込み中…</pre><script>
 (async()=>{
  const status=document.getElementById('status'),root='../';
  const names=['unified-head-frame-u1-v001.js','unified-character-mesh-u4-v008.js','sprite-engine-bridge-v020.html','face-art-engine-v007.html','mira-character-art-master-u2-v001.json','hair/hair_tail_length_v019.js'];
@@ -21,6 +21,11 @@
   let pixels=0;for(let p=3;p<frame.rgba.length;p+=4)if(frame.rgba[p])pixels++;
   rows.push('t='+t+' / visible='+pixels+'px / triangles='+frame.triangles);
  }
+ const save=(canvas,name)=>{const a=document.createElement('a');a.download=name;a.href=canvas.toDataURL('image/png');a.click()};
+ document.getElementById('save0').onclick=()=>save(document.getElementById('a'),'u4-walk-0-test-only.png');
+ document.getElementById('save1').onclick=()=>save(document.getElementById('b'),'u4-walk-025-test-only.png');
+ document.getElementById('checker').onclick=()=>{const out=document.createElement('canvas');out.width=640;out.height=384;const ctx=out.getContext('2d');for(let y=0;y<384;y+=16)for(let x=0;x<640;x+=16){ctx.fillStyle=((x+y)/16)%2?'#aaa':'#777';ctx.fillRect(x,y,16,16)}ctx.drawImage(document.getElementById('a'),0,0);ctx.drawImage(document.getElementById('b'),320,0);save(out,'u4-two-frame-checker-test-only.png')};
+ document.getElementById('exports').hidden=false;
  status.textContent='実描画完了（ブラウザ上の実行結果）\n'+rows.join('\n')+'\n原画照合・個別メッシュ出力・iPhone実機検証は未実施。';
  }catch(e){status.textContent='実行失敗: '+String(e);console.error(e)}
 })();
