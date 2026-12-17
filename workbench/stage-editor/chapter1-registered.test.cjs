@@ -51,6 +51,36 @@ s=game.snapshot();assert.equal(s.alerted,true);assert.equal(heard.length,4);asse
 const beforeAlerted=s.units.filter(u=>u.side==='enemy').map(u=>u.cell);await game.enemyTurn();s=game.snapshot();assert.ok(!s.fault);assert.notDeepEqual(s.units.filter(u=>u.side==='enemy').map(u=>u.cell),beforeAlerted);assert.equal(heard.length,4);console.log('PASS enemy action after alert; first attack scene not repeated');
 const runtime=require(root+'runtime.js');assert.equal(runtime.outcome(stage,{units:s.units.map(u=>u.side==='enemy'?{...u,hp:0}:u),completedRounds:0,pendingEnemyReinforcement:false,defeatedCharacterIds:[]}), 'victory');assert.equal(runtime.outcome(stage,{units:s.units.map(u=>u.characterId==='mira'?{...u,hp:0}:u),completedRounds:0,pendingEnemyReinforcement:false,defeatedCharacterIds:['mira']}),'defeat');
 await scenes.run('victory');await scenes.run('defeat');assert.equal(heard.length,6);console.log('PASS scene dispatch for before/start/victory/defeat (victory/defeat invoked directly, not completed battle)');
+// Complete the actual 11-enemy chapter in an isolated accelerated QA fixture.
+// Only transient combat stats are boosted; stage objectives, events, routes,
+// roster records, campaign ticket, and settlement use the real implementations.
+{
+ const qaStorage={items:new Map(),getItem(k){return this.items.get(k)??null},setItem(k,v){this.items.set(k,v)},removeItem(k){this.items.delete(k)}};
+ const c=Campaign.create({bridge,storage:qaStorage,slot:"1",story});c.initialize({campaignId:"chapter1-victory-qa",levels});
+ const p=c.prepare(prepared.input.stage,rules,Object.keys(levels)),d=Host.deployment(p.input);
+ for(const [i,id] of Object.keys(levels).entries())d.select(id,stage.deployment.cells[i]);
+ const played=[],dialogue=async a=>{played.push(a.path);return true};
+ const g=Trial.create(p.input,{spawn:placement=>{const u=p.spawn(placement);if(placement.side==="enemy")return {...u,hp:1,maxHp:1};return {...u,hp:1000,maxHp:1000,atk:1000,def:1000,dex:100,move:8,hitPt:100,weaponProfiles:u.weaponProfiles.map(w=>({...w,atk:1000,hitPt:100}))}},combatFactory:combat,skillFactory:require(root+'skill-rules.js'),skillCatalog:skills,passiveFactory:passive,areaFactory:require(root+'area-battle.js'),areaGeometry:require(root+'area-rules.js'),supportFactory:require(root+'support-rules.js'),dialogue,zocEnabled:true,chooseResponse:async context=>context.defaultResponse,rng:()=>.01});
+ await g.start(d.list());
+ for(let round=0;round<25&&g.snapshot().phase==="ally";round++){
+  for(const u of g.snapshot().units.filter(u=>u.side==="ally"&&u.hp>0&&!u.acted)){
+   if(g.snapshot().phase!=="ally")break;
+   const enemies=g.snapshot().units.filter(v=>v.side==="enemy"&&v.hp>0);
+   const dist=new Map(enemies.map(v=>[v.cell,0])),q=[...dist.keys()];
+   for(let i=0;i<q.length;i++)for(const n of g.map.neighbors(q[i]))if(!dist.has(n)&&g.map.effect(n,u.terrainClassId??u.movementClass).canEnter){dist.set(n,dist.get(q[i])+1);q.push(n)}
+   let target=g.targets(u.id)[0];
+   if(!target){const cells=g.reachable(u.id).filter(k=>k!==u.cell).sort((a,b)=>(dist.get(a)??999)-(dist.get(b)??999));if(cells.length&&(dist.get(cells[0])??999)<(dist.get(u.cell)??999))await g.move(u.id,cells[0]);if(g.snapshot().phase!=="ally")break;target=g.targets(u.id)[0]}
+   if(target)await g.allyAttack(u.id,target);else g.wait(u.id);
+  }
+  if(g.snapshot().phase==="ally")await g.enemyTurn();
+ }
+ const victory=g.snapshot();assert.equal(victory.units.filter(u=>u.side==="enemy"&&u.hp>0).length,0);assert.equal(victory.phase,"ended");assert.equal(victory.result,"victory");assert.equal(victory.busy,false);assert.equal(victory.fault,null);
+ const scene=Host.createChapterScenes(prepared,{dialogue,movie:async()=>true});await scene.run("victory");await scene.run("victory");
+ const victoryPath=story.stageScenes[stage.id].victory[0].path;assert.equal(played.filter(x=>x===victoryPath).length,1);
+ const result=c.finish(p.ticket,victory);assert.equal(result.status,"settled");assert.equal(c.progress().cleared,true);assert.equal(c.read().completed.length,1);assert.equal(c.finish(p.ticket,victory).status,"already-settled");
+ console.log("PASS accelerated actual chapter: all 11 enemies defeated by normal combat, real ended/victory, victory dialogue once, real campaign saved and cleared");
+}
+
 console.log('deployment',dep.list(),'remaining',s.round);
 {
 // Title deletion integration on fresh isolated storage with the real campaign store.

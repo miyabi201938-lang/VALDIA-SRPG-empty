@@ -1,0 +1,22 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
+const source=fs.readFileSync(path.join(__dirname,"integration-preview.js"),"utf8");
+const html=fs.readFileSync(path.join(__dirname,"integration-preview.html"),"utf8");
+const part=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)+a.length));
+assert.match(html,/<dialog id="mapBattleResult"/);assert.match(html,/<button type="button" id="mapBattleResultNext" autofocus>次へ/);
+assert.match(source,/if\(!game\)return;const s=game.snapshot\(\);if\(drawEndedStory\(s\)\)return/);
+const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{hidden:true,open:false,showModal(){if(this.open)throw Error("already open");this.open=true;this.opens=(this.opens??0)+1},close(){this.open=false},scrollIntoView(){this.scrolled=true}});return nodes.get(id)};
+let result={phase:"ended",result:"victory",busy:false,fault:null,round:6,logs:["victory"]},calls=0,played=0,fail=true;
+const game={stage:{title:"Chapter 1"},snapshot:()=>result,characters:{}};
+const campaign={finish(){calls++;if(fail)throw Error("保存確認");return {status:"settled",summary:[],save:{}}},progress:()=>({cleared:true})};
+const ctx=vm.createContext({$,game,storySession:{firstDirect:true},storyScreen:"battle",campaign,campaignTicket:{},campaignResult:null,campaignNotice:"",loading:false,committing:false,cameraBusy:false,unitMotion:null,resolveLine:null,chapterScenePlaying:false,renderTurnPrompt(){},playClock:{adopt(){}},checkpointPlayClock(){},runChapterScene:async()=>{played++},status(){},draw:()=>vm.runInContext("drawEndedStory(game.snapshot())",ctx)});
+vm.runInContext(part("let battleResultOwner=","function updateActionMenu(")+part("function drawEndedStory(","function draw(){"),ctx);
+(async()=>{
+ result={...result,busy:true};assert.equal(vm.runInContext("drawEndedStory(game.snapshot())",ctx),true);assert.equal($("mapBattleResult").open,false);
+ result={...result,busy:false};vm.runInContext("drawEndedStory(game.snapshot())",ctx);
+ assert.equal($("mapBattleResult").open,true);assert.equal($("mapBattleResultTitle").textContent,"勝利！");assert.equal($("mapCommands").inert,true);assert.equal($("campaignPanel").hidden,true);
+ for(let i=0;i<10;i++)vm.runInContext("drawEndedStory(game.snapshot())",ctx);assert.equal($("mapBattleResult").opens,1);
+ await assert.rejects(vm.runInContext("settleBattle()",ctx),/保存確認/);assert.equal($("mapBattleResult").open,true);assert.match($("mapBattleResultError").textContent,/保存確認/);assert.equal(ctx.storyScreen,"battle");
+ fail=false;await vm.runInContext("settleBattle()",ctx);assert.equal(ctx.storyScreen,"intermission");assert.equal(ctx.campaignResult,"settled");assert.equal($("mapBattleResult").open,false);assert.equal($("campaignPanel").scrolled,true);assert.equal(calls,2);await assert.rejects(vm.runInContext("settleBattle()",ctx));assert.equal(calls,2);
+ console.log("PASS terminal UI, one modal, busy gate, settlement retry with visible error, return to intermission, duplicate settlement rejected");
+})().catch(e=>{console.error(e);process.exitCode=1});
