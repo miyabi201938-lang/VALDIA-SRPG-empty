@@ -8,6 +8,8 @@ function pairFocus(points,{zoom,base,mapWidth,viewWidth,viewHeight,minZoom=.05,p
  const ratio=base/mapWidth,fitX=viewWidth/(Math.max(1,maxX-minX+padding)*ratio),fitY=viewHeight/(Math.max(1,maxY-minY+padding)*ratio);
  return {point:[(minX+maxX)/2,(minY+maxY)/2],zoom:Math.max(minZoom,Math.min(zoom,fitX,fitY))};
 }
+// Prefer a readable close-up for incoming attacks, while fitting both units.
+function attackFocus(points,options){return pairFocus(points,{...options,zoom:Math.max(options.zoom,1.6)})}
 function create(){
  let active=null;
  return {
@@ -17,5 +19,5 @@ function create(){
   close(ticket){if(active!==ticket)return null;active=null;return ticket}
  };
 }
-const api={pairFocus,create};if(typeof module!=="undefined")module.exports=api;else root.ValdiaCombatChoiceView=api;
+const api={pairFocus,attackFocus,create};if(typeof module!=="undefined")module.exports=api;else root.ValdiaCombatChoiceView=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

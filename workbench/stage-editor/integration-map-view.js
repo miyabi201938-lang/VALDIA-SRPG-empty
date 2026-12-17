@@ -39,6 +39,9 @@ function overlay(svg,ranges,width,height,{steady=false}={}){
 }
 
 function cancelLevel({attack=false,move=false,selected=false,busy=false}={}){return busy?"none":attack?"attack":move?"move":selected?"selection":"system"}
+// On blank terrain, retain cancellation for live actions; passive inspections and
+// finished units must not swallow the first system-menu tap.
+function blankTap({phase="ally",busy=false,system=false,action=false,actionable=false}={}){return phase!=="ally"||busy?"none":system?"close":action||actionable?"cancel":"system"}
 // Player control, not friendliness, determines whose actions remain.
 function turnProgress(s,config){
  const player=config?.factions?.find(f=>f.control==="player")?.id;
@@ -406,5 +409,5 @@ function createPan(){
 }
 
 
-return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createCameraScheduler,createTouchFence,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,turnProgress,createTurnPrompt,masterTiles,placementBox,depthCoverage,nightHex,boardOutline,viewportBounds,rotatedBox,createViewportCull,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
+return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createCameraScheduler,createTouchFence,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,blankTap,turnProgress,createTurnPrompt,masterTiles,placementBox,depthCoverage,nightHex,boardOutline,viewportBounds,rotatedBox,createViewportCull,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
 });
