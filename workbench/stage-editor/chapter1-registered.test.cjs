@@ -79,6 +79,21 @@ await scenes.run('victory');await scenes.run('defeat');assert.equal(heard.length
  const victoryPath=story.stageScenes[stage.id].victory[0].path;assert.equal(played.filter(x=>x===victoryPath).length,1);
  const result=c.finish(p.ticket,victory);assert.equal(result.status,"settled");assert.equal(c.progress().cleared,true);assert.equal(c.read().completed.length,1);assert.equal(c.finish(p.ticket,victory).status,"already-settled");
  console.log("PASS accelerated actual chapter: all 11 enemies defeated by normal combat, real ended/victory, victory dialogue once, real campaign saved and cleared");
+ // Same actual chapter, this time with the production development-only
+ // shortcut and memory storage. Neither live stats nor disk saves are mocked.
+ const Dev=require(root+"development-test.js"),ordinary=Dev.memoryStorage();
+ ordinary.setItem("ordinary-save","unchanged");
+ const qa=Dev.storageFor("?devTest=1",ordinary),test=Campaign.create({bridge,storage:qa,slot:"1",story});test.initialize({campaignId:"chapter1-dev",levels});
+ const t=test.prepare(prepared.input.stage,rules,Object.keys(levels)),td=Host.deployment(t.input);
+ for(const [i,id] of Object.keys(levels).entries())td.select(id,stage.deployment.cells[i]);
+ const dev=Trial.create(t.input,{developmentTest:true,spawn:t.spawn,combatFactory:combat,skillFactory:require(root+'skill-rules.js'),skillCatalog:skills,passiveFactory:passive,areaFactory:require(root+'area-battle.js'),areaGeometry:require(root+'area-rules.js'),supportFactory:require(root+'support-rules.js'),dialogue,zocEnabled:true});
+ await dev.start(td.list());dev.development.invulnerable(true);dev.development.enemyHpOne();
+ assert.ok(dev.snapshot().units.filter(u=>u.side==="enemy").every(u=>u.hp===1));assert.throws(()=>dev.checkpoint());
+ const won=await dev.development.defeatEnemies();assert.equal(won.result,"victory");assert.equal(won.phase,"ended");assert.ok(won.units.filter(u=>u.side==="enemy").every(u=>u.hp===0));
+ assert.equal(test.finish(t.ticket,won).status,"settled");assert.equal(test.progress().cleared,true);
+ assert.equal(ordinary.length,1);assert.equal(ordinary.getItem("ordinary-save"),"unchanged");assert.equal(Dev.storageFor("?devTest=1",ordinary).length,0);
+ console.log("PASS actual chapter development shortcut, all 11 enemies, ordinary save isolated, real settlement in memory only");
+
 }
 
 console.log('deployment',dep.list(),'remaining',s.round);

@@ -9,7 +9,7 @@ const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{hidden:true,open:fa
 let result={phase:"ended",result:"victory",busy:false,fault:null,round:6,logs:["victory"]},calls=0,played=0,fail=true;
 const game={stage:{title:"Chapter 1"},snapshot:()=>result,characters:{}};
 const campaign={finish(){calls++;if(fail)throw Error("保存確認");return {status:"settled",summary:[],save:{}}},progress:()=>({cleared:true})};
-const ctx=vm.createContext({$,game,storySession:{firstDirect:true},storyScreen:"battle",campaign,campaignTicket:{},campaignResult:null,campaignNotice:"",loading:false,committing:false,cameraBusy:false,unitMotion:null,resolveLine:null,chapterScenePlaying:false,renderTurnPrompt(){},playClock:{adopt(){}},checkpointPlayClock(){},runChapterScene:async()=>{played++},status(){},draw:()=>vm.runInContext("drawEndedStory(game.snapshot())",ctx)});
+const ctx=vm.createContext({$,game,storySession:{firstDirect:true},storyScreen:"battle",campaign,campaignTicket:{},campaignResult:null,campaignNotice:"",loading:false,committing:false,cameraBusy:false,unitMotion:null,resolveLine:null,chapterScenePlaying:false,renderTurnPrompt(){},renderDevTest(){},playClock:{adopt(){}},checkpointPlayClock(){},runChapterScene:async()=>{played++},status(){},draw:()=>vm.runInContext("drawEndedStory(game.snapshot())",ctx)});
 vm.runInContext(part("let battleResultOwner=","function updateActionMenu(")+part("function drawEndedStory(","function draw(){"),ctx);
 (async()=>{
  result={...result,busy:true};assert.equal(vm.runInContext("drawEndedStory(game.snapshot())",ctx),true);assert.equal($("mapBattleResult").open,false);

@@ -318,7 +318,7 @@ const bridgeSkillSettings=Object.freeze([
  Object.freeze({id:"bridge_destroy",name:"橋梁破壊",action:"destroy",spCost:3,minLevel:5,range:1,battleLimit:1}),
  Object.freeze({id:"bridge_repair",name:"応急修復",action:"repair",spCost:5,minLevel:5,range:1,battleLimit:1})
 ]);
-function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=null,combatFactory=null,rng=null,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null,onUnitMove=null,factionTrial=false}={}){
+function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=null,combatFactory=null,rng=null,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null,onUnitMove=null,factionTrial=false,developmentTest=false}={}){
  need(input?.stage?.factionConfig===undefined||factionTrial===true,"多陣営戦は実戦ホスト接続前です");
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  const factions=stage.factionConfig?(typeof module!=="undefined"&&module.exports?require("./faction-rules.js"):root.ValdiaFactionRules).create(stage.factionConfig):null;
@@ -409,6 +409,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    applyGoalChange(def.a,h.completedRounds);goalHistory.push(clone(h));expected.delete(key);lastSerial=n;lastRound=h.completedRounds;lastEventIndex=eventIndex;lastActionIndex=actionIndex;
   }
  }
+ let testInvulnerable=false;
  let units=[],phase="deploy",result=null,busy=false,fault=null,runtime=null,events=null,serial=0,completedRounds=0,defeated=[],logs=[],confirmedAttack=null,xp=null,xpSerial=0,xpAreaGroup=null;
  const bridgeUses={bridge_destroy:0,bridge_repair:0},bridgeHistory=[];let deploymentChoices=null;
  const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
@@ -640,8 +641,9 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  }
   async function applyStrike(attacker,defender,strike,kind,events=null,after=null,presentation=null){
    const old=defender.hp;
+   if(developmentTest===true&&testInvulnerable&&(factions?factions.playerControlled(defender):defender.side==="ally")&&strike.hpAfter<old)strike={...strike,hpAfter:old,damage:0,gritUsed:false};
    // Presentation is observational; failure must not interrupt confirmed combat.
-   if(events||onConfirmedStrike||splitGoalExchange&&onConfirmedExchange){try{const event={attacker:clone(attacker),defender:clone(defender),strike:clone(strike),range:distance(attacker.cell,defender.cell),kind,...presentationContext(attacker,defender),...(presentation??{})};if(events)events.push(event);else if(onConfirmedStrike)await onConfirmedStrike(event);else await onConfirmedExchange([event])}catch(e){console.warn("Battle presentation failed",e)}}
+   if(!(developmentTest===true&&kind==="開発試験：")&&(events||onConfirmedStrike||splitGoalExchange&&onConfirmedExchange)){try{const event={attacker:clone(attacker),defender:clone(defender),strike:clone(strike),range:distance(attacker.cell,defender.cell),kind,...presentationContext(attacker,defender),...(presentation??{})};if(events)events.push(event);else if(onConfirmedStrike)await onConfirmedStrike(event);else await onConfirmedExchange([event])}catch(e){console.warn("Battle presentation failed",e)}}
    defender.hp=strike.hpAfter;
    if(xp){const eventId=xpId(),category=kind==="範囲："?"area":kind==="援護："?"cover":kind.includes("反撃")?"counter":"attack";xp.strike({eventId,groupId:category==="area"?(xpAreaGroup??eventId):eventId,actor:attacker,target:defender,before:old,after:defender.hp,hit:strike.hit,kind:category})}
    if(strike.gritUsed){defender.gritUsed=true;say(defender.name+" 底力発動（HP1で生存）")}
@@ -843,7 +845,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   if(support){need(c.support,"支援履歴不足");support.restore(c.support,units)}else need(c.support===null,"支援設定不一致")
  }
  function checkpoint(){
-  need(!busy&&!fault&&phase==="ally"&&!result&&!confirmedAttack&&xpAreaGroup===null&&!externalRng,"確定済み味方ターンのみ中断保存可能");
+  need(developmentTest!==true&&!busy&&!fault&&phase==="ally"&&!result&&!confirmedAttack&&xpAreaGroup===null&&!externalRng,"確定済み味方ターンのみ中断保存可能");
   need(map.placementRevision()===bridgeHistory.length&&same(map.exportOverrides(),initialOverrides),"未対応の地形変更があります");
   // Initialize at first save even if the battle has not consumed randomness yet.
   if(rngState===null)rngState=(Math.random()*4294967296)>>>0;
@@ -1150,7 +1152,20 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    return snapshot()
   })
  }
- return {previewMovePath,battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,displayRanges,previewMove,actionOptions,moveActionOptions,previewMoveAction,actionPreview,executeAction,zocSources:(side,cell)=>zoc(side,cell),characters:clone(characters),snapshot,start,checkpoint,restore,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,tauntOptions,tauntPreview,tauntAction,falseReportOptions,falseReportPreview,falseReportAction,personalMoraleOptions,personalMoralePreview,personalMoraleAction,moraleTacticOptions,moraleTacticPreview,moraleTacticAction,bridgeSkillOptions,bridgePreview,bridgeAction,recoveryOptions,recoveryPreview,recoveryAction,weaponOptions,switchWeapon,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
+ // Only provided to the isolated development host. Normal games have no
+ // shortcut API, cannot generate a debug checkpoint, and retain their rules.
+ function testReady(){need(developmentTest===true&&phase==="ally"&&!busy&&!fault&&!result,"開発試験は確定済みの味方ターンのみ")}
+ const testHostile=u=>factions?factions.relation(factions.player,u.factionId)==="hostile":u.side==="enemy";
+ const development={status:()=>({invulnerable:testInvulnerable}),enemyHpOne(){testReady();for(const u of units)if(testHostile(u)&&u.hp>0)u.hp=1;say("開発試験：敵のHPを1にしました")},invulnerable(on){testReady();testInvulnerable=on===true;say("開発試験：味方無敵 "+(testInvulnerable?"ON":"OFF"))},async defeatEnemies(){
+  testReady();const actor=units.find(u=>u.hp>0&&(factions?factions.playerControlled(u):u.side==="ally"));need(actor,"味方がいません");
+  await run(async()=>{
+   // Use ordinary defeat notifications, XP accounting and goal checks. A
+   // future reinforcement/alternative objective is never silently bypassed.
+   for(const u of units.filter(u=>testHostile(u)&&u.hp>0)){if(result)break;if(u.hp<=0||!testHostile(u))continue;await applyStrike(actor,u,{hpAfter:0,hit:true,damage:u.hp,critical:false},"開発試験：");await checkEnd()}
+   await checkEnd()
+  });return snapshot()
+ }};
+ return {...(developmentTest===true?{development}:{}),previewMovePath,battlePreview:(id,target,attackIds=[],selection={})=>{need(available(id)&&!busy&&!fault,"予測不可");return clone(singlePlan(find(id),find(target),attackIds,selection))},areaSkills:id=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.list(find(id)):[],areaAnchors:(id,skillId)=>areaBattle&&available(id)&&!busy&&!fault?areaBattle.anchors(find(id),skillId):[],areaPrediction:areaPlan,areaAttack,moveSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_move"):[],attackSkills:id=>available(id)&&!busy&&skills?skills.available(find(id),"before_attack"):[],prediction:(id,target,ids=[])=>{const a=find(id),b=find(target);const p=skillPlan(a,ids,"before_attack"),v=attackView(a,p);if(!canAttack(v,b))return null;return combat?combat.forecast(v,b,combat.chooseReaction(v,b),p.modifiers):forecast(a,b)},stage:clone(stage),map,displayRanges,previewMove,actionOptions,moveActionOptions,previewMoveAction,actionPreview,executeAction,zocSources:(side,cell)=>zoc(side,cell),characters:clone(characters),snapshot,start,checkpoint,restore,move,fatigueSkills:id=>sta&&passiveFactory&&available(id)&&!busy&&!fault?passiveFactory.fatigueSkills(find(id)):[],fatigueAnchors,fatiguePreview,fatigueAction,tauntOptions,tauntPreview,tauntAction,falseReportOptions,falseReportPreview,falseReportAction,personalMoraleOptions,personalMoralePreview,personalMoraleAction,moraleTacticOptions,moraleTacticPreview,moraleTacticAction,bridgeSkillOptions,bridgePreview,bridgeAction,recoveryOptions,recoveryPreview,recoveryAction,weaponOptions,switchWeapon,cantoMove,cantoRemaining:id=>canCanto(find(id))?remainingMove(find(id)):0,allyAttack,wait,rest,enemyTurn,reachable:(id,ids=[])=>canCanto(find(id))&&!busy&&!fault?[...routeFor(find(id),remainingMove(find(id))).distance.keys()]:available(id)&&!busy&&!fault&&!find(id).moved?[...reach(find(id),skillPlan(find(id),ids,"before_move")).distance.keys()]:[],targets:(id,ids=[])=>available(id)&&!busy&&!fault?units.filter(u=>u.side==="enemy"&&canAttack(attackView(find(id),skillPlan(find(id),ids,"before_attack")),u)).map(u=>u.id):[]}
 }
 return {sample,create,bridgeSkillSettings,chooseEnemyAction,chooseEnemyTarget,enemySkillVariants,enemyRecoveryOptions,chooseEnemyReaction,chooseEnemySupport,tauntCandidate,tauntPlan,falseReportPlan,tacticChance,moraleTacticPlan,enemyMoraleOptions,enemyAreaOptions,personalMoralePlan,moralePolicy,initMorale,moraleChange,moraleLoss,chooseEnemyFatigue,chooseEnemyCanto,createExperience,xpPolicy,recoveryPlan,recoveryItems,validateItems};
 })(M,R,A);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStageTrial=api;})(typeof globalThis!=="undefined"?globalThis:this);

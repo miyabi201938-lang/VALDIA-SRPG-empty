@@ -1,0 +1,20 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),Dev=require("./development-test.js"),I=require("./integration-trial.js"),rules=require("../terrain-effects/terrain-draft.json");
+const ordinary=Dev.memoryStorage();ordinary.setItem("valdia-real","sentinel");const first=Dev.storageFor("?devTest=1",ordinary),second=Dev.storageFor("?devTest=1",ordinary);
+first.setItem("valdia-real","debug");assert.equal(second.getItem("valdia-real"),null);assert.equal(ordinary.getItem("valdia-real"),"sentinel");first.clear();assert.equal(ordinary.length,1);
+assert.equal(Dev.storageFor("?devTest=0",ordinary),ordinary);assert.equal(Dev.storageFor("",ordinary),ordinary);
+const src=fs.readFileSync(path.join(__dirname,"integration-preview.js"),"utf8"),html=fs.readFileSync(path.join(__dirname,"integration-preview.html"),"utf8");
+assert.doesNotMatch(src,/storage:\s*(window\.)?localStorage/);
+assert.match(src,/if\(developmentTest\)throw Error\("開発試験データは出力できません"\)/);
+assert.match(src,/const next=I.create\(plan.input,\{developmentTest,/);
+assert.match(html,/<section id="devTestPanel" hidden>/);
+assert.match(src,/devFast=true;while\(game===owner&&owner.snapshot\(\).phase==="ally"&&owner.snapshot\(\).round<target\)await owner.enemyTurn\(\)/);
+const fixture=()=>{const x=I.sample(rules);x.stage.events=[];x.stage.alertMode="immediate";x.stage.groups.forEach(g=>g.start={mode:"all",conditions:[{type:"immediate"}],delayRounds:0});x.characters.leader.hp=1;x.characters.leader.def=0;x.characters.soldier.atk=999;x.characters.soldier.dex=80;return x};
+(async()=>{
+ const options={rng:()=>.01},normal=I.create(fixture(),options);assert.equal(normal.development,undefined);await normal.start([{characterId:"partner",cell:"6,1"}]);await normal.enemyTurn();assert.equal(normal.snapshot().result,"defeat");
+ const g=I.create(fixture(),{...options,developmentTest:true});assert.throws(()=>g.development.enemyHpOne());await g.start([{characterId:"partner",cell:"6,1"}]);g.development.invulnerable(true);await g.enemyTurn();
+ assert.equal(g.snapshot().phase,"ally");assert.equal(g.snapshot().round,2);assert.equal(g.snapshot().units.find(u=>u.id==="leader-fixed").hp,1);assert.ok(g.snapshot().logs.some(l=>l.includes("0ダメージ")));
+ g.development.invulnerable(false);g.development.enemyHpOne();assert.ok(g.snapshot().units.filter(u=>u.side==="enemy"&&u.hp>0).every(u=>u.hp===1));
+ assert.throws(()=>g.checkpoint());const result=await g.development.defeatEnemies();assert.equal(result.phase,"ended");assert.equal(result.result,"victory");assert.equal(result.busy,false);assert.ok(result.units.filter(u=>u.side==="enemy").every(u=>u.hp===0));await assert.rejects(g.development.defeatEnemies());
+ console.log("PASS isolated per-document storage, ordinary mode no shortcuts, real incoming damage blocked in QA, normal turn transition, HP1, real victory, debug checkpoint blocked");
+})().catch(e=>{console.error(e);process.exitCode=1});
