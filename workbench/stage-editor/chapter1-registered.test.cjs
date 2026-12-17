@@ -73,5 +73,22 @@ render();del('1').onclick();assert.equal(one.managementSnapshot().raw,null);asse
 sandbox.storyMenuMode='new';render();assert.match(row('1').textContent,/空き/);assert.equal(del('1'),undefined);assert.equal(row('2'),undefined);
 console.log('PASS title delete: cancel, title-only, stale save refusal, exact slot removal, other slot retained, empty slot available');
 }
+{
+// Exact same six-point geometry is used for drawing and picking.
+const MapView=require('./integration-map-view.js'),vm=require('node:vm');
+const xy=MapView.center('20,6');assert.equal(MapView.vertices('20,6').length,6);assert.equal(MapView.pick(stage.map.cols,stage.map.rows,...xy),'20,6');
+assert.match(MapView.cellTint({selected:true,possible:true}),/^#ffd45e/);assert.match(MapView.cellTint({possible:true}),/^#318eff/);assert.equal(MapView.cellTint({}),null);
+const trialDep=Host.deployment(plan.input),input=plan.input,ids=trialDep.allowed,free=stage.deployment.cells;
+const statusLines=[],dom={deployCharacter:{value:ids[0]},deployMode:{value:'place'}};
+const src=fs.readFileSync(path.join(__dirname,'integration-preview.js'),'utf8');
+const sandbox=vm.createContext({$:id=>dom[id],deployment:trialDep,game:{stage,characters:input.characters},deployInspectCell:null,deployInspectId:null,deployInspection:{placements:choices=>[...stage.placements.map(p=>({...p,fixed:true})),...choices.map(p=>({...p,side:'ally',fixed:false}))]},status:s=>statusLines.push(s)});
+vm.runInContext(src.slice(src.indexOf('function choosePlacementPerson('),src.indexOf('function drawPlacementToolbar('))+src.slice(src.indexOf('function placeOnHex('),src.indexOf('function drawDeploymentInspection(')),sandbox);
+for(let i=0;i<ids.length;i++){assert.equal(dom.deployCharacter.value,ids[i]);vm.runInContext('placeOnHex('+JSON.stringify(free[i])+')',sandbox);assert.equal(trialDep.list().length,i+1)}
+assert.ok(trialDep.ready());vm.runInContext('placeOnHex('+JSON.stringify(free[0])+')',sandbox);assert.equal(dom.deployCharacter.value,ids[0]);assert.equal(trialDep.list().length,ids.length);
+vm.runInContext('placeOnHex('+JSON.stringify(free[ids.length])+')',sandbox);assert.equal(trialDep.list().find(x=>x.characterId===ids[0]).cell,free[ids.length]);
+const before=trialDep.list();vm.runInContext('placeOnHex('+JSON.stringify(stage.placements[0].cell)+')',sandbox);assert.deepEqual(trialDep.list(),before);
+console.log('PASS exact hex tint and pick, sequential 5-person placement, reselect and move, fixed enemy unchanged');
+}
+
 
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

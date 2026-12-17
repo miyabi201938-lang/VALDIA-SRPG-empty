@@ -84,11 +84,11 @@ try{
  async function depart(withScenes,inspectCell="4,2"){await click("campaignNext");if(withScenes){await dialogue();await q("movieOverlay").waitFor({state:"hidden",timeout:15000})}await q("start").waitFor({state:"visible",timeout:15000});
  assert.equal(await q("playerGuide").evaluate(el=>el.open),false);const guideBefore=await saved();
  await click("deploySystemOpen");await click("deployGuide");assert.equal(await q("playerGuide").evaluate(el=>el.open),true);assert.match(await q("guideContext").innerText(),/勝敗条件/);await click("guideClose");assert.equal(await q("playerGuide").evaluate(el=>el.open),false);assert.deepEqual((await saved()).roster,guideBefore.roster);assert.equal((await saved()).revision,guideBefore.revision);
- const beforeInspect=await saved();assert.equal(await q("deployMode").inputValue(),"inspect");
+ const beforeInspect=await saved();assert.equal(await q("deployMode").inputValue(),"place");assert.ok(await q("deployRoster").getByRole("button").count());await q("deployMode").selectOption("inspect");
  await cell(inspectCell);await text("deployUnitText",/通し試験専用敵/);assert.match(await q("deployUnitText").innerText(),/ATK/);
  await cell("5,1");await text("deployTerrainText",/騎兵/);assert.equal(await q("start").isDisabled(),true);
  await q("deployInspectPerson").selectOption("gareth");await click("deployInspectAlly");await text("deployUnitText",/ガレス.*Lv3/);assert.match(await q("deployUnitText").innerText(),/標準斧/);assert.deepEqual((await saved()).roster,beforeInspect.roster);assert.equal((await saved()).revision,beforeInspect.revision);
- await q("deployMode").selectOption("place");await q("deployCharacter").selectOption("gareth");await cell("5,1");
+ await q("deployMode").selectOption("place");await q("deployRoster").locator('button[data-character-id="gareth"]').click();await cell("5,1");
  if(!buildChecked){
   buildChecked=true;const beforeBuild=await saved();
   await click("deployBuildOpen");await text("campaignHeading",/出撃準備：育成・装備変更/);assert.equal(await q("campaignCharacter").inputValue(),"gareth");
@@ -101,7 +101,7 @@ try{
   await text("deploySystemStatus",/枠 1 に保存/);assert.deepEqual((await saved()).deployment,{stageId:stage.id,choices:[{characterId:"gareth",cell:"5,1"}]});
   await click("deploySave");await q("deploySlotRows").getByRole("button",{name:"保存",exact:true}).nth(1).click();await text("deploySystemStatus",/枠 2 に保存/);
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem("valdia-story-save-v1:2")).deployment),(await saved()).deployment);
-  await click("deploySystemClose");await q("deployMode").selectOption("place");await q("deployCharacter").selectOption("gareth");await click("deployRemove");assert.equal(await q("start").isDisabled(),true);
+  await click("deploySystemClose");await q("deployMode").selectOption("place");await q("deployRoster").locator('button[data-character-id="gareth"]').click();await click("deployRemove");assert.equal(await q("start").isDisabled(),true);
   await click("deploySystemOpen");await click("deployLoad");await q("deploySlotRows").getByRole("button",{name:"読込",exact:true}).nth(0).click();
   await text("campaignHeading",/インターミッション/);await click("campaignNext");await q("start").waitFor({state:"visible"});assert.equal(await q("start").isDisabled(),false);
   await cell("5,1");await text("deployUnitText",/ガレス.*Lv3/);await click("deploySystemOpen");await click("deployOptions");assert.equal(await q("playerOptions").evaluate(el=>el.open),true);await q("playerOptions").evaluate(el=>el.open=false);

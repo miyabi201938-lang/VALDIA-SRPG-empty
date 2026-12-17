@@ -6,6 +6,15 @@ const G=A.GEOMETRY,scale=72/G.height,margin=9;
 function origin(k){const [c,r]=k.split(",").map(Number);return [margin+(c*G.pitchX+(r%2)*G.oddRowOffsetX)*scale,margin+r*G.pitchY*scale]}
 function center(k){const [x,y]=origin(k);return [x+G.width*scale/2,y+G.height*scale/2]}
 function vertices(k){const [x,y]=origin(k);return G.vertices.map(([u,v])=>[x+u*scale,y+v*scale])}
+// Same exact polygon as the ground and hit-test. Translucent tint preserves terrain artwork.
+function cellTint({selected=false,pending=false,affected=false,possible=false,stop=false}={}){
+ if(selected)return "#ffd45e66";
+ if(pending)return "#ffbb5755";
+ if(affected)return "#e79a4055";
+ if(stop)return "#ffbd4a55";
+ if(possible)return "#318eff55";
+ return null
+}
 function size(cols,rows){return {width:Math.max(600,Math.ceil(margin*2+(cols*G.pitchX+(rows>1?G.oddRowOffsetX:0))*scale)),height:Math.max(340,Math.ceil(margin*2+(G.height+(rows-1)*G.pitchY)*scale))}}
 function contains(k,x,y){const pts=vertices(k);let sign=0;for(let i=0;i<pts.length;i++){const [a,b]=pts[i],[c,d]=pts[(i+1)%pts.length],v=(c-a)*(y-b)-(d-b)*(x-a);if(Math.abs(v)<1e-8)continue;const s=Math.sign(v);if(sign&&s!==sign)return false;sign=s}return true}
 function pick(cols,rows,x,y){for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=c+","+r;if(contains(k,x,y))return k}return null}
@@ -182,5 +191,5 @@ function createPan(){
  return {down,move,up,reset,active:()=>active,blocked:()=>blocked,clearClick(){if(!points.size&&!mouse)blocked=false}}
 }
 
-return {cameraOffset,overviewZoom,introFrame,createPan,origin,center,vertices,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
+return {cameraOffset,overviewZoom,introFrame,createPan,origin,center,vertices,cellTint,size,pick,contains,overlay,cancelLevel,masterTiles,placementBox,depthCoverage,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
 });
