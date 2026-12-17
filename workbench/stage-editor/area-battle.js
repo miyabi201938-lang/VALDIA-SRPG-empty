@@ -17,13 +17,14 @@ function create({area,combat,definitions={}}){
  }
  function definition(a,id){const d=list(a).find(d=>d.id===id);need(d,"範囲スキル使用不可");need(Number.isFinite(d.multiplier)&&d.multiplier>0&&d.multiplier<=10,"倍率不正");const v=area.validate(d.area);need(v.targetSide==="enemy"&&!v.includeSelf,"敵範囲攻撃のみ対応");return {...d,area:v}}
  function anchors(a,id){return area.anchors(a.cell,definition(a,id).area)}
+ function validAnchors(a,id,units){const d=definition(a,id);return area.anchors(a.cell,d.area).filter(k=>area.select(a,k,d.area,units).targetIds.length>0)}
  function prepare(a,id,anchor,units){
   const d=definition(a,id),selected=area.select(a,anchor,d.area,units);
   const view={...a,minRange:1,range:Math.max(1,...selected.targetIds.map(id=>area.distance(a.cell,units.find(u=>u.id===id).cell)))};
   const modifiers={damageMultiplier:d.multiplier},targets=selected.targetIds.slice().sort().map((id,i)=>{const b=units.find(u=>u.id===id),response=combat.chooseReaction(view,b);return {id,name:b.name,response,prediction:combat.forecast(view,b,response,{...modifiers,firstTarget:i===0})}});
   return {id:d.id,name:d.name,cost:d.spCost,anchor,cells:selected.cells,targets,view,modifiers}
  }
- return {list,anchors,prepare};
+ return {list,anchors,validAnchors,prepare};
 }
 return {create,candidates:()=>clone(candidates)};
 })();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaAreaBattle=api;})(typeof globalThis!=="undefined"?globalThis:this);

@@ -17,7 +17,7 @@ function harness(game,scene){
  let moveSkillOptions=[],moveSkillCommand=null,moveSkillPlan=null,lastStatus="",rows=[];
  function status(s){lastStatus=s}
  function draw(){const s=game.snapshot(),occupied=new Map(s.units.filter(u=>u.hp>0).map(u=>[pendingMove?.id===u.id?pendingMove.cell:u.cell,u]));rows=scene.update([...occupied].map(([cell,u])=>({id:u.id,cell,color:u.side==="ally"?"blue":"red"})),selected||inspectedEnemy||null)}
- `+["clearMapSelection","cancelMap","clearMoveAttack","clearMoveSkills","clearOffense","selectedSkills","selectedMoveSkills","guard","pick"].map(n=>line("function "+n+"(")).join("\n")+"\n"+extract(' $("canvas").onclick=guard(', '\n $("battleWeapon").onchange=')+'\n$("mapCancel").onclick=guard(cancelMap,true);'+`
+ `+["clearMapSelection","backToAction","cancelPendingMove","cancelMap","clearMoveAttack","clearMoveSkills","clearOffense","selectedSkills","selectedMoveSkills","guard","pick"].map(n=>line("function "+n+"(")).join("\n")+"\n"+extract(' $("canvas").onclick=guard(', '\n $("battleWeapon").onchange=')+'\n$("mapCancel").onclick=guard(cancelMap,true);'+`
  return {click:async k=>{const [x,y]=MapView.center(k);await $("canvas").onclick({clientX:10+x/2,clientY:20+y/2})},cancel:()=>$("mapCancel").onclick(),state:()=>({pendingMove,selected,inspectedEnemy,actionOpen,systemOpen,lastStatus,rows}),busy:v=>committing=v,draw};
  `;
  return new Function("game","MapView","scene","$",code)(game,V,scene,$)

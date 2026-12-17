@@ -556,8 +556,9 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  }
  function actionOptions(id){
   need(available(id)&&!busy&&!fault,"行動不可");const a=find(id);
-   const attack=skills?skills.available(a,"before_attack"):[];
-   const area=areaBattle?areaBattle.list(a).map(s=>({...s,anchors:areaBattle.anchors(a,s.id)})):[];
+   // Command-window eligibility uses the same projected actor/SP/terrain as actual execution.
+   const attack=skills?skills.available(a,"before_attack").map(s=>{const view=attackView(a,skillPlan(a,[s.id],"before_attack"));return {...s,disabled:!units.some(u=>u.side==="enemy"&&canAttack(view,u))}}):[];
+   const area=areaBattle?areaBattle.list(a).map(s=>({...s,anchors:areaBattle.validAnchors(a,s.id,units)})):[];
    const fatigue=sta&&passiveFactory?passiveFactory.fatigueSkills(a).map(s=>({...s,anchors:fatigueAnchors(id,s.id)})):[];
    return clone({attack,move:skills?skills.available(a,"before_move"):[],area,fatigue,recovery:recoveryOptions(id),taunt:tauntOptions(id),morale:moraleTacticOptions(id),falseReport:falseReportOptions(id),personalMorale:personalMoraleOptions(id),bridge:bridgeSkillOptions(id),sp:a.sp})
  }
