@@ -1,0 +1,12 @@
+# U4 v065 — v064 apply() → v063 matrix gate integration (2026-12-17)
+
+## Inputs reviewed
+Read main v064 adapter (Git blob dfddf1a92dacadbe5624f29d1a55e861289152c9), v063 rigid matrix gate (291f3ba27826c5a080d02d6378e860335beaae5a), v064 audit, and Mira original design lock. The original dark-brown hair design remains unchanged. v064 samples an affine frame's apply() and returns a column-major matrix; v063 validates rigidity and positive determinant. Neither alone demonstrates U4 actual skull FK.
+
+## Completed isolated execution
+Added research-only `u4_apply_matrix_integration_v065.cjs` that requires the existing v064 and v063 modules and runs their integration. Local Node.js executed the new runner with local copies of the GitHub-fetched v064/v063 source text; output: `{"syntheticCasesPassed":8,"realU4Frames":0,"actualSkullFKVerified":false,"faceHairMeshesCaptured":0,"practicalPass":false}`. Positive cases: identity, translation, 90° Z rotation with translation. Rejections: scale, reflection, shear, nonlinear mapping, nonfinite values. These are synthetic cases, not measurements of anatomy, hair, or actual U4 output. The locally copied dependency texts were not independently byte-compared with GitHub blob content; GitHub-stored v065 execution is not yet verified.
+
+## Important limitation and next step
+The v064 fourth sample proves affine consistency at **one** additional point, not global linearity. The 1e-7 affine and 1e-5 orthonormal tolerances are engineering assumptions, not empirical human or hair measurements. v063's rigid-transform restriction is a deliberate research gate, not a universal USD requirement. OpenUSD distinguishes joint-local, skeleton, and world transforms, and recommends orthonormal transforms for interoperability: https://openusd.org/release/api/_usd_skel__intro.html and https://www.forum.openusd.org/release/api/_usd_skel__best_practices.html (consulted 2026-12-17). Next, execute the real U1/U4 skull apply() in an isolated harness and capture two actual face/hair frames, retaining exact source revision and coordinate space; do not mark practical pass until those and original-art comparison are checked.
+
+**Acceptance: NOT MET.** Actual U4 frames 0; skull FK, dynamic hair, anatomical calibration, original artwork comparison unverified. No production art, game, editor, asset library, approved Mira dark-brown hair, or generated images changed.
