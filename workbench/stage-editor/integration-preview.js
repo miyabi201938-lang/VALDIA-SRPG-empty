@@ -503,6 +503,34 @@ function beginNpcFocus(owner,renderer){
  npcFocus={owner,zoom:mapZoom,point};
  mapZoom=renderer.focusZoom(mapZoom);resizeMap();applyCameraPoint(cameraFocusPoint(point))
 }
+const combatChoice=window.ValdiaCombatChoiceView.create();
+function keepMapFrameVisible(){
+ const frame=$("mapFrame"),r=frame.getBoundingClientRect(),v=window.visualViewport,top=v?.offsetTop??0,height=v?.height??window.innerHeight;
+ if(r.top<top||r.bottom>top+height)frame.scrollIntoView?.({block:"start",behavior:"instant"});
+}
+function choicePoints(actor,target){return [actor?.cell,target?.cell].filter(Boolean).map(MapView.center)}
+function focusCombatChoice(ticket){
+ if(!ticket||ticket.owner!==game)return;
+ const b=$("board"),c=$("canvas"),base=cameraBase(),limits=MapView.zoomBounds(c.width,c.height,b.clientWidth,b.clientHeight,base);
+ const f=window.ValdiaCombatChoiceView.pairFocus(ticket.points,{zoom:ticket.zoom,base,mapWidth:c.width,viewWidth:b.clientWidth,viewHeight:b.clientHeight,minZoom:limits.min});
+ if(!f)return;mapZoom=f.zoom;resizeMap();applyCameraPoint(cameraFocusPoint(f.point));
+ const svg=$("mapEncounter"),ns="http://www.w3.org/2000/svg";svg.setAttribute("viewBox","0 0 "+c.width+" "+c.height);svg.replaceChildren();
+ for(const [i,xy] of ticket.points.entries()){const ring=document.createElementNS(ns,"circle");for(const [k,v] of Object.entries({cx:xy[0],cy:xy[1],r:25,fill:"none",stroke:i===0?"#ff947e":"#9dd4ff","stroke-width":3,"stroke-dasharray":i===0?"none":"6 3"}))ring.setAttribute(k,String(v));svg.append(ring)}
+ svg.removeAttribute("hidden");
+}
+function openCombatChoice(kind,actor,target){
+ const ticket=combatChoice.open(game,kind,mapZoom,choicePoints(actor,target));abortMapGesture();
+ $("mapFrame").classList.add("choice-open");$(kind).hidden=false;$(kind).scrollTop=0;
+ focusCombatChoice(ticket);keepMapFrameVisible();return ticket
+}
+function updateCombatChoice(ticket,actor,target){const points=choicePoints(actor,target);if(ticket.points.length===points.length&&ticket.points.every((p,i)=>p[0]===points[i][0]&&p[1]===points[i][1]))return;if(combatChoice.update(ticket,points))focusCombatChoice(ticket)}
+function closeCombatChoice(ticket){
+ if(!combatChoice.close(ticket))return false;
+ $(ticket.kind).hidden=true;$("mapFrame").classList.remove("choice-open");const svg=$("mapEncounter");svg.setAttribute("hidden","");svg.replaceChildren();
+ if(ticket.owner===game){mapZoom=ticket.zoom;resizeMap();if(ticket.points.length)applyCameraPoint(cameraFocusPoint(ticket.points[0]));}
+ // Do not scroll to any controls below the battlefield; the next NPC move remains in view.
+ keepMapFrameVisible();return true
+}
 function restoreNpcFocus(){
  const saved=npcFocus;npcFocus=null;if(!saved||saved.owner!==game)return;
  mapZoom=saved.zoom;resizeMap();applyCameraPoint(cameraFocusPoint(saved.point))
@@ -537,7 +565,7 @@ async function presentUnitRoute(owner,u,s,route,npc){
 async function presentNpcMove(event){
  const owner=game,s=owner?.snapshot(),u=s?.units.find(v=>v.id===event.id&&v.hp>0&&v.cell===event.from);
  if(!u||!s.busy||s.phase!=="enemy")return;
- await presentUnitRoute(owner,u,s,event.path,true)
+ keepMapFrameVisible();await presentUnitRoute(owner,u,s,event.path,true)
 }
 async function presentAllyMove(m,route){
  const owner=m.owner,s=owner.snapshot(),u=s.units.find(v=>v.id===m.id&&v.hp>0&&v.cell===route[0]);
@@ -722,7 +750,7 @@ function dismissTurnEnd(){turnPrompt.dismiss();const d=$("mapTurnConfirm");if(d.
 async function confirmTurnEnd(){
  const owner=game,s=owner?.snapshot();if(!turnPrompt.accept(owner,s,owner?.stage.factionConfig,canAskTurnEnd(s))){draw();return}
  const d=$("mapTurnConfirm");if(d.open){if(d.close)d.close();else d.removeAttribute("open")}
- clearMapSelection();miss=false;await owner.enemyTurn()
+ clearMapSelection();miss=false;keepMapFrameVisible();await owner.enemyTurn()
 }
 // An ended battle must visibly offer the next step on the battlefield,
  // not merely unlock a settlement button below the scrollable map.
@@ -1066,9 +1094,34 @@ function clearOffense(){$("orderChoice").value=$("coverChoice").value=""}
 function offenseSelection(){return {order:$("orderChoice").value,cover:$("coverChoice").value}}
 function opponentSupportNote(p){return [p.guard&&p.actual?.side==="enemy"?"敵の守護："+p.actual.name:"",p.defense&&p.actual?.side==="enemy"?"敵の防御指揮："+p.defense.unitName:"",p.order&&p.view?.side==="enemy"?"敵の攻撃指揮："+p.order.unitName:""].filter(Boolean).map(v=>"\n"+v).join("")}
 function refreshPrediction(){if(!pendingTarget)return;const base=game.prediction(selected,pendingTarget,selectedSkills());if(!base){pendingTarget=null;clearOffense();status("選んだスキルでは射程外");return}let p=base,extra="",view=null; if(common){const v=game.battlePreview(selected,pendingTarget,selectedSkills(),offenseSelection());fillSelect("orderChoice",supportLabels(v.orders),v.selection.order);fillSelect("coverChoice",supportLabels(v.covers),v.selection.cover);p=v.prediction;view=v;extra=opponentSupportNote(v);if(v.coverPrediction)extra+="\n援護：通常 "+v.coverPrediction.damage+"／命中 "+Math.round(v.coverPrediction.hitChance*100)+"%（主攻撃・反撃後に双方生存時のみSP消費。追加疲労等で変動あり）"}const units=game.snapshot().units;forecastVisual("forecastVisual",view?.view??units.find(u=>u.id===selected),view?.actual??units.find(u=>u.id===pendingTarget),p,{miss,note:opponentSupportNote(view??{}).trim()+(view?.coverPrediction?"／援護 "+view.coverPrediction.damage+"（条件付き）":"")});$("forecastDetails").open=$("forecastVisual").hidden;$("predictionText").textContent=describe(p)+extra+(miss?"\n※初撃ミスを指定中":"")}
-function chooseSupport(info){return new Promise(resolve=>{const box=$("supportButtons"),section=$("support");box.replaceChildren();$("supportTitle").textContent=({attack_order:"攻撃指揮",bodyguard:"守護",defense_order:"防御指揮",cover_shot:"援護射撃"})[info.type];$("supportText").textContent=info.actor.name+" → "+info.target.name+" ／ 任意で支援を選択";const add=(label,id)=>{const b=document.createElement("button");b.textContent=label;b.onclick=()=>{section.hidden=true;box.replaceChildren();resolve(id)};box.append(b)};for(const o of info.options)add(o.unitName+"："+o.skillName+"（SP "+o.cost+"）"+(info.type==="cover_shot"?" → "+o.targetName:""),o.choiceId);add("使用しない",null);section.hidden=false;section.scrollIntoView?.({block:"nearest"})})}
-function chooseDefense(info){return new Promise(resolve=>{const panel=$("defensePanel"),section=$("reaction");$("reactionButtons").replaceChildren();panel.hidden=false;section.hidden=false;let p=null;function update(guardChanged=false,clear=false){const sel=clear?{}:{guard:$("guardChoice").value,defense:guardChanged?"":$("defenseChoice").value};const response=guardChanged||clear?null:$("responseChoice").value,ids=guardChanged||clear||!$("reactionSkill").value?[]:[$("reactionSkill").value];p=info.preview(sel,response,ids);fillSelect("guardChoice",supportLabels(p.guards),p.selection.guard);fillSelect("defenseChoice",supportLabels(p.defenses),p.selection.defense);fillSelect("responseChoice",p.options.map(k=>[k,reactionNames[k]]),p.response,false);fillSelect("reactionSkill",p.reactionChoices.map(k=>[k.id,k.name+"（SP "+k.spCost+"）"]),p.reactionIds[0]??"");$("reactionText").textContent=info.attacker.name+" → "+p.actual.name+(p.guard?"（守護・元対象："+info.original.name+"）":"");forecastVisual("defenseForecastVisual",p.view??info.attacker,p.actual,p.prediction);$("defenseForecast").textContent="被攻撃者SP（守護反映後） "+p.actual.sp+"\n"+describe(p.prediction)+opponentSupportNote(p)}update(false,true);$("guardChoice").onchange=()=>update(true);$("defenseChoice").onchange=()=>update();$("responseChoice").onchange=()=>{$("reactionSkill").value="";update()};$("reactionSkill").onchange=()=>update();$("defenseClear").onclick=()=>update(false,true);$("defenseConfirm").onclick=()=>{if(panel.hidden)return;panel.hidden=true;section.hidden=true;resolve({selection:p.selection,response:p.response,reactionIds:p.reactionIds})};section.scrollIntoView?.({block:"nearest"})})}
-function chooseResponse(info){return new Promise(resolve=>{const box=$("reactionButtons");box.replaceChildren();$("reactionText").textContent=info.attacker.name+" → "+info.defender.name;for(const k of info.options){for(const variant of [{prediction:info.predictions[k]},...(info.variants?.[k]??[])]){const p=variant.prediction,b=document.createElement("button");b.textContent=reactionNames[k]+(variant.id?"＋"+variant.name+"（SP "+variant.spCost+"）":"")+"：被ダメージ "+p.damage+"／命中 "+Math.round(p.hitChance*100)+"%"+(p.counter?"／反撃 "+p.counter.damage:"")+(p.followUp?"／"+(p.followUpSide==="attacker"?"敵":"自身")+"追撃":"");b.onclick=()=>{$("reaction").hidden=true;box.replaceChildren();resolve(variant.id?{response:k,skills:[variant.id]}:k)};box.append(b)}}$("reaction").hidden=false})}
+function chooseSupport(info){return new Promise(resolve=>{
+ const box=$("supportButtons");box.replaceChildren();$("supportTitle").textContent=({attack_order:"攻撃指揮",bodyguard:"守護",defense_order:"防御指揮",cover_shot:"援護射撃"})[info.type];$("supportText").textContent=info.actor.name+" → "+info.target.name+" ／ 支援を選択";
+ const ticket=openCombatChoice("support",info.actor,info.target);
+ const add=(label,id)=>{const b=document.createElement("button");b.textContent=label;b.onclick=()=>{if(!closeCombatChoice(ticket))return;box.replaceChildren();resolve(id)};box.append(b)};
+ for(const o of info.options)add(o.unitName+"："+o.skillName+"（SP "+o.cost+"）"+(info.type==="cover_shot"?" → "+o.targetName:""),o.choiceId);add("使用しない",null);keepMapFrameVisible()
+})}
+function chooseDefense(info){return new Promise(resolve=>{
+ const panel=$("defensePanel");$("reactionButtons").replaceChildren();panel.hidden=false;
+ let p=null,ticket=null;
+ function update(guardChanged=false,clear=false){
+  const sel=clear?{}:{guard:$("guardChoice").value,defense:guardChanged?"":$("defenseChoice").value};
+  const response=guardChanged||clear?null:$("responseChoice").value,ids=guardChanged||clear||!$("reactionSkill").value?[]:[$("reactionSkill").value];
+  p=info.preview(sel,response,ids);fillSelect("guardChoice",supportLabels(p.guards),p.selection.guard);fillSelect("defenseChoice",supportLabels(p.defenses),p.selection.defense);fillSelect("responseChoice",p.options.map(k=>[k,reactionNames[k]]),p.response,false);fillSelect("reactionSkill",p.reactionChoices.map(k=>[k.id,k.name+"（SP "+k.spCost+"）"]),p.reactionIds[0]??"");
+  for(const [id,list] of [["guardChoice",p.guards],["defenseChoice",p.defenses],["reactionSkill",p.reactionChoices]])$(id).closest("label").hidden=!list.length;
+  $("reactionText").textContent=info.attacker.name+" → "+p.actual.name+(p.guard?"（守護・元対象："+info.original.name+"）":"");
+  forecastVisual("defenseForecastVisual",p.view??info.attacker,p.actual,p.prediction);$("defenseForecast").textContent="被攻撃者SP（守護反映後） "+p.actual.sp+"\n"+describe(p.prediction)+opponentSupportNote(p);
+  if(ticket)updateCombatChoice(ticket,info.attacker,p.actual)
+ }
+ update(false,true);ticket=openCombatChoice("reaction",info.attacker,p.actual);
+ $("guardChoice").onchange=()=>update(true);$("defenseChoice").onchange=()=>update();$("responseChoice").onchange=()=>{$("reactionSkill").value="";update()};$("reactionSkill").onchange=()=>update();$("defenseClear").onclick=()=>update(false,true);
+ $("defenseConfirm").onclick=()=>{if(panel.hidden||!closeCombatChoice(ticket))return;panel.hidden=true;resolve({selection:p.selection,response:p.response,reactionIds:p.reactionIds})};
+})}
+function chooseResponse(info){return new Promise(resolve=>{
+ const box=$("reactionButtons");box.replaceChildren();$("defensePanel").hidden=true;$("reactionText").textContent=info.attacker.name+" → "+info.defender.name;
+ const ticket=openCombatChoice("reaction",info.attacker,info.defender);
+ for(const k of info.options){for(const variant of [{prediction:info.predictions[k]},...(info.variants?.[k]??[])]){const p=variant.prediction,b=document.createElement("button");b.textContent=reactionNames[k]+(variant.id?"＋"+variant.name+"（SP "+variant.spCost+"）":"")+"：被ダメージ "+p.damage+"／命中 "+Math.round(p.hitChance*100)+"%"+(p.counter?"／反撃 "+p.counter.damage:"")+(p.followUp?"／"+(p.followUpSide==="attacker"?"敵":"自身")+"追撃":"");b.onclick=()=>{if(!closeCombatChoice(ticket))return;box.replaceChildren();resolve(variant.id?{response:k,skills:[variant.id]}:k)};box.append(b)}}
+ keepMapFrameVisible()
+})}
 async function reset(retain=null){if(loading||pendingMove||committing||cameraBusy)return;actionOpen=systemOpen=attackMode=infoOpen=false;clearMoveSkills();clearMoveAttack();loading=true;inspectedEnemy=null;try{if($("source").value==="authored"){await openAuthored(retain);return}deployment=dialogues=movies=null;chapterScenes=null;chapterSceneOwner=null;let input=I.sample(rules,$("mode").value),spawn=null,nextPartner="partner";if(["shared","campaign"].includes($("source").value)){status("育成共有版を読み込み中");$("source").disabled=$("reset").disabled=$("mode").disabled=true;loader??=await import("./shared-character-loader.js?v=20261215-growth180");const version=$("trialDesignVersion").value;if(shared?.entry.id!==version)shared=await loader.loadShared(version);const x=loader.sampleFromShared(shared,rules,$("mode").value,Number($("trialLevel").value),$("trialPartner").value);input=x.input;spawn=x.spawn;nextPartner=x.partner;
  if($("source").value==="campaign"){
   campaign=window.ValdiaCampaignTrial.create({bridge:x.bridge,storage:campaignStorage,slot:shared.entry.id==="initial-five-v1"?"integration-preview":shared.entry.id==="initial-five-v2"?"integration-preview-v2":"integration-preview-"+shared.entry.id});
@@ -1149,7 +1202,7 @@ try{
  $("authoredLoad").onclick=guard(importAuthored);$("deployCharacter").onchange=guard(()=>choosePlacementPerson($("deployCharacter").value));$("deployRemove").onclick=guard(()=>{const id=$("deployCharacter").value;if(deployment?.remove(id)){deployInspectCell=null;status(game.characters[id].name+"の配置を解除しました。")}});$("deployMode").onchange=guard(()=>{if($("deployMode").value==="place")choosePlacementPerson($("deployCharacter").value)});$("deployBuildOpen").onclick=guard(()=>{if(!deployment||game.snapshot().phase!=="deploy")return;deployBuildOpen=true;$("campaignCharacter").value=$("deployInspectPerson").value;draw();$("campaignPanel").scrollIntoView?.({block:"start"})});$("deployBuildClose").onclick=guard(()=>{deployBuildOpen=false;$("mapCommands").scrollIntoView?.({block:"start"})});$("deployRefresh").onclick=guard(()=>reset(retainedDeployment()));$("deployInspectAlly").onclick=guard(()=>{deployInspectId=$("deployInspectPerson").value;deployInspectCell=deployInspection.placements(deployment.list()).find(p=>p.side==="ally"&&p.characterId===deployInspectId)?.cell??null;$("deployUnitDetails").open=true});
  $("reset").onclick=guard(reset);$("mode").onchange=guard(reset);$("source").onchange=guard(reset);$("combatMode").onchange=guard(reset);$("trialLevel").onchange=guard(reset);$("trialPartner").onchange=guard(reset);$("trialDesignVersion").onchange=guard(reset);
  installMapPan();
- window.addEventListener("resize",()=>{if(cameraBusy)finishCamera();resizeMap();positionActionMenu()});
+ window.addEventListener("resize",()=>{if(cameraBusy)finishCamera();resizeMap();if(combatChoice.get())focusCombatChoice(combatChoice.get());positionActionMenu()});
  $("mapAnimation").onchange=()=>{const on=$("mapAnimation").checked;saveDisplayOption("valdia_option_map_animation_v1",on);if(!on)unitMotion?.stop?.();terrainAnimator.toggle(on);if(on&&!document.hidden&&!cameraIdleAt)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()};
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&viewportOptimized)scheduleMapViewport();terrainAnimator.refresh();if(document.hidden||!$("mapAnimation").checked||cameraIdleAt)$("mapTerrain").pauseAnimations?.();else $("mapTerrain").unpauseAnimations?.()});
  window.addEventListener("pagehide",()=>terrainAnimator.toggle(false));window.addEventListener("pageshow",()=>terrainAnimator.toggle($("mapAnimation").checked));
