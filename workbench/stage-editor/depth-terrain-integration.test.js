@@ -4,7 +4,7 @@ const assert=require("node:assert/strict"),V=require("./integration-map-view.js"
 class N{
  constructor(tag){this.tag=tag;this.children=[];this.attrs={};this.parent=null}
  setAttribute(k,v){this.attrs[k]=String(v)}getAttribute(k){return this.attrs[k]??null}
- append(n){this.insertBefore(n,null)} insertBefore(n,ref){if(n.parent)n.parent.removeChild(n);this.children.splice(ref===null?this.children.length:this.children.indexOf(ref),0,n);n.parent=this}
+ append(...nodes){for(const n of nodes)this.insertBefore(n,null)} insertBefore(n,ref){if(n.parent)n.parent.removeChild(n);this.children.splice(ref===null?this.children.length:this.children.indexOf(ref),0,n);n.parent=this}
  removeChild(n){const i=this.children.indexOf(n);if(i<0)throw Error("not child");this.children.splice(i,1);n.parent=null}
  replaceChildren(...nodes){for(const n of this.children.slice())this.removeChild(n);for(const n of nodes)this.append(n)}
  querySelectorAll(sel){const key=sel.slice(1,-1),out=[];for(const n of this.children){if(n.getAttribute(key)!==null)out.push(n);out.push(...n.querySelectorAll(sel))}return out}
@@ -87,3 +87,38 @@ sc.update([u,{id:"reinforcement",cell:"1,1",color:"red"}],"a");
 check(sc.hiddenIds().has("a"));check(sc.update([u],"a").filter(r=>r.entry.kind==="unit").length===1);
 sc.clear();check(sc.hiddenIds().size===0);sc.update([u],"a");check(sc.hiddenIds().has("a"));
 console.log(n+" depth terrain integration assertions PASS");
+
+ // Field mini-character frames share the terrain timer; no depth plan on a frame tick.
+ let time=0,activeTimers=0,paused=false,shown=true,loads=new Map();
+ const shared=V.createAnimator({now:()=>time,visible:()=>shown,suspended:()=>paused,loadImage:src=>{loads.set(src,(loads.get(src)||0)+1);return {complete:src!=="missing.png",naturalWidth:src==="missing.png"?0:32}},setTimer:()=>++activeTimers,clearTimer:()=>activeTimers--});
+ const fixture=V.renderTerrain(new N("svg"),map,tiles,null,600,340,{depth:counted,animator:shared,viewportOptimized:true});
+ shared.replace(fixture.frames);
+ const clip={loop:true,frames:[{src:"idle-1.png",ms:80},{src:"idle-2.png",ms:100},{src:"idle-3.png",ms:120},{src:"idle-4.png",ms:80}]};
+ const one={...u,sprite:"fallback.png",motion:clip},two={...one,id:"b",cell:"4,4"};
+ const rr=fixture.scene.update([one,two]),art=id=>rr.find(r=>r.entry.id==="unit:"+id).entry.node.children[1];
+ const a1=art("a"),a2=art("b");
+ check(activeTimers===1&&shared.stats().units===2&&loads.get("idle-1.png")===1);
+ check(a1.getAttribute("href")==="idle-1.png");
+ const calls=plans;
+ time=90;shared.tick();check(a1.getAttribute("href")==="idle-2.png"&&a2.getAttribute("href")==="idle-2.png");
+ check(plans===calls);
+ fixture.scene.setViewport({x:0,y:0,w:3,h:3});
+ time=190;shared.tick();check(a1.getAttribute("href")==="idle-2.png");
+ fixture.scene.setViewport(null);paused=true;shared.tick();check(a1.getAttribute("href")==="idle-3.png");
+ const still=fixture.scene.update([one,two]);check(still===rr);
+ check(fixture.scene.moveVisual("a",{x:1000,y:1000}));check(a1.getAttribute("href")==="idle-3.png");
+ fixture.scene.update([one,two]);check(a1.getAttribute("href")==="idle-3.png");
+ shared.toggle(false);check(activeTimers===0&&a1.getAttribute("href")==="fallback.png");
+ shared.toggle(true);check(activeTimers===1&&a1.getAttribute("href")==="idle-3.png");
+ shown=false;shared.refresh();check(activeTimers===0);
+ shown=true;shared.refresh();check(activeTimers===1);
+ const once={loop:false,frames:[{src:"ready.png",ms:80},{src:"missing.png",ms:80},{src:"ready-end.png",ms:80}]};
+ fixture.scene.update([{...one,motion:once}]);check(shared.stats().units===1&&a1.getAttribute("href")==="ready.png");
+ time=280;shared.tick();check(a1.getAttribute("href")==="ready.png");
+ time=800;shared.tick();check(a1.getAttribute("href")==="ready-end.png");
+ check(V.fieldClip({loop:true,frames:[{src:"x",ms:0}]})===null);
+ check(V.unitFrameAt(V.fieldClip(clip),380)==="idle-1.png");
+ fixture.scene.update([{...one,motion:null}]);check(shared.stats().units===0&&a1.getAttribute("href")==="fallback.png"&&shared.stats().preloads===1);
+ fixture.scene.clear();shared.replace([]);check(activeTimers===0&&shared.stats().preloads===0);
+ shared.dispose();check(JSON.stringify(map)===original);
+ console.log((n-146)+" field mini-character shared animation checks PASS");
