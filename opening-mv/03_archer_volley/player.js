@@ -55,6 +55,7 @@
  }
  async function play(o){
   addStyles();
+  const t=o.timing??{};
   const base=o.basePath,urls=["03_0001_master.png","03_0002.png","03_0003.png","03_0004.png"].map(x=>base+x);
   const [master,second,third,fourth]=await Promise.all(urls.map(load));
   if(cancelled(o))return;
@@ -67,28 +68,28 @@
    await new Promise(resolve=>{if(image.complete&&image.naturalWidth){resolve();return;}image.onload=()=>resolve();});
   };
   await show(urls[0],"弓兵の一斉射撃・マスター");
-  await wait(2000);if(cancelled(o))return;
-  await animate(image,[{transform:"translateY(0%) scale(1)"},{transform:"translateY(-55%) scale(3)"}],{duration:3200,easing:"ease-in-out",fill:"forwards"});
+  await wait(t.firstHoldMs??2000);if(cancelled(o))return;
+  await animate(image,[{transform:"translateY(0%) scale(1)"},{transform:"translateY(-55%) scale(3)"}],{duration:t.zoomInMs??3200,easing:"ease-in-out",fill:"forwards"});
   image.style.transform="translateY(-55%) scale(3)";
-  await wait(3000);if(cancelled(o))return;
-  layer.replaceChildren();addRain(layer,380);layer.style.opacity="1";
+  await wait(t.zoomHoldMs??3000);if(cancelled(o))return;
+  layer.replaceChildren();addRain(layer,t.frame2EmberCount??380);layer.style.opacity="1";
   await show(urls[1],"弓兵の一斉射撃・火矢");
   image.style.transform="translateY(-55%) scale(3)";
-  await wait(2000);if(cancelled(o))return;
+  await wait(t.zoomOutHoldMs??2000);if(cancelled(o))return;
   layer.style.opacity="1";
-  await animate(image,[{transform:"translateY(-55%) scale(3)"},{transform:"translateY(0%) scale(1)"}],{duration:6000,easing:"ease-in",fill:"forwards"});
+  await animate(image,[{transform:"translateY(-55%) scale(3)"},{transform:"translateY(0%) scale(1)"}],{duration:t.zoomOutMs??6000,easing:"ease-in",fill:"forwards"});
   image.style.transform="none";
-  await wait(4200);if(cancelled(o))return;
+  await wait(t.frame2HoldMs??4200);if(cancelled(o))return;
   layer.style.transition="none";layer.style.opacity="0";layer.replaceChildren();
   await show(urls[2],"弓兵の一斉射撃・夜の野営地");
-  await wait(3000);if(cancelled(o))return;
+  await wait(t.frame3HoldMs??3000);if(cancelled(o))return;
   await show(urls[3],"弓兵の一斉射撃・火矢が降り注ぐ野営地");
   const flash=document.createElement("div");Object.assign(flash.style,{position:"absolute",inset:"0",zIndex:"16",background:"rgba(255,232,190,.42)",opacity:"0",pointerEvents:"none",animation:"avImpact 3s linear both"});mv.appendChild(flash);
   layer.replaceChildren();layer.style.transition="opacity .65s ease";layer.style.opacity="0";
-  await wait(1300);if(cancelled(o))return;
-  addRise(layer,70);
+  await wait(t.frame4EmberDelayMs??1300);if(cancelled(o))return;
+  addRise(layer,t.frame4EmberCount??70);
   layer.style.opacity="1";
-  await wait(2500);if(cancelled(o))return;
+  await wait(t.emberHoldMs??2500);if(cancelled(o))return;
   flash.remove();
   image.style.transform="none";image.style.transformOrigin="0 0";imgNext.style.opacity="0";
  }

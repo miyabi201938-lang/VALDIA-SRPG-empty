@@ -35,20 +35,85 @@ $("add").onclick=()=>{const p=prompt("画像パス（リポジトリのルート
 $("imageAdd").onclick=()=>$("images").click();$("images").onchange=async()=>{const target=scenes[selected];try{for(const f of $("images").files){if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)||f.size>10*1024*1024)throw Error("PNG/JPEG/WebP/GIF・1枚10MB以内");const data=await new Promise((r,j)=>{const a=new FileReader();a.onload=()=>r(a.result);a.onerror=j;a.readAsDataURL(f);});url(data);target.clips.push(clip(data));}stop();render();showFirst();}catch(e){status(e.message);}finally{$("images").value="";}};
 $("save").onclick=()=>{const blob=new Blob([JSON.stringify({version:1,scenes,bgm},null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="valdia-movie-project.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
 $("load").onclick=()=>$("json").click();$("json").onchange=async()=>{try{const f=$("json").files[0];if(!f)return;const d=JSON.parse(await f.text());player.validate(d);stop();scenes=d.scenes;bgm=d.bgm??null;renderBgm();selected=0;render();showFirst();status("読み込み完了");}catch(e){status(e.message);}finally{$("json").value="";}};
-const intro=window.ValdiaOpeningHost.create({mount:$("introMount"),baseUrl:root,logoPath:"assets/title-screen/Valdia_Title_Logo_Master.png"});
-const timingKeys=["peelMs","betweenPeelMs","displayMs"];
-for(const k of timingKeys)$(k).value=m.swordClash.faceZoom[k];
+// Separate project for the authored opening. Only numeric settings cross the file boundary.
+const introKey="valdia.opening.timings.v1", fields=new Map();
+const groups=[
+ ["01　進軍（1回）",m.marching,{footHoldMs:"足元の静止",animationToNextMs:"行進の表示",fadeMs:"暗転"}],
+ ["02　斜めの顔アップ",m.swordClash.faceZoom,{peelMs:"片側の幕を開く時間",betweenPeelMs:"左から右までの間",displayMs:"両者の顔を表示"}],
+ ["03　剣戟",{...m.swordClash,cycles:(m.swordClash.order.length-1)/3},{cycles:"3コマの繰り返し回数",holdMs:"1コマの表示",transitionMs:"コマの切り替え",extraHoldMs:"決着直前の追加時間",finalHoldMs:"最後の一撃",finalFlashDelayMs:"閃光までの時間"}],
+ ["04　弓兵と火矢",m.archerVolley,{firstHoldMs:"最初の静止",zoomInMs:"ズームイン",zoomHoldMs:"拡大後の静止",zoomOutHoldMs:"火矢の静止",zoomOutMs:"ズームアウト",frame2HoldMs:"引いた後の静止",frame2EmberCount:"火矢の数"}],
+ ["05　野営地とロゴ",{...m.archerVolley,emberHoldMs:2500,logoHoldMs:1800},{frame3HoldMs:"夜の野営地",frame4EmberDelayMs:"火の粉が出るまで",emberHoldMs:"火の粉の表示",frame4EmberCount:"火の粉の数",logoHoldMs:"タイトルロゴ"}]
+];
+for(const [title,defaults,labels] of groups){
+ const d=document.createElement("details"),summary=document.createElement("summary");
+ summary.textContent=title;d.append(summary);$("introFields").append(d);
+ for(const [key,label] of Object.entries(labels)){
+  const wrap=document.createElement("label"),input=document.createElement("input");
+  const min=key==="peelMs"||key==="cycles"?1:0,max=key==="cycles"?12:key.endsWith("Count")?500:60000;
+  Object.assign(input,{type:"number",inputMode:"numeric",required:true,min,max,step:1,value:defaults[key]});
+  wrap.textContent=label;wrap.append(input);d.append(wrap);
+  fields.set(key,{input,min,max,initial:defaults[key],label});
+ }
+}
+const note=message=>{$("introMsg").textContent=message};
+function values(source=null){
+ const out={};
+ for(const [k,f] of fields){
+  const v=source===null?f.input.valueAsNumber:source[k];
+  if(!Number.isInteger(v)||v<f.min||v>f.max){
+   if(source===null){f.input.closest("details").open=true;f.input.focus()}
+   throw Error(f.label+"は"+f.min+"〜"+f.max+"の整数で指定してください")
+  }
+  out[k]=v
+ }
+ if(out.finalFlashDelayMs>out.finalHoldMs)throw Error("閃光までの時間を最後の一撃の表示時間以内にしてください");
+ return out
+}
+function makeOpening(v){
+ const project=JSON.parse(JSON.stringify(m)),s=project.swordClash;
+ for(const dest of [project.marching,s,s.faceZoom,project.archerVolley])
+  for(const key of Object.keys(dest))if(Object.hasOwn(v,key))dest[key]=v[key];
+ s.order=Array.from({length:v.cycles},()=>[1,2,3]).flat().concat(4);
+ s.extraHoldAfterIndex=s.order.length-2;
+ project.archerVolley.emberHoldMs=v.emberHoldMs;
+ project.archerVolley.frame4HoldMs=v.frame4EmberDelayMs+v.emberHoldMs;
+ project.logoHoldMs=v.logoHoldMs;
+ return project
+}
+const pack=()=>JSON.stringify({format:introKey,timing:values()},null,2);
+function restore(raw){
+ if(!raw)throw Error("保存された設定がありません");
+ const data=JSON.parse(raw);
+ if(data?.format!==introKey||!data.timing)throw Error("オープニング専用の設定ファイルを選んでください");
+ const v=values(data.timing);
+ for(const [k,f] of fields)f.input.value=v[k];
+ note("オープニング設定を読み込みました")
+}
+const attempt=fn=>async()=>{try{await fn()}catch(e){note(e.message)}};
+$("introSave").onclick=attempt(()=>{localStorage.setItem(introKey,pack());note("この端末に保存しました")});
+$("introRead").onclick=attempt(()=>restore(localStorage.getItem(introKey)));
+$("introReset").onclick=()=>{for(const f of fields.values())f.input.value=f.initial;note("本編の値に戻しました。端末保存は変更していません")};
+$("introExport").onclick=attempt(()=>{
+ const a=document.createElement("a"),u=URL.createObjectURL(new Blob([pack()],{type:"application/json"}));
+ a.href=u;a.download="valdia-opening-v1.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)
+});
+$("introImport").onclick=()=>$("introFile").click();
+$("introFile").onchange=attempt(async()=>{const f=$("introFile").files[0];$("introFile").value="";if(f)restore(await f.text())});
+$("introFields").oninput=()=>note("編集中。変更を残すには端末に保存してください");
+const intro=window.ValdiaOpeningHost.create({mount:$("introMount"),baseUrl:root,logoPath:"assets/title-screen/Valdia_Title_Logo_Master.png",
+ onMusic:scene=>previewMusic(scene&&$("introSound").checked?{src:new URL("music/鉄と灰 - Chant Take 2.mp3",root).href,volume:.82,loop:false}:null)});
 async function previewIntro(swordOnly){
  const dialog=$("introPreview");
  if(dialog.open)return;
- if(swordOnly)for(const k of timingKeys)if(!$(k).value||!$(k).checkValidity()){ $(k).closest("details").open=true;$(k).required=true;$(k).reportValidity();return }
- stop();dialog.showModal();
- try{await intro.play({swordOnly,faceTiming:swordOnly?Object.fromEntries(timingKeys.map(k=>[k,$(k).valueAsNumber])):null})}
- catch(e){status(e.message)}finally{dialog.close()}
+ const project=makeOpening(values());
+ stop();audio.resumeFromGesture().catch(()=>{});dialog.showModal();
+ try{await intro.play({swordOnly,project})}finally{dialog.close()}
 }
-$("exactIntro").onclick=()=>previewIntro(false);
-$("exactDuel").onclick=()=>previewIntro(true);
+$("exactIntro").onclick=attempt(()=>previewIntro(false));
+$("exactDuel").onclick=attempt(()=>previewIntro(true));
 $("introClose").onclick=()=>intro.abort();
 $("introPreview").oncancel=e=>{e.preventDefault();intro.abort()};
+window.addEventListener("pagehide",()=>intro.abort());
+attempt(()=>{const raw=localStorage.getItem(introKey);if(raw)restore(raw)})();
 draft.start().finally(()=>{renderBgm();render();showFirst()});
 })();

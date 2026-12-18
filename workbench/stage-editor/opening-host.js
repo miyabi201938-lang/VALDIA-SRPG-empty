@@ -17,12 +17,12 @@ function singlePass(bytes){
 function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{},logoPath=null,logoHoldMs=1800}){
  let job=null;
  function interrupt(reason){if(job){job.finished=true;job.resolve(reason)}}
- async function play({swordOnly=false,faceTiming=null}={}){
+ async function play({swordOnly=false,faceTiming=null,project=null}={}){
   if(job)throw Error("オープニング再生中");
   let resolve;const stop=new Promise(r=>resolve=r),j={finished:false,resolve};job=j;
   const host=document.createElement("div");host.className="openingHost";host.innerHTML='<div id="openingMv" class="show"><div id="openingMvFaceReveal"><img id="openingMvImage" alt=""></div><img id="openingMvImageNext" alt=""><div id="openingMvBlackCurtain"></div><div id="openingMvPageEdge"></div><div id="swordImpactFlash"></div></div>';mount.replaceChildren(host);
   const mv=host.querySelector("#openingMv"),img=host.querySelector("#openingMvImage"),imgNext=host.querySelector("#openingMvImageNext"),blackCurtain=host.querySelector("#openingMvBlackCurtain");
-  const scenes=root.ValdiaOpeningScenes,swordScene=faceTiming?{...scenes.swordClash,faceZoom:faceTiming}:scenes.swordClash,frameUrls=swordScene.frames.map(p=>new URL(p,baseUrl).href);
+  const scenes=project??root.ValdiaOpeningScenes,swordScene=faceTiming?{...scenes.swordClash,faceZoom:faceTiming}:scenes.swordClash,frameUrls=swordScene.frames.map(p=>new URL(p,baseUrl).href);
   let finished=false;const cancelled=()=>finished||j.finished;
   const wait=ms=>new Promise(r=>{const t=setTimeout(r,Math.max(0,ms));stop.then(()=>{clearTimeout(t);r()})});
   const load=async(src,target=img)=>{await Promise.race([new Promise((ok,no)=>{let settled=false;const timer=setTimeout(()=>done(Error("オープニング画像読込タイムアウト")),10000);function done(e){if(settled)return;settled=true;clearTimeout(timer);target.onload=target.onerror=null;e?no(e):ok()}target.onload=()=>done();target.onerror=()=>done(Error("オープニング画像読込失敗"));target.src=src;if(target.complete&&target.naturalWidth)done();stop.then(()=>done())}),stop]);};
@@ -99,7 +99,7 @@ function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{},logoPath=null,logo
    });
    if(!cancelled()&&!swordOnly){
     await root.ValdiaArcherVolley.play({
-     image:img,imageNext:imgNext,mv,
+     image:img,imageNext:imgNext,mv,timing:project?.archerVolley,
      basePath:new URL('opening-mv/03_archer_volley/',baseUrl).href,
      isCancelled:cancelled
     });
@@ -117,7 +117,7 @@ function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{},logoPath=null,logo
    Object.assign(logo.style,{filter:"none",opacity:"1",objectFit:"contain"});
    layer.appendChild(logo);mv.appendChild(layer);
    await load(new URL(logoPath,baseUrl).href,logo);if(cancelled())return;
-   void layer.offsetWidth;layer.style.opacity="1";await wait(logoHoldMs);if(cancelled())return;
+   void layer.offsetWidth;layer.style.opacity="1";await wait(project?.logoHoldMs??logoHoldMs);if(cancelled())return;
    layer.style.opacity="0";await wait(300);
   };
   const controller=new AbortController();
