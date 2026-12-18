@@ -244,6 +244,10 @@ let objectScaleEdit=null,objectScaleFrame=null,objectScaleTimer=null;
 let zoomActive=false,zoomFinishTimer=null,zoomFrame=null,pendingWheelZoom=null,zoomRasterScale=null;
 let previewAnimation=true,animationTimer=null,animatedNodes=[],riverAnimatedNodes=[],boardVisible=true,lightView=matchMedia("(max-width:760px)").matches;
 const animationStart=Date.now(),preloadedFrames=new Map();
+// Avoid layout measurement for every animated tile on each mobile timer tick.
+const animationVisibility=new WeakMap();
+const animationObserver=typeof IntersectionObserver==="function"?new IntersectionObserver(entries=>{for(const entry of entries)animationVisibility.set(entry.target,entry.isIntersecting)},{root:$("boardWrap"),rootMargin:"80px"}):null;
+function observeAnimatedNodes(){if(!animationObserver)return;animationObserver.disconnect();for(const a of animatedNodes.concat(riverAnimatedNodes)){animationVisibility.set(a.node,false);animationObserver.observe(a.node)}}
 // Mobile-only, bounded native-resolution night raster cache. Live preview only;
 // original sources and SVG filter remain authoritative for export and fallback.
 const nightRasterCache=new Map(),nightRasterOriginal=new Map(),nightRasterFailed=new Set();
@@ -324,9 +328,8 @@ function tickAnimation(){
  const elapsed=Date.now()-animationStart;
  // Mobile: do not update off-viewport SVG images. Keep the original timing and assets.
  const mobileAnimation=window.matchMedia("(pointer:coarse), (max-width:760px)").matches;
- const viewportRect=mobileAnimation?$("boardWrap").getBoundingClientRect():null;
  for(const list of [animatedNodes,riverAnimatedNodes])for(const a of list){
-  if(mobileAnimation){const rect=a.node.getBoundingClientRect();if(rect.right<viewportRect.left||rect.left>viewportRect.right||rect.bottom<viewportRect.top||rect.top>viewportRect.bottom)continue;}
+  if(mobileAnimation&&animationObserver&&animationVisibility.get(a.node)===false)continue;
   const ready=preloadedFrames.get(a.second);
   const href=previewAnimation&&ready?.complete&&ready.naturalWidth&&Math.floor((elapsed+a.phase)/a.ms)%2?a.second:a.first;
   if(href!==a.current){a.node.setAttribute("href",href);a.current=href}
@@ -339,6 +342,7 @@ function refreshAnimationTimer(){
   if(!preloadedFrames.has(a.second)){const preload=new Image();preload.src=a.second;preloadedFrames.set(a.second,preload)}
   return [{node,...a,phase:0,current:node.getAttribute("href")}];
  });
+ observeAnimatedNodes();
  const used=new Set(animatedNodes.concat(riverAnimatedNodes).map(a=>a.second));
  for(const src of preloadedFrames.keys())if(!used.has(src))preloadedFrames.delete(src);
  tickAnimation();
