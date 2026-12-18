@@ -9,14 +9,16 @@ const mk=(id,factionId,group,cell)=>({id,factionId,persistent:false,side:"enemy"
 s.placements=[{...s.placements[0],factionId:"player",persistent:true},mk("e","enemy","A","1,1"),mk("f","ally-aid","B","0,1"),mk("t","third","C","2,1"),mk("ef","enemy-aid","D","1,2"),mk("n","neutral","E","0,2")];
 input.characters.reserve.hp=100;input.characters.reserve.atk=10;input.characters.reserve.dex=20;
 const {cell,...wave}=mk("late","ally-aid","B","0,0");s.events=[{id:"friend-wave",name:"友軍増援",once:true,trigger:{type:"round",round:2},actions:[{type:"reinforcement",required:false,retryRounds:0,units:[{...wave,cells:[cell]}]}]}];
-const exchanges=[];
+const exchanges=[],phaseMusic=[],MUSIC=require("./model.js");
+s.factionBgmIds={player:"iron-chant","ally-aid":"requiem",enemy:"imperial","enemy-aid":"storm",third:"silent",neutral:"stage"};
 (async()=>{
  assert.throws(()=>I.create(input,{combatFactory:C}),/多陣営戦/);
- const g=I.create(input,{factionTrial:true,combatFactory:C,supportFactory:U,zocEnabled:true,rng:()=>.5,onConfirmedStrike:e=>exchanges.push([e.attacker.id,e.defender.id])});
+ const g=I.create(input,{factionTrial:true,combatFactory:C,supportFactory:U,zocEnabled:true,rng:()=>.5,onConfirmedStrike:e=>exchanges.push([e.attacker.id,e.defender.id]),onTurnBanner:side=>{const id=g.snapshot().activeFaction;phaseMusic.push([side,id,MUSIC.turnBattleBgm(g.stage,id).id])}});
  await g.start([{characterId:"partner",cell:"5,1"}]);
  assert.equal(g.snapshot().units.find(u=>u.id==="deploy-partner").factionId,"player");assert.equal(g.snapshot().experience.units.length,2);
  assert.ok(Array.isArray(g.displayRanges("leader-fixed").attack));assert.deepEqual(g.displayRanges("n").attack,[]);assert.throws(()=>g.wait("f"));assert.throws(()=>g.checkpoint(),/中断保存/);
  await g.enemyTurn();let st=g.snapshot();assert.equal(st.round,2);assert.equal(st.completedRounds,1);assert.equal(st.phase,"ally");assert.equal(st.activeFaction,"player");
+ assert.deepEqual(phaseMusic,[["enemy","ally-aid","requiem"],["enemy","enemy","imperial"],["enemy","enemy-aid","storm"],["enemy","third","silent"],["enemy","neutral","default"],["ally","player","iron-chant"]]);
  assert.ok(exchanges.some(([a,b])=>a==="f"&&b==="e"||a==="e"&&b==="f"));
  assert.ok(exchanges.some(([a,b])=>a==="e"&&b==="t"||a==="t"&&b==="e"||a==="t"&&b==="ef"||a==="ef"&&b==="t"));
  assert.ok(exchanges.every(([a,b])=>a!=="n"&&b!=="n"&&!(a==="e"&&b==="ef")&&!(a==="ef"&&b==="e")));

@@ -23,6 +23,26 @@ const BATTLE_BGM=Object.freeze([
 ].map(Object.freeze));
 const battleBgmOptions=()=>BATTLE_BGM.map(v=>({...v}));
 function battleBgm(id){const found=BATTLE_BGM.find(t=>t.id===(id===undefined?"default":id));need(found,"戦場BGMの選択が不正");return {...found}}
+// One optional track ID per actual faction, not per alliance relationship.
+function turnFactions(stage){const cfg=stage?.factionConfig;if(!cfg)return [{id:"ally",name:"味方軍",control:"player"},{id:"enemy",name:"敵軍",control:"ai"}];return cfg.turnOrder.map(id=>cfg.factions.find(f=>f.id===id))}
+function validateFactionBgm(stage){
+ const ids=stage.factionBgmIds;if(ids===undefined)return;
+ need(ids&&typeof ids==="object"&&!Array.isArray(ids),"陣営BGM設定不正");
+ const valid=new Set(turnFactions(stage).map(f=>f.id));
+ for(const [key,track] of Object.entries(ids)){need(valid.has(key),"BGMの陣営が未登録: "+key);need(typeof track==="string","陣営BGMの曲ID不正");if(track!=="stage")battleBgm(track)}
+}
+function turnBattleBgm(stage,factionId){
+ const factions=turnFactions(stage),f=factions.find(f=>f.id===factionId)??factions[0];
+ const ids=stage?.factionBgmIds,track=ids&&own(ids,f.id)?ids[f.id]:undefined;
+ return battleBgm(track==="stage"||track===undefined&&f.control==="player"?stage?.battleBgmId:track??"storm");
+}
+function setFactionBgm(stage,factionId,track){
+ need(turnFactions(stage).some(f=>f.id===factionId),"BGMの陣営が未登録");
+ const next=clone(stage),ids={...(next.factionBgmIds??{})};
+ if(track==="auto")delete ids[factionId];else ids[factionId]=track;
+ if(Object.keys(ids).length)next.factionBgmIds=ids;else delete next.factionBgmIds;
+ validateFactionBgm(next);return next;
+}
 function fresh(map,designVersion){return {schema:"valdia-stage-draft",version:1,status:"draft",id:"stage-draft",title:"新規ステージ",map:clone(map),designVersion,placements:[],deployment:{cells:[],min:0,max:5,required:[]},alertMode:"immediate",groups:[],zones:[],events:[],victory:{type:"allEnemies"},defeat:{type:"allAllies"}}}
 function open(raw,rules,characters){
  need(raw?.schema==="valdia-stage-draft"&&raw.version===1&&raw.status==="draft"&&id(raw.id)&&str(raw.title)&&id(raw.designVersion),"ステージ形式が不正");
@@ -34,6 +54,7 @@ function open(raw,rules,characters){
  need(factionConfig===undefined||F,"多陣営検証エンジン未読込");
  const factions=F?F.create(factionConfig):null;
  const factionIds=new Set(factionConfig?.factions?.map(f=>f.id)??[]);
+ validateFactionBgm(d);
  if(factions&&factionConfig.sightRadius!==undefined)need(int(factionConfig.sightRadius,1,20),"視認距離不正");
  const factionGroups=new Map();
  function validateFactionUnit(u,reinforcement=false){
@@ -193,5 +214,5 @@ function describeGoal(g,stage,characters={}){
  default:return "未対応の条件";
  }
 }
-return {fresh,open,battleBgm,battleBgmOptions,validateDeployment,matchingEvents,triggerTypes,enemyWeaponTraitIds,describeGoal,matchSpawnCells,spawnCandidates,arrivalKey,arrivalMet};
+return {fresh,open,battleBgm,battleBgmOptions,turnFactions,validateFactionBgm,turnBattleBgm,setFactionBgm,validateDeployment,matchingEvents,triggerTypes,enemyWeaponTraitIds,describeGoal,matchSpawnCells,spawnCandidates,arrivalKey,arrivalMet};
 })(T,S);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaStage=api;})(typeof globalThis!=="undefined"?globalThis:this);

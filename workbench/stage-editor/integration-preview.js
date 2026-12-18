@@ -35,19 +35,9 @@ const audio=window.ValdiaAudio,sceneTracks={title:["帝国の黄昏.mp3",.55],st
 // Register alternate stage scene IDs lazily, using only validated catalog paths.
 for(const t of window.ValdiaStage.battleBgmOptions())if(t.path)sceneTracks[t.scene]=[t.path,t.volume,true];
 let audioScene=null,audioUnlocked=false,audioOverride=null,audioBackground=document.hidden;
-let musicOwner=null,musicSide="ally";
-for(const side of ["ally","enemy"]){
- const select=$(side+"TurnTrack"),key=(developmentTest?"valdia_test_":"valdia_option_")+side+"_turn_track_v1";
- select.add(new Option("ステージ指定曲","stage"));
- for(const t of window.ValdiaStage.battleBgmOptions())select.add(new Option(t.name,t.id));
- let saved;try{saved=localStorage.getItem(key)}catch(_){}
- select.value=Array.from(select.options).some(o=>o.value===saved)?saved:side==="ally"?"stage":"storm";
- select.onchange=()=>{try{localStorage.setItem(key,select.value)}catch(_){}syncAudio()}
-}
+let musicOwner=null,musicFaction=null;
 function currentBattleBgm(){
- const side=game&&musicOwner===game?musicSide:"ally";
- const id=$(side+"TurnTrack").value;
- return window.ValdiaStage.battleBgm(id==="stage"?game?.stage?.battleBgmId:id)
+ return window.ValdiaStage.turnBattleBgm(game?.stage,game&&musicOwner===game?musicFaction:null)
 }
 function phaseSound(ally){
  if(!audio.canPlaySe())return;
@@ -71,8 +61,11 @@ async function showTurn(side){
   const cell=s.units.find(u=>u.side==="ally"&&u.characterId==="mira"&&u.hp>0)?.cell??captainCell();
   if(cell){resetOverview();if(mapZoom<1){mapZoom=1;resizeMap()}centerCamera(cell);scheduleMapViewport()}
  }
- banner.dataset.side=side;
- banner.textContent=(ally?"味方ターン":"敵ターン")+"　｜　"+s.round;
+ const cfg=game.stage.factionConfig,faction=cfg?.factions.find(f=>f.id===s.activeFaction);
+ const player=cfg?.factions.find(f=>f.control==="player")?.id;
+ const relation=s.factionRelations?.relations?.find(r=>r.a===player&&r.b===s.activeFaction||r.b===player&&r.a===s.activeFaction)?.relation;
+ banner.dataset.side=ally?"ally":relation==="friendly"?"friendly":relation==="neutral"?"neutral":"enemy";
+ banner.textContent=(faction?faction.name+"ターン":ally?"味方ターン":"敵ターン")+"　｜　"+s.round;
  banner.hidden=false;
  try{
   try{phaseSound(ally)}catch(e){console.warn("Turn SE",e)}
@@ -1116,7 +1109,7 @@ function drawEndedStory(s){
  renderTurnPrompt(s);renderBattleResult(s);renderDevTest(s);return true
 }
 function draw(){
- if(!game)return;const s=game.snapshot();musicOwner=game;musicSide=s.phase==="enemy"?"enemy":"ally";if(drawEndedStory(s))return;if(pendingMove&&pendingMove.owner!==game){pendingMove=null;clearMoveSkills();clearMoveAttack();actionOpen=false}const deploy=s.phase==="deploy",units=deploy?[...game.stage.placements,...(deployment?deployment.list().map(p=>({...p,id:"deploy-"+p.characterId,side:"ally"})):chosen?[{id:"deploy-partner",characterId:partner,side:"ally",cell:chosen}]:[])]:s.units.filter(u=>u.hp>0);
+ if(!game)return;const s=game.snapshot();musicOwner=game;musicFaction=s.activeFaction??(s.phase==="enemy"?"enemy":"ally");if(drawEndedStory(s))return;if(pendingMove&&pendingMove.owner!==game){pendingMove=null;clearMoveSkills();clearMoveAttack();actionOpen=false}const deploy=s.phase==="deploy",units=deploy?[...game.stage.placements,...(deployment?deployment.list().map(p=>({...p,id:"deploy-"+p.characterId,side:"ally"})):chosen?[{id:"deploy-partner",characterId:partner,side:"ally",cell:chosen}]:[])]:s.units.filter(u=>u.hp>0);
  if(npcFocus&&npcFocus.owner!==game)npcFocus=null;if(s.phase!=="enemy"){skipNpcMotionOwner=null;if(npcFocus)restoreNpcFocus()}const motion=unitMotion?.owner===game?unitMotion:null;
  $("battleGoalsPanel").hidden=deploy;if(goalDisplayOwner!==game){goalDisplayOwner=game;goalDisplayRevision=0;$("battleGoalsPanel").open=false}if(s.goalRevision>goalDisplayRevision){goalDisplayRevision=s.goalRevision;$("battleGoalsPanel").open=true}$("battleGoals").textContent="勝利： "+window.ValdiaStage.describeGoal(s.goals.victory,game.stage,game.characters)+"\n敗北： "+window.ValdiaStage.describeGoal(s.goals.defeat,game.stage,game.characters);
  drawPlacementToolbar(s);updateWeaponOptions(s);updateSkillOptions(s);updateFatigueOptions(s);updateRecoveryOptions(s);updateTauntOptions(s);const areaId=$("areaSkill").value,areaActive=!!areaId&&!!selected&&!s.busy&&s.phase==="ally",p=areaActive&&pendingArea?game.areaPrediction(selected,areaId,pendingArea,offenseSelection()):null,affected=new Set(p?.cells??[]);const possible=new Set(deploy?game.stage.deployment.cells:areaActive?game.areaAnchors(selected,areaId):selected&&!attackMode&&!pendingMove?game.reachable(selected,selectedMoveSkills()):[]),targets=new Set(areaActive?(p?.targets.map(t=>t.id)??[]):selected?game.targets(selected,selectedSkills()):[]),occupied=new Map(units.map(u=>[pendingMove?.id===u.id?pendingMove.cell:u.cell,u]));

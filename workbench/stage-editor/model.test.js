@@ -8,6 +8,15 @@ const runTests=function runTests(M,rules,design){
  const open=x=>M.open(x,rules,chars),v=open(d);
  ck(v.squad.groups[0].members.join(",")==="e1,e2","squad from placement IDs");ck(v.squad.alertMode==="firstAttack","first attack");ck(v.warnings.length===0,"valid stage");ck(JSON.stringify(d)===JSON.stringify(v.data),"no mutation");ck(v.data.map.terrainOverrides["3,1"].canEnter===false,"preserve overrides");
  const change=fn=>{const x=clone(d);fn(x);return x};
+ ck(M.turnBattleBgm(d,"ally").id==="default"&&M.turnBattleBgm(d,"enemy").id==="storm","legacy turn music");
+ ck(open(change(x=>x.factionBgmIds={ally:"silent",enemy:"stage"})).data.factionBgmIds.ally==="silent","stage turn music persisted");
+ bad(()=>open(change(x=>x.factionBgmIds={third:"storm"})),"unknown music faction");
+ bad(()=>open(change(x=>x.factionBgmIds={enemy:"unknown"})),"unknown track");
+ const cfg={factions:[{id:"player",control:"player"},{id:"royal",control:"ai"},{id:"league",control:"ai"},{id:"third",control:"ai"}],turnOrder:["player","royal","league","third"]};
+ let music={battleBgmId:"requiem",factionConfig:cfg};for(const [f,t] of [["royal","imperial"],["league","silent"],["third","iron-chant"]])music=M.setFactionBgm(music,f,t);
+ ck(M.turnBattleBgm(music,"player").id==="requiem"&&M.turnBattleBgm(music,"royal").id==="imperial"&&M.turnBattleBgm(music,"league").id==="silent"&&M.turnBattleBgm(music,"third").id==="iron-chant","four actual factions, independent music");
+ music=M.setFactionBgm(music,"royal","stage");ck(M.turnBattleBgm(music,"royal").id==="requiem","common stage music");
+ music=M.setFactionBgm(music,"league","auto");ck(M.turnBattleBgm(music,"league").id==="storm","reset to legacy fallback");
  bad(()=>open(change(x=>x.placements[2].cell="0,0")),"overlap");bad(()=>open(change(x=>x.placements[2].cell="2,1")),"river blocked");bad(()=>open(change(x=>x.placements[2].cell="3,1")),"override blocked");bad(()=>open(change(x=>x.placements[2].cell="9,9")),"outside");bad(()=>open(change(x=>x.placements[2].group="B")),"unknown group");bad(()=>open(change(x=>x.placements[2].group="AA")),"A-Z only");bad(()=>open(change(x=>x.deployment.cells.push("0,0"))),"deployment occupied");bad(()=>open(change(x=>x.deployment.cells.push("2,1"))),"deployment blocked");
  ck(M.validateDeployment(d,[{characterId:"gareth",cell:"5,1"}],rules,chars,["gareth","lucas"]),"player valid deployment");
  bad(()=>M.validateDeployment(d,[{characterId:"lucas",cell:"5,1"}],rules,chars,["gareth","lucas"]),"required character");

@@ -82,7 +82,7 @@ const relName={hostile:"敵対",friendly:"友好",neutral:"中立"};
 function enableFactions(){
  if(data.factionConfig)return;
  if(data.placements.some(u=>u.side==="neutral")||data.placements.some(u=>u.side==="enemy"&&!u.group))throw Error("中立固定配置と未所属の敵を整理してから多陣営へ切り替えてください");
- edit(d=>{d.factionConfig={version:1,factions:[{id:"player",name:"主人公小隊",control:"player"},{id:"enemy",name:"敵軍",control:"ai"}],turnOrder:["player","enemy"],relations:[{a:"player",b:"enemy",relation:"hostile"}],sightRadius:3};for(const g of d.groups)g.factionId="enemy";for(const u of [...d.placements,...d.events.flatMap(e=>e.actions.flatMap(a=>a.units??[]))]){u.factionId=u.side==="ally"?"player":"enemy";u.persistent=u.side==="ally"}});
+ edit(d=>{if(d.factionBgmIds){const {ally,enemy}=d.factionBgmIds;d.factionBgmIds={...(ally!==undefined?{player:ally}:{}),...(enemy!==undefined?{enemy}: {})}}d.factionConfig={version:1,factions:[{id:"player",name:"主人公小隊",control:"player"},{id:"enemy",name:"敵軍",control:"ai"}],turnOrder:["player","enemy"],relations:[{a:"player",b:"enemy",relation:"hostile"}],sightRadius:3};for(const g of d.groups)g.factionId="enemy";for(const u of [...d.placements,...d.events.flatMap(e=>e.actions.flatMap(a=>a.units??[]))]){u.factionId=u.side==="ally"?"player":"enemy";u.persistent=u.side==="ally"}});
  waveDraft=[];renderWave();
 }
 function factionPlacementFields(){

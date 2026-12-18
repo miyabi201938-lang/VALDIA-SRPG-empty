@@ -54,3 +54,11 @@ console.log("scenario round grouping PASS");
  const copy=structuredClone(stage);copy.events.push({...copy.events[0],id:'repeat'});
  assert.equal(S.registeredRows(story,copy).filter(r=>r.uses===2).length,2);
 }
+
+// Music-only registration does not rebuild or replace a chapter's events.
+const audioStage={id:"music",factionBgmIds:{ally:"iron-chant",enemy:"silent"},events:[{id:"keep"}]};
+const audioReq=S.musicRegistration({id:"music",stage:audioStage});
+assert.deepEqual(audioReq.factionBgmIds,{ally:"iron-chant",enemy:"silent"});
+assert.equal(audioReq.stageId,"music");assert.equal(audioReq.events,undefined);
+assert.deepEqual(S.mergeFactionMusic({id:"music",events:[{id:"keep"}]},audioStage).factionBgmIds,audioStage.factionBgmIds);
+assert.throws(()=>S.musicRegistration({id:"music",stage:{...audioStage,factionBgmIds:{third:"storm"}}}));
