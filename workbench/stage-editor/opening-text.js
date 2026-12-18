@@ -6,9 +6,9 @@ function create({line,button,makeElement=tag=>document.createElement(tag),schedu
  function wait(j,ms,fn){const t=schedule(()=>{j.timers.delete(t);if(job===j)fn()},ms);j.timers.add(t)}
  function clear(j){for(const t of j.timers)unschedule(t);j.timers.clear();for(const a of line.getAnimations?.({subtree:true})??[])a.cancel();line.replaceChildren();line.className="";button.hidden=true;onPencil(false)}
  function finish(result){if(!job)return;const j=job;job=null;clear(j);j.resolve(result)}
- function ready(j){j.ready=true;button.hidden=false;button.focus?.()}
+ function ready(j){j.ready=true;if(j.kind==="prologue")return;button.hidden=false;button.focus?.()}
  function play(kind){if(job)throw Error("序文再生中");if(!Object.hasOwn(lines,kind))throw Error("序文区分不正");
-  line.replaceChildren();line.className=kind==="prologue"?"openingPrologue":"openingWorld";button.hidden=true;button.textContent=kind==="prologue"?"次へ":"インターミッションへ";
+  line.replaceChildren();line.className=kind==="prologue"?"openingPrologue":"openingWorld";button.hidden=true;button.textContent=kind==="prologue"?"":"インターミッションへ";
   return new Promise(resolve=>{const j={kind,resolve,timers:new Set(),ready:false};job=j;const chars=Array.from(lines[kind]);let i=0;
    if(kind==="prologue")onPencil(true);
    function type(){if(i===chars.length){if(kind==="prologue")wait(j,Math.max(0,2000+(chars.length-1)*330-1040),()=>{onPencil(false);ready(j)});else wait(j,750,()=>ready(j));return}
