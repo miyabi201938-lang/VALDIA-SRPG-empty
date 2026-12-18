@@ -392,10 +392,59 @@ const cameraQueue=MapView.createCameraScheduler({
  apply:(dx,dy)=>{holdCameraDecorations();$("board").scrollBy(dx,dy)},
  update:()=>{const board=$("board");updateMapViewport();positionActionMenu();lastCameraScroll={x:board.scrollLeft,y:board.scrollTop}}
 });
+// Overview shares the board's logical coordinates. Only its viewport changes on scroll.
+let miniOwner=null,miniRevision=-1,miniRoster="",miniRect="";
+function miniElement(tag,attrs){
+ const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ for(const [key,v] of Object.entries(attrs))n.setAttribute(key,String(v));
+ return n
+}
+function drawMini(occupied,w,h,revision){
+ const svg=$("fieldMini");
+ if(miniOwner!==game||miniRevision!==revision){
+  miniOwner=game;miniRevision=revision;miniRoster=miniRect="";
+  const map=revision>0?game.map.renderMap():game.stage.map;
+  svg.setAttribute("viewBox","0 0 "+w+" "+h);
+  svg.style.width="min(30%, "+Math.min(144,110*w/h)+"px)";
+  svg.style.aspectRatio=w+"/"+h;
+  const paths=new Map();
+  for(const o of map.objects??[]){
+   const key=o.c+","+o.r,id=o.id,t=terrainTiles?.get(id);
+   const tone=/river/.test(id)?"#639ec3":/road/.test(id)?"#c3a370":/tent/.test(id)&&!id.startsWith("decal")?"#e2bb88":/rock/.test(id)?"#879194":/tree|forest|bush|木|森/.test(id+" "+t?.name)?"#1b382e":null;
+   if(!tone||!Number.isInteger(o.c)||!Number.isInteger(o.r))continue;
+   const d="M"+MapView.vertices(key).map(p=>p.map(Math.round).join(",")).join("L")+"Z";
+   paths.set(tone,(paths.get(tone)||"")+d)
+  }
+  $("miniLand").replaceChildren(...Array.from(paths,([fill,d])=>miniElement("path",{fill,d})));
+  $("miniTeam").replaceChildren()
+ }
+ const cells=[];
+ for(const [cell,u] of occupied)if(cell&&u.side==="ally")cells.push(cell);
+ const sig=cells.join("|");
+ if(sig!==miniRoster){
+  miniRoster=sig;
+  $("miniTeam").replaceChildren(...cells.map(cell=>{
+   const [cx,cy]=MapView.center(cell);
+   return miniElement("circle",{cx,cy,r:Math.max(12,w*.019),fill:"#4ad7ff",stroke:"#092443","stroke-width":Math.max(4,w*.006)})
+  }))
+ }
+}
+function miniViewport(surface,board,w,h){
+ const svg=$("fieldMini");if(svg.hasAttribute("hidden")||!board.width||!board.height)return;
+ const v=MapView.viewportBounds(surface,board,w,h,0);if(!v)return;
+ const x=Math.max(0,v.x),y=Math.max(0,v.y);
+ const dims=[x,y,Math.max(0,Math.min(w,v.x+v.w)-x),Math.max(0,Math.min(h,v.y+v.h)-y)].map(Math.round);
+ const sig=dims.join(",");if(sig===miniRect)return;miniRect=sig;
+ const rect=$("miniView");
+ ["x","y","width","height"].forEach((k,i)=>rect.setAttribute(k,dims[i]))
+}
 function updateMapViewport(){
- if(!viewportOptimized||!terrainReady||!performanceScene||document.hidden)return;
+ if(document.hidden||!game)return;
  const board=$("board"),surface=$("mapSurface"),canvas=$("canvas"),r=board.getBoundingClientRect();
- const view=MapView.viewportBounds(surface.getBoundingClientRect(),{left:r.left+board.clientLeft,top:r.top+board.clientTop,width:board.clientWidth,height:board.clientHeight},canvas.width,canvas.height);
+ const bounds=surface.getBoundingClientRect(),area={left:r.left+board.clientLeft,top:r.top+board.clientTop,width:board.clientWidth,height:board.clientHeight};
+ miniViewport(bounds,area,canvas.width,canvas.height);
+ if(!viewportOptimized||!terrainReady||!performanceScene)return;
+ const view=MapView.viewportBounds(bounds,area,canvas.width,canvas.height);
  if(!view)return;
  prepareRouteRaster();
  const stat=performanceScene.cullViewport(view);
@@ -623,6 +672,15 @@ function startCamera(){
  }cameraRAF=requestAnimationFrame(frame)
 }
 function installMapPan(){
+ const toggle=$("miniToggle"),mini=$("fieldMini");
+ mini.removeAttribute("hidden");
+ toggle.onclick=()=>{
+  const off=mini.toggleAttribute("hidden");
+  toggle.setAttribute("aria-pressed",String(!off));toggle.textContent="ミニマップ "+(off?"OFF":"ON");
+  if(!off)scheduleMapViewport()
+ };
+ if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>scheduleMapViewport()).observe($("board"));
+ if(!viewportOptimized)$("board").addEventListener("scroll",scheduleMapViewport,{passive:true});
  let lastTouchDrag=-Infinity;
  const board=$("board");
  // In iOS, pointer capture alone cannot always block scroll chaining.
@@ -711,7 +769,7 @@ function resizeMap(){const b=$("canvas"),base=cameraBase(),surface=$("mapSurface
   range.min=String(Math.floor(100*MapView.zoomBounds(b.width,b.height,$("board").clientWidth,$("board").clientHeight,base).min));
   range.value=String(Math.round(mapZoom*100));
   const pct=Math.round(mapZoom*100)+"%";if($("mapZoomValue").textContent!==pct)$("mapZoomValue").textContent=pct;
-  if(viewportOptimized)scheduleMapViewport()
+  scheduleMapViewport()
  }
 function changeZoom(v){if(cameraBusy||unitMotion)return;if(overviewReturn)resetOverview();holdCameraDecorations();const b=$("canvas"),board=$("board"),surface=$("mapSurface"),ratio=surface.offsetWidth/b.width;if(!ratio||!board.clientWidth||!board.clientHeight)return;
   const point=MapView.visibleMapCenter(board.scrollLeft,board.scrollTop,board.clientWidth,board.clientHeight,surface.offsetLeft,surface.offsetTop,surface.offsetWidth,surface.offsetHeight,ratio),limits=MapView.zoomBounds(b.width,b.height,board.clientWidth,board.clientHeight,cameraBase());
@@ -1017,6 +1075,7 @@ function draw(){
  drawPlacementToolbar(s);updateWeaponOptions(s);updateSkillOptions(s);updateFatigueOptions(s);updateRecoveryOptions(s);updateTauntOptions(s);const areaId=$("areaSkill").value,areaActive=!!areaId&&!!selected&&!s.busy&&s.phase==="ally",p=areaActive&&pendingArea?game.areaPrediction(selected,areaId,pendingArea,offenseSelection()):null,affected=new Set(p?.cells??[]);const possible=new Set(deploy?game.stage.deployment.cells:areaActive?game.areaAnchors(selected,areaId):selected&&!attackMode&&!pendingMove?game.reachable(selected,selectedMoveSkills()):[]),targets=new Set(areaActive?(p?.targets.map(t=>t.id)??[]):selected?game.targets(selected,selectedSkills()):[]),occupied=new Map(units.map(u=>[pendingMove?.id===u.id?pendingMove.cell:u.cell,u]));
  const canvas=$("canvas"),{width:w,height:h}=MapView.size(game.map.cols,game.map.rows);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}resizeMap();ctx.clearRect(0,0,w,h);
  const currentTerrainRevision=game.map.placementRevision?.()??0;
+ drawMini(occupied,w,h,currentTerrainRevision);
  if(terrainOwner!==game||terrainRevision!==currentTerrainRevision){terrainOwner=game;terrainRevision=currentTerrainRevision;terrainReady=false;terrainScene=null;clearRouteRaster();performanceScene=null;viewportStats=null;pixiGround?.clear();terrainAnimator.replace([]);$("mapTerrain").replaceChildren();if(terrainTiles){try{const renderMap=currentTerrainRevision>0?game.map.renderMap():game.stage.map;
   const owner=game;if(performanceOwner!==owner){abortMapGesture();performanceOwner=owner;nightTextureCache?.reset(owner);depthMasks.clear();maskOwner=null;terrainBuilds=0}
   const v=MapView.renderTerrain($("mapTerrain"),renderMap,terrainTiles,window.ValdiaHexConnectionRuntime,w,h,{firefly:window.ValdiaFireflyLayout,depth:window.ValdiaDepthOrder,depthMasks,optimized:optimizedTerrain,viewportOptimized});
