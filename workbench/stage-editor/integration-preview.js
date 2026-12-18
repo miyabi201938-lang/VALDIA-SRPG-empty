@@ -974,10 +974,41 @@ async function settleBattle(){
  finally{battleResultSettling=false;draw()}
  if(storySession||s.result==="defeat")$("campaignPanel").scrollIntoView?.({block:"start"})
 }
+function skillDetailLines(d){
+ const effects={
+ damage_add:v=>"ダメージ +"+v,evade_check_pt:v=>"回避補正 +"+v+"pt",redirect_to_self:()=>"味方への攻撃を自分が肩代わり",
+ defend_reduction_set_percent:v=>"防御時の被ダメージ軽減率を "+v+"% に設定",mov_add:v=>"移動力 +"+v,max_range_add:v=>"最大射程 +"+v,hit_pt:v=>"命中補正 +"+v+"pt",
+ additional_strike_percent:v=>"援護射撃の威力 "+v+"%",incoming_reduction_percent:v=>"被ダメージ "+v+"% 軽減",start_sp_add:v=>"開始SP +"+v,regen_sp_add:v=>"SP回復量 +"+v,crit_pt:v=>"急所率補正 +"+v+"pt",ally_hit_pt:v=>"味方の命中補正 +"+v+"pt",heal_max_hp_percent:v=>"最大HPの "+v+"% 回復",
+ guaranteed_hit:()=>"必中",guaranteed_critical:()=>"会心確定",damage_multiplier:v=>"ダメージ "+v+"倍",taunt:v=>"挑発の基本成功率 "+v+"%",morale_loss_percent:v=>"士気低下 "+v+"pt（耐性適用前）",morale_gain_percent:v=>"士気回復 "+v+"pt",false_report_percent:v=>"偽報の基本成功率 "+v+"%",personal_morale_gain_percent:v=>"士気回復 "+v+"pt",
+ ignore_def_percent:v=>"防御力を "+v+"% 無視",stamina_damage:v=>"STA −"+v,armor_break_percent:v=>"命中時、対象の防御力 "+v+"% 低下（対象ターン開始まで）",guard_break_pt:v=>"通常防御軽減率を "+v+"pt 低下",stamina_restore:v=>"STA +"+v,extra_fatigue_reduction:v=>"追加疲労を "+v+" 軽減"};
+ const timing={before_attack:"攻撃前",self_attacked:"自分が攻撃された時",ally_attacked_before_reaction:"味方が攻撃された時（反応前）",before_move:"移動前",after_ally_primary_attack:"味方の攻撃後",before_ally_primary_attack:"味方の攻撃前",ally_attacked_after_redirect:"味方が攻撃された時（肩代わり判定後）",automatic:"自動",own_action:"自分の行動時",before_strike_or_evade:"攻撃・回避前"};
+ const conditions={reaction:v=>({evade:"回避時",defend:"防御時",counter:"反撃時"}[v]??v),allyDistanceMax:v=>"味方まで "+v+"マス以内",enemyDistanceMax:v=>"敵まで "+v+"マス以内",bothAlive:()=>"両者生存",movedMin:v=>v+"マス以上移動済み",movedMax:v=>v===0?"未移動":v+"マス以下の移動",normalWeaponRange:()=>"通常武器射程内",excludeSelf:()=>"自分を除く",hpPercentMax:v=>"HP "+v+"% 以下",adjacentAlliesMin:v=>"隣接味方 "+v+"人以上",adjacentAlliesMax:v=>"隣接味方 "+v+"人以下",targetZocSourcesMin:v=>"対象を囲むZOC "+v+"以上",otherAdjacentUnitsMax:v=>"他の隣接ユニット "+v+"体以下",firstAttackAfterMove:()=>"移動後の最初の攻撃",ownAction:()=>"自分の行動時",targetInjured:()=>"HPが減った対象",selfMoraleMaxPercent:v=>"自分の士気 "+v+"% 以下",selfMoraleMinPercent:v=>"自分の士気 "+v+"% 以上",distanceMax:v=>"距離 "+v+"マス以内",radius:v=>"効果半径 "+v+"マス"};
+ const lines=[];
+ if(typeof d.description==="string"&&d.description.trim())lines.push(d.description);
+ if(d.effects?.length)lines.push("効果："+d.effects.map(e=>Object.hasOwn(effects,e.type)?effects[e.type](e.value):e.type+"："+String(e.value)).join(" ／ "));
+ if(d.timing)lines.push("発動："+(timing[d.timing]??d.timing));
+ const target={self:"自分",ally:"味方",enemy:"敵"}[d.target];if(target)lines.push("対象："+target);
+ const cond=Object.entries(d.conditions??{}).filter(([,v])=>v!==false&&v!=null).map(([k,v])=>Object.hasOwn(conditions,k)?conditions[k](v):k+"："+String(v));if(cond.length)lines.push("条件："+cond.join(" ／ "));
+ if(d.area){const a=d.area;lines.push("範囲："+({fan:"扇形",targetRadius:"指定地点周囲",selfRadius:"自分の周囲"}[a.shape]??a.shape)+"・射程 "+a.minRange+"〜"+a.maxRange+"・広さ "+a.size)}
+ const duration={current_strike:"その攻撃・反応のみ",current_move:"その移動のみ",instant:"即時",next_enemy_turn:"次の敵ターン"}[d.duration];if(duration)lines.push("発動区間："+duration);
+ if(d.roundLimit!=null)lines.push("使用制限："+d.roundLimit+"回／ターン");
+ if(d.normalActionCost===1)lines.push("通常行動を消費");
+ return lines.length?lines:["効果詳細未登録"]
+}
 function possessedSkills(unit){
- const active=(unit.skillDefinitions??[]).map(d=>({name:d.name??d.id,cost:d.spCost,description:d.description??""}));
- const passive=(unit.passiveIds??[]).map(id=>{const d=window.ValdiaPassives?.definitions?.find(x=>x.id===id);return {name:d?.name??id,description:d?.effect??""}});
+ const active=(unit.skillDefinitions??[]).map(d=>({name:d.name??d.id,cost:d.spCost,lines:skillDetailLines(d)}));
+ const passive=(unit.passiveIds??[]).map(id=>{const d=window.ValdiaPassives?.definitions?.find(x=>x.id===id);return {name:d?.name??id,lines:d?.effect?[d.effect]:["効果詳細未登録"]}});
  return {active,passive}
+}
+function renderSkillDetails(target,rows){
+ target.replaceChildren();
+ if(!rows.length){const p=document.createElement("p");p.textContent="なし";target.append(p);return}
+ for(const row of rows){
+  const details=document.createElement("details"),summary=document.createElement("summary");details.className="unitSkill";
+  summary.textContent=row.name+(row.cost!==undefined?"　SP "+row.cost:"");details.append(summary);
+  for(const text of row.lines){const p=document.createElement("p");p.textContent=text;details.append(p)}
+  target.append(details)
+ }
 }
 function renderActionSummary(s,u,visible){
  const box=$("actionUnitSummary");box.hidden=!visible||!u;if(box.hidden)return;
@@ -995,12 +1026,12 @@ function openUnitDetail(id){
  $("unitDetailExp").textContent=xp?"経験値 "+(xp.level===50?"MAX":xp.exp+"/100"):"";
  $("unitDetailExpMeter").hidden=!xp;$("unitDetailExpMeter").value=xp?.level===50?100:xp?.exp??0;
  const img=$("unitDetailBody");let url="";try{url=window.ValdiaDialoguePlaceholders?.previewUrl(u.characterId,u.name,u.classId??u.movementClass,u.side,"battle")??""}catch(_){}img.hidden=!url;if(url)img.src=url;
- const stats=$("unitDetailStats");stats.replaceChildren();for(const [name,value] of [["HP",u.hp+"/"+u.maxHp],["SP",(u.sp??"—")+"/"+(u.maxSp??"—")],["疲労",(u.sta??"—")+"/"+(u.maxSta??"—")],["攻撃",u.atk],["防御",u.def],["技",u.dex],["速さ",u.agi],["移動",u.move],["射程",u.range]]){const p=document.createElement("p");p.textContent=name+"　"+(value??"—");stats.append(p)}
+ const stats=$("unitDetailStats");stats.replaceChildren();for(const [name,value] of [["HP",u.hp+"/"+u.maxHp],["SP",(u.sp??"—")+"/"+(u.maxSp??"—")],["疲労",(u.sta??"—")+"/"+(u.maxSta??"—")],["攻撃",u.atk],["防御",u.def],["技",u.dex],["速さ",u.agi],["移動",u.move],["射程",u.range]]){const p=document.createElement("p"),label=document.createElement("span"),num=document.createElement("b");label.textContent=name;num.textContent=value??"—";p.append(label,num);stats.append(p)}
  const gear=$("unitDetailGear");gear.replaceChildren();
  for(const text of [...(u.weaponProfiles??[]).map(w=>w.name+(w.id===u.weaponId?"（使用中）":"")),...(u.armorNames??[])]){const e=document.createElement("li");e.textContent=text;gear.append(e)}
  if(!gear.children.length){const e=document.createElement("li");e.textContent="装備詳細未登録";gear.append(e)}
  const groups=possessedSkills(u);
- for(const [key,rows] of [["unitDetailActive",groups.active],["unitDetailPassive",groups.passive]]){const target=$(key);target.replaceChildren();if(!rows.length){const p=document.createElement("p");p.textContent="なし";target.append(p)}for(const row of rows){const p=document.createElement("p"),strong=document.createElement("strong");strong.textContent=row.name+(row.cost!==undefined?"　SP "+row.cost:"");p.append(strong);if(row.description){const desc=document.createElement("small");desc.textContent=row.description;p.append(desc)}target.append(p)}}
+ for(const [key,rows] of [["unitDetailActive",groups.active],["unitDetailPassive",groups.passive]])renderSkillDetails($(key),rows);
  if(!detail.open)detail.showModal();
 }
 function renderUnitCard(s){
@@ -1023,7 +1054,7 @@ function renderUnitCard(s){
   if(max>0){const bar=document.createElement("meter");bar.max=max;bar.value=v??0;bar.setAttribute("aria-label",label);cell.append(bar)}
   stats.append(cell)
  }
- const list=$("unitCardSkills"),skills=possessedSkills(unit);list.hidden=!enemy;list.textContent=enemy?"所持スキル："+([...skills.active,...skills.passive].map(x=>x.name).join("、")||"なし"):"";
+ const list=$("unitCardSkills"),skills=possessedSkills(unit);list.hidden=!enemy;if(enemy){renderSkillDetails(list,[...skills.active,...skills.passive]);const label=document.createElement("b");label.textContent="所持スキル";list.prepend(label)}else list.replaceChildren();
  $("unitCardDetail").hidden=enemy;
  card.hidden=false;
 }

@@ -22,4 +22,5 @@ jobs:
           node-version: '20'
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
+      - run: node workbench/stage-editor/unit-detail-browser.test.cjs
       - run: node workbench/stage-editor/integration-browser.test.mjs
