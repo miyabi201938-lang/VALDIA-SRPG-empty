@@ -23,3 +23,6 @@ const group=()=>({isConnected:true,hidden:false});
  assert.match(src,/get\("mapRouteCache"\)==="1"/);assert.match(src,/terrainScene=null;clearRouteRaster\(\);performanceScene=null/);assert.match(html,/measure-hide-connections \[data-connection-raster\]/);
  console.log("PASS bounds, opt-in, successful replacement/restoration, deduplication, stale completion/release, conversion failure, detached owner, diagnostic visibility");
 })().catch(e=>{console.error(e);process.exitCode=1});
+const large=C.motionSize({x:0,y:0,width:18000,height:15000},.12);
+assert.ok(large.width*large.height<=4500000&&large.width<=4096&&large.height<=4096);
+assert.throws(()=>C.motionSize({x:0,y:0,width:100000,height:100000},.12),/上限/);

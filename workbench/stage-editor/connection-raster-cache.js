@@ -29,16 +29,22 @@ async function embedImages(root,signal){
   n.removeAttributeNS("http://www.w3.org/1999/xlink","href");n.setAttribute("href",cache.get(u.href))
  }
 }
+const motionOnly=typeof location!=="undefined"&&new URLSearchParams(location.search).get("routeMotion")==="1";
+function motionSize(box,scale){
+ for(const density of [1.5,1.25,1,.75,.5]){
+  try{return rasterSize(box,scale,density)}catch(e){if(e.message!=="接続キャッシュ上限")throw e}
+ }
+ throw Error("接続キャッシュ上限")
+}
 function snapshot(group,svg,logicalScale){
- // Only static routes are eligible; different animation phases must never
- // be flattened into a still picture.
- if(group.querySelector("[data-river-animation],animate,animateTransform,animateMotion,set"))throw Error("動く接続は従来表示");
+ // A cloned JS-driven river stays on the sampled frame. SMIL would keep running.
+ if(group.querySelector("animate,animateTransform,animateMotion,set")||(!motionOnly&&group.querySelector("[data-river-animation]")))throw Error("動く接続は従来表示");
  const hidden=[...group.children].filter(n=>n.getAttribute("display")==="none");
  let box,copy;try{
   for(const n of hidden)n.removeAttribute("display");
   box=group.getBBox();copy=group.cloneNode(true)
  }finally{for(const n of hidden)n.setAttribute("display","none")}
- const dimensions=rasterSize(box,logicalScale),root=document.createElementNS(NS,"svg"),defs=document.createElementNS(NS,"defs");
+ const dimensions=(motionOnly?motionSize:rasterSize)(box,logicalScale),root=document.createElementNS(NS,"svg"),defs=document.createElementNS(NS,"defs");
  for(const name of ["boardClip","nightTone","riverMoonTone","riverBankTone"]){const src=svg.querySelector("#"+name);if(src)defs.append(src.cloneNode(true))}
  for(const [k,v] of Object.entries({width:dimensions.width,height:dimensions.height,viewBox:[dimensions.x,dimensions.y,dimensions.w,dimensions.h].join(" "),preserveAspectRatio:"none"}))root.setAttribute(k,String(v));
  root.append(defs,copy);
@@ -69,6 +75,12 @@ async function bake(group,svg,logicalScale,signal){
 function attach(group,result){
  const d=result.dimensions,n=document.createElementNS(NS,"image");
  for(const [k,v] of Object.entries({href:result.url,x:d.x,y:d.y,width:d.w,height:d.h,preserveAspectRatio:"none","data-connection-raster":"true","pointer-events":"none"}))n.setAttribute(k,String(v));
+ if(motionOnly){
+  n.setAttribute("data-motion-route","true");
+  group.parentNode.insertBefore(n,group);
+  group.setAttribute("data-motion-source","true");
+  return ()=>{n.remove();group.removeAttribute("data-motion-source")}
+ }
  group.parentNode.insertBefore(n,group);const prior=group.getAttribute("display");group.setAttribute("display","none");
  return ()=>{n.remove();if(prior===null)group.removeAttribute("display");else group.setAttribute("display",prior)}
 }
@@ -83,10 +95,10 @@ function create({convert=bake,mount=attach,revoke=url=>URL.revokeObjectURL(url),
   try{
    item=await convert(group,svg,scale,c.signal);
    if(owner!==group||c.signal.aborted||!group.isConnected){revoke(item.url);return false}
-   cleanup=mount(group,item);url=item.url;item=null;notify("キャッシュ表示中");return true
+   cleanup=mount(group,item);url=item.url;item=null;notify(motionOnly?"移動用画像の準備完了":"キャッシュ表示中");return true
   }catch(e){if(item?.url)revoke(item.url);if(owner===group&&!c.signal.aborted)notify("従来表示（"+e.message+"）");return false}
  }
  return {prepare,clear};
 }
-return {create,rasterSize};
+return {create,rasterSize,motionSize};
 });
