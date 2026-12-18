@@ -741,6 +741,7 @@ function cancelPendingMove(){if(!pendingMove)return false;pendingMove=null;clear
 function cancelMap(){if(committing||game.snapshot().busy)return;if(systemOpen){systemOpen=false;return}if(cancelPendingMove())return "move";if(moveSkillsOpen||moveAttackMode){backToAction();return}if(infoOpen){infoOpen=false;return}if(actionOpen){actionOpen=false;if(!pendingMove)return}const level=MapView.cancelLevel({attack:!!(attackMode||pendingTarget||pendingArea||$("areaSkill").value),move:!!pendingMove,selected:!!(selected||inspectedEnemy),busy:game.snapshot().busy});if(level==="attack"){attackMode=false;$("attackSkill").value="";pendingTarget=pendingArea=null;$("areaSkill").value="";clearOffense();status("攻撃選択を取り消しました")}else if(level==="move"){pendingMove=null;$("moveSkill").value="";status("仮移動を取り消しました")}else if(level==="selection")clearMapSelection();else if(level==="system")systemOpen=true;return level}
 function tapEmptyMap(s=game?.snapshot()){
  if(!s)return;
+ if(infoOpen){infoOpen=false;return}
  const u=s.units.find(x=>x.id===selected&&x.hp>0);
  const actionable=!!u&&(!u.acted||game.cantoRemaining(selected)>0);
  const action=!!(pendingMove||moveSkillsOpen||moveAttackMode||attackMode||pendingTarget||pendingArea||$("areaSkill").value||(actionable&&(actionOpen||infoOpen)));
@@ -819,11 +820,33 @@ async function settleBattle(){
  finally{battleResultSettling=false;draw()}
  if(storySession||s.result==="defeat")$("campaignPanel").scrollIntoView?.({block:"start"})
 }
+function renderUnitCard(s){
+ const card=$("mapUnitInfo"),unit=infoOpen&&s.units.find(x=>x.id===infoOpen&&x.hp>0);
+ if(!unit||s.phase!=="ally"||s.busy||s.fault||committing||pendingMove||systemOpen){card.hidden=true;infoOpen=false;return}
+ const enemy=unit.side==="enemy",exp=s.experience?.units?.find(x=>x.id===unit.id);
+ card.classList.toggle("enemy",enemy);
+ const rect=$("canvas").getBoundingClientRect(),board=$("board").getBoundingClientRect();
+ card.classList.toggle("below",rect.top+MapView.center(unit.cell)[1]*rect.height/$("canvas").height<board.top+board.height/2);
+ $("unitCardSide").textContent=enemy?"敵軍":"味方";
+ $("unitCardName").textContent=unit.name||game.characters[unit.characterId]?.name||unit.id;
+ $("unitCardLevel").textContent="Lv "+(unit.level??1)+(exp?"　EXP "+exp.exp+"/100":"");
+ const img=$("unitCardFace");let url="";
+ try{url=window.ValdiaDialoguePlaceholders?.previewUrl(unit.characterId,unit.name,unit.classId??unit.movementClass,unit.side,"face")||""}catch(_){}
+ img.hidden=!url;if(url&&img.getAttribute("src")!==url)img.src=url;
+ const stats=$("unitCardStats");stats.replaceChildren();
+ for(const [label,v,max] of [["HP",unit.hp,unit.maxHp],["SP",unit.sp,unit.maxSp],["STA",unit.sta,unit.maxSta],["攻撃",unit.atk],["防御",unit.def],["技",unit.dex],["速さ",unit.agi],["移動",unit.move],["射程",unit.range]]){
+  const cell=document.createElement("span"),key=document.createElement("b");key.textContent=label;
+  cell.append(key," "+(v??"—")+(max!=null?"/"+max:""));
+  if(max>0){const bar=document.createElement("meter");bar.max=max;bar.value=v??0;bar.setAttribute("aria-label",label);cell.append(bar)}
+  stats.append(cell)
+ }
+ card.hidden=false;
+}
 function updateActionMenu(s){
  $("mapSystemDevTest").hidden=!developmentTest;
  const u=s.units.find(x=>x.id===selected),ready=s.phase==="ally"&&!s.busy&&!s.fault&&!committing&&u?.hp>0,can=ready&&(!u.acted||game.cantoRemaining(selected)>0);
- if(!ready){actionOpen=false;infoOpen=false;attackMode=false;if(moveSkillsOpen)clearMoveSkills()}if(s.phase!=="ally"||s.busy)systemOpen=false;
- actionAnchorCell=pendingMove?.cell??u?.cell??null;$("mapActionMenu").hidden=!actionOpen||!can;$("mapSystemMenu").hidden=!systemOpen;
+ if(!ready){actionOpen=false;attackMode=false;if(moveSkillsOpen)clearMoveSkills()}if(s.phase!=="ally"||s.busy)systemOpen=false;
+ actionAnchorCell=pendingMove?.cell??u?.cell??null;$("mapActionMenu").hidden=!actionOpen||!can||!!infoOpen;$("mapSystemMenu").hidden=!systemOpen;
  $("mapSystemSuspend").hidden=developmentTest||!storySession;$("mapSystemSuspend").disabled=!canSuspendBattle(s);$("mapSystemSuspend").title=canSuspendBattle(s)?"現在の戦闘を保存してタイトルへ戻る":"確定済みの味方ターンで利用できます";
  $("mapActionName").textContent=u?.name??"";
  $("mapActionMove").hidden=!!pendingMove;$("mapActionInfo").hidden=!!pendingMove;
@@ -841,7 +864,8 @@ function updateActionMenu(s){
  $("mapActionBack").hidden=!pendingMove||!moveAttackMode||!!moveTarget||s.busy||committing;
  $("mapActionHint").hidden=!pendingMove||s.busy||committing;$("mapActionHint").textContent=!pendingMove?"":moveAttackMode?"攻撃対象をタップ。空きマスで仮移動取消":moveSkillsOpen?"行動を選択。空きマスで仮移動取消":"行動を選択。空きマスで仮移動取消";
  $("mapCancel").textContent=pendingMove?"仮移動を取消":"キャンセル";
- $("mapUnitInfo").hidden=!infoOpen||!u;$("mapUnitInfo").textContent=u?u.name+"　Lv "+(u.level??1)+(s.experience?.units.find(r=>r.id===u.id)?"　EXP "+s.experience.units.find(r=>r.id===u.id).exp+"/100":"")+"\nHP "+u.hp+"/"+u.maxHp+"　SP "+(u.sp??0)+"/"+(u.maxSp??0)+"\nATK "+u.atk+"　DEF "+u.def+"　DEX "+u.dex+"　AGI "+u.agi+"　MOV "+u.move:"";
+ renderUnitCard(s);
+
 }
 async function finishPending(kind){
  if(!pendingMove||committing||game.snapshot().busy)return;
@@ -941,7 +965,7 @@ function drawEndedStory(s){
  // No growth tree, expensive terrain rebuild or stale selected-unit
  // prediction is needed before settlement. The result window is independent.
  $("campaignPanel").hidden=true;
- for(const id of ["mapActionMenu","mapSystemMenu","mapMovePrediction","mapMoveSkills","mapActionBack","mapConfirmMove","prediction"])$(id).hidden=true;
+ for(const id of ["mapUnitInfo","mapActionMenu","mapSystemMenu","mapMovePrediction","mapMoveSkills","mapActionBack","mapConfirmMove","prediction"])$(id).hidden=true;
  for(const id of ["turn","wait","miss","mapCancel","confirmAttack"])$(id).disabled=true;
  $("mapCommands").inert=true;
  renderTurnPrompt(s);renderBattleResult(s);renderDevTest(s);return true
@@ -1251,7 +1275,8 @@ try{
  for(const id of ["mapSkillAnchor","mapSkillOrder","mapSkillCover"])$(id).onchange=guard(()=>refreshMoveSkill(),true);
  $("mapSkillConfirm").onclick=guard(finishMoveSkill,true);
  $("mapSkillCancel").onclick=guard(backToAction,true);
- $("mapActionInfo").onclick=guard(()=>{infoOpen=!infoOpen},true);
+ $("mapActionInfo").onclick=guard(()=>{infoOpen=selected},true);
+ $("unitCardClose").onclick=()=>{infoOpen=false;draw()};
  $("mapActionCancel").onclick=guard(cancelMap,true);
  $("mapMoveAttackConfirm").onclick=guard(()=>finishPending("attack"),true);
  $("mapMoveAttackCancel").onclick=$("mapActionBack").onclick=guard(backToAction,true);
@@ -1265,8 +1290,8 @@ try{
  $("mapSystemOptions").onclick=guard(()=>{systemOpen=false;$("playerOptions").open=true;$("playerOptions").scrollIntoView?.({block:"start"})});
  $("mapSystemClose").onclick=()=>{systemOpen=false;draw()};
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&turnPrompt.isOpen()){e.preventDefault();dismissTurnEnd();return}if(e.key==="Escape"&&cameraBusy){e.preventDefault();finishCamera();return}if(e.key==="Escape"&&game&&!game.snapshot().busy&&game.snapshot().phase==="ally"&&!e.defaultPrevented){cancelMap();draw()}});
- $("canvas").onclick=guard(async ev=>{const s=game.snapshot();if(s.busy||loading)return;const k=pick(ev);if(systemOpen){systemOpen=false;return}
- if(moveSkillsOpen){const o=moveSkillOptions[Number($("mapSkillChoice").value)];if($("mapSkillChoice").value!==""&&o?.anchors?.includes(k)){$("mapSkillAnchor").value=k;refreshMoveSkill();return}cancelMap();return}if(pendingMove){if(moveAttackMode){const target=s.units.find(u=>u.hp>0&&u.side==="enemy"&&u.cell===k);if(target&&movedPreview()?.targets.includes(target.id)){if(moveTarget===target.id)return;moveTarget=target.id;$("mapMoveOrder").replaceChildren();$("mapMoveCover").replaceChildren();refreshMovePrediction();return}cancelMap();return}if(k===pendingMove.cell){actionOpen=true;return}cancelMap();return}if(!k){if(s.phase==="ally")tapEmptyMap(s);return}if(s.phase==="deploy"){if(deployment&&deployInspectOwner===game){deployInspectCell=k;deployInspectId=null;if($("deployMode").value==="place"){placeOnHex(k);return}$("deployTerrainDetails").open=true;const inspected=deployInspection.placements(deployment.list()).find(x=>x.cell===k);if(inspected){$("deployUnitDetails").open=true;if(inspected.side==="ally")$("deployInspectPerson").value=inspected.characterId}return}if(game.stage.deployment.cells.includes(k)){if(deployment)deployment.select($("deployCharacter").value,k);else chosen=k}return}if(s.phase!=="ally")return;const u=s.units.find(u=>u.hp>0&&u.cell===k);inspectedEnemy=u?.side==="enemy"?u.id:null;if(selected&&$("areaSkill").value&&game.areaAnchors(selected,$("areaSkill").value).includes(k)){if(pendingArea!==k)clearOffense();pendingArea=k;pendingTarget=null;refreshArea();return}if(u?.side==="ally"){if(selected===u.id){actionOpen=true;return}actionOpen=false;infoOpen=false;attackMode=false;selected=u.id;pendingTarget=pendingArea=null;clearOffense();$("attackSkill").value=$("moveSkill").value=$("areaSkill").value="";return}if($("areaSkill").value){cancelMap();return}if(!selected){if(!u)tapEmptyMap(s);return}if(u?.side==="enemy"){if(game.targets(selected,selectedSkills()).includes(u.id)){if(pendingTarget===u.id){if(!$("confirmAttack").disabled)await $("confirmAttack").onclick();return}clearOffense();pendingTarget=u.id;refreshPrediction()}return}if(attackMode||pendingTarget||pendingArea){cancelMap();return}if(!u&&s.units.find(x=>x.id===selected)?.acted&&!game.cantoRemaining(selected)){tapEmptyMap(s);return}if(game.reachable(selected,selectedMoveSkills()).includes(k)&&s.units.find(u=>u.id===selected)?.cell!==k){pendingTarget=null;clearOffense();const route=game.previewMovePath(selected,k,selectedMoveSkills());const m={owner:game,id:selected,cell:k,ids:selectedMoveSkills(),attackIds:[],canto:game.cantoRemaining(selected)>0};pendingMove=m;actionOpen=false;await presentAllyMove(m,route);if(pendingMove===m&&game===m.owner){actionOpen=true;status("仮移動：行動を選択。空きマスで取消")}}else tapEmptyMap(s)},true);
+ $("canvas").onclick=guard(async ev=>{const s=game.snapshot();if(s.busy||loading)return;const k=pick(ev);if(infoOpen){infoOpen=false;if(!s.units.some(x=>x.hp>0&&x.cell===k))return}if(systemOpen){systemOpen=false;return}
+ if(moveSkillsOpen){const o=moveSkillOptions[Number($("mapSkillChoice").value)];if($("mapSkillChoice").value!==""&&o?.anchors?.includes(k)){$("mapSkillAnchor").value=k;refreshMoveSkill();return}cancelMap();return}if(pendingMove){if(moveAttackMode){const target=s.units.find(u=>u.hp>0&&u.side==="enemy"&&u.cell===k);if(target&&movedPreview()?.targets.includes(target.id)){if(moveTarget===target.id)return;moveTarget=target.id;$("mapMoveOrder").replaceChildren();$("mapMoveCover").replaceChildren();refreshMovePrediction();return}cancelMap();return}if(k===pendingMove.cell){actionOpen=true;return}cancelMap();return}if(!k){if(s.phase==="ally")tapEmptyMap(s);return}if(s.phase==="deploy"){if(deployment&&deployInspectOwner===game){deployInspectCell=k;deployInspectId=null;if($("deployMode").value==="place"){placeOnHex(k);return}$("deployTerrainDetails").open=true;const inspected=deployInspection.placements(deployment.list()).find(x=>x.cell===k);if(inspected){$("deployUnitDetails").open=true;if(inspected.side==="ally")$("deployInspectPerson").value=inspected.characterId}return}if(game.stage.deployment.cells.includes(k)){if(deployment)deployment.select($("deployCharacter").value,k);else chosen=k}return}if(s.phase!=="ally")return;const u=s.units.find(u=>u.hp>0&&u.cell===k);inspectedEnemy=u?.side==="enemy"?u.id:null;if(selected&&$("areaSkill").value&&game.areaAnchors(selected,$("areaSkill").value).includes(k)){if(pendingArea!==k)clearOffense();pendingArea=k;pendingTarget=null;refreshArea();return}if(u?.side==="ally"){if(u.acted&&!game.cantoRemaining(u.id)){clearMapSelection();selected=u.id;infoOpen=u.id;return}if(selected===u.id){actionOpen=true;return}actionOpen=false;infoOpen=false;attackMode=false;selected=u.id;pendingTarget=pendingArea=null;clearOffense();$("attackSkill").value=$("moveSkill").value=$("areaSkill").value="";return}if($("areaSkill").value){cancelMap();return}if(!selected){if(!u)tapEmptyMap(s);else if(u.side==="enemy")infoOpen=u.id;return}if(u?.side==="enemy"){if(game.targets(selected,selectedSkills()).includes(u.id)){if(pendingTarget===u.id){if(!$("confirmAttack").disabled)await $("confirmAttack").onclick();return}clearOffense();pendingTarget=u.id;refreshPrediction()}else if(!attackMode&&!pendingTarget&&!pendingArea){clearMapSelection();inspectedEnemy=infoOpen=u.id}return}if(attackMode||pendingTarget||pendingArea){cancelMap();return}if(!u&&s.units.find(x=>x.id===selected)?.acted&&!game.cantoRemaining(selected)){tapEmptyMap(s);return}if(game.reachable(selected,selectedMoveSkills()).includes(k)&&s.units.find(u=>u.id===selected)?.cell!==k){pendingTarget=null;clearOffense();const route=game.previewMovePath(selected,k,selectedMoveSkills());const m={owner:game,id:selected,cell:k,ids:selectedMoveSkills(),attackIds:[],canto:game.cantoRemaining(selected)>0};pendingMove=m;actionOpen=false;await presentAllyMove(m,route);if(pendingMove===m&&game===m.owner){actionOpen=true;status("仮移動：行動を選択。空きマスで取消")}}else tapEmptyMap(s)},true);
  $("battleWeapon").onchange=guard(()=>{const id=$("battleWeapon").value;pendingTarget=pendingArea=null;clearOffense();miss=false;for(const k of ["attackSkill","moveSkill","areaSkill","recoveryChoice","fatigueSkill","fatigueTarget"])$(k).value="";game.switchWeapon(selected,id)});
  $("tauntTarget").onchange=guard(()=>{});$("tauntConfirm").onclick=guard(async()=>{const [actor,target]=JSON.parse($("tauntTarget").value);if(actor!==selected)throw Error("挑発対象を選び直してください");pendingTarget=pendingArea=null;clearOffense();$("tauntTarget").value="";await game.tauntAction(actor,target)});
  $("recoveryChoice").onchange=guard(()=>{});$("recoveryConfirm").onclick=guard(async()=>{const [actor,kind,k,target]=JSON.parse($("recoveryChoice").value);if(actor!==selected)throw Error("回復選択をやり直してください");pendingTarget=pendingArea=null;clearOffense();$("recoveryChoice").value="";await game.recoveryAction(selected,kind,k,target)});
