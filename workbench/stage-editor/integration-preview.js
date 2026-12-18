@@ -419,13 +419,13 @@ function drawMini(occupied,w,h,revision){
   $("miniTeam").replaceChildren()
  }
  const cells=[];
- for(const [cell,u] of occupied)if(cell&&u.side==="ally")cells.push(cell);
+ for(const [cell,u] of occupied)if(cell&&(u.side==="ally"||u.side==="enemy"))cells.push([cell,u.side]);
  const sig=cells.join("|");
  if(sig!==miniRoster){
   miniRoster=sig;
-  $("miniTeam").replaceChildren(...cells.map(cell=>{
+  $("miniTeam").replaceChildren(...cells.map(([cell,side])=>{
    const [cx,cy]=MapView.center(cell);
-   return miniElement("circle",{cx,cy,r:Math.max(12,w*.019),fill:"#4ad7ff",stroke:"#092443","stroke-width":Math.max(4,w*.006)})
+   return miniElement("circle",{cx,cy,r:Math.max(12,w*.019),fill:side==="enemy"?"#ff5656":"#4ad7ff",stroke:side==="enemy"?"#4c1010":"#092443","stroke-width":Math.max(4,w*.006)})
   }))
  }
 }
@@ -673,12 +673,16 @@ function startCamera(){
 }
 function installMapPan(){
  const toggle=$("miniToggle"),mini=$("fieldMini");
- mini.removeAttribute("hidden");
- toggle.onclick=()=>{
-  const off=mini.toggleAttribute("hidden");
-  toggle.setAttribute("aria-pressed",String(!off));toggle.textContent="ミニマップ "+(off?"OFF":"ON");
-  if(!off)scheduleMapViewport()
- };
+ const option=$("optionMini"),key=developmentTest?"valdia_test_minimap_v1":"valdia_option_minimap_v1";
+ function setMini(on,persist=true){
+  option.checked=on;mini.toggleAttribute("hidden",!on);
+  toggle.setAttribute("aria-pressed",String(on));toggle.textContent="ミニマップ "+(on?"ON":"OFF");
+  if(persist)try{localStorage.setItem(key,on?"1":"0")}catch(_){}
+  if(on&&game)scheduleMapViewport()
+ }
+ setMini(readDisplayOption(key),false);
+ toggle.onclick=()=>setMini(!option.checked);
+ option.onchange=()=>setMini(option.checked);
  if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>scheduleMapViewport()).observe($("board"));
  if(!viewportOptimized)$("board").addEventListener("scroll",scheduleMapViewport,{passive:true});
  let lastTouchDrag=-Infinity;
