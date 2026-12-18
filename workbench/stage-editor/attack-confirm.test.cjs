@@ -1,0 +1,16 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const js=fs.readFileSync(path.join(__dirname,"integration-preview.js"),"utf8"),html=fs.readFileSync(path.join(__dirname,"integration-preview.html"),"utf8");
+const duplicate=js.match(/if\(pendingTarget===u\.id\)\{[^}]*\}/)?.[0]??"";
+assert.ok(!duplicate.includes("confirmAttack"));assert.match(js,/if\(pendingTarget===u\.id\)return;holdAttackConfirmation\(\)/);
+assert.match(js,/if\(moveTarget===target\.id\)return;holdAttackConfirmation\(\)/);
+assert.match(js,/\$\("confirmAttack"\)\.onclick=guard\(async\(\)=>\{if\(!attackConfirmationReady\(\)\|\|\$\("confirmAttack"\)\.disabled\)return/);
+assert.match(js,/\$\("mapMoveAttackConfirm"\)\.onclick=guard\(\(\)=>\{if\(!attackConfirmationReady\(\)\|\|\$\("mapMoveAttackConfirm"\)\.disabled\)return/);
+assert.ok(html.indexOf('id="prediction"')>html.indexOf('id="mapFrame"')&&html.indexOf('id="prediction"')<html.indexOf('id="mapCommands"'));
+let now=1000,callback,ctx={performance:{now:()=>now},setTimeout:f=>{callback=f;return 1},clearTimeout:()=>{},game:{snapshot:()=>({phase:"ally",busy:false})}};
+const elements={};ctx.$=id=>elements[id]??={dataset:{},disabled:false,hidden:false};
+vm.createContext(ctx);vm.runInContext(js.slice(js.indexOf("let attackConfirmAfter="),js.indexOf(" function positionActionMenu")),ctx);
+ctx.holdAttackConfirmation();ctx.setAttackConfirmButton("confirmAttack",true);ctx.setAttackConfirmButton("mapMoveAttackConfirm",true);
+assert.equal(ctx.$("confirmAttack").disabled,true);assert.equal(ctx.$("mapMoveAttackConfirm").disabled,true);
+now+=200;assert.equal(ctx.attackConfirmationReady(),false);
+now+=230;ctx.$("mapMovePrediction").hidden=true;callback();assert.equal(ctx.$("confirmAttack").disabled,false);assert.equal(ctx.$("mapMoveAttackConfirm").disabled,true);
+console.log("PASS explicit-only stationary and moved attack, map forecast placement, touch debounce");
