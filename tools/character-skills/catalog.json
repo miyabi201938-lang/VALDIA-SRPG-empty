@@ -149,7 +149,7 @@
         "type": "class",
         "minLevel": null
       },
-      "spCost": 4,
+      "spCost": 5,
       "pointCost": 0,
       "timing": "before_attack",
       "target": "self",

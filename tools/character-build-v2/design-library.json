@@ -279,7 +279,7 @@
           },
           "cavalry_charge": {
             "name": "突撃",
-            "cost": 4,
+            "cost": 5,
             "effects": [
               6
             ]
@@ -900,7 +900,7 @@
           },
           "cavalry_charge": {
             "name": "突撃",
-            "cost": 4,
+            "cost": 5,
             "effects": [
               6
             ]
@@ -1532,7 +1532,7 @@
           },
           "cavalry_charge": {
             "name": "突撃",
-            "cost": 4,
+            "cost": 5,
             "effects": [
               6
             ]
@@ -2309,7 +2309,7 @@
           },
           "cavalry_charge": {
             "name": "突撃",
-            "cost": 4,
+            "cost": 5,
             "effects": [
               6
             ]
@@ -3097,7 +3097,7 @@
           },
           "cavalry_charge": {
             "name": "突撃",
-            "cost": 4,
+            "cost": 5,
             "effects": [
               6
             ]
@@ -3952,7 +3952,7 @@
           },
           "cavalry_charge": {
             "name": "突撃",
-            "cost": 4,
+            "cost": 5,
             "effects": [
               6
             ]
@@ -4897,7 +4897,7 @@
           },
           "cavalry_charge": {
             "name": "突撃",
-            "cost": 4,
+            "cost": 5,
             "effects": [
               6
             ]
@@ -5915,7 +5915,7 @@
           },
           "cavalry_charge": {
             "name": "突撃",
-            "cost": 4,
+            "cost": 5,
             "effects": [
               6
             ]
@@ -7029,7 +7029,7 @@
           },
           "cavalry_charge": {
             "name": "突撃",
-            "cost": 4,
+            "cost": 5,
             "effects": [
               6
             ]
@@ -8278,7 +8278,7 @@
           },
           "cavalry_charge": {
             "name": "突撃",
-            "cost": 4,
+            "cost": 5,
             "effects": [
               6
             ]

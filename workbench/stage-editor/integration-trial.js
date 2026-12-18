@@ -334,7 +334,10 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  const canonical=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
  const same=(a,b)=>canonical(a)===canonical(b);
  const fingerprint=x=>{const str=canonical(x);let a=2166136261,b=0x9e3779b9;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822519)}return str.length+":"+(a>>>0).toString(16)+":"+(b>>>0).toString(16)};
- const inputId=fingerprint({stage,characters,rules,availableIds,levels,skillCatalog,areaDefinitions,passiveLoadouts,initialExperience,zocEnabled,trialTaunt,common:!!combatFactory,skills:!!skillFactory,area:!!areaFactory,support:!!supportFactory,passive:!!passiveFactory});
+ const inputFingerprint={stage,characters,rules,availableIds,levels,skillCatalog,areaDefinitions,passiveLoadouts,initialExperience,zocEnabled,trialTaunt,common:!!combatFactory,skills:!!skillFactory,area:!!areaFactory,support:!!supportFactory,passive:!!passiveFactory};
+ const inputId=fingerprint(inputFingerprint);
+ const oldChargeCost=defs=>defs.map(d=>(d.sourceSkillId??d.id)==="cavalry_charge"&&d.spCost===5?{...d,spCost:4}:d);
+ const legacyChargeInputId=fingerprint({...inputFingerprint,skillCatalog:oldChargeCost(skillCatalog)});
  const initialOverrides=map.exportOverrides();
  const waves=opened.reinforcementWaves,activatedWaves=new Map(),reinforcementSpawns=[],spawnedIds=new Set(),expiredWaves=new Set();
  const arrivalQueue=[];
@@ -814,7 +817,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
 
  }
  async function start(choices){return begin(choices,null)}
- async function restore(saved){need(saved&&saved.version===1&&saved.inputId===inputId&&Array.isArray(saved.choices)&&!externalRng,"戦闘中断保存の版・章・設定不一致");return begin(saved.choices,clone(saved))}
+ async function restore(saved){need(saved&&saved.version===1&&(saved.inputId===inputId||saved.inputId===legacyChargeInputId)&&Array.isArray(saved.choices)&&!externalRng,"戦闘中断保存の版・章・設定不一致");return begin(saved.choices,clone(saved))}
  function makeUnits(placements){
    const batch=placements.map(p=>{if(spawn){const u=spawn(clone(p));need(u&&Number.isFinite(u.hp)&&u.hp>0,"生成人物の能力が不正");return {...u,...p,terrainClassId:Object.hasOwn(rules.movementClasses,u.terrainClassId)?u.terrainClassId:p.movementClass,acted:false,moved:false,movedSteps:0}}const c=characters[p.characterId];need(c&&Number.isFinite(c.hp),"試験能力値が必要");return {...p,terrainClassId:Object.hasOwn(rules.movementClasses,c.terrainClassId)?c.terrainClassId:p.movementClass,name:c.name,maxHp:c.hp,hp:c.hp,move:c.move,range:c.range,atk:c.atk,def:c.def,dex:c.dex,agi:c.agi,ai:c.ai,weaponType:c.weaponType??null,sp:3,maxSp:10,skillDefinitions:clone([...skillCatalog.filter(s=>({leader:["power_strike","foresight"],partner:["fortify","bodyguard"],supportBow:["cover_shot"],supportTactician:["attack_order","defense_order","first_aid","taunt"]}[p.characterId]??[]).includes(s.id)),...(skills?.armorCandidates?.()??[]).filter(s=>(c.trialArmorSkills??[]).includes(s.id))]),acted:false,moved:false,movedSteps:0}});
    for(const u of batch.filter(u=>u.side==="enemy")){
@@ -878,6 +881,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
     const legacyIds=starter?base.passiveIds.filter(id=>id!==starter):base.passiveIds;
     if(same(legacy,u.passiveBuild)&&same(legacyIds,u.passiveIds)){u.passiveBuild=clone(base.passiveBuild);u.passiveIds=clone(base.passiveIds)}
    }
+   if(Array.isArray(base.skillDefinitions)&&Array.isArray(u.skillDefinitions)&&same(oldChargeCost(base.skillDefinitions),u.skillDefinitions))u.skillDefinitions=clone(base.skillDefinitions);
    const stable=x=>Object.fromEntries(Object.entries(x).filter(([k])=>!mutableUnit.has(k)));need(same(stable(base),stable(u)),"戦闘個体の出撃元不一致: "+base.id);
    need(integer(u.hp,0,base.maxHp)&&integer(u.sp,0,base.maxSp)&&typeof u.acted==="boolean"&&typeof u.moved==="boolean"&&integer(u.movedSteps,0,80)&&[u.moveCostUsed,u.moveBudgetUsed].every(v=>v===undefined||integer(v,0,80))&&["zocStopped","cantoPending","falseReport","gritUsed","veteranUsed","moraleUsed"].every(k=>u[k]===undefined||typeof u[k]==="boolean"),"戦闘個体の状態不正: "+base.id);
    if(sta)need(Number.isFinite(u.sta)&&u.sta>=0&&u.sta<=base.maxSta,"疲労状態不正");

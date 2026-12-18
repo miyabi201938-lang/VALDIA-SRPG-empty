@@ -885,11 +885,21 @@ function mapSkillChoices(p,category){
  })
 }
 function clearMoveSkills(){moveSkillsOpen=false;moveSkillOptions=[];moveSkillCommand=moveSkillPlan=moveSkillTarget=moveSkillActor=null;for(const id of ["mapSkillChoice","mapSkillList","mapSkillOrder","mapSkillCover"])$(id).replaceChildren()}
+function mapSkillShortLines(o){
+ const d=o.definition??{};
+ if(d.kind==="active"){
+  const lines=skillDetailLines(d),effect=lines.find(x=>x.startsWith("効果："))?.slice(3),cond=lines.find(x=>x.startsWith("条件：")),timing=lines.find(x=>x.startsWith("発動：")),area=lines.find(x=>x.startsWith("範囲："));
+  return [effect,[cond??timing,area].filter(Boolean).join(" ／ ")].filter(Boolean)
+ }
+ if(o.kind==="fatigue")return ["疲労 "+(d.amount>0?"+":"")+d.amount,"条件：射程3マス"+(d.radius?"／周囲"+d.radius+"マス":"")];
+ if(o.kind==="bridge")return ["橋を"+(d.action==="destroy"?"破壊":"修復"),"条件：隣接・残り "+o.remaining+"回"];
+ return []
+}
 function renderMapSkillList(){
  const list=$("mapSkillList");list.replaceChildren();
  for(const [i,o] of moveSkillOptions.entries()){
   const b=document.createElement("button");b.type="button";b.className="map-skill-row"+(o.disabled?" unavailable":"");
-  b.dataset.skillKind=o.kind;b.textContent=o.name+(o.source==="item"?"":Number.isFinite(o.cost)?"　SP "+o.cost:"")+(o.disabled?"　使用不可":"");if(o.disabled){const reason=document.createElement("small");reason.textContent=o.reason;b.append(reason)}
+  b.dataset.skillKind=o.kind;b.textContent=o.name+(o.source==="item"?"":Number.isFinite(o.cost)?"　SP "+o.cost:"")+(o.disabled?"　使用不可":"");for(const line of mapSkillShortLines(o)){const note=document.createElement("small");note.className="map-skill-desc";note.textContent=line;b.append(note)}if(o.disabled){const reason=document.createElement("small");reason.className="map-skill-reason";reason.textContent=o.reason;b.append(reason)}
   b.setAttribute("aria-pressed",String($("mapSkillChoice").value===String(i)));
   b.onclick=guard(()=>{$("mapSkillChoice").value=String(i);chooseMapSkill()},true);list.append(b)
  }
@@ -920,7 +930,7 @@ function skillSelection(){return {order:$("mapSkillOrder").value,cover:$("mapSki
 function refreshMoveSkill(reset=false){
  moveSkillCommand=moveSkillPlan=null;const value=$("mapSkillChoice").value,o=value===""?null:moveSkillOptions[Number(value)],m=pendingMove;
  $("mapSkillSupport").hidden=true;setAttackConfirmButton("mapSkillConfirm",false);$("mapSkillPreview").textContent="";
- $("mapSkillDetails").textContent=o?o.name+"\n"+(o.definition?.kind==="active"?skillDetailLines(o.definition).join("\n"):o.kind==="fatigue"?"効果：疲労 "+(o.definition.amount>0?"+":"")+o.definition.amount+"／射程3":o.kind==="bridge"?"隣接する橋を"+(o.definition.action==="destroy"?"破壊":"修復")+"／残り "+o.remaining+" 回":""):"";
+ $("mapSkillDetails").textContent=o&&!o.disabled?[o.name,...mapSkillShortLines(o)].join("\n"):"";
  if(reset){moveSkillTarget=null;$("mapSkillOrder").replaceChildren();$("mapSkillCover").replaceChildren()}
  if(o?.disabled){$("mapSkillPreview").textContent=o.reason;return}
  if(!o||!selected){$("mapSkillPreview").textContent=moveSkillOptions.length?"スキルを選択してください":"所持している項目がありません";return}
@@ -1052,7 +1062,12 @@ function skillDetailLines(d){
  const conditions={reaction:v=>({evade:"回避時",defend:"防御時",counter:"反撃時"}[v]??v),allyDistanceMax:v=>"味方まで "+v+"マス以内",enemyDistanceMax:v=>"敵まで "+v+"マス以内",bothAlive:()=>"両者生存",movedMin:v=>v+"マス以上移動済み",movedMax:v=>v===0?"未移動":v+"マス以下の移動",normalWeaponRange:()=>"通常武器射程内",excludeSelf:()=>"自分を除く",hpPercentMax:v=>"HP "+v+"% 以下",adjacentAlliesMin:v=>"隣接味方 "+v+"人以上",adjacentAlliesMax:v=>"隣接味方 "+v+"人以下",targetZocSourcesMin:v=>"対象を囲むZOC "+v+"以上",otherAdjacentUnitsMax:v=>"他の隣接ユニット "+v+"体以下",firstAttackAfterMove:()=>"移動後の最初の攻撃",ownAction:()=>"自分の行動時",targetInjured:()=>"HPが減った対象",selfMoraleMaxPercent:v=>"自分の士気 "+v+"% 以下",selfMoraleMinPercent:v=>"自分の士気 "+v+"% 以上",distanceMax:v=>"距離 "+v+"マス以内",radius:v=>"効果半径 "+v+"マス"};
  const lines=[];
  if(typeof d.description==="string"&&d.description.trim())lines.push(d.description);
- if(d.effects?.length)lines.push("効果："+d.effects.map(e=>Object.hasOwn(effects,e.type)?effects[e.type](e.value):e.type+"："+String(e.value)).join(" ／ "));
+ if(d.effects?.length)lines.push("効果："+d.effects.map(e=>{
+  const source=d.sourceSkillId??d.id;
+  if(e.type==="damage_add"&&source==="cavalry_charge")return "移動距離でダメージ1.4〜1.8倍（最低＋"+e.value+"）";
+  if(e.type==="damage_add"&&source==="power_strike")return "ダメージ1.3倍（最低＋"+e.value+"）";
+  return Object.hasOwn(effects,e.type)?effects[e.type](e.value):e.type+"："+String(e.value)
+ }).join(" ／ "));
  if(d.timing)lines.push("発動："+(timing[d.timing]??d.timing));
  const target={self:"自分",ally:"味方",enemy:"敵"}[d.target];if(target)lines.push("対象："+target);
  const cond=Object.entries(d.conditions??{}).filter(([,v])=>v!==false&&v!=null).map(([k,v])=>Object.hasOwn(conditions,k)?conditions[k](v):k+"："+String(v));if(cond.length)lines.push("条件："+cond.join(" ／ "));
@@ -1519,7 +1534,7 @@ async function importAuthored(){
 }
 function pick(ev){const b=$("canvas"),rect=b.getBoundingClientRect();return MapView.pick(game.map.cols,game.map.rows,(ev.clientX-rect.left)*b.width/rect.width,(ev.clientY-rect.top)*b.height/rect.height)}
 try{
- const [rr,dd,ss]=await Promise.all([fetch("../terrain-effects/terrain-draft.json?v=20261217-chapter1",{cache:"no-store"}),fetch("trial-dialogue.json"),fetch("../../tools/character-skills/catalog.json?v=20261215-mira-skill-names")]);if(!rr.ok||!dd.ok||!ss.ok)throw Error("試験データ取得失敗");await terrainAssetsReady;rules=bridgeRules(await rr.json());project=trialProject=await dd.json();skillCatalog=(await ss.json()).skills;
+ const [rr,dd,ss]=await Promise.all([fetch("../terrain-effects/terrain-draft.json?v=20261217-chapter1",{cache:"no-store"}),fetch("trial-dialogue.json"),fetch("../../tools/character-skills/catalog.json?v=20261218-short-skill")]);if(!rr.ok||!dd.ok||!ss.ok)throw Error("試験データ取得失敗");await terrainAssetsReady;rules=bridgeRules(await rr.json());project=trialProject=await dd.json();skillCatalog=(await ss.json()).skills;
  // Browser form restoration can select authored although its in-memory stage is gone.
  // Boot from the safe trial state; the account save data is read separately from the title slots.
  $("source").value="sample";$("source").disabled=false;await reset();

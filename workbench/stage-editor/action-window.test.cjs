@@ -4,7 +4,17 @@ const ui=fs.readFileSync(__dirname+"/integration-preview.js","utf8");
 const choice=vm.runInNewContext(ui.slice(ui.indexOf("function skillUnavailableReason"),ui.indexOf("function clearMoveSkills"))+";mapSkillChoices");
 const targetCells=vm.runInNewContext(ui.slice(ui.indexOf("function mapSkillTargetCells"),ui.indexOf("function selectMapSkillTarget"))+";mapSkillTargetCells",{moveSkillActor:{id:"a",cell:"2,2"}});
 const assert=require("node:assert/strict"),I=require("./integration-trial.js"),rules=require("../terrain-effects/terrain-draft.json"),C=require("./combat-rules.js"),S=require("./skill-rules.js"),A=require("./area-battle.js"),G=require("./area-rules.js"),skillCatalog=require("../../tools/character-skills/catalog.json").skills;
+const shortLines=vm.runInNewContext(ui.slice(ui.indexOf("function skillDetailLines"),ui.indexOf("function possessedSkills"))+ui.slice(ui.indexOf("function mapSkillShortLines"),ui.indexOf("function renderMapSkillList"))+";mapSkillShortLines");
 (async()=>{
+ const charge=skillCatalog.find(s=>s.id==="cavalry_charge");
+ assert.equal(charge.spCost,5);assert.ok(require("../../tools/character-build-v2/design-library.json").entries.every(e=>e.design.skills.cavalry_charge.cost===5));
+ const brief=shortLines({definition:charge});assert.equal(brief.length,2);assert.match(brief[0],/1\.4〜1\.8倍（最低＋6）/);assert.match(brief[1],/3マス/);
+ const rider={hp:20,sp:4,maxSp:10,moved:true,movedSteps:3,acted:false,skillDefinitions:[charge]};
+ assert.equal(S.available(rider,"before_attack").length,0);rider.sp=5;assert.equal(S.available(rider,"before_attack").length,1);
+ const chargePlan=S.plan(rider,[charge.id],"before_attack");assert.equal(chargePlan.cost,5);assert.equal(chargePlan.modifiers.powerMultiplier,1.4);S.spend(rider,chargePlan);assert.equal(rider.sp,0);
+ // A pre-SP5 checkpoint is still accepted with its exact prior catalog fingerprint.
+ const oldCatalog=skillCatalog.map(s=>s.id==="cavalry_charge"?{...s,spCost:4}:s),oldOpt={combatFactory:C,skillFactory:S,skillCatalog:oldCatalog},newOpt={...oldOpt,skillCatalog};
+ const oldGame=I.create(I.sample(rules),oldOpt);await oldGame.start([{characterId:"partner",cell:"6,1"}]);const oldCheckpoint=oldGame.checkpoint(),newGame=I.create(I.sample(rules),newOpt);await newGame.restore(oldCheckpoint);assert.deepEqual(newGame.snapshot(),oldGame.snapshot());
  const game=I.create(I.sample(rules),{combatFactory:C,skillFactory:S,skillCatalog,areaFactory:A,areaGeometry:G,areaDefinitions:{leader:[A.candidates()[0]]},zocEnabled:true});
  await game.start([{characterId:"partner",cell:"6,1"}]);const before=game.snapshot(),id="leader-fixed";
  const far=game.moveActionOptions(id,"5,3"),near=game.moveActionOptions(id,"4,1");
