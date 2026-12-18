@@ -322,7 +322,11 @@ function trackAnimation(node,t,c,r,extraPhase=0){
 function tickAnimation(){
  if($("weatherDialog").open||objectScaleEdit||zoomActive||panSession||document.hidden||!boardVisible)return;
  const elapsed=Date.now()-animationStart;
+ // Mobile: do not update off-viewport SVG images. Keep the original timing and assets.
+ const mobileAnimation=window.matchMedia("(pointer:coarse), (max-width:760px)").matches;
+ const viewportRect=mobileAnimation?$("boardWrap").getBoundingClientRect():null;
  for(const list of [animatedNodes,riverAnimatedNodes])for(const a of list){
+  if(mobileAnimation){const rect=a.node.getBoundingClientRect();if(rect.right<viewportRect.left||rect.left>viewportRect.right||rect.bottom<viewportRect.top||rect.top>viewportRect.bottom)continue;}
   const ready=preloadedFrames.get(a.second);
   const href=previewAnimation&&ready?.complete&&ready.naturalWidth&&Math.floor((elapsed+a.phase)/a.ms)%2?a.second:a.first;
   if(href!==a.current){a.node.setAttribute("href",href);a.current=href}
@@ -338,7 +342,7 @@ function refreshAnimationTimer(){
  const used=new Set(animatedNodes.concat(riverAnimatedNodes).map(a=>a.second));
  for(const src of preloadedFrames.keys())if(!used.has(src))preloadedFrames.delete(src);
  tickAnimation();
- if(!$("weatherDialog").open&&!objectScaleEdit&&!zoomActive&&!panSession&&previewAnimation&&boardVisible&&!document.hidden&&(animatedNodes.length||riverAnimatedNodes.length))animationTimer=setInterval(tickAnimation,100);
+ if(!$("weatherDialog").open&&!objectScaleEdit&&!zoomActive&&!panSession&&previewAnimation&&boardVisible&&!document.hidden&&(animatedNodes.length||riverAnimatedNodes.length))animationTimer=setInterval(tickAnimation,window.matchMedia("(pointer:coarse), (max-width:760px)").matches?250:100);
 }
 $("animationPreview").onclick=()=>{previewAnimation=!previewAnimation;$("animationPreview").textContent="アニメーション "+(previewAnimation?"ON":"OFF");$("animationPreview").setAttribute("aria-pressed",String(previewAnimation));refreshAnimationTimer();syncWeather()};
 async function readSecondFrame(file,kind,dims){
