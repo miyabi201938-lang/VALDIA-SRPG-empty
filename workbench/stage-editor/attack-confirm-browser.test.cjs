@@ -30,8 +30,12 @@ const server=http.createServer((req,res)=>{
   await p.waitForFunction(()=>!document.getElementById("confirmAttack").disabled);
   await p.evaluate(()=>{window.attackTapTrace=[];for(const type of ["pointerdown","pointerup","click"])document.addEventListener(type,e=>{window.attackTapTrace.push({type,target:e.target.id,disabled:document.getElementById("confirmAttack").disabled,time:performance.now()})},{capture:true})});
   await tap("confirmAttack");
+  // The sample has a mandatory first-battle ADV event; attack completion waits for its last page.
+  await q("dialogue").waitFor({state:"visible"});
+  for(let n=0;n<40&&await q("dialogue").isVisible();n++)await tap("next");
+  assert.equal(await q("dialogue").isHidden(),true,"first-battle dialogue completed");
   await p.waitForFunction(()=>{const s=actionQA.snapshot();return !s.busy&&s.units.find(u=>u.id==="leader-fixed").acted},{},{timeout:15000});
   assert.equal(await q("prediction").isHidden(),true);assert.ok((await snap()).experience.events.length>0);assert.deepEqual(errors,[]);
   console.log("PASS stationary attack target repeat is non-destructive, cancel leaves state identical, explicit confirm attacks");
- }catch(e){if(p)console.error(JSON.stringify(await p.evaluate(()=>({tapTrace:window.attackTapTrace,confirmDisabled:document.getElementById("confirmAttack")?.disabled,predictionHidden:document.getElementById("prediction")?.hidden,texts:Object.fromEntries(["state","status","mapActionHint","mapSkillPreview"].map(id=>[id,document.getElementById(id)?.textContent]))})).catch(()=>({})),null,2));throw e}finally{await browser?.close();server.close()}
+ }catch(e){if(p)console.error(JSON.stringify(await p.evaluate(()=>({tapTrace:window.attackTapTrace,confirmDisabled:document.getElementById("confirmAttack")?.disabled,predictionHidden:document.getElementById("prediction")?.hidden,dialogueHidden:document.getElementById("dialogue")?.hidden,texts:Object.fromEntries(["state","status","mapActionHint","mapSkillPreview"].map(id=>[id,document.getElementById(id)?.textContent]))})).catch(()=>({})),null,2));throw e}finally{await browser?.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
