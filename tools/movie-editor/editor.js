@@ -35,5 +35,20 @@ $("add").onclick=()=>{const p=prompt("画像パス（リポジトリのルート
 $("imageAdd").onclick=()=>$("images").click();$("images").onchange=async()=>{const target=scenes[selected];try{for(const f of $("images").files){if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)||f.size>10*1024*1024)throw Error("PNG/JPEG/WebP/GIF・1枚10MB以内");const data=await new Promise((r,j)=>{const a=new FileReader();a.onload=()=>r(a.result);a.onerror=j;a.readAsDataURL(f);});url(data);target.clips.push(clip(data));}stop();render();showFirst();}catch(e){status(e.message);}finally{$("images").value="";}};
 $("save").onclick=()=>{const blob=new Blob([JSON.stringify({version:1,scenes,bgm},null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="valdia-movie-project.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
 $("load").onclick=()=>$("json").click();$("json").onchange=async()=>{try{const f=$("json").files[0];if(!f)return;const d=JSON.parse(await f.text());player.validate(d);stop();scenes=d.scenes;bgm=d.bgm??null;renderBgm();selected=0;render();showFirst();status("読み込み完了");}catch(e){status(e.message);}finally{$("json").value="";}};
+const intro=window.ValdiaOpeningHost.create({mount:$("introMount"),baseUrl:root,logoPath:"assets/title-screen/Valdia_Title_Logo_Master.png"});
+const timingKeys=["peelMs","betweenPeelMs","displayMs"];
+for(const k of timingKeys)$(k).value=m.swordClash.faceZoom[k];
+async function previewIntro(swordOnly){
+ const dialog=$("introPreview");
+ if(dialog.open)return;
+ if(swordOnly)for(const k of timingKeys)if(!$(k).value||!$(k).checkValidity()){ $(k).closest("details").open=true;$(k).required=true;$(k).reportValidity();return }
+ stop();dialog.showModal();
+ try{await intro.play({swordOnly,faceTiming:swordOnly?Object.fromEntries(timingKeys.map(k=>[k,$(k).valueAsNumber])):null})}
+ catch(e){status(e.message)}finally{dialog.close()}
+}
+$("exactIntro").onclick=()=>previewIntro(false);
+$("exactDuel").onclick=()=>previewIntro(true);
+$("introClose").onclick=()=>intro.abort();
+$("introPreview").oncancel=e=>{e.preventDefault();intro.abort()};
 draft.start().finally(()=>{renderBgm();render();showFirst()});
 })();

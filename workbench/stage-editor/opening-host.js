@@ -1,14 +1,28 @@
 /* Adopted candidate for the existing opening choreography. Legacy title-preview is retained as reference. */
 (function(root){"use strict";
+// Strip only GIF loop application blocks before the first frame. Keep frame delays and the master intact.
+function singlePass(bytes){
+ const ascii=(i,n)=>String.fromCharCode(...bytes.subarray(i,i+n));
+ if(bytes.length<13||ascii(0,3)!=="GIF")throw Error("進軍GIFの形式が不正です");
+ let i=13+((bytes[10]&128)?3*(2<<(bytes[10]&7)):0),start=0;
+ const parts=[];
+ while(bytes[i]===0x21){
+  const offset=i,app=bytes[i+1]===255&&bytes[i+2]===11&&["NETSCAPE2.0","ANIMEXTS1.0"].includes(ascii(i+3,11));
+  i+=2;while(bytes[i])i+=1+bytes[i];i++;
+  if(app){parts.push(bytes.subarray(start,offset));start=i}
+ }
+ parts.push(bytes.subarray(start));
+ return new Blob(parts,{type:"image/gif"})
+}
 function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{},logoPath=null,logoHoldMs=1800}){
  let job=null;
  function interrupt(reason){if(job){job.finished=true;job.resolve(reason)}}
- async function play(){
+ async function play({swordOnly=false,faceTiming=null}={}){
   if(job)throw Error("オープニング再生中");
   let resolve;const stop=new Promise(r=>resolve=r),j={finished:false,resolve};job=j;
   const host=document.createElement("div");host.className="openingHost";host.innerHTML='<div id="openingMv" class="show"><div id="openingMvFaceReveal"><img id="openingMvImage" alt=""></div><img id="openingMvImageNext" alt=""><div id="openingMvBlackCurtain"></div><div id="openingMvPageEdge"></div><div id="swordImpactFlash"></div></div>';mount.replaceChildren(host);
   const mv=host.querySelector("#openingMv"),img=host.querySelector("#openingMvImage"),imgNext=host.querySelector("#openingMvImageNext"),blackCurtain=host.querySelector("#openingMvBlackCurtain");
-  const scenes=root.ValdiaOpeningScenes,swordScene=scenes.swordClash,frameUrls=swordScene.frames.map(p=>new URL(p,baseUrl).href);
+  const scenes=root.ValdiaOpeningScenes,swordScene=faceTiming?{...scenes.swordClash,faceZoom:faceTiming}:scenes.swordClash,frameUrls=swordScene.frames.map(p=>new URL(p,baseUrl).href);
   let finished=false;const cancelled=()=>finished||j.finished;
   const wait=ms=>new Promise(r=>{const t=setTimeout(r,Math.max(0,ms));stop.then(()=>{clearTimeout(t);r()})});
   const load=async(src,target=img)=>{await Promise.race([new Promise((ok,no)=>{let settled=false;const timer=setTimeout(()=>done(Error("オープニング画像読込タイムアウト")),10000);function done(e){if(settled)return;settled=true;clearTimeout(timer);target.onload=target.onerror=null;e?no(e):ok()}target.onload=()=>done();target.onerror=()=>done(Error("オープニング画像読込失敗"));target.src=src;if(target.complete&&target.naturalWidth)done();stop.then(()=>done())}),stop]);};
@@ -44,6 +58,7 @@ function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{},logoPath=null,logo
    left.append(leftImage);right.append(rightImage);
    duelLayer.append(left,right,leftCurtain,rightCurtain);mv.appendChild(duelLayer);
    // 左右の紙幕は元画像の斜め境界を共通ヒンジにし、左→間→右の順にめくる。
+   mv.classList.remove("fadeBlack");
    leftCurtain.classList.add('open');
    await wait(swordScene.faceZoom.peelMs);
    if(cancelled())return;
@@ -82,7 +97,7 @@ function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{},logoPath=null,logo
     transitionMs:swordScene.transitionMs,isCancelled:cancelled,
     extraHoldAfterIndex:swordScene.extraHoldAfterIndex,extraHoldMs:swordScene.extraHoldMs
    });
-   if(!cancelled()){
+   if(!cancelled()&&!swordOnly){
     await root.ValdiaArcherVolley.play({
      image:img,imageNext:imgNext,mv,
      basePath:new URL('opening-mv/03_archer_volley/',baseUrl).href,
@@ -105,10 +120,38 @@ function create({mount,baseUrl,onMusic=()=>{},onStatus=()=>{},logoPath=null,logo
    void layer.offsetWidth;layer.style.opacity="1";await wait(logoHoldMs);if(cancelled())return;
    layer.style.opacity="0";await wait(300);
   };
-  const sequence=async()=>{onStatus("オープニング");blackCurtain.style.clipPath="inset(100% 0 0 0)";img.style.transition="none";img.style.transform="none";img.style.opacity="1";imgNext.style.opacity="0";await load(new URL(scenes.marching.footHold,baseUrl).href);if(cancelled())return;await wait(scenes.marching.footHoldMs);if(cancelled())return;await load(new URL(scenes.marching.animation,baseUrl).href);if(cancelled())return;onMusic("opening");await wait(scenes.marching.animationToNextMs);if(cancelled())return;mv.classList.add("fadeBlack");await wait(scenes.marching.fadeMs);if(cancelled())return;await load(frameUrls[0]);if(cancelled())return;mv.classList.remove("fadeBlack");await playSwordClashIntro();if(!cancelled())await showLogo();return "completed"};
-  try{return await Promise.race([sequence(),stop])}finally{finished=true;j.finished=true;onMusic(null);host.remove();if(job===j)job=null}
+  const controller=new AbortController();
+  let marchUrl;
+  const sequence=async()=>{
+   onStatus("オープニング");
+   blackCurtain.style.clipPath="inset(100% 0 0 0)";
+   img.style.transition="none";img.style.transform="none";imgNext.style.opacity="0";
+   if(!swordOnly){
+    const march=scenes.marching;
+    img.style.opacity="1";
+    const prepare=async()=>{
+     const res=await fetch(new URL(march.animation,baseUrl),{signal:controller.signal});
+     if(!res.ok)throw Error("進軍画像の読み込み失敗");
+     return singlePass(new Uint8Array(await res.arrayBuffer()))
+    };
+    const [blob]=await Promise.all([prepare(),load(new URL(march.footHold,baseUrl).href).then(()=>wait(march.footHoldMs))]);
+    if(cancelled())return;
+    marchUrl=URL.createObjectURL(blob);
+    await load(marchUrl);if(cancelled())return;
+    onMusic("opening");await wait(march.animationToNextMs);if(cancelled())return;
+    mv.style.animationDuration=march.fadeMs+"ms";
+    mv.classList.add("fadeBlack");await wait(march.fadeMs);if(cancelled())return;
+   }
+   // Keep the first full-body frame invisible through the entire face preload.
+   img.style.opacity="0";
+   await load(frameUrls[0]);if(cancelled())return;
+   await playSwordClashIntro();
+   if(!cancelled()&&!swordOnly)await showLogo();
+   return "completed"
+  };
+  try{return await Promise.race([sequence(),stop])}finally{finished=true;j.finished=true;controller.abort();if(marchUrl)URL.revokeObjectURL(marchUrl);onMusic(null);host.remove();if(job===j)job=null}
  }
  return {play,skip:()=>interrupt("skipped"),abort:()=>interrupt("aborted")}
 }
-const api={create};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaOpeningHost=api
+const api={create,singlePass};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.ValdiaOpeningHost=api
 })(typeof globalThis!=="undefined"?globalThis:this);
