@@ -666,14 +666,41 @@ function installMapPan(){
  }
 }
 
+let overviewReturn=null;
+function resetOverview(){
+ overviewReturn=null;
+ $("mapZoomFit").textContent="全体";
+ $("mapZoomFit").setAttribute("aria-pressed","false")
+}
+function toggleOverview(){
+ if(cameraBusy||unitMotion)return;
+ const b=$("canvas"),v=$("board");
+ if(!v.clientWidth||!v.clientHeight||!b.width||!b.height)return;
+ cameraQueue.flush();
+ const saved=overviewReturn;
+ if(saved&&saved.owner===game){
+  changeZoom(saved.zoom);
+  v.scrollLeft=saved.x;v.scrollTop=saved.y;positionActionMenu();return
+ }
+ const zoom=MapView.overviewZoom(b.width,b.height,v.clientWidth,v.clientHeight,cameraBase());
+ const previous={owner:game,zoom:mapZoom,x:v.scrollLeft,y:v.scrollTop};
+ changeZoom(zoom);centerCamera();
+ overviewReturn={...previous,fit:mapZoom};
+ $("mapZoomFit").textContent="戻す";
+ $("mapZoomFit").setAttribute("aria-pressed","true")
+}
 function resizeMap(){const b=$("canvas"),base=cameraBase(),surface=$("mapSurface"),width=Math.round(base*mapZoom)+"px";
   if(surface.style.width!==width)surface.style.width=width;
   if(surface.style.maxWidth!=="none")surface.style.maxWidth="none";
   if(!pixiGround?.isActive())MapView.applyGroundBleed($("mapTerrain"),base*mapZoom/b.width*72/592.777);
+  if(overviewReturn&&(overviewReturn.owner!==game||overviewReturn.fit!==mapZoom))resetOverview();
+  const range=$("mapZoomRange");
+  range.min=String(Math.floor(100*MapView.zoomBounds(b.width,b.height,$("board").clientWidth,$("board").clientHeight,base).min));
+  range.value=String(Math.round(mapZoom*100));
   const pct=Math.round(mapZoom*100)+"%";if($("mapZoomValue").textContent!==pct)$("mapZoomValue").textContent=pct;
   if(viewportOptimized)scheduleMapViewport()
  }
-function changeZoom(v){if(cameraBusy||unitMotion)return;holdCameraDecorations();const b=$("canvas"),board=$("board"),surface=$("mapSurface"),ratio=surface.offsetWidth/b.width;if(!ratio||!board.clientWidth||!board.clientHeight)return;
+function changeZoom(v){if(cameraBusy||unitMotion)return;if(overviewReturn)resetOverview();holdCameraDecorations();const b=$("canvas"),board=$("board"),surface=$("mapSurface"),ratio=surface.offsetWidth/b.width;if(!ratio||!board.clientWidth||!board.clientHeight)return;
   const point=MapView.visibleMapCenter(board.scrollLeft,board.scrollTop,board.clientWidth,board.clientHeight,surface.offsetLeft,surface.offsetTop,surface.offsetWidth,surface.offsetHeight,ratio),limits=MapView.zoomBounds(b.width,b.height,board.clientWidth,board.clientHeight,cameraBase());
   mapZoom=Math.max(limits.min,Math.min(limits.max,v));resizeMap();const next=MapView.cameraOffset(point,b.width,b.height,board.clientWidth,board.clientHeight,$("mapSurface").offsetWidth/b.width);board.scrollLeft=next.x;board.scrollTop=next.y;positionActionMenu()
  }
@@ -1265,7 +1292,14 @@ try{
  $("mapAnimation").onchange=()=>{const on=$("mapAnimation").checked;saveDisplayOption("valdia_option_map_animation_v1",on);if(!on)unitMotion?.stop?.();terrainAnimator.toggle(on);if(on&&!document.hidden&&!cameraIdleAt)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()};
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&viewportOptimized)scheduleMapViewport();terrainAnimator.refresh();if(document.hidden||!$("mapAnimation").checked||cameraIdleAt)$("mapTerrain").pauseAnimations?.();else $("mapTerrain").unpauseAnimations?.()});
  window.addEventListener("pagehide",()=>terrainAnimator.toggle(false));window.addEventListener("pageshow",()=>terrainAnimator.toggle($("mapAnimation").checked));
- $("mapZoomOut").onclick=()=>changeZoom(mapZoom-.1);$("mapZoomIn").onclick=()=>changeZoom(mapZoom+.1);$("mapZoomReset").onclick=()=>changeZoom(1);$("mapZoomFit").onclick=()=>{if(cameraBusy||unitMotion)return;const b=$("canvas"),v=$("board");changeZoom(MapView.overviewZoom(b.width,b.height,v.clientWidth,v.clientHeight,cameraBase()));centerCamera()};$("mapFocus").onclick=()=>{if(!cameraBusy&&!unitMotion)centerCamera(game?.snapshot().phase==="deploy"?placementFocusCell():captainCell())};$("mapCancel").onclick=guard(cancelMap,true);$("mapConfirmMove").onclick=guard(()=>finishPending("move"),true);
+ $("mapZoomOut").onclick=()=>changeZoom(mapZoom-.1);$("mapZoomIn").onclick=()=>changeZoom(mapZoom+.1);$("mapZoomReset").onclick=()=>changeZoom(1);$("mapZoomFit").onclick=toggleOverview;
+ let zoomFrame=0;
+ $("mapZoomRange").oninput=e=>{
+  const value=e.target.valueAsNumber/100;
+  cancelAnimationFrame(zoomFrame);
+  zoomFrame=requestAnimationFrame(()=>{zoomFrame=0;if(cameraBusy||unitMotion){$("mapZoomRange").value=String(Math.round(mapZoom*100));return}changeZoom(value)})
+ };
+ $("mapFocus").onclick=()=>{if(!cameraBusy&&!unitMotion)centerCamera(game?.snapshot().phase==="deploy"?placementFocusCell():captainCell())};$("mapCancel").onclick=guard(cancelMap,true);$("mapConfirmMove").onclick=guard(()=>finishPending("move"),true);
  $("mapActionMove").onclick=guard(()=>{actionOpen=false;attackMode=false;status("青枠の移動先を選択")});
  $("mapActionAttack").onclick=guard(()=>{actionOpen=false;if(pendingMove){pendingMove.attackIds=[];moveAttackMode=true;moveTarget=null}else{$("attackSkill").value="";attackMode=true}status("赤枠の敵を選択")},true);
  $("mapActionWait").onclick=guard(async()=>{actionOpen=false;if(pendingMove)await finishPending("wait");else{game.wait(selected);clearMapSelection()}},true);
