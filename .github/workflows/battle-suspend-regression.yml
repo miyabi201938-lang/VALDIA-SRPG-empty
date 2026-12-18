@@ -31,6 +31,8 @@ jobs:
           node workbench/stage-editor/faction-combat-support.test.js
           node workbench/stage-editor/faction-host.test.js
           node workbench/stage-editor/stage-bgm.test.cjs
+          node workbench/stage-editor/experience.test.js
+          node workbench/stage-editor/unit-card.test.cjs
           node workbench/stage-editor/model.test.js
           node tools/scenario-manager/manager.test.js
           node workbench/stage-editor/runtime.test.js

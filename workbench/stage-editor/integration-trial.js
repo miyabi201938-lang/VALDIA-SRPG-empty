@@ -166,7 +166,7 @@ function createExperience(units,initial={},saved=null){
   need(JSON.stringify(snapshot())===JSON.stringify(saved.snapshot),"経験値集計不一致");
   seen.clear();for(const k of saved.seen)seen.add(k)
  }
- return {strike,credit,snapshot,levels:()=>[...rows.values()].map(r=>({id:r.id,level:r.level})),checkpoint:()=>({version:1,snapshot:snapshot(),seen:[...seen]})}
+ return {strike,credit,snapshot,progress:()=>clone([...rows.values()]),levels:()=>[...rows.values()].map(r=>({id:r.id,level:r.level})),checkpoint:()=>({version:1,snapshot:snapshot(),seen:[...seen]})}
 }
 // Trial item definitions: explicit, replaceable when the item design is finalized.
 const recoveryItems=Object.freeze({medicine:Object.freeze({id:"medicine",name:"傷薬",percent:30}),revive_kit:Object.freeze({id:"revive_kit",name:"蘇生キット",percent:25})});
@@ -318,7 +318,7 @@ const bridgeSkillSettings=Object.freeze([
  Object.freeze({id:"bridge_destroy",name:"橋梁破壊",action:"destroy",spCost:3,minLevel:5,range:1,battleLimit:1}),
  Object.freeze({id:"bridge_repair",name:"応急修復",action:"repair",spCost:5,minLevel:5,range:1,battleLimit:1})
 ]);
-function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=null,combatFactory=null,rng=null,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null,onUnitMove=null,fieldGrowth=null,onFieldLevelUp=null,onTurnBanner=null,factionTrial=false,developmentTest=false}={}){
+function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=null,combatFactory=null,rng=null,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null,onUnitMove=null,fieldGrowth=null,onFieldLevelUp=null,onExperienceGain=null,onTurnBanner=null,factionTrial=false,developmentTest=false}={}){
  need(input?.stage?.factionConfig===undefined||factionTrial===true,"多陣営戦は実戦ホスト接続前です");
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  const factions=stage.factionConfig?(typeof module!=="undefined"&&module.exports?require("./faction-rules.js"):root.ValdiaFactionRules).create(stage.factionConfig):null;
@@ -433,8 +433,17 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   for(const k of ["skills","skillDefinitions","freePoints","passiveBuild"])if(p[k]!==undefined)u[k]=clone(p[k]);
   return {id:u.id,name:u.name,cell:u.cell,from:old,to:level,delta:clone(d),alive:u.hp>0}
  }
+ const presentedExperience=new Map();
  async function flushFieldLevels(){
-  if(!fieldGrowth||!xp)return;
+  if(!xp)return;
+  for(const r of xp.progress()){
+   const old=presentedExperience.get(r.id)??0,gained=r.earned-old;
+   presentedExperience.set(r.id,r.earned);
+   if(gained<=0||!onExperienceGain)continue;
+   const u=find(r.id),total=r.startExp+old,beforeLevel=Math.min(50,r.startLevel+Math.floor(total/100)),beforeExp=beforeLevel===50?0:total%100;
+   try{await onExperienceGain({id:r.id,name:u?.name??r.characterId,beforeLevel,beforeExp,level:r.level,exp:r.exp,gained})}catch(err){console.warn("Experience presentation failed",err)}
+  }
+  if(!fieldGrowth)return;
   for(const r of xp.levels()){const u=find(r.id);if(!u||r.level===u.level)continue;const e=advanceFieldUnit(u,r.level);if(!e)continue;
    say(e.name+" LEVEL UP! Lv"+e.from+" → "+e.to+" "+Object.entries(e.delta).filter(([,n])=>n>0).map(([k,n])=>k+" +"+n).join(" / "));
    if(onFieldLevelUp&&e.alive)try{await onFieldLevelUp(e)}catch(err){console.warn("Level-up presentation failed",err)}
@@ -830,7 +839,7 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
   return run(async()=>{
    units=makeUnits(final.placements);
    if(saved)restoreReinforcements(saved);
-   deploymentChoices=clone(choices);xp=createExperience(units,initialExperience,saved?.experience??null);
+   deploymentChoices=clone(choices);xp=createExperience(units,initialExperience,saved?.experience??null);presentedExperience.clear();for(const r of xp.progress())presentedExperience.set(r.id,r.earned);
    if(saved)restoreState(saved);
    runtime=A.create({map,config:final.squad,futureEnemyIds,...(factions?{externalFactionCycle:true,areHostile:hostile,areFriendly:friendly}:{}),savedCheckpoint:saved?.enemy??null,readUnits:()=>units,visibleIds:(a,us)=>us.filter(u=>(factions?hostile(a,u):u.side==="ally")&&u.hp>0).map(u=>u.id),canAttack:(a,b)=>confirmedAttack?.actor===a.id&&confirmedAttack.target===b.id?canAttack(confirmedAttack.view,b):canAttack(a,b),forecast,recoveryInfo:a=>{if(!sta)return null;const s=sta.read(a);let medicineGain=0;if((a.items?.medicine??0)>0&&a.hp<a.maxHp){try{medicineGain=recoveryPlan(a,a,"item","medicine",{distance,passiveFactory,...relations}).amount/a.maxHp}catch{}}return {staRatio:s.current/s.max,restGain:Math.min(s.max-s.current,sta.config.restRecovery+(a.staminaTraits?.restBonus??0))/s.max,medicineGain}},supportOptions:(a,friends)=>combat?enemyRecoveryOptions(a,friends,{distance,passiveFactory,...relations}):[],tacticOptions:(a,friends,foes)=>combat?enemyMoraleOptions(a,friends,foes,distance,relations):[],areaOptions:(a,foes)=>enemyAreaOptions(a,foes,areaBattle,relations),skillVariants:a=>enemySkillVariants(a,skills,combat),stopsAt:(k,a,us)=>zoc(a,k,us).length>0,onRelief:({actorId,groupId})=>{if(!combat)return;const actor=find(actorId);if(factions)say(actor.name+" "+groupId+"部隊救援合流");moraleOne(actor,moralePolicy.relief,"救援合流");for(const u of units.filter(u=>u.side==="enemy"&&u.hp>0&&u.group===groupId))moraleOne(u,moralePolicy.relief,"救援到着")},battleEnded:()=>result!==null,execute:()=>{throw Error("非同期実行が必要")}});
    if(factions){const FAI=typeof module!=="undefined"&&module.exports?require("./faction-ai.js"):root.ValdiaFactionAI,EA=typeof module!=="undefined"&&module.exports?require("../enemy-ai/engine.js"):root.ValdiaEnemyAI;factionAI=FAI.create({factions,turnOrder:stage.factionConfig.turnOrder,map,ai:EA,combat,readUnits:()=>units,distance,zocEnabled,planOverride:runtime.externalPlan})}

@@ -9,10 +9,10 @@ async function tests(){
  const high=I.createExperience([{...a,level:49}],{a:95});ck(high.credit({eventId:"x",actorId:"a",kind:"attack",amount:60})===5,"cap clamps");ck(high.snapshot().units[0].level===50&&high.snapshot().units[0].exp===0,"max level");ck(high.credit({eventId:"y",actorId:"a",kind:"attack",amount:10})===0,"max no award");
  const multi=I.createExperience([a,{...a,id:"ally2",characterId:"gareth"}]);multi.credit({eventId:"a",actorId:"ally2",kind:"cover",amount:12});ck(multi.snapshot().units[0].earned===0&&multi.snapshot().units[1].earned===12,"actual actor");const snap=multi.snapshot();snap.units[1].earned=900;ck(multi.snapshot().units[1].earned===12,"isolated snapshot");
  const input=I.sample(rules,"allA");input.stage.events=[];input.characters.leader.atk=100;
- const g=I.create(input,{combatFactory:C,rng:()=>.5,initialExperience:{"leader-fixed":90}});
+ const notifications=[];const g=I.create(input,{combatFactory:C,rng:()=>.5,initialExperience:{"leader-fixed":90},onExperienceGain:e=>notifications.push(e)});
  await g.start([{characterId:"partner",cell:"5,1"}]);const before=g.snapshot().experience;g.prediction("leader-fixed","a1");ck(JSON.stringify(before)===JSON.stringify(g.snapshot().experience),"preview no XP");
  await g.allyAttack("leader-fixed","a1");const after=g.snapshot(),row=after.experience.units.find(u=>u.id==="leader-fixed");
- ck(row.level===2&&row.exp===32&&row.earned===42,"live kill XP");ck(after.units.find(u=>u.id==="leader-fixed").level===1,"growth deferred");ck(after.experience.events.length===1,"one event");ck(!after.fault,"battle continues");
+ ck(row.level===2&&row.exp===32&&row.earned===42,"live kill XP");ck(after.units.find(u=>u.id==="leader-fixed").level===1,"growth deferred");ck(after.experience.events.length===1,"one event");ck(!after.fault,"battle continues");ck(notifications.length===1&&notifications[0].beforeLevel===1&&notifications[0].beforeExp===90&&notifications[0].level===2&&notifications[0].exp===32&&notifications[0].gained===42,"confirmed XP notification exactly once with rollover");
  const g2=I.create(I.sample(rules,"allA"),{combatFactory:C,rng:()=>.5});await g2.start([{characterId:"partner",cell:"5,1"}]);await g2.allyAttack("leader-fixed","a1",true);ck(g2.snapshot().experience.events.some(v=>v.kind==="attack"&&v.amount===1),"live miss");await g2.enemyTurn();ck(g2.snapshot().experience.events.some(v=>v.kind==="counter"&&v.actorId==="leader-fixed"),"live counter");
  return checks
 }
