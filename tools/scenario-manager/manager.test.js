@@ -23,3 +23,18 @@ S.adopt(x,"r3");S.adopt(x,"r3b");assert.equal(x.scenes.find(v=>v.id==="r3").adop
 assert.equal(S.samePlace(x.scenes.find(v=>v.id==="r3"),x.scenes.find(v=>v.id==="r3b")),true);assert.equal(S.samePlace(x.scenes.find(v=>v.id==="r3"),x.scenes.find(v=>v.id==="r2")),false);
 const rr=S.removeScene(x,"r10");assert.equal(S.roundGroups(rr.scenes).some(([n])=>n===10),false);
 console.log("scenario round grouping PASS");
+{
+ const base=S.initial(),chapter=base.selected;
+ const draft={id:"existing",chapter,title:"案1",type:"dialogue",round:1,phase:"afterFirstBattle",source:"",adopted:false};
+ base.scenes.push(draft);
+ const migrated=S.withAlarm(base),alarm=migrated.scenes.at(-1);
+ assert.deepEqual(S.withAlarm(migrated),migrated);
+ assert.deepEqual(migrated.scenes.at(-2),draft);
+ assert.equal(alarm.adopted,true);
+ assert.equal(alarm.source,"stages/"+chapter+"/scenes/ch1-alarm.json");
+ assert.equal(require("../../"+alarm.source).lines.length,2);
+ draft.adopted=true;assert.equal(S.withAlarm(base).scenes.at(-1).adopted,false);
+ const deleted=S.removeScene(migrated,alarm.id);
+ assert.deepEqual(S.withAlarm(deleted),deleted);
+ console.log("PASS alarm migration and candidate preservation")
+}
