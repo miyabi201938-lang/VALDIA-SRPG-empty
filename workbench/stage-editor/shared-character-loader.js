@@ -1,5 +1,5 @@
 // 既存正式育成エディタのモジュールを読み取り専用で使用。
-import {engine} from "../../tools/character-build-v2/model.js?v=20261212-armor-kit";
+import {engine} from "../../tools/character-build-v2/model.js?v=20261218-starter-passives";
 import {growthRules} from "../../tools/character-build-v2/growth-rules.js";
 import {designer} from "../../tools/character-build-v2/designer.js?v=20261215-growth180";
 import {registrationRuntime} from "../../tools/character-build-v2/registration-runtime.js?v=20261215-growth180";

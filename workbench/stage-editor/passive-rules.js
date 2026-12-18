@@ -3,19 +3,21 @@
 "use strict";
  const need=(v,m)=>{if(!v)throw Error(m)},clone=x=>JSON.parse(JSON.stringify(x)),own=(o,k)=>Object.hasOwn(o,k),keys=["HP","ATK","DEF","AGI","DEX"];
  const by=Object.fromEntries(definitions.map(d=>[d.id,d]));
+ const starterIds=Object.freeze({mira:"skirmish",gareth:"ironwall",lucas:"charge",gina:"snipe",felix:"command"});
+ const starterFor=id=>Object.hasOwn(starterIds,id)?starterIds[id]:null;
  const budget=lv=>Array.from({length:lv-1},(_,i)=>Math.ceil((i+2)/10)+1).reduce((a,b)=>a+b,0);
  const cost=n=>Array.from({length:n},(_,i)=>Math.min(5,1+Math.floor(i/5))).reduce((a,b)=>a+b,0);
  function initial(classId,level=30){return {classId,level,alloc:Object.fromEntries(keys.map(k=>[k,0])),owned:{}}}
  function inspect(s){
   const errors=[];if(!s||typeof s.classId!=="string"||!Number.isInteger(s.level)||s.level<1||s.level>50||!s.alloc||!s.owned||typeof s.owned!=="object"||Array.isArray(s.owned)||!keys.every(k=>Number.isInteger(s.alloc[k])&&s.alloc[k]>=0&&s.alloc[k]<=149))return {ok:false,errors:["育成データ不正"]};
   let spent=keys.reduce((n,k)=>n+cost(s.alloc[k]),0);const ids=Object.keys(s.owned);
-  for(const id of ids){const d=own(by,id)?by[id]:null,paid=s.owned[id];if(!d||!d.implemented||!Number.isInteger(paid)||paid<=0||![d.pointCost,d.legacyCost].includes(paid)){errors.push("不正な習得記録 "+id);continue}spent+=paid;if(d.classIds&&!d.classIds.includes(s.classId))errors.push(d.name+"：兵科制限");if(d.requires.some(k=>!own(s.owned,k)))errors.push(d.name+"：前提不足")}
+  for(const id of ids){const d=own(by,id)?by[id]:null,paid=s.owned[id];if(!d||!d.implemented||!Number.isInteger(paid)||(paid===0?starterFor(s.characterId)!==id:paid<0||![d.pointCost,d.legacyCost].includes(paid))){errors.push("不正な習得記録 "+id);continue}spent+=paid;if(starterFor(s.characterId)!==id&&d.classIds&&!d.classIds.includes(s.classId))errors.push(d.name+"：兵科制限");if(d.requires.some(k=>!own(s.owned,k)))errors.push(d.name+"：前提不足")}
   const total=budget(s.level);if(spent>total)errors.push("ポイント不足");return {ok:!errors.length,errors,total,spent,remaining:total-spent};
  }
  function change(s,op){const before=inspect(s);if(!before.ok)return {ok:false,state:s,error:before.errors.join("／")};let next=clone(s);
   if(op.type==="learn"){const d=own(by,op.id)?by[op.id]:null;if(!d?.implemented||!Number.isInteger(d.pointCost)||own(next.owned,op.id))return {ok:false,state:s,error:"未対応・取得済み"};next.owned[d.id]=d.pointCost}
   else if(op.type==="raise"&&keys.includes(op.key))next.alloc[op.key]++;
-  else if(op.type==="reset")next=initial(s.classId,s.level);
+  else if(op.type==="reset"){next=initial(s.classId,s.level);if(starterFor(s.characterId)){next.characterId=s.characterId;next.owned[starterFor(s.characterId)]=0}}
   else if(op.type==="level")next.level=op.level;
   else return {ok:false,state:s,error:"操作不正"};
   const summary=inspect(next);return summary.ok?{ok:true,state:next,summary}:{ok:false,state:s,error:summary.errors.join("／")};
@@ -26,6 +28,7 @@
  }
  function fromCharacter(t){
   const s={classId:t.classId,level:t.lv,alloc:Object.fromEntries(keys.map((k,i)=>[k,t.alloc[i]])),owned:clone(t.owned)};
+  const starter=starterFor(t.id);if(starter){s.characterId=t.id;if(!own(s.owned,starter))s.owned[starter]=0}
   need(inspect(s).ok,"人物パッシブ・育成ポイント不正");return s
  }
  function active(s){need(inspect(s).ok,"不正なパッシブビルド");const highest=new Map();for(const id of Object.keys(s.owned)){const d=by[id],prior=highest.get(d.series);if(!prior||d.rank>prior.rank)highest.set(d.series,d)}return [...highest.values()].map(d=>d.id)}

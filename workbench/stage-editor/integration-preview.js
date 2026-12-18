@@ -1,6 +1,6 @@
 "use strict";
 (async function(){
-const {createPassiveTree}=await import("../../tools/character-build-v2/passive-tree.js?v=2");
+const {createPassiveTree}=await import("../../tools/character-build-v2/passive-tree.js?v=20261218-starter-passives");
 const renderPassiveTree=createPassiveTree();
 const {createDeploymentInspection}=await import("./deployment-inspection.js?v=20261214-faction-qa");
 let goalDisplayOwner=null,goalDisplayRevision=0;
@@ -314,7 +314,7 @@ function drawStoryFlow(s){
 }
 async function selectStoryRoute(raw){
  const story=window.ValdiaCampaignTrial.validateStory(raw);if(!story.stageFiles)throw Error("章ファイル参照 stageFiles が必要です");
- loader??=await import("./shared-character-loader.js?v=20261215-growth180");const sharedVersion=await loader.loadShared(story.designVersion),bridge=loader.authoredBridge(sharedVersion);
+ loader??=await import("./shared-character-loader.js?v=20261218-starter-passives");const sharedVersion=await loader.loadShared(story.designVersion),bridge=loader.authoredBridge(sharedVersion);
  storyConfig={story,bridge,sharedVersion};storyMenuMode="choose";storyScreen="title";renderStorySlots();$("storyInfo").textContent="章順 "+story.id+" ／ "+story.stageIds.length+"章";
 }
 async function readStoryRoute(){
@@ -1333,7 +1333,7 @@ function renderCampaignBuild(person,enabled,revision){
  const P=window.ValdiaPassives,list=$("campaignPassives"),gear=$("campaignGear");list.replaceChildren();gear.replaceChildren();if(!person)return;
  const t=person.state,build=P.fromCharacter(t),remaining=P.inspect(build).remaining;
  const addButton=(parent,label,disabled,op)=>{const b=document.createElement("button");b.textContent=label;b.disabled=disabled;b.onclick=guard(()=>editCampaign(person.characterId,op,revision));parent.append(b)};
- list.append(renderPassiveTree({skills:P.catalogSkills([]),state:t,remaining,definitions:P.definitions,categories:P.categories,enabled,check:k=>P.change(build,{type:"learn",id:k}).ok,learn:guard(k=>editCampaign(person.characterId,{type:"learn",id:k},revision))}));
+ list.append(renderPassiveTree({skills:P.catalogSkills([]),state:{...t,owned:build.owned},remaining,definitions:P.definitions,categories:P.categories,enabled,check:k=>P.change(build,{type:"learn",id:k}).ok,learn:guard(k=>editCampaign(person.characterId,{type:"learn",id:k},revision))}));
  const options=campaign.equipmentOptions(person.characterId);
  const resetButton=document.createElement("button");resetButton.type="button";resetButton.textContent="育成ポイント再配分";resetButton.disabled=!enabled||P.inspect(build).spent===0;
  resetButton.onclick=guard(async()=>{
@@ -1465,7 +1465,7 @@ function chooseResponse(info){return new Promise(resolve=>{
  for(const k of info.options){for(const variant of [{prediction:info.predictions[k]},...(info.variants?.[k]??[])]){const p=variant.prediction,b=document.createElement("button");b.textContent=reactionNames[k]+(variant.id?"＋"+variant.name+"（SP "+variant.spCost+"）":"")+"：被ダメージ "+p.damage+"／命中 "+Math.round(p.hitChance*100)+"%"+(p.counter?"／反撃 "+p.counter.damage:"")+(p.followUp?"／"+(p.followUpSide==="attacker"?"敵":"自身")+"追撃":"");b.onclick=()=>{if(!closeCombatChoice(ticket))return;box.replaceChildren();resolve(variant.id?{response:k,skills:[variant.id]}:k)};box.append(b)}}
  keepMapFrameVisible()
 })}
-async function reset(retain=null){if(loading||pendingMove||committing||cameraBusy)return;actionOpen=systemOpen=attackMode=infoOpen=false;clearMoveSkills();clearMoveAttack();loading=true;inspectedEnemy=null;try{if($("source").value==="authored"){await openAuthored(retain);return}deployment=dialogues=movies=null;chapterScenes=null;chapterSceneOwner=null;let input=I.sample(rules,$("mode").value),spawn=null,nextPartner="partner";if(["shared","campaign"].includes($("source").value)){status("育成共有版を読み込み中");$("source").disabled=$("reset").disabled=$("mode").disabled=true;loader??=await import("./shared-character-loader.js?v=20261215-growth180");const version=$("trialDesignVersion").value;if(shared?.entry.id!==version)shared=await loader.loadShared(version);const x=loader.sampleFromShared(shared,rules,$("mode").value,Number($("trialLevel").value),$("trialPartner").value);input=x.input;spawn=x.spawn;nextPartner=x.partner;
+async function reset(retain=null){if(loading||pendingMove||committing||cameraBusy)return;actionOpen=systemOpen=attackMode=infoOpen=false;clearMoveSkills();clearMoveAttack();loading=true;inspectedEnemy=null;try{if($("source").value==="authored"){await openAuthored(retain);return}deployment=dialogues=movies=null;chapterScenes=null;chapterSceneOwner=null;let input=I.sample(rules,$("mode").value),spawn=null,nextPartner="partner";if(["shared","campaign"].includes($("source").value)){status("育成共有版を読み込み中");$("source").disabled=$("reset").disabled=$("mode").disabled=true;loader??=await import("./shared-character-loader.js?v=20261218-starter-passives");const version=$("trialDesignVersion").value;if(shared?.entry.id!==version)shared=await loader.loadShared(version);const x=loader.sampleFromShared(shared,rules,$("mode").value,Number($("trialLevel").value),$("trialPartner").value);input=x.input;spawn=x.spawn;nextPartner=x.partner;
  if($("source").value==="campaign"){
   campaign=window.ValdiaCampaignTrial.create({bridge:x.bridge,storage:campaignStorage,slot:shared.entry.id==="initial-five-v1"?"integration-preview":shared.entry.id==="initial-five-v2"?"integration-preview-v2":"integration-preview-"+shared.entry.id});
   if(!campaign.read())campaign.initialize({campaignId:"integration-trial",levels:Object.fromEntries(Object.entries(x.bridge.characters).filter(([,c])=>c.faction==="ally").map(([id])=>[id,id==="mira"?5:3]))});
@@ -1508,7 +1508,7 @@ async function importAuthored(){
  $("authoredLoad").disabled=$("start").disabled=$("reset").disabled=$("source").disabled=true;
  const story=manifestFile?window.ValdiaCampaignTrial.validateStory(JSON.parse(await manifestFile.text())):null;
  const stage=JSON.parse(await file.text()),rr=rulesFile?JSON.parse(await rulesFile.text()):rules;
- loader??=await import("./shared-character-loader.js?v=20261215-growth180");const sharedVersion=await loader.loadShared(stage.designVersion),bridge=loader.authoredBridge(sharedVersion),extra=JSON.parse(levelText||"{}");
+ loader??=await import("./shared-character-loader.js?v=20261218-starter-passives");const sharedVersion=await loader.loadShared(stage.designVersion),bridge=loader.authoredBridge(sharedVersion),extra=JSON.parse(levelText||"{}");
  if(!extra||typeof extra!=="object"||Array.isArray(extra))throw Error("初期LvはJSONオブジェクトで指定");
  const levels=Object.fromEntries(Object.entries(sharedVersion.entry.design.characters).filter(([,c])=>c.faction==="ally"&&Number.isInteger(c.joinLevel)).map(([k,c])=>[k,c.joinLevel]));
  Object.assign(levels,extra);for(const p of stage.placements.filter(p=>p.side==="ally"))levels[p.characterId]=p.level;

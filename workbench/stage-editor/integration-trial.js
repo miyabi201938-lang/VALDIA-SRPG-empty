@@ -504,13 +504,15 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  function goalProtects(g,cell){return g?.type==="reachCell"?g.cell===cell:g?.type==="reachZone"?stage.zones.some(z=>z.id===g.zoneId&&z.cells.includes(cell)):g?.goals?.some(x=>goalProtects(x,cell))??false}
  function outcomeNow(){return R.outcome({...stage,...goals},{units,completedRounds,defeatedCharacterIds:defeated,pendingEnemyReinforcement:pendingEnemyReinforcement(),...(factions?{factions,pendingFactions:pendingFactions()}: {})})}
  async function applyExchange(a,b,exchange,offensive=null){
-  const charge=offensive?.ids?.some(id=>(a.skillDefinitions??[]).some(d=>d.id===id&&(d.sourceSkillId??d.id)==="cavalry_charge"))&&a.movedSteps>=3;
+  const activeCharge=offensive?.ids?.some(id=>(a.skillDefinitions??[]).some(d=>d.id===id&&(d.sourceSkillId??d.id)==="cavalry_charge"));
+  const passiveCharge=passiveFactory?.has(a,"charge")&&a.movementClass==="cavalry";
+  const charge=a.movedSteps>=3&&(activeCharge||passiveCharge);
   const events=onConfirmedExchange&&!splitGoalExchange?[]:null,after=events?[]:null;
   exchangeSta([a,b],[...(exchange.first?[a.id]:[]),...(exchange.counter?[b.id]:[])]);
   let ended=false;
   const battleTerrain=presentationTerrain(b.cell);
   async function strike(actor,target,value,kind){
-   await applyStrike(actor,target,value,kind,events,after,{battleTerrain,...(charge&&kind===""?{approach:"charge",skillId:"cavalry_charge",movedSteps:a.movedSteps}:{})});
+   await applyStrike(actor,target,value,kind,events,after,{battleTerrain,...(charge&&kind===""?{approach:"charge",skillId:activeCharge?"cavalry_charge":"charge",movedSteps:a.movedSteps}:{})});
    if(after)ended=!!outcomeNow();else{await checkEnd();ended=!!result}
   }
   if(exchange.preemptive){say(b.name+" 先制反撃発動");await strike(b,a,exchange.counter,"先制反撃：")}
@@ -868,6 +870,14 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
    // Pre-balance v7 checkpoints arose from the same registry with DEX exactly 3 lower.
    // Normalize only the five approved allies and only the legacy checkpoint format.
    if(c.fieldGrowthVersion===undefined&&stage.designVersion==="chapter-one-roster-v7"&&base.side==="ally"&&["mira","gareth","lucas","gina","felix"].includes(base.characterId)&&u?.dex===base.dex-3)u.dex=base.dex;need(u&&u.id===base.id,"戦闘個体の順序・ID不一致");
+   // Upgrade only the deterministic starter-passive delta in pre-update checkpoints.
+   if(base.side==="ally"&&base.passiveBuild?.characterId===base.characterId&&u?.passiveBuild&&u.passiveBuild.characterId===undefined){
+    const legacy=clone(base.passiveBuild);delete legacy.characterId;
+    const starter=Object.keys(legacy.owned).find(id=>legacy.owned[id]===0);
+    if(starter)delete legacy.owned[starter];
+    const legacyIds=starter?base.passiveIds.filter(id=>id!==starter):base.passiveIds;
+    if(same(legacy,u.passiveBuild)&&same(legacyIds,u.passiveIds)){u.passiveBuild=clone(base.passiveBuild);u.passiveIds=clone(base.passiveIds)}
+   }
    const stable=x=>Object.fromEntries(Object.entries(x).filter(([k])=>!mutableUnit.has(k)));need(same(stable(base),stable(u)),"戦闘個体の出撃元不一致: "+base.id);
    need(integer(u.hp,0,base.maxHp)&&integer(u.sp,0,base.maxSp)&&typeof u.acted==="boolean"&&typeof u.moved==="boolean"&&integer(u.movedSteps,0,80)&&[u.moveCostUsed,u.moveBudgetUsed].every(v=>v===undefined||integer(v,0,80))&&["zocStopped","cantoPending","falseReport","gritUsed","veteranUsed","moraleUsed"].every(k=>u[k]===undefined||typeof u[k]==="boolean"),"戦闘個体の状態不正: "+base.id);
    if(sta)need(Number.isFinite(u.sta)&&u.sta>=0&&u.sta<=base.maxSta,"疲労状態不正");

@@ -28,7 +28,7 @@ export function createPassiveTree(){
   if(!document.getElementById("passive-tree-style")){const style=document.createElement("style");style.id="passive-tree-style";style.textContent=css;document.head.append(style)}
   const node=(tag,text="",cls="")=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n};
   const defs=new Map(definitions.map(d=>[d.id,d])),by=new Map(skills.map(s=>[s.id,s])),owned=k=>Object.hasOwn(state.owned,k);
-  const visible=skills.filter(s=>s.kind==="passive"&&(!s.classIds||s.classIds.includes(state.classId))&&(!s.characterIds||s.characterIds.includes(state.id)));
+  const visible=skills.filter(s=>s.kind==="passive"&&(!s.classIds||s.classIds.includes(state.classId)||owned(s.id)&&state.owned[s.id]===0)&&(!s.characterIds||s.characterIds.includes(state.id)));
   const categoryFor=s=>s.uiCategory||defs.get(s.id)?.uiCategory||"other";
   const groups=[...categories.map(c=>({...c,entries:visible.filter(s=>categoryFor(s)===c.id)})),{id:"other",name:"その他",entries:visible.filter(s=>!categories.some(c=>c.id===categoryFor(s)))}].filter(g=>g.entries.length);
   if(!groups.some(g=>g.id===category))category=groups[0]?.id??"";
@@ -36,7 +36,7 @@ export function createPassiveTree(){
   tabs.setAttribute("role","group");tabs.setAttribute("aria-label","パッシブのジャンル");
   root.append(node("p","残り自由Pt："+remaining+" ／ 習得済み "+visible.filter(s=>owned(s.id)).length+" / "+visible.length,"pt-summary"),node("p","緑：習得済み　金：習得可能　灰：条件未達　→：実際の前提関係","hint"),tabs,body,detail);
   const name=k=>by.get(k)?.name||k;
-  const status=s=>{if(owned(s.id))return ["owned","習得済み"];if((s.unlock?.requires??[]).some(k=>!owned(k)))return ["locked","前提不足"];if(remaining<s.pointCost)return ["poor","Pt不足"];if(!enabled)return ["locked","編集中は習得不可"];if(!check(s.id))return ["locked","条件未達"];return ["ready","習得可能"]};
+  const status=s=>{if(owned(s.id))return ["owned",state.owned[s.id]===0?"初期習得":"習得済み"];if((s.unlock?.requires??[]).some(k=>!owned(k)))return ["locked","前提不足"];if(remaining<s.pointCost)return ["poor","Pt不足"];if(!enabled)return ["locked","編集中は習得不可"];if(!check(s.id))return ["locked","条件未達"];return ["ready","習得可能"]};
   function draw(){
    tabs.replaceChildren(...groups.map(g=>{const b=node("button",g.name);b.type="button";b.setAttribute("aria-pressed",String(g.id===category));b.append(node("small",g.entries.filter(s=>owned(s.id)).length+"/"+g.entries.length+" 習得"));b.onclick=()=>{category=g.id;selected="";draw()};return b}));
    const entries=groups.find(g=>g.id===category)?.entries??[];
@@ -48,7 +48,7 @@ export function createPassiveTree(){
    if(single.length){body.append(node("h3","個別スキル"));const grid=node("div","","pt-singles");for(const [s] of single)grid.append(card(s));body.append(grid)}
    const s=by.get(selected);if(!s){detail.hidden=true;body.append(node("p","この兵科で選択できるパッシブはありません。"));return}detail.hidden=false;
    const [key,label]=status(s),req=s.unlock?.requires??[];
-   detail.append(node("h3",s.name),node("p",describe?.(s)||s.description||defs.get(s.id)?.effect||"効果は制作設定を参照"),node("p","必要 "+s.pointCost+" Pt ／ "+label),node("p","前提："+(req.length?req.map(k=>name(k)+(owned(k)?"（済）":"（未）")).join("、"):"なし"),"hint"));
+   detail.append(node("h3",s.name),node("p",describe?.(s)||s.description||defs.get(s.id)?.effect||"効果は制作設定を参照"),node("p",(owned(s.id)&&state.owned[s.id]===0?"初期習得・消費なし":"必要 "+s.pointCost+" Pt ／ "+label)),node("p","前提："+(req.length?req.map(k=>name(k)+(owned(k)?"（済）":"（未）")).join("、"):"なし"),"hint"));
    if(s.classIds?.length)detail.append(node("p","兵科固有スキル","hint"));
    const b=node("button",key==="ready"?"習得する（"+s.pointCost+" Pt）":label);b.type="button";b.disabled=key!=="ready";b.onclick=()=>learn(s.id);detail.append(b);
   }
