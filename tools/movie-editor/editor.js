@@ -1,4 +1,7 @@
-(()=>{"use strict";
+(async()=>{"use strict";
+const publishedPath=new URLSearchParams(location.search).get("source");
+let originalMovie=null;
+
 const $=id=>document.getElementById(id),root=new URL("../../",location.href),m=window.ValdiaOpeningScenes;
 const clip=(src,ms=2000,fade=150,zoom=1,x=0,y=0)=>({src,ms,fade,zoom,x,y});
 function defaults(){const s=m.swordClash,a=m.archerVolley;return [
@@ -28,7 +31,21 @@ const show=c=>player.show(c);
 function showFirst(){draft.save();const c=scenes[selected].clips[0];if(c)show({...c,fade:0}).catch(e=>status(e.message));else status("未制作のシーンです。素材を追加できます。");}
 async function play(all){stop();audio.resumeFromGesture().catch(()=>{});const t=token;$("play").disabled=$("all").disabled=true;try{const result=await player.play(all?scenes:[scenes[selected]],{bgm,allowCutSkip:true});if(t===token&&result==="completed")status("再生終了");}catch(e){if(t===token)status(e.message)}finally{if(t===token)$("play").disabled=$("all").disabled=false;}}
 $("play").onclick=()=>play(false);$("all").onclick=()=>play(true);$("stop").onclick=()=>{stop();status("停止");};$("name").onchange=()=>{scenes[selected].name=$("name").value.trim()||"無題";render();};
-const draft=ValdiaEditorDraft.create({key:"movie",snapshot:()=>({version:1,scenes,bgm,selected}),restore:d=>{player.validate(d);stop();scenes=d.scenes;bgm=d.bgm??null;selected=Math.max(0,Math.min(scenes.length-1,Math.trunc(Number(d.selected)||0)));renderBgm();render();showFirst()},notice:s=>$("draftStatus").textContent=s,reset:()=>{stop();scenes=defaults();bgm=null;renderBgm();selected=0;render();showFirst()}});
+if(publishedPath){
+ const main=document.querySelector("main");
+ main.inert=true;
+ try{
+  if(!/^stages\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.json$/.test(publishedPath))throw Error("映像参照不正");
+  const response=await fetch(new URL(publishedPath,root),{cache:"no-store"});
+  if(!response.ok)throw Error("映像読み込み失敗 "+response.status);
+  originalMovie=await response.json();player.validate(originalMovie);
+  scenes=structuredClone(originalMovie.scenes);bgm=originalMovie.bgm??null;
+  $("introDedicated").hidden=true;
+  const note=document.createElement("p");note.textContent="本編映像の端末編集　"+publishedPath;main.prepend(note);
+  main.inert=false
+ }catch(e){main.textContent=e.message;return}
+}
+const draft=ValdiaEditorDraft.create({key:publishedPath?"movie:source:"+publishedPath:"movie",snapshot:()=>({version:1,scenes,bgm,selected}),restore:d=>{player.validate(d);stop();scenes=d.scenes;bgm=d.bgm??null;selected=Math.max(0,Math.min(scenes.length-1,Math.trunc(Number(d.selected)||0)));renderBgm();render();showFirst()},notice:s=>$("draftStatus").textContent=s,reset:()=>{stop();scenes=originalMovie?structuredClone(originalMovie.scenes):defaults();bgm=originalMovie?.bgm??null;renderBgm();selected=0;render();showFirst()}});
 draft.bind({saveButton:$("draftSave"),restoreButton:$("draftRestore"),resetButton:$("draftReset")});
 $("addScene").onclick=()=>{stop();scenes.push({name:"新規シーン "+(scenes.length+1),clips:[]});selected=scenes.length-1;render();showFirst();};
 $("add").onclick=()=>{const p=prompt("画像パス（リポジトリのルートから）","opening-mv/");if(!p)return;try{url(p);stop();scenes[selected].clips.push(clip(p));render();showFirst();}catch(e){status(e.message);}};

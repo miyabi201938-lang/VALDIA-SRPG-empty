@@ -45,6 +45,27 @@ function withAlarm(raw){
  x.alarmListed=true;
  return validate(x)
 }
+function registeredRows(story,stage){
+ const chapter=stage.id,lists=story.stageScenes[chapter]??{},rows=[],counts=new Map();
+ function add(actions,place,label){
+  (actions??[]).forEach((a,i)=>{
+   if(!["dialogue","movie"].includes(a.type))return;
+   const key=chapter+"/"+place+"/"+i;
+   const base=String(a.path).split("/").pop().replace(/\.json$/,"");
+   const scene=a.path===alarmPath?"ch1-enemy-alarm":base;
+   rows.push({key,scene,source:a.path,type:a.type,label});
+   counts.set(a.path,(counts.get(a.path)??0)+1)
+  })
+ }
+ add(lists.before,"before","戦闘前");
+ for(const e of stage.events){
+  const t=e.trigger,who=firstActors.find(([k])=>k===t.actorId)?.[1];
+  const label=t.type==="firstAllyAttack"?"初回攻撃前・"+(who||t.actorId||"共通"):t.type==="afterFirstAllyBattle"?"初回攻撃後":t.type==="stageStart"?"ステージ開始":e.name||e.id;
+  add(e.actions,"event/"+e.id,label)
+ }
+ add(lists.victory,"victory","勝利後");add(lists.defeat,"defeat","敗北後");
+ return rows.map(r=>({...r,uses:counts.get(r.source)}))
+}
 function mount(){const $=id=>document.getElementById(id),runtime=root.ValdiaDialogue.create({baseUrl:new URL("../../",location.href).href});let data=withAlarm(initial()),generation=0,stageImportBusy=false;const firstAttackOpen=new Set();const msg=t=>$("message").textContent=t,selected=()=>data.chapters.find(c=>c.id===data.selected),key=s=>"adv-dialogue:scenario:"+s.id;
  const make=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e},button=(t,fn)=>{const b=make("button",t);b.type="button";b.onclick=fn;return b},opt=(v,t)=>{const o=make("option",t);o.value=v;return o},download=(x,name)=>{const url=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)],{type:"application/json"})),a=make("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  const draft=root.ValdiaEditorDraft.create({key:"scenario-manager-v1",snapshot:()=>data,restore:x=>{data=withAlarm(x)},notice:t=>$("draftStatus").textContent=t,reset:()=>{}});
@@ -97,7 +118,72 @@ function mount(){const $=id=>document.getElementById(id),runtime=root.ValdiaDial
  $("backup").onclick=async()=>{try{download({schema:"valdia-scenario-backup",version:1,data,projects:await projects()},"valdia-scenario-backup.json");msg("管理データ・端末会話をバックアップしました")}catch(e){msg(e.message)}};
  $("restore").onchange=async()=>{const f=$("restore").files[0];try{if(!f)return;const b=JSON.parse(await f.text());need(b.schema==="valdia-scenario-backup"&&b.version===1,"バックアップ形式不正");const next=validate(b.data);need(confirm("現在の章一覧をバックアップに置き換えますか？ 会話の保存先は新規IDに変更して既存会話を保護します。"),"復元を取消しました");for(const s of next.scenes){const p=b.projects?.[s.id];s.id=uid();if(!p)continue;runtime.validate(p);const d=root.ValdiaEditorDraft.create({key:key(s),snapshot:()=>({project:p,index:0}),restore:()=>{},notice:msg,reset:()=>{},rootNode:null});await d.start();need(await d.save(),"会話復元失敗")}data=withAlarm(next);await persist();render();msg("バックアップ復元完了")}catch(e){msg(e.message)}finally{$("restore").value=""}};
  $("request").onclick=async()=>{try{const p=await projects(),req=buildRequest(data,p,root.ValdiaCampaignTrial.validateStory,runtime.validate);for(const s of data.scenes.filter(s=>included(s)&&!p[s.id]&&s.source)){const r=await fetch(new URL("../../"+s.source,location.href),{cache:"no-store"});need(r.ok,s.title+"：参照先取得失敗");const j=await r.json();if(s.type==="dialogue")runtime.validate(j);else need(j.version===1&&Array.isArray(j.scenes),"映像形式不正")}download(req,"valdia-scenario-registration-request.json");msg("登録依頼を出力しました。ChatGPTに添付してください。まだ公開されていません。")}catch(e){msg(e.message)}};
- draft.start().then(()=>{render();loadSharedMovies()});window.addEventListener("pageshow",()=>render());
+ let listRun=0;
+ async function published(){
+  const run=++listRun,box=$("publishedRows"),info=$("publishedStatus");
+  box.replaceChildren();info.textContent="本編を照合中…";
+  async function get(path){
+   need(safe(path),"参照先が不正です");
+   const res=await fetch(new URL("../../"+path,location.href),{cache:"no-store"});
+   need(res.ok,"読込失敗 "+res.status);return res.json()
+  }
+  try{
+   const story=await get("stages/story-manifest.json");
+   let count=0,issues=0;
+   for(const chapter of story.stageIds){
+    if(run!==listRun)return;
+    const section=make("details");section.open=chapter===data.selected;
+    const heading=make("summary",chapter);section.append(heading);box.append(section);
+    try{
+     const stage=await get(story.stageFiles[chapter]);need(stage.id===chapter,"章IDが一致しません");
+     const rows=registeredRows(story,stage);heading.textContent=stage.title+"（"+rows.length+"件）";
+     for(const r of rows){
+      if(run!==listRun)return;
+      const line=make("div");line.className="panel";section.append(line);
+      line.append(make("strong",r.label+" ／ "+(r.type==="movie"?"映像":"会話")));
+      const detail=make("div","照合中…");line.append(detail);count++;
+      try{
+       const p=await get(r.source),movie=r.type==="movie";
+       if(movie)need(Array.isArray(p.scenes)&&p.scenes.length,"映像データ不正");else runtime.validate(p);
+       const title=movie?p.scenes[0].name:p.title.replace(/（未採用案）$/,"");
+       const matches=data.scenes.filter(s=>s.chapter===chapter&&s.type===r.type&&(s.source===r.source||(!s.source&&scenePath(s)===r.source)));
+       const local=matches.find(included)??matches[0];
+       const scene=local?.id??r.scene;
+       need(id(scene),"シーンID不正");
+       const conflict=!local&&data.scenes.some(s=>s.id===scene);
+       const draftId=conflict?"registered-"+chapter+"-"+scene:scene;
+       need(id(draftId),"編集IDが長すぎます");
+       let state="本編登録済み",edited=null;
+       try{
+        const saved=await root.ValdiaEditorDraft.readWorking(movie?"movie:source:"+r.source:key({id:draftId}));
+        if(saved){
+         const localData=movie?[saved.scenes,saved.bgm??null]:saved.project;
+         const original=movie?[p.scenes,p.bgm??null]:p;
+         if(JSON.stringify(localData)===JSON.stringify(original))state+=" ・ 端末と一致";
+         else{
+          state+=" ・ 端末版に差分あり";
+          edited=movie?{version:1,scenes:saved.scenes,bgm:saved.bgm??null}:runtime.validate(saved.project)
+         }
+        }
+       }catch(_){state+=" ・ 端末版の確認失敗";issues++}
+       if(r.uses>1){state+=" ・ 同じ素材を"+r.uses+"か所で使用";issues++}
+       if(matches.length>1){state+=" ・ 端末に複数候補";issues++}
+       detail.textContent=(title||r.scene)+"　"+state;
+       const a=make("a",movie?"映像を開く":"会話を開く");a.className="btn";
+       a.href=movie?"../movie-editor/?"+new URLSearchParams({source:r.source}):link({id:draftId,title:title||r.scene,source:r.source});
+       const more=make("details");more.append(make("summary","登録先"),make("small",r.key+"　"+r.source));more.style.overflowWrap="anywhere";
+       line.append(a);
+       if(edited)line.append(button("編集版を書き出す",()=>download(edited,r.source.split("/").pop())));
+       line.append(more)
+      }catch(e){issues++;detail.textContent="要確認　"+r.source+"　"+e.message}
+     }
+    }catch(e){issues++;section.append(make("p",e.message))}
+   }
+   if(run===listRun)info.textContent="本編 "+count+"件 ／ 要確認 "+issues+"件"
+  }catch(e){if(run===listRun)info.textContent="照合できませんでした。"+e.message}
+ }
+ $("publishedRefresh").onclick=published;
+ draft.start().then(()=>{render();loadSharedMovies();published()});window.addEventListener("pageshow",e=>{render();if(e.persisted)published()});
 }
-const api={withAlarm,initial,validate,planStageImport,planFirstAttackImport,addSharedMovie,buildRequest,scenePath,included,adopt,removeScene,roundGroups,samePlace,triggerFor,wavesFor};if(typeof module==="object"&&module.exports)module.exports=api;else mount();
+const api={registeredRows,withAlarm,initial,validate,planStageImport,planFirstAttackImport,addSharedMovie,buildRequest,scenePath,included,adopt,removeScene,roundGroups,samePlace,triggerFor,wavesFor};if(typeof module==="object"&&module.exports)module.exports=api;else mount();
 })(typeof globalThis!=="undefined"?globalThis:this);

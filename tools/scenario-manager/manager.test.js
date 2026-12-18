@@ -38,3 +38,19 @@ console.log("scenario round grouping PASS");
  assert.deepEqual(S.withAlarm(deleted),deleted);
  console.log("PASS alarm migration and candidate preservation")
 }
+{
+ const story=require('../../stages/story-manifest.json'),stage=require('../../'+story.stageFiles[story.stageIds[0]]);
+ const rows=S.registeredRows(story,stage);
+ const baseUrl="https://example.org/game/";
+ const adv=require('../dialogue-editor/runtime.js').create({baseUrl}),movie=require('../movie-editor/runtime.js').create({baseUrl});
+ assert.equal(rows.length,11);assert.equal(new Set(rows.map(r=>r.key)).size,11);
+ for(const r of rows){
+  assert.equal(r.uses,1);
+  const d=require('../../'+r.source);
+  (r.type==='movie'?movie:adv).validate(d);
+  console.log(r.label,d.title||d.scenes[0].name)
+ }
+ assert.equal(rows.find(r=>r.label==='初回攻撃後').scene,"ch1-enemy-alarm");
+ const copy=structuredClone(stage);copy.events.push({...copy.events[0],id:'repeat'});
+ assert.equal(S.registeredRows(story,copy).filter(r=>r.uses===2).length,2);
+}
