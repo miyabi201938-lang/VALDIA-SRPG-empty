@@ -2,7 +2,33 @@
 "use strict";
 const assert=require("node:assert/strict"),I=require("./integration-trial.js"),C=require("./combat-rules.js"),S=require("./support-rules.js"),K=require("./skill-rules.js"),rules=require("../terrain-effects/terrain-draft.json"),catalog=require("../../tools/character-skills/catalog.json").skills;
 const copy=x=>JSON.parse(JSON.stringify(x));
+async function testDoubleAction(){
+ const input=I.sample(rules,"allA");input.characters.leader.agi=I.doubleActionAgi;input.characters.leader.hp=300;input.characters.soldier.hp=300;input.characters.reserve.hp=300;input.characters.soldier.agi=I.doubleActionAgi;input.characters.reserve.agi=I.doubleActionAgi-1;
+ const options={combatFactory:C,skillFactory:K,skillCatalog:catalog},choices=[{characterId:"partner",cell:"5,1"}],events=[];
+ const g=I.create(input,{...options,onConfirmedStrike:e=>events.push(e)});await g.start(choices);
+ const id="leader-fixed",actor=()=>g.snapshot().units.find(u=>u.id===id);
+ assert.equal(I.actionLimit(actor()),2);assert.equal(actor().sp,3);
+ await g.allyAttack(id,"a1",true,["power_strike"]);
+ assert.equal(actor().acted,false);assert.equal(actor().secondActionUsed,true);assert.equal(actor().sp,0);assert.ok(actor().sta<actor().maxSta);
+ assert.ok(g.reachable(id).some(k=>k!==actor().cell));
+ const checkpoint=g.checkpoint(),restored=I.create(input,options);await restored.restore(copy(checkpoint));assert.deepEqual(restored.checkpoint(),checkpoint);
+ const wrong=copy(checkpoint);wrong.units.find(u=>u.characterId==="partner").secondActionUsed=true;await assert.rejects(()=>I.create(input,options).restore(wrong),/二回行動/);
+ await g.allyAttack(id,"a1",true);assert.equal(actor().acted,true);assert.throws(()=>g.wait(id),/待機不可/);assert.throws(()=>g.allyAttack(id,"a1",true),/攻撃不可/);
+ restored.wait(id);assert.equal(restored.snapshot().units.find(u=>u.id===id).acted,true);
+ await g.enemyTurn();assert.equal(g.snapshot().phase,"ally");assert.equal(actor().secondActionUsed,undefined);assert.equal(actor().acted,false);
+ const foes=g.snapshot().units.filter(u=>u.characterId==="soldier"&&u.hp>0);assert.ok(foes.some(u=>u.secondActionUsed===true&&u.acted));assert.ok(g.snapshot().units.filter(u=>u.characterId==="reserve").every(u=>!u.secondActionUsed));
+ assert.ok(events.filter(e=>e.attacker.id==="a1"&&e.kind==="").length===2,"high speed NPC replans and attacks twice");
+ // Canto runs before the extra action, and cannot grant a third action.
+ const P=require("./passive-rules.js"),cantoInput=copy(input);cantoInput.stage.placements[0].level=30;
+ const learned=P.change(P.initial("mobile-infantry",30),{type:"learn",id:"canto"});assert.ok(learned.ok);
+ const cg=I.create(cantoInput,{...options,passiveFactory:P,passiveLoadouts:{leader:learned.state}});await cg.start(choices);
+ await cg.allyAttack(id,"a1",true);let u=cg.snapshot().units.find(u=>u.id===id);assert.ok(u.acted&&u.cantoPending&&!u.secondActionUsed);
+ const sta=u.sta;cg.wait(id);u=cg.snapshot().units.find(u=>u.id===id);assert.equal(u.acted,false);assert.equal(u.sta,sta);assert.equal(u.secondActionUsed,true);
+ await cg.allyAttack(id,"a1",true);cg.wait(id);assert.equal(cg.snapshot().units.find(u=>u.id===id).acted,true);
+ console.log("Double action PASS: AGI boundary, SP/STA, move reset, resume, NPC twice, no third, canto");
+}
 async function main(){
+ await testDoubleAction();
  const input=I.sample(rules),choices=[{characterId:"partner",cell:"5,1"}];let talks=0;
  const opts={dialogue:async()=>{talks++;return true}};
  const g=I.create(input,opts);await g.start(choices);

@@ -18,7 +18,7 @@ function create({factions,turnOrder,map,ai,combat,readUnits,distance,settings=()
  let busy=false;
  // The battle host owns confirmed movement, exchange, recovery, event and save mutations.
  // Snapshot the eligible IDs at the start of the entire NPC cycle so new waves cannot act early.
- async function runNpcCycle({beginPhase=async()=>{},execute,endPhase=async()=>{},battleEnded=()=>false,includeEmptyPhase=()=>false}){
+ async function runNpcCycle({beginPhase=async()=>{},execute,endPhase=async()=>{},battleEnded=()=>false,includeEmptyPhase=()=>false,repeatActor=()=>false}){
   need(!busy&&typeof execute==="function","NPCフェーズ処理中または実行処理未接続");busy=true;
   const roster=get().filter(u=>alive(u)&&!factions.playerControlled(u)).map(u=>({id:u.id,factionId:u.factionId})),done=new Set(),report=[];
   try{
@@ -31,9 +31,14 @@ function create({factions,turnOrder,map,ai,combat,readUnits,distance,settings=()
      if(battleEnded())break;
      const actor=get().find(u=>u.id===id);
      if(!actor||!alive(actor)||actor.acted||actor.factionId!==factionId||done.has(id))continue;
-     const action=plan(id);const result=await execute(action,{factionId,actorId:id});
-     need(result?.accepted===true||battleEnded(),"NPC行動確定失敗: "+id);
-     done.add(id);report.push({factionId,actorId:id,action:action.action,targetId:action.targetId??null});
+     for(let count=0;count<2;count++){
+      const current=get().find(u=>u.id===id);if(battleEnded()||!current||!alive(current)||current.acted||current.factionId!==factionId)break;
+      const action=plan(id),result=await execute(action,{factionId,actorId:id});
+      need(result?.accepted===true||battleEnded(),"NPC行動確定失敗: "+id);
+      report.push({factionId,actorId:id,action:action.action,targetId:action.targetId??null});
+      if(count===1||battleEnded()||repeatActor(action,result)!==true)break;
+     }
+     done.add(id);
     }
     await endPhase(factionId);
    }

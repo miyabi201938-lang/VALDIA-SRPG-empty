@@ -1092,19 +1092,23 @@ function renderSkillDetails(target,rows){
   target.append(details)
  }
 }
+function doubleActionLabel(u,remaining=false){
+ if(I.actionLimit(u)!==2)return "";
+ return "　二回行動"+(remaining?"（残り"+(u.acted?(u.cantoPending&&!u.secondActionUsed?1:0):u.secondActionUsed?1:2)+"回）":"")
+}
 function renderActionSummary(s,u,visible){
  const box=$("actionUnitSummary");box.hidden=!visible||!u;if(box.hidden)return;
  const exp=s.experience?.units?.find(x=>x.id===u.id);
  $("actionUnitLevel").textContent="Lv "+(exp?.level??u.level??1)+(exp?"　EXP "+(exp.level===50?"MAX":exp.exp+"/100"):"");
  $("actionUnitExp").hidden=!exp;$("actionUnitExp").value=exp?.level===50?100:exp?.exp??0;
  $("actionUnitVitals").textContent="HP "+u.hp+"/"+u.maxHp+"　SP "+(u.sp??"—")+"/"+(u.maxSp??"—")+"　STA "+(u.sta??"—")+"/"+(u.maxSta??"—");
- $("actionUnitStats").textContent="攻 "+u.atk+"　防 "+u.def+"　技 "+u.dex+"　速 "+u.agi;
+ $("actionUnitStats").textContent="攻 "+u.atk+"　防 "+u.def+"　技 "+u.dex+"　速 "+u.agi+doubleActionLabel(u,true);
 }
 function openUnitDetail(id){
  const s=game.snapshot(),u=s.units.find(v=>v.id===id&&v.hp>0);if(!u||u.side!=="ally"||s.busy||s.phase!=="ally"||pendingMove)return;
  const xp=s.experience?.units?.find(x=>x.id===id),detail=$("unitDetail");
  $("unitDetailName").textContent=u.name+"　Lv "+(xp?.level??u.level??1);
- $("unitDetailClass").textContent=u.className??u.classId??({infantry:"歩兵",heavy:"重装兵",cavalry:"騎兵"}[u.movementClass]??u.movementClass);
+ $("unitDetailClass").textContent=(u.className??u.classId??({infantry:"歩兵",heavy:"重装兵",cavalry:"騎兵"}[u.movementClass]??u.movementClass))+doubleActionLabel(u,true);
  $("unitDetailExp").textContent=xp?"経験値 "+(xp.level===50?"MAX":xp.exp+"/100"):"";
  $("unitDetailExpMeter").hidden=!xp;$("unitDetailExpMeter").value=xp?.level===50?100:xp?.exp??0;
  const img=$("unitDetailBody");let url="";try{url=window.ValdiaDialoguePlaceholders?.previewUrl(u.characterId,u.name,u.classId??u.movementClass,u.side,"battle")??""}catch(_){}img.hidden=!url;if(url)img.src=url;
@@ -1124,7 +1128,7 @@ function renderUnitCard(s){
  const rect=$("canvas").getBoundingClientRect(),board=$("board").getBoundingClientRect();
  card.classList.toggle("below",rect.top+MapView.center(unit.cell)[1]*rect.height/$("canvas").height<board.top+board.height/2);
  $("unitCardSide").textContent=enemy?"敵軍":"味方";
- $("unitCardName").textContent=unit.name||game.characters[unit.characterId]?.name||unit.id;
+ $("unitCardName").textContent=(unit.name||game.characters[unit.characterId]?.name||unit.id)+doubleActionLabel(unit,!enemy);
  $("unitCardLevel").textContent="Lv "+(exp?.level??unit.level??1)+(exp?"　EXP "+(exp.level===50?"MAX":exp.exp+"/100"):"");
  const img=$("unitCardFace");let url="";
  try{url=window.ValdiaDialoguePlaceholders?.previewUrl(unit.characterId,unit.name,unit.classId??unit.movementClass,unit.side,"face")||""}catch(_){}

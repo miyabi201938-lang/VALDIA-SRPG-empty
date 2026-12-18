@@ -132,10 +132,10 @@ function create({map,config,readUnits,visibleIds,canAttack,forecast,execute,dang
   const {actor,plan}=next;busy=true;spent.add(actor.id);
   try{return complete(plan,actor,execute(plan,clone(actor)))}finally{busy=false}
  }
- async function stepAsync(executeAsync){
+ async function stepAsync(executeAsync,repeatActor=()=>false){
   need(!busy&&typeof executeAsync==="function","行動処理中または非同期実行処理不足");const next=nextPlan();if(!next)return null;
   const {actor,plan}=next;busy=true;spent.add(actor.id);
-  try{return complete(plan,actor,await executeAsync(plan,clone(actor)))}
+  try{const out=await executeAsync(plan,clone(actor)),completed=complete(plan,actor,out);if(phase==="enemy"&&out.accepted&&repeatActor(plan,out)===true)spent.delete(actor.id);return completed}
   finally{busy=false}
  }
  function externalPlan(actorId){need(externalFactionCycle&&!busy&&phase==="ally","外部陣営AI未対応");const us=units(),actor=us.find(u=>u.id===actorId&&u.side==="enemy"&&u.hp>0&&!u.acted);need(actor,"外部陣営個体不正");if(!ctl.eligible(state,actor))return {actorId,moveTo:actor.cell,path:[actor.cell],moveCost:0,action:"wait",targetId:null,inactive:true};return planFor(actor,us)}
