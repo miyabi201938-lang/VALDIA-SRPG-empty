@@ -245,9 +245,23 @@ let zoomActive=false,zoomFinishTimer=null,zoomFrame=null,pendingWheelZoom=null,z
 let previewAnimation=true,animationTimer=null,animatedNodes=[],riverAnimatedNodes=[],boardVisible=true,lightView=matchMedia("(max-width:760px)").matches;
 const animationStart=Date.now(),preloadedFrames=new Map();
 // Avoid layout measurement for every animated tile on each mobile timer tick.
-const animationVisibility=new WeakMap();
-const animationObserver=typeof IntersectionObserver==="function"?new IntersectionObserver(entries=>{for(const entry of entries)animationVisibility.set(entry.target,entry.isIntersecting)},{root:$("boardWrap"),rootMargin:"80px"}):null;
-function observeAnimatedNodes(){if(!animationObserver)return;animationObserver.disconnect();for(const a of animatedNodes.concat(riverAnimatedNodes)){animationVisibility.set(a.node,false);animationObserver.observe(a.node)}}
+const animationByNode=new WeakMap(),visibleAnimations=new Set();
+const animationObserver=typeof IntersectionObserver==="function"?new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  const animation=animationByNode.get(entry.target);
+  if(!animation)continue;
+  if(entry.isIntersecting)visibleAnimations.add(animation);else visibleAnimations.delete(animation);
+ }
+},{root:$("boardWrap"),rootMargin:"80px"}):null;
+function observeAnimatedNodes(){if(!animationObserver)return;
+ animationObserver.disconnect();
+ animationObserver.takeRecords?.();
+ visibleAnimations.clear();
+ for(const list of [animatedNodes,riverAnimatedNodes])for(const a of list){
+  animationByNode.set(a.node,a);
+  animationObserver.observe(a.node);
+ }
+}
 // Mobile-only, bounded native-resolution night raster cache. Live preview only;
 // original sources and SVG filter remain authoritative for export and fallback.
 const nightRasterCache=new Map(),nightRasterOriginal=new Map(),nightRasterFailed=new Set();
@@ -328,15 +342,16 @@ function tickAnimation(){
  const elapsed=Date.now()-animationStart;
  // Mobile: do not update off-viewport SVG images. Keep the original timing and assets.
  const mobileAnimation=window.matchMedia("(pointer:coarse), (max-width:760px)").matches;
- for(const list of [animatedNodes,riverAnimatedNodes])for(const a of list){
-  if(mobileAnimation&&animationObserver&&animationVisibility.get(a.node)===false)continue;
+ const lists=mobileAnimation&&animationObserver?[visibleAnimations]:[animatedNodes,riverAnimatedNodes];
+ for(const list of lists)for(const a of list){
+
   const ready=preloadedFrames.get(a.second);
   const href=previewAnimation&&ready?.complete&&ready.naturalWidth&&Math.floor((elapsed+a.phase)/a.ms)%2?a.second:a.first;
   if(href!==a.current){a.node.setAttribute("href",href);a.current=href}
  }
 }
 function refreshAnimationTimer(){
- clearInterval(animationTimer);animationTimer=null;
+
  riverAnimatedNodes=Array.from($("board").querySelectorAll("[data-river-animation]")).flatMap(node=>{
   const a=node.valdiaRiverAnimation;if(!a)return [];
   if(!preloadedFrames.has(a.second)){const preload=new Image();preload.src=a.second;preloadedFrames.set(a.second,preload)}
@@ -345,6 +360,11 @@ function refreshAnimationTimer(){
  observeAnimatedNodes();
  const used=new Set(animatedNodes.concat(riverAnimatedNodes).map(a=>a.second));
  for(const src of preloadedFrames.keys())if(!used.has(src))preloadedFrames.delete(src);
+ restartAnimationTimer();
+}
+// Navigation preserves the SVG nodes and their existing viewport observations.
+function restartAnimationTimer(){
+ clearInterval(animationTimer);animationTimer=null;
  tickAnimation();
  if(!$("weatherDialog").open&&!objectScaleEdit&&!zoomActive&&!panSession&&previewAnimation&&boardVisible&&!document.hidden&&(animatedNodes.length||riverAnimatedNodes.length))animationTimer=setInterval(tickAnimation,window.matchMedia("(pointer:coarse), (max-width:760px)").matches?250:100);
 }
@@ -809,11 +829,12 @@ const desktopLayout=matchMedia("(min-width:761px)");
 function syncDesktopLayout(){for(const fold of document.querySelectorAll(".pc-fold"))fold.open=!desktopLayout.matches;if(!desktopLayout.matches){document.querySelector(".layout").classList.remove("palette-collapsed");$("togglePalette").setAttribute("aria-expanded","true");$("togglePalette").textContent="◀ パレット"}for(const el of $("palette").querySelectorAll(".tile"))el.draggable=desktopWorkspace.matches}
 syncDesktopLayout();desktopLayout.addEventListener("change",syncDesktopLayout);desktopWorkspace.addEventListener("change",syncDesktopLayout);
 $("togglePalette").onclick=()=>{const collapsed=document.querySelector(".layout").classList.toggle("palette-collapsed");$("togglePalette").setAttribute("aria-expanded",String(!collapsed));$("togglePalette").textContent=collapsed?"▶ パレット":"◀ パレット";requestAnimationFrame(fitBoard)};
-function syncBoardActivity(){
+function syncBoardActivity(navigationOnly=false){
  const running=!$("weatherDialog").open&&!objectScaleEdit&&!zoomActive&&!panSession&&boardVisible&&!document.hidden;
  board.classList.toggle("offscreen-paused",!running);
  if(running)board.unpauseAnimations?.();else board.pauseAnimations?.();
- refreshAnimationTimer();syncWeather();scheduleNightRaster();
+ if(navigationOnly===true)restartAnimationTimer();else refreshAnimationTimer();
+ syncWeather();scheduleNightRaster();
 }
 if(typeof IntersectionObserver==="function"){
  const observer=new IntersectionObserver(entries=>{const visible=entries[0]?.isIntersecting===true;if(visible!==boardVisible){boardVisible=visible;syncBoardActivity()}});
@@ -829,7 +850,7 @@ var mapPan=null,panFrame=null,panIdleTimer=null,panSession=false,panResumeFrame=
 function freshNavigationEvent(e){const age=performance.now()-e.timeStamp;return !Number.isFinite(age)||age<0||age>1e9||age<=120}
 function flushMapPan(){panFrame=null;if(!mapPan)return;boardWrap.scrollTo(mapPan.nextLeft,mapPan.nextTop);}
 function beginPanSession(){clearTimeout(panIdleTimer);panIdleTimer=null;++panResumeGeneration;if(panResumeFrame!==null)cancelAnimationFrame(panResumeFrame);panResumeFrame=null;if(panSession)return;panSession=true;clearInterval(animationTimer);animationTimer=null;board.classList.add("offscreen-paused");board.pauseAnimations?.();board.style.willChange="transform";syncWeather();}
-function finishPanSession(){clearTimeout(panIdleTimer);panIdleTimer=null;if(!panSession||mapPan)return;panSession=false;if(!zoomActive){if(zoomRasterScale!==null){commitBoardZoom();applyZoomBleed()}board.style.willChange="";syncBoardActivity()}}
+function finishPanSession(){clearTimeout(panIdleTimer);panIdleTimer=null;if(!panSession||mapPan)return;panSession=false;if(!zoomActive){if(zoomRasterScale!==null){commitBoardZoom();applyZoomBleed()}board.style.willChange="";syncBoardActivity(true)}}
 function schedulePanIdle(){clearTimeout(panIdleTimer);const generation=++panResumeGeneration;panIdleTimer=setTimeout(()=>{panIdleTimer=null;if(mapPan||generation!==panResumeGeneration)return;panResumeFrame=requestAnimationFrame(()=>{panResumeFrame=null;if(!mapPan&&generation===panResumeGeneration)finishPanSession()})},1000)}
 function queueMapPan(e){if(!mapPan||!freshNavigationEvent(e))return;mapPan.nextLeft=mapPan.left-(e.clientX-mapPan.x);mapPan.nextTop=mapPan.top-(e.clientY-mapPan.y);if(panFrame===null)panFrame=requestAnimationFrame(flushMapPan)}
 // マウスホイール回転で倍率変更。中央ボタンの押し込み操作は割り当てない。
@@ -1204,7 +1225,7 @@ function finishZoom(){
  if(!zoomActive)return;
  if(sliderZoomHeld){zoomFinishTimer=setTimeout(finishZoom,500);return}
  zoomActive=false;
- try{commitBoardZoom();applyZoomBleed()}finally{syncBoardActivity()}
+ try{commitBoardZoom();applyZoomBleed()}finally{syncBoardActivity(true)}
 }
 function beginZoom(){
  if(!zoomActive){zoomActive=true;zoomRasterScale=zoomRasterScale??state.zoom;board.style.willChange="transform";clearInterval(animationTimer);animationTimer=null;board.classList.add("offscreen-paused");board.pauseAnimations?.();syncWeather()}
