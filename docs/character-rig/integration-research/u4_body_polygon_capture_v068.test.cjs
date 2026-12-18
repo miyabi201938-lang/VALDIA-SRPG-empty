@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {captureU4BodyPolygons}=require('./u4_body_polygon_capture_v068.js');
+const pose={polys:[{id:'collar.left',v:[[0,1,2],[1,1,2],[0,2,2]]},{id:'cape',v:[[0,0,0],[1,0,0],[1,1,0],[0,1,0]]}]};
+const before=JSON.stringify(pose);
+const a=captureU4BodyPolygons(pose,{time:0,mode:'walk'});
+const b=captureU4BodyPolygons(pose,{time:0.25,mode:'walk'});
+assert.equal(a.polygonCount,2);assert.equal(a.vertexCount,7);
+assert.equal(a.polygons[0].vertices[0].id,'collar.left:0:0');
+assert.deepEqual(a.polygons[0].vertices[0].world,[0,1,2]);
+assert.equal(a.faceHairCaptured,false);assert.equal(a.practicalPass,false);
+assert.equal(b.time,0.25);assert.equal(JSON.stringify(pose),before);
+assert.notEqual(a.polygons[0].vertices[0].world,pose.polys[0].v[0]);
+assert.throws(()=>captureU4BodyPolygons({polys:[]},{time:0,mode:'walk'}),/empty/);
+assert.throws(()=>captureU4BodyPolygons({polys:[{id:'x',v:[[0,0,0],[1,0,0],[Infinity,1,0]]}]},{time:0,mode:'walk'}),/nonfinite/);
+console.log('PASS 10 assertions; fixture only, NOT live renderer capture');
