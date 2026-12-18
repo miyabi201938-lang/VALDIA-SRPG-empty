@@ -645,16 +645,23 @@ async function presentExperience(event){
  })}finally{box.hidden=true}
 }
 async function presentFieldLevel(event){
- if(devFast||document.hidden||$("storyBattleView").hidden||!event.alive)return;
+ if(devFast||$("storyBattleView").hidden||!event.alive)return;
  const owner=game,box=$("mapLevelUp"),b=$("board"),surface=$("mapSurface"),canvas=$("canvas"),ratio=surface.offsetWidth/canvas.width;
  const saved=ratio?MapView.visibleMapCenter(b.scrollLeft,b.scrollTop,b.clientWidth,b.clientHeight,surface.offsetLeft,surface.offsetTop,surface.offsetWidth,surface.offsetHeight,ratio):null;
+ const unit=owner.snapshot().units.find(u=>u.id===event.id);
  $("mapLevelName").textContent=event.name+"　Lv "+event.from+" → "+event.to;
- const gained=Object.entries(event.delta).filter(([,n])=>n>0).map(([k,n])=>k+" +"+n);
- $("mapLevelGains").textContent=gained.length?gained.join("　"):"育成ポイント獲得";
- box.hidden=false;keepMapFrameVisible();applyCameraPoint(cameraFocusPoint(MapView.center(event.cell)));
+ const stats=[["HP","maxHp"],["ATK","atk"],["DEF","def"],["AGI","agi"],["DEX","dex"],["SP","maxSp"]];
+ $("mapLevelGains").replaceChildren(...stats.map(([key,field])=>{
+  const gain=event.delta[key]??0,value=unit?.[field],row=document.createElement("span"),label=document.createElement("span"),change=document.createElement("span");
+  row.className="level-stat";label.textContent=key+" "+(Number.isFinite(value)?value-gain:"—");
+  change.textContent="+"+gain;change.className=gain>0?"level-gain":"level-flat";row.append(label,change);return row
+ }));
+ abortMapGesture();box.hidden=false;keepMapFrameVisible();applyCameraPoint(cameraFocusPoint(MapView.center(event.cell)));
  try{await new Promise(resolve=>{
-  let timer=null;const done=()=>{clearTimeout(timer);box.removeEventListener("click",done);document.removeEventListener("visibilitychange",visibility);window.removeEventListener("pagehide",done);resolve()};
-  const visibility=()=>{if(document.hidden)done()};box.addEventListener("click",done,{once:true});document.addEventListener("visibilitychange",visibility);window.addEventListener("pagehide",done,{once:true});timer=setTimeout(done,1350)
+  let closed=false;
+  const done=()=>{if(closed)return;closed=true;box.removeEventListener("click",done);window.removeEventListener("pagehide",leave);resolve()};
+  const leave=e=>{if(!e.persisted)done()};
+  box.addEventListener("click",done);window.addEventListener("pagehide",leave);
  })}finally{box.hidden=true;if(owner===game&&saved)applyCameraPoint(cameraFocusPoint(saved))}
 }
 function restoreNpcFocus(){
