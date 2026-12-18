@@ -384,10 +384,10 @@ function createTouchFence(threshold=8){
 function createPan(){
  const points=new Map();let mouse=null,blocked=false,center=null,active=false,touchMode=null;
  const midpoint=()=>{const [a,b]=points.values();return a&&b?[(a.x+b.x)/2,(a.y+b.y)/2]:null};
- function down(id,type,button,x,y){
+ function down(id,type,button,x,y,repeatDrag=false){
   if(type==="mouse"){if(button!==1)return false;mouse={id,x,y};blocked=true;active=true;return true}
   if(type!=="touch")return false;
-  if(!points.size){blocked=false;center=null;touchMode=null}points.set(id,{x,y,startX:x,startY:y});
+  if(!points.size){blocked=false;center=null;touchMode=null}points.set(id,{x,y,startX:x,startY:y,threshold:repeatDrag?4:8});
   if(points.size>=2){blocked=true;active=true;touchMode="multi";center=points.size===2?midpoint():null;return true}return false
  }
  function move(id,x,y){
@@ -397,7 +397,7 @@ function createPan(){
   Object.assign(p,{x,y});
   if(points.size===1&&touchMode!=="multi"){
    if(touchMode==="single")return {dx,dy};
-   if(Math.hypot(totalX,totalY)<=8)return null;
+   if(Math.hypot(totalX,totalY)<=p.threshold)return null;
    blocked=true;active=true;touchMode="single";return {dx:totalX,dy:totalY}
   }
   if(points.size!==2){center=null;return null}

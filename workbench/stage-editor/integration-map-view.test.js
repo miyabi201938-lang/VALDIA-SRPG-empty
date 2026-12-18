@@ -125,3 +125,13 @@ assert.equal(replacements,1);
 V.overlay(rangeSvg,{move:["0,0"],attack:["1,1"]},600,340,{steady:true});
 assert.equal(replacements,2);
 console.log("Fit zoom, menu bounds, ground-cache invalidation and range-cache reuse passed");
+{
+ const drag=V.createPan();
+ for(let i=0;i<20;i++){
+  drag.down(1,"touch",0,100,100,i>0);
+  assert.equal(drag.move(1,103,100),null);
+  assert.deepEqual(drag.move(1,i?105:110,100),{dx:i?5:10,dy:0});
+  drag.up(1);assert.equal(drag.stats().points,0);
+ }
+ drag.down(1,"touch",0,0,0);assert.equal(drag.move(1,6,0),null);assert.equal(drag.blocked(),false)
+}

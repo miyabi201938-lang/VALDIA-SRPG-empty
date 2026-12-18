@@ -357,13 +357,13 @@ const MapView=window.ValdiaStageMapView,turnPrompt=MapView.createTurnPrompt();le
  }
  function holdCameraDecorations(){
   if(!viewportOptimized)return;
-  cameraIdleAt=performance.now()+170;
+  cameraIdleAt=performance.now()+420;
   if(cameraIdleTimer!==null)return;
   $("board").classList.add("camera-moving");$("mapTerrain").pauseAnimations?.();
-  function check(){const left=cameraIdleAt-performance.now();if(left>0){cameraIdleTimer=setTimeout(check,left);return}restoreCameraDecorations()}
+  function check(){if(pan.active()||pan.stats().points)cameraIdleAt=performance.now()+420;const left=cameraIdleAt-performance.now();if(left>0){cameraIdleTimer=setTimeout(check,left);return}restoreCameraDecorations()}
   cameraIdleTimer=setTimeout(check,170)
  }
- const terrainAnimator=MapView.createAnimator({loadImage:src=>{const image=new Image();image.src=src;return image},visible:()=>!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0,suspended:()=>viewportOptimized&&performance.now()<cameraIdleAt});
+ const terrainAnimator=MapView.createAnimator({loadImage:src=>{const image=new Image();image.src=src;return image},visible:()=>!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0,suspended:()=>viewportOptimized&&cameraIdleAt!==0});
  function syncMapAnimationVisibility(){const visible=!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0;if(visible===mapAnimationVisible)return;mapAnimationVisible=visible;if(visible&&viewportOptimized)scheduleMapViewport();terrainAnimator.refresh();if(visible&&$("mapAnimation").checked&&!cameraIdleAt)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()}
 const assetBase=new URL("../../maps/terrain/masters/",document.baseURI).href;
 const verifiedBridgeMasters={};
@@ -623,6 +623,7 @@ function startCamera(){
  }cameraRAF=requestAnimationFrame(frame)
 }
 function installMapPan(){
+ let lastTouchDrag=-Infinity;
  const board=$("board");
  // In iOS, pointer capture alone cannot always block scroll chaining.
  // Fence deliberate touches starting on the board; normal taps and the rest
@@ -635,7 +636,10 @@ function installMapPan(){
   if(cameraBusy||unitMotion)return;
   if(e.pointerType==="touch"&&e.isPrimary&&pan.stats().points){cameraQueue.clear();pan.reset()}
   if(e.pointerType==="mouse"&&e.button===0)pan.clearClick();
-  const active=pan.down(e.pointerId,e.pointerType,e.button,e.clientX,e.clientY);
+  const repeat=e.pointerType==="touch"&&e.isPrimary&&performance.now()-lastTouchDrag<420;
+  if(repeat&&cameraIdleTimer!==null)holdCameraDecorations();
+  lastTouchDrag=-Infinity;
+  const active=pan.down(e.pointerId,e.pointerType,e.button,e.clientX,e.clientY,repeat);
   if(e.pointerType==="touch"||active){try{e.target.setPointerCapture(e.pointerId)}catch(_){}}
   if(active){board.classList.add("panning");e.preventDefault()}
  });
@@ -647,6 +651,15 @@ function installMapPan(){
  function release(e,cancel){
   if(!pan.has(e.pointerId))return;
   if(cancel){abortMapGesture({keepTouchFence:true});return}
+  if(e.pointerType==="touch"&&pan.stats().points===1){
+   // A short flick may finish before the browser dispatches a move.
+   const d=pan.move(e.pointerId,e.clientX,e.clientY);
+   if(d&&(d.dx||d.dy)){
+    if(viewportOptimized)cameraQueue.enqueue(-d.dx,-d.dy);
+    else{board.scrollLeft-=d.dx;board.scrollTop-=d.dy}
+   }
+   if(d&&pan.active()){lastTouchDrag=performance.now();holdCameraDecorations()}
+  }
   cameraQueue.flush();pan.up(e.pointerId,false);if(!pan.active())board.classList.remove("panning")
  }
  board.addEventListener("pointerup",e=>release(e,false));board.addEventListener("pointercancel",e=>release(e,true));board.addEventListener("lostpointercapture",e=>release(e,true));
