@@ -26,9 +26,12 @@ const server=http.createServer((req,res)=>{
   await cell("5,2");await cell("4,2");await q("prediction").waitFor({state:"visible"});await inside("prediction");assert.deepEqual(await snap(),initial);
   for(let i=0;i<2;i++)await q("canvas").evaluate(el=>{const [x,y]=ValdiaStageMapView.center("4,2"),b=el.getBoundingClientRect();el.dispatchEvent(new MouseEvent("click",{bubbles:true,clientX:b.left+x*b.width/el.width,clientY:b.top+y*b.height/el.height}))});
   assert.deepEqual(await snap(),initial);await tap("cancelAttack");assert.equal(await q("prediction").isHidden(),true);assert.deepEqual(await snap(),initial);
-  await cell("4,2");await q("prediction").waitFor({state:"visible"});await tap("confirmAttack");
+  await cell("4,2");await q("prediction").waitFor({state:"visible"});
+  await p.waitForFunction(()=>!document.getElementById("confirmAttack").disabled);
+  await p.evaluate(()=>{window.attackTapTrace=[];for(const type of ["pointerdown","pointerup","click"])document.addEventListener(type,e=>{window.attackTapTrace.push({type,target:e.target.id,disabled:document.getElementById("confirmAttack").disabled,time:performance.now()})},{capture:true})});
+  await tap("confirmAttack");
   await p.waitForFunction(()=>{const s=actionQA.snapshot();return !s.busy&&s.units.find(u=>u.id==="leader-fixed").acted},{},{timeout:15000});
   assert.equal(await q("prediction").isHidden(),true);assert.ok((await snap()).experience.events.length>0);assert.deepEqual(errors,[]);
   console.log("PASS stationary attack target repeat is non-destructive, cancel leaves state identical, explicit confirm attacks");
- }catch(e){if(p)console.error(JSON.stringify(await p.evaluate(()=>({texts:Object.fromEntries(["state","status","mapActionHint","mapSkillPreview"].map(id=>[id,document.getElementById(id)?.textContent]))})).catch(()=>({})),null,2));throw e}finally{await browser?.close();server.close()}
+ }catch(e){if(p)console.error(JSON.stringify(await p.evaluate(()=>({tapTrace:window.attackTapTrace,confirmDisabled:document.getElementById("confirmAttack")?.disabled,predictionHidden:document.getElementById("prediction")?.hidden,texts:Object.fromEntries(["state","status","mapActionHint","mapSkillPreview"].map(id=>[id,document.getElementById(id)?.textContent]))})).catch(()=>({})),null,2));throw e}finally{await browser?.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
