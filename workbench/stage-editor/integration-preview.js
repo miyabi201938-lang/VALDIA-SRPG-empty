@@ -587,15 +587,6 @@ async function presentUnitRoute(owner,u,s,route,npc){
   if(unitMotion===motion){unitMotion=null;svg.setAttribute("hidden","");svg.replaceChildren();button.hidden=true}
  }
 }
-function presentAlarm(){
- if(devSkipBattleDialogue||devFast)return;
- const box=$("firstBattleAlarm");
- keepMapFrameVisible();
- return new Promise(resolve=>{
-  box.showModal();
-  box.addEventListener("close",()=>resolve(),{once:true});
- })
-}
 async function presentNpcMove(event){
  const owner=game,s=owner?.snapshot(),u=s?.units.find(v=>v.id===event.id&&v.hp>0&&v.cell===event.from);
  if(!u||!s.busy||s.phase!=="enemy")return;
@@ -1256,7 +1247,7 @@ async function openAuthored(retain=null,{resume=false}={}){
  const restored=keep?nextDeployment.restore(retain.choices):fromSave?nextDeployment.restore(saved.deployment.choices):null;
  const sceneOwner=story?nextCampaign.storageKey+":"+plan.ticket.campaignId+":"+stage.id:null;
  const nextScenes=sceneOwner&&chapterSceneOwner===sceneOwner&&game?.snapshot().phase==="deploy"?chapterScenes:story?host.createChapterScenes(prepared,{dialogue,movie:playMovie}):null;
- const next=I.create(plan.input,{developmentTest,factionTrial:!!stage.factionConfig,spawn:plan.spawn,fieldGrowth:bridge.fieldGrowth,onFieldLevelUp:presentFieldLevel,onFirstBattleAlarm:stage.id==="stage-01-night-forest-ambush"?presentAlarm:null,combatFactory:window.ValdiaCombat,skillFactory:window.ValdiaStageSkills,skillCatalog,passiveFactory:window.ValdiaPassives,areaFactory:window.ValdiaAreaBattle,areaGeometry:window.ValdiaSkillArea,supportFactory:window.ValdiaSupport,chooseDefense:info=>{if(!devFast)return chooseDefense(info);const p=info.preview();return {selection:p.selection,response:p.response,reactionIds:p.reactionIds??[]}},chooseResponse:info=>devFast?info.defaultResponse:chooseResponse(info),dialogue:action=>devSkipBattleDialogue?true:dialogue(action),movie:playMovie,onConfirmedStrike:event=>devFast?undefined:playConfirmedStrike(event),onConfirmedExchange:event=>devFast?undefined:playConfirmedStrike(event),onUnitMove:event=>devFast?undefined:presentNpcMove(event),onChange:()=>{if(game===next)draw()},zocEnabled:true});
+ const next=I.create(plan.input,{developmentTest,factionTrial:!!stage.factionConfig,spawn:plan.spawn,fieldGrowth:bridge.fieldGrowth,onFieldLevelUp:presentFieldLevel,combatFactory:window.ValdiaCombat,skillFactory:window.ValdiaStageSkills,skillCatalog,passiveFactory:window.ValdiaPassives,areaFactory:window.ValdiaAreaBattle,areaGeometry:window.ValdiaSkillArea,supportFactory:window.ValdiaSupport,chooseDefense:info=>{if(!devFast)return chooseDefense(info);const p=info.preview();return {selection:p.selection,response:p.response,reactionIds:p.reactionIds??[]}},chooseResponse:info=>devFast?info.defaultResponse:chooseResponse(info),dialogue:action=>devSkipBattleDialogue?true:dialogue(action),movie:playMovie,onConfirmedStrike:event=>devFast?undefined:playConfirmedStrike(event),onConfirmedExchange:event=>devFast?undefined:playConfirmedStrike(event),onUnitMove:event=>devFast?undefined:presentNpcMove(event),onChange:()=>{if(game===next)draw()},zocEnabled:true});
  if(resume){await next.restore(plan.checkpoint);if(JSON.stringify(nextCampaign.read())!==JSON.stringify(saved))throw Error("戦闘復元中に保存が変更されました");}
  const nextInspection=resume?null:createDeploymentInspection(plan.input,plan.spawn,window.ValdiaPassives,window.ValdiaCombat);
  if(storySession&&story)playClock.bind(nextCampaign,nextCampaign.read());campaign=nextCampaign;campaignTicket=plan.ticket;campaignResult=null;campaignNotice="";deployment=nextDeployment;dialogues=prepared.dialogues;movies=prepared.movies;chapterScenes=nextScenes;chapterSceneOwner=sceneOwner;

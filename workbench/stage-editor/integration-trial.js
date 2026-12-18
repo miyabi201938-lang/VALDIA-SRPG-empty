@@ -318,7 +318,7 @@ const bridgeSkillSettings=Object.freeze([
  Object.freeze({id:"bridge_destroy",name:"橋梁破壊",action:"destroy",spCost:3,minLevel:5,range:1,battleLimit:1}),
  Object.freeze({id:"bridge_repair",name:"応急修復",action:"repair",spCost:5,minLevel:5,range:1,battleLimit:1})
 ]);
-function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=null,combatFactory=null,rng=null,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null,onUnitMove=null,fieldGrowth=null,onFieldLevelUp=null,onFirstBattleAlarm=null,factionTrial=false,developmentTest=false}={}){
+function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=null,combatFactory=null,rng=null,chooseResponse=null,skillFactory=null,skillCatalog=[],areaFactory=null,areaGeometry=null,areaDefinitions={},supportFactory=null,chooseSupport=null,chooseDefense=null,passiveFactory=null,passiveLoadouts={},initialExperience={},zocEnabled=false,itemCapacity=()=>({}),trialTaunt=false,onConfirmedStrike=null,onConfirmedExchange=null,onUnitMove=null,fieldGrowth=null,onFieldLevelUp=null,factionTrial=false,developmentTest=false}={}){
  need(input?.stage?.factionConfig===undefined||factionTrial===true,"多陣営戦は実戦ホスト接続前です");
  const {stage,characters,rules,availableIds,levels}=clone(input),opened=M.open(stage,rules,characters),map=opened.map;
  const factions=stage.factionConfig?(typeof module!=="undefined"&&module.exports?require("./faction-rules.js"):root.ValdiaFactionRules).create(stage.factionConfig):null;
@@ -415,11 +415,10 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  const say=s=>{logs.push(s);if(logs.length>200)logs.shift();onChange()};
  const snapshot=()=>({stageId:stage.id,designVersion:stage.designVersion,phase,busy,fault,result,goals:clone(goals),goalRevision:goalHistory.length,round:phase==="enemy"?completedRounds+1:runtime?.snapshot().state.round??1,completedRounds,squads:runtime?.snapshot().state.facts??{},alerted:runtime?.snapshot().state.alerted??false,units:clone(units),logs:[...logs],experience:xp?.snapshot()??null,...(factions?{activeFaction:activeFaction??factions.player,factionRelations:factions.snapshot()}: {})});
  function changed(){onChange()}
- async function run(fn){need(!busy&&!fault,"処理中または試験停止中");const watchAlarm=onFirstBattleAlarm&&phase==="ally"&&stage.alertMode==="firstAttack"&&firstAttackActor===null&&!runtime.snapshot().state.alerted;
+ async function run(fn){need(!busy&&!fault,"処理中または試験停止中");const watchFirst=phase==="ally"&&firstAttackActor===null&&hasPostBattle;
   busy=true;changed();try{const value=await fn();await flushFieldLevels();
-  if(watchAlarm&&firstAttackActor!==null&&!result&&runtime.snapshot().state.alerted&&units.some(u=>u.side==="enemy"&&u.hp>0)){
-   changed();
-   try{await onFirstBattleAlarm()}catch(e){console.warn("警戒演出を省略",e)}
+  if(watchFirst&&firstAttackActor!==null&&!result&&units.some(u=>u.side==="enemy"&&u.hp>0)){
+   changed();await notice("afterFirstAllyBattle",{actorId:firstAttackActor})
   }
   return value}catch(e){fault=String(e.message??e);phase="fault";say("試験停止: "+fault);throw e}finally{busy=false;changed()}}
  function find(id){return units.find(u=>u.id===id)}
@@ -646,7 +645,8 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  const rawNotice=async(type,extra={})=>events.dispatch({type,noticeId:"n-"+(++serial),confirmed:true,...extra});
  async function flushArrivals(){while(arrivalQueue.length)await rawNotice("reinforcementArrival",{waveKey:arrivalQueue.shift(),round:completedRounds+1})}
  const notice=async(type,extra={})=>{const out=await rawNotice(type,extra);await flushArrivals();return out};
- const tracksFirstAttack=stage.events.some(e=>e.trigger.type==="firstAllyAttack");let firstAttackActor=null;
+ const hasPostBattle=stage.events.some(e=>e.trigger.type==="afterFirstAllyBattle");
+ const tracksFirstAttack=hasPostBattle||stage.events.some(e=>e.trigger.type==="firstAllyAttack");let firstAttackActor=null;
  async function firstAttack(a){if(!tracksFirstAttack||firstAttackActor!==null||a.side!=="ally"||(factions&&!factions.playerControlled(a)))return;firstAttackActor=a.characterId;await notice("firstAllyAttack",{actorId:a.characterId})}
  const factionNotice=async(type,factionId)=>{const round=completedRounds+1;if(stage.events.some(e=>e.trigger.type===type&&e.trigger.round===round&&e.trigger.factionId===factionId))await notice(type,{round,factionId})};
  const playerId=()=>factions?factions.player:"ally";

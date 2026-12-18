@@ -1,0 +1,66 @@
+{
+  "schema": "valdia-adv-dialogue",
+  "version": 1,
+  "title": "第1章・敵襲",
+  "assets": {},
+  "lines": [
+    {
+      "name": "アルメリア兵",
+      "text": "て、敵襲だぁーっ！",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "name": "アルメリア兵",
+      "text": "起きろ！　全員、武器を取れ！",
+      "position": "",
+      "bg": "",
+      "actors": {
+        "left": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "center": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        },
+        "right": {
+          "asset": "",
+          "flip": false,
+          "zoom": 1,
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  ]
+}

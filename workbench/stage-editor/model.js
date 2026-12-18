@@ -5,7 +5,7 @@ const clone=x=>JSON.parse(JSON.stringify(x)),need=(x,m)=>{if(!x)throw Error(m)},
 const safePath=x=>typeof x==="string"&&/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/[A-Za-z0-9_.-]+\.json$/.test(x)&&!x.includes("..");
 // Optional per-placement trait; accepted IDs mirror the shared combat catalog (regression tested).
 const enemyWeaponTraitIds=Object.freeze(["standard","fatigue","light","pierce","critical","precision","guard","counter","heavy","break"]);
-const triggerTypes=["stageStart","round","factionStart","factionEnd","reinforcementArrival","zoneArrival","enterZone","beforeBattle","firstAllyAttack","defeated","hpBelow","adjacent","victory","defeat"];
+const triggerTypes=["stageStart","round","factionStart","factionEnd","reinforcementArrival","zoneArrival","enterZone","beforeBattle","firstAllyAttack","afterFirstAllyBattle","defeated","hpBelow","adjacent","victory","defeat"];
 function matchSpawnCells(rows){const assigned=new Map(),owners=new Map();function find(row,seen){for(const k of row.cells){if(seen.has(k)||owners.has(k))continue;seen.add(k);owners.set(k,row);assigned.set(row.id,k);return true}for(const k of row.cells){if(seen.has(k))continue;seen.add(k);const old=owners.get(k);if(old&&find(old,seen)){owners.set(k,row);assigned.set(row.id,k);return true}}return false}for(const row of rows)find(row,new Set());return assigned}
 function spawnCandidates(action,unit){return action.spawnCells??unit.cells}
 function arrivalKey(t){return [t.zoneId,t.mode,t.mode==="count"?t.count:t.mode==="specific"?t.requiredActorId:""].join("/")}
@@ -120,7 +120,7 @@ function open(raw,rules,characters){
  }
  need(arr(d.events)&&d.events.length<=200&&unique(d.events.map(e=>e.id)),"イベント件数・ID不正");
  for(const e of d.events){
-  need(id(e.id)&&str(e.name)&&typeof e.once==="boolean"&&arr(e.actions)&&e.actions.length>=1&&e.actions.length<=20,"イベント形式不正");condition(e.trigger);if(e.trigger.type==="zoneArrival")need(e.once&&e.actions.every(a=>["dialogue","movie"].includes(a.type)),"区域到達は一度限りの会話・映像");if(e.trigger.type==="firstAllyAttack")need(e.once&&e.actions.every(a=>["dialogue","movie"].includes(a.type)),"初回攻撃は一度限りの会話・映像");if(e.trigger.type==="reinforcementArrival")need(e.once&&e.actions.every(a=>["dialogue","movie","signal"].includes(a.type)),"増援出現時は一度限りの会話・映像・合図");
+  need(id(e.id)&&str(e.name)&&typeof e.once==="boolean"&&arr(e.actions)&&e.actions.length>=1&&e.actions.length<=20,"イベント形式不正");condition(e.trigger);if(e.trigger.type==="zoneArrival")need(e.once&&e.actions.every(a=>["dialogue","movie"].includes(a.type)),"区域到達は一度限りの会話・映像");if(["firstAllyAttack","afterFirstAllyBattle"].includes(e.trigger.type))need(e.once&&e.actions.every(a=>["dialogue","movie"].includes(a.type)),"初回攻撃は一度限りの会話・映像");if(e.trigger.type==="reinforcementArrival")need(e.once&&e.actions.every(a=>["dialogue","movie","signal"].includes(a.type)),"増援出現時は一度限りの会話・映像・合図");
   for(const a of e.actions){need(a&&["dialogue","movie","signal","reinforcement","recruit","changeGoals","changeRelation"].includes(a.type),"実行内容不正");
    if(["dialogue","movie"].includes(a.type)||a.type==="reinforcement"&&a.units===undefined){need(safePath(a.path),"リポジトリ相対JSONパスが不正");if(a.type==="reinforcement")warnings.push("旧参照型増援は未接続: "+e.id)}
    if(a.type==="changeRelation"){

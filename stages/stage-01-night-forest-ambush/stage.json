@@ -2767,6 +2767,20 @@
           "path": "stages/stage-01-night-forest-ambush/scenes/batch-stage-01-night-forest-ambush-chapter01-draft1-lucas.json"
         }
       ]
+    },
+    {
+      "id": "ch1-enemy-alarm",
+      "name": "第1章・敵襲",
+      "once": true,
+      "trigger": {
+        "type": "afterFirstAllyBattle"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "path": "stages/stage-01-night-forest-ambush/scenes/ch1-alarm.json"
+        }
+      ]
     }
   ],
   "victory": {
