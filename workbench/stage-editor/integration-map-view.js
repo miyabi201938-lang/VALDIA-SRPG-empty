@@ -94,7 +94,7 @@ function frameRecord(node,t,c,r,extraPhase=0){
 function frameAt(a,elapsed,ready,enabled=true){return enabled&&ready&&Math.floor((elapsed+a.phase)/a.ms)%2?a.second:a.first}
 function createAnimator({loadImage,now=Date.now,setTimer=setInterval,clearTimer=clearInterval,visible=()=>true,suspended=()=>false}){
  let rows=[],timer=null,enabled=true,preloads=new Map(),start=now();
- function tick(){if((enabled&&suspended())||!visible())return;for(const a of rows){if(enabled&&a.cull?.hidden)continue;const p=preloads.get(a.second),href=frameAt(a,now()-start,!!(p?.complete&&p.naturalWidth),enabled);if(href!==a.current){a.node.setAttribute("href",href);a.current=href}}}
+ function tick(){if((enabled&&suspended())||!visible())return;for(const a of rows){if(enabled&&(a.cull?.hidden||a.cull?.fire&&a.cull.node.ownerSVGElement?.classList.contains("test-no-fire")))continue;const p=preloads.get(a.second),href=frameAt(a,now()-start,!!(p?.complete&&p.naturalWidth),enabled);if(href!==a.current){a.node.setAttribute("href",href);a.current=href}}}
  function stop(){if(timer!==null)clearTimer(timer);timer=null}
  function refresh(){stop();tick();if(enabled&&rows.length&&visible())timer=setTimer(tick,100)}
  function replace(next){stop();rows=next.slice();const used=new Set(rows.map(a=>a.second));for(const k of preloads.keys())if(!used.has(k))preloads.delete(k);for(const k of used)if(!preloads.has(k))preloads.set(k,loadImage(k));refresh()}
@@ -227,9 +227,15 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
   const {x,y,w,h,road}=placementBox(o,t),cx=x+w/2,cy=y+h/2;
   const depthObject=depthGroup&&parent===objects&&t.kind==="object"&&!(t.lightEffect==="firefly"&&!night);
   const holder=el("g",{},depthObject?depthGroup:parent);
- // Ordinary rotated sprites have exact finite bounds. Composite and glowing
- // assets may extend outside their placement: never cull them speculatively.
- const objectCull=!t.lightSource&&!t.compositeParts?.length?culling?.add(holder,logicalBounds(rotatedBox(x,y,w,h,Number(o.rotation)||0),2),"object"):null;
+  const fire=/campfire|焚き?火|たき火/i.test([o.id,t.name,t.sourceName].join(" "));
+  if(fire)holder.setAttribute("data-campfire","true");
+  // Enclose both the rotated sprite and the glow centered at 80% of its height.
+  let objectCull=null;
+  if(culling&&!t.compositeParts?.length&&(!t.lightSource||fire)&&t.lightEffect!=="firefly"){
+   const radius=Math.max(.5,Math.min(3,Number(t.glowRadius)||1.35));
+   const pad=t.lightSource&&night?Math.max(w*radius,h*(.3+.68*radius))*scale:0;
+   objectCull=culling.add(holder,logicalBounds(rotatedBox(x,y,w,h,Number(o.rotation)||0),2+pad),"object");if(objectCull)objectCull.fire=fire
+  }
   if(depthObject){
    const a=t.depthAnchor,anchor=a&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&a.x>=0&&a.x<=1&&a.y>=0&&a.y<=1?a:undefined;
    depthEntries.push(depth.objectEntry({id:"object:"+i,placement:o,tile:t,box:{x,y,w,h},node:holder,anchor,...depthCoverage(depth,t,{x,y,w,h},o,tiles,depthMasks,maskCache)}))
