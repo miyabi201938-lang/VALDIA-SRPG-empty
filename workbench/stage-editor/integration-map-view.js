@@ -92,15 +92,51 @@ function frameRecord(node,t,c,r,extraPhase=0){
  return {node,first,second,ms,phase:t.type==="water"?0:((c*137+r*79)%ms+ms)%ms+extraPhase*ms*2/100,current:first}
 }
 function frameAt(a,elapsed,ready,enabled=true){return enabled&&ready&&Math.floor((elapsed+a.phase)/a.ms)%2?a.second:a.first}
-function createAnimator({loadImage,now=Date.now,setTimer=setInterval,clearTimer=clearInterval,visible=()=>true,suspended=()=>false}){
- let rows=[],timer=null,enabled=true,preloads=new Map(),start=now();
- function tick(){if((enabled&&suspended())||!visible())return;for(const a of rows){if(enabled&&(a.cull?.hidden||a.cull?.fire&&a.cull.node.ownerSVGElement?.classList.contains("test-no-fire")))continue;const p=preloads.get(a.second),href=frameAt(a,now()-start,!!(p?.complete&&p.naturalWidth),enabled);if(href!==a.current){a.node.setAttribute("href",href);a.current=href}}}
- function stop(){if(timer!==null)clearTimer(timer);timer=null}
- function refresh(){stop();tick();if(enabled&&rows.length&&visible())timer=setTimer(tick,100)}
- function replace(next){stop();rows=next.slice();const used=new Set(rows.map(a=>a.second));for(const k of preloads.keys())if(!used.has(k))preloads.delete(k);for(const k of used)if(!preloads.has(k))preloads.set(k,loadImage(k));refresh()}
- function toggle(v){enabled=!!v;refresh()}
- return {replace,refresh,toggle,tick,stats:()=>({frames:rows.length,preloads:preloads.size,timer:timer===null?0:1}),dispose(){stop();rows=[];preloads.clear()}}
-}
+ // Resolved field clip: immutable frame URLs and individual durations, not a
+ // second asset library. Caller resolves approved asset IDs and chooses pose.
+ function fieldClip(m){
+  if(!m||typeof m.loop!=="boolean"||!Array.isArray(m.frames)||!m.frames.length||m.frames.length>32)return null;
+  if(!m.frames.every(f=>typeof f?.src==="string"&&f.src&&Number.isInteger(f.ms)&&f.ms>=40&&f.ms<=10000))return null;
+  return {loop:m.loop,frames:m.frames.map(f=>({src:f.src,ms:f.ms}))}
+ }
+ function unitFrameAt(clip,elapsed){
+  const total=clip.frames.reduce((sum,f)=>sum+f.ms,0);
+  let t=Math.max(0,elapsed);if(clip.loop)t%=total;else if(t>=total)return clip.frames[clip.frames.length-1].src;
+  for(const f of clip.frames){if(t<f.ms)return f.src;t-=f.ms}return clip.frames[0].src
+ }
+ function createAnimator({loadImage,now=Date.now,setTimer=setInterval,clearTimer=clearInterval,visible=()=>true,suspended=()=>false}){
+  let rows=[],units=[],timer=null,enabled=true,preloads=new Map(),start=now(),lastTerrain=-Infinity;
+  const ready=src=>{const p=preloads.get(src);return !!(p?.complete&&p.naturalWidth)};
+  function set(a,href){if(href!==a.current){a.node.setAttribute("href",href);a.current=href}}
+  function tick(force=true){
+   if(!visible())return;const time=now();
+   // Character motion remains responsive while camera decorations are suspended.
+   for(const a of units){if(enabled&&a.visible&&!a.visible())continue;
+    const href=enabled?unitFrameAt(a.clip,time-a.start):a.fallback;
+    if(!enabled||ready(href))set(a,href)
+   }
+   if(enabled&&suspended())return;
+   if(!force&&time-lastTerrain<100)return;lastTerrain=time;
+   for(const a of rows){if(enabled&&(a.cull?.hidden||a.cull?.fire&&a.cull.node.ownerSVGElement?.classList.contains("test-no-fire")))continue;set(a,frameAt(a,time-start,ready(a.second),enabled))}
+  }
+  function stop(){if(timer!==null)clearTimer(timer);timer=null}
+  function refresh(){stop();tick();if(enabled&&(rows.length||units.length)&&visible())timer=setTimer(()=>tick(false),units.length?40:100)}
+  function syncPreloads(){
+   const used=new Set([...rows.map(a=>a.second),...units.flatMap(a=>a.clip.frames.map(f=>f.src))]);
+   for(const k of preloads.keys())if(!used.has(k))preloads.delete(k);
+   for(const k of used)if(!preloads.has(k)){try{preloads.set(k,loadImage(k))}catch(_){preloads.set(k,null)}}
+  }
+  function replace(next){stop();rows=next.slice();syncPreloads();refresh()}
+  function replaceUnits(next){
+   if(next.length===units.length&&next.every((a,i)=>a===units[i]))return;
+   stop();const time=now();const previous=new Set(units);
+   units=next.filter(a=>a&&a.node&&a.clip&&a.fallback);
+   for(const a of units)if(!previous.has(a)){a.start=time;a.current=a.node.getAttribute("href")}
+   syncPreloads();refresh()
+  }
+  function toggle(v){enabled=!!v;refresh()}
+  return {replace,replaceUnits,refresh,toggle,tick,stats:()=>({frames:rows.length,units:units.length,preloads:preloads.size,timer:timer===null?0:1}),dispose(){stop();rows=[];units=[];preloads.clear()}}
+ }
 const groundBleedCache=new WeakMap();
 function applyGroundBleed(svg,zoom=1){
  const b=Math.min(4,Math.max(.5,.75/Math.max(.01,zoom)));
@@ -172,7 +208,7 @@ function createViewportCull(){
  }
  return {add,update,entries}
 }
-function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null,optimized=false,viewportOptimized=false}={}){
+function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null,optimized=false,viewportOptimized=false,animator=null}={}){
  const ns="http://www.w3.org/2000/svg",el=(name,attrs={},parent)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent?.append(n);return n};
  svg.setAttribute("viewBox","0 0 "+w+" "+h);
  const defs=el("defs"),world=el("g",{transform:"translate("+margin+" "+margin+") scale("+scale+")"}),night=map.view?.night===true,points=G.vertices.map(v=>v.join(",")).join(" ");
@@ -258,7 +294,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
  (map.objects??[]).forEach((o,i)=>{if(o.layer!=="decoration")placed(o,i,objects)});
  svg.replaceChildren(defs,world);groundBleedCache.delete(svg);
  for(const node of svg.querySelectorAll?.("[data-river-animation]")??[]){const a=node.valdiaRiverAnimation;if(a)frames.push({node,...a,phase:0,current:a.first})}
- const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el):null;
+ const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el,animator):null;
  // Apply atomically per two-frame sprite. No placement, depth, hit-test,
  // or game data changes, and missing conversions retain the original SVG.
  let batchPending=groundBatch;
@@ -281,25 +317,25 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
  }
  // Never alter animation or game state when offscreen. Re-entering the
  // viewport resumes the existing phase on the next animator tick.
- function cullViewport(view){if(!culling)return null;registerConnectionBounds();return culling.update(view)}
+ function cullViewport(view){scene?.setViewport(view);if(!culling)return null;registerConnectionBounds();return culling.update(view)}
  return {missing:[...missing],connections:connected.size,frames,ground,nightSources,applyNightTextures,cullViewport,...(scene?{scene}:{})}
 }
 
 
 // Unit bodies share the original SVG object group; Canvas retains selection and labels.
 // Positions passed in logical coordinates; temporary circle dimensions match the old Canvas.
-function createDepthScene(D,parent,objects,el){
+function createDepthScene(D,parent,objects,el,animator){
  const actors=new Map(),radius=21/scale,occluders=objects.filter(o=>o.occludes!==false);
- let previous=null,previousSelected=null,lastRows=[],hidden=new Set(),hiddenCache=new Map();
+ let previous=null,previousSelected=null,lastRows=[],hidden=new Set(),hiddenCache=new Map(),motions=new Map(),viewport=null;
  function attr(node,key,value){const v=String(value);if(node.getAttribute(key)!==v)node.setAttribute(key,v)}
  function update(units,selected=null){
-  const prepared=units.map(u=>({id:"unit:"+u.id,foot:u.foot??D.cellFoot(...u.cell.split(",").map(Number)),color:u.color,sprite:u.sprite||""}));
-  const same=previous&&previous.length===prepared.length&&prepared.every((u,i)=>{const p=previous[i];return u.id===p.id&&u.foot.x===p.foot.x&&u.foot.y===p.foot.y&&u.color===p.color&&u.sprite===p.sprite});
+  const prepared=units.map(u=>({id:"unit:"+u.id,foot:u.foot??D.cellFoot(...u.cell.split(",").map(Number)),color:u.color,sprite:u.sprite||"",motion:u.motion??null}));
+  const same=previous&&previous.length===prepared.length&&prepared.every((u,i)=>{const p=previous[i];return u.id===p.id&&u.foot.x===p.foot.x&&u.foot.y===p.foot.y&&u.color===p.color&&u.sprite===p.sprite&&u.motion===p.motion});
   if(same&&selected===previousSelected)return lastRows;
-  const next=new Map(),entries=objects.slice(),nextCache=new Map(),nextHidden=new Set();
+  const next=new Map(),entries=objects.slice(),nextCache=new Map(),nextHidden=new Set(),nextMotions=new Map();
   for(const u of prepared){
    const {id,foot}=u;let node=actors.get(id);const tag=u.sprite?"g":"circle";if(!node||node.getAttribute("data-placeholder-kind")!==tag){node=el(tag,{"data-depth-unit":id,"data-placeholder-kind":tag,...(u.sprite?{}:{r:radius})});if(u.sprite)node.append(el("circle",{r:radius}),el("image",{}))}
-   if(u.sprite){const [badge,art]=node.children;attr(badge,"cx",foot.x);attr(badge,"cy",foot.y);attr(badge,"fill",u.color);attr(art,"href",u.sprite);attr(art,"x",foot.x-radius*.75);attr(art,"y",foot.y-radius*1.25);attr(art,"width",radius*1.5);attr(art,"height",radius*1.875)}else{attr(node,"cx",foot.x);attr(node,"cy",foot.y);attr(node,"fill",u.color)}
+   if(u.sprite){const [badge,art]=node.children;attr(badge,"cx",foot.x);attr(badge,"cy",foot.y);attr(badge,"fill",u.color);const oldMotion=motions.get(id),clip=oldMotion?.source===u.motion?oldMotion.clip:fieldClip(u.motion);if(clip&&animator){const a=oldMotion?.source===u.motion&&oldMotion.node===art&&oldMotion.fallback===u.sprite?oldMotion:{node:art,source:u.motion,clip,fallback:u.sprite,visible:()=>!viewport||intersects(a.bounds,viewport)};a.bounds={x:margin+foot.x*scale-21,y:margin+foot.y*scale-27,w:42,h:48};nextMotions.set(id,a);if(a!==oldMotion)attr(art,"href",u.sprite)}else attr(art,"href",u.sprite);attr(art,"x",foot.x-radius*.75);attr(art,"y",foot.y-radius*1.25);attr(art,"width",radius*1.5);attr(art,"height",radius*1.875)}else{attr(node,"cx",foot.x);attr(node,"cy",foot.y);attr(node,"fill",u.color)}
    const entry=D.unitEntry({id,foot,box:{x:foot.x-radius,y:foot.y-radius,w:radius*2,h:radius*2},node});
    next.set(id,node);entries.push(entry);
    let cached=hiddenCache.get(id);
@@ -311,7 +347,7 @@ function createDepthScene(D,parent,objects,el){
   }
   const rows=D.plan(entries,selected===null?null:"unit:"+selected);
   D.apply(parent,rows);actors.clear();for(const [id,node] of next)actors.set(id,node);
-  previous=prepared.map(u=>({...u,foot:{...u.foot}}));previousSelected=selected;lastRows=rows;hidden=nextHidden;hiddenCache=nextCache;return rows
+  motions=nextMotions;animator?.replaceUnits?.([...motions.values()]);previous=prepared.map(u=>({...u,foot:{...u.foot}}));previousSelected=selected;lastRows=rows;hidden=nextHidden;hiddenCache=nextCache;return rows
  }
  
  // Moving one NPC must not recreate the whole depth plan or test every alpha
@@ -322,7 +358,7 @@ function createDepthScene(D,parent,objects,el){
   if(index<0||!Number.isFinite(foot?.x)||!Number.isFinite(foot?.y))return false;
   const old=lastRows[index],node=old.entry.node;
   if(node.getAttribute("data-placeholder-kind")==="g"){
-   const [badge,art]=node.children;attr(badge,"cx",foot.x);attr(badge,"cy",foot.y);attr(art,"x",foot.x-radius*.75);attr(art,"y",foot.y-radius*1.25)
+   const [badge,art]=node.children;const a=motions.get(key);if(a)a.bounds={x:margin+foot.x*scale-21,y:margin+foot.y*scale-27,w:42,h:48};attr(badge,"cx",foot.x);attr(badge,"cy",foot.y);attr(art,"x",foot.x-radius*.75);attr(art,"y",foot.y-radius*1.25)
   }else{attr(node,"cx",foot.x);attr(node,"cy",foot.y)}
   const row={...old,entry:D.unitEntry({id:key,foot,box:{x:foot.x-radius,y:foot.y-radius,w:radius*2,h:radius*2},node})};
   lastRows.splice(index,1);let lo=0,hi=lastRows.length;
@@ -330,7 +366,7 @@ function createDepthScene(D,parent,objects,el){
   lastRows.splice(lo,0,row);if(parent.children[lo]!==node)parent.insertBefore(node,lastRows[lo+1]?.entry.node??null);
   previous=null;hiddenCache.delete(key);hidden.delete(id);return true
  }
- const scene={update,moveVisual,hiddenIds:()=>new Set(hidden),clear:()=>update([])};scene.clear();return scene
+ const scene={update,moveVisual,setViewport:v=>{viewport=v},hiddenIds:()=>new Set(hidden),clear:()=>update([])};scene.clear();return scene
 }
 
 // Camera math and gesture policy are independent from combat state.
@@ -415,5 +451,5 @@ function createPan(){
 }
 
 
-return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createCameraScheduler,createTouchFence,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,blankTap,turnProgress,createTurnPrompt,masterTiles,placementBox,depthCoverage,nightHex,boardOutline,viewportBounds,rotatedBox,createViewportCull,renderTerrain,frameRecord,frameAt,createAnimator,applyGroundBleed};
+return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createCameraScheduler,createTouchFence,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,blankTap,turnProgress,createTurnPrompt,masterTiles,placementBox,depthCoverage,nightHex,boardOutline,viewportBounds,rotatedBox,createViewportCull,renderTerrain,frameRecord,frameAt,fieldClip,unitFrameAt,createAnimator,applyGroundBleed};
 });
