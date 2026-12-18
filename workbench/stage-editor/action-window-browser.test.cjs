@@ -23,12 +23,12 @@ const server=http.createServer((req,res)=>{
   async function projection(k){await cell(k);assert.equal(await q("mapActionMenu").isVisible(),true);await inside("mapActionMenu");assert.equal((await leader()).cell,"5,2")}
   await cell("6,1");await tap("start");await q("mapCameraStatus").waitFor({state:"hidden"});await tap("mapZoomFit");
   const initial=await snap();assert.equal(initial.phase,"ally");
-  await cell("5,2");await projection("5,3");assert.equal(await q("mapActionAttack").isDisabled(),true);assert.equal(await q("mapActionSkills").isDisabled(),true);assert.equal(await q("mapActionWait").isEnabled(),true);
+  await cell("5,2");await projection("5,3");assert.equal(await q("mapActionAttack").isDisabled(),true);assert.equal(await q("mapActionSkills").isEnabled(),true);assert.equal(await q("mapActionWait").isEnabled(),true);
   await blank();assert.equal(await q("mapActionMenu").isHidden(),true);assert.deepEqual(await snap(),initial);
   await projection("4,1");assert.equal(await q("mapActionSkills").isEnabled(),true);await tap("mapActionSkills");assert.equal(await q("mapMoveSkills").isVisible(),true);await inside("mapMoveSkills");
-  const option=await q("mapSkillChoice").locator("option").evaluateAll(els=>els.find(el=>el.textContent.includes("【攻撃】")&&!el.disabled)?.value);assert.ok(option);await q("mapSkillChoice").selectOption(option);
+  const option=q("mapSkillList").locator('button[data-skill-kind="attack"]:not(.unavailable)').first();assert.ok(await option.isVisible());
   await tap("mapSkillCancel");assert.equal(await q("mapActionMenu").isVisible(),true);assert.deepEqual(await snap(),initial);
-  await tap("mapActionSkills");await q("mapSkillChoice").selectOption(option);await tap("mapSkillConfirm");assert.equal(await q("mapActionBack").isVisible(),true);await blank();assert.equal(await q("mapActionBack").isHidden(),true);assert.deepEqual(await snap(),initial);
+  await tap("mapActionSkills");await option.tap();assert.equal(await q("mapActionBack").isVisible(),true);await blank();assert.equal(await q("mapActionBack").isHidden(),true);assert.deepEqual(await snap(),initial);
   await projection("4,3");await tap("mapActionAttack");await cell("4,2");assert.equal(await q("mapMovePrediction").isVisible(),true);await inside("mapMovePrediction");
   // A second tap on the target is never an attack confirmation.
   await q("canvas").evaluate(el=>{const [x,y]=ValdiaStageMapView.center("4,2"),b=el.getBoundingClientRect();el.dispatchEvent(new MouseEvent("click",{bubbles:true,clientX:b.left+x*b.width/el.width,clientY:b.top+y*b.height/el.height}))});

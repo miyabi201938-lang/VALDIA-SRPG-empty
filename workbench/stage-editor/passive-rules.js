@@ -41,7 +41,7 @@
  {id:"disrupt_line",name:"戦線撹乱",spCost:5,side:"enemy",radius:1,amount:-1},
  {id:"encourage",name:"激励",spCost:3,side:"ally",radius:0,amount:3},
  {id:"reorganize_line",name:"戦線再編",spCost:5,side:"ally",radius:1,amount:2}];
- function fatigueSkills(u){
+ function fatigueSkills(u,{includeUnavailable=false}={}){
   if(!u||u.hp<=0||u.acted)return [];
   const common=(u.passiveClassId==="tactician"||u.baseClassId==="tactician"||["field-commander","signal-officer"].includes(u.passiveClassId))?fatigueDefinitions:[];
   const personal=u.characterId==="felix"?(u.skillDefinitions??[]).flatMap(s=>{
@@ -49,7 +49,7 @@
    if(!["felix_analysis","felix_resupply","felix_logistics"].includes(source)||s.kind!=="active"||s.timing!=="own_action"||s.duration!=="instant"||s.normalActionCost!==1||s.unlock?.type!=="character_level"||!s.characterIds?.includes("felix")||s.target!==(enemy?"enemy":"ally")||c.distanceMax!==3||c.radius!==(source==="felix_logistics"?1:0)||c.excludeSelf!==true||s.effects.length!==1||e?.type!==(enemy?"stamina_damage":"stamina_restore")||!Number.isInteger(e.value)||e.value<1||e.value>100||!Number.isInteger(s.spCost)||s.spCost<0)return [];
    return [{id:s.id,name:s.name,spCost:s.spCost,side:s.target,radius:c.radius,amount:(enemy?-1:1)*e.value}]
   }):[];
-  return [...common,...personal].filter(d=>u.sp>=d.spCost).map(clone)
+  return [...common,...personal].filter(d=>includeUnavailable||u.sp>=d.spCost).map(clone)
  }
  function fatiguePlan(a,id,anchor,{units,distance,stamina,cells,areFriendly=(a,b)=>a.side===b.side,areHostile=(a,b)=>a.side!==b.side}){
   const d=fatigueSkills(a).find(x=>x.id===id);need(d,"疲労スキル使用不可");need(cells.includes(anchor)&&distance(a.cell,anchor)<=3,"疲労スキル射程外");
