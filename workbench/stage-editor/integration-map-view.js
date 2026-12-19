@@ -1,6 +1,6 @@
 // 作業中／未採用／公開機能から未接続。
 // Read-only player map display helpers. The editor geometry is the source of truth.
-(function(root,factory){const common=typeof module==="object"&&module.exports;const api=factory(common?require("../hex-engine/adapters/readonly-editor-adapter.js"):root.ValdiaReadonlyEditorAdapter,common?require("../../tools/hex-map-editor/animation-phase.js"):root.ValdiaAnimationPhase);if(common)module.exports=api;else root.ValdiaStageMapView=api})(typeof globalThis!=="undefined"?globalThis:this,function(A,Phase){
+(function(root,factory){const common=typeof module==="object"&&module.exports;const api=factory(common?require("../hex-engine/adapters/readonly-editor-adapter.js"):root.ValdiaReadonlyEditorAdapter,common?require("../../tools/hex-map-editor/animation-phase.js"):root.ValdiaAnimationPhase,common?require("../../tools/hex-map-editor/viewport-cull.js"):root.ValdiaViewportCull);if(common)module.exports=api;else root.ValdiaStageMapView=api})(typeof globalThis!=="undefined"?globalThis:this,function(A,Phase,Cull){
 "use strict";
 const G=A.GEOMETRY,scale=72/G.height,margin=9;
 function origin(k){const [c,r]=k.split(",").map(Number);return [margin+(c*G.pitchX+(r%2)*G.oddRowOffsetX)*scale,margin+r*G.pitchY*scale]}
@@ -187,12 +187,10 @@ function viewportBounds(surface,board,w,h,overscan=90){
  const sx=w/surface.width,sy=h/surface.height;
  return {x:(board.left-surface.left-overscan)*sx,y:(board.top-surface.top-overscan)*sy,w:(board.width+overscan*2)*sx,h:(board.height+overscan*2)*sy}
 }
-function intersects(a,b){return a.x<=b.x+b.w&&a.x+a.w>=b.x&&a.y<=b.y+b.h&&a.y+a.h>=b.y}
-function rotatedBox(x,y,w,h,rotation=0){
- const a=rotation*Math.PI/180,ww=Math.abs(Math.cos(a))*w+Math.abs(Math.sin(a))*h,hh=Math.abs(Math.sin(a))*w+Math.abs(Math.cos(a))*h;
- return {x:x+(w-ww)/2,y:y+(h-hh)/2,w:ww,h:hh}
-}
-function createViewportCull(){
+// Common spatial index; the old path remains a safe fallback if a cached script is absent.
+const intersects=Cull?.intersects??((a,b)=>a.x<=b.x+b.w&&a.x+a.w>=b.x&&a.y<=b.y+b.h&&a.y+a.h>=b.y);
+const rotatedBox=Cull?.rotatedBox??function(x,y,w,h,rotation=0){const a=rotation*Math.PI/180,ww=Math.abs(Math.cos(a))*w+Math.abs(Math.sin(a))*h,hh=Math.abs(Math.sin(a))*w+Math.abs(Math.cos(a))*h;return {x:x+(w-ww)/2,y:y+(h-hh)/2,w:ww,h:hh}};
+function legacyViewportCull(){
  const entries=[];let last=null,shown=0;
  function add(node,b,kind){
   if(!node||![b.x,b.y,b.w,b.h].every(Number.isFinite)||b.w<=0||b.h<=0)return null;
@@ -209,6 +207,8 @@ function createViewportCull(){
  }
  return {add,update,entries}
 }
+function createViewportCull(){return Cull?.create()??legacyViewportCull()}
+
 function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null,optimized=false,viewportOptimized=false,animator=null}={}){
  const ns="http://www.w3.org/2000/svg",el=(name,attrs={},parent)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent?.append(n);return n};
  svg.setAttribute("viewBox","0 0 "+w+" "+h);
@@ -266,7 +266,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
   const {x,y,w,h,road}=placementBox(o,t),cx=x+w/2,cy=y+h/2;
   const depthObject=depthGroup&&parent===objects&&t.kind==="object"&&!(t.lightEffect==="firefly"&&!night);
   const holder=el("g",{},depthObject?depthGroup:parent);
-  const fire=/campfire|焚き?火|たき火/i.test([o.id,t.name,t.sourceName].join(" "));
+  const fire=!!t.lightSource&&/campfire|焚き?火|たき火/i.test([o.id,t.name,t.sourceName].join(" "));
   if(fire)holder.setAttribute("data-campfire","true");
   // Enclose both the rotated sprite and the glow centered at 80% of its height.
   let objectCull=null;
