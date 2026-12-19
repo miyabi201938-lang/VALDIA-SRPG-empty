@@ -14,4 +14,12 @@ state.night=true;ctx.applyNightView();assert.equal(tree.getAttribute('filter'),'
 a.nightPair=['night1','night2'];now=1600;ctx.tickAnimation();assert.equal(tree.getAttribute('href'),'night1');
 state.night=false;ctx.applyNightView();now=2400;ctx.tickAnimation();assert.equal(tree.getAttribute('href'),'day2');assert.equal(a.nightPair,undefined);
 tree.setAttribute('data-object-viewport-hidden','true');now=3200;ctx.tickAnimation();assert.equal(tree.getAttribute('href'),'day2');tree.removeAttribute('data-object-viewport-hidden');ctx.updateObjectFrame(a);assert.equal(tree.getAttribute('href'),'day1');
+// Patterns are not visible to IntersectionObserver even with painted pixels.
+ctx.mobileAnimationQuery.matches=true;ctx.animationObserver={};ctx.visibleAnimations=new Set();
+now=4000;ctx.tickAnimation();assert.equal(river.getAttribute('href'),'river2');assert.equal(tree.getAttribute('href'),'day1');
+now=4800;ctx.tickAnimation();assert.equal(river.getAttribute('href'),'river1');
+ctx.visibleAnimations.add(a);now=5600;ctx.tickAnimation();assert.equal(tree.getAttribute('href'),'day2');assert.equal(river.getAttribute('href'),'river2');
+ctx.zoomActive=true;now=6400;ctx.tickAnimation();assert.equal(river.getAttribute('href'),'river2');ctx.zoomActive=false;ctx.tickAnimation();assert.equal(river.getAttribute('href'),'river1');
+ctx.previewAnimation=false;now=7200;ctx.tickAnimation();assert.equal(river.getAttribute('href'),'river1');
+console.log('PASS mobile river without observer intersection, pause/resume and OFF');
 console.log('PASS night/day animated frame restoration, static restoration, phase, repeat toggle, hidden/reentry');
