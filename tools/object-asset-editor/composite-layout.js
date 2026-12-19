@@ -23,7 +23,7 @@ function drawPart(ctx,layer,r,p){
  try{ctx.transform(...matrix);ctx.drawImage(layer.image,x,y,width,height)}finally{ctx.restore()}
 }
 function plan(layers){
- if(!Array.isArray(layers)||layers.length<2||layers.length>3)throw Error("画像を2〜3枚選んでね");
+ if(!Array.isArray(layers)||layers.length<1||layers.length>3)throw Error("画像を1〜3枚選んでね");
  const rects=layers.map(rect);
  const bounds=rects.map((r,i)=>{const [a,b,c,d,e,f]=flipMatrix(layers[i],r),pts=[[r.x,r.y],[r.x+r.width,r.y],[r.x,r.y+r.height],[r.x+r.width,r.y+r.height]].map(([x,y])=>[a*x+c*y+e,b*x+d*y+f]);return {x:Math.min(r.x,...pts.map(p=>p[0])),y:Math.min(r.y,...pts.map(p=>p[1])),right:Math.max(r.x+r.width,...pts.map(p=>p[0])),bottom:Math.max(r.y+r.height,...pts.map(p=>p[1]))}});
  // Include a transparent one-unit border, and use even dimensions so

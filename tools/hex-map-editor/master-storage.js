@@ -35,7 +35,7 @@ function savePlan(index,tile,first,second,nonce,destroyed=null){
  if(tile.color)record.color=String(tile.color);
  if(tile.kind==="object"&&tile.lightSource)Object.assign(record,{lightSource:true,...(tile.lightEffect==="firefly"?{lightEffect:"firefly",...(Number.isInteger(tile.fireflyCount)?{fireflyCount:Math.max(1,Math.min(3,tile.fireflyCount)),fireflyDotSize:Math.max(12,Math.min(48,Math.round(Number(tile.fireflyDotSize)||24)))}:{})}:{}),glowColor:tile.glowColor||"#ff9a3c",glowRadius:tile.glowRadius||1.35,glowIntensity:tile.glowIntensity||.72});
  if(tile.compositeParts){
-  if(tile.kind!=="object"||!Array.isArray(tile.compositeParts)||tile.compositeParts.length<2||tile.compositeParts.length>3)throw Error("複合素材の形式が違うよ");
+  if(tile.kind!=="object"||!Array.isArray(tile.compositeParts)||tile.compositeParts.length<1||tile.compositeParts.length>3)throw Error("複合素材の形式が違うよ");
   record.compositeParts=tile.compositeParts.map(p=>{
    const source=[...next.tiles,...(next.archivedTiles||[])].find(t=>t.id===p.id);
    if(!source||source.compositeParts||source.connection||!["object","decal"].includes(source.kind))throw Error("元素材を先に共同保管庫へ登録してね："+p.id);
