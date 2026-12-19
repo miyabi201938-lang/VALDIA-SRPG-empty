@@ -69,3 +69,11 @@
 - 統合ゲーム試作側もスマホのスライダーは仮数字表示→確定時1回更新。ゲーム倍率範囲、ステージデータ、セーブ、既存カメラ動作は変更しない。旧本体は対象外。
 - Node模擬：100入力→描画確定0回、指を離すと1回、change重複防止、キャンセル、盤面上限とPC100%、中心維持、スマホ直接寸法更新/PC transform、ゲームスライダー100入力→1回、前回の地面・昼夜・川の回帰PASS。JS構文PASS。main4ファイル再取得一致。実機クラッシュ解消、速度、画質、上限の適切さは未確認。
 - 変更：tools/hex-map-editor/index.html (fa5997f1)、navigation-zoom.test.js (44f25805)、workbench/stage-editor/integration-preview.js (8a70b849)、integration-preview.html (45a78e62)。次はiPhoneでスライダー端から端、±、全体表示、川・夜霧、既存仮保存を確認。クラッシュ再現時は発生画面、倍率、マップ寸法、アプリの再読み込み/終了の区別を確認。原本・マップ・定期研究不変。
+
+
+## 2026-12-20 共有保管庫の河川フレーム登録漏れ修正
+- 利用者実機報告：前回の可視判定・ズーム対策後も川が動かない。登録済み試作河川（decal-river-custom-7f42f921e0f1e9d2 の直線・カーブ・三方向分岐）の水面素材にframe2TextureImageと500ms設定、プレビューにframe2Imageが存在。実PNGの水面2枚と直線プレビュー2枚を取得し、PNG署名と異なるblob SHAを確認。
+- 原因として確認した実装欠陥：接続ランタイムのmarkRiverAnimationがインラインPNG data URL以外を全て拒絶していた。登録済み素材は共有保管庫の相対パスからreadonly adapterで絶対URLに解決され、存在している第2コマが再生リストに登録されなかった。三方向分岐の直接描画退避でもframe2DataUrlしか参照していなかった。
+- 修正：従来のインラインPNGに加え、同一origin・同一登録素材のテクスチャ/プレビューの正規ペアPNG（既存格納パスと命名対応、検索・フラグメント・認証情報なし）のみ受付。分岐退避はframe2Srcも使用。川以外、元テクスチャ、基本静止河川、保存マップ・保管庫・フレーム間隔、ナビゲーション休止、前回の可視判定例外と軽量化は維持。制作エディタと統合試作のランタイム参照版を更新。
+- 実際の共有索引・接続アダプタ・幾何エンジン・ランタイムを通したNode＋模擬SVG回帰：修正前は登録直線で「missing animation frame」再現、修正後は直線/カーブ/三方向分岐×制作・統合ゲーム・固定コミットraw参照9件PASS（各2/2/1再生ノード）。元静止川は静止、無関係/不正なペアを拒否、旧インラインPNG対応PASS。JS構文PASS、main4ファイル再取得一致。iPhone上の実際の水面描画とWebKitのpattern再描画、速度は未確認。旧基本河川には第2フレームが元からないので今回の対象外。
+- 変更：workbench/hex-engine/browser/connection-editor-runtime.js (faecc580)、river-shared-animation.test.js (04da98bb)、tools/hex-map-editor/index.html (df76dea8)、workbench/stage-editor/integration-preview.html (d5adde28)。次：既存マップを再読込し2コマの登録川の水面が動くことを実機確認。なお停止する場合はアニメON、使用素材名、制作かゲームかを確認し、WebKitのSVG pattern参照描画更新を切り分ける。素材・マップ・定期研究不変。
