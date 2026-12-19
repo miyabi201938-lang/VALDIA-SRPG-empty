@@ -54,8 +54,25 @@ function makeRepeatedTexture(source,material,maxU){
 }
 // Clip each repeat to its own crop. Without a viewport, the full source
 // image can overpaint the opposite mirrored half (especially hub/bank crops).
+// Accept both legacy inline PNGs and the paired, resolved PNG files in
+// the shared river library. Never treat arbitrary URLs as animation frames.
+function riverSecondFrame(first,second){
+ if(typeof second!=="string")return null;
+ if(/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]*$/.test(second))return second.length<=8*1024*1024?second:null;
+ try{
+  const a=new URL(first,document.baseURI),b=new URL(second,document.baseURI);
+  if(!/^https?:$/.test(a.protocol)||b.origin!==a.origin||a.username||a.password||b.username||b.password||a.search||b.search||a.hash||b.hash)return null;
+  const pattern=/\/maps\/terrain\/masters\/decoration\/decal-river-custom-[a-z0-9-]+\.png$/;
+  if(!pattern.test(a.pathname)||!pattern.test(b.pathname))return null;
+  const texturePair=a.pathname.replace(/-texture-(?!f2-)/,"-texture-f2-");
+  const previewPair=a.pathname.replace(/\.png$/,"-f2.png");
+  if(!(texturePair!==a.pathname&&b.pathname===texturePair)&&b.pathname!==previewPair)return null;
+  return b.href;
+ }catch(_e){return null}
+}
 function markRiverAnimation(node,first,second,ms){
- if(typeof second!=="string"||!/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]*$/.test(second)||second.length>8*1024*1024||!Number.isInteger(ms)||ms<200||ms>5000)return;
+ if(!Number.isInteger(ms)||ms<200||ms>5000)return;
+ second=riverSecondFrame(first,second);if(!second)return;
  node.setAttribute("data-river-animation","true");
  // JS metadata, not extra serialized image attributes in the SVG export.
  node.valdiaRiverAnimation={first,second,ms};
@@ -335,7 +352,7 @@ function render(target,state,options){
   if(transforms.length)image.setAttribute("transform",transforms.join(" "));
   if(state.night)image.setAttribute("filter","url(#nightTone)");
   image.setAttribute("data-junction-fallback","true");image.setAttribute("data-master-id",placement.masterId);
-  if(placement.connectionGroup==="river"){markRiverNight(image,"water",state.night);const tile=source.library.tiles.find(t=>t.id===placement.masterId);markRiverAnimation(image,placement.sourceImage,tile?.animation?.frame2DataUrl,tile?.animation?.frameMs)}
+  if(placement.connectionGroup==="river"){markRiverNight(image,"water",state.night);const tile=source.library.tiles.find(t=>t.id===placement.masterId);markRiverAnimation(image,placement.sourceImage,tile?.animation?.frame2DataUrl||tile?.animation?.frame2Src,tile?.animation?.frameMs)}
   group.append(image);return true;
  };
  let standaloneJunctionCount=0;
