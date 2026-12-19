@@ -4,6 +4,7 @@
 "use strict";
 const G=A.GEOMETRY,scale=72/G.height,margin=9;
 function origin(k){const [c,r]=k.split(",").map(Number);return [margin+(c*G.pitchX+(r%2)*G.oddRowOffsetX)*scale,margin+r*G.pitchY*scale]}
+function worldPoint(x,y){return [margin+x*scale,margin+y*scale]}
 function center(k){const [x,y]=origin(k);return [x+G.width*scale/2,y+G.height*scale/2]}
 function footAt([x,y]){return {x:(x-margin)/scale,y:(y-margin)/scale}}
 function vertices(k){const [x,y]=origin(k);return G.vertices.map(([u,v])=>[x+u*scale,y+v*scale])}
@@ -215,6 +216,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
  const clip=el("clipPath",{id:"boardClip",clipPathUnits:"userSpaceOnUse"},defs),cellClip=el("clipPath",{id:"trialGroundClip"},defs);el("polygon",{points,"data-trial-ground-clip":"true"},cellClip);
  for(const [id,values] of [["nightTone","0.42 0 0 0 0  0 0.47 0 0 0  0 0 0.70 0.035 0  0 0 0 1 0"],["riverMoonTone","0.87 0 0 0 0.059137255  0 0.87 0 0 0.096352941  0 0 0.87 0 0.114196078  0 0 0 1 0"],["riverBankTone","0.48 0 0 0 0.014274510  0 0.48 0 0 0.042823529  0 0 0.48 0 0.071372549  0 0 0 1 0"]])el("feColorMatrix",{type:"matrix",values},el("filter",{id,"color-interpolation-filters":"sRGB"},defs));
  const ground=el("g",{},world),middle=el("g",{"clip-path":"url(#boardClip)"},world),connections=el("g",{},world),objects=el("g",{"clip-path":"url(#boardClip)"},world),missing=new Set(),frames=[],depthEntries=[],maskCache=new Map();
+ const middlePlacements=[];
  const depthGroup=depth?el("g",{"data-depth-group":"true"},objects):null;
  // Render-only optimization. Static ground definitions are shared, and a
  // single night matrix covers the ground until native-resolution textures
@@ -260,6 +262,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
   let t=tiles.get(o.id);if(!t){missing.add(o.id);return}
   if(o.bridgeState==="destroyed"&&t.kind==="object"&&t.type==="bridge"&&t.destruction?.kind==="bridge"&&t.destruction?.repairable===true){if(!t.destruction.image){missing.add(o.id+" (破壊後)");return}t={...t,image:t.destruction.image,animation:null}}
   if(o.layer==="decoration"&&connected.has(o.id+"@"+o.c+","+o.r))return;
+  if(parent===middle)middlePlacements.push({placement:o,tile:t});
   const {x,y,w,h,road}=placementBox(o,t),cx=x+w/2,cy=y+h/2;
   const depthObject=depthGroup&&parent===objects&&t.kind==="object"&&!(t.lightEffect==="firefly"&&!night);
   const holder=el("g",{},depthObject?depthGroup:parent);
@@ -318,7 +321,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
  // Never alter animation or game state when offscreen. Re-entering the
  // viewport resumes the existing phase on the next animator tick.
  function cullViewport(view){scene?.setViewport(view);if(!culling)return null;registerConnectionBounds();return culling.update(view)}
- return {missing:[...missing],connections:connected.size,frames,ground,nightSources,applyNightTextures,cullViewport,...(scene?{scene}:{})}
+ return {missing:[...missing],connections:connected.size,frames,ground,middle,middlePlacements,nightSources,applyNightTextures,cullViewport,...(scene?{scene}:{})}
 }
 
 
@@ -451,5 +454,5 @@ function createPan(){
 }
 
 
-return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createCameraScheduler,createTouchFence,createPan,origin,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,blankTap,turnProgress,createTurnPrompt,masterTiles,placementBox,depthCoverage,nightHex,boardOutline,viewportBounds,rotatedBox,createViewportCull,renderTerrain,frameRecord,frameAt,fieldClip,unitFrameAt,createAnimator,applyGroundBleed};
+return {cameraOffset,visibleMapCenter,overviewZoom,zoomBounds,actionMenuPosition,introFrame,createCameraScheduler,createTouchFence,createPan,origin,worldPoint,center,footAt,vertices,cellTint,size,pick,contains,overlay,cancelLevel,blankTap,turnProgress,createTurnPrompt,masterTiles,placementBox,depthCoverage,nightHex,boardOutline,viewportBounds,rotatedBox,createViewportCull,renderTerrain,frameRecord,frameAt,fieldClip,unitFrameAt,createAnimator,applyGroundBleed};
 });
