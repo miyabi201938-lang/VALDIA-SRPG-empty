@@ -42,7 +42,9 @@
           "y": 0,
           "flip": false
         }
-      }
+      },
+      "layout": "battlefield",
+      "focusCharacter": "gina"
     },
     {
       "name": "アルメリア兵士",
@@ -71,7 +73,8 @@
           "y": 0,
           "flip": false
         }
-      }
+      },
+      "layout": "battlefield"
     }
   ]
 }

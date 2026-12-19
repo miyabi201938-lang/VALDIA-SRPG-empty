@@ -1440,10 +1440,39 @@ $("movieSkip").onclick=()=>moviePlayer.skip();
 async function playMovie(action){const p=movies?.[action.path];if(!p)throw Error("ムービーデータ未登録: "+action.path);const previousAudio=audioOverride;audioOverride="silent";syncAudio();$("movieOverlay").hidden=false;$("movieStatus").textContent="ムービー読込中";terrainAnimator.toggle(false);$("mapTerrain").pauseAnimations?.();$("movieSkip").hidden=storyScreen==="intro";if($("movieSkip").hidden){$("movieOverlay").tabIndex=-1;$("movieOverlay").focus()}else $("movieSkip").focus();try{const outcome=await moviePlayer.play(p.scenes,{bgm:p.bgm});return outcome==="completed"||outcome==="skipped"}finally{moviePlayer.stop();$("movieOverlay").hidden=true;$("movieSkip").hidden=false;audioOverride=previousAudio;syncAudio();terrainAnimator.toggle($("mapAnimation").checked);if($("mapAnimation").checked&&!document.hidden)$("mapTerrain").unpauseAnimations?.()}}
 const adv=window.ValdiaDialogue.create({baseUrl:new URL("../../",document.baseURI).href});
 let advPages=[""],advPage=0;const advWriter=adv.createTypewriter($("line"),{onState:syncAdvControls});function syncAdvControls(writing){$("dialoguePageMark").textContent=writing?"…":advPages.length>1?(advPage+1)+"/"+advPages.length+" ▼":"▼";$("next").textContent=writing?"全文表示":advPage+1<advPages.length?"次のページ":lineIndex===project.lines.length-1?"会話終了":"次の台詞"}function updateAdvPage(){advWriter.start(advPages[advPage]??"")}
-function show(){advWriter.cancel();const l=project.lines[lineIndex];adv.renderLine(l,{background:$("dialogueBg"),actors:{left:$("dialogueLeft"),center:$("dialogueCenter"),right:$("dialogueRight")},speaker:$("speaker"),text:$("line")},id=>adv.assetSrc(project,id));$("dialoguePrev").disabled=false;$("position").textContent=(lineIndex+1)+"/"+project.lines.length;advPages=adv.textPages(l.text,$("line"));advPage=0;updateAdvPage()}
+let dialogueCamera=null;
+function restoreDialogueCamera(){
+ $("fieldSpeakerRing")?.remove();
+ if(!dialogueCamera)return;
+ const board=$("board");
+ board.scrollLeft=dialogueCamera.x;board.scrollTop=dialogueCamera.y;
+ window.scrollTo({top:dialogueCamera.pageY,behavior:"instant"});
+ dialogueCamera=null;
+}
+function focusDialogueLine(line){
+ $("fieldSpeakerRing")?.remove();
+ if(line.layout!=="battlefield"){restoreDialogueCamera();return}
+ const board=$("board");
+ if(!board.clientWidth||!board.clientHeight)return;
+ if(!dialogueCamera){
+  dialogueCamera={x:board.scrollLeft,y:board.scrollTop,pageY:window.scrollY};
+  board.scrollIntoView({block:"center",behavior:"instant"});
+ }
+ if(!line.focusCharacter)return;
+ const matches=game.snapshot().units.filter(u=>u.characterId===line.focusCharacter&&u.hp>0);
+ if(matches.length!==1||!matches[0].cell)return;
+ const cell=matches[0].cell,canvas=$("canvas"),point=MapView.center(cell);
+ centerCamera(cell);
+ const ring=document.createElement("div");
+ ring.id="fieldSpeakerRing";ring.setAttribute("aria-hidden","true");
+ ring.style.left=100*point[0]/canvas.width+"%";
+ ring.style.top=100*point[1]/canvas.height+"%";
+ $("mapSurface").append(ring);
+}
+function show(){advWriter.cancel();const l=project.lines[lineIndex];adv.renderLine(l,{background:$("dialogueBg"),actors:{left:$("dialogueLeft"),center:$("dialogueCenter"),right:$("dialogueRight")},speaker:$("speaker"),text:$("line")},id=>adv.assetSrc(project,id));focusDialogueLine(l);$("dialoguePrev").disabled=false;$("position").textContent=(lineIndex+1)+"/"+project.lines.length;advPages=adv.textPages(l.text,$("line"));advPage=0;updateAdvPage()}
 function dialogue(action){project=dialogues?dialogues[action.path]:trialProject;if(!project)throw Error("会話データ未登録: "+action?.path);adv.validate(project);if(resolveLine)throw Error("会話再生中");return new Promise(resolve=>{resolveLine=resolve;lineIndex=0;if(storySession){audioOverride="story";syncAudio()}$("dialogue").hidden=false;show();$("next").focus()})}
 let closeDialogueLog=null;$("dialoguePrev").onclick=()=>{if(!resolveLine||closeDialogueLog)return;advWriter.pause();closeDialogueLog=window.ValdiaMovie.openBacklog($("dialogue"),window.ValdiaMovie.dialogueHistory(project.lines,lineIndex),()=>{closeDialogueLog=null;advWriter.resume()})};
-$("next").onclick=()=>{if(!resolveLine||closeDialogueLog)return;if(advWriter.finish())return;if(advPage+1<advPages.length){advPage++;updateAdvPage();return}if(lineIndex<project.lines.length-1){lineIndex++;show();return}const r=resolveLine;resolveLine=null;advWriter.cancel();$("dialogue").hidden=true;for(const id of ["dialogueBg","dialogueLeft","dialogueCenter","dialogueRight"]){$(id).hidden=true;$(id).removeAttribute("src")}audioOverride=null;syncAudio();r(true)};
+$("next").onclick=()=>{if(!resolveLine||closeDialogueLog)return;if(advWriter.finish())return;if(advPage+1<advPages.length){advPage++;updateAdvPage();return}if(lineIndex<project.lines.length-1){lineIndex++;show();return}const r=resolveLine;resolveLine=null;advWriter.cancel();restoreDialogueCamera();$("dialogue").hidden=true;for(const id of ["dialogueBg","dialogueLeft","dialogueCenter","dialogueRight"]){$(id).hidden=true;$(id).removeAttribute("src")}audioOverride=null;syncAudio();r(true)};
 $("storyDialogueStage").onclick=e=>{if(!e.target.closest(".dialogtext")||!window.getSelection()?.toString())$("next").click()};
 const reactionNames={counter:"反撃",defend:"防御",evade:"回避"};
 function weaponDescription(id){return id&&id!=="standard"?" ／ "+window.ValdiaCombat.describeWeapon(id):""}

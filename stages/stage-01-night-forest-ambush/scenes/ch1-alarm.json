@@ -7,7 +7,7 @@
     {
       "name": "アルメリア兵",
       "text": "て、敵襲だぁーっ！",
-      "position": "",
+      "position": "right",
       "bg": "",
       "actors": {
         "left": {
@@ -31,12 +31,14 @@
           "x": 0,
           "y": 0
         }
-      }
+      },
+      "layout": "battlefield",
+      "faceId": "enemy-infantry"
     },
     {
       "name": "アルメリア兵",
       "text": "起きろ！　全員、武器を取れ！",
-      "position": "",
+      "position": "right",
       "bg": "",
       "actors": {
         "left": {
@@ -60,7 +62,9 @@
           "x": 0,
           "y": 0
         }
-      }
+      },
+      "layout": "battlefield",
+      "faceId": "enemy-infantry"
     }
   ]
 }

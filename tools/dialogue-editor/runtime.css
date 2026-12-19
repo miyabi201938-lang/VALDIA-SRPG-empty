@@ -6,3 +6,19 @@
 
 /* ADV: three-line body with equal left/right and top/bottom padding. Page mark fits entirely within bottom padding. */
 .stage>.dialog{--adv-page-mark-size:clamp(9px,1.8cqw,15px);box-sizing:border-box;height:auto;padding:calc(var(--adv-page-mark-size) * 1.2 + 2px) 3%;min-width:0}.stage>.dialog>.dialogtext{flex:none;height:4.5em;min-height:4.5em;max-height:4.5em;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;font-size:clamp(12px,2.75cqw,22px);line-height:1.5;padding:0}.stage>.dialog>.nextmark{position:absolute;right:3cqw;bottom:1px;flex:none;line-height:1.2;white-space:nowrap;font-size:var(--adv-page-mark-size);pointer-events:none}.stage>.dialog>.speaker{box-sizing:border-box;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Battle dialogue keeps the live board visible. The editor retains a 16:9 preview. */
+.stage.battlefield{--box:clamp(106px,17cqw,154px);--face:calc(var(--box) - 24px);min-height:156px}
+.stage.battlefield .dialog{inset:auto 2% 6px;height:var(--box);box-sizing:border-box;padding:26px 14px 6px;background:linear-gradient(110deg,#101924fa,#1c2630f5);border-color:#c2a36a}
+.stage.battlefield .actor{inset:auto auto 18px calc(2% + 12px);width:var(--face);height:var(--face);object-fit:cover;object-position:center top;z-index:3;border:1px solid #a88854;border-radius:4px;background:#293440;box-sizing:border-box}
+.stage.battlefield[data-face=right] .actor{left:auto;right:calc(2% + 12px)}
+.battlefield[data-face=left] .dialog{padding-left:calc(var(--face) + 24px)}
+.battlefield[data-face=right] .dialog{padding-right:calc(var(--face) + 24px)}
+.stage.battlefield .speaker{left:14px;max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,2.4cqw,20px);padding:4px 14px}
+.battlefield[data-face=left] .speaker{left:calc(var(--face) + 24px)}
+.battlefield[data-face=right] .speaker{left:auto;right:calc(var(--face) + 24px)}
+.battlefield .dialogtext{min-height:0;font-size:clamp(14px,2.35cqw,20px);line-height:1.45}
+#dialogue.battlefield-panel{position:fixed;inset:auto 0 0;z-index:99990;width:min(100%,960px);margin:auto;box-sizing:border-box;padding:0 0 env(safe-area-inset-bottom);background:transparent;border:0;box-shadow:none}
+#dialogue.battlefield-panel .stage{width:100%;aspect-ratio:auto;min-height:0;height:clamp(138px,calc(17vw + 32px),186px);background:transparent}
+#dialogue.battlefield-panel .bar{margin:0 2% 4px;justify-content:flex-end;background:#101924ed;padding:3px 8px;border-radius:4px}
+#fieldSpeakerRing{position:absolute;pointer-events:none;z-index:12;width:44px;height:44px;border:2px solid #ffe4a2;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 8px #ffbc50,inset 0 0 6px #ffbc50}
