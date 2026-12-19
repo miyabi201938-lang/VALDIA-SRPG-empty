@@ -139,7 +139,27 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 #mobileFogOverlay.fog-running .mobile-fog-x,#mobileFogOverlay.fog-running .mobile-fog-y{animation-play-state:running}
 @keyframes mobileFogX{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--fog-dx),0,0)}}
 @keyframes mobileFogY{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--fog-dy),0)}}
-#weatherDialog{width:min(340px,88vw);max-height:85dvh;overflow-y:auto;box-sizing:border-box;padding:18px;color:inherit;background:var(--panel,#17212b);border:1px solid #71808a;border-radius:12px}#weatherDialog::backdrop{background:#0008}#weatherDialog label{display:grid;grid-template-columns:3em 1fr 3em;align-items:center;gap:8px;margin:14px 0}#weatherDialog input[type=range]{min-width:0;width:100%}#weatherDialog .night-setting{display:flex;gap:8px}#weatherDialog output{text-align:right;font-size:13px}</style>
+#weatherDialog{width:min(340px,88vw);max-height:85dvh;overflow-y:auto;box-sizing:border-box;padding:18px;color:inherit;background:var(--panel,#17212b);border:1px solid #71808a;border-radius:12px}#weatherDialog::backdrop{background:#0008}#weatherDialog label{display:grid;grid-template-columns:3em 1fr 3em;align-items:center;gap:8px;margin:14px 0}#weatherDialog input[type=range]{min-width:0;width:100%}#weatherDialog .night-setting{display:flex;gap:8px}#weatherDialog output{text-align:right;font-size:13px}
+/* Keep mobile page width independent of imported PNG dimensions, long asset
+   names and the SVG zoom surface. Only the boardWrap may scroll horizontally. */
+@media(max-width:760px){
+ html,body{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+ header,.layout{width:100%;max-width:100%;min-width:0}
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .layout>aside,.layout>main,header>div,.panel{min-width:0;max-width:100%}
+ aside,main{width:100%}
+ #palette{width:100%;min-width:0;max-width:100%;grid-template-columns:repeat(3,minmax(0,1fr));overflow-x:hidden}
+ #palette .tile,#palette .tile img{min-width:0;max-width:100%}
+ #palette .tile img{display:block;aspect-ratio:56/44;object-fit:contain}
+ #cellInfo,.note,.status,.status b,.status>span,#selectedTileLabel{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
+ .row,.toolbar,.field,.tool-navigation,.map-bottom-controls .object-choice-wrap{min-width:0;max-width:100%}
+ aside select,#objectChoice,#masterAnimMode,#paletteSetChoice{min-width:0;max-width:100%}
+ .board-stage,#boardViewport,#boardWrap,.history-controls,.board-stage>.map-quick-controls,.board-stage>.map-bottom-controls{min-width:0;max-width:100%}
+ .board-stage{grid-template-columns:minmax(0,1fr)}
+ .history-controls,.board-stage>.map-quick-controls{grid-template-columns:repeat(8,minmax(0,1fr))}
+ #toast{max-width:calc(100vw - 28px);overflow-wrap:anywhere}
+}
+</style>
 </head>
 <body>
 <header><div><nav class="tool-navigation" aria-label="開発ツール移動"><a href="../" data-save-navigation>⌂ エディタ選択（ホーム）</a><a href="../object-asset-editor/" data-save-navigation>オブジェクト制作</a><a href="../../workbench/hex-engine/palette-authoring/" data-save-navigation>道路素材制作</a><a href="../../workbench/hex-engine/palette-authoring/river.html" data-save-navigation>河川素材制作</a><button id="importEngineTop" type="button">道路・河川JSON取込</button><input id="importEngineFile" type="file" accept=".json,application/json" hidden></nav><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="returnScenarioMap" hidden disabled type="button">保存してシナリオ管理へ</button><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><button id="publishMap" type="button" title="必要素材とマップを共有依頼JSONにまとめる">共有マップ保存</button><button id="openSharedMaps" type="button">共有マップ読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
