@@ -33,7 +33,10 @@
         }
       },
       "layout": "battlefield",
-      "faceId": "enemy-infantry"
+      "faceId": "enemy-infantry",
+      "focusMode": "enemy",
+      "focusZoom": 1.5,
+      "focusAlert": true
     },
     {
       "name": "アルメリア兵",

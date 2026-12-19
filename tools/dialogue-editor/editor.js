@@ -23,9 +23,28 @@ async function use(id){if(!id)return "";if(Object.hasOwn(project.assets,id))retu
 function renderList(){const box=$("lines");if(box.children.length!==project.lines.length){box.replaceChildren();project.lines.forEach((_,i)=>box.append(btn("",()=>go(i))))}project.lines.forEach((l,i)=>{const b=box.children[i],label=(i+1)+". "+(l.name?l.name+"：":"")+(l.text||"（空欄）").slice(0,75);if(b.textContent!==label)b.textContent=label;b.setAttribute("aria-current",String(i===index))})}
 function field(title,input){const l=document.createElement("label");l.append(title,input);return l;}
 function syncSpeakerChoice(){const name=$("name").value,select=$("speakerChoice");select.value=Array.from(select.options).some(o=>o.value===name)?name:"";}
+const cameraHelp={
+ "":"画面を動かしません。クローズアップする場合は対象を選んでください。",
+ enemy:"生きている敵から、直前の攻撃を受けた兵以外で攻撃地点に近い兵を優先。残り1人ならその兵を映します。",
+ ally:"生きている味方から、直前の攻撃を受けた人物以外で攻撃地点に近い人物を優先します。",
+ character:"一覧から選択するか人物IDを入力します。例：mira。生存者が同じIDで複数いる場合は配置IDで指定してください。",
+ unit:"ステージの配置IDを入力します。例：unit-2。死亡・未配置の場合は画面を維持します。"
+};
+function cameraFields(l){
+ const field=l.layout==="battlefield",mode=l.focusMode??(l.focusCharacter?"character":"");
+ $("focusMode").value=mode;$("focusMode").disabled=!field;
+ $("focusPick").hidden=mode!=="character";
+ $("focusInput").hidden=!["character","unit"].includes(mode);
+ $("focusLabel").textContent=mode==="unit"?"配置ID":"人物ID";
+ $("focusCharacter").value=l.focusCharacter||"";
+ $("focusPreset").value=Array.from($("focusPreset").options).some(o=>o.value===l.focusCharacter)?l.focusCharacter:"";
+ $("focusZoom").value=String(l.focusZoom||0);$("focusAlert").checked=!!l.focusAlert;
+ for(const id of ["focusZoom","focusAlert","focusCharacter","focusPreset"])$(id).disabled=!field||!mode;
+ $("focusHelp").textContent=!field?"上の表示形式を「戦場会話」にすると設定できます。":mode&&["character","unit"].includes(mode)&&!l.focusCharacter?"対象のIDを指定してください。"+cameraHelp[mode]:cameraHelp[mode];
+}
 function renderFields(){const l=current();$("title").value=project.title;$("name").value=l.name;syncSpeakerChoice();$("position").value=l.position;
  $("lineLayout").value=l.layout||"adv";$("faceSide").value=l.faceSide||"auto";
- $("focusCharacter").value=l.focusCharacter||"";$("focusCharacter").disabled=$("faceSide").disabled=l.layout!=="battlefield";$("text").value=l.text;options($("bgselect"),"background",l.bg);const box=$("actorfields");box.replaceChildren();for(const p of positions){const a=l.actors[p],d=document.createElement("div");d.className="actorfields";const head=document.createElement("strong");head.textContent=labels[p]+"のキャラクター";d.append(head);const s=document.createElement("select");options(s,"portrait",a.asset);s.onchange=async()=>{try{a.asset=await use(s.value);renderPreview();}catch(e){status(e.message);}};d.append(field("バストアップ・表情",s));const bar=document.createElement("div");bar.className="bar";bar.append(btn("画像を取り込む",()=>pick("portrait",p)),btn("画像パスを指定",()=>pathPick("portrait",p)));d.append(bar);const pair=document.createElement("div");pair.className="pair";for(const [key,label,min,max,step] of [["zoom","倍率",0.2,3,0.05],["x","横位置 (%)",-100,100,1],["y","縦位置 (%)",-100,100,1]]){const n=document.createElement("input");n.type="number";n.min=min;n.max=max;n.step=step;n.value=a[key];n.onchange=()=>{a[key]=Math.min(max,Math.max(min,Number(n.value)||0));n.value=a[key];renderPreview();};pair.append(field(label,n));}const flip=document.createElement("input");flip.type="checkbox";flip.checked=a.flip;flip.onchange=()=>{a.flip=flip.checked;renderPreview();};pair.append(field("左右反転",flip));d.append(pair);box.append(d);}}
+ cameraFields(l);$("faceSide").disabled=l.layout!=="battlefield";$("text").value=l.text;options($("bgselect"),"background",l.bg);const box=$("actorfields");box.replaceChildren();for(const p of positions){const a=l.actors[p],d=document.createElement("div");d.className="actorfields";const head=document.createElement("strong");head.textContent=labels[p]+"のキャラクター";d.append(head);const s=document.createElement("select");options(s,"portrait",a.asset);s.onchange=async()=>{try{a.asset=await use(s.value);renderPreview();}catch(e){status(e.message);}};d.append(field("バストアップ・表情",s));const bar=document.createElement("div");bar.className="bar";bar.append(btn("画像を取り込む",()=>pick("portrait",p)),btn("画像パスを指定",()=>pathPick("portrait",p)));d.append(bar);const pair=document.createElement("div");pair.className="pair";for(const [key,label,min,max,step] of [["zoom","倍率",0.2,3,0.05],["x","横位置 (%)",-100,100,1],["y","縦位置 (%)",-100,100,1]]){const n=document.createElement("input");n.type="number";n.min=min;n.max=max;n.step=step;n.value=a[key];n.onchange=()=>{a[key]=Math.min(max,Math.max(min,Number(n.value)||0));n.value=a[key];renderPreview();};pair.append(field(label,n));}const flip=document.createElement("input");flip.type="checkbox";flip.checked=a.flip;flip.onchange=()=>{a.flip=flip.checked;renderPreview();};pair.append(field("左右反転",flip));d.append(pair);box.append(d);}}
 function render(animate=false){renderFields();renderList();renderPreview(animate===true);}
 function go(i,animate=false){index=Math.max(0,Math.min(project.lines.length-1,i));pageIndex=0;render(animate)}
 function nextPage(){if(writer.finish())return;if(pageIndex+1<pages.length){pageIndex++;updatePage(true);return}if(index+1<project.lines.length)go(index+1,true)}
@@ -47,7 +66,19 @@ function finishTyping(){if(typingActive())return;if(pendingDraftNotice!==null){$
 for(const id of typingFields){$(id).addEventListener("focus",()=>writer.finish());$(id).addEventListener("blur",()=>setTimeout(finishTyping,0))}
 window.addEventListener("pagehide",()=>{if(typingDirty)flushTypingSave()});
 $("title").oninput=()=>{project.title=$("title").value;typingSave()};$("name").oninput=()=>{current().name=$("name").value;typingSave()};$("speakerChoice").onchange=()=>{$("name").value=$("speakerChoice").value;current().name=$("name").value;renderList();renderPreview()};$("lineLayout").onchange=()=>{current().layout=$("lineLayout").value;render()};
- $("focusCharacter").onchange=()=>{current().focusCharacter=$("focusCharacter").value.trim();renderPreview()};
+ opt($("focusPreset"),"一覧から選ぶ／IDを直接入力","");
+ for(const person of window.ValdiaDialoguePlaceholders.people.filter(p=>!p.enemy))opt($("focusPreset"),person.name,person.id);
+ function saveCamera(){cameraFields(current());renderPreview();typingSave()}
+ $("focusMode").onchange=()=>{
+  const l=current();l.focusMode=$("focusMode").value;delete l.focusCharacter;
+  if(!l.focusMode){delete l.focusZoom;delete l.focusAlert}
+  else if(!l.focusZoom)l.focusZoom=1.5;
+  saveCamera();
+ };
+ $("focusPreset").onchange=()=>{current().focusCharacter=$("focusPreset").value;saveCamera()};
+ $("focusCharacter").onchange=()=>{current().focusCharacter=$("focusCharacter").value.trim();saveCamera()};
+ $("focusZoom").onchange=()=>{current().focusZoom=Number($("focusZoom").value);saveCamera()};
+ $("focusAlert").onchange=()=>{current().focusAlert=$("focusAlert").checked;saveCamera()};
  $("faceSide").onchange=()=>{current().faceSide=$("faceSide").value;renderPreview()};
  $("position").onchange=()=>{current().position=$("position").value;renderPreview()};$("text").oninput=()=>{current().text=$("text").value;typingSave()};
 $("name").addEventListener("blur",syncSpeakerChoice);

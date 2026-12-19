@@ -15,7 +15,13 @@ if(developmentTest){$("devTestPanel").hidden=false}
 const presentation=window.ValdiaGamePresentation;
 presentation.loadLocal();
 presentation.loadShared().catch(e=>console.warn(e));
-async function playConfirmedStrike(event){if(game?.stage.factionConfig){const rows=Array.isArray(event)?event:[event],first=rows[0];if(first?.attacker?.side===first?.defender?.side){const left=first.attacker.id;const mapped=rows.map(row=>{const a=row.attacker.id===left;const source=row.terrains??{};return {...row,attacker:{...row.attacker,side:a?"ally":"enemy"},defender:{...row.defender,side:a?"enemy":"ally"},terrains:a?source:{ally:source.enemy,enemy:source.ally}}});event=Array.isArray(event)?mapped:mapped[0]}}terrainAnimator.toggle(false);$("mapTerrain").pauseAnimations?.();try{return await presentation.playConfirmed(event)}finally{terrainAnimator.toggle($("mapAnimation").checked);if($("mapAnimation").checked&&!document.hidden)$("mapTerrain").unpauseAnimations?.()}}
+// Keep presentation context per game, outside campaign and combat state.
+const dialogueTargets=new WeakMap();
+function rememberDialogueTarget(event){
+ const row=(Array.isArray(event)?event:[event]).find(e=>e?.attacker?.side==="ally"&&e.defender?.side==="enemy");
+ if(game&&row)dialogueTargets.set(game,{id:row.defender.id,cell:row.defender.cell});
+}
+async function playConfirmedStrike(event){rememberDialogueTarget(event);if(game?.stage.factionConfig){const rows=Array.isArray(event)?event:[event],first=rows[0];if(first?.attacker?.side===first?.defender?.side){const left=first.attacker.id;const mapped=rows.map(row=>{const a=row.attacker.id===left;const source=row.terrains??{};return {...row,attacker:{...row.attacker,side:a?"ally":"enemy"},defender:{...row.defender,side:a?"enemy":"ally"},terrains:a?source:{ally:source.enemy,enemy:source.ally}}});event=Array.isArray(event)?mapped:mapped[0]}}terrainAnimator.toggle(false);$("mapTerrain").pauseAnimations?.();try{return await presentation.playConfirmed(event)}finally{terrainAnimator.toggle($("mapAnimation").checked);if($("mapAnimation").checked&&!document.hidden)$("mapTerrain").unpauseAnimations?.()}}
 
 const status=s=>$("status").textContent=s;
 let storyConfig=null,storySession=null,storyScreen="trial",chapterScenes=null,chapterSceneOwner=null,storyMenuMode="choose";
@@ -1440,11 +1446,32 @@ $("movieSkip").onclick=()=>moviePlayer.skip();
 async function playMovie(action){const p=movies?.[action.path];if(!p)throw Error("ムービーデータ未登録: "+action.path);const previousAudio=audioOverride;audioOverride="silent";syncAudio();$("movieOverlay").hidden=false;$("movieStatus").textContent="ムービー読込中";terrainAnimator.toggle(false);$("mapTerrain").pauseAnimations?.();$("movieSkip").hidden=storyScreen==="intro";if($("movieSkip").hidden){$("movieOverlay").tabIndex=-1;$("movieOverlay").focus()}else $("movieSkip").focus();try{const outcome=await moviePlayer.play(p.scenes,{bgm:p.bgm});return outcome==="completed"||outcome==="skipped"}finally{moviePlayer.stop();$("movieOverlay").hidden=true;$("movieSkip").hidden=false;audioOverride=previousAudio;syncAudio();terrainAnimator.toggle($("mapAnimation").checked);if($("mapAnimation").checked&&!document.hidden)$("mapTerrain").unpauseAnimations?.()}}
 const adv=window.ValdiaDialogue.create({baseUrl:new URL("../../",document.baseURI).href});
 let advPages=[""],advPage=0;const advWriter=adv.createTypewriter($("line"),{onState:syncAdvControls});function syncAdvControls(writing){$("dialoguePageMark").textContent=writing?"…":advPages.length>1?(advPage+1)+"/"+advPages.length+" ▼":"▼";$("next").textContent=writing?"全文表示":advPage+1<advPages.length?"次のページ":lineIndex===project.lines.length-1?"会話終了":"次の台詞"}function updateAdvPage(){advWriter.start(advPages[advPage]??"")}
+function dialogueSubject(line,units,target){
+ const mode=line.focusMode??(line.focusCharacter?"character":"");
+ const alive=units.filter(u=>u.hp>0&&u.cell);
+ if(mode==="character"||mode==="unit"){
+  if(!line.focusCharacter)return null;
+  const matches=alive.filter(u=>(mode==="unit"?u.id:u.characterId)===line.focusCharacter);
+  return matches.length===1?matches[0]:null;
+ }
+ if(mode!=="enemy"&&mode!=="ally")return null;
+ const candidates=alive.filter(u=>u.side===mode);
+ const others=candidates.filter(u=>u.id!==target?.id);
+ if(!others.length||!target?.cell)return others[0]??candidates[0]??null;
+ const [x,y]=MapView.center(target.cell);
+ let closest=null,best=Infinity;
+ for(const u of others){
+  const [a,b]=MapView.center(u.cell),distance=(a-x)**2+(b-y)**2;
+  if(distance<best){closest=u;best=distance}
+ }
+ return closest;
+}
 let dialogueCamera=null;
 function restoreDialogueCamera(){
  $("fieldSpeakerRing")?.remove();
  if(!dialogueCamera)return;
  const board=$("board");
+ if(mapZoom!==dialogueCamera.zoom){mapZoom=dialogueCamera.zoom;resizeMap()}
  board.scrollLeft=dialogueCamera.x;board.scrollTop=dialogueCamera.y;
  window.scrollTo({top:dialogueCamera.pageY,behavior:"instant"});
  dialogueCamera=null;
@@ -1455,19 +1482,34 @@ function focusDialogueLine(line){
  const board=$("board");
  if(!board.clientWidth||!board.clientHeight)return;
  if(!dialogueCamera){
-  dialogueCamera={x:board.scrollLeft,y:board.scrollTop,pageY:window.scrollY};
+  dialogueCamera={zoom:mapZoom,x:board.scrollLeft,y:board.scrollTop,pageY:window.scrollY};
   board.scrollIntoView({block:"center",behavior:"instant"});
  }
- if(!line.focusCharacter)return;
- const matches=game.snapshot().units.filter(u=>u.characterId===line.focusCharacter&&u.hp>0);
- if(matches.length!==1||!matches[0].cell)return;
- const cell=matches[0].cell,canvas=$("canvas"),point=MapView.center(cell);
+ if(!line.focusMode&&!line.focusCharacter)return;
+ const subject=dialogueSubject(line,game.snapshot().units,dialogueTargets.get(game));
+ if(!subject)return;
+ if(line.focusZoom&&line.focusZoom!==mapZoom){mapZoom=line.focusZoom;resizeMap()}
+ const cell=subject.cell,canvas=$("canvas"),point=MapView.center(cell);
  centerCamera(cell);
  const ring=document.createElement("div");
  ring.id="fieldSpeakerRing";ring.setAttribute("aria-hidden","true");
  ring.style.left=100*point[0]/canvas.width+"%";
  ring.style.top=100*point[1]/canvas.height+"%";
+ if(line.focusAlert){
+  const mark=document.createElement("span");mark.className="field-alert";mark.textContent="!";
+  ring.append(mark);
+ }
  $("mapSurface").append(ring);
+ // Keep the unit above the bottom dialogue, especially on landscape phones.
+ const bounds=board.getBoundingClientRect(),panelTop=$("dialogue").getBoundingClientRect().top;
+ const y=ring.getBoundingClientRect().bottom;
+ if(panelTop>0&&y>panelTop-8){
+  const shift=Math.min(y-panelTop+8,Math.max(0,bounds.top+board.clientHeight/2-72));
+  window.scrollBy({top:shift,behavior:"instant"});
+ }
+ if(line.focusAlert&&ring.firstChild.getBoundingClientRect().top<Math.max(0,board.getBoundingClientRect().top)){
+  ring.firstChild.style.bottom="0";
+ }
 }
 function show(){advWriter.cancel();const l=project.lines[lineIndex];adv.renderLine(l,{background:$("dialogueBg"),actors:{left:$("dialogueLeft"),center:$("dialogueCenter"),right:$("dialogueRight")},speaker:$("speaker"),text:$("line")},id=>adv.assetSrc(project,id));focusDialogueLine(l);$("dialoguePrev").disabled=false;$("position").textContent=(lineIndex+1)+"/"+project.lines.length;advPages=adv.textPages(l.text,$("line"));advPage=0;updateAdvPage()}
 function dialogue(action){project=dialogues?dialogues[action.path]:trialProject;if(!project)throw Error("会話データ未登録: "+action?.path);adv.validate(project);if(resolveLine)throw Error("会話再生中");return new Promise(resolve=>{resolveLine=resolve;lineIndex=0;if(storySession){audioOverride="story";syncAudio()}$("dialogue").hidden=false;show();$("next").focus()})}
@@ -1581,7 +1623,7 @@ async function openAuthored(retain=null,{resume=false}={}){
  const restored=keep?nextDeployment.restore(retain.choices):fromSave?nextDeployment.restore(saved.deployment.choices):null;
  const sceneOwner=story?nextCampaign.storageKey+":"+plan.ticket.campaignId+":"+stage.id:null;
  const nextScenes=sceneOwner&&chapterSceneOwner===sceneOwner&&game?.snapshot().phase==="deploy"?chapterScenes:story?host.createChapterScenes(prepared,{dialogue,movie:playMovie}):null;
- const next=I.create(plan.input,{onTurnBanner:showTurn,onExperienceGain:presentExperience,developmentTest,factionTrial:!!stage.factionConfig,spawn:plan.spawn,fieldGrowth:bridge.fieldGrowth,onFieldLevelUp:presentFieldLevel,combatFactory:window.ValdiaCombat,skillFactory:window.ValdiaStageSkills,skillCatalog,passiveFactory:window.ValdiaPassives,areaFactory:window.ValdiaAreaBattle,areaGeometry:window.ValdiaSkillArea,supportFactory:window.ValdiaSupport,chooseDefense:info=>{if(!devFast)return chooseDefense(info);const p=info.preview();return {selection:p.selection,response:p.response,reactionIds:p.reactionIds??[]}},chooseResponse:info=>devFast?info.defaultResponse:chooseResponse(info),dialogue:action=>devSkipBattleDialogue?true:dialogue(action),movie:playMovie,onConfirmedStrike:event=>devFast?undefined:playConfirmedStrike(event),onConfirmedExchange:event=>devFast?undefined:playConfirmedStrike(event),onUnitMove:event=>devFast?undefined:presentNpcMove(event),onChange:()=>{if(game===next)draw()},zocEnabled:true});
+ const next=I.create(plan.input,{onTurnBanner:showTurn,onExperienceGain:presentExperience,developmentTest,factionTrial:!!stage.factionConfig,spawn:plan.spawn,fieldGrowth:bridge.fieldGrowth,onFieldLevelUp:presentFieldLevel,combatFactory:window.ValdiaCombat,skillFactory:window.ValdiaStageSkills,skillCatalog,passiveFactory:window.ValdiaPassives,areaFactory:window.ValdiaAreaBattle,areaGeometry:window.ValdiaSkillArea,supportFactory:window.ValdiaSupport,chooseDefense:info=>{if(!devFast)return chooseDefense(info);const p=info.preview();return {selection:p.selection,response:p.response,reactionIds:p.reactionIds??[]}},chooseResponse:info=>devFast?info.defaultResponse:chooseResponse(info),dialogue:action=>devSkipBattleDialogue?true:dialogue(action),movie:playMovie,onConfirmedStrike:event=>devFast?rememberDialogueTarget(event):playConfirmedStrike(event),onConfirmedExchange:event=>devFast?rememberDialogueTarget(event):playConfirmedStrike(event),onUnitMove:event=>devFast?undefined:presentNpcMove(event),onChange:()=>{if(game===next)draw()},zocEnabled:true});
  if(resume){await next.restore(plan.checkpoint);if(JSON.stringify(nextCampaign.read())!==JSON.stringify(saved))throw Error("戦闘復元中に保存が変更されました");}
  const nextInspection=resume?null:createDeploymentInspection(plan.input,plan.spawn,window.ValdiaPassives,window.ValdiaCombat);
  if(storySession&&story)playClock.bind(nextCampaign,nextCampaign.read());campaign=nextCampaign;campaignTicket=plan.ticket;campaignResult=null;campaignNotice="";deployment=nextDeployment;dialogues=prepared.dialogues;movies=prepared.movies;chapterScenes=nextScenes;chapterSceneOwner=sceneOwner;
