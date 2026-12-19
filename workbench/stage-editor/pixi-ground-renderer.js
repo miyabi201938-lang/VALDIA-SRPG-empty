@@ -1,4 +1,4 @@
-/* Experimental, optional ground-only renderer. No game, save or editor dependencies.
+/* Experimental, optional ground and static middle renderer. No game, save or editor dependencies.
  * Original SVG always remains available. Never use Pixi for hit testing or game state. */
 (function(root){
  "use strict";
@@ -62,28 +62,73 @@
   ctx.globalCompositeOperation="destination-in";ctx.drawImage(mask,0,0);ctx.globalCompositeOperation="source-over";
   return {canvas,bleed,logicalWidth,logicalHeight};
  }
+ // The whole middle group must be eligible, otherwise preserve its SVG.
+ // Routes managed in the separate connection group are not in middlePlacements.
+ function makeMiddlePlan(scene,view){
+  const rows=scene.middlePlacements;
+  if(!scene.middle||!Array.isArray(rows)||!rows.length||rows.length>1024)return null;
+  const sprites=[],sources=new Set();
+  for(const {placement:o,tile:t} of rows){
+   if(!t?.image||t.connection||t.type==="road"||t.animation?.frame2Src||t.compositeParts?.length||t.lightSource||t.lightEffect)return null;
+   const b=view.placementBox(o,t),[x,y]=view.worldPoint(b.x,b.y),[right,bottom]=view.worldPoint(b.x+b.w,b.y+b.h);
+   const w=right-x,h=bottom-y,rotation=Number(o.rotation)||0;
+   if(![x,y,w,h,rotation].every(Number.isFinite)||w<=0||h<=0)return null;
+   sources.add(t.image);sprites.push({src:t.image,x,y,w,h,rotation,flipX:!!o.flipX,flipY:!!o.flipY});
+  }
+  if(sources.size>32)return null;
+  return {sprites,sources,night:scene.map.view?.night===true};
+ }
+ async function rasterMiddle(scene,view,plan,resolution,valid){
+  const images=new Map();let pixels=0;
+  for(const src of plan.sources){
+   if(!valid())return null;
+   const im=await loadImage(src);pixels+=im.naturalWidth*im.naturalHeight;
+   if(pixels>16_000_000)throw Error("中間素材の試験上限");
+   images.set(src,im);
+  }
+  if(!valid())return null;
+  const canvas=document.createElement("canvas");canvas.width=Math.ceil(scene.w*resolution);canvas.height=Math.ceil(scene.h*resolution);
+  if(canvas.width*canvas.height>MAX_PIXELS)throw Error("中間描画の試験上限");
+  const ctx=canvas.getContext("2d",{willReadFrequently:plan.night});if(!ctx)throw Error("中間Canvas不可");
+  ctx.scale(canvas.width/scene.w,canvas.height/scene.h);
+  // Nonzero winding: union of the same canonical cell polygons, not a rectangle.
+  ctx.beginPath();
+  for(let r=0;r<scene.map.rows;r++)for(let c=0;c<scene.map.cols;c++){view.vertices(c+","+r).forEach(([x,y],i)=>ctx[i?"lineTo":"moveTo"](x,y));ctx.closePath()}
+  ctx.clip();
+  for(const s of plan.sprites){
+   const im=images.get(s.src),fit=Math.min(s.w/im.naturalWidth,s.h/im.naturalHeight),w=im.naturalWidth*fit,h=im.naturalHeight*fit;
+   ctx.save();ctx.translate(s.x+s.w/2,s.y+s.h/2);ctx.rotate(s.rotation*Math.PI/180);ctx.scale(s.flipX?-1:1,s.flipY?-1:1);
+   ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();
+  }
+  if(plan.night){const p=ctx.getImageData(0,0,canvas.width,canvas.height),d=p.data;for(let i=0;i<d.length;i+=4){if(d[i+3]){d[i]*=.42;d[i+1]*=.47;d[i+2]=d[i+2]*.70+.035*255}}ctx.putImageData(p,0,0)}
+  return canvas;
+ }
  async function build({scene,view,valid,lost,load=loadPixi}){
   const plan=makePlan(scene,view);const P=await load();if(!valid())return null;
   const prepared=await Promise.all([...plan.assets].map(async([key,a])=>[key,rasterTile(plan,a,await loadImage(a.image))]));
   if(!valid())return null;
-  let renderer=null,world=null,canvas=null,disposed=false;const textures=new Map();
+  let renderer=null,world=null,canvas=null,middleTexture=null,disposed=false;const textures=new Map();
   function dispose(){if(disposed)return;disposed=true;canvas?.removeEventListener("webglcontextlost",lost);canvas?.remove();
    try{world?.destroy({children:true})}catch(e){console.warn("Pixi world dispose",e)}
    for(const t of textures.values())try{t.texture.destroy(true)}catch(e){console.warn("Pixi texture dispose",e)}
-   textures.clear();try{renderer?.destroy({removeView:true})}catch(e){console.warn("Pixi renderer dispose",e)}
+   textures.clear();try{middleTexture?.destroy(true)}catch(e){console.warn("Pixi middle dispose",e)}try{renderer?.destroy({removeView:true})}catch(e){console.warn("Pixi renderer dispose",e)}
   }
   try{
    renderer=new P.WebGLRenderer();
    // No ticker, RAF loop, input events, or DPR multiplier. Static ground drawn once.
    const resolution=Math.max(1,Math.min(1.5,Math.sqrt(MAX_PIXELS/(scene.w*scene.h)),MAX_SIDE/Math.max(scene.w,scene.h)));
+   let middleCount=0,middleCanvas=null;
+   try{const middlePlan=makeMiddlePlan(scene,view);if(middlePlan){middleCanvas=await rasterMiddle(scene,view,middlePlan,resolution,valid);if(middleCanvas)middleCount=middlePlan.sprites.length}}catch(e){console.warn("中間描画はSVGを維持",e)}
+   if(!valid()){dispose();return null}
    await renderer.init({width:scene.w,height:scene.h,resolution,antialias:false,backgroundAlpha:0,preserveDrawingBuffer:true,preference:"webgl",eventMode:"none",eventFeatures:{move:false,globalMove:false,click:false,wheel:false}});
    canvas=renderer.canvas;if(!valid()){dispose();return null}
    canvas.addEventListener("webglcontextlost",lost);world=new P.Container();
    for(const [key,a] of prepared)textures.set(key,{...a,texture:P.Texture.from(a.canvas,true)});
    for(const c of plan.cells){const a=textures.get(c.key),sprite=new P.Sprite(a.texture);sprite.position.set(c.position[0]-a.bleed,c.position[1]-a.bleed);sprite.width=a.logicalWidth;sprite.height=a.logicalHeight;world.addChild(sprite)}
+   if(middleCanvas){middleTexture=P.Texture.from(middleCanvas,true);const layer=new P.Sprite(middleTexture);layer.width=scene.w;layer.height=scene.h;world.addChild(layer)}
    renderer.render({container:world});
    const gl=renderer.gl;if(!gl||gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error("WebGL初回描画失敗");
-   return {canvas,dispose,count:plan.cells.length,textures:textures.size};
+   return {canvas,dispose,count:plan.cells.length,textures:textures.size,middleCount};
   }catch(e){dispose();throw e}
  }
  function create({mount,view,notify,buildRenderer=build}){
@@ -92,6 +137,7 @@
    generation++;
    // Restore SVG before removing the GPU layer.
    if(current?.ground)current.ground.style.display="";
+   if(current?.middle)current.middle.style.display="";
    const previous=active;active=null;
    mount.hidden=true;mount.replaceChildren();previous?.dispose();
   }
@@ -103,8 +149,8 @@
    notify("loading","PixiJS準備中（従来描画を維持）");
    Promise.resolve().then(()=>valid()?buildRenderer({scene,view,valid,lost:()=>{if(valid())fallback("GPU接続喪失・従来描画へ復帰")}}):null).then(result=>{
     if(!result)return;if(!valid()){result.dispose();return}
-    try{mount.replaceChildren(result.canvas);active=result;mount.hidden=false;scene.ground.style.display="none";
-     notify("pixi","PixiJS 地面 "+result.count+"枚／共有テクスチャ "+result.textures+"種")
+    try{mount.replaceChildren(result.canvas);active=result;mount.hidden=false;scene.ground.style.display="none";if(result.middleCount&&scene.middle)scene.middle.style.display="none";
+     notify("pixi","PixiJS 地面 "+result.count+"枚／共有テクスチャ "+result.textures+"種"+(result.middleCount?"／中間 "+result.middleCount+"枚":""))
     }catch(e){active=result;fallback("PixiJS表示失敗・従来描画へ復帰")}
    }).catch(e=>{if(valid()){console.warn("Pixi ground fallback",e);fallback((e?.message||"描画失敗")+"・従来描画へ復帰")}});
   }
@@ -116,6 +162,6 @@
    dispose(){closed=true;enabled=false;detach();current=null}
   };
  }
- const api={create,makePlan,build,rasterTile};
+ const api={create,makePlan,makeMiddlePlan,build,rasterTile,rasterMiddle};
  if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaPixiGround=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
