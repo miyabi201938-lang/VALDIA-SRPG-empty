@@ -375,7 +375,7 @@ function tickAnimation(){
  for(const list of lists)for(const a of list){
 
   const ready=preloadedFrames.get(a.second);
-  const second=previewAnimation&&ready?.complete&&ready.naturalWidth&&Math.floor((elapsed+a.phase)/a.ms)%2;const href=a.nightPair?a.nightPair[second?1:0]:second?a.second:a.first;
+  const second=previewAnimation&&ready?.complete&&ready.naturalWidth&&Math.floor((elapsed+a.phase)/a.ms)%2;const href=state.night&&a.nightPair?a.nightPair[second?1:0]:second?a.second:a.first;
   if(href!==a.current){a.node.setAttribute("href",href);a.current=href}
  }
 }
@@ -732,6 +732,12 @@ function applyOutlineView(){
 function applyNightView(){
  groundCellCache.clear();
  restoreNightRasterTree($("board"));
+ // A cached night pair must not survive a day/night transition. Keep the
+ // animation phase, but resync its current href after restoring source pixels.
+ for(const a of [...animatedNodes,...riverAnimatedNodes]){
+  delete a.nightPair;
+  a.current=a.node.getAttribute("href");
+ }
  const board=$("board");
  for(const node of board.querySelectorAll('[data-night-tone], [data-junction-fallback="true"]')){
   if(state.night)node.setAttribute("filter","url(#nightTone)");else node.removeAttribute("filter");
