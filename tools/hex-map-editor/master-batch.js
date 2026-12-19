@@ -15,7 +15,7 @@ function customSaveGroup(tiles,t){
  const group=tiles.filter(v=>customLocal(v)&&api.identity(v.id).series===key);
  return group.length===3&&new Set(group.map(v=>api.identity(v.id).shape)).size===3?group:[];
 }
-const keys=["id","name","kind","type","size","width","height","addedAt","terrainEffectId","baseScalePercent","defaultOffsetX","defaultOffsetY","sourceName","color","lightSource","lightEffect","fireflyCount","fireflyDotSize","glowColor","glowRadius","glowIntensity","compositeParts"];
+const keys=["id","name","kind","type","size","width","height","addedAt","terrainEffectId","baseScalePercent","defaultOffsetX","defaultOffsetY","sourceName","color","lightSource","lightEffect","fireflyCount","fireflyDotSize","glowColor","glowRadius","glowIntensity","compositeParts","animationMode"];
 function record(tile){if(!tile||(tile.connection&&!customLocal(tile)))throw Error("基本・共有接続素材は対象外");const r={};for(const k of keys)if(Object.prototype.hasOwnProperty.call(tile,k))r[k]=copy(tile[k]);r.kind=r.kind||"ground";if(tile.connection)r.connection=copy(tile.connection);if(tile.animation)r.animation={frameMs:tile.animation.frameMs};if(tile.destruction)r.destruction={kind:tile.destruction.kind,repairable:tile.destruction.repairable};return r;}
 function eligible(tiles,action){return tiles.filter(t=>t.connection&&action==="save"?customSaveGroup(tiles,t).length===3:!protectedMaster(t)&&((action==="save"?!t.archived&&!t.remoteRegistered:action==="archive"?!!t.remoteRegistered&&!t.archived:action==="restore"?!!t.remoteRegistered&&!!t.archived:false)));}
 function plan(index,request,storage){

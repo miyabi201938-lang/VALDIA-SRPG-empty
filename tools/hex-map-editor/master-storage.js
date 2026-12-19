@@ -30,6 +30,7 @@ function savePlan(index,tile,first,second,nonce,destroyed=null){
  const record={id:tile.id,name:tile.name,type:tile.type||"other",size:tile.size||"medium",kind:tile.kind,width:tile.width,height:tile.height,image:stem+".png",addedAt:tile.addedAt||new Date().toISOString()};
  if(Object.prototype.hasOwnProperty.call(tile,"terrainEffectId")){const v=tile.terrainEffectId;if(v!==null&&(typeof v!=="string"||!v||v.length>80))throw Error("不正な地形効果ID");record.terrainEffectId=v;}
  if(tile.kind!=="ground"){if(Number.isFinite(tile.baseScalePercent))record.baseScalePercent=Math.max(10,Math.min(250,tile.baseScalePercent));for(const key of ["defaultOffsetX","defaultOffsetY"]){if(Number.isFinite(tile[key]))record[key]=Math.max(-1536,Math.min(1536,tile[key]))}}
+ if(tile.animationMode==="sync"||tile.animationMode==="random")record.animationMode=tile.animationMode;
  if(tile.sourceName)record.sourceName=String(tile.sourceName);
  if(tile.color)record.color=String(tile.color);
  if(tile.kind==="object"&&tile.lightSource)Object.assign(record,{lightSource:true,...(tile.lightEffect==="firefly"?{lightEffect:"firefly",...(Number.isInteger(tile.fireflyCount)?{fireflyCount:Math.max(1,Math.min(3,tile.fireflyCount)),fireflyDotSize:Math.max(12,Math.min(48,Math.round(Number(tile.fireflyDotSize)||24)))}:{})}:{}),glowColor:tile.glowColor||"#ff9a3c",glowRadius:tile.glowRadius||1.35,glowIntensity:tile.glowIntensity||.72});

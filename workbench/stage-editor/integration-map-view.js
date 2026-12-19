@@ -1,6 +1,6 @@
 // 作業中／未採用／公開機能から未接続。
 // Read-only player map display helpers. The editor geometry is the source of truth.
-(function(root,factory){const common=typeof module==="object"&&module.exports;const api=factory(common?require("../hex-engine/adapters/readonly-editor-adapter.js"):root.ValdiaReadonlyEditorAdapter);if(common)module.exports=api;else root.ValdiaStageMapView=api})(typeof globalThis!=="undefined"?globalThis:this,function(A){
+(function(root,factory){const common=typeof module==="object"&&module.exports;const api=factory(common?require("../hex-engine/adapters/readonly-editor-adapter.js"):root.ValdiaReadonlyEditorAdapter,common?require("../../tools/hex-map-editor/animation-phase.js"):root.ValdiaAnimationPhase);if(common)module.exports=api;else root.ValdiaStageMapView=api})(typeof globalThis!=="undefined"?globalThis:this,function(A,Phase){
 "use strict";
 const G=A.GEOMETRY,scale=72/G.height,margin=9;
 function origin(k){const [c,r]=k.split(",").map(Number);return [margin+(c*G.pitchX+(r%2)*G.oddRowOffsetX)*scale,margin+r*G.pitchY*scale]}
@@ -85,11 +85,11 @@ function placementBox(o,t){
  return {x,y,w,h,road}
 }
 // Match editor phase and timing; one scheduler for all ordinary and river frames.
-function frameRecord(node,t,c,r,extraPhase=0){
+function frameRecord(node,t,c,r,extraPhase=0,overrides=null,phaseTile=t){
  const first=t.image,second=t.animation?.frame2Src;
  if(!first||!second||t.connection)return null;
  const ms=Math.max(200,Math.min(5000,Number(t.animation.frameMs)||800));
- return {node,first,second,ms,phase:t.type==="water"?0:((c*137+r*79)%ms+ms)%ms+extraPhase*ms*2/100,current:first}
+ return {node,first,second,ms,phase:Phase.phase(phaseTile,c,r,ms*2,extraPhase,overrides),current:first}
 }
 function frameAt(a,elapsed,ready,enabled=true){return enabled&&ready&&Math.floor((elapsed+a.phase)/a.ms)%2?a.second:a.first}
  // Resolved field clip: immutable frame URLs and individual durations, not a
@@ -236,7 +236,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
   }
  }
  const tone=(n,t,inGround=false)=>{if(night&&!t?.lightSource&&!(inGround&&groundBatch))n.setAttribute("filter","url(#nightTone)");return n};
- function image(parent,t,x,y,w,h,c,r,phase=0,inGround=false,cull=null){const n=el("image",{href:t.image,x,y,width:w,height:h,preserveAspectRatio:t.kind==="ground"?"none":"xMidYMid meet"},parent);const a=frameRecord(n,t,c,r,phase);if(a){a.cull=cull;frames.push(a)}
+ function image(parent,t,x,y,w,h,c,r,phase=0,inGround=false,cull=null,phaseTile=t){const n=el("image",{href:t.image,x,y,width:w,height:h,preserveAspectRatio:t.kind==="ground"?"none":"xMidYMid meet"},parent);const a=frameRecord(n,t,c,r,phase,map.view?.animationModes,phaseTile);if(a){a.cull=cull;frames.push(a)}
  if(optimized&&night&&!t.lightSource)nightImages.push({node:n,first:t.image,second:a?.second,frame:a,inGround});
  return tone(n,t,inGround)}
  function groundFill(parent,t){const color=t?.color||"#38473e",node=tone(el("polygon",{points,fill:color},parent),t,true);
@@ -282,13 +282,13 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
   if(t.lightSource&&night){
    const gradientId="trialGlow"+i,color=/^#[0-9a-f]{6}$/i.test(t.glowColor||"")?t.glowColor:"#ff9a3c",gradient=el("radialGradient",{id:gradientId},defs);
    for(const [offset,opacity] of [["0%",.95],["38%",.58],["100%",0]])el("stop",{offset,"stop-color":color,"stop-opacity":opacity},gradient);
-   const phase=(o.c*137+o.r*79)%3000;
+   const phase=Phase.phase(t,o.c,o.r,t.lightEffect==="firefly"?3000:2600,0,map.view?.animationModes);
    if(t.lightEffect==="firefly"&&firefly){g.append(firefly.render(document,t,{x,y,w,h},phase,gradientId));return}
    const radius=Math.max(.5,Math.min(3,Number(t.glowRadius)||1.35)),intensity=Math.max(.1,Math.min(1,Number(t.glowIntensity)||.72)),glow=el("ellipse",{cx:x+w/2,cy:y+h*.8,rx:w*radius,ry:h*.68*radius,fill:"url(#"+gradientId+")",opacity:intensity,"data-night-glow":"true"},g);
-   el("animate",{attributeName:"opacity",values:[intensity*.78,intensity,intensity*.86,intensity*.96,intensity*.78].join(";"),dur:"2.6s",repeatCount:"indefinite"},glow)
+   el("animate",{attributeName:"opacity",values:[intensity*.78,intensity,intensity*.86,intensity*.96,intensity*.78].join(";"),dur:"2.6s",begin:-phase/1000+"s",repeatCount:"indefinite"},glow)
   }
 
-  if(Array.isArray(t.compositeParts)&&t.compositeParts.every(p=>tiles.has(p.id))){for(const p of t.compositeParts){const xx=x+p.x*w,yy=y+p.y*h,ww=p.w*w,hh=p.h*h,px=xx+ww/2,py=yy+hh/2,part=el("g",{transform:"translate("+px+" "+py+") rotate("+(Number(p.rotation)||0)+") scale("+(p.flipX?-1:1)+" "+(p.flipY?-1:1)+") translate("+(-px)+" "+(-py)+")"},g);image(part,tiles.get(p.id),xx,yy,ww,hh,o.c,o.r,Number(p.phase)||0).setAttribute("preserveAspectRatio","none")}}else image(g,t,x,y,w,h,o.c,o.r,0,false,objectCull)
+  if(Array.isArray(t.compositeParts)&&t.compositeParts.every(p=>tiles.has(p.id))){for(const p of t.compositeParts){const xx=x+p.x*w,yy=y+p.y*h,ww=p.w*w,hh=p.h*h,px=xx+ww/2,py=yy+hh/2,part=el("g",{transform:"translate("+px+" "+py+") rotate("+(Number(p.rotation)||0)+") scale("+(p.flipX?-1:1)+" "+(p.flipY?-1:1)+") translate("+(-px)+" "+(-py)+")"},g);image(part,tiles.get(p.id),xx,yy,ww,hh,o.c,o.r,Number(p.phase)||0,false,null,t).setAttribute("preserveAspectRatio","none")}}else image(g,t,x,y,w,h,o.c,o.r,0,false,objectCull)
  }
  (map.objects??[]).forEach((o,i)=>{if(o.layer==="decoration")placed(o,i,middle)});
  (map.objects??[]).forEach((o,i)=>{if(o.layer!=="decoration")placed(o,i,objects)});
