@@ -280,7 +280,9 @@ function observeAnimatedNodes(){
  animationObserver?.disconnect();
  animationObserver?.takeRecords?.();
  visibleAnimations.clear();
- for(const list of [animatedNodes,riverAnimatedNodes])for(const a of list){
+ // River texture images live inside SVG patterns/defs: they have no own
+ // screen intersection even when the painted river is on screen.
+ for(const a of animatedNodes){
   animationByNode.set(a.node,a);
   animationObserver?.observe(a.node);
  }
@@ -376,7 +378,7 @@ function tickAnimation(){
  if($("weatherDialog").open||objectScaleEdit||zoomActive||panSession||document.hidden||!boardVisible)return;
  const elapsed=Date.now()-animationStart;
  const mobileAnimation=mobileAnimationQuery.matches;
- const lists=mobileAnimation&&animationObserver?[visibleAnimations]:[animatedNodes,riverAnimatedNodes];
+ const lists=mobileAnimation&&animationObserver?[visibleAnimations,riverAnimatedNodes]:[animatedNodes,riverAnimatedNodes];
  for(const list of lists)for(const a of list)if(!a.node.hasAttribute("data-object-viewport-hidden"))updateObjectFrame(a,elapsed);
 }
 function refreshAnimationTimer(){
@@ -494,7 +496,10 @@ function objectDepthEntry(o,index,t){const p=pos(o.c,o.r),z=objectSize(o,t),box=
 function objectSize(o,t){const k=(Number(o.scale)||100)/100*masterScale(t);return {w:(t.width||240)*k,h:(t.height||240)*k}}
 function masterLongEdge(t){return Math.max(Number(t.width)||240,Number(t.height)||240)*masterScale(t)}
 function objectTransform(o,x,y,w,h){const angle=((Number(o.rotation)||0)%360+360)%360, sx=o.flipX?-1:1, sy=o.flipY?-1:1;if(!angle&&sx===1&&sy===1)return null;return "translate("+(x+w/2)+" "+(y+h/2)+") rotate("+angle+") scale("+sx+" "+sy+") translate("+(-x-w/2)+" "+(-y-h/2)+")"}
-function boardBounds(){return ValdiaMapExterior.bounds(state.cols,state.rows,state.exteriorVisible)}
+// The exterior geometry changes only with map dimensions or its visibility.
+// Reuse its bounds during each zoom, viewport-cull and weather measurement.
+let boardBoundsCache=null;
+function boardBounds(){const {cols,rows,exteriorVisible}=state;const k=cols+":"+rows+":"+Boolean(exteriorVisible);if(boardBoundsCache?.k!==k)boardBoundsCache={k,bounds:ValdiaMapExterior.bounds(cols,rows,exteriorVisible)};return boardBoundsCache.bounds}
 let connectionWarning=false;
 function renderConnectionsSafely(host){
  const ns="http://www.w3.org/2000/svg",next=document.createElementNS(ns,"g");
@@ -773,15 +778,18 @@ function refreshSelectionHalo(){
  }
  updateSelectedHex();restartAnimationTimer();if(overlapClick?.objects.length>1&&overlapClick.selected===o)updateOverlapOutline(o);else $("board").querySelector(".overlap-selection-outline")?.remove();
 }
-function groundBleedForZoom(){return Math.min(4,Math.max(.5,.75/Math.max(.01,state.zoom||1)))}
+// Round UP in quarter source-pixel steps: preserve seam coverage, avoid
+// rewriting hundreds of SVG attributes for insignificant zoom differences.
+function groundBleedForZoom(){return Math.min(4,Math.max(.5,Math.ceil(3/Math.max(.01,state.zoom||1))/4))}
 function applyZoomBleed(){
  const board=$("board"),bleed=groundBleedForZoom();
  if(!board.hasAttribute("data-ground-bleed")){renderBoard();return}
  if(Number(board.getAttribute("data-ground-bleed"))===bleed)return;
- groundCellCache.clear();
  const sx=(BASE.w+bleed*2)/BASE.w,sy=(BASE.h+bleed*2)/BASE.h;
  for(const p of board.querySelectorAll("[data-ground-clip]"))p.setAttribute("transform","translate("+(-bleed)+" "+(-bleed)+") scale("+sx+" "+sy+")");
  for(const im of board.querySelectorAll("[data-ground-image]")){im.setAttribute("x",String(-bleed));im.setAttribute("y",String(-bleed));im.setAttribute("width",String(BASE.w+bleed*2));im.setAttribute("height",String(BASE.h+bleed*2))}
+ // These cached cells were updated in place; keep their signatures valid.
+ for(const cached of groundCellCache.values())if(cached.g.parentNode===board)cached.signature[8]=bleed;
  board.setAttribute("data-ground-bleed",String(bleed));
 }
 function applyOutlineView(){
@@ -1317,7 +1325,7 @@ function previewBoardZoom(d){
  }
  surface.style.width=d.w*state.zoom+"px";surface.style.height=d.h*state.zoom+"px";
  svg.style.transform="scale("+(state.zoom/zoomRasterScale)+")";scheduleObjectViewport();
- if(splitBoardUi){const ui=uiBoard();ui.style.width=d.w*zoomRasterScale+"px";ui.style.height=d.h*zoomRasterScale+"px";ui.style.transform=svg.style.transform+" translateZ(0)";}
+ if(splitBoardUi){const ui=uiBoard(),w=d.w*zoomRasterScale+"px",h=d.h*zoomRasterScale+"px";if(ui.style.width!==w)ui.style.width=w;if(ui.style.height!==h)ui.style.height=h;ui.style.transform=svg.style.transform+" translateZ(0)";}
 }
 function finishZoom(){
  clearTimeout(zoomFinishTimer);zoomFinishTimer=null;
@@ -1335,17 +1343,15 @@ function cancelQueuedWheelZoom(){
  zoomFrame=null;pendingWheelZoom=null;
 }
 function queueWheelZoom(direction,delta,mode){
- beginZoom();
- const base=state.zoom;
- pendingWheelZoom=Math.max(minZoom,Math.min(1,base+direction*wheelZoomStep(base,delta,mode)));
- if(zoomFrame!==null)return;
- zoomFrame=requestAnimationFrame(()=>{const target=pendingWheelZoom;zoomFrame=null;pendingWheelZoom=null;if(target!==null&&!mapPan)setZoom(target)});
+ const base=pendingWheelZoom??state.zoom;
+ queueSliderZoom(Math.max(minZoom,Math.min(1,base+direction*wheelZoomStep(base,delta,mode))));
 }
 function setZoom(z,preserveCenter=true){cancelQueuedWheelZoom();const previous=state.zoom,next=Math.max(minZoom,Math.min(1,z)),changed=next!==previous,anchor=preserveCenter&&changed?viewportZoomCenter():null;if(preserveCenter&&!changed)return;if(preserveCenter&&changed)beginZoom();state.zoom=next;const d=boardDimensions();if(preserveCenter){previewBoardZoom(d)}else{finishZoom();commitBoardZoom();applyZoomBleed()}$("zoomSlider").min=String(Math.round(minZoom*1000)/10);$("zoomSlider").max="100";$("zoomSlider").step="0.1";$("zoomSlider").value=String(Math.round(state.zoom*1000)/10);$("zoomLabel").textContent=(Math.round(state.zoom*1000)/10)+"%";if(anchor&&changed)restoreViewportZoomCenter(anchor,d.w*state.zoom,d.h*state.zoom)}
 function fitBoard(){const b=$("boardWrap"),d=boardDimensions();if(!b.clientWidth||!b.clientHeight)return;const fitScale=Math.min(1,(b.clientWidth-24)/d.w,(b.clientHeight-24)/d.h);const scale=Math.min(1,fitScale*(desktopLayout.matches?1:1.15));minZoom=Math.max(.01,fitScale);setZoom(scale,false)}
 window.addEventListener("resize",()=>{if(window.innerWidth>760)requestAnimationFrame(fitBoard)});
-$("zoomOut").onclick=()=>setZoom(Math.round((state.zoom-.01)*100)/100);$("zoomIn").onclick=()=>setZoom(Math.round((state.zoom+.01)*100)/100);let sliderZoomHeld=false;
-function queueSliderZoom(value){beginZoom();pendingWheelZoom=value;if(zoomFrame!==null)return;zoomFrame=requestAnimationFrame(()=>{const target=pendingWheelZoom;zoomFrame=null;pendingWheelZoom=null;if(target!==null&&!mapPan)setZoom(target)});}
+function queueButtonZoom(direction){const base=pendingWheelZoom??state.zoom;queueSliderZoom(Math.max(minZoom,Math.min(1,Math.round((base+direction*.01)*100)/100)))}
+$("zoomOut").onclick=()=>queueButtonZoom(-1);$("zoomIn").onclick=()=>queueButtonZoom(1);let sliderZoomHeld=false;
+function queueSliderZoom(value){if(value===state.zoom&&pendingWheelZoom===null)return;beginZoom();pendingWheelZoom=value;if(zoomFrame!==null)return;zoomFrame=requestAnimationFrame(()=>{const target=pendingWheelZoom;zoomFrame=null;pendingWheelZoom=null;if(target!==null&&!mapPan)setZoom(target)});}
 $("zoomSlider").onpointerdown=()=>{sliderZoomHeld=true;beginZoom()};
 $("zoomSlider").oninput=e=>queueSliderZoom(+e.target.value/100);
 function releaseSliderZoom(){if(!sliderZoomHeld)return;sliderZoomHeld=false;const target=pendingWheelZoom;if(target!==null)setZoom(target);if(zoomActive)beginZoom()}
