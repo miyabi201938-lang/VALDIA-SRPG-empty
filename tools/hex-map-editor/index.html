@@ -160,7 +160,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  #toast{max-width:calc(100vw - 28px);overflow-wrap:anywhere}
 }
 </style>
-<style>#editorCanvasGround{position:absolute;pointer-events:none;z-index:0;display:block}#editorCanvasGround[hidden]{display:none}#board{position:relative;z-index:1}#boardUiOverlay{z-index:2}#board [data-canvas-ground-hidden]>[data-night-tone]{visibility:hidden}</style>
+<style>#editorCanvasGround{position:absolute;pointer-events:none;z-index:0;display:block}#editorCanvasGround[hidden]{display:none}#board{position:relative;z-index:1}#boardUiOverlay{z-index:2}#board [data-canvas-ground-hidden]>[data-night-tone]{visibility:hidden}#board image[data-object-viewport-hidden]{display:none}</style>
 </head>
 <body>
 <header><div><nav class="tool-navigation" aria-label="開発ツール移動"><a href="../" data-save-navigation>⌂ エディタ選択（ホーム）</a><a href="../object-asset-editor/" data-save-navigation>オブジェクト制作</a><a href="../../workbench/hex-engine/palette-authoring/" data-save-navigation>道路素材制作</a><a href="../../workbench/hex-engine/palette-authoring/river.html" data-save-navigation>河川素材制作</a><button id="importEngineTop" type="button">道路・河川JSON取込</button><input id="importEngineFile" type="file" accept=".json,application/json" hidden></nav><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="returnScenarioMap" hidden disabled type="button">保存してシナリオ管理へ</button><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><button id="publishMap" type="button" title="必要素材とマップを共有依頼JSONにまとめる">共有マップ保存</button><button id="openSharedMaps" type="button">共有マップ読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
@@ -215,7 +215,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <div class="field" style="margin-top:9px"><label for="tileTerrainEffect">地形効果（仮設定）</label><select id="tileTerrainEffect"></select><p id="tileTerrainPreview" class="note"></p></div><div class="field" style="margin-top:9px"><div id="tileDestroyedField" hidden><label for="tileDestroyed">破壊後画像（木橋専用・任意PNG）</label><input id="tileDestroyed" type="file" accept="image/png"><p class="note">通常画像と同じ寸法・向き。破壊後は通行不可、応急修復で通常に戻る予定。アニメーションとの併用不可。</p></div><label for="tileFrame2">アニメーション用2枚目のPNG（任意）</label><input id="tileFrame2" type="file" accept="image/png"><label for="tileFrameMs">1枚あたりの表示時間（秒）</label><input id="tileFrameMs" type="number" min="0.2" max="5" step="0.1" value="0.8"><label for="tileAnimMode">アニメーション同期（素材の既定値）</label><select id="tileAnimMode"><option value="">自動（川・水面は同期、その他はずらす）</option><option value="random">配置ごとにずらす</option><option value="sync">同期する</option></select><p class="note"><strong>2フレームのおすすめ切替時間（1枚あたり）</strong><br>焚き火・炎：0.2〜0.3秒 ／ 川の流れ：0.4〜0.6秒 ／ 海・湖のゆらめき：0.6〜0.8秒 ／ 木・草の揺れ：0.8〜1.2秒。迷ったら0.8秒から試してね。0.8秒なら2枚で1.6秒の繰り返し。2枚目を選ばなければ静止画。2枚は同じ画像サイズにしてね。</p></div><p id="tileValidation" class="note"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="cancelTile">キャンセル</button><button id="confirmTile" class="active">マスター登録</button></div>
 </dialog>
 <dialog id="sharedMapDialog"><h2>共有マップ保管庫</h2><p class="note">PC・スマホ共通。必要な共有素材も取り寄せるよ。</p><select id="sharedMapChoice" aria-label="共有マップ"></select><p id="sharedMapStatus" class="note" role="status"></p><div class="row"><button id="refreshSharedMaps" type="button">一覧更新</button><button id="takeSharedMap" type="button" disabled>読み込む</button><button id="closeSharedMaps" type="button">閉じる</button></div></dialog><dialog id="bridgePairDialog" aria-labelledby="bridgePairHeading"><h2 id="bridgePairHeading">橋の破壊前後を確認</h2><p id="bridgePairName" class="note" style="overflow-wrap:anywhere"></p><div class="bridge-pair-grid"><figure><figcaption>通常（破壊前）</figcaption><img id="bridgePairIntact" alt="通常の橋"><small id="bridgePairIntactSize"></small></figure><figure><figcaption>破壊後</figcaption><img id="bridgePairBroken" alt="破壊後の橋"><small id="bridgePairBrokenSize"></small></figure></div><p id="bridgePairStatus" class="note" role="status"></p><p class="note">同じ縮尺・市松模様で透過部分を確認できます。画像の確認のみ。マップや保管庫は変更しません。</p><div class="row" style="justify-content:flex-end"><button id="closeBridgePair" type="button">閉じる</button></div></dialog><dialog id="masterAuthDialog"><h2>共同保管庫への接続</h2><p id="masterAuthPurpose" class="note"></p><p class="note">すでに鍵を持っていれば下の入力欄へ。新しく作る場合は次の手順で設定すればいいよ。覚える必要はないよ。</p><p><a href="https://github.com/settings/personal-access-tokens/new?name=VALDIA-Editor&amp;target_name=miyabi201938-lang&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">GitHubで専用の鍵を作る（別タブ）</a></p><div id="masterAuthGuide"><strong>鍵を作る手順</strong><ol><li>上のリンクを開いてGitHubにログイン。</li><li>名前：VALDIA-Editor<br>期限：30 days（30日）<br>所有者：miyabi201938-lang</li><li>Repository access：<b>Only select repositories</b> を選び、VALDIA-SRPG-empty だけにチェック。All repositories は選ばない。</li><li>Permissions（権限）で Contents を <b>Read and write</b> にする。他の権限は追加しない。Metadata は自動の Read-only。</li><li>Generate token を押して鍵をコピーし、この画面へ戻って下の欄へ貼り付ける。</li></ol><p class="note">短期でも鍵はパスワードと同じ。チャット・画像・GitHubファイルに貼らないでね。このページを閉じると接続は解除されるよ。</p></div><div class="field"><label for="masterAuthToken">GitHubアクセストークン</label><input id="masterAuthToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div><p id="masterAuthStatus" class="note" aria-live="polite"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="masterAuthJson" type="button" hidden>鍵を使わず依頼ファイルを作る</button><button id="masterAuthCancel" type="button">キャンセル</button><button id="masterAuthConnect" type="button">接続</button></div></dialog><div id="toast"></div>
-<dialog id="cellTerrainDialog"><h2>ヘックス個別地形設定</h2><p id="cellTerrainTarget"></p><p class="note">空欄・自動は素材の効果を継承。入力値は加算ではなく上書き。個別設定はこの座標に残るよ。</p><label for="cellTerrainPreset">既存の地形効果から選ぶ</label><select id="cellTerrainPreset"></select><p class="note">選択すると既存の基本数値・兵科別補正をコピーします。適用するまでは保存されません。</p><div id="cellTerrainFields"></div><p class="note" id="cellTerrainPreview" style="white-space:pre-wrap"></p><p class="note" id="cellTerrainError" role="status"></p><div class="row"><button id="saveCellTerrain" type="button">適用</button><button id="resetCellTerrain" type="button">すべて自動に戻す</button><button id="cancelCellTerrain" type="button">キャンセル</button></div></dialog><dialog id="effectEditDialog"><h2>素材の地形効果</h2><select id="editTerrainChoice"></select><p id="editTerrainPreview"></p><button id="cancelTerrainEdit">キャンセル</button><button id="saveTerrainEdit">端末に保存</button><button id="exportTerrainEdit" type="button">地形効果を共同保管庫へ</button><p class="note">共有登録済み素材の効果だけを変更する。接続済みなら直接反映、未接続なら依頼ファイル。画像の再登録は不要。</p></dialog><script src="ground-canvas.js?v=20261220-1"></script><script src="object-pick.js?v=1"></script><script src="animation-phase.js?v=1"></script><script src="engine.js"></script><script src="map-exterior.js?v=1"></script><script src="master-effects.js"></script><script src="placement-sample.js?v=2"></script><script src="editor-overlay.js?v=20261212-bridge"></script><script src="cell-overrides.js?v=2"></script><script src="asset-hashes.js?v=20261219-phase"></script><script src="master-storage.js?v=20261219-single1"></script><script src="shared-maps.js?v=2"></script><script src="master-batch.js?v=20261219-phase"></script><script src="palette-sets.js?v=1"></script><script src="shared-palette-sets.js?v=1"></script><script src="local-cleanup.js?v=5"></script><script src="archive-audit.js?v=3"></script><script src="permanent-delete.js?v=5"></script><script src="../object-asset-editor/firefly-layout.js?v=1"></script><script src="../object-asset-editor/composite-light.js?v=1"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
+<dialog id="cellTerrainDialog"><h2>ヘックス個別地形設定</h2><p id="cellTerrainTarget"></p><p class="note">空欄・自動は素材の効果を継承。入力値は加算ではなく上書き。個別設定はこの座標に残るよ。</p><label for="cellTerrainPreset">既存の地形効果から選ぶ</label><select id="cellTerrainPreset"></select><p class="note">選択すると既存の基本数値・兵科別補正をコピーします。適用するまでは保存されません。</p><div id="cellTerrainFields"></div><p class="note" id="cellTerrainPreview" style="white-space:pre-wrap"></p><p class="note" id="cellTerrainError" role="status"></p><div class="row"><button id="saveCellTerrain" type="button">適用</button><button id="resetCellTerrain" type="button">すべて自動に戻す</button><button id="cancelCellTerrain" type="button">キャンセル</button></div></dialog><dialog id="effectEditDialog"><h2>素材の地形効果</h2><select id="editTerrainChoice"></select><p id="editTerrainPreview"></p><button id="cancelTerrainEdit">キャンセル</button><button id="saveTerrainEdit">端末に保存</button><button id="exportTerrainEdit" type="button">地形効果を共同保管庫へ</button><p class="note">共有登録済み素材の効果だけを変更する。接続済みなら直接反映、未接続なら依頼ファイル。画像の再登録は不要。</p></dialog><script src="viewport-cull.js?v=20261220-1"></script><script src="ground-canvas.js?v=20261220-1"></script><script src="object-pick.js?v=1"></script><script src="animation-phase.js?v=1"></script><script src="engine.js"></script><script src="map-exterior.js?v=1"></script><script src="master-effects.js"></script><script src="placement-sample.js?v=2"></script><script src="editor-overlay.js?v=20261212-bridge"></script><script src="cell-overrides.js?v=2"></script><script src="asset-hashes.js?v=20261219-phase"></script><script src="master-storage.js?v=20261219-single1"></script><script src="shared-maps.js?v=2"></script><script src="master-batch.js?v=20261219-phase"></script><script src="palette-sets.js?v=1"></script><script src="shared-palette-sets.js?v=1"></script><script src="local-cleanup.js?v=5"></script><script src="archive-audit.js?v=3"></script><script src="permanent-delete.js?v=5"></script><script src="../object-asset-editor/firefly-layout.js?v=1"></script><script src="../object-asset-editor/composite-light.js?v=1"></script><script src="../../workbench/hex-engine/hex-terrain-connection-engine.js"></script>
 <script src="../../workbench/hex-engine/adapters/readonly-editor-adapter.js?v=20261211-1"></script><script src="../../workbench/stage-editor/depth-order.js?v=20261215-map-depth"></script><script src="../../workbench/hex-engine/palette-authoring/road-palette.js?v=20261211-1"></script><script src="../../workbench/hex-engine/palette-authoring/river-width.js?v=20261211-1"></script><script src="../../workbench/hex-engine/palette-authoring/river-palette.js?v=20261211-1"></script><script src="shared-connection-plan.js?v=2"></script>
 <script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js?v=20261209-10"></script>
 <script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261215-exterior-river"></script>
@@ -276,13 +276,13 @@ const animationObserver=typeof IntersectionObserver==="function"?new Intersectio
   if(entry.isIntersecting)visibleAnimations.add(animation);else visibleAnimations.delete(animation);
  }
 },{root:$("boardWrap"),rootMargin:"80px"}):null;
-function observeAnimatedNodes(){if(!animationObserver)return;
- animationObserver.disconnect();
- animationObserver.takeRecords?.();
+function observeAnimatedNodes(){
+ animationObserver?.disconnect();
+ animationObserver?.takeRecords?.();
  visibleAnimations.clear();
  for(const list of [animatedNodes,riverAnimatedNodes])for(const a of list){
   animationByNode.set(a.node,a);
-  animationObserver.observe(a.node);
+  animationObserver?.observe(a.node);
  }
 }
 // Mobile-only, bounded native-resolution night raster cache. Live preview only;
@@ -367,18 +367,17 @@ function trackAnimation(node,t,c,r,extraPhase=0,phaseTile=t){
  if(!preloadedFrames.has(second)){const preload=new Image();preload.src=second;preloadedFrames.set(second,preload)}
  animatedNodes.push({node,first,second,ms,phase,current:node.getAttribute("href")||first});
 }
+function updateObjectFrame(a,elapsed=Date.now()-animationStart){
+ const ready=preloadedFrames.get(a.second);
+ const second=previewAnimation&&ready?.complete&&ready.naturalWidth&&Math.floor((elapsed+a.phase)/a.ms)%2;const href=state.night&&a.nightPair?a.nightPair[second?1:0]:second?a.second:a.first;
+ if(href!==a.current){a.node.setAttribute("href",href);a.current=href}
+}
 function tickAnimation(){
  if($("weatherDialog").open||objectScaleEdit||zoomActive||panSession||document.hidden||!boardVisible)return;
  const elapsed=Date.now()-animationStart;
- // Mobile: do not update off-viewport SVG images. Keep the original timing and assets.
  const mobileAnimation=mobileAnimationQuery.matches;
  const lists=mobileAnimation&&animationObserver?[visibleAnimations]:[animatedNodes,riverAnimatedNodes];
- for(const list of lists)for(const a of list){
-
-  const ready=preloadedFrames.get(a.second);
-  const second=previewAnimation&&ready?.complete&&ready.naturalWidth&&Math.floor((elapsed+a.phase)/a.ms)%2;const href=state.night&&a.nightPair?a.nightPair[second?1:0]:second?a.second:a.first;
-  if(href!==a.current){a.node.setAttribute("href",href);a.current=href}
- }
+ for(const list of lists)for(const a of list)if(!a.node.hasAttribute("data-object-viewport-hidden"))updateObjectFrame(a,elapsed);
 }
 function refreshAnimationTimer(){
 
@@ -596,6 +595,36 @@ $("boardWrap").addEventListener("scroll",()=>canvasGround?.refresh(),{passive:tr
 window.addEventListener("resize",()=>canvasGround?.refresh(),{passive:true});
 document.addEventListener("visibilitychange",()=>{canvasGround?.invalidate();canvasGround?.refresh()});
 window.addEventListener("pagehide",()=>{if(canvasGround?.isEnabled()){$("canvasGroundToggle").click()}});
+// Use the same spatial index as the stage view. Only ordinary art is hidden;
+// transparent hit targets, effects, composites, selections and export remain SVG.
+let objectViewportIndex=null,objectViewportFrame=null;
+function rebuildObjectViewport(){
+ objectViewportIndex?.showAll();objectViewportIndex=null;
+ if(!lightView||!window.ValdiaViewportCull)return;
+ const C=window.ValdiaViewportCull,board=$("board"),tiles=new Map(state.tiles.map(t=>[t.id,t]));
+ objectViewportIndex=C.create({bucketSize:BASE.w*3,setHidden:(e,on)=>on?e.node.setAttribute("data-object-viewport-hidden","true"):e.node.removeAttribute("data-object-viewport-hidden"),onShow:e=>{const a=animationByNode.get(e.node);if(a)updateObjectFrame(a)}});
+ for(const node of board.querySelectorAll(".object-layer > image[data-edit-image]:not([data-selection-halo])")){
+  const index=Number(node.getAttribute("data-edit-image")),o=state.objects[index],t=tiles.get(o?.id);
+  if(!o||!t||t.lightSource||t.lightEffect||t.compositeParts?.length||node.hasAttribute("data-night-glow"))continue;
+  const [x,y,w,h]=["x","y","width","height"].map(k=>Number(node.getAttribute(k)));
+  const box=C.rotatedBox(x,y,w,h,Number(o.rotation)||0);objectViewportIndex.add(node,box,"object");
+ }
+ scheduleObjectViewport();
+}
+function scheduleObjectViewport(){
+ if(!objectViewportIndex||objectViewportFrame!==null)return;
+ objectViewportFrame=requestAnimationFrame(()=>{objectViewportFrame=null;if(!objectViewportIndex)return;
+  if(!lightView||objectScaleEdit||document.hidden){objectViewportIndex.showAll();return}
+  const b=$("board").getBoundingClientRect(),wrap=$("boardWrap"),r=wrap.getBoundingClientRect(),bounds=boardBounds(),pad=100;
+  if(!(b.width>0&&b.height>0&&wrap.clientWidth>0&&wrap.clientHeight>0)){objectViewportIndex.showAll();return}
+  const sx=bounds.w/b.width,sy=bounds.h/b.height,left=r.left+wrap.clientLeft,top=r.top+wrap.clientTop;
+  objectViewportIndex.update({x:bounds.minX+(left-b.left-pad)*sx,y:bounds.minY+(top-b.top-pad)*sy,w:(wrap.clientWidth+pad*2)*sx,h:(wrap.clientHeight+pad*2)*sy});
+ });
+}
+$("boardWrap").addEventListener("scroll",scheduleObjectViewport,{passive:true});
+window.addEventListener("resize",scheduleObjectViewport,{passive:true});
+if(typeof ResizeObserver==="function"){const o=new ResizeObserver(scheduleObjectViewport);o.observe($("boardWrap"))}
+document.addEventListener("visibilitychange",scheduleObjectViewport);
 const splitBoardUi=matchMedia("(max-width:760px), (pointer:coarse)").matches;
 function uiBoard(){return $(splitBoardUi?"boardUiOverlay":"board")}
 let gridGeometryKey="";
@@ -683,7 +712,7 @@ if(pasteMode&&pasteTarget){const p=pos(pasteTarget.c,pasteTarget.r),mark=documen
 $("board").replaceChildren(fragment);refreshSplitUi(bounds,defs.namespaceURI);refreshTerrainOverlay();updateSelectedHex();refreshAnimationTimer();
 // Preserve the viewport when only map contents change; browser clamps on resize.
 commitBoardZoom();viewport.scrollLeft=scrollLeft;viewport.scrollTop=scrollTop;
- canvasGround?.refresh();scheduleNightRaster();
+ canvasGround?.refresh();rebuildObjectViewport();scheduleNightRaster();
 }
 // View-only controls must not detach/rebuild the thousands of connection SVG nodes.
 const LAYER_VISUALS={ground:{name:"地面",color:"#55d9ff"},decal:{name:"中間",color:"#ffce58"},object:{name:"オブジェクト",color:"#f4a0ff"}};
@@ -715,7 +744,7 @@ function updateSelectedHex(){
  pulse.setAttribute("fill",layer.color);pulse.setAttribute("stroke",layer.color);edge.setAttribute("stroke",layer.color);
 }
 function clearHaloNightTone(halo){
- restoreNightRasterTree(halo);
+ halo.removeAttribute("data-object-viewport-hidden");restoreNightRasterTree(halo);
  for(const child of halo.querySelectorAll("[data-night-glow]"))child.remove();
  halo.removeAttribute("data-night-tone");
  for(const child of halo.querySelectorAll("[data-night-tone]")){child.removeAttribute("data-night-tone");child.removeAttribute("filter")}
@@ -793,6 +822,7 @@ function refreshObjectTransform(o){
  const transformFor=node=>objectTransform(o,Number(node.getAttribute("x")),Number(node.getAttribute("y")),Number(node.getAttribute("width")),Number(node.getAttribute("height")));
  const apply=node=>{const value=transformFor(node);if(value)node.setAttribute("transform",value);else node.removeAttribute("transform")};
  for(const im of images)apply(im);
+ rebuildObjectViewport();
  if(o.layer==="decoration"&&(t.type==="road"||/道|road/i.test((t.id||"")+" "+(t.name||""))))apply(hit);
  if(connected){
   const host=board.querySelector(".connection-host");
@@ -866,6 +896,7 @@ function finishObjectScale(redraw=true){
 }
 function previewObjectScale(){
  objectScaleFrame=null;const edit=objectScaleEdit;if(!edit)return;
+ if(objectViewportIndex?.stats())objectViewportIndex.showAll();
  const ratio=edit.o.scale/edit.start;
  for(const {node,transform} of edit.nodes)if(node.isConnected)node.setAttribute("transform","translate("+edit.x+" "+edit.y+") scale("+ratio+") translate("+(-edit.x)+" "+(-edit.y)+")"+(transform?" "+transform:""));
 }
@@ -903,7 +934,7 @@ function syncBoardActivity(navigationOnly=false){
  board.classList.toggle("offscreen-paused",!running);
  if(running)board.unpauseAnimations?.();else board.pauseAnimations?.();
  if(navigationOnly===true)restartAnimationTimer();else refreshAnimationTimer();
- syncWeather();scheduleNightRaster();
+ syncWeather();scheduleNightRaster();scheduleObjectViewport();
 }
 if(typeof IntersectionObserver==="function"){
  const observer=new IntersectionObserver(entries=>{const visible=entries[0]?.isIntersecting===true;if(visible!==boardVisible){boardVisible=visible;syncBoardActivity()}});
@@ -1275,7 +1306,7 @@ function commitBoardZoom(){
  svg.style.width=w+"px";svg.style.height=h+"px";
  svg.style.transform="";svg.style.willChange="";
  if(splitBoardUi){const ui=uiBoard();ui.style.width=w+"px";ui.style.height=h+"px";ui.style.transform="translateZ(0)";}
- zoomRasterScale=null;canvasGround?.refresh();
+ zoomRasterScale=null;canvasGround?.refresh();scheduleObjectViewport();
 }
 function previewBoardZoom(d){
  const svg=$("board"),surface=$("boardZoomSurface");
@@ -1285,7 +1316,7 @@ function previewBoardZoom(d){
   svg.style.willChange="transform";
  }
  surface.style.width=d.w*state.zoom+"px";surface.style.height=d.h*state.zoom+"px";
- svg.style.transform="scale("+(state.zoom/zoomRasterScale)+")";
+ svg.style.transform="scale("+(state.zoom/zoomRasterScale)+")";scheduleObjectViewport();
  if(splitBoardUi){const ui=uiBoard();ui.style.width=d.w*zoomRasterScale+"px";ui.style.height=d.h*zoomRasterScale+"px";ui.style.transform=svg.style.transform+" translateZ(0)";}
 }
 function finishZoom(){
@@ -1712,7 +1743,7 @@ $("importLibraryFile").onchange=async e=>{const f=e.target.files[0];if(!f)return
 // Embed each distinct source once in a private snapshot; never mutate the live board.
 async function makeExportSvg(board){
  const NS="http://www.w3.org/2000/svg",XLINK="http://www.w3.org/1999/xlink";
- const svg=board.cloneNode(true),cache=new Map();for(const n of svg.querySelectorAll("[data-canvas-ground-hidden]"))n.removeAttribute("data-canvas-ground-hidden");if(splitBoardUi){const grid=uiBoard().querySelector(".outline-layer");if(grid)svg.append(grid.cloneNode(true))}restoreNightRasterTree(svg,state.night);if((lightView||riverAnimatedNodes.length)&&window.ValdiaHexConnectionRuntime){const host=svg.querySelector(".connection-host");if(host){const replacement=document.createElementNS("http://www.w3.org/2000/svg","g");const result=window.ValdiaHexConnectionRuntime.render(replacement,state,{meshTolerance:0,boundedRiverJunctions:true});if(!result.ok)throw Error("高精細の接続画像を生成できなかったよ");host.replaceChildren(...Array.from(replacement.childNodes))}}for(const node of svg.querySelectorAll("[data-river-animation]"))node.removeAttribute("data-river-animation");for(const node of svg.querySelectorAll("[data-terrain-overlay],[data-selected-hex],[data-selection-halo],[data-paste-marker],.drag-target-highlight"))node.remove();
+ const svg=board.cloneNode(true),cache=new Map();for(const n of svg.querySelectorAll("[data-canvas-ground-hidden],[data-object-viewport-hidden]")){n.removeAttribute("data-canvas-ground-hidden");n.removeAttribute("data-object-viewport-hidden")}if(splitBoardUi){const grid=uiBoard().querySelector(".outline-layer");if(grid)svg.append(grid.cloneNode(true))}restoreNightRasterTree(svg,state.night);if((lightView||riverAnimatedNodes.length)&&window.ValdiaHexConnectionRuntime){const host=svg.querySelector(".connection-host");if(host){const replacement=document.createElementNS("http://www.w3.org/2000/svg","g");const result=window.ValdiaHexConnectionRuntime.render(replacement,state,{meshTolerance:0,boundedRiverJunctions:true});if(!result.ok)throw Error("高精細の接続画像を生成できなかったよ");host.replaceChildren(...Array.from(replacement.childNodes))}}for(const node of svg.querySelectorAll("[data-river-animation]"))node.removeAttribute("data-river-animation");for(const node of svg.querySelectorAll("[data-terrain-overlay],[data-selected-hex],[data-selection-halo],[data-paste-marker],.drag-target-highlight"))node.remove();
  const hrefOf=node=>node.getAttribute("href")||node.getAttributeNS(XLINK,"href")||"";
  const setHref=(node,value)=>{node.removeAttributeNS(XLINK,"href");node.setAttribute("href",value)};
  async function embed(source,base,chain=[]){
