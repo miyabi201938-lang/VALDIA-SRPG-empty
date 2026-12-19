@@ -173,6 +173,7 @@
 - ZIP作成だけではGitHubへアップロードされない。解凍した画像とmanifestを同一コミットでmainへ追加する。
 
 ## オブジェクト制作工房
+- [国家別建築・オブジェクト制作指針](docs/NATIONAL_ARCHITECTURE_OBJECT_GUIDE.md) — 6か国の建築様式、ミルディアと帝国の連続性、画像制作・状態差分・登録前確認。
 - [量産マニュアル](tools/object-asset-editor/README.md) — 透過PNG、2フレーム、正六角形とのサイズ比較、縮小、端末マスターパレット直接追加。制作画面：`tools/object-asset-editor/index.html`。
 
 
