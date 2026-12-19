@@ -1710,12 +1710,23 @@ try{
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&viewportOptimized)scheduleMapViewport();terrainAnimator.refresh();if(document.hidden||!$("mapAnimation").checked||cameraIdleAt)$("mapTerrain").pauseAnimations?.();else $("mapTerrain").unpauseAnimations?.()});
  window.addEventListener("pagehide",()=>terrainAnimator.toggle(false));window.addEventListener("pageshow",()=>terrainAnimator.toggle($("mapAnimation").checked));
  $("mapZoomOut").onclick=()=>changeZoom(mapZoom-.1);$("mapZoomIn").onclick=()=>changeZoom(mapZoom+.1);$("mapZoomReset").onclick=()=>changeZoom(1);$("mapZoomFit").onclick=toggleOverview;
- let zoomFrame=0;
+ let zoomFrame=0,sliderTarget=null;
+ const mobileZoomSlider=matchMedia("(pointer:coarse), (max-width:760px)");
+ function queuePlayerSliderZoom(value){
+  const owner=game;
+  cancelAnimationFrame(zoomFrame);
+  zoomFrame=requestAnimationFrame(()=>{zoomFrame=0;if(owner!==game||cameraBusy||unitMotion){$("mapZoomRange").value=String(Math.round(mapZoom*100));$("mapZoomValue").textContent=Math.round(mapZoom*100)+"%";return}changeZoom(value)})
+ }
+ function commitPlayerSliderZoom(){if(!sliderTarget)return;const {value,owner}=sliderTarget;sliderTarget=null;if(owner===game)queuePlayerSliderZoom(value);else cancelPlayerSliderZoom()}
+ function cancelPlayerSliderZoom(){sliderTarget=null;$("mapZoomRange").value=String(Math.round(mapZoom*100));$("mapZoomValue").textContent=Math.round(mapZoom*100)+"%"}
  $("mapZoomRange").oninput=e=>{
   const value=e.target.valueAsNumber/100;
-  cancelAnimationFrame(zoomFrame);
-  zoomFrame=requestAnimationFrame(()=>{zoomFrame=0;if(cameraBusy||unitMotion){$("mapZoomRange").value=String(Math.round(mapZoom*100));return}changeZoom(value)})
+  if(!mobileZoomSlider.matches){queuePlayerSliderZoom(value);return}
+  sliderTarget={value,owner:game};$("mapZoomValue").textContent=Math.round(value*100)+"%（確定前）";
  };
+ $("mapZoomRange").onchange=()=>{if(mobileZoomSlider.matches)commitPlayerSliderZoom()};
+ $("mapZoomRange").onpointerup=()=>{if(mobileZoomSlider.matches)commitPlayerSliderZoom()};
+ $("mapZoomRange").onpointercancel=()=>{if(mobileZoomSlider.matches)cancelPlayerSliderZoom()};
  $("mapFocus").onclick=()=>{if(!cameraBusy&&!unitMotion)centerCamera(game?.snapshot().phase==="deploy"?placementFocusCell():captainCell())};$("mapCancel").onclick=guard(cancelMap,true);$("mapConfirmMove").onclick=guard(()=>finishPending("move"),true);
  $("mapActionMove").onclick=guard(()=>{actionOpen=false;attackMode=false;status("青枠の移動先を選択")});
  $("mapActionAttack").onclick=guard(()=>{actionOpen=false;if(pendingMove){pendingMove.attackIds=[];moveAttackMode=true;moveTarget=null}else{$("attackSkill").value="";attackMode=true}status("赤枠の敵を選択")},true);
