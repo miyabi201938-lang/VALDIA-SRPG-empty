@@ -140,7 +140,8 @@ function frameAt(a,elapsed,ready,enabled=true){return enabled&&ready&&Math.floor
  }
 const groundBleedCache=new WeakMap();
 function applyGroundBleed(svg,zoom=1){
- const b=Math.min(4,Math.max(.5,.75/Math.max(.01,zoom)));
+ // Round up to preserve coverage while avoiding per-frame SVG writes.
+ const b=Math.min(4,Math.max(.5,Math.ceil(3/Math.max(.01,zoom))/4));
  if(groundBleedCache.get(svg)===b)return false;
  const sx=(G.width+2*b)/G.width,sy=(G.height+2*b)/G.height;
  for(const p of svg.querySelectorAll("[data-trial-ground-clip]"))p.setAttribute("transform","translate("+(-b)+" "+(-b)+") scale("+sx+" "+sy+")");
