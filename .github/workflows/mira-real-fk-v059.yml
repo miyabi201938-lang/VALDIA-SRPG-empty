@@ -1,0 +1,33 @@
+name: Mira real FK four-pose verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/character-rig/mira-field-rig-v001.html"
+      - "docs/character-rig/mira-field-root-neutral-sockets-v058.cjs"
+      - "docs/character-rig/mira-field-root-neutral-real-fk-v059.cjs"
+      - ".github/workflows/mira-real-fk-v059.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  real-fk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Execute existing real FK four-pose runner (no art rendering)
+        run: node docs/character-rig/mira-field-root-neutral-real-fk-v059.cjs | tee mira-fk-v059-result.json
+      - name: Preserve numeric output for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mira-fk-v059-output
+          path: mira-fk-v059-result.json
+          if-no-files-found: ignore
