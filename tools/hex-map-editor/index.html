@@ -142,7 +142,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 #weatherDialog{width:min(340px,88vw);max-height:85dvh;overflow-y:auto;box-sizing:border-box;padding:18px;color:inherit;background:var(--panel,#17212b);border:1px solid #71808a;border-radius:12px}#weatherDialog::backdrop{background:#0008}#weatherDialog label{display:grid;grid-template-columns:3em 1fr 3em;align-items:center;gap:8px;margin:14px 0}#weatherDialog input[type=range]{min-width:0;width:100%}#weatherDialog .night-setting{display:flex;gap:8px}#weatherDialog output{text-align:right;font-size:13px}</style>
 </head>
 <body>
-<header><div><nav class="tool-navigation" aria-label="開発ツール移動"><a href="../" data-save-navigation>⌂ エディタ選択（ホーム）</a><a href="../object-asset-editor/" data-save-navigation>オブジェクト制作</a><a href="../../workbench/hex-engine/palette-authoring/" data-save-navigation>道路素材制作</a><a href="../../workbench/hex-engine/palette-authoring/river.html" data-save-navigation>河川素材制作</a><button id="importEngineTop" type="button">道路・河川JSON取込</button><input id="importEngineFile" type="file" accept=".json,application/json" hidden></nav><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><button id="publishMap" type="button" title="必要素材とマップを共有依頼JSONにまとめる">共有マップ保存</button><button id="openSharedMaps" type="button">共有マップ読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
+<header><div><nav class="tool-navigation" aria-label="開発ツール移動"><a href="../" data-save-navigation>⌂ エディタ選択（ホーム）</a><a href="../object-asset-editor/" data-save-navigation>オブジェクト制作</a><a href="../../workbench/hex-engine/palette-authoring/" data-save-navigation>道路素材制作</a><a href="../../workbench/hex-engine/palette-authoring/river.html" data-save-navigation>河川素材制作</a><button id="importEngineTop" type="button">道路・河川JSON取込</button><input id="importEngineFile" type="file" accept=".json,application/json" hidden></nav><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="returnScenarioMap" hidden disabled type="button">保存してシナリオ管理へ</button><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><button id="publishMap" type="button" title="必要素材とマップを共有依頼JSONにまとめる">共有マップ保存</button><button id="openSharedMaps" type="button">共有マップ読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
 <div class="layout">
 <aside><div id="terrainOverlayDesktopHost"></div>
 <section class="panel"><details class="pc-fold" open><summary>マップ設定</summary><div class="fold-content"><label class="note">PCホイールの拡大方向 <select id="wheelZoomDirection"><option value="toward">手前で拡大</option><option value="away">奥で拡大</option></select></label>
@@ -198,6 +198,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <script src="../../workbench/hex-engine/adapters/readonly-editor-adapter.js?v=20261211-1"></script><script src="../../workbench/stage-editor/depth-order.js?v=20261215-map-depth"></script><script src="../../workbench/hex-engine/palette-authoring/road-palette.js?v=20261211-1"></script><script src="../../workbench/hex-engine/palette-authoring/river-width.js?v=20261211-1"></script><script src="../../workbench/hex-engine/palette-authoring/river-palette.js?v=20261211-1"></script><script src="shared-connection-plan.js?v=2"></script>
 <script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js?v=20261209-10"></script>
 <script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261215-exterior-river"></script>
+<script src="../editor-draft.js?v=20261215-scenario"></script><script src="../scenario-manager/map-edit-bridge.js?v=1"></script>
 <script>
 (()=> {
 "use strict";
@@ -209,6 +210,7 @@ let db, pendingImage=null, pendingFileName="",pendingKind="ground";
 const GH_OWNER="miyabi201938-lang",GH_REPO="VALDIA-SRPG-empty",GH_BRANCH="main",GH_INDEX="maps/terrain/masters/library-index.json";
 let masterSession=null,masterBusy=false;
 const DB_NAME="valdia-hex-editor-v1", STORE="tiles", DRAFT_STORE="drafts";
+const scenarioToken=new URLSearchParams(location.search).get("scenarioMap"),scenarioMode=scenarioToken!==null;let scenarioSession=null;const draftKey=scenarioMode?"scenario-map:"+scenarioToken:"current";
 let draftTimer=null,draftReady=false,navigationPending=false,draftRecoveryProtected=false,startupSync=false;
 function toast(s){const t=$("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
 function clone(o){return JSON.parse(JSON.stringify(o))}
@@ -385,9 +387,9 @@ function key(c,r){return c+","+r}
 function pushHistory(){state.history.push(JSON.stringify({cells:state.cells,objects:state.objects,terrainOverrides:state.terrainOverrides,cols:state.cols,rows:state.rows}));if(state.history.length>80)state.history.shift();state.future=[];state.dirty=true;updateStatus()}
 function updateStatus(){if(sampledPlacement&&(sampledPlacement.id!==state.selected||sampledPlacement.kind!==state.activePalette))sampledPlacement=null;const sample=sampledPlacement;const detail=$("selectedMasterDetail"),tile=state.tiles.find(t=>t.id===state.selected);detail.textContent="選択素材："+(tile?.name||"なし")+(sample?" ／ スポイト "+sample.pose.scale+"%・"+sample.pose.rotation+"°":"");detail.title=detail.textContent;updateBridgeInitialControl();updateMasterQuickActions();updateBridgePairButton();const selectedMaster=state.tiles.find(t=>t.id===state.selected);$("deleteMasterLocal").disabled=isProtectedConnection(selectedMaster)||batchBusy;$("deleteMasterRemote").disabled=isEngineMaster(selectedMaster);updateLayerIndicator();$("saveStatus").textContent=draftRecoveryProtected?"仮保存保護中・JSON保存を使用":startupSync?"共有素材を確認中…":state.draftSaved?(state.dirty?"変更あり・自動仮保存済み":"自動仮保存済み"):"未保存の変更あり";$("mapSizeLabel").textContent=state.cols+"×"+state.rows;$("selectedTileLabel").textContent=state.tiles.find(t=>t.id===state.selected)?.name||"なし";$("undo").disabled=!state.history.length;$("redo").disabled=!state.future.length}
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,2);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:"id"});if(!d.objectStoreNames.contains(DRAFT_STORE))d.createObjectStore(DRAFT_STORE,{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-function dbSaveDraft(data){if(draftRecoveryProtected)return Promise.reject(Error("復元に失敗した仮保存を保護中。JSON保存して再起動してね"));return new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,"readwrite");tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||Error("仮保存エラー"));tx.onabort=()=>reject(tx.error||Error("仮保存中断"));tx.objectStore(DRAFT_STORE).put({id:"current",data,savedAt:new Date().toISOString()})})}
-function dbLoadDraft(){return new Promise((resolve,reject)=>{const q=db.transaction(DRAFT_STORE).objectStore(DRAFT_STORE).get("current");q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error)})}
-function dbDeleteDraft(){return new Promise((resolve,reject)=>{const q=db.transaction(DRAFT_STORE,"readwrite").objectStore(DRAFT_STORE).delete("current");q.onsuccess=resolve;q.onerror=()=>reject(q.error)})}
+function dbSaveDraft(data){if(draftRecoveryProtected)return Promise.reject(Error("復元に失敗した仮保存を保護中。JSON保存して再起動してね"));return new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,"readwrite");tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||Error("仮保存エラー"));tx.onabort=()=>reject(tx.error||Error("仮保存中断"));tx.objectStore(DRAFT_STORE).put({id:draftKey,data,savedAt:new Date().toISOString()})})}
+function dbLoadDraft(){return new Promise((resolve,reject)=>{const q=db.transaction(DRAFT_STORE).objectStore(DRAFT_STORE).get(draftKey);q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error)})}
+function dbDeleteDraft(){return new Promise((resolve,reject)=>{const q=db.transaction(DRAFT_STORE,"readwrite").objectStore(DRAFT_STORE).delete(draftKey);q.onsuccess=resolve;q.onerror=()=>reject(q.error)})}
 function scheduleDraftSave(){if(!db||!draftReady||draftRecoveryProtected)return;clearTimeout(draftTimer);draftTimer=setTimeout(async()=>{try{await dbSaveDraft({map:mapData(),mapName:state.mapName||""});state.draftSaved=true;updateStatus()}catch(e){console.error("作業中マップの仮保存に失敗",e);toast("仮保存に失敗したよ。JSON保存も使ってね")}},350)}
 window.addEventListener("pagehide",()=>{clearTimeout(draftTimer);if(db&&draftReady&&!navigationPending&&!draftRecoveryProtected)dbSaveDraft({map:mapData(),mapName:state.mapName||""}).catch(e=>console.error("終了時の仮保存に失敗",e))});
 for(const link of document.querySelectorAll("[data-save-navigation]"))link.addEventListener("click",async e=>{
@@ -1769,19 +1771,21 @@ async function loadRemoteLibrary(pinnedSnapshot=null,options={}){
   return data.tiles.length;
 }
 async function init(){
+  if(scenarioMode){$("returnScenarioMap").hidden=false;scenarioSession=await window.ValdiaScenarioMap.read(scenarioToken);for(const id of ["newMap","resize","cols","rows","loadMapBtn","openSharedMaps","publishMap"])$(id).disabled=true;$("returnScenarioMap").onclick=async()=>{if(navigationPending||!draftReady||draftRecoveryProtected)return;navigationPending=true;clearTimeout(draftTimer);try{const map=mapData();await dbSaveDraft({map,mapName:state.mapName||""});await window.ValdiaScenarioMap.finish(scenarioToken,scenarioSession,map);location.assign("../scenario-manager/?scenarioMap="+encodeURIComponent(scenarioToken))}catch(e){navigationPending=false;alert("反映できません："+e.message)}}}
   db=await openDB();
   let remoteCount=null;
   state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));
-  let restored=false;try{const draft=await dbLoadDraft();if(draft?.data?.map){const d=adaptMapGeometry(draft.data.map);state.terrainOverrides=window.ValdiaCellOverrides.normalize(d.terrainOverrides,Math.max(1,Math.min(80,Number(d.cols)||12)),Math.max(1,Math.min(80,Number(d.rows)||8)));state.cols=Math.max(1,Math.min(80,Number(d.cols)||12));state.rows=Math.max(1,Math.min(80,Number(d.rows)||8));state.cells=d.cells&&typeof d.cells==="object"?d.cells:{};state.objects=Array.isArray(d.objects)?d.objects:[];state.night=!!d.view?.night;state.weather=normalizeWeather(d.view?.weather);state.mapName=String(draft.data.mapName||d.name||"");state.draftSaved=true;state.dirty=false;restored=true;updateNightButton();$("cols").value=state.cols;$("rows").value=state.rows;}draftReady=true}catch(e){console.warn("作業中マップを復元できなかった",e);draftReady=true;draftRecoveryProtected=true;toast("仮保存を保護したよ。作業内容はJSONで保存してね")}
+  let restored=false;try{const draft=await dbLoadDraft()||(scenarioSession?{data:{map:scenarioSession.resultMap||scenarioSession.stage.map,mapName:(scenarioSession.resultMap||scenarioSession.stage.map).name}}:null);if(draft?.data?.map){const d=adaptMapGeometry(draft.data.map);state.terrainOverrides=window.ValdiaCellOverrides.normalize(d.terrainOverrides,Math.max(1,Math.min(80,Number(d.cols)||12)),Math.max(1,Math.min(80,Number(d.rows)||8)));state.cols=Math.max(1,Math.min(80,Number(d.cols)||12));state.rows=Math.max(1,Math.min(80,Number(d.rows)||8));state.cells=d.cells&&typeof d.cells==="object"?d.cells:{};state.objects=Array.isArray(d.objects)?d.objects:[];state.night=!!d.view?.night;state.weather=normalizeWeather(d.view?.weather);state.mapName=String(draft.data.mapName||d.name||"");state.draftSaved=true;state.dirty=false;restored=true;updateNightButton();$("cols").value=state.cols;$("rows").value=state.rows;}draftReady=true}catch(e){console.warn("作業中マップを復元できなかった",e);draftReady=true;draftRecoveryProtected=true;toast("仮保存を保護したよ。作業内容はJSONで保存してね")}
   startupSync=true;masterBusy=true;
   renderPalette();renderBoard();updateStatus();$("cols").value=state.cols;$("rows").value=state.rows;requestAnimationFrame(fitBoard);
   try{remoteCount=await loadRemoteLibrary(null,{progress:(n,total)=>{$("saveStatus").textContent="共有素材を確認中 "+n+"/"+total}});state.tiles=(await dbAll()).map(t=>({...t,kind:t.kind||"ground",size:t.size||"medium"}));renderPalette();renderBoard()}
   catch(e){console.warn("GitHubのマスター一覧を読み込めなかった。ブラウザ内保存を使用するよ。",e)}
   finally{startupSync=false;masterBusy=false;updateStatus();updateMasterQuickActions()}
   const requestedAsset=new URLSearchParams(location.search).get("asset");const created=state.tiles.find(t=>t.id===requestedAsset&&!t.archived&&["object","decal","ground"].includes(t.kind));
-  if(created){state.activePalette=created.kind;state.selected=created.id;state.mode=created.kind==="ground"?"paint":created.kind;renderPalette();updateStatus();history.replaceState(null,"",location.pathname);toast("登録素材「"+created.name+"」を選択したよ。盤面に配置して確認してね");}
+  if(created){state.activePalette=created.kind;state.selected=created.id;state.mode=created.kind==="ground"?"paint":created.kind;renderPalette();updateStatus();if(!scenarioMode)history.replaceState(null,"",location.pathname);toast("登録素材「"+created.name+"」を選択したよ。盤面に配置して確認してね");}
 
-  if(restored){requestAnimationFrame(fitBoard);toast("前回の作業中マップを復元したよ")}
+  if(scenarioMode){if(!restored||draftRecoveryProtected)throw Error("章のマップを復元できません");$("returnScenarioMap").disabled=false;toast("章のマップを編集中。共同保管庫には登録しません。")}
+  else if(restored){requestAnimationFrame(fitBoard);toast("前回の作業中マップを復元したよ")}
   else if(remoteCount!==null)toast("GitHubからマスター"+remoteCount+"件を読み込んだよ");
   else if(state.tiles.length)toast("ブラウザ内のマスターを読み込んだよ");
 }
@@ -1848,6 +1852,7 @@ function deleteLocalTransaction(ids,index){
  });
 }
 async function runLocalCleanup(ids){
+ if(scenarioMode)return toast("章のマップ編集中は端末素材の削除を行えません。独立マップ制作から管理してください。");
  if(batchBusy||$("restoreMasterRemote").disabled||!draftReady)return;
  try{const api=window.ValdiaLocalCleanup,refs=api.references(cleanupMaps(),state.tiles);for(const id of ids){const t=state.tiles.find(v=>v.id===id),why=api.reason(t,refs);if(why)throw Error((t?.name||id)+"："+why)}}catch(e){$("batchStatus").textContent=e.message;toast(e.message);return}
  const customOnly=ids.every(id=>window.ValdiaLocalCleanup.isLocalDraftMaster(state.tiles.find(t=>t.id===id)));if(!confirm((ids.length===1?"「"+(state.tiles.find(t=>t.id===ids[0])?.name||ids[0])+"」":ids.length+"件")+"を端末から削除する？"+(customOnly?"未共有の素材は再起動では戻らないよ。元のPNG・制作JSONやバックアップがあれば再取込できる。マップと履歴は維持するよ。":"共有原本は残り、再起動や取り寄せで復元されるよ。未共有の素材は元のPNG・制作JSONやバックアップから再取込してね。")))return;
@@ -1859,6 +1864,7 @@ async function runLocalCleanup(ids){
  finally{batchBusy=false;for(const id of ["restoreMasterRemote","exportLibrary","importLibraryBtn"])$(id).disabled=false;updateStatus();drawBatch()}
 }
 async function runTrialCleanup(ids){
+ if(scenarioMode)return toast("章のマップ編集中は端末素材の削除を行えません。独立マップ制作から管理してください。");
  if(batchBusy||!draftReady)return;
  let planned;try{planned=window.ValdiaLocalCleanup.trialPlan(state.tiles,mapData(),ids)}catch(e){$("batchStatus").textContent=e.message;return}
  if(!confirm((ids.length===1?"「"+(state.tiles.find(t=>t.id===ids[0])?.name||ids[0])+"」":ids.length+"件")+"を端末から削除する？現在の試作マップから該当配置"+planned.placements+"件を取り除き、元に戻す履歴を消すよ。未共有素材は復元できない場合がある。共同保管庫と外部保存マップは変更しない。共有素材は再起動・取り寄せで戻るよ。"))return;
@@ -1868,7 +1874,7 @@ async function runTrialCleanup(ids){
  const result=await new Promise((resolve,reject)=>{
  const tx=db.transaction([STORE,DRAFT_STORE],"readwrite"),tiles=tx.objectStore(STORE),draft=tx.objectStore(DRAFT_STORE);let p,err;
  tx.oncomplete=()=>resolve(p);tx.onabort=()=>reject(err||tx.error||Error("削除を中断"));tx.onerror=()=>reject(err||tx.error||Error("削除失敗"));
- const q=tiles.getAll();q.onsuccess=()=>{try{p=window.ValdiaLocalCleanup.trialPlan(q.result,mapData(),ids);for(const id of p.ids)tiles.delete(id);draft.put({id:"current",data:{map:p.map,mapName:state.mapName||""},savedAt:new Date().toISOString()})}catch(e){err=e;tx.abort()}};
+ const q=tiles.getAll();q.onsuccess=()=>{try{p=window.ValdiaLocalCleanup.trialPlan(q.result,mapData(),ids);for(const id of p.ids)tiles.delete(id);draft.put({id:draftKey,data:{map:p.map,mapName:state.mapName||""},savedAt:new Date().toISOString()})}catch(e){err=e;tx.abort()}};
  });
  const removed=new Set(result.ids);state.tiles=state.tiles.filter(t=>!removed.has(t.id));state.cells=result.map.cells;state.objects=result.map.objects;state.history=[];state.future=[];state.selected=null;state.selectedCell=null;state.mode="paint";cutObjectBuffer=null;pasteMode=false;pasteTarget=null;lastObjectPlacementTap=null;state.dirty=true;state.draftSaved=true;
  $("objectEditor").style.display="none";$("cellInfo").textContent="セルを選択してね";renderPalette();renderBoard();updateStatus();batchSelection.clear();$("batchStatus").textContent=result.ids.length+"件を削除。共同保管庫・基本接続素材は変更なし。";toast("試作素材を削除したよ");
@@ -2046,7 +2052,7 @@ $("importCandidateTiles").onclick=async()=>{
  finally{batchBusy=false;for(const id of ["importCandidateTiles","auditArchives","restoreMasterRemote","exportLibrary","importLibraryBtn"])$(id).disabled=false;updateStatus();drawBatch()}
 };
 
-init().catch(e=>{console.error(e);toast("ブラウザ内保存を初期化できなかった")});
+init().catch(e=>{console.error(e);if(scenarioMode){draftRecoveryProtected=true;alert("章のマップを開けません："+e.message+"。シナリオ管理から開き直してください。")}else toast("ブラウザ内保存を初期化できなかった")});
 })();
 </script>
 </body></html>
