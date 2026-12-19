@@ -116,7 +116,34 @@ $("openingLine").onclick=()=>{openingTextPlayer.next()};
 $("openingSkip").onclick=()=>{if(openingTextPlayer.active())openingTextPlayer.skip();else openingHost.skip()};
 $("openingBack").onclick=()=>{if(openingTextPlayer.active())openingTextPlayer.abort();else openingHost.abort()};
 async function openingText(kind){$("openingText").hidden=false;try{return await openingTextPlayer.play(kind)}finally{$("openingText").hidden=true}}
-async function playOpening(){const prior=document.activeElement;$("openingPanel").hidden=false;audioOverride="silent";syncAudio();try{let result=await openingText("prologue");if(result==="next")result=await openingHost.play();/* The approved strategic map is a chapter scene, not the old sample text. */return result!=="aborted"}finally{openingTextPlayer.abort();openingPencil(false);openingHost.abort();$("openingPanel").hidden=true;$("openingText").hidden=true;audioOverride=null;syncAudio();prior?.focus?.()}}
+function finishOpeningTransition(fade=false){
+ const panel=$("openingPanel");
+ audioOverride=null;
+ const close=()=>{panel.hidden=true;panel.inert=false;panel.querySelector(".openingControls").style.visibility=""};
+ if(fade&&panel.animate&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const animation=panel.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});
+  animation.finished.then(()=>{close();animation.cancel()},close);
+ }else close();
+ syncAudio();
+}
+async function playOpening(){
+ const prior=document.activeElement,panel=$("openingPanel");
+ let advance=false;
+ panel.hidden=false;audioOverride="silent";syncAudio();
+ try{
+  let result=await openingText("prologue");
+  if(result==="next")result=await openingHost.play();
+  advance=result!=="aborted";
+  return advance;
+ }finally{
+  openingTextPlayer.abort();openingPencil(false);openingHost.abort();$("openingText").hidden=true;
+  // Keep the opaque panel over the title until the chapter has drawn its first screen.
+  if(advance){
+   panel.inert=true;panel.querySelector(".openingControls").style.visibility="hidden";
+   audioOverride="silent";syncAudio();
+  }else{finishOpeningTransition();prior?.focus?.()}
+ }
+}
 
 function storyStore(config,slot){return window.ValdiaCampaignTrial.create({bridge:config.bridge,storage:campaignStorage,slot,story:config.story})}
 // Management is intentionally title-only: never replace a live battle's save.
@@ -334,7 +361,7 @@ async function openStoryChapter(config,slot,mode,{quick=false}={}){
  checkpointPlayClock(true);const target=storyStore(config,slot),saved=target.read();if(mode==="new"&&saved||mode!=="new"&&!saved){renderStorySlots();throw Error("保存状態が変わりました。タイトルから選び直してください");}
  if((mode==="resume")!==!!saved?.suspend){renderStorySlots();throw Error("中断保存状態が変更されました。枠を選び直してください");}
  const chapter=target.chapterFile();if(!chapter)throw Error("全章クリア済み");
- const oldAuthored=authored,oldSource=$("source").value;let sessionOpened=false;loading=true;
+ const oldAuthored=authored,oldSource=$("source").value;let sessionOpened=false,openingPending=false;loading=true;
  try{
  const r=await fetch("../../"+chapter.path,{cache:"no-store"});if(!r.ok)throw Error("章データ取得失敗："+chapter.path);const stage=JSON.parse(await r.text());
  if(stage.id!==chapter.stageId||stage.designVersion!==config.story.designVersion)throw Error("章ID・人物制作版が章順と不一致");
@@ -342,6 +369,7 @@ async function openStoryChapter(config,slot,mode,{quick=false}={}){
  const levels=Object.fromEntries(Object.entries(config.sharedVersion.entry.design.characters).filter(([,c])=>c.faction==="ally"&&Number.isInteger(c.joinLevel)).map(([k,c])=>[k,c.joinLevel]));
  for(const p of stage.placements.filter(p=>p.side==="ally"))levels[p.characterId]=p.level;
  if(mode==="new"&&!quick&&!await playOpening())return;
+ openingPending=mode==="new"&&!quick;
  if(JSON.stringify(target.read())!==JSON.stringify(saved))throw Error("演出中に保存が変更されました");
  authored={stage,rules,bridge:config.bridge,levels,story:config.story,slot};
  await openAuthored(null,{resume:mode==="resume"});const o=[...$("source").options].find(o=>o.value==="authored");o.disabled=false;$("source").value="authored";
@@ -349,7 +377,11 @@ async function openStoryChapter(config,slot,mode,{quick=false}={}){
  playClock.bind(campaign,campaign.read());storySession={config,slot,firstDirect:flow.direct};sessionOpened=true;storyScreen=mode==="resume"?"battle":flow.direct?"intro":"intermission";syncPlayClock();$("storyInfo").textContent="スロット"+slot+" ／ "+stage.title;
  if(flow.direct){
   if(flow.before){
-   if(!quick){draw();await runChapterScene("before")}
+   if(!quick){
+    draw();
+    if(openingPending){finishOpeningTransition(true);openingPending=false}
+    await runChapterScene("before");
+   }
    // Save an empty (or restored) placement only AFTER the two chapter scenes finish.
    // This records completion without a new save schema; a loaded deployment does not replay them.
    checkpointPlayClock(true);playClock.adopt(campaign,campaign.saveDeployment(campaignTicket,deployment.list()));
@@ -357,7 +389,10 @@ async function openStoryChapter(config,slot,mode,{quick=false}={}){
   storyScreen="battle";$("storyBattleView").hidden=$("mapCommands").hidden=false;status("出撃配置：5人の初期位置を決めてください");
  }
  if(mode==="resume"){$("storyBattleView").hidden=$("mapCommands").hidden=false;status("中断セーブから第"+game.snapshot().round+"ターンを再開しました");}
- }catch(e){if(!sessionOpened){authored=oldAuthored;$("source").value=oldSource}throw e}finally{loading=false}
+ }catch(e){if(!sessionOpened){authored=oldAuthored;$("source").value=oldSource}throw e}finally{
+  loading=false;
+  if(openingPending)finishOpeningTransition();
+ }
 }
 async function storyNext(){
  if(!storySession)return reset();
