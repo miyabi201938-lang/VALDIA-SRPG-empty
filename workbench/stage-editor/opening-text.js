@@ -17,8 +17,24 @@ function create({line,button,makeElement=tag=>document.createElement(tag),schedu
   })
  }
  function next(){const j=job;if(!j?.ready)return false;j.ready=false;button.hidden=true;if(j.kind==="world"){line.classList.add("openingWorldFade");wait(j,2400,()=>finish("next"));return true}
-  onPencil(false);line.classList.add("openingSand");
-  const chars=Array.from(line.querySelectorAll("span"));chars.forEach((span,index)=>{for(const a of span.getAnimations?.()??[])a.cancel();span.style.opacity="1";span.style.position="relative";for(let p=0;p<4;p++){const dust=makeElement("i");dust.className="openingDust";dust.style.left=(25+((index*7+p*13)%65))+"%";dust.style.top=(15+((index*11+p*17)%70))+"%";dust.style.setProperty("--dust-x",(-12-((index+p*5)%24))+"px");dust.style.setProperty("--dust-y",(-8-((index+p*3)%20))+"px");dust.style.setProperty("--char-index",String(index));span.append(dust)}});wait(j,Math.max(1800,chars.length*110+1800),()=>{line.replaceChildren();wait(j,1000,()=>finish("next"))});return true
+  onPencil(false);
+  const chars=Array.from(line.querySelectorAll("span")),sweepMs=1050,fadeMs=850;
+  chars.forEach((span,index)=>{
+   const delay=Math.round(sweepMs*index/Math.max(1,chars.length-1));
+   span.style.setProperty("--sand-delay",delay+"ms");
+   span.style.setProperty("--sand-duration",fadeMs+"ms");
+   for(let p=0;p<4;p++){
+    const dust=makeElement("i");dust.className="openingDust";
+    dust.style.left=(25+((index*7+p*13)%65))+"%";
+    dust.style.top=(15+((index*11+p*17)%70))+"%";
+    dust.style.setProperty("--dust-x",(12+((index+p*5)%24))+"px");
+    dust.style.setProperty("--dust-y",(-5-((index+p*3)%15))+"px");
+    span.append(dust);
+   }
+  });
+  // Switching the CSS animation replaces the entrance without cancelling the new sweep.
+  line.classList.add("openingSand");
+  wait(j,sweepMs+fadeMs+60,()=>{line.replaceChildren();wait(j,1000,()=>finish("next"))});return true
  }
  return {play,next,skip:()=>finish("skipped"),abort:()=>finish("aborted"),active:()=>!!job}
 }
