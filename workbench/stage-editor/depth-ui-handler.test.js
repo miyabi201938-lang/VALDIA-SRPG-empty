@@ -14,12 +14,12 @@ function harness(game,scene){
  const code=`
  let pendingMove=null,selected=null,inspectedEnemy=null,pendingTarget=null,pendingArea=null,moveTarget=null;
  let unitMotion=null,loading=false,committing=false,cameraBusy=false,actionOpen=false,systemOpen=false,infoOpen=false,attackMode=false,moveSkillsOpen=false,moveAttackMode=false;
- let moveSkillOptions=[],moveSkillCommand=null,moveSkillPlan=null,lastStatus="",rows=[];
+ let moveSkillOptions=[],moveSkillCommand=null,moveSkillPlan=null,lastStatus="",rows=[],terrainInspect=null;
  function status(s){lastStatus=s}
  async function presentAllyMove(m,route){if(route[0]===route.at(-1)||route.at(-1)!==m.cell)throw Error("invalid preview route")}
  function draw(){const s=game.snapshot(),occupied=new Map(s.units.filter(u=>u.hp>0).map(u=>[pendingMove?.id===u.id?pendingMove.cell:u.cell,u]));rows=scene.update([...occupied].map(([cell,u])=>({id:u.id,cell,color:u.side==="ally"?"blue":"red"})),selected||inspectedEnemy||null)}
- `+["clearMapSelection","backToAction","cancelPendingMove","cancelMap","clearMoveAttack","clearMoveSkills","clearOffense","selectedSkills","selectedMoveSkills","guard","pick"].map(n=>line("function "+n+"(")).join("\n")+"\n"+extract(' $("canvas").onclick=guard(', '\n $("battleWeapon").onchange=')+'\n$("mapCancel").onclick=guard(cancelMap,true);'+`
- return {click:async k=>{const [x,y]=MapView.center(k);await $("canvas").onclick({clientX:10+x/2,clientY:20+y/2})},cancel:()=>$("mapCancel").onclick(),state:()=>({pendingMove,selected,inspectedEnemy,actionOpen,systemOpen,lastStatus,rows}),busy:v=>committing=v,draw};
+ `+["clearMapSelection","backToAction","cancelPendingMove","cancelMap","clearMoveAttack","clearMoveSkills","clearOffense","selectedSkills","selectedMoveSkills","guard","pick"].map(n=>line("function "+n+"(")).join("\n")+"\n"+extract("function tapEmptyMap(","function renderTerrainInspection(")+"\n"+extract(' $("canvas").onclick=guard(', '\n $("battleWeapon").onchange=')+'\n$("mapCancel").onclick=guard(cancelMap,true);'+`
+ return {click:async k=>{const [x,y]=MapView.center(k);await $("canvas").onclick({clientX:10+x/2,clientY:20+y/2})},cancel:()=>$("mapCancel").onclick(),state:()=>({pendingMove,selected,inspectedEnemy,actionOpen,systemOpen,terrainInspect,lastStatus,rows}),busy:v=>committing=v,draw};
  `;
  return new Function("game","MapView","scene","$",code)(game,V,scene,$)
 }
@@ -52,7 +52,10 @@ async function main(){
  await h.cancel();check(!h.state().pendingMove&&at(origin)&&h.state().selected==="leader-fixed","cancel restores position");
  check(h.state().lastStatus.includes("取り消し"),"cancel feedback");check(tree().opacity===.42,"selected occlusion restored");
  await h.cancel();check(!h.state().selected&&tree().opacity===1,"deselect restores opacity");
- await h.click("7,4");check(h.state().systemOpen,"unselected empty hex opens system window");
+ await h.click("7,4");check(!h.state().systemOpen&&h.state().terrainInspect?.cell==="7,4","first empty hex inspects terrain");
+ const other=Array.from({length:game.map.cols*game.map.rows},(_,i)=>(i%game.map.cols)+","+Math.floor(i/game.map.cols)).find(k=>k!=="7,4"&&!game.snapshot().units.some(u=>u.hp>0&&u.cell===k));assert.ok(other);
+ await h.click(other);check(!h.state().systemOpen&&h.state().terrainInspect?.cell===other,"different hex switches inspection");
+ await h.click(other);check(h.state().systemOpen,"same empty hex opens system window");
  await h.click("7,4");check(!h.state().systemOpen,"empty hex closes system window");
  await h.click(origin);await h.click(move);await h.click("7,4");check(!h.state().pendingMove&&at(origin),"another cell cancels preview");
  check(JSON.stringify(game.snapshot())===before,"actual battle data unchanged");
