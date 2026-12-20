@@ -335,7 +335,7 @@ function createDepthScene(D,parent,objects,el,animator,batchRows=null,batchActiv
  const actors=new Map(),radius=21/scale,occluders=objects.filter(o=>o.occludes!==false);
  let previous=null,previousSelected=null,lastRows=[],hidden=new Set(),hiddenCache=new Map(),motions=new Map(),viewport=null;
  const batch=batchRows?globalThis.ValdiaObjectSpriteBatch?.createStaticController({notify:n=>{parent.setAttribute("data-batched-objects",String(n))}}):null;
- function invalidateBatch(){batch?.invalidate()}
+ function invalidateBatch(dropCache=false){batch?.invalidate(dropCache)}
  function scheduleBatch(){
   if(!batch||!batchActive())return;
   batch.schedule(()=>{if(!batchActive()||!parent.isConnected)return null;const m=parent.getScreenCTM();return m?{rows:lastRows.map(r=>{const row=r.opacity===1?batchRows.get(r.entry.node):null;if(!row)return null;const first=globalThis.ValdiaObjectSpriteBatch.staticRasterSource(row.art,row.original,row.night,row.converted);return first?{...row,first}:null}),scale:Math.hypot(m.a,m.b)*Math.min(2,globalThis.devicePixelRatio||1),view:viewport?{x:(viewport.x-margin)/scale,y:(viewport.y-margin)/scale,w:viewport.w/scale,h:viewport.h/scale}:null}:null});
