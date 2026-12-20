@@ -21,9 +21,16 @@ const core=rows.filter(Boolean),c=A.createStaticController({doc,URLApi,ImageType
 c.schedule(()=>({rows,scale:1}));await delay(50);
 assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,6);
 assert.equal(parent.children.filter(n=>n.replacement).length,2);assert.equal(sources,1);assert.equal(draws,6);
+// Selection and zoom must preserve unrelated installed chunks.
+c.protect(core[0].node);
+assert.equal(parent.children.filter(n=>n.replacement).length,1);
+assert.ok(core.slice(0,3).every(r=>!r.node.attrs.has('data-object-batch-hidden')));
+assert.ok(core.slice(3).every(r=>r.node.attrs.has('data-object-batch-hidden')));
+c.protect(core[0].node);c.suspend();c.schedule(()=>({rows,scale:1}));await delay(30);
+assert.equal(parent.children.filter(n=>n.replacement).length,1);
 c.invalidate();assert.equal(parent.children.filter(n=>n.replacement).length,0);assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,0);
 fail=true;c.schedule(()=>({rows,scale:1}));await delay(40);assert.equal(parent.children.filter(n=>n.replacement).length,0);assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,0);
-c.invalidate();fail=false;slow=true;c.schedule(()=>({rows,scale:1}));await delay(12);c.invalidate();assert.equal(parent.children.filter(n=>n.replacement).length,0);await delay(100);assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,0);assert.equal(peak,1);
+c.invalidate();fail=false;slow=true;c.schedule(()=>({rows,scale:1}));await delay(12);c.suspend();assert.equal(parent.children.filter(n=>n.replacement).length,0);await delay(100);assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,0);assert.equal(peak,1);c.invalidate();
 slow=false;c.schedule(()=>null);await delay(15);c.schedule(()=>({rows,scale:1}));await delay(50);assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,6);c.invalidate();
 // Install multiple split rasters at the exact first original in painter order.
 const large=Array.from({length:12},(_,i)=>row(i)),expected=A.staticRuns(large,10);
