@@ -80,6 +80,15 @@
  // The whole middle group must be eligible, otherwise preserve its SVG.
  // Routes managed in the separate connection group are not in middlePlacements.
  function makeMiddlePlan(scene,view){
+  if(scene.groundLayout){
+   const layout=scene.middleLayout;
+   if(!scene.middle||!layout?.sprites?.length||layout.sprites.length>1024||!layout.clip?.length||layout.clip.length>MAX_CELLS)return null;
+   if(!layout.clip.every(poly=>Array.isArray(poly)&&poly.length===6&&poly.every(pt=>Array.isArray(pt)&&pt.length===2&&pt.every(Number.isFinite))))return null;
+   const sources=new Set();
+   for(const s of layout.sprites){if(!s.src||![s.x,s.y,s.w,s.h,s.rotation].every(Number.isFinite)||s.w<=0||s.h<=0)return null;sources.add(s.src)}
+   if(sources.size>32)return null;
+   return {sprites:layout.sprites,sources,night:!!layout.night,clip:layout.clip};
+  }
   const rows=scene.middlePlacements;
   if(!scene.middle||!Array.isArray(rows)||!rows.length||rows.length>1024)return null;
   const sprites=[],sources=new Set();
@@ -97,7 +106,7 @@
   const images=new Map();let pixels=0;
   for(const src of plan.sources){
    if(!valid())return null;
-   const im=await loadImage(src);pixels+=im.naturalWidth*im.naturalHeight;
+   const im=await loadImage(src,!!scene.groundLayout);pixels+=im.naturalWidth*im.naturalHeight;
    if(pixels>16_000_000)throw Error("中間素材の試験上限");
    images.set(src,im);
   }
@@ -108,7 +117,8 @@
   ctx.scale(canvas.width/scene.w,canvas.height/scene.h);
   // Nonzero winding: union of the same canonical cell polygons, not a rectangle.
   ctx.beginPath();
-  for(let r=0;r<scene.map.rows;r++)for(let c=0;c<scene.map.cols;c++){view.vertices(c+","+r).forEach(([x,y],i)=>ctx[i?"lineTo":"moveTo"](x,y));ctx.closePath()}
+  const addClip=poly=>{poly.forEach(([x,y],i)=>ctx[i?"lineTo":"moveTo"](x,y));ctx.closePath()};
+  if(plan.clip)plan.clip.forEach(addClip);else for(let r=0;r<scene.map.rows;r++)for(let c=0;c<scene.map.cols;c++)addClip(view.vertices(c+","+r));
   ctx.clip();
   for(const s of plan.sprites){
    const im=images.get(s.src),fit=Math.min(s.w/im.naturalWidth,s.h/im.naturalHeight),w=im.naturalWidth*fit,h=im.naturalHeight*fit;
@@ -130,7 +140,7 @@
    prepared.push([key,rasterTile(plan,a,im)]);
   }
   if(!valid())return null;
-  let renderer=null,world=null,canvas=null,middleTexture=null,disposed=false;const textures=new Map();
+  let renderer=null,world=null,canvas=null,middleTexture=null,middleLayer=null,disposed=false;const textures=new Map();
   function dispose(){if(disposed)return;disposed=true;canvas?.removeEventListener("webglcontextlost",lost);canvas?.remove();
    try{world?.destroy({children:true})}catch(e){console.warn("Pixi world dispose",e)}
    for(const t of textures.values())try{t.texture.destroy(true)}catch(e){console.warn("Pixi texture dispose",e)}
@@ -141,26 +151,66 @@
    // No ticker, RAF loop, input events, or DPR multiplier. Static ground drawn once.
    const resolution=Math.max(1,Math.min(1.5,Math.sqrt(MAX_PIXELS/(scene.w*scene.h)),MAX_SIDE/Math.max(scene.w,scene.h)));
    let middleCount=0,middleCanvas=null;
-   try{const middlePlan=makeMiddlePlan(scene,view);if(middlePlan){middleCanvas=await rasterMiddle(scene,view,middlePlan,resolution,valid);if(middleCanvas)middleCount=middlePlan.sprites.length}}catch(e){console.warn("中間描画はSVGを維持",e)}
+   try{const middlePlan=scene.middleEditing?null:makeMiddlePlan(scene,view);if(middlePlan){middleCanvas=await rasterMiddle(scene,view,middlePlan,resolution,valid);if(middleCanvas)middleCount=middlePlan.sprites.length}}catch(e){console.warn("中間描画はSVGを維持",e)}
    if(!valid()){dispose();return null}
    await renderer.init({width:scene.w,height:scene.h,resolution,antialias:false,backgroundAlpha:0,preserveDrawingBuffer:true,preference:"webgl",eventMode:"none",eventFeatures:{move:false,globalMove:false,click:false,wheel:false}});
    canvas=renderer.canvas;if(!valid()){dispose();return null}
    canvas.addEventListener("webglcontextlost",lost);world=new P.Container();
    for(const [key,a] of prepared)textures.set(key,{...a,texture:P.Texture.from(a.canvas,true)});
    for(const c of plan.cells){const a=textures.get(c.key),sprite=new P.Sprite(a.texture);sprite.position.set(c.position[0]-a.bleed,c.position[1]-a.bleed);sprite.width=a.logicalWidth;sprite.height=a.logicalHeight;world.addChild(sprite)}
-   if(middleCanvas){middleTexture=P.Texture.from(middleCanvas,true);const layer=new P.Sprite(middleTexture);layer.width=scene.w;layer.height=scene.h;world.addChild(layer)}
-   renderer.render({container:world});
-   const gl=renderer.gl;if(!gl||gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error("WebGL初回描画失敗");
-   return {canvas,dispose,count:plan.cells.length,textures:textures.size,middleCount};
+   if(middleCanvas){middleTexture=P.Texture.from(middleCanvas,true);middleLayer=new P.Sprite(middleTexture);middleLayer.width=scene.w;middleLayer.height=scene.h;world.addChild(middleLayer)}
+   function redraw(){renderer.render({container:world});const gl=renderer.gl;if(!gl||gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error("WebGL描画失敗")}
+   redraw();
+   const result={canvas,dispose,count:plan.cells.length,textures:textures.size,middleCount,
+    showMiddle(on){if(disposed||!middleLayer)return false;if(middleLayer.visible!==!!on){middleLayer.visible=!!on;redraw()}return true},
+    async replaceMiddle(next,stillValid){
+     const nextPlan=makeMiddlePlan(next,view);if(!nextPlan||disposed||!stillValid())return 0;
+     const art=await rasterMiddle(next,view,nextPlan,resolution,()=>!disposed&&stillValid());
+     if(!art||disposed||!stillValid()){if(art)art.width=art.height=0;return 0}
+     let texture=null,layer=null;
+     try{
+      texture=P.Texture.from(art,true);layer=new P.Sprite(texture);layer.width=scene.w;layer.height=scene.h;
+      world.addChild(layer);if(middleLayer)middleLayer.visible=false;redraw();
+      if(middleLayer){world.removeChild(middleLayer);middleLayer.destroy();middleTexture.destroy(true)}
+      middleLayer=layer;middleTexture=texture;result.middleCount=nextPlan.sprites.length;return result.middleCount;
+     }catch(e){if(layer){world.removeChild(layer);layer.destroy()}texture?.destroy(true);if(middleLayer)middleLayer.visible=false;try{redraw()}catch(_){}throw e}
+    }};
+   return result;
   }catch(e){dispose();throw e}
  }
- function create({mount,view,notify,buildRenderer=build,setGroundVisible=(scene,visible)=>{if(scene?.ground)scene.ground.style.display=visible?"":"none"},sameScene=null}){
+ function create({mount,view,notify,buildRenderer=build,setGroundVisible=(scene,visible)=>{if(scene?.ground)scene.ground.style.display=visible?"":"none"},setMiddleVisible=(scene,visible)=>{if(scene?.middle)scene.middle.style.display=visible?"":"none"},sameScene=null,sameMiddle=null}){
   let current=null,active=null,enabled=false,generation=0,closed=false,pending=false;
+  let middleGeneration=0,middleOwner=null,middlePending=null,middleCount=0,middleShowing=false;
+  function report(){if(active)notify("pixi","PixiJS 地面 "+active.count+"枚／共有テクスチャ "+active.textures+"種"+(middleShowing?"／中間 "+middleCount+"枚":current?.middleEditing?"／中間編集：SVG":""))}
+  function cancelMiddle(){middleGeneration++;middlePending=null}
+  function hideMiddle(){
+   setMiddleVisible(current,true);
+   active?.showMiddle?.(false);middleShowing=false
+  }
+  function syncMiddle(){
+   if(!active||!sameMiddle)return;
+   if(current.middleEditing||!current.middleLayout){cancelMiddle();hideMiddle();report();return}
+   if(middleOwner&&sameMiddle(middleOwner,current)){
+    cancelMiddle();
+    if(middleCount){if(!middleShowing){active.showMiddle?.(true);middleShowing=true}setMiddleVisible(current,false)}else hideMiddle();
+    report();return
+   }
+   hideMiddle();
+   if(middlePending&&sameMiddle(middlePending,current)){report();return}
+   cancelMiddle();const next=current,job=++middleGeneration,renderer=active;middlePending=next;
+   const valid=()=>active===renderer&&middleGeneration===job&&enabled&&!closed;
+   if(!renderer.replaceMiddle){middleOwner=next;middleCount=0;middlePending=null;report();return}
+   Promise.resolve().then(()=>valid()?renderer.replaceMiddle(next,valid):0).then(count=>{
+    if(!valid())return;middlePending=null;middleOwner=next;middleCount=count||0;middleShowing=!!count;
+    if(middleShowing)setMiddleVisible(current,false);report();
+   }).catch(e=>{if(valid()){try{hideMiddle();middleOwner=next;middleCount=0;middlePending=null;report()}catch(_){fallback("中間GPU描画失敗・従来描画へ復帰")}console.warn("中間描画はSVGを維持",e)}});
+   report();
+  }
   function detach(){
-   generation++;pending=false;
+   generation++;pending=false;cancelMiddle();middleOwner=null;middleCount=0;middleShowing=false;
    // Restore SVG before removing the GPU layer.
    if(current?.ground)setGroundVisible(current,true);
-   if(current?.middle)current.middle.style.display="";
+   if(current?.middle)setMiddleVisible(current,true);
    const previous=active;active=null;
    mount.hidden=true;mount.replaceChildren();previous?.dispose();
   }
@@ -172,8 +222,9 @@
    notify("loading","PixiJS準備中（従来描画を維持）");pending=true;
    Promise.resolve().then(()=>valid()?buildRenderer({scene,view,valid,lost:()=>{if(valid())fallback("GPU接続喪失・従来描画へ復帰")}}):null).then(result=>{
     if(!result)return;if(!valid()){result.dispose();return}
-    try{mount.replaceChildren(result.canvas);active=result;mount.hidden=false;setGroundVisible(current,false);if(result.middleCount&&current.middle)current.middle.style.display="none";
-     notify("pixi","PixiJS 地面 "+result.count+"枚／共有テクスチャ "+result.textures+"種"+(result.middleCount?"／中間 "+result.middleCount+"枚":""))
+    try{mount.replaceChildren(result.canvas);active=result;mount.hidden=false;setGroundVisible(current,false);
+     middleOwner=scene.middleEditing?null:scene;middleCount=result.middleCount||0;middleShowing=!!middleCount;
+     if(sameMiddle){syncMiddle()}else{if(middleShowing&&current.middle)setMiddleVisible(current,false);report()}
     }catch(e){active=result;fallback("PixiJS表示失敗・従来描画へ復帰")}
    }).catch(e=>{if(valid()){console.warn("Pixi ground fallback",e);fallback((e?.message||"描画失敗")+"・従来描画へ復帰")}}).finally(()=>{if(generation===token)pending=false});
   }
@@ -181,7 +232,7 @@
    isActive(){return !!active},
    setEnabled(on){if(closed)return;enabled=!!on;refresh()},
    setScene(scene){
-    if((active||pending)&&sameScene?.(current,scene)){if(active)setGroundVisible(current,true);current=scene;if(active)setGroundVisible(current,false);return}
+    if((active||pending)&&sameScene?.(current,scene)){if(active){setGroundVisible(current,true);setMiddleVisible(current,true)}current=scene;if(active){try{setGroundVisible(current,false);syncMiddle()}catch(e){fallback("GPU描画失敗・従来描画へ復帰")}}return}
     detach();current=scene;refresh()
    },
    clear(){detach();current=null;if(enabled)notify("loading","地面読み込み待ち")},
