@@ -91,11 +91,29 @@ function staticRuns(rows,scale,{maxPixels=1500000,totalPixels=3000000,maxRuns=8,
  const narrow=collect(true);
  return narrow.shown>full.shown||narrow.shown===full.shown&&narrow.used<full.used?narrow.runs:full.runs;
 }
-function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,URLApi=globalThis.URL,ImageType=globalThis.Image}={}){
+function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,URLApi=globalThis.URL,ImageType=globalThis.Image,cacheMaxBytes=2*1024*1024,cacheMaxPixels=3000000,cacheMaxEntries=8}={}){
  const marker="data-object-batch-hidden",ns="http://www.w3.org/2000/svg";
  let generation=0,timer=null,installed=[],previews=new Set(),busy=false,pending=false,complete=false;
+ // Keep only encoded PNG Blobs, never live raster canvases, DOM nodes or GPU
+ // textures. Exact geometry, resolution, source URL and painter order form the key.
+ const cache=new Map();let cacheBytes=0,cachePixels=0,hits=0,misses=0;
+ function keyFor(run){
+  if(run.rows.some(r=>r.first.startsWith("data:")||r.first.length>2048))return null;
+  const key=JSON.stringify([run.x,run.y,run.width,run.height,run.scale,run.rows.map(r=>[r.first,r.x,r.y,r.w,r.h,r.rotation||0,!!r.flipX,!!r.flipY])]);
+  return key.length<=65536?key:null;
+ }
+ function forget(key){const e=cache.get(key);if(e){cache.delete(key);cacheBytes-=e.blob.size;cachePixels-=e.pixels}}
+ function clearCache(){cache.clear();cacheBytes=cachePixels=0}
+ function reuse(key){const e=key&&cache.get(key);if(!e){misses++;return null}cache.delete(key);cache.set(key,e);hits++;return e.blob}
+ function remember(key,blob,pixels){
+  if(!key||!Number.isFinite(blob?.size)||blob.size<=0||blob.size>cacheMaxBytes||pixels>cacheMaxPixels||cacheMaxEntries<1)return;
+  forget(key);
+  while(cache.size&&(cache.size>=cacheMaxEntries||cacheBytes+blob.size>cacheMaxBytes||cachePixels+pixels>cacheMaxPixels))forget(cache.keys().next().value);
+  cache.set(key,{blob,pixels});cacheBytes+=blob.size;cachePixels+=pixels;
+ }
  function report(n){try{notify(n)}catch(_){}}
- function invalidate(){
+ function invalidate(dropCache=false){
+  if(dropCache)clearCache();
   generation++;clearTimeout(timer);timer=null;pending=false;complete=false;
   for(const entry of installed){for(const row of entry.rows)row.node.removeAttribute(marker);entry.image.remove();URLApi.revokeObjectURL(entry.url)}
   installed=[];for(const p of previews){p.cancel?.();p.image.remove();URLApi.revokeObjectURL(p.url)}previews.clear();report(0);
@@ -114,8 +132,10 @@ function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,
     if(generation!==g)return;
     const parent=run.rows[0].node.parentNode;
     if(!parent||!parent.isConnected||!run.rows.every(r=>r.node.parentNode===parent))continue;
-    let canvas=null,url=null,image=null,preview=null;
+    let canvas=null,url=null,image=null,preview=null,key=keyFor(run),blob=null;
     try{
+     blob=reuse(key);
+     if(!blob){
      const sources=[...new Set(run.rows.map(r=>r.first))];
      if(new Set([...images.keys(),...sources]).size>16)continue;
      for(const src of sources){if(images.has(src))continue;
@@ -127,15 +147,17 @@ function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,
      const ctx=canvas.getContext("2d");if(!ctx)continue;
      ctx.setTransform(run.scale,0,0,run.scale,-run.x*run.scale,-run.y*run.scale);
      if(!draw(ctx,run,0,images,false))continue;
-     const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob||generation!==g)return;
+     blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob||generation!==g)return;
      canvas.width=canvas.height=0;canvas=null;
+     }
      url=URLApi.createObjectURL(blob);
      // Wait for the actual SVG replacement to load (not just a separate HTML image).
      image=doc.createElementNS(ns,"image");
      for(const [k,v] of Object.entries({x:run.x,y:run.y,width:run.width/run.scale,height:run.height/run.scale,preserveAspectRatio:"none","pointer-events":"none","data-object-batch-image":"true",opacity:0}))image.setAttribute(k,String(v));
      let cancel;const loaded=new Promise(resolve=>{const timeout=setTimeout(()=>finish(false),3000);function finish(ok){clearTimeout(timeout);image.onload=image.onerror=null;resolve(ok)}cancel=()=>finish(false);image.onload=()=>finish(true);image.onerror=()=>finish(false)});
      preview={image,url,cancel};previews.add(preview);image.setAttribute("href",url);parent.insertBefore(image,run.rows[0].node);
-     if(!await loaded||generation!==g||!parent.isConnected||!run.rows.every(r=>r.node.parentNode===parent))continue;
+     const ok=await loaded;if(generation!==g)return;if(!ok){forget(key);continue}if(!parent.isConnected||!run.rows.every(r=>r.node.parentNode===parent))continue;
+     remember(key,blob,run.width*run.height);
      for(const row of run.rows)row.node.setAttribute(marker,"true");
      previews.delete(preview);image.removeAttribute("opacity");installed.push({image,url,rows:run.rows});image=null;url=null;
      count+=run.rows.length;report(count);
@@ -147,7 +169,7 @@ function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,
   if(timer!==null||pending||complete)return;
   const g=generation;timer=setTimeout(()=>{timer=null;if(g!==generation)return;if(busy){schedule(getRows);return}pending=true;busy=true;void build(getRows,g)},wait);
  }
- return {invalidate,schedule};
+ return {invalidate,schedule,stats:()=>({hits,misses,entries:cache.size,bytes:cacheBytes,pixels:cachePixels})};
 }
 return {supported,plan,frame,framesFor,draw,staticRasterSource,staticRuns,createStaticController};
 });
