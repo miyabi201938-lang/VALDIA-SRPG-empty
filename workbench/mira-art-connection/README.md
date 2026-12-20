@@ -91,3 +91,18 @@ v004の原画・FK入力と `blade-guard.rgba` を用いる：
 node workbench/mira-art-connection/mira-grip-hidden-repair-v005.cjs "$SRC" /tmp/mira-source.rgba /tmp/mira-fk.json /tmp/mira-v004/blade-guard.rgba /tmp/mira-v005
 ```
 出力 `weapon.rgba`、`hand.rgba`、`assembled-ready-0.5.rgba`、`chest-texture.rgba` は1025×1535 RGBA。各時点の数値をstdoutに出力。
+
+## v006 剣腕・全身静止構え仮接続（2026-12-20）
+- 原画v041のSHA、v004刀身・鍔、v005下柄・手・修正胸当てRGBAの各SHA照合。既存rig HTMLのblob SHA固定のまま実FKにclavicle.R / humerus.R / ulna.Rを追加取得。従来stand＋ready4時点の7ノードはv005入力と数値完全一致。追加FK JSON SHA256 af1726e65ca5a6d31289d278bcac772891927cc08188b7744353cf6c5aabba1c。
+- 剣腕（原画の画面左肩板・上腕・肘布・前腕・手首金具）の実画素36,214を輪郭分離。実FK humerus.R、ulna.R、wrist.Rの原画仮アンカーへ既存v037で各剛体変換し、肘布と手首周辺で連続的に補間する。ready .5肩差[15.37684,0.66221]px・3.157°、肘差[2.44117,-0.57334]px・3.242°、手首差[-8.11094,6.64143]px・3.242°。剣・手はv005と同じwrist.R変換の実RGBAを使用。4時点の逆座標残差最大1.45e-7px（数値解の精度のみ。関節外観や物理精度を示さない）。
+- v004構え画像の旧剣・旧手・旧腕領域をマスクし、露出した胸当てにはv005修正隠面、マントには元原画の赤布近傍と拡散で仮下地を用いる。旧剣の外側シルエットを透明化、上のマント/肩の見えない輪郭は仮推定。移動した腕を合成し、その手前にv005剣＋手を重ねた。4時点の指定内部範囲（x330..629,y420..729）で元alpha>240から完全透過になった画素0。ready .5の仮下地処理29,224画素（マスク拡張含む）、RGBA SHA256 34db818a10f09441f658db3dffe62d743570d61a4cd070975a989266edf03a27。PNG 1025×1535 SHA256 e5be07d4e09a6c496210a4f24aa59d58856b5b03aa8bc7d6f3b6bd6aa6e91c72、再読込一致。全身比較・上半身拡大・剣腕透過・構え透過をLibraryへ提出。
+- **全身画像における小変位の上半身部分接続に成功。外観未合格。** 初回の剣の残像を除去、前腕輪郭を原画から修正したが胸の金縁/前景境界、腕裏マント、首元にまだ線・色むらが残る。肘・手首の補間は装甲全体の完全剛体保証ではない。マント・反対腕・腰から下は独立接続していない。standは原画直接コピー、完全再合成の証明ではない。大角度や歩行・実機・連続アニメ未検証。
+- 次工程：マント表/裏と肩の接続を実輪郭で分離し、腕背面の布下地の段差を自然に修正。胸の金縁を独立形状として補完して構えの外観精度を上げる。ゲーム・既存共通エンジン・正式素材・原画・停止中定期タスク無変更。
+
+### v006再現
+前段のv004とv005の出力を用い、同じ既存rigから拡張FKを取得：
+```bash
+node workbench/mira-art-connection/capture-arm-fk-v006.cjs /tmp/mira-arm-fk.json --ready-grid
+node workbench/mira-art-connection/mira-arm-assembly-v006.cjs "$SRC" /tmp/mira-source.rgba /tmp/mira-arm-fk.json /tmp/mira-v004 /tmp/mira-v005 /tmp/mira-v006
+```
+`ready-0.5.rgba` は全身上半身の限定接続候補、`arm.rgba` は剣腕可視画素。既存原画・既存研究成果は上書きしない。
