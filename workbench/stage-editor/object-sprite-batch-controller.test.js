@@ -24,5 +24,6 @@ assert.equal(parent.children.filter(n=>n.replacement).length,2);assert.equal(sou
 c.invalidate();assert.equal(parent.children.filter(n=>n.replacement).length,0);assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,0);
 fail=true;c.schedule(()=>({rows,scale:1}));await delay(40);assert.equal(parent.children.filter(n=>n.replacement).length,0);assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,0);
 c.invalidate();fail=false;slow=true;c.schedule(()=>({rows,scale:1}));await delay(12);c.invalidate();assert.equal(parent.children.filter(n=>n.replacement).length,0);await delay(100);assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,0);assert.equal(peak,1);
-console.log('PASS: static order/barriers, animation exclusion, pixel budget, source reuse, restoration, failure fallback, stale cancellation');
+slow=false;c.schedule(()=>null);await delay(15);c.schedule(()=>({rows,scale:1}));await delay(50);assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,6);c.invalidate();
+console.log('PASS: deferred readiness retry, static order/barriers, animation exclusion, pixel budget, source reuse, restoration, failure fallback, stale cancellation');
 })().catch(e=>{console.error(e);process.exitCode=1})
