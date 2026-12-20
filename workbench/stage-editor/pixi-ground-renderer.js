@@ -239,6 +239,6 @@
    dispose(){closed=true;enabled=false;detach();current=null}
   };
  }
- const api={create,makePlan,makeMiddlePlan,build,rasterTile,rasterMiddle};
+ const api={create,makePlan,makeMiddlePlan,build,rasterTile,rasterMiddle,loadPixi,loadImage};
  if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaPixiGround=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
