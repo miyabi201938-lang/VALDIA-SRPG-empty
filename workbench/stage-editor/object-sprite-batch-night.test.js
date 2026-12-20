@@ -63,4 +63,11 @@ assert.equal(editorSpec().rows.filter(Boolean).length,1);assert.equal(editorSpec
 ctx.nightRasterBusy=true;assert.equal(editorSpec(),null);ctx.nightRasterBusy=false;
 ctx.state.night=false;nodes[0].setAttribute("href",original);nodes[1].removeAttribute("filter");assert.equal(editorSpec().rows.filter(Boolean).length,2);
 ctx.zoomActive=true;ctx.scheduleObjectBatch();assert.equal(editorSpec,null);assert.equal(editorInvalidations,1);
-console.log("PASS: exact source and filter, stage cache readiness and replan, animation/effect barriers, day restore, editor adapter and zoom");
+// Viewport adapters must use the same logical world scale and scroll origin.
+const G=require("../hex-engine/adapters/readonly-editor-adapter.js").GEOMETRY,k=72/G.height;
+day.scene.setViewport({x:9+k*100,y:9+k*200,w:k*300,h:k*400});
+const sv=next().view;for(const [a,b] of [[sv.x,100],[sv.y,200],[sv.w,300],[sv.h,400]])assert.ok(Math.abs(a-b)<1e-8);
+ctx.zoomActive=false;ctx.boardBounds=()=>({minX:-50,minY:-100,w:2000,h:1500});
+ctx.$=id=>id==="board"?{querySelector:()=>editorGroup,getBoundingClientRect:()=>({left:-20,top:-40,width:1000,height:750})}:id==="boardWrap"?{getBoundingClientRect:()=>({left:20,top:30}),clientLeft:2,clientTop:3,clientWidth:300,clientHeight:200}:{open:false};
+ctx.scheduleObjectBatch();assert.deepEqual(JSON.parse(JSON.stringify(editorSpec().view)),{x:-166,y:-154,w:1000,h:800});
+console.log("PASS: exact source and filter, stage cache readiness and replan, animation/effect barriers, day restore, editor adapter, zoom and viewport projection");
