@@ -212,14 +212,14 @@ function legacyViewportCull(){
 }
 function createViewportCull(){return Cull?.create()??legacyViewportCull()}
 
-function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null,optimized=false,viewportOptimized=false,animator=null,objectBatch=false,batchActive=()=>true,batchNotify=()=>{}}={}){
+function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null,optimized=false,viewportOptimized=false,animator=null,objectBatch=false,batchActive=()=>true,batchNotify=()=>{},animatedGpu=false,animatedGpuActive=()=>false,animatedGpuNotify=()=>{}}={}){
  const ns="http://www.w3.org/2000/svg",el=(name,attrs={},parent)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent?.append(n);return n};
  svg.setAttribute("viewBox","0 0 "+w+" "+h);
  const defs=el("defs"),world=el("g",{transform:"translate("+margin+" "+margin+") scale("+scale+")"}),night=map.view?.night===true,points=G.vertices.map(v=>v.join(",")).join(" ");
  const clip=el("clipPath",{id:"boardClip",clipPathUnits:"userSpaceOnUse"},defs),cellClip=el("clipPath",{id:"trialGroundClip"},defs);el("polygon",{points,"data-trial-ground-clip":"true"},cellClip);
  for(const [id,values] of [["nightTone","0.42 0 0 0 0  0 0.47 0 0 0  0 0 0.70 0.035 0  0 0 0 1 0"],["riverMoonTone","0.87 0 0 0 0.059137255  0 0.87 0 0 0.096352941  0 0 0.87 0 0.114196078  0 0 0 1 0"],["riverBankTone","0.48 0 0 0 0.014274510  0 0.48 0 0 0.042823529  0 0 0.48 0 0.071372549  0 0 0 1 0"]])el("feColorMatrix",{type:"matrix",values},el("filter",{id,"color-interpolation-filters":"sRGB"},defs));
  const ground=el("g",{},world),middle=el("g",{"clip-path":"url(#boardClip)"},world),connections=el("g",{},world),objects=el("g",{"clip-path":"url(#boardClip)"},world),missing=new Set(),frames=[],depthEntries=[],maskCache=new Map();
- const middlePlacements=[],batchRows=new Map(),batchArt=new Map();
+ const middlePlacements=[],batchRows=new Map(),batchArt=new Map(),animatedRows=animatedGpu&&!night?new Map():null;
  const depthGroup=depth?el("g",{"data-depth-group":"true"},objects):null;
  // Render-only optimization. Static ground definitions are shared, and a
  // single night matrix covers the ground until native-resolution textures
@@ -296,13 +296,13 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
    el("animate",animation,glow)
   }
 
-  if(Array.isArray(t.compositeParts)&&t.compositeParts.every(p=>tiles.has(p.id))){for(const p of t.compositeParts){const xx=x+p.x*w,yy=y+p.y*h,ww=p.w*w,hh=p.h*h,px=xx+ww/2,py=yy+hh/2,part=el("g",{transform:"translate("+px+" "+py+") rotate("+(Number(p.rotation)||0)+") scale("+(p.flipX?-1:1)+" "+(p.flipY?-1:1)+") translate("+(-px)+" "+(-py)+")"},g);image(part,tiles.get(p.id),xx,yy,ww,hh,o.c,o.r,Number(p.phase)||0,false,null,t).setAttribute("preserveAspectRatio","none")}}else {const art=image(g,t,x,y,w,h,o.c,o.r,0,false,objectCull);if(batchCandidate){const row={kind:"object",node:holder,art,original:t.image,night,x,y,w,h,rotation:Number(o.rotation)||0,flipX:o.flipX,flipY:o.flipY};batchRows.set(holder,row);batchArt.set(art,row)}}
+  if(Array.isArray(t.compositeParts)&&t.compositeParts.every(p=>tiles.has(p.id))){for(const p of t.compositeParts){const xx=x+p.x*w,yy=y+p.y*h,ww=p.w*w,hh=p.h*h,px=xx+ww/2,py=yy+hh/2,part=el("g",{transform:"translate("+px+" "+py+") rotate("+(Number(p.rotation)||0)+") scale("+(p.flipX?-1:1)+" "+(p.flipY?-1:1)+") translate("+(-px)+" "+(-py)+")"},g);image(part,tiles.get(p.id),xx,yy,ww,hh,o.c,o.r,Number(p.phase)||0,false,null,t).setAttribute("preserveAspectRatio","none")}}else {const art=image(g,t,x,y,w,h,o.c,o.r,0,false,objectCull);if(batchCandidate){const row={kind:"object",node:holder,art,original:t.image,night,x,y,w,h,rotation:Number(o.rotation)||0,flipX:o.flipX,flipY:o.flipY};batchRows.set(holder,row);batchArt.set(art,row)}if(animatedRows&&depthObject&&!road&&globalThis.ValdiaObjectSpriteBatch?.ordinaryAnimated?.(t,o)){const a=frameRecord(art,t,o.c,o.r,0,map.view?.animationModes);if(a)animatedRows.set(holder,{kind:"object",node:holder,art,first:a.first,second:a.second,ms:a.ms,phase:a.phase,x,y,w,h,rotation:Number(o.rotation)||0,flipX:o.flipX,flipY:o.flipY})}}
  }
  (map.objects??[]).forEach((o,i)=>{if(o.layer==="decoration")placed(o,i,middle)});
  (map.objects??[]).forEach((o,i)=>{if(o.layer!=="decoration")placed(o,i,objects)});
  svg.replaceChildren(defs,world);groundBleedCache.delete(svg);
  for(const node of svg.querySelectorAll?.("[data-river-animation]")??[]){const a=node.valdiaRiverAnimation;if(a)frames.push({node,...a,phase:0,current:a.first})}
- const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el,animator,objectBatch?batchRows:null,batchActive,batchNotify):null;
+ const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el,animator,objectBatch?batchRows:null,batchActive,batchNotify,animatedRows,animatedGpuActive,animatedGpuNotify):null;
  // Apply atomically per two-frame sprite. No placement, depth, hit-test,
  // or game data changes, and missing conversions retain the original SVG.
  let batchPending=groundBatch;
@@ -334,12 +334,19 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
 
 // Unit bodies share the original SVG object group; Canvas retains selection and labels.
 // Positions passed in logical coordinates; temporary circle dimensions match the old Canvas.
-function createDepthScene(D,parent,objects,el,animator,batchRows=null,batchActive=()=>true,batchNotify=()=>{}){
+function createDepthScene(D,parent,objects,el,animator,batchRows=null,batchActive=()=>true,batchNotify=()=>{},animatedRows=null,animatedGpuActive=()=>false,animatedGpuNotify=()=>{}){
  const actors=new Map(),radius=21/scale,occluders=objects.filter(o=>o.occludes!==false);
  let previous=null,previousSelected=null,lastRows=[],hidden=new Set(),hiddenCache=new Map(),motions=new Map(),viewport=null;
  const batch=batchRows?globalThis.ValdiaObjectSpriteBatch?.createStaticController({notify:n=>{parent.setAttribute("data-batched-objects",String(n));batchNotify(n)}}):null;
- function invalidateBatch(dropCache=false){batch?.invalidate(dropCache)}
+ const gpu=animatedRows?globalThis.ValdiaObjectSpriteBatch?.createAnimatedController({notify:animatedGpuNotify}):null;
+ function invalidateBatch(dropCache=false){gpu?.invalidate();batch?.invalidate(dropCache)}
+ function scheduleAnimatedGpu(){
+  if(!gpu)return;
+  if(!animatedGpuActive()){gpu.invalidate();return}
+  gpu.schedule(()=>{if(!animatedGpuActive()||!parent.isConnected)return null;const m=parent.getScreenCTM();return m?{rows:lastRows.map(r=>r.opacity===1?animatedRows.get(r.entry.node)??null:null),scale:Math.hypot(m.a,m.b)*Math.min(2,globalThis.devicePixelRatio||1),view:viewport?{x:(viewport.x-margin)/scale,y:(viewport.y-margin)/scale,w:viewport.w/scale,h:viewport.h/scale}:null}:null});
+ }
  function scheduleBatch(){
+  scheduleAnimatedGpu();
   if(!batch||!batchActive())return;
   batch.schedule(()=>{if(!batchActive()||!parent.isConnected)return null;const m=parent.getScreenCTM();return m?{rows:lastRows.map(r=>{const row=r.opacity===1?batchRows.get(r.entry.node):null;if(!row)return null;const first=globalThis.ValdiaObjectSpriteBatch.staticRasterSource(row.art,row.original,row.night,row.converted);return first?{...row,first}:null}),scale:Math.hypot(m.a,m.b)*Math.min(2,globalThis.devicePixelRatio||1),view:viewport?{x:(viewport.x-margin)/scale,y:(viewport.y-margin)/scale,w:viewport.w/scale,h:viewport.h/scale}:null}:null});
  }
@@ -382,7 +389,7 @@ function createDepthScene(D,parent,objects,el,animator,batchRows=null,batchActiv
   lastRows.splice(lo,0,row);if(parent.children[lo]!==node)parent.insertBefore(node,lastRows[lo+1]?.entry.node??null);
   previous=null;hiddenCache.delete(key);hidden.delete(id);scheduleBatch();return true
  }
- const scene={update,moveVisual,setViewport:v=>{viewport=v;scheduleBatch()},invalidateBatch,suspendBatch:()=>batch?.suspend(),refreshBatch:()=>{invalidateBatch();scheduleBatch()},hiddenIds:()=>new Set(hidden),clear:()=>update([])};scene.clear();return scene
+ const scene={update,moveVisual,setViewport:v=>{viewport=v;scheduleBatch()},invalidateBatch,suspendBatch:()=>{gpu?.invalidate();batch?.suspend()},tickAnimatedGpu:()=>gpu?.tick(),invalidateAnimatedGpu:()=>gpu?.invalidate(),refreshBatch:()=>{invalidateBatch();scheduleBatch()},hiddenIds:()=>new Set(hidden),clear:()=>update([])};scene.clear();return scene
 }
 
 // Camera math and gesture policy are independent from combat state.
