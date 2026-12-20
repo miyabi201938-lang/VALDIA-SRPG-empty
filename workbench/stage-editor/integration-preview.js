@@ -429,14 +429,15 @@ const MapView=window.ValdiaStageMapView,turnPrompt=MapView.createTurnPrompt();le
  let mapAnimationVisible=null,cameraIdleAt=0,cameraIdleTimer=null;
  function restoreCameraDecorations(){
   if(cameraIdleTimer!==null)clearTimeout(cameraIdleTimer);cameraIdleTimer=null;cameraIdleAt=0;
-  $("board").classList.remove("camera-moving");
+   $("board").classList.remove("camera-moving");
+  if(objectBatchEnabled)scheduleMapViewport();
   if(!document.hidden&&$("mapAnimation").checked&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length)$("mapTerrain").unpauseAnimations?.()
  }
  function holdCameraDecorations(){
   if(!viewportOptimized)return;
   cameraIdleAt=performance.now()+420;
   if(cameraIdleTimer!==null)return;
-  $("board").classList.add("camera-moving");$("mapTerrain").pauseAnimations?.();
+  terrainScene?.invalidateBatch?.();$("board").classList.add("camera-moving");$("mapTerrain").pauseAnimations?.();
   function check(){if(pan.active()||pan.stats().points)cameraIdleAt=performance.now()+420;const left=cameraIdleAt-performance.now();if(left>0){cameraIdleTimer=setTimeout(check,left);return}restoreCameraDecorations()}
   cameraIdleTimer=setTimeout(check,170)
  }
@@ -447,6 +448,7 @@ const verifiedBridgeMasters={};
 const depthMasks=new Map();
 const mapPerfMode=new URLSearchParams(location.search).get("mapPerf");
 const optimizedTerrain=mapPerfMode!=="legacy",viewportOptimized=optimizedTerrain&&mapPerfMode!=="shared";
+const objectBatchEnabled=viewportOptimized&&new URLSearchParams(location.search).get("objectBatch")==="1";
 const nightTextureCache=optimizedTerrain?window.ValdiaNightTextureCache?.create():null;
 // Explicit opt-in; original route rendering is the normal/default path.
 const routeRasterEnabled=viewportOptimized&&new URLSearchParams(location.search).get("mapRouteCache")==="1";
@@ -461,6 +463,8 @@ function prepareRouteRaster(){
  routeRasterGroup=group;void routeRaster.prepare(group,svg,72/window.ValdiaReadonlyEditorAdapter.GEOMETRY.height)
 }
 window.addEventListener("pagehide",clearRouteRaster);
+window.addEventListener("pagehide",()=>terrainScene?.invalidateBatch?.());
+document.addEventListener("visibilitychange",()=>{if(document.hidden)terrainScene?.invalidateBatch?.();else scheduleMapViewport()});
 window.addEventListener("pageshow",()=>{if(routeRaster)scheduleMapViewport()});
 
 let performanceOwner=null,performanceScene=null,maskOwner=null,viewportStats=null,terrainBuilds=0,lastCameraScroll=null;
@@ -865,7 +869,7 @@ function toggleOverview(){
  $("mapZoomFit").setAttribute("aria-pressed","true")
 }
 function resizeMap(){const b=$("canvas"),base=cameraBase(),surface=$("mapSurface"),width=Math.round(base*mapZoom)+"px";
-  if(surface.style.width!==width)surface.style.width=width;
+  if(surface.style.width!==width){terrainScene?.invalidateBatch?.();surface.style.width=width;}
   if(surface.style.maxWidth!=="none")surface.style.maxWidth="none";
   if(!pixiGround?.isActive())MapView.applyGroundBleed($("mapTerrain"),base*mapZoom/b.width*72/592.777);
   if(overviewReturn&&(overviewReturn.owner!==game||overviewReturn.fit!==mapZoom))resetOverview();
@@ -1356,9 +1360,9 @@ function draw(){
  const canvas=$("canvas"),{width:w,height:h}=MapView.size(game.map.cols,game.map.rows);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}resizeMap();ctx.clearRect(0,0,w,h);
  const currentTerrainRevision=game.map.placementRevision?.()??0;
  drawMini(occupied,w,h,currentTerrainRevision);
- if(terrainOwner!==game||terrainRevision!==currentTerrainRevision){terrainOwner=game;terrainRevision=currentTerrainRevision;terrainReady=false;terrainScene=null;clearRouteRaster();performanceScene=null;viewportStats=null;pixiGround?.clear();terrainAnimator.replaceUnits?.([]);terrainAnimator.replace([]);$("mapTerrain").replaceChildren();if(terrainTiles){try{const renderMap=currentTerrainRevision>0?game.map.renderMap():game.stage.map;
+ if(terrainOwner!==game||terrainRevision!==currentTerrainRevision){terrainOwner=game;terrainRevision=currentTerrainRevision;terrainReady=false;terrainScene?.invalidateBatch?.();terrainScene=null;clearRouteRaster();performanceScene=null;viewportStats=null;pixiGround?.clear();terrainAnimator.replaceUnits?.([]);terrainAnimator.replace([]);$("mapTerrain").replaceChildren();if(terrainTiles){try{const renderMap=currentTerrainRevision>0?game.map.renderMap():game.stage.map;
   const owner=game;if(performanceOwner!==owner){abortMapGesture();performanceOwner=owner;nightTextureCache?.reset(owner);depthMasks.clear();maskOwner=null;terrainBuilds=0}
-  const v=MapView.renderTerrain($("mapTerrain"),renderMap,terrainTiles,window.ValdiaHexConnectionRuntime,w,h,{firefly:window.ValdiaFireflyLayout,depth:window.ValdiaDepthOrder,depthMasks,optimized:optimizedTerrain,viewportOptimized,animator:terrainAnimator});
+  const v=MapView.renderTerrain($("mapTerrain"),renderMap,terrainTiles,window.ValdiaHexConnectionRuntime,w,h,{firefly:window.ValdiaFireflyLayout,depth:window.ValdiaDepthOrder,depthMasks,optimized:optimizedTerrain,viewportOptimized,animator:terrainAnimator,objectBatch:objectBatchEnabled,batchActive:()=>!document.hidden&&!cameraIdleAt&&$("mapSurface").getClientRects().length>0});
   performanceScene=v;terrainBuilds++;terrainScene=v.scene??null;v.applyNightTextures(nightTextureCache);terrainAnimator.replace(v.frames);
   // Reuse cached textures without reconstructing the SVG or the unit depth scene.
   if(nightTextureCache)void nightTextureCache.prepare(v.nightSources).then(()=>{if(game!==owner||performanceScene!==v)return;if(v.applyNightTextures(nightTextureCache))terrainAnimator.replace(v.frames);const stats=nightTextureCache.stats();$("mapTerrain").dataset.nightTextures=String(stats.assets);$("mapTerrain").dataset.nightTextureFailures=String(stats.failed)}).catch(e=>console.warn("夜間素材キャッシュ失敗・従来フィルター維持",e));
