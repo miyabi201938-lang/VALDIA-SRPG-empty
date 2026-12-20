@@ -1,0 +1,37 @@
+/* Same-browser test handoff and local faction audio. Never writes a chapter,
+ * registered master, campaign save or registration request. */
+(function(root){"use strict";
+const need=(v,m)=>{if(!v)throw Error(m)},id=v=>typeof v==="string"&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(v)&&!["constructor","prototype","__proto__"].includes(v),copy=x=>JSON.parse(JSON.stringify(x));
+const draftKey="chapter-playtest-v1",MAX_AUDIO=20*1024*1024,MAX_LOCAL=16*1024*1024;
+const types={mp3:"audio/mpeg",m4a:"audio/mp4",aac:"audio/aac",wav:"audio/wav",ogg:"audio/ogg",opus:"audio/ogg",flac:"audio/flac"};
+const token=()=>root.crypto.randomUUID?root.crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);
+async function write(key,data){const d=root.ValdiaEditorDraft.create({key,snapshot:()=>data,restore:()=>{},notice:()=>{},reset:()=>{},rootNode:null});await d.start();need(await d.save(),"端末に試験データを保存できません")}
+function stageCheck(stage){need(stage?.schema==="valdia-stage-draft"&&stage.version===1&&stage.status==="draft"&&id(stage.id)&&id(stage.designVersion)&&Array.isArray(stage.placements)&&Array.isArray(stage.events)&&stage.deployment,"テスト元ステージが不正です");root.ValdiaScenarioMap.validateMap(stage.map);return stage}
+function pathCheck(path){return typeof path==="string"&&/^stages\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.json$/.test(path)}
+async function published(base,chapter=null){const read=async path=>{need(pathCheck(path),"章の参照先が不正です");const r=await fetch(new URL(path,base),{cache:"no-store"});need(r.ok,"本編データを取得できません："+path);return r.json()};const m=await read("stages/story-manifest.json"),id=chapter??m.stageIds?.[0];need(id&&m.stageFiles?.[id],"対象章が未登録です。シナリオ管理でステージを取り込んでください");const stage=stageCheck(await read(m.stageFiles[id]));need(stage.id===id&&stage.designVersion===m.designVersion,"章ID・人物制作版が不一致です");return stage}
+async function stageForEditor(base,session=null){if(session)return stageCheck(session.stage);const d=await root.ValdiaEditorDraft.readWorking("scenario-manager-v1");if(d){const c=d.chapters?.find(x=>x.id===d.selected);need(c,"シナリオ管理の選択章が不正です");if(c.stage)return stageCheck(c.stage);return published(base,c.id)}return published(base)}
+function musicKey(chapter,faction){need(id(chapter)&&id(faction),"章・陣営IDが不正です");return "turn-bgm:"+chapter+":"+faction}
+function audioType(file){need(file instanceof Blob&&file.size>0&&file.size<=MAX_AUDIO,"音声は1曲20MB以下にしてください");const ext=String(file.name??"").split(".").pop().toLowerCase();need(Object.hasOwn(types,ext)&&(!file.type||file.type.startsWith("audio/")||file.type==="application/octet-stream"||file.type==="video/mp4"&&ext==="m4a"),"MP3・M4A・AAC・WAV・OGG・OPUS・FLACを選んでください");return types[ext]}
+async function setMusic(chapter,faction,file){let record=null;if(file){const mime=audioType(file);record={name:String(file.name).slice(0,180),blob:new Blob([file],{type:mime})}}await write(musicKey(chapter,faction),record);return record}
+async function readMusic(chapter,faction){const r=await root.ValdiaEditorDraft.readWorking(musicKey(chapter,faction));if(r===null||r===undefined)return null;need(typeof r.name==="string"&&r.blob instanceof Blob&&r.blob.size>0&&r.blob.size<=MAX_AUDIO&&r.blob.type.startsWith("audio/"),"端末BGMの形式が不正です");return r}
+function allowedImage(src,base){if(typeof src!=="string"||!src)return "";if(/^data:image\/(?:png|webp|jpeg);base64,[a-zA-Z0-9+/=]+$/i.test(src))return src;try{const u=new URL(src,base);return u.origin===new URL(base).origin&&u.pathname.startsWith(new URL(base).pathname+"maps/terrain/masters/")||u.origin==="https://raw.githubusercontent.com"&&/^\/miyabi201938-lang\/VALDIA-SRPG-empty\/[a-f0-9]{40}\/maps\/terrain\/masters\//.test(u.pathname)?u.href:""}catch(_){return ""}}
+function localTiles(map,tiles,base){
+ const by=new Map(tiles.map(t=>[t.id,t])),used=new Set([...Object.values(map.cells),...map.objects.map(o=>o.id)].filter(Boolean)),out=[];let total=0;
+ for(const key of used){const t=by.get(key);if(!t)continue;need(id(t.id),"素材IDが不正です");for(const part of t.compositeParts??[])if(part?.id)used.add(part.id);if(t.remoteRegistered&&!t.terrainEffectEdited)continue;
+  const image=allowedImage(t.dataUrl||t.src,base);need(image,"未登録素材を試験に渡せません："+t.name+"（素材登録を確認）");
+  const second=t.animation?allowedImage(t.animation.frame2DataUrl||t.animation.frame2Src,base):"",destroyed=t.destruction?allowedImage(t.destruction.dataUrl||t.destruction.src,base):"";
+  need(!t.animation||second,"未登録アニメの2枚目がありません："+t.name);need(!t.destruction||destroyed,"未登録の破壊後素材がありません："+t.name);
+  total+=image.length+second.length+destroyed.length;need(total<=MAX_LOCAL,"未登録素材が多すぎます。共有素材に登録するか素材数を減らしてください");
+  const row=copy(t);delete row.dataUrl;delete row.src;row.image=image;if(row.animation){delete row.animation.frame2DataUrl;row.animation.frame2Src=second}if(row.destruction){delete row.destruction.dataUrl;delete row.destruction.src;row.destruction.image=destroyed}out.push(row)
+ }return out
+}
+function validateSnapshot(s){need(s?.version===1&&id(s.token)&&["editor","scenario"].includes(s.from)&&Array.isArray(s.tiles)&&s.tiles.length<=512,"編集中テストのデータがありません。制作画面から開き直してください");stageCheck(s.stage);need(s.tiles.every(t=>id(t?.id)&&["ground","decal","object"].includes(t.kind)&&typeof t.image==="string"&&t.image),"試験素材形式不正");need(JSON.stringify(s.tiles).length<=MAX_LOCAL+1024*1024,"試験素材データが大きすぎます");if(s.scenarioToken!==null)root.ValdiaScenarioMap.key(s.scenarioToken);return s}
+async function launch({stage,map=null,tiles=[],from="scenario",scenarioToken=null,base,animatedGpu=false}){
+ stage=stageCheck(stage);if(map)stage=root.ValdiaScenarioMap.replaceMap(stage,map);
+ const s=validateSnapshot({version:1,token:token(),stage:copy(stage),tiles:copy(tiles),from,scenarioToken,animatedGpu:!!animatedGpu,createdAt:Date.now()});await write(draftKey,s);
+ const u=new URL("workbench/stage-editor/integration-preview.html",base);u.searchParams.set("draftTest",s.token);u.searchParams.set("devTest","1");if(animatedGpu)u.searchParams.set("animatedGpu","1");return u.href
+}
+async function readTest(token){need(id(token),"テスト識別子不正");const s=validateSnapshot(await root.ValdiaEditorDraft.readWorking(draftKey));need(s.token===token,"別のテストが作成されました。制作画面から開き直してください");return s}
+function returnUrl(s,base){const u=new URL(s.from==="editor"?"tools/hex-map-editor/":"tools/scenario-manager/",base);if(s.scenarioToken)u.searchParams.set("scenarioMap",s.scenarioToken);if(s.from==="editor"&&s.animatedGpu)u.searchParams.set("animatedGpu","1");return u.href}
+const api={stageCheck,stageForEditor,published,localTiles,launch,readTest,returnUrl,setMusic,readMusic,audioType};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaDraftPlaytest=api
+})(globalThis);
