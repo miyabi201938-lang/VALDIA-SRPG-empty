@@ -27,5 +27,83 @@ function draw(ctx,run,elapsed,images,animated=true){
   ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);ctx.rotate((r.rotation||0)*Math.PI/180);ctx.scale(r.flipX?-1:1,r.flipY?-1:1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()
  }return true;
 }
-return {supported,plan,frame,framesFor,draw};
+
+/* Static-only opt-in adapter. No persistent map/asset mutations. A run must
+ * be contiguous in painter order; transparent hit targets may be omitted by
+ * the caller. Never hide originals until the replacement image has loaded. */
+function staticRuns(rows,scale,{maxPixels=1500000,totalPixels=3000000,maxRuns=8,minCount=3}={}){
+ if(!Number.isFinite(scale)||scale<=0)return [];
+ const runs=plan(rows.map(r=>r&&r.node&&!r.second?r:null)).runs.filter(r=>r.kind==="canvas");
+ const result=[];let used=0;
+ for(const run of runs){
+  if(run.rows.length<minCount||result.length>=maxRuns)continue;
+  let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
+  for(const o of run.rows){const a=(o.rotation||0)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),hw=(c*o.w+s*o.h)/2,hh=(s*o.w+c*o.h)/2;
+   l=Math.min(l,o.x+o.w/2-hw);r=Math.max(r,o.x+o.w/2+hw);t=Math.min(t,o.y+o.h/2-hh);b=Math.max(b,o.y+o.h/2+hh)}
+  l=Math.floor(l*scale)-1;t=Math.floor(t*scale)-1;r=Math.ceil(r*scale)+1;b=Math.ceil(b*scale)+1;
+  const width=r-l,height=b-t,pixels=width*height;
+  if(width>4096||height>4096||pixels>maxPixels||used+pixels>totalPixels)continue;
+  result.push({...run,x:l/scale,y:t/scale,width,height,scale});used+=pixels;
+ }
+ return result;
+}
+function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,URLApi=globalThis.URL,ImageType=globalThis.Image}={}){
+ const marker="data-object-batch-hidden",ns="http://www.w3.org/2000/svg";
+ let generation=0,timer=null,installed=[],previews=new Set(),busy=false,pending=false,complete=false;
+ function report(n){try{notify(n)}catch(_){}}
+ function invalidate(){
+  generation++;clearTimeout(timer);timer=null;pending=false;complete=false;
+  for(const entry of installed){for(const row of entry.rows)row.node.removeAttribute(marker);entry.image.remove();URLApi.revokeObjectURL(entry.url)}
+  installed=[];for(const p of previews){p.cancel?.();p.image.remove();URLApi.revokeObjectURL(p.url)}previews.clear();report(0);
+ }
+ function decode(src){
+  return new Promise((resolve,reject)=>{const im=new ImageType();let done=false;
+   const finish=ok=>{if(done)return;done=true;clearTimeout(timeout);im.onload=im.onerror=null;ok?resolve(im):reject(new Error("image unavailable"))};
+   const timeout=setTimeout(()=>finish(false),4000);im.onload=()=>finish(true);im.onerror=()=>finish(false);if(!/^(data:|blob:)/i.test(src))im.crossOrigin="anonymous";im.src=src;
+  });
+ }
+ async function build(getRows,g){
+  const images=new Map();let sourcePixels=0,count=0;
+  try{
+   const spec=getRows();if(!spec||generation!==g)return;
+   for(const run of staticRuns(spec.rows,spec.scale)){
+    if(generation!==g)return;
+    const parent=run.rows[0].node.parentNode;
+    if(!parent||!parent.isConnected||!run.rows.every(r=>r.node.parentNode===parent))continue;
+    let canvas=null,url=null,image=null,preview=null;
+    try{
+     const sources=[...new Set(run.rows.map(r=>r.first))];
+     if(new Set([...images.keys(),...sources]).size>16)continue;
+     for(const src of sources){if(images.has(src))continue;
+      const im=await decode(src);if(generation!==g)return;
+      const pixels=im.naturalWidth*im.naturalHeight;if(!pixels||sourcePixels+pixels>12000000)throw new Error("source budget");
+      sourcePixels+=pixels;images.set(src,im);
+     }
+     canvas=doc.createElement("canvas");canvas.width=run.width;canvas.height=run.height;
+     const ctx=canvas.getContext("2d");if(!ctx)continue;
+     ctx.setTransform(run.scale,0,0,run.scale,-run.x*run.scale,-run.y*run.scale);
+     if(!draw(ctx,run,0,images,false))continue;
+     const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob||generation!==g)return;
+     canvas.width=canvas.height=0;canvas=null;
+     url=URLApi.createObjectURL(blob);
+     // Wait for the actual SVG replacement to load (not just a separate HTML image).
+     image=doc.createElementNS(ns,"image");
+     for(const [k,v] of Object.entries({x:run.x,y:run.y,width:run.width/run.scale,height:run.height/run.scale,preserveAspectRatio:"none","pointer-events":"none","data-object-batch-image":"true",opacity:0}))image.setAttribute(k,String(v));
+     let cancel;const loaded=new Promise(resolve=>{const timeout=setTimeout(()=>finish(false),3000);function finish(ok){clearTimeout(timeout);image.onload=image.onerror=null;resolve(ok)}cancel=()=>finish(false);image.onload=()=>finish(true);image.onerror=()=>finish(false)});
+     preview={image,url,cancel};previews.add(preview);image.setAttribute("href",url);parent.insertBefore(image,run.rows[0].node);
+     if(!await loaded||generation!==g||!parent.isConnected||!run.rows.every(r=>r.node.parentNode===parent))continue;
+     for(const row of run.rows)row.node.setAttribute(marker,"true");
+     previews.delete(preview);image.removeAttribute("opacity");installed.push({image,url,rows:run.rows});image=null;url=null;
+     count+=run.rows.length;report(count);
+    }catch(_){}finally{if(canvas)canvas.width=canvas.height=0;if(image)image.remove();if(url&&(!preview||previews.delete(preview)))URLApi.revokeObjectURL(url)}
+   }
+  }catch(_){}finally{busy=false;if(generation===g){pending=false;complete=true}}
+ }
+ function schedule(getRows){
+  if(timer!==null||pending||complete)return;
+  const g=generation;timer=setTimeout(()=>{timer=null;if(g!==generation)return;if(busy){schedule(getRows);return}pending=true;busy=true;void build(getRows,g)},wait);
+ }
+ return {invalidate,schedule};
+}
+return {supported,plan,frame,framesFor,draw,staticRuns,createStaticController};
 });
