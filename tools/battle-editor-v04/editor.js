@@ -91,8 +91,21 @@ function motionSide(){return $("motionSide").value||"ally"}
 function motionPose(){return $("motionPose").value||"attack"}
 function renderMotionFields(){if(!scene.motion||!E.choices)return;const v=scene.motion,a=v.sides[motionSide()];
  $("motionEnabled").value=String(v.enabled);$("motionRange").value=v.range;$("motionCharacter").value=a.character;$("motionWeapon").value=a.weapon;$("motionSource").value=a.source;$("motionClassId").value=a.classId??"";$("motionBaseClassId").value=a.baseClassId??"";
- const known=new Set(["mira","gareth","gina","lucas","felix","enemy",...localLibrary.motions.map(m=>m.character),...sharedLibrary.motions.map(m=>m.character)]);options($("motionCharacters"),[...known].map(x=>[x,x]));
+ renderMotionPickers(a);
  const pose=motionPose(),choices=E.choices(a,pose),wanted=a.preferred[pose]||"",items=[["","自動選択"],...choices.map(m=>[m.id,(m.name||M.poses[m.pose])+"｜"+M.weapons[m.weapon]])];if(wanted&&!items.some(x=>x[0]===wanted))items.push([wanted,"未取得ID｜"+wanted]);options($("motionChoice"),items);$("motionChoice").value=wanted;
+}
+let motionPickerProfiles=null,motionPickerCatalog=null;
+function renderMotionPickers(a){
+ const picker=window.ValdiaMotionIdPicker;if(!picker)return;const rows=picker.build(motionPickerProfiles,motionPickerCatalog,localLibrary.motions,sharedLibrary.motions,a);
+ for(const [pickerId,items,value] of [["motionCharacterPick",rows.people,a.character],["motionClassPick",rows.classes,a.classId??""],["motionBaseClassPick",rows.classes,a.baseClassId??""]]){options($(pickerId),items);$(pickerId).value=value;}
+ options($("motionCharacters"),rows.people);
+}
+async function loadMotionPickers(){
+ const results=await Promise.allSettled(["../character-encyclopedia/profiles.json","../class-equipment/catalog.json"].map(async path=>{const q=await fetch(path);if(!q.ok)throw Error("一覧未取得");return q.json()}));
+ if(results[0].status==="fulfilled"&&results[0].value?.people)motionPickerProfiles=results[0].value;
+ if(results[1].status==="fulfilled"&&Array.isArray(results[1].value?.classes))motionPickerCatalog=results[1].value;
+ $text("motionPickerStatus",motionPickerProfiles&&motionPickerCatalog?"人物辞典・兵科カタログ取得済み。":"取得できない一覧は基本候補を表示。ID直接入力も可能。");
+ if(scene.motion)renderMotionPickers(scene.motion.sides[motionSide()]);
 }
 function changeMotion(fn){if(!scene.motion)return;fn(scene.motion);rebuild();renderMotionFields();renderStrikes()}
 
@@ -504,11 +517,12 @@ if(E.setLibraries&&M&&S){
  $("motionEnabled").addEventListener("change",()=>changeMotion(v=>v.enabled=$("motionEnabled").value==="true"));$("motionRange").addEventListener("change",()=>changeMotion(v=>v.range=Number($("motionRange").value)));
  $("motionSide").addEventListener("change",renderMotionFields);$("motionPose").addEventListener("change",renderMotionFields);
  for(const [id,key] of [["motionCharacter","character"],["motionWeapon","weapon"],["motionSource","source"],["motionClassId","classId"],["motionBaseClassId","baseClassId"]])$(id).addEventListener("change",()=>changeMotion(v=>{const value=$(id).value.trim();if((key==="classId"||key==="baseClassId")&&!value)delete v.sides[motionSide()][key];else v.sides[motionSide()][key]=value;if(key!=="source")v.sides[motionSide()].preferred={}}));
+ for(const [pickerId,inputId] of [["motionCharacterPick","motionCharacter"],["motionClassPick","motionClassId"],["motionBaseClassPick","motionBaseClassId"]])$(pickerId).addEventListener("change",()=>{const input=$(inputId);input.value=$(pickerId).value;input.dispatchEvent(new Event("change"));});
  $("motionChoice").addEventListener("change",()=>changeMotion(v=>v.sides[motionSide()].preferred[motionPose()]=$("motionChoice").value));
  $("motionLocal").onclick=loadLocalMotion;$("motionShared").onclick=loadSharedMotion;$("motionDrafts").addEventListener("change",refreshMotionLibraries);
  $("motionImportBtn").onclick=()=>$("motionImportFile").click();$("motionImportFile").addEventListener("change",async e=>{await importMotion(e.target.files[0]);e.target.value=""});
  try{const saved=localStorage.getItem("valdia-character-motion-library-v1");if(saved)localLibrary=M.normalize(JSON.parse(saved));E.setLibraries(localLibrary,sharedLibrary);motionMessage("端末定義 "+localLibrary.motions.length+"件／共有未取得")}catch(e){motionMessage("端末モーション読込失敗："+e.message)}
 }else if($("motionPanel"))$("motionPanel").hidden=true;
 initSpeech();
-restoreDraft(true).finally(()=>{loadMedia();if(location.hash)revealTarget()});
+restoreDraft(true).finally(()=>{loadMedia();if(E.setLibraries&&window.ValdiaMotionIdPicker)loadMotionPickers();if(location.hash)revealTarget()});
 })();

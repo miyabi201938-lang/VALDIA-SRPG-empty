@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),P=require('./motion-id-picker');
+const profiles=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),catalog=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
+const current={character:'lucas-ritter',classId:'custom-class',baseClassId:'mobile-infantry'};
+const before=JSON.stringify(current);
+const list=P.build(profiles,catalog,[{character:'extra-person',classId:'extra-class'}],[{character:'mira',classId:'assault-infantry'}],current);
+assert.equal(JSON.stringify(current),before);
+assert.ok(list.people.some(([id,name])=>id==='mira'&&name.includes('ミラ・ローゼン')));
+assert.ok(list.people.some(([id,name])=>id==='lucas-ritter'&&name.includes('既存ID')));
+assert.ok(list.people.some(([id])=>id==='lucas'));assert.ok(list.people.some(([id])=>id==='extra-person'));
+assert.ok(list.classes.some(([id,name])=>id==='signal-officer'&&name.includes('通信士官')));
+assert.ok(list.classes.some(([id])=>id==='custom-class'));assert.ok(list.classes.some(([id])=>id==='extra-class'));
+assert.equal(list.classes[0][0],'');assert.equal(new Set(list.people.map(([id])=>id)).size,list.people.length);
+const offline=P.build(null,null,[],[],{character:'different-person',classId:'',baseClassId:''});
+assert.ok(offline.people.some(([id])=>id==='different-person'));assert.ok(offline.people.some(([id])=>id==='mira'));assert.ok(offline.classes.some(([id])=>id==='mobile-infantry'));
+console.log('actual catalogs: Japanese names, legacy ID preservation, custom IDs, classes, offline fallback PASS');
