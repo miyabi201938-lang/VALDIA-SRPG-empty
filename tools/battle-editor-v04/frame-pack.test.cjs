@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),P=require('./frame-pack.js');
+const make=(bytes,name)=>Object.assign(new Blob([bytes],{type:'image/png'}),{name});
+const decode=async f=>{const d=new DataView(await f.slice(0,24).arrayBuffer());return {width:d.getUint32(16),height:d.getUint32(20)}};
+(async()=>{const raw=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),p=await P.readPack(raw,decode,make);
+assert.equal(p.files.length,6);assert.deepEqual([p.width,p.height,p.pose,p.frameMs],[800,700,'move',90]);
+assert.equal(P.at(['0','1','2','3','4','5'],'move',.55,90),'0');assert.equal(P.at(['0','1','2','3','4','5'],'attack',.55,90),'5');
+assert.deepEqual(P.ordered([{name:'run10.png'},{name:'run2.png'},{name:'run1.png'}]).map(x=>x.name),['run1.png','run2.png','run10.png']);
+await assert.rejects(P.readPack({...raw,frames:[raw.frames[0],raw.frames[0]]},decode,make),/重複/);
+await assert.rejects(P.readPack({...raw,frames:[{name:'bad.png',pngBase64:'AAAA'}]},decode,make),/PNG形式/);
+await assert.rejects(P.readPack({...raw,frameMs:10},decode,make),/不正/);
+const bad=Buffer.from(raw.frames[1].pngBase64,'base64');bad.writeUInt32BE(799,16);
+await assert.rejects(P.readPack({...raw,frames:[raw.frames[0],{...raw.frames[1],pngBase64:bad.toString('base64')}]},decode,make),/同じ寸法/);
+await assert.rejects(P.readPack({...raw,frames:[]},decode,make),/フレーム数/);
+console.log('frame pack six frames / natural order / loop / nonloop / invalid data / dimensions PASS');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -4,6 +4,7 @@
 "use strict";
 const M=window.ValdiaMotionModel,S=window.ValdiaMotionStorage,A=window.ValdiaBattleMotionAssets,E=window.ValdiaBattleMotion?.create()||window.ValdiaBattlePresentation,$=id=>document.getElementById(id);
 if(!E)throw Error("戦闘演出エンジンを読み込めません");
+const P=window.ValdiaPreviewFramePack,previewPoses=[...new Set([...E.POSES,"move","critical","recover"])];
 const labels={move:"走行",recover:"構え直し",ally:"味方",enemy:"敵",hit:"命中",miss:"回避",guard:"防御",critical:"必殺",melee:"近接",ranged:"遠距離",magic:"魔法",idle:"待機",ready:"構え",attack:"攻撃",evade:"回避",defeat:"撃破"};
 const timingLabels={windup:"構え",travel:"突撃／発射",impact:"命中・反応",recover:"復帰"};
 const sideLabel=s=>labels[s]||s, poseLabel=p=>p==="hit"?"被弾":(labels[p]||p), $text=(id,t)=>{$(id).textContent=t};
@@ -21,7 +22,7 @@ function installDraftImages(images){
  if(images.background instanceof Blob)localBackground=localURL(images.background);
  for(const side of E.SIDES){
   if(images.split?.[side] instanceof Blob)localSplit[side]=localURL(images.split[side]);
-  for(const [pose,blobs] of Object.entries(images.poses?.[side]||{})){if(!E.POSES.includes(pose)||!Array.isArray(blobs))continue;const urls=blobs.filter(b=>b instanceof Blob).map(localURL);if(urls.length)localPoses[side][pose]=urls}
+  for(const [pose,blobs] of Object.entries(images.poses?.[side]||{})){if(!previewPoses.includes(pose)||!Array.isArray(blobs))continue;const urls=blobs.filter(b=>b instanceof Blob).map(localURL);if(urls.length)localPoses[side][pose]=urls}
   for(const [pose,ms] of Object.entries(images.frameMs?.[side]||{}))if(localPoses[side][pose]&&Number.isFinite(ms))localFrameMs[side][pose]=clamp(ms,40,3000);
  }
 }
@@ -116,7 +117,7 @@ function setImage(img,src,fallback){
 function provisionalArt(side,kind){try{const u=scene.units[side];return window.ValdiaDialoguePlaceholders?.previewUrl(scene.motion?.sides?.[side]?.character||"",u.name,u.weapon,side,kind)||""}catch(_){return ""}}
 function unitImage(side,u,v){
  const a=scene.assets[side],pose=v.pose,local=localPoses[side],ms=localFrameMs[side];
- if(local[pose]?.length)return E.frameAt({poses:{[pose]:{frames:local[pose],frameMs:ms[pose]||120}}},pose,v.poseTime);
+ if(local[pose]?.length)return P.at(local[pose],pose,v.poseTime,ms[pose]||120);
  if(a.poses[pose])return E.frameAt(a,pose,v.poseTime);
  if(local.idle?.length)return E.frameAt({poses:{idle:{frames:local.idle,frameMs:ms.idle||120}}},"idle",v.poseTime);
  return E.frameAt(a,pose,v.poseTime);
@@ -270,7 +271,9 @@ function renderFrame(frame,override=null){
  for(const side of E.SIDES){
   const u=scene.units[side],v=override?.side===side?{...units[side],pose:override.pose,poseTime:override.seconds}:units[side],a=scene.assets[side],actor=$(side+"Actor"),hud=$(side+"Hud"),img=actor.querySelector("img"),dummy=actor.querySelector(".dummy");
   actor.style.left=(v.x*100)+"%";actor.style.top=(v.y*100)+"%";actor.style.opacity=String(v.opacity);actor.dataset.pose=v.pose;hud.style.opacity=layout.chargeTransition&&side!==layout.chargeActor?String(layout.chargeTargetOpacity):"1";
-  const mf=override?null:v.motionFrame,source=motionAssets?.resolve(mf)||"",registered=!!source;
+  const localTrial=!!localPoses[side][v.pose]?.length;
+   if(localTrial&&!override&&scene.motion?.enabled){const seg=compiled.segments.find(s=>frame.time>=s.start&&frame.time<s.end),w=seg?.weaponMotion;if(w&&seg.actor===side){let offset=v.pose==="move"?w.ready:v.pose==="attack"||v.pose==="critical"?w.attackStart:v.pose==="recover"?w.recoverStart:null;if(offset!==null)v.poseTime=Math.max(0,frame.time-seg.start-offset/1000)}}
+   const mf=override||localTrial?null:v.motionFrame,source=motionAssets?.resolve(mf)||"",registered=!!source;
   const mirror=registered?mf.mirror:a.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-a.anchorX:a.anchorX,anchorY=registered?mf.anchorY:a.anchorY,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
   Object.assign(img.style,{left:"50%",top:"100%",bottom:"auto",height:(78*scale)+"%",width:"auto",maxWidth:"none",objectFit:"contain",transformOrigin:"center center",transform:"translate("+(-anchor*100)+"%,"+(-anchorY*100)+"%) scaleX("+(mirror?-1:1)+")"});
   dummy.style.height=(78*clamp(scale,.3,2))+"%";dummy.textContent=sideLabel(side);
@@ -365,8 +368,8 @@ function renderStrikes(){
 }
 function renderAssetFields(){
  const a=scene.assets[$("assetSide").value],p=a.poses[$("assetPose").value];
- $("bgRef").value=scene.assets.background;$("assetFacing").value=a.facing;$("assetScale").value=a.scale;$("anchorX").value=a.anchorX;$("anchorY").value=a.anchorY;$("poseRefs").value=p?.frames?.join("\n")||"";$("frameMs").value=localFrameMs[$("assetSide").value][$("assetPose").value]||p?.frameMs||120;
- const local=localPoses[$("assetSide").value][$("assetPose").value];$text("localAssetStatus",(local?.length?local.length+"枚の端末PNGを仮登録済み。":"このポーズの端末PNGは未登録。")+(localBackground?" 仮背景あり。":""));
+ $("bgRef").value=scene.assets.background;$("assetFacing").value=a.facing;$("assetScale").value=a.scale;$("anchorX").value=a.anchorX;$("anchorY").value=a.anchorY;$("poseRefs").value=p?.frames?.join("\n")||"";$("frameMs").value=localFrameMs[$("assetSide").value][$("assetPose").value]||p?.frameMs||120;$("poseRefs").disabled=!E.POSES.includes($("assetPose").value);
+ const local=localPoses[$("assetSide").value][$("assetPose").value];$text("localAssetStatus",(local?.length?local.length+"枚の端末PNGを仮登録済み（"+local.map(u=>localBlobs.get(u)?.name||"PNG").join(" → ")+"）。":"このポーズの端末PNGは未登録。")+(localBackground?" 仮背景あり。":""));
 }
 function renderSplitFields(){
  const l=scene.layout,side=$("splitSide").value||"ally",a=l.sides[side];
@@ -396,7 +399,7 @@ function applyAsset(){
  const refs=$("poseRefs").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),ms=Number($("frameMs").value);
  if(!Number.isInteger(ms)||ms<40||ms>3000){status("フレーム間隔は40〜3000msにしてください。");return false}
  if(localPoses[side][pose]){localFrameMs[side][pose]=ms;assetVersion()}
- if(refs.length)a.poses[pose]={frames:refs,frameMs:Number($("frameMs").value)};else delete a.poses[pose];
+ if(E.POSES.includes(pose)){if(refs.length)a.poses[pose]={frames:refs,frameMs:Number($("frameMs").value)};else delete a.poses[pose]}
  rebuild();if(compiled)status("素材設定を反映しました。");return !!compiled;
 }
 function clearLocalPose(side,pose){for(const u of localPoses[side][pose]||[])releaseURL(u);delete localPoses[side][pose];delete localFrameMs[side][pose]}
@@ -459,7 +462,7 @@ $("chargeExample").onclick=()=>{
  try{acceptScene(x);$("speed").value=".5";seekTo(0);persistDraft();const msg="騎兵突撃の例を読み込みました。開始画面で停止中。";status(msg);$text("chargeExampleStatus",msg);$("previewPanel").scrollIntoView({block:"start",behavior:"instant"})}catch(e){$text("chargeExampleStatus","読込失敗："+e.message)}
 };
 $("rangedExample").onclick=()=>{if(!confirm("編集中のシーンを遠距離の例に置き換えますか？"))return;const x=E.example();x.title="弓による遠距離戦闘（仮）";x.units.ally.name="味方弓兵";x.units.ally.weapon="弓";x.strikes=[{actor:"ally",outcome:"hit",style:"ranged",damage:12,spCost:0,timing:{...E.defaults,travel:.7}}];x.layout={mode:"auto",angle:15,sides:{ally:{terrain:"forest"},enemy:{terrain:"plain"}}};acceptScene(x);status("遠距離戦闘の例を読み込みました。")};
-options($("terrain"),Object.entries(E.terrainNames));options($("assetPose"),E.POSES.map(p=>[p,poseLabel(p)]));
+options($("terrain"),Object.entries(E.terrainNames));options($("assetPose"),previewPoses.map(p=>[p,poseLabel(p)]));
 $("title").addEventListener("change",()=>{scene.title=$("title").value;rebuild()});$("terrain").addEventListener("change",()=>{scene.terrain=$("terrain").value;rebuild()});$("night").addEventListener("change",()=>{scene.night=$("night").value==="true";rebuild()});
 $("play").onclick=play;$("pause").onclick=()=>{stop();showTime()};$("rewind").onclick=()=>seekTo(0);$("skip").onclick=()=>{if(compiled)seekTo(compiled.duration)};
 $("seek").addEventListener("input",e=>seekTo(e.target.value));$("soundOn").addEventListener("change",()=>{if(!$("soundOn").checked){stopAudio();$text("ambientAudioStatus","消音中")}else syncRumble()});
@@ -472,7 +475,26 @@ $("bgRef").addEventListener("change",()=>{scene.assets.background=$("bgRef").val
 $("bgFile").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;stop();releaseURL(localBackground);localBackground=localURL(file);assetVersion();renderAssetFields();showTime();persistDraft();e.target.value=""});
 $("clearBg").onclick=()=>{releaseURL(localBackground);localBackground="";assetVersion();renderAssetFields();showTime();persistDraft()};
 $("assetSide").addEventListener("change",renderAssetFields);$("assetPose").addEventListener("change",renderAssetFields);$("applyPose").onclick=applyAsset;
-$("poseFiles").addEventListener("change",e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;const side=$("assetSide").value,pose=$("assetPose").value;if(files.length>16||files.some(f=>!f.name.toLowerCase().endsWith(".png"))){$text("localAssetStatus","PNGを1〜16枚選んでください。");e.target.value="";return}clearLocalPose(side,pose);localPoses[side][pose]=files.map(localURL);assetVersion();localFrameMs[side][pose]=clamp(Math.round(Number($("frameMs").value)||120),40,3000);renderAssetFields();showTime();persistDraft();e.target.value=""});
+let previewImportSerial=0;
+function decodePreviewPNG(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const size={width:im.naturalWidth,height:im.naturalHeight};URL.revokeObjectURL(u);resolve(size)};im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("PNGの読込失敗："+file.name))};im.src=u})}
+async function importPreviewFrames(input,isPack){
+ const files=Array.from(input.files||[]);input.value="";if(!files.length)return;
+ const token=++previewImportSerial,side=$("assetSide").value,pose=$("assetPose").value,original=scene,draftVersion=draftAssetVersion;
+ if(!draftReady||draftBusy){$text("localAssetStatus","一時保存の復元完了後に読み込んでください");return}
+ try{$text("localAssetStatus","画像を検査中…");let data;
+ if(isPack){const f=files[0];if(f.size>24*1024*1024)throw Error("JSONは24MB以内");data=await P.readPack(JSON.parse(await f.text()),decodePreviewPNG)}
+ else{const sorted=P.ordered(files);data={files:sorted,pose,frameMs:clamp(Math.round(Number($("frameMs").value)||120),40,3000),...await P.validate(sorted,decodePreviewPNG)}}
+ if(token!==previewImportSerial||scene!==original||draftAssetVersion!==draftVersion||draftBusy||$("assetSide").value!==side||$("assetPose").value!==pose)return;
+ if(localPoses[side][data.pose]?.length&&!confirm(sideLabel(side)+"・"+poseLabel(data.pose)+"の端末仮フレームを置き換えますか？")){renderAssetFields();return}
+ const urls=[];try{for(const f of data.files)urls.push(localURL(f))}catch(e){for(const u of urls)releaseURL(u);throw e}
+ stop();clearLocalPose(side,data.pose);localPoses[side][data.pose]=urls;localFrameMs[side][data.pose]=data.frameMs;
+ if(isPack){const a=scene.assets[side];a.facing=data.facing;a.anchorX=data.anchorX;a.anchorY=data.anchorY}
+ assetVersion();$("assetPose").value=data.pose;renderAssetFields();rebuild();persistDraft();
+ $text("localAssetStatus",data.files.length+"枚／"+data.width+"×"+data.height+"／"+data.frameMs+"ms。単体再生、または戦闘再生で確認できます。")
+ }catch(e){if(token===previewImportSerial)$text("localAssetStatus","読込失敗（既存画像は保持）："+e.message)}
+}
+$("poseFiles").addEventListener("change",e=>importPreviewFrames(e.target,false));
+$("framePackFile").addEventListener("change",e=>importPreviewFrames(e.target,true));
 $("clearPose").onclick=()=>{clearLocalPose($("assetSide").value,$("assetPose").value);assetVersion();renderAssetFields();showTime();persistDraft()};$("posePreview").onclick=previewPose;
 document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();stopAmbientAudio();showTime()}else{if(ambientAudioReady)tickAmbientAudio(ambientNow());scheduleAmbientPreview()}});
 window.addEventListener("pagehide",e=>{stop();stopAmbientAudio();if(!e.persisted){motionAssets?.clear();clearMediaNodes()}});
