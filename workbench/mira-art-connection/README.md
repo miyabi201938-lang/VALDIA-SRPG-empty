@@ -77,3 +77,17 @@ v003と同じ原画RGBA・FK入力：
 node workbench/mira-art-connection/mira-blade-separation-v004.cjs "$SRC" /tmp/mira-source.rgba /tmp/mira-fk.json /tmp/mira-v004
 ```
 `blade-guard.rgba` は独立刀身・鍔、`chest-texture.rgba` は仮隠面付き胸部、`ready-0.5.rgba` は混合試験候補。1025×1535 RGBA、私的入力原画はSHA照合。
+
+## v005 剣全体・握り手の独立接続、胸当て隠面の仮修正（2026-12-20）
+- 原画v041をSHA照合。v004刀身・鍔RGBA SHA256 0e4eb13f36c148958e340764079abca6f1053893c8972ecc9b0cbbb935e1fa26 を照合して再利用。原画の下柄・柄頭可視領域2,868画素、握り手6,406画素を手動輪郭から別RGBAへ分離。両マスクのalpha>127重複9画素（境界の微小混入を残す）。隠れた柄は原画下柄の革巻き画素を同軸で反復して補完（仮サンプル2,632）。刀身〜柄頭が一枚の剛体になったが、柄中間の革巻きは仮補完かつ手縁の精密分離は未完。公式素材ではない。
+- 握り中心の仮原画座標[474,714]に、既存実FK wrist.Rの骨盤相対位置差と投影方向差をv037 attachで適用。剣と握り手を独立RGBAとして変換し手を前に合成。standとready 4時点で剛体基底誤差最大5.69e-14、共通の仮握りアンカーの位置差0（同じ変換を与えた実装上の拘束確認であり、物理的な握りや指関節の完成ではない）。ready .5の変位[-8.11094,+6.64143]px、回転3.2422度。前腕・肩・体幹や武器裏の背景を再構成していないので、全身合成や大角度動作は未確認。手と剣の独立した画素合成の試験に限定。
+- 胸当てはv004の可視サンプルを固定。隠面のみ方向重み付き拡散125回と近傍の斜め装飾ディテールを短距離伝播、隠面16,636画素修正、可視原画変更0。比較では横筋・縦筋が軽減したが金縁と装甲面はぼけており外観未合格。隠面の意匠は推定で、原画の隠れ部分の復元を保証しない。v005胸部を全身へ合成する試験はまだ行っていない。
+- 個人Libraryへ独立剣・手・構え試験・胸当てRGBA、比較PNGを保存、PNG再読込一致。剣PNG SHA256 9af24d39d5e4f90bb94a6629fd073b8d4510db91504d65dd3b4d01226d14c7eb、構え試験PNG SHA256 8baf36175564544ecd58ae878ec06c33ec70b89185491f020084fcb64221715b。
+- 次工程：マント・肩・前腕を独立分離し手首の継ぎ目を接続、剣に隠れた装甲の金縁/板境界を明瞭な形として補完する。前腕・剣・胸の前後順を実証した全身1姿勢を試す。原画・ゲーム・正式素材・共通エンジン・停止中定期研究は変更なし。
+
+### v005再現
+v004の原画・FK入力と `blade-guard.rgba` を用いる：
+```bash
+node workbench/mira-art-connection/mira-grip-hidden-repair-v005.cjs "$SRC" /tmp/mira-source.rgba /tmp/mira-fk.json /tmp/mira-v004/blade-guard.rgba /tmp/mira-v005
+```
+出力 `weapon.rgba`、`hand.rgba`、`assembled-ready-0.5.rgba`、`chest-texture.rgba` は1025×1535 RGBA。各時点の数値をstdoutに出力。
