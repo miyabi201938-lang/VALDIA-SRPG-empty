@@ -1,0 +1,175 @@
+{
+  "identity": {
+    "characterId": "mira",
+    "revision": "u2-v001"
+  },
+  "mode": "run",
+  "atlasSourcePixels": {
+    "skin": 63032,
+    "hair": 151079
+  },
+  "rows": [
+    {
+      "frame": 0,
+      "phase": 0,
+      "yaw": 60,
+      "width": 320,
+      "height": 384,
+      "removedLegacyPolygons": 5328,
+      "retainedBodyPolygons": 2678,
+      "headTriangles": 69376,
+      "headOrigin": [
+        -4.277502267592627,
+        -1381.6601065012483,
+        247.18375018789501
+      ],
+      "texture": {
+        "eligible": 1467,
+        "covered": 673,
+        "fallback": 794,
+        "views": [
+          673,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      "rgbaSHA256": "d2886f6cf06dce6094a1f322bb1ea3be4232f239cc39aea966132bf99415b5b8"
+    },
+    {
+      "frame": 1,
+      "phase": 0.16666666666666666,
+      "yaw": 60,
+      "width": 320,
+      "height": 384,
+      "removedLegacyPolygons": 5328,
+      "retainedBodyPolygons": 2678,
+      "headTriangles": 69376,
+      "headOrigin": [
+        63.934993138092054,
+        -1488.6263056941684,
+        796.3595843304814
+      ],
+      "texture": {
+        "eligible": 1461,
+        "covered": 683,
+        "fallback": 778,
+        "views": [
+          683,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      "rgbaSHA256": "80c40ad1c3852d0a9bf1587ca85037b4131b027c579429c41f1c8abc17243508"
+    },
+    {
+      "frame": 2,
+      "phase": 0.3333333333333333,
+      "yaw": 60,
+      "width": 320,
+      "height": 384,
+      "removedLegacyPolygons": 5328,
+      "retainedBodyPolygons": 2678,
+      "headTriangles": 69376,
+      "headOrigin": [
+        111.6154791959118,
+        -1482.23865264697,
+        1118.0932664767006
+      ],
+      "texture": {
+        "eligible": 1469,
+        "covered": 685,
+        "fallback": 784,
+        "views": [
+          685,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      "rgbaSHA256": "f8f29a3e7981ffc0a6a20e7973b5e8d8fce26eb95aec7fe9f92e5137327886e5"
+    },
+    {
+      "frame": 3,
+      "phase": 0.5,
+      "yaw": 60,
+      "width": 320,
+      "height": 384,
+      "removedLegacyPolygons": 5328,
+      "retainedBodyPolygons": 2678,
+      "headTriangles": 69376,
+      "headOrigin": [
+        99.61328213850828,
+        -1381.70630591554,
+        1245.5335830808904
+      ],
+      "texture": {
+        "eligible": 1470,
+        "covered": 671,
+        "fallback": 799,
+        "views": [
+          671,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      "rgbaSHA256": "664f9c2ad85a9ea98dce56562616e5ce12c371da723fae7bcae19acfdfd98b9b"
+    },
+    {
+      "frame": 4,
+      "phase": 0.6666666666666666,
+      "yaw": 60,
+      "width": 320,
+      "height": 384,
+      "removedLegacyPolygons": 5328,
+      "retainedBodyPolygons": 2678,
+      "headTriangles": 69376,
+      "headOrigin": [
+        31.37771960863796,
+        -1488.666082408036,
+        1794.9346296914998
+      ],
+      "texture": {
+        "eligible": 1461,
+        "covered": 677,
+        "fallback": 784,
+        "views": [
+          677,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      "rgbaSHA256": "68a6664db60268ed0131db9f6edffa0712a104def8264dafe30acb7e8bfb95d3"
+    },
+    {
+      "frame": 5,
+      "phase": 0.8333333333333334,
+      "yaw": 60,
+      "width": 320,
+      "height": 384,
+      "removedLegacyPolygons": 5328,
+      "retainedBodyPolygons": 2678,
+      "headTriangles": 69376,
+      "headOrigin": [
+        -16.273080702076804,
+        -1482.209184366075,
+        2116.9116700899576
+      ],
+      "texture": {
+        "eligible": 1468,
+        "covered": 695,
+        "fallback": 773,
+        "views": [
+          695,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      "rgbaSHA256": "342767a33553baad79176f3629523dfa728ac698b5173d1b01ee08d06609c22f"
+    }
+  ]
+}
