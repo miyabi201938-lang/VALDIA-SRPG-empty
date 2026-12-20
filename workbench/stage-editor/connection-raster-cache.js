@@ -12,7 +12,7 @@ function rasterSize(box,logicalScale,density=2.5){
 }
 function loadImage(src){return new Promise((resolve,reject)=>{const im=new Image(),timer=setTimeout(()=>finish(Error("画像準備時間超過")),10000);function finish(e){clearTimeout(timer);im.onload=im.onerror=null;e?reject(e):resolve(im)}im.onload=()=>finish();im.onerror=()=>finish(Error("画像読込失敗"));im.src=src})}
 function asDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error("素材変換失敗"));r.readAsDataURL(blob)})}
-async function embedImages(root,signal){
+async function embedImages(root,signal,allowPinnedSources=false){
  const cache=new Map();let bytes=0,embeddedChars=0;
  for(const n of root.querySelectorAll("image")){
   if(signal.aborted)throw Error("中断");
@@ -20,9 +20,10 @@ async function embedImages(root,signal){
   if(!src)throw Error("素材参照なし");
   if(/^data:image\/(png|jpeg|webp);base64,/i.test(src)){embeddedChars+=src.length;if(src.length>MAX_SOURCE_BYTES||embeddedChars>12*1024*1024)throw Error("素材上限");continue}
   const u=new URL(src,document.baseURI);
-  if(u.origin!==location.origin||!/^https?:$/.test(u.protocol))throw Error("同一オリジン素材のみ");
+  const pinned=allowPinnedSources&&u.origin==="https://raw.githubusercontent.com"&&/^\/miyabi201938-lang\/VALDIA-SRPG-empty\/[0-9a-f]{40}\/maps\/terrain\/masters\//.test(u.pathname);
+  if((u.origin!==location.origin&&!pinned)||!/^https?:$/.test(u.protocol))throw Error("同一オリジン・固定版の登録素材のみ");
   if(!cache.has(u.href)){
-   const res=await fetch(u.href,{signal});if(!res.ok)throw Error("素材取得失敗");const blob=await res.blob();
+   const res=await fetch(u.href,{signal,credentials:"same-origin"});if(!res.ok)throw Error("素材取得失敗");const blob=await res.blob();
    bytes+=blob.size;if(bytes>MAX_SOURCE_BYTES||!/^image\/(png|jpeg|webp)$/i.test(blob.type))throw Error("未対応素材または上限");
    cache.set(u.href,await asDataURL(blob));
   }
@@ -46,14 +47,14 @@ function snapshot(group,svg,logicalScale,motion=motionOnly){
   box=group.getBBox();copy=group.cloneNode(true)
  }finally{for(const n of hidden)n.setAttribute("display","none")}
  const dimensions=(motion?motionSize:rasterSize)(box,logicalScale),root=document.createElementNS(NS,"svg"),defs=document.createElementNS(NS,"defs");
- for(const name of ["boardClip","nightTone","riverMoonTone","riverBankTone"]){const src=svg.querySelector("#"+name);if(src)defs.append(src.cloneNode(true))}
+ for(const name of ["boardClip","exteriorSceneClip","exteriorClip","nightTone","riverMoonTone","riverBankTone"]){const src=svg.querySelector("#"+name);if(src)defs.append(src.cloneNode(true))}
  for(const [k,v] of Object.entries({width:dimensions.width,height:dimensions.height,viewBox:[dimensions.x,dimensions.y,dimensions.w,dimensions.h].join(" "),preserveAspectRatio:"none"}))root.setAttribute(k,String(v));
  root.append(defs,copy);
  return {root,dimensions};
 }
-async function bake(group,svg,logicalScale,signal,motion=motionOnly){
+async function bake(group,svg,logicalScale,signal,motion=motionOnly,allowPinnedSources=false){
  const {root,dimensions:d}=snapshot(group,svg,logicalScale,motion);
- await embedImages(root,signal);if(signal.aborted)throw Error("中断");
+ await embedImages(root,signal,allowPinnedSources);if(signal.aborted)throw Error("中断");
  const source=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)],{type:"image/svg+xml;charset=utf-8"}));
  let canvas=null,probe=null,url=null;
  try{
@@ -93,7 +94,7 @@ async function attach(group,result,signal,motion=motionOnly){
  n.removeAttribute("opacity");
  return ()=>{n.remove();if(motion)group.removeAttribute("data-motion-source");else if(prior===null)group.removeAttribute("display");else group.setAttribute("display",prior)}
 }
-function create({convert=bake,mount=attach,revoke=url=>URL.revokeObjectURL(url),notify=()=>{},motion=motionOnly}={}){
+function create({convert=bake,mount=attach,revoke=url=>URL.revokeObjectURL(url),notify=()=>{},motion=motionOnly,allowPinnedSources=false}={}){
  let owner=null,controller=null,cleanup=null,url=null;
  function clear(){
   owner=null;controller?.abort();controller=null;cleanup?.();cleanup=null;if(url){revoke(url);url=null}
@@ -102,7 +103,7 @@ function create({convert=bake,mount=attach,revoke=url=>URL.revokeObjectURL(url),
   if(!group||owner===group)return false;clear();owner=group;const c=new AbortController();controller=c;notify("準備中");
   let item=null;
   try{
-   item=await convert(group,svg,scale,c.signal,motion);
+   item=await convert(group,svg,scale,c.signal,motion,allowPinnedSources);
    if(owner!==group||c.signal.aborted||!group.isConnected){revoke(item.url);return false}
    const dispose=await mount(group,item,c.signal,motion);
    if(owner!==group||c.signal.aborted||!group.isConnected){dispose?.();revoke(item.url);return false}
