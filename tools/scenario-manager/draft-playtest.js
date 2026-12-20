@@ -12,25 +12,49 @@ async function published(base,chapter=null){const read=async path=>{need(pathChe
 async function sourceStage(base,session=null){if(session)return stageCheck(session.stage);const d=await root.ValdiaEditorDraft.readWorking("scenario-manager-v1");if(d){const c=d.chapters?.find(x=>x.id===d.selected);need(c,"シナリオ管理の選択章が不正です");if(c.stage)return stageCheck(c.stage);return published(base,c.id)}return published(base)}
  
 function sameSource(a,b){const withoutMap=x=>{const y=copy(x);delete y.map;return y};return JSON.stringify(withoutMap(a))===JSON.stringify(withoutMap(b))}
-function matchingWork(w,stage,scenarioToken){return w?.version===1&&w.scenarioToken===scenarioToken&&w.source&&sameSource(w.source,stage)&&w.stage?.id===stage.id}
+function matchingWork(w,stage,scenarioToken){return w?.version===1&&w.scenarioToken===scenarioToken&&w.source&&(sameSource(w.source,stage)||root.ValdiaScenarioMap.same(w.stage,stage))&&w.stage?.id===stage.id}
 async function stageForEditor(base,session=null,{scenarioToken=null,withWork=true}={}){const stage=await sourceStage(base,session);if(!withWork)return stage;const w=await root.ValdiaEditorDraft.readWorking(stageWorkKey);return matchingWork(w,stage,scenarioToken)?stageCheck(w.stage):stage}
 function validateStageWork(w){need(w?.version===1&&id(w.token)&&w.source&&w.stage?.id===w.source.id,"兵士配置の編集データがありません。マップエディタから開き直してください");stageCheck(w.source);validateSnapshot({...w,from:"editor"});return w}
-async function launchStageEditor({stage,map,tiles,scenarioToken=null,base,animatedGpu=false}){
+async function prepareStageWork({stage,map,tiles,scenarioToken=null,animatedGpu=false}){
  stage=stageCheck(stage);let w,previous;
  const d=root.ValdiaEditorDraft.create({key:stageWorkKey,snapshot:()=>w,restore:x=>{previous=validateStageWork(x)},notice:()=>{},reset:()=>{},rootNode:null});await d.start();
  const same=matchingWork(previous,stage,scenarioToken);
  if(previous&&!same)need(root.confirm("別の兵士配置の仮保存があります。新しい章・編集元の配置に切り替えますか？（共同保管庫は変更しません）"),"切り替えを中止しました");
- w=validateStageWork({version:1,token:token(),source:copy(stage),stage:root.ValdiaScenarioMap.replaceMap(same?previous.stage:stage,map),tiles:copy(tiles),scenarioToken,animatedGpu:!!animatedGpu,createdAt:Date.now()});need(await d.save(),"兵士配置の編集データを保存できません");
- return stageEditUrl(w.token,base)
+ w=validateStageWork({version:1,token:token(),source:copy(stage),stage:root.ValdiaScenarioMap.replaceMap(same?previous.stage:stage,map),tiles:copy(tiles),...(same&&previous.deploymentFormDraft?{deploymentFormDraft:copy(previous.deploymentFormDraft)}:{}),scenarioToken,animatedGpu:!!animatedGpu,createdAt:Date.now()});need(await d.save(),"兵士配置の編集データを保存できません");
+ return w
 }
+async function launchStageEditor(opts){const w=await prepareStageWork(opts);return stageEditUrl(w.token,opts.base)}
 function stageEditUrl(t,base){const u=new URL("workbench/stage-editor/",base);u.searchParams.set("stageEdit",t);return u.href+"#stagePlacement"}
 async function readStageWork(t){const w=validateStageWork(await root.ValdiaEditorDraft.readWorking(stageWorkKey));need(w.token===t,"別の配置編集が始まりました。マップエディタから開き直してください");return w}
 
+// The map editor owns its IndexedDB draft. Read it without mutating any records.
+async function readMapDraft(scenarioToken){
+ const db=await new Promise((resolve,reject)=>{const q=root.indexedDB.open("valdia-hex-editor-v1");q.onupgradeneeded=()=>{q.transaction.abort()};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(Error("マップの仮保存を開けません"))});
+ try{return await new Promise((resolve,reject)=>{const tx=db.transaction(["drafts"],"readonly"),q=tx.objectStore("drafts").get(scenarioToken?"scenario-map:"+scenarioToken:"current");q.onsuccess=()=>resolve(q.result?.data?.map??null);q.onerror=()=>reject(q.error)})}finally{db.close()}
+}
+async function scenarioWork(stage,{scenarioToken=null,required=false}={}){
+ stageCheck(stage);
+ const raw=await root.ValdiaEditorDraft.readWorking(stageWorkKey);
+ if(!raw||raw.stage?.id!==stage.id){need(!required,"この章の配置仮保存がありません。マップエディタから兵士配置を開いてください");return null}
+ const w=validateStageWork(raw);
+ if(w.scenarioToken!==scenarioToken){need(!required,"別のマップ編集セッションです。元の章編集画面から戻ってください");return null}
+ need(root.ValdiaScenarioMap.same(w.source,stage)||root.ValdiaScenarioMap.same(w.stage,stage),"章データが更新されています。マップから兵士配置を開き直してください（古いデータは保持）");
+ need(!w.deploymentFormDraft,"出撃人数の入力が未反映です。配置画面で確認してください");
+ const map=await readMapDraft(w.scenarioToken);
+ need(map&&root.ValdiaScenarioMap.same(root.ValdiaScenarioMap.replaceMap(w.stage,map).map,w.stage.map),"マップが配置保存後に変更されています。現在のマップで兵士配置を開き、保存してから再試験してください");
+ return w
+}
+async function readLocalTiles(map,base){
+ // Published-only maps can be tested without a local asset database.
+ const db=await new Promise((resolve,reject)=>{const q=root.indexedDB.open("valdia-hex-editor-v1");let absent=false;q.onupgradeneeded=()=>{absent=true;q.transaction.abort()};q.onsuccess=()=>resolve(q.result);q.onerror=()=>absent?resolve(null):reject(Error("端末素材を読み込めません"))});
+ if(!db)return [];
+ try{const tiles=await new Promise((resolve,reject)=>{const q=db.transaction("tiles","readonly").objectStore("tiles").getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});return localTiles(map,tiles,base)}finally{db.close()}
+}
 function musicKey(chapter,faction){need(id(chapter)&&id(faction),"章・陣営IDが不正です");return "turn-bgm:"+chapter+":"+faction}
 function audioType(file){need(file instanceof Blob&&file.size>0&&file.size<=MAX_AUDIO,"音声は1曲20MB以下にしてください");const ext=String(file.name??"").split(".").pop().toLowerCase();need(Object.hasOwn(types,ext)&&(!file.type||file.type.startsWith("audio/")||file.type==="application/octet-stream"||file.type==="video/mp4"&&ext==="m4a"),"MP3・M4A・AAC・WAV・OGG・OPUS・FLACを選んでください");return types[ext]}
 async function setMusic(chapter,faction,file){let record=null;if(file){const mime=audioType(file);record={name:String(file.name).slice(0,180),blob:new Blob([file],{type:mime})}}await write(musicKey(chapter,faction),record);return record}
 async function readMusic(chapter,faction){const r=await root.ValdiaEditorDraft.readWorking(musicKey(chapter,faction));if(r===null||r===undefined)return null;need(typeof r.name==="string"&&r.blob instanceof Blob&&r.blob.size>0&&r.blob.size<=MAX_AUDIO&&r.blob.type.startsWith("audio/"),"端末BGMの形式が不正です");return r}
-function allowedImage(src,base){if(typeof src!=="string"||!src)return "";if(/^data:image\/(?:png|webp|jpeg);base64,[a-zA-Z0-9+/=]+$/i.test(src))return src;try{const u=new URL(src,base);return u.origin===new URL(base).origin&&u.pathname.startsWith(new URL(base).pathname+"maps/terrain/masters/")||u.origin==="https://raw.githubusercontent.com"&&/^\/miyabi201938-lang\/VALDIA-SRPG-empty\/[a-f0-9]{40}\/maps\/terrain\/masters\//.test(u.pathname)?u.href:""}catch(_){return ""}}
+function allowedImage(src,base){if(typeof src!=="string"||!src)return "";if(/^data:image\/(?:png|webp|jpeg);base64,[a-zA-Z0-9+/=]+$/i.test(src))return src;try{const u=new URL(src,src.startsWith("../../maps/terrain/masters/")?new URL("tools/hex-map-editor/",base):base);return u.origin===new URL(base).origin&&u.pathname.startsWith(new URL(base).pathname+"maps/terrain/masters/")||u.origin==="https://raw.githubusercontent.com"&&/^\/miyabi201938-lang\/VALDIA-SRPG-empty\/[a-f0-9]{40}\/maps\/terrain\/masters\//.test(u.pathname)?u.href:""}catch(_){return ""}}
 function localTiles(map,tiles,base){
  const by=new Map(tiles.map(t=>[t.id,t])),used=new Set([...Object.values(map.cells),...map.objects.map(o=>o.id)].filter(Boolean)),out=[];let total=0;
  for(const key of used){const t=by.get(key);if(!t)continue;need(id(t.id),"素材IDが不正です");for(const part of t.compositeParts??[])if(part?.id)used.add(part.id);if(t.remoteRegistered&&!t.terrainEffectEdited)continue;
@@ -49,5 +73,6 @@ async function launch({stage,map=null,tiles=[],from="scenario",scenarioToken=nul
 }
 async function readTest(token){need(id(token),"テスト識別子不正");const s=validateSnapshot(await root.ValdiaEditorDraft.readWorking(draftKey));need(s.token===token,"別のテストが作成されました。制作画面から開き直してください");return s}
 function returnUrl(s,base){if(s.from==="stage")return stageEditUrl(s.stageEditToken,base);const u=new URL(s.from==="editor"?"tools/hex-map-editor/":"tools/scenario-manager/",base);if(s.scenarioToken)u.searchParams.set("scenarioMap",s.scenarioToken);if(s.from==="editor"&&s.animatedGpu)u.searchParams.set("animatedGpu","1");return u.href}
-const api={stageCheck,stageForEditor,stageWorkKey,launchStageEditor,readStageWork,validateStageWork,published,localTiles,launch,readTest,returnUrl,setMusic,readMusic,audioType};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaDraftPlaytest=api
+const api={stageCheck,stageForEditor,stageWorkKey,scenarioWork,readLocalTiles,prepareStageWork,launchStageEditor,readStageWork,validateStageWork,published,localTiles,launch,readTest,returnUrl,setMusic,readMusic,audioType};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaDraftPlaytest=api
 })(globalThis);
+
