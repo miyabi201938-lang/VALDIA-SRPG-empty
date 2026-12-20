@@ -419,7 +419,7 @@ const MapView=window.ValdiaStageMapView,turnPrompt=MapView.createTurnPrompt();le
  const rendererSelect=$("mapRenderer"),rendererStatus=$("mapRendererStatus");
  let pixiGround=null;
  if(rendererSelect&&rendererStatus&&$("mapPixiGround")){
-  try{pixiGround=window.ValdiaPixiGround?.create({mount:$("mapPixiGround"),view:MapView,notify:(state,message)=>{rendererStatus.textContent=message;rendererStatus.dataset.renderer=state;if(state==="legacy"){rendererSelect.value="legacy";queueMicrotask(()=>{if(!routeRasterWanted())clearRouteRaster()});if(terrainReady)resizeMap()}}})??null}catch(e){console.warn("Pixi adapter unavailable",e)}
+  try{pixiGround=window.ValdiaPixiGround?.create({mount:$("mapPixiGround"),view:MapView,notify:(state,message)=>{rendererStatus.textContent=message;rendererStatus.dataset.renderer=state;if(state==="pixi")scheduleMapViewport();if(state==="legacy"){rendererSelect.value="legacy";queueMicrotask(()=>{if(!routeRasterWanted())clearRouteRaster()});if(terrainReady)resizeMap()}}})??null}catch(e){console.warn("Pixi adapter unavailable",e)}
   rendererSelect.value="legacy";rendererSelect.disabled=!pixiGround;
   if(!pixiGround)rendererStatus.textContent="従来描画（試験機能なし）";
   rendererSelect.onchange=()=>{pixiGround?.setEnabled(rendererSelect.value==="pixi");if(!routeRasterWanted())clearRouteRaster();else scheduleMapViewport()};
@@ -441,7 +441,7 @@ const MapView=window.ValdiaStageMapView,turnPrompt=MapView.createTurnPrompt();le
   function check(){if(pan.active()||pan.stats().points)cameraIdleAt=performance.now()+420;const left=cameraIdleAt-performance.now();if(left>0){cameraIdleTimer=setTimeout(check,left);return}restoreCameraDecorations()}
   cameraIdleTimer=setTimeout(check,170)
  }
- const terrainAnimator=MapView.createAnimator({loadImage:src=>{const image=new Image();image.src=src;return image},visible:()=>!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0,suspended:()=>viewportOptimized&&cameraIdleAt!==0});
+ const terrainAnimator=MapView.createAnimator({loadImage:src=>{const image=new Image();image.src=src;return image},visible:()=>!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0,suspended:()=>viewportOptimized&&cameraIdleAt!==0,onTerrainTick:(elapsed,enabled)=>routeRaster?.tick(elapsed,enabled)});
  function syncMapAnimationVisibility(){const visible=!document.hidden&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length>0;if(visible===mapAnimationVisible)return;mapAnimationVisible=visible;if(visible&&viewportOptimized)scheduleMapViewport();terrainAnimator.refresh();if(visible&&$("mapAnimation").checked&&!cameraIdleAt)$("mapTerrain").unpauseAnimations?.();else $("mapTerrain").pauseAnimations?.()}
 const assetBase=new URL("../../maps/terrain/masters/",document.baseURI).href;
 const verifiedBridgeMasters={};
@@ -458,11 +458,11 @@ const routeRasterEnabled=routeRasterExplicit||routeRasterMobile;
 const routeRasterMotion=!routeRasterExplicit||new URLSearchParams(location.search).get("routeMotion")==="1";
 function routeRasterWanted(){return routeRasterEnabled&&(routeRasterExplicit||rendererSelect?.value==="pixi")}
 let routeRasterGroup=null;
-const routeRaster=routeRasterEnabled?window.ValdiaConnectionRasterCache?.create({motion:routeRasterMotion,notify:state=>{$("mapRouteCacheStatus").textContent="道・川："+state}}):null;
+const routeRaster=routeRasterEnabled?window.ValdiaConnectionRasterCache?.create({motion:routeRasterMotion,animated:routeRasterMotion&&new URLSearchParams(location.search).get("routeFrames")!=="0",notify:state=>{$("mapRouteCacheStatus").textContent="道・川："+state}}):null;
 if(routeRaster){$("mapRouteCacheStatus").hidden=!routeRasterWanted();$("mapRouteCacheStatus").textContent="道・川：従来表示（準備前）"}
 function clearRouteRaster(){routeRaster?.clear();routeRasterGroup=null;if(routeRaster){$("mapRouteCacheStatus").hidden=!routeRasterWanted();$("mapRouteCacheStatus").textContent="道・川：従来表示（準備前）"}}
 function prepareRouteRaster(){
- if(!routeRaster||!routeRasterWanted()||routeRasterGroup||document.hidden||cameraIdleAt!==0)return;
+ if(!routeRaster||!routeRasterWanted()||routeRasterGroup||document.hidden||cameraIdleAt!==0||(!routeRasterExplicit&&!pixiGround?.isActive()))return;
  $("mapRouteCacheStatus").hidden=false;
  const svg=$("mapTerrain"),group=svg.querySelector(".connection-engine-layer");
  if(!group||!group.getClientRects().length)return;
