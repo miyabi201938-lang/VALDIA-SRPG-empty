@@ -1,0 +1,110 @@
+{
+  "grid": [
+    3,
+    2
+  ],
+  "width": 512,
+  "height": 512,
+  "scale": 0.8984375,
+  "padding": [
+    26,
+    15
+  ],
+  "anchor": [
+    0.52,
+    0.9
+  ],
+  "frameMs": 240,
+  "metrics": [
+    {
+      "i": 0,
+      "width": 512,
+      "height": 512,
+      "zero": 107867,
+      "opaque": 58583,
+      "edge": 0,
+      "bodyBounds": [
+        57,
+        26,
+        441,
+        460
+      ],
+      "sha": "29724bc7f19beebdc6cac96e005b34d6da780b74f597efe8aa9a182a90211253"
+    },
+    {
+      "i": 1,
+      "width": 512,
+      "height": 512,
+      "zero": 105075,
+      "opaque": 59033,
+      "edge": 0,
+      "bodyBounds": [
+        56,
+        25,
+        442,
+        460
+      ],
+      "sha": "097778f70c8e12f8bc0b7b1844167e307ff6f9041d1ae805d74ebab48fadb78c"
+    },
+    {
+      "i": 2,
+      "width": 512,
+      "height": 512,
+      "zero": 108770,
+      "opaque": 58667,
+      "edge": 0,
+      "bodyBounds": [
+        60,
+        24,
+        449,
+        460
+      ],
+      "sha": "bafacf266bf7e3836e0f3efb163edd6f7a8aed03b48514d09d8c225782c45ecf"
+    },
+    {
+      "i": 3,
+      "width": 512,
+      "height": 512,
+      "zero": 109825,
+      "opaque": 59617,
+      "edge": 0,
+      "bodyBounds": [
+        56,
+        25,
+        441,
+        460
+      ],
+      "sha": "ab0fdf2ad635b07a112564fa8d50ba5cbb527b1950fb666331ceccbaca157ad3"
+    },
+    {
+      "i": 4,
+      "width": 512,
+      "height": 512,
+      "zero": 115023,
+      "opaque": 58821,
+      "edge": 0,
+      "bodyBounds": [
+        58,
+        24,
+        442,
+        460
+      ],
+      "sha": "f1ce73f46ecd94197daad9d3adb8e62d68f4ca1651b1157ec59646f9156dd5b9"
+    },
+    {
+      "i": 5,
+      "width": 512,
+      "height": 512,
+      "zero": 120411,
+      "opaque": 58768,
+      "edge": 0,
+      "bodyBounds": [
+        61,
+        25,
+        441,
+        460
+      ],
+      "sha": "13e4297174dfe115346c6bdb05e63c4be4ad0d98653ad1aaf0d4c4f6446fcafc"
+    }
+  ]
+}
