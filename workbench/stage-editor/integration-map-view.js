@@ -105,7 +105,7 @@ function frameAt(a,elapsed,ready,enabled=true){return enabled&&ready&&Math.floor
   let t=Math.max(0,elapsed);if(clip.loop)t%=total;else if(t>=total)return clip.frames[clip.frames.length-1].src;
   for(const f of clip.frames){if(t<f.ms)return f.src;t-=f.ms}return clip.frames[0].src
  }
- function createAnimator({loadImage,now=Date.now,setTimer=setInterval,clearTimer=clearInterval,visible=()=>true,suspended=()=>false}){
+ function createAnimator({loadImage,now=Date.now,setTimer=setInterval,clearTimer=clearInterval,visible=()=>true,suspended=()=>false,onTerrainTick=()=>{}}){
   let rows=[],units=[],timer=null,enabled=true,preloads=new Map(),start=now(),lastTerrain=-Infinity;
   const ready=src=>{const p=preloads.get(src);return !!(p?.complete&&p.naturalWidth)};
   function set(a,href){if(href!==a.current){a.node.setAttribute("href",href);a.current=href}}
@@ -119,6 +119,7 @@ function frameAt(a,elapsed,ready,enabled=true){return enabled&&ready&&Math.floor
    if(enabled&&suspended())return;
    if(!force&&time-lastTerrain<100)return;lastTerrain=time;
    for(const a of rows){if(enabled&&(a.cull?.hidden||a.cull?.fire&&a.cull.node.ownerSVGElement?.classList.contains("test-no-fire")))continue;set(a,frameAt(a,time-start,ready(a.second),enabled))}
+   onTerrainTick(time-start,enabled);
   }
   function stop(){if(timer!==null)clearTimer(timer);timer=null}
   function refresh(){stop();tick();if(enabled&&(rows.length||units.length)&&visible())timer=setTimer(()=>tick(false),units.length?40:100)}
