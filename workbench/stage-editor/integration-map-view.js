@@ -211,7 +211,7 @@ function legacyViewportCull(){
 }
 function createViewportCull(){return Cull?.create()??legacyViewportCull()}
 
-function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null,optimized=false,viewportOptimized=false,animator=null,objectBatch=false,batchActive=()=>true}={}){
+function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null,optimized=false,viewportOptimized=false,animator=null,objectBatch=false,batchActive=()=>true,batchNotify=()=>{}}={}){
  const ns="http://www.w3.org/2000/svg",el=(name,attrs={},parent)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent?.append(n);return n};
  svg.setAttribute("viewBox","0 0 "+w+" "+h);
  const defs=el("defs"),world=el("g",{transform:"translate("+margin+" "+margin+") scale("+scale+")"}),night=map.view?.night===true,points=G.vertices.map(v=>v.join(",")).join(" ");
@@ -281,7 +281,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
    const a=t.depthAnchor,anchor=a&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&a.x>=0&&a.x<=1&&a.y>=0&&a.y<=1?a:undefined;
    depthEntries.push(depth.objectEntry({id:"object:"+i,placement:o,tile:t,box:{x,y,w,h},node:holder,anchor,...depthCoverage(depth,t,{x,y,w,h},o,tiles,depthMasks,maskCache)}))
   }
-  const batchCandidate=objectBatch&&depthObject&&!road&&!t.animation&&!t.lightSource&&!t.lightEffect&&!t.compositeParts?.length&&!t.connection&&o.bridgeState!=="destroyed";
+  const batchCandidate=objectBatch&&depthObject&&!road&&globalThis.ValdiaObjectSpriteBatch?.ordinaryStatic?.(t,o);
   if(road){const cp=el("clipPath",{id:"trialRoad"+i,clipPathUnits:"userSpaceOnUse"},defs);el("polygon",{points,transform:"translate("+(o.c*G.pitchX+(o.r%2)*G.oddRowOffsetX)+" "+o.r*G.pitchY+")"},cp);holder.setAttribute("clip-path","url(#trialRoad"+i+")")}
   const g=el("g",{transform:"translate("+cx+" "+cy+") rotate("+(Number(o.rotation)||0)+") scale("+(o.flipX?-1:1)+" "+(o.flipY?-1:1)+") translate("+(-cx)+" "+(-cy)+")"},holder);
   if(t.lightEffect==="firefly"&&!night)return;
@@ -300,7 +300,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
  (map.objects??[]).forEach((o,i)=>{if(o.layer!=="decoration")placed(o,i,objects)});
  svg.replaceChildren(defs,world);groundBleedCache.delete(svg);
  for(const node of svg.querySelectorAll?.("[data-river-animation]")??[]){const a=node.valdiaRiverAnimation;if(a)frames.push({node,...a,phase:0,current:a.first})}
- const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el,animator,objectBatch?batchRows:null,batchActive):null;
+ const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el,animator,objectBatch?batchRows:null,batchActive,batchNotify):null;
  // Apply atomically per two-frame sprite. No placement, depth, hit-test,
  // or game data changes, and missing conversions retain the original SVG.
  let batchPending=groundBatch;
@@ -332,10 +332,10 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
 
 // Unit bodies share the original SVG object group; Canvas retains selection and labels.
 // Positions passed in logical coordinates; temporary circle dimensions match the old Canvas.
-function createDepthScene(D,parent,objects,el,animator,batchRows=null,batchActive=()=>true){
+function createDepthScene(D,parent,objects,el,animator,batchRows=null,batchActive=()=>true,batchNotify=()=>{}){
  const actors=new Map(),radius=21/scale,occluders=objects.filter(o=>o.occludes!==false);
  let previous=null,previousSelected=null,lastRows=[],hidden=new Set(),hiddenCache=new Map(),motions=new Map(),viewport=null;
- const batch=batchRows?globalThis.ValdiaObjectSpriteBatch?.createStaticController({notify:n=>{parent.setAttribute("data-batched-objects",String(n))}}):null;
+ const batch=batchRows?globalThis.ValdiaObjectSpriteBatch?.createStaticController({notify:n=>{parent.setAttribute("data-batched-objects",String(n));batchNotify(n)}}):null;
  function invalidateBatch(dropCache=false){batch?.invalidate(dropCache)}
  function scheduleBatch(){
   if(!batch||!batchActive())return;
@@ -380,7 +380,7 @@ function createDepthScene(D,parent,objects,el,animator,batchRows=null,batchActiv
   lastRows.splice(lo,0,row);if(parent.children[lo]!==node)parent.insertBefore(node,lastRows[lo+1]?.entry.node??null);
   previous=null;hiddenCache.delete(key);hidden.delete(id);scheduleBatch();return true
  }
- const scene={update,moveVisual,setViewport:v=>{viewport=v;scheduleBatch()},invalidateBatch,refreshBatch:()=>{invalidateBatch();scheduleBatch()},hiddenIds:()=>new Set(hidden),clear:()=>update([])};scene.clear();return scene
+ const scene={update,moveVisual,setViewport:v=>{viewport=v;scheduleBatch()},invalidateBatch,suspendBatch:()=>batch?.suspend(),refreshBatch:()=>{invalidateBatch();scheduleBatch()},hiddenIds:()=>new Set(hidden),clear:()=>update([])};scene.clear();return scene
 }
 
 // Camera math and gesture policy are independent from combat state.
