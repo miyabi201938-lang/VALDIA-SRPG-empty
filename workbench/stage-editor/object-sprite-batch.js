@@ -31,6 +31,13 @@ function draw(ctx,run,elapsed,images,animated=true){
 /* Static-only opt-in adapter. No persistent map/asset mutations. A run must
  * be contiguous in painter order; transparent hit targets may be omitted by
  * the caller. Never hide originals until the replacement image has loaded. */
+// Only flatten the exact already-displayed source. Never flatten an SVG
+// filter or apply night tone after compositing: translucent overlaps would differ.
+function staticRasterSource(art,original,night,converted){
+ if(!art||typeof original!=="string"||!original||art.hasAttribute("filter"))return null;
+ const current=art.getAttribute("href"),expected=night?converted:original;
+ return typeof expected==="string"&&expected&&(!night||expected!==original)&&current===expected?current:null;
+}
 function staticRuns(rows,scale,{maxPixels=1500000,totalPixels=3000000,maxRuns=8,minCount=3}={}){
  if(!Number.isFinite(scale)||scale<=0)return [];
  const runs=plan(rows.map(r=>r&&r.node&&!r.second?r:null)).runs.filter(r=>r.kind==="canvas");
@@ -63,9 +70,9 @@ function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,
   });
  }
  async function build(getRows,g){
-  const images=new Map();let sourcePixels=0,count=0;
+  const images=new Map();let sourcePixels=0,count=0,attempted=false;
   try{
-   const spec=getRows();if(!spec||generation!==g)return;
+   const spec=getRows();if(!spec||generation!==g)return;attempted=true;
    for(const run of staticRuns(spec.rows,spec.scale)){
     if(generation!==g)return;
     const parent=run.rows[0].node.parentNode;
@@ -97,7 +104,7 @@ function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,
      count+=run.rows.length;report(count);
     }catch(_){}finally{if(canvas)canvas.width=canvas.height=0;if(image)image.remove();if(url&&(!preview||previews.delete(preview)))URLApi.revokeObjectURL(url)}
    }
-  }catch(_){}finally{busy=false;if(generation===g){pending=false;complete=true}}
+  }catch(_){}finally{busy=false;if(generation===g){pending=false;complete=attempted}}
  }
  function schedule(getRows){
   if(timer!==null||pending||complete)return;
@@ -105,5 +112,5 @@ function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,
  }
  return {invalidate,schedule};
 }
-return {supported,plan,frame,framesFor,draw,staticRuns,createStaticController};
+return {supported,plan,frame,framesFor,draw,staticRasterSource,staticRuns,createStaticController};
 });
