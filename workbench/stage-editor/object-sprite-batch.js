@@ -112,11 +112,29 @@ function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,
   cache.set(key,{blob,pixels});cacheBytes+=blob.size;cachePixels+=pixels;
  }
  function report(n){try{notify(n)}catch(_){}}
+ function cancelPending(){
+  generation++;clearTimeout(timer);timer=null;pending=false;
+  for(const p of previews){p.cancel?.();p.image.remove();URLApi.revokeObjectURL(p.url)}previews.clear();
+ }
+ function restoreEntry(entry){for(const row of entry.rows)row.node.removeAttribute(marker);entry.image.remove();URLApi.revokeObjectURL(entry.url)}
  function invalidate(dropCache=false){
   if(dropCache)clearCache();
-  generation++;clearTimeout(timer);timer=null;pending=false;complete=false;
-  for(const entry of installed){for(const row of entry.rows)row.node.removeAttribute(marker);entry.image.remove();URLApi.revokeObjectURL(entry.url)}
-  installed=[];for(const p of previews){p.cancel?.();p.image.remove();URLApi.revokeObjectURL(p.url)}previews.clear();report(0);
+  cancelPending();complete=false;
+  for(const entry of installed)restoreEntry(entry);
+  installed=[];report(0);
+ }
+ // Keep already loaded images during navigation; only pending work is cancelled.
+ function suspend(){cancelPending();complete=true}
+ // Selection requires the original SVG sprite, but unrelated chunks can stay.
+ function protect(node){
+  if(!node)return;
+  const affected=installed.filter(entry=>entry.rows.some(row=>row.node===node));
+  if(!affected.length&&timer===null&&!pending)return;
+  cancelPending();
+  for(const entry of affected)restoreEntry(entry);
+  installed=installed.filter(entry=>!affected.includes(entry));
+  complete=installed.length>0;
+  if(affected.length)report(installed.reduce((n,entry)=>n+entry.rows.length,0));
  }
  function decode(src){
   return new Promise((resolve,reject)=>{const im=new ImageType();let done=false;
@@ -169,7 +187,7 @@ function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,
   if(timer!==null||pending||complete)return;
   const g=generation;timer=setTimeout(()=>{timer=null;if(g!==generation)return;if(busy){schedule(getRows);return}pending=true;busy=true;void build(getRows,g)},wait);
  }
- return {invalidate,schedule,stats:()=>({hits,misses,entries:cache.size,bytes:cacheBytes,pixels:cachePixels})};
+ return {invalidate,suspend,protect,schedule,stats:()=>({hits,misses,entries:cache.size,bytes:cacheBytes,pixels:cachePixels})};
 }
 return {supported,plan,frame,framesFor,draw,staticRasterSource,staticRuns,createStaticController};
 });
