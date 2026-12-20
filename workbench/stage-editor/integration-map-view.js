@@ -89,10 +89,10 @@ function placementBox(o,t){
 function frameRecord(node,t,c,r,extraPhase=0,overrides=null,phaseTile=t){
  const first=t.image,second=t.animation?.frame2Src;
  if(!first||!second||t.connection)return null;
- const ms=Math.max(200,Math.min(5000,Number(t.animation.frameMs)||800));
+ const ms=Phase.frameMs(t.animation.frameMs);
  return {node,first,second,ms,phase:Phase.phase(phaseTile,c,r,ms*2,extraPhase,overrides),current:first}
 }
-function frameAt(a,elapsed,ready,enabled=true){return enabled&&ready&&Math.floor((elapsed+a.phase)/a.ms)%2?a.second:a.first}
+function frameAt(a,elapsed,ready,enabled=true){return Phase.frameIndex(a,elapsed,ready,enabled)?a.second:a.first}
  // Resolved field clip: immutable frame URLs and individual durations, not a
  // second asset library. Caller resolves approved asset IDs and chooses pose.
  function fieldClip(m){
@@ -118,7 +118,8 @@ function frameAt(a,elapsed,ready,enabled=true){return enabled&&ready&&Math.floor
    }
    if(enabled&&suspended())return;
    if(!force&&time-lastTerrain<100)return;lastTerrain=time;
-   for(const a of rows){if(enabled&&(a.cull?.hidden||a.cull?.fire&&a.cull.node.ownerSVGElement?.classList.contains("test-no-fire")))continue;set(a,frameAt(a,time-start,ready(a.second),enabled))}
+   const pass=Phase.createFramePass(time-start,enabled,ready);
+   for(const a of rows){if(enabled&&(a.cull?.hidden||a.cull?.fire&&a.cull.node.ownerSVGElement?.classList.contains("test-no-fire")))continue;set(a,pass(a)?a.second:a.first)}
    onTerrainTick(time-start,enabled);
   }
   function stop(){if(timer!==null)clearTimer(timer);timer=null}
@@ -225,7 +226,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
  // are ready. Mixed light-source terrain retains individual filters.
  const groundBatch=optimized&&night&&Object.values(map.cells).every(id=>!tiles.get(id)?.lightSource);
  if(groundBatch)ground.setAttribute("filter","url(#nightTone)");
- const groundMasters=new Map(),nightImages=[],groundFills=[],culling=viewportOptimized?createViewportCull():null;
+ const groundMasters=new Map(),glowGradients=new Map(),nightImages=[],groundFills=[],culling=viewportOptimized?createViewportCull():null;
  const outline=viewportOptimized?boardOutline(map.cols,map.rows):null;
  if(outline)el("path",{d:outline,"data-board-outline":"true"},clip);
  const logicalBounds=(b,pad=0)=>({x:margin+b.x*scale-pad,y:margin+b.y*scale-pad,w:b.w*scale+2*pad,h:b.h*scale+2*pad});
@@ -272,9 +273,8 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
   if(fire)holder.setAttribute("data-campfire","true");
   // Enclose both the rotated sprite and the glow centered at 80% of its height.
   let objectCull=null;
-  if(culling&&!t.compositeParts?.length&&(!t.lightSource||fire)&&t.lightEffect!=="firefly"){
-   const radius=Math.max(.5,Math.min(3,Number(t.glowRadius)||1.35));
-   const pad=t.lightSource&&night?Math.max(w*radius,h*(.3+.68*radius))*scale:0;
+  if(culling&&!t.compositeParts?.length){
+   const pad=t.lightSource&&night?Phase.glowPadding(t,w,h)*scale:0;
    objectCull=culling.add(holder,logicalBounds(rotatedBox(x,y,w,h,Number(o.rotation)||0),2+pad),"object");if(objectCull)objectCull.fire=fire
   }
   if(depthObject){
@@ -286,12 +286,14 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
   const g=el("g",{transform:"translate("+cx+" "+cy+") rotate("+(Number(o.rotation)||0)+") scale("+(o.flipX?-1:1)+" "+(o.flipY?-1:1)+") translate("+(-cx)+" "+(-cy)+")"},holder);
   if(t.lightEffect==="firefly"&&!night)return;
   if(t.lightSource&&night){
-   const gradientId="trialGlow"+i,color=/^#[0-9a-f]{6}$/i.test(t.glowColor||"")?t.glowColor:"#ff9a3c",gradient=el("radialGradient",{id:gradientId},defs);
-   for(const [offset,opacity] of [["0%",.95],["38%",.58],["100%",0]])el("stop",{offset,"stop-color":color,"stop-opacity":opacity},gradient);
+   const color=/^#[0-9a-f]{6}$/i.test(t.glowColor||"")?t.glowColor:"#ff9a3c";
+   let gradientId=glowGradients.get(color);if(!gradientId){gradientId="trialGlow"+i;glowGradients.set(color,gradientId);const gradient=el("radialGradient",{id:gradientId},defs);
+    for(const [offset,opacity] of [["0%",.95],["38%",.58],["100%",0]])el("stop",{offset,"stop-color":color,"stop-opacity":opacity},gradient)
+   }
    const phase=Phase.phase(t,o.c,o.r,t.lightEffect==="firefly"?3000:2600,0,map.view?.animationModes);
    if(t.lightEffect==="firefly"&&firefly){g.append(firefly.render(document,t,{x,y,w,h},phase,gradientId));return}
-   const radius=Math.max(.5,Math.min(3,Number(t.glowRadius)||1.35)),intensity=Math.max(.1,Math.min(1,Number(t.glowIntensity)||.72)),glow=el("ellipse",{cx:x+w/2,cy:y+h*.8,rx:w*radius,ry:h*.68*radius,fill:"url(#"+gradientId+")",opacity:intensity,"data-night-glow":"true"},g);
-   el("animate",{attributeName:"opacity",values:[intensity*.78,intensity,intensity*.86,intensity*.96,intensity*.78].join(";"),dur:"2.6s",begin:-phase/1000+"s",repeatCount:"indefinite"},glow)
+   const {radius,intensity,animation}=Phase.glowSpec(t,phase),glow=el("ellipse",{cx:x+w/2,cy:y+h*.8,rx:w*radius,ry:h*.68*radius,fill:"url(#"+gradientId+")",opacity:intensity,"data-night-glow":"true"},g);
+   el("animate",animation,glow)
   }
 
   if(Array.isArray(t.compositeParts)&&t.compositeParts.every(p=>tiles.has(p.id))){for(const p of t.compositeParts){const xx=x+p.x*w,yy=y+p.y*h,ww=p.w*w,hh=p.h*h,px=xx+ww/2,py=yy+hh/2,part=el("g",{transform:"translate("+px+" "+py+") rotate("+(Number(p.rotation)||0)+") scale("+(p.flipX?-1:1)+" "+(p.flipY?-1:1)+") translate("+(-px)+" "+(-py)+")"},g);image(part,tiles.get(p.id),xx,yy,ww,hh,o.c,o.r,Number(p.phase)||0,false,null,t).setAttribute("preserveAspectRatio","none")}}else {const art=image(g,t,x,y,w,h,o.c,o.r,0,false,objectCull);if(batchCandidate){const row={kind:"object",node:holder,art,original:t.image,night,x,y,w,h,rotation:Number(o.rotation)||0,flipX:o.flipX,flipY:o.flipY};batchRows.set(holder,row);batchArt.set(art,row)}}
