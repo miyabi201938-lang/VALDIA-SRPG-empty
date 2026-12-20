@@ -210,14 +210,14 @@ function legacyViewportCull(){
 }
 function createViewportCull(){return Cull?.create()??legacyViewportCull()}
 
-function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null,optimized=false,viewportOptimized=false,animator=null}={}){
+function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,depthMasks=null,optimized=false,viewportOptimized=false,animator=null,objectBatch=false,batchActive=()=>true}={}){
  const ns="http://www.w3.org/2000/svg",el=(name,attrs={},parent)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent?.append(n);return n};
  svg.setAttribute("viewBox","0 0 "+w+" "+h);
  const defs=el("defs"),world=el("g",{transform:"translate("+margin+" "+margin+") scale("+scale+")"}),night=map.view?.night===true,points=G.vertices.map(v=>v.join(",")).join(" ");
  const clip=el("clipPath",{id:"boardClip",clipPathUnits:"userSpaceOnUse"},defs),cellClip=el("clipPath",{id:"trialGroundClip"},defs);el("polygon",{points,"data-trial-ground-clip":"true"},cellClip);
  for(const [id,values] of [["nightTone","0.42 0 0 0 0  0 0.47 0 0 0  0 0 0.70 0.035 0  0 0 0 1 0"],["riverMoonTone","0.87 0 0 0 0.059137255  0 0.87 0 0 0.096352941  0 0 0.87 0 0.114196078  0 0 0 1 0"],["riverBankTone","0.48 0 0 0 0.014274510  0 0.48 0 0 0.042823529  0 0 0.48 0 0.071372549  0 0 0 1 0"]])el("feColorMatrix",{type:"matrix",values},el("filter",{id,"color-interpolation-filters":"sRGB"},defs));
  const ground=el("g",{},world),middle=el("g",{"clip-path":"url(#boardClip)"},world),connections=el("g",{},world),objects=el("g",{"clip-path":"url(#boardClip)"},world),missing=new Set(),frames=[],depthEntries=[],maskCache=new Map();
- const middlePlacements=[];
+ const middlePlacements=[],batchRows=new Map();
  const depthGroup=depth?el("g",{"data-depth-group":"true"},objects):null;
  // Render-only optimization. Static ground definitions are shared, and a
  // single night matrix covers the ground until native-resolution textures
@@ -280,6 +280,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
    const a=t.depthAnchor,anchor=a&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&a.x>=0&&a.x<=1&&a.y>=0&&a.y<=1?a:undefined;
    depthEntries.push(depth.objectEntry({id:"object:"+i,placement:o,tile:t,box:{x,y,w,h},node:holder,anchor,...depthCoverage(depth,t,{x,y,w,h},o,tiles,depthMasks,maskCache)}))
   }
+  if(objectBatch&&!night&&depthObject&&!road&&!t.animation&&!t.lightSource&&!t.lightEffect&&!t.compositeParts?.length&&!t.connection&&o.bridgeState!=="destroyed"){batchRows.set(holder,{kind:"object",node:holder,first:t.image,x,y,w,h,rotation:Number(o.rotation)||0,flipX:o.flipX,flipY:o.flipY})}
   if(road){const cp=el("clipPath",{id:"trialRoad"+i,clipPathUnits:"userSpaceOnUse"},defs);el("polygon",{points,transform:"translate("+(o.c*G.pitchX+(o.r%2)*G.oddRowOffsetX)+" "+o.r*G.pitchY+")"},cp);holder.setAttribute("clip-path","url(#trialRoad"+i+")")}
   const g=el("g",{transform:"translate("+cx+" "+cy+") rotate("+(Number(o.rotation)||0)+") scale("+(o.flipX?-1:1)+" "+(o.flipY?-1:1)+") translate("+(-cx)+" "+(-cy)+")"},holder);
   if(t.lightEffect==="firefly"&&!night)return;
@@ -298,7 +299,7 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
  (map.objects??[]).forEach((o,i)=>{if(o.layer!=="decoration")placed(o,i,objects)});
  svg.replaceChildren(defs,world);groundBleedCache.delete(svg);
  for(const node of svg.querySelectorAll?.("[data-river-animation]")??[]){const a=node.valdiaRiverAnimation;if(a)frames.push({node,...a,phase:0,current:a.first})}
- const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el,animator):null;
+ const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el,animator,objectBatch&&!night?batchRows:null,batchActive):null;
  // Apply atomically per two-frame sprite. No placement, depth, hit-test,
  // or game data changes, and missing conversions retain the original SVG.
  let batchPending=groundBatch;
@@ -328,15 +329,21 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
 
 // Unit bodies share the original SVG object group; Canvas retains selection and labels.
 // Positions passed in logical coordinates; temporary circle dimensions match the old Canvas.
-function createDepthScene(D,parent,objects,el,animator){
+function createDepthScene(D,parent,objects,el,animator,batchRows=null,batchActive=()=>true){
  const actors=new Map(),radius=21/scale,occluders=objects.filter(o=>o.occludes!==false);
  let previous=null,previousSelected=null,lastRows=[],hidden=new Set(),hiddenCache=new Map(),motions=new Map(),viewport=null;
+ const batch=batchRows?globalThis.ValdiaObjectSpriteBatch?.createStaticController({notify:n=>{parent.setAttribute("data-batched-objects",String(n))}}):null;
+ function invalidateBatch(){batch?.invalidate()}
+ function scheduleBatch(){
+  if(!batch||!batchActive())return;
+  batch.schedule(()=>{if(!batchActive()||!parent.isConnected)return null;const m=parent.getScreenCTM();return m?{rows:lastRows.map(r=>r.opacity===1?batchRows.get(r.entry.node)||null:null),scale:Math.hypot(m.a,m.b)*Math.min(2,globalThis.devicePixelRatio||1)}:null});
+ }
  function attr(node,key,value){const v=String(value);if(node.getAttribute(key)!==v)node.setAttribute(key,v)}
  function update(units,selected=null){
   const prepared=units.map(u=>({id:"unit:"+u.id,foot:u.foot??D.cellFoot(...u.cell.split(",").map(Number)),color:u.color,sprite:u.sprite||"",motion:u.motion??null}));
   const same=previous&&previous.length===prepared.length&&prepared.every((u,i)=>{const p=previous[i];return u.id===p.id&&u.foot.x===p.foot.x&&u.foot.y===p.foot.y&&u.color===p.color&&u.sprite===p.sprite&&u.motion===p.motion});
   if(same&&selected===previousSelected)return lastRows;
-  const next=new Map(),entries=objects.slice(),nextCache=new Map(),nextHidden=new Set(),nextMotions=new Map();
+  invalidateBatch();const next=new Map(),entries=objects.slice(),nextCache=new Map(),nextHidden=new Set(),nextMotions=new Map();
   for(const u of prepared){
    const {id,foot}=u;let node=actors.get(id);const tag=u.sprite?"g":"circle";if(!node||node.getAttribute("data-placeholder-kind")!==tag){node=el(tag,{"data-depth-unit":id,"data-placeholder-kind":tag,...(u.sprite?{}:{r:radius})});if(u.sprite)node.append(el("circle",{r:radius}),el("image",{}))}
    if(u.sprite){const [badge,art]=node.children;attr(badge,"cx",foot.x);attr(badge,"cy",foot.y);attr(badge,"fill",u.color);const oldMotion=motions.get(id),clip=oldMotion?.source===u.motion?oldMotion.clip:fieldClip(u.motion);if(clip&&animator){const a=oldMotion?.source===u.motion&&oldMotion.node===art&&oldMotion.fallback===u.sprite?oldMotion:{node:art,source:u.motion,clip,fallback:u.sprite,visible:()=>!viewport||intersects(a.bounds,viewport)};a.bounds={x:margin+foot.x*scale-21,y:margin+foot.y*scale-27,w:42,h:48};nextMotions.set(id,a);if(a!==oldMotion)attr(art,"href",u.sprite)}else attr(art,"href",u.sprite);attr(art,"x",foot.x-radius*.75);attr(art,"y",foot.y-radius*1.25);attr(art,"width",radius*1.5);attr(art,"height",radius*1.875)}else{attr(node,"cx",foot.x);attr(node,"cy",foot.y);attr(node,"fill",u.color)}
@@ -351,7 +358,7 @@ function createDepthScene(D,parent,objects,el,animator){
   }
   const rows=D.plan(entries,selected===null?null:"unit:"+selected);
   D.apply(parent,rows);actors.clear();for(const [id,node] of next)actors.set(id,node);
-  motions=nextMotions;animator?.replaceUnits?.([...motions.values()]);previous=prepared.map(u=>({...u,foot:{...u.foot}}));previousSelected=selected;lastRows=rows;hidden=nextHidden;hiddenCache=nextCache;return rows
+  motions=nextMotions;animator?.replaceUnits?.([...motions.values()]);previous=prepared.map(u=>({...u,foot:{...u.foot}}));previousSelected=selected;lastRows=rows;hidden=nextHidden;hiddenCache=nextCache;scheduleBatch();return rows
  }
  
  // Moving one NPC must not recreate the whole depth plan or test every alpha
@@ -360,7 +367,7 @@ function createDepthScene(D,parent,objects,el,animator){
  function moveVisual(id,foot){
   const key="unit:"+id,index=lastRows.findIndex(r=>r.entry.id===key);
   if(index<0||!Number.isFinite(foot?.x)||!Number.isFinite(foot?.y))return false;
-  const old=lastRows[index],node=old.entry.node;
+  invalidateBatch();const old=lastRows[index],node=old.entry.node;
   if(node.getAttribute("data-placeholder-kind")==="g"){
    const [badge,art]=node.children;const a=motions.get(key);if(a)a.bounds={x:margin+foot.x*scale-21,y:margin+foot.y*scale-27,w:42,h:48};attr(badge,"cx",foot.x);attr(badge,"cy",foot.y);attr(art,"x",foot.x-radius*.75);attr(art,"y",foot.y-radius*1.25)
   }else{attr(node,"cx",foot.x);attr(node,"cy",foot.y)}
@@ -368,9 +375,9 @@ function createDepthScene(D,parent,objects,el,animator){
   lastRows.splice(index,1);let lo=0,hi=lastRows.length;
   while(lo<hi){const mid=(lo+hi)>>1;if(D.compare(lastRows[mid].entry,row.entry)<=0)lo=mid+1;else hi=mid}
   lastRows.splice(lo,0,row);if(parent.children[lo]!==node)parent.insertBefore(node,lastRows[lo+1]?.entry.node??null);
-  previous=null;hiddenCache.delete(key);hidden.delete(id);return true
+  previous=null;hiddenCache.delete(key);hidden.delete(id);scheduleBatch();return true
  }
- const scene={update,moveVisual,setViewport:v=>{viewport=v},hiddenIds:()=>new Set(hidden),clear:()=>update([])};scene.clear();return scene
+ const scene={update,moveVisual,setViewport:v=>{viewport=v;scheduleBatch()},invalidateBatch,hiddenIds:()=>new Set(hidden),clear:()=>update([])};scene.clear();return scene
 }
 
 // Camera math and gesture policy are independent from combat state.
