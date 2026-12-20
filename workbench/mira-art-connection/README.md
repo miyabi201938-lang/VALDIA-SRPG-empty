@@ -51,3 +51,16 @@ node workbench/mira-art-connection/capture-fk.cjs /tmp/mira-fk.json --ready-grid
 node workbench/mira-art-connection/mira-visible-art-seams-v002.cjs "$SRC" /tmp/mira-source.rgba /tmp/mira-fk.json /tmp/mira-seams
 ```
 出力 `ready-0.5.rgba` と `ready-0.5-checker.rgba` を上記と同じ方法で1025×1535 PNGへ符号化。原画と試作PNGは個人環境のみに保管。
+
+## v003 胸当て剛体接続・前後遮蔽試験（2026-12-20）
+- 同じ承認済みv041原画・実FK JSONを入力。左右の見える胸当てを一枚のRGBA部品（実画素43,483、見えない領域の仮補完14,449画素）にし、既存thoracic.T6/v037で剛体移動。構え4時点の単位基底長・直交誤差最大5.69e-14、ready .5で右11.79px、上1.26px、回転3.23°。standは無変換時の直接コピーで原画RGBA一致（全パーツ再合成を証明するものではない）。
+- 硬い境界の完全剛体合成は、剣の左右縁と左脇で段差・仮下地の粗さが発生するため外観不合格。独立部品試験は残し、閲覧用の合成はv002を下地に確実な胸中央の剛体サンプルを重ねる混合方式とした。ready .5の剛体ウエイト>.999は20,948画素、境界混合12,656画素。先の境界不良は軽減するが、金属全体が完全剛体に見えることや隠面の正しさはまだ未確認。マスク内の硬合成の元前景変化0、混合版のv002前景変化0、v002からの内部完全透過穴の追加0（構え4時点）。原画との首・胸指定範囲の新規完全透過穴も0。頭部はv002のまま。
+- ready .5混合版RGBA SHA256 43f8a12e0425409394d39e172b2e072fe11607920c90adbac0497e2b55062950、透過PNG 1025×1535 SHA256 6b86c0897d72dd3ad5c1a66ec18d22b9c8791b88774f477e920b3e6cfa7c1d1e、PNG再読込一致。比較、透過、市松PNGを非公開Libraryに提出。原画・ゲーム・正式素材・既存エンジン・停止中タスク無変更。
+- 次工程は剣とマントの実輪郭分離（仮の前景包絡線を置換）、装甲裏・脇の下地を描き足すこと。硬い合成の見え方が改善してから肩・腕接続へ進む。未承認の全身アニメとして登録しない。
+
+### v003再現
+v002と同じ入力・FK取得後:
+```bash
+node workbench/mira-art-connection/mira-chest-rigid-v003.cjs "$SRC" /tmp/mira-source.rgba /tmp/mira-fk.json /tmp/mira-rigid
+```
+`ready-0.5.rgba` が混合候補、`ready-0.5-hard.rgba` が硬合成（不合格）、`chest-texture.rgba` が仮隠面込みの独立部品、`ready-0.5-layer.rgba` は前景マスク適用済み剛体層。
