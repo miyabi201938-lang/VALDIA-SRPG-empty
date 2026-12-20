@@ -1,0 +1,104 @@
+{
+  "grid": [
+    3,
+    2
+  ],
+  "width": 512,
+  "height": 512,
+  "anchor": [
+    0.52,
+    0.9
+  ],
+  "metrics": [
+    {
+      "i": 0,
+      "width": 512,
+      "height": 512,
+      "zero": 161212,
+      "opaque": 59073,
+      "edge": 0,
+      "bodyBounds": [
+        22,
+        37,
+        454,
+        458
+      ],
+      "sha": "241548566be4993ae3367ef28558256f692a016667f5ed8eb0b1f2862d5b8d33"
+    },
+    {
+      "i": 1,
+      "width": 512,
+      "height": 512,
+      "zero": 168216,
+      "opaque": 53728,
+      "edge": 0,
+      "bodyBounds": [
+        13,
+        29,
+        453,
+        460
+      ],
+      "sha": "7e05042978f5f8f8962c87cf7a1332b68208925ffde9c922928b6c0ed7b9a372"
+    },
+    {
+      "i": 2,
+      "width": 512,
+      "height": 512,
+      "zero": 176985,
+      "opaque": 51679,
+      "edge": 0,
+      "bodyBounds": [
+        9,
+        27,
+        451,
+        459
+      ],
+      "sha": "ff173ee2f7208485ffba5fb048a14776dfa35073b71818de10c8a5798bebce73"
+    },
+    {
+      "i": 3,
+      "width": 512,
+      "height": 512,
+      "zero": 158212,
+      "opaque": 61398,
+      "edge": 0,
+      "bodyBounds": [
+        24,
+        36,
+        463,
+        458
+      ],
+      "sha": "7315521166095d36876eb376fd703a79ca5307fa3b2f9bb61c29a1a1609e71d9"
+    },
+    {
+      "i": 4,
+      "width": 512,
+      "height": 512,
+      "zero": 167687,
+      "opaque": 53626,
+      "edge": 0,
+      "bodyBounds": [
+        8,
+        27,
+        462,
+        458
+      ],
+      "sha": "c4b0d9155bb8b834278a7731ee74fbedb44fb3fb78ae35d450bfe0b1e80a10e8"
+    },
+    {
+      "i": 5,
+      "width": 512,
+      "height": 512,
+      "zero": 172797,
+      "opaque": 54532,
+      "edge": 0,
+      "bodyBounds": [
+        17,
+        31,
+        468,
+        456
+      ],
+      "sha": "da56191d669edf9395db46cd064c3160e92d5be0f8d3dc65a76d0a123b476acb"
+    }
+  ]
+}
