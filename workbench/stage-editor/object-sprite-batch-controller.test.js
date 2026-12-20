@@ -25,5 +25,13 @@ c.invalidate();assert.equal(parent.children.filter(n=>n.replacement).length,0);a
 fail=true;c.schedule(()=>({rows,scale:1}));await delay(40);assert.equal(parent.children.filter(n=>n.replacement).length,0);assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,0);
 c.invalidate();fail=false;slow=true;c.schedule(()=>({rows,scale:1}));await delay(12);c.invalidate();assert.equal(parent.children.filter(n=>n.replacement).length,0);await delay(100);assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,0);assert.equal(peak,1);
 slow=false;c.schedule(()=>null);await delay(15);c.schedule(()=>({rows,scale:1}));await delay(50);assert.equal(core.filter(x=>x.node.attrs.has('data-object-batch-hidden')).length,6);c.invalidate();
-console.log('PASS: deferred readiness retry, static order/barriers, animation exclusion, pixel budget, source reuse, restoration, failure fallback, stale cancellation');
+// Install multiple split rasters at the exact first original in painter order.
+const large=Array.from({length:12},(_,i)=>row(i)),expected=A.staticRuns(large,10);
+assert.ok(expected.length>1);
+c.schedule(()=>({rows:large,scale:10}));await delay(80);
+assert.equal(parent.children.filter(n=>n.replacement).length,expected.length);
+for(const run of expected){const first=run.rows[0].node,i=parent.children.indexOf(first);assert.ok(parent.children[i-1].replacement);assert.ok(run.rows.every(r=>r.node.attrs.has('data-object-batch-hidden')))}
+const chosen=new Set(expected.flatMap(r=>r.rows));assert.ok(large.filter(r=>!chosen.has(r)).every(r=>!r.node.attrs.has('data-object-batch-hidden')));
+c.invalidate();assert.ok(large.every(r=>!r.node.attrs.has('data-object-batch-hidden')));assert.equal(parent.children.filter(n=>n.replacement).length,0);
+console.log('PASS: split insertion, deferred readiness retry, static order/barriers, animation exclusion, pixel budget, source reuse, restoration, failure fallback, stale cancellation');
 })().catch(e=>{console.error(e);process.exitCode=1})
