@@ -9,13 +9,41 @@ const expected=base.href+"maps/terrain/masters/ground/grass.png";
 assert.equal(P.localTiles(map,[tile],base)[0].image,expected);
 assert.equal(P.localTiles(map,[{...tile,src:expected}],base)[0].image,expected);
 assert.equal(P.localTiles(map,[{...tile,remoteRegistered:true}],base).length,0);
-assert.throws(()=>P.localTiles(map,[{...tile,src:"../../maps/terrain/masters/../../../secret.png"}],base),/未登録/);
-assert.throws(()=>P.localTiles(map,[{...tile,src:"https://evil.example/maps/terrain/masters/grass.png"}],base),/未登録/);
+assert.throws(()=>P.localTiles(map,[{...tile,src:"../../maps/terrain/masters/../../../secret.png"}],base),/1枚目なし/);
+assert.throws(()=>P.localTiles(map,[{...tile,src:"https://evil.example/maps/terrain/masters/grass.png"}],base),/1枚目なし/);
+
+// Current published index and older IndexedDB representations.
+const realIndex=require("../../maps/terrain/masters/library-index.json");
+const all=[...realIndex.tiles,...(realIndex.archivedTiles??[])];
+const wholeMap={cells:Object.fromEntries(all.map((t,i)=>[i+",0",t.id])),objects:[]};
+const old=all.map(t=>({...t,remoteRegistered:false,src:"../../maps/terrain/masters/"+t.image}));
+const rows=P.localTiles(wholeMap,old,base,realIndex);
+assert.equal(rows.length,all.length);
+for(const t of realIndex.tiles.filter(t=>t.animation)){const row=rows.find(x=>x.id===t.id);assert.equal(row.animation.frame2Src,base.href+"maps/terrain/masters/"+t.animation.frame2Image);assert.ok(!row.draftVisualWarning)}
+const fire=all.find(t=>t.id==="obj-valdia-campfire-v2-f1"),fireMap={cells:{},objects:[{id:fire.id}]};
+const legacy={...fire,src:"../../maps/terrain/masters/"+fire.image,animation:{frameMs:300}};
+const recovered=P.localTiles(fireMap,[legacy],base,realIndex)[0];
+assert.equal(recovered.animation.frame2Src,base.href+"maps/terrain/masters/"+fire.animation.frame2Image);
+assert.equal(P.localTiles(fireMap,[{...legacy,src:"https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/maps/terrain/masters/"+fire.image,image:undefined}],base,realIndex)[0].animation.frame2Src,recovered.animation.frame2Src);
+const local={...legacy,src:"data:image/png;base64,iVBORw0KGgo=",image:undefined};
+const fallback=P.localTiles(fireMap,[local],base,realIndex)[0];
+assert.equal(fallback.animation,undefined);assert.match(fallback.draftVisualWarning,/静止表示/);assert.ok(local.animation);
+const octet={...local,animation:{frameMs:300,frame2DataUrl:"data:application/octet-stream;base64,iVBORw0KGgo="}};
+assert.equal(P.localTiles(fireMap,[octet],base,realIndex)[0].animation.frame2Src,"data:image/png;base64,iVBORw0KGgo=");
+const alt={...local,animation:{frameMs:300,frame2DataUrl:"data:text/plain;base64,AAAA",frame2Src:base.href+"maps/terrain/masters/"+fire.animation.frame2Image}};
+assert.equal(P.localTiles(fireMap,[alt],base,realIndex)[0].animation.frame2Src,alt.animation.frame2Src);
+assert.throws(()=>P.localTiles({cells:{},objects:[{id:"x"},{id:"y"}]},[],base,realIndex),/素材なし：x\n素材なし：y/);
+const bridge={id:"bridge",name:"bridge",kind:"object",src:"../../maps/terrain/masters/objects/b.png",destruction:{kind:"bridge",repairable:true,image:"objects/b-destroyed.png"}};
+assert.equal(P.localTiles({cells:{},objects:[{id:"bridge"}]},[bridge],base)[0].destruction.image,base.href+"maps/terrain/masters/objects/b-destroyed.png");
+assert.throws(()=>P.localTiles({cells:{},objects:[{id:"bridge"}]},[{...bridge,destruction:{kind:"bridge"}}],base),/破壊後画像なし/);
+console.log("published index/legacy animation regression PASS");
+
 let latest=structuredClone(map),work=null,records=[tile];
 const asyncResult=(result)=>{const q={result};queueMicrotask(()=>q.onsuccess());return q};
 global.indexedDB={open:()=>asyncResult({close(){},transaction(name){return {objectStore(store){return {get(){return asyncResult({data:{map:latest}})},getAll(){return asyncResult(records)}}}}}})};
 global.ValdiaEditorDraft={readWorking:async()=>work,create:({snapshot,restore})=>({start:async()=>{if(work)restore(work)},save:async()=>{work=structuredClone(snapshot());return true}})};
 global.confirm=()=>true;
+global.fetch=async()=>({ok:false});
 (async()=>{
  assert.equal(await P.scenarioWork(stage),null);
  const w=await P.prepareStageWork({stage,map,tiles:P.localTiles(map,[tile],base)});
