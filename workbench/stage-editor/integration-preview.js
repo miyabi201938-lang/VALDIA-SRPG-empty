@@ -7,8 +7,12 @@ let goalDisplayOwner=null,goalDisplayRevision=0;
 let deployInspection=null,deployInspectOwner=null,deployInspectCell=null,deployInspectId=null,deployBuildOpen=false,deploySystemOpen=false,deploySlotMode=null,deployBoardOwner=null,deployRosterSignature="";
 const $=id=>document.getElementById(id),ctx=$("canvas").getContext("2d"),I=window.ValdiaStageTrial;let rules,project,game,chosen=null,selected=null,miss=false,resolveLine=null,lineIndex=0,partner="partner",shared=null,loader=null,loading=false,pendingTarget=null,common=true,skillCatalog=[],pendingArea=null,campaign=null,campaignTicket=null,campaignResult=null,campaignNotice="",authored=null,deployment=null,dialogues=null,movies=null,trialProject=null,inspectedEnemy=null;
 
-const developmentTest=window.ValdiaDevelopmentTest.enabled(location.search);
-const campaignStorage=window.ValdiaDevelopmentTest.storageFor(location.search,window.localStorage);
+const draftTestToken=new URLSearchParams(location.search).get("draftTest");
+const developmentTest=draftTestToken!==null||window.ValdiaDevelopmentTest.enabled(location.search);
+const campaignStorage=draftTestToken!==null?window.ValdiaDevelopmentTest.memoryStorage():window.ValdiaDevelopmentTest.storageFor(location.search,window.localStorage);
+let draftTestStageId=null;const draftLocalTiles=new Map(),draftTracks=new Map();
+if(draftTestToken!==null){$("draftPlaytestPanel").hidden=false;document.body.classList.add("draft-test-loading");document.querySelector("main").inert=true}
+window.addEventListener("pagehide",event=>{if(!event.persisted)for(const t of draftTracks.values())URL.revokeObjectURL(t.url)});
 let devFast=false,devSkipBattleDialogue=false,devWorking=false;
 if(developmentTest){$("devTestPanel").hidden=false}
 // Reuse the existing full presentation runtime. No legacy game logic.
@@ -43,7 +47,9 @@ for(const t of window.ValdiaStage.battleBgmOptions())if(t.path)sceneTracks[t.sce
 let audioScene=null,audioUnlocked=false,audioOverride=null,audioBackground=document.hidden;
 let musicOwner=null,musicFaction=null;
 function currentBattleBgm(){
- return window.ValdiaStage.turnBattleBgm(game?.stage,game&&musicOwner===game?musicFaction:null)
+ const stage=game?.stage,faction=game&&musicOwner===game?musicFaction:null;
+ if(draftTestStageId&&stage?.id===draftTestStageId){const factions=window.ValdiaStage.turnFactions(stage),f=factions.find(v=>v.id===faction)??factions[0],t=draftTracks.get(f?.id);if(t)return {scene:t.scene,name:t.name+"（端末曲）"}}
+ return window.ValdiaStage.turnBattleBgm(stage,faction)
 }
 function phaseSound(ally){
  if(!audio.canPlaySe())return;
@@ -88,7 +94,7 @@ function desiredAudio(){if(audioOverride!=null)return audioOverride;if(storyScre
 function syncAudio(force=false){
  updateBattleBgmInfo();const scene=desiredAudio();if(!force&&scene===audioScene)return;audioScene=scene;
  if(scene==="silent"){audio.stopBgm();return}
- if(!audio.getBgm(scene)){const [path,volume,loop=true]=sceneTracks[scene],track=new Audio(new URL("../../"+path.split("/").map(encodeURIComponent).join("/"),document.baseURI).href);audio.registerBgm(scene,track,{volume,loop,managedVolume:true,preload:"none"})}
+ if(!audio.getBgm(scene)){const local=[...draftTracks.values()].find(t=>t.scene===scene);if(local){const track=new Audio(local.url);track.addEventListener("error",()=>{const found=[...draftTracks.entries()].find(([,t])=>t===local);if(!found)return;draftTracks.delete(found[0]);URL.revokeObjectURL(local.url);$("draftPlaytestStatus").textContent+=" ／ "+local.name+"：再生失敗・既定曲へ復帰";syncAudio(true)},{once:true});audio.registerBgm(scene,track,{volume:.55,loop:true,managedVolume:true,preload:"none"})}else{const [path,volume,loop=true]=sceneTracks[scene],track=new Audio(new URL("../../"+path.split("/").map(encodeURIComponent).join("/"),document.baseURI).href);audio.registerBgm(scene,track,{volume,loop,managedVolume:true,preload:"none"})}}
  if(audioUnlocked&&!audioBackground)audio.setBgmScene(scene).catch(e=>console.warn("BGM",e));else if(audioBackground)audio.stopBgm();
 }
 function resumeAudio(){audioUnlocked=true;audio.resumeFromGesture().catch(()=>{});if(audioBackground)return;const scene=desiredAudio();syncAudio();if(scene!=="silent"&&audio.canPlayBgm()&&audio.getBgm(scene)?.paused&&!audio.getBgm(scene)?.ended){audio.setBgmScene(scene,{restart:false}).then(()=>{if(desiredAudio()===scene&&audio.canPlayBgm()&&audio.getBgm(scene)?.paused&&!audio.getBgm(scene)?.ended)return audio.playBgm(scene)}).catch(e=>console.warn("BGM",e))}}
@@ -342,6 +348,7 @@ function drawStoryFlow(s){
  if(title||intro||session&&storyScreen==="battle"&&s.phase!=="ended"&&!(s.phase==="deploy"&&deployBuildOpen))$("campaignPanel").hidden=true;
  if(title){$("optionSaveControls").hidden=true;$("optionSaveUnavailable").hidden=false;$("campaignPlayRecord").textContent="セーブデータ未選択";}
  drawDeploySystem(s);renderStoryManager();
+ if(draftTestToken!==null){$("source").disabled=true;$("authoredLoad").disabled=true;$("storyRouteFile").disabled=true;$("storyRead").disabled=true}
  $("guideContext").textContent=s.phase==="deploy"?"まず勝敗条件と敵の配置を確認し、出撃準備を整えましょう。":s.phase==="ended"?"戦闘結果を確認しましょう。":"味方を選んで行動。必要なときに各項目を開いて確認できます。";
  if(intermission&&campaign){$("campaignHeading").textContent="インターミッション";const p=campaign.progress();$("campaignNext").textContent=p.cleared?"全章クリア":s.phase==="deploy"?"出撃準備へ":s.result==="defeat"?"再挑戦へ":"次の章へ";$("campaignNext").disabled=!!p.cleared||loading||s.busy;}
 }
@@ -610,7 +617,7 @@ const terrainAssetsReady=fetch(assetBase+"library-index.json",{cache:"no-cache"}
  }));
  terrainOwner=null;draw()
 }).catch(()=>{$("mapAssetStatus").textContent="素材索引取得失敗・仮表示"});
-function bridgeRules(base){const bindings={...base.bindings};for(const t of terrainTiles?.values()??[]){if(t.kind==="object"&&t.type==="bridge"&&t.terrainEffectId==="bridge"&&base.definitions?.bridge)bindings[t.id]="bridge"}return {...base,bindings,bridgeMasters:{...verifiedBridgeMasters}}}
+function bridgeRules(base){const bindings={...base.bindings};for(const t of draftLocalTiles.values())if(t.terrainEffectId&&Object.hasOwn(base.definitions??{},t.terrainEffectId))bindings[t.id]=t.terrainEffectId;for(const t of terrainTiles?.values()??[]){if(t.kind==="object"&&t.type==="bridge"&&t.terrainEffectId==="bridge"&&base.definitions?.bridge)bindings[t.id]="bridge"}return {...base,bindings,bridgeMasters:{...verifiedBridgeMasters}}}
 const center=MapView.center;
 function path(k){ctx.beginPath();MapView.vertices(k).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath()}
 let cameraBusy=false,cameraOwner=null,cameraRAF=0,cameraCell=null;
@@ -1682,6 +1689,27 @@ async function openAuthored(retain=null,{resume=false}={}){
  if(fromSave)campaignNotice="保存した出撃配置 "+restored.choices.length+"人を復元。"+(restored.rejected.length?" 再配置が必要："+restored.rejected.map(x=>(game.characters[x.characterId]?.name??x.characterId)+"（"+x.reason+"）").join("、"):"");
  closeDeploySystem();status(keep||fromSave?campaignNotice:"制作データ接続："+stage.title+"（正式UI採用前）");
 }
+async function openDraftPlaytest(){
+ const panel=$("draftPlaytestStatus"),base=new URL("../../",location.href);loading=true;
+ try{
+  const snapshot=await window.ValdiaDraftPlaytest.readTest(draftTestToken),stage=snapshot.stage;
+  $("draftPlaytestBack").href=window.ValdiaDraftPlaytest.returnUrl(snapshot,base);
+  await terrainAssetsReady;if(!terrainTiles)throw Error("共有素材索引を取得できません");
+  for(const t of snapshot.tiles){if(!t?.id||!["ground","decal","object"].includes(t.kind)||!t.image)throw Error("試験素材形式不正");draftLocalTiles.set(t.id,t);terrainTiles.set(t.id,t)}
+  const used=new Set([...Object.values(stage.map.cells),...stage.map.objects.map(o=>o.id)].filter(Boolean));
+  for(const id of used){const t=terrainTiles.get(id);if(!t)throw Error("未登録素材："+id+"。マップエディタから直接テストするか素材を登録してください");for(const part of t.compositeParts??[])if(part?.id)used.add(part.id)}
+  const warnings=[];const probe=new Audio();for(const f of window.ValdiaStage.turnFactions(stage)){try{const record=await window.ValdiaDraftPlaytest.readMusic(stage.id,f.id);if(!record)continue;if(!probe.canPlayType(record.blob.type)){warnings.push(f.name+"：この端末では非対応の音声形式");continue}draftTracks.set(f.id,{scene:"local-test-bgm-"+draftTracks.size,name:record.name,url:URL.createObjectURL(record.blob)})}catch(e){warnings.push(f.name+"：端末曲取得失敗・既定曲")}}
+  loader??=await import("./shared-character-loader.js?v=20261218-starter-passives");const version=await loader.loadShared(stage.designVersion),bridge=loader.authoredBridge(version);
+  const levels=Object.fromEntries(Object.entries(version.entry.design.characters).filter(([,c])=>c.faction==="ally"&&Number.isInteger(c.joinLevel)).map(([k,c])=>[k,c.joinLevel]));
+  for(const p of stage.placements.filter(p=>p.side==="ally"))levels[p.characterId]=p.level;
+  draftTestStageId=stage.id;authored={stage,rules,bridge,levels,story:null,slot:null};
+  await openAuthored();const o=[...$("source").options].find(o=>o.value==="authored");o.disabled=false;$("source").value="authored";$("trialBgmPreview").checked=true;
+  $("authoredStatus").textContent="編集中のマップ："+stage.title;
+  panel.textContent=stage.title+" ／ "+(stage.map.name||"編集中マップ")+" ／ "+stage.map.cols+"×"+stage.map.rows+" ／ 端末BGM "+draftTracks.size+"曲"+(warnings.length?" ／ "+warnings.join("・"):"");
+  $("draftPlaytestBack").textContent="制作画面へ戻る";document.body.classList.remove("draft-test-loading");loading=false;draw()
+ }catch(e){panel.textContent="編集中テストを開始できません："+e.message;status(panel.textContent);$("start").disabled=$("reset").disabled=$("source").disabled=true;document.body.classList.add("draft-test-loading")}
+ finally{loading=false;document.querySelector("main").inert=false}
+}
 async function importAuthored(){
  if(!canImportAuthored(game?.snapshot()))throw Error("戦闘中または戦闘結果未精算のため、制作ステージを変更できません");
  const manifestFile=$("storyManifest").files[0],slot=$("storySlot").value,file=$("authoredFile").files[0],rulesFile=$("authoredRules").files[0],levelText=$("authoredLevels").value;if(!file)throw Error("ステージJSONを選択してください");
@@ -1792,6 +1820,6 @@ try{
   $("devGoRound").onclick=guard(()=>devAction("round"));
   $("devRestart").onclick=()=>{if(!devWorking&&!loading&&!game?.snapshot().busy&&window.confirm("この開発試験だけを破棄してやり直しますか？"))location.reload()};
  }
- await loadDefaultStoryRoute();
-}catch(e){status("起動失敗: "+e.message)}
+ if(draftTestToken!==null)await openDraftPlaytest();else await loadDefaultStoryRoute();
+}catch(e){status("起動失敗: "+e.message);if(draftTestToken!==null){$("draftPlaytestStatus").textContent="編集中テスト起動失敗："+e.message;document.querySelector("main").inert=false}}
 })();
