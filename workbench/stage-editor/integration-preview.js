@@ -415,29 +415,30 @@ async function exitStory({suspended=false}={}){
 }
 
 const MapView=window.ValdiaStageMapView,turnPrompt=MapView.createTurnPrompt();let actionOpen=false,systemOpen=false,attackMode=false,moveAttackMode=false,moveTarget=null,infoOpen=false,committing=false;let terrainInspect=null;let mapZoom=1,pendingMove=null,terrainTiles=null,terrainOwner=null,terrainReady=false,terrainRevision=-1,terrainScene=null;
- // Optional ground-only renderer. Default and every fresh page load use legacy.
+ // Optional hybrid renderer. Default and every fresh page load use legacy.
  const rendererSelect=$("mapRenderer"),rendererStatus=$("mapRendererStatus");
  let pixiGround=null;
  if(rendererSelect&&rendererStatus&&$("mapPixiGround")){
-  try{pixiGround=window.ValdiaPixiGround?.create({mount:$("mapPixiGround"),view:MapView,notify:(state,message)=>{rendererStatus.textContent=message;rendererStatus.dataset.renderer=state;if(state==="pixi")scheduleMapViewport();if(state==="legacy"){rendererSelect.value="legacy";queueMicrotask(()=>{if(!routeRasterWanted())clearRouteRaster()});if(terrainReady)resizeMap()}}})??null}catch(e){console.warn("Pixi adapter unavailable",e)}
+  try{pixiGround=window.ValdiaPixiGround?.create({mount:$("mapPixiGround"),view:MapView,notify:(state,message)=>{rendererStatus.textContent=message;rendererStatus.dataset.renderer=state;if(state==="pixi"){scheduleMapViewport();queueMicrotask(syncBattleObjectBatch)}if(state==="legacy"){rendererSelect.value="legacy";queueMicrotask(()=>{if(!routeRasterWanted())clearRouteRaster();syncBattleObjectBatch()});if(terrainReady)resizeMap()}}})??null}catch(e){console.warn("Pixi adapter unavailable",e)}
   rendererSelect.value="legacy";rendererSelect.disabled=!pixiGround;
   if(!pixiGround)rendererStatus.textContent="従来描画（試験機能なし）";
-  rendererSelect.onchange=()=>{pixiGround?.setEnabled(rendererSelect.value==="pixi");if(!routeRasterWanted())clearRouteRaster();else scheduleMapViewport()};
+  rendererSelect.onchange=()=>{pixiGround?.setEnabled(rendererSelect.value==="pixi");if(!routeRasterWanted())clearRouteRaster();else scheduleMapViewport();syncBattleObjectBatch()};
   // A restored BFCache page keeps legacy rendering; user can opt in again.
   window.addEventListener("pagehide",()=>{rendererSelect.value="legacy";pixiGround?.setEnabled(false)});
  }
  let mapAnimationVisible=null,cameraIdleAt=0,cameraIdleTimer=null;
  function restoreCameraDecorations(){
-  if(cameraIdleTimer!==null)clearTimeout(cameraIdleTimer);cameraIdleTimer=null;cameraIdleAt=0;
+  const wasMoving=cameraIdleAt!==0;if(cameraIdleTimer!==null)clearTimeout(cameraIdleTimer);cameraIdleTimer=null;cameraIdleAt=0;
    $("board").classList.remove("camera-moving");
-  if(objectBatchEnabled||routeRasterWanted())scheduleMapViewport();
+  if(objectBatchWanted()&&wasMoving)terrainScene?.refreshBatch?.();
+   if(objectBatchWanted()||routeRasterWanted())scheduleMapViewport();
   if(!document.hidden&&$("mapAnimation").checked&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length)$("mapTerrain").unpauseAnimations?.()
  }
  function holdCameraDecorations(){
   if(!viewportOptimized)return;
   cameraIdleAt=performance.now()+420;
   if(cameraIdleTimer!==null)return;
-  terrainScene?.invalidateBatch?.();$("board").classList.add("camera-moving");$("mapTerrain").pauseAnimations?.();
+  terrainScene?.suspendBatch?.();$("board").classList.add("camera-moving");$("mapTerrain").pauseAnimations?.();
   function check(){if(pan.active()||pan.stats().points)cameraIdleAt=performance.now()+420;const left=cameraIdleAt-performance.now();if(left>0){cameraIdleTimer=setTimeout(check,left);return}restoreCameraDecorations()}
   cameraIdleTimer=setTimeout(check,170)
  }
@@ -448,7 +449,13 @@ const verifiedBridgeMasters={};
 const depthMasks=new Map();
 const mapPerfMode=new URLSearchParams(location.search).get("mapPerf");
 const optimizedTerrain=mapPerfMode!=="legacy",viewportOptimized=optimizedTerrain&&mapPerfMode!=="shared";
-const objectBatchEnabled=viewportOptimized&&new URLSearchParams(location.search).get("objectBatch")==="1";
+const objectBatchParam=new URLSearchParams(location.search).get("objectBatch");
+ const objectBatchExplicit=objectBatchParam==="1"?true:objectBatchParam==="0"?false:null;
+ const objectBatchMobile=matchMedia("(pointer:coarse), (max-width:760px)").matches;
+ const objectBatchEnabled=viewportOptimized&&(objectBatchExplicit===true||objectBatchExplicit===null&&objectBatchMobile);
+ function objectBatchWanted(){return objectBatchEnabled&&!!window.ValdiaObjectSpriteBatch?.trialEnabled?.({explicit:objectBatchExplicit,optimized:viewportOptimized,mobile:objectBatchMobile,pixi:rendererSelect?.value==="pixi"&&!!pixiGround?.isActive()})}
+ function showBattleObjectBatch(n=0){const el=$("mapObjectBatchStatus");if(!el)return;el.hidden=!objectBatchWanted();el.textContent=n?"静止物体："+n+"個を一括描画":"静止物体：従来描画・準備中"}
+ function syncBattleObjectBatch(){if(!objectBatchWanted()){terrainScene?.invalidateBatch?.(true);showBattleObjectBatch()}else{if($("mapObjectBatchStatus")?.hidden)showBattleObjectBatch();scheduleMapViewport()}}
 const nightTextureCache=optimizedTerrain?window.ValdiaNightTextureCache?.create():null;
 // Motion cache trial: automatically active only with the mobile Pixi trial.
 const routeCacheParam=new URLSearchParams(location.search).get("mapRouteCache");
@@ -1368,7 +1375,7 @@ function draw(){
  drawMini(occupied,w,h,currentTerrainRevision);
  if(terrainOwner!==game||terrainRevision!==currentTerrainRevision){terrainOwner=game;terrainRevision=currentTerrainRevision;terrainReady=false;terrainScene?.invalidateBatch?.(true);terrainScene=null;clearRouteRaster();performanceScene=null;viewportStats=null;pixiGround?.clear();terrainAnimator.replaceUnits?.([]);terrainAnimator.replace([]);$("mapTerrain").replaceChildren();if(terrainTiles){try{const renderMap=currentTerrainRevision>0?game.map.renderMap():game.stage.map;
   const owner=game;if(performanceOwner!==owner){abortMapGesture();performanceOwner=owner;nightTextureCache?.reset(owner);depthMasks.clear();maskOwner=null;terrainBuilds=0}
-  const v=MapView.renderTerrain($("mapTerrain"),renderMap,terrainTiles,window.ValdiaHexConnectionRuntime,w,h,{firefly:window.ValdiaFireflyLayout,depth:window.ValdiaDepthOrder,depthMasks,optimized:optimizedTerrain,viewportOptimized,animator:terrainAnimator,objectBatch:objectBatchEnabled,batchActive:()=>!document.hidden&&!cameraIdleAt&&$("mapSurface").getClientRects().length>0});
+  const v=MapView.renderTerrain($("mapTerrain"),renderMap,terrainTiles,window.ValdiaHexConnectionRuntime,w,h,{firefly:window.ValdiaFireflyLayout,depth:window.ValdiaDepthOrder,depthMasks,optimized:optimizedTerrain,viewportOptimized,animator:terrainAnimator,objectBatch:objectBatchEnabled,batchNotify:showBattleObjectBatch,batchActive:()=>objectBatchWanted()&&!document.hidden&&!cameraIdleAt&&$("mapSurface").getClientRects().length>0});
   performanceScene=v;terrainBuilds++;terrainScene=v.scene??null;v.applyNightTextures(nightTextureCache);terrainAnimator.replace(v.frames);
   // Reuse cached textures without reconstructing the SVG or the unit depth scene.
   if(nightTextureCache)void nightTextureCache.prepare(v.nightSources).then(()=>{if(game!==owner||performanceScene!==v)return;if(v.applyNightTextures(nightTextureCache))terrainAnimator.replace(v.frames);const stats=nightTextureCache.stats();$("mapTerrain").dataset.nightTextures=String(stats.assets);$("mapTerrain").dataset.nightTextureFailures=String(stats.failed)}).catch(e=>console.warn("夜間素材キャッシュ失敗・従来フィルター維持",e));
