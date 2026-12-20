@@ -13,12 +13,12 @@ function rasterSize(box,logicalScale,density=2.5){
 function loadImage(src){return new Promise((resolve,reject)=>{const im=new Image(),timer=setTimeout(()=>finish(Error("画像準備時間超過")),10000);function finish(e){clearTimeout(timer);im.onload=im.onerror=null;e?reject(e):resolve(im)}im.onload=()=>finish();im.onerror=()=>finish(Error("画像読込失敗"));im.src=src})}
 function asDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error("素材変換失敗"));r.readAsDataURL(blob)})}
 async function embedImages(root,signal){
- const cache=new Map();let bytes=0;
+ const cache=new Map();let bytes=0,embeddedChars=0;
  for(const n of root.querySelectorAll("image")){
   if(signal.aborted)throw Error("中断");
   const src=n.getAttribute("href")||n.getAttributeNS("http://www.w3.org/1999/xlink","href");
   if(!src)throw Error("素材参照なし");
-  if(/^data:image\/(png|jpeg|webp);base64,/i.test(src)){if(src.length>MAX_SOURCE_BYTES)throw Error("素材上限");continue}
+  if(/^data:image\/(png|jpeg|webp);base64,/i.test(src)){embeddedChars+=src.length;if(src.length>MAX_SOURCE_BYTES||embeddedChars>12*1024*1024)throw Error("素材上限");continue}
   const u=new URL(src,document.baseURI);
   if(u.origin!==location.origin||!/^https?:$/.test(u.protocol))throw Error("同一オリジン素材のみ");
   if(!cache.has(u.href)){
@@ -26,7 +26,8 @@ async function embedImages(root,signal){
    bytes+=blob.size;if(bytes>MAX_SOURCE_BYTES||!/^image\/(png|jpeg|webp)$/i.test(blob.type))throw Error("未対応素材または上限");
    cache.set(u.href,await asDataURL(blob));
   }
-  n.removeAttributeNS("http://www.w3.org/1999/xlink","href");n.setAttribute("href",cache.get(u.href))
+  const embedded=cache.get(u.href);embeddedChars+=embedded.length;if(embeddedChars>12*1024*1024)throw Error("素材上限");
+  n.removeAttributeNS("http://www.w3.org/1999/xlink","href");n.setAttribute("href",embedded)
  }
 }
 const motionOnly=typeof location!=="undefined"&&new URLSearchParams(location.search).get("routeMotion")==="1";
@@ -36,22 +37,22 @@ function motionSize(box,scale){
  }
  throw Error("接続キャッシュ上限")
 }
-function snapshot(group,svg,logicalScale){
+function snapshot(group,svg,logicalScale,motion=motionOnly){
  // A cloned JS-driven river stays on the sampled frame. SMIL would keep running.
- if(group.querySelector("animate,animateTransform,animateMotion,set")||(!motionOnly&&group.querySelector("[data-river-animation]")))throw Error("動く接続は従来表示");
+ if(group.querySelector("animate,animateTransform,animateMotion,set")||(!motion&&group.querySelector("[data-river-animation]")))throw Error("動く接続は従来表示");
  const hidden=[...group.children].filter(n=>n.getAttribute("display")==="none");
  let box,copy;try{
   for(const n of hidden)n.removeAttribute("display");
   box=group.getBBox();copy=group.cloneNode(true)
  }finally{for(const n of hidden)n.setAttribute("display","none")}
- const dimensions=(motionOnly?motionSize:rasterSize)(box,logicalScale),root=document.createElementNS(NS,"svg"),defs=document.createElementNS(NS,"defs");
+ const dimensions=(motion?motionSize:rasterSize)(box,logicalScale),root=document.createElementNS(NS,"svg"),defs=document.createElementNS(NS,"defs");
  for(const name of ["boardClip","nightTone","riverMoonTone","riverBankTone"]){const src=svg.querySelector("#"+name);if(src)defs.append(src.cloneNode(true))}
  for(const [k,v] of Object.entries({width:dimensions.width,height:dimensions.height,viewBox:[dimensions.x,dimensions.y,dimensions.w,dimensions.h].join(" "),preserveAspectRatio:"none"}))root.setAttribute(k,String(v));
  root.append(defs,copy);
  return {root,dimensions};
 }
-async function bake(group,svg,logicalScale,signal){
- const {root,dimensions:d}=snapshot(group,svg,logicalScale);
+async function bake(group,svg,logicalScale,signal,motion=motionOnly){
+ const {root,dimensions:d}=snapshot(group,svg,logicalScale,motion);
  await embedImages(root,signal);if(signal.aborted)throw Error("中断");
  const source=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)],{type:"image/svg+xml;charset=utf-8"}));
  let canvas=null,probe=null,url=null;
@@ -72,19 +73,27 @@ async function bake(group,svg,logicalScale,signal){
   const result={url,dimensions:d};url=null;return result
  }finally{URL.revokeObjectURL(source);if(url)URL.revokeObjectURL(url);if(canvas)canvas.width=canvas.height=1;if(probe)probe.width=probe.height=1}
 }
-function attach(group,result){
+async function attach(group,result,signal,motion=motionOnly){
+ if(signal.aborted||!group.parentNode)throw Error("中断");
  const d=result.dimensions,n=document.createElementNS(NS,"image");
- for(const [k,v] of Object.entries({href:result.url,x:d.x,y:d.y,width:d.w,height:d.h,preserveAspectRatio:"none","data-connection-raster":"true","pointer-events":"none"}))n.setAttribute(k,String(v));
- if(motionOnly){
-  n.setAttribute("data-motion-route","true");
-  group.parentNode.insertBefore(n,group);
-  group.setAttribute("data-motion-source","true");
-  return ()=>{n.remove();group.removeAttribute("data-motion-source")}
- }
- group.parentNode.insertBefore(n,group);const prior=group.getAttribute("display");group.setAttribute("display","none");
- return ()=>{n.remove();if(prior===null)group.removeAttribute("display");else group.setAttribute("display",prior)}
+ for(const [k,v] of Object.entries({x:d.x,y:d.y,width:d.w,height:d.h,preserveAspectRatio:"none","data-connection-raster":"true","pointer-events":"none",opacity:0}))n.setAttribute(k,String(v));
+ // An HTML Image decoding successfully is not sufficient: wait until the
+ // actual SVG replacement is ready, leaving the original visible meanwhile.
+ const ready=new Promise((resolve,reject)=>{
+  let done=false;const timeout=setTimeout(()=>finish(Error("表示準備時間超過")),4000);
+  const abort=()=>finish(Error("中断"));
+  function finish(error){if(done)return;done=true;clearTimeout(timeout);signal.removeEventListener("abort",abort);n.onload=n.onerror=null;error?reject(error):resolve()}
+  signal.addEventListener("abort",abort,{once:true});n.onload=()=>finish();n.onerror=()=>finish(Error("表示読込失敗"));
+ });
+ try{group.parentNode.insertBefore(n,group);n.setAttribute("href",result.url);await ready;if(signal.aborted||!group.isConnected)throw Error("中断")}
+ catch(e){n.remove();throw e}
+ const prior=group.getAttribute("display");
+ if(motion){n.setAttribute("data-motion-route","true");group.setAttribute("data-motion-source","true")}
+ else group.setAttribute("display","none");
+ n.removeAttribute("opacity");
+ return ()=>{n.remove();if(motion)group.removeAttribute("data-motion-source");else if(prior===null)group.removeAttribute("display");else group.setAttribute("display",prior)}
 }
-function create({convert=bake,mount=attach,revoke=url=>URL.revokeObjectURL(url),notify=()=>{}}={}){
+function create({convert=bake,mount=attach,revoke=url=>URL.revokeObjectURL(url),notify=()=>{},motion=motionOnly}={}){
  let owner=null,controller=null,cleanup=null,url=null;
  function clear(){
   owner=null;controller?.abort();controller=null;cleanup?.();cleanup=null;if(url){revoke(url);url=null}
@@ -93,12 +102,14 @@ function create({convert=bake,mount=attach,revoke=url=>URL.revokeObjectURL(url),
   if(!group||owner===group)return false;clear();owner=group;const c=new AbortController();controller=c;notify("準備中");
   let item=null;
   try{
-   item=await convert(group,svg,scale,c.signal);
+   item=await convert(group,svg,scale,c.signal,motion);
    if(owner!==group||c.signal.aborted||!group.isConnected){revoke(item.url);return false}
-   cleanup=mount(group,item);url=item.url;item=null;notify(motionOnly?"移動用画像の準備完了":"キャッシュ表示中");return true
+   const dispose=await mount(group,item,c.signal,motion);
+   if(owner!==group||c.signal.aborted||!group.isConnected){dispose?.();revoke(item.url);return false}
+   cleanup=dispose;url=item.url;item=null;notify(motion?"移動用画像の準備完了":"キャッシュ表示中");return true
   }catch(e){if(item?.url)revoke(item.url);if(owner===group&&!c.signal.aborted)notify("従来表示（"+e.message+"）");return false}
  }
  return {prepare,clear};
 }
-return {create,rasterSize,motionSize};
+return {create,rasterSize,motionSize,attach};
 });
