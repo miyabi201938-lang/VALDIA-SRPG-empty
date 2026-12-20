@@ -419,10 +419,10 @@ const MapView=window.ValdiaStageMapView,turnPrompt=MapView.createTurnPrompt();le
  const rendererSelect=$("mapRenderer"),rendererStatus=$("mapRendererStatus");
  let pixiGround=null;
  if(rendererSelect&&rendererStatus&&$("mapPixiGround")){
-  try{pixiGround=window.ValdiaPixiGround?.create({mount:$("mapPixiGround"),view:MapView,notify:(state,message)=>{rendererStatus.textContent=message;rendererStatus.dataset.renderer=state;if(state==="legacy"){rendererSelect.value="legacy";if(terrainReady)resizeMap()}}})??null}catch(e){console.warn("Pixi adapter unavailable",e)}
+  try{pixiGround=window.ValdiaPixiGround?.create({mount:$("mapPixiGround"),view:MapView,notify:(state,message)=>{rendererStatus.textContent=message;rendererStatus.dataset.renderer=state;if(state==="legacy"){rendererSelect.value="legacy";queueMicrotask(()=>{if(!routeRasterWanted())clearRouteRaster()});if(terrainReady)resizeMap()}}})??null}catch(e){console.warn("Pixi adapter unavailable",e)}
   rendererSelect.value="legacy";rendererSelect.disabled=!pixiGround;
   if(!pixiGround)rendererStatus.textContent="従来描画（試験機能なし）";
-  rendererSelect.onchange=()=>pixiGround?.setEnabled(rendererSelect.value==="pixi");
+  rendererSelect.onchange=()=>{pixiGround?.setEnabled(rendererSelect.value==="pixi");if(!routeRasterWanted())clearRouteRaster();else scheduleMapViewport()};
   // A restored BFCache page keeps legacy rendering; user can opt in again.
   window.addEventListener("pagehide",()=>{rendererSelect.value="legacy";pixiGround?.setEnabled(false)});
  }
@@ -430,7 +430,7 @@ const MapView=window.ValdiaStageMapView,turnPrompt=MapView.createTurnPrompt();le
  function restoreCameraDecorations(){
   if(cameraIdleTimer!==null)clearTimeout(cameraIdleTimer);cameraIdleTimer=null;cameraIdleAt=0;
    $("board").classList.remove("camera-moving");
-  if(objectBatchEnabled)scheduleMapViewport();
+  if(objectBatchEnabled||routeRasterWanted())scheduleMapViewport();
   if(!document.hidden&&$("mapAnimation").checked&&$("qaOverlay").hidden&&$("movieOverlay").hidden&&$("mapSurface").getClientRects().length)$("mapTerrain").unpauseAnimations?.()
  }
  function holdCameraDecorations(){
@@ -450,21 +450,27 @@ const mapPerfMode=new URLSearchParams(location.search).get("mapPerf");
 const optimizedTerrain=mapPerfMode!=="legacy",viewportOptimized=optimizedTerrain&&mapPerfMode!=="shared";
 const objectBatchEnabled=viewportOptimized&&new URLSearchParams(location.search).get("objectBatch")==="1";
 const nightTextureCache=optimizedTerrain?window.ValdiaNightTextureCache?.create():null;
-// Explicit opt-in; original route rendering is the normal/default path.
-const routeRasterEnabled=viewportOptimized&&new URLSearchParams(location.search).get("mapRouteCache")==="1";
+// Motion cache trial: automatically active only with the mobile Pixi trial.
+const routeCacheParam=new URLSearchParams(location.search).get("mapRouteCache");
+const routeRasterExplicit=viewportOptimized&&routeCacheParam==="1";
+const routeRasterMobile=viewportOptimized&&routeCacheParam!=="0"&&matchMedia("(pointer:coarse), (max-width:760px)").matches;
+const routeRasterEnabled=routeRasterExplicit||routeRasterMobile;
+const routeRasterMotion=!routeRasterExplicit||new URLSearchParams(location.search).get("routeMotion")==="1";
+function routeRasterWanted(){return routeRasterEnabled&&(routeRasterExplicit||rendererSelect?.value==="pixi")}
 let routeRasterGroup=null;
-const routeRaster=routeRasterEnabled?window.ValdiaConnectionRasterCache?.create({notify:state=>{$("mapRouteCacheStatus").textContent="道・川："+state}}):null;
-if(routeRaster){$("mapRouteCacheStatus").hidden=false;$("mapRouteCacheStatus").textContent="道・川：従来表示（準備前）"}
-function clearRouteRaster(){routeRaster?.clear();routeRasterGroup=null;if(routeRaster)$("mapRouteCacheStatus").textContent="道・川：従来表示（準備前）"}
+const routeRaster=routeRasterEnabled?window.ValdiaConnectionRasterCache?.create({motion:routeRasterMotion,notify:state=>{$("mapRouteCacheStatus").textContent="道・川："+state}}):null;
+if(routeRaster){$("mapRouteCacheStatus").hidden=!routeRasterWanted();$("mapRouteCacheStatus").textContent="道・川：従来表示（準備前）"}
+function clearRouteRaster(){routeRaster?.clear();routeRasterGroup=null;if(routeRaster){$("mapRouteCacheStatus").hidden=!routeRasterWanted();$("mapRouteCacheStatus").textContent="道・川：従来表示（準備前）"}}
 function prepareRouteRaster(){
- if(!routeRaster||routeRasterGroup||document.hidden)return;
+ if(!routeRaster||!routeRasterWanted()||routeRasterGroup||document.hidden||cameraIdleAt!==0)return;
+ $("mapRouteCacheStatus").hidden=false;
  const svg=$("mapTerrain"),group=svg.querySelector(".connection-engine-layer");
  if(!group||!group.getClientRects().length)return;
  routeRasterGroup=group;void routeRaster.prepare(group,svg,72/window.ValdiaReadonlyEditorAdapter.GEOMETRY.height)
 }
 window.addEventListener("pagehide",clearRouteRaster);
 window.addEventListener("pagehide",()=>terrainScene?.invalidateBatch?.(true));
-document.addEventListener("visibilitychange",()=>{if(document.hidden)terrainScene?.invalidateBatch?.(true);else scheduleMapViewport()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){terrainScene?.invalidateBatch?.(true);clearRouteRaster()}else scheduleMapViewport()});
 window.addEventListener("pageshow",()=>{if(routeRaster)scheduleMapViewport()});
 
 let performanceOwner=null,performanceScene=null,maskOwner=null,viewportStats=null,terrainBuilds=0,lastCameraScroll=null;
