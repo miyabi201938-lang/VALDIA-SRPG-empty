@@ -21,3 +21,11 @@
 - 骨盤世界並進：stand `[0,0,0]`、ready `[0,48,-12]`、walk `[21.70396,-0.19896,281.34733]`、run `[48.37105,32.07345,1456.69980]`。鞘差分は全姿勢 `[0,0]` だが**v058が固定値を返すため実鞘メッシュ追従の証拠ではない**。
 - 結果アーティファクト： https://github.com/miyabi201938-lang/VALDIA-SRPG-empty/actions/runs/50551348283/artifacts/17334928051
 - **v059の実FK通し実行という従来の障害は解消。** ただし手首run変位が大きいため、画素描画時の自然さ・握り・装甲遮蔽を確認するまでは合格扱いにしない。次は追加ランナーを量産せず既存U4実描画経路で静止1姿勢を検証する。
+
+
+## 2026-12-20 15:06 JST 手動実証：U4 v008静止1枚の実描画
+- mainの既存7ファイル（unified-character-u4-v008.html、unified-character-mesh-u4-v008.js、unified-head-frame-u1-v001.js、sprite-engine-bridge-v020.html、face-art-engine-v007.html、mira-character-art-master-u2-v001.json、hair/hair_tail_length_v019.js）をGitHubコネクタで取得し、ローカルに展開、全ファイルのGit blob SHA一致を確認。既存コードの改変なし。Libraryから承認済み2原画を取得し、上記SHA-256双方に一致。全身v041は目視比較用、正面顔原画は下記部分投影用。原画はGitHubへ転記しない。
+- Node v24.24.0で既存loadSharedMeshEngines → body.pose(0,'stand') → createSharedTailTrack(mode=stand,period=1,samples=16).at(0) → renderUnifiedBody(yaw=18,physicalDepth=true,neckCollar=true)を通し実行。原画を全体再生成していない。顔の正面参照をRGBAで読み込み、2508×1254の左右面の限定アルファ・色マスクへ原画画素をコピーしprepareUnifiedTexture(face,0,atlas,true)へ渡した。顔：x>448&&x<850&&y>303&&y<649&&r>125&&r-g>19&&r-b>24&&g>55。髪：x=320..899,y<615,r<158,g<136,b<138,r-g<35,r-b<40。両方a>=220。簡易マスクのため意匠精度は未保証。
+- 実結果：旧仮頭部ポリゴン除去5328、保持身体ポリゴン2678、共通頭部三角形69376、テクスチャ対象1306画素中850投影・456仮色、対象外投影0（ルーチン内の分類値であり原画画素の正しさを保証しない）。RGBA 320×384、491520 bytes、alpha=0が99743画素・255が23137画素、bbox(92,8,253,365)。実RGBA SHA256 95b69079b9547dac9d5413757f664a42f053e53f5386e6f353cd2c9e668c0e71。PNG SHA256 a12c9e5647573bed64fc51bb38108d7bde9eaf7297da3d0ff6ae1918eb27db41、PNG再読込でRGBA一致。市松確認PNGは同一出力から作成、チャットLibraryだけにユーザー提出。
+- **1姿勢の実メッシュからRGBA出力は成功、外観は不合格。** 目視で顔・髪は表示されるが、胸・肩・膝・脚・マントの立体感が不足し、人体が簡易的な3D模型に見える。原画の装備形状・陰影・武器・頭身・画風は再現できていない。フィールド正式素材・統合全体・連続動作・iPhone実機は未合格／未確認。
+- 次工程：追加監査ではなく、承認済みv041を基準に実画素の装備／衣服／武器の分離と必要隠面補完を行い、実骨格へ接続した静止候補を1枚出力して比較する。既存U4は実骨格・顔・髪の計算/描画確認に利用し、簡易形状の置換やテクスチャ接続を実外観で判断。原画・既存コード・ゲーム・正式共有庫・定期タスクは変更なし。
