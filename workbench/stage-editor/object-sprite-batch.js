@@ -192,5 +192,78 @@ function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,
  }
  return {invalidate,suspend,protect,schedule,stats:()=>({hits,misses,entries:cache.size,bytes:cacheBytes,pixels:cachePixels})};
 }
-return {trialEnabled,ordinaryStatic,supported,plan,frame,framesFor,draw,staticRasterSource,staticRuns,createStaticController};
+
+// Opt-in live two-frame trial: one additional bounded WebGL context and one
+// contiguous painter-order run. Original SVG remains authoritative for input,
+// phase, night, and export. ForeignObject compositing requires real-device QA.
+function ordinaryAnimated(t,o){return !!t&&!!o&&o.bridgeState!=="destroyed"&&!!t.animation&&!t.lightSource&&!t.lightEffect&&!t.compositeParts?.length&&!t.connection}
+function animatedRun(rows,scale,view=null){
+ const prepared=[];let count=0,sources=new Set();
+ for(const r of rows){
+  if(!r?.node||!r.art||!r.second||!supported(r)){prepared.push(null);count=0;sources=new Set();continue}
+  if(count>=24||new Set([...sources,r.first,r.second]).size>8){prepared.push(null);count=0;sources=new Set()}
+  sources.add(r.first);sources.add(r.second);count++;prepared.push({...r,second:null,original:r});
+ }
+ const visibleRows=prepared.filter(Boolean);if(!view&&visibleRows.length){const x=Math.min(...visibleRows.map(r=>r.x)),y=Math.min(...visibleRows.map(r=>r.y));view={x,y,w:Math.max(...visibleRows.map(r=>r.x+r.w))-x,h:Math.max(...visibleRows.map(r=>r.y+r.h))-y}}
+ const run=staticRuns(prepared,Math.min(1.5,scale),{maxPixels:1000000,totalPixels:1000000,maxRuns:1,minCount:2,view})[0];
+ return run?{...run,rows:run.rows.map(r=>r.original)}:null
+}
+function createAnimatedController({notify=()=>{},doc=globalThis.document,load=()=>globalThis.ValdiaPixiGround.loadPixi(),loadImage=(src,editor)=>globalThis.ValdiaPixiGround.loadImage(src,editor),wait=550}={}){
+ const ns="http://www.w3.org/2000/svg",marker="data-animated-gpu-hidden";
+ let token=0,timer=null,pending=false,busy=false,active=null,complete=false,failed=false;
+ function report(n,msg){try{notify(n,msg)}catch(_){}}
+ function invalidate(){token++;clearTimeout(timer);timer=null;pending=false;complete=false;if(active){active.dispose();active=null;report(0,"従来描画")}}
+ function schedule(getSpec){
+  if(timer!==null||pending||active||complete||failed)return;
+  const g=token;timer=setTimeout(()=>{timer=null;if(g!==token)return;if(busy){schedule(getSpec);return}pending=true;busy=true;void build(getSpec,g)},wait)
+ }
+ async function build(getSpec,g){
+  let renderer=null,world=null,foreign=null,canvas=null,committed=false,marked=false,run=null,disposed=false;const textures=new Map(),sprites=[];
+  const valid=()=>g===token;
+  const lost=e=>{e.preventDefault?.();if(valid()){failed=true;invalidate();report(0,"GPU喪失・従来描画")}};
+  function dispose(){if(disposed)return;disposed=true;
+   if(marked)for(const r of run?.rows??[])r.art.removeAttribute(marker);
+   foreign?.remove();canvas?.removeEventListener("webglcontextlost",lost);
+   try{world?.destroy({children:true})}catch(_){}
+   for(const t of textures.values())try{t.destroy(true)}catch(_){}
+   try{renderer?.destroy({removeView:true})}catch(_){}
+  }
+  try{
+   const spec=getSpec();if(!spec||!valid())return;
+   run=animatedRun(spec.rows,spec.scale,spec.view);complete=true;if(!run){report(0,"対象の連続した動く物体なし");return}
+   const parent=run.rows[0].node.parentNode;if(!parent?.isConnected||!run.rows.every(r=>r.node.parentNode===parent))return;
+   const P=await load();if(!valid())return;
+   const images=new Map();let pixels=0;
+   for(const src of new Set(run.rows.flatMap(r=>[r.first,r.second]))){
+    const im=await loadImage(src,!!spec.editor);if(!valid())return;
+    const n=im.naturalWidth*im.naturalHeight;if(!n||n>2000000||pixels+n>6000000)throw Error("動く素材の画素上限");pixels+=n;images.set(src,im)
+   }
+   if(!run.rows.every(r=>{const a=images.get(r.first),b=images.get(r.second);return a.naturalWidth===b.naturalWidth&&a.naturalHeight===b.naturalHeight}))throw Error("2コマの寸法不一致");
+   renderer=new P.WebGLRenderer();
+   await renderer.init({width:run.width,height:run.height,resolution:1,antialias:false,backgroundAlpha:0,preserveDrawingBuffer:true,preference:"webgl",eventMode:"none",eventFeatures:{move:false,globalMove:false,click:false,wheel:false}});
+   if(!valid())return;canvas=renderer.canvas;canvas.addEventListener("webglcontextlost",lost);world=new P.Container();
+   for(const [src,im] of images)textures.set(src,P.Texture.from(im,true));
+   for(const r of run.rows){
+    const im=images.get(r.first),sprite=new P.Sprite(textures.get(r.first)),fit=Math.min(r.w/im.naturalWidth,r.h/im.naturalHeight)*run.scale;
+    sprite.anchor.set(.5);sprite.position.set((r.x+r.w/2-run.x)*run.scale,(r.y+r.h/2-run.y)*run.scale);sprite.scale.set(fit*(r.flipX?-1:1),fit*(r.flipY?-1:1));sprite.rotation=(r.rotation||0)*Math.PI/180;world.addChild(sprite);sprites.push({r,sprite,current:null})
+   }
+   function drawFrames(force=false){
+    let changed=force;
+    for(const a of sprites){const src=a.r.art.getAttribute("href");if(src!==a.r.first&&src!==a.r.second)throw Error("素材変更");
+     if(a.current!==src){a.sprite.texture=textures.get(src);a.current=src;changed=true}}
+    if(changed){renderer.render({container:world});const gl=renderer.gl;if(!gl||gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error("GPU描画失敗")}
+   }
+   drawFrames(true);
+   if(!valid()||!parent.isConnected||!run.rows.every(r=>r.node.parentNode===parent&&r.art.isConnected&&!r.art.hasAttribute("filter")))return;
+   foreign=doc.createElementNS(ns,"foreignObject");for(const [k,v] of Object.entries({x:run.x,y:run.y,width:run.width/run.scale,height:run.height/run.scale,"pointer-events":"none","data-animated-gpu-image":"true"}))foreign.setAttribute(k,String(v));
+   canvas.style.width="100%";canvas.style.height="100%";canvas.style.display="block";canvas.style.pointerEvents="none";foreign.append(canvas);parent.insertBefore(foreign,run.rows[0].node);
+   marked=true;for(const r of run.rows)r.art.setAttribute(marker,"true");
+   active={dispose,tick(){if(!parent.isConnected||!run.rows.every(r=>r.node.parentNode===parent&&r.art.isConnected&&!r.art.hasAttribute("filter")))throw Error("描画順または素材変更");drawFrames()}};committed=true;report(run.rows.length,"GPU描画中");
+  }catch(e){if(valid()){failed=true;report(0,"GPU試験失敗・従来描画")}}
+  finally{if(!committed)dispose();busy=false;if(valid())pending=false}
+ }
+ function tick(){if(!active)return;try{active.tick()}catch(e){failed=true;invalidate();report(0,"GPU試験失敗・従来描画")}}
+ return {schedule,invalidate,tick};
+}
+return {trialEnabled,ordinaryStatic,ordinaryAnimated,animatedRun,createAnimatedController,supported,plan,frame,framesFor,draw,staticRasterSource,staticRuns,createStaticController};
 });
