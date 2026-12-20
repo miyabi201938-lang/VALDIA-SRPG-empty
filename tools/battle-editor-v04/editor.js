@@ -4,7 +4,7 @@
 "use strict";
 const M=window.ValdiaMotionModel,S=window.ValdiaMotionStorage,A=window.ValdiaBattleMotionAssets,E=window.ValdiaBattleMotion?.create()||window.ValdiaBattlePresentation,$=id=>document.getElementById(id);
 if(!E)throw Error("戦闘演出エンジンを読み込めません");
-const P=window.ValdiaPreviewFramePack,previewPoses=[...new Set([...E.POSES,"move","critical","recover"])];
+const spriteSwap=window.ValdiaSpriteSwap.create(), P=window.ValdiaPreviewFramePack,previewPoses=[...new Set([...E.POSES,"move","critical","recover"])];
 const labels={move:"走行",recover:"構え直し",ally:"味方",enemy:"敵",hit:"命中",miss:"回避",guard:"防御",critical:"必殺",melee:"近接",ranged:"遠距離",magic:"魔法",idle:"待機",ready:"構え",attack:"攻撃",evade:"回避",defeat:"撃破"};
 const timingLabels={windup:"構え",travel:"突撃／発射",impact:"命中・反応",recover:"復帰"};
 const sideLabel=s=>labels[s]||s, poseLabel=p=>p==="hit"?"被弾":(labels[p]||p), $text=(id,t)=>{$(id).textContent=t};
@@ -130,7 +130,8 @@ function setImage(img,src,fallback){
 function provisionalArt(side,kind){try{const u=scene.units[side];return window.ValdiaDialoguePlaceholders?.previewUrl(scene.motion?.sides?.[side]?.character||"",u.name,u.weapon,side,kind)||""}catch(_){return ""}}
 function unitImage(side,u,v){
  const a=scene.assets[side],pose=v.pose,local=localPoses[side],ms=localFrameMs[side];
- if(local[pose]?.length)return P.at(local[pose],pose,v.poseTime,ms[pose]||120);
+ const trialPose=window.ValdiaSpriteSwap.localPose(local,pose);
+ if(trialPose)return P.at(local[trialPose],pose,v.poseTime,ms[trialPose]||120);
  if(a.poses[pose])return E.frameAt(a,pose,v.poseTime);
  if(local.idle?.length)return E.frameAt({poses:{idle:{frames:local.idle,frameMs:ms.idle||120}}},"idle",v.poseTime);
  return E.frameAt(a,pose,v.poseTime);
@@ -284,13 +285,13 @@ function renderFrame(frame,override=null){
  for(const side of E.SIDES){
   const u=scene.units[side],v=override?.side===side?{...units[side],pose:override.pose,poseTime:override.seconds}:units[side],a=scene.assets[side],actor=$(side+"Actor"),hud=$(side+"Hud"),img=actor.querySelector("img"),dummy=actor.querySelector(".dummy");
   actor.style.left=(v.x*100)+"%";actor.style.top=(v.y*100)+"%";actor.style.opacity=String(v.opacity);actor.dataset.pose=v.pose;hud.style.opacity=layout.chargeTransition&&side!==layout.chargeActor?String(layout.chargeTargetOpacity):"1";
-  const localTrial=!!localPoses[side][v.pose]?.length;
+  const trialPose=window.ValdiaSpriteSwap.localPose(localPoses[side],v.pose),localTrial=!!trialPose;
    if(localTrial&&!override&&scene.motion?.enabled){const seg=compiled.segments.find(s=>frame.time>=s.start&&frame.time<s.end),w=seg?.weaponMotion;if(w&&seg.actor===side){let offset=v.pose==="move"?w.ready:v.pose==="attack"||v.pose==="critical"?w.attackStart:v.pose==="recover"?w.recoverStart:null;if(offset!==null)v.poseTime=Math.max(0,frame.time-seg.start-offset/1000)}}
    const mf=override||localTrial?null:v.motionFrame,source=motionAssets?.resolve(mf)||"",registered=!!source;
   const mirror=registered?mf.mirror:a.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-a.anchorX:a.anchorX,anchorY=registered?mf.anchorY:a.anchorY,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
   Object.assign(img.style,{left:"50%",top:"100%",bottom:"auto",height:(78*scale)+"%",width:"auto",maxWidth:"none",objectFit:"contain",transformOrigin:"center center",transform:"translate("+(-anchor*100)+"%,"+(-anchorY*100)+"%) scaleX("+(mirror?-1:1)+")"});
   dummy.style.height=(78*clamp(scale,.3,2))+"%";dummy.textContent=sideLabel(side);
-  const art=source||unitImage(side,u,v);if(!art){img.style.transform="translate(-50%,-100%) scaleX("+(side==="enemy"?-1:1)+")";dummy.textContent=sideLabel(side)+"（仮）"}setImage(img,art||provisionalArt(side,"battle"),dummy);
+  const art=source||unitImage(side,u,v);if(!art){img.style.transform="translate(-50%,-100%) scaleX("+(side==="enemy"?-1:1)+")";dummy.textContent=sideLabel(side)+"（仮）"}spriteSwap.set(img,art||provisionalArt(side,"battle"),dummy);if(trialPose)spriteSwap.warm(actor.querySelector("img"),localPoses[side][trialPose]);
   actor.querySelector(".pose").textContent=poseLabel(v.pose);
   hud.querySelector("strong").textContent=u.name+" ｜ "+(scene.motion?.enabled?E.templates[scene.motion.sides[side].weapon].label:u.weapon);
   const bars=hud.querySelectorAll(".meter i");bars[0].style.width=(v.hp/u.maxHp*100)+"%";bars[1].style.width=(u.maxSp?v.sp/u.maxSp*100:0)+"%";
@@ -382,7 +383,7 @@ function renderStrikes(){
 function renderAssetFields(){
  const a=scene.assets[$("assetSide").value],p=a.poses[$("assetPose").value];
  $("bgRef").value=scene.assets.background;$("assetFacing").value=a.facing;$("assetScale").value=a.scale;$("anchorX").value=a.anchorX;$("anchorY").value=a.anchorY;$("poseRefs").value=p?.frames?.join("\n")||"";$("frameMs").value=localFrameMs[$("assetSide").value][$("assetPose").value]||p?.frameMs||120;$("poseRefs").disabled=!E.POSES.includes($("assetPose").value);
- const local=localPoses[$("assetSide").value][$("assetPose").value];$text("localAssetStatus",(local?.length?local.length+"枚の端末PNGを仮登録済み（"+local.map(u=>localBlobs.get(u)?.name||"PNG").join(" → ")+"）。":"このポーズの端末PNGは未登録。")+(localBackground?" 仮背景あり。":""));
+ const side=$("assetSide").value,pose=$("assetPose").value,local=localPoses[side][pose],sharedPose=window.ValdiaSpriteSwap.localPose(localPoses[side],pose);$text("localAssetStatus",(local?.length?local.length+"枚の端末PNGを仮登録済み（"+local.map(u=>localBlobs.get(u)?.name||"PNG").join(" → ")+"）。":sharedPose?"端末PNGは"+poseLabel(sharedPose)+"と共用中。":"このポーズの端末PNGは未登録。")+(localBackground?" 仮背景あり。":""));
 }
 function renderSplitFields(){
  const l=scene.layout,side=$("splitSide").value||"ally",a=l.sides[side];
