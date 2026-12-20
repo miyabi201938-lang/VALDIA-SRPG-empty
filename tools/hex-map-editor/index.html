@@ -163,7 +163,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <style>#editorCanvasGround{position:absolute;pointer-events:none;z-index:0;display:block}#editorCanvasGround[hidden],#editorPixiGround[hidden]{display:none}#editorPixiGround{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}#editorPixiGround canvas{display:block;width:100%!important;height:100%!important;pointer-events:none}#board:not(.route-camera-moving) [data-motion-route],#board.route-camera-moving [data-motion-source],#board [data-animated-route-source]{display:none!important}#board [data-pixi-ground-hidden]>[data-night-tone],#board [data-pixi-middle-hidden]{visibility:hidden}#board{position:relative;z-index:1}#boardUiOverlay{z-index:2}#board [data-canvas-ground-hidden]>[data-night-tone]{visibility:hidden}#board image[data-object-viewport-hidden],#board .object-layer > [data-object-viewport-hidden],#board [data-object-batch-hidden]{display:none}#board [data-animated-gpu-hidden]{opacity:0!important}</style>
 </head>
 <body>
-<header><div><nav class="tool-navigation" aria-label="開発ツール移動"><a href="../" data-save-navigation>⌂ エディタ選択（ホーム）</a><a href="../object-asset-editor/" data-save-navigation>オブジェクト制作</a><a href="../../workbench/hex-engine/palette-authoring/" data-save-navigation>道路素材制作</a><a href="../../workbench/hex-engine/palette-authoring/river.html" data-save-navigation>河川素材制作</a><button id="importEngineTop" type="button">道路・河川JSON取込</button><input id="importEngineFile" type="file" accept=".json,application/json" hidden></nav><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="returnScenarioMap" hidden disabled type="button">保存してシナリオ管理へ</button><button id="draftMapPlaytest" type="button" disabled>編集中のマップでテスト</button><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><button id="publishMap" type="button" title="必要素材とマップを共有依頼JSONにまとめる">共有マップ保存</button><button id="openSharedMaps" type="button">共有マップ読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
+<header><div><nav class="tool-navigation" aria-label="開発ツール移動"><a href="../" data-save-navigation>⌂ エディタ選択（ホーム）</a><a href="../object-asset-editor/" data-save-navigation>オブジェクト制作</a><a href="../../workbench/hex-engine/palette-authoring/" data-save-navigation>道路素材制作</a><a href="../../workbench/hex-engine/palette-authoring/river.html" data-save-navigation>河川素材制作</a><button id="importEngineTop" type="button">道路・河川JSON取込</button><input id="importEngineFile" type="file" accept=".json,application/json" hidden></nav><h1>興亡のヴァルディア｜ヘックスマップエディタ</h1><small>独立制作ツール・ゲーム本体には影響しません</small></div><div class="row"><button id="returnScenarioMap" hidden disabled type="button">保存してシナリオ管理へ</button><button id="draftStageEdit" type="button" disabled>現在のマップで兵士配置</button><button id="draftMapPlaytest" type="button" disabled>編集中のマップでテスト</button><button id="newMap">新規マップ</button><button id="saveMap">名前を付けて保存</button><button id="loadMapBtn">JSON読込</button><button id="publishMap" type="button" title="必要素材とマップを共有依頼JSONにまとめる">共有マップ保存</button><button id="openSharedMaps" type="button">共有マップ読込</button><input id="loadMapFile" type="file" accept=".json,application/json" hidden></div></header>
 <div class="layout">
 <aside><div id="terrainOverlayDesktopHost"></div>
 <section class="panel"><details class="pc-fold" open><summary>マップ設定</summary><div class="fold-content"><label class="note">PCホイールの拡大方向 <select id="wheelZoomDirection"><option value="toward">手前で拡大</option><option value="away">奥で拡大</option></select></label>
@@ -219,7 +219,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <script src="../../workbench/hex-engine/adapters/readonly-editor-adapter.js?v=20261211-1"></script><script src="../../workbench/stage-editor/depth-order.js?v=20261215-map-depth"></script><script src="../../workbench/hex-engine/palette-authoring/road-palette.js?v=20261211-1"></script><script src="../../workbench/hex-engine/palette-authoring/river-width.js?v=20261211-1"></script><script src="../../workbench/hex-engine/palette-authoring/river-palette.js?v=20261211-1"></script><script src="shared-connection-plan.js?v=2"></script>
 <script src="../../workbench/hex-engine/adapters/connection-editor-adapter.js?v=20261209-10"></script>
 <script src="../../workbench/hex-engine/browser/connection-editor-runtime.js?v=20261220-shared-river-frames1"></script>
-<script src="../editor-draft.js?v=20261215-scenario"></script><script src="../scenario-manager/map-edit-bridge.js?v=1"></script><script src="../scenario-manager/draft-playtest.js?v=1"></script>
+<script src="../editor-draft.js?v=20261215-scenario"></script><script src="../scenario-manager/map-edit-bridge.js?v=1"></script><script src="../scenario-manager/draft-playtest.js?v=2"></script>
 <script>
 (()=> {
 "use strict";
@@ -2084,20 +2084,21 @@ async function loadRemoteLibrary(pinnedSnapshot=null,options={}){
   }
   return data.tiles.length;
 }
-$("draftMapPlaytest").onclick=async()=>{
+async function openDraftStage(editPlacement){
  if(navigationPending||!draftReady||draftRecoveryProtected||startupSync||batchBusy||masterBusy)return;
- navigationPending=true;$("draftMapPlaytest").disabled=true;document.body.inert=true;clearTimeout(draftTimer);let moved=false;
+ navigationPending=true;$("draftMapPlaytest").disabled=$("draftStageEdit").disabled=true;document.body.inert=true;clearTimeout(draftTimer);let moved=false;
  try{
-  const base=new URL("../../",location.href),stage=await window.ValdiaDraftPlaytest.stageForEditor(base,scenarioSession);
-  if(!scenarioMode&&!confirm("「"+stage.title+"」の配置・イベントを使い、現在のマップを登録せずにテストします。よろしいですか？"))return;
+  const base=new URL("../../",location.href),stage=await window.ValdiaDraftPlaytest.stageForEditor(base,scenarioSession,{scenarioToken:scenarioMode?scenarioToken:null,withWork:!editPlacement});
+  if(!scenarioMode&&!confirm("「"+stage.title+"」の配置・イベントを使い、現在のマップを登録せずに"+(editPlacement?"兵士配置を編集":"テスト")+"します。よろしいですか？"))return;
   const map=mapData();await dbSaveDraft({map,mapName:state.mapName||""});
   const tiles=window.ValdiaDraftPlaytest.localTiles(map,state.tiles,base);
-  const url=await window.ValdiaDraftPlaytest.launch({stage,map,tiles,from:"editor",scenarioToken:scenarioMode?scenarioToken:null,base,animatedGpu:new URLSearchParams(location.search).get("animatedGpu")==="1"});
+  const url=await window.ValdiaDraftPlaytest[editPlacement?"launchStageEditor":"launch"]({stage,map,tiles,from:"editor",scenarioToken:scenarioMode?scenarioToken:null,base,animatedGpu:new URLSearchParams(location.search).get("animatedGpu")==="1"});
   location.assign(url);moved=true
- }catch(e){alert("テスト開始できません："+e.message)}
- finally{if(!moved){navigationPending=false;document.body.inert=false;$("draftMapPlaytest").disabled=!draftReady||draftRecoveryProtected;scheduleDraftSave()}}
-};
-window.addEventListener("pageshow",()=>{document.body.inert=false;$("draftMapPlaytest").disabled=!draftReady||draftRecoveryProtected});
+ }catch(e){alert("開けません："+e.message+"\n配置エラーの場合は「現在のマップで兵士配置」から修正してください。")}
+ finally{if(!moved){navigationPending=false;document.body.inert=false;$("draftMapPlaytest").disabled=$("draftStageEdit").disabled=!draftReady||draftRecoveryProtected;scheduleDraftSave()}}
+}
+$("draftMapPlaytest").onclick=()=>openDraftStage(false);$("draftStageEdit").onclick=()=>openDraftStage(true);
+window.addEventListener("pageshow",()=>{navigationPending=false;document.body.inert=false;$("draftMapPlaytest").disabled=$("draftStageEdit").disabled=!draftReady||draftRecoveryProtected});
 async function init(){
   if(scenarioMode){$("returnScenarioMap").hidden=false;scenarioSession=await window.ValdiaScenarioMap.read(scenarioToken);for(const id of ["newMap","resize","cols","rows","loadMapBtn","openSharedMaps","publishMap"])$(id).disabled=true;$("returnScenarioMap").onclick=async()=>{if(navigationPending||!draftReady||draftRecoveryProtected)return;navigationPending=true;clearTimeout(draftTimer);try{const map=mapData();await dbSaveDraft({map,mapName:state.mapName||""});await window.ValdiaScenarioMap.finish(scenarioToken,scenarioSession,map);location.assign("../scenario-manager/?scenarioMap="+encodeURIComponent(scenarioToken))}catch(e){navigationPending=false;alert("反映できません："+e.message)}}}
   db=await openDB();
@@ -2116,7 +2117,7 @@ async function init(){
   else if(restored){requestAnimationFrame(fitBoard);toast("前回の作業中マップを復元したよ")}
   else if(remoteCount!==null)toast("GitHubからマスター"+remoteCount+"件を読み込んだよ");
   else if(state.tiles.length)toast("ブラウザ内のマスターを読み込んだよ");
-  $("draftMapPlaytest").disabled=!draftReady||draftRecoveryProtected;
+  $("draftMapPlaytest").disabled=$("draftStageEdit").disabled=!draftReady||draftRecoveryProtected;
 }
 
 // Candidate batch requests: no shared writes.
