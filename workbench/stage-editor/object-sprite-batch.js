@@ -4,6 +4,9 @@
  * keyed by original URL; phase and depth are supplied by the existing engine. */
 (function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaObjectSpriteBatch=api})(typeof globalThis!=="undefined"?globalThis:this,function(){
 "use strict";
+// Shared mobile Pixi trial policy; explicit opt-in/out takes precedence.
+function trialEnabled({explicit=null,optimized=true,mobile=false,pixi=false}={}){return !!optimized&&(explicit===null?!!(mobile&&pixi):explicit===true)}
+function ordinaryStatic(t,o){return !!t&&!!o&&o.bridgeState!=="destroyed"&&!t.animation&&!t.lightSource&&!t.lightEffect&&!t.compositeParts?.length&&!t.connection}
 function supported(r){return !!r&&r.kind==="object"&&!r.special&&typeof r.first==="string"&&r.first&&[r.x,r.y,r.w,r.h,r.rotation??0].every(Number.isFinite)&&r.w>0&&r.h>0&&(!r.second||typeof r.second==="string"&&Number.isFinite(r.ms)&&r.ms>0&&Number.isFinite(r.phase))}
 function plan(ordered){
  const out=[];let run=null;const sources=new Set();
@@ -189,5 +192,5 @@ function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,
  }
  return {invalidate,suspend,protect,schedule,stats:()=>({hits,misses,entries:cache.size,bytes:cacheBytes,pixels:cachePixels})};
 }
-return {supported,plan,frame,framesFor,draw,staticRasterSource,staticRuns,createStaticController};
+return {trialEnabled,ordinaryStatic,supported,plan,frame,framesFor,draw,staticRasterSource,staticRuns,createStaticController};
 });
