@@ -38,21 +38,58 @@ function staticRasterSource(art,original,night,converted){
  const current=art.getAttribute("href"),expected=night?converted:original;
  return typeof expected==="string"&&expected&&(!night||expected!==original)&&current===expected?current:null;
 }
-function staticRuns(rows,scale,{maxPixels=1500000,totalPixels=3000000,maxRuns=8,minCount=3}={}){
+// Partition in painter order, not by arbitrary spatial tiles. Splitting
+// into disjoint raster chunks preserves every overlap across chunk boundaries.
+// Partition in painter order, not by arbitrary spatial tiles. Splitting
+// into disjoint raster chunks preserves every overlap across chunk boundaries.
+function staticRuns(rows,scale,{maxPixels=1500000,totalPixels=3000000,maxRuns=8,minCount=3,view=null}={}){
  if(!Number.isFinite(scale)||scale<=0)return [];
- const runs=plan(rows.map(r=>r&&r.node&&!r.second?r:null)).runs.filter(r=>r.kind==="canvas");
- const result=[];let used=0;
- for(const run of runs){
-  if(run.rows.length<minCount||result.length>=maxRuns)continue;
-  let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
-  for(const o of run.rows){const a=(o.rotation||0)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),hw=(c*o.w+s*o.h)/2,hh=(s*o.w+c*o.h)/2;
-   l=Math.min(l,o.x+o.w/2-hw);r=Math.max(r,o.x+o.w/2+hw);t=Math.min(t,o.y+o.h/2-hh);b=Math.max(b,o.y+o.h/2+hh)}
-  l=Math.floor(l*scale)-1;t=Math.floor(t*scale)-1;r=Math.ceil(r*scale)+1;b=Math.ceil(b*scale)+1;
-  const width=r-l,height=b-t,pixels=width*height;
-  if(width>4096||height>4096||pixels>maxPixels||used+pixels>totalPixels)continue;
-  result.push({...run,x:l/scale,y:t/scale,width,height,scale});used+=pixels;
+ const limit=Math.min(maxPixels,totalPixels),validView=view&&[view.x,view.y,view.w,view.h].every(Number.isFinite)&&view.w>0&&view.h>0?view:null;
+ const union=(a,b)=>({l:Math.min(a.l,b.l),t:Math.min(a.t,b.t),r:Math.max(a.r,b.r),b:Math.max(a.b,b.b)});
+ const fits=b=>{const w=b.r-b.l,h=b.b-b.t;return Number.isFinite(w*h)&&w>0&&h>0&&w<=4096&&h<=4096&&w*h<=limit};
+ function bounds(o){
+  const a=(o.rotation||0)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),hw=(c*o.w+s*o.h)/2,hh=(s*o.w+c*o.h)/2;
+  return {l:Math.floor((o.x+o.w/2-hw)*scale)-1,t:Math.floor((o.y+o.h/2-hh)*scale)-1,r:Math.ceil((o.x+o.w/2+hw)*scale)+1,b:Math.ceil((o.y+o.h/2+hh)*scale)+1};
  }
- return result;
+ function visible(b){return !validView||b.l/scale<=validView.x+validView.w&&b.r/scale>=validView.x&&b.t/scale<=validView.y+validView.h&&b.b/scale>=validView.y}
+ const specs=rows.map(row=>{if(!row?.node||row.second||!supported(row))return null;const box=bounds(row);return fits(box)?{row,box,visible:visible(box)}:null});
+ function collect(onlyVisible){
+  const candidates=[];let chunk=null;
+  function flush(){
+   if(chunk&&chunk.rows.length>=minCount&&chunk.visible>0){
+    const {l,t,r,b}=chunk.box,width=r-l,height=b-t;
+    candidates.push({kind:"canvas",rows:chunk.rows,x:l/scale,y:t/scale,width,height,scale,visible:chunk.visible,order:candidates.length});
+   }
+   chunk=null;
+  }
+  for(const spec of specs){
+   // Unsupported, oversized or (for a viewport plan) offscreen sprites
+   // remain SVG and are barriers. Never skip across an intervening row.
+   if(!spec||onlyVisible&&!spec.visible){flush();continue}
+   if(chunk&&!fits(union(chunk.box,spec.box)))flush();
+   if(!chunk)chunk={rows:[],box:spec.box,visible:0};
+   else chunk.box=union(chunk.box,spec.box);
+   chunk.rows.push(spec.row);if(spec.visible)chunk.visible++;
+  }
+  flush();
+  // Spend the unchanged total budget on chunks intersecting the current view,
+  // preferring more visible objects. Return chosen chunks in original order.
+  if(validView)candidates.sort((a,b)=>b.visible-a.visible||a.width*a.height-b.width*b.height||a.order-b.order);
+  let used=0,shown=0;const result=[];
+  for(const {order,visible,...run} of candidates){
+   const pixels=run.width*run.height;
+   if(result.length>=maxRuns)break;
+   if(used+pixels>totalPixels)continue;
+   result.push({order,run});used+=pixels;shown+=visible;
+  }
+  return {shown,used,runs:result.sort((a,b)=>a.order-b.order).map(e=>e.run)};
+ }
+ const full=collect(false);
+ if(!validView)return full.runs;
+ // Compare an alternative that keeps offscreen sprites in SVG. Do not
+ // combine the two plans: that could paint the same sprite twice.
+ const narrow=collect(true);
+ return narrow.shown>full.shown||narrow.shown===full.shown&&narrow.used<full.used?narrow.runs:full.runs;
 }
 function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,URLApi=globalThis.URL,ImageType=globalThis.Image}={}){
  const marker="data-object-batch-hidden",ns="http://www.w3.org/2000/svg";
@@ -73,7 +110,7 @@ function createStaticController({notify=()=>{},wait=350,doc=globalThis.document,
   const images=new Map();let sourcePixels=0,count=0,attempted=false;
   try{
    const spec=getRows();if(!spec||generation!==g)return;attempted=true;
-   for(const run of staticRuns(spec.rows,spec.scale)){
+   for(const run of staticRuns(spec.rows,spec.scale,{view:spec.view})){
     if(generation!==g)return;
     const parent=run.rows[0].node.parentNode;
     if(!parent||!parent.isConnected||!run.rows.every(r=>r.node.parentNode===parent))continue;
