@@ -338,7 +338,7 @@ function createDepthScene(D,parent,objects,el,animator,batchRows=null,batchActiv
  function invalidateBatch(){batch?.invalidate()}
  function scheduleBatch(){
   if(!batch||!batchActive())return;
-  batch.schedule(()=>{if(!batchActive()||!parent.isConnected)return null;const m=parent.getScreenCTM();return m?{rows:lastRows.map(r=>{const row=r.opacity===1?batchRows.get(r.entry.node):null;if(!row)return null;const first=globalThis.ValdiaObjectSpriteBatch.staticRasterSource(row.art,row.original,row.night,row.converted);return first?{...row,first}:null}),scale:Math.hypot(m.a,m.b)*Math.min(2,globalThis.devicePixelRatio||1)}:null});
+  batch.schedule(()=>{if(!batchActive()||!parent.isConnected)return null;const m=parent.getScreenCTM();return m?{rows:lastRows.map(r=>{const row=r.opacity===1?batchRows.get(r.entry.node):null;if(!row)return null;const first=globalThis.ValdiaObjectSpriteBatch.staticRasterSource(row.art,row.original,row.night,row.converted);return first?{...row,first}:null}),scale:Math.hypot(m.a,m.b)*Math.min(2,globalThis.devicePixelRatio||1),view:viewport?{x:(viewport.x-margin)/scale,y:(viewport.y-margin)/scale,w:viewport.w/scale,h:viewport.h/scale}:null}:null});
  }
  function attr(node,key,value){const v=String(value);if(node.getAttribute(key)!==v)node.setAttribute(key,v)}
  function update(units,selected=null){
