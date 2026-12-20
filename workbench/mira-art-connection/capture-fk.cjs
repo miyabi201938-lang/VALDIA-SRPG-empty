@@ -8,7 +8,7 @@ const script=source.toString().match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script\s*
 const el={textContent:'',style:{},addEventListener(){},getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}})};
 const ctx={console,Uint8ClampedArray,Float64Array,Int8Array,Int16Array,Math,JSON,document:{getElementById:()=>el,querySelector:()=>el,createElement:()=>el,addEventListener(){}},window:{addEventListener(){},devicePixelRatio:1},requestAnimationFrame:()=>0}; vm.createContext(ctx);vm.runInContext(script.slice(0,at),ctx,{timeout:10000});
 const rig=vm.runInContext('({fieldPose,fieldProject,N})',ctx);
-const modes=[['stand',0],['ready',.5]];
+const modes=process.argv.includes('--ready-grid')?[['stand',0],...[0,.25,.5,.75].map(t=>['ready',t])]:[['stand',0],['ready',.5]];
 const ids=['skull','cervical.C7','thoracic.T6','pelvis','foot.talus.R','foot.talus.L','wrist.R'];
 const rows=modes.map(([mode,t])=>{
  const pose=rig.fieldPose(t,mode);
