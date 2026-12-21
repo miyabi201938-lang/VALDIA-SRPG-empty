@@ -4,25 +4,27 @@
 "use strict";
 const M=window.ValdiaMotionModel,S=window.ValdiaMotionStorage,A=window.ValdiaBattleMotionAssets,E=window.ValdiaBattleMotion?.create()||window.ValdiaBattlePresentation,$=id=>document.getElementById(id);
 if(!E)throw Error("戦闘演出エンジンを読み込めません");
+const Q=window.ValdiaQuickMotion,W=window.ValdiaWeaponMotion;
 const spriteSwap=window.ValdiaSpriteSwap.create(), P=window.ValdiaPreviewFramePack,previewPoses=[...new Set([...E.POSES,"move","critical","recover"])];
 const labels={move:"走行",recover:"構え直し",ally:"味方",enemy:"敵",hit:"命中",miss:"回避",guard:"防御",critical:"必殺",melee:"近接",ranged:"遠距離",magic:"魔法",idle:"待機",ready:"構え",attack:"攻撃",followup:"追撃",evade:"回避",defeat:"撃破"};
 const timingLabels={windup:"構え",travel:"突撃／発射",impact:"命中・反応",recover:"復帰"};
 const sideLabel=s=>labels[s]||s, poseLabel=p=>p==="hit"?"被弾":(labels[p]||p), $text=(id,t)=>{$(id).textContent=t};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let scene=E.normalize(E.example()),compiled=null,selected=0,t=0,playing=false,raf=0,lastStamp=0,poseMode=null;
-let localBackground="",localSplit={ally:"",enemy:""},localPoses={ally:{},enemy:{}},localFrameMs={ally:{},enemy:{}},audio=null;
+let localBackground="",localSplit={ally:"",enemy:""},localPoses={ally:{},enemy:{}},localFrameMs={ally:{},enemy:{}},localMeta={ally:{},enemy:{}},audio=null;
 const draftKey="valdia-battle-presentation-qa-draft-v04",autoDraftKey=draftKey+"-auto-v1";
 const localBlobs=new Map();let draftReady=false,draftBusy=false,draftSerial=0,draftQueue=Promise.resolve(),draftDbPromise=null,draftBlocked=false,draftAssetVersion="none";
 function localURL(blob){const url=URL.createObjectURL(blob);localBlobs.set(url,blob);return url}
 function releaseURL(url){if(!url)return;localBlobs.delete(url);URL.revokeObjectURL(url)}
 function assetVersion(){draftAssetVersion=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)}
-function draftImages(){return {background:localBlobs.get(localBackground)||null,split:Object.fromEntries(E.SIDES.map(side=>[side,localBlobs.get(localSplit[side])||null])),poses:Object.fromEntries(E.SIDES.map(side=>[side,Object.fromEntries(Object.entries(localPoses[side]).map(([pose,urls])=>[pose,urls.map(u=>localBlobs.get(u)).filter(Boolean)]))])),frameMs:JSON.parse(JSON.stringify(localFrameMs))}}
+function draftImages(){return {background:localBlobs.get(localBackground)||null,split:Object.fromEntries(E.SIDES.map(side=>[side,localBlobs.get(localSplit[side])||null])),poses:Object.fromEntries(E.SIDES.map(side=>[side,Object.fromEntries(Object.entries(localPoses[side]).map(([pose,urls])=>[pose,urls.map(u=>localBlobs.get(u)).filter(Boolean)]))])),frameMs:JSON.parse(JSON.stringify(localFrameMs)),poseMeta:JSON.parse(JSON.stringify(localMeta))}}
 function installDraftImages(images){
  if(!images)return;
  if(images.background instanceof Blob)localBackground=localURL(images.background);
  for(const side of E.SIDES){
   if(images.split?.[side] instanceof Blob)localSplit[side]=localURL(images.split[side]);
   for(const [pose,blobs] of Object.entries(images.poses?.[side]||{})){if(!previewPoses.includes(pose)||!Array.isArray(blobs))continue;const urls=blobs.filter(b=>b instanceof Blob).map(localURL);if(urls.length)localPoses[side][pose]=urls}
+  for(const [pose,meta] of Object.entries(images.poseMeta?.[side]||{})){const clean=Q.metadata(meta);if(clean&&localPoses[side][pose])localMeta[side][pose]=clean}
   for(const [pose,ms] of Object.entries(images.frameMs?.[side]||{}))if(localPoses[side][pose]&&Number.isFinite(ms))localFrameMs[side][pose]=clamp(ms,40,3000);
  }
 }
@@ -50,7 +52,7 @@ function persistDraft(manual=false){
  return task.then(ok=>{if(ok&&serial===draftSerial)draftNotice("一時保存済み "+new Date(record.savedAt).toLocaleTimeString("ja-JP"));return ok},err=>{if(serial===draftSerial)draftNotice(settingsSaved?"設定のみ保存・仮画像保存失敗："+err.message:"一時保存失敗："+err.message);return false});
 }
 async function restoreDraft(initial=false){
- draftBusy=true;const layout=$("editorLayout");if(layout)layout.inert=true;const main=document.querySelector("main"),aside=document.querySelector("aside");if(main)main.inert=true;if(aside)aside.inert=true;
+ draftBusy=true;$("quickMotion").inert=true;const layout=$("editorLayout");if(layout)layout.inert=true;const main=document.querySelector("main"),aside=document.querySelector("aside");if(main)main.inert=true;if(aside)aside.inert=true;
  for(const id of ["reset","draftSave","draftLoad","chargeExample"])$(id).disabled=true;
  let meta=null,stored=null,problem="";
  try{const raw=localStorage.getItem(autoDraftKey);if(raw)meta=JSON.parse(raw)}catch(e){problem="設定の読込失敗"}
@@ -66,7 +68,7 @@ async function restoreDraft(initial=false){
    draftBlocked=!!missing||!!problem;draftNotice(missing?"設定を復元・仮画像は復元できませんでした":problem?"設定を復元・"+problem:"一時保存から復元しました");
   }else{draftBlocked=!!problem;draftNotice(problem||"新規シーン（編集時に自動保存）")}
  }catch(e){draftBlocked=true;draftNotice("復元失敗（保存データを保持）："+e.message)}
- finally{renderAll();draftBusy=false;draftReady=true;if(layout)layout.inert=false;if(main)main.inert=false;if(aside)aside.inert=false;for(const id of ["reset","draftLoad","chargeExample"])$(id).disabled=false;$("draftSave").disabled=!compiled}
+ finally{renderAll();draftBusy=false;draftReady=true;$("quickMotion").inert=false;renderQuick();if(layout)layout.inert=false;if(main)main.inert=false;if(aside)aside.inert=false;for(const id of ["reset","draftLoad","chargeExample"])$(id).disabled=false;$("draftSave").disabled=!compiled}
 }
 const Composer=window.ValdiaBattleComposer;let media=Composer?.create(),mediaPlan=null,mediaCursor=null,mediaLoading=false;
 const mediaNodes=new Map(),mediaSounds=new Set();
@@ -105,7 +107,7 @@ async function loadMotionPickers(){
  if(results[0].status==="fulfilled"&&results[0].value?.people)motionPickerProfiles=results[0].value;
  if(results[1].status==="fulfilled"&&Array.isArray(results[1].value?.classes))motionPickerCatalog=results[1].value;
  $text("motionPickerStatus",motionPickerProfiles&&motionPickerCatalog?"人物辞典・兵科カタログ取得済み。":"取得できない一覧は基本候補を表示。ID直接入力も可能。");
- if(scene.motion)renderMotionPickers(scene.motion.sides[motionSide()]);
+ if(scene.motion)renderMotionPickers(scene.motion.sides[motionSide()]);renderQuick();
 }
 function changeMotion(fn){if(!scene.motion)return;fn(scene.motion);rebuild();renderMotionFields();renderStrikes()}
 
@@ -130,9 +132,9 @@ function setImage(img,src,fallback){
 function provisionalArt(side,kind){try{const u=scene.units[side];return window.ValdiaDialoguePlaceholders?.previewUrl(scene.motion?.sides?.[side]?.character||"",u.name,u.weapon,side,kind)||""}catch(_){return ""}}
 function unitImage(side,u,v){
  const a=scene.assets[side],pose=v.pose,local=localPoses[side],ms=localFrameMs[side];
- const trialPose=window.ValdiaSpriteSwap.localPose(local,pose,!a.poses.followup);
+ const trialPose=window.ValdiaSpriteSwap.localPose(local,pose,!a.poses[pose]);
  if(trialPose)return P.at(local[trialPose],pose,v.poseTime,ms[trialPose]||120);
- if(a.poses[pose]||pose==="followup"&&a.poses.attack)return E.frameAt(a,pose,v.poseTime);
+ if(a.poses[pose]||(pose==="followup"||pose==="critical")&&a.poses.attack)return E.frameAt(a,!a.poses[pose]&&pose==="critical"?"attack":pose,v.poseTime);
  if(local.idle?.length)return E.frameAt({poses:{idle:{frames:local.idle,frameMs:ms.idle||120}}},"idle",v.poseTime);
  return E.frameAt(a,pose,v.poseTime);
 }
@@ -283,13 +285,14 @@ function renderFrame(frame,override=null){
  $text("backgroundLabel",layout.chargeStage==="solo"?"騎兵疾走（全画面）":(layout.split?"左："+terrainFor("ally")+" ／ 右："+terrainFor("enemy"):E.terrainNames[scene.terrain])+"／"+(scene.night?"夜":"昼"));
  $("world").style.transform="translateX("+frame.camera.shake+"px) scale("+frame.camera.zoom+")";
  for(const side of E.SIDES){
-  const u=scene.units[side],v=override?.side===side?{...units[side],pose:override.pose,poseTime:override.seconds}:units[side],a=scene.assets[side],actor=$(side+"Actor"),hud=$(side+"Hud"),img=actor.querySelector("img"),dummy=actor.querySelector(".dummy");
+  const u=scene.units[side],v=override?.side===side?{...units[side],pose:override.pose,poseTime:override.seconds,motionFrame:override.motionFrame}:units[side],a=scene.assets[side],actor=$(side+"Actor"),hud=$(side+"Hud"),img=actor.querySelector("img"),dummy=actor.querySelector(".dummy");
   actor.style.left=(v.x*100)+"%";actor.style.top=(v.y*100)+"%";actor.style.opacity=String(v.opacity);actor.dataset.pose=v.pose;hud.style.opacity=layout.chargeTransition&&side!==layout.chargeActor?String(layout.chargeTargetOpacity):"1";
-  const dedicatedSource=!override&&v.pose==="followup"&&!localPoses[side].followup?.length&&v.motionFrame?.sourcePose==="followup"?motionAssets?.resolve(v.motionFrame)||"":"";
-  const trialPose=window.ValdiaSpriteSwap.localPose(localPoses[side],v.pose,!dedicatedSource&&!a.poses.followup),localTrial=!!trialPose;
+  const dedicatedSource=["followup","critical"].includes(v.pose)&&!localPoses[side][v.pose]?.length&&v.motionFrame?.sourcePose===v.pose?motionAssets?.resolve(v.motionFrame)||"":"";
+  const trialPose=window.ValdiaSpriteSwap.localPose(localPoses[side],v.pose,!dedicatedSource&&!a.poses[v.pose]),localTrial=!!trialPose;
    if(localTrial&&!override&&scene.motion?.enabled){const seg=compiled.segments.find(s=>frame.time>=s.start&&frame.time<s.end),w=seg?.weaponMotion;if(w&&seg.actor===side){let offset=v.pose==="move"?w.ready:v.pose==="attack"||v.pose==="followup"||v.pose==="critical"?w.attackStart:v.pose==="recover"?w.recoverStart:null;if(offset!==null)v.poseTime=Math.max(0,frame.time-seg.start-offset/1000)}}
-   const mf=override||localTrial||(v.pose==="followup"&&a.poses.followup&&v.motionFrame?.sourcePose!=="followup")?null:v.motionFrame,source=dedicatedSource||motionAssets?.resolve(mf)||"",registered=!!source;
-  const mirror=registered?mf.mirror:a.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-a.anchorX:a.anchorX,anchorY=registered?mf.anchorY:a.anchorY,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
+   const mf=localTrial||(["followup","critical"].includes(v.pose)&&a.poses[v.pose]&&v.motionFrame?.sourcePose!==v.pose)?null:v.motionFrame,source=dedicatedSource||motionAssets?.resolve(mf)||"",registered=!!source;
+  const localTransform=localMeta[side][trialPose]||(!registered&&!trialPose&&!a.poses[v.pose]&&!(["followup","critical"].includes(v.pose)&&a.poses.attack)?localMeta[side].idle:null)||a;
+  const mirror=registered?mf.mirror:localTransform.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-localTransform.anchorX:localTransform.anchorX,anchorY=registered?mf.anchorY:localTransform.anchorY,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
   Object.assign(img.style,{left:"50%",top:"100%",bottom:"auto",height:(78*scale)+"%",width:"auto",maxWidth:"none",objectFit:"contain",transformOrigin:"center center",transform:"translate("+(-anchor*100)+"%,"+(-anchorY*100)+"%) scaleX("+(mirror?-1:1)+")"});
   dummy.style.height=(78*clamp(scale,.3,2))+"%";dummy.textContent=sideLabel(side);
   const art=source||unitImage(side,u,v);if(!art){img.style.transform="translate(-50%,-100%) scaleX("+(side==="enemy"?-1:1)+")";dummy.textContent=sideLabel(side)+"（仮）"}spriteSwap.set(img,art||provisionalArt(side,"battle"),dummy);if(trialPose)spriteSwap.warm(actor.querySelector("img"),localPoses[side][trialPose]);
@@ -353,7 +356,7 @@ function renderTimeline(){
 function rebuild(){
  stop();try{compiled=E.compile(scene,Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].followup?.length*(localFrameMs[side].followup||120)])));scene=compiled.scene;rebuildMedia();$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
  catch(err){compiled=null;stopAmbientAudio();mediaPlan=null;mediaCursor=null;clearMediaNodes();$text("error",err.message||String(err));$text("result","入力を修正すると再生できます。");$("timeline").replaceChildren();$("ruler").replaceChildren();}
- for(const id of ["play","pause","rewind","skip","seek","download","draftSave","posePreview"])$(id).disabled=!compiled;updateChargePreview();if(compiled)persistDraft();
+ for(const id of ["play","pause","rewind","skip","seek","download","draftSave","posePreview"])$(id).disabled=!compiled;updateChargePreview();renderQuick();if(compiled)persistDraft();
 }
 function editUnit(side){
  const root=$(side+"Fields"),u=scene.units[side];root.replaceChildren();const g=el("div",{class:"grid2"});root.append(g);
@@ -382,9 +385,9 @@ function renderStrikes(){
  field(form,"効果音の参照パス",s.sound||"",{placeholder:"assets/sword-hit.ogg"},v=>{scene.strikes[selected].sound=v.trim();rebuild();renderStrikes()});
 }
 function renderAssetFields(){
- const a=scene.assets[$("assetSide").value],p=a.poses[$("assetPose").value];
- $("bgRef").value=scene.assets.background;$("assetFacing").value=a.facing;$("assetScale").value=a.scale;$("anchorX").value=a.anchorX;$("anchorY").value=a.anchorY;$("poseRefs").value=p?.frames?.join("\n")||"";$("frameMs").value=localFrameMs[$("assetSide").value][$("assetPose").value]||p?.frameMs||120;$("poseRefs").disabled=!E.POSES.includes($("assetPose").value);
- const side=$("assetSide").value,pose=$("assetPose").value,local=localPoses[side][pose],sharedPose=window.ValdiaSpriteSwap.localPose(localPoses[side],pose,!a.poses.followup);$text("localAssetStatus",(local?.length?local.length+"枚の端末PNGを仮登録済み（"+local.map(u=>localBlobs.get(u)?.name||"PNG").join(" → ")+"）。":sharedPose?"端末PNGは"+poseLabel(sharedPose)+"と共用中。":"このポーズの端末PNGは未登録。")+(localBackground?" 仮背景あり。":""));
+ const a=scene.assets[$("assetSide").value],p=a.poses[$("assetPose").value],meta=localMeta[$("assetSide").value][$("assetPose").value]||a;
+ $("bgRef").value=scene.assets.background;$("assetFacing").value=meta.facing;$("assetScale").value=a.scale;$("anchorX").value=meta.anchorX;$("anchorY").value=meta.anchorY;$("poseRefs").value=p?.frames?.join("\n")||"";$("frameMs").value=localFrameMs[$("assetSide").value][$("assetPose").value]||p?.frameMs||120;$("poseRefs").disabled=!E.POSES.includes($("assetPose").value);
+ const side=$("assetSide").value,pose=$("assetPose").value,local=localPoses[side][pose],sharedPose=window.ValdiaSpriteSwap.localPose(localPoses[side],pose,!a.poses[pose]);$text("localAssetStatus",(local?.length?local.length+"枚の端末PNGを仮登録済み（"+local.map(u=>localBlobs.get(u)?.name||"PNG").join(" → ")+"）。":sharedPose?"端末PNGは"+poseLabel(sharedPose)+"と共用中。":"このポーズの端末PNGは未登録。")+(localBackground?" 仮背景あり。":""));
 }
 function renderSplitFields(){
  const l=scene.layout,side=$("splitSide").value||"ally",a=l.sides[side];
@@ -397,7 +400,7 @@ function renderAll(){
  for(const side of E.SIDES)editUnit(side);
  renderStrikes();renderAssetFields();rebuild()
 }
-function revokeLocal(){for(const side of E.SIDES){releaseURL(localSplit[side]);localSplit[side]=""}releaseURL(localBackground);localBackground="";for(const side of E.SIDES)for(const arr of Object.values(localPoses[side]))for(const url of arr)releaseURL(url);localPoses={ally:{},enemy:{}};localFrameMs={ally:{},enemy:{}}}
+function revokeLocal(){for(const side of E.SIDES){releaseURL(localSplit[side]);localSplit[side]=""}releaseURL(localBackground);localBackground="";for(const side of E.SIDES)for(const arr of Object.values(localPoses[side]))for(const url of arr)releaseURL(url);localPoses={ally:{},enemy:{}};localFrameMs={ally:{},enemy:{}};localMeta={ally:{},enemy:{}}}
 function acceptScene(raw){const valid=E.compile(raw);stop();revokeLocal();draftAssetVersion="none";draftBlocked=false;motionAssets?.clear();scene=valid.scene;selected=0;t=0;renderAll()}
 function download(){if(!compiled)return;const blob=new Blob([JSON.stringify(compiled.scene,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a",{href:url,download:"valdia-battle-presentation.json"});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("シーンJSONを書き出しました。端末の仮画像は含みません。")}
 async function importFile(file){if(!file)return;try{if(file.size>1024*1024)throw Error("JSONは1MB以内にしてください");const raw=JSON.parse(await file.text());acceptScene(raw);status("JSONを読み込みました。")}catch(e){status("読込失敗： "+e.message)}}
@@ -410,18 +413,23 @@ function addStrike(){
 function moveStrike(delta){const next=selected+delta;if(next<0||next>=scene.strikes.length)return;const [s]=scene.strikes.splice(selected,1);scene.strikes.splice(next,0,s);selected=next;rebuild();renderStrikes();renderTimeline()}
 function applyAsset(){
  const side=$("assetSide").value,pose=$("assetPose").value,a=scene.assets[side];
- a.facing=$("assetFacing").value;a.scale=Number($("assetScale").value);a.anchorX=Number($("anchorX").value);a.anchorY=Number($("anchorY").value);
+ const meta={facing:$("assetFacing").value,anchorX:Number($("anchorX").value),anchorY:Number($("anchorY").value)};
+ if(!Q.metadata(meta)){status("足元と向きを確認してください。");return false}a.scale=Number($("assetScale").value);if(localPoses[side][pose]?.length)localMeta[side][pose]=meta;else Object.assign(a,meta);
  const refs=$("poseRefs").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),ms=Number($("frameMs").value);
  if(!Number.isInteger(ms)||ms<40||ms>3000){status("フレーム間隔は40〜3000msにしてください。");return false}
  if(localPoses[side][pose]){localFrameMs[side][pose]=ms;assetVersion()}
  if(E.POSES.includes(pose)){if(refs.length)a.poses[pose]={frames:refs,frameMs:Number($("frameMs").value)};else delete a.poses[pose]}
  rebuild();if(compiled)status("素材設定を反映しました。");return !!compiled;
 }
-function clearLocalPose(side,pose){for(const u of localPoses[side][pose]||[])releaseURL(u);delete localPoses[side][pose];delete localFrameMs[side][pose]}
+function clearLocalPose(side,pose){for(const u of localPoses[side][pose]||[])releaseURL(u);delete localPoses[side][pose];delete localFrameMs[side][pose];delete localMeta[side][pose]}
+function startPosePreview(side,pose){
+ if(!compiled)return;stop();const base=E.evaluate(compiled,0),choice=quickChoice(side,pose);
+ poseMode={side,pose,start:performance.now()};
+ function draw(stamp){if(!poseMode)return;const seconds=Math.max(0,(stamp-poseMode.start)/1000),motionFrame=choice&&W?W.sample(choice,pose,seconds*1000,side,!["idle","ready","move"].includes(pose),pose==="move"):null;renderFrame(base,{side,pose,seconds,motionFrame});raf=requestAnimationFrame(draw)}raf=requestAnimationFrame(draw)
+}
 function previewPose(){
- if(!compiled)return;if(!applyAsset())return;
- stop();const side=$("assetSide").value,pose=$("assetPose").value;const base=E.evaluate(compiled,0);poseMode={side,pose,start:performance.now()};
- function draw(stamp){if(!poseMode)return;renderFrame(base,{side,pose,seconds:(stamp-poseMode.start)/1000});raf=requestAnimationFrame(draw)}raf=requestAnimationFrame(draw)
+ if(!compiled||!applyAsset())return;
+ startPosePreview($("assetSide").value,$("assetPose").value)
 }
 options($("splitTerrain"),[["inherit","共通地形と同じ"],...Object.entries(E.terrainNames)]);
 for(const [id,key,num] of [["layoutMode","mode",false],["splitAngle","angle",true],["splitWidth","width",true],["splitColor","color",false]])$(id).addEventListener("change",()=>{scene.layout[key]=num?Number($(id).value):$(id).value;rebuild()});
@@ -492,21 +500,23 @@ $("clearBg").onclick=()=>{releaseURL(localBackground);localBackground="";assetVe
 $("assetSide").addEventListener("change",renderAssetFields);$("assetPose").addEventListener("change",renderAssetFields);$("applyPose").onclick=applyAsset;
 let previewImportSerial=0;
 function decodePreviewPNG(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const size={width:im.naturalWidth,height:im.naturalHeight};URL.revokeObjectURL(u);resolve(size)};im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("PNGの読込失敗："+file.name))};im.src=u})}
-async function importPreviewFrames(input,isPack){
+async function importPreviewFrames(input,isPack,quick=false){
  const files=Array.from(input.files||[]);input.value="";if(!files.length)return;
  const token=++previewImportSerial,side=$("assetSide").value,pose=$("assetPose").value,original=scene,draftVersion=draftAssetVersion;
  if(!draftReady||draftBusy){$text("localAssetStatus","一時保存の復元完了後に読み込んでください");return}
- try{$text("localAssetStatus","画像を検査中…");let data;
+ try{$text("localAssetStatus","画像を検査中…");if(quick)$text("quickStatus","画像を検査中…");let data;
  if(isPack){const f=files[0];if(f.size>24*1024*1024)throw Error("JSONは24MB以内");data=await P.readPack(JSON.parse(await f.text()),decodePreviewPNG)}
  else{const sorted=P.ordered(files);data={files:sorted,pose,frameMs:clamp(Math.round(Number($("frameMs").value)||120),40,3000),...await P.validate(sorted,decodePreviewPNG)}}
- if(token!==previewImportSerial||scene!==original||draftAssetVersion!==draftVersion||draftBusy||$("assetSide").value!==side||$("assetPose").value!==pose)return;
- if(localPoses[side][data.pose]?.length&&!confirm(sideLabel(side)+"・"+poseLabel(data.pose)+"の端末仮フレームを置き換えますか？")){renderAssetFields();return}
- const urls=[];try{for(const f of data.files)urls.push(localURL(f))}catch(e){for(const u of urls)releaseURL(u);throw e}
+ if(token!==previewImportSerial||scene!==original||draftAssetVersion!==draftVersion||draftBusy||$("assetSide").value!==side||$("assetPose").value!==pose){if(quick&&token===previewImportSerial)$text("quickStatus","設定が変わったため読み込みを中止しました。もう一度試してください。");return;}
+ if(quick&&isPack&&data.pose!==pose)throw Error("選んだ動作は"+poseLabel(pose)+"ですが、JSONは"+poseLabel(data.pose)+"用です。正しい行から読み込んでください。");
+ if(localPoses[side][data.pose]?.length&&!confirm(sideLabel(side)+"・"+poseLabel(data.pose)+"の端末仮フレームを置き換えますか？")){renderAssetFields();if(quick)$text("quickStatus","置き換えを中止しました。");return}
+ const previousMeta=localMeta[side][data.pose]||Q.metadata(scene.assets[side]);const urls=[];try{for(const f of data.files)urls.push(localURL(f))}catch(e){for(const u of urls)releaseURL(u);throw e}
  stop();clearLocalPose(side,data.pose);localPoses[side][data.pose]=urls;localFrameMs[side][data.pose]=data.frameMs;
- if(isPack){const a=scene.assets[side];a.facing=data.facing;a.anchorX=data.anchorX;a.anchorY=data.anchorY}
- assetVersion();$("assetPose").value=data.pose;renderAssetFields();rebuild();persistDraft();
+ localMeta[side][data.pose]=isPack?Q.metadata(data):previousMeta;
+ if(quick&&scene.motion)scene.motion.enabled=true;assetVersion();$("assetPose").value=data.pose;renderAssetFields();renderMotionFields();rebuild();persistDraft();
+ if(quick)$text("quickStatus",sideLabel(side)+"・"+poseLabel(data.pose)+"に"+data.files.length+"枚を登録しました。");
  $text("localAssetStatus",data.files.length+"枚／"+data.width+"×"+data.height+"／"+data.frameMs+"ms。単体再生、または戦闘再生で確認できます。")
- }catch(e){if(token===previewImportSerial)$text("localAssetStatus","読込失敗（既存画像は保持）："+e.message)}
+ }catch(e){if(token===previewImportSerial){$text("localAssetStatus","読込失敗（既存画像は保持）："+e.message);if(quick)$text("quickStatus","読込失敗（既存画像は保持）："+e.message)}}
 }
 $("poseFiles").addEventListener("change",e=>importPreviewFrames(e.target,false));
 $("framePackFile").addEventListener("change",e=>importPreviewFrames(e.target,true));
@@ -525,6 +535,64 @@ if(E.setLibraries&&M&&S){
  $("motionImportBtn").onclick=()=>$("motionImportFile").click();$("motionImportFile").addEventListener("change",async e=>{await importMotion(e.target.files[0]);e.target.value=""});
  try{const saved=localStorage.getItem("valdia-character-motion-library-v1");if(saved)localLibrary=M.normalize(JSON.parse(saved));E.setLibraries(localLibrary,sharedLibrary);motionMessage("端末定義 "+localLibrary.motions.length+"件／共有未取得")}catch(e){motionMessage("端末モーション読込失敗："+e.message)}
 }else if($("motionPanel"))$("motionPanel").hidden=true;
+// Simple controls operate on the same scene, draft and frame importer as the advanced editor.
+let quickTarget=null;
+function quickChoice(side,pose){
+ if(!W||!M||!scene.motion)return null;
+ const a=scene.motion.sides[side],lib=a.source==="local"?localLibrary:a.source==="shared"?sharedLibrary:M.merge(localLibrary,sharedLibrary).data;
+ return W.pick(lib,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId,a.preferred?.attack);
+}
+function quickPeople(side){
+ const a=scene.motion.sides[side],picker=window.ValdiaMotionIdPicker;
+ return picker?picker.build(motionPickerProfiles,motionPickerCatalog,localLibrary.motions,sharedLibrary.motions,a).people:[["mira","ミラ・ローゼン"],[a.character,a.character]].filter((x,i,arr)=>arr.findIndex(v=>v[0]===x[0])===i);
+}
+function renderQuick(){
+ if(!Q||!scene.motion||!$("quickSlots"))return;
+ const side=$("quickSide").value,a=scene.motion.sides[side],people=quickPeople(side);
+ options($("quickPerson"),people);$("quickPerson").value=a.character;
+ options($("quickWeapon"),Object.entries(E.templates).map(([k,v])=>[k,v.label]));$("quickWeapon").value=a.weapon;
+ $text("quickMode",scene.motion.enabled?"武器別共通モーションで再生":"現在は手動演出。「ミラ・剣で試す」で共通モーションに切り替えます。");
+ const root=$("quickSlots");root.replaceChildren();
+ for(const pose of Q.slots){
+  const choice=quickChoice(side,pose)?.motion, info=Q.describe(pose,localPoses[side],scene.assets[side].poses,choice);
+  const line=el("div",{class:"quick-slot"});line.dataset.kind=info.kind;
+  const firstName=localBlobs.get(localPoses[side][pose]?.[0])?.name;
+  const label=el("div",{},[el("strong",{text:pose==="ready"?"構え（待機と共用可）":pose==="recover"?"復帰（任意）":poseLabel(pose)}),el("small",{text:info.text}),...(firstName?[el("small",{class:"muted",text:firstName})]:[])]);
+  const load=el("button",{type:"button",text:"画像を読込",disabled:!draftReady||draftBusy}),preview=el("button",{type:"button",text:"単体再生",disabled:!compiled});
+  load.onclick=()=>{quickTarget={side,pose,character:a.character,scene};$("assetSide").value=side;$("assetPose").value=pose;renderAssetFields();$("quickFiles").click()};
+  preview.onclick=()=>{startPosePreview(side,pose);$("previewPanel").scrollIntoView({block:"start",behavior:"auto"})};
+  line.append(label,el("div",{class:"row"},[load,preview]));root.append(line)
+ }
+ $("quickPlay").disabled=!compiled;$("quickSequence").disabled=!compiled;$("quickMira").disabled=!compiled;
+}
+$("quickSide").onchange=()=>{quickTarget=null;renderQuick()};
+$("quickPerson").onchange=()=>{
+ const side=$("quickSide").value,a=scene.motion.sides[side],value=$("quickPerson").value;
+ if(value===a.character)return;
+ if(Object.keys(localPoses[side]).length&&!confirm(sideLabel(side)+"の試作画像は残ります。人物を変更しますか？")){renderQuick();return}
+ const label=$("quickPerson").selectedOptions[0]?.textContent||value;
+ a.character=value;a.preferred={};delete a.classId;delete a.baseClassId;scene.motion.enabled=true;
+ scene.units[side].name=label.replace(/\s*[（(][^）)]*[）)]\s*$/,"");editUnit(side);rebuild();renderMotionFields();renderStrikes();
+};
+$("quickWeapon").onchange=()=>{const side=$("quickSide").value;changeMotion(v=>{const a=v.sides[side];a.weapon=$("quickWeapon").value;a.preferred={};v.enabled=true});};
+$("quickFiles").onchange=e=>{
+ const target=quickTarget;quickTarget=null;const files=[...e.target.files];if(!files.length)return;
+ if(!target||target.scene!==scene||target.side!==$("quickSide").value||target.character!==scene.motion.sides[target.side].character){e.target.value="";$text("quickStatus","人物またはシーンが変わったため、読み込みを中止しました。");return}
+ const isPack=/\.json$/i.test(files[0].name);
+ if(isPack&&files.length!==1||!isPack&&files.some(f=>!/\.png$/i.test(f.name))){e.target.value="";$text("quickStatus","画像入りJSONを1個、またはPNGだけを選んでください。");return}
+ $("assetSide").value=target.side;$("assetPose").value=target.pose;renderAssetFields();importPreviewFrames(e.target,isPack,true)
+};
+$("quickMira").onclick=()=>{
+ const side=$("quickSide").value;
+ if(!confirm("選択側をミラ（剣・機動歩兵）にし、攻撃の順番を初撃→反撃→追撃のテストに変更しますか？ 画像・背景・HP/SPは残します。"))return;
+ Object.assign(scene.motion.sides[side],{character:"mira",weapon:"sword",source:"auto",classId:"mobile-infantry",baseClassId:"mobile-infantry",preferred:{}});
+ Object.assign(scene.units[side],{name:"ミラ・ローゼン",weapon:"長剣",heightCm:178});
+ scene.motion.enabled=true;scene.motion.range=1;scene.strikes=Q.sequence(scene.units,side);selected=0;t=0;renderAll();$text("quickStatus","ミラ・剣の確認用設定にしました。画像は現在の枠を保持しています。");
+};
+$("quickSequence").onclick=()=>{if(!confirm("攻撃の順番だけを初撃→反撃→追撃の確認用に置き換えますか？"))return;scene.motion.enabled=true;scene.strikes=Q.sequence(scene.units,$("quickSide").value);selected=0;t=0;renderAll();$text("quickStatus","3件の攻防を設定しました（試験用の少量ダメージ）。")};
+$("quickLibrary").onclick=async()=>{loadLocalMotion();await loadSharedMotion();$text("quickStatus",$("motionStatus").textContent)};
+$("quickPlay").onclick=()=>{if(!compiled)return;seekTo(0);$("previewPanel").scrollIntoView({block:"start",behavior:"auto"});play()};
 initSpeech();
 restoreDraft(true).finally(()=>{loadMedia();if(E.setLibraries&&window.ValdiaMotionIdPicker)loadMotionPickers();if(location.hash)revealTarget()});
 })();
+

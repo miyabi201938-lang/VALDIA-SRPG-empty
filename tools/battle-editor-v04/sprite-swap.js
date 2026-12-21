@@ -3,7 +3,7 @@
 "use strict";
 function localPose(poses,pose,allowFallback=true){
  if(poses[pose]?.length)return pose;
- const other=pose==="idle"?"ready":pose==="ready"?"idle":pose==="followup"&&allowFallback?"attack":"";
+ const other=pose==="idle"?"ready":pose==="ready"?"idle":(pose==="followup"||pose==="critical")&&allowFallback?"attack":"";
  return other&&poses[other]?.length?other:"";
 }
 function create(makeImage=()=>new Image()){
@@ -38,4 +38,5 @@ function create(makeImage=()=>new Image()){
 }
 return {create,localPose};
 });
+
 
