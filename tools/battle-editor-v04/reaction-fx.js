@@ -29,7 +29,7 @@ function actionCues(compiled){
  if(!w||w.ready>0)add("ready",s.start+.001,"ready");
  let moveStart=w?s.start+w.ready/1000:s.launch,moveEnd=w?s.launch:s.impact;
  if(s.style==="melee"&&s.positions?.advance>.001&&moveEnd>moveStart+.015){
- const interval=weapon==="cavalry"?.15:.19;
+ const interval=(weapon==="cavalry"?.15:.19)/(w?.moveRate??1);
  const count=Math.max(1,Math.ceil((moveEnd-moveStart)/interval));
  for(let i=0;i<count;i++)add("move",moveStart+(i+.35)*(moveEnd-moveStart)/count);
  }

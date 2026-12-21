@@ -15,6 +15,25 @@ const defaults={windup:.38,travel:.42,impact:.42,recover:.55};
   const key=strike.outcome==="guard"?"guard":strike.outcome==="critical"?"critical":strike.attackKind==="followup"?"followup":"hit";
   return (scene.hitStop?.[key]??0)/1000;
  }
+ function normalizeMotionSpeed(raw){
+  if(raw!==undefined&&(!raw||typeof raw!=="object"||Array.isArray(raw)))throw Error("動作速度が不正です");
+  return {move:number(raw?.move??1,.5,2,"走行速度"),attack:number(raw?.attack??1,.5,2,"攻撃速度")};
+ }
+ function damageAt(compiled,time){
+  const duration=compiled.scene.damageDisplayMs/1000,result={};
+  if(!(duration>0))return result;
+  for(const s of compiled.segments){
+   if(s.impact>time)break;
+   const elapsed=time-s.impact;
+   if(elapsed>=duration){delete result[s.target];continue}
+   const fade=Math.min(.2,duration*.25);
+   result[s.target]={kind:s.outcome,damage:s.damage,opacity:clamp((duration-elapsed)/fade,0,1)};
+  }
+  return result;
+ }
+ function durationWithDamage(scene,segments,base){
+  const last=segments[segments.length-1];return last?Math.max(base,last.impact+scene.damageDisplayMs/1000):base;
+ }
  // Timeline time includes the pause; character motion time does not.
  function motionTime(segment,time){return time-Math.min(segment.hitStopSeconds??0,Math.max(0,time-segment.impact))}
 function number(v,min,max,label){if(typeof v!=="number"||!Number.isFinite(v)||v<min||v>max)throw Error(label+" は "+min+"〜"+max+" の数値にしてください");return v}
@@ -63,7 +82,7 @@ function normalizeReactionMedia(raw){
 }
 function normalize(input){if(!input||input.format!=="valdia-battle-presentation"||input.version!==1)throw Error("対応外の戦闘演出JSONです");if(!Object.hasOwn(terrainNames,input.terrain))throw Error("背景分類が不正です");if(typeof input.night!=="boolean")throw Error("昼夜設定が不正です");const units={};for(const side of SIDES){const u=input.units?.[side];if(!u)throw Error("ユニットが必要です");const maxHp=integer(u.maxHp,1,9999,"最大HP"),maxSp=integer(u.maxSp,0,9999,"最大SP");units[side]={name:string(u.name,"名前"),weapon:string(u.weapon??"","武器"),heightCm:number(u.heightCm??175,50,500,"身長"),maxHp,maxSp,hp:integer(u.hp,1,maxHp,"開始HP"),sp:integer(u.sp,0,maxSp,"開始SP")}}
 if(!Array.isArray(input.strikes)||input.strikes.length>32)throw Error("攻撃イベントは最大32件");const strikes=input.strikes.map((s,i)=>{if(!s||!SIDES.includes(s.actor)||!OUTCOMES.includes(s.outcome)||!STYLES.includes(s.style))throw Error("攻撃 "+(i+1)+" の分類が不正です");if(s.attackKind!==undefined&&!["normal","followup"].includes(s.attackKind))throw Error("攻撃種別が不正です");const damage=integer(s.damage,0,9999,"確定ダメージ");if(s.outcome==="miss"&&damage!==0)throw Error("回避時のダメージは0");const timing={};for(const k of Object.keys(defaults))timing[k]=number(s.timing?.[k]??defaults[k],.05,10,k);return {actor:s.actor,outcome:s.outcome,style:s.style,damage,...(s.attackKind==="followup"?{attackKind:"followup"}:{}),spCost:integer(s.spCost??0,0,9999,"消費SP"),timing,sound:ref(s.sound),camera:number(s.camera??1,0,2,"カメラ強度"),...(s.dialogue===undefined?{}:{dialogue:normalizeDialogue(s.dialogue)})}});
-return {format:input.format,version:1,title:string(input.title??"戦闘演出","タイトル"),terrain:input.terrain,night:!!input.night,layout:normalizeLayout(input),environment:normalizeEnvironment(input.environment),reactionMedia:normalizeReactionMedia(input.reactionMedia),hitStop:normalizeHitStop(input.hitStop),units,strikes,assets:{background:ref(input.assets?.background),ally:normalizeActorAsset(input.assets?.ally,"ally"),enemy:normalizeActorAsset(input.assets?.enemy,"enemy")}}}
+return {format:input.format,version:1,title:string(input.title??"戦闘演出","タイトル"),terrain:input.terrain,night:!!input.night,layout:normalizeLayout(input),environment:normalizeEnvironment(input.environment),reactionMedia:normalizeReactionMedia(input.reactionMedia),hitStop:normalizeHitStop(input.hitStop),damageDisplayMs:integer(input.damageDisplayMs??0,0,3000,"ダメージ表示時間(ms)"),motionSpeed:normalizeMotionSpeed(input.motionSpeed),units,strikes,assets:{background:ref(input.assets?.background),ally:normalizeActorAsset(input.assets?.ally,"ally"),enemy:normalizeActorAsset(input.assets?.enemy,"enemy")}}}
 // Optional per-strike preview dialogue; no combat calculation or timing changes.
 function dialogueAt(compiled,time){
  const s=compiled.segments.find(v=>time>=v.start&&time<v.end);
@@ -91,7 +110,7 @@ function positionPlan(previous,actor,style,reach=.13,nextStyle=null,charge=false
 }
 function compile(input){const scene=normalize(input),hp={ally:scene.units.ally.hp,enemy:scene.units.enemy.hp},sp={ally:scene.units.ally.sp,enemy:scene.units.enemy.sp},segments=[],cues=[];let cursor=.35,previous=null;
 for(const [index,s] of scene.strikes.entries()){const a=s.actor,b=other(a);if(!hp[a]||!hp[b])throw Error("撃破後の攻撃は登録できません（"+(index+1)+"件目）");if(sp[a]<s.spCost)throw Error("SP不足（"+(index+1)+"件目）");const positions=positionPlan(previous,a,s.style,.13,scene.strikes[index+1]?.style),timing={...s.timing};if(s.style==="melee"&&positions.engaged)timing.travel=Math.max(.05,timing.travel*(.32+.68*Math.min(1,positions.advance/.39)));const start=cursor,launch=start+timing.windup,impact=launch+timing.travel,stop=hitStopSeconds(scene,s),settle=impact+stop+timing.impact,end=settle+timing.recover;const before={hp:{...hp},sp:{...sp}};sp[a]-=s.spCost;hp[b]=Math.max(0,hp[b]-s.damage);segments.push({...s,timing,positions,index,target:b,start,launch,impact,hitStopSeconds:stop,settle,end,before,after:{hp:{...hp},sp:{...sp}}});cues.push({time:impact,kind:"impact",index,actor:a,target:b,outcome:s.outcome,damage:s.damage,sound:s.sound});previous=positions.end;cursor=end+(s.style==="melee"&&scene.strikes[index+1]?.style==="melee"?.06:.18)}
-const duration=cursor+.65;return {scene,segments,cues,duration,final:{hp:{...hp},sp:{...sp}}}}
+const duration=durationWithDamage(scene,segments,cursor+.65);return {scene,segments,cues,duration,final:{hp:{...hp},sp:{...sp}}}}
 function evaluate(compiled,time){const t=clamp(Number.isFinite(time)?time:0,0,compiled.duration),{scene,segments}=compiled;
 const u={};for(const side of SIDES){const v=scene.units[side];u[side]={x:side==="ally"?.24:.76,y:.80,pose:"idle",poseTime:t,hp:v.hp,sp:v.sp,opacity:1}}
 let effect=null,camera={zoom:1,shake:0},active=-1,phase="待機",hitStopping=false;
@@ -104,7 +123,7 @@ else{phase="復帰";const p=(t-s.settle)/s.timing.recover;a.pose="ready";a.poseT
 break}
 return {time:t,units:u,effect,camera,layout:layoutAt(compiled,t),active,phase,hitStopping,done:t>=compiled.duration}}
 function frameAt(asset,pose,seconds){const actual=asset?.poses?.[pose]?pose:pose==="followup"&&asset?.poses?.attack?"attack":"idle",p=asset?.poses?.[actual];if(!p?.frames?.length)return "";const i=Math.floor(Math.max(0,seconds)*1000/p.frameMs);return p.frames[actual==="idle"||actual==="ready"?i%p.frames.length:Math.min(i,p.frames.length-1)]}
-return {SIDES,OUTCOMES,STYLES,POSES,terrainNames,defaults,hitStopDefaults,normalizeHitStop,hitStopSeconds,motionTime,example,normalize,compile,evaluate,frameAt,layoutAt,splitGeometry,copy,dialogueAt,positionPlan,initialPositions}
+return {SIDES,OUTCOMES,STYLES,POSES,terrainNames,defaults,hitStopDefaults,normalizeHitStop,hitStopSeconds,motionTime,damageAt,durationWithDamage,normalizeMotionSpeed,example,normalize,compile,evaluate,frameAt,layoutAt,splitGeometry,copy,dialogueAt,positionPlan,initialPositions}
 });
 
 

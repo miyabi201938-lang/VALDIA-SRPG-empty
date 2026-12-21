@@ -10,7 +10,7 @@ const labels={move:"走行",recover:"構え直し",ally:"味方",enemy:"敵",hit
 const timingLabels={windup:"構え",travel:"突撃／発射",impact:"命中・反応",recover:"復帰"};
 const sideLabel=s=>labels[s]||s, poseLabel=p=>p==="hit"?"被弾":(labels[p]||p), $text=(id,t)=>{$(id).textContent=t};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const withHitStopDefaults=s=>s.hitStop===undefined?{...s,hitStop:{...E.hitStopDefaults}}:s;
+const withHitStopDefaults=s=>({...s,hitStop:s.hitStop===undefined?{...E.hitStopDefaults}:s.hitStop,damageDisplayMs:s.damageDisplayMs===undefined?900:s.damageDisplayMs});
  let scene=E.normalize(withHitStopDefaults(E.example())),compiled=null,selected=0,t=0,playing=false,raf=0,lastStamp=0,poseMode=null;
 let localBackground="",localSplit={ally:"",enemy:""},localPoses={ally:{},enemy:{}},localFrameMs={ally:{},enemy:{}},localMeta={ally:{},enemy:{}},audio=null;
 const draftKey="valdia-battle-presentation-qa-draft-v04",autoDraftKey=draftKey+"-auto-v1";
@@ -313,7 +313,7 @@ function renderFrame(frame,override=null){
   actor.style.left=(v.x*100)+"%";actor.style.top=(v.y*100)+"%";actor.style.opacity=String(v.opacity);actor.dataset.pose=v.pose;hud.style.opacity=layout.chargeTransition&&side!==layout.chargeActor?String(layout.chargeTargetOpacity):"1";
   const dedicatedSource=["followup","critical"].includes(v.pose)&&!localPoses[side][v.pose]?.length&&v.motionFrame?.sourcePose===v.pose?motionAssets?.resolve(v.motionFrame)||"":"";
   const trialPose=window.ValdiaSpriteSwap.localPose(localPoses[side],v.pose,!dedicatedSource&&!a.poses[v.pose]),localTrial=!!trialPose;
-   if(localTrial&&!override&&scene.motion?.enabled){const seg=compiled.segments.find(s=>frame.time>=s.start&&frame.time<s.end),w=seg?.weaponMotion;if(w&&seg.actor===side){let offset=v.pose==="move"?w.ready:v.pose==="attack"||v.pose==="followup"||v.pose==="critical"?w.attackStart:v.pose==="recover"?w.recoverStart:null;if(offset!==null)v.poseTime=Math.max(0,E.motionTime(seg,frame.time)-seg.start-offset/1000)}}
+   if(localTrial&&!override&&scene.motion?.enabled){const seg=compiled.segments.find(s=>frame.time>=s.start&&frame.time<s.end),w=seg?.weaponMotion;if(w&&seg.actor===side){let offset=v.pose==="move"?w.ready:v.pose==="attack"||v.pose==="followup"||v.pose==="critical"?w.attackStart:v.pose==="recover"?w.recoverStart:null;if(offset!==null)v.poseTime=Math.max(0,E.motionTime(seg,frame.time)-seg.start-offset/1000)*(v.pose==="move"?(w.moveRate??1):["attack","followup","critical"].includes(v.pose)?(w.attackRate??1):1)}}
    const mf=localTrial||(["followup","critical"].includes(v.pose)&&a.poses[v.pose]&&v.motionFrame?.sourcePose!==v.pose)?null:v.motionFrame,source=dedicatedSource||motionAssets?.resolve(mf)||"",registered=!!source;
   const localTransform=localMeta[side][trialPose]||(!registered&&!trialPose&&!a.poses[v.pose]&&!(["followup","critical"].includes(v.pose)&&a.poses.attack)?localMeta[side][window.ValdiaSpriteSwap.standbyPose(localPoses[side])]:null)||a;
   const mirror=registered?mf.mirror:localTransform.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-localTransform.anchorX:localTransform.anchorX,anchorY=registered?mf.anchorY:localTransform.anchorY,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
@@ -329,9 +329,11 @@ function renderFrame(frame,override=null){
   hud.querySelector("small").textContent="HP "+v.hp+"/"+u.maxHp+"　SP "+v.sp+"/"+u.maxSp;
  }
  $text("attackTrace",attackTrace);
- const fx=$("effect"),f=override?null:frame.effect;fx.hidden=!f;fx.style.display=f?"block":"none";
+ const fx=$("effect"),f=override||frame.effect?.kind!=="projectile"?null:frame.effect;fx.hidden=!f;fx.style.display=f?"block":"none";
  if(f){fx.className="effect "+f.kind;fx.style.left=(f.x*100)+"%";fx.style.top=(f.y*100)+"%";fx.style.opacity=String(f.opacity);fx.textContent=f.kind==="projectile"?"":f.kind==="miss"?"MISS":f.kind==="guard"?"防御 "+f.damage:f.kind==="critical"?"必殺 "+f.damage:String(f.damage);if(f.kind==="projectile")fx.style.background=f.style==="magic"?"#b8c6ff":"#fff1a9";else fx.style.background=""}
- const line=override?null:(E.dialogueAt(compiled,frame.time)||automaticSpeech(frame));
+ const damage=override?{}:E.damageAt(compiled,frame.time);
+  for(const side of E.SIDES){const d=damage[side],n=$(side+"Damage"),u=units[side];n.hidden=!d;if(d){n.className="effect damage-label "+d.kind;n.style.left=u.x*100+"%";n.style.top=(u.y-.31)*100+"%";n.style.opacity=String(d.opacity);n.textContent=d.kind==="miss"?"MISS":d.kind==="guard"?"防御 "+d.damage:d.kind==="critical"?"必殺 "+d.damage:String(d.damage)}}
+  const line=override?null:(E.dialogueAt(compiled,frame.time)||automaticSpeech(frame));
  $("battleLine").hidden=!line;
  if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);setImage($("battleLinePortrait"),line.portrait||"",$("battleLinePlaceholder"))}else{setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
  drawMedia(frame,override);drawReaction(frame,override);$text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.hitStopping?"（ヒットストップ）":"")+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
@@ -620,7 +622,12 @@ const hitStopFields={hit:"hitStopHit",guard:"hitStopGuard",followup:"hitStopFoll
   scene.hitStop[key]=clamp(Math.round(value/10)*10,0,300);rebuild();
  };
  $("hitStopReset").onclick=()=>{scene.hitStop={...E.hitStopDefaults};rebuild()};
+ $("damageDisplayMs").onchange=()=>{const value=$("damageDisplayMs").valueAsNumber;if(!Number.isFinite(value)){renderReactionFields();return}scene.damageDisplayMs=clamp(Math.round(value/100)*100,0,3000);rebuild()};
+ for(const [key,id] of [["move","moveSpeed"],["attack","attackSpeed"]])$(id).onchange=()=>{scene.motionSpeed[key]=Number($(id).value);rebuild()};
  function renderReactionFields(){
+  $("damageDisplayMs").value=scene.damageDisplayMs??900;
+  $("moveSpeed").value=String(scene.motionSpeed?.move??1);
+  $("attackSpeed").value=String(scene.motionSpeed?.attack??1);
   for(const [key,id] of Object.entries(hitStopFields))$(id).value=scene.hitStop?.[key]??0;
  const key=$("reactionOutcome").value,v=scene.reactionMedia?.[key]||{effect:"auto",sound:"auto"};
  $("reactionEffect").value=v.effect;$("reactionSound").value=v.sound;const isAction=Object.hasOwn(R.actions,key);$("reactionEffectField").hidden=isAction;$("reactionEffect").disabled=isAction;
