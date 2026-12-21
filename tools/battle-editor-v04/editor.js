@@ -4,7 +4,7 @@
 "use strict";
 const M=window.ValdiaMotionModel,S=window.ValdiaMotionStorage,A=window.ValdiaBattleMotionAssets,E=window.ValdiaBattleMotion?.create()||window.ValdiaBattlePresentation,$=id=>document.getElementById(id);
 if(!E)throw Error("戦闘演出エンジンを読み込めません");
-const Q=window.ValdiaQuickMotion,W=window.ValdiaWeaponMotion;
+const Q=window.ValdiaQuickMotion,W=window.ValdiaWeaponMotion,R=window.ValdiaReactionFX,reactionAudio=R.createAudio();
 const spriteSwap=window.ValdiaSpriteSwap.create(), P=window.ValdiaPreviewFramePack,previewPoses=[...new Set([...E.POSES,"move","critical","recover"])];
 const labels={move:"走行",recover:"構え直し",ally:"味方",enemy:"敵",hit:"命中",miss:"回避",guard:"防御",critical:"必殺",melee:"近接",ranged:"遠距離",magic:"魔法",idle:"待機",ready:"構え",attack:"攻撃",followup:"追撃",evade:"回避",defeat:"撃破"};
 const timingLabels={windup:"構え",travel:"突撃／発射",impact:"命中・反応",recover:"復帰"};
@@ -80,6 +80,16 @@ function rebuildMedia(){clearMediaNodes();mediaPlan=media&&$("mediaEnabled").che
  $text("mediaDetails",lines.join("\n"));
 }
 async function loadMedia(){if(!Composer||mediaLoading)return;mediaLoading=true;$("mediaRefresh").disabled=true;try{const next=await Composer.load(window.fetch.bind(window),"../../assets/battle-library/index.json");media=next;$text("mediaStatus","共有素材 "+media.count+"件");if(compiled&&!draftBusy){rebuildMedia();showTime()}}catch(e){$text("mediaStatus","索引取得失敗・既存/仮表示を継続")}finally{mediaLoading=false;$("mediaRefresh").disabled=false}}
+const reactionKind={hit:"impact",guard:"guard",miss:"miss",critical:"critical"};
+function reactionChoice(s){const shared=mediaPlan?.events.find(e=>e.id===s.index+":"+reactionKind[s.outcome]);return R.resolve(s.outcome,scene.reactionMedia?.[s.outcome],shared,s.sound);}
+function drawReaction(frame,override){
+ const n=$("reactionFlash"),seg=compiled?.segments[frame.active];
+ if(override||!seg||frame.time<seg.impact||frame.time>=seg.settle){n.hidden=true;return}
+ const choice=reactionChoice(seg),g=R.geometry(frame,seg);
+ if(choice.effect==="none"||choice.effect==="shared"||g.p>=1){n.hidden=true;return}
+ n.hidden=false;n.className="reaction-flash "+choice.effect;n.style.left=g.x*100+"%";n.style.top=g.y*100+"%";
+ n.style.setProperty("--rscale",String(.45+g.p*.95));n.style.setProperty("--ropacity",String(1-g.p));n.style.setProperty("--travel",g.p*12+"px");
+}
 function drawMedia(frame,override){if(!mediaPlan||override){clearMediaNodes();return}const m=media.frame(mediaPlan,frame),seen=new Set();for(const f of m.effects){seen.add(f.id);let n=mediaNodes.get(f.id);if(!n){n=el("img",{alt:""});$("mediaOverlay").append(n);mediaNodes.set(f.id,n)}setImage(n,f.url);n.style.left=f.x*100+"%";n.style.top=f.y*100+"%";n.style.transform="translate(-50%,-50%) scaleX("+(f.mirror?-1:1)+")"}for(const [id,n] of mediaNodes)if(!seen.has(id)){n.remove();mediaNodes.delete(id)}}
 
 let localLibrary=M?.empty(),sharedLibrary=M?.empty(),catalog=null,loadToken=0;
@@ -118,7 +128,7 @@ function field(parent,label,value,opts,onChange){
  if(opts.items){input=el("select");options(input,opts.items)}else{input=el("input",{type:opts.type||"text"});for(const k of ["min","max","step","maxLength","placeholder"])if(opts[k]!==undefined)input[k]=opts[k]}
  input.value=value;input.addEventListener("change",()=>onChange(opts.type==="number"?Number(input.value):input.value));wrap.append(input);parent.append(wrap);return input
 }
-function stopAudio(includeThunder=true){if(audio){audio.pause();audio=null}stopMediaSound();if(includeThunder){stopAmbientAudio();thunderStartToken++;testThunderAudio.stop()}}
+function stopAudio(includeThunder=true){reactionAudio.stop();if(audio){audio.pause();audio=null}stopMediaSound();if(includeThunder){stopAmbientAudio();thunderStartToken++;testThunderAudio.stop()}}
 function stop(){stopAmbientPreview();playing=false;poseMode=null;cancelAnimationFrame(raf);raf=0;lastStamp=0;stopAudio(false);thunderStartToken++;testThunderAudio.stop()}
 function status(message){$text("fileStatus",message)}
 function setImage(img,src,fallback){
@@ -233,7 +243,7 @@ function startAmbientAudioTimer(){if(!ambientAudioTimer)ambientAudioTimer=setInt
 function syncRumble(){
  const token=++ambientAudioToken;if(!$("soundOn").checked||document.hidden)return;
  // Resume from the user's click even if the preview is offscreen or compilation is pending.
- const result=thunderAudio.unlock();$text("ambientAudioStatus","音声を有効化中…");
+ reactionAudio.unlock();const result=thunderAudio.unlock();$text("ambientAudioStatus","音声を有効化中…");
  result.then(ok=>{if(token!==ambientAudioToken)return;ambientAudioReady=ok;ambientAudioKey="";if(!ok){$text("ambientAudioStatus","ブラウザが音声を許可していません。音を有効にするを押してください。");return}if(audioAllowed()){tickAmbientAudio(ambientNow());startAmbientAudioTimer()}else $text("ambientAudioStatus","音声有効。環境プレビューまたは戦闘再生をONにしてください。")})
 }
 $("ambientAudioEnable").onclick=()=>{$("soundOn").checked=true;syncRumble()};
@@ -307,11 +317,11 @@ function renderFrame(frame,override=null){
  }
  $text("attackTrace",attackTrace);
  const fx=$("effect"),f=override?null:frame.effect;fx.hidden=!f;fx.style.display=f?"block":"none";
- if(f){fx.className="effect "+f.kind;fx.style.left=(f.x*100)+"%";fx.style.top=(f.y*100)+"%";fx.style.opacity=String(f.opacity);fx.textContent=f.kind==="projectile"?"":f.kind==="miss"?"MISS":f.kind==="guard"?"GUARD "+f.damage:f.kind==="critical"?"必殺 "+f.damage:String(f.damage);if(f.kind==="projectile")fx.style.background=f.style==="magic"?"#b8c6ff":"#fff1a9";else fx.style.background=""}
+ if(f){fx.className="effect "+f.kind;fx.style.left=(f.x*100)+"%";fx.style.top=(f.y*100)+"%";fx.style.opacity=String(f.opacity);fx.textContent=f.kind==="projectile"?"":f.kind==="miss"?"MISS":f.kind==="guard"?"防御 "+f.damage:f.kind==="critical"?"必殺 "+f.damage:String(f.damage);if(f.kind==="projectile")fx.style.background=f.style==="magic"?"#b8c6ff":"#fff1a9";else fx.style.background=""}
  const line=override?null:(E.dialogueAt(compiled,frame.time)||automaticSpeech(frame));
  $("battleLine").hidden=!line;
  if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);setImage($("battleLinePortrait"),line.portrait||"",$("battleLinePlaceholder"))}else{setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
- drawMedia(frame,override);$text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
+ drawMedia(frame,override);drawReaction(frame,override);$text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
 }
 function showTime(){
  if(!compiled)return;
@@ -321,13 +331,15 @@ function showTime(){
  $("timeline").querySelectorAll(".playhead").forEach(p=>p.style.left=(t/compiled.duration*100)+"%");
 }
 function seekTo(seconds){stop();if(!compiled)return;t=clamp(Number(seconds)||0,0,compiled.duration);if(mediaCursor){mediaCursor.reset();mediaCursor.seek(t)}showTime()}
+function playReactionSound(choice){
+ if(choice.sound==="url"&&choice.url){try{const a=new Audio(choice.url);a.volume=.5;a.playbackRate=clamp(Number($("speed").value)||1,.5,4);mediaSounds.add(a);a.onended=()=>mediaSounds.delete(a);a.play().catch(()=>mediaSounds.delete(a))}catch(_){}}
+ else if(choice.sound!=="none")reactionAudio.play(choice.sound,Number($("speed").value)||1)
+}
 function cueSound(from,to){
  if(!compiled)return;
  const due=mediaCursor?.advance(to);if(!$("soundOn").checked||document.hidden)return;
- if(mediaCursor){for(const c of due){try{const a=new Audio(c.sound);a.volume=.5;a.playbackRate=clamp(Number($("speed").value)||1,.5,4);mediaSounds.add(a);a.onended=()=>mediaSounds.delete(a);a.play().catch(()=>mediaSounds.delete(a))}catch(_){}}return}
- for(const c of compiled.cues)if(c.time>from&&c.time<=to&&c.sound){
-  try{stopAudio(false);audio=new Audio(c.sound);audio.volume=.5;audio.playbackRate=clamp(Number($("speed").value)||1,.5,4);audio.play().catch(()=>{});}catch(_){audio=null}
- }
+ for(const c of due||[])if(!Object.values(reactionKind).includes(c.kind))playReactionSound({sound:"url",url:c.sound});
+ for(const c of compiled.cues)if(c.kind==="impact"&&c.time>from&&c.time<=to){const s=compiled.segments[c.index];if(s)playReactionSound(reactionChoice(s))}
 }
 function loop(stamp){
  if(!playing||!compiled)return;
@@ -351,8 +363,8 @@ function renderTimeline(){
  for(const s of compiled.segments){const eventName=Q.eventLabel(compiled.scene.strikes,s.index),style=s.actor==="enemy"?"enemyclip":"";if(s.weaponMotion){const w=s.weaponMotion,readyEnd=s.start+w.ready/1000;clip(s.actor,s.start,readyEnd,"構え",s,style);if(s.launch>readyEnd)clip(s.actor,readyEnd,s.launch,"踏込",s,style);if(s.release>s.launch)clip(s.actor,s.launch,s.release,eventName,s,style);clip(s.actor,s.release,s.settle,eventName+"・反応",s,style)}else{clip(s.actor,s.start,s.launch,"構え",s,style);clip(s.actor,s.launch,s.impact,s.style==="melee"?"突撃":"発射",s,style);clip(s.actor,s.impact,s.settle,eventName,s,style)}clip(s.actor,s.settle,s.end,"復帰",s,style);
   clip(s.target,s.impact,s.settle,!s.after.hp[s.target]?"撃破":s.outcome==="miss"?"回避":s.outcome==="guard"?"防御":"被弾",s,s.target==="enemy"?"enemyclip":"");
   if(s.style!=="melee")clip("fx",s.release??s.launch,s.impact,"飛翔",s,"fx");
-  clip("fx",s.impact,s.settle,labels[s.outcome],s,"fx");if(s.camera>0)clip("camera",s.impact,s.settle,"ズーム・振動",s,"sfx");
-  if(s.sound)clip("sound",s.impact,Math.min(s.end,s.impact+.3),"SE",s,"sfx");
+  clip("fx",s.impact,s.settle,labels[s.outcome],s,"fx");if(s.camera>0&&s.outcome!=="guard")clip("camera",s.impact,s.settle,s.outcome==="miss"?"ズーム":"ズーム・振動",s,"sfx");
+  if(reactionChoice(s).sound!=="none")clip("sound",s.impact,Math.min(s.end,s.impact+.3),"SE",s,"sfx");
   if(s.spCost)clip("hp",s.start,Math.min(s.launch,s.start+.3),"SP -"+s.spCost,s,"hp");
   clip("hp",s.impact,s.settle,"HP -"+(s.before.hp[s.target]-s.after.hp[s.target]),s,"hp");
  }
@@ -361,7 +373,7 @@ function renderTimeline(){
 function rebuild(){
  stop();const corrected=Q.normalizeOrder(scene.strikes);if(corrected.changed){scene.strikes=corrected.strikes;$text("quickStatus","攻撃順を修正しました。追撃は最初の攻撃には設定できません。");}
  try{compiled=E.compile(scene,Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].followup?.length*(localFrameMs[side].followup||120)])),Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].attack?.length*(localFrameMs[side].attack||120)])),Object.fromEntries(E.SIDES.map(side=>[side,Object.fromEntries(["hit","evade","guard"].map(p=>[p,localPoses[side][p]?.length*(localFrameMs[side][p]||120)]))])));scene=compiled.scene;rebuildMedia();$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
- catch(err){compiled=null;stopAmbientAudio();mediaPlan=null;mediaCursor=null;clearMediaNodes();$text("error",err.message||String(err));$text("result","入力を修正すると再生できます。");$("timeline").replaceChildren();$("ruler").replaceChildren();}
+ catch(err){compiled=null;stopAmbientAudio();mediaPlan=null;mediaCursor=null;clearMediaNodes();$("reactionFlash").hidden=true;$text("error",err.message||String(err));$text("result","入力を修正すると再生できます。");$("timeline").replaceChildren();$("ruler").replaceChildren();}
  for(const id of ["play","pause","rewind","skip","seek","download","draftSave","posePreview"])$(id).disabled=!compiled;updateChargePreview();renderQuick();if(corrected.changed)renderStrikes();if(compiled)persistDraft();
 }
 function editUnit(side){
@@ -553,8 +565,22 @@ function quickPeople(side){
  const a=scene.motion.sides[side],picker=window.ValdiaMotionIdPicker;
  return picker?picker.build(motionPickerProfiles,motionPickerCatalog,localLibrary.motions,sharedLibrary.motions,a).people:[["mira","ミラ・ローゼン"],[a.character,a.character]].filter((x,i,arr)=>arr.findIndex(v=>v[0]===x[0])===i);
 }
+function renderReactionFields(){
+ const key=$("reactionOutcome").value,v=scene.reactionMedia?.[key]||{effect:"auto",sound:"auto"};
+ $("reactionEffect").value=v.effect;$("reactionSound").value=v.sound;
+}
+options($("reactionEffect"),R.effects);options($("reactionSound"),R.sounds);
+for(let i=0;i<9;i++){const ray=el("i");ray.style.setProperty("--angle",i*40+13+"deg");$("reactionFlash").append(ray)}
+$("reactionOutcome").onchange=()=>{renderReactionFields();$text("reactionStatus","")};
+for(const [id,key] of [["reactionEffect","effect"],["reactionSound","sound"]])$(id).onchange=()=>{scene.reactionMedia[$("reactionOutcome").value][key]=$(id).value;rebuild();$text("reactionStatus","設定を更新しました。")};
+$("reactionSoundTest").onclick=async()=>{
+ const outcome=$("reactionOutcome").value,matching=compiled?.segments.find(s=>s.outcome===outcome),choice=matching?reactionChoice(matching):R.resolve(outcome,scene.reactionMedia?.[outcome]);
+ if(choice.sound==="none"){$text("reactionStatus","効果音なし");return}
+ const ok=await reactionAudio.unlock();if(choice.sound==="url"){playReactionSound(choice);$text("reactionStatus","共有／指定効果音を試聴中。");return}
+ if(ok){reactionAudio.stop();reactionAudio.play(choice.sound,1);$text("reactionStatus","標準効果音を試聴中。")}else $text("reactionStatus","音声を再生できません。端末の設定をご確認ください。")
+};
 function renderQuick(){
- if(!Q||!scene.motion||!$("quickSlots"))return;
+ if(!Q||!scene.motion||!$("quickSlots"))return;renderReactionFields();
  const side=$("quickSide").value,a=scene.motion.sides[side],people=quickPeople(side);
  options($("quickPerson"),people);$("quickPerson").value=a.character;
  options($("quickWeapon"),Object.entries(E.templates).map(([k,v])=>[k,v.label]));$("quickWeapon").value=a.weapon;

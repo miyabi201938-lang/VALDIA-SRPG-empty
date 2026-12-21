@@ -69,7 +69,7 @@ function evaluate(c,time){
  else if(t<c.end){pose="recover";phase="復帰";local=t-c.recoverStart;if(c.positions){const p=smooth(local/Math.max(1,c.recover));ax=lerp(c.positions.contact[side],c.positions.end[side],p);bx=lerp(c.positions.contact[other],c.positions.end[other],p)}else ax+=dir*distance*(1-smooth(local/Math.max(1,c.recover)))}
  else{phase="終了";if(c.positions){ax=c.positions.end[side];bx=c.positions.end[other]}}
  const hit=t>=c.impact,elapsed=Math.max(0,t-c.impact),reactDuration=c.reaction??length(c.targetSet[c.reactionPose],360),react=hit&&(c.reactionPose==="defeat"||elapsed<reactDuration),bp=react?c.reactionPose:"idle";
- if(react&&c.reactionPose!=="defeat")bx+=dir*(c.outcome==="miss"?.06:.025)*Math.sin(Math.PI*clamp(elapsed/reactDuration,0,1));
+ if(react&&c.reactionPose!=="defeat"&&c.outcome!=="guard")bx+=dir*(c.outcome==="miss"?.06:.025)*Math.sin(Math.PI*clamp(elapsed/reactDuration,0,1));
  const a={...sample(c.actorSet[pose],pose,local,side,pose===c.attackPose,c.charge&&pose==="move"),x:ax,y:.80},b={...sample(c.targetSet[bp],bp,react?elapsed:t,other,bp==="defeat"),x:bx,y:.80};
  const projectile=c.flight&&t>=c.release&&t<c.impact?{type:c.base.projectile,x:lerp(start,target,(t-c.release)/c.flight),y:.55,direction:dir}:null;
  return {time:t,phase,split:c.split,units:{[side]:a,[other]:b},projectile,impact:hit,done:t>=c.end};

@@ -16,15 +16,16 @@ function create(raw=C.empty()){
   for(const seg of c.segments){
    const weapon=s.motion?.enabled?s.motion.sides[seg.actor].weapon:seg.style==="magic"?"magic":seg.style==="ranged"?"bow":"common";
    const release=seg.release??seg.launch,kind=({hit:"impact",miss:"miss",guard:"guard",critical:"critical"})[seg.outcome];
-   function add(name,time,side,manual="",fallback=null){
-    const se=cue("se",weapon,name)||(fallback?cue("se",weapon,fallback):null),effect=cue("effect",weapon,name)||(fallback?cue("effect",weapon,fallback):null);
+   function add(name,time,side,manual="",fallback=null,settings=null){
+    const se=!settings||settings.sound==="auto"?(cue("se",weapon,name)||(fallback?cue("se",weapon,fallback):null)):null,effect=!settings||settings.effect==="auto"?(cue("effect",weapon,name)||(fallback?cue("effect",weapon,fallback):null)):null;
+    if(settings&&settings.sound!=="auto")manual="";
     if(!se&&!effect&&!manual)return;
     const frames=effect?effect.frames.map((f,i)=>({...f,url:C.assetURL(effect,i)})):[],duration=frames.reduce((a,f)=>a+f.ms,0);
     events.push({id:seg.index+":"+name,time,end:time+duration/1000,kind:name,side,weapon,seId:manual?null:se?.id??null,sound:manual||(se?C.assetURL(se):""),effectId:effect?.id??null,frames})
    }
    add("ready",seg.start,seg.actor);
    if(seg.style!=="melee")add("release",release,seg.actor);
-   add(kind,seg.impact,seg.target,seg.sound,kind==="critical"?"impact":null);
+   add(kind,seg.impact,seg.target,seg.sound,kind==="critical"?"impact":null,s.reactionMedia?.[seg.outcome]??null);
    if(seg.after.hp[seg.target]===0)add("defeat",seg.impact,seg.target);
   }
   events.sort((a,b)=>a.time-b.time);
@@ -44,3 +45,4 @@ function create(raw=C.empty()){
 async function load(fetcher,url="../../assets/battle-library/index.json"){const r=await fetcher(url,{cache:"no-store"});if(!r.ok)throw Error("素材索引 HTTP "+r.status);return create(await r.json())}
 return {create,load}
 });
+
