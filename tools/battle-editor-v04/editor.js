@@ -86,11 +86,11 @@ function rebuildMedia(){clearMediaNodes();actionSoundPlan=compiled?R.actionCues(
 }
 async function loadMedia(){if(!Composer||mediaLoading)return;mediaLoading=true;$("mediaRefresh").disabled=true;try{const next=await Composer.load(window.fetch.bind(window),"../../assets/battle-library/index.json");media=next;$text("mediaStatus","共有素材 "+media.count+"件");if(compiled&&!draftBusy){rebuildMedia();showTime()}}catch(e){$text("mediaStatus","索引取得失敗・既存/仮表示を継続")}finally{mediaLoading=false;$("mediaRefresh").disabled=false}}
 const reactionKind={hit:"impact",guard:"guard",miss:"miss",critical:"critical"};
-function actionChoice(c){const shared=c.sharedKind?mediaPlan?.events.find(e=>e.id===c.index+":"+c.sharedKind):null;return R.resolveAction(c.action,scene.reactionMedia?.[c.action],c.context,shared)}
+function actionChoice(c){const shared=mediaPlan?(media?.actionSound?.(c.action,c.context)||(c.sharedKind?mediaPlan.events.find(e=>e.id===c.index+":"+c.sharedKind):null)):null;return R.resolveAction(c.action,scene.reactionMedia?.[c.action],c.context,shared)}
 function previewActionChoice(action){
  const side=$("quickSide").value,matching=actionSoundPlan.find(c=>c.action===action&&compiled?.segments[c.index]?.actor===side)||actionSoundPlan.find(c=>c.action===action);
  if(matching)return actionChoice(matching);
- return R.resolveAction(action,scene.reactionMedia?.[action],{weapon:scene.motion?.sides?.[side]?.weapon,terrain:scene.terrain})
+ const context={weapon:scene.motion?.sides?.[side]?.weapon,terrain:scene.terrain};return R.resolveAction(action,scene.reactionMedia?.[action],context,$("mediaEnabled").checked?media?.actionSound?.(action,context):null)
 }
 function reactionChoice(s){const shared=mediaPlan?.events.find(e=>e.id===s.index+":"+reactionKind[s.outcome]);return R.resolve(s.outcome,scene.reactionMedia?.[s.outcome],shared,s.sound);}
 function drawReaction(frame,override){

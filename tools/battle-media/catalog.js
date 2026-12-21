@@ -1,18 +1,19 @@
 /* 作業中／未採用／公開機能から未接続 */
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.ValdiaBattleMedia=factory()})(typeof globalThis!=='undefined'?globalThis:this,function factory(){
 "use strict";
-const schema="valdia-battle-media-index",requestSchema="valdia-battle-media-request",rootPath="assets/battle-library/",terrains=["plain","forest","road","water","city","fort","camp"],weapons=["common","sword","axe","spear","bow","magic","cavalry","unarmed"],cues=["ready","release","impact","guard","miss","critical","defeat"],types=["background","se","effect"];
+const schema="valdia-battle-media-index",requestSchema="valdia-battle-media-request",rootPath="assets/battle-library/",terrains=["plain","forest","road","water","city","fort","camp"],weapons=["common","sword","axe","spear","bow","magic","cavalry","unarmed"],effectCues=["ready","release","impact","guard","miss","critical","defeat"],cues=["ready","move","attack","followup","release","impact","guard","miss","critical","defeat"],types=["background","se","effect"];
 const need=(v,msg)=>{if(!v)throw Error(msg)},id=v=>typeof v==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/.test(v),num=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 function file(v,folder,pattern){need(typeof v==="string"&&v.startsWith(rootPath+folder+"/")&&pattern.test(v)&&!/[\\%?#\u0000-\u001f]/.test(v)&&v.split("/").every(x=>x&&x!=="."&&x!==".."),"素材パスが不正です");return v}
 function image(v,folder,transparent){
  need(v&&num(v.width,16,8192)&&num(v.height,16,8192)&&typeof v.hasAlpha==="boolean"&&(!transparent||v.hasAlpha),"画像の寸法/透過メタデータを確認してください");
  return {path:file(v.path,folder,/\.png$/i),width:v.width,height:v.height,hasAlpha:v.hasAlpha}
 }
+function cuesFor(type){return type==="se"?cues:effectCues}
 function normalizeEntry(e){
  need(e&&id(e.id)&&typeof e.name==="string"&&e.name.trim()&&e.name.length<=120&&types.includes(e.type),"素材ID/名称/分類が不正です");
  const out={id:e.id,name:e.name.trim(),type:e.type};
  if(e.type==="background"){need(terrains.includes(e.terrain)&&["day","night","both"].includes(e.time),"背景地形/時間帯が不正です");return {...out,terrain:e.terrain,time:e.time,image:image(e.image,"backgrounds",false)}}
- need(weapons.includes(e.weapon)&&cues.includes(e.cue),"武器/演出タイミングが不正です");
+ need(weapons.includes(e.weapon)&&cuesFor(e.type).includes(e.cue),"武器/演出タイミングが不正です");
  if(e.type==="se"){need(num(e.durationMs,1,60000),"SE長が不正です");return {...out,weapon:e.weapon,cue:e.cue,path:file(e.path,"se",/\.(?:ogg|mp3|wav|m4a)$/i),durationMs:e.durationMs}}
  need(Array.isArray(e.frames)&&e.frames.length>=1&&e.frames.length<=32,"エフェクトは1〜32フレーム");
  const frames=e.frames.map(f=>{need(num(f.ms,40,10000),"表示時間が不正です");return {...image(f,"effects",true),ms:f.ms}});
@@ -41,5 +42,6 @@ function pickCue(index,type,weapon,cue,preferred){need(["se","effect"].includes(
 function frameAt(effect,ms){const a=normalizeEntry(effect);need(a.type==="effect","エフェクトが必要です");let t=Math.max(0,Number.isFinite(ms)?ms:0);for(const f of a.frames){if(t<f.ms)return f;t-=f.ms}return null}
 function urlFor(path){const valid=file(path,"backgrounds",/\.png$/i);return "https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/"+valid.split("/").map(encodeURIComponent).join("/")}
 function assetURL(entry,frame=0){const a=normalizeEntry(entry),p=a.type==="background"?a.image.path:a.type==="se"?a.path:a.frames[frame]?.path;return p?"https://raw.githubusercontent.com/miyabi201938-lang/VALDIA-SRPG-empty/main/"+p.split("/").map(encodeURIComponent).join("/"):""}
-return {schema,requestSchema,rootPath,terrains,weapons,cues,types,empty,normalize,normalizeEntry,request,replaceRequest,nextRevision,apply,pickBackground,pickCue,frameAt,assetURL}
+return {schema,requestSchema,rootPath,terrains,weapons,cues,cuesFor,types,empty,normalize,normalizeEntry,request,replaceRequest,nextRevision,apply,pickBackground,pickCue,frameAt,assetURL}
 });
+
