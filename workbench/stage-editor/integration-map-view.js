@@ -267,7 +267,8 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
   if(o.layer==="decoration"&&connected.has(o.id+"@"+o.c+","+o.r))return;
   if(parent===middle)middlePlacements.push({placement:o,tile:t});
   const {x,y,w,h,road}=placementBox(o,t),cx=x+w/2,cy=y+h/2;
-  const depthObject=depthGroup&&parent===objects&&t.kind==="object"&&!(t.lightEffect==="firefly"&&!night);
+  const airborneFly=t.lightSource&&t.lightEffect==="firefly"&&Number.isInteger(t.fireflyCount)&&firefly;
+  const depthObject=depthGroup&&parent===objects&&t.kind==="object"&&!airborneFly&&!(t.lightEffect==="firefly"&&!night);
   const holder=el("g",{},depthObject?depthGroup:parent);
   const fire=!!t.lightSource&&/campfire|焚き?火|たき火/i.test([o.id,t.name,t.sourceName].join(" "));
   if(fire)holder.setAttribute("data-campfire","true");
@@ -299,7 +300,9 @@ function renderTerrain(svg,map,tiles,connection,w,h,{firefly=null,depth=null,dep
   if(Array.isArray(t.compositeParts)&&t.compositeParts.every(p=>tiles.has(p.id))){for(const p of t.compositeParts){const xx=x+p.x*w,yy=y+p.y*h,ww=p.w*w,hh=p.h*h,px=xx+ww/2,py=yy+hh/2,part=el("g",{transform:"translate("+px+" "+py+") rotate("+(Number(p.rotation)||0)+") scale("+(p.flipX?-1:1)+" "+(p.flipY?-1:1)+") translate("+(-px)+" "+(-py)+")"},g);image(part,tiles.get(p.id),xx,yy,ww,hh,o.c,o.r,Number(p.phase)||0,false,null,t).setAttribute("preserveAspectRatio","none")}}else {const art=image(g,t,x,y,w,h,o.c,o.r,0,false,objectCull);if(batchCandidate){const row={kind:"object",node:holder,art,original:t.image,night,x,y,w,h,rotation:Number(o.rotation)||0,flipX:o.flipX,flipY:o.flipY};batchRows.set(holder,row);batchArt.set(art,row)}if(animatedRows&&depthObject&&!road&&globalThis.ValdiaObjectSpriteBatch?.ordinaryAnimated?.(t,o)){const a=frameRecord(art,t,o.c,o.r,0,map.view?.animationModes);if(a)animatedRows.set(holder,{kind:"object",node:holder,art,first:a.first,second:a.second,ms:a.ms,phase:a.phase,x,y,w,h,rotation:Number(o.rotation)||0,flipX:o.flipX,flipY:o.flipY})}}
  }
  (map.objects??[]).forEach((o,i)=>{if(o.layer==="decoration")placed(o,i,middle)});
- (map.objects??[]).forEach((o,i)=>{if(o.layer!=="decoration")placed(o,i,objects)});
+ const airborne=o=>{const t=tiles.get(o.id);return !!(t?.lightSource&&t.lightEffect==="firefly"&&Number.isInteger(t.fireflyCount)&&firefly)};
+ (map.objects??[]).forEach((o,i)=>{if(o.layer!=="decoration"&&!airborne(o))placed(o,i,objects)});
+ (map.objects??[]).forEach((o,i)=>{if(o.layer!=="decoration"&&airborne(o))placed(o,i,objects)});
  svg.replaceChildren(defs,world);groundBleedCache.delete(svg);
  for(const node of svg.querySelectorAll?.("[data-river-animation]")??[]){const a=node.valdiaRiverAnimation;if(a)frames.push({node,...a,phase:0,current:a.first})}
  const scene=depthGroup?createDepthScene(depth,depthGroup,depthEntries,el,animator,objectBatch?batchRows:null,batchActive,batchNotify,animatedRows,animatedGpuActive,animatedGpuNotify):null;

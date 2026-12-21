@@ -10,14 +10,16 @@ function render(doc,t,box,phase,gradientId){
  const color=/^#[0-9a-f]{6}$/i.test(t.glowColor||"")?t.glowColor:"#83d8ff";
  for(const d of dots(t.fireflyCount,t.fireflyDotSize)){
   const x=box.x+d.x/W*box.w,y=box.y+d.y/H*box.h,r=d.r*scale;
+  // Keep the core small, but give it a readable halo even at whole-map zoom.
   const pulse=make("g",{opacity:1,"data-firefly-dot":"true"});
-  pulse.append(make("circle",{cx:x,cy:y,r:r*spread*2,fill:"url(#"+gradientId+")",opacity:intensity}));
+  pulse.append(make("circle",{cx:x,cy:y,r:r*Math.max(3.5,spread*3),fill:"url(#"+gradientId+")",opacity:intensity}));
   pulse.append(make("circle",{cx:x,cy:y,r,fill:color,opacity:.85}));
   pulse.append(make("circle",{cx:x,cy:y,r:r*.48,fill:"#e8fbff"}));
-  pulse.append(make("animate",{attributeName:"opacity",values:".12;1;.12",dur:"3s",begin:-((phase+d.phase)%3000)/1000+"s",repeatCount:"indefinite"}));
+  pulse.append(make("animate",{attributeName:"opacity",values:".28;1;.28",dur:"3s",begin:-((phase+d.phase)%3000)/1000+"s",repeatCount:"indefinite"}));
   g.append(pulse);
  }
  return g;
 }
 const api={W,H,settings,dots,render};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaFireflyLayout=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
+
