@@ -40,5 +40,29 @@ function repairSequence(strikes,side){
  if(strikes.length!==3||strikes[0].actor!==side||strikes[1].actor!==other||strikes[2].actor!==side)return null;
  return strikes.map((s,i)=>{const v={...s};if(i===2){v.attackKind="followup";delete v.approach}else delete v.attackKind;return v});
 }
-return {slots,metadata,describe,sequence,knownAttackPose,repairPlan,repairSequence}
+function canFollowup(strikes,index){
+ const side=strikes[index]?.actor;
+ return !!side&&strikes.slice(0,index).some(s=>s.actor===side);
+}
+function normalizeOrder(strikes){
+ // The editor previews an entire exchange, so a side cannot follow up before its initial attack.
+ // The exact legacy reversed three-event pattern is recoverable without altering outcomes or order.
+ let next=strikes;
+ if(strikes.length===3&&strikes[0].attackKind==="followup"&&strikes[2].attackKind!=="followup"){
+  const fixed=repairSequence(strikes,strikes[0].actor);
+  if(fixed)next=fixed;
+ }
+ next=next.map((s,i)=>{
+  if(s.attackKind!=="followup"||canFollowup(next,i))return s;
+  const v={...s};delete v.attackKind;return v;
+ });
+ return {strikes:next,changed:next.some((s,i)=>s.attackKind!==strikes[i].attackKind||s.approach!==strikes[i].approach)};
+}
+function eventLabel(strikes,index){
+ const s=strikes[index];if(!s)return "";
+ if(s.attackKind==="followup")return "追撃";
+ if(index===0)return "初撃";
+ return canFollowup(strikes,index)?"攻撃":"反撃";
+}
+return {slots,metadata,describe,sequence,knownAttackPose,repairPlan,repairSequence,canFollowup,normalizeOrder,eventLabel}
 });
