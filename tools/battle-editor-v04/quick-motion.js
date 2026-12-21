@@ -31,6 +31,7 @@ function knownAttackPose(names){
 function knownFramePose(names){
  if(names?.length&&names.every(n=>/^ミラ_v023_被弾_透過_\d{2}\.png$/i.test(n)))return "hit";
  if(names?.length&&names.every(n=>/^ミラ_v024_回避_透過_\d{2}\.png$/i.test(n)))return "evade";
+ if(names?.length&&names.every(n=>/^ミラ_v025_防御_透過_\d{2}\.png$/i.test(n)))return "guard";
  return knownAttackPose(names);
 }
 function repairPlan(attackNames,followupNames){

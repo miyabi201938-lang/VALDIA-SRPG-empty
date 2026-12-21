@@ -1,3 +1,6 @@
+## 2026-12-21 ミラv025剣防御6コマ試作
+- [詳細・検証](docs/BATTLE_FRAME_PREVIEW_2026-12-20.md)：右向き一手剣防御、同じ原画由来剛体剣と順手握り手、透過6PNG/GIF/画像入りJSON。防御PNG誤登録防止、実PNG読込・両側反応・攻撃追撃回帰PASS。正式素材/定期研究/戦闘計算は不変。iPhone/Pages未確認。
+
 ## 2026-12-21 ミラv024回避6コマ試作
 - [詳細・検証](docs/BATTLE_FRAME_PREVIEW_2026-12-20.md)：同一剛体剣・順手合成、透過6PNG/GIF/画像入りJSONをLibrary出力。回避の既知PNG誤登録防止、実PNG/両側回避/攻撃追撃回帰PASS。正式登録なし、iPhone/Pages未確認。次は防御。
 

@@ -20,3 +20,6 @@ A.equal(Q.knownFramePose(hitNames),"hit");A.equal(Q.knownFramePose([...hitNames,
 
 const evadeNames=Array.from({length:6},(_,i)=>"ミラ_v024_回避_透過_0"+(i+1)+".png");
 A.equal(Q.knownFramePose(evadeNames),"evade");A.equal(Q.knownFramePose([...evadeNames,hitNames[0]]),null);
+
+const guardNames=Array.from({length:6},(_,i)=>"ミラ_v025_防御_透過_0"+(i+1)+".png");
+A.equal(Q.knownFramePose(guardNames),"guard");A.equal(Q.knownFramePose([...guardNames,evadeNames[0]]),null);
