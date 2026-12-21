@@ -284,6 +284,7 @@ function renderFrame(frame,override=null){
  const terrainFor=side=>E.terrainNames[scene.layout.sides[side].terrain==="inherit"?scene.terrain:scene.layout.sides[side].terrain];
  $text("backgroundLabel",layout.chargeStage==="solo"?"騎兵疾走（全画面）":(layout.split?"左："+terrainFor("ally")+" ／ 右："+terrainFor("enemy"):E.terrainNames[scene.terrain])+"／"+(scene.night?"夜":"昼"));
  $("world").style.transform="translateX("+frame.camera.shake+"px) scale("+frame.camera.zoom+")";
+ let attackTrace="";
  for(const side of E.SIDES){
   const u=scene.units[side],v=override?.side===side?{...units[side],pose:override.pose,poseTime:override.seconds,motionFrame:override.motionFrame}:units[side],a=scene.assets[side],actor=$(side+"Actor"),hud=$(side+"Hud"),img=actor.querySelector("img"),dummy=actor.querySelector(".dummy");
   actor.style.left=(v.x*100)+"%";actor.style.top=(v.y*100)+"%";actor.style.opacity=String(v.opacity);actor.dataset.pose=v.pose;hud.style.opacity=layout.chargeTransition&&side!==layout.chargeActor?String(layout.chargeTargetOpacity):"1";
@@ -295,12 +296,15 @@ function renderFrame(frame,override=null){
   const mirror=registered?mf.mirror:localTransform.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-localTransform.anchorX:localTransform.anchorX,anchorY=registered?mf.anchorY:localTransform.anchorY,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
   Object.assign(img.style,{left:"50%",top:"100%",bottom:"auto",height:(78*scale)+"%",width:"auto",maxWidth:"none",objectFit:"contain",transformOrigin:"center center",transform:"translate("+(-anchor*100)+"%,"+(-anchorY*100)+"%) scaleX("+(mirror?-1:1)+")"});
   dummy.style.height=(78*clamp(scale,.3,2))+"%";dummy.textContent=sideLabel(side);
-  const art=source||unitImage(side,u,v);if(!art){img.style.transform="translate(-50%,-100%) scaleX("+(side==="enemy"?-1:1)+")";dummy.textContent=sideLabel(side)+"（仮）"}spriteSwap.set(img,art||provisionalArt(side,"battle"),dummy);if(trialPose)spriteSwap.warm(actor.querySelector("img"),localPoses[side][trialPose]);
+  const art=source||unitImage(side,u,v);
+  if(["attack","followup","critical"].includes(v.pose)&&(override?.side===side||compiled?.segments[frame.active]?.actor===side)){const event=compiled?.segments[frame.active],name=localBlobs.get(art)?.name;attackTrace=(override?"単体確認":(frame.active+1)+"件目・"+(event?.attackKind==="followup"?"追撃":"通常・反撃"))+"｜"+sideLabel(side)+"・"+poseLabel(v.pose)+"｜"+(name|| (source?"モーション定義画像":art?"参照画像":"仮表示"));}
+  if(!art){img.style.transform="translate(-50%,-100%) scaleX("+(side==="enemy"?-1:1)+")";dummy.textContent=sideLabel(side)+"（仮）"}spriteSwap.set(img,art||provisionalArt(side,"battle"),dummy);if(trialPose)spriteSwap.warm(actor.querySelector("img"),localPoses[side][trialPose]);
   actor.querySelector(".pose").textContent=poseLabel(v.pose);
   hud.querySelector("strong").textContent=u.name+" ｜ "+(scene.motion?.enabled?E.templates[scene.motion.sides[side].weapon].label:u.weapon);
   const bars=hud.querySelectorAll(".meter i");bars[0].style.width=(v.hp/u.maxHp*100)+"%";bars[1].style.width=(u.maxSp?v.sp/u.maxSp*100:0)+"%";
   hud.querySelector("small").textContent="HP "+v.hp+"/"+u.maxHp+"　SP "+v.sp+"/"+u.maxSp;
  }
+ $text("attackTrace",attackTrace);
  const fx=$("effect"),f=override?null:frame.effect;fx.hidden=!f;fx.style.display=f?"block":"none";
  if(f){fx.className="effect "+f.kind;fx.style.left=(f.x*100)+"%";fx.style.top=(f.y*100)+"%";fx.style.opacity=String(f.opacity);fx.textContent=f.kind==="projectile"?"":f.kind==="miss"?"MISS":f.kind==="guard"?"GUARD "+f.damage:f.kind==="critical"?"必殺 "+f.damage:String(f.damage);if(f.kind==="projectile")fx.style.background=f.style==="magic"?"#b8c6ff":"#fff1a9";else fx.style.background=""}
  const line=override?null:(E.dialogueAt(compiled,frame.time)||automaticSpeech(frame));
@@ -354,7 +358,7 @@ function renderTimeline(){
  for(const lane of Object.values(lanes))lane.append(el("div",{class:"playhead",style:{left:(t/compiled.duration*100)+"%"}}));
 }
 function rebuild(){
- stop();try{compiled=E.compile(scene,Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].followup?.length*(localFrameMs[side].followup||120)])));scene=compiled.scene;rebuildMedia();$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
+ stop();try{compiled=E.compile(scene,Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].followup?.length*(localFrameMs[side].followup||120)])),Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].attack?.length*(localFrameMs[side].attack||120)])));scene=compiled.scene;rebuildMedia();$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
  catch(err){compiled=null;stopAmbientAudio();mediaPlan=null;mediaCursor=null;clearMediaNodes();$text("error",err.message||String(err));$text("result","入力を修正すると再生できます。");$("timeline").replaceChildren();$("ruler").replaceChildren();}
  for(const id of ["play","pause","rewind","skip","seek","download","draftSave","posePreview"])$(id).disabled=!compiled;updateChargePreview();renderQuick();if(compiled)persistDraft();
 }
@@ -508,6 +512,7 @@ async function importPreviewFrames(input,isPack,quick=false){
  if(isPack){const f=files[0];if(f.size>24*1024*1024)throw Error("JSONは24MB以内");data=await P.readPack(JSON.parse(await f.text()),decodePreviewPNG)}
  else{const sorted=P.ordered(files);data={files:sorted,pose,frameMs:clamp(Math.round(Number($("frameMs").value)||120),40,3000),...await P.validate(sorted,decodePreviewPNG)}}
  if(token!==previewImportSerial||scene!==original||draftAssetVersion!==draftVersion||draftBusy||$("assetSide").value!==side||$("assetPose").value!==pose){if(quick&&token===previewImportSerial)$text("quickStatus","設定が変わったため読み込みを中止しました。もう一度試してください。");return;}
+ const known=Q.knownAttackPose(data.files.map(f=>f.name));if(known&&data.pose!==known)throw Error("この画像は"+poseLabel(known)+"用です。正しい動作の欄で読み込んでください。");
  if(quick&&isPack&&data.pose!==pose)throw Error("選んだ動作は"+poseLabel(pose)+"ですが、JSONは"+poseLabel(data.pose)+"用です。正しい行から読み込んでください。");
  if(localPoses[side][data.pose]?.length&&!confirm(sideLabel(side)+"・"+poseLabel(data.pose)+"の端末仮フレームを置き換えますか？")){renderAssetFields();if(quick)$text("quickStatus","置き換えを中止しました。");return}
  const previousMeta=localMeta[side][data.pose]||Q.metadata(scene.assets[side]);const urls=[];try{for(const f of data.files)urls.push(localURL(f))}catch(e){for(const u of urls)releaseURL(u);throw e}
@@ -556,7 +561,7 @@ function renderQuick(){
  for(const pose of Q.slots){
   const choice=quickChoice(side,pose)?.motion, info=Q.describe(pose,localPoses[side],scene.assets[side].poses,choice);
   const line=el("div",{class:"quick-slot"});line.dataset.kind=info.kind;
-  const firstName=localBlobs.get(localPoses[side][pose]?.[0])?.name;
+  const firstName=localBlobs.get(localPoses[side][pose]?.[0])?.name;const known=Q.knownAttackPose(poseNames(side,pose));if(known&&pose!==known){info.kind="missing";info.text="割当違い："+poseLabel(known)+"用の画像"}line.dataset.kind=info.kind;
   const label=el("div",{},[el("strong",{text:pose==="ready"?"構え（待機と共用可）":pose==="recover"?"復帰（任意）":poseLabel(pose)}),el("small",{text:info.text}),...(firstName?[el("small",{class:"muted",text:firstName})]:[])]);
   const load=el("button",{type:"button",text:"画像を読込",disabled:!draftReady||draftBusy}),preview=el("button",{type:"button",text:"単体再生",disabled:!compiled});
   load.onclick=()=>{quickTarget={side,pose,character:a.character,scene};$("assetSide").value=side;$("assetPose").value=pose;renderAssetFields();$("quickFiles").click()};
@@ -588,6 +593,24 @@ $("quickMira").onclick=()=>{
  Object.assign(scene.motion.sides[side],{character:"mira",weapon:"sword",source:"auto",classId:"mobile-infantry",baseClassId:"mobile-infantry",preferred:{}});
  Object.assign(scene.units[side],{name:"ミラ・ローゼン",weapon:"長剣",heightCm:178});
  scene.motion.enabled=true;scene.motion.range=1;scene.strikes=Q.sequence(scene.units,side);selected=0;t=0;renderAll();$text("quickStatus","ミラ・剣の確認用設定にしました。画像は現在の枠を保持しています。");
+};
+function poseNames(side,pose){return (localPoses[side][pose]||[]).map(url=>localBlobs.get(url)?.name||"")}
+$("quickFixAttack").onclick=()=>{
+ if(!compiled||draftBusy||!draftReady)return;
+ const side=$("quickSide").value,plan=Q.repairPlan(poseNames(side,"attack"),poseNames(side,"followup")),fixed=Q.repairSequence(scene.strikes,side);
+ if(plan==="conflict"){$text("quickStatus","割当違いが見つかりましたが、別の画像が登録されています。上書きせず中止しました。正しいJSONを各行から読み込んでください。");return}
+ if(!fixed&&plan==="none"){$text("quickStatus","画像名から入れ違いは確認できません。まず「初撃 → 反撃 → 追撃を設定」を押してください。");return}
+ if(!confirm("検出できた攻撃・追撃の入れ違いと、3件の攻防の攻撃種別を修正します。画像は削除せず、ダメージや順番は保持します。よろしいですか？"))return;
+ stop();
+ const move=(map,from,to)=>{if(Object.hasOwn(map,from)){map[to]=map[from];delete map[from]}};
+ for(const map of [localPoses[side],localFrameMs[side],localMeta[side]]){
+  if(plan==="swap"){const a=map.attack,b=map.followup;if(b!==undefined)map.attack=b;else delete map.attack;if(a!==undefined)map.followup=a;else delete map.followup;}
+  if(plan==="attack-to-followup")move(map,"attack","followup");
+  if(plan==="followup-to-attack")move(map,"followup","attack");
+ }
+ if(plan!=="none")assetVersion();
+ if(fixed){scene.strikes=fixed;scene.motion.enabled=true}
+ t=0;renderAll();$text("quickStatus",(plan!=="none"?"画像の割当を修正しました。":"画像名に入れ違いはありません。")+(fixed?"初撃・反撃・追撃の種別を確認しました。":"攻撃の順番は変更していません。"));
 };
 $("quickSequence").onclick=()=>{if(!confirm("攻撃の順番だけを初撃→反撃→追撃の確認用に置き換えますか？"))return;scene.motion.enabled=true;scene.strikes=Q.sequence(scene.units,$("quickSide").value);selected=0;t=0;renderAll();$text("quickStatus","3件の攻防を設定しました（試験用の少量ダメージ）。")};
 $("quickLibrary").onclick=async()=>{loadLocalMotion();await loadSharedMotion();$text("quickStatus",$("motionStatus").textContent)};

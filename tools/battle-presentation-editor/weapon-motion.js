@@ -50,7 +50,7 @@ function compile(raw,request){
  const attackPose=request.attackKind==="followup"?"followup":outcome==="critical"?"critical":"attack",atk=actorSet[attackPose];
  const reactionPose=request.defeated?"defeat":({miss:"evade",guard:"guard",defeat:"defeat",hit:"hit",critical:"hit"}[outcome]);
  const positions=request.positions??null,charge=request.attackKind!=="followup"&&request.approach==="charge"&&base.style==="melee"&&(!positions||positions.advance>.30);
- const ready=charge?0:length(actorSet.ready,base.ready),move=charge?clamp(Math.round((request.chargeDuration??2)*1000),1400,4000):base.flight?0:positions?positions.advance<.001?0:Math.max(80,Math.round(length(actorSet.move,base.move)*Math.min(1,positions.advance/Math.max(.01,.52-base.reach)))):length(actorSet.move,base.move),preview=request.attackKind==="followup"&&Number.isInteger(request.previewFollowupMs)&&request.previewFollowupMs>=40&&request.previewFollowupMs<=48000?request.previewFollowupMs:null,attack=preview??length(atk,base.attack),at=preview!==null?Math.round(preview*.5):marker(atk,base.marker,attack),flight=base.flight?base.flight+Math.min(8,Math.max(0,range-2))*90:0;
+ const ready=charge?0:length(actorSet.ready,base.ready),move=charge?clamp(Math.round((request.chargeDuration??2)*1000),1400,4000):base.flight?0:positions?positions.advance<.001?0:Math.max(80,Math.round(length(actorSet.move,base.move)*Math.min(1,positions.advance/Math.max(.01,.52-base.reach)))):length(actorSet.move,base.move),trialMs=attackPose==="followup"?request.previewFollowupMs:attackPose==="attack"?request.previewAttackMs:null,preview=Number.isInteger(trialMs)&&trialMs>=40&&trialMs<=48000?trialMs:null,attack=preview??length(atk,base.attack),at=preview!==null?Math.round(preview*.5):marker(atk,base.marker,attack),flight=base.flight?base.flight+Math.min(8,Math.max(0,range-2))*90:0;
  const attackStart=ready+move,release=attackStart+at,impact=release+flight,reaction=length(targetSet[reactionPose],360);
  const recoverStart=Math.max(attackStart+attack,impact+reaction),recover=length(actorSet.recover,base.recover),end=recoverStart+recover;
  return {weapon,actor,outcome,range,base,charge,positions,actorSet,targetSet,attackPose,reactionPose,ready,move,attack,attackStart,release,impact,flight,recoverStart,recover,end,split:base.style!=="melee"&&range>1};
@@ -76,4 +76,5 @@ function evaluate(c,time){
 }
 return {templates,library,pick,chooseSet,compile,evaluate,sample}
 });
+
 

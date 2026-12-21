@@ -21,5 +21,24 @@ function sequence(units,side="ally"){
  const a=units[other].hp,b=units[side].hp;
  return [{...hit(side),damage:a>2?1:0},{...hit(other),damage:b>1?1:0},{...hit(side),damage:a>2?1:0,attackKind:"followup"}]
 }
-return {slots,metadata,describe,sequence}
+// Only identify the known Mira trial exports. Do not guess the contents of unknown PNGs.
+function knownAttackPose(names){
+ if(!names?.length)return null;
+ const kinds=names.map(n=>/^ミラ_v022_追撃刺突_透過_\d{2}\.png$/i.test(n)?"followup":/^ミラ_v021_骨格参考腕修正_透過_\d{2}\.png$/i.test(n)||/^ミラ_v020_左手力み水平斬り_透過_\d{2}\.png$/i.test(n)?"attack":null);
+ return kinds[0]&&kinds.every(k=>k===kinds[0])?kinds[0]:null;
+}
+function repairPlan(attackNames,followupNames){
+ const a=knownAttackPose(attackNames),f=knownAttackPose(followupNames);
+ if(a==="followup"&&f==="attack")return "swap";
+ if(a==="followup"&&!followupNames?.length)return "attack-to-followup";
+ if(f==="attack"&&!attackNames?.length)return "followup-to-attack";
+ if(a==="followup"||f==="attack")return "conflict";
+ return "none";
+}
+function repairSequence(strikes,side){
+ const other=side==="ally"?"enemy":"ally";
+ if(strikes.length!==3||strikes[0].actor!==side||strikes[1].actor!==other||strikes[2].actor!==side)return null;
+ return strikes.map((s,i)=>{const v={...s};if(i===2){v.attackKind="followup";delete v.approach}else delete v.attackKind;return v});
+}
+return {slots,metadata,describe,sequence,knownAttackPose,repairPlan,repairSequence}
 });
