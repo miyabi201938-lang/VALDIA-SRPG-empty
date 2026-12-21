@@ -1,6 +1,7 @@
 (function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaQuickMotion=api})(globalThis,function(){
 "use strict";
-const slots=["idle","ready","move","attack","followup","recover"];
+const slots=["idle","ready","move","attack","followup","hit","evade","guard","recover"];
+const reactionOutcomes={hit:"hit",evade:"miss",guard:"guard"};
 function metadata(a){return a&&["left","right"].includes(a.facing)&&[a.anchorX,a.anchorY].every(x=>Number.isFinite(x)&&x>=0&&x<=1)?{facing:a.facing,anchorX:a.anchorX,anchorY:a.anchorY}:null}
 function describe(pose,local,refs,choice){
  const count=p=>local[p]?.length||0, ref=p=>refs[p]?.frames?.length||0;
@@ -26,6 +27,10 @@ function knownAttackPose(names){
  if(!names?.length)return null;
  const kinds=names.map(n=>/^ミラ_v022_追撃刺突_透過_\d{2}\.png$/i.test(n)?"followup":/^ミラ_v021_骨格参考腕修正_透過_\d{2}\.png$/i.test(n)||/^ミラ_v020_左手力み水平斬り_透過_\d{2}\.png$/i.test(n)?"attack":null);
  return kinds[0]&&kinds.every(k=>k===kinds[0])?kinds[0]:null;
+}
+function knownFramePose(names){
+ if(names?.length&&names.every(n=>/^ミラ_v023_被弾_透過_\d{2}\.png$/i.test(n)))return "hit";
+ return knownAttackPose(names);
 }
 function repairPlan(attackNames,followupNames){
  const a=knownAttackPose(attackNames),f=knownAttackPose(followupNames);
@@ -64,5 +69,10 @@ function eventLabel(strikes,index){
  if(index===0)return "初撃";
  return canFollowup(strikes,index)?"攻撃":"反撃";
 }
-return {slots,metadata,describe,sequence,knownAttackPose,repairPlan,repairSequence,canFollowup,normalizeOrder,eventLabel}
+function reactionTrial(units,defender,pose){
+ if(!["ally","enemy"].includes(defender)||!Object.hasOwn(reactionOutcomes,pose))throw Error("反応ポーズが不正です");
+ const actor=defender==="ally"?"enemy":"ally";
+ return [{actor,outcome:reactionOutcomes[pose],style:"melee",damage:pose==="hit"&&units[defender].hp>1?1:0,spCost:0}];
+}
+return {slots,metadata,describe,sequence,knownAttackPose,knownFramePose,repairPlan,repairSequence,canFollowup,normalizeOrder,eventLabel,reactionOutcomes,reactionTrial}
 });

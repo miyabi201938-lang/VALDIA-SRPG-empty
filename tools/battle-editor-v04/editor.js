@@ -297,7 +297,8 @@ function renderFrame(frame,override=null){
   Object.assign(img.style,{left:"50%",top:"100%",bottom:"auto",height:(78*scale)+"%",width:"auto",maxWidth:"none",objectFit:"contain",transformOrigin:"center center",transform:"translate("+(-anchor*100)+"%,"+(-anchorY*100)+"%) scaleX("+(mirror?-1:1)+")"});
   dummy.style.height=(78*clamp(scale,.3,2))+"%";dummy.textContent=sideLabel(side);
   const art=source||unitImage(side,u,v);
-  if(["attack","followup","critical"].includes(v.pose)&&(override?.side===side||compiled?.segments[frame.active]?.actor===side)){const event=compiled?.segments[frame.active],name=localBlobs.get(art)?.name;attackTrace=(override?"単体確認":(frame.active+1)+"件目・"+Q.eventLabel(compiled.scene.strikes,frame.active))+"｜"+sideLabel(side)+"・"+poseLabel(v.pose)+"｜"+(name|| (source?"モーション定義画像":art?"参照画像":"仮表示"));}
+  if(["hit","evade","guard"].includes(v.pose)&&(override?.side===side||compiled?.segments[frame.active]?.target===side)){const name=localBlobs.get(art)?.name;attackTrace=(override?"単体確認":(frame.active+1)+"件目")+"｜"+sideLabel(side)+"・"+poseLabel(v.pose)+"｜"+(name||(source?"モーション定義画像":art?"参照画像":"仮表示"));}
+  if(!attackTrace&&["attack","followup","critical"].includes(v.pose)&&(override?.side===side||compiled?.segments[frame.active]?.actor===side)){const event=compiled?.segments[frame.active],name=localBlobs.get(art)?.name;attackTrace=(override?"単体確認":(frame.active+1)+"件目・"+Q.eventLabel(compiled.scene.strikes,frame.active))+"｜"+sideLabel(side)+"・"+poseLabel(v.pose)+"｜"+(name|| (source?"モーション定義画像":art?"参照画像":"仮表示"));}
   if(!art){img.style.transform="translate(-50%,-100%) scaleX("+(side==="enemy"?-1:1)+")";dummy.textContent=sideLabel(side)+"（仮）"}spriteSwap.set(img,art||provisionalArt(side,"battle"),dummy);if(trialPose)spriteSwap.warm(actor.querySelector("img"),localPoses[side][trialPose]);
   actor.querySelector(".pose").textContent=poseLabel(v.pose);
   hud.querySelector("strong").textContent=u.name+" ｜ "+(scene.motion?.enabled?E.templates[scene.motion.sides[side].weapon].label:u.weapon);
@@ -359,7 +360,7 @@ function renderTimeline(){
 }
 function rebuild(){
  stop();const corrected=Q.normalizeOrder(scene.strikes);if(corrected.changed){scene.strikes=corrected.strikes;$text("quickStatus","攻撃順を修正しました。追撃は最初の攻撃には設定できません。");}
- try{compiled=E.compile(scene,Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].followup?.length*(localFrameMs[side].followup||120)])),Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].attack?.length*(localFrameMs[side].attack||120)])));scene=compiled.scene;rebuildMedia();$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
+ try{compiled=E.compile(scene,Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].followup?.length*(localFrameMs[side].followup||120)])),Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].attack?.length*(localFrameMs[side].attack||120)])),Object.fromEntries(E.SIDES.map(side=>[side,Object.fromEntries(["hit","evade","guard"].map(p=>[p,localPoses[side][p]?.length*(localFrameMs[side][p]||120)]))])));scene=compiled.scene;rebuildMedia();$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
  catch(err){compiled=null;stopAmbientAudio();mediaPlan=null;mediaCursor=null;clearMediaNodes();$text("error",err.message||String(err));$text("result","入力を修正すると再生できます。");$("timeline").replaceChildren();$("ruler").replaceChildren();}
  for(const id of ["play","pause","rewind","skip","seek","download","draftSave","posePreview"])$(id).disabled=!compiled;updateChargePreview();renderQuick();if(corrected.changed)renderStrikes();if(compiled)persistDraft();
 }
@@ -513,7 +514,7 @@ async function importPreviewFrames(input,isPack,quick=false){
  if(isPack){const f=files[0];if(f.size>24*1024*1024)throw Error("JSONは24MB以内");data=await P.readPack(JSON.parse(await f.text()),decodePreviewPNG)}
  else{const sorted=P.ordered(files);data={files:sorted,pose,frameMs:clamp(Math.round(Number($("frameMs").value)||120),40,3000),...await P.validate(sorted,decodePreviewPNG)}}
  if(token!==previewImportSerial||scene!==original||draftAssetVersion!==draftVersion||draftBusy||$("assetSide").value!==side||$("assetPose").value!==pose){if(quick&&token===previewImportSerial)$text("quickStatus","設定が変わったため読み込みを中止しました。もう一度試してください。");return;}
- const known=Q.knownAttackPose(data.files.map(f=>f.name));if(known&&data.pose!==known)throw Error("この画像は"+poseLabel(known)+"用です。正しい動作の欄で読み込んでください。");
+ const known=Q.knownFramePose(data.files.map(f=>f.name));if(known&&data.pose!==known)throw Error("この画像は"+poseLabel(known)+"用です。正しい動作の欄で読み込んでください。");
  if(quick&&isPack&&data.pose!==pose)throw Error("選んだ動作は"+poseLabel(pose)+"ですが、JSONは"+poseLabel(data.pose)+"用です。正しい行から読み込んでください。");
  if(localPoses[side][data.pose]?.length&&!confirm(sideLabel(side)+"・"+poseLabel(data.pose)+"の端末仮フレームを置き換えますか？")){renderAssetFields();if(quick)$text("quickStatus","置き換えを中止しました。");return}
  const previousMeta=localMeta[side][data.pose]||Q.metadata(scene.assets[side]);const urls=[];try{for(const f of data.files)urls.push(localURL(f))}catch(e){for(const u of urls)releaseURL(u);throw e}
@@ -563,12 +564,13 @@ function renderQuick(){
  for(const pose of Q.slots){
   const choice=quickChoice(side,pose)?.motion, info=Q.describe(pose,localPoses[side],scene.assets[side].poses,choice);
   const line=el("div",{class:"quick-slot"});line.dataset.kind=info.kind;
-  const firstName=localBlobs.get(localPoses[side][pose]?.[0])?.name;const known=Q.knownAttackPose(poseNames(side,pose));if(known&&pose!==known){info.kind="missing";info.text="割当違い："+poseLabel(known)+"用の画像"}line.dataset.kind=info.kind;
+  const firstName=localBlobs.get(localPoses[side][pose]?.[0])?.name;const known=Q.knownFramePose(poseNames(side,pose));if(known&&pose!==known){info.kind="missing";info.text="割当違い："+poseLabel(known)+"用の画像"}line.dataset.kind=info.kind;
   const label=el("div",{},[el("strong",{text:pose==="ready"?"構え（待機と共用可）":pose==="recover"?"復帰（任意）":poseLabel(pose)}),el("small",{text:info.text}),...(firstName?[el("small",{class:"muted",text:firstName})]:[])]);
   const load=el("button",{type:"button",text:"画像を読込",disabled:!draftReady||draftBusy}),preview=el("button",{type:"button",text:"単体再生",disabled:!compiled});
   load.onclick=()=>{quickTarget={side,pose,character:a.character,scene};$("assetSide").value=side;$("assetPose").value=pose;renderAssetFields();$("quickFiles").click()};
   preview.onclick=()=>{startPosePreview(side,pose);$("previewPanel").scrollIntoView({block:"start",behavior:"auto"})};
-  line.append(label,el("div",{class:"row"},[load,preview]));root.append(line)
+  const buttons=[load,preview];if(Object.hasOwn(Q.reactionOutcomes,pose)){const trial=el("button",{type:"button",text:"戦闘で試す",disabled:!compiled||draftBusy});trial.onclick=()=>{if(!confirm(sideLabel(side)+"が"+poseLabel(pose)+"する確認用の攻撃イベントに置き換えますか？ 画像・背景・人物・HP/SPは残します。"))return;scene.motion.enabled=true;scene.strikes=Q.reactionTrial(scene.units,side,pose);selected=0;t=0;renderAll();$text("quickStatus",sideLabel(side)+"の"+poseLabel(pose)+"テストを設定しました。");if(compiled){seekTo(0);$("previewPanel").scrollIntoView({block:"start",behavior:"auto"});play()}};buttons.push(trial)}
+  line.append(label,el("div",{class:"row"},buttons));root.append(line)
  }
  $("quickPlay").disabled=!compiled;$("quickSequence").disabled=!compiled;$("quickMira").disabled=!compiled;
 }
