@@ -46,9 +46,11 @@ function create(raw=C.empty()){
   return {backgrounds:bg,effects}
  }
  function soundCursor(plan){let time=-1,played=new Set();return {advance(t){if(t<time){time=t;return []}const result=plan.events.filter(e=>e.sound&&e.time>time&&e.time<=t&&!played.has(e.id));for(const e of result)played.add(e.id);time=t;return result},seek(t){time=t},reset(){time=-1;played.clear()}}}
- return {compile,frame,soundCursor,actionSound,count:index.entries.length}
+ function soundById(id){const e=index.entries.find(x=>x.type==="se"&&x.id===id);return e?{seId:e.id,sound:C.assetURL(e)}:null}
+ return {compile,frame,soundCursor,actionSound,soundById,soundOptions:index.entries.filter(e=>e.type==="se").map(e=>["shared:"+e.id,"共有："+e.name+"（"+e.weapon+" / "+e.cue+"）"]),count:index.entries.length}
 }
 async function load(fetcher,url="../../assets/battle-library/index.json"){const r=await fetcher(url,{cache:"no-store"});if(!r.ok)throw Error("素材索引 HTTP "+r.status);return create(await r.json())}
 return {create,load}
 });
+
 

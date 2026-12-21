@@ -84,15 +84,19 @@ function rebuildMedia(){clearMediaNodes();actionSoundPlan=compiled?R.actionCues(
  const lines=mediaPlan?["共通背景："+(mediaPlan.backgrounds.common?.id||"仮表示"),"左："+(mediaPlan.backgrounds.ally?.id||"仮表示")+" ／ 右："+(mediaPlan.backgrounds.enemy?.id||"仮表示"),...mediaPlan.events.map(e=>e.time.toFixed(2)+"s "+e.kind+"｜SE "+(e.seId||(e.sound?"手動":"—"))+"｜効果 "+(e.effectId||"—"))]:["自動選択OFF・手動演出"];
  $text("mediaDetails",[...lines,...actionSoundPlan.filter(c=>actionChoice(c).sound!=="none").map(c=>c.time.toFixed(2)+"s "+R.actions[c.action]+"｜SE "+(R.sounds.find(([id])=>id===actionChoice(c).sound)?.[1]||"共有"))].join("\n"));
 }
-async function loadMedia(){if(!Composer||mediaLoading)return;mediaLoading=true;$("mediaRefresh").disabled=true;try{const next=await Composer.load(window.fetch.bind(window),"../../assets/battle-library/index.json");media=next;$text("mediaStatus","共有素材 "+media.count+"件");if(compiled&&!draftBusy){rebuildMedia();showTime()}}catch(e){$text("mediaStatus","索引取得失敗・既存/仮表示を継続")}finally{mediaLoading=false;$("mediaRefresh").disabled=false}}
+async function loadMedia(){if(!Composer||mediaLoading)return;mediaLoading=true;$("mediaRefresh").disabled=true;try{const next=await Composer.load(window.fetch.bind(window),"../../assets/battle-library/index.json");media=next;$text("mediaStatus","共有素材 "+media.count+"件");if(compiled&&!draftBusy){rebuildMedia();renderReactionFields();showTime()}}catch(e){$text("mediaStatus","索引取得失敗・既存/仮表示を継続")}finally{mediaLoading=false;$("mediaRefresh").disabled=false}}
 const reactionKind={hit:"impact",guard:"guard",miss:"miss",critical:"critical"};
-function actionChoice(c){const shared=mediaPlan?(media?.actionSound?.(c.action,c.context)||(c.sharedKind?mediaPlan.events.find(e=>e.id===c.index+":"+c.sharedKind):null)):null;return R.resolveAction(c.action,scene.reactionMedia?.[c.action],c.context,shared)}
+function selectedSound(choice,settings){
+ const id=settings?.sound;if(!id?.startsWith("shared:"))return choice;
+ const shared=media?.soundById?.(id.slice(7));return {...choice,sound:shared?"url":"none",url:shared?.sound||""};
+}
+ function actionChoice(c){const shared=mediaPlan?(media?.actionSound?.(c.action,c.context)||(c.sharedKind?mediaPlan.events.find(e=>e.id===c.index+":"+c.sharedKind):null)):null;return selectedSound(R.resolveAction(c.action,scene.reactionMedia?.[c.action],c.context,shared),scene.reactionMedia?.[c.action])}
 function previewActionChoice(action){
  const side=$("quickSide").value,matching=actionSoundPlan.find(c=>c.action===action&&compiled?.segments[c.index]?.actor===side)||actionSoundPlan.find(c=>c.action===action);
  if(matching)return actionChoice(matching);
- const context={weapon:scene.motion?.sides?.[side]?.weapon,terrain:scene.terrain};return R.resolveAction(action,scene.reactionMedia?.[action],context,$("mediaEnabled").checked?media?.actionSound?.(action,context):null)
+ const context={weapon:scene.motion?.sides?.[side]?.weapon,terrain:scene.terrain};return selectedSound(R.resolveAction(action,scene.reactionMedia?.[action],context,$("mediaEnabled").checked?media?.actionSound?.(action,context):null),scene.reactionMedia?.[action])
 }
-function reactionChoice(s){const shared=mediaPlan?.events.find(e=>e.id===s.index+":"+reactionKind[s.outcome]);return R.resolve(s.outcome,scene.reactionMedia?.[s.outcome],shared,s.sound);}
+function reactionChoice(s){const shared=mediaPlan?.events.find(e=>e.id===s.index+":"+reactionKind[s.outcome]);return selectedSound(R.resolve(s.outcome,scene.reactionMedia?.[s.outcome],shared,s.sound),scene.reactionMedia?.[s.outcome]);}
 function drawReaction(frame,override){
  const n=$("reactionFlash"),seg=compiled?.segments[frame.active];
  if(override||!seg||frame.time<seg.impact||frame.time>=seg.settle){n.hidden=true;return}
@@ -630,15 +634,15 @@ const hitStopFields={hit:"hitStopHit",guard:"hitStopGuard",followup:"hitStopFoll
   $("attackSpeed").value=String(scene.motionSpeed?.attack??1);
   for(const [key,id] of Object.entries(hitStopFields))$(id).value=scene.hitStop?.[key]??0;
  const key=$("reactionOutcome").value,v=scene.reactionMedia?.[key]||{effect:"auto",sound:"auto"};
- $("reactionEffect").value=v.effect;$("reactionSound").value=v.sound;const isAction=Object.hasOwn(R.actions,key);$("reactionEffectField").hidden=isAction;$("reactionEffect").disabled=isAction;
+ const soundOptions=[...R.sounds,...(media?.soundOptions||[])];if(!soundOptions.some(([id])=>id===v.sound))soundOptions.push([v.sound,"未取得の共有SE："+v.sound.slice(7)]);options($("reactionSound"),soundOptions);$("reactionEffect").value=v.effect;$("reactionSound").value=v.sound;const isAction=Object.hasOwn(R.actions,key);$("reactionEffectField").hidden=isAction;$("reactionEffect").disabled=isAction;
 }
 options($("reactionEffect"),R.effects);options($("reactionSound"),R.sounds);
 for(let i=0;i<9;i++){const ray=el("i");ray.style.setProperty("--angle",i*40+13+"deg");$("reactionFlash").append(ray)}
 $("reactionOutcome").onchange=()=>{renderReactionFields();$text("reactionStatus","")};
 for(const [id,key] of [["reactionEffect","effect"],["reactionSound","sound"]])$(id).onchange=()=>{scene.reactionMedia[$("reactionOutcome").value][key]=$(id).value;rebuild();$text("reactionStatus","設定を更新しました。")};
 $("reactionSoundTest").onclick=async()=>{
- const outcome=$("reactionOutcome").value,matching=compiled?.segments.find(s=>s.outcome===outcome),choice=Object.hasOwn(R.actions,outcome)?previewActionChoice(outcome):matching?reactionChoice(matching):R.resolve(outcome,scene.reactionMedia?.[outcome]);
- if(choice.sound==="none"){$text("reactionStatus","効果音なし");return}
+ const outcome=$("reactionOutcome").value,matching=compiled?.segments.find(s=>s.outcome===outcome),choice=Object.hasOwn(R.actions,outcome)?previewActionChoice(outcome):matching?reactionChoice(matching):selectedSound(R.resolve(outcome,scene.reactionMedia?.[outcome]),scene.reactionMedia?.[outcome]);
+ if(choice.sound==="none"){$text("reactionStatus",scene.reactionMedia?.[outcome]?.sound?.startsWith("shared:")?"共有音が未取得です。共通保管庫を再取得してください。":"効果音なし");return}
  const ok=await reactionAudio.unlock();if(choice.sound==="url"){playReactionSound(choice);$text("reactionStatus","共有／指定効果音を試聴中。");return}
  if(ok){reactionAudio.stop();reactionAudio.play(choice.sound,1);$text("reactionStatus","試聴："+(R.sounds.find(([id])=>id===choice.sound)?.[1]||choice.sound))}else $text("reactionStatus","音声を再生できません。端末の設定をご確認ください。")
 };
@@ -711,4 +715,5 @@ $("quickPlay").onclick=()=>{if(!compiled)return;seekTo(0);$("previewPanel").scro
 initSpeech();
 restoreDraft(true).finally(()=>{loadMedia();if(E.setLibraries&&window.ValdiaMotionIdPicker)loadMotionPickers();if(location.hash)revealTarget()});
 })();
+
 
