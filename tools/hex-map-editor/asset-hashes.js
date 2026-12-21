@@ -31,5 +31,21 @@ function placeFile(index,files,path,base64){
  const candidate=Object.keys(h).find(p=>p.startsWith(folder)&&p.endsWith(".png")&&h[p]===hash&&existing.has(p));
  if(candidate)return candidate;h[path]=hash;files.push({path:"maps/terrain/masters/"+path,base64});return path;
 }
-const api={blobHash,pngHash,paths,hashes,settings,same,choose,placeFile};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaAssetHashes=api;
+// Migration for two verified source records from the 2026-12-15 map request.
+// Preserve the local first image and all authored settings; never replace a different second frame.
+const correctedSources=Object.freeze({"obj-513c7410b8a74d3174176312":"valdia-bush-wind-v2-01.png","obj-8ffbb6f41f62d13f365e658e":"valdia-tree-static.png"});
+function repairKnownSource(previous,tile,index,assetBase){
+ const source=correctedSources[tile?.id];
+ if(!source||!previous||previous.id!==tile.id||previous.sourceName!==source||tile.sourceName!==source||tile.name!==source.slice(0,-4)||!ordinary(previous)||!ordinary(tile)||previous.archived||tile.archived||previous.kind!==tile.kind||previous.type!==tile.type||previous.width!==tile.width||previous.height!==tile.height)return previous;
+ const h=index?.imageHashes||{},second=tile.animation?.frame2Image;
+ if(!/^objects\/[a-z0-9-]+\.png$/.test(tile.image||"")||!/^objects\/[a-z0-9-]+\.png$/.test(second||"")||! /^[0-9a-f]{40}$/.test(h[tile.image]||"")||! /^[0-9a-f]{40}$/.test(h[second]||""))return previous;
+ let match=false;try{match=previous.dataUrl?pngHash(previous.dataUrl)===h[tile.image]:previous.src===assetBase+tile.image||previous.src===BASE+tile.image||previous.src==="../../maps/terrain/masters/"+tile.image||(!previous.src&&previous.remoteImage===tile.image)}catch(_){return previous}
+ if(!match)return previous;
+ let next=previous;
+ if(previous.name==="valdia-campfire-v2-f1")next={...next,name:tile.name};
+ const a=previous.animation;
+ if(!a?.frame2DataUrl&&!a?.frame2Src&&(!a?.frame2Image||a.frame2Image===second))next={...next,animation:{...a,frameMs:Number.isFinite(a?.frameMs)&&a.frameMs>=200&&a.frameMs<=5000?a.frameMs:tile.animation.frameMs,frame2Image:second,frame2Src:assetBase+second}};
+ return next
+}
+const api={blobHash,pngHash,paths,hashes,settings,same,choose,placeFile,repairKnownSource};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaAssetHashes=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

@@ -42,5 +42,10 @@ async function listRecords(){
  const db=await openDB();
  try{return await new Promise((resolve,reject)=>{const req=db.transaction(STORE,"readonly").objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}finally{db.close()}
 }
-const api={listRecords,TYPES,GROUND_TYPES,recommended,targetSize,makeRecord,addRecord,defaultPlacement,baseScale,displaySize,sizeCategory};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaObjectAssets=api;
+// A display name belongs to one source PNG, never the previous asset.
+function sourceKey(file){return file&&typeof file.name==="string"?JSON.stringify([file.name,file.size,Number(file.lastModified)||0]):null}
+function defaultName(file){return String(file?.name||"").replace(/\.png$/i,"").slice(0,60)}
+function selectFirstFile(file){return {files:{first:file||null,second:null},name:defaultName(file),nameSource:sourceKey(file)}}
+function preparedName(file,name,owner){return sourceKey(file)!==null&&sourceKey(file)===owner&&String(name||"").trim()?String(name).trim():defaultName(file)}
+const api={sourceKey,defaultName,selectFirstFile,preparedName,listRecords,TYPES,GROUND_TYPES,recommended,targetSize,makeRecord,addRecord,defaultPlacement,baseScale,displaySize,sizeCategory};if(typeof module==="object"&&module.exports)module.exports=api;root.ValdiaObjectAssets=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
