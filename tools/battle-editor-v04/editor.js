@@ -70,17 +70,23 @@ async function restoreDraft(initial=false){
  }catch(e){draftBlocked=true;draftNotice("復元失敗（保存データを保持）："+e.message)}
  finally{renderAll();draftBusy=false;draftReady=true;$("quickMotion").inert=false;renderQuick();if(layout)layout.inert=false;if(main)main.inert=false;if(aside)aside.inert=false;for(const id of ["reset","draftLoad","chargeExample"])$(id).disabled=false;$("draftSave").disabled=!compiled;if(orderRepaired){$text("quickStatus","復元した攻撃順の誤りを修正しました。初撃は通常攻撃、追撃は後の攻撃です。");if(compiled&&!draftBlocked)persistDraft();}}
 }
-const Composer=window.ValdiaBattleComposer;let media=Composer?.create(),mediaPlan=null,mediaCursor=null,mediaLoading=false;
+const Composer=window.ValdiaBattleComposer;let media=Composer?.create(),mediaPlan=null,mediaCursor=null,mediaLoading=false,actionSoundPlan=[];
 const mediaNodes=new Map(),mediaSounds=new Set();
 function clearMediaNodes(){for(const n of mediaNodes.values())n.remove();mediaNodes.clear()}
 function stopMediaSound(){for(const a of mediaSounds){try{a.pause()}catch(_){}}mediaSounds.clear()}
-function rebuildMedia(){clearMediaNodes();mediaPlan=media&&$("mediaEnabled").checked&&compiled?media.compile(compiled):null;mediaCursor=mediaPlan?media.soundCursor(mediaPlan):null;
+function rebuildMedia(){clearMediaNodes();actionSoundPlan=compiled?R.actionCues(compiled):[];mediaPlan=media&&$("mediaEnabled").checked&&compiled?media.compile(compiled):null;mediaCursor=mediaPlan?media.soundCursor(mediaPlan):null;
  if(mediaCursor)mediaCursor.seek(t);
  const lines=mediaPlan?["共通背景："+(mediaPlan.backgrounds.common?.id||"仮表示"),"左："+(mediaPlan.backgrounds.ally?.id||"仮表示")+" ／ 右："+(mediaPlan.backgrounds.enemy?.id||"仮表示"),...mediaPlan.events.map(e=>e.time.toFixed(2)+"s "+e.kind+"｜SE "+(e.seId||(e.sound?"手動":"—"))+"｜効果 "+(e.effectId||"—"))]:["自動選択OFF・手動演出"];
- $text("mediaDetails",lines.join("\n"));
+ $text("mediaDetails",[...lines,...actionSoundPlan.filter(c=>actionChoice(c).sound!=="none").map(c=>c.time.toFixed(2)+"s "+R.actions[c.action]+"｜SE "+(R.sounds.find(([id])=>id===actionChoice(c).sound)?.[1]||"共有"))].join("\n"));
 }
 async function loadMedia(){if(!Composer||mediaLoading)return;mediaLoading=true;$("mediaRefresh").disabled=true;try{const next=await Composer.load(window.fetch.bind(window),"../../assets/battle-library/index.json");media=next;$text("mediaStatus","共有素材 "+media.count+"件");if(compiled&&!draftBusy){rebuildMedia();showTime()}}catch(e){$text("mediaStatus","索引取得失敗・既存/仮表示を継続")}finally{mediaLoading=false;$("mediaRefresh").disabled=false}}
 const reactionKind={hit:"impact",guard:"guard",miss:"miss",critical:"critical"};
+function actionChoice(c){const shared=c.sharedKind?mediaPlan?.events.find(e=>e.id===c.index+":"+c.sharedKind):null;return R.resolveAction(c.action,scene.reactionMedia?.[c.action],c.context,shared)}
+function previewActionChoice(action){
+ const side=$("quickSide").value,matching=actionSoundPlan.find(c=>c.action===action&&compiled?.segments[c.index]?.actor===side)||actionSoundPlan.find(c=>c.action===action);
+ if(matching)return actionChoice(matching);
+ return R.resolveAction(action,scene.reactionMedia?.[action],{weapon:scene.motion?.sides?.[side]?.weapon,terrain:scene.terrain})
+}
 function reactionChoice(s){const shared=mediaPlan?.events.find(e=>e.id===s.index+":"+reactionKind[s.outcome]);return R.resolve(s.outcome,scene.reactionMedia?.[s.outcome],shared,s.sound);}
 function drawReaction(frame,override){
  const n=$("reactionFlash"),seg=compiled?.segments[frame.active];
@@ -337,8 +343,8 @@ function playReactionSound(choice){
 }
 function cueSound(from,to){
  if(!compiled)return;
- const due=mediaCursor?.advance(to);if(!$("soundOn").checked||document.hidden)return;
- for(const c of due||[])if(!Object.values(reactionKind).includes(c.kind))playReactionSound({sound:"url",url:c.sound});
+ mediaCursor?.advance(to);if(!$("soundOn").checked||document.hidden)return;
+ for(const c of actionSoundPlan){if(c.time>to)break;if(c.time>from)playReactionSound(actionChoice(c))}
  for(const c of compiled.cues)if(c.kind==="impact"&&c.time>from&&c.time<=to){const s=compiled.segments[c.index];if(s)playReactionSound(reactionChoice(s))}
 }
 function loop(stamp){
@@ -364,7 +370,8 @@ function renderTimeline(){
   clip(s.target,s.impact,s.settle,!s.after.hp[s.target]?"撃破":s.outcome==="miss"?"回避":s.outcome==="guard"?"防御":"被弾",s,s.target==="enemy"?"enemyclip":"");
   if(s.style!=="melee")clip("fx",s.release??s.launch,s.impact,"飛翔",s,"fx");
   clip("fx",s.impact,s.settle,labels[s.outcome],s,"fx");if(s.camera>0&&s.outcome!=="guard")clip("camera",s.impact,s.settle,s.outcome==="miss"?"ズーム":"ズーム・振動",s,"sfx");
-  if(reactionChoice(s).sound!=="none")clip("sound",s.impact,Math.min(s.end,s.impact+.3),"SE",s,"sfx");
+  if(reactionChoice(s).sound!=="none")clip("sound",s.impact,Math.min(s.end,s.impact+.3),labels[s.outcome]+"音",s,"sfx");
+  for(const c of actionSoundPlan.filter(c=>c.index===s.index))if(actionChoice(c).sound!=="none")clip("sound",c.time,Math.min(s.end,c.time+.12),R.actions[c.action]+"音",s,"sfx");
   if(s.spCost)clip("hp",s.start,Math.min(s.launch,s.start+.3),"SP -"+s.spCost,s,"hp");
   clip("hp",s.impact,s.settle,"HP -"+(s.before.hp[s.target]-s.after.hp[s.target]),s,"hp");
  }
@@ -373,7 +380,7 @@ function renderTimeline(){
 function rebuild(){
  stop();const corrected=Q.normalizeOrder(scene.strikes);if(corrected.changed){scene.strikes=corrected.strikes;$text("quickStatus","攻撃順を修正しました。追撃は最初の攻撃には設定できません。");}
  try{compiled=E.compile(scene,Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].followup?.length*(localFrameMs[side].followup||120)])),Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].attack?.length*(localFrameMs[side].attack||120)])),Object.fromEntries(E.SIDES.map(side=>[side,Object.fromEntries(["hit","evade","guard"].map(p=>[p,localPoses[side][p]?.length*(localFrameMs[side][p]||120)]))])));scene=compiled.scene;rebuildMedia();$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
- catch(err){compiled=null;stopAmbientAudio();mediaPlan=null;mediaCursor=null;clearMediaNodes();$("reactionFlash").hidden=true;$text("error",err.message||String(err));$text("result","入力を修正すると再生できます。");$("timeline").replaceChildren();$("ruler").replaceChildren();}
+ catch(err){compiled=null;stopAmbientAudio();mediaPlan=null;mediaCursor=null;actionSoundPlan=[];clearMediaNodes();$("reactionFlash").hidden=true;$text("error",err.message||String(err));$text("result","入力を修正すると再生できます。");$("timeline").replaceChildren();$("ruler").replaceChildren();}
  for(const id of ["play","pause","rewind","skip","seek","download","draftSave","posePreview"])$(id).disabled=!compiled;updateChargePreview();renderQuick();if(corrected.changed)renderStrikes();if(compiled)persistDraft();
 }
 function editUnit(side){
@@ -567,17 +574,17 @@ function quickPeople(side){
 }
 function renderReactionFields(){
  const key=$("reactionOutcome").value,v=scene.reactionMedia?.[key]||{effect:"auto",sound:"auto"};
- $("reactionEffect").value=v.effect;$("reactionSound").value=v.sound;
+ $("reactionEffect").value=v.effect;$("reactionSound").value=v.sound;const isAction=Object.hasOwn(R.actions,key);$("reactionEffectField").hidden=isAction;$("reactionEffect").disabled=isAction;
 }
 options($("reactionEffect"),R.effects);options($("reactionSound"),R.sounds);
 for(let i=0;i<9;i++){const ray=el("i");ray.style.setProperty("--angle",i*40+13+"deg");$("reactionFlash").append(ray)}
 $("reactionOutcome").onchange=()=>{renderReactionFields();$text("reactionStatus","")};
 for(const [id,key] of [["reactionEffect","effect"],["reactionSound","sound"]])$(id).onchange=()=>{scene.reactionMedia[$("reactionOutcome").value][key]=$(id).value;rebuild();$text("reactionStatus","設定を更新しました。")};
 $("reactionSoundTest").onclick=async()=>{
- const outcome=$("reactionOutcome").value,matching=compiled?.segments.find(s=>s.outcome===outcome),choice=matching?reactionChoice(matching):R.resolve(outcome,scene.reactionMedia?.[outcome]);
+ const outcome=$("reactionOutcome").value,matching=compiled?.segments.find(s=>s.outcome===outcome),choice=Object.hasOwn(R.actions,outcome)?previewActionChoice(outcome):matching?reactionChoice(matching):R.resolve(outcome,scene.reactionMedia?.[outcome]);
  if(choice.sound==="none"){$text("reactionStatus","効果音なし");return}
  const ok=await reactionAudio.unlock();if(choice.sound==="url"){playReactionSound(choice);$text("reactionStatus","共有／指定効果音を試聴中。");return}
- if(ok){reactionAudio.stop();reactionAudio.play(choice.sound,1);$text("reactionStatus","標準効果音を試聴中。")}else $text("reactionStatus","音声を再生できません。端末の設定をご確認ください。")
+ if(ok){reactionAudio.stop();reactionAudio.play(choice.sound,1);$text("reactionStatus","試聴："+(R.sounds.find(([id])=>id===choice.sound)?.[1]||choice.sound))}else $text("reactionStatus","音声を再生できません。端末の設定をご確認ください。")
 };
 function renderQuick(){
  if(!Q||!scene.motion||!$("quickSlots"))return;renderReactionFields();
