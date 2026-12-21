@@ -13,7 +13,7 @@ function describe(pose,local,refs,choice){
  if(pose==="followup"&&count("attack"))return {kind:"fallback",text:"通常攻撃を共用"};
  if(dedicated)return {kind:"definition",text:"モーション定義あり・画像は再生で確認"};
  if(pose==="followup"&&(ref("attack")||choice?.pose==="attack"))return {kind:"fallback",text:"通常攻撃を共用"};
- if(count("idle")||ref("idle"))return {kind:"missing",text:"未登録・待機で代用"};
+ if(count("idle")||ref("idle")||count("ready")||ref("ready"))return {kind:"missing",text:"未登録・待機／構えで代用"};
  return {kind:"missing",text:"未登録・仮表示"};
 }
 function sequence(units,side="ally"){

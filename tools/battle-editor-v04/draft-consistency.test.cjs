@@ -1,0 +1,15 @@
+const A=require("node:assert/strict"),D=require("./draft-consistency"),S=require("./sprite-swap");
+const rec=(assetVersion,savedAt,scene,images)=>({version:1,assetVersion,savedAt,scene:{title:scene},images});
+const images={poses:{ally:{idle:[new Blob(["A"])],attack:[new Blob(["B"]),new Blob(["C"])]},enemy:{}}};
+const stored=rec("a",10,"saved",images),meta=D.metadata(rec("b",20,"interrupted",{}));
+let result=D.select(meta,stored);A.equal(result.record,stored);A.equal(result.recovered,true);A.equal(D.imageCount(result.record.images),3);
+result=D.select(D.metadata(rec("a",20,"settings only",{})),stored);A.equal(result.record.scene.title,"settings only");A.equal(result.record.images,images);A.equal(result.missing,false);
+result=D.select(meta,null);A.equal(result.missing,true);A.equal(result.record.images,null);
+result=D.select(D.metadata(rec("a",5,"old",{})),stored);A.equal(result.record,stored);
+A.equal(D.metadataOnly(stored,"a",0),true);A.equal(D.metadataOnly(stored,"a",1),false);A.equal(D.metadataOnly(stored,"b",0),false);A.equal(D.metadataOnly(rec("none",0,"new",{}),null,0),false);
+A.equal(S.standbyPose({ready:["pose"]}),"ready");A.equal(S.standbyPose({idle:["i"],ready:["r"]}),"idle");
+const parent={},dummy={hidden:false};function mock(){return {parentNode:parent,style:{cssText:""},hidden:false,replaceWith(next){next.parentNode=parent;current=next}}}let current=mock();const requests=[];const swap=S.create(()=>{const m=mock();requests.push(m);return m});
+swap.set(current,"a",dummy);requests[0].onload();A.equal(current.src,"a");A.equal(dummy.hidden,true);
+swap.set(current,"b",dummy);requests[1].onerror();A.equal(current.src,"a");A.equal(current.hidden,false);A.equal(dummy.hidden,true);
+swap.set(current,"c",dummy);requests[2].onload();A.equal(current.src,"c");swap.set(current,"b",dummy);A.equal(requests.length,4);requests[3].onload();A.equal(current.src,"b");
+console.log("draft generation pairing, interrupted save recovery, metadata-only readiness, standby fallback and failed sprite continuity PASS");
