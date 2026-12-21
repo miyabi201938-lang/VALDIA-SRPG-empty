@@ -161,7 +161,9 @@ function unitImage(side,u,v){
 // Character speech library is independent of scene drafts and shared image data.
 const Speech=window.ValdiaBattleMotion;
 let sharedSpeech=Speech.emptySpeech(),speechFaces=[],speechLibrary=Speech.emptySpeech(),speechSeed=0,speechEditing=-1,speechPerson="mira",speechLoadFailed=false;
-const speechLabels={attack:"通常攻撃",counter:"反撃",preemptive:"先制反撃",cover:"援護",area:"範囲攻撃",critical:"必殺攻撃",hit:"被弾",guard:"防御",evade:"回避",defeat:"撃破・撤退",healthy:"健康",wounded:"軽傷",heavy:"重傷",stronger:"格上",equal:"互角",weaker:"格下",defeated:"HP0%"};
+const speechLabels={attack:"通常攻撃",counter:"反撃",preemptive:"先制反撃",cover:"援護",area:"範囲攻撃",critical:"必殺攻撃",hit:"被弾",guard:"防御",evade:"回避",defeat:"撃破・撤退"};
+const speechHealthLabels={healthy:"健康（HP75〜100%）",wounded:"軽傷（HP40%超〜75%未満）",heavy:"重傷（HP20%超〜40%以下）",critical:"瀕死（HP0%超〜20%以下）",defeated:"撃破（HP0%）"};
+const speechRankLabels={stronger:"格上（相手のLvが5以上高い）",equal:"互角（Lv差4以内）",weaker:"格下（相手のLvが5以上低い）"};
 const speechNotice=t=>$text("speechStatus",t);
 function speechRows(){return speechLibrary.profiles[speechPerson]??[]}
 function speechFields(row={}){
@@ -171,11 +173,11 @@ function speechFields(row={}){
 }
 function speechHealthOptions(value){
  const defeat=$("speechAction").value==="defeat";
- options($("speechHealth"),[["","指定なし"],...(defeat?["defeated"]:Speech.speechHp.filter(x=>x!=="defeated")).map(x=>[x,x==="critical"?"瀕死":speechLabels[x]])]);
+ options($("speechHealth"),[["","指定なし"],...(defeat?["defeated"]:Speech.speechHp.filter(x=>x!=="defeated")).map(x=>[x,speechHealthLabels[x]])]);
  $("speechHealth").value=defeat?"defeated":Speech.speechHp.includes(value)&&value!=="defeated"?value:"";
 }
 function renderSpeechList(){
- options($("speechList"),[["","新規入力"],...speechRows().map((v,i)=>[String(i),speechLabels[v.action]+"｜"+v.text.slice(0,36)])]);
+ options($("speechList"),[["","新規入力"],...speechRows().map((v,i)=>[String(i),[speechLabels[v.action],v.health?speechHealthLabels[v.health]:"",v.rank?speechRankLabels[v.rank]:"",v.opponentId||"",v.text.slice(0,36)].filter(Boolean).join("｜")])]);
  $("speechList").value=speechEditing<0?"":String(speechEditing);$("speechDelete").disabled=speechEditing<0;
 }
 function switchSpeechPerson(person){
@@ -190,7 +192,7 @@ function initSpeech(){
  read("tools/battle-presentation-editor/speech-library.json").then(v=>{sharedSpeech=Speech.normalizeSpeech(v);showTime()}).catch(()=>{});
  read(S.imagePath).then(v=>{speechFaces=Speech.faceIndex(v);showTime()}).catch(()=>{});
  options($("speechAction"),Speech.speechActions.map(x=>[x,speechLabels[x]]));
- options($("speechRank"),[["","指定なし"],...Speech.speechRank.map(x=>[x,speechLabels[x]])]);
+ options($("speechRank"),[["","指定なし"],...Speech.speechRank.map(x=>[x,speechRankLabels[x]])]);
  try{const raw=localStorage.getItem(Speech.speechStorageKey);if(raw)speechLibrary=Speech.normalizeSpeech(JSON.parse(raw))}catch(e){speechLoadFailed=true;speechNotice("保存データを読めません。バックアップJSONの読込で復元してください："+e.message)}
  switchSpeechPerson("mira");
  $("speechCharacter").onchange=()=>switchSpeechPerson($("speechCharacter").value);
