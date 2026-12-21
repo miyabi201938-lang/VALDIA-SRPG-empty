@@ -17,3 +17,6 @@ const scene=E.normalize(E.example());scene.units.ally.hp=1;A.equal(Q.reactionTri
 console.log("reaction preview: both sides, hit/evade/guard, all 4/6 frames, actual pose time, HP/SP unchanged by preview duration PASS");
 const hitNames=Array.from({length:4},(_,i)=>"ミラ_v023_被弾_透過_0"+(i+1)+".png");
 A.equal(Q.knownFramePose(hitNames),"hit");A.equal(Q.knownFramePose([...hitNames,"unknown.png"]),null);
+
+const evadeNames=Array.from({length:6},(_,i)=>"ミラ_v024_回避_透過_0"+(i+1)+".png");
+A.equal(Q.knownFramePose(evadeNames),"evade");A.equal(Q.knownFramePose([...evadeNames,hitNames[0]]),null);
