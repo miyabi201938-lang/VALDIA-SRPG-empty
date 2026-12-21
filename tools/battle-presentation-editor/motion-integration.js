@@ -8,7 +8,7 @@ function settings(raw){
  for(const side of B.SIDES){const a=v.sides?.[side]??{},character=a.character??(side==="ally"?"mira":"enemy"),weapon=a.weapon??"sword",source=a.source??"auto",preferred={};if(!id(character)||!Object.hasOwn(W.templates,weapon)||!["auto","local","shared"].includes(source))throw Error("人物・武器・保管先が不正です");for(const p of Object.keys(M.poses)){const value=a.preferred?.[p];if(value!==undefined&&value!==""){if(!id(value))throw Error("モーションIDが不正です");preferred[p]=value}}const classId=a.classId??null,baseClassId=a.baseClassId??null;if(classId!==null&&!id(classId)||baseClassId!==null&&!id(baseClassId))throw Error("兵科IDが不正です");sides[side]={character,weapon,source,preferred,...(classId?{classId}:{}),...(baseClassId?{baseClassId}:{})}}
  return {enabled:v.enabled??false,range,sides}
 }
-function normalize(input){const scene={...B.normalize(input),motion:settings(input.motion)};for(const [i,s] of scene.strikes.entries()){const a=input.strikes[i].approach;if(a!==undefined&&a!=="normal"&&a!=="charge")throw Error("攻撃の接近演出が不正");if(a==="charge")s.approach=a}return scene}
+function normalize(input){const scene={...B.normalize(input),motion:settings(input.motion)};for(const [i,s] of scene.strikes.entries()){const a=input.strikes[i].approach;if(a!==undefined&&a!=="normal"&&a!=="charge")throw Error("攻撃の接近演出が不正");if(a==="charge"&&s.attackKind!=="followup")s.approach=a}return scene}
 
 // Optional character-owned dialogue rules. Specific matches override generic lines.
 const speechActions=["attack","counter","preemptive","cover","area","critical","hit","guard","evade","defeat"];
@@ -97,7 +97,7 @@ function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=n
   scene.motion.sides[u.side]={character:u.characterId,weapon,source:"auto",classId:u.classId,baseClassId:u.baseClassId};
  }
  if(!strike||!Number.isInteger(strike.hpAfter)||strike.hpAfter<0||strike.hpAfter>defender.hp||(!strike.hit&&strike.hpAfter!==defender.hp))throw Error("確定戦闘結果が不正です");
- scene.strikes.push({actor:attacker.side,outcome:!strike.hit?"miss":strike.critical?"critical":"hit",style:W.templates[scene.motion.sides[attacker.side].weapon].style,damage:defender.hp-strike.hpAfter,spCost:0,...(approach==="charge"&&!kind?{approach:"charge"}:{}),...(dialogue===undefined?{}:{dialogue})});
+ scene.strikes.push({actor:attacker.side,outcome:!strike.hit?"miss":strike.critical?"critical":"hit",style:W.templates[scene.motion.sides[attacker.side].weapon].style,damage:defender.hp-strike.hpAfter,spCost:0,...(kind==="追撃："||strike.attackKind==="followup"?{attackKind:"followup"}:{}),...(approach==="charge"&&!kind&&strike.attackKind!=="followup"?{approach:"charge"}:{}),...(dialogue===undefined?{}:{dialogue})});
  return normalize(scene);
 }
 
@@ -125,11 +125,11 @@ function create(){
  let local=M.empty(),shared=M.empty();
  function setLibraries(l,s){const a=M.normalize(l??M.empty()),b=M.normalize(s??M.empty());local=a;shared=b}
  function getLibrary(a){if(a.source==="local")return local;if(a.source==="shared")return shared;return M.merge(local,shared).data}
- function compile(input){
+ function compile(input,previewFollowupMs={}){
   const scene=normalize(input),c=B.compile(scene);c.scene=scene;if(!scene.motion.enabled)return c;
   const first=scene.strikes[0],firstWeapon=first&&scene.motion.sides[first.actor].weapon;
   let cursor=first?.approach==="charge"&&W.templates[firstWeapon]?.style==="melee"?0:.35;const segments=[],cues=[];let previous=null;
-  for(const s of c.segments){const a=scene.motion.sides[s.actor],b=scene.motion.sides[s.target],base=W.templates[a.weapon],next=scene.strikes[s.index+1],nextStyle=next?W.templates[scene.motion.sides[next.actor].weapon].style:null,positions=B.positionPlan(previous,s.actor,base.style,base.reach,nextStyle,scene.strikes[s.index].approach==="charge"),w=W.compile(getLibrary(a),{actor:s.actor,character:a.character,targetCharacter:b.character,weapon:a.weapon,targetWeapon:b.weapon,range:scene.motion.range,outcome:s.outcome,defeated:s.after.hp[s.target]===0,preferred:a.preferred,targetPreferred:b.preferred,targetLibrary:getLibrary(b),classId:a.classId,baseClassId:a.baseClassId,targetClassId:b.classId,targetBaseClassId:b.baseClassId,approach:scene.strikes[s.index].approach,positions,chargeDuration:scene.layout.charge.duration});
+  for(const s of c.segments){const a=scene.motion.sides[s.actor],b=scene.motion.sides[s.target],base=W.templates[a.weapon],next=scene.strikes[s.index+1],nextStyle=next?W.templates[scene.motion.sides[next.actor].weapon].style:null,positions=B.positionPlan(previous,s.actor,base.style,base.reach,nextStyle,scene.strikes[s.index].approach==="charge"),w=W.compile(getLibrary(a),{actor:s.actor,character:a.character,targetCharacter:b.character,weapon:a.weapon,targetWeapon:b.weapon,range:scene.motion.range,outcome:s.outcome,attackKind:s.attackKind,previewFollowupMs:previewFollowupMs[s.actor],defeated:s.after.hp[s.target]===0,preferred:a.preferred,targetPreferred:b.preferred,targetLibrary:getLibrary(b),classId:a.classId,baseClassId:a.baseClassId,targetClassId:b.classId,targetBaseClassId:b.baseClassId,approach:scene.strikes[s.index].approach,positions,chargeDuration:scene.layout.charge.duration});
    const start=cursor,launch=start+w.attackStart/1000,release=start+w.release/1000,impact=start+w.impact/1000,settle=start+w.recoverStart/1000,end=start+w.end/1000;
    segments.push({...s,positions,...(w.charge?{approach:"charge"}:{}),style:w.base.style,start,launch,release,impact,settle,end,timing:{windup:launch-start,travel:impact-launch,impact:settle-impact,recover:end-settle},weaponMotion:w});
    cues.push({time:impact,kind:"impact",index:s.index,actor:s.actor,target:s.target,outcome:s.outcome,damage:s.damage,sound:s.sound});previous=positions.end;cursor=end+(base.style==="melee"&&nextStyle==="melee"?.06:.18)
@@ -168,8 +168,9 @@ function create(){
   }
   return f
  }
- function choices(sideConfig,pose){const a=sideConfig,l=getLibrary(a);const choice=W.pick(l,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId);return l.motions.filter(m=>choice.alternatives.includes(m.id))}
+ function choices(sideConfig,pose){const a=sideConfig,l=getLibrary(a);const choice=W.pick(l,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId,a.preferred?.attack);return l.motions.filter(m=>choice.alternatives.includes(m.id))}
  return {...B,normalize,compile,evaluate,layoutAt,setLibraries,choices,templates:W.templates,motionPoses:M.poses,settings}
 }
 return {create,settings,environmentFromMap,fromStrike,fromExchange,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank,emptySpeech,normalizeSpeech,speechStorageKey,faceIndex,faceURL,speechProfiles}
 });
+

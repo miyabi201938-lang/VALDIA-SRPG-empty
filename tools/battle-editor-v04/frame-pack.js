@@ -1,7 +1,7 @@
 /* Local animation preview transport. Not a shared asset index or scene save. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ValdiaPreviewFramePack=api})(globalThis,function(){
 'use strict';
-const SCHEMA='valdia-battle-preview-frames',MAX=16,MAX_BYTES=16*1024*1024,MAX_PIXELS=16*1024*1024,poses=['idle','ready','move','attack','critical','hit','evade','guard','defeat','recover'];
+const SCHEMA='valdia-battle-preview-frames',MAX=16,MAX_BYTES=16*1024*1024,MAX_PIXELS=16*1024*1024,poses=['idle','ready','move','attack','followup','critical','hit','evade','guard','defeat','recover'];
 const requireValue=(v,msg)=>{if(!v)throw Error(msg)};
 function ordered(files){return Array.from(files).sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true,sensitivity:'base'}))}
 function at(frames,pose,seconds,ms){if(!frames?.length)return '';const i=Math.floor(Math.max(0,Number.isFinite(seconds)?seconds:0)*1000/ms);return frames[['idle','ready','move'].includes(pose)?i%frames.length:Math.min(i,frames.length-1)]}
@@ -11,3 +11,4 @@ function metadata(p){requireValue(p?.schema===SCHEMA&&p.version===1&&poses.inclu
 async function readPack(raw,decode,makeFile=(bytes,name)=>new File([bytes],name,{type:'image/png'})){const meta=metadata(raw);let total=0;const files=raw.frames.map(f=>{requireValue(typeof f?.name==='string'&&typeof f.pngBase64==='string'&&/^[A-Za-z0-9+/]+={0,2}$/.test(f.pngBase64)&&f.pngBase64.length%4===0,'PNGデータが不正です');total+=f.pngBase64.length;requireValue(total<=Math.ceil(MAX_BYTES/3)*4+MAX*4,'画像データが上限を超えています');const bin=atob(f.pngBase64);return makeFile(Uint8Array.from(bin,c=>c.charCodeAt(0)),f.name)});return {...meta,...await validate(files,decode),files}}
 return {SCHEMA,MAX_BYTES,poses,ordered,at,validate,metadata,readPack};
 });
+

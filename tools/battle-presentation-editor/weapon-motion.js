@@ -14,13 +14,13 @@ const templates={
  unarmed:{label:"素手",style:"melee",ready:180,move:290,attack:260,marker:110,flight:0,recover:340,reach:.11,projectile:null}
 };
 for(const t of Object.values(templates))Object.freeze(t);Object.freeze(templates);
-const poses=["idle","ready","move","attack","critical","guard","evade","hit","defeat","recover"];
+const poses=["idle","ready","move","attack","followup","critical","guard","evade","hit","defeat","recover"];
 function library(raw){return M.normalize(raw??M.empty())}
-function pick(data,character,weapon,pose,preferredId=null,classId=null,baseClassId=null){
+function pick(data,character,weapon,pose,preferredId=null,classId=null,baseClassId=null,normalPreferred=null){
  const all=data.motions.filter(m=>m.character===character&&m.frames.length);
  // No class specified: legacy/basic motions only. Class-specific incomplete frames fall back.
  const scopes=[...new Set([classId,baseClassId].filter(Boolean)),null];
- const eligible=m=>!m.classId||m.frames.every(f=>f.source!=="pending");
+ const eligible=m=>(pose!=="followup"&&!m.classId)||m.frames.every(f=>f.source!=="pending");
  const orderFor=pose==="critical"?[[weapon,"critical"],["common","critical"],[weapon,"attack"],["common","attack"]]:[[weapon,pose],["common",pose]];
  let list=[];
  for(const scope of scopes){const candidates=all.filter(m=>(m.classId??null)===scope&&eligible(m)&&orderFor.some(([w,p])=>m.weapon===w&&m.pose===p));if(candidates.length){list=candidates;break}}
@@ -31,10 +31,11 @@ function pick(data,character,weapon,pose,preferredId=null,classId=null,baseClass
   const choices=list.filter(m=>m.weapon===w&&m.pose===p).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   if(choices.length){const m=choices.find(m=>m.id===preferredId)||choices[0];return {motion:m,level:w===weapon?"weapon":"common",fallbackPose:p!==pose,alternatives:list.filter(m=>order.some(([w,p])=>m.weapon===w&&m.pose===p)).map(x=>x.id)}}
  }
+ if(pose==="followup"){const normal=pick(data,character,weapon,"attack",normalPreferred||preferredId,classId,baseClassId);return {...normal,fallbackPose:!!normal.motion}}
  return {motion:null,level:"placeholder",fallbackPose:false,alternatives:[]};
 }
 function chooseSet(data,character,weapon,preferred={},classId=null,baseClassId=null){
- const set={};for(const pose of poses)set[pose]=pick(data,character,weapon,pose,preferred[pose],classId,baseClassId);return set
+ const set={};for(const pose of poses)set[pose]=pick(data,character,weapon,pose,preferred[pose],classId,baseClassId,preferred.attack);return set
 }
 function checkWeapon(w){if(!Object.hasOwn(templates,w))throw Error("Unknown weapon");return templates[w]}
 function length(choice,fallback){return choice.motion?M.duration(choice.motion):fallback}
@@ -46,17 +47,17 @@ function compile(raw,request){
  const base=checkWeapon(weapon),targetWeapon=request.targetWeapon??"common";checkWeapon(targetWeapon);
  const range=request.range??(base.flight?2:1);if(!Number.isInteger(range)||range<1||range>20)throw Error("Invalid range");
  const actorSet=chooseSet(data,request.character,weapon,request.preferred,request.classId,request.baseClassId),targetSet=chooseSet(request.targetLibrary?library(request.targetLibrary):data,request.targetCharacter,targetWeapon,request.targetPreferred,request.targetClassId,request.targetBaseClassId);
- const attackPose=outcome==="critical"?"critical":"attack",atk=actorSet[attackPose];
+ const attackPose=request.attackKind==="followup"?"followup":outcome==="critical"?"critical":"attack",atk=actorSet[attackPose];
  const reactionPose=request.defeated?"defeat":({miss:"evade",guard:"guard",defeat:"defeat",hit:"hit",critical:"hit"}[outcome]);
- const positions=request.positions??null,charge=request.approach==="charge"&&base.style==="melee"&&(!positions||positions.advance>.30);
- const ready=charge?0:length(actorSet.ready,base.ready),move=charge?clamp(Math.round((request.chargeDuration??2)*1000),1400,4000):base.flight?0:positions?positions.advance<.001?0:Math.max(80,Math.round(length(actorSet.move,base.move)*Math.min(1,positions.advance/Math.max(.01,.52-base.reach)))):length(actorSet.move,base.move),attack=length(atk,base.attack),at=marker(atk,base.marker,attack),flight=base.flight?base.flight+Math.min(8,Math.max(0,range-2))*90:0;
+ const positions=request.positions??null,charge=request.attackKind!=="followup"&&request.approach==="charge"&&base.style==="melee"&&(!positions||positions.advance>.30);
+ const ready=charge?0:length(actorSet.ready,base.ready),move=charge?clamp(Math.round((request.chargeDuration??2)*1000),1400,4000):base.flight?0:positions?positions.advance<.001?0:Math.max(80,Math.round(length(actorSet.move,base.move)*Math.min(1,positions.advance/Math.max(.01,.52-base.reach)))):length(actorSet.move,base.move),preview=request.attackKind==="followup"&&Number.isInteger(request.previewFollowupMs)&&request.previewFollowupMs>=40&&request.previewFollowupMs<=48000?request.previewFollowupMs:null,attack=preview??length(atk,base.attack),at=preview!==null?Math.round(preview*.5):marker(atk,base.marker,attack),flight=base.flight?base.flight+Math.min(8,Math.max(0,range-2))*90:0;
  const attackStart=ready+move,release=attackStart+at,impact=release+flight,reaction=length(targetSet[reactionPose],360);
  const recoverStart=Math.max(attackStart+attack,impact+reaction),recover=length(actorSet.recover,base.recover),end=recoverStart+recover;
  return {weapon,actor,outcome,range,base,charge,positions,actorSet,targetSet,attackPose,reactionPose,ready,move,attack,attackStart,release,impact,flight,recoverStart,recover,end,split:base.style!=="melee"&&range>1};
 }
 function sample(choice,pose,ms,side,hold=false,forceLoop=false){
  const m=choice.motion,frame=m?M.frameAt(hold?{...m,loop:false}:forceLoop?{...m,loop:true}:m,ms):-1,f=frame>=0?m.frames[frame]:null;
- return {pose,motionId:m?.id??null,appearanceClassId:m?.classId??null,source:f?.source??"pending",assetId:f?.assetId??"",frameId:f?.id??null,frameIndex:frame,level:choice.level,placeholder:!f||f.source==="pending",anchorX:m?(m.facing===(side==="ally"?"right":"left")?m.anchorX:1-m.anchorX):.5,anchorY:m?.anchorY??.95,mirror:m?m.facing!==(side==="ally"?"right":"left"):false,width:m?.width??1024,height:m?.height??1024};
+ return {pose,sourcePose:m?.pose??null,motionId:m?.id??null,appearanceClassId:m?.classId??null,source:f?.source??"pending",assetId:f?.assetId??"",frameId:f?.id??null,frameIndex:frame,level:choice.level,placeholder:!f||f.source==="pending",anchorX:m?(m.facing===(side==="ally"?"right":"left")?m.anchorX:1-m.anchorX):.5,anchorY:m?.anchorY??.95,mirror:m?m.facing!==(side==="ally"?"right":"left"):false,width:m?.width??1024,height:m?.height??1024};
 }
 function evaluate(c,time){
  const t=clamp(Number.isFinite(time)?time:0,0,c.end),side=c.actor,other=side==="ally"?"enemy":"ally",dir=side==="ally"?1:-1,start=c.positions?.start[side]??(side==="ally"?.24:.76),target=c.positions?.start[other]??(side==="ally"?.76:.24);
@@ -75,3 +76,4 @@ function evaluate(c,time){
 }
 return {templates,library,pick,chooseSet,compile,evaluate,sample}
 });
+

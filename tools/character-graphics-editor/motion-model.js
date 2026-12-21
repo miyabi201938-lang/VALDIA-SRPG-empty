@@ -3,7 +3,7 @@
 "use strict";
 const schema="valdia-character-motion-library",version=1;
 const weapons={common:"共通",sword:"剣",axe:"斧",spear:"槍",bow:"弓",magic:"魔法",cavalry:"騎兵",unarmed:"素手"};
-const poses={idle:"待機・呼吸",ready:"構え",move:"走行・突撃",attack:"通常攻撃",critical:"必殺攻撃",guard:"防御",evade:"回避",hit:"被弾",defeat:"撃破",recover:"復帰"};
+const poses={idle:"待機・呼吸",ready:"構え",move:"走行・突撃",attack:"通常攻撃",followup:"追撃",critical:"必殺攻撃",guard:"防御",evade:"回避",hit:"被弾",defeat:"撃破",recover:"復帰"};
 const sourceTypes=["pending","local","github"];
 const key=(v)=>typeof v==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(v);
 function need(v,msg){if(!v)throw Error(msg)}
@@ -31,3 +31,4 @@ function candidates(character,local,shared){return [...local.filter(a=>a.charact
 function checkFrame(m,f,assets){if(f.source==="pending")return {ok:false,label:"画像未登録"};const a=assets.find(x=>x.source===f.source&&x.id===f.assetId);if(!a)return {ok:false,label:"参照素材なし"};if(a.width!==m.width||a.height!==m.height)return {ok:false,label:a.width&&a.height?"寸法不一致":"寸法未検査"};if(a.hasAlpha!==true)return {ok:false,label:a.hasAlpha===false?"透過なし":"透過未検査"};return {ok:true,label:"寸法・透過一致"}}
 return {schema,version,weapons,poses,blank,frame,uid,normalizeMotion,normalize,empty,merge,duration,frameAt,impactTime,move,remove,candidates,checkFrame}
 });
+

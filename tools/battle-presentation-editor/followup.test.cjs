@@ -1,0 +1,24 @@
+"use strict";
+const A=require("node:assert/strict"),M=require("../character-graphics-editor/motion-model.js"),B=require("./engine.js"),W=require("./weapon-motion.js"),I=require("./motion-integration.js"),P=require("../battle-editor-v04/frame-pack.js"),S=require("../battle-editor-v04/sprite-swap.js");
+let n=0;const id=()=>"test-"+(++n);
+function motion(character,pose,weapon="sword",classId){let m=M.blank(character,weapon,pose,id);if(classId)m.classId=classId;m.frames=Array.from({length:6},()=>({...M.frame(id),source:"local",assetId:id(),ms:90}));m.impactFrameId=m.frames[2].id;return m}
+const normal=motion("mira","attack"),thrust=motion("mira","followup"),enemy=motion("enemy","attack"),crit=motion("mira","critical"),m2=motion("mira","attack","sword","assault-infantry"),pending=motion("mira","followup","sword","assault-infantry");pending.frames[0].source="pending";pending.frames[0].assetId="";
+const lib={...M.empty(),motions:[normal,thrust,enemy,crit,m2,pending]};
+const E=I.create();E.setLibraries(lib,M.empty());
+const scene=E.normalize(B.example());scene.motion.enabled=true;scene.strikes[2].attackKind="followup";const legacy=E.compile({...scene,strikes:scene.strikes.map(s=>{let o={...s};delete o.attackKind;return o})}),c=E.compile(scene);
+const preview=E.compile(scene,{ally:540});A.equal(preview.segments[2].weaponMotion.attack,540);A.equal(preview.segments[2].weaponMotion.release-preview.segments[2].weaponMotion.attackStart,270);
+A.equal(c.segments[0].weaponMotion.attackPose,"attack");A.equal(c.segments[2].weaponMotion.actorSet.followup.motion.id,thrust.id);A.equal(c.segments[2].weaponMotion.attackPose,"followup");A.equal(c.segments[2].outcome,"critical");A.deepEqual(c.final,legacy.final);
+A.equal(E.evaluate(c,c.segments[2].launch+.18).units.ally.motionFrame.sourcePose,"followup");A.equal(E.evaluate(c,c.segments[2].launch+.18).units.ally.motionFrame.frameIndex,2);
+A.equal(E.normalize(JSON.parse(JSON.stringify(c.scene))).strikes[2].attackKind,"followup");
+A.throws(()=>E.normalize({...scene,strikes:[{...scene.strikes[0],attackKind:"bogus"}]}));
+scene.strikes[2].approach="charge";A.equal(E.normalize(scene).strikes[2].approach,undefined);A.equal(W.chooseSet({...M.empty(),motions:[normal,{...pending,classId:undefined}]},"mira","sword").followup.motion.id,normal.id);
+const fall=W.chooseSet({...M.empty(),motions:[normal,enemy]},"enemy","sword");A.equal(fall.followup.motion.id,enemy.id);A.equal(fall.followup.fallbackPose,true);A.equal(W.chooseSet(lib,"mira","sword",{},"assault-infantry").followup.motion.id,thrust.id,"base followup beats class attack, incomplete class followup excluded");
+A.equal(W.chooseSet(M.empty(),"enemy","sword").followup.motion,null);
+A.equal(S.localPose({attack:["a"]},"followup"),"attack");A.equal(S.localPose({attack:["a"],followup:["b"]},"followup"),"followup");A.equal(S.localPose({attack:["a"]},"followup",false),"");A.equal(B.frameAt({poses:{attack:{frames:["a","b"],frameMs:90}}},"followup",.2),"b");
+A.equal(P.metadata({schema:P.SCHEMA,version:1,pose:"followup",facing:"right",frameMs:90,anchorX:.5,anchorY:.9,frames:[{}]}).pose,"followup");A.equal(P.at(["a","b"],"followup",1,90),"b");
+const a={side:"ally",id:"mira",characterId:"mira",name:"Mira",weaponType:"sword",hp:30,maxHp:30},b={side:"enemy",id:"enemy",characterId:"enemy",name:"Enemy",weaponType:"sword",hp:30,maxHp:30};
+const hit=(attacker,defender,hpAfter,kind)=>({attacker,defender,strike:{hit:true,hpAfter},range:1,kind});
+let events=[hit(a,b,20),hit({...b,hp:20},a,21,"反撃："),hit({...b,hp:20},{...a,hp:21},13,"追撃：")];
+let result=E.compile(I.fromExchange(events));A.equal(result.scene.strikes[2].attackKind,"followup");A.equal(result.segments[2].actor,"enemy");A.equal(result.segments[2].weaponMotion.actorSet.followup.motion.id,enemy.id);A.equal(E.evaluate(result,result.segments[2].launch+.1).units.enemy.motionFrame.sourcePose,"attack");A.deepEqual(result.final.hp,{ally:13,enemy:20});
+let hand=E.normalize(B.example());hand.strikes[2].attackKind="followup";const plain=B.compile(hand);A.equal(B.evaluate(plain,plain.segments[2].launch+.02).units.ally.pose,"followup");
+console.log("followup: dedicated, fallback, critical, source isolation, enemy/ally, legacy, JSON, local frame contract PASS");
