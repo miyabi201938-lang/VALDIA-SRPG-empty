@@ -429,6 +429,40 @@ function revokeLocal(){for(const side of E.SIDES){releaseURL(localSplit[side]);l
 function acceptScene(raw){const valid=E.compile(raw);stop();revokeLocal();draftAssetVersion="none";draftBlocked=false;motionAssets?.clear();scene=valid.scene;selected=0;t=0;renderAll()}
 function download(){if(!compiled)return;const blob=new Blob([JSON.stringify(compiled.scene,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a",{href:url,download:"valdia-battle-presentation.json"});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("シーンJSONを書き出しました。端末の仮画像は含みません。")}
 async function importFile(file){if(!file)return;try{if(file.size>1024*1024)throw Error("JSONは1MB以内にしてください");const raw=JSON.parse(await file.text());acceptScene(raw);status("JSONを読み込みました。")}catch(e){status("読込失敗： "+e.message)}}
+const Bundle=window.ValdiaProductionBundle;
+function bundleStatus(t){$text("bundleStatus",t)}
+let bundleBusy=false;
+function bundleButtons(busy){bundleBusy=busy;$("bundleSave").disabled=busy;$("bundleLoad").disabled=busy}
+$("bundleSave").onclick=async()=>{
+ if(bundleBusy||draftBusy||!draftReady||!compiled)return;
+ if(draftBlocked||speechLoadFailed){bundleStatus("保存データの復元を先に行ってください。欠けた画像・セリフは書き出しません。");return}
+ const snapshot=E.normalize(compiled.scene),images=draftImages(),speech=Speech.normalizeSpeech(speechLibrary);
+ bundleButtons(true);bundleStatus("制作パックを作成中…");
+ try{
+  const pack=await Bundle.write(snapshot,images,speech,E.normalize,Speech.normalizeSpeech,P);
+  const blob=new Blob([JSON.stringify(pack)],{type:"application/json"});if(blob.size>Bundle.MAX_JSON)throw Error("制作パックが大きすぎます");
+  const name=(snapshot.title||"戦闘").replace(/[\\/:*?"<>|]/g,"-").slice(0,80);
+  const url=URL.createObjectURL(blob),link=el("a",{href:url,download:"valdia-battle-"+name+".json"});document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  bundleStatus("画像・設定・セリフ入り制作パックを書き出しました。正式登録はしていません。");
+ }catch(e){bundleStatus("出力失敗："+e.message)}finally{bundleButtons(false)}
+};
+$("bundleLoad").onclick=()=>{if(!bundleBusy&&!draftBusy&&draftReady)$("bundleFile").click()};
+$("bundleFile").onchange=async e=>{
+ const file=e.target.files[0];e.target.value="";if(!file||bundleBusy||draftBusy||!draftReady)return;
+ const previous=scene,version=draftAssetVersion,previousSpeech=speechLibrary;
+ bundleButtons(true);bundleStatus("画像と設定を検証中…");
+ try{
+  if(file.size>Bundle.MAX_JSON)throw Error("制作パックは66MB以内");
+  const next=await Bundle.read(JSON.parse(await file.text()),E.normalize,Speech.normalizeSpeech,P,decodePreviewPNG);
+  E.compile(next.scene);
+  if(scene!==previous||draftAssetVersion!==version||speechLibrary!==previousSpeech||draftBusy)throw Error("編集中の内容が変わったため中止しました");
+  const ids=Object.keys(next.speech.profiles);
+  if(ids.length&&speechLoadFailed)throw Error("端末セリフの復元が必要です");
+  if(!confirm("「"+next.scene.title+"」の制作パック（画像"+next.count+"枚）を読み込みます。現在のシーン・端末仮画像を置換し、パック内の人物セリフ"+ids.length+"人分を更新します。他人物のセリフ・正式素材は保持します。続けますか？")){bundleStatus("読込を中止しました。");return}
+  if(ids.length)persistSpeech(Speech.normalizeSpeech({...speechLibrary,profiles:{...speechLibrary.profiles,...next.speech.profiles}}));
+  stop();revokeLocal();motionAssets?.clear();scene=next.scene;installDraftImages(next.images);assetVersion();draftBlocked=false;selected=0;t=0;renderAll();switchSpeechPerson(speechPerson);bundleStatus("制作パックを復元しました。正式素材・本編は変更していません。");
+ }catch(err){bundleStatus("読込失敗："+err.message)}finally{bundleButtons(false)}
+};
 function addStrike(){
  const i=scene.strikes.length?selected+1:0;let pos=i;
  if(compiled){const lethal=compiled.segments.findIndex(s=>!s.after.hp[s.target]);if(lethal>=0)pos=Math.min(pos,lethal)}
