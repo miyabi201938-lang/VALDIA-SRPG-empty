@@ -130,8 +130,8 @@ function create(){
   const first=scene.strikes[0],firstWeapon=first&&scene.motion.sides[first.actor].weapon;
   let cursor=first?.approach==="charge"&&W.templates[firstWeapon]?.style==="melee"?0:.35;const segments=[],cues=[];let previous=null;
   for(const s of c.segments){const a=scene.motion.sides[s.actor],b=scene.motion.sides[s.target],base=W.templates[a.weapon],next=scene.strikes[s.index+1],nextStyle=next?W.templates[scene.motion.sides[next.actor].weapon].style:null,positions=B.positionPlan(previous,s.actor,base.style,base.reach,nextStyle,scene.strikes[s.index].approach==="charge"),w=W.compile(getLibrary(a),{actor:s.actor,character:a.character,targetCharacter:b.character,weapon:a.weapon,targetWeapon:b.weapon,range:scene.motion.range,outcome:s.outcome,attackKind:s.attackKind,previewFollowupMs:previewFollowupMs[s.actor],previewAttackMs:previewAttackMs[s.actor],previewReactionMs:previewReactionMs[s.target],defeated:s.after.hp[s.target]===0,preferred:a.preferred,targetPreferred:b.preferred,targetLibrary:getLibrary(b),classId:a.classId,baseClassId:a.baseClassId,targetClassId:b.classId,targetBaseClassId:b.baseClassId,approach:scene.strikes[s.index].approach,positions,chargeDuration:scene.layout.charge.duration});
-   const start=cursor,launch=start+w.attackStart/1000,release=start+w.release/1000,impact=start+w.impact/1000,settle=start+w.recoverStart/1000,end=start+w.end/1000;
-   segments.push({...s,positions,...(w.charge?{approach:"charge"}:{}),style:w.base.style,start,launch,release,impact,settle,end,timing:{windup:launch-start,travel:impact-launch,impact:settle-impact,recover:end-settle},weaponMotion:w});
+   const start=cursor,launch=start+w.attackStart/1000,release=start+w.release/1000,impact=start+w.impact/1000,stop=B.hitStopSeconds(scene,s),settle=start+w.recoverStart/1000+stop,end=start+w.end/1000+stop;
+   segments.push({...s,positions,...(w.charge?{approach:"charge"}:{}),style:w.base.style,start,launch,release,impact,hitStopSeconds:stop,settle,end,timing:{windup:launch-start,travel:impact-launch,impact:settle-impact-stop,recover:end-settle},weaponMotion:w});
    cues.push({time:impact,kind:"impact",index:s.index,actor:s.actor,target:s.target,outcome:s.outcome,damage:s.damage,sound:s.sound});previous=positions.end;cursor=end+(base.style==="melee"&&nextStyle==="melee"?.06:.18)
   }
   return {...c,segments,cues,duration:cursor+.65}
@@ -155,7 +155,7 @@ function create(){
   const w=s.weaponMotion;let motion;
   if(f.time<s.start){
    motion={units:{}};for(const side of B.SIDES){const isActor=side===s.actor;motion.units[side]={...W.sample((isActor?w.actorSet:w.targetSet).idle,"idle",f.time*1000,side),x:s.positions.start[side],y:.8}}
-  }else motion=W.evaluate(w,Math.min(w.end,(f.time-s.start)*1000+1e-7));
+  }else motion=W.evaluate(w,Math.min(w.end,(B.motionTime(s,f.time)-s.start)*1000+1e-7));
   for(const side of B.SIDES){const u=motion.units[side];f.units[side]={...f.units[side],x:u.x,y:u.y,pose:u.pose,poseTime:f.units[side].poseTime,motionFrame:{...u,character:c.scene.motion.sides[side].character}}}
   if(f.layout.chargeTransition){
    const l=f.layout,a=f.units[s.actor],b=f.units[s.target],dir=s.actor==="ally"?1:-1,solo=.5-dir*.04,sideX=.5-dir*.25,staged=solo+(sideX-solo)*l.chargeReveal;

@@ -10,7 +10,8 @@ const labels={move:"走行",recover:"構え直し",ally:"味方",enemy:"敵",hit
 const timingLabels={windup:"構え",travel:"突撃／発射",impact:"命中・反応",recover:"復帰"};
 const sideLabel=s=>labels[s]||s, poseLabel=p=>p==="hit"?"被弾":(labels[p]||p), $text=(id,t)=>{$(id).textContent=t};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let scene=E.normalize(E.example()),compiled=null,selected=0,t=0,playing=false,raf=0,lastStamp=0,poseMode=null;
+const withHitStopDefaults=s=>s.hitStop===undefined?{...s,hitStop:{...E.hitStopDefaults}}:s;
+ let scene=E.normalize(withHitStopDefaults(E.example())),compiled=null,selected=0,t=0,playing=false,raf=0,lastStamp=0,poseMode=null;
 let localBackground="",localSplit={ally:"",enemy:""},localPoses={ally:{},enemy:{}},localFrameMs={ally:{},enemy:{}},localMeta={ally:{},enemy:{}},audio=null;
 const draftKey="valdia-battle-presentation-qa-draft-v04",autoDraftKey=draftKey+"-auto-v1";
 const Draft=window.ValdiaDraftConsistency;const localBlobs=new Map();let draftReady=false,draftBusy=false,draftSerial=0,draftQueue=Promise.resolve(),draftDbPromise=null,draftBlocked=false,draftAssetVersion="none",committedAssetVersion=null,pendingDraftWrites=0;
@@ -65,7 +66,7 @@ async function restoreDraft(initial=false){
   const choice=Draft.select(meta,stored);let record=choice.record;committedAssetVersion=Draft.complete(stored)?Draft.version(stored):null;
   if(!record){const legacy=localStorage.getItem(draftKey);if(legacy)record={scene:JSON.parse(legacy),assetVersion:"none"}}
   if(record){
-   const valid=E.compile(record.scene);stop();revokeLocal();scene=valid.scene;const fixed=Q.normalizeOrder(scene.strikes);scene.strikes=fixed.strikes;orderRepaired=fixed.changed;selected=0;t=0;draftAssetVersion=record.assetVersion||"none";
+   const valid=E.compile(withHitStopDefaults(record.scene));stop();revokeLocal();scene=valid.scene;const fixed=Q.normalizeOrder(scene.strikes);scene.strikes=fixed.strikes;orderRepaired=fixed.changed;selected=0;t=0;draftAssetVersion=record.assetVersion||"none";
    installDraftImages(record.images);
    if(record.ui){$("mediaEnabled").checked=record.ui.mediaEnabled!==false;if([".5","1","2","4"].includes(record.ui.speed))$("speed").value=record.ui.speed}
    const missing=choice.missing||record.assetVersion&&record.assetVersion!=="none"&&!record.images;
@@ -312,7 +313,7 @@ function renderFrame(frame,override=null){
   actor.style.left=(v.x*100)+"%";actor.style.top=(v.y*100)+"%";actor.style.opacity=String(v.opacity);actor.dataset.pose=v.pose;hud.style.opacity=layout.chargeTransition&&side!==layout.chargeActor?String(layout.chargeTargetOpacity):"1";
   const dedicatedSource=["followup","critical"].includes(v.pose)&&!localPoses[side][v.pose]?.length&&v.motionFrame?.sourcePose===v.pose?motionAssets?.resolve(v.motionFrame)||"":"";
   const trialPose=window.ValdiaSpriteSwap.localPose(localPoses[side],v.pose,!dedicatedSource&&!a.poses[v.pose]),localTrial=!!trialPose;
-   if(localTrial&&!override&&scene.motion?.enabled){const seg=compiled.segments.find(s=>frame.time>=s.start&&frame.time<s.end),w=seg?.weaponMotion;if(w&&seg.actor===side){let offset=v.pose==="move"?w.ready:v.pose==="attack"||v.pose==="followup"||v.pose==="critical"?w.attackStart:v.pose==="recover"?w.recoverStart:null;if(offset!==null)v.poseTime=Math.max(0,frame.time-seg.start-offset/1000)}}
+   if(localTrial&&!override&&scene.motion?.enabled){const seg=compiled.segments.find(s=>frame.time>=s.start&&frame.time<s.end),w=seg?.weaponMotion;if(w&&seg.actor===side){let offset=v.pose==="move"?w.ready:v.pose==="attack"||v.pose==="followup"||v.pose==="critical"?w.attackStart:v.pose==="recover"?w.recoverStart:null;if(offset!==null)v.poseTime=Math.max(0,E.motionTime(seg,frame.time)-seg.start-offset/1000)}}
    const mf=localTrial||(["followup","critical"].includes(v.pose)&&a.poses[v.pose]&&v.motionFrame?.sourcePose!==v.pose)?null:v.motionFrame,source=dedicatedSource||motionAssets?.resolve(mf)||"",registered=!!source;
   const localTransform=localMeta[side][trialPose]||(!registered&&!trialPose&&!a.poses[v.pose]&&!(["followup","critical"].includes(v.pose)&&a.poses.attack)?localMeta[side][window.ValdiaSpriteSwap.standbyPose(localPoses[side])]:null)||a;
   const mirror=registered?mf.mirror:localTransform.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-localTransform.anchorX:localTransform.anchorX,anchorY=registered?mf.anchorY:localTransform.anchorY,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
@@ -333,7 +334,7 @@ function renderFrame(frame,override=null){
  const line=override?null:(E.dialogueAt(compiled,frame.time)||automaticSpeech(frame));
  $("battleLine").hidden=!line;
  if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);setImage($("battleLinePortrait"),line.portrait||"",$("battleLinePlaceholder"))}else{setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
- drawMedia(frame,override);drawReaction(frame,override);$text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
+ drawMedia(frame,override);drawReaction(frame,override);$text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.hitStopping?"（ヒットストップ）":"")+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
 }
 function showTime(){
  if(!compiled)return;
@@ -365,7 +366,7 @@ function renderTimeline(){
  const root=$("timeline");root.replaceChildren();$("ruler").replaceChildren();
  if(!compiled)return;
  for(let i=0;i<=5;i++)$("ruler").append(el("span",{text:(compiled.duration*i/5).toFixed(1)+"s"}));
- const tracks=[["ally","味方"],["enemy","敵"],["fx","効果"],["camera","カメラ"],["sound","効果音"],["hp","HP/SP"]];
+ const tracks=[["ally","味方"],["enemy","敵"],["fx","効果"],["stop","停止"],["camera","カメラ"],["sound","効果音"],["hp","HP/SP"]];
  const lanes={};
  for(const [id,name] of tracks){const lane=el("div",{class:"lane"});lanes[id]=lane;const row=el("div",{class:"track"},[el("span",{class:"track-name",text:name}),lane]);root.append(row);lane.addEventListener("click",e=>{if(e.target.closest(".clip"))return;const rect=lane.getBoundingClientRect();seekTo((e.clientX-rect.left)/rect.width*compiled.duration)})}
  function clip(track,start,end,name,s,extra=""){
@@ -375,7 +376,7 @@ function renderTimeline(){
  for(const s of compiled.segments){const eventName=Q.eventLabel(compiled.scene.strikes,s.index),style=s.actor==="enemy"?"enemyclip":"";if(s.weaponMotion){const w=s.weaponMotion,readyEnd=s.start+w.ready/1000;clip(s.actor,s.start,readyEnd,"構え",s,style);if(s.launch>readyEnd)clip(s.actor,readyEnd,s.launch,"踏込",s,style);if(s.release>s.launch)clip(s.actor,s.launch,s.release,eventName,s,style);clip(s.actor,s.release,s.settle,eventName+"・反応",s,style)}else{clip(s.actor,s.start,s.launch,"構え",s,style);clip(s.actor,s.launch,s.impact,s.style==="melee"?"突撃":"発射",s,style);clip(s.actor,s.impact,s.settle,eventName,s,style)}clip(s.actor,s.settle,s.end,"復帰",s,style);
   clip(s.target,s.impact,s.settle,!s.after.hp[s.target]?"撃破":s.outcome==="miss"?"回避":s.outcome==="guard"?"防御":"被弾",s,s.target==="enemy"?"enemyclip":"");
   if(s.style!=="melee")clip("fx",s.release??s.launch,s.impact,"飛翔",s,"fx");
-  clip("fx",s.impact,s.settle,labels[s.outcome],s,"fx");if(s.camera>0&&s.outcome!=="guard")clip("camera",s.impact,s.settle,s.outcome==="miss"?"ズーム":"ズーム・振動",s,"sfx");
+  clip("fx",s.impact,s.settle,labels[s.outcome],s,"fx");if(s.hitStopSeconds>0)clip("stop",s.impact,s.impact+s.hitStopSeconds,Math.round(s.hitStopSeconds*1000)+"ms",s,"fx");if(s.camera>0&&s.outcome!=="guard")clip("camera",s.impact,s.settle,s.outcome==="miss"?"ズーム":"ズーム・振動",s,"sfx");
   if(reactionChoice(s).sound!=="none")clip("sound",s.impact,Math.min(s.end,s.impact+.3),labels[s.outcome]+"音",s,"sfx");
   for(const c of actionSoundPlan.filter(c=>c.index===s.index))if(actionChoice(c).sound!=="none")clip("sound",c.time,Math.min(s.end,c.time+.12),R.actions[c.action]+"音",s,"sfx");
   if(s.spCost)clip("hp",s.start,Math.min(s.launch,s.start+.3),"SP -"+s.spCost,s,"hp");
@@ -432,7 +433,7 @@ function renderAll(){
  renderStrikes();renderAssetFields();rebuild()
 }
 function revokeLocal(){for(const side of E.SIDES){releaseURL(localSplit[side]);localSplit[side]=""}releaseURL(localBackground);localBackground="";for(const side of E.SIDES)for(const arr of Object.values(localPoses[side]))for(const url of arr)releaseURL(url);localPoses={ally:{},enemy:{}};localFrameMs={ally:{},enemy:{}};localMeta={ally:{},enemy:{}}}
-function acceptScene(raw){const valid=E.compile(raw);stop();revokeLocal();draftAssetVersion="none";draftBlocked=false;motionAssets?.clear();scene=valid.scene;selected=0;t=0;renderAll()}
+function acceptScene(raw){const valid=E.compile(withHitStopDefaults(raw));stop();revokeLocal();draftAssetVersion="none";draftBlocked=false;motionAssets?.clear();scene=valid.scene;selected=0;t=0;renderAll()}
 function download(){if(!compiled)return;const blob=new Blob([JSON.stringify(compiled.scene,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a",{href:url,download:"valdia-battle-presentation.json"});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("シーンJSONを書き出しました。端末の仮画像は含みません。")}
 async function importFile(file){if(!file)return;try{if(file.size>1024*1024)throw Error("JSONは1MB以内にしてください");const raw=JSON.parse(await file.text());E.compile(raw);if(Draft.imageCount(draftImages())&&!confirm("通常のシーンJSONには端末仮画像が含まれません。現在の仮画像を解除しますか？ 制作パックなら画像も復元できます。"))return;acceptScene(raw);status("JSONを読み込みました。")}catch(e){status("読込失敗： "+e.message)}}
 const Bundle=window.ValdiaProductionBundle;
@@ -459,7 +460,7 @@ $("bundleFile").onchange=async e=>{
  bundleButtons(true);bundleStatus("画像と設定を検証中…");
  try{
   if(file.size>Bundle.MAX_JSON)throw Error("制作パックは66MB以内");
-  const next=await Bundle.read(JSON.parse(await file.text()),E.normalize,Speech.normalizeSpeech,P,decodePreviewPNG);
+  const next=await Bundle.read(JSON.parse(await file.text()),s=>E.normalize(withHitStopDefaults(s)),Speech.normalizeSpeech,P,decodePreviewPNG);
   E.compile(next.scene);
   if(scene!==previous||draftAssetVersion!==version||speechLibrary!==previousSpeech||draftBusy)throw Error("編集中の内容が変わったため中止しました");
   const ids=Object.keys(next.speech.profiles);
@@ -612,7 +613,15 @@ function quickPeople(side){
  const a=scene.motion.sides[side],picker=window.ValdiaMotionIdPicker;
  return picker?picker.build(motionPickerProfiles,motionPickerCatalog,localLibrary.motions,sharedLibrary.motions,a).people:[["mira","ミラ・ローゼン"],[a.character,a.character]].filter((x,i,arr)=>arr.findIndex(v=>v[0]===x[0])===i);
 }
-function renderReactionFields(){
+const hitStopFields={hit:"hitStopHit",guard:"hitStopGuard",followup:"hitStopFollowup",critical:"hitStopCritical"};
+ for(const [key,id] of Object.entries(hitStopFields))$(id).onchange=()=>{
+  const value=$(id).valueAsNumber;
+  if(!Number.isFinite(value)){renderReactionFields();return}
+  scene.hitStop[key]=clamp(Math.round(value/10)*10,0,300);rebuild();
+ };
+ $("hitStopReset").onclick=()=>{scene.hitStop={...E.hitStopDefaults};rebuild()};
+ function renderReactionFields(){
+  for(const [key,id] of Object.entries(hitStopFields))$(id).value=scene.hitStop?.[key]??0;
  const key=$("reactionOutcome").value,v=scene.reactionMedia?.[key]||{effect:"auto",sound:"auto"};
  $("reactionEffect").value=v.effect;$("reactionSound").value=v.sound;const isAction=Object.hasOwn(R.actions,key);$("reactionEffectField").hidden=isAction;$("reactionEffect").disabled=isAction;
 }
