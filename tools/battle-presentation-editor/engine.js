@@ -80,9 +80,20 @@ function normalizeReactionMedia(raw){
  const out={};for(const k of [...OUTCOMES,"attack","followup","move","ready","defeat"]){const v=raw?.[k]??{};if(!v||typeof v!=="object"||Array.isArray(v))throw Error("演出設定が不正です");
  const effect=v.effect??"auto",sound=v.sound??"auto";if(!["auto","spark","flash","ring","dust","none"].includes(effect)||!["auto","metal","heavy","swing","sharp","sword","thrust","axe","bow","magic","punch","stepDirt","stepStone","stepArmor","stepWater","hoof","armor","fall","none"].includes(sound)&&!(typeof sound==="string"&&/^shared:[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/.test(sound)))throw Error("演出の種類が不正です");out[k]={effect,sound};}return out
 }
+// Optional visual-only portrait effects. No changes to HP, SP or STA combat rules.
+function normalizePortraitFx(raw){
+ if(raw!==undefined&&(!raw||typeof raw!=="object"||Array.isArray(raw)))throw Error("顔グラ演出設定が不正です");
+ const result={};for(const side of SIDES){const v=raw?.[side]??{};
+  if(!v||typeof v!=="object"||Array.isArray(v))throw Error("顔グラ演出設定が不正です");
+  const mode=v.mode??"manual",light=v.light??"normal",maxSta=integer(v.maxSta??10,1,999,"最大STA");
+  if(!["manual","auto"].includes(mode)||!["normal","auto","night","fire","cool"].includes(light))throw Error("顔グラ演出の種類が不正です");
+  result[side]={mode,sta:integer(v.sta??maxSta,0,maxSta,"現在STA"),maxSta,wound:integer(v.wound??0,0,100,"傷"),sweat:integer(v.sweat??0,0,100,"汗"),dirt:integer(v.dirt??0,0,100,"汚れ"),light,lightStrength:integer(v.lightStrength??50,0,100,"顔照明強度"),offsetX:integer(v.offsetX??0,-30,30,"顔演出横位置"),offsetY:integer(v.offsetY??0,-30,30,"顔演出縦位置"),scale:number(v.scale??1,.5,1.5,"顔演出倍率"),mirror:v.mirror===true};
+  if(v.mirror!==undefined&&typeof v.mirror!=="boolean")throw Error("顔演出の反転設定が不正です");
+ }return result;
+}
 function normalize(input){if(!input||input.format!=="valdia-battle-presentation"||input.version!==1)throw Error("対応外の戦闘演出JSONです");if(!Object.hasOwn(terrainNames,input.terrain))throw Error("背景分類が不正です");if(typeof input.night!=="boolean")throw Error("昼夜設定が不正です");const units={};for(const side of SIDES){const u=input.units?.[side];if(!u)throw Error("ユニットが必要です");const maxHp=integer(u.maxHp,1,9999,"最大HP"),maxSp=integer(u.maxSp,0,9999,"最大SP");units[side]={name:string(u.name,"名前"),weapon:string(u.weapon??"","武器"),heightCm:number(u.heightCm??175,50,500,"身長"),maxHp,maxSp,hp:integer(u.hp,1,maxHp,"開始HP"),sp:integer(u.sp,0,maxSp,"開始SP")}}
 if(!Array.isArray(input.strikes)||input.strikes.length>32)throw Error("攻撃イベントは最大32件");const strikes=input.strikes.map((s,i)=>{if(!s||!SIDES.includes(s.actor)||!OUTCOMES.includes(s.outcome)||!STYLES.includes(s.style))throw Error("攻撃 "+(i+1)+" の分類が不正です");if(s.attackKind!==undefined&&!["normal","followup"].includes(s.attackKind))throw Error("攻撃種別が不正です");const damage=integer(s.damage,0,9999,"確定ダメージ");if(s.outcome==="miss"&&damage!==0)throw Error("回避時のダメージは0");const timing={};for(const k of Object.keys(defaults))timing[k]=number(s.timing?.[k]??defaults[k],.05,10,k);return {actor:s.actor,outcome:s.outcome,style:s.style,damage,...(s.attackKind==="followup"?{attackKind:"followup"}:{}),spCost:integer(s.spCost??0,0,9999,"消費SP"),timing,sound:ref(s.sound),camera:number(s.camera??1,0,2,"カメラ強度"),...(s.dialogue===undefined?{}:{dialogue:normalizeDialogue(s.dialogue)})}});
-return {format:input.format,version:1,title:string(input.title??"戦闘演出","タイトル"),terrain:input.terrain,night:!!input.night,layout:normalizeLayout(input),environment:normalizeEnvironment(input.environment),reactionMedia:normalizeReactionMedia(input.reactionMedia),hitStop:normalizeHitStop(input.hitStop),damageDisplayMs:integer(input.damageDisplayMs??0,0,3000,"ダメージ表示時間(ms)"),motionSpeed:normalizeMotionSpeed(input.motionSpeed),units,strikes,assets:{background:ref(input.assets?.background),ally:normalizeActorAsset(input.assets?.ally,"ally"),enemy:normalizeActorAsset(input.assets?.enemy,"enemy")}}}
+return {format:input.format,version:1,title:string(input.title??"戦闘演出","タイトル"),terrain:input.terrain,night:!!input.night,layout:normalizeLayout(input),environment:normalizeEnvironment(input.environment),reactionMedia:normalizeReactionMedia(input.reactionMedia),hitStop:normalizeHitStop(input.hitStop),damageDisplayMs:integer(input.damageDisplayMs??0,0,3000,"ダメージ表示時間(ms)"),motionSpeed:normalizeMotionSpeed(input.motionSpeed),...(input.portraitFx===undefined?{}:{portraitFx:normalizePortraitFx(input.portraitFx)}),units,strikes,assets:{background:ref(input.assets?.background),ally:normalizeActorAsset(input.assets?.ally,"ally"),enemy:normalizeActorAsset(input.assets?.enemy,"enemy")}}}
 // Optional per-strike preview dialogue; no combat calculation or timing changes.
 function dialogueAt(compiled,time){
  const s=compiled.segments.find(v=>time>=v.start&&time<v.end);
@@ -123,7 +134,7 @@ else{phase="復帰";const p=(t-s.settle)/s.timing.recover;a.pose="ready";a.poseT
 break}
 return {time:t,units:u,effect,camera,layout:layoutAt(compiled,t),active,phase,hitStopping,done:t>=compiled.duration}}
 function frameAt(asset,pose,seconds){const actual=asset?.poses?.[pose]?pose:pose==="followup"&&asset?.poses?.attack?"attack":"idle",p=asset?.poses?.[actual];if(!p?.frames?.length)return "";const i=Math.floor(Math.max(0,seconds)*1000/p.frameMs);return p.frames[actual==="idle"||actual==="ready"?i%p.frames.length:Math.min(i,p.frames.length-1)]}
-return {SIDES,OUTCOMES,STYLES,POSES,terrainNames,defaults,hitStopDefaults,normalizeHitStop,hitStopSeconds,motionTime,damageAt,durationWithDamage,normalizeMotionSpeed,example,normalize,compile,evaluate,frameAt,layoutAt,splitGeometry,copy,dialogueAt,positionPlan,initialPositions}
+return {SIDES,OUTCOMES,STYLES,POSES,terrainNames,defaults,hitStopDefaults,normalizeHitStop,hitStopSeconds,motionTime,damageAt,durationWithDamage,normalizeMotionSpeed,normalizePortraitFx,example,normalize,compile,evaluate,frameAt,layoutAt,splitGeometry,copy,dialogueAt,positionPlan,initialPositions}
 });
 
 

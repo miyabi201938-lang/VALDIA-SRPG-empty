@@ -1,3 +1,6 @@
+## 2026-12-22 顔グラ演出レイヤー・灰色背景
+- [仕様・検証](docs/BATTLE_FRAME_PREVIEW_2026-12-20.md)：⑥顔グラに傷/汗/汚れ/照明、手動・被弾/STA比率自動試作、味方敵別・位置調整・灰色グラデーション。既存PNG無変更、演出値のシーン/制作パック互換、Node回帰・戦闘結果不変PASS。実ブラウザ/iPhone/Pages未確認。本編STA自動連動・持続汚れは未接続。[顔グラ制作指針](characters/BATTLE_FACE_PORTRAIT_GUIDELINES.md)更新。
+
 ## 2026-12-22 戦闘顔グラの表情選択・端末仮登録
 - [仕様・検証](docs/BATTLE_FRAME_PREVIEW_2026-12-20.md)：⑥戦闘セリフに表情プルダウン、顔プレビュー、人物／表情別PNG端末保存、8枚ファイル名一括振分、明示選択・自動・手動パス、旧セリフJSON互換。任意portraitExpressionをJSON・制作パックに保持（PNG本体は別）。Node新規・既存回帰PASS。Chromium実行不可で実ブラウザ・iPhone・Pages未確認。正式画像・本編未変更。
 
