@@ -209,7 +209,7 @@ function initOverlayArt(){
   const person=speechPerson,type=$("portraitOverlayType").value;if(overlayBusy||!overlayReady||!effectImages.some(r=>r.character===person&&r.expression===type)||!confirm(person+"の"+Portraits.overlaySlotLabels[type]+"画像だけ解除しますか？"))return;
   overlayBusy=true;updateOverlayControls();try{await overlayStore.remove(person,type);await loadOverlayImages();overlayBusy=false;updateOverlayControls()}catch(e){overlayBusy=false;updateOverlayControls();$text("portraitOverlayStatus",e.message)}finally{overlayBusy=false;$("portraitOverlayFiles").disabled=!overlayReady;$("portraitOverlayRemove").disabled=!overlayReady||!effectImages.some(r=>r.character===speechPerson&&r.expression===$("portraitOverlayType").value)}
  };
- $("portraitOverlayApplyLevel").onclick=()=>{const slot=$("portraitOverlayType").value;if(!Portraits.overlaySlots.includes(slot))return;const type=slot.split("-")[0];const side=$("portraitFxSide").value,all=E.normalizePortraitFx(scene.portraitFx);all[side][type]=Number($("portraitOverlayLevel").value);scene.portraitFx=E.normalizePortraitFx(all);renderPortraitFxFields();rebuild();paintSpeechPortraitFx()};
+ $("portraitOverlayApplyLevel").onclick=()=>{const slot=$("portraitOverlayType").value;if(!Portraits.overlaySlots.includes(slot))return;const type=slot.split("-")[0];const side=$("portraitFxSide").value,all=E.normalizePortraitFx(scene.portraitFx);all[side][type]=Number($("portraitOverlayLevel").value);scene.portraitFx=E.normalizePortraitFx(all);renderPortraitFxFields();rebuild();refreshSpeechFacePreview()};
  loadOverlayImages().catch(e=>{$text("portraitOverlayStatus",e.message);$("portraitOverlayFiles").disabled=true})
 }
 function portraitFxConfig(side){return scene.portraitFx?.[side]??portraitFxDefaults[side]}
@@ -229,7 +229,7 @@ function paintBattlePortraitFx(){PortraitFX.paint($("battleLineFaceFx"),$("battl
 function initPortraitFx(){
  const redraw=()=>{paintSpeechPortraitFx();paintBattlePortraitFx()};
  for(const id of ["speechFacePreview","battleLinePortrait"]){$(id).addEventListener("load",()=>queueMicrotask(redraw));$(id).addEventListener("error",()=>queueMicrotask(redraw))}
- $("portraitFxSide").onchange=()=>{renderPortraitFxFields();paintSpeechPortraitFx()};
+ $("portraitFxSide").onchange=()=>{renderPortraitFxFields();refreshSpeechFacePreview()};
  for(const [id,key] of Object.entries(portraitFxFields))$(id).onchange=()=>{
   const side=$("portraitFxSide").value,all=E.normalizePortraitFx(scene.portraitFx),cfg=all[side],node=$(id);
   let value=key==="mirror"?node.checked:["mode","light"].includes(key)?node.value:Number(node.value);
@@ -237,7 +237,7 @@ function initPortraitFx(){
   else if(key==="sta")value=clamp(Math.round(value||0),0,cfg.maxSta);
   else if(typeof value==="number"){const lo=Number(node.min),hi=Number(node.max);value=clamp(Number.isFinite(value)?value:cfg[key],lo,hi);if(key!=="scale")value=Math.round(value)}
   cfg[key]=value;if(key==="maxSta")cfg.sta=Math.min(cfg.sta,cfg.maxSta);
-  scene.portraitFx=E.normalizePortraitFx(all);renderPortraitFxFields();rebuild();paintSpeechPortraitFx();
+  scene.portraitFx=E.normalizePortraitFx(all);renderPortraitFxFields();rebuild();refreshSpeechFacePreview();
  };
  $("portraitFxReset").onclick=()=>{const side=$("portraitFxSide").value,all=E.normalizePortraitFx(scene.portraitFx);all[side]=E.normalizePortraitFx()[side];scene.portraitFx=all;renderPortraitFxFields();rebuild();paintSpeechPortraitFx()};
  renderPortraitFxFields();
@@ -247,14 +247,15 @@ const combinedSpeechFaces=()=>[...localSpeechFaces,...speechFaces];
 const speechFaceNotice=t=>$text("speechFaceStatus",t);
 function speechFaceOptions(value=$("speechExpression").value){
  const own=combinedSpeechFaces().filter(f=>f.character===speechPerson);
- options($("speechExpression"),[["","自動（行動に合う画像）"],...Portraits.expressions.map(e=>{const local=own.some(f=>f.expression===e&&f.localURL),shared=own.some(f=>f.expression===e&&f.path);return [e,Portraits.labels[e]+(local?"（端末）":shared?"（共有）":"（未登録）")]}),["manual","手動パス指定"]]);
+ options($("speechExpression"),[["","自動（HP・STA・行動）"],...Portraits.expressions.map(e=>{const local=own.some(f=>f.expression===e&&f.localURL),shared=own.some(f=>f.expression===e&&f.path);return [e,Portraits.labels[e]+(local?"（端末）":shared?"（共有）":"（未登録）")]}),["manual","手動パス指定"]]);
  $("speechExpression").value=value==="manual"||Portraits.expressions.includes(value)?value:"";
  refreshSpeechFacePreview();
 }
 function refreshSpeechFacePreview(){
  const value=$("speechExpression").value,manual=value==="manual";
  $("speechPortraitManual").hidden=!manual;
- const src=manual?$("speechPortrait").value.trim():Speech.faceURL(combinedSpeechFaces(),speechPerson,$("speechAction").value,S.base,value);
+ const cfg=portraitFxConfig($("portraitFxSide").value||"ally"),context={health:$("speechHealth").value,staBand:$("speechSta").value||Speech.staBand(cfg.sta,cfg.maxSta),criticalHit:false};
+ const src=manual?$("speechPortrait").value.trim():Speech.faceURL(combinedSpeechFaces(),speechPerson,$("speechAction").value,S.base,value,context);
  setImage($("speechFacePreview"),src);paintSpeechPortraitFx();
  $text("speechFacePreviewNote",src?(manual?"手動指定":value?Portraits.labels[value]:"自動選択"):"顔画像未登録");
  const e=$("speechFaceRegisterExpression").value;
@@ -296,12 +297,13 @@ function initSpeechPortraits(){
 let sharedSpeech=Speech.emptySpeech(),speechFaces=[],speechLibrary=Speech.emptySpeech(),speechSeed=0,speechEditing=-1,speechPerson="mira",speechLoadFailed=false;
 const speechLabels={attack:"通常攻撃",counter:"反撃",preemptive:"先制反撃",cover:"援護",area:"範囲攻撃",critical:"必殺攻撃",hit:"被弾",guard:"防御",evade:"回避",defeat:"撃破・撤退"};
 const speechHealthLabels={healthy:"健康（HP75〜100%）",wounded:"軽傷（HP40%超〜75%未満）",heavy:"重傷（HP20%超〜40%以下）",critical:"瀕死（HP0%超〜20%以下）",defeated:"撃破（HP0%）"};
+const speechStaLabels={fresh:"余力あり（STA60%超）",light:"軽度疲労（30%超〜60%）",medium:"中度疲労（10%超〜30%）",heavy:"重度疲労（0〜10%）"};
 const speechRankLabels={stronger:"格上（相手のLvが5以上高い）",equal:"互角（Lv差4以内）",weaker:"格下（相手のLvが5以上低い）"};
 const speechNotice=t=>$text("speechStatus",t);
 function speechRows(){return speechLibrary.profiles[speechPerson]??[]}
 function speechFields(row={}){
  $("speechAction").value=row.action??"attack";
- speechHealthOptions(row.health??"");
+ speechHealthOptions(row.health??"");$("speechSta").value=row.staBand??"";
  $("speechRank").value=row.rank??"";$("speechOpponent").value=row.opponentId??"";$("speechText").value=row.text??"";$("speechPortrait").value=row.portrait??"";
  const expression=row.portrait?"manual":row.portraitExpression??"";speechFaceOptions(expression);$("speechFaceRegisterExpression").value=Portraits.expressions.includes(expression)?expression:"";refreshSpeechFacePreview();
 }
@@ -311,7 +313,7 @@ function speechHealthOptions(value){
  $("speechHealth").value=defeat?"defeated":Speech.speechHp.includes(value)&&value!=="defeated"?value:"";
 }
 function renderSpeechList(){
- options($("speechList"),[["","新規入力"],...speechRows().map((v,i)=>[String(i),[speechLabels[v.action],v.health?speechHealthLabels[v.health]:"",v.rank?speechRankLabels[v.rank]:"",v.opponentId||"",v.portrait?"顔：手動":v.portraitExpression?"顔："+Portraits.labels[v.portraitExpression]:"",v.text.slice(0,36)].filter(Boolean).join("｜")])]);
+ options($("speechList"),[["","新規入力"],...speechRows().map((v,i)=>[String(i),[speechLabels[v.action],v.health?speechHealthLabels[v.health]:"",v.staBand?speechStaLabels[v.staBand]:"",v.rank?speechRankLabels[v.rank]:"",v.opponentId||"",v.portrait?"顔：手動":v.portraitExpression?"顔："+Portraits.labels[v.portraitExpression]:"",v.text.slice(0,36)].filter(Boolean).join("｜")])]);
  $("speechList").value=speechEditing<0?"":String(speechEditing);$("speechDelete").disabled=speechEditing<0;
 }
 function switchSpeechPerson(person){
@@ -326,19 +328,21 @@ function initSpeech(){
  read("tools/battle-presentation-editor/speech-library.json").then(v=>{sharedSpeech=Speech.normalizeSpeech(v);showTime()}).catch(()=>{});
  read(S.imagePath).then(v=>{speechFaces=Speech.faceIndex(v);speechFaceOptions();showTime()}).catch(()=>{});
  options($("speechAction"),Speech.speechActions.map(x=>[x,speechLabels[x]]));
+ options($("speechSta"),[["","指定なし"],...Speech.speechSta.map(x=>[x,speechStaLabels[x]])]);
  options($("speechRank"),[["","指定なし"],...Speech.speechRank.map(x=>[x,speechRankLabels[x]])]);
  try{const raw=localStorage.getItem(Speech.speechStorageKey);if(raw)speechLibrary=Speech.normalizeSpeech(JSON.parse(raw))}catch(e){speechLoadFailed=true;speechNotice("保存データを読めません。バックアップJSONの読込で復元してください："+e.message)}
  initSpeechPortraits();switchSpeechPerson("mira");
  $("speechCharacter").onchange=()=>switchSpeechPerson($("speechCharacter").value);
  for(const side of E.SIDES)$("speechUse"+(side==="ally"?"Ally":"Enemy")).onclick=()=>switchSpeechPerson(scene.motion.sides[side].character);
  $("speechAction").onchange=()=>{speechHealthOptions($("speechHealth").value);refreshSpeechFacePreview()};
+ for(const id of ["speechSta","speechHealth"])$(id).onchange=refreshSpeechFacePreview;
  $("speechList").onchange=()=>{speechEditing=$("speechList").value===""?-1:Number($("speechList").value);speechFields(speechRows()[speechEditing]);renderSpeechList()};
  $("speechNew").onclick=()=>{speechEditing=-1;speechFields();renderSpeechList()};
  $("speechSave").onclick=()=>{try{
  if(speechLoadFailed)throw Error("保存データの復元が必要です");
  const next=Speech.normalizeSpeech(speechLibrary),rows=next.profiles[speechPerson]??[];
  const expression=$("speechExpression").value;
- const row={action:$("speechAction").value,health:$("speechHealth").value,rank:$("speechRank").value,opponentId:$("speechOpponent").value.trim(),text:$("speechText").value,portrait:expression==="manual"?$("speechPortrait").value.trim():"",...(Portraits.expressions.includes(expression)?{portraitExpression:expression}:{})};
+ const row={action:$("speechAction").value,health:$("speechHealth").value,staBand:$("speechSta").value,rank:$("speechRank").value,opponentId:$("speechOpponent").value.trim(),text:$("speechText").value,portrait:expression==="manual"?$("speechPortrait").value.trim():"",...(Portraits.expressions.includes(expression)?{portraitExpression:expression}:{})};
  const index=speechEditing<0?rows.length:speechEditing;rows[index]=row;next.profiles[speechPerson]=rows;
  persistSpeech(next);speechEditing=index;renderSpeechList();speechNotice("端末保存済み："+speechPerson+" "+rows.length+"件");showTime();
  }catch(e){speechNotice(e.message)}};
@@ -353,7 +357,7 @@ function initSpeech(){
 function automaticSpeech(frame){
  if(!$("speechAuto").checked)return null;
  const s=compiled.segments.find(v=>frame.time>=v.start&&frame.time<v.end);if(!s)return null;
- const make=side=>({characterId:scene.motion.sides[side].character,side,level:Number($("speech"+(side==="ally"?"Ally":"Enemy")+"Lv").value),hp:s.before.hp[side],maxHp:scene.units[side].maxHp});
+ const make=side=>({characterId:scene.motion.sides[side].character,side,level:Number($("speech"+(side==="ally"?"Ally":"Enemy")+"Lv").value),hp:s.before.hp[side],maxHp:scene.units[side].maxHp,sta:portraitFxConfig(side).sta,maxSta:portraitFxConfig(side).maxSta});
  const prior=compiled.segments[s.index-1],kind=prior&&prior.actor!==s.actor?"反撃：":"";
  const event={attacker:make(s.actor),defender:make(s.target),kind,strike:{hpAfter:s.after.hp[s.target],hit:s.outcome!=="miss",critical:s.outcome==="critical",reason:s.outcome==="guard"?"guard":""}};
  const phase=frame.time<s.impact?"attack":"reaction",side=phase==="attack"?s.actor:s.target,line=Speech.selectSpeech(event,Speech.speechProfiles(sharedSpeech,speechLibrary),speechSeed+s.index,combinedSpeechFaces(),S.base)[phase];

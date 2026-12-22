@@ -1,3 +1,6 @@
+## 2026-12-22 戦闘顔の追加感情とSTA条件
+- [仕様・検証](docs/BATTLE_FRAME_PREVIEW_2026-12-20.md)：驚愕/焦り/怒り/咆哮/疲労3種を追加、15表情端末登録、STA帯条件と優先順位、自動顔選択、JSON/制作パック互換。既存8枠保持、Node回帰PASS。新表情のPNG制作・正式登録・本編STA受渡し・実ブラウザ/iPhone/Pages未確認。[制作指針](characters/BATTLE_FACE_PORTRAIT_GUIDELINES.md)更新。
+
 ## 2026-12-22 顔演出強度別画像切替
 - [仕様と検証](docs/BATTLE_FRAME_PREVIEW_2026-12-20.md)：各効果軽/中/重の9枠、既存端末軽度保持、中重6枚試作、35/65境界、下位/簡易フォールバック、個別解除・一括登録。Node新規・既存回帰PASS。通常顔重ね合わせ確認、実ブラウザ/iPhone/Pages/各表情未確認。本編・正式画像・索引は未変更。[制作指針](characters/BATTLE_FACE_PORTRAIT_GUIDELINES.md)更新。
 

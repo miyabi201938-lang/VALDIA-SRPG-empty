@@ -1,14 +1,14 @@
 /* Battle face drafts: character + expression, never the approved asset index. */
 (function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaSpeechPortraits=api})(globalThis,function(){
 "use strict";
-const labels=Object.freeze({normal:"通常",attack:"攻撃・追撃",guard:"防御",evade:"回避",hurt:"被弾",lowhp:"瀕死",defeat:"撃破・撤退",victory:"勝利"});
+const labels=Object.freeze({normal:"通常",attack:"攻撃・追撃",guard:"防御",evade:"回避",hurt:"被弾",lowhp:"瀕死",defeat:"撃破・撤退",victory:"勝利",surprise:"驚愕",anxiety:"焦り",anger:"怒り",roar:"咆哮",fatiguelight:"軽度疲労",fatiguemedium:"中度疲労",fatigueheavy:"重度疲労"});
 const expressions=Object.keys(labels);
-const aliases={neutral:"normal",normal:"normal",attack:"attack",guard:"guard",evade:"evade",hit:"hurt",hurt:"hurt",lowhp:"lowhp",defeat:"defeat",victory:"victory"};
+const aliases={neutral:"normal",normal:"normal",attack:"attack",guard:"guard",evade:"evade",hit:"hurt",hurt:"hurt",lowhp:"lowhp",defeat:"defeat",victory:"victory",surprise:"surprise",anxiety:"anxiety",anger:"anger",roar:"roar",fatiguelight:"fatiguelight",fatiguemedium:"fatiguemedium",fatigueheavy:"fatigueheavy"};
 const validId=v=>typeof v==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(v)&&!["__proto__","constructor","prototype"].includes(v);
 const need=(v,m)=>{if(!v)throw Error(m)};
 const filenameHint=name=>{const m=/^(.+?)-face-(?:[0-9]+-)?([a-z]+)\.png$/i.exec(name);return m&&Object.hasOwn(aliases,m[2].toLowerCase())?{character:m[1],expression:aliases[m[2].toLowerCase()]}:null};
 function assignments(files,character,expression){
- need(validId(character),"人物IDを確認してください");need(files.length>=1&&files.length<=8,"1〜8枚のPNGを指定してください");
+ need(validId(character),"人物IDを確認してください");need(files.length>=1&&files.length<=expressions.length,"1〜15枚のPNGを指定してください");
  let total=0;const seen=new Set();
  return files.map(file=>{
   const hint=filenameHint(file.name);if(hint)need(hint.character.toLowerCase()===character.toLowerCase(),"別人物の顔画像です："+file.name);
@@ -16,7 +16,7 @@ function assignments(files,character,expression){
   if(files.length===1&&hint&&expressions.includes(expression))need(hint.expression===expression,"選択した表情とファイル名が異なります："+file.name);
   need(expressions.includes(e),"表情を選ぶか、人物ID-face-番号-表情.png の名前で複数指定してください");
   need(!seen.has(e),"同じ表情が2枚あります："+labels[e]);seen.add(e);
-  need(file.size>0&&file.size<=4*1024*1024&&/\.png$/i.test(file.name)&&(file.type===""||file.type==="image/png"),"PNGは1枚4MB以内："+file.name);total+=file.size;need(total<=32*1024*1024,"合計32MB以内");
+  need(file.size>0&&file.size<=4*1024*1024&&/\.png$/i.test(file.name)&&(file.type===""||file.type==="image/png"),"PNGは1枚4MB以内："+file.name);total+=file.size;need(total<=60*1024*1024,"合計60MB以内");
   return {key:character+"/"+e,character,expression:e,name:file.name,blob:file};
  });
 }

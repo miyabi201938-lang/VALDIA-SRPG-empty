@@ -5,7 +5,7 @@ const file=n=>new File([png],n,{type:"image/png"}), decode=async()=>({width:1,he
  A.deepEqual(P.expressions,S.portraitExpressions);
  const names=["neutral","attack","guard","evade","hit","lowhp","defeat","victory"].map((v,i)=>file("mira-face-0"+(i+1)+"-"+v+".png"));
  const rows=await P.validate(P.assignments(names,"mira",""),decode);
- A.deepEqual(rows.map(x=>x.expression),P.expressions);
+ A.deepEqual(rows.map(x=>x.expression),P.expressions.slice(0,8));
  A.equal(P.assignments([file("foo.png")],"mira","guard")[0].key,"mira/guard");
  A.throws(()=>P.assignments([names[0]],"gareth","normal"),/別人物/);
  A.throws(()=>P.assignments([names[0]],"mira","guard"),/異なります/);
