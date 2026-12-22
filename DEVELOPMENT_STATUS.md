@@ -1,3 +1,6 @@
+## 2026-12-22 ミラの疲労顔の見た目修正
+- [制作指針](characters/BATTLE_FACE_PORTRAIT_GUIDELINES.md)：眠気・無気力ではなく戦意を維持した息切れ、開いた目と眉間の緊張・口の開きで3段階。通常顔の局所合成・alpha/領域外一致・3枚自動振分検証PASS。個人確認素材のみ、正式索引/本編/コード未変更、iPhoneと重ね合わせ未確認。
+
 ## 2026-12-22 戦闘顔の追加感情とSTA条件
 - [仕様・検証](docs/BATTLE_FRAME_PREVIEW_2026-12-20.md)：驚愕/焦り/怒り/咆哮/疲労3種を追加、15表情端末登録、STA帯条件と優先順位、自動顔選択、JSON/制作パック互換。既存8枠保持、Node回帰PASS。新表情のPNG制作・正式登録・本編STA受渡し・実ブラウザ/iPhone/Pages未確認。[制作指針](characters/BATTLE_FACE_PORTRAIT_GUIDELINES.md)更新。
 
