@@ -32,7 +32,16 @@
       "hashStatus": "verified",
       "sha256": "b887930b94c9b934868cca8c497a8410f26ab859d997bf9307126967a736f76f",
       "bytes": 2032833
+    },
+    {
+      "id": "auto-c6f4cb931d5948f1",
+      "path": "characters/mira/battle/references/mira-battle-face-style-sample-2026-12-22.png",
+      "hashStatus": "verified",
+      "sha256": "c6f4cb931d5948f17b46df5d14b1037f988aa13ac43285d10aa343c27b2ab90d",
+      "bytes": 291939,
+      "registeredAt": "2026-12-22",
+      "registrationMethod": "automatic-push-audit"
     }
   ],
-  "verifiedAt": "2026-12-04"
+  "verifiedAt": "2026-12-22"
 }
