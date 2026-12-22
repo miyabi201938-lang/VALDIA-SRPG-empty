@@ -1,0 +1,35 @@
+/* Battle face drafts: character + expression, never the approved asset index. */
+(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaSpeechPortraits=api})(globalThis,function(){
+"use strict";
+const labels=Object.freeze({normal:"通常",attack:"攻撃・追撃",guard:"防御",evade:"回避",hurt:"被弾",lowhp:"瀕死",defeat:"撃破・撤退",victory:"勝利"});
+const expressions=Object.keys(labels);
+const aliases={neutral:"normal",normal:"normal",attack:"attack",guard:"guard",evade:"evade",hit:"hurt",hurt:"hurt",lowhp:"lowhp",defeat:"defeat",victory:"victory"};
+const validId=v=>typeof v==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(v)&&!["__proto__","constructor","prototype"].includes(v);
+const need=(v,m)=>{if(!v)throw Error(m)};
+const filenameHint=name=>{const m=/^(.+?)-face-(?:[0-9]+-)?([a-z]+)\.png$/i.exec(name);return m&&Object.hasOwn(aliases,m[2].toLowerCase())?{character:m[1],expression:aliases[m[2].toLowerCase()]}:null};
+function assignments(files,character,expression){
+ need(validId(character),"人物IDを確認してください");need(files.length>=1&&files.length<=8,"1〜8枚のPNGを指定してください");
+ let total=0;const seen=new Set();
+ return files.map(file=>{
+  const hint=filenameHint(file.name);if(hint)need(hint.character.toLowerCase()===character.toLowerCase(),"別人物の顔画像です："+file.name);
+  const e=files.length===1?(hint?.expression||expression):hint?.expression;
+  if(files.length===1&&hint&&expressions.includes(expression))need(hint.expression===expression,"選択した表情とファイル名が異なります："+file.name);
+  need(expressions.includes(e),"表情を選ぶか、人物ID-face-番号-表情.png の名前で複数指定してください");
+  need(!seen.has(e),"同じ表情が2枚あります："+labels[e]);seen.add(e);
+  need(file.size>0&&file.size<=4*1024*1024&&/\.png$/i.test(file.name)&&(file.type===""||file.type==="image/png"),"PNGは1枚4MB以内："+file.name);total+=file.size;need(total<=32*1024*1024,"合計32MB以内");
+  return {key:character+"/"+e,character,expression:e,name:file.name,blob:file};
+ });
+}
+async function validate(rows,decode){
+ for(const r of rows){const b=new Uint8Array(await r.blob.slice(0,8).arrayBuffer());need(b.length===8&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v),"PNGではありません："+r.name);const d=await decode(r.blob);need(d.width>0&&d.height>0&&d.width<=2048&&d.height<=2048,"顔画像は2048×2048以内："+r.name)}
+ return rows;
+}
+function createStore(indexedDB){
+ let opening;
+ function db(){if(!opening)opening=new Promise((resolve,reject)=>{if(!indexedDB){reject(Error("端末保存庫が使用できません"));return}const q=indexedDB.open("valdia-battle-face-drafts-v1",1);q.onupgradeneeded=()=>q.result.createObjectStore("faces",{keyPath:"key"});q.onsuccess=()=>resolve(q.result);q.onerror=q.onblocked=()=>reject(q.error||Error("顔画像保存庫を開けません"))}).catch(e=>{opening=null;throw e});return opening}
+ async function list(){const d=await db();return new Promise((resolve,reject)=>{const q=d.transaction("faces","readonly").objectStore("faces").getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error||Error("顔画像の復元失敗"))})}
+ async function change(fn){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction("faces","readwrite");tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error||Error("顔画像の保存失敗"));try{fn(tx.objectStore("faces"))}catch(e){tx.abort();reject(e)}})}
+ return {list,put:rows=>change(s=>rows.forEach(r=>s.put(r))),remove:(c,e)=>{need(validId(c)&&expressions.includes(e),"人物・表情が不正です");return change(s=>s.delete(c+"/"+e))}};
+}
+return {labels,expressions,filenameHint,assignments,validate,createStore};
+});

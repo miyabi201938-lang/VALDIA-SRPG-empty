@@ -1,3 +1,6 @@
+## 2026-12-22 戦闘顔グラの表情選択・端末仮登録
+- [仕様・検証](docs/BATTLE_FRAME_PREVIEW_2026-12-20.md)：⑥戦闘セリフに表情プルダウン、顔プレビュー、人物／表情別PNG端末保存、8枚ファイル名一括振分、明示選択・自動・手動パス、旧セリフJSON互換。任意portraitExpressionをJSON・制作パックに保持（PNG本体は別）。Node新規・既存回帰PASS。Chromium実行不可で実ブラウザ・iPhone・Pages未確認。正式画像・本編未変更。
+
 ## 2026-12-22 戦闘用顔グラ制作指針・見た目サンプル了承
 - [全人物共通指針](characters/BATTLE_FACE_PORTRAIT_GUIDELINES.md) と [ミラ個別指針](characters/mira/battle/BATTLE_FACE_PORTRAIT_GUIDELINES.md) を更新。「顔グラ作ろう」は戦闘用顔アップを既定に、顔は内側へ10〜20°、視線はこちら、頭頂〜首・襟を中心に。原画参照の画像生成による試作を了承。参考用512px PNGをGitHubに保存、正式画像・素材索引・ゲーム・エディタは未変更。元候補の正式採用・透過精査・実機確認は未実施。
 

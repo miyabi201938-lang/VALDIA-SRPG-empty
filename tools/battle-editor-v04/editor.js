@@ -164,7 +164,58 @@ function unitImage(side,u,v){
  return E.frameAt(a,pose,v.poseTime);
 }
 // Character speech library is independent of scene drafts and shared image data.
-const Speech=window.ValdiaBattleMotion;
+const Speech=window.ValdiaBattleMotion,Portraits=window.ValdiaSpeechPortraits;
+const portraitStore=Portraits.createStore(window.indexedDB);let localSpeechFaces=[],portraitReady=false,portraitBusy=false;
+const combinedSpeechFaces=()=>[...localSpeechFaces,...speechFaces];
+const speechFaceNotice=t=>$text("speechFaceStatus",t);
+function speechFaceOptions(value=$("speechExpression").value){
+ const own=combinedSpeechFaces().filter(f=>f.character===speechPerson);
+ options($("speechExpression"),[["","自動（行動に合う画像）"],...Portraits.expressions.map(e=>{const local=own.some(f=>f.expression===e&&f.localURL),shared=own.some(f=>f.expression===e&&f.path);return [e,Portraits.labels[e]+(local?"（端末）":shared?"（共有）":"（未登録）")]}),["manual","手動パス指定"]]);
+ $("speechExpression").value=value==="manual"||Portraits.expressions.includes(value)?value:"";
+ refreshSpeechFacePreview();
+}
+function refreshSpeechFacePreview(){
+ const value=$("speechExpression").value,manual=value==="manual";
+ $("speechPortraitManual").hidden=!manual;
+ const src=manual?$("speechPortrait").value.trim():Speech.faceURL(combinedSpeechFaces(),speechPerson,$("speechAction").value,S.base,value);
+ setImage($("speechFacePreview"),src);
+ $text("speechFacePreviewNote",src?(manual?"手動指定":value?Portraits.labels[value]:"自動選択"):"顔画像未登録");
+ const e=$("speechFaceRegisterExpression").value;
+ $("speechFaceFiles").disabled=!portraitReady||portraitBusy;
+ $("speechFaceRemove").disabled=!portraitReady||portraitBusy||!localSpeechFaces.some(f=>f.character===speechPerson&&f.expression===e);
+}
+async function refreshLocalSpeechFaces(){
+ const rows=await portraitStore.list(),next=[];
+ try{for(const r of rows){if(!r||typeof r.character!=="string"||!Portraits.expressions.includes(r.expression)||!(r.blob instanceof Blob))continue;next.push({character:r.character,expression:r.expression,name:r.name,localURL:URL.createObjectURL(r.blob)})}}catch(e){for(const f of next)URL.revokeObjectURL(f.localURL);throw e}
+ for(const f of localSpeechFaces)URL.revokeObjectURL(f.localURL);
+ localSpeechFaces=next;portraitReady=true;speechFaceOptions();showTime();
+}
+function initSpeechPortraits(){
+ options($("speechFaceRegisterExpression"),[["","ファイル名から自動"],...Portraits.expressions.map(e=>[e,Portraits.labels[e]])]);
+ $("speechExpression").onchange=()=>{const v=$("speechExpression").value;$("speechFaceRegisterExpression").value=Portraits.expressions.includes(v)?v:"";refreshSpeechFacePreview()};
+ $("speechPortrait").onchange=refreshSpeechFacePreview;
+ $("speechFaceRegisterExpression").onchange=refreshSpeechFacePreview;
+ $("speechFaceFiles").onchange=async()=>{
+  const files=Array.from($("speechFaceFiles").files||[]);$("speechFaceFiles").value="";if(!files.length||portraitBusy||!portraitReady)return;
+  const person=speechPerson,expression=$("speechFaceRegisterExpression").value;
+  portraitBusy=true;refreshSpeechFacePreview();
+  try{
+   const rows=await Portraits.validate(Portraits.assignments(files,person,expression),decodePreviewPNG);
+   if(person!==speechPerson)throw Error("人物が変わったので登録を中止しました");
+   if(rows.some(r=>localSpeechFaces.some(f=>f.character===person&&f.expression===r.expression))&&!confirm(person+" の同じ表情の端末画像を置き換えますか？")){speechFaceNotice("置き換えを中止しました");return}
+   await portraitStore.put(rows);await refreshLocalSpeechFaces();
+   if(person===speechPerson&&rows.length===1){$("speechFaceRegisterExpression").value=rows[0].expression;$("speechExpression").value=rows[0].expression}
+   speechFaceNotice(person+"："+rows.length+"枚を端末に保存しました。"+(rows.length===1?"セリフに適用するには追加・更新を押してください。":"表情プルダウンから選択できます。"));
+  }catch(e){speechFaceNotice("顔画像を登録できません："+e.message)}finally{portraitBusy=false;refreshSpeechFacePreview()}
+ };
+ $("speechFaceRemove").onclick=async()=>{
+  if(portraitBusy||!portraitReady)return;const person=speechPerson,e=$("speechFaceRegisterExpression").value;
+  if(!localSpeechFaces.some(f=>f.character===person&&f.expression===e)||!confirm(person+"・"+Portraits.labels[e]+" の端末画像だけ解除しますか？"))return;
+  portraitBusy=true;refreshSpeechFacePreview();try{await portraitStore.remove(person,e);await refreshLocalSpeechFaces();speechFaceNotice("端末画像を解除しました。セリフ・表情指定・共有画像は保持します。")}catch(err){speechFaceNotice(err.message)}finally{portraitBusy=false;refreshSpeechFacePreview()}
+ };
+ speechFaceOptions("");
+ refreshLocalSpeechFaces().then(()=>speechFaceNotice("端末顔画像 "+localSpeechFaces.length+"枚を復元しました")).catch(e=>{speechFaceNotice(e.message);refreshSpeechFacePreview()});
+}
 let sharedSpeech=Speech.emptySpeech(),speechFaces=[],speechLibrary=Speech.emptySpeech(),speechSeed=0,speechEditing=-1,speechPerson="mira",speechLoadFailed=false;
 const speechLabels={attack:"通常攻撃",counter:"反撃",preemptive:"先制反撃",cover:"援護",area:"範囲攻撃",critical:"必殺攻撃",hit:"被弾",guard:"防御",evade:"回避",defeat:"撃破・撤退"};
 const speechHealthLabels={healthy:"健康（HP75〜100%）",wounded:"軽傷（HP40%超〜75%未満）",heavy:"重傷（HP20%超〜40%以下）",critical:"瀕死（HP0%超〜20%以下）",defeated:"撃破（HP0%）"};
@@ -175,6 +226,7 @@ function speechFields(row={}){
  $("speechAction").value=row.action??"attack";
  speechHealthOptions(row.health??"");
  $("speechRank").value=row.rank??"";$("speechOpponent").value=row.opponentId??"";$("speechText").value=row.text??"";$("speechPortrait").value=row.portrait??"";
+ const expression=row.portrait?"manual":row.portraitExpression??"";speechFaceOptions(expression);$("speechFaceRegisterExpression").value=Portraits.expressions.includes(expression)?expression:"";refreshSpeechFacePreview();
 }
 function speechHealthOptions(value){
  const defeat=$("speechAction").value==="defeat";
@@ -182,7 +234,7 @@ function speechHealthOptions(value){
  $("speechHealth").value=defeat?"defeated":Speech.speechHp.includes(value)&&value!=="defeated"?value:"";
 }
 function renderSpeechList(){
- options($("speechList"),[["","新規入力"],...speechRows().map((v,i)=>[String(i),[speechLabels[v.action],v.health?speechHealthLabels[v.health]:"",v.rank?speechRankLabels[v.rank]:"",v.opponentId||"",v.text.slice(0,36)].filter(Boolean).join("｜")])]);
+ options($("speechList"),[["","新規入力"],...speechRows().map((v,i)=>[String(i),[speechLabels[v.action],v.health?speechHealthLabels[v.health]:"",v.rank?speechRankLabels[v.rank]:"",v.opponentId||"",v.portrait?"顔：手動":v.portraitExpression?"顔："+Portraits.labels[v.portraitExpression]:"",v.text.slice(0,36)].filter(Boolean).join("｜")])]);
  $("speechList").value=speechEditing<0?"":String(speechEditing);$("speechDelete").disabled=speechEditing<0;
 }
 function switchSpeechPerson(person){
@@ -195,20 +247,21 @@ function persistSpeech(next){
 function initSpeech(){
  const read=async path=>{const res=await fetch(S.base+path,{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);return res.json()};
  read("tools/battle-presentation-editor/speech-library.json").then(v=>{sharedSpeech=Speech.normalizeSpeech(v);showTime()}).catch(()=>{});
- read(S.imagePath).then(v=>{speechFaces=Speech.faceIndex(v);showTime()}).catch(()=>{});
+ read(S.imagePath).then(v=>{speechFaces=Speech.faceIndex(v);speechFaceOptions();showTime()}).catch(()=>{});
  options($("speechAction"),Speech.speechActions.map(x=>[x,speechLabels[x]]));
  options($("speechRank"),[["","指定なし"],...Speech.speechRank.map(x=>[x,speechRankLabels[x]])]);
  try{const raw=localStorage.getItem(Speech.speechStorageKey);if(raw)speechLibrary=Speech.normalizeSpeech(JSON.parse(raw))}catch(e){speechLoadFailed=true;speechNotice("保存データを読めません。バックアップJSONの読込で復元してください："+e.message)}
- switchSpeechPerson("mira");
+ initSpeechPortraits();switchSpeechPerson("mira");
  $("speechCharacter").onchange=()=>switchSpeechPerson($("speechCharacter").value);
  for(const side of E.SIDES)$("speechUse"+(side==="ally"?"Ally":"Enemy")).onclick=()=>switchSpeechPerson(scene.motion.sides[side].character);
- $("speechAction").onchange=()=>speechHealthOptions($("speechHealth").value);
+ $("speechAction").onchange=()=>{speechHealthOptions($("speechHealth").value);refreshSpeechFacePreview()};
  $("speechList").onchange=()=>{speechEditing=$("speechList").value===""?-1:Number($("speechList").value);speechFields(speechRows()[speechEditing]);renderSpeechList()};
  $("speechNew").onclick=()=>{speechEditing=-1;speechFields();renderSpeechList()};
  $("speechSave").onclick=()=>{try{
  if(speechLoadFailed)throw Error("保存データの復元が必要です");
  const next=Speech.normalizeSpeech(speechLibrary),rows=next.profiles[speechPerson]??[];
- const row={action:$("speechAction").value,health:$("speechHealth").value,rank:$("speechRank").value,opponentId:$("speechOpponent").value.trim(),text:$("speechText").value,portrait:$("speechPortrait").value.trim()};
+ const expression=$("speechExpression").value;
+ const row={action:$("speechAction").value,health:$("speechHealth").value,rank:$("speechRank").value,opponentId:$("speechOpponent").value.trim(),text:$("speechText").value,portrait:expression==="manual"?$("speechPortrait").value.trim():"",...(Portraits.expressions.includes(expression)?{portraitExpression:expression}:{})};
  const index=speechEditing<0?rows.length:speechEditing;rows[index]=row;next.profiles[speechPerson]=rows;
  persistSpeech(next);speechEditing=index;renderSpeechList();speechNotice("端末保存済み："+speechPerson+" "+rows.length+"件");showTime();
  }catch(e){speechNotice(e.message)}};
@@ -226,7 +279,7 @@ function automaticSpeech(frame){
  const make=side=>({characterId:scene.motion.sides[side].character,side,level:Number($("speech"+(side==="ally"?"Ally":"Enemy")+"Lv").value),hp:s.before.hp[side],maxHp:scene.units[side].maxHp});
  const prior=compiled.segments[s.index-1],kind=prior&&prior.actor!==s.actor?"反撃：":"";
  const event={attacker:make(s.actor),defender:make(s.target),kind,strike:{hpAfter:s.after.hp[s.target],hit:s.outcome!=="miss",critical:s.outcome==="critical",reason:s.outcome==="guard"?"guard":""}};
- const phase=frame.time<s.impact?"attack":"reaction",side=phase==="attack"?s.actor:s.target,line=Speech.selectSpeech(event,Speech.speechProfiles(sharedSpeech,speechLibrary),speechSeed+s.index,speechFaces,S.base)[phase];
+ const phase=frame.time<s.impact?"attack":"reaction",side=phase==="attack"?s.actor:s.target,line=Speech.selectSpeech(event,Speech.speechProfiles(sharedSpeech,speechLibrary),speechSeed+s.index,combinedSpeechFaces(),S.base)[phase];
  return line?{...line,side,name:scene.units[side].name,phase}:null;
 }
 

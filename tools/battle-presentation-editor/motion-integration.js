@@ -11,6 +11,7 @@ function settings(raw){
 function normalize(input){const scene={...B.normalize(input),motion:settings(input.motion)};for(const [i,s] of scene.strikes.entries()){const a=input.strikes[i].approach;if(a!==undefined&&a!=="normal"&&a!=="charge")throw Error("攻撃の接近演出が不正");if(a==="charge"&&s.attackKind!=="followup")s.approach=a}return scene}
 
 // Optional character-owned dialogue rules. Specific matches override generic lines.
+const portraitExpressions=["normal","attack","guard","evade","hurt","lowhp","defeat","victory"];
 const speechActions=["attack","counter","preemptive","cover","area","critical","hit","guard","evade","defeat"];
 const speechHp=["healthy","wounded","heavy","critical","defeated"],speechRank=["stronger","equal","weaker"];
 function speechContext(unit,opponent,hp,action){
@@ -24,13 +25,13 @@ function pickSpeech(rows,context,seed=0){
  if(!choices.length)return undefined;
  const score=r=>(r.opponentId?4:0)+(r.health?1:0)+(r.rank?1:0);
  const best=Math.max(...choices.map(score)),pool=choices.filter(r=>score(r)===best),v=pool[Math.abs(Math.trunc(Number.isFinite(seed)?seed:0))%pool.length];
- return {text:v.text,portrait:v.portrait??""};
+ return {text:v.text,portrait:v.portrait??"",...(v.portraitExpression?{portraitExpression:v.portraitExpression}:{})};
 }
 function selectSpeech(event,profiles,seed=0,faces=[],base=""){
  const {attacker:a,defender:b,strike:s,kind}=event;
  const action=kind==="先制反撃："?"preemptive":kind==="反撃："?"counter":kind==="援護："?"cover":kind==="範囲："?"area":"attack";
  const reaction=s.hpAfter===0?"defeat":!s.hit?"evade":s.reason==="guard"?"guard":"hit";
- const choose=(u,v,h,actions)=>{const rows=Object.hasOwn(profiles??{},u.characterId)?profiles[u.characterId]:[];for(const action of actions){const line=pickSpeech(rows,speechContext(u,v,h,action),seed);if(line)return {...line,portrait:line.portrait||faceURL(faces,u.characterId,action,base)}}};
+ const choose=(u,v,h,actions)=>{const rows=Object.hasOwn(profiles??{},u.characterId)?profiles[u.characterId]:[];for(const action of actions){const line=pickSpeech(rows,speechContext(u,v,h,action),seed);if(line)return {...line,portrait:line.portrait||faceURL(faces,u.characterId,action,base,line.portraitExpression)}}};
  const attack=choose(a,b,a.hp,[...(s.critical?["critical"]:[]),action,"attack"]),reply=choose(b,a,s.hpAfter,[reaction,...(reaction==="guard"?["hit"]:[])]);
  return {...(attack?{attack}:{}),...(reply?{reaction:reply}:{})};
 }
@@ -51,7 +52,8 @@ function normalizeSpeech(raw){
    if(health&&!speechHp.includes(health)||rank&&!speechRank.includes(rank)||opponentId&&!id(opponentId))throw Error("セリフ条件が不正です");
    if(r.action==="defeat"&&health&&health!=="defeated"||r.action!=="defeat"&&health==="defeated")throw Error("HP0%は撃破専用です");
    if(typeof portrait!=="string"||portrait.length>1024||/[\u0000-\u0020\\]/.test(portrait)||/^(?:\/\/|\/|[a-z][a-z0-9+.-]*:)/i.test(portrait)&&!/^https:\/\//i.test(portrait))throw Error("顔画像の参照が不正です");
-   return {action:r.action,health,rank,opponentId,text:r.text.trim(),portrait};
+   const portraitExpression=r.portraitExpression??"";if(portraitExpression&&!portraitExpressions.includes(portraitExpression))throw Error("顔画像の表情が不正です");
+   return {action:r.action,health,rank,opponentId,text:r.text.trim(),portrait,...(portraitExpression?{portraitExpression}:{})};
   });
  }
  return {schema:raw.schema,version:1,profiles};
@@ -68,10 +70,12 @@ function faceIndex(raw){
  }
  return faces;
 }
-function faceURL(faces,character,action,base){
+function faceURL(faces,character,action,base,explicit=""){
  const expression=({attack:"attack",counter:"attack",preemptive:"attack",cover:"attack",area:"attack",critical:"attack",hit:"hurt",guard:"guard",evade:"evade",defeat:"defeat"})[action]??"normal";
- const own=faces.filter(x=>x.character===character),x=own.find(v=>v.expression===expression)||own.find(v=>v.expression==="normal");
- return x?base+x.path.split("/").map(encodeURIComponent).join("/"):"";
+ const own=faces.filter(x=>x.character===character),x=own.find(v=>v.expression===(explicit||expression))||(!explicit&&own.find(v=>v.expression==="normal"));
+ if(!x)return "";
+ // Only the editor creates these in-memory object URLs from its own IndexedDB blobs.
+ return typeof x.localURL==="string"&&x.localURL.startsWith("blob:")?x.localURL:typeof x.path==="string"?base+x.path.split("/").map(encodeURIComponent).join("/"):"";
 }
 function speechProfiles(shared,local){
  return {...normalizeSpeech(shared).profiles,...normalizeSpeech(local).profiles};
@@ -171,7 +175,7 @@ function create(){
  function choices(sideConfig,pose){const a=sideConfig,l=getLibrary(a);const choice=W.pick(l,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId,a.preferred?.attack);return l.motions.filter(m=>choice.alternatives.includes(m.id))}
  return {...B,normalize,compile,evaluate,layoutAt,setLibraries,choices,templates:W.templates,motionPoses:M.poses,settings}
 }
-return {create,settings,environmentFromMap,fromStrike,fromExchange,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank,emptySpeech,normalizeSpeech,speechStorageKey,faceIndex,faceURL,speechProfiles}
+return {create,settings,environmentFromMap,fromStrike,fromExchange,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank,portraitExpressions,emptySpeech,normalizeSpeech,speechStorageKey,faceIndex,faceURL,speechProfiles}
 });
 
 
