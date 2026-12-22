@@ -42,7 +42,7 @@ function cameraFields(l){
  for(const id of ["focusZoom","focusAlert","focusCharacter","focusPreset"])$(id).disabled=!field||!mode;
  $("focusHelp").textContent=!field?"上の表示形式を「戦場会話」にすると設定できます。":mode&&["character","unit"].includes(mode)&&!l.focusCharacter?"対象のIDを指定してください。"+cameraHelp[mode]:cameraHelp[mode];
 }
-function renderFields(){const l=current();$("title").value=project.title;$("name").value=l.name;syncSpeakerChoice();$("position").value=l.position;
+function renderFields(){const l=current();renderCommonFacePanel(l);$("title").value=project.title;$("name").value=l.name;syncSpeakerChoice();$("position").value=l.position;
  $("lineLayout").value=l.layout||"adv";$("faceSide").value=l.faceSide||"auto";
  cameraFields(l);$("faceSide").disabled=l.layout!=="battlefield";$("text").value=l.text;options($("bgselect"),"background",l.bg);const box=$("actorfields");box.replaceChildren();for(const p of positions){const a=l.actors[p],d=document.createElement("div");d.className="actorfields";const head=document.createElement("strong");head.textContent=labels[p]+"のキャラクター";d.append(head);const s=document.createElement("select");options(s,"portrait",a.asset);s.onchange=async()=>{try{a.asset=await use(s.value);renderPreview();}catch(e){status(e.message);}};d.append(field("バストアップ・表情",s));const bar=document.createElement("div");bar.className="bar";bar.append(btn("画像を取り込む",()=>pick("portrait",p)),btn("画像パスを指定",()=>pathPick("portrait",p)));d.append(bar);const pair=document.createElement("div");pair.className="pair";for(const [key,label,min,max,step] of [["zoom","倍率",0.2,3,0.05],["x","横位置 (%)",-100,100,1],["y","縦位置 (%)",-100,100,1]]){const n=document.createElement("input");n.type="number";n.min=min;n.max=max;n.step=step;n.value=a[key];n.onchange=()=>{a[key]=Math.min(max,Math.max(min,Number(n.value)||0));n.value=a[key];renderPreview();};pair.append(field(label,n));}const flip=document.createElement("input");flip.type="checkbox";flip.checked=a.flip;flip.onchange=()=>{a.flip=flip.checked;renderPreview();};pair.append(field("左右反転",flip));d.append(pair);box.append(d);}}
 function render(animate=false){renderFields();renderList();renderPreview(animate===true);}
@@ -65,7 +65,7 @@ function renderAfterLibraryRefresh(update){if(typingActive()){pendingLibraryUpda
 function finishTyping(){if(typingActive())return;if(pendingDraftNotice!==null){$("draftStatus").textContent=pendingDraftNotice;pendingDraftNotice=null}if(pendingLibraryUpdates.length){for(const update of pendingLibraryUpdates.splice(0))update();render()}else{renderList();renderPreview()}}
 for(const id of typingFields){$(id).addEventListener("focus",()=>writer.finish());$(id).addEventListener("blur",()=>setTimeout(finishTyping,0))}
 window.addEventListener("pagehide",()=>{if(typingDirty)flushTypingSave()});
-$("title").oninput=()=>{project.title=$("title").value;typingSave()};$("name").oninput=()=>{current().name=$("name").value;typingSave()};$("speakerChoice").onchange=()=>{$("name").value=$("speakerChoice").value;current().name=$("name").value;renderList();renderPreview()};$("lineLayout").onchange=()=>{current().layout=$("lineLayout").value;render()};
+$("title").oninput=()=>{project.title=$("title").value;typingSave()};$("name").oninput=()=>{current().name=$("name").value;typingSave()};$("speakerChoice").onchange=()=>{$("name").value=$("speakerChoice").value;current().name=$("name").value;renderCommonFacePanel(current());renderList();renderPreview()};$("lineLayout").onchange=()=>{current().layout=$("lineLayout").value;render()};
  opt($("focusPreset"),"一覧から選ぶ／IDを直接入力","");
  for(const person of window.ValdiaDialoguePlaceholders.people.filter(p=>!p.enemy))opt($("focusPreset"),person.name,person.id);
  function saveCamera(){cameraFields(current());renderPreview();typingSave()}
@@ -119,7 +119,69 @@ $("sharedPortraitList").onchange=sharedPreview;
 $("sharedPortraitArchive").onclick=()=>{const a=library[$("sharedPortraitList").value];if(!a?.sharedId)return;if(!confirm("共通一覧から「"+a.name+"」を外す申請を出力しますか？ 原本と過去の会話は残ります。"))return;downloadRequest({schema:"valdia-shared-portrait-request",version:1,action:"archive",id:a.sharedId},"archive-"+a.sharedId+".json");portraitStatus("非表示申請JSONを出力しました。GitHub登録窓口にアップロードしてください。");};
 
 $("customSave").onclick=()=>{try{const p=window.ValdiaDialoguePlaceholders.saveCustom({id:$("customId").value,name:$("customName").value,faction:$("customFaction").value,color:$("customColor").value,role:$("customRole").value,look:$("customLook").value});$("customStatus").textContent=p.name+"（仮）を端末に登録しました。各配置欄から選択できます。ID: "+p.id;$("customId").value="";$("customName").value="";render();}catch(e){$("customStatus").textContent=e.message}};
-$("refresh").onclick=()=>{refresh();refreshPortraits();};async function startEditor(){
+$("refresh").onclick=()=>{refresh();refreshPortraits();refreshCommonFaces();};const common=window.ValdiaSpeechPortraits, commonFaceStore=common.createStore(window.indexedDB),commonOverlayStore=common.createOverlayStore(window.indexedDB);
+let commonFaces=[],commonOverlays=[],commonBusy=false,commonSeq=0;
+const commonStatus=t=>$("commonFaceStatus").textContent=t;
+function commonOptions(){
+ const person=$("commonFacePerson").value, expr=$("commonFaceExpression").value,sel=$("commonFaceExpression");sel.replaceChildren();opt(sel,"表情を選択","");
+ const rows=commonFaces.filter(f=>f.character===person);
+ for(const e of common.expressions){const f=rows.find(v=>v.expression===e);if(f)opt(sel,common.labels[e]+(f.source==="local"?"（端末）":"（共有）"),e)}
+ sel.value=rows.some(f=>f.expression===expr)?expr:rows.some(f=>f.expression==="normal")?"normal":rows[0]?.expression||"";
+ for(const [id,k] of [["commonWound","wound"],["commonSweat","sweat"],["commonDirt","dirt"]]){
+  const node=$(id),prev=node.value;node.replaceChildren();opt(node,"なし","");
+  for(const slot of common.overlaySlots.filter(x=>x===k||x.startsWith(k+"-"))){const a=commonOverlays.find(v=>v.character===person&&v.expression===slot);if(a)opt(node,common.overlaySlotLabels[slot]+(a.source==="local"?"（端末）":"（共有）"),slot)}
+  node.value=Array.from(node.options).some(o=>o.value===prev)?prev:"";
+ }
+ $("commonFaceApply").disabled=commonBusy||!sel.value;
+}
+function renderCommonFacePanel(l){
+ $("commonFacePanel").hidden=l.layout!=="battlefield";
+ const names={"ミラ":"mira","ガレス":"gareth","ジーナ":"gina","ルーカス":"lucas-ritter","フェリックス":"felix"};
+ const person=names[l.name]||commonFaces.find(f=>f.character===l.name||f.characterName===l.name)?.character;
+ if(person&&Array.from($("commonFacePerson").options).some(o=>o.value===person)&&$("commonFacePerson").value!==person){$("commonFacePerson").value=person;commonOptions()}
+}
+async function refreshCommonFaces(){
+ const seq=++commonSeq,errors=[];let raw=null,faces=[],overlays=[];
+ await Promise.all([
+  fetch(new URL("assets/character-library/index.json",root),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(v=>{raw=v}).catch(e=>errors.push("共有："+e.message)),
+  commonFaceStore.list().then(v=>{faces=v}).catch(e=>errors.push("端末顔："+e.message)),
+  commonOverlayStore.list().then(v=>{overlays=v}).catch(e=>errors.push("端末レイヤー："+e.message))
+ ]);
+ if(seq!==commonSeq)return;
+ let shared=[],sharedFx=[];try{if(raw){shared=common.sharedIndex(raw);sharedFx=common.sharedIndex(raw,"face_overlay")}}catch(e){errors.push(e.message)}
+ commonFaces=common.catalog(shared,faces);commonOverlays=common.catalog(sharedFx,overlays,common.overlaySlots);
+ const sel=$("commonFacePerson"),old=sel.value;sel.replaceChildren();opt(sel,"人物を選択","");
+ const names=new Map(shared.map(f=>[f.character,f.characterName]));for(const f of commonFaces)if(!names.has(f.character))names.set(f.character,f.character);
+ for(const [id,name] of names)if(commonFaces.some(f=>f.character===id))opt(sel,name+" ("+id+")",id);
+ sel.value=names.has(old)?old:commonFaces[0]?.character||"";renderCommonFacePanel(current());commonOptions();
+ commonStatus("顔グラ "+commonFaces.length+"枚／レイヤー "+commonOverlays.length+"枚"+(errors.length?"｜"+errors.join("、"):""));
+}
+function loadCommonImage(a){return new Promise((resolve,reject)=>{const im=new Image(),url=a.source==="local"?URL.createObjectURL(a.blob):safePath(a.path);im.onload=()=>{if(a.source==="local")URL.revokeObjectURL(url);resolve(im)};im.onerror=()=>{if(a.source==="local")URL.revokeObjectURL(url);reject(Error("画像を取得できません： "+a.name))};im.src=url})}
+$("commonFacePerson").onchange=commonOptions;$("commonFaceExpression").onchange=commonOptions;$("commonFaceRefresh").onclick=refreshCommonFaces;
+$("commonFaceApply").onclick=async()=>{
+ if(commonBusy)return;
+ const target=project,line=current(),pos=line.position||"center",person=$("commonFacePerson").value,expression=$("commonFaceExpression").value,a=commonFaces.find(f=>f.character===person&&f.expression===expression);
+ if(!a||line.layout!=="battlefield")return;
+ const slots=["commonWound","commonSweat","commonDirt"].map(id=>$(id).value).filter(Boolean),light=$("commonLight").value;
+ commonBusy=true;commonOptions();
+ try{
+  let snapshot={kind:"portrait",name:person+" / "+common.labels[expression]};
+  if(!slots.length&&light==="normal"){if(a.source==="shared")snapshot.path=a.path;else snapshot.data=await readData(a.blob)}
+  else{
+   const im=await loadCommonImage(a),assets={};for(const slot of slots){const layer=commonOverlays.find(v=>v.character===person&&v.expression===slot);if(!layer)throw Error("レイヤー未登録");assets[slot]=await loadCommonImage(layer)}
+   const c=document.createElement("canvas"),fx=document.createElement("canvas");c.width=c.height=fx.width=fx.height=Math.min(1024,Math.max(im.naturalWidth,im.naturalHeight));
+   const ratio=Math.min(c.width/im.naturalWidth,c.height/im.naturalHeight),w=im.naturalWidth*ratio,h=im.naturalHeight*ratio;
+   c.getContext("2d").drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);
+   const intensity=kind=>slots.some(x=>x===kind+"-heavy")?100:slots.some(x=>x===kind+"-medium")?55:slots.includes(kind)?35:0;
+   window.ValdiaPortraitFX.paint(fx,im,{wound:intensity("wound"),sweat:intensity("sweat"),dirt:intensity("dirt"),light,lightStrength:60,offsetX:0,offsetY:0,scale:1,mirror:false},assets,false);
+   c.getContext("2d").drawImage(fx,0,0);snapshot.data=c.toDataURL("image/png");snapshot.name+="（演出付き）";
+  }
+  if(snapshot.data&&!safeData(snapshot.data))throw Error("顔グラの変換失敗");
+  if(project!==target||current()!==line||line.layout!=="battlefield"||(line.position||"center")!==pos)throw Error("台詞が変わったため適用を中止しました");
+  const id=newId();target.assets[id]=snapshot;line.actors[pos].asset=id;render();commonStatus("適用しました。会話JSONに保存されます。");
+ }catch(e){commonStatus(e.message)}finally{commonBusy=false;commonOptions()}
+};
+async function startEditor(){
  if(scenarioMode){
   $("scenarioBar").hidden=false;$("scenarioTitle").textContent=params.get("title")||"会話シーン";
   const source=params.get("source");
@@ -128,7 +190,7 @@ $("refresh").onclick=()=>{refresh();refreshPortraits();};async function startEdi
   catch(e){$("scenarioTitle").textContent="元データを取得できません："+e.message;$("scenarioSaveBack").disabled=true;return}
   $("scenarioSaveBack").onclick=async()=>{if(await draft.save())location.href="../scenario-manager/";else status("保存できません。JSON保存でバックアップしてください。")};
  }
- await draft.start();render();refresh();refreshPortraits();
+ await draft.start();render();refresh();refreshPortraits();refreshCommonFaces();
 }
 startEditor();
 })();

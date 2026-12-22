@@ -167,8 +167,8 @@ function unitImage(side,u,v){
 const Speech=window.ValdiaBattleMotion,Portraits=window.ValdiaSpeechPortraits,PortraitFX=window.ValdiaPortraitFX;
 const portraitFxDefaults=E.normalizePortraitFx(),portraitFxFields={portraitFxMode:"mode",portraitFxSta:"sta",portraitFxMaxSta:"maxSta",portraitFxWound:"wound",portraitFxSweat:"sweat",portraitFxDirt:"dirt",portraitFxLight:"light",portraitFxLightStrength:"lightStrength",portraitFxOffsetX:"offsetX",portraitFxOffsetY:"offsetY",portraitFxScale:"scale",portraitFxMirror:"mirror"};
 let battleFaceFx=null,battleFaceCharacter="";
-const overlayStore=Portraits.createOverlayStore(window.indexedDB);let effectImages=[],overlayReady=false,overlayBusy=false,overlayLoadError="";
-function effectAssets(character){return Object.fromEntries(effectImages.filter(r=>r.character===character).filter(r=>r.image).map(r=>[r.expression,r.image]))}
+const overlayStore=Portraits.createOverlayStore(window.indexedDB);let effectImages=[],sharedEffectImages=[],overlayReady=false,overlayBusy=false,overlayLoadError="";
+function effectAssets(character){return Object.fromEntries([...sharedEffectImages,...effectImages].filter(r=>r.character===character).filter(r=>r.image).map(r=>[r.expression,r.image]))}
 function storedPicker(node,rows,labels){
  const old=node.value;
  options(node,[["",rows.length?"解除する登録画像を選択":"登録画像なし"],...rows.map(r=>[r.expression,labels[r.expression]+"｜"+r.name+(r.unreadable?"（読込不可）":"")])]);
@@ -176,13 +176,14 @@ function storedPicker(node,rows,labels){
  return node.value;
 }
 function updateOverlayControls(){
+ if($("speechFaceShare"))$("speechFaceShare").disabled=!portraitReady||!overlayReady||portraitBusy||overlayBusy||!(localSpeechFaces.some(r=>r.character===speechPerson)||effectImages.some(r=>r.character===speechPerson));
  const own=effectImages.filter(r=>r.character===speechPerson);
  const type=storedPicker($("portraitOverlayStored"),own,Portraits.overlaySlotLabels);
  $("portraitOverlayFiles").disabled=!overlayReady||overlayBusy;
  $("portraitOverlayRemove").disabled=!overlayReady||overlayBusy||!type;
  const count=own.length,valid=own.filter(r=>!r.unreadable).length;
  $text("portraitOverlaySummary","（"+speechPerson+"："+(overlayReady?count+"/9枚 "+(count!==valid?"・読込不可"+(count-valid)+"枚":""):overlayLoadError?"確認失敗":"確認中")+"）");
- $text("portraitOverlayCounts",overlayReady?Portraits.overlayTypes.map(k=>Portraits.overlayLabels[k]+"："+[k,k+"-medium",k+"-heavy"].map((slot,i)=>["軽","中","重"][i]+(own.some(r=>r.expression===slot&&!r.unreadable)?"✓":"未登録")).join(" ")).join(" ／ "):overlayLoadError?"保存庫の確認に失敗":"保存庫を確認中");
+ $text("portraitOverlayCounts",overlayReady?Portraits.overlayTypes.map(k=>Portraits.overlayLabels[k]+"："+[k,k+"-medium",k+"-heavy"].map((slot,i)=>["軽","中","重"][i]+(own.some(r=>r.expression===slot&&!r.unreadable)?"端末✓":sharedEffectImages.some(r=>r.character===speechPerson&&r.expression===slot)?"共有✓":"未登録")).join(" ")).join(" ／ "):overlayLoadError?"保存庫の確認に失敗":"保存庫を確認中");
 }
 async function decodeOverlay(file){
  const url=URL.createObjectURL(file),im=new Image();
@@ -273,6 +274,7 @@ function refreshSpeechFacePreview(){
  $text("speechFacePreviewNote",src?(manual?"手動指定":value?Portraits.labels[value]:"自動選択"):"顔画像未登録");
  const own=localSpeechFaces.filter(f=>f.character===speechPerson),e=storedPicker($("speechFaceStored"),own,Portraits.labels);
  $text("speechFaceSummary","（"+speechPerson+"："+(portraitReady?own.length+"/15枚":"確認中・未取得")+"）");
+ $("speechFaceShare").disabled=!portraitReady||!overlayReady||portraitBusy||overlayBusy||!(own.length||effectImages.some(r=>r.character===speechPerson));
  $("speechFaceFiles").disabled=!portraitReady||portraitBusy;
  $("speechFaceRemove").disabled=!portraitReady||portraitBusy||!e;
 }
@@ -283,6 +285,20 @@ async function refreshLocalSpeechFaces(){
  localSpeechFaces=next;portraitReady=true;speechFaceOptions();showTime();
 }
 function initSpeechPortraits(){
+ $("speechFaceShare").onclick=async()=>{
+  const person=speechPerson;
+  if(!portraitReady||!overlayReady||portraitBusy||overlayBusy)return;
+  portraitBusy=overlayBusy=true;refreshSpeechFacePreview();updateOverlayControls();$("speechFaceShare").disabled=true;
+  try{
+   const [faces,layers]=await Promise.all([portraitStore.list(),overlayStore.list()]);
+   const assets=[...faces.filter(r=>r.character===person&&Portraits.expressions.includes(r.expression)).map(r=>({...r,category:"face"})),...layers.filter(r=>r.character===person&&Portraits.overlaySlots.includes(r.expression)).map(r=>({...r,category:"face_overlay"}))];
+   if(!assets.length)throw Error("この人物の端末画像がありません");
+   if(!confirm(person+" の表情・レイヤー "+assets.length+"枚を登録依頼JSONとして出力しますか？"))return;
+   const records=[];for(const r of assets){if(!(r.blob instanceof Blob))throw Error("画像データが不正です");const data=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(r.blob)});records.push({character:person,category:r.category,expression:r.expression,name:r.name,data})}
+   const url=URL.createObjectURL(new Blob([JSON.stringify({schema:"valdia-common-face-registration-request",version:1,character:person,assets:records})],{type:"application/json"})),link=el("a",{href:url,download:"valdia-face-registration-"+person+".json"});document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+   speechFaceNotice("登録依頼JSONを出力しました。ChatGPTに渡してGitHub登録を依頼してください。端末画像は変更していません。");
+  }catch(e){speechFaceNotice(e.message)}finally{portraitBusy=overlayBusy=false;refreshSpeechFacePreview();updateOverlayControls()}
+ };
  options($("speechFaceRegisterExpression"),[["","ファイル名から自動"],...Portraits.expressions.map(e=>[e,Portraits.labels[e]])]);
  $("speechExpression").onchange=()=>{const v=$("speechExpression").value;$("speechFaceRegisterExpression").value=Portraits.expressions.includes(v)?v:"";refreshSpeechFacePreview()};
  $("speechPortrait").onchange=refreshSpeechFacePreview;
@@ -341,7 +357,9 @@ function persistSpeech(next){
 function initSpeech(){
  const read=async path=>{const res=await fetch(S.base+path,{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);return res.json()};
  read("tools/battle-presentation-editor/speech-library.json").then(v=>{sharedSpeech=Speech.normalizeSpeech(v);showTime()}).catch(()=>{});
- read(S.imagePath).then(v=>{speechFaces=Speech.faceIndex(v);speechFaceOptions();showTime()}).catch(()=>{});
+ read(S.imagePath).then(async v=>{speechFaces=Portraits.sharedIndex(v);speechFaceOptions();showTime();
+  sharedEffectImages=Portraits.sharedIndex(v,"face_overlay").map(r=>{const image=new Image();image.onload=()=>{paintSpeechPortraitFx();paintBattlePortraitFx()};image.src=S.base+r.path.split("/").map(encodeURIComponent).join("/");return {...r,image}});updateOverlayControls();
+ }).catch(()=>{});
  options($("speechAction"),Speech.speechActions.map(x=>[x,speechLabels[x]]));
  options($("speechSta"),[["","指定なし"],...Speech.speechSta.map(x=>[x,speechStaLabels[x]])]);
  options($("speechRank"),[["","指定なし"],...Speech.speechRank.map(x=>[x,speechRankLabels[x]])]);

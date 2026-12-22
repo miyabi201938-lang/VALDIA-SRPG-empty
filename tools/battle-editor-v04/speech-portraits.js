@@ -58,5 +58,16 @@ function overlayAssignments(files,character,type){
  });
 }
 const createOverlayStore=indexedDB=>createStore(indexedDB,"valdia-battle-face-overlays-v1",overlaySlots);
-return {labels,expressions,filenameHint,assignments,validate,validateCoverage,createStore,overlayTypes,overlayLabels,overlaySlots,overlaySlotLabels,overlayAssignments,createOverlayStore};
+function sharedIndex(raw,category="face"){
+ need(raw?.schema==="valdia-github-character-library"&&raw.version===1&&Array.isArray(raw.assets),"人物画像索引が不正です");
+ const allowed=category==="face"?expressions:overlaySlots;
+ return raw.assets.filter(x=>x&&validId(x.id)&&validId(x.character)&&x.category===category&&["ready","adopted","採用済み","正式採用"].includes(x.status)&&allowed.includes(x.expression??(category==="face"?"normal":""))&&typeof x.path==="string"&&x.path.startsWith("characters/")&&/\.png$/i.test(x.path)&&!/[\\?#%\u0000-\u001f]/.test(x.path)&&x.path.split("/").every(p=>p&&p!=="."&&p!=="..")).map(x=>({id:x.id,character:x.character,characterName:x.characterName||x.character,expression:x.expression??"normal",path:x.path,name:x.name||x.path.split("/").pop()}));
+}
+function catalog(shared,local,allowed=expressions){
+ const byKey=new Map();
+ for(const x of shared||[])if(validId(x.character)&&allowed.includes(x.expression))byKey.set(x.character+"/"+x.expression,{...x,source:"shared"});
+ for(const x of local||[])if(x&&validId(x.character)&&allowed.includes(x.expression)&&x.blob instanceof Blob)byKey.set(x.character+"/"+x.expression,{...x,source:"local"});
+ return [...byKey.values()];
+}
+return {sharedIndex,catalog,labels,expressions,filenameHint,assignments,validate,validateCoverage,createStore,overlayTypes,overlayLabels,overlaySlots,overlaySlotLabels,overlayAssignments,createOverlayStore};
 });
