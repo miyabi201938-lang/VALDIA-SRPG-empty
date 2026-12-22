@@ -32,19 +32,22 @@ function createStore(indexedDB,dbName="valdia-battle-face-drafts-v1",allowed=exp
  return {list,put:rows=>change(s=>rows.forEach(r=>s.put(r))),remove:(c,e)=>{need(validId(c)&&allowed.includes(e),"人物・表情が不正です");return change(s=>s.delete(c+"/"+e))}};
 }
 const overlayTypes=["wound","sweat","dirt"],overlayLabels={wound:"傷",sweat:"汗",dirt:"汚れ"};
+const overlaySlots=overlayTypes.flatMap(k=>[k,k+"-medium",k+"-heavy"]);
+const overlaySlotLabels=Object.fromEntries(overlayTypes.flatMap(k=>[[k,overlayLabels[k]+"・軽度"],[k+"-medium",overlayLabels[k]+"・中度"],[k+"-heavy",overlayLabels[k]+"・重度"]]));
 function overlayAssignments(files,character,type){
- need(validId(character),"人物IDを確認してください");need(files.length>=1&&files.length<=3,"1〜3枚のPNGを指定してください");
- const used=new Set();return files.map(file=>{
-  const hint=/^(.+?)-overlay-(wound|sweat|dirt)\.png$/i.exec(file.name);
+ need(validId(character),"人物IDを確認してください");need(files.length>=1&&files.length<=9,"1〜9枚のPNGを指定してください");
+ const used=new Set();let total=0;return files.map(file=>{
+  const hint=/^(.+?)-overlay-(wound|sweat|dirt)(?:-(light|medium|heavy))?\.png$/i.exec(file.name);
   if(hint)need(hint[1]===character,"別人物のレイヤーです："+file.name);
-  const effect=hint?hint[2].toLowerCase():files.length===1?type:"";
-  need(overlayTypes.includes(effect),"種類を選択するか、人物ID-overlay-種類.png の名前で選択してください");
-  if(files.length===1&&hint&&overlayTypes.includes(type))need(effect===type,"選択したレイヤーの種類とファイル名が異なります");
-  need(!used.has(effect),"同じレイヤーが2枚あります："+overlayLabels[effect]);used.add(effect);
+  const effect=hint?hint[2].toLowerCase()+(hint[3]&&hint[3].toLowerCase()!=="light"?"-"+hint[3].toLowerCase():""):files.length===1?type:"";
+  need(overlaySlots.includes(effect),"種類を選択するか、人物ID-overlay-種類.png の名前で選択してください");
+  if(files.length===1&&hint&&overlaySlots.includes(type))need(effect===type,"選択したレイヤーの種類とファイル名が異なります");
+  need(!used.has(effect),"同じレイヤーが2枚あります："+overlaySlotLabels[effect]);used.add(effect);
   need(file.size>0&&file.size<=4*1024*1024&&/\.png$/i.test(file.name)&&(file.type===""||file.type==="image/png"),"1枚4MB以内のPNGを選択してください");
+  total+=file.size;need(total<=36*1024*1024,"合計36MB以内");
   return {key:character+"/"+effect,character,expression:effect,name:file.name,blob:file};
  });
 }
-const createOverlayStore=indexedDB=>createStore(indexedDB,"valdia-battle-face-overlays-v1",overlayTypes);
-return {labels,expressions,filenameHint,assignments,validate,createStore,overlayTypes,overlayLabels,overlayAssignments,createOverlayStore};
+const createOverlayStore=indexedDB=>createStore(indexedDB,"valdia-battle-face-overlays-v1",overlaySlots);
+return {labels,expressions,filenameHint,assignments,validate,createStore,overlayTypes,overlayLabels,overlaySlots,overlaySlotLabels,overlayAssignments,createOverlayStore};
 });

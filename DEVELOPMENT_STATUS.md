@@ -1,3 +1,6 @@
+## 2026-12-22 顔演出強度別画像切替
+- [仕様と検証](docs/BATTLE_FRAME_PREVIEW_2026-12-20.md)：各効果軽/中/重の9枠、既存端末軽度保持、中重6枚試作、35/65境界、下位/簡易フォールバック、個別解除・一括登録。Node新規・既存回帰PASS。通常顔重ね合わせ確認、実ブラウザ/iPhone/Pages/各表情未確認。本編・正式画像・索引は未変更。[制作指針](characters/BATTLE_FACE_PORTRAIT_GUIDELINES.md)更新。
+
 ## 2026-12-22 顔グラ画像生成レイヤーの端末登録
 - [仕様・検証](docs/BATTLE_FRAME_PREVIEW_2026-12-20.md)：傷・汗・汚れの1254×1254透過PNG候補を個人確認用に制作、人物別1〜3枚一括登録・強度0/35/65/100・描画優先/簡易フォールバック・端末保存を実装。Node新規/既存回帰PASS、通常顔合成目視。実ブラウザ/iPhone/Pages・別表情の位置・本編STA連動未確認。原画・正式索引・本編は未変更。[制作指針](characters/BATTLE_FACE_PORTRAIT_GUIDELINES.md)更新。
 

@@ -173,8 +173,8 @@ function updateOverlayControls(){
  const type=$("portraitOverlayType").value;
  $("portraitOverlayFiles").disabled=!overlayReady||overlayBusy;
  $("portraitOverlayRemove").disabled=!overlayReady||overlayBusy||!effectImages.some(r=>r.character===speechPerson&&r.expression===type);
- $("portraitOverlayApplyLevel").disabled=!Portraits.overlayTypes.includes(type);
- const own=effectImages.filter(r=>r.character===speechPerson),label=speechPerson+"： "+Portraits.overlayTypes.map(k=>Portraits.overlayLabels[k]+(own.some(r=>r.expression===k)?" 登録済み":" 簡易描画")).join(" ／ ");
+ $("portraitOverlayApplyLevel").disabled=!Portraits.overlaySlots.includes(type);
+ const own=effectImages.filter(r=>r.character===speechPerson),label=speechPerson+"： "+Portraits.overlayTypes.map(k=>Portraits.overlayLabels[k]+" "+[k,k+"-medium",k+"-heavy"].map((slot,i)=>["軽","中","重"][i]+(own.some(r=>r.expression===slot)?"✓":"－")).join(" ")).join(" ／ ");
  $text("portraitOverlayStatus",label);
 }
 async function decodeOverlay(file){
@@ -189,7 +189,7 @@ async function decodeOverlay(file){
 }
 async function loadOverlayImages(){
  const rows=await overlayStore.list(),next=[];
- try{for(const r of rows){if(!r||typeof r.character!=="string"||!Portraits.overlayTypes.includes(r.expression)||!(r.blob instanceof Blob))continue;
+ try{for(const r of rows){if(!r||typeof r.character!=="string"||!Portraits.overlaySlots.includes(r.expression)||!(r.blob instanceof Blob))continue;
   const url=URL.createObjectURL(r.blob),im=new Image();next.push({...r,url,image:im});await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(Error("保存レイヤーを読めません"));im.src=url})
  }}catch(e){for(const r of next)URL.revokeObjectURL(r.url);throw e}
  for(const r of effectImages)URL.revokeObjectURL(r.url);effectImages=next;overlayReady=true;updateOverlayControls();paintSpeechPortraitFx();paintBattlePortraitFx();
@@ -206,10 +206,10 @@ function initOverlayArt(){
   }catch(e){overlayBusy=false;updateOverlayControls();$text("portraitOverlayStatus","登録できません："+e.message)}finally{overlayBusy=false;$("portraitOverlayFiles").disabled=!overlayReady;$("portraitOverlayRemove").disabled=!overlayReady||!effectImages.some(r=>r.character===speechPerson&&r.expression===$("portraitOverlayType").value)}
  };
  $("portraitOverlayRemove").onclick=async()=>{
-  const person=speechPerson,type=$("portraitOverlayType").value;if(overlayBusy||!overlayReady||!effectImages.some(r=>r.character===person&&r.expression===type)||!confirm(person+"の"+Portraits.overlayLabels[type]+"画像だけ解除しますか？"))return;
+  const person=speechPerson,type=$("portraitOverlayType").value;if(overlayBusy||!overlayReady||!effectImages.some(r=>r.character===person&&r.expression===type)||!confirm(person+"の"+Portraits.overlaySlotLabels[type]+"画像だけ解除しますか？"))return;
   overlayBusy=true;updateOverlayControls();try{await overlayStore.remove(person,type);await loadOverlayImages();overlayBusy=false;updateOverlayControls()}catch(e){overlayBusy=false;updateOverlayControls();$text("portraitOverlayStatus",e.message)}finally{overlayBusy=false;$("portraitOverlayFiles").disabled=!overlayReady;$("portraitOverlayRemove").disabled=!overlayReady||!effectImages.some(r=>r.character===speechPerson&&r.expression===$("portraitOverlayType").value)}
  };
- $("portraitOverlayApplyLevel").onclick=()=>{const type=$("portraitOverlayType").value;if(!Portraits.overlayTypes.includes(type))return;const side=$("portraitFxSide").value,all=E.normalizePortraitFx(scene.portraitFx);all[side][type]=Number($("portraitOverlayLevel").value);scene.portraitFx=E.normalizePortraitFx(all);renderPortraitFxFields();rebuild();paintSpeechPortraitFx()};
+ $("portraitOverlayApplyLevel").onclick=()=>{const slot=$("portraitOverlayType").value;if(!Portraits.overlaySlots.includes(slot))return;const type=slot.split("-")[0];const side=$("portraitFxSide").value,all=E.normalizePortraitFx(scene.portraitFx);all[side][type]=Number($("portraitOverlayLevel").value);scene.portraitFx=E.normalizePortraitFx(all);renderPortraitFxFields();rebuild();paintSpeechPortraitFx()};
  loadOverlayImages().catch(e=>{$text("portraitOverlayStatus",e.message);$("portraitOverlayFiles").disabled=true})
 }
 function portraitFxConfig(side){return scene.portraitFx?.[side]??portraitFxDefaults[side]}

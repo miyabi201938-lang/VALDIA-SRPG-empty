@@ -24,7 +24,18 @@ function paint(canvas,img,v,assets={}){
  // Each layer is independently adjustable. Offsets affect marks, not image or illumination.
  ctx.save();ctx.translate(.5+v.offsetX/100,.5+v.offsetY/100);ctx.scale(v.mirror?-v.scale:v.scale,v.scale);ctx.translate(-.5,-.5);
  const dirt=v.dirt/100,wound=v.wound/100,sweat=v.sweat/100;
- function picture(kind,opacity){const layer=assets[kind];if(!layer||!layer.complete||!layer.naturalWidth)return false;if(opacity){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(layer,0,0,1,1);ctx.restore()}return true}
+ function picture(kind,opacity){
+  const ready=slot=>assets[slot]?.complete&&assets[slot]?.naturalWidth;
+  const graded=ready(kind+"-medium")||ready(kind+"-heavy");
+  let slot=kind,alpha=opacity;
+  if(graded){
+   const tier=opacity>.65?2:opacity>.35?1:0;
+   slot=tier===2&&ready(kind+"-heavy")?kind+"-heavy":tier>=1&&ready(kind+"-medium")?kind+"-medium":kind;
+   alpha=slot===kind?Math.min(1,opacity/.35):1;
+  }
+  if(!ready(slot))return false;
+  if(opacity){ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(assets[slot],0,0,1,1);ctx.restore()}return true
+ }
  function smudge(cx,cy,rx,ry,opacity){
   ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);
   const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,"rgba(72,48,29,"+opacity+")");g.addColorStop(.55,"rgba(109,79,51,"+(opacity*.55)+")");g.addColorStop(1,"rgba(109,79,51,0)");
