@@ -14,9 +14,9 @@ function evaluate(config,scene,segments=[],time=0,side="ally"){
  return {wound,sweat,dirt,light,lightStrength:config.lightStrength,offsetX:config.offsetX,offsetY:config.offsetY,scale:config.scale,mirror:config.mirror};
 }
 const cache=new WeakMap();
-function paint(canvas,img,v){
+function paint(canvas,img,v,assets={}){
  if(!img||img.hidden||!img.complete||!img.naturalWidth||!v){canvas.hidden=true;cache.delete(canvas);return}
- const key=JSON.stringify([img.currentSrc||img.src,img.naturalWidth,img.naturalHeight,v]);if(cache.get(canvas)===key)return;
+ const key=JSON.stringify([img.currentSrc||img.src,img.naturalWidth,img.naturalHeight,v,Object.entries(assets).map(([k,a])=>[k,a?.currentSrc||a?.src||""])]);if(cache.get(canvas)===key)return;
  const ctx=canvas.getContext("2d");if(!ctx)return;cache.set(canvas,key);
  const size=canvas.width,ratio=Math.min(size/img.naturalWidth,size/img.naturalHeight),w=img.naturalWidth*ratio,h=img.naturalHeight*ratio,x=(size-w)/2,y=(size-h)/2;
  ctx.clearRect(0,0,size,size);canvas.hidden=false;
@@ -24,19 +24,20 @@ function paint(canvas,img,v){
  // Each layer is independently adjustable. Offsets affect marks, not image or illumination.
  ctx.save();ctx.translate(.5+v.offsetX/100,.5+v.offsetY/100);ctx.scale(v.mirror?-v.scale:v.scale,v.scale);ctx.translate(-.5,-.5);
  const dirt=v.dirt/100,wound=v.wound/100,sweat=v.sweat/100;
+ function picture(kind,opacity){const layer=assets[kind];if(!layer||!layer.complete||!layer.naturalWidth)return false;if(opacity){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(layer,0,0,1,1);ctx.restore()}return true}
  function smudge(cx,cy,rx,ry,opacity){
   ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);
   const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,"rgba(72,48,29,"+opacity+")");g.addColorStop(.55,"rgba(109,79,51,"+(opacity*.55)+")");g.addColorStop(1,"rgba(109,79,51,0)");
   ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
  }
- if(dirt){for(const [a,b,c,d] of [[.485,.635,.055,.031],[.68,.617,.043,.025],[.61,.757,.035,.016],[.55,.585,.017,.012]])smudge(a,b,c,d,dirt*.64)}
+ if(dirt&&!picture("dirt",dirt)){for(const [a,b,c,d] of [[.485,.635,.055,.031],[.68,.617,.043,.025],[.61,.757,.035,.016],[.55,.585,.017,.012]])smudge(a,b,c,d,dirt*.64)}
  function scratch(cx,cy,dx,dy,opacity){
   ctx.lineCap="round";ctx.beginPath();ctx.moveTo(cx,cy);ctx.quadraticCurveTo(cx+dx*.42,cy+dy*.7,cx+dx,cy+dy);ctx.strokeStyle="rgba(103,42,38,"+opacity+")";ctx.lineWidth=.0085;ctx.stroke();
   ctx.beginPath();ctx.moveTo(cx+.002,cy+.004);ctx.lineTo(cx+dx*.9,cy+dy+.004);ctx.strokeStyle="rgba(244,144,121,"+(opacity*.65)+")";ctx.lineWidth=.0033;ctx.stroke();
  }
- if(wound){scratch(.46,.625,.073,.024,wound*.94);if(wound>.48)scratch(.672,.607,-.035,.031,(wound-.25)*.95)}
+ if(wound&&!picture("wound",wound)){scratch(.46,.625,.073,.024,wound*.94);if(wound>.48)scratch(.672,.607,-.035,.031,(wound-.25)*.95)}
  function drop(cx,cy,scale,opacity){ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);ctx.beginPath();ctx.moveTo(0,-.02);ctx.bezierCurveTo(.006,-.007,.014,.005,.009,.014);ctx.bezierCurveTo(.003,.025,-.012,.019,-.011,.007);ctx.quadraticCurveTo(-.01,-.005,0,-.02);ctx.closePath();ctx.fillStyle="rgba(222,241,248,"+opacity*.65+")";ctx.fill();ctx.strokeStyle="rgba(97,131,154,"+opacity*.72+")";ctx.lineWidth=.003;ctx.stroke();ctx.beginPath();ctx.ellipse(-.003,.004,.003,.008,.2,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,"+opacity+")";ctx.fill();ctx.restore()}
- if(sweat){drop(.445,.585,1,sweat);if(sweat>.38)drop(.706,.583,.82,sweat*.88);if(sweat>.72)drop(.49,.681,.7,sweat*.8)}
+ if(sweat&&!picture("sweat",sweat)){drop(.445,.585,1,sweat);if(sweat>.38)drop(.706,.583,.82,sweat*.88);if(sweat>.72)drop(.49,.681,.7,sweat*.8)}
  ctx.restore();
  // Light is a separate translucent layer clipped to the original alpha; gray background stays unchanged.
  const strength=v.lightStrength/100;

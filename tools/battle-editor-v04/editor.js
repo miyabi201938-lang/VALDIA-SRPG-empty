@@ -166,7 +166,52 @@ function unitImage(side,u,v){
 // Character speech library is independent of scene drafts and shared image data.
 const Speech=window.ValdiaBattleMotion,Portraits=window.ValdiaSpeechPortraits,PortraitFX=window.ValdiaPortraitFX;
 const portraitFxDefaults=E.normalizePortraitFx(),portraitFxFields={portraitFxMode:"mode",portraitFxSta:"sta",portraitFxMaxSta:"maxSta",portraitFxWound:"wound",portraitFxSweat:"sweat",portraitFxDirt:"dirt",portraitFxLight:"light",portraitFxLightStrength:"lightStrength",portraitFxOffsetX:"offsetX",portraitFxOffsetY:"offsetY",portraitFxScale:"scale",portraitFxMirror:"mirror"};
-let battleFaceFx=null;
+let battleFaceFx=null,battleFaceCharacter="";
+const overlayStore=Portraits.createOverlayStore(window.indexedDB);let effectImages=[],overlayReady=false,overlayBusy=false;
+function effectAssets(character){return Object.fromEntries(effectImages.filter(r=>r.character===character).map(r=>[r.expression,r.image]))}
+function updateOverlayControls(){
+ const type=$("portraitOverlayType").value;
+ $("portraitOverlayFiles").disabled=!overlayReady||overlayBusy;
+ $("portraitOverlayRemove").disabled=!overlayReady||overlayBusy||!effectImages.some(r=>r.character===speechPerson&&r.expression===type);
+ $("portraitOverlayApplyLevel").disabled=!Portraits.overlayTypes.includes(type);
+ const own=effectImages.filter(r=>r.character===speechPerson),label=speechPerson+"： "+Portraits.overlayTypes.map(k=>Portraits.overlayLabels[k]+(own.some(r=>r.expression===k)?" 登録済み":" 簡易描画")).join(" ／ ");
+ $text("portraitOverlayStatus",label);
+}
+async function decodeOverlay(file){
+ const url=URL.createObjectURL(file),im=new Image();
+ try{await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(Error("レイヤー画像を読めません"));im.src=url});
+  if(im.naturalWidth!==im.naturalHeight)throw Error("顔グラと同じ正方形のレイヤーを指定してください");
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=256;const g=canvas.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0,256,256);
+  const data=g.getImageData(0,0,256,256).data;let clear=false,painted=false;for(let i=3;i<data.length;i+=4){if(data[i]===0)clear=true;if(data[i]>0)painted=true}
+  if(!clear||!painted)throw Error("透明背景と描画部分があるPNGを指定してください");
+  return {width:im.naturalWidth,height:im.naturalHeight}
+ }finally{URL.revokeObjectURL(url)}
+}
+async function loadOverlayImages(){
+ const rows=await overlayStore.list(),next=[];
+ try{for(const r of rows){if(!r||typeof r.character!=="string"||!Portraits.overlayTypes.includes(r.expression)||!(r.blob instanceof Blob))continue;
+  const url=URL.createObjectURL(r.blob),im=new Image();next.push({...r,url,image:im});await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(Error("保存レイヤーを読めません"));im.src=url})
+ }}catch(e){for(const r of next)URL.revokeObjectURL(r.url);throw e}
+ for(const r of effectImages)URL.revokeObjectURL(r.url);effectImages=next;overlayReady=true;updateOverlayControls();paintSpeechPortraitFx();paintBattlePortraitFx();
+}
+function initOverlayArt(){
+ $("portraitOverlayType").onchange=updateOverlayControls;
+ $("portraitOverlayFiles").onchange=async()=>{
+  const files=Array.from($("portraitOverlayFiles").files||[]);$("portraitOverlayFiles").value="";if(!files.length||overlayBusy||!overlayReady)return;
+  const person=speechPerson,type=$("portraitOverlayType").value;overlayBusy=true;updateOverlayControls();
+  try{const rows=await Portraits.validate(Portraits.overlayAssignments(files,person,type),decodeOverlay);if(person!==speechPerson)throw Error("人物が変わったので登録を中止しました");
+   if(rows.some(r=>effectImages.some(v=>v.key===r.key))&&!confirm(person+" の同じレイヤーを置き換えますか？"))return;
+   await overlayStore.put(rows);await loadOverlayImages();if(rows.length===1&&speechPerson===person)$("portraitOverlayType").value=rows[0].expression;
+   overlayBusy=false;updateOverlayControls();
+  }catch(e){overlayBusy=false;updateOverlayControls();$text("portraitOverlayStatus","登録できません："+e.message)}finally{overlayBusy=false;$("portraitOverlayFiles").disabled=!overlayReady;$("portraitOverlayRemove").disabled=!overlayReady||!effectImages.some(r=>r.character===speechPerson&&r.expression===$("portraitOverlayType").value)}
+ };
+ $("portraitOverlayRemove").onclick=async()=>{
+  const person=speechPerson,type=$("portraitOverlayType").value;if(overlayBusy||!overlayReady||!effectImages.some(r=>r.character===person&&r.expression===type)||!confirm(person+"の"+Portraits.overlayLabels[type]+"画像だけ解除しますか？"))return;
+  overlayBusy=true;updateOverlayControls();try{await overlayStore.remove(person,type);await loadOverlayImages();overlayBusy=false;updateOverlayControls()}catch(e){overlayBusy=false;updateOverlayControls();$text("portraitOverlayStatus",e.message)}finally{overlayBusy=false;$("portraitOverlayFiles").disabled=!overlayReady;$("portraitOverlayRemove").disabled=!overlayReady||!effectImages.some(r=>r.character===speechPerson&&r.expression===$("portraitOverlayType").value)}
+ };
+ $("portraitOverlayApplyLevel").onclick=()=>{const type=$("portraitOverlayType").value;if(!Portraits.overlayTypes.includes(type))return;const side=$("portraitFxSide").value,all=E.normalizePortraitFx(scene.portraitFx);all[side][type]=Number($("portraitOverlayLevel").value);scene.portraitFx=E.normalizePortraitFx(all);renderPortraitFxFields();rebuild();paintSpeechPortraitFx()};
+ loadOverlayImages().catch(e=>{$text("portraitOverlayStatus",e.message);$("portraitOverlayFiles").disabled=true})
+}
 function portraitFxConfig(side){return scene.portraitFx?.[side]??portraitFxDefaults[side]}
 function portraitFxValue(side,time){return PortraitFX.evaluate(portraitFxConfig(side),scene,compiled?.segments??[],time,side)}
 function renderPortraitFxFields(){
@@ -176,11 +221,11 @@ function renderPortraitFxFields(){
 }
 function paintSpeechPortraitFx(){
  const side=$("portraitFxSide").value||"ally",v=portraitFxValue(side,t);
- PortraitFX.paint($("speechFaceFxPreview"),$("speechFacePreview"),v);
+ PortraitFX.paint($("speechFaceFxPreview"),$("speechFacePreview"),v,effectAssets(speechPerson));
  const message="試写（"+sideLabel(side)+"）：傷 "+v.wound+"% ／ 汗 "+v.sweat+"% ／ 汚れ "+v.dirt+"%";
  if($("portraitFxStatus").textContent!==message)$text("portraitFxStatus",message);
 }
-function paintBattlePortraitFx(){PortraitFX.paint($("battleLineFaceFx"),$("battleLinePortrait"),battleFaceFx)}
+function paintBattlePortraitFx(){PortraitFX.paint($("battleLineFaceFx"),$("battleLinePortrait"),battleFaceFx,effectAssets(battleFaceCharacter))}
 function initPortraitFx(){
  const redraw=()=>{paintSpeechPortraitFx();paintBattlePortraitFx()};
  for(const id of ["speechFacePreview","battleLinePortrait"]){$(id).addEventListener("load",()=>queueMicrotask(redraw));$(id).addEventListener("error",()=>queueMicrotask(redraw))}
@@ -270,7 +315,7 @@ function renderSpeechList(){
  $("speechList").value=speechEditing<0?"":String(speechEditing);$("speechDelete").disabled=speechEditing<0;
 }
 function switchSpeechPerson(person){
- speechPerson=person.trim();$("speechCharacter").value=speechPerson;speechEditing=-1;renderSpeechList();speechFields();
+ speechPerson=person.trim();$("speechCharacter").value=speechPerson;speechEditing=-1;renderSpeechList();speechFields();updateOverlayControls();
 }
 function persistSpeech(next){
  const normalized=Speech.normalizeSpeech(next);
@@ -424,7 +469,7 @@ function renderFrame(frame,override=null){
   for(const side of E.SIDES){const d=damage[side],n=$(side+"Damage"),u=units[side];n.hidden=!d;if(d){n.className="effect damage-label "+d.kind;n.style.left=u.x*100+"%";n.style.top=(u.y-.31)*100+"%";n.style.opacity=String(d.opacity);n.textContent=d.kind==="miss"?"MISS":d.kind==="guard"?"防御 "+d.damage:d.kind==="critical"?"必殺 "+d.damage:String(d.damage)}}
   const line=override?null:(E.dialogueAt(compiled,frame.time)||automaticSpeech(frame));
  $("battleLine").hidden=!line;
- if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);battleFaceFx=portraitFxValue(line.side,frame.time);setImage($("battleLinePortrait"),line.portrait||"",$("battleLinePlaceholder"))}else{battleFaceFx=null;setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
+ if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);battleFaceFx=portraitFxValue(line.side,frame.time);battleFaceCharacter=scene.motion.sides[line.side].character;setImage($("battleLinePortrait"),line.portrait||"",$("battleLinePlaceholder"))}else{battleFaceFx=null;battleFaceCharacter="";setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
  paintBattlePortraitFx();if($("portraitFxPanel").open)paintSpeechPortraitFx();
  drawMedia(frame,override);drawReaction(frame,override);$text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.hitStopping?"（ヒットストップ）":"")+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
 }
@@ -798,7 +843,7 @@ $("quickFixAttack").onclick=()=>{
 $("quickSequence").onclick=()=>{if(!confirm("攻撃の順番だけを初撃→反撃→追撃の確認用に置き換えますか？"))return;scene.motion.enabled=true;scene.strikes=Q.sequence(scene.units,$("quickSide").value);selected=0;t=0;renderAll();$text("quickStatus","3件の攻防を設定しました（試験用の少量ダメージ）。")};
 $("quickLibrary").onclick=async()=>{loadLocalMotion();await loadSharedMotion();$text("quickStatus",$("motionStatus").textContent)};
 $("quickPlay").onclick=()=>{if(!compiled)return;seekTo(0);$("previewPanel").scrollIntoView({block:"start",behavior:"auto"});play()};
-initPortraitFx();initSpeech();
+initPortraitFx();initSpeech();initOverlayArt();
 restoreDraft(true).finally(()=>{loadMedia();if(E.setLibraries&&window.ValdiaMotionIdPicker)loadMotionPickers();if(location.hash)revealTarget()});
 })();
 

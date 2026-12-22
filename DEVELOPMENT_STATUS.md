@@ -1,3 +1,6 @@
+## 2026-12-22 顔グラ画像生成レイヤーの端末登録
+- [仕様・検証](docs/BATTLE_FRAME_PREVIEW_2026-12-20.md)：傷・汗・汚れの1254×1254透過PNG候補を個人確認用に制作、人物別1〜3枚一括登録・強度0/35/65/100・描画優先/簡易フォールバック・端末保存を実装。Node新規/既存回帰PASS、通常顔合成目視。実ブラウザ/iPhone/Pages・別表情の位置・本編STA連動未確認。原画・正式索引・本編は未変更。[制作指針](characters/BATTLE_FACE_PORTRAIT_GUIDELINES.md)更新。
+
 ## 2026-12-22 顔グラ演出レイヤー・灰色背景
 - [仕様・検証](docs/BATTLE_FRAME_PREVIEW_2026-12-20.md)：⑥顔グラに傷/汗/汚れ/照明、手動・被弾/STA比率自動試作、味方敵別・位置調整・灰色グラデーション。既存PNG無変更、演出値のシーン/制作パック互換、Node回帰・戦闘結果不変PASS。実ブラウザ/iPhone/Pages未確認。本編STA自動連動・持続汚れは未接続。[顔グラ制作指針](characters/BATTLE_FACE_PORTRAIT_GUIDELINES.md)更新。
 

@@ -24,12 +24,27 @@ async function validate(rows,decode){
  for(const r of rows){const b=new Uint8Array(await r.blob.slice(0,8).arrayBuffer());need(b.length===8&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v),"PNGではありません："+r.name);const d=await decode(r.blob);need(d.width>0&&d.height>0&&d.width<=2048&&d.height<=2048,"顔画像は2048×2048以内："+r.name)}
  return rows;
 }
-function createStore(indexedDB){
+function createStore(indexedDB,dbName="valdia-battle-face-drafts-v1",allowed=expressions){
  let opening;
- function db(){if(!opening)opening=new Promise((resolve,reject)=>{if(!indexedDB){reject(Error("端末保存庫が使用できません"));return}const q=indexedDB.open("valdia-battle-face-drafts-v1",1);q.onupgradeneeded=()=>q.result.createObjectStore("faces",{keyPath:"key"});q.onsuccess=()=>resolve(q.result);q.onerror=q.onblocked=()=>reject(q.error||Error("顔画像保存庫を開けません"))}).catch(e=>{opening=null;throw e});return opening}
+ function db(){if(!opening)opening=new Promise((resolve,reject)=>{if(!indexedDB){reject(Error("端末保存庫が使用できません"));return}const q=indexedDB.open(dbName,1);q.onupgradeneeded=()=>q.result.createObjectStore("faces",{keyPath:"key"});q.onsuccess=()=>resolve(q.result);q.onerror=q.onblocked=()=>reject(q.error||Error("顔画像保存庫を開けません"))}).catch(e=>{opening=null;throw e});return opening}
  async function list(){const d=await db();return new Promise((resolve,reject)=>{const q=d.transaction("faces","readonly").objectStore("faces").getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error||Error("顔画像の復元失敗"))})}
  async function change(fn){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction("faces","readwrite");tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error||Error("顔画像の保存失敗"));try{fn(tx.objectStore("faces"))}catch(e){tx.abort();reject(e)}})}
- return {list,put:rows=>change(s=>rows.forEach(r=>s.put(r))),remove:(c,e)=>{need(validId(c)&&expressions.includes(e),"人物・表情が不正です");return change(s=>s.delete(c+"/"+e))}};
+ return {list,put:rows=>change(s=>rows.forEach(r=>s.put(r))),remove:(c,e)=>{need(validId(c)&&allowed.includes(e),"人物・表情が不正です");return change(s=>s.delete(c+"/"+e))}};
 }
-return {labels,expressions,filenameHint,assignments,validate,createStore};
+const overlayTypes=["wound","sweat","dirt"],overlayLabels={wound:"傷",sweat:"汗",dirt:"汚れ"};
+function overlayAssignments(files,character,type){
+ need(validId(character),"人物IDを確認してください");need(files.length>=1&&files.length<=3,"1〜3枚のPNGを指定してください");
+ const used=new Set();return files.map(file=>{
+  const hint=/^(.+?)-overlay-(wound|sweat|dirt)\.png$/i.exec(file.name);
+  if(hint)need(hint[1]===character,"別人物のレイヤーです："+file.name);
+  const effect=hint?hint[2].toLowerCase():files.length===1?type:"";
+  need(overlayTypes.includes(effect),"種類を選択するか、人物ID-overlay-種類.png の名前で選択してください");
+  if(files.length===1&&hint&&overlayTypes.includes(type))need(effect===type,"選択したレイヤーの種類とファイル名が異なります");
+  need(!used.has(effect),"同じレイヤーが2枚あります："+overlayLabels[effect]);used.add(effect);
+  need(file.size>0&&file.size<=4*1024*1024&&/\.png$/i.test(file.name)&&(file.type===""||file.type==="image/png"),"1枚4MB以内のPNGを選択してください");
+  return {key:character+"/"+effect,character,expression:effect,name:file.name,blob:file};
+ });
+}
+const createOverlayStore=indexedDB=>createStore(indexedDB,"valdia-battle-face-overlays-v1",overlayTypes);
+return {labels,expressions,filenameHint,assignments,validate,createStore,overlayTypes,overlayLabels,overlayAssignments,createOverlayStore};
 });
