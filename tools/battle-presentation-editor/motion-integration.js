@@ -12,7 +12,7 @@ function normalize(input){const scene={...B.normalize(input),motion:settings(inp
 
 // Optional character-owned dialogue rules. Specific matches override generic lines.
 const portraitExpressions=["normal","attack","guard","evade","hurt","lowhp","defeat","victory","surprise","anxiety","anger","roar","fatiguelight","fatiguemedium","fatigueheavy"];
-const speechActions=["attack","counter","preemptive","cover","area","critical","hit","guard","evade","defeat"];
+const speechActions=["attack","followup","counter","preemptive","cover","area","critical","hit","guard","evade","defeat"];
 const speechHp=["healthy","wounded","heavy","critical","defeated"],speechRank=["stronger","equal","weaker"];
 const speechSta=["fresh","light","medium","heavy"];
 function staBand(sta,maxSta){
@@ -35,10 +35,11 @@ function pickSpeech(rows,context,seed=0){
 }
 function selectSpeech(event,profiles,seed=0,faces=[],base=""){
  const {attacker:a,defender:b,strike:s,kind}=event;
- const action=kind==="先制反撃："?"preemptive":kind==="反撃："?"counter":kind==="援護："?"cover":kind==="範囲："?"area":"attack";
+ const action=kind==="追撃："||s.attackKind==="followup"?"followup":kind==="先制反撃："?"preemptive":kind==="反撃："?"counter":kind==="援護："?"cover":kind==="範囲："?"area":"attack";
  const reaction=s.hpAfter===0?"defeat":!s.hit?"evade":s.reason==="guard"?"guard":"hit";
  const choose=(u,v,h,actions,isReaction=false)=>{const rows=Object.hasOwn(profiles??{},u.characterId)?profiles[u.characterId]:[];for(const action of actions){const context=speechContext(u,v,h,action),line=pickSpeech(rows,context,seed);if(line)return {...line,portrait:line.portrait||faceURL(faces,u.characterId,action,base,line.portraitExpression,{...context,criticalHit:isReaction&&!!s.hit&&!!s.critical})}}};
- const attack=choose(a,b,a.hp,[...(s.critical?["critical"]:[]),action,"attack"]),reply=choose(b,a,s.hpAfter,[reaction,...(reaction==="guard"?["hit"]:[])],true);
+ const afterSta=Number.isFinite(b.sta)&&Number.isFinite(b.maxSta)&&b.maxSta>0?Math.round(Math.max(0,Math.min(b.maxSta,b.sta-Math.max(0,Number(s.extraFatigue)||0)))*100)/100:b.sta;
+ const attack=choose(a,b,a.hp,action==="followup"?["followup","attack"]:[...(s.critical?["critical"]:[]),action,"attack"]),reply=choose({...b,sta:afterSta},a,s.hpAfter,[reaction,...(reaction==="guard"?["hit"]:[])],true);
  return {...(attack?{attack}:{}),...(reply?{reaction:reply}:{})};
 }
 
@@ -77,7 +78,7 @@ function faceIndex(raw){
  return faces;
 }
 function faceURL(faces,character,action,base,explicit="",context={}){
- const expression=({attack:"attack",counter:"attack",preemptive:"attack",cover:"attack",area:"attack",critical:"attack",hit:"hurt",guard:"guard",evade:"evade",defeat:"defeat"})[action]??"normal";
+ const expression=({attack:"attack",followup:"attack",counter:"attack",preemptive:"attack",cover:"attack",area:"attack",critical:"attack",hit:"hurt",guard:"guard",evade:"evade",defeat:"defeat"})[action]??"normal";
  const own=faces.filter(x=>x.character===character);
  const fatigue=({heavy:["fatigueheavy","fatiguemedium","fatiguelight"],medium:["fatiguemedium","fatiguelight"],light:["fatiguelight"]})[context.staBand]??[];
  const candidates=explicit?[explicit]:action==="defeat"||context.health==="defeated"?["defeat","normal"]:[

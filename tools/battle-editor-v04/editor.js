@@ -326,7 +326,7 @@ function initSpeechPortraits(){
  refreshLocalSpeechFaces().then(()=>speechFaceNotice("保存済み表情を確認しました。下の傷・汗・汚れは別保存です。")).catch(e=>{speechFaceNotice(e.message);refreshSpeechFacePreview()});
 }
 let sharedSpeech=Speech.emptySpeech(),speechFaces=[],speechLibrary=Speech.emptySpeech(),speechSeed=0,speechEditing=-1,speechPerson="mira",speechLoadFailed=false;
-const speechLabels={attack:"通常攻撃",counter:"反撃",preemptive:"先制反撃",cover:"援護",area:"範囲攻撃",critical:"必殺攻撃",hit:"被弾",guard:"防御",evade:"回避",defeat:"撃破・撤退"};
+const speechLabels={attack:"通常攻撃",followup:"追撃",counter:"反撃",preemptive:"先制反撃",cover:"援護",area:"範囲攻撃",critical:"必殺攻撃",hit:"被弾",guard:"防御",evade:"回避",defeat:"撃破・撤退"};
 const speechHealthLabels={healthy:"健康（HP75〜100%）",wounded:"軽傷（HP40%超〜75%未満）",heavy:"重傷（HP20%超〜40%以下）",critical:"瀕死（HP0%超〜20%以下）",defeated:"撃破（HP0%）"};
 const speechStaLabels={fresh:"余力あり（STA60%超）",light:"軽度疲労（30%超〜60%）",medium:"中度疲労（10%超〜30%）",heavy:"重度疲労（0〜10%）"};
 const speechRankLabels={stronger:"格上（相手のLvが5以上高い）",equal:"互角（Lv差4以内）",weaker:"格下（相手のLvが5以上低い）"};
@@ -391,7 +391,7 @@ function automaticSpeech(frame){
  if(!$("speechAuto").checked)return null;
  const s=compiled.segments.find(v=>frame.time>=v.start&&frame.time<v.end);if(!s)return null;
  const make=side=>({characterId:scene.motion.sides[side].character,side,level:Number($("speech"+(side==="ally"?"Ally":"Enemy")+"Lv").value),hp:s.before.hp[side],maxHp:scene.units[side].maxHp,sta:portraitFxConfig(side).sta,maxSta:portraitFxConfig(side).maxSta});
- const prior=compiled.segments[s.index-1],kind=prior&&prior.actor!==s.actor?"反撃：":"";
+ const prior=compiled.segments[s.index-1],kind=s.attackKind==="followup"?"追撃：":prior&&prior.actor!==s.actor?"反撃：":"";
  const event={attacker:make(s.actor),defender:make(s.target),kind,strike:{hpAfter:s.after.hp[s.target],hit:s.outcome!=="miss",critical:s.outcome==="critical",reason:s.outcome==="guard"?"guard":""}};
  const phase=frame.time<s.impact?"attack":"reaction",side=phase==="attack"?s.actor:s.target,line=Speech.selectSpeech(event,Speech.speechProfiles(sharedSpeech,speechLibrary),speechSeed+s.index,combinedSpeechFaces(),S.base)[phase];
  return line?{...line,side,name:scene.units[side].name,phase}:null;

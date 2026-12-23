@@ -1,0 +1,22 @@
+const assert=require("node:assert/strict"),S=require("../battle-presentation-editor/motion-integration"),FX=require("./portrait-fx");
+const a={id:"a",characterId:"mira",side:"ally",hp:18,maxHp:30,sta:2.5,maxSta:10,level:4,name:"ミラ",weaponType:"sword"},b={id:"b",characterId:"enemy",side:"enemy",hp:25,maxHp:30,sta:7,maxSta:10,level:4,name:"敵",weaponType:"sword"};
+const event={attacker:a,defender:b,kind:"追撃：",strike:{hit:true,critical:true,hpAfter:12,extraFatigue:5},night:true};
+const raw={...S.emptySpeech(),profiles:{mira:[{action:"attack",text:"通常"},{action:"critical",text:"必殺"},{action:"followup",text:"追撃",staBand:"medium"}],enemy:[{action:"hit",text:"被弾",staBand:"medium"}]}};
+const profiles=S.normalizeSpeech(raw).profiles,prior=JSON.stringify(event);
+assert.equal(S.selectSpeech(event,profiles).attack.text,"追撃");
+assert.equal(S.selectSpeech(event,profiles).reaction.text,"被弾"); // post-impact extra fatigue
+assert.equal(S.selectSpeech({...event,kind:"",strike:{...event.strike,attackKind:"followup"}},profiles).attack.text,"追撃");
+assert.equal(S.selectSpeech(event,{mira:profiles.mira.filter(r=>r.action!=="followup")}).attack.text,"通常");
+assert.equal(S.selectSpeech({...event,kind:"反撃："},profiles).attack.text,"必殺");
+assert.equal(S.fromStrike(event).strikes[0].attackKind,"followup");
+const atk=FX.confirmed(event,"attack",{night:true}),hurt=FX.confirmed(event,"reaction",{night:true});
+assert.ok(atk.wound>0&&atk.sweat>50&&atk.dirt>0);assert.ok(hurt.wound>0&&hurt.sweat>50);assert.equal(hurt.light,"night");
+assert.equal(FX.autoValues({hp:30,maxHp:30,sta:10,maxSta:10},{}).wound,0);
+assert.equal(FX.autoValues({hp:30,maxHp:30,sta:10,maxSta:10},{}).sweat,0);
+assert.equal(FX.autoValues({hp:30,maxHp:30},{}).sweat,0);
+assert.ok(FX.autoValues({hp:5,maxHp:30,sta:1,maxSta:10},{}).wound>atk.wound);
+assert.equal(JSON.stringify(event),prior);
+const E=S.create(),scene=E.example();scene.units.ally.hp=18;const c=E.compile(scene);
+const cfg={mode:"auto",sta:2.5,maxSta:10,wound:0,sweat:0,dirt:0,light:"auto",lightStrength:50,scale:1,offsetX:0,offsetY:0,mirror:false};
+assert.equal(FX.evaluate(cfg,c.scene,c.segments,0,"ally").wound,atk.wound);
+console.log("追撃専用・通常フォールバック・反撃区別、実HP/STA・被弾後疲労・既存傷・夜・試作一致・戦闘データ不変 PASS");

@@ -58,6 +58,8 @@ jobs:
           node tools/battle-presentation-editor/class-appearance.test.js
           node tools/battle-presentation-editor/motion-integration.test.js
           node tools/battle-presentation-editor/confirmed-exchange.test.js
+          node tools/battle-editor-v04/live-portrait-followup.test.cjs
+          node tools/dialogue-editor/common-face.test.cjs
           node workbench/stage-editor/integration-trial.test.js
           node workbench/stage-editor/integration-map-view.test.js
           node --check tools/movie-editor/editor.js

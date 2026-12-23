@@ -20,12 +20,28 @@ function setImage(img,src,dummy){
 function loadLocal(){try{const raw=root.localStorage.getItem("valdia-character-motion-library-v1");local=raw?M.normalize(JSON.parse(raw)):M.empty();E.setLibraries(local,shared);note("端末モーション "+local.motions.length+"件")}catch(e){note("端末読込失敗："+e.message)}}
 async function loadShared(){if(loading||running)return;loading=true;$("qaShared").disabled=true;try{catalog=await S.fetchCatalog(root.fetch.bind(root));shared=S.asLibrary(catalog.shared,catalog.images);E.setLibraries(local,shared);assets.setIndex(catalog.images);note("共有モーション "+shared.motions.length+"件")}catch(e){note("共有読込失敗："+e.message)}finally{loading=false;$("qaShared").disabled=false}}
 const Speech=root.ValdiaBattleMotion;
-let sharedSpeech=Speech.emptySpeech(),faces=[],speechSeed=0;
+const Portraits=root.ValdiaSpeechPortraits,PortraitFX=root.ValdiaPortraitFX;
+let sharedSpeech=Speech.emptySpeech(),faces=[],sharedLayers=[],localFaces=[],localLayers=[],speechSeed=0;
+let localLoad=null;
+function refreshLocalFaces(){
+ if(!Portraits||!root.indexedDB||running)return Promise.resolve();
+ if(localLoad)return localLoad;
+ localLoad=Promise.allSettled([Portraits.createStore(root.indexedDB).list(),Portraits.createOverlayStore(root.indexedDB).list()]).then(([f,l])=>{
+  if(running)return;
+  for(const [result,old,slots,assign] of [[f,localFaces,Portraits.expressions,v=>localFaces=v],[l,localLayers,Portraits.overlaySlots,v=>localLayers=v]]){
+   if(result.status!=="fulfilled")continue;
+   const next=[];for(const row of result.value){if(!row||typeof row.character!=="string"||!slots.includes(row.expression)||!(row.blob instanceof Blob))continue;try{next.push({...row,localURL:URL.createObjectURL(row.blob)})}catch(_){}}
+   for(const row of old)URL.revokeObjectURL(row.localURL);assign(next);
+  }
+ }).finally(()=>{localLoad=null});return localLoad;
+}
+root.addEventListener("focus",()=>refreshLocalFaces().catch(()=>{}));
+root.addEventListener("pagehide",()=>{if(!running){for(const row of [...localFaces,...localLayers])URL.revokeObjectURL(row.localURL);localFaces=[];localLayers=[]}});
 async function loadSpeech(){
  const read=async path=>{const res=await root.fetch(S.base+path,{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);return res.json()};
  await Promise.allSettled([
   read("tools/battle-presentation-editor/speech-library.json").then(v=>{sharedSpeech=Speech.normalizeSpeech(v)}),
-  read(S.imagePath).then(v=>{faces=Speech.faceIndex(v)})
+  read(S.imagePath).then(v=>{faces=Speech.faceIndex(v);if(Portraits)sharedLayers=Portraits.sharedIndex(v,"face_overlay")}),refreshLocalFaces()
  ]);
 }
 function speechFor(event){
@@ -35,10 +51,14 @@ function speechFor(event){
  const list=Array.isArray(event)?event:[event],seed=speechSeed++;
  const result=list.map((e,i)=>{
   try{
-   const d=Speech.selectSpeech(e,profiles,seed+i,faces,S.base);
+   const d=Speech.selectSpeech(e,profiles,seed+i,[...localFaces,...faces],S.base),transientPortraits={};
    // Legacy manual paths in the speech library are relative to the battle editor.
-   for(const line of Object.values(d))if(line.portrait&&!/^https:\/\//i.test(line.portrait))line.portrait=new URL(line.portrait,S.base+"tools/battle-editor-v04/").href;
-   return {...e,dialogue:{...d,...e.dialogue}};
+   for(const [phase,line] of Object.entries(d)){
+    if(e.dialogue?.[phase])continue;
+    if(line.portrait?.startsWith("blob:")){transientPortraits[phase]=line.portrait;line.portrait=""}
+    else if(line.portrait&&!/^https:\/\//i.test(line.portrait))line.portrait=new URL(line.portrait,S.base+"tools/battle-editor-v04/").href;
+   }
+   return {...e,dialogue:{...d,...e.dialogue},transientPortraits};
   }catch(_){return e}
  });
  return Array.isArray(event)?result:result[0];
@@ -50,12 +70,26 @@ function sound(cue){
  // 正式SE参照が設定された場合のみ再生。BGMと設定値は変更しない。
  try{const owner=running;if(!owner)return;const audio=root.ValdiaAudio,a=new Audio();const url=new URL(cue.sound,document.baseURI);const managed=url.origin===new URL(document.baseURI).origin||url.hostname==="raw.githubusercontent.com"||url.protocol==="data:"||url.protocol==="blob:";if(url.hostname==="raw.githubusercontent.com")a.crossOrigin="anonymous";a.src=cue.sound;a.volume=.5;audio.registerAudio?.(a,"se",{managedVolume:true,volume:.5,webAudio:managed,preload:"none"});owner.sounds.add(a);const release=()=>{owner.sounds.delete(a);audio.unregisterAudio?.(a)};a.onended=a.onerror=release;a.play().catch(release)}catch(_){}
 }
-function play(scene,h){
+function play(scene,h,confirmedEvents=[]){
  if(running)throw Error("演出はすでに表示中");
  if($("qaFail").checked){$("qaFail").checked=false;throw Error("試験用演出失敗")}
  const c=E.compile(scene),plan=media?.compile(c),soundCursor=plan?media.soundCursor(plan):null,composition=media,overlay=$("qaOverlay"),prior=document.activeElement,game=$("test");
  let t=0,last=null,raf=0,live=true;
- const imageCache=new Map(),fxNodes=new Map();
+ const imageCache=new Map(),fxNodes=new Map(),portraitCanvas=PortraitFX?$("qaSpeechFaceFx"):null;
+ function portraitLayers(character){
+  const result={};for(const row of [...sharedLayers,...localLayers]){
+   if(row.character!==character)continue;
+   const url=row.localURL||S.base+row.path.split("/").map(encodeURIComponent).join("/"),image=obtain(url);
+   if(image?.ready)result[row.expression]=image.img;
+  }return result;
+ }
+ function drawPortrait(line){
+  if(!portraitCanvas)return;
+  const segment=c.segments.find(v=>t>=v.start&&t<v.end),event=segment&&confirmedEvents[segment.index];
+  if(!line||!event){PortraitFX.paint(portraitCanvas,null,null,{},false);return}
+  const unit=line.phase==="attack"?event.attacker:event.defender;
+  try{PortraitFX.paint(portraitCanvas,$("qaSpeechPortrait"),PortraitFX.confirmed(event,line.phase,c.scene),portraitLayers(unit.characterId),false)}catch(e){portraitCanvas.hidden=true}
+ }
  // Use the same procedural environment renderer as the battle editor.
  const envLayers=[],envRoot=$("qaWorld");let environmentRenderer=null,envLast=-1;
  if(root.ValdiaBattleEnvironment&&envRoot&&c.scene.environment){try{for(const z of [1,3,4]){const cv=document.createElement("canvas");cv.setAttribute("aria-hidden","true");cv.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:"+z;envRoot.append(cv);envLayers.push(cv)}environmentRenderer=root.ValdiaBattleEnvironment.create(...envLayers)}catch(e){for(const cv of envLayers)cv.remove();envLayers.length=0;console.warn("環境演出初期化失敗",e)}}
@@ -69,7 +103,7 @@ function play(scene,h){
  const seen=new Set();for(const e of m.effects){seen.add(e.id);let n=fxNodes.get(e.id);if(!n){n=document.createElement("img");n.alt="";$("qaMediaFx").append(n);fxNodes.set(e.id,n)}const a=obtain(e.url);n.hidden=!a?.ready;if(a?.ready&&n.src!==a.img.src)n.src=a.img.src;n.style.left=e.x*100+"%";n.style.top=e.y*100+"%";n.style.transform="translate(-50%,-50%) scaleX("+(e.mirror?-1:1)+")"}for(const [id,n] of fxNodes)if(!seen.has(id)){n.remove();fxNodes.delete(id)}
  }
  const previousInert=game.inert;const previousOverflow=document.body.style.overflow;
- function stop(){if(!live)return;live=false;cancelAnimationFrame(raf);for(const cv of envLayers)cv.remove();for(const a of state.sounds){try{a.pause()}catch(_){}root.ValdiaAudio?.unregisterAudio?.(a)}state.sounds.clear();running=null;assets.clear();for(const e of imageCache.values()){e.img.onload=null;e.img.onerror=null}imageCache.clear();for(const n of fxNodes.values())n.remove();fxNodes.clear();for(const side of ["ally","enemy","Common"]){const b=$("qaBg"+side);if(b){b.style.backgroundImage="";b.style.filter="";b.style.opacity="1";b.style.backgroundPosition="center";b.classList.remove("qaChargeFlow")}}$("qaSpeech").hidden=true;setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));overlay.hidden=true;game.inert=previousInert;document.body.style.overflow=previousOverflow;for(const side of ["ally","enemy"])setImage($("qaArt"+side),"",$("qaDummy"+side));try{prior?.focus()}catch(_){}}
+ function stop(){if(!live)return;live=false;cancelAnimationFrame(raf);for(const cv of envLayers)cv.remove();for(const a of state.sounds){try{a.pause()}catch(_){}root.ValdiaAudio?.unregisterAudio?.(a)}state.sounds.clear();running=null;assets.clear();for(const e of imageCache.values()){e.img.onload=null;e.img.onerror=null}imageCache.clear();for(const n of fxNodes.values())n.remove();fxNodes.clear();for(const side of ["ally","enemy","Common"]){const b=$("qaBg"+side);if(b){b.style.backgroundImage="";b.style.filter="";b.style.opacity="1";b.style.backgroundPosition="center";b.classList.remove("qaChargeFlow")}}$("qaSpeech").hidden=true;if(portraitCanvas)PortraitFX.paint(portraitCanvas,null,null,{},false);setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));overlay.hidden=true;game.inert=previousInert;document.body.style.overflow=previousOverflow;for(const side of ["ally","enemy"])setImage($("qaArt"+side),"",$("qaDummy"+side));try{prior?.focus()}catch(_){}}
  function draw(){const f=E.evaluate(c,t);$("qaPhase").textContent=f.phase;const l=f.layout,split=l.split,commonBg=$("qaBgCommon");if(commonBg){commonBg.hidden=!l.chargeTransition;commonBg.dataset.terrain=scene.terrain}
   $("qaStage").classList.toggle("night",scene.night);$("qaWorld").style.transform="translateX("+f.camera.shake+"px) scale("+f.camera.zoom+")";
   for(const side of ["ally","enemy"]){const u=f.units[side],cfg=c.scene.units[side],b=$("qaBg"+side),node=$("qaActor"+side),img=$("qaArt"+side),dummy=$("qaDummy"+side),mf=u.motionFrame,src=assets.resolve(mf);
@@ -81,7 +115,8 @@ function play(scene,h){
   const d=$("qaDivider");d.hidden=!split;d.style.opacity=String(l.splitOpacity??1);d.style.clipPath=f.layout.divider;d.style.background=c.scene.layout.color;
   const fx=$("qaFx");fx.hidden=!f.effect;if(f.effect){const p=f.effect;fx.style.left=p.x*100+"%";fx.style.top=p.y*100+"%";fx.style.opacity=p.opacity;fx.textContent=p.kind==="projectile"?"◆":p.kind==="miss"?"MISS":p.kind==="critical"?"必殺 "+p.damage:p.kind==="guard"?"GUARD "+p.damage:String(p.damage)}
   const line=E.dialogueAt(c,t);$("qaSpeech").hidden=!line;
-  if(line){$("qaSpeechName").textContent=line.name;$("qaSpeechText").textContent=line.text;setImage($("qaSpeechPortrait"),line.portrait||"",$("qaSpeechDummy"))}else setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));
+  if(line){const segment=c.segments.find(v=>t>=v.start&&t<v.end),event=segment&&confirmedEvents[segment.index];$("qaSpeechName").textContent=line.name;$("qaSpeechText").textContent=line.text;setImage($("qaSpeechPortrait"),event?.transientPortraits?.[line.phase]||line.portrait||"",$("qaSpeechDummy"))}else setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));
+  drawPortrait(line);
   drawMedia(f);if(environmentRenderer&&Math.abs(t-envLast)>=1/30){try{environmentRenderer.draw(c.scene.environment,t,c.scene.night,reduced,t);envLast=t}catch(e){for(const cv of envLayers)cv.remove();environmentRenderer=null;console.warn("環境演出描画失敗",e)}}$("qaTime").textContent=t.toFixed(2)+" / "+c.duration.toFixed(2)+" 秒";
  }
  const state={stop,draw,handle:h,sounds:new Set()};running=state;
@@ -105,7 +140,7 @@ function playConfirmed(event){
   try{
    const enriched=speechFor(event),scene=Array.isArray(enriched)?Speech.fromExchange(enriched):Speech.fromStrike(enriched);
    const duration=E.compile(scene).duration;
-   stop=play(scene,{complete:()=>finish("complete"),skip:()=>finish("skip"),fail:()=>finish("failed")});
+   stop=play(scene,{complete:()=>finish("complete"),skip:()=>finish("skip"),fail:()=>finish("failed")},Array.isArray(enriched)?enriched:[enriched]);
    if(finished)stop?.();else timer=setTimeout(()=>finish("timeout"),Math.ceil(duration*1000)+3000);
   }catch(e){note("演出失敗："+e.message);finish("failed")}
  });

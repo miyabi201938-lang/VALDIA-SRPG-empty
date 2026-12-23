@@ -2,15 +2,28 @@
 (function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaPortraitFX=api})(globalThis,function(){
 "use strict";
 const clamp=(n,a=0,b=100)=>Math.max(a,Math.min(b,n));
+function autoValues({hp,maxHp,sta,maxSta},scene){
+ const injury=Number.isFinite(hp)&&Number.isFinite(maxHp)&&maxHp>0?clamp(1-hp/maxHp,0,1):0;
+ const fatigue=Number.isFinite(sta)&&Number.isFinite(maxSta)&&maxSta>0?clamp(1-sta/maxSta,0,1):0;
+ const wet=["rain","heavyRain","blizzard"].includes(scene.environment?.weather);
+ const light=(scene.environment?.fire?.intensity??0)>0||(scene.environment?.fireFront?.intensity??0)>0?"fire":scene.night?"night":"normal";
+ return {wound:injury>0?Math.round(clamp(15+injury*85)):0,sweat:Math.round(clamp((fatigue-.12)*115)),dirt:Math.round(clamp(fatigue*(wet?74:50)+injury*25)),light};
+}
+function confirmed(event,phase,scene){
+ if(!event||!["attack","reaction"].includes(phase))return null;
+ const u=phase==="attack"?event.attacker:event.defender;if(!u)return null;
+ const hp=phase==="reaction"?event.strike.hpAfter:u.hp;
+ const sta=phase==="reaction"&&Number.isFinite(u.sta)?Math.round(Math.max(0,u.sta-Math.max(0,Number(event.strike.extraFatigue)||0))*100)/100:u.sta;
+ return {...autoValues({...u,hp,sta},scene),lightStrength:50,offsetX:0,offsetY:0,scale:1,mirror:false};
+}
 function evaluate(config,scene,segments=[],time=0,side="ally"){
  const u=scene.units[side],spent=segments.filter(s=>s.target===side&&s.impact<=time&&s.after.hp[side]<s.before.hp[side]);
  const hpLoss=spent.reduce((sum,s)=>sum+s.before.hp[side]-s.after.hp[side],0);
- const fatigue=1-config.sta/config.maxSta;
- const wet=["rain","heavyRain","blizzard"].includes(scene.environment?.weather);
- const wound=config.mode==="auto"?Math.max(config.wound,spent.length?Math.round(clamp(25+hpLoss/u.maxHp*85+Math.max(0,spent.length-1)*9)):0):config.wound;
- const sweat=config.mode==="auto"?Math.max(config.sweat,Math.round(clamp((fatigue-.12)*115))):config.sweat;
- const dirt=config.mode==="auto"?Math.max(config.dirt,Math.round(clamp(fatigue*(wet?74:50)+spent.length*(wet?8:5)))):config.dirt;
- const light=config.light==="auto"?((scene.environment?.fire?.intensity??0)>0||(scene.environment?.fireFront?.intensity??0)>0?"fire":scene.night?"night":"normal"):config.light;
+ const hp=Math.max(0,u.hp-hpLoss),auto=autoValues({hp,maxHp:u.maxHp,sta:config.sta,maxSta:config.maxSta},scene);
+ const wound=config.mode==="auto"?Math.max(config.wound,auto.wound):config.wound;
+ const sweat=config.mode==="auto"?Math.max(config.sweat,auto.sweat):config.sweat;
+ const dirt=config.mode==="auto"?Math.max(config.dirt,auto.dirt):config.dirt;
+ const light=config.light==="auto"?auto.light:config.light;
  return {wound,sweat,dirt,light,lightStrength:config.lightStrength,offsetX:config.offsetX,offsetY:config.offsetY,scale:config.scale,mirror:config.mirror};
 }
 function selectLayer(assets,kind,opacity){
@@ -58,5 +71,5 @@ function paint(canvas,img,v,assets={},allowProcedural=true){
  }
  ctx.restore();ctx.globalCompositeOperation="destination-in";ctx.drawImage(img,x,y,w,h);ctx.globalCompositeOperation="source-over";
 }
-return {evaluate,paint,selectLayer};
+return {evaluate,confirmed,autoValues,paint,selectLayer};
 });
