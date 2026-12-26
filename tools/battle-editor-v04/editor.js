@@ -477,7 +477,9 @@ $("envThunderTest").onclick=async()=>{
 
 function renderFrame(frame,override=null){
  scheduleAmbientPreview();const seconds=ambientNow();if(ambientAudioReady&&audioAllowed())startAmbientAudioTimer();
- environmentRenderer.draw(scene.environment,override?.seconds??frame.time,scene.night,reducedFlashes(),$("ambientPreview").checked||playing||poseMode?seconds:frame.time,false,cinema?.active()?{width:960,height:540}:null);tickAmbientAudio(seconds);
+ const layers=!cinema?.active()||Env.hasLayers(scene.environment);
+ if(layers)environmentRenderer.draw(scene.environment,override?.seconds??frame.time,scene.night,reducedFlashes(),$("ambientPreview").checked||playing||poseMode?seconds:frame.time,false,cinema?.active()?{width:960,height:540}:null);
+ tickAmbientAudio(seconds);
  const units=frame.units,shotActors={};
  $("preview").classList.toggle("night",scene.night);
  $("background").dataset.terrain=scene.terrain;
@@ -535,7 +537,7 @@ function renderFrame(frame,override=null){
  if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);battleFaceFx=portraitFxValue(line.side,frame.time);battleFaceCharacter=scene.motion.sides[line.side].character;setImage($("battleLinePortrait"),line.portrait||"",$("battleLinePlaceholder"))}else{battleFaceFx=null;battleFaceCharacter="";setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
  paintBattlePortraitFx();if($("portraitFxPanel").open)paintSpeechPortraitFx();
  drawMedia(frame,override);drawReaction(frame,override);
- if(cinema?.active())renderCinema(frame,shotActors,line,damage,layout);
+ if(cinema?.active())renderCinema(frame,shotActors,line,damage,layout,layers);
  $text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.hitStopping?"（ヒットストップ）":"")+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
 }
 function showTime(){
@@ -966,7 +968,7 @@ async function loadForFilm(initial=false){
    $("film").dataset.ready="true";
  }
 }
-function renderCinema(frame,actors,line,damage,layout){
+function renderCinema(frame,actors,line,damage,layout,layers){
  const configs={ally:portraitFxConfig("ally"),enemy:portraitFxConfig("enemy")};
  const stats={ally:liveConfig("ally",frame.time),enemy:liveConfig("enemy",frame.time)};
  const side=cinema.side(),a=scene.motion.sides[side],actor=actors[side];
@@ -986,7 +988,7 @@ function renderCinema(frame,actors,line,damage,layout){
    speechLabel:speechLabels[line?.action]||"個別指定",
    grade:Env.backgroundGrade(scene.environment),reaction:compiled.segments[frame.active]?reactionChoice(compiled.segments[frame.active]):null,
    reduced:reducedFlashes(),backgrounds:{common:src("bgImg"),ally:src("allyBgImg"),enemy:src("enemyBgImg")},
-   rear:$("environmentRear"),light:$("environmentLight"),front:$("environmentFront"),
+   rear:layers?$("environmentRear"):null,light:layers?$("environmentLight"):null,front:layers?$("environmentFront"):null,
    overlay:$("battleLineFaceFx").hidden?null:$("battleLineFaceFx")});
 }
 function setCondition(side,params){

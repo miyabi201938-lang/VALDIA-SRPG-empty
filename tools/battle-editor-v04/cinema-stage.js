@@ -555,8 +555,30 @@
   function create(canvas,redraw) {
     const c=canvas.getContext('2d',{alpha:false}),images=pool(redraw),layers={};
     const projects={ally:M.project(),enemy:M.project()},previous={};
+    // Keep recorded and paused frames at the master size. During playback there is
+    // no benefit in rasterizing far more pixels than the actual viewport can show.
+    let limit=1536,started=0,samples=0;
+    function previewResolution(mode,rect) {
+      const now=performance.now();
+      if(mode!=='auto'){
+        limit=1536;started=0;samples=0;
+        return mode==='light'?768:1536;
+      }
+      const shown=Math.min(rect.width,rect.height*16/9)*(root.devicePixelRatio||1);
+      const ideal=clamp(Math.round(shown/64)*64,768,1536);
+      if(!started)started=now;
+      else if(++samples>=9){
+        const ms=(now-started)/samples;
+        // Step down on sustained load, never on an isolated long frame.
+        if(ms>37)limit=max(768,min(limit,ideal)-(ms>50?256:128));
+        started=now;samples=0;
+      }
+      return min(ideal,limit);
+    }
     function render(raw){
-      const v=compose({...raw,previous,compact:canvas.getBoundingClientRect().width<590});
+      const view=canvas.getBoundingClientRect(),width=previewResolution(raw.quality,view);
+      if(canvas.width!==width){canvas.width=width;canvas.height=width*9/16}
+      const v=compose({...raw,previous,compact:view.width<590});
       c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
       c.lineJoin='round';c.lineCap='round';c.imageSmoothingEnabled=true;
       c.save();

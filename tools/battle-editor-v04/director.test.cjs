@@ -165,3 +165,12 @@ test('weapon coordinates follow a mirrored cel, survive the image bundle and rej
  const copy=await pack.read(JSON.parse(JSON.stringify(data)),E.normalize,S.normalizeSpeech,P,decode,file);
  assert.deepEqual(copy.images.poseMeta.ally.attack.weaponAxes,src.weaponAxes);
 });
+
+test('only completely clear conditions can omit the three weather canvases',()=>{
+ const layers=require('./environment').hasLayers,e=D.example(E).environment;
+ assert.equal(layers(e),false);
+ for(const change of [{weather:'rain'},{weather:'denseFog'},{visibility:60},{fogOverlay:1},
+  {sky:'storm'},{lightStrength:5},{brightness:99},{lightning:true},{fireAtmosphereStrength:1},
+  {fire:{intensity:0,smoke:20}},{fireFront:{intensity:15}}])
+    assert.equal(layers({...e,...change}),true,JSON.stringify(change));
+});

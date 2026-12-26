@@ -241,6 +241,13 @@ function ambientWeatherShade(e,sky=skyState(e)){
  const intensity=Math.max(0,Math.min(1,(e.intensity??50)/100));
  return Math.min(.30,Math.max(base*(.55+.9*intensity),sky.cover*(sky.mode==="storm"?.20:.10)));
 }
+// A clear scene can skip all three offscreen layers. Grade and sky art live in the stage.
+function hasLayers(e){
+ return e.weather!=="clear"||skyState(e).cover>0||visibilityState(e).obscurity>0||
+   e.lightStrength>0||(e.brightness??100)!==100||!!e.lightning||
+   fireLayerState(e.fire).siteStrength>0||fireLayerState(e.fireFront).siteStrength>0||
+   fireAtmosphere(e).strength>0;
+}
 function create(rear,light,front){
  const canvases=[rear,light,front], contexts=canvases.map(c=>c.getContext("2d"));
  const flameCache=new Map(),fogCache=new Map(),patternCaches=new WeakMap();
@@ -385,5 +392,5 @@ function create(rear,light,front){
  }
  return {draw};
 }
-const api={create,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,fireLayerState,emberAt,emberState,backgroundGrade,ambientWeatherShade,rainSamples,windSamples,windAudioState,windMotionState};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
+const api={create,hasLayers,skyState,weatherState,visibilityState,lightningFlash,thunderCues,thunderSamples,rumbleSamples,createThunderAudio,fireField,fireSites,fireAtmosphere,fireLayerState,emberAt,emberState,backgroundGrade,ambientWeatherShade,rainSamples,windSamples,windAudioState,windMotionState};if(typeof module==="object"&&module.exports)module.exports=api;else root.ValdiaBattleEnvironment=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

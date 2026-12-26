@@ -48,7 +48,16 @@ async function main(){
    await click('filmAuto');assert.match(await label('filmWords'),/オフ/);await click('filmAuto');
    await click('filmFirst');
    await click('filmPlay');await p.waitForFunction(()=>Number(document.querySelector('#filmSeek').value)>.25);
+   const raster=()=>p.locator('#filmCanvas').evaluate(c=>[c.width,c.height]);
+   assert.ok((await raster())[0]<1536);
    await click('filmPlay');assert.equal(await label('filmPlay'),'再生');
+   assert.deepEqual(await raster(),[1536,864]);
+   for(const [quality,x] of [['light',768],['full',1536]]){
+    await p.locator('#filmQuality').evaluate((node,q)=>node.value=q,quality);
+    await click('filmPlay');assert.equal((await raster())[0],x);
+    await click('filmPlay');assert.deepEqual(await raster(),[1536,864]);
+   }
+   await p.locator('#filmQuality').evaluate(node=>node.value='auto');
    await click('filmFirst');await click('filmNext');assert.ok(Number(await value('filmSeek'))>0);
    await click('filmPrev');await click('filmFirst');
    console.log('Playback, scrubbing, HP, STA, expressions and automatic lines OK');

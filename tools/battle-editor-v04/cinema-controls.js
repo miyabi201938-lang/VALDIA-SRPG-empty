@@ -51,6 +51,9 @@
     function playing(running){
       if($('filmPlay').dataset.playing===String(running))return;
       $('filmPlay').dataset.playing=String(running);
+      // Restore full detail at natural end, even with no further playback ticks.
+      if(!running&&$('filmCanvas').width!==1536)
+        requestAnimationFrame(()=>{if(active&&!api.playing()&&$('filmCanvas').width!==1536)api.redraw()});
       icon($('filmPlay').querySelector('i'),running?'pause':'play');
       $('filmPlay').lastChild.textContent=running?'停止':'再生';
     }
@@ -113,7 +116,8 @@
       }
       $('filmAutoFx').checked=cfg.mode==='auto';$('filmAuto').checked=$('speechAuto').checked;
       $('filmVariant').disabled=!$('filmAuto').checked;
-      stage.render({...v,dramatic:$('filmDrama').checked,showFx:$('filmVfx').checked,showHud:$('filmHud').checked,subtitles:$('filmSubs').checked});
+      const quality=api.playing()&&$('filmRecording').hidden?$('filmQuality').value:'full';
+      stage.render({...v,quality,dramatic:$('filmDrama').checked,showFx:$('filmVfx').checked,showHud:$('filmHud').checked,subtitles:$('filmSubs').checked});
     }
     function issue(message){
       $('filmError').hidden=!message;put('filmError',message);
