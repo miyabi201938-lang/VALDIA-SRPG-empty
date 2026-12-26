@@ -1,0 +1,217 @@
+/* Canvas2D adapter. All input images are local PNGs. Each sheet is keyed by actor,
+ * action, mount and camera. Never fall back to another person's painted part. */
+(function(root) {
+  'use strict';
+  const M=root.ValdiaModel, R=root.ValdiaRig, D=root.ValdiaDraw;
+  const {pi,tau,D:rad,cos,sin,between,sub,add,mul}=R.math;
+  const images=new Map(), w=768, h=512;
+  function canvas(width=w,height=h) {
+    const c=document.createElement('canvas');c.width=width;c.height=height;return c;
+  }
+  async function load(png) {
+    if(images.has(png))return images.get(png);
+    const src='data:image/png;base64,'+png;
+    const img=new Image();
+    img.src=src;
+    try{ await img.decode(); }catch{ throw Error('PNGを開けません。ファイル形式を確認してください。'); }
+    if(!img.width||!img.height||img.width>4096||img.height>4096)throw Error('PNGの幅と高さは4096px以内です。');
+    images.set(png,img);return img;
+  }
+  function used(p) {
+    const set=new Set();
+    for(const a of Object.values(p.cast)){
+      for(const part of Object.values(a.parts))set.add(part.png);
+      for(const row of a.views||[])set.add(row.png);
+      for(const it of a.stills||[])set.add(it.row.png);
+      for(const c of Object.values(a.clips))for(const sheet of Object.values(c.sheets))
+        for(const row of sheet.frames)set.add(row.png);
+    }
+    return set;
+  }
+  async function prepare(p) {
+    M.validate(p);
+    const next=used(p);
+    for(const png of next)await load(png);
+    return p;
+  }
+  function prune(projects) {
+    const keep=new Set(projects.flatMap(p=>Array.from(used(p))));
+    for(const png of images.keys())if(!keep.has(png))images.delete(png);
+  }
+  const partKey=(slot,angle,expr='auto')=>[slot,M.sector(angle),expr].join('/');
+  const activeSheet=pose=> {
+    const s=pose.c.sheets[M.sector(pose.angle)];
+    return s&&Math.abs(((s.angle-pose.angle+540)%360)-180)<.05?s:null;
+  };
+  const sheetFrame=pose=>activeSheet(pose)?.frames[Math.min(pose.c.frames-1,Math.floor(pose.f+1e-6))];
+  const sheetScale=(img,frame)=>Math.min(w/img.width,h/img.height)*frame.scale;
+  function transformImage(c,img,part,position,rotation,size,dir=1){
+    const k=size*part.size/100/Math.max(img.width,img.height);
+    c.save();c.translate(...position.slice(0,2));c.rotate(rotation);
+    c.translate(part.x,part.y);c.rotate(part.rotation*rad);
+    c.globalAlpha*=part.opacity;c.scale(k*dir,k);c.drawImage(img,-img.width*.5,-img.height*.5);c.restore();
+  }
+  function sprite(c,pose,slot,pos,ang,size,opt) {
+    const parts=pose.a.parts,yaw=opt.yaw==null?pose.angle:opt.yaw/rad;
+    const part=parts[partKey(slot,yaw,opt.expression)]||parts[partKey(slot,yaw,'auto')];
+    const img=part&&images.get(part.png);
+    if(!img)return false;
+    // The weapon sprite is centered on its grip, not the center of its blade.
+    transformImage(c,img,part,pos,ang,size,opt.dir??1);
+    return true;
+  }
+  function reference(c,pose) {
+    const r=pose.a.parts[partKey('reference',pose.angle)];
+    if(r)transformImage(c,images.get(r.png),r,[pose.origin[0],256],0,380);
+  }
+  function drawRig(c,z,opt={}) {
+    c.save();c.translate(...z.origin);c.scale(z.worldScale,z.worldScale);
+    c.lineCap='round';c.lineJoin='round';
+    const d=D.make(c,z,{sprite:opt.noParts?null:sprite});
+    root.ValdiaHuman.render(d,root.ValdiaHorse.render);
+    c.restore();
+  }
+  function paintBlade(c,b,s) {
+    // Mask only the user-picked free span. A single rigid blade in canvas units
+    // is redrawn over the chosen anchor at identical length on all guide frames.
+    const len=Math.hypot(b.x2-b.x1,b.y2-b.y1);
+    c.save();c.translate(b.x1,b.y1);c.rotate(Math.atan2(b.y2-b.y1,b.x2-b.x1));
+    c.clearRect(.5,-b.radius,len+6,b.radius*2);
+    c.scale(1/s,1/s);
+    const L=b.length;
+    const steel=c.createLinearGradient(0,-5,0,5);
+    ['#e6f3fc','#8799b2','#f1f9ff','#7b8199','#d1ddeb'].forEach((v,i)=>steel.addColorStop(i/4,v));
+    const path=new Path2D('M-1 -5.1 L'+(L-32)+' -4.5 '+L+' 0 '+(L-30)+' 4.5 -1 5.1Z');
+    c.fillStyle=steel;c.fill(path);c.strokeStyle='#2b2431';c.lineWidth=1.45;c.stroke(path);
+    c.strokeStyle='#fcffff';c.lineWidth=1;c.beginPath();c.moveTo(1,-.32);c.lineTo(L-6,0);c.stroke();c.restore();
+  }
+  function art(c,row) {
+    const img=images.get(row.png);
+    if(!img)throw Error('作画連番を読み込めませんでした。');
+    const s=sheetScale(img,row);
+    c.save();c.translate(w/2+row.x,h/2+row.y);c.scale(s,s);
+    c.translate(-img.width/2,-img.height/2);
+    c.drawImage(img,0,0);
+    if(row.blade)paintBlade(c,row.blade,s);
+    c.restore();
+  }
+  function originalToScreen(row,x,y,inverse=false) {
+    const img=images.get(row.png),s=sheetScale(img,row);
+    return inverse?[(x-w/2-row.x)/s+img.width/2,(y-h/2-row.y)/s+img.height/2]
+      :[(x-img.width/2)*s+w/2+row.x,(y-img.height/2)*s+h/2+row.y];
+  }
+  function scene(c,z,opts={}){
+    c.save();
+    const row=sheetFrame(z);
+    let painted=!!(row&&(opts.art??z.c.showArt));
+    if(painted)art(c,row);
+    else drawRig(c,z,opts);
+    c.restore();return painted;
+  }
+  const handleNames={root:'腰',lean:'上体',head:'頭',r:'右手',l:'左手',blade:'武器',rLeg:'右足',lLeg:'左足',neck:'馬の首',poll:'鼻先',tail:'馬の尾'};
+  function skeleton(c,z,opt={}) {
+    const {screen:S,horse,arms,legs,head,shoulders,body}=z;
+    const zoom=opt.zoom||1,guide=opt.guide===true;
+    c.save();c.lineCap='round';c.lineJoin='round';
+    const colors=guide?['#ef6756','#4695ea','#0e817d','#e5aa19']:['#ff9074','#75cbff','#99ede4','#ffca69'];
+    function line(points,col,weight=1.8) {
+      c.beginPath();points.map(p=>S(p)).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+      c.strokeStyle='#15203399';c.lineWidth=(weight+2.35)/zoom;c.stroke();
+      c.strokeStyle=col;c.lineWidth=weight/zoom;c.stroke();
+    }
+    function dot(point,col,r=3,solid=false) {
+      const p=S(point);
+      c.beginPath();c.arc(p[0],p[1],r/zoom,0,tau);
+      c.fillStyle=solid?col:'#19202b';c.fill();
+      c.strokeStyle=solid?'#fff':col;c.lineWidth=(solid?1.35:1.65)/zoom;c.stroke();
+    }
+    if(horse){
+      line([horse.rump,horse.saddle,horse.neck,horse.poll,horse.jaw],colors[2]);
+      line(horse.tail,colors[2],1.5);
+      for(const l of horse.legs){
+        const col=colors[l.side>0?1:0];
+        line([horse.center,l.upper,l.elbow,l.knee,l.fetlock,l.toe],col);
+        for(const p of [l.upper,l.elbow,l.knee,l.fetlock,l.toe])dot(p,col);
+      }
+    }
+    if(z.p.role!=='horse'){
+      line([body,shoulders,z.neck,head],colors[2],2.6);
+      line(z.tail,colors[2],1.15);
+      line([z.sheath,z.sheathEnd],colors[3],1.32);
+      for(const id of ['L','R']){
+        const col=colors[id==='R'?0:1],a=arms[id],l=legs[id];
+        line([shoulders,a.shoulder,a.elbow,a.wrist],col,2.4);
+        line([body,l.hip,l.knee,l.ankle],col,2.4);
+        for(const p of [a.shoulder,a.elbow,l.hip,l.knee])dot(p,col,3.1);
+      }
+      line([z.weapon.hand,R.project(z.weapon.tip,-z.yaw)],colors[3],2.3);
+      const [x,y]=S(head);
+      c.beginPath();c.ellipse(x,y,19*z.worldScale,24*z.worldScale,0,0,tau);c.lineWidth=1.35/zoom;c.strokeStyle=colors[2];c.stroke();
+      line([head,add(head,R.turn([0,0,23],z.headTurn))],colors[2]);
+    }
+    for(const [id,point] of Object.entries(z.handles)){
+      const col=id==='r'||id==='rLeg'?colors[0]:id==='l'||id==='lLeg'?colors[1]:id==='blade'?colors[3]:colors[2];
+      const chosen=opt.active===id;
+      if(chosen)dot(point,'#fff',10);
+      dot(point,col,guide?3:5.5,true);
+    }
+    c.restore();
+  }
+  function contacts(z){
+    if(z.horse)return z.horse.legs.map(l=>({key:l.id,name:({FL:'左前',FR:'右前',HL:'左後',HR:'右後'})[l.id],on:l.step.contact,p:z.screen(l.toe)}));
+    return Object.entries(z.legs).map(([id,l])=>({key:id,name:id==='R'?'右足':'左足',on:l.contact&&l.error<.2,p:z.screen(l.ankle)}));
+  }
+  function guides(c,z,zoom) {
+    const feet=contacts(z);
+    c.save();c.lineCap='round';
+    for(const foot of feet){
+      const [x]=foot.p;
+      c.globalAlpha=foot.on?1:.5;
+      c.lineWidth=(foot.on?3:1)/zoom;
+      c.strokeStyle=foot.on?'#6bedcd':'#b9e4ee';
+      c.beginPath();c.moveTo(x-12,461);c.lineTo(x+12,461);c.stroke();
+    }
+    c.restore();
+  }
+  function bounds(c,threshold=5) {
+    const {width:w,height:h}=c.canvas, img=c.getImageData(0,0,w,h);
+    let left=w,right=-1,top=h,bottom=-1,count=0;
+    for(let i=3,n=0;i<img.data.length;i+=4,n++) {
+      if(img.data[i]<threshold)continue;
+      const x=n%w, y=Math.floor(n/w);
+      left=Math.min(x,left);right=Math.max(x,right);top=Math.min(y,top);bottom=Math.max(y,bottom);count++;
+    }
+    return {left,right,top,bottom,count};
+  }
+  function checker(c,width,height,n=16){
+    c.fillStyle='#e6e6ec';c.fillRect(0,0,width,height);c.fillStyle='#c1c5d0';
+    for(let i=0;i<height;i+=n)for(let j=(i/n%2)*n;j<width;j+=n*2)c.fillRect(j,i,n,n);
+  }
+  function portrait(c,z,opts={}){
+    const d=D.make(c,z);
+    c.save();c.lineCap='round';c.lineJoin='round';
+    const yaw=(opts.angle??z.angle)*rad;
+    const size=Math.min(c.canvas.width,c.canvas.height)/72;
+    c.translate(c.canvas.width/2,c.canvas.height*.51);c.scale(size,size);
+    const coat=z.a.metal;
+    d.shape('M-46 52 Q-44 29 -14 23 L-10 17 H10 L14 23 Q42 27 48 52Z',d.metal(coat,38));
+    d.shape('M-16 21 Q0 18 16 21 L15 35 H-16Z',d.metal(coat,15));
+    d.line('M-15 22 Q0 19 16 22',d.gold(16),1.65);
+    if(['long','tail'].includes(z.a.style)&&cos(yaw)>-.02) {
+      d.transform([-12*sin(yaw),-19],0,sin(yaw)<0?-1:1,1);
+      d.shape('M3 0 C-13 -20 -35 5 -14 34 Q-17 8 1 4Z',d.grad(-21,0,0,10,D.tone(z.a.hair,.34),z.a.hair,D.ink));
+      d.restore();
+    }
+    root.ValdiaFace.face(d,[0,-2],yaw);
+    c.restore();
+  }
+  // Battle dialogue framing is independent of the full-body camera.
+  function expression(z,expr,size=256) {
+    const cv=canvas(size,size);
+    const fixed={...z,b:{...z.b,expr,blink:0}};
+    portrait(cv.getContext('2d'),fixed,{angle:15*z.dir});
+    return cv;
+  }
+  root.ValdiaRender={w,h,expression,canvas,load,images,prepare,prune,partKey,activeSheet,sheetFrame,
+    originalToScreen,art,scene,skeleton,guides,contacts,reference,bounds,checker,portrait,handleNames};
+})(globalThis);

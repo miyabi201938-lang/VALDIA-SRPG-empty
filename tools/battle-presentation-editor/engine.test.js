@@ -18,7 +18,11 @@ equal(f(a.impact+.01).units.enemy.pose,"hit","hit pose");
 ok(f(a.launch+.2).units.ally.x>.24,"ally advances");
 equal(f(b.impact).units.ally.hp,26,"enemy counterattack damages ally");
 equal(f(b.impact+.01).units.ally.pose,"guard","guard pose");
-ok(f(b.launch+.2).units.enemy.x<.76,"enemy advances from right");
+// Already engaged after a melee hit. Verify the right-to-left approach with the enemy opening.
+equal(b.positions.start,a.positions.end,"melee contact is retained");
+equal(f(b.launch+.2).units.enemy.x,b.positions.contact.enemy,"no second approach in contact");
+const rightToLeft=E.compile({...ex,strikes:[ex.strikes[1]]});
+ok(E.evaluate(rightToLeft,rightToLeft.segments[0].launch+.2).units.enemy.x<.76,"enemy advances from right");
 equal(f(d.start).units.ally.sp,8,"SP at action start");
 equal(f(d.impact).units.enemy.hp,0,"lethal impact");
 equal(f(c.duration).units.enemy.pose,"defeat","defeat retained at end");

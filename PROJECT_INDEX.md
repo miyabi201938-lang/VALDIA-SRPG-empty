@@ -1,5 +1,7 @@
 # 開発管理の入口（2026-12-04追加）
 
+- [バトルエディタ v0.4](tools/battle-editor-v04/index.html) ・ [作画工房](tools/battle-editor-v04/motion-studio/index.html) ・ [試写・作画・表情とセリフの操作ガイド](docs/BATTLE_DIRECTOR_2026-12-27.md)
+
 - [START_HERE.md](START_HERE.md) — 全開発共通の最初に読むファイル
 - [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) — 短い全体状況と管理整備タスク
 - [docs/DEVELOPMENT_MANAGEMENT.md](docs/DEVELOPMENT_MANAGEMENT.md) — 作業開始・必要資料の選択・保存・検証・引き継ぎ

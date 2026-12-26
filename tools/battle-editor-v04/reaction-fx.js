@@ -11,10 +11,10 @@ function resolve(outcome,settings={},shared=null,manual=""){
  url:se==="auto"?manual||shared?.sound||"":""};
 }
 const actions={attack:"通常攻撃",followup:"追撃",move:"走行・踏み込み",ready:"構え",defeat:"撃破・倒れる"};
-function actionDefault(action,{weapon="common",terrain="plain",style="melee"}={}){
+function actionDefault(action,{weapon="common",terrain="plain",style="melee",mounted=false}={}){
  if(action==="ready")return "none";
  if(action==="defeat")return "fall";
- if(action==="move")return weapon==="cavalry"?"hoof":terrain==="water"?"stepWater":["city","fort","road"].includes(terrain)?"stepStone":"stepDirt";
+ if(action==="move")return mounted||weapon==="cavalry"?"hoof":terrain==="water"?"stepWater":["city","fort","road"].includes(terrain)?"stepStone":"stepDirt";
  if(action==="followup"&&weapon==="sword")return "thrust";
  return ({sword:"sword",spear:"thrust",axe:"axe",bow:"bow",magic:"magic",cavalry:"thrust",unarmed:"punch"})[weapon]||(style==="ranged"?"bow":style==="magic"?"magic":"sword")
 }
@@ -25,13 +25,23 @@ function resolveAction(action,settings={},context={},shared=null){
 function actionCues(compiled){
  const a=[];for(const s of compiled.segments){
  const w=s.weaponMotion,weapon=compiled.scene.motion?.enabled?compiled.scene.motion.sides[s.actor].weapon:"common",terrain=compiled.scene.layout?.sides?.[s.actor]?.terrain,context={weapon,style:s.style,terrain:terrain&&terrain!=="inherit"?terrain:compiled.scene.terrain};
+ const rider=w?.charge||compiled.scene.motion?.sides?.[s.actor]?.classId==="cavalry";
+ if(rider)context.mounted=true;
  const add=(action,time,sharedKind=null)=>a.push({action,time,index:s.index,context,sharedKind});
  if(!w||w.ready>0)add("ready",s.start+.001,"ready");
  let moveStart=w?s.start+w.ready/1000:s.launch,moveEnd=w?s.launch:s.impact;
  if(s.style==="melee"&&s.positions?.advance>.001&&moveEnd>moveStart+.015){
+ if(rider){
+  // Ground contacts of the studio's four-beat gallop. SP / weapon classification stay intact.
+  const cycle=.552/(w?.moveRate??1);
+  for(let step=0;moveStart+step*cycle<moveEnd;step++)for(const phase of [0,.15,.39,.54]){
+    const at=moveStart+(step+phase)*cycle+.001;if(at<moveEnd)add("move",at);
+  }
+ }else{
  const interval=(weapon==="cavalry"?.15:.19)/(w?.moveRate??1);
  const count=Math.max(1,Math.ceil((moveEnd-moveStart)/interval));
  for(let i=0;i<count;i++)add("move",moveStart+(i+.35)*(moveEnd-moveStart)/count);
+ }
  }
  const onset=s.style==="melee"?(w?s.launch+Math.min(.10,(s.impact-s.launch)*.5):Math.max(s.launch,s.impact-.10)):(s.release??s.launch);
  add(s.attackKind==="followup"?"followup":"attack",onset,s.style!=="melee"?"release":null);
@@ -72,12 +82,17 @@ function waveform(kind,rate=24000){
  }return data
 }
 function createAudio(){
- let context=null;const active=new Set();
+ let context=null,tap=null;const active=new Set();
  async function unlock(){try{const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)return false;context??=new C();if(context.state==="suspended")await context.resume();return context.state==="running"}catch(_){return false}}
  function play(kind,rate=1){if(!context||context.state!=="running"||!sounds.some(([id])=>id===kind&&id!=="auto"&&id!=="none"))return false;
- const data=waveform(kind,context.sampleRate),buffer=context.createBuffer(1,data.length,context.sampleRate);buffer.getChannelData(0).set(data);const src=context.createBufferSource();src.buffer=buffer;src.playbackRate.value=Math.max(.5,Math.min(4,rate));src.connect(context.destination);active.add(src);src.onended=()=>{active.delete(src);src.disconnect()};src.start();return true}
+ const data=waveform(kind,context.sampleRate),buffer=context.createBuffer(1,data.length,context.sampleRate);buffer.getChannelData(0).set(data);const src=context.createBufferSource();src.buffer=buffer;src.playbackRate.value=Math.max(.5,Math.min(4,rate));src.connect(context.destination);if(tap)src.connect(tap);active.add(src);src.onended=()=>{active.delete(src);src.disconnect()};src.start();return true}
  function stop(){for(const s of active){try{s.stop()}catch(_){}}active.clear()}
- return {unlock,play,stop}
+ async function attach(){
+   if(!await unlock()||!context.createMediaStreamDestination)return null;
+   detach();tap=context.createMediaStreamDestination();return tap.stream
+ }
+ function detach(){if(tap){tap.stream.getTracks().forEach(track=>track.stop());tap=null}}
+ return {unlock,play,stop,attach,detach}
 }
 return {effects,sounds,defaults,actions,resolve,resolveAction,actionDefault,actionCues,geometry,waveform,createAudio}
 });

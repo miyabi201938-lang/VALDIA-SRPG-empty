@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),P=require('./motion-id-picker');
-const profiles=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),catalog=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
+const profiles=process.argv[2]?JSON.parse(fs.readFileSync(process.argv[2],'utf8')):require('../character-encyclopedia/profiles.json');
+const catalog=process.argv[3]?JSON.parse(fs.readFileSync(process.argv[3],'utf8')):require('../class-equipment/catalog.json');
 const current={character:'lucas-ritter',classId:'custom-class',baseClassId:'mobile-infantry'};
 const before=JSON.stringify(current);
 const list=P.build(profiles,catalog,[{character:'extra-person',classId:'extra-class'}],[{character:'mira',classId:'assault-infantry'}],current);

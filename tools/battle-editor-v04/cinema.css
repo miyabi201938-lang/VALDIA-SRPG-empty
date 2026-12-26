@@ -1,0 +1,150 @@
+/* 戦闘演出ビュー。既存の編集パネルと環境専用URLの配置を維持する。 */
+#filmNav,#film {
+  --gold:#efc684;--ink:#edf1f9;--faint:#94a1b5;--edge:#323946;
+  --plate:#191e27;--panel:#151a22;--active:#34302b;
+  font:13px/1.5 "Hiragino Sans","Noto Sans CJK JP",system-ui,sans-serif;
+  color:var(--ink);
+}
+body:has(#film:not([hidden])) {background:#10141b}
+#filmNav {display:flex;gap:14px;align-items:center;padding:0 22px;height:60px;border-bottom:1px solid var(--edge);background:#151920;position:sticky;top:0;z-index:40}
+.film-brand {color:var(--gold);text-decoration:none;display:flex;align-items:center;gap:7px;font:700 21px/1 Georgia,serif;letter-spacing:.16em}
+#filmNav h1 {padding-left:16px;border-left:1px solid #393e49;font-size:14px;letter-spacing:.05em;color:#eaeef7;white-space:nowrap}
+.film-save {flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#93a1b6;font-size:11px}
+.film-save:before {content:"";display:inline-block;vertical-align:middle;width:6px;height:6px;border-radius:50%;background:#68c6af;margin-right:8px}
+#film,#film * {min-width:0}
+#film {width:100%;max-width:1680px;margin:auto;padding:18px clamp(14px,2.4vw,44px) 36px}
+#film button,#film select,#film input,#filmNav button {width:auto;margin:0;max-width:100%;font:inherit;color:inherit;letter-spacing:.01em;cursor:pointer}
+#film :is(button,select,input[type="number"]),#filmNav button {display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:6px 10px;min-height:33px;background:#202631;border:1px solid #363e4c;border-radius:6px;color:#d9e1ed;white-space:nowrap}
+#film :is(button,select):is(:hover,:focus-visible),#filmNav button:is(:hover,:focus-visible) {color:var(--gold);background:#2b303b;border-color:#596378}
+#film :focus-visible,#filmNav :focus-visible {outline:2px solid #f7cb7a;outline-offset:2px}
+#film button:disabled,#filmNav button:disabled {opacity:.45;cursor:default}
+#film button[aria-pressed="true"] {background:#383129;border-color:#866948;color:#f6cf90}
+#film button.film-main,#filmNav .film-main {color:#22180f;background:linear-gradient(105deg,#fadd9d,#edae5b);border:1px solid #f5c67f;font-weight:700;padding-inline:14px}
+#filmNav .film-tabs {display:flex;align-self:stretch;gap:4px;margin-left:24px}
+#filmNav .film-tabs button {background:none;border:none;border-radius:0;border-bottom:2px solid transparent;padding:4px 13px 2px;color:#a9b3c4}
+#filmNav .film-tabs button[aria-pressed="true"] {border-color:var(--gold);color:var(--gold)}
+:is(#film,#filmNav) i {display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:17px;height:17px;flex:none}
+:is(#film,#filmNav) i svg {width:100%;height:100%}
+.film-grid {display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,24vw,356px);gap:20px;align-items:start}
+.film-row,.film-actions {display:flex;align-items:center;gap:8px;justify-content:space-between}
+.film-title {margin:0 0 13px;min-height:32px}
+.film-title>div:first-child {display:flex;gap:11px;align-items:center}
+.film-title strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;letter-spacing:.06em}
+.film-diamond {font-size:14px;color:var(--gold)}
+#film .film-samples select {min-width:156px}
+#film .film-screen {position:relative;line-height:1;background:#11121b;isolation:isolate}
+#filmCanvas {display:block;width:100%;aspect-ratio:16/9;max-height:calc(100svh - 278px);min-height:228px;object-fit:contain}
+#film #filmHitbox {position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0}
+#film .film-message {position:absolute;inset:auto 4% 6%;background:#261923ec;border:1px solid #b36d68;color:#ffd0c7;padding:16px;line-height:1.6;border-radius:6px}
+#filmView {border-radius:9px 9px 8px 8px;border:1px solid #474649;background:#191e27;box-shadow:0 8px 26px #0003;overflow:hidden;position:relative}
+#filmView:fullscreen,#filmView.is-expanded {background:#080a0d;display:flex;flex-direction:column;justify-content:center}
+#filmView.is-expanded {position:fixed;inset:0;z-index:80;border-radius:0}
+#filmView:is(:fullscreen,.is-expanded) #filmCanvas {max-height:calc(100svh - 85px);min-height:0}
+#filmView:is(:fullscreen,.is-expanded) .film-transport {padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#film .film-transport {padding:4px 14px 11px;background:var(--plate)}
+.film-ruler {position:relative;height:26px;display:flex;align-items:center}
+#film .film-ruler input {position:relative;z-index:1;width:100%;padding:0;accent-color:var(--gold);height:18px;background:none;border:none;opacity:.96}
+#filmEvents {position:absolute;inset:0 7px}
+#film #filmEvents i {position:absolute;top:0;width:5px;height:5px;background:#d8ab6a;transform:translateX(-50%) rotate(45deg)}
+#film .film-transport button:not(.film-main),#film .film-footer button {padding:6px;background:none;border-color:transparent}
+#film .film-transport button[aria-pressed=true] {background:#403329;color:var(--gold)}
+#film .film-transport button:hover {color:var(--gold);background:#242a35}
+#film .film-transport i {width:18px;height:18px}
+#film #filmPlay {min-width:89px}
+#film .film-transport time {color:#abb5c8;font:12px/1.1 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;margin-left:9px;white-space:nowrap}
+#film .film-transport select {padding:4px 7px;font-size:12px;background:#131820}
+.film-block {background:var(--plate);border:1px solid var(--edge);border-radius:9px;padding:14px 16px}
+.film-side {display:grid;gap:13px}
+#film h2 {font:bold 14px/1.3 "Hiragino Sans","Noto Sans CJK JP",sans-serif;letter-spacing:.03em;display:flex;gap:9px;align-items:center;color:#edf0f6;margin:0}
+#film h2 i {color:var(--gold)}
+#film .film-block button[data-edit],#film #filmContact,#film #filmSpeech {background:transparent;border:0;padding:2px;color:var(--gold);font-size:12px}
+#film .film-block button[data-edit]:hover,#film #filmContact:hover,#film #filmSpeech:hover {color:#ffe5bc}
+#film .film-block button[data-edit] i,#film #filmSpeech i {width:14px}
+#film #filmSide {background:#10151d;padding:3px 7px;font-size:12px;min-height:27px}
+.film-profile {display:flex;align-items:center;gap:12px;margin:14px 0}
+.film-profile strong {display:block;letter-spacing:.025em;font-size:15px}
+.film-profile span,.film-profile small {display:block;color:#bcc8d8;font-size:12px;margin-top:4px}
+.film-profile small {font-size:11px;color:var(--faint)}
+#filmFaceBox {position:relative;display:grid;place-items:center;isolation:isolate;flex:none;width:79px;height:79px;overflow:hidden;background:linear-gradient(145deg,#28232a,#624933);border:1px solid #8b714c;border-radius:7px}
+#filmFaceBox img,#filmFaceBox canvas {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2}
+#filmFaceBox:not(:has(img[hidden])) i {display:none}
+#filmFaceBox i {width:30px;height:30px;color:#c79b65}
+.film-presets {display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#film .film-presets button {font-size:12px;padding:4px;min-height:31px}
+.film-levels {display:grid;gap:9px;margin:15px 0 13px}
+#film .film-levels label {display:grid;align-items:center;grid-template-columns:60px minmax(0,1fr) 61px;text-align:left;gap:5px;color:#bfc9d8;font-size:12px}
+#film .film-levels input {width:100%;padding:0;accent-color:#68d4bb}
+#film #filmSta {accent-color:#efc07b}
+#film .film-levels output {font:12px/1.3 ui-monospace,monospace;text-align:right;color:#fff;white-space:nowrap}
+#film details {border-top:1px solid var(--edge);padding-top:9px}
+#film summary {background:none;padding:0;cursor:pointer;font-size:12px;color:#adbacd}
+.film-costs,.film-options {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:9px 0 3px}
+.film-costs label {font-size:12px;display:grid;gap:4px}
+#film .film-costs input {width:100%}
+#film p,.film-footer {font-size:12px;color:var(--faint)}
+#film .film-check {display:flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap;color:#cccfde;cursor:pointer}
+#film .film-check input {accent-color:#f5c680;width:15px;height:15px}
+.film-quote {background:#10151e;border-left:2px solid #ce9f64;border-radius:0 6px 6px 0;padding:11px 12px;margin:14px 0 11px;min-height:89px}
+.film-quote small {display:block;font-size:11px;color:#dcb273;margin-bottom:4px}
+.film-quote span {font:600 14px/1.6 "Yu Mincho","Noto Serif CJK JP",serif;overflow-wrap:anywhere}
+#film .film-space button {font-size:12px;padding:4px 8px}
+#film .film-space {flex-wrap:wrap}
+#filmHint {color:#f1bb89;font-size:12px;padding-bottom:9px}
+.film-footer {display:flex;align-items:center;justify-content:space-between;padding:0 5px}
+.film-cuts {margin-top:15px;padding:10px 16px 6px}
+#filmClips {display:flex;gap:9px;margin:9px 0 5px;overflow:auto;padding:2px;scrollbar-width:thin}
+#film #filmClips button {flex:1;min-width:145px;display:grid;grid-template-columns:26px 1fr;text-align:left;gap:2px 10px;padding:8px 12px;border-left:3px solid #70c5bc}
+#film #filmClips button.enemy {border-left-color:#d8897b}
+#film #filmClips button[aria-current=true] {background:#342e27;border-color:#d9ad6e}
+#film #filmClips button b {font:600 19px/1.2 Georgia,serif;grid-row:span 2;align-self:center;color:#97a2b4}
+#film #filmClips button[aria-current=true] :is(b,span) {color:#efc684}
+#film #filmClips button span {font-size:13px;font-weight:700}
+#film #filmClips button small {font-size:11px;color:#a5b0c2;overflow:hidden;text-overflow:ellipsis}
+.film-line {color:var(--faint);font-size:12px}
+#filmTrace {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#classicEditor :is(section,details) {scroll-margin-top:72px}
+#classicEditor header {position:static}
+#filmTransfer {padding:9px 16px;background:#15282a;border-bottom:1px solid #447f71}
+@media (max-width:1100px) {
+  #film {padding:13px}.film-grid {gap:13px;grid-template-columns:minmax(0,1fr) 291px}.film-block {padding:12px}
+  #filmNav {padding:0 13px;gap:9px}#filmNav .film-tabs {margin-left:5px}
+  #film .film-actions {gap:3px}#film #filmClips button {min-width:129px;padding:7px 9px;gap:1px 4px}
+}
+@media (max-width:900px) {
+  .film-grid {grid-template-columns:1fr}.film-side {grid-template-columns:repeat(2,1fr)}
+  #filmCanvas {max-height:none;min-height:0} .film-side .film-block:first-child {grid-row:span 2}
+  #filmNav h1 {display:none}#filmNav {height:52px}#film .film-title strong {font-size:15px}
+  #filmNav .film-tabs button {font-size:12px;padding-inline:8px}
+}
+@media (max-width:640px){
+  #filmNav {height:auto;display:grid;grid-template-columns:1fr auto auto;padding:7px 10px 0;gap:4px 8px}
+  .film-brand {font-size:17px;letter-spacing:.1em;gap:4px}.film-brand svg {width:28px;height:28px}
+  #filmNav button {font-size:12px;padding:5px 9px;min-height:32px}#filmNav .film-tabs {grid-column:1/3;grid-row:2;justify-self:start;margin-left:0;max-width:75vw}
+  #filmNav .film-tabs button {font-size:12px;height:35px}#filmNav .film-save {display:none}
+  #filmNav #toStudio {grid-row:1;grid-column:2}#filmNav #sceneOut {grid-row:1;grid-column:3}
+  #film {padding:8px 9px 24px}.film-title {margin-bottom:8px;gap:5px}
+  #film .film-title strong {font-size:13px}.film-title>div:first-child {gap:6px}
+  #film .film-samples select {font-size:12px;min-width:92px;padding:3px 5px;max-width:134px}
+  #film #filmLoad {font-size:12px;padding:4px 8px}#film .film-transport {padding:2px 5px 5px}
+  #film .film-transport .film-actions {gap:1px}#film .film-transport button:not(.film-main) {padding:3px;min-width:30px;min-height:36px}
+  #film .film-transport #filmPlay {min-width:38px;padding:6px;gap:1px;font-size:0}
+  #film .film-transport #filmPlay i {width:18px;height:18px}
+  #film .film-transport select {font-size:11px;padding:2px}
+  #film .film-transport time {font-size:10px;margin-left:3px}
+  #filmClips {gap:6px}#film #filmClips button {min-width:96px;display:block;padding:6px}#film #filmClips button b {font-size:12px;margin-right:6px}
+  #film #filmClips button span {font-size:12px}#film #filmClips button small {font-size:10px;display:block}
+  .film-side {display:grid;grid-template-columns:1fr;gap:9px}.film-block {padding:10px 13px}.film-cuts {margin-top:9px;padding:4px 9px}
+  #film .film-cuts h2 {font-size:13px}#filmClips {margin:1px 0}
+  .film-profile {margin:9px 0}#filmFaceBox {width:70px;height:70px}.film-levels {margin:10px 0}
+  #classicEditor :is(section,details) {scroll-margin-top:94px}
+}
+@media(max-width:374px){#film .film-transport time {display:none}#filmNav {padding-inline:6px}.film-diamond {display:none}.film-title strong {font-size:12px!important}}
+@media (max-height:500px) and (orientation:landscape){#filmNav {position:relative}#filmCanvas {max-height:calc(100svh - 80px);min-height:0}}
+@media (prefers-reduced-motion:reduce){#film * {scroll-behavior:auto!important}}
+#filmTrial{padding:7px 15px;background:#22332f;color:#bce6da;font-size:12px;text-align:center}#filmTrial button{padding:3px 9px;margin-left:7px;width:auto;font-size:12px}
+#film #filmUseArt{color:var(--gold);margin-bottom:10px;width:100%}#film #filmVitals{font:11px/1.5 ui-monospace,monospace;color:#b8c4d6}#film #filmAssets{margin-top:2px}
+#film .film-output h2{margin-right:auto}
+#film .film-output small{display:block;color:#a5b3c5;font-size:11px;margin-top:8px}
+#filmRecording{position:fixed;z-index:100;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#131927;color:#f9e8cf;box-shadow:0 6px 30px #0007;border:1px solid #ab8654;padding:9px 15px;border-radius:10px;display:flex;align-items:center;gap:15px;white-space:nowrap;font:13px/1.5 system-ui,sans-serif}
+#filmRecording:before{content:"";background:#f58d6f;border-radius:50%;width:9px;height:9px}
+#filmRecording button{width:auto}

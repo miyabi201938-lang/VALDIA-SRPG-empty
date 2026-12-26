@@ -1,5 +1,465 @@
 {
   "schema": "valdia-character-battle-speech",
   "version": 1,
-  "profiles": {}
+  "profiles": {
+    "mira": [
+      {
+        "action": "attack",
+        "text": "私が前に出る。合図を待て。"
+      },
+      {
+        "action": "attack",
+        "text": "右を空けろ。私が斬り込む。"
+      },
+      {
+        "action": "attack",
+        "health": "wounded",
+        "text": "傷は浅い。隊列を崩すな。"
+      },
+      {
+        "action": "attack",
+        "health": "heavy",
+        "portraitExpression": "lowhp",
+        "text": "私の血だ。……前を見ろ。"
+      },
+      {
+        "action": "attack",
+        "health": "critical",
+        "portraitExpression": "anxiety",
+        "text": "先に行け。ここは私が持つ。"
+      },
+      {
+        "action": "attack",
+        "staBand": "light",
+        "text": "……息を合わせろ。行くぞ。"
+      },
+      {
+        "action": "attack",
+        "staBand": "medium",
+        "text": "はっ……次で、道を開く。"
+      },
+      {
+        "action": "attack",
+        "staBand": "heavy",
+        "text": "……一太刀だ。それで通す。"
+      },
+      {
+        "action": "attack",
+        "health": "wounded",
+        "staBand": "medium",
+        "portraitExpression": "fatiguemedium",
+        "text": "息を整えろ。……私もだ。"
+      },
+      {
+        "action": "attack",
+        "health": "wounded",
+        "staBand": "heavy",
+        "portraitExpression": "fatigueheavy",
+        "text": "肩を貸すのは、後でいい。"
+      },
+      {
+        "action": "attack",
+        "health": "heavy",
+        "staBand": "light",
+        "portraitExpression": "lowhp",
+        "text": "庇うな。まだ剣は握れる。"
+      },
+      {
+        "action": "attack",
+        "health": "heavy",
+        "staBand": "medium",
+        "portraitExpression": "fatiguemedium",
+        "text": "はぁ……右腕は、まだ動く。"
+      },
+      {
+        "action": "attack",
+        "health": "heavy",
+        "staBand": "heavy",
+        "portraitExpression": "fatigueheavy",
+        "text": "息が……いや、今だ。行け！"
+      },
+      {
+        "action": "attack",
+        "health": "critical",
+        "staBand": "light",
+        "portraitExpression": "anxiety",
+        "text": "ここを抜ければ、全員帰れる。"
+      },
+      {
+        "action": "attack",
+        "health": "critical",
+        "staBand": "medium",
+        "portraitExpression": "lowhp",
+        "text": "……退路だけは確保する。"
+      },
+      {
+        "action": "attack",
+        "health": "critical",
+        "staBand": "heavy",
+        "portraitExpression": "fatigueheavy",
+        "text": "あと、一歩……それで、届く。"
+      },
+      {
+        "action": "followup",
+        "text": "そこだ。逃がさない。"
+      },
+      {
+        "action": "followup",
+        "text": "二の太刀で決める。"
+      },
+      {
+        "action": "followup",
+        "health": "wounded",
+        "text": "踏み込みが甘い。もう一度！"
+      },
+      {
+        "action": "followup",
+        "health": "heavy",
+        "portraitExpression": "lowhp",
+        "text": "……まだ、終わらせん。"
+      },
+      {
+        "action": "followup",
+        "health": "critical",
+        "portraitExpression": "anger",
+        "text": "倒れるのは、後だ！"
+      },
+      {
+        "action": "followup",
+        "staBand": "light",
+        "text": "息を継ぐ隙はやらん。"
+      },
+      {
+        "action": "followup",
+        "staBand": "medium",
+        "text": "もう、一撃……！"
+      },
+      {
+        "action": "followup",
+        "staBand": "heavy",
+        "text": "届け……ッ！"
+      },
+      {
+        "action": "followup",
+        "health": "critical",
+        "staBand": "heavy",
+        "portraitExpression": "fatigueheavy",
+        "text": "この腕が、動くうちに……！"
+      },
+      {
+        "action": "counter",
+        "text": "刃を返す。下がれ。"
+      },
+      {
+        "action": "counter",
+        "health": "wounded",
+        "text": "浅いな。次はこちらだ。"
+      },
+      {
+        "action": "counter",
+        "health": "heavy",
+        "portraitExpression": "anger",
+        "text": "よくも、部下に手を……！"
+      },
+      {
+        "action": "counter",
+        "health": "critical",
+        "portraitExpression": "anxiety",
+        "text": "……相討ちで、構わん。"
+      },
+      {
+        "action": "counter",
+        "staBand": "medium",
+        "text": "はぁ……そこは、空いている。"
+      },
+      {
+        "action": "counter",
+        "staBand": "heavy",
+        "text": "まだ、剣は落としていない。"
+      },
+      {
+        "action": "preemptive",
+        "text": "動くぞ。先に叩く。"
+      },
+      {
+        "action": "cover",
+        "text": "下がれ。私が受ける。"
+      },
+      {
+        "action": "area",
+        "text": "全隊、左右に開け！"
+      },
+      {
+        "action": "critical",
+        "portraitExpression": "roar",
+        "text": "我が剣に、道を開けッ！"
+      },
+      {
+        "action": "critical",
+        "portraitExpression": "anger",
+        "text": "ここから先へは、行かせん！"
+      },
+      {
+        "action": "critical",
+        "health": "heavy",
+        "portraitExpression": "roar",
+        "text": "全員、生きて帰るぞ！"
+      },
+      {
+        "action": "critical",
+        "health": "critical",
+        "portraitExpression": "roar",
+        "text": "私の命令だ……生きろッ！"
+      },
+      {
+        "action": "critical",
+        "staBand": "heavy",
+        "portraitExpression": "fatigueheavy",
+        "text": "この一撃に、すべてを……！"
+      },
+      {
+        "action": "hit",
+        "text": "くっ……位置を保て。"
+      },
+      {
+        "action": "hit",
+        "text": "……っ、持ち場を離れるな。"
+      },
+      {
+        "action": "hit",
+        "health": "heavy",
+        "portraitExpression": "lowhp",
+        "text": "っ……鎧を、抜かれたか。"
+      },
+      {
+        "action": "hit",
+        "health": "critical",
+        "portraitExpression": "anxiety",
+        "text": "膝が……まだ、つくわけには……。"
+      },
+      {
+        "action": "hit",
+        "staBand": "medium",
+        "text": "はっ……追撃に、備えろ。"
+      },
+      {
+        "action": "hit",
+        "staBand": "heavy",
+        "text": "ぐっ……息が……。"
+      },
+      {
+        "action": "hit",
+        "health": "critical",
+        "staBand": "heavy",
+        "portraitExpression": "fatigueheavy",
+        "text": "……声が、遠いな。"
+      },
+      {
+        "action": "guard",
+        "text": "ここは通さん。"
+      },
+      {
+        "action": "guard",
+        "text": "受けた。今だ、回れ！"
+      },
+      {
+        "action": "guard",
+        "health": "heavy",
+        "portraitExpression": "lowhp",
+        "text": "腕が……痺れただけだ。"
+      },
+      {
+        "action": "guard",
+        "health": "critical",
+        "portraitExpression": "anxiety",
+        "text": "私の後ろに、下がっていろ。"
+      },
+      {
+        "action": "guard",
+        "staBand": "light",
+        "text": "息を読む。……ここだ。"
+      },
+      {
+        "action": "guard",
+        "staBand": "medium",
+        "text": "くっ……重いな。"
+      },
+      {
+        "action": "guard",
+        "staBand": "heavy",
+        "text": "剣を……押し、返せ……！"
+      },
+      {
+        "action": "guard",
+        "health": "critical",
+        "staBand": "heavy",
+        "portraitExpression": "fatigueheavy",
+        "text": "あと少し……持ちこたえろ。"
+      },
+      {
+        "action": "evade",
+        "text": "剣先が浮いたな。"
+      },
+      {
+        "action": "evade",
+        "text": "軌道は読めた。"
+      },
+      {
+        "action": "evade",
+        "health": "heavy",
+        "portraitExpression": "lowhp",
+        "text": "正面からは、もう受けられん。"
+      },
+      {
+        "action": "evade",
+        "health": "critical",
+        "portraitExpression": "anxiety",
+        "text": "……紙一重か。"
+      },
+      {
+        "action": "evade",
+        "staBand": "medium",
+        "text": "足は、まだ動く。"
+      },
+      {
+        "action": "evade",
+        "staBand": "heavy",
+        "text": "……避けるのが精一杯か。"
+      },
+      {
+        "action": "defeat",
+        "health": "defeated",
+        "portraitExpression": "defeat",
+        "text": "指揮を、引き継げ……。全員、撤退だ。"
+      },
+      {
+        "action": "defeat",
+        "health": "defeated",
+        "staBand": "heavy",
+        "portraitExpression": "defeat",
+        "text": "……全員を、連れて帰れ……。"
+      },
+      {
+        "action": "victory",
+        "portraitExpression": "victory",
+        "text": "刃を収めろ。負傷者の確認を。"
+      },
+      {
+        "action": "victory",
+        "portraitExpression": "victory",
+        "text": "終わったか。……全員、いるな。"
+      },
+      {
+        "action": "victory",
+        "health": "heavy",
+        "portraitExpression": "lowhp",
+        "text": "先に、部下の手当てを頼む。"
+      },
+      {
+        "action": "victory",
+        "health": "critical",
+        "portraitExpression": "anxiety",
+        "text": "全員無事か。……そうか。よかった。"
+      },
+      {
+        "action": "victory",
+        "staBand": "medium",
+        "portraitExpression": "fatiguemedium",
+        "text": "少しだけ……息を、整える。"
+      },
+      {
+        "action": "victory",
+        "staBand": "heavy",
+        "portraitExpression": "fatigueheavy",
+        "text": "……すまない。少し、肩を貸せ。"
+      }
+    ],
+    "lucas": [
+      {
+        "action": "attack",
+        "text": "行こう、セレナ！　風を追い越すぞ！"
+      },
+      {
+        "action": "attack",
+        "text": "帝国騎兵、ルーカス！　推して参る！"
+      },
+      {
+        "action": "attack",
+        "health": "heavy",
+        "text": "このくらいで、手綱を放すかよ！"
+      },
+      {
+        "action": "attack",
+        "health": "critical",
+        "text": "大丈夫だ、セレナ。俺を信じろ。"
+      },
+      {
+        "action": "attack",
+        "staBand": "light",
+        "text": "息は合ってる。もう一駆けだ！"
+      },
+      {
+        "action": "attack",
+        "staBand": "medium",
+        "text": "はぁ……俺なら、まだ行ける！"
+      },
+      {
+        "action": "attack",
+        "staBand": "heavy",
+        "text": "あと、ひと駆け……頼む！"
+      },
+      {
+        "action": "followup",
+        "text": "槍の間合いだ。もらった！"
+      },
+      {
+        "action": "followup",
+        "staBand": "medium",
+        "text": "もう一度だけ、頼む！"
+      },
+      {
+        "action": "counter",
+        "text": "こっちの番だな！"
+      },
+      {
+        "action": "critical",
+        "text": "ヴェル・ヴァルグラン！"
+      },
+      {
+        "action": "cover",
+        "text": "俺が盾になる！"
+      },
+      {
+        "action": "guard",
+        "text": "セレナに触るな！"
+      },
+      {
+        "action": "evade",
+        "text": "ははっ、さすがだ、セレナ！"
+      },
+      {
+        "action": "hit",
+        "text": "くそっ、速い……！"
+      },
+      {
+        "action": "hit",
+        "health": "heavy",
+        "text": "俺は平気だ。お前は……？"
+      },
+      {
+        "action": "defeat",
+        "health": "defeated",
+        "text": "俺を置いて……走れ、セレナ……。"
+      },
+      {
+        "action": "victory",
+        "text": "やったぞ！　よく走ったな、セレナ！"
+      },
+      {
+        "action": "victory",
+        "staBand": "heavy",
+        "text": "はぁ……二人とも、へとへとだな。"
+      }
+    ]
+  }
 }

@@ -19,7 +19,7 @@ function visibilityState(e){
  const atHalf={fog:58,denseFog:20,blizzard:26,sandstorm:45,snow:90,rain:94,heavyRain:75}[e.weather]??100;
  const auto=100-(100-atHalf)*Math.min(1.25,2*a);
  const visibility=Math.max(0,Math.min(100,e.visibility??auto));
- const extraFog=Math.max(0,Math.min(1,(e.fogOverlay??0)/100));const obscurity=1-(visibility/100)*(1-extraFog*.80);return {visibility:(1-obscurity)*100,obscurity,extraFog,drift:(e.fogSpeed??100)/100};
+ const extraFog=Math.max(0,Math.min(1,(e.fogOverlay??0)/100));const visible=visibility*(1-extraFog*.80),obscurity=1-visible/100;return {visibility:visible,obscurity,extraFog,drift:(e.fogSpeed??100)/100};
 }
 // Three spaced warning flashes and one sustained, smoothly decaying strike flash.
 // The strike peak uses the same timeline offset as the audio cue.
@@ -262,10 +262,10 @@ function create(rear,light,front){
   let cache=flameCache.get(variant);if(!cache){const canvas=rear.ownerDocument.createElement("canvas");canvas.width=112;canvas.height=96;cache={canvas,ctx:canvas.getContext("2d"),key:""};flameCache.set(variant,cache)}
   if(!cache.ctx)return null;const frame=Math.floor(t*24),key=frame+":"+wind;if(cache.key!==key){const im=cache.ctx.createImageData(112,96);im.data.set(fireField(112,96,frame/24+variant*2.13,1,wind));cache.ctx.putImageData(im,0,0);cache.key=key}return cache.canvas;
  }
- function draw(e,time,night=false,reduced=false,ambientTime=time,idle=false){
+ function draw(e,time,night=false,reduced=false,ambientTime=time,idle=false,output=null){
   if(!e||contexts.some(c=>!c))return;
   const W=640,H=360,t=Number.isFinite(ambientTime)?ambientTime:(Number.isFinite(time)?time:0),driftTime=t,a=e.intensity/100,ws=weatherState(e),vs=visibilityState(e),wind=ws.wind,motion=windMotionState(wind);
-  for(const [i,c] of canvases.entries()){const rect=c.getBoundingClientRect(),w=Math.max(1,Math.min(1280,Math.round(rect.width))),h=Math.max(1,Math.min(720,Math.round(rect.height)));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const ctx=contexts[i];ctx.setTransform(w/W,0,0,h/H,0,0);ctx.clearRect(0,0,W,H)}
+  for(const [i,c] of canvases.entries()){const rect=output||c.getBoundingClientRect(),w=Math.max(1,Math.min(1280,Math.round(rect.width))),h=Math.max(1,Math.min(720,Math.round(rect.height)));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const ctx=contexts[i];ctx.setTransform(w/W,0,0,h/H,0,0);ctx.clearRect(0,0,W,H)}
   const [r,l,p]=contexts;
   function fill(ctx,col){ctx.fillStyle=col;ctx.fillRect(0,0,W,H)}
   function haze(ctx,x,y,rx,ry,col,opacity){if(opacity<=0)return;ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(1,"transparent");ctx.globalAlpha=opacity;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()}

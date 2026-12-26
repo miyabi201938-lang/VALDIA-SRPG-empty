@@ -15,7 +15,7 @@ async function write(scene,images,speech,normalizeScene,normalizeSpeech,pack){
    need(pack.poses.includes(pose)&&Array.isArray(files)&&files.length>=1&&files.length<=16,"動作画像が不正");
    const m=images.poseMeta?.[side]?.[pose]??clean.assets[side],ms=images.frameMs?.[side]?.[pose]??120;
    pack.metadata({schema:pack.SCHEMA,version:1,pose,facing:m.facing,anchorX:m.anchorX,anchorY:m.anchorY,frameMs:ms,frames:files});
-   out.frameMs[side][pose]=ms;out.poseMeta[side][pose]={facing:m.facing,anchorX:m.anchorX,anchorY:m.anchorY};out.poses[side][pose]=[];
+   out.frameMs[side][pose]=ms;out.poseMeta[side][pose]={facing:m.facing,anchorX:m.anchorX,anchorY:m.anchorY,...pack.timing(m,files.length)};out.poses[side][pose]=[];
    for(let i=0;i<files.length;i++)out.poses[side][pose].push(await image(files[i],pose+"-"+(i+1)+".png","image/png"));
   }
  }
@@ -39,7 +39,7 @@ async function read(raw,normalizeScene,normalizeSpeech,pack,decode,makeFile=(byt
  for(const side of sides){images.split[side]=await image(src.split?.[side]);for(const [pose,frames] of Object.entries(src.poses?.[side]||{})){
   const m=src.poseMeta?.[side]?.[pose];const meta=pack.metadata({schema:pack.SCHEMA,version:1,pose,facing:m?.facing,anchorX:m?.anchorX,anchorY:m?.anchorY,frameMs:src.frameMs?.[side]?.[pose],frames});
   const files=[];for(const frame of frames)files.push(await image(frame,true));await pack.validate(files,decode);
-  images.poses[side][pose]=files;images.frameMs[side][pose]=meta.frameMs;images.poseMeta[side][pose]={facing:meta.facing,anchorX:meta.anchorX,anchorY:meta.anchorY};
+  images.poses[side][pose]=files;images.frameMs[side][pose]=meta.frameMs;images.poseMeta[side][pose]={facing:meta.facing,anchorX:meta.anchorX,anchorY:meta.anchorY,...pack.timing(m,frames.length)};
  }}
  return {scene,images,speech,count,total}
 }
