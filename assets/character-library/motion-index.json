@@ -1,5 +1,442 @@
 {
   "schema": "valdia-shared-motion-index",
   "version": 1,
-  "entries": []
+  "entries": [
+    {
+      "status": "ready",
+      "motion": {
+        "id": "mira-mobile-infantry-sword-ready-20261226",
+        "character": "mira",
+        "classId": "mobile-infantry",
+        "weapon": "sword",
+        "pose": "ready",
+        "name": "ミラ｜構え（2026-12-26）",
+        "width": 512,
+        "height": 512,
+        "anchorX": 0.512,
+        "anchorY": 0.9,
+        "facing": "right",
+        "loop": true,
+        "impactFrameId": null,
+        "frames": [
+          {
+            "id": "mira-mobile-infantry-sword-ready-20261226-frame-01",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-ready-20261226-01",
+            "ms": 240
+          },
+          {
+            "id": "mira-mobile-infantry-sword-ready-20261226-frame-02",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-ready-20261226-02",
+            "ms": 240
+          },
+          {
+            "id": "mira-mobile-infantry-sword-ready-20261226-frame-03",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-ready-20261226-03",
+            "ms": 240
+          },
+          {
+            "id": "mira-mobile-infantry-sword-ready-20261226-frame-04",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-ready-20261226-04",
+            "ms": 240
+          },
+          {
+            "id": "mira-mobile-infantry-sword-ready-20261226-frame-05",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-ready-20261226-05",
+            "ms": 240
+          },
+          {
+            "id": "mira-mobile-infantry-sword-ready-20261226-frame-06",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-ready-20261226-06",
+            "ms": 240
+          }
+        ]
+      }
+    },
+    {
+      "status": "ready",
+      "motion": {
+        "id": "mira-mobile-infantry-sword-move-20261226",
+        "character": "mira",
+        "classId": "mobile-infantry",
+        "weapon": "sword",
+        "pose": "move",
+        "name": "ミラ｜走行（2026-12-26）",
+        "width": 512,
+        "height": 512,
+        "anchorX": 0.512,
+        "anchorY": 0.9,
+        "facing": "right",
+        "loop": true,
+        "impactFrameId": null,
+        "frames": [
+          {
+            "id": "mira-mobile-infantry-sword-move-20261226-frame-01",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-move-20261226-01",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-move-20261226-frame-02",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-move-20261226-02",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-move-20261226-frame-03",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-move-20261226-03",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-move-20261226-frame-04",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-move-20261226-04",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-move-20261226-frame-05",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-move-20261226-05",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-move-20261226-frame-06",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-move-20261226-06",
+            "ms": 90
+          }
+        ]
+      }
+    },
+    {
+      "status": "ready",
+      "motion": {
+        "id": "mira-mobile-infantry-sword-idle-20261226",
+        "character": "mira",
+        "classId": "mobile-infantry",
+        "weapon": "sword",
+        "pose": "idle",
+        "name": "ミラ｜待機（2026-12-26）",
+        "width": 512,
+        "height": 512,
+        "anchorX": 0.512,
+        "anchorY": 0.9,
+        "facing": "right",
+        "loop": true,
+        "impactFrameId": null,
+        "frames": [
+          {
+            "id": "mira-mobile-infantry-sword-idle-20261226-frame-01",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-ready-20261226-01",
+            "ms": 240
+          },
+          {
+            "id": "mira-mobile-infantry-sword-idle-20261226-frame-02",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-ready-20261226-02",
+            "ms": 240
+          },
+          {
+            "id": "mira-mobile-infantry-sword-idle-20261226-frame-03",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-ready-20261226-03",
+            "ms": 240
+          },
+          {
+            "id": "mira-mobile-infantry-sword-idle-20261226-frame-04",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-ready-20261226-04",
+            "ms": 240
+          },
+          {
+            "id": "mira-mobile-infantry-sword-idle-20261226-frame-05",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-ready-20261226-05",
+            "ms": 240
+          },
+          {
+            "id": "mira-mobile-infantry-sword-idle-20261226-frame-06",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-ready-20261226-06",
+            "ms": 240
+          }
+        ]
+      }
+    },
+    {
+      "status": "ready",
+      "motion": {
+        "id": "mira-mobile-infantry-sword-attack-20261226",
+        "character": "mira",
+        "classId": "mobile-infantry",
+        "weapon": "sword",
+        "pose": "attack",
+        "name": "ミラ｜通常攻撃（2026-12-26）",
+        "width": 768,
+        "height": 512,
+        "anchorX": 0.512,
+        "anchorY": 0.9,
+        "facing": "right",
+        "loop": false,
+        "impactFrameId": null,
+        "frames": [
+          {
+            "id": "mira-mobile-infantry-sword-attack-20261226-frame-01",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-attack-20261226-01",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-attack-20261226-frame-02",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-attack-20261226-02",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-attack-20261226-frame-03",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-attack-20261226-03",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-attack-20261226-frame-04",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-attack-20261226-04",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-attack-20261226-frame-05",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-attack-20261226-05",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-attack-20261226-frame-06",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-attack-20261226-06",
+            "ms": 90
+          }
+        ]
+      }
+    },
+    {
+      "status": "ready",
+      "motion": {
+        "id": "mira-mobile-infantry-sword-followup-20261226",
+        "character": "mira",
+        "classId": "mobile-infantry",
+        "weapon": "sword",
+        "pose": "followup",
+        "name": "ミラ｜追撃（2026-12-26）",
+        "width": 768,
+        "height": 512,
+        "anchorX": 0.512,
+        "anchorY": 0.9,
+        "facing": "right",
+        "loop": false,
+        "impactFrameId": null,
+        "frames": [
+          {
+            "id": "mira-mobile-infantry-sword-followup-20261226-frame-01",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-followup-20261226-01",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-followup-20261226-frame-02",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-followup-20261226-02",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-followup-20261226-frame-03",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-followup-20261226-03",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-followup-20261226-frame-04",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-followup-20261226-04",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-followup-20261226-frame-05",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-followup-20261226-05",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-followup-20261226-frame-06",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-followup-20261226-06",
+            "ms": 90
+          }
+        ]
+      }
+    },
+    {
+      "status": "ready",
+      "motion": {
+        "id": "mira-mobile-infantry-sword-hit-20261226",
+        "character": "mira",
+        "classId": "mobile-infantry",
+        "weapon": "sword",
+        "pose": "hit",
+        "name": "ミラ｜被弾（2026-12-26）",
+        "width": 768,
+        "height": 512,
+        "anchorX": 0.512,
+        "anchorY": 0.9,
+        "facing": "right",
+        "loop": false,
+        "impactFrameId": null,
+        "frames": [
+          {
+            "id": "mira-mobile-infantry-sword-hit-20261226-frame-01",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-hit-20261226-01",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-hit-20261226-frame-02",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-hit-20261226-02",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-hit-20261226-frame-03",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-hit-20261226-03",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-hit-20261226-frame-04",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-hit-20261226-04",
+            "ms": 90
+          }
+        ]
+      }
+    },
+    {
+      "status": "ready",
+      "motion": {
+        "id": "mira-mobile-infantry-sword-evade-20261226",
+        "character": "mira",
+        "classId": "mobile-infantry",
+        "weapon": "sword",
+        "pose": "evade",
+        "name": "ミラ｜回避（2026-12-26）",
+        "width": 768,
+        "height": 512,
+        "anchorX": 0.512,
+        "anchorY": 0.9,
+        "facing": "right",
+        "loop": false,
+        "impactFrameId": null,
+        "frames": [
+          {
+            "id": "mira-mobile-infantry-sword-evade-20261226-frame-01",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-evade-20261226-01",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-evade-20261226-frame-02",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-evade-20261226-02",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-evade-20261226-frame-03",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-evade-20261226-03",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-evade-20261226-frame-04",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-evade-20261226-04",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-evade-20261226-frame-05",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-evade-20261226-05",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-evade-20261226-frame-06",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-evade-20261226-06",
+            "ms": 90
+          }
+        ]
+      }
+    },
+    {
+      "status": "ready",
+      "motion": {
+        "id": "mira-mobile-infantry-sword-guard-20261226",
+        "character": "mira",
+        "classId": "mobile-infantry",
+        "weapon": "sword",
+        "pose": "guard",
+        "name": "ミラ｜防御（2026-12-26）",
+        "width": 768,
+        "height": 512,
+        "anchorX": 0.512,
+        "anchorY": 0.9,
+        "facing": "right",
+        "loop": false,
+        "impactFrameId": null,
+        "frames": [
+          {
+            "id": "mira-mobile-infantry-sword-guard-20261226-frame-01",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-guard-20261226-01",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-guard-20261226-frame-02",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-guard-20261226-02",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-guard-20261226-frame-03",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-guard-20261226-03",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-guard-20261226-frame-04",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-guard-20261226-04",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-guard-20261226-frame-05",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-guard-20261226-05",
+            "ms": 90
+          },
+          {
+            "id": "mira-mobile-infantry-sword-guard-20261226-frame-06",
+            "source": "github",
+            "assetId": "mira-mobile-infantry-sword-guard-20261226-06",
+            "ms": 90
+          }
+        ]
+      }
+    }
+  ]
 }
