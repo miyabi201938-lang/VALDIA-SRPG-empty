@@ -41,7 +41,583 @@
       "bytes": 291939,
       "registeredAt": "2026-12-22",
       "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-bd27064f404d6286",
+      "path": "characters/mira/battle/motions/20261226/attack/01.png",
+      "hashStatus": "verified",
+      "sha256": "bd27064f404d62862c9782b4014e73273e186870ead3704b4494feed03511cfc",
+      "bytes": 209731,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-da4053bef10c0c8a",
+      "path": "characters/mira/battle/motions/20261226/attack/02.png",
+      "hashStatus": "verified",
+      "sha256": "da4053bef10c0c8afea128536857676f7c152990c20146dbde715df5ec96a9ae",
+      "bytes": 235449,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-844a688aaeaf0d96",
+      "path": "characters/mira/battle/motions/20261226/attack/03.png",
+      "hashStatus": "verified",
+      "sha256": "844a688aaeaf0d96576f980265d1024d37e3f8818d2f0ce484694e3ecef83f4f",
+      "bytes": 233233,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-2cd377d44e19c127",
+      "path": "characters/mira/battle/motions/20261226/attack/04.png",
+      "hashStatus": "verified",
+      "sha256": "2cd377d44e19c1272828d4b523c8e191e9f885ed5fdcd6ceac9a1c574e13b1fd",
+      "bytes": 210915,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-9df6ac80ccc18934",
+      "path": "characters/mira/battle/motions/20261226/attack/05.png",
+      "hashStatus": "verified",
+      "sha256": "9df6ac80ccc189346c4a9488ba91e46318b180860eed81225c3cd8a8fe029806",
+      "bytes": 217018,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-80d558a9c3ad52da",
+      "path": "characters/mira/battle/motions/20261226/attack/06.png",
+      "hashStatus": "verified",
+      "sha256": "80d558a9c3ad52dae97505784483ea3b6037d28a30c25caca9023df370a875b1",
+      "bytes": 191657,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-64b1fc1c01eb6f23",
+      "path": "characters/mira/battle/motions/20261226/evade/01.png",
+      "hashStatus": "verified",
+      "sha256": "64b1fc1c01eb6f2333cedadfdda5a66b2e211ec3ca340b626558ad16cde53849",
+      "bytes": 200982,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-653067c3b6e41ab3",
+      "path": "characters/mira/battle/motions/20261226/evade/02.png",
+      "hashStatus": "verified",
+      "sha256": "653067c3b6e41ab3ac42d36bd0e5eb080427adbdd6058e681643dfbf3cc0858c",
+      "bytes": 204824,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-0504393926956b99",
+      "path": "characters/mira/battle/motions/20261226/evade/03.png",
+      "hashStatus": "verified",
+      "sha256": "0504393926956b9900b81cde9fd35ef3ef5cd7419d8fbe24d1457be141ed545e",
+      "bytes": 221339,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-7dad9c6cb05890c2",
+      "path": "characters/mira/battle/motions/20261226/evade/04.png",
+      "hashStatus": "verified",
+      "sha256": "7dad9c6cb05890c21a8045365329b153a6329151449431140a9bd756d8fdec5e",
+      "bytes": 232978,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-0de1b169fe5ba007",
+      "path": "characters/mira/battle/motions/20261226/evade/05.png",
+      "hashStatus": "verified",
+      "sha256": "0de1b169fe5ba007134e282ca5deb2a13bd773c8a4dc964e4896836d452f90ea",
+      "bytes": 211908,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-da8c8c2506f93a8e",
+      "path": "characters/mira/battle/motions/20261226/evade/06.png",
+      "hashStatus": "verified",
+      "sha256": "da8c8c2506f93a8e52a9cf3cb9cdf33a040fed834146fe10e19173e814408748",
+      "bytes": 206398,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-732fe6608609b04f",
+      "path": "characters/mira/battle/motions/20261226/followup/01.png",
+      "hashStatus": "verified",
+      "sha256": "732fe6608609b04f638188b7219f9ee3dfecc79aab45a9b5c4abc89e08dda23c",
+      "bytes": 193575,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-5890371f3341d94f",
+      "path": "characters/mira/battle/motions/20261226/followup/02.png",
+      "hashStatus": "verified",
+      "sha256": "5890371f3341d94f46126d4aceef02063a98c229bf79c35c85d3a176dcb69aba",
+      "bytes": 210834,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-91085828f1fb6025",
+      "path": "characters/mira/battle/motions/20261226/followup/03.png",
+      "hashStatus": "verified",
+      "sha256": "91085828f1fb602553af79fb0e52205f9fda33464377e5ededa2e54293739a9c",
+      "bytes": 202613,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-cb6e12445c87353b",
+      "path": "characters/mira/battle/motions/20261226/followup/04.png",
+      "hashStatus": "verified",
+      "sha256": "cb6e12445c87353bb58938ec78d3952046eceb7dca42e447413e0d86e515bc5c",
+      "bytes": 227111,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-c05f7cfb34970bfc",
+      "path": "characters/mira/battle/motions/20261226/followup/05.png",
+      "hashStatus": "verified",
+      "sha256": "c05f7cfb34970bfcf766ebe577bb295c2b58dd33b896e3045f57b082b9797939",
+      "bytes": 216424,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-47a5ff1a5a89a03c",
+      "path": "characters/mira/battle/motions/20261226/followup/06.png",
+      "hashStatus": "verified",
+      "sha256": "47a5ff1a5a89a03c364a7bd1b82ce211fc802a803f6c62a54c29b564287b1541",
+      "bytes": 209853,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-be5ed2062d46dee6",
+      "path": "characters/mira/battle/motions/20261226/guard/01.png",
+      "hashStatus": "verified",
+      "sha256": "be5ed2062d46dee65603d7ba18650779b1ea258b11e09a480291804acf8d7fd6",
+      "bytes": 196217,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-f344859bbd65a31e",
+      "path": "characters/mira/battle/motions/20261226/guard/02.png",
+      "hashStatus": "verified",
+      "sha256": "f344859bbd65a31ed6f8c017a3294651d1788ef6dab70caaaa78a04a79fd15a6",
+      "bytes": 195279,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-62c9e282de33d890",
+      "path": "characters/mira/battle/motions/20261226/guard/03.png",
+      "hashStatus": "verified",
+      "sha256": "62c9e282de33d890f20d0d9c8ebeb3f9dd794eb101e83317661bfaea7639368c",
+      "bytes": 197259,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-6fab798741277ad7",
+      "path": "characters/mira/battle/motions/20261226/guard/04.png",
+      "hashStatus": "verified",
+      "sha256": "6fab798741277ad7a2e6abdc2574176f693ff0ca07ab0e9e7f0c2af9b8bb9695",
+      "bytes": 210980,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-d5f5fe82e38f3621",
+      "path": "characters/mira/battle/motions/20261226/guard/05.png",
+      "hashStatus": "verified",
+      "sha256": "d5f5fe82e38f3621aa51eb1229e4bfebaa683ba94d55f754bb91f813fd213c19",
+      "bytes": 200751,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-18acd11f00f063e3",
+      "path": "characters/mira/battle/motions/20261226/guard/06.png",
+      "hashStatus": "verified",
+      "sha256": "18acd11f00f063e342cb4880ce7d86f9ebaf4eab445bfeb74a09b5152c98d7cb",
+      "bytes": 195889,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-745bd99385e9ce88",
+      "path": "characters/mira/battle/motions/20261226/hit/01.png",
+      "hashStatus": "verified",
+      "sha256": "745bd99385e9ce88b96da11d3d8a0e774df2d2cd529eeb95b9eeebcd06a63474",
+      "bytes": 191464,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-e035bf618d47e938",
+      "path": "characters/mira/battle/motions/20261226/hit/02.png",
+      "hashStatus": "verified",
+      "sha256": "e035bf618d47e93832dd9cdb077ef74dcec5801cf1076adb15ff54893d7113e5",
+      "bytes": 210713,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-a56484a3c03799a8",
+      "path": "characters/mira/battle/motions/20261226/hit/03.png",
+      "hashStatus": "verified",
+      "sha256": "a56484a3c03799a8435f1845bb16f380a94795465adff306e8afe86853a21db6",
+      "bytes": 200631,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-183a9ce5b56f820c",
+      "path": "characters/mira/battle/motions/20261226/hit/04.png",
+      "hashStatus": "verified",
+      "sha256": "183a9ce5b56f820cbc453c0eff00727237baf6d746166b43929ac9631394d241",
+      "bytes": 194538,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-241548566be4993a",
+      "path": "characters/mira/battle/motions/20261226/move/01.png",
+      "hashStatus": "verified",
+      "sha256": "241548566be4993ae3367ef28558256f692a016667f5ed8eb0b1f2862d5b8d33",
+      "bytes": 502717,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-7e05042978f5f8f8",
+      "path": "characters/mira/battle/motions/20261226/move/02.png",
+      "hashStatus": "verified",
+      "sha256": "7e05042978f5f8f8962c87cf7a1332b68208925ffde9c922928b6c0ed7b9a372",
+      "bytes": 491259,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-ff173ee2f7208485",
+      "path": "characters/mira/battle/motions/20261226/move/03.png",
+      "hashStatus": "verified",
+      "sha256": "ff173ee2f7208485ffba5fb048a14776dfa35073b71818de10c8a5798bebce73",
+      "bytes": 473259,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-7315521166095d36",
+      "path": "characters/mira/battle/motions/20261226/move/04.png",
+      "hashStatus": "verified",
+      "sha256": "7315521166095d36876eb376fd703a79ca5307fa3b2f9bb61c29a1a1609e71d9",
+      "bytes": 513862,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-c4b0d9155bb8b834",
+      "path": "characters/mira/battle/motions/20261226/move/05.png",
+      "hashStatus": "verified",
+      "sha256": "c4b0d9155bb8b834278a7731ee74fbedb44fb3fb78ae35d450bfe0b1e80a10e8",
+      "bytes": 485779,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-da56191d669edf93",
+      "path": "characters/mira/battle/motions/20261226/move/06.png",
+      "hashStatus": "verified",
+      "sha256": "da56191d669edf9395db46cd064c3160e92d5be0f8d3dc65a76d0a123b476acb",
+      "bytes": 472215,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-c69d5d07d4f16066",
+      "path": "characters/mira/battle/motions/20261226/ready/01.png",
+      "hashStatus": "verified",
+      "sha256": "c69d5d07d4f160661335a7ba28f8527c6fbed4ac8d9fea5b92462c156f6c5d49",
+      "bytes": 228563,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-29aa768fe69e5707",
+      "path": "characters/mira/battle/motions/20261226/ready/02.png",
+      "hashStatus": "verified",
+      "sha256": "29aa768fe69e5707ccb30224a5cb68ee1b5659e3c8294e16ed87533266230ec7",
+      "bytes": 229449,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-185651de3148a6da",
+      "path": "characters/mira/battle/motions/20261226/ready/03.png",
+      "hashStatus": "verified",
+      "sha256": "185651de3148a6dadafc2cad2517d55e415ce9a6b635f3071a39b116656c7218",
+      "bytes": 228983,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-7e4750ef0f759adc",
+      "path": "characters/mira/battle/motions/20261226/ready/04.png",
+      "hashStatus": "verified",
+      "sha256": "7e4750ef0f759adcc2c28621e9f67f954eed0e49e6a63db00f189392675d6500",
+      "bytes": 229165,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-a9324149450c512d",
+      "path": "characters/mira/battle/motions/20261226/ready/05.png",
+      "hashStatus": "verified",
+      "sha256": "a9324149450c512d1cf453436f2e43b589d9915353507bb4e6cd3e3ffd913d5a",
+      "bytes": 232329,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-cc1c2d700a46514c",
+      "path": "characters/mira/battle/motions/20261226/ready/06.png",
+      "hashStatus": "verified",
+      "sha256": "cc1c2d700a46514cee19098b3d2c684deac3616d2457bbb42eeb16750eb05246",
+      "bytes": 228534,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-e9ba24e9de54d3ce",
+      "path": "characters/mira/battle/portraits/face/anger.png",
+      "hashStatus": "verified",
+      "sha256": "e9ba24e9de54d3ce39a1e145e940a56f6705b9b116237738e5be728d399644c6",
+      "bytes": 1617883,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-89e12dab9d6fb111",
+      "path": "characters/mira/battle/portraits/face/anxiety.png",
+      "hashStatus": "verified",
+      "sha256": "89e12dab9d6fb11130e2a02a71349475cc08c7287b2828500464e242e0ab7427",
+      "bytes": 1616336,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-c64b1caef65d5684",
+      "path": "characters/mira/battle/portraits/face/attack.png",
+      "hashStatus": "verified",
+      "sha256": "c64b1caef65d5684924dff78a08a877802dfd9d7f61b9659ef53d2bf00c24575",
+      "bytes": 1616627,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-bedf869cdfd06eb4",
+      "path": "characters/mira/battle/portraits/face/defeat.png",
+      "hashStatus": "verified",
+      "sha256": "bedf869cdfd06eb4cd55ac4a93f96f9fa1a830188eeffaba69e9ac2cec4e22db",
+      "bytes": 1600706,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-56b1ead48894d9c8",
+      "path": "characters/mira/battle/portraits/face/evade.png",
+      "hashStatus": "verified",
+      "sha256": "56b1ead48894d9c819f27b1786ab84262ff2e103e4271a81d2e4b161c885d5ff",
+      "bytes": 1619197,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-32b7bacb26a14b8a",
+      "path": "characters/mira/battle/portraits/face/fatigueheavy.png",
+      "hashStatus": "verified",
+      "sha256": "32b7bacb26a14b8aaae470fe99d140d5d1f39b1a9fdee0a1a133f91983de731d",
+      "bytes": 1621608,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-0ddd89f9b4d69c92",
+      "path": "characters/mira/battle/portraits/face/fatiguelight.png",
+      "hashStatus": "verified",
+      "sha256": "0ddd89f9b4d69c92d4320e376380aba4494fee1d348aaf9d86f19682eeee5511",
+      "bytes": 1619394,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-42899a651d1c9db9",
+      "path": "characters/mira/battle/portraits/face/fatiguemedium.png",
+      "hashStatus": "verified",
+      "sha256": "42899a651d1c9db9acc5f67902352b635b31380ae7880203507d72e4281c2424",
+      "bytes": 1623031,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-2a4189c0722eff57",
+      "path": "characters/mira/battle/portraits/face/guard.png",
+      "hashStatus": "verified",
+      "sha256": "2a4189c0722eff57e049e85b5fadbecacd74e9d2a2fca137f2f67ad787f4ad15",
+      "bytes": 1611939,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-432194282486f88e",
+      "path": "characters/mira/battle/portraits/face/hurt.png",
+      "hashStatus": "verified",
+      "sha256": "432194282486f88e8b0a0e4325299247f50272491d19dbe6317021cc55a8961e",
+      "bytes": 1616251,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-2048582eef5aeb18",
+      "path": "characters/mira/battle/portraits/face/lowhp.png",
+      "hashStatus": "verified",
+      "sha256": "2048582eef5aeb188e7ac2536450ff1744f35065cf6aeaea7fc8223831dfcb1d",
+      "bytes": 1612429,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-86fc6df50155163c",
+      "path": "characters/mira/battle/portraits/face/normal.png",
+      "hashStatus": "verified",
+      "sha256": "86fc6df50155163cdaa22b4ce8e8c021de178e7a11a4bffd0ef7546b74954c7b",
+      "bytes": 1733055,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-a0740491f700906f",
+      "path": "characters/mira/battle/portraits/face/roar.png",
+      "hashStatus": "verified",
+      "sha256": "a0740491f700906f716d71ed720aecea1e7963245439a8204a8614820c573f07",
+      "bytes": 1622173,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-940f4a451e4a49f8",
+      "path": "characters/mira/battle/portraits/face/surprise.png",
+      "hashStatus": "verified",
+      "sha256": "940f4a451e4a49f81e70da7418ea8dbe195ec6acf7e6265b48f85335b6f45818",
+      "bytes": 1626921,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-4b4ecfc92dc33347",
+      "path": "characters/mira/battle/portraits/face/victory.png",
+      "hashStatus": "verified",
+      "sha256": "4b4ecfc92dc333470f7cac9cece0604b3014191c7e3f725c027bb9ff004eac6a",
+      "bytes": 1613207,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-205a23ecccfbe437",
+      "path": "characters/mira/battle/portraits/face_overlay/dirt-heavy.png",
+      "hashStatus": "verified",
+      "sha256": "205a23ecccfbe437e3f478503a059df254d62967f55e1f43eaee7f4036dbf8d7",
+      "bytes": 230997,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-1ebddb2929d06b7e",
+      "path": "characters/mira/battle/portraits/face_overlay/dirt-medium.png",
+      "hashStatus": "verified",
+      "sha256": "1ebddb2929d06b7e91b8529516d35cc5c164498927ca9fc83cd951494c4fa6b4",
+      "bytes": 50802,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-17cc5d54e8671073",
+      "path": "characters/mira/battle/portraits/face_overlay/dirt.png",
+      "hashStatus": "verified",
+      "sha256": "17cc5d54e8671073f219b4ba784f32a64e6b300572d165de68aedf65236fb97d",
+      "bytes": 29992,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-f175770a68153d8a",
+      "path": "characters/mira/battle/portraits/face_overlay/sweat-heavy.png",
+      "hashStatus": "verified",
+      "sha256": "f175770a68153d8a3cad566533f9e20208d26d05535ac327101864c5d7573722",
+      "bytes": 125370,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-22e3b46b2e953971",
+      "path": "characters/mira/battle/portraits/face_overlay/sweat-medium.png",
+      "hashStatus": "verified",
+      "sha256": "22e3b46b2e9539714bd80842af0d0d75cd4d1b4a7d45b186ac7c98ee3bb60f83",
+      "bytes": 41764,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-65f9dc13b37766a1",
+      "path": "characters/mira/battle/portraits/face_overlay/sweat.png",
+      "hashStatus": "verified",
+      "sha256": "65f9dc13b37766a1deb376be6e691f07e8647ea7c37fe3ae15802a6bd724fdee",
+      "bytes": 17810,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-0f23b2ddabf2110d",
+      "path": "characters/mira/battle/portraits/face_overlay/wound-heavy.png",
+      "hashStatus": "verified",
+      "sha256": "0f23b2ddabf2110d3ced9a93326103f90c1d69253409edf321636ddf79232704",
+      "bytes": 123116,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-7ef82d900af047c1",
+      "path": "characters/mira/battle/portraits/face_overlay/wound-medium.png",
+      "hashStatus": "verified",
+      "sha256": "7ef82d900af047c1ffd035b99517bed9d0709dd9d6b7a2e0b6dedec47150ca8f",
+      "bytes": 45986,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
+    },
+    {
+      "id": "auto-5d00e0235b58ba63",
+      "path": "characters/mira/battle/portraits/face_overlay/wound.png",
+      "hashStatus": "verified",
+      "sha256": "5d00e0235b58ba63815f6dce840b122e724c3ea6b470c8ef88ff23f87a5520a5",
+      "bytes": 13878,
+      "registeredAt": "2026-12-26",
+      "registrationMethod": "automatic-push-audit"
     }
   ],
-  "verifiedAt": "2026-12-22"
+  "verifiedAt": "2026-12-26"
 }
