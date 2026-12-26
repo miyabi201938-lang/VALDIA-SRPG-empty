@@ -197,6 +197,9 @@
     d.shape('M-46 52 Q-44 29 -14 23 L-10 17 H10 L14 23 Q42 27 48 52Z',d.metal(coat,38));
     d.shape('M-16 21 Q0 18 16 21 L15 35 H-16Z',d.metal(coat,15));
     d.line('M-15 22 Q0 19 16 22',d.gold(16),1.65);
+    if(z.a.visor&&!opts.unmasked){
+      c.scale(.79,.79);root.ValdiaHuman.helmet(d,[0,0],0);c.restore();return;
+    }
     if(['long','tail'].includes(z.a.style)&&cos(yaw)>-.02) {
       d.transform([-12*sin(yaw),-19],0,sin(yaw)<0?-1:1,1);
       d.shape('M3 0 C-13 -20 -35 5 -14 34 Q-17 8 1 4Z',d.grad(-21,0,0,10,D.tone(z.a.hair,.34),z.a.hair,D.ink));
@@ -209,7 +212,7 @@
   function expression(z,expr,size=256) {
     const cv=canvas(size,size);
     const fixed={...z,b:{...z.b,expr,blink:0}};
-    portrait(cv.getContext('2d'),fixed,{angle:15*z.dir});
+    portrait(cv.getContext('2d'),fixed,{angle:15*z.dir,unmasked:true});
     return cv;
   }
   root.ValdiaRender={w,h,expression,canvas,load,images,prepare,prune,partKey,activeSheet,sheetFrame,

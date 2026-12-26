@@ -340,7 +340,7 @@ function initSpeechPortraits(){
  refreshLocalSpeechFaces().then(()=>speechFaceNotice("保存済み表情を確認しました。下の傷・汗・汚れは別保存です。")).catch(e=>{speechFaceNotice(e.message);refreshSpeechFacePreview()});
 }
 let sharedSpeech=Speech.emptySpeech(),speechFaces=[],speechLibrary=Speech.emptySpeech(),speechSeed=0,speechEditing=-1,speechPerson="mira",speechLoadFailed=false;
-const speechLabels={attack:"通常攻撃",followup:"追撃",counter:"反撃",preemptive:"先制反撃",cover:"援護",area:"範囲攻撃",critical:"必殺攻撃",hit:"被弾",guard:"防御",evade:"回避",defeat:"撃破・撤退",victory:"勝利"};
+const speechLabels={attack:"通常攻撃",followup:"追撃",counter:"反撃",preemptive:"先制反撃",cover:"援護",area:"範囲攻撃",critical:"必殺攻撃",hit:"被弾",guard:"防御",evade:"回避",defeat:"撃破・撤退",victory:"勝利",brace:"迎撃前"};
 const speechHealthLabels={healthy:"健康（HP75〜100%）",wounded:"軽傷（HP40%超〜75%未満）",heavy:"重傷（HP20%超〜40%以下）",critical:"瀕死（HP0%超〜20%以下）",defeated:"撃破（HP0%）"};
 const speechStaLabels={fresh:"余力あり（STA60%超）",light:"軽度疲労（30%超〜60%）",medium:"中度疲労（10%超〜30%）",heavy:"重度疲労（0〜10%）"};
 const speechRankLabels={stronger:"格上（相手のLvが5以上高い）",equal:"互角（Lv差4以内）",weaker:"格下（相手のLvが5以上低い）"};
@@ -515,7 +515,8 @@ function renderFrame(frame,override=null){
   Object.assign(img.style,{left:"50%",top:"100%",bottom:"auto",height:(78*scale)+"%",width:"auto",maxWidth:"none",objectFit:"contain",transformOrigin:"center center",transform:"translate("+(-anchor*100)+"%,"+(-anchorY*100)+"%) scaleX("+(mirror?-1:1)+")"});
   dummy.style.height=(78*clamp(scale,.3,2))+"%";dummy.textContent=sideLabel(side);
   const art=source||unitImage(side,u,v);
-  shotActors[side]={unit:{...v,motionFrame:mf},url:art,registered,mirror,anchorX:anchor,anchorY,scale,local:!!trialPose};
+  const weaponAxis=trialPose&&localTransform.weaponAxes?.[localPoses[side][trialPose].indexOf(art)];
+  shotActors[side]={unit:{...v,motionFrame:mf},url:art,registered,mirror,anchorX:anchor,anchorY,scale,local:!!trialPose,weaponAxis};
   if(["hit","evade","guard"].includes(v.pose)&&(override?.side===side||compiled?.segments[frame.active]?.target===side)){const name=localBlobs.get(art)?.name;attackTrace=(override?"単体確認":(frame.active+1)+"件目")+"｜"+sideLabel(side)+"・"+poseLabel(v.pose)+"｜"+(name||(source?"モーション定義画像":art?"参照画像":"仮表示"));}
   if(!attackTrace&&["attack","followup","critical"].includes(v.pose)&&(override?.side===side||compiled?.segments[frame.active]?.actor===side)){const event=compiled?.segments[frame.active],name=localBlobs.get(art)?.name;attackTrace=(override?"単体確認":(frame.active+1)+"件目・"+Q.eventLabel(compiled.scene.strikes,frame.active))+"｜"+sideLabel(side)+"・"+poseLabel(v.pose)+"｜"+(name|| (source?"モーション定義画像":art?"参照画像":"仮表示"));}
   if(!art){img.style.transform="translate(-50%,-100%) scaleX("+(side==="enemy"?-1:1)+")";dummy.textContent=sideLabel(side)+"（仮）"}spriteSwap.set(img,art||provisionalArt(side,"battle"),dummy);if(trialPose)spriteSwap.warm(actor.querySelector("img"),localPoses[side][trialPose]);
@@ -955,13 +956,13 @@ async function loadForFilm(initial=false){
  if(loadingCatalog)return;
  loadingCatalog=true;
  $("filmRefresh").disabled=true;
- $("film").inert=true;
+ $("film").inert=true;$("filmTrial").inert=true;
  try{
    if(initial)loadLocalMotion();
    await Promise.all([loadSharedMotion(),refreshSharedFaces()]);
    warmShot();refreshStill();
  }finally{
-   loadingCatalog=false;$("filmRefresh").disabled=false;$("film").inert=false;
+   loadingCatalog=false;$("filmRefresh").disabled=false;$("film").inert=false;$("filmTrial").inert=false;
    $("film").dataset.ready="true";
  }
 }
@@ -1004,7 +1005,7 @@ function setCondition(side,params){
  }
  if("sta" in params)cfg.sta=clamp(params.sta,0,cfg.maxSta);
  if("mode" in params)cfg.mode=params.mode;
- for(const key of ["attackSta","defenseSta"])if(key in params)scene.direction={...(scene.direction??Director.empty()),[key]:params[key]};
+ for(const key of ["attackSta","defenseSta","openingMs","closingMs"])if(key in params)scene.direction={...(scene.direction??Director.empty()),[key]:params[key]};
  scene.portraitFx=all;editUnit(side);renderPortraitFxFields();rebuild();warmShot();
  return note;
 }
@@ -1017,7 +1018,15 @@ function openTake(key){
  $("filmTrial").hidden=false;cinema.stage.trim();
  acceptScene(Director.example(E,key));warmShot();
 }
-function finishTake(){tryout=null;$("filmTrial").hidden=true}
+function finishTake(){
+ tryout=null;$("filmTrial").hidden=true;
+ // A deep link opens the sample once. Reload after adopting or returning restores the draft.
+ const url=new URL(location.href);
+ if(url.searchParams.has("take")){
+   url.searchParams.delete("take");
+   try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
+ }
+}
 function returnTake(){
  if(!tryout)return;
  const saved=tryout;
@@ -1027,10 +1036,18 @@ function returnTake(){
 let studioWindow=null;
 function openStudio(side){
  const config=scene.motion.sides[side],who=config.character;
- const address=new URL("motion-studio/",location.href);
+ if(!/^[a-z][a-z0-9_-]{0,46}$/.test(who)||Object.hasOwn(Object.prototype,who)){
+   cinema.hint("この人物IDは工房の形式と異なります。詳細編集の仮登録から作画を指定できます。");return;
+ }
+ const address=new URL("motion-studio/?v=20261227-2",location.href);
  address.searchParams.set("from","battle");address.searchParams.set("side",side);address.searchParams.set("actor",who);
- address.searchParams.set("role",config.weapon==="cavalry"||config.classId==="cavalry"?"rider":"foot");
- address.searchParams.set("action","attack");
+ const shot=Director.studioShot(E,compiled,side,t);
+ address.searchParams.set("role",shot.role);
+ address.searchParams.set("action",shot.action);
+ address.searchParams.set("weapon",config.weapon);
+ // A locally edited name stays in the fragment and is never sent to the host.
+ address.hash=new URLSearchParams({name:scene.units[side].name}).toString();
+ stop();
  studioWindow=window.open(address.href,"_blank");
  if(!studioWindow)cinema.hint("作画工房を開けません。ブラウザの別タブの設定を確認してください。");
 }

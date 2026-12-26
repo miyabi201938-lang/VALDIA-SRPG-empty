@@ -372,6 +372,52 @@
         "staBand": "heavy",
         "portraitExpression": "fatigueheavy",
         "text": "……すまない。少し、肩を貸せ。"
+      },
+      {
+        "action": "brace",
+        "text": "私が受ける。合図で回り込め。"
+      },
+      {
+        "action": "brace",
+        "portraitExpression": "normal",
+        "text": "まだだ。あと半歩、引きつける。"
+      },
+      {
+        "action": "brace",
+        "health": "wounded",
+        "text": "傷は後だ。来るぞ。"
+      },
+      {
+        "action": "brace",
+        "health": "heavy",
+        "portraitExpression": "lowhp",
+        "text": "私をかばうな。左右に散れ。"
+      },
+      {
+        "action": "brace",
+        "health": "critical",
+        "text": "……この背に、まだ兵がいる。"
+      },
+      {
+        "action": "brace",
+        "staBand": "light",
+        "text": "息を整えろ。私も、そうする。"
+      },
+      {
+        "action": "brace",
+        "staBand": "medium",
+        "text": "はぁ……踏み込む足を、見ろ。"
+      },
+      {
+        "action": "brace",
+        "staBand": "heavy",
+        "text": "……剣は上がる。まだ、いける。"
+      },
+      {
+        "action": "brace",
+        "health": "wounded",
+        "staBand": "light",
+        "text": "傷を狙ってくる。……そこを突く。"
       }
     ],
     "lucas": [
@@ -459,6 +505,25 @@
         "action": "victory",
         "staBand": "heavy",
         "text": "はぁ……二人とも、へとへとだな。"
+      },
+      {
+        "action": "brace",
+        "text": "セレナ、合図で左だ！"
+      },
+      {
+        "action": "brace",
+        "health": "heavy",
+        "text": "俺は動ける。合わせてくれ、セレナ！"
+      },
+      {
+        "action": "brace",
+        "staBand": "medium",
+        "text": "はぁ……次の一歩、頼んだぞ。"
+      },
+      {
+        "action": "brace",
+        "staBand": "heavy",
+        "text": "もうひと息だ……一緒に帰ろう。"
       }
     ]
   }

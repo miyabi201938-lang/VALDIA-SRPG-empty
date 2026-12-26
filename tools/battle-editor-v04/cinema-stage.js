@@ -210,9 +210,11 @@
   }
   function vector(p,side,v,unit,point) {
     const a=v.scene.motion.sides[side],other=!Object.hasOwn(p.cast,a.character);
-    const id=other?'gareth':a.character,who=p.cast[id];
+    // The anonymous guard needs his own costume even if Gareth later enters this slot.
+    const id=other?'$guard':a.character;
+    if(other&&!p.cast[id])p.cast[id]=M.guardModel(id,null,a.weapon);
+    const who=p.cast[id];
     who.weapon=({sword:'sword',spear:'spear',bow:'bow',axe:'axe',unarmed:'none',cavalry:'spear'})[a.weapon]||'sword';
-    if(other)Object.assign(who,{visor:true,scale:1.04,width:1.11,metal:'#566077',cloth:'#792334',gold:'#c89151'});
     const pose=unit.pose,riding=point.onHorse;
     const move=pose==='move',attack=['attack','critical','followup'].includes(pose);
     const name=riding?(move?'gallop':attack?'charge':'stand'):
@@ -236,10 +238,7 @@
     f=M.spec(p).loop?((f%c.frames)+c.frames)%c.frames:clamp(f,0,c.frames-1);
     const during=riding&&attack&&s?.actor===side;
     const mountedRun=during&&s.approach==='charge'?(v.mt-s.start)*(w?.moveRate??1)/.552:undefined;
-    // Rigid spear from the actual gauntlet, with the same independent hoof cycle through contact.
-    const aim=during?24*pulse(v.mt-s.release,-.15,-.024,.048,.177):0;
-    const z=R.solve(p,f,side==='ally'?67:302,{gaitPhase:mountedRun,bladeOffset:aim});
-    return z;
+    return R.solve(p,f,side==='ally'?67:302,{gaitPhase:mountedRun});
   }
   function actor(c,pool,projects,v,side){
     const a=v.actors[side],p=v.pos[side],u=a.unit,mirror=a.mirror,sgn=dir(side);
@@ -288,6 +287,10 @@
     if(img) {
       const height=k*512,width=height*img.naturalWidth/img.naturalHeight;
       const anchor=v.previous[side];
+      if(a.weaponAxis&&p.onHorse&&v.s?.actor===side&&['attack','followup','critical'].includes(u.pose)){
+        const axis=D.placeAxis(a.weaponAxis,p,width,height,anchor);
+        p.hand=axis.hand;p.tip=axis.tip;
+      }
       c.scale(anchor.mirror?-1:1,1);
       const x=-width*(anchor.mirror?1-anchor.anchorX:anchor.anchorX),y=-height*anchor.anchorY;
       c.drawImage(img,x,y,width,height);

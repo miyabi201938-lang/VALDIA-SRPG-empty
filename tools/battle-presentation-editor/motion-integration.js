@@ -8,16 +8,27 @@ function settings(raw){
  for(const side of B.SIDES){const a=v.sides?.[side]??{},character=a.character??(side==="ally"?"mira":"enemy"),weapon=a.weapon??"sword",source=a.source??"auto",preferred={};if(!id(character)||!Object.hasOwn(W.templates,weapon)||!["auto","local","shared"].includes(source))throw Error("人物・武器・保管先が不正です");for(const p of Object.keys(M.poses)){const value=a.preferred?.[p];if(value!==undefined&&value!==""){if(!id(value))throw Error("モーションIDが不正です");preferred[p]=value}}const classId=a.classId??null,baseClassId=a.baseClassId??null;if(classId!==null&&!id(classId)||baseClassId!==null&&!id(baseClassId))throw Error("兵科IDが不正です");sides[side]={character,weapon,source,preferred,...(classId?{classId}:{}),...(baseClassId?{baseClassId}:{})}}
  return {enabled:v.enabled??false,range,sides}
 }
-// Editor-only stamina cues. These values never consume SP or change a combat result.
+// Preview pacing and stamina never consume SP or change a combat result.
 function direction(raw) {
  if (!raw || typeof raw!=="object" || Array.isArray(raw)) throw Error("試写設定が不正です");
  const result={};
- for(const [k,max] of [["attackSta",999],["defenseSta",999],["closingMs",5000]]){
+ for(const [k,max] of [["attackSta",999],["defenseSta",999],["openingMs",5000],["closingMs",5000]]){
   const n=raw[k]??0;
-  if(!Number.isInteger(n)||n<0||n>max)throw Error("試写のSTA消費・余韻が範囲外です");
+  if(!Number.isInteger(n)||n<0||n>max)throw Error("試写のSTA消費量または時間が範囲外です");
   result[k]=n;
  }
  return result;
+}
+// An optional opening hold shifts all cues and contacts by the same amount.
+function opening(c) {
+ const seconds=(c.scene.direction?.openingMs??0)/1000;
+ if(!seconds)return c;
+ for(const s of c.segments)for(const k of ["start","launch","release","impact","settle","end"]){
+  if(Number.isFinite(s[k]))s[k]+=seconds;
+ }
+ for(const cue of c.cues)cue.time+=seconds;
+ c.duration+=seconds;
+ return c;
 }
 function normalize(input){const scene={...B.normalize(input),motion:settings(input.motion)};
  if(input.direction!==undefined)scene.direction=direction(input.direction);
@@ -25,7 +36,7 @@ function normalize(input){const scene={...B.normalize(input),motion:settings(inp
 
 // Optional character-owned dialogue rules. Specific matches override generic lines.
 const portraitExpressions=["normal","attack","guard","evade","hurt","lowhp","defeat","victory","surprise","anxiety","anger","roar","fatiguelight","fatiguemedium","fatigueheavy"];
-const speechActions=["attack","followup","counter","preemptive","cover","area","critical","hit","guard","evade","defeat","victory"];
+const speechActions=["attack","followup","counter","preemptive","cover","area","critical","hit","guard","evade","defeat","victory","brace"];
 const speechHp=["healthy","wounded","heavy","critical","defeated"],speechRank=["stronger","equal","weaker"];
 const speechSta=["fresh","light","medium","heavy"];
 function staBand(sta,maxSta){
@@ -91,7 +102,7 @@ function faceIndex(raw){
  return faces;
 }
 function faceURL(faces,character,action,base,explicit="",context={}){
- const expression=({attack:"attack",followup:"attack",counter:"attack",preemptive:"attack",cover:"attack",area:"attack",critical:"attack",hit:"hurt",guard:"guard",evade:"evade",defeat:"defeat",victory:"victory"})[action]??"normal";
+ const expression=({attack:"attack",followup:"attack",counter:"attack",preemptive:"attack",cover:"attack",area:"attack",critical:"attack",brace:"guard",hit:"hurt",guard:"guard",evade:"evade",defeat:"defeat",victory:"victory"})[action]??"normal";
  const own=faces.filter(x=>x.character===character);
  const fatigue=({heavy:["fatigueheavy","fatiguemedium","fatiguelight"],medium:["fatiguemedium","fatiguelight"],light:["fatiguelight"]})[context.staBand]??[];
  const candidates=explicit?[explicit]:action==="defeat"||context.health==="defeated"?["defeat","normal"]:[
@@ -156,7 +167,7 @@ function create(){
  function setLibraries(l,s){const a=M.normalize(l??M.empty()),b=M.normalize(s??M.empty());local=a;shared=b}
  function getLibrary(a){if(a.source==="local")return local;if(a.source==="shared")return shared;return M.merge(local,shared).data}
  function compile(input,previewFollowupMs={},previewAttackMs={},previewReactionMs={},previewTracks={}){
-  const scene=normalize(input),c=B.compile(scene);c.scene=scene;if(!scene.motion.enabled)return c;
+  const scene=normalize(input),c=B.compile(scene);c.scene=scene;if(!scene.motion.enabled)return opening(c);
   const first=scene.strikes[0],firstWeapon=first&&scene.motion.sides[first.actor].weapon;
   let cursor=first?.approach==="charge"&&W.templates[firstWeapon]?.style==="melee"?0:.35;const segments=[],cues=[];let previous=null;
   for(const s of c.segments){const a=scene.motion.sides[s.actor],b=scene.motion.sides[s.target],base=W.templates[a.weapon],next=scene.strikes[s.index+1],nextStyle=next?W.templates[scene.motion.sides[next.actor].weapon].style:null,positions=B.positionPlan(previous,s.actor,base.style,base.reach,nextStyle,scene.strikes[s.index].approach==="charge"),w=W.compile(getLibrary(a),{actor:s.actor,character:a.character,targetCharacter:b.character,weapon:a.weapon,targetWeapon:b.weapon,range:scene.motion.range,outcome:s.outcome,attackKind:s.attackKind,previewTracks:previewTracks[s.actor],targetTracks:previewTracks[s.target],previewFollowupMs:previewFollowupMs[s.actor],previewAttackMs:previewAttackMs[s.actor],previewReactionMs:previewReactionMs[s.target],motionSpeed:scene.motionSpeed,defeated:s.after.hp[s.target]===0,preferred:a.preferred,targetPreferred:b.preferred,targetLibrary:getLibrary(b),classId:a.classId,baseClassId:a.baseClassId,targetClassId:b.classId,targetBaseClassId:b.baseClassId,approach:scene.strikes[s.index].approach,positions,chargeDuration:scene.layout.charge.duration});
@@ -164,7 +175,7 @@ function create(){
    segments.push({...s,positions,...(w.charge?{approach:"charge"}:{}),style:w.base.style,start,launch,release,impact,hitStopSeconds:stop,settle,end,timing:{windup:launch-start,travel:impact-launch,impact:settle-impact-stop,recover:end-settle},weaponMotion:w});
    cues.push({time:impact,kind:"impact",index:s.index,actor:s.actor,target:s.target,outcome:s.outcome,damage:s.damage,sound:s.sound});previous=positions.end;cursor=end+(base.style==="melee"&&nextStyle==="melee"?.06:.18)
   }
-  return {...c,segments,cues,duration:B.durationWithDamage(scene,segments,cursor+.65)}
+  return opening({...c,segments,cues,duration:B.durationWithDamage(scene,segments,cursor+.65)})
  }
  function segmentAt(c,t){return c.segments.find(s=>t<s.end)||c.segments[c.segments.length-1]}
  function layoutAt(c,t){

@@ -7,7 +7,7 @@
   'use strict';
   const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退'};
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
-  const empty=()=>({attackSta:0,defenseSta:0,closingMs:0});
+  const empty=()=>({attackSta:0,defenseSta:0,openingMs:0,closingMs:0});
   function example(E,key='duel') {
     if (!Object.hasOwn(takes,key)) throw Error('試写シーンがありません');
     const s=E.normalize(E.example());
@@ -17,7 +17,7 @@
     s.motion.range=1;
     s.damageDisplayMs=810;
     s.hitStop={...E.hitStopDefaults};
-    s.direction={attackSta:2,defenseSta:1,closingMs:1750};
+    s.direction={attackSta:2,defenseSta:1,openingMs:['defense','evade'].includes(key)?1100:0,closingMs:1750};
     s.portraitFx=E.normalizePortraitFx({ally:{mode:'auto',light:'auto'},enemy:{mode:'auto',light:'auto'}});
     const {ally,enemy}=s.units;
     enemy.name='城塞の衛兵';
@@ -76,6 +76,14 @@
       // A local character definition wins; absent situations still use published lines.
       return from(profiles.local) || from(profiles.shared);
     };
+    function solo(u,other,action,since) {
+      const ctx=Speech.speechContext(u,other,u.hp,action);
+      const pick=lib=>Speech.pickSpeech(lib[u.characterId],ctx,seed+s.index);
+      const line=pick(profiles.local)||pick(profiles.shared);
+      if(!line)return null;
+      const portrait=line.portrait||Speech.faceURL(faces,u.characterId,action,base,line.portraitExpression,ctx);
+      return describe({...line,portrait},u.side,action,since,action);
+    }
     function lines(x) {
       const previous=segments[x.index-1];
       const kind=x.attackKind==='followup'?'追撃：':previous&&previous.actor!==x.actor?'反撃：':'';
@@ -93,17 +101,18 @@
       const loser=s.after.hp[s.target]===0;
       if(loser && time>=s.end+.14){
         const u=make(s.actor,time,s.after.hp[s.actor]),v=make(s.target,time,0);
-        const ctx=Speech.speechContext(u,v,u.hp,'victory');
-        const pick=lib=>Speech.pickSpeech(lib[u.characterId],ctx,seed+s.index);
-        const line=pick(profiles.local)||pick(profiles.shared);
-        if(line)return describe({...line,portrait:line.portrait||Speech.faceURL(faces,u.characterId,'victory',base,line.portraitExpression,ctx)},s.actor,'victory',s.end+.14,'victory');
+        const line=solo(u,v,'victory',s.end+.14);
+        if(line)return line;
       }
       return current.reaction()||(!loser&&time<s.end+.36?current.attack():null);
     }
     if (time<s.start&&prior) return lines(prior).reaction()||null;
     if (time<s.impact) {
       const attack=current.attack();
-      return attack || (prior&&time-prior.impact<1.36?lines(prior).reaction():null);
+      if(attack)return attack;
+      // A silent opener leaves room for the defender, using only pre-contact HP and STA.
+      if(!prior)return solo(make(s.target),make(s.actor),'brace',0);
+      return time-prior.impact<1.36?lines(prior).reaction():null;
     }
     return current.reaction() || (time<Math.max(s.impact+.3,s.start+1.32)?current.attack():null);
   }
@@ -127,6 +136,26 @@
       return {...m,impactFrameId:m.frames[3].id};
     })};
   }
+  // Coordinates are normalized to the original cel. The editor mirrors the anchor first.
+  function placeAxis([gx,gy,tx,ty],pos,w,h,anchor) {
+    const xy=(x,y)=>({x:pos.x+((anchor.mirror?1-x:x)-anchor.anchorX)*w,y:pos.y+(y-anchor.anchorY)*h});
+    const hand=xy(gx,gy),tip=xy(tx,ty);
+    tip.angle=Math.atan2(tip.y-hand.y,Math.abs(tip.x-hand.x));
+    return {hand,tip};
+  }
+  function studioShot(E,c,side,time) {
+    if(!c)return {role:'foot',action:'attack'};
+    const a=c.scene.motion.sides[side],s=c.segments.find(x=>time<x.end)??c.segments.at(-1);
+    const riding=a.weapon==='cavalry'||/cavalry|knight-rider|horse/.test(a.classId||'')||
+      s?.approach==='charge'&&s.actor===side;
+    const pose=E.evaluate(c,time).units[side].pose;
+    let action=pose;
+    if(pose==='idle'||pose==='ready'){
+      action=s?.actor===side?s.weaponMotion?.attackPose:s?.weaponMotion?.reactionPose;
+    }
+    if(riding&&!['attack','move','critical','followup'].includes(action))action='idle';
+    return {role:riding?'rider':'foot',action:action||'attack'};
+  }
   function phaseName(s) {
     return s.attackKind==='followup'?'追撃':s.approach==='charge'?'突撃':s.outcome==='critical'?'必殺':s.index?'反撃':'初撃';
   }
@@ -137,5 +166,5 @@
     const b=Speech.staBand(sta,maxSta);
     return h+' ・ '+({fresh:'余力あり',light:'軽い疲労',medium:'息切れ',heavy:'疲労限界'}[b]||'—');
   }
-  return {takes,empty,example,stamina,extend,cue,frameOrStandby,presentationLibrary,phaseName,condition};
+  return {takes,empty,example,stamina,extend,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,placeAxis};
 });

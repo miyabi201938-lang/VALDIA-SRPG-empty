@@ -29,7 +29,7 @@ function drawings(folder){
 }
 let page=read('index.html')
   .replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+read('style.css')+'\n</style>')
-  .replace(/<script src="([^"]+)"><\/script>/g,(_,src)=>'<script>\n'+read(src).replace(/<\/script/gi,'<\\/script')+'\n</script>')
+  .replace(/<script src="([^"]+)"><\/script>/g,(_,src)=>'<script>\n'+read(src.split("?")[0]).replace(/<\/script/gi,'<\\/script')+'\n</script>')
   .replace('<!-- PRIVATE_SAMPLES -->',()=>{
     const data=sheets.length?{mira:image(sheets[0]),lucas:image(sheets[1]),face:image(face),...(turnaround?{turn:image(turnaround)}:{})}:null;
     return '<script>'+drawings(artFolder)+'window.VALDIA_EXAMPLES='+JSON.stringify(data)+';'+(!data?'window.VALDIA_FRONT="'+image(face)+'";':'')+'</script>';

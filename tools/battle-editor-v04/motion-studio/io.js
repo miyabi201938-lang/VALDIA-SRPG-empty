@@ -425,7 +425,16 @@
     }
     if(kind==='sheet')return {name:prefix+'_連番シート_透過.png',blob:await frameBlob(grid(frames,cols)),checks};
     const pack=params.direct?{schema:Pack.SCHEMA,version:1,...timings(p,native),
-      source:'valdia-motion-studio',frames:packFrames}:meta(p,packFrames,native,factor);
+      ...(params.targetPose?{pose:params.targetPose}:{}),source:'valdia-motion-studio',frames:packFrames}:meta(p,packFrames,native,factor);
+    if(!art&&p.role==='rider'&&p.action==='charge'&&M.who(p).weapon==='spear'){
+      // Follow the hand and lance in each exported cel, including held copies.
+      const points=all.map(i=>{
+        const z=R.solve(p,i);
+        const xy=pt=>[(cam.cx+pt[0]*z.worldScale*cam.scale)/768,(cam.cy+pt[1]*z.worldScale*cam.scale)/512];
+        return [...xy(z.weapon.grip),...xy(z.weapon.tip)];
+      });
+      pack.weaponAxes=(pack.order||all).map(i=>points[i]);
+    }
     checks.exposureExact=pack.exposureExact??true;
     await checkPack(pack);
     if(kind==='pack')return {name:prefix+'_バトル用.json',blob:json(pack),checks};

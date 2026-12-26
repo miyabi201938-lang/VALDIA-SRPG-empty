@@ -12,6 +12,12 @@ function timing(meta,count){
    requireValue(Array.isArray(d)&&d.length===count&&d.every(ms=>number(ms,40,3000,true)),'コマごとの表示時間が不正です');
    t.durations=[...d];
  }
+ if(meta?.weaponAxes!==undefined){
+   const axes=meta.weaponAxes;
+   requireValue(Array.isArray(axes)&&axes.length===count&&axes.every(row=>
+     Array.isArray(row)&&row.length===4&&row.every(x=>number(x,0,1))),'武器の座標が不正です');
+   t.weaponAxes=axes.map(row=>[...row]);
+ }
  if(meta?.impact!=null){
    requireValue(number(meta.impact,0,count-1,true),'命中コマが範囲外です');
    t.impact=meta.impact;

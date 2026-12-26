@@ -51,6 +51,13 @@
     return {id,name,job,weapon,style,hair,metal,cloth,gold,skin,scale,width,flow:1,cape:true,
       horse:'grey',lead:'R',clips:{},parts:{}};
   }
+  // Keep the anonymous opponent separate from named characters and their artwork.
+  function guardModel(id,name,weapon) {
+    const type=weapon==='cavalry'?'spear':weapon==='unarmed'?'none':weapon;
+    return {...character('gareth'),id,name:name?.trim().slice(0,36)||'衛兵',job:'試写用',
+      weapon:Object.hasOwn(weapons,type)?type:'sword',visor:true,
+      scale:1.04,width:1.11,metal:'#566077',cloth:'#792334',gold:'#c89151'};
+  }
   function project() {
     const cast=Object.fromEntries(Object.keys(people).map(k=>[k,character(k)]));
     return {schema:'valdia-motion-studio',version:1,cast,current:'mira',role:'foot',action:'slash',angle:63};
@@ -260,6 +267,7 @@
       need(one(weapons,a.weapon)&&one(hairstyles,a.style)&&one(mountColors,a.horse)&&['R','L'].includes(a.lead),'装備');
       need(['hair','metal','cloth','gold','skin'].every(k=>typeof a[k]==='string'&&/^#[\da-f]{6}$/i.test(a[k])),'色');
       need(num(a.scale,.8,1.2)&&num(a.width,.75,1.35)&&num(a.flow,0,1.8)&&typeof a.cape==='boolean','体格');
+      need(a.visor===undefined||typeof a.visor==='boolean','兜');
       need(object(a.parts)&&object(a.clips),'素材');
       if(a.views!==undefined){
         need(Array.isArray(a.views)&&a.views.length===8,'向き見本');
@@ -308,7 +316,7 @@
     }
     return p;
   }
-  const api={atMs,elapsed,positionAt,exposures,bake,editCel,purpose,capturePose,previewPose,bracket,people,roles,channels,expressions,weapons,hairstyles,mountColors,actions,dirs,slots,project,who,spec,label,clip,clipId,last,phase,period,select,read,stamp,withKeys,resize,validate,wrap,clamp,sector};
+  const api={guardModel,atMs,elapsed,positionAt,exposures,bake,editCel,purpose,capturePose,previewPose,bracket,people,roles,channels,expressions,weapons,hairstyles,mountColors,actions,dirs,slots,project,who,spec,label,clip,clipId,last,phase,period,select,read,stamp,withKeys,resize,validate,wrap,clamp,sector};
   if(typeof module!=='undefined')module.exports=api;
   root.ValdiaModel=api;
 })(globalThis);

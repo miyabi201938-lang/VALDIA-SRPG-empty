@@ -168,6 +168,9 @@
     let blade=drive?curve(q,bladeCurve):recover?mix(20,-36,ease(t,0,1)):idle?49:run?27+5*sin(w):walk?40+5*sin(w):-36;
     if(a.weapon==='axe'&&mode==='slash')blade=curve(q,[[0,-47],[.31,-121],[.55,6],[.69,42],[1,-47]]);
     if(h)blade=-51+4*sin(w)+attack*46;
+    // Lower the lance from the rider's shoulder to a foot soldier's upper torso.
+    // The editable contact marker drives this pose in both the studio and stage.
+    if(h&&mode==='charge'&&a.weapon==='spear')blade+=24*pulse(q,.32,.51,.63,.89);
     blade+=-33*guard+13*dodge+55*hurt-win*46;
     const breath=(fk.rootY+818.66)*.12;
     const step=drive?pulse(q,.17,.5,.73,1):recover?1-ease(t,.17,.87):0;

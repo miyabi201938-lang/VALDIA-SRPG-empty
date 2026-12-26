@@ -55,12 +55,12 @@ async function main(){
    await load('cavalry');assert.match(await label('filmWords'),/セレナ/);
    await seek(2.78);await out(p,'spear','#filmCanvas');
    await load('retreat');await seek(4.8);assert.match(await label('filmSpeaker'),/撤退/);
-   await load('evade');await seek(1.3);assert.match(await label('filmSpeaker'),/回避/);
-   await load('defense');await seek(1.2);assert.match(await label('filmState'),/瀕死/);
+   await load('evade');assert.match(await label('filmSpeaker'),/迎撃前/);await click('filmContact');assert.match(await label('filmSpeaker'),/回避/);
+   await load('defense');assert.match(await label('filmSpeaker'),/迎撃前/);await click('filmContact');assert.match(await label('filmState'),/瀕死/);
    await click('filmReturn');
    assert.equal(await value('filmHp'),'6');assert.equal(await value('filmSta'),'1');
    await click('filmSpeech');
-   assert.equal(await p.locator('#filmLines option').count(),69);
+   assert.equal(await p.locator('#filmLines option').count(),require('../battle-presentation-editor/speech-library.json').profiles.mira.length+1);
    await p.selectOption('#filmLines','0');assert.match(await value('speechText'),/私が前/);
    await p.fill('#speechText','試写の合図だ。');await click('speechSave');await click('cinemaMode');
    assert.equal(await label('filmWords'),'試写の合図だ。');
@@ -106,6 +106,22 @@ async function main(){
    const env=await ctx.newPage();await env.goto(address+'?view=environment');
    await env.waitForSelector('#environmentFocusBar');assert.equal(await env.locator('#film').isVisible(),false);
    console.log('Production bundle, 320–1360 widths and existing environment view OK');
+   await p.goto(address+'?take=cavalry&origin=check');await ready();
+   assert.match(await label('filmTitle'),/セレナ/);await click('filmReturn');
+   assert.equal(new URL(p.url()).search,'?origin=check');
+   await click('filmContact');assert.match(await label('filmAssets'),/端末/);
+   assert.equal(Number(await value('filmSeek')),handoffAt);
+   await p.goto(address+'?take=defense');await ready();
+   await p.click('#filmPacing summary');assert.equal(await value('filmIntro'),'1100');
+   await p.fill('#filmIntro','850');await p.press('#filmIntro','Tab');await ready();
+   await click('filmContact');assert.ok(Math.abs(Number(await value('filmSeek'))-1.91)<.001);
+   await click('filmAdopt');
+   await p.waitForFunction(()=>document.querySelector('#draftStatus').textContent.includes('保存済み'));
+   assert.equal(new URL(p.url()).search,'');
+   await p.reload();await ready();
+   assert.equal(await value('filmIntro'),'850');
+   assert.match(await label('filmTitle'),/窮地/);assert.equal(await p.locator('#filmTrial').isVisible(),false);
+   console.log('Sample links restore the adopted or previous draft on reload OK');
    assert.deepEqual(failures,[]);
  }finally{await b.close()}
 }

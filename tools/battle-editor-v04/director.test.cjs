@@ -90,3 +90,78 @@ test('four hoof contacts and silence during suspension for the spear rider',()=>
  for(const c of cues)assert.equal(R.resolveAction('move',{},c.context).sound,'hoof');
  assert.deepEqual(cues.slice(0,4).map(v=>Math.round((v.time-.001)/.552*100)),[0,15,39,54]);
 });
+
+test('opening lines respect the speaking side, pre-contact state and local choices',()=>{
+ const c=compile('defense'),s=c.segments[0],line=lines(c,0);
+ assert.equal(line.side,'ally');assert.equal(line.action,'brace');
+ assert.match(line.text,/傷を/);assert.match(line.portrait,/fatiguelight/);
+ assert.deepEqual(lines(c,s.impact-.001),line);
+ assert.equal(lines(c,s.impact).action,'hit');
+ assert.match(lines(c,s.impact).portrait,/surprise|lowhp|anxiety/);
+ assert.equal(lines(c,0,{mira:[{action:'brace',text:'構えろ。'}]}).text,'構えろ。');
+ const local={enemy:[{action:'attack',text:'敵の第一声'}]};
+ assert.equal(lines(c,0,local).side,'enemy');assert.equal(lines(c,0,local).text,'敵の第一声');
+ assert.equal(lines(compile('evade'),0).action,'brace');
+ assert.equal(lines(compile('duel'),0).action,'attack');
+});
+test('opening hold shifts combat cues, motion and stamina together without changing results',()=>{
+ for(const enabled of [true,false]){
+   const raw=D.example(E,'duel');raw.motion.enabled=enabled;
+   const base=E.compile(raw);raw.direction.openingMs=850;
+   const delayed=E.compile(raw);
+   assert.deepEqual(delayed.final,base.final);
+   assert.ok(Math.abs(delayed.duration-base.duration-.85)<1e-9);
+   for(const [i,s] of delayed.segments.entries()){
+     const old=base.segments[i];
+     for(const key of ['start','launch','impact','settle','end',...(enabled?['release']:[])])
+       assert.equal(s[key],old[key]+.85);
+     assert.equal(delayed.cues[i].time,s.impact);
+     assert.equal(E.evaluate(delayed,s.impact).units[s.target].hp,s.after.hp[s.target]);
+     assert.equal(D.stamina(delayed,'ally',s.impact,10),D.stamina(base,'ally',old.impact,10));
+   }
+   for(const bad of [-1,5001,1.1,'2'])assert.throws(()=>E.normalize({...raw,direction:{openingMs:bad}}));
+ }
+ const c=compile('duel');c.scene.direction.closingMs=0;
+ assert.equal(lines(c,c.duration),null);
+});
+
+test('studio starts on the selected side and move, including contact and reaction shots',()=>{
+ const duel=compile('duel'),[a,b,c]=duel.segments;
+ assert.equal(D.studioShot(E,duel,'ally',0).action,'attack');
+ assert.equal(D.studioShot(E,duel,'enemy',a.impact).action,'hit');
+ assert.equal(D.studioShot(E,duel,'ally',b.impact).action,'guard');
+ assert.equal(D.studioShot(E,duel,'ally',c.impact).action,'followup');
+ assert.equal(D.studioShot(E,duel,'enemy',c.impact).action,'defeat');
+ const v=compile('evade');
+ assert.equal(D.studioShot(E,v,'ally',0).action,'evade');
+ assert.equal(D.studioShot(E,v,'ally',v.segments[1].impact).action,'critical');
+ const mounted=compile('cavalry');
+ assert.deepEqual(D.studioShot(E,mounted,'ally',0),{role:'rider',action:'move'});
+ assert.deepEqual(D.studioShot(E,mounted,'ally',mounted.segments[0].impact),{role:'rider',action:'attack'});
+});
+
+test('weapon coordinates follow a mirrored cel, survive the image bundle and reject malformed tracks',async()=>{
+ const pack=require('./production-bundle');
+ const src={weaponAxes:[[.64,.35,.87,.52],[.63,.34,.88,.5]],impact:1};
+ const m=P.timing(src,2);
+ assert.deepEqual(m,src);assert.notEqual(m.weaponAxes[0],src.weaponAxes[0]);
+ const left=D.placeAxis(m.weaponAxes[0],{x:420,y:534},768,512,{mirror:false,anchorX:.49,anchorY:.9});
+ const right=D.placeAxis(m.weaponAxes[0],{x:860,y:534},768,512,{mirror:true,anchorX:.51,anchorY:.9});
+ for(const part of ['hand','tip']){
+  assert.ok(Math.abs(left[part].x+right[part].x-1280)<1e-8);
+  assert.equal(left[part].y,right[part].y);
+ }
+ assert.ok(Math.abs(left.tip.angle-right.tip.angle)<1e-8);
+ assert.throws(()=>P.timing(src,1));
+ for(const bad of [[.5,.5,.8],[-1,.5,.8,.5],[null,.1,.2,.3],[1.1,.1,.2,.3]])
+   assert.throws(()=>P.timing({weaponAxes:[bad]},1));
+ const img=images.get(lib.motions.find(m=>m.pose==='attack').frames[0].assetId);
+ const bytes=fs.readFileSync(path.join(__dirname,'../..',img.path));
+ const file=(b,n)=>Object.assign(new Blob([b],{type:'image/png'}),{name:n});
+ const scene=D.example(E,'cavalry'),x={poses:{ally:{attack:[file(bytes,'a.png'),file(bytes,'b.png')]}},
+  poseMeta:{ally:{attack:{...src,facing:'right',anchorX:.49,anchorY:.9}}}};
+ const decode=async()=>({width:img.width,height:img.height});
+ const data=await pack.write(scene,x,S.emptySpeech(),E.normalize,S.normalizeSpeech,P);
+ const copy=await pack.read(JSON.parse(JSON.stringify(data)),E.normalize,S.normalizeSpeech,P,decode,file);
+ assert.deepEqual(copy.images.poseMeta.ally.attack.weaponAxes,src.weaponAxes);
+});

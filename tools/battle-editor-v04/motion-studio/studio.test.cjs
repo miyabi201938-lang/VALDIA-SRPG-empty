@@ -73,3 +73,28 @@ test('all 14 Mira alternatives preserve alpha and all pixels outside the eye and
  const wrong=structuredClone(a);wrong.rgba[0]^=1;
  assert.equal(P.compare(a,wrong,mask).result.outside,1);
 });
+
+test('the sparring partner has separate armor, artwork and identity from the cast',()=>{
+ const p=M.project(),before=structuredClone(p.cast.gareth);
+ p.cast.enemy=M.guardModel('enemy','城塞の衛兵','sword');
+ M.select(p,'enemy','foot','guard');const a=M.who(p);
+ assert.equal(a.visor,true);assert.equal(a.id,'enemy');assert.equal(a.weapon,'sword');
+ assert.equal(a.name,'城塞の衛兵');assert.notEqual(a.metal,before.metal);
+ a.visor=false;M.clip(p).keys[2]={lean:5};M.validate(p);
+ assert.deepEqual(p.cast.gareth,before);
+ assert.equal(M.guardModel('horseman','騎兵','cavalry').weapon,'spear');
+ a.visor='yes';assert.throws(()=>M.validate(p));
+});
+
+test('mounted lance drops from shoulder height and holds reach on the chosen impact cel',()=>{
+ const p=M.project();M.select(p,'lucas','rider','charge');
+ for(const angle of [67,293])for(const contact of [4,6,8]){
+   const c=M.clip(p);c.impact=contact;
+   const at=R.solve(p,contact,angle),w=at.weapon;
+   assert.ok(w.tip[1]>w.grip[1]+40);
+   assert.equal(Math.sign(w.tip[0]-w.grip[0]),angle<180?1:-1);
+   near(dist(w.grip,w.tip),226);
+   const before=R.solve(p,0,angle).weapon;
+   assert.ok(before.tip[1]<before.grip[1]-70);
+ }
+});

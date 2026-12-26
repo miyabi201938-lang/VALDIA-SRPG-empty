@@ -220,6 +220,7 @@
       row('兵科','<input type="text" data-field="who.job" value="'+esc(a.job)+'" maxlength="28" aria-label="兵科">')+
       row('武器',custom?select('who.weapon',M.weapons,a.weapon,'武器'):'<span>'+M.weapons[a.weapon]+'　固定</span>')+
       row('髪型',select('who.style',M.hairstyles,a.style,'髪型'))+
+      (custom?sw('visor','兜をかぶる',!!a.visor):'')+
       sw('cape','マントを表示',a.cape)+hint('外見はこの人物の全動作で共通です。生成済みの絵は変わりません。'),
       btn('add','copy','人物を複製','class="subtle"','複製'))+
       section('配色','<div class="palette">'+Object.entries({hair:'髪',skin:'肌',metal:'鎧',gold:'金具',cloth:'裏地'}).map(([key,name])=>'<label><input type="color" data-field="who.'+key+'" value="'+esc(a[key])+'">'+name+'</label>').join('')+'</div>')+
@@ -394,6 +395,13 @@
     S.frame=M.clamp(S.frame,0,M.last(S.p));M.clip(S.p);
     const list=$('left').querySelector('.motion-list'),y=list?.scrollTop||0;
     renderLeft();tabBar();renderMode();renderPanel(reset);renderTimeline();historyUI();
+    if(Link.connected){
+      const btn=$('to-battle'),pose=Link.targetPose(S.p);
+      btn.disabled=S.p.current!==Link.actor||S.p.role==='horse';
+      btn.querySelector('span').textContent=pose===spec().pose?'バトルに反映':M.purpose[pose]+'に反映';
+      btn.title=btn.disabled?'元タブの人物を選び、徒歩か騎乗にしてください。':active().name+'の'+M.purpose[pose]+'に反映';
+      btn.setAttribute('aria-label',btn.title);
+    }
     $('left').querySelector('.motion-list').scrollTop=reset?0:y;
     resizeStage();draw();
   }
@@ -1253,6 +1261,7 @@
         if(key==='reference')renderPanel();
         break;
       }
+      case 'visor':change(()=>{active().visor=!active().visor;clip().showArt=false;});break;
       case 'cape':change(()=>{active().cape=!active().cape;clip().showArt=false;});break;
       case 'background':S.back=id;$('floating-menu').hidden=true;draw();break;
       case 'backdrop':if($('floating-menu').hidden)showBackdrop();else $('floating-menu').hidden=true;break;
@@ -1410,7 +1419,13 @@
       S.frame=clip().impact??0;
       if(db)saveStatus('端末に自動保存');
     }
-    if(Link.connected){Link.locate(S.p);S.frame=clip().impact??0;}
+    if(Link.connected){
+      try{
+        Link.locate(S.p);
+        const pose=Link.targetPose(S.p);
+        S.frame=clip().impact??(['hit','evade','guard','defeat'].includes(pose)?Math.floor(clip().frames/2):0);
+      }catch(e){note(e.message,true)}
+    }
     if(media.matches)S.panel='library';
     S.ready=true;refresh();$('loading').hidden=true;
     document.body.dataset.ready='true';

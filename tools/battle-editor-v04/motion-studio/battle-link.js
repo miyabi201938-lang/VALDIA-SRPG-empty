@@ -49,19 +49,35 @@
     }
     return V.prepare(M.validate(p));
   }
+  const riding=params.get('role')==='rider';
+  const request=params.get('action');
+  function linkedAction(){
+    if(riding)return request==='move'?'gallop':request==='idle'?'stand':'charge';
+    if(request==='defeat')return 'hurt';
+    return Object.hasOwn(I.sourceActions,request)?I.sourceActions[request]:'slash';
+  }
+  function targetPose(p){
+    const own=M.spec(p).pose;
+    if(p.role!==(riding?'rider':'foot')||p.action!==linkedAction())return own;
+    return ['critical','followup','defeat'].includes(request)?request:own;
+  }
   function locate(p) {
-    if(!connected||!Object.hasOwn(p.cast,actor))return;
-    const riding=params.get('role')==='rider';
-    const action=params.get('action');
-    const key=riding?(action==='move'?'gallop':'charge'):(I.sourceActions[action]||'slash');
-    M.select(p,actor,riding?'rider':'foot',key);
-    const first=Object.values(M.clip(p).sheets)[0];p.angle=first?.angle??(riding?79:64);
+    if(!connected)return;
+    if(!Object.hasOwn(p.cast,actor)){
+      if(!/^[a-z][a-z0-9_-]{0,46}$/.test(actor)||Object.hasOwn(Object.prototype,actor)||Object.keys(p.cast).length>=40)
+        throw Error('人物IDまたは人数の上限を確認してください。');
+      const name=new URLSearchParams(location.hash.slice(1)).get('name');
+      p.cast[actor]=M.guardModel(actor,name,params.get('weapon'));
+    }
+    M.select(p,actor,riding?'rider':'foot',linkedAction());
+    const first=Object.values(M.clip(p).sheets)[0];
+    p.angle=first?.angle??(riding?67:64);
   }
   async function send(p){
     if(!connected||!window.opener||window.opener.closed)throw Error('元の画面を開き直すか、書き出しから「バトル用JSON」をお使いください。');
     if(p.current!==actor)throw Error('バトル画面で選んだ人物と異なります。同じ人物の作画を選んでください。');
     if(p.role==='horse')throw Error('馬のみの研究用です。騎兵を反映するには「騎乗」を選択してください。');
-    const {blob}=await I.produce(p,'pack',{direct:true});
+    const {blob}=await I.produce(p,'pack',{direct:true,targetPose:targetPose(p)});
     const ticket=crypto.randomUUID();
     return new Promise((resolve,reject)=>{
       const finish=()=>{clearTimeout(timer);window.removeEventListener('message',result)};
@@ -74,5 +90,5 @@
       window.opener.postMessage({type:channel,ticket,actor,side,blob},location.origin);
     });
   }
-  root.ValdiaStudioLink={shared,connected,locate,send,hosted,actor,side};
+  root.ValdiaStudioLink={shared,connected,locate,send,hosted,actor,targetPose,side};
 })(globalThis);

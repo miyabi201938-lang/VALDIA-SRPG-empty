@@ -231,7 +231,7 @@
   function arm(d,id,far) {
     const {P,a,pose,c,shape,grad,line,ellipse,bone,transform,restore,metal,gold,button,sprite}=d;
     const arm=pose.arms[id],s=arm.s,A=P(arm.shoulder),B=P(arm.elbow),C=P(arm.wrist);
-    const base=tone(a.metal,far?-.26:.025), wide=a.width*(a.id==='gareth'?1.12:1);
+    const base=tone(a.metal,far?-.26:.025), wide=a.width*(a.id==='gareth'||a.visor?1.12:1);
     const white=far?'#a99ba1':'#f6ecdf';
     let l=bone(A,B);
     c.scale(wide,1);
@@ -418,5 +418,5 @@
       d.line(path,ink,3.8);d.line(path,'#87583c',1.96);
     }
   }
-  root.ValdiaHuman={render};
+  root.ValdiaHuman={render,helmet};
 })(globalThis);

@@ -75,6 +75,7 @@
       });
       const cfg=scene.direction??D.empty();
       $('filmAtkCost').value=cfg.attackSta;$('filmDefCost').value=cfg.defenseSta;
+      $('filmIntro').value=cfg.openingMs;$('filmOutro').value=cfg.closingMs;
       $('filmContact').disabled=!segments.length;
       $('filmSpeed').value=$('speed').value;
       const key=Object.keys(D.takes).find(k=>D.takes[k]===scene.title);
@@ -154,8 +155,10 @@
       $(id).oninput=()=>put(id+'N',$(id).value+' / '+$(id).max);
       $(id).onchange=()=>hint(api.set(side(),{[key]:Number($(id).value)}));
     }
-    for(const [id,k] of [['filmAtkCost','attackSta'],['filmDefCost','defenseSta']])
-      $(id).onchange=()=>api.set(side(),{[k]:Math.min(999,Math.max(0,Math.round(Number($(id).value)||0)))});
+    for(const [id,k] of [['filmAtkCost','attackSta'],['filmDefCost','defenseSta'],['filmIntro','openingMs'],['filmOutro','closingMs']]){
+      const n=$(id);
+      n.onchange=()=>api.set(side(),{[k]:Math.min(Number(n.max),Math.max(0,Math.round(Number(n.value)||0)))});
+    }
     for(const b of document.querySelectorAll('#film [data-mood]'))b.onclick=()=>hint(api.set(side(),{mood:b.dataset.mood}));
     window.addEventListener('keydown',e=>{
       if(!active||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,select,textarea,summary,[contenteditable=true]'))return;
