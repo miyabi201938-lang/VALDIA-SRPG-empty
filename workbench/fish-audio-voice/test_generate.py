@@ -6,7 +6,7 @@ from pathlib import Path
 from email.message import Message
 from urllib.error import HTTPError
 from unittest.mock import Mock
-from generate import synthesize, NoRedirect, URL, MODEL
+from generate import synthesize, NoRedirect, URL, MODEL, diagnostic, PreviewHTTPError
 
 VOICE = "a" * 32
 class Response:
@@ -29,7 +29,9 @@ class TestVoice(unittest.TestCase):
             req = opener.open.call_args.args[0]
             self.assertEqual(req.full_url, URL)
             self.assertEqual(req.get_header("Model"), MODEL)
+            self.assertEqual(req.get_header("Model"), "s3-pro-free")
             self.assertEqual(json.loads(req.data)["reference_id"], VOICE)
+            self.assertEqual(json.loads(req.data)["language"], "ja")
             self.assertEqual(opener.open.call_count, 1)
             meta = json.loads((out/"manifest.json").read_text())
             self.assertEqual(meta["status"], "unapproved-preview")
@@ -61,6 +63,15 @@ class TestVoice(unittest.TestCase):
                 self.assertFalse(out.exists())
     def test_redirect_disabled(self):
         self.assertIsNone(NoRedirect().redirect_request(None,None,302,"",{}, "https://example.com/"))
+    def test_safe_diagnostics(self):
+        for wait in ("60", "secret", "15\nsecret", "99999999999999"):
+            error = HTTPError("secret", 429, "secret", {"Retry-After":wait}, None)
+            msg = diagnostic(PreviewHTTPError(error))
+            self.assertIn("429", msg)
+            self.assertNotIn("secret", msg)
+            self.assertEqual("待機" in msg, wait == "60")
+        for error in (ValueError("secret"), TimeoutError("secret")):
+            self.assertNotIn("secret", diagnostic(error))
 
 if __name__ == "__main__":
     unittest.main()
