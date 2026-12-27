@@ -1,3 +1,6 @@
+## 2026-12-27 Fish Audio 無料ボイス試作
+- [試作手順・安全条件](workbench/fish-audio-voice/README.md)：無料モデル固定、手動実行のみ、1件ずつMP3＋manifestをActions成果物出力。既存セリフ・正式素材・本編未変更。模擬テスト5件／YAML検査PASS、main `4c39753` の4ファイル再取得一致、Actionsの有効状態確認。実API・請求設定・iPhone未確認。次はミラの利用許可のあるボイスIDを選択して試聴1件。
+
 ## 2026-12-27 バトルエディタの演出プレビューと作画工房
 - [操作と検証](docs/BATTLE_DIRECTOR_2026-12-27.md)　`tools/battle-editor-v04/` と `tools/battle-presentation-editor/` で敵の二度振りを解消。防御・回避、膝をつく決着と落馬、効果音19種、工房連携、30fps出力を6試写に反映。保管庫の原画・顔とHP・STA別セリフは継続。正式画像・本体の戦闘式は保持。
 - `main` の `b146854` を再取得し28ファイル一致。Node 50件合格、Pages配信とChromium試写を確認。既存のマップ・STA・撤退の検査3件は変更前後とも失敗。次回は未確認のiPhone実機で「殿の撤退」の音と工房からの復帰を確認。
