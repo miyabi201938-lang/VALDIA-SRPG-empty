@@ -1,0 +1,48 @@
+name: Fish Audio 無料音声試作
+on:
+  workflow_dispatch:
+    inputs:
+      voice_id:
+        description: "利用許可のあるボイスのモデルID（32桁）"
+        required: true
+        type: string
+      text:
+        description: "試聴するセリフ（300文字以内・公開可能な文のみ）"
+        required: true
+        type: string
+      confirm_preview:
+        description: "無料・試作限定／公開可能な素材と確認済み"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+concurrency:
+  group: fish-voice-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_preview }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 無料固定・エラー停止の検査
+        run: python3 -m unittest discover -s workbench/fish-audio-voice -p 'test_*.py'
+      - name: 無料モデルで1件生成
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          VOICE_ID: ${{ inputs.voice_id }}
+          VOICE_TEXT: ${{ inputs.text }}
+        run: python3 workbench/fish-audio-voice/generate.py
+      - name: 試聴ファイルを保存
+        uses: actions/upload-artifact@v4
+        with:
+          name: valdia-voice-preview
+          path: voice-preview/
+          retention-days: 3
+          if-no-files-found: error
