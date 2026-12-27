@@ -1,11 +1,11 @@
 /* 戦闘演出試写用。入力済みの勝敗・HP・SPは変更しない。 */
 (function (root, factory) {
   if (typeof module==='object' && module.exports) module.exports=factory(
-    require('../battle-presentation-editor/motion-integration'), require('../battle-presentation-editor/weapon-motion'));
-  else root.ValdiaDirectorData=factory(root.ValdiaBattleMotion,root.ValdiaWeaponMotion);
-})(globalThis,function (Speech,Weapon) {
+    require('../battle-presentation-editor/motion-integration'), require('../battle-presentation-editor/weapon-motion'),require('./motion-studio/model'));
+  else root.ValdiaDirectorData=factory(root.ValdiaBattleMotion,root.ValdiaWeaponMotion,root.ValdiaModel);
+})(globalThis,function (Speech,Weapon,M) {
   'use strict';
-  const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退'};
+  const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退',dismount:'落馬と撤退'};
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
   const empty=()=>({attackSta:0,defenseSta:0,openingMs:0,closingMs:0});
   function example(E,key='duel') {
@@ -23,11 +23,15 @@
     enemy.name='城塞の衛兵';
     Object.assign(s.motion.sides.ally,{classId:'mobile-infantry',baseClassId:'mobile-infantry'});
     const attack=(actor,outcome,damage,extra={})=>({actor,outcome,damage,style:'melee',spCost:0,...extra});
-    if (key==='cavalry') {
+    if (key==='cavalry'||key==='dismount') {
       Object.assign(s.motion.sides.ally,{character:'lucas',weapon:'spear',classId:'cavalry',baseClassId:'cavalry'});
       Object.assign(ally,{name:'ルーカス・リッター',weapon:'騎槍'});
       s.layout.charge.duration=2.6;
       s.strikes=[attack('ally','hit',19,{approach:'charge',spCost:2}),attack('enemy','miss',0),attack('ally','critical',11,{spCost:2})];
+      if(key==='dismount'){
+        ally.hp=11;
+        s.strikes=[s.strikes[0],attack('enemy','critical',11)];
+      }
     } else if (key==='defense') {
       ally.hp=16;
       s.portraitFx.ally.sta=5;
@@ -54,12 +58,48 @@
     }
     return Math.max(n,0);
   }
-  function extend(compiled) {
+  function mounted(scene,side,s) {
+    const a=scene.motion?.sides?.[side];
+    return a?.weapon==='cavalry'||/cavalry|knight-rider|horse/.test(a?.classId||'')||
+      (s?.approach==='charge'&&s.actor===side);
+  }
+  function extend(compiled,tracks={}) {
     const last=compiled.segments.at(-1);
+    if(last&&last.after.hp[last.target]===0){
+      const f=M.fall,start=last.impact+last.hitStopSeconds;
+      const manual=compiled.scene.assets[last.target].poses.defeat;
+      const art=last.weaponMotion?.targetSet.defeat.motion;
+      const track=tracks[last.target]?.defeat;
+      const duration=track?.duration??(manual?manual.frameMs*manual.frames.length:
+        art?art.frames.reduce((s,v)=>s+v.ms,0):null);
+      // Keep hand-drawn timing. The generated fallback has 16 poses, held on the last.
+      const at=i=>start+(track?.contacts?.[i]??(duration?duration*i/(f.last+1):i*f.ms))/1000;
+      last.fall={start,frames:Array.from({length:f.last+1},(_,i)=>at(i)),
+        knee:at(f.knee),weapon:at(f.weapon),body:at(f.body),rest:at(f.last),
+        end:start+(duration??(f.last+1)*f.ms)/1000};
+      if(mounted(compiled.scene,last.target,last)&&(track?.dismount||!duration))
+        last.fall.hooves=M.retreatSteps.map(at);
+      compiled.duration=Math.max(compiled.duration,last.fall.end+.68,last.fall.body+1.04);
+    }
     if(last&&compiled.scene.direction?.closingMs)
       compiled.duration=Math.max(compiled.duration,last.end+compiled.scene.direction.closingMs/1000);
     return compiled;
   }
+  // A longer hold on the knee must not advance the studio's selection.
+  function fallIndex(fall,time){
+    return fall.frames.reduce((index,t,i)=>t<=time+1e-7?i:index,0);
+  }
+  // The original segment may end while the target is still falling. Retain
+  // full opacity and pose time while the rest of the battle finishes normally.
+  function present(compiled,frame) {
+    const s=compiled.segments.at(-1);
+    if(!s?.fall||frame.time<s.impact)return frame;
+    const t=frame.time,f=s.fall,u=frame.units[s.target];
+    u.opacity=1;u.pose='defeat';u.poseTime=Math.max(0,t-f.start);
+    frame.phase=t<f.knee?'決着':t<f.weapon?'膝をつく':t<f.body?'倒れ込み':t<f.end?'着地':s.target==='ally'?'敗北':'撃破';
+    return frame;
+  }
+  function victoryAt(s){return Math.max(s.end+.14,(s.fall?.body??0)+.26)}
   function cue(compiled,time,options) {
     const {profiles,faces,base,seed=0,levels,configs}=options;
     const {segments,scene}=compiled;
@@ -99,9 +139,9 @@
     if(time>=s.end) {
       if(!scene.direction?.closingMs) return null;
       const loser=s.after.hp[s.target]===0;
-      if(loser && time>=s.end+.14){
+      if(loser && time>=victoryAt(s)){
         const u=make(s.actor,time,s.after.hp[s.actor]),v=make(s.target,time,0);
-        const line=solo(u,v,'victory',s.end+.14);
+        const line=solo(u,v,'victory',victoryAt(s));
         if(line)return line;
       }
       return current.reaction()||(!loser&&time<s.end+.36?current.attack():null);
@@ -116,25 +156,37 @@
     }
     return current.reaction() || (time<Math.max(s.impact+.3,s.start+1.32)?current.attack():null);
   }
+  const recoilId='mira-mobile-infantry-sword-hit-20261226';
+  function isRecoil(mf) {
+    return mf?.motionId===recoilId&&mf.source==='github'&&mf.assetId===recoilId+'-02'&&
+      mf.width===768&&mf.height===512;
+  }
   function frameOrStandby(compiled,frame,side,v) {
     const mf=v.motionFrame;
-    if(mf?.assetId || !compiled?.scene.motion.enabled) return mf;
+    const struck=v.pose==='hit'&&mf?.motionId===recoilId;
+    if((mf?.assetId&&!struck)||!compiled?.scene.motion.enabled)return mf;
     const seg=compiled.segments.find(s=>frame.time<s.end)||compiled.segments.at(-1);
     if(!seg?.weaponMotion)return mf;
     const set=seg.actor===side?seg.weaponMotion.actorSet:seg.weaponMotion.targetSet;
     const pose=v.pose;
+    // The first cel is unhurt. Hold the actual recoil through hit-stop. Keep
+    // that same drawing as the source for the head when the knees buckle.
+    if((struck||pose==='defeat')&&set.hit?.motion?.id===recoilId&&!set.hit.motion.impactFrameId){
+      const [first,...rest]=set.hit.motion.frames;
+      const ms=rest.reduce((n,row)=>n+row.ms,0);
+      const elapsed=pose==='defeat'?0:v.poseTime*1000;
+      const sample=Weapon.sample(set.hit,pose,first.ms+elapsed*ms/(ms+first.ms),side,true);
+      return {...sample,character:compiled.scene.motion.sides[side].character,standby:pose==='defeat'};
+    }
+    if(mf?.assetId)return mf;
     const fallbacks=pose==='defeat'?['hit','guard','ready','idle']:pose==='recover'?['ready','idle']:['idle','ready'];
     const key=fallbacks.find(k=>set[k]?.motion);
     if(!key)return mf;
     const ms=pose==='defeat'?Math.max(0,v.poseTime*1000):frame.time*1000;
     return {...Weapon.sample(set[key],pose,ms,side,pose==='defeat'),character:compiled.scene.motion.sides[side].character,standby:true};
   }
-  // Only the display copy gets a contact marker, only when the original has none.
   function presentationLibrary(lib) {
-    return {...lib,motions:lib.motions.map(m=>{
-      if(m.id!=='mira-mobile-infantry-sword-followup-20261226'||m.impactFrameId||m.frames.length!==6)return m;
-      return {...m,impactFrameId:m.frames[3].id};
-    })};
+    return {...lib,motions:lib.motions.map(M.presentationMotion)};
   }
   // Coordinates are normalized to the original cel. The editor mirrors the anchor first.
   function placeAxis([gx,gy,tx,ty],pos,w,h,anchor) {
@@ -143,12 +195,60 @@
     tip.angle=Math.atan2(tip.y-hand.y,Math.abs(tip.x-hand.x));
     return {hand,tip};
   }
+  // Grip and tip measured on the original 768×512 cels. An imported image
+  // never inherits these coordinates just because it has the same name.
+  function registeredAxis(mf) {
+    if(!mf?.motionId||mf.standby)return;
+    const {sourcePose:pose,frameIndex:i}=mf;
+    if(mf.motionId!=='mira-mobile-infantry-sword-'+pose+'-20261226')return;
+    const a=pose==='guard'&&i===2?[397,169,516,17]:pose==='guard'&&i===3?[392,162,518,12]:
+      pose==='attack'&&i===2?[544,232,734,198]:pose==='followup'&&i===3?[540,211,731,214]:null;
+    return a?.map((v,i)=>v/(i%2?512:768));
+  }
+  function crossing(a,b){
+    if(!a.hand||!b.hand||!a.tip||!b.tip)return null;
+    const ax=a.tip.x-a.hand.x,ay=a.tip.y-a.hand.y;
+    const bx=b.tip.x-b.hand.x,by=b.tip.y-b.hand.y;
+    const den=ax*by-ay*bx;
+    if(Math.abs(den)<1e-6)return null;
+    const dx=b.hand.x-a.hand.x,dy=b.hand.y-a.hand.y;
+    const u=(dx*by-dy*bx)/den,v=(dx*ay-dy*ax)/den;
+    if(u<0||u>1||v<0||v>1)return null;
+    return {x:a.hand.x+ax*u,y:a.hand.y+ay*u};
+  }
+  // Use one continuous cut across attack, hit-stop, hold and recovery.
+  // The stand-alone recovery clip starts at full extension, so starting
+  // that clip again here would read as a second, unscored blow.
+  function windup(s){
+    const ready=s.start??s.launch;
+    const lead=.268/(s.weaponMotion?.attackRate??1);
+    return Math.max(ready,Math.min(s.launch,(s.release??s.impact)-lead));
+  }
+  function returnAt(s){
+    const w=s.weaponMotion;
+    return w?s.start+(w.recoverStart+w.recover)/1000:s.end-(s.hitStopSeconds||0);
+  }
+  function swing(s,mt,hit,last) {
+    const release=s.release??s.impact;
+    const start=windup(s);
+    if(mt<release){
+      const q=clamp((mt-start)/Math.max(.001,release-start));
+      // Ease into the raised guard, then accelerate the single cut.
+      return hit*(q<.61?.54*(1-(1-q/.61)**2):.54+.46*((q-.61)/.39)**1.4);
+    }
+    const end=returnAt(s);
+    const finish=Math.min(end,release+Math.min(.18,(end-release)*.39)/(s.weaponMotion?.attackRate??1));
+    const mid=hit+(last-hit)*.37;
+    if(mt<finish)return hit+(mid-hit)*(mt-release)/Math.max(.001,finish-release);
+    const p=clamp((mt-finish)/Math.max(.001,end-finish));
+    return mid+(last-mid)*p*(2-p);
+  }
   function studioShot(E,c,side,time) {
     if(!c)return {role:'foot',action:'attack'};
-    const a=c.scene.motion.sides[side],s=c.segments.find(x=>time<x.end)??c.segments.at(-1);
-    const riding=a.weapon==='cavalry'||/cavalry|knight-rider|horse/.test(a.classId||'')||
-      s?.approach==='charge'&&s.actor===side;
-    const pose=E.evaluate(c,time).units[side].pose;
+    const s=c.segments.find(x=>time<x.end)??c.segments.at(-1);
+    const riding=mounted(c.scene,side,s);
+    const pose=present(c,E.evaluate(c,time)).units[side].pose;
+    if(pose==='defeat')return {role:riding?'rider':'foot',action:'defeat'};
     let action=pose;
     if(pose==='idle'||pose==='ready'){
       action=s?.actor===side?s.weaponMotion?.attackPose:s?.weaponMotion?.reactionPose;
@@ -166,5 +266,5 @@
     const b=Speech.staBand(sta,maxSta);
     return h+' ・ '+({fresh:'余力あり',light:'軽い疲労',medium:'息切れ',heavy:'疲労限界'}[b]||'—');
   }
-  return {takes,empty,example,stamina,extend,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,placeAxis};
+  return {takes,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,placeAxis,registeredAxis,crossing,swing,windup,returnAt,isRecoil};
 });

@@ -88,12 +88,14 @@ async function restoreDraft(initial=false){
 }
 const Composer=window.ValdiaBattleComposer;let media=Composer?.create(),mediaPlan=null,mediaCursor=null,mediaLoading=false,actionSoundPlan=[];
 const mediaNodes=new Map(),mediaSounds=new Set();
+let score=[],scheduledThrough=-1,playTicket=0,lastAudioTime=null;
 function clearMediaNodes(){for(const n of mediaNodes.values())n.remove();mediaNodes.clear()}
 function stopMediaSound(){for(const a of mediaSounds){try{a.pause()}catch(_){}}mediaSounds.clear()}
 function rebuildMedia(){clearMediaNodes();actionSoundPlan=compiled?R.actionCues(compiled):[];mediaPlan=media&&$("mediaEnabled").checked&&compiled?media.compile(compiled):null;mediaCursor=mediaPlan?media.soundCursor(mediaPlan):null;
+ score=compiled?R.soundPlan(compiled,actionChoice,reactionChoice,actionSoundPlan):[];
  if(mediaCursor)mediaCursor.seek(t);
  const lines=mediaPlan?["共通背景："+(mediaPlan.backgrounds.common?.id||"仮表示"),"左："+(mediaPlan.backgrounds.ally?.id||"仮表示")+" ／ 右："+(mediaPlan.backgrounds.enemy?.id||"仮表示"),...mediaPlan.events.map(e=>e.time.toFixed(2)+"s "+e.kind+"｜SE "+(e.seId||(e.sound?"手動":"—"))+"｜効果 "+(e.effectId||"—"))]:["自動選択OFF・手動演出"];
- $text("mediaDetails",[...lines,...actionSoundPlan.filter(c=>actionChoice(c).sound!=="none").map(c=>c.time.toFixed(2)+"s "+R.actions[c.action]+"｜SE "+(R.sounds.find(([id])=>id===actionChoice(c).sound)?.[1]||"共有"))].join("\n"));
+ $text("mediaDetails",[...lines,...score.map(c=>c.time.toFixed(2)+"s "+(c.label||R.actions[c.action]||labels[c.outcome])+"｜SE "+(c.label||R.sounds.find(([id])=>id===c.sound)?.[1]||"共有"))].join("\n"));
 }
 async function loadMedia(){if(!Composer||mediaLoading)return;mediaLoading=true;$("mediaRefresh").disabled=true;try{const next=await Composer.load(window.fetch.bind(window),"../../assets/battle-library/index.json");media=next;$text("mediaStatus","共有素材 "+media.count+"件");if(compiled&&!draftBusy){rebuildMedia();renderReactionFields();showTime()}}catch(e){$text("mediaStatus","索引取得失敗・既存/仮表示を継続")}finally{mediaLoading=false;$("mediaRefresh").disabled=false}}
 const reactionKind={hit:"impact",guard:"guard",miss:"miss",critical:"critical"};
@@ -154,8 +156,8 @@ function field(parent,label,value,opts,onChange){
  if(opts.items){input=el("select");options(input,opts.items)}else{input=el("input",{type:opts.type||"text"});for(const k of ["min","max","step","maxLength","placeholder"])if(opts[k]!==undefined)input[k]=opts[k]}
  input.value=value;input.addEventListener("change",()=>onChange(opts.type==="number"?Number(input.value):input.value));wrap.append(input);parent.append(wrap);return input
 }
-function stopAudio(includeThunder=true){reactionAudio.stop();if(audio){audio.pause();audio=null}stopMediaSound();if(includeThunder){stopAmbientAudio();thunderStartToken++;testThunderAudio.stop()}}
-function stop(){cinema?.playing(false);stopAmbientPreview();playing=false;poseMode=null;cancelAnimationFrame(raf);raf=0;lastStamp=0;stopAudio(false);thunderStartToken++;testThunderAudio.stop()}
+function stopAudio(includeThunder=true){reactionAudio.stop();scheduledThrough=-1;lastAudioTime=null;if(audio){audio.pause();audio=null}stopMediaSound();if(includeThunder){stopAmbientAudio();thunderStartToken++;testThunderAudio.stop()}}
+function stop(){playTicket++;cinema?.playing(false);stopAmbientPreview();playing=false;poseMode=null;cancelAnimationFrame(raf);raf=0;lastStamp=0;stopAudio(false);thunderStartToken++;testThunderAudio.stop()}
 function status(message){$text("fileStatus",message)}
 function setImage(img,src,fallback){
  if(!src){img.removeAttribute("src");img.hidden=true;img.style.display="none";if(fallback)fallback.hidden=false;img.dataset.requested="";return}
@@ -475,8 +477,36 @@ $("envThunderTest").onclick=async()=>{
  $text("envThunderStatus",rumble||strike?"試聴（約5秒）：ゴロゴロ…ドシャーン！…ゴロゴロ":"音量が0、または再生不可");
 };
 
+// Resolve the art without reading or moving the DOM. The impact sample and
+// the frame on the playhead must use the same facing, pose and local overrides.
+function shotActor(frame,side,override=null){
+  const u=scene.units[side],units=frame.units,a=scene.assets[side];
+  const v=override?.side===side?{...units[side],pose:override.pose,poseTime:override.seconds,motionFrame:override.motionFrame}:{...units[side]};
+  const dedicatedSource=["followup","critical"].includes(v.pose)&&!localPoses[side][v.pose]?.length&&v.motionFrame?.sourcePose===v.pose?sharedURL(motionAssets?.resolve(v.motionFrame))||"":"";
+  const trialPose=window.ValdiaSpriteSwap.localPose(localPoses[side],v.pose,!dedicatedSource&&!a.poses[v.pose]),localTrial=!!trialPose;
+   if(localTrial&&!override&&scene.motion?.enabled){const seg=compiled.segments.find(s=>frame.time>=s.start&&frame.time<s.end),w=seg?.weaponMotion;if(w&&seg.actor===side){let offset=v.pose==="move"?w.ready:v.pose==="attack"||v.pose==="followup"||v.pose==="critical"?w.attackStart:v.pose==="recover"?w.recoverStart:null;if(offset!==null)v.poseTime=Math.max(0,E.motionTime(seg,frame.time)-seg.start-offset/1000)*(v.pose==="move"?(w.moveRate??1):["attack","followup","critical"].includes(v.pose)?(w.attackRate??1):1)}}
+   const keepManual=a.poses[v.pose]||(["followup","critical"].includes(v.pose)&&a.poses.attack);
+   const resolved=override||keepManual||window.ValdiaSpriteSwap.standbyPose(localPoses[side])?v.motionFrame:Director.frameOrStandby(compiled,frame,side,v);
+   const mf=localTrial||a.poses[v.pose]||(["followup","critical"].includes(v.pose)&&a.poses.attack&&v.motionFrame?.sourcePose!==v.pose)?null:resolved;
+   const source=dedicatedSource||sharedURL(motionAssets?.resolve(mf?{...mf,character:scene.motion.sides[side].character}:null))||"",registered=!!source;
+  const localTransform=localMeta[side][trialPose]||(!registered&&!trialPose&&!a.poses[v.pose]&&!(["followup","critical"].includes(v.pose)&&a.poses.attack)?localMeta[side][window.ValdiaSpriteSwap.standbyPose(localPoses[side])]:null)||a;
+  const mirror=registered?mf.mirror:localTransform.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-localTransform.anchorX:localTransform.anchorX,anchorY=registered?mf.anchorY:localTransform.anchorY;
+  const scale=clamp(u.heightCm/178,.28,2.81)*a.scale*(localTransform.figureScale??1);
+  const art=source||unitImage(side,u,v);
+  const trialIndex=trialPose?localPoses[side][trialPose].indexOf(art):-1;
+  const weaponAxis=trialPose?localTransform.weaponAxes?.[trialIndex]:
+    registered?Director.registeredAxis(mf):null;
+  const collapse=v.pose==="defeat"&&!trialPose&&!a.poses.defeat&&(!registered||mf?.standby);
+  const falling=collapse&&v.hp===0&&(!art||v.poseTime>=.135);
+  return {unit:{...v,motionFrame:mf},url:art,registered,mirror,anchorX:anchor,anchorY,scale,local:!!trialPose,weaponAxis,collapse,falling,trialPose,trialIndex};
+}
+function impactSample(segment){
+  const frame=Director.present(compiled,E.evaluate(compiled,segment.impact));
+  return {frame,layout:frame.layout||E.layoutAt(compiled,frame.time),
+    actors:{ally:shotActor(frame,"ally"),enemy:shotActor(frame,"enemy")}};
+}
 function renderFrame(frame,override=null){
- scheduleAmbientPreview();const seconds=ambientNow();if(ambientAudioReady&&audioAllowed())startAmbientAudioTimer();
+ scheduleAmbientPreview();const seconds=frameExport?frame.time:ambientNow();if(ambientAudioReady&&audioAllowed())startAmbientAudioTimer();
  const layers=!cinema?.active()||Env.hasLayers(scene.environment);
  if(layers)environmentRenderer.draw(scene.environment,override?.seconds??frame.time,scene.night,reducedFlashes(),$("ambientPreview").checked||playing||poseMode?seconds:frame.time,false,cinema?.active()?{width:960,height:540}:null);
  tickAmbientAudio(seconds);
@@ -503,22 +533,12 @@ function renderFrame(frame,override=null){
  $("world").style.transform="translateX("+frame.camera.shake+"px) scale("+frame.camera.zoom+")";
  let attackTrace="";
  for(const side of E.SIDES){
-  const u=scene.units[side],v=override?.side===side?{...units[side],pose:override.pose,poseTime:override.seconds,motionFrame:override.motionFrame}:units[side],a=scene.assets[side],actor=$(side+"Actor"),hud=$(side+"Hud"),img=actor.querySelector("img"),dummy=actor.querySelector(".dummy");
+  const shot=shotActors[side]=shotActor(frame,side,override);
+  const {unit:v,registered:source,url:art,mirror,anchorX:anchor,anchorY,scale,trialPose}=shot;
+  const u=scene.units[side],actor=$(side+"Actor"),hud=$(side+"Hud"),img=actor.querySelector("img"),dummy=actor.querySelector(".dummy");
   actor.style.left=(v.x*100)+"%";actor.style.top=(v.y*100)+"%";actor.style.opacity=String(v.opacity);actor.dataset.pose=v.pose;hud.style.opacity=layout.chargeTransition&&side!==layout.chargeActor?String(layout.chargeTargetOpacity):"1";
-  const dedicatedSource=["followup","critical"].includes(v.pose)&&!localPoses[side][v.pose]?.length&&v.motionFrame?.sourcePose===v.pose?sharedURL(motionAssets?.resolve(v.motionFrame))||"":"";
-  const trialPose=window.ValdiaSpriteSwap.localPose(localPoses[side],v.pose,!dedicatedSource&&!a.poses[v.pose]),localTrial=!!trialPose;
-   if(localTrial&&!override&&scene.motion?.enabled){const seg=compiled.segments.find(s=>frame.time>=s.start&&frame.time<s.end),w=seg?.weaponMotion;if(w&&seg.actor===side){let offset=v.pose==="move"?w.ready:v.pose==="attack"||v.pose==="followup"||v.pose==="critical"?w.attackStart:v.pose==="recover"?w.recoverStart:null;if(offset!==null)v.poseTime=Math.max(0,E.motionTime(seg,frame.time)-seg.start-offset/1000)*(v.pose==="move"?(w.moveRate??1):["attack","followup","critical"].includes(v.pose)?(w.attackRate??1):1)}}
-   const keepManual=a.poses[v.pose]||(["followup","critical"].includes(v.pose)&&a.poses.attack);
-   const resolved=override||keepManual||window.ValdiaSpriteSwap.standbyPose(localPoses[side])?v.motionFrame:Director.frameOrStandby(compiled,frame,side,v);
-   const mf=localTrial||(["followup","critical"].includes(v.pose)&&a.poses[v.pose]&&v.motionFrame?.sourcePose!==v.pose)?null:resolved;
-   const source=dedicatedSource||sharedURL(motionAssets?.resolve(mf?{...mf,character:scene.motion.sides[side].character}:null))||"",registered=!!source;
-  const localTransform=localMeta[side][trialPose]||(!registered&&!trialPose&&!a.poses[v.pose]&&!(["followup","critical"].includes(v.pose)&&a.poses.attack)?localMeta[side][window.ValdiaSpriteSwap.standbyPose(localPoses[side])]:null)||a;
-  const mirror=registered?mf.mirror:localTransform.facing!==(side==="ally"?"right":"left"),anchor=registered?mf.anchorX:mirror?1-localTransform.anchorX:localTransform.anchorX,anchorY=registered?mf.anchorY:localTransform.anchorY,scale=clamp(u.heightCm/178,.28,2.81)*a.scale;
   Object.assign(img.style,{left:"50%",top:"100%",bottom:"auto",height:(78*scale)+"%",width:"auto",maxWidth:"none",objectFit:"contain",transformOrigin:"center center",transform:"translate("+(-anchor*100)+"%,"+(-anchorY*100)+"%) scaleX("+(mirror?-1:1)+")"});
   dummy.style.height=(78*clamp(scale,.3,2))+"%";dummy.textContent=sideLabel(side);
-  const art=source||unitImage(side,u,v);
-  const weaponAxis=trialPose&&localTransform.weaponAxes?.[localPoses[side][trialPose].indexOf(art)];
-  shotActors[side]={unit:{...v,motionFrame:mf},url:art,registered,mirror,anchorX:anchor,anchorY,scale,local:!!trialPose,weaponAxis};
   if(["hit","evade","guard"].includes(v.pose)&&(override?.side===side||compiled?.segments[frame.active]?.target===side)){const name=localBlobs.get(art)?.name;attackTrace=(override?"単体確認":(frame.active+1)+"件目")+"｜"+sideLabel(side)+"・"+poseLabel(v.pose)+"｜"+(name||(source?"モーション定義画像":art?"参照画像":"仮表示"));}
   if(!attackTrace&&["attack","followup","critical"].includes(v.pose)&&(override?.side===side||compiled?.segments[frame.active]?.actor===side)){const event=compiled?.segments[frame.active],name=localBlobs.get(art)?.name;attackTrace=(override?"単体確認":(frame.active+1)+"件目・"+Q.eventLabel(compiled.scene.strikes,frame.active))+"｜"+sideLabel(side)+"・"+poseLabel(v.pose)+"｜"+(name|| (source?"モーション定義画像":art?"参照画像":"仮表示"));}
   if(!art){img.style.transform="translate(-50%,-100%) scaleX("+(side==="enemy"?-1:1)+")";dummy.textContent=sideLabel(side)+"（仮）"}spriteSwap.set(img,art||provisionalArt(side,"battle"),dummy);if(trialPose)spriteSwap.warm(actor.querySelector("img"),localPoses[side][trialPose]);
@@ -538,34 +558,63 @@ function renderFrame(frame,override=null){
  paintBattlePortraitFx();if($("portraitFxPanel").open)paintSpeechPortraitFx();
  drawMedia(frame,override);drawReaction(frame,override);
  if(cinema?.active())renderCinema(frame,shotActors,line,damage,layout,layers);
+ else cinema?.stage?.figures({E,scene,compiled,frame,layout,actors:shotActors,impactSample,preview:override?.side});
  $text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.hitStopping?"（ヒットストップ）":"")+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
 }
 function showTime(){
  if(!compiled)return;
  t=clamp(t,0,compiled.duration);
- const frame=E.evaluate(compiled,t);renderFrame(frame);
+ const frame=Director.present(compiled,E.evaluate(compiled,t));renderFrame(frame);
  $("seek").value=String(t);$text("clock",t.toFixed(2)+" / "+compiled.duration.toFixed(2)+" 秒");
  $("timeline").querySelectorAll(".playhead").forEach(p=>p.style.left=(t/compiled.duration*100)+"%");
 }
 function seekTo(seconds){stop();if(!compiled)return;t=clamp(Number(seconds)||0,0,compiled.duration);if(mediaCursor){mediaCursor.reset();mediaCursor.seek(t)}showTime()}
-function playReactionSound(choice){
- if(choice.sound==="url"&&choice.url){try{const a=new Audio(choice.url);a.volume=.5;a.playbackRate=clamp(Number($("speed").value)||1,.5,4);mediaSounds.add(a);a.onended=()=>mediaSounds.delete(a);a.play().catch(()=>mediaSounds.delete(a))}catch(_){}}
- else if(choice.sound!=="none")reactionAudio.play(choice.sound,Number($("speed").value)||1)
+function playReactionSound(choice,delay=0,anchor){
+ if(choice.sound==="url"&&choice.url){try{const a=new Audio(choice.url);a.volume=Number($("filmVolume").value)/200;a.playbackRate=clamp(Number($("speed").value)||1,.5,4);mediaSounds.add(a);a.onended=()=>mediaSounds.delete(a);a.play().catch(()=>mediaSounds.delete(a))}catch(_){}}
+ else if(choice.sound!=="none")reactionAudio.play(choice.sound,Number($("speed").value)||1,choice,delay,anchor)
 }
-function cueSound(from,to){
+function cueSound(from,to,anchor){
  if(!compiled)return;
  mediaCursor?.advance(to);if(!$("soundOn").checked||document.hidden)return;
- for(const c of actionSoundPlan){if(c.time>to)break;if(c.time>from)playReactionSound(actionChoice(c))}
- for(const c of compiled.cues)if(c.kind==="impact"&&c.time>from&&c.time<=to){const s=compiled.segments[c.index];if(s)playReactionSound(reactionChoice(s))}
+ const speed=Number($("speed").value)||1;
+ // An AudioContext keeps playing even when a paint or image decode is slow.
+ // Queue a short stretch on that same clock and cancel it on any seek.
+ const horizon=anchor==null?to:to+.22*speed;
+ for(const c of score){
+   if(c.time>horizon)break;
+   if(c.sound==="url"){
+     if(c.time>from&&c.time<=to)playReactionSound(c);
+   }else if(anchor!=null&&c.time>Math.max(scheduledThrough,from))playReactionSound(c,(c.time-to)/speed,anchor);
+ }
+ scheduledThrough=horizon;
 }
 function loop(stamp){
  if(!playing||!compiled)return;
  if(!lastStamp)lastStamp=stamp;
- const prev=t,dt=Math.max(0,Math.min(.25,(stamp-lastStamp)/1000));lastStamp=stamp;
- t=Math.min(compiled.duration,t+dt*Number($("speed").value));cueSound(prev,t);showTime();
+ const prev=t,clock=$("soundOn").checked?reactionAudio.now():null;
+ const dt=clock!=null&&lastAudioTime!=null?Math.max(0,clock-lastAudioTime):clamp((stamp-lastStamp)/1000,0,.25);
+ lastStamp=stamp;lastAudioTime=clock;
+ t=Math.min(compiled.duration,t+dt*Number($("speed").value));cueSound(prev,t,clock);showTime();
  if(t>=compiled.duration){playing=false;lastStamp=0;raf=0;stopAudio(false);cinema?.playing(false);if(cinema?.loop()){play();return}scheduleAmbientPreview();return}raf=requestAnimationFrame(loop);
 }
-function play(){if(!compiled||draftBusy||loadingCatalog)return;stop();if(t>=compiled.duration){t=0;mediaCursor?.reset()}mediaCursor?.seek(t);playing=true;syncRumble();showTime();raf=requestAnimationFrame(loop)}
+async function soundReady(){
+ if(["idle","loading"].includes(reactionAudio.status()))$text("filmAudioStatus","戦闘音を読み込んでいます…");
+ const ok=await reactionAudio.unlock();
+ const mode=ok?reactionAudio.status():"blocked";
+ $("filmSound").dataset.bank=mode;
+ $("filmAudioRetry").hidden=mode==="ready";
+ $text("filmAudioStatus",!ok?"この端末で音声を有効にできませんでした。":mode==="ready"?"戦闘音を読み込みました。":"戦闘音を読み込めないため、簡易音で再生します。");
+ return ok;
+}
+$("filmAudioRetry").onclick=()=>{reactionAudio.retry();$("filmAudioRetry").hidden=true;soundReady()};
+function play(){
+ if(!compiled||draftBusy||loadingCatalog)return;
+ stop();const ticket=playTicket;
+ if(t>=compiled.duration){t=0;mediaCursor?.reset()}
+ mediaCursor?.seek(t);playing=true;syncRumble();showTime();
+ const begin=()=>{if(ticket===playTicket&&playing)raf=requestAnimationFrame(loop)};
+ if($("soundOn").checked)soundReady().then(begin);else begin();
+}
 function renderTimeline(){
  const root=$("timeline");root.replaceChildren();$("ruler").replaceChildren();
  if(!compiled)return;
@@ -577,24 +626,46 @@ function renderTimeline(){
   const lane=lanes[track],w=Math.max(.25,(end-start)/compiled.duration*100),b=el("button",{type:"button",class:"clip "+extra+(selected===s.index?" chosen":""),text:name,title:(s.index+1)+". "+name+" "+start.toFixed(2)+"–"+end.toFixed(2)+"秒",style:{left:(start/compiled.duration*100)+"%",width:w+"%"}});
   b.addEventListener("click",e=>{e.stopPropagation();selected=s.index;renderStrikes();renderTimeline();seekTo(start)});lane.append(b)
  }
- for(const s of compiled.segments){const eventName=Q.eventLabel(compiled.scene.strikes,s.index),style=s.actor==="enemy"?"enemyclip":"";if(s.weaponMotion){const w=s.weaponMotion,readyEnd=s.start+w.ready/1000;clip(s.actor,s.start,readyEnd,"構え",s,style);if(s.launch>readyEnd)clip(s.actor,readyEnd,s.launch,"踏込",s,style);if(s.release>s.launch)clip(s.actor,s.launch,s.release,eventName,s,style);clip(s.actor,s.release,s.settle,eventName+"・反応",s,style)}else{clip(s.actor,s.start,s.launch,"構え",s,style);clip(s.actor,s.launch,s.impact,s.style==="melee"?"突撃":"発射",s,style);clip(s.actor,s.impact,s.settle,eventName,s,style)}clip(s.actor,s.settle,s.end,"復帰",s,style);
-  clip(s.target,s.impact,s.settle,!s.after.hp[s.target]?"撃破":s.outcome==="miss"?"回避":s.outcome==="guard"?"防御":"被弾",s,s.target==="enemy"?"enemyclip":"");
+ for(const s of compiled.segments){const eventName=Q.eventLabel(compiled.scene.strikes,s.index),style=s.actor==="enemy"?"enemyclip":"";if(s.weaponMotion){const w=s.weaponMotion,readyEnd=s.start+w.ready/1000;clip(s.actor,s.start,readyEnd,"構え",s,style);if(s.launch>readyEnd)clip(s.actor,readyEnd,s.launch,"踏込",s,style);if(s.release>s.launch)clip(s.actor,s.launch,s.release,eventName,s,style);clip(s.actor,s.release,s.settle,eventName+"・反応",s,style)}else{clip(s.actor,s.start,s.launch,"構え",s,style);clip(s.actor,s.launch,s.impact,s.style==="melee"?"突撃":"発射",s,style);clip(s.actor,s.impact,s.settle,eventName,s,style)}clip(s.actor,s.settle,Director.returnAt(s)+s.hitStopSeconds,"復帰",s,style);
+  const targetStyle=s.target==="enemy"?"enemyclip":"";
+  if(s.fall){
+   clip(s.target,s.impact,s.fall.knee,"崩れ",s,targetStyle);
+   clip(s.target,s.fall.knee,s.fall.weapon,"膝",s,targetStyle);
+   clip(s.target,s.fall.weapon,s.fall.body,"倒れ込み",s,targetStyle);
+   clip(s.target,s.fall.body,s.fall.end,"着地",s,targetStyle);
+  }else clip(s.target,s.impact-(s.weaponMotion?.lead||0)/1000,s.settle,s.outcome==="miss"?"回避":s.outcome==="guard"?"防御":"被弾",s,targetStyle);
   if(s.style!=="melee")clip("fx",s.release??s.launch,s.impact,"飛翔",s,"fx");
   clip("fx",s.impact,s.settle,labels[s.outcome],s,"fx");if(s.hitStopSeconds>0)clip("stop",s.impact,s.impact+s.hitStopSeconds,Math.round(s.hitStopSeconds*1000)+"ms",s,"fx");if(s.camera>0&&s.outcome!=="guard")clip("camera",s.impact,s.settle,s.outcome==="miss"?"ズーム":"ズーム・振動",s,"sfx");
-  if(reactionChoice(s).sound!=="none")clip("sound",s.impact,Math.min(s.end,s.impact+.3),labels[s.outcome]+"音",s,"sfx");
-  for(const c of actionSoundPlan.filter(c=>c.index===s.index))if(actionChoice(c).sound!=="none")clip("sound",c.time,Math.min(s.end,c.time+.12),R.actions[c.action]+"音",s,"sfx");
+  for(const c of score.filter(c=>c.index===s.index))clip("sound",c.time,Math.min(compiled.duration,c.time+(c.kind==="impact"?.3:.12)),c.label||(R.actions[c.action]||labels[s.outcome])+"音",s,"sfx");
   if(s.spCost)clip("hp",s.start,Math.min(s.launch,s.start+.3),"SP -"+s.spCost,s,"hp");
   clip("hp",s.impact,s.settle,"HP -"+(s.before.hp[s.target]-s.after.hp[s.target]),s,"hp");
  }
  for(const lane of Object.values(lanes))lane.append(el("div",{class:"playhead",style:{left:(t/compiled.duration*100)+"%"}}));
 }
+function previewTrack(side,pose,urls){
+ const meta=localMeta[side][pose],ms=localFrameMs[side][pose]||120;
+ const track=P.track(urls,ms,meta);
+ if(track&&meta?.dismount)track.dismount=true;
+ if(track&&pose==="defeat"&&urls.length===window.ValdiaModel.fall.last+1){
+   const times=meta?.durations||urls.map(()=>ms);
+   track.contacts=times.map((_,i)=>times.slice(0,i).reduce((a,b)=>a+b,0));
+ }
+ return track;
+}
 function localTracks(){
- return Object.fromEntries(E.SIDES.map(side=>[side,Object.fromEntries(Object.entries(localPoses[side]).map(([pose,urls])=>
-   [pose,P.track(urls,localFrameMs[side][pose]||120,localMeta[side][pose])]))]));
+ return Object.fromEntries(E.SIDES.map(side=>{
+   const tracks=Object.fromEntries(Object.entries(localPoses[side]).map(([pose,urls])=>[pose,previewTrack(side,pose,urls)]));
+   // Manually assigned defence drawings don't inherit the shared cel's lead.
+   for(const pose of ["guard","evade"]){
+     const a=scene.assets[side].poses[pose];
+     if(a&&!tracks[pose])tracks[pose]=P.track(a.frames,a.frameMs);
+   }
+   return [side,tracks];
+ }));
 }
 function rebuild(){
  stop();const corrected=Q.normalizeOrder(scene.strikes);if(corrected.changed){scene.strikes=corrected.strikes;$text("quickStatus","攻撃順を修正しました。追撃は最初の攻撃には設定できません。");}
- try{compiled=E.compile(scene,Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].followup?.length*(localFrameMs[side].followup||120)])),Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].attack?.length*(localFrameMs[side].attack||120)])),Object.fromEntries(E.SIDES.map(side=>[side,Object.fromEntries(["hit","evade","guard"].map(p=>[p,localPoses[side][p]?.length*(localFrameMs[side][p]||120)]))])),localTracks());Director.extend(compiled);scene=compiled.scene;rebuildMedia();cinema?.issue("");$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
+ try{const tracks=localTracks();compiled=E.compile(scene,Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].followup?.length*(localFrameMs[side].followup||120)])),Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].attack?.length*(localFrameMs[side].attack||120)])),Object.fromEntries(E.SIDES.map(side=>[side,Object.fromEntries(["hit","evade","guard"].map(p=>[p,localPoses[side][p]?.length*(localFrameMs[side][p]||120)]))])),tracks);Director.extend(compiled,tracks);scene=compiled.scene;rebuildMedia();cinema?.issue("");$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
  catch(err){cinema?.issue(err.message||String(err));compiled=null;stopAmbientAudio();mediaPlan=null;mediaCursor=null;actionSoundPlan=[];clearMediaNodes();$("reactionFlash").hidden=true;$text("error",err.message||String(err));$text("result","入力を修正すると再生できます。");$("timeline").replaceChildren();$("ruler").replaceChildren();}
  for(const id of ["play","pause","rewind","skip","seek","download","draftSave","posePreview"])$(id).disabled=!compiled;updateChargePreview();renderQuick();if(corrected.changed)renderStrikes();if(compiled)persistDraft();
 }
@@ -799,7 +870,13 @@ $("framePackFile").addEventListener("change",e=>importPreviewFrames(e.target,tru
 $("clearPose").onclick=()=>{clearLocalPose($("assetSide").value,$("assetPose").value);assetVersion();renderAssetFields();rebuild()};$("posePreview").onclick=previewPose;
 document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();stopAmbientAudio();showTime()}else{if(ambientAudioReady)tickAmbientAudio(ambientNow());scheduleAmbientPreview()}});
 window.addEventListener("pagehide",e=>{stop();stopAmbientAudio();if(!e.persisted){motionAssets?.clear();clearMediaNodes()}});
-$("speed").addEventListener("change",()=>persistDraft());$("mediaEnabled").addEventListener("change",rebuild);$("mediaRefresh").onclick=loadMedia;
+$("filmVolume").oninput=()=>{
+ const v=Number($("filmVolume").value);
+ reactionAudio.setVolume(v/100);for(const a of mediaSounds)a.volume=v/200;
+ $text("filmVolumeN",v+"%");
+};
+$("soundOn").addEventListener("change",()=>{if($("soundOn").checked)soundReady()});
+$("speed").addEventListener("change",()=>{if(playing)stopAudio(false);persistDraft()});$("mediaEnabled").addEventListener("change",rebuild);$("mediaRefresh").onclick=loadMedia;
 if(E.setLibraries&&M&&S){
  options($("motionWeapon"),Object.entries(E.templates).map(([k,v])=>[k,v.label]));options($("motionPose"),Object.entries(M.poses));$("motionPose").value="attack";
  $("motionEnabled").addEventListener("change",()=>changeMotion(v=>v.enabled=$("motionEnabled").value==="true"));$("motionRange").addEventListener("change",()=>changeMotion(v=>v.range=Number($("motionRange").value)));
@@ -916,6 +993,7 @@ $("quickSequence").onclick=()=>{if(!confirm("攻撃の順番だけを初撃→�
 $("quickLibrary").onclick=async()=>{loadLocalMotion();await loadSharedMotion();$text("quickStatus",$("motionStatus").textContent)};
 $("quickPlay").onclick=()=>{if(!compiled)return;seekTo(0);$("previewPanel").scrollIntoView({block:"start",behavior:"auto"});play()};
 // The same frame feeds both views. The preview never calls a combat resolver.
+let frameExport=false;
 function refreshStill(){if(compiled&&!playing&&!poseMode)showTime()}
 function renderSharedLines(){
  const rows=sharedSpeech.profiles[speechPerson]??[];
@@ -947,7 +1025,7 @@ function warmShot(){
  }
  // Request only the referenced expressions plus the normal portraits.
  for(const s of compiled.segments){
-   for(const time of [s.start,s.impact,s.end+.2]) {
+   for(const time of [s.start,s.impact,Director.victoryAt(s)+.01]) {
      const line=E.dialogueAt(compiled,time)||automaticSpeech({time});
      if(line?.portrait)urls.add(line.portrait);
    }
@@ -976,14 +1054,14 @@ function renderCinema(frame,actors,line,damage,layout,layers){
  setImage($("filmFace"),portrait||"");
  $("filmUseArt").hidden=a.character!=="mira"||(scene.motion.enabled&&a.weapon==="sword"&&a.classId==="mobile-infantry"&&a.source!=="local");
  PortraitFX.paint($("filmFaceFx"),$("filmFace"),portraitFxValue(side,frame.time),effectAssets(a.character),false);
- const sourceLabel=actor.registered?"保管庫の原画":actor.local?"端末の作画":actor.url?"指定画像":"試作作画";
+ const sourceLabel=actor.falling?"工房の倒れ込み":actor.registered?"保管庫の原画":actor.local?"端末の作画":actor.url?"指定画像":"試作作画";
  const media=[];
  for(const n of mediaNodes.values())if(!n.hidden&&n.naturalWidth){
    const width=Math.min(.36,n.naturalWidth/1280);
    media.push({image:n,x:parseFloat(n.style.left)/100,y:parseFloat(n.style.top)/100,width,height:width*n.naturalHeight/n.naturalWidth*16/9,opacity:1});
  }
  const src=id=>$(id).dataset.requested||"";
- cinema.render({E,scene,compiled,frame,layout,actors,line,damage,configs,stats,media,sourceLabel,
+ cinema.render({E,scene,compiled,frame,layout,actors,line,damage,configs,stats,media,sourceLabel,impactSample,
    actionLabel:sideLabel(side)+" ・ "+poseLabel(actor.unit.pose),
    speechLabel:speechLabels[line?.action]||"個別指定",
    grade:Env.backgroundGrade(scene.environment),reaction:compiled.segments[frame.active]?reactionChoice(compiled.segments[frame.active]):null,
@@ -1041,11 +1119,15 @@ function openStudio(side){
  if(!/^[a-z][a-z0-9_-]{0,46}$/.test(who)||Object.hasOwn(Object.prototype,who)){
    cinema.hint("この人物IDは工房の形式と異なります。詳細編集の仮登録から作画を指定できます。");return;
  }
- const address=new URL("motion-studio/?v=20261227-2",location.href);
+ const address=new URL("motion-studio/?v=20261227-5",location.href);
  address.searchParams.set("from","battle");address.searchParams.set("side",side);address.searchParams.set("actor",who);
  const shot=Director.studioShot(E,compiled,side,t);
  address.searchParams.set("role",shot.role);
  address.searchParams.set("action",shot.action);
+ if(shot.action==="defeat"){
+   const f=compiled.segments.at(-1)?.fall;
+   if(f)address.searchParams.set("fall",String(Director.fallIndex(f,t)));
+ }
  address.searchParams.set("weapon",config.weapon);
  // A locally edited name stays in the fragment and is never sent to the host.
  address.hash=new URLSearchParams({name:scene.units[side].name}).toString();
@@ -1082,7 +1164,10 @@ window.addEventListener("message",async event=>{
        s.target===side&&s.weaponMotion?.reactionPose===data.pose);
      for(const url of localPoses[side][data.pose])cinema.stage.preload(url);
      if(seg){
-       const time=({ready:seg.start,idle:0,move:seg.start+(seg.weaponMotion?.ready||0)/1000+.03,recover:seg.settle+.02})[data.pose]??seg.impact;
+       const selected=event.data.fall;
+       const fallTime=Number.isInteger(selected)?seg.fall?.frames[selected]:null;
+       const time=({ready:seg.start,idle:0,move:seg.start+(seg.weaponMotion?.ready||0)/1000+.03,recover:seg.settle+.02,
+         defeat:fallTime??seg.fall?.knee})[data.pose]??seg.impact;
        seekTo(time);
      }else seekTo(0);
      cinema.hint(msg+(seg?"":"この攻防に該当する動作はありません。詳細編集の単体再生で確認できます。"));
@@ -1109,10 +1194,23 @@ function attachCinema(){
  };
  if(!environmentFocus)window.ValdiaCinemaOutput.mount({
    pause:()=>{stop();showTime()},seek:seekTo,play,playing:()=>playing,warm:warmShot,
-   attach:reactionAudio.attach,detach:reactionAudio.detach
+   attach:reactionAudio.attach,detach:reactionAudio.detach,
+   frameExport:on=>{frameExport=on},
+   renderAt:seconds=>{t=seconds;showTime()},
+   track:(seconds,speed)=>reactionAudio.renderTrack(score,seconds,speed)
  });
  $("filmReturn").onclick=returnTake;$("filmAdopt").onclick=()=>persistDraft(true);
  cinema=window.ValdiaCinemaControls.mount({
+   async audition(kind){
+     stop();showTime();
+     const ticket=playTicket;
+     if(!await soundReady()||ticket!==playTicket||document.hidden)return;
+     if(kind==="fall"){
+       const f=window.ValdiaModel.fall;
+       for(const [key,i] of [["knee",f.knee],["drop",f.weapon],["fall",f.body]])
+         reactionAudio.play(key,1,{},(i-f.knee)*f.ms/1000);
+     }else reactionAudio.play(kind,1);
+   },
    environmentFocus,redraw:refreshStill,stop,playing:()=>playing,play,pause:()=>{stop();showTime()},seek:seekTo,
    jump(i,seconds){selected=i;renderStrikes();renderTimeline();seekTo(seconds)},
    save:download,take:openTake,set:setCondition,refresh:()=>loadForFilm(),studio:openStudio,

@@ -7,7 +7,15 @@ function ordered(files){return Array.from(files).sort((a,b)=>a.name.localeCompar
 // Optional cel timing for the direct studio link. Plain old uniform packs are unchanged.
 function timing(meta,count){
  const t={};
- if(meta?.durations!==undefined&&!meta.order){
+ if(meta?.dismount===true)t.dismount=true;
+ if(meta?.figureScale!==undefined){
+   requireValue(number(meta.figureScale,.5,2),'人物の表示倍率が範囲外です');
+   t.figureScale=meta.figureScale;
+ }
+ // Old studio packs may repeat a cel to approximate its hold. Repeats
+ // already use frameMs, but an unexpanded sheet can keep its exact times.
+ const original=!meta?.order||(Array.isArray(meta.order)&&meta.order.length===count&&meta.order.every((n,i)=>n===i));
+ if(meta?.durations!==undefined&&original){
    const d=meta.durations;
    requireValue(Array.isArray(d)&&d.length===count&&d.every(ms=>number(ms,40,3000,true)),'コマごとの表示時間が不正です');
    t.durations=[...d];

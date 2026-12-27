@@ -7,7 +7,7 @@
   const roles = { foot:'徒歩', rider:'騎乗', horse:'馬のみ' };
   const weapons = {sword:'片手剣', axe:'戦斧', spear:'槍', bow:'弓', dagger:'短剣', none:'素手'};
   const people = {
-    mira:   ['ミラ・ローゼン','指揮官','sword','tail','#39252b','#756577','#94283e','#e8ae50','#ffc098',1,1],
+    mira:   ['ミラ・ローゼン','指揮官','sword','tail','#39252b','#584051','#ae142d','#efac3d','#ffc098',1,1],
     lucas:  ['ルーカス・リッター','騎兵','spear','short','#a16436','#75859f','#285182','#ecc782','#f9bb90',1.02,1.03],
     gareth: ['ガレス・グランツ','重装兵','axe','beard','#48312d','#566174','#652931','#c89759','#c08b6d',1.07,1.24],
     gina:   ['ジーナ・ヴォルフ','弓兵','bow','long','#803d29','#517366','#2a634f','#d0ad67','#efb084',0.95,.92],
@@ -16,22 +16,28 @@
   const hairstyles = {tail:'短い結び髪',short:'短髪',beard:'短髪と髭',long:'長い結び髪',fringe:'流した前髪'};
   const mountColors = {grey:'芦毛',bay:'鹿毛',black:'青毛',chestnut:'栗毛'};
   const make = (label,pose,frames,ms,loop=false,impact=null)=>({label,pose,frames,ms,loop,impact});
+  // Key contacts of the one-shot collapse. Frame 0 is the frozen impact.
+  const fall=Object.freeze({ms:90,last:15,knee:5,weapon:8,body:12});
+  // Diagonal pairs landing as a riderless horse backs away, in fall frames.
+  const retreatSteps=Object.freeze([3,6,10,14]);
   const foot = {
     idle:make('待機','idle',12,145,true), ready:make('構え','ready',12,120,true),
     walk:make('歩行','move',12,90,true), run:make('疾走','move',12,50,true),
     slash:make('水平斬り','attack',12,64,false,6), thrust:make('追撃・刺突','followup',10,60,false,5),
-    guard:make('防御','guard',10,75), dodge:make('回避','evade',10,63), hurt:make('被弾','hit',8,72),
+    guard:make('防御','guard',10,75,false,3), dodge:make('回避','evade',10,63,false,3), hurt:make('被弾','hit',8,72),
+    collapse:make('膝をつき倒れる','defeat',fall.last+1,fall.ms),
     recover:make('復帰','recover',10,84), win:make('勝鬨','ready',12,85),
     compose:make('自由演技','attack',12,70)
   };
   const riding = {
     stand:make('駐立','idle',12,150,true), pace:make('常歩','move',16,74,true),
     trot:make('速歩','move',12,62,true), gallop:make('襲歩','move',12,46,true),
-    charge:make('騎乗攻撃','attack',12,57,false,6)
+    charge:make('騎乗攻撃','attack',12,57,false,6),
+    collapse:make('落馬して倒れる','defeat',fall.last+1,fall.ms)
   };
   const actions = role=>role==='foot'?foot:role==='rider'?riding:horse;
-  const horse = Object.fromEntries(Object.entries(riding).filter(([k])=>k!=='charge'));
-  const label = (action,weapon)=> action==='slash' ? ({spear:'突き',axe:'振り下ろし',bow:'射撃',dagger:'斬り払い',none:'打撃'}[weapon]||'水平斬り')
+  const horse = Object.fromEntries(Object.entries(riding).filter(([k])=>!['charge','collapse'].includes(k)));
+  const label = (action,weapon,role)=> role==='rider'&&action==='collapse'?riding.collapse.label:action==='slash' ? ({spear:'突き',axe:'振り下ろし',bow:'射撃',dagger:'斬り払い',none:'打撃'}[weapon]||'水平斬り')
     : action==='thrust' && ['bow','axe','none'].includes(weapon) ? '追撃' : (foot[action]||riding[action]).label;
   const channels = {
     rootZ:['重心の前後',-85,85,''], rootY:['腰の上下',-50,75,''], lean:['上体の傾き',-38,38,'°'], twist:['肩の回旋',-52,52,'°'],
@@ -142,6 +148,18 @@
     if(c.impact!==null)c.impact=map(c.impact);
     if(c.times)c.times=Array.from({length:n},(_,j)=>c.times[Math.round(j/scale)]);
     c.frames=n; c.keys=keys;
+  }
+  // The editor and the studio use the same display copy. Leave the original
+  // drawings, authored contact marks and other characters' timing alone.
+  function presentationMotion(m) {
+    if(m.impactFrameId||m.frames.length!==6)return m;
+    const index={attack:2,followup:3,guard:2,evade:3}[m.pose];
+    if(index==null||m.id!=='mira-mobile-infantry-sword-'+m.pose+'-20261226')return m;
+    // The attack is scored at 45% of 540 ms. Hold the wind-up to that
+    // instant and pay it back during the follow-through, keeping 540 ms.
+    const frames=m.pose==='attack'&&m.frames.every(f=>f.ms===90)?
+      m.frames.map((f,i)=>({...f,ms:[105,138,72,85,79,61][i]})):m.frames;
+    return {...m,frames,impactFrameId:frames[index].id};
   }
   function atMs(c,i){return c.times?.[i]??c.ms;}
   function elapsed(c,f){
@@ -316,7 +334,7 @@
     }
     return p;
   }
-  const api={guardModel,atMs,elapsed,positionAt,exposures,bake,editCel,purpose,capturePose,previewPose,bracket,people,roles,channels,expressions,weapons,hairstyles,mountColors,actions,dirs,slots,project,who,spec,label,clip,clipId,last,phase,period,select,read,stamp,withKeys,resize,validate,wrap,clamp,sector};
+  const api={presentationMotion,fall,retreatSteps,guardModel,atMs,elapsed,positionAt,exposures,bake,editCel,purpose,capturePose,previewPose,bracket,people,roles,channels,expressions,weapons,hairstyles,mountColors,actions,dirs,slots,project,who,spec,label,clip,clipId,last,phase,period,select,read,stamp,withKeys,resize,validate,wrap,clamp,sector};
   if(typeof module!=='undefined')module.exports=api;
   root.ValdiaModel=api;
 })(globalThis);

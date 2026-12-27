@@ -9,7 +9,7 @@ const E=S.create();E.setLibraries(null,D.presentationLibrary(lib));
 const shared=S.normalizeSpeech(require('../battle-presentation-editor/speech-library.json')).profiles,faces=S.faceIndex(C);
 const lines=(c,t,local={})=>D.cue(c,t,{profiles:{local,shared},faces,base:'/',levels:{ally:10,enemy:10},configs:c.scene.portraitFx});
 const compile=(k,tracks)=>D.extend(E.compile(D.example(E,k),{},{},{},tracks));
-test('full five-take sweep, with or without direction, preserves the authoritative HP/SP',()=>{
+test('all takes, with or without direction, preserve the authoritative HP/SP',()=>{
  for(const key of Object.keys(D.takes)){
    const raw=D.example(E,key),c=compile(key),before=structuredClone(raw),without=structuredClone(raw);
    delete without.direction;
@@ -20,13 +20,13 @@ test('full five-take sweep, with or without direction, preserves the authoritati
      for(const side of B.SIDES){
        const cfg=c.scene.portraitFx[side],sta=D.stamina(c,side,t,cfg.sta);
        assert.ok(sta>=0&&sta<=cfg.sta);
-       if(side==='ally'&&key!=='cavalry'){
+       if(side==='ally'&&raw.motion.sides.ally.character==='mira'){
          const mf=D.frameOrStandby(c,f,side,f.units[side]);
          assert.equal(images.get(mf.assetId)?.character,'mira',key+' @ '+t);
        }
      }
      const line=lines(c,t);
-     if(line&&key!=='cavalry')assert.match(line.portrait,/^\/characters\/mira\/battle\/portraits\/face\//);
+     if(line&&raw.motion.sides.ally.character==='mira')assert.match(line.portrait,/^\/characters\/mira\/battle\/portraits\/face\//);
    }
    assert.deepEqual(raw,before);assert.deepEqual(c.final,B.compile(raw).final);
  }

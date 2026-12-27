@@ -61,9 +61,32 @@ async function main(){
    await click('filmFirst');await click('filmNext');assert.ok(Number(await value('filmSeek'))>0);
    await click('filmPrev');await click('filmFirst');
    console.log('Playback, scrubbing, HP, STA, expressions and automatic lines OK');
+   assert.equal(await p.getAttribute('#filmSound','aria-pressed'),'false');
+   await click('filmSound');
+   await p.waitForFunction(()=>document.querySelector('#filmSound').dataset.bank==='ready');
+   await p.click('#filmAudio summary');
+   assert.equal(await p.isChecked('#filmEnableSound'),true);
+   await p.fill('#filmVolume','72');assert.equal(await label('filmVolumeN'),'72%');
+   for(const kind of ['metal','heavy','fall'])await p.click('[data-sound="'+kind+'"]');
+   await click('filmEnableSound');assert.equal(await p.isChecked('#soundOn'),false);
+   await p.click('#filmAudio summary');
+   await load('dismount');await p.click('[data-fall="knee"]');
+   assert.match(await label('filmTrace'),/膝をつく/);
+   assert.match(await label('filmWords'),/俺を置いて/);
+   assert.equal((await p.textContent('#mediaDetails')).match(/後ずさり｜/g)?.length,4);
    await load('cavalry');assert.match(await label('filmWords'),/セレナ/);
    await seek(2.78);await out(p,'spear','#filmCanvas');
    await load('retreat');await seek(4.8);assert.match(await label('filmSpeaker'),/撤退/);
+   for(const [mark,stamp] of [['body',5.003],['weapon',4.643],['knee',4.373]]){
+     await p.click('[data-fall="'+mark+'"]');await ready();
+     assert.ok(Math.abs(Number(await value('filmSeek'))-stamp)<.001);
+     assert.equal(await value('filmSide'),'ally');
+   }
+   await click('classicMode');
+   assert.ok(await p.locator('#allyActor .rig-frame').isVisible());
+   const gap=await p.evaluate(()=>parseFloat(document.querySelector('#enemyActor').style.left)-parseFloat(document.querySelector('#allyActor').style.left));
+   assert.ok(gap>25);await click('cinemaMode');
+   console.log('Foley bank, volume and auditions, mounted and foot defeat, seek and alternate view OK');
    await load('evade');assert.match(await label('filmSpeaker'),/迎撃前/);await click('filmContact');assert.match(await label('filmSpeaker'),/回避/);
    await load('defense');assert.match(await label('filmSpeaker'),/迎撃前/);await click('filmContact');assert.match(await label('filmState'),/瀕死/);
    await click('filmReturn');
@@ -79,11 +102,13 @@ async function main(){
    await p.reload();await ready();
    assert.equal(await value('filmHp'),'6');assert.equal(await label('filmWords'),'試写の合図だ。');
    await p.click('[data-mood="full"]');await ready();
-   console.log('Five scenes, temporary take restore, local rule, shared fallback, saved draft OK');
+   assert.equal(await p.locator('#filmTake option').count(),6);
+   console.log('Six scenes, temporary take restore, local rule, shared fallback, saved draft OK');
+   await click('filmContact');const contactBeforeStudio=Number(await value('filmSeek'));
    const opened=ctx.waitForEvent('page');await click('toStudio');const studio=await opened;
    await studio.waitForSelector('body[data-ready="true"]',{timeout:60000});
    await out(studio,'studio-live');
-   assert.equal(await studio.locator('[data-field="hold"]').inputValue(),'90');
+   assert.equal(await studio.locator('[data-field="hold"]').inputValue(),'72');
    await studio.click('[data-cmd="hold"][data-id="168"]');
    assert.equal(await studio.locator('[data-field="hold"]').inputValue(),'168');
    await studio.click('#to-battle');
@@ -97,8 +122,9 @@ async function main(){
      const stored=await new Promise((res,rej)=>{const q=db.transaction('drafts').objectStore('drafts').get('current');q.onsuccess=()=>res(q.result);q.onerror=rej});
      db.close();return stored.images.poseMeta.ally.attack;
    });
-   assert.deepEqual(timing.durations,[90,90,168,90,90,90]);assert.equal(timing.impact,2);
+   assert.deepEqual(timing.durations,[105,138,168,85,79,61]);assert.equal(timing.impact,2);
    const handoffAt=Number(await value('filmSeek'));
+   assert.equal(handoffAt,contactBeforeStudio);
    await p.reload();await ready();await click('filmContact');
    assert.equal(Number(await value('filmSeek')),handoffAt);assert.match(await label('filmAssets'),/端末/);
    await out(p,'handoff');
@@ -131,6 +157,22 @@ async function main(){
    assert.equal(await value('filmIntro'),'850');
    assert.match(await label('filmTitle'),/窮地/);assert.equal(await p.locator('#filmTrial').isVisible(),false);
    console.log('Sample links restore the adopted or previous draft on reload OK');
+   await p.setViewportSize({width:1360,height:870});
+   await load('dismount');await p.click('[data-fall="knee"]');
+   const riderTab=ctx.waitForEvent('page');await click('toStudio');const rider=await riderTab;
+   await rider.waitForSelector('body[data-ready="true"]',{timeout:60000});
+   assert.equal(new URL(rider.url()).searchParams.get('fall'),'5');
+   await rider.click('[data-cmd="hold"][data-id="168"]');
+   await rider.click('[data-cmd="fallMark"][data-id="weapon"]');
+   await rider.click('#to-battle');
+   await rider.waitForFunction(()=>document.querySelector('#notice').textContent.includes('元のタブ'),null,{timeout:30000});
+   await p.bringToFront();await ready();
+   assert.match(await label('filmTrace'),/作画 09/);
+   assert.ok(Math.abs(Number(await value('filmSeek'))-5.031)<.001);
+   await p.click('[data-fall="body"]');
+   assert.match(await label('filmTrace'),/着地.*作画 13/);
+   assert.ok(Math.abs(Number(await value('filmSeek'))-5.391)<.001);
+   console.log('Rider knee hold → weapon → landing with exact studio timings OK');
    assert.deepEqual(failures,[]);
  }finally{await b.close()}
 }

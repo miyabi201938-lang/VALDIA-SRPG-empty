@@ -10,9 +10,17 @@
     const canvas=$('filmCanvas'),msg=$('filmOutputMessage'),recButton=$('filmRecord');
     let session=null;
     const supported=!!root.MediaRecorder&&!!canvas.captureStream;
+    const frames=root.ValdiaFilmFrames;
+    const exact=$('filmExact');
+    frames.supported().then(ok=>{
+      $('filmExactLabel').hidden=!ok;
+      if(ok&&!supported){recButton.disabled=false;exact.checked=true;exact.disabled=true;exact.onchange()}
+    });
     const status=t=>msg.textContent=t;
     const name=()=>$('filmTitle').textContent.slice(0,72).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_');
     if(!supported){recButton.disabled=true;status('このブラウザではPNGを保存できます。')}
+    exact.onchange=()=>status(exact.checked?'1コマずつ処理します。スピーカーがオンのときは標準効果音も収録します。':
+      '動画は先頭から記録します。音を有効にすると標準効果音が入ります。');
     function check(){
       if($('filmPlay').disabled)throw Error('シーン内のエラーを確認してください。');
       if(Number(canvas.dataset.pending)>0)throw Error('原画の読込中です。数秒後にもう一度お試しください。');
@@ -40,6 +48,7 @@
       cancelAnimationFrame(s.raf);api.pause();
       for(const track of s.stream?.getTracks()||[])track.stop();
       api.detach();
+      api.frameExport(false);
       if(s.loop)$('filmLoop').setAttribute('aria-pressed','true');
       lock(false);
       api.seek(s.resume);
@@ -62,20 +71,41 @@
       e.stopImmediatePropagation();
     },true);
     recButton.onclick=async()=>{
-      if(session||!supported)return;
+      if(session||(!supported&&!exact.checked))return;
       const s={resume:Number(canvas.dataset.time),loop:$('filmLoop').getAttribute('aria-pressed')==='true',parts:[],raf:0};
       try{
         check();api.seek(0);api.warm();
         lock(true);session=s;$('filmLoop').setAttribute('aria-pressed','false');
         $('filmRecState').textContent='原画を準備中…';
-        const audio=$('soundOn').checked?await api.attach():null;
-        if(session!==s){api.detach();return}
+        const full=exact.checked,include=$('soundOn').checked;
+        api.frameExport(full);
+        const audio=!full&&include?await api.attach():null;
+        if(session!==s){if(!session)api.detach();return}
         const limit=performance.now()+30000;
         while(Number(canvas.dataset.pending)>0&&performance.now()<limit){
           await new Promise(r=>requestAnimationFrame(r));
           if(session!==s)return;
         }
         check();
+        if(full){
+          const checkSession=()=>{if(session!==s||s.ending||document.hidden)throw Error('書き出しを中止しました。')};
+          const file=await frames.encode({canvas,seconds:Number($('filmSeek').max),speed:Number($('speed').value),
+            track:include?api.track:null,check:checkSession,
+            async draw(at){
+              checkSession();api.renderAt(at);
+              const until=performance.now()+15000;
+              while(+canvas.dataset.pending>0&&performance.now()<until){
+                await new Promise(r=>requestAnimationFrame(r));checkSession();api.renderAt(at);
+              }
+              if(+canvas.dataset.pending)throw Error('画像を読み込めません。保管庫の接続を確認してください。');
+            },
+            progress:(i,n)=>{$('filmRecState').textContent='描画中　'+i+' / '+n}
+          });
+          checkSession();
+          save(file,name()+'_試写_30fps.webm');
+          status('30fpsの動画を保存しました。'+(include?'標準効果音付き':'無音'));
+          release(s);return;
+        }
         s.stream=canvas.captureStream(30);
         if(audio)for(const t of audio.getAudioTracks())s.stream.addTrack(t);
         const codec=['video/mp4;codecs=avc1.42E032,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(k=>root.MediaRecorder.isTypeSupported(k));
@@ -99,7 +129,7 @@
           s.raf=requestAnimationFrame(monitor);
         }
         monitor();
-      }catch(e){if(session===s)end(s,e.message);else status(e.message)}
+      }catch(e){if(session===s)end(s,e.message);else if(!s.ending&&!session)status(e.message)}
     };
   }
   root.ValdiaCinemaOutput={mount};

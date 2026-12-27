@@ -62,8 +62,24 @@ function compile(raw,request){
  const trialMs=override(hitTrack,attackPose==="followup"?request.previewFollowupMs:attackPose==="attack"?request.previewAttackMs:null),preview=Number.isInteger(trialMs)&&trialMs>=40&&trialMs<=48000?trialMs:null,rawAttack=preview??length(atk,base.attack),rawAt=preview!==null?(Number.isInteger(hitTrack?.contact)&&hitTrack.contact>=0&&hitTrack.contact<preview?hitTrack.contact:Math.round(preview*.5)):marker(atk,base.marker,rawAttack),
    move=rawMove/moveRate,attack=rawAttack/attackRate,at=rawAt/attackRate,flight=base.flight?base.flight+Math.min(8,Math.max(0,range-2))*90:0;
  const attackStart=ready+move,release=attackStart+at,impact=release+flight,reactionTrial=override(request.targetTracks?.[reactionPose],["hit","guard","evade"].includes(reactionPose)?request.previewReactionMs?.[reactionPose]:null),reaction=Number.isInteger(reactionTrial)&&reactionTrial>=40&&reactionTrial<=48000?reactionTrial:length(targetSet[reactionPose],360);
- const recoverStart=Math.max(attackStart+attack,impact+reaction),recover=override(tracks?.recover,length(actorSet.recover,base.recover)),end=recoverStart+recover;
- return {weapon,actor,outcome,range,base,charge,positions,actorSet,targetSet,attackPose,reactionPose,reaction,ready,move,attack,moveRate,attackRate,attackStart,release,impact,flight,recoverStart,recover,end,split:base.style!=="melee"&&range>1};
+ // A reaction marker is the cel that must already be on screen at contact.
+ // Unmarked imported drawings keep their original start-at-impact convention.
+ const defensive=reactionPose==="guard"||reactionPose==="evade";
+ const custom=Number.isInteger(reactionTrial),art=targetSet[reactionPose].motion;
+ const mark=custom?request.targetTracks?.[reactionPose]?.contact:art?M.impactTime(art):
+   (reactionPose==="guard"?120:reactionPose==="evade"?145:null);
+ const anticipation=defensive&&Number.isFinite(mark)&&mark>0&&mark<reaction?mark:0;
+ const lead=Math.min(impact,anticipation);
+ // Keep later strikes at the times in the saved scene. The unused part of
+ // anticipation may extend the procedural return, never a custom drawing.
+ // A long defeat sheet can outlast the entire cut. Return the sword on
+ // the normal beat while the target continues the remainder of the sheet.
+ const response=reactionPose==="defeat"?Math.min(360,reaction):reaction;
+ const original=Math.max(attackStart+attack,impact+response);
+ const recoverStart=tracks?.recover||actorSet.recover.motion?original:Math.max(attackStart+attack,impact+response-anticipation);
+ const recover=override(tracks?.recover,length(actorSet.recover,base.recover))+(original-recoverStart);
+ const actorEnd=recoverStart+recover,end=reactionPose==="defeat"?Math.max(actorEnd,impact+reaction):actorEnd;
+ return {weapon,actor,outcome,range,base,charge,positions,actorSet,targetSet,customMove:!!tracks?.move,customAttack:preview!==null,attackPose,reactionPose,reaction,anticipation,lead,ready,move,attack,moveRate,attackRate,attackStart,release,impact,flight,recoverStart,recover,end,split:base.style!=="melee"&&range>1};
 }
 function sample(choice,pose,ms,side,hold=false,forceLoop=false){
  const m=choice.motion,frame=m?M.frameAt(hold?{...m,loop:false}:forceLoop?{...m,loop:true}:m,ms):-1,f=frame>=0?m.frames[frame]:null;
@@ -76,11 +92,18 @@ function evaluate(c,time){
  if(t<c.ready){pose="ready";phase="構え"}
  else if(t<c.attackStart){pose="move";phase=c.charge?"騎兵突撃":"踏み込み";local=t-c.ready;const p=clamp(local/Math.max(1,c.move),0,1);ax=c.charge?lerp(origin,start+dir*distance,.35*p+.65*p*p):start+dir*distance*smooth(p)}
  else if(t<c.recoverStart){pose=c.attackPose;local=t-c.attackStart;ax+=dir*distance;phase=t<c.release?"攻撃":t<c.impact?"飛翔":"命中・反応"}
- else if(t<c.end){pose="recover";phase="復帰";local=t-c.recoverStart;if(c.positions){const p=smooth(local/Math.max(1,c.recover));ax=lerp(c.positions.contact[side],c.positions.end[side],p);bx=lerp(c.positions.contact[other],c.positions.end[other],p)}else ax+=dir*distance*(1-smooth(local/Math.max(1,c.recover)))}
+ else if(t<c.recoverStart+c.recover){pose="recover";phase="復帰";local=t-c.recoverStart;if(c.positions){const p=smooth(local/Math.max(1,c.recover));ax=lerp(c.positions.contact[side],c.positions.end[side],p);bx=lerp(c.positions.contact[other],c.positions.end[other],p)}else ax+=dir*distance*(1-smooth(local/Math.max(1,c.recover)))}
  else{phase="終了";if(c.positions){ax=c.positions.end[side];bx=c.positions.end[other]}}
- const hit=t>=c.impact,elapsed=Math.max(0,t-c.impact),reactDuration=c.reaction??length(c.targetSet[c.reactionPose],360),react=hit&&(c.reactionPose==="defeat"||elapsed<reactDuration),bp=react?c.reactionPose:"idle";
- if(react&&c.reactionPose!=="defeat"&&c.outcome!=="guard")bx+=dir*(c.outcome==="miss"?.06:.025)*Math.sin(Math.PI*clamp(elapsed/reactDuration,0,1));
+ const hit=t>=c.impact,reactDuration=c.reaction??length(c.targetSet[c.reactionPose],360);
+ const lead=c.lead||0,mark=c.anticipation||0;
+ const elapsed=hit?t-c.impact+mark:lead?mark*(1+(t-c.impact)/lead):-1;
+ const react=elapsed>=0&&(c.reactionPose==="defeat"||elapsed<reactDuration),bp=react?c.reactionPose:"idle";
+ if(react&&c.reactionPose!=="defeat"&&c.outcome!=="guard"){
+   const p=mark?(hit?.5+.5*(elapsed-mark)/(reactDuration-mark):.5*elapsed/mark):elapsed/reactDuration;
+   bx+=dir*(c.outcome==="miss"?.06:.025)*Math.sin(Math.PI*clamp(p,0,1));
+ }
  const a={...sample(c.actorSet[pose],pose,local*(pose==="move"?(c.moveRate??1):pose===c.attackPose?(c.attackRate??1):1),side,pose===c.attackPose,c.charge&&pose==="move"),x:ax,y:.80},b={...sample(c.targetSet[bp],bp,react?elapsed:t,other,bp==="defeat"),x:bx,y:.80};
+ if(react&&mark)b.reactionTime=elapsed/1000;
  const projectile=c.flight&&t>=c.release&&t<c.impact?{type:c.base.projectile,x:lerp(start,target,(t-c.release)/c.flight),y:.55,direction:dir}:null;
  return {time:t,phase,split:c.split,units:{[side]:a,[other]:b},projectile,impact:hit,done:t>=c.end};
 }

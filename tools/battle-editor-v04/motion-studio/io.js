@@ -6,7 +6,7 @@
   const enc=new TextEncoder();
   const pad=n=>String(n).padStart(2,'0');
   const safe=s=>s.replace(/[\\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,56);
-  const title=p=>safe((p.role==='horse'?'馬':M.who(p).name.split('・')[0])+'_'+M.label(p.action,M.who(p).weapon)+'_'+p.angle+'度');
+  const title=p=>safe((p.role==='horse'?'馬':M.who(p).name.split('・')[0])+'_'+M.label(p.action,M.who(p).weapon,p.role)+'_'+p.angle+'度');
   const png=c=>c.toDataURL('image/png').split(',')[1];
   function bytes(b64) {
     if(Uint8Array.fromBase64)return Uint8Array.fromBase64(b64);
@@ -107,7 +107,7 @@
     if(pack.facing!==facing)throw Error('左右の向きを合わせてください。');
     return transportSheet(data,p);
   }
-  const sourceActions={idle:'idle',ready:'ready',move:'run',attack:'slash',followup:'thrust',guard:'guard',hit:'hurt',evade:'dodge',recover:'recover'};
+  const sourceActions={idle:'idle',ready:'ready',move:'run',attack:'slash',followup:'thrust',guard:'guard',hit:'hurt',evade:'dodge',defeat:'collapse',recover:'recover'};
   function transportSheet(data,p){
     const raw=bytes(data.frames[0].pngBase64.slice(0,32)),header=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);
     const width=header.getUint32(16),height=header.getUint32(20);
@@ -125,6 +125,8 @@
       c=M.clip(p);M.resize(p,data.frames.length);
     }
     c.ms=data.frameMs;delete c.times;
+    const timing=Pack.timing(data,c.frames);
+    if(timing.durations)M.exposures(c,timing.durations);
     if(Number.isInteger(data.impact)&&data.impact>=0&&data.impact<c.frames)c.impact=data.impact;
     c.showArt=true;c.sheets[M.sector(p.angle)]=transportSheet(data,p);
     return c;
@@ -139,7 +141,8 @@
       p.angle=data.facing==='left'?306:54;
       const c=addTransport(p,data,true);
       if(pose==='attack'&&c.frames===6)c.impact=2;
-      if(pose==='followup'&&c.frames===6)c.impact=3;
+      if((pose==='followup'||pose==='evade')&&c.frames===6)c.impact=3;
+      if(pose==='guard'&&c.frames===6)c.impact=2;
     }
     if(input.full&&id==='mira')M.who(p).parts['reference/1/auto']={png:input.full,x:0,y:-12,rotation:0,size:116,opacity:.46};
     M.select(p,id,'foot',input.packs.attack?'slash':sourceActions[Object.keys(input.packs)[0]]);
@@ -304,7 +307,7 @@
     const expanded=hold.order.length>frames.length;
     const impact=c.impact===null?null:hold.order.indexOf(c.impact);
     return {schema:Pack.SCHEMA,version:1,...m,frameMs:hold.ms,impact,
-      source:'valdia-motion-studio',...(c.times?{exposureExact:hold.exact,order:hold.order}:{}),
+      source:'valdia-motion-studio',...(c.times?{exposureExact:true}:{}),...(expanded?{order:hold.order}:{}),
       frames:expanded?hold.order.map((i,j)=>({...frames[i],name:pad(j+1)+'_'+frames[i].name})):frames};
   }
   async function checkPack(data){
@@ -343,7 +346,7 @@
     const a=M.who(p),c=M.clip(p),z=R.solve(p,0);
     return [
       '興亡のヴァルディア　戦闘作画用の指示案（確認用）',
-      (p.role==='horse'?'馬のみ':a.name+'／'+a.job+'／'+M.weapons[a.weapon])+'　'+M.roles[p.role]+'　'+M.label(p.action,a.weapon),
+      (p.role==='horse'?'馬のみ':a.name+'／'+a.job+'／'+M.weapons[a.weapon])+'　'+M.roles[p.role]+'　'+M.label(p.action,a.weapon,p.role),
       '添付の原画で人物と装備を固定し、姿勢シートの各コマを左上から右へ、行ごとに描き起こしてください。',
       '正面を0度、画面右を90度とした '+p.angle+'度。'+cols+'列 × '+Math.ceil(c.frames/cols)+'行、計'+c.frames+'コマ。各セルは横3対縦2。背景は完全透過。文字、枠、影、発光は不要。余ったセルは空白。',
       '全コマ同じ縮尺、同じカメラ。接地位置と空中の高さは各ガイドを維持。足元基準は元の768×512座標で（'+z.origin[0].toFixed(1)+'、460）。',
@@ -426,8 +429,14 @@
     if(kind==='sheet')return {name:prefix+'_連番シート_透過.png',blob:await frameBlob(grid(frames,cols)),checks};
     const pack=params.direct?{schema:Pack.SCHEMA,version:1,...timings(p,native),
       ...(params.targetPose?{pose:params.targetPose}:{}),source:'valdia-motion-studio',frames:packFrames}:meta(p,packFrames,native,factor);
-    if(!art&&p.role==='rider'&&p.action==='charge'&&M.who(p).weapon==='spear'){
-      // Follow the hand and lance in each exported cel, including held copies.
+    // Cancel the sheet's fit margin at the very same foot anchor in battle.
+    if(!art&&p.action==='collapse'){
+      const scale=p.role==='rider'?1:V.figureScale(!!V.recoilImage(M.who(p)));
+      pack.figureScale=Math.min(2,scale/cam.scale);
+      if(p.role==='rider')pack.dismount=true;
+    }
+    if(!art&&['charge','slash','thrust','guard'].includes(p.action)&&['spear','sword','axe','dagger'].includes(M.who(p).weapon)){
+      // Keep a measured blade axis on each cel, including held copies.
       const points=all.map(i=>{
         const z=R.solve(p,i);
         const xy=pt=>[(cam.cx+pt[0]*z.worldScale*cam.scale)/768,(cam.cy+pt[1]*z.worldScale*cam.scale)/512];

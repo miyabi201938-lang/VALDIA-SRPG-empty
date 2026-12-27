@@ -16,7 +16,7 @@
     const catalog=await S.fetchCatalog(fetcher);
     const selected=S.asLibrary(catalog.shared,catalog.images,false).motions.filter(m=>
       m.character==='mira'&&m.classId==='mobile-infantry'&&m.weapon==='sword'&&
-      Object.hasOwn(I.sourceActions,m.pose)&&m.frames.length>=2&&m.frames.length<=16);
+      Object.hasOwn(I.sourceActions,m.pose)&&m.frames.length>=2&&m.frames.length<=16).map(M.presentationMotion);
     if(!selected.length)throw Error('共通庫に使用可能な機動歩兵の原画がありません。');
     const packs={},cache=new Map();
     async function png(asset) {
@@ -51,9 +51,10 @@
   }
   const riding=params.get('role')==='rider';
   const request=params.get('action');
+  const fallPosition=M.clamp((Number(params.get('fall'))||0)/M.fall.last);
   function linkedAction(){
+    if(request==='defeat')return 'collapse';
     if(riding)return request==='move'?'gallop':request==='idle'?'stand':'charge';
-    if(request==='defeat')return 'hurt';
     return Object.hasOwn(I.sourceActions,request)?I.sourceActions[request]:'slash';
   }
   function targetPose(p){
@@ -71,9 +72,9 @@
     }
     M.select(p,actor,riding?'rider':'foot',linkedAction());
     const first=Object.values(M.clip(p).sheets)[0];
-    p.angle=first?.angle??(riding?67:64);
+    p.angle=first?.angle??(request==='defeat'?(side==='ally'?67:302):riding?67:64);
   }
-  async function send(p){
+  async function send(p,frame){
     if(!connected||!window.opener||window.opener.closed)throw Error('元の画面を開き直すか、書き出しから「バトル用JSON」をお使いください。');
     if(p.current!==actor)throw Error('バトル画面で選んだ人物と異なります。同じ人物の作画を選んでください。');
     if(p.role==='horse')throw Error('馬のみの研究用です。騎兵を反映するには「騎乗」を選択してください。');
@@ -87,8 +88,9 @@
       }
       window.addEventListener('message',result);
       const timer=setTimeout(()=>{finish();reject(Error('応答がありません。元のタブの確認画面をご覧ください。'))},90000);
-      window.opener.postMessage({type:channel,ticket,actor,side,blob},location.origin);
+      const fall=p.action==='collapse'?Math.round(frame*M.fall.last/Math.max(1,M.last(p))):null;
+      window.opener.postMessage({type:channel,ticket,actor,side,blob,fall},location.origin);
     });
   }
-  root.ValdiaStudioLink={shared,connected,locate,send,hosted,actor,targetPose,side};
+  root.ValdiaStudioLink={shared,connected,locate,send,hosted,actor,targetPose,side,fallPosition};
 })(globalThis);

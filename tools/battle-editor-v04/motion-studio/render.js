@@ -3,8 +3,9 @@
 (function(root) {
   'use strict';
   const M=root.ValdiaModel, R=root.ValdiaRig, D=root.ValdiaDraw;
-  const {pi,tau,D:rad,cos,sin,between,sub,add,mul}=R.math;
+  const {pi,tau,D:rad,cos,sin,ease,between,sub,add,mul}=R.math;
   const images=new Map(), w=768, h=512;
+  const recoilImages=new WeakSet();
   function canvas(width=w,height=h) {
     const c=document.createElement('canvas');c.width=width;c.height=height;return c;
   }
@@ -15,6 +16,14 @@
     img.src=src;
     try{ await img.decode(); }catch{ throw Error('PNGを開けません。ファイル形式を確認してください。'); }
     if(!img.width||!img.height||img.width>4096||img.height>4096)throw Error('PNGの幅と高さは4096px以内です。');
+    // Match only the published Mira hit/02 cel, even in a local project that
+    // has replaced its sheet. A different drawing has different landmarks.
+    if(img.width===768&&img.height===512&&png.length===4*Math.ceil(210713/3)&&root.crypto?.subtle){
+      const data=Uint8Array.from(atob(png),ch=>ch.charCodeAt(0));
+      const hash=await root.crypto.subtle.digest('SHA-256',data);
+      if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')===
+         'e035bf618d47e93832dd9cdb077ef74dcec5801cf1076adb15ff54893d7113e5')recoilImages.add(img);
+    }
     images.set(png,img);return img;
   }
   function used(p) {
@@ -64,10 +73,45 @@
     const r=pose.a.parts[partKey('reference',pose.angle)];
     if(r)transformImage(c,images.get(r.png),r,[pose.origin[0],256],0,380);
   }
+  // Only the original right-facing recoil cel has these landmarks. Its two
+  // rigid cutouts follow the skull and the tie with separate rotations.
+  function recoilParts(img){
+    return (c,z,slot,pos,rotation)=>{
+      if(slot!=='head'&&slot!=='knot')return false;
+      c.save();
+      c.translate(pos[0],pos[1]);c.rotate(rotation);c.scale(z.dir,1);
+      c.rotate(.29);c.scale(.827,.827);c.translate(-314,-85);
+      if(slot==='knot'){
+        c.translate(289,67);
+        const settle=ease(z.b.fall,7.5,12);
+        c.rotate(-.66*rotation*z.dir-.38*(1-z.b.flow)+.62*settle);
+        c.translate(-289,-67);
+        c.clip(new Path2D('M220 36H299L299 72L277 100L278 135H220Z'));
+      }else{
+        c.clip(new Path2D('M288 38H368V105L344 106L333 108L313 112L301 116L282 107L276 84L279 67Z'));
+      }
+      c.drawImage(img,220,36,148,99,220,36,148,99);c.restore();return true;
+    };
+  }
+  function recoilImage(a){
+    if(a.id!=='mira')return;
+    const frames=a.clips['foot-hurt']?.sheets[1]?.frames;
+    return frames?.map(row=>images.get(row.png)).find(img=>recoilImages.has(img));
+  }
+  const figureScale=hasRecoil=>hasRecoil?1.226:1.17;
+  function partsFor(z){
+    const angle=Math.abs((z.angle+540)%360-180);
+    if(z.p.action!=='collapse'||angle<46||angle>94||z.k.expr!=='auto'||
+       z.a.visor||Object.keys(z.a.parts).some(key=>key.startsWith('head/')))return sprite;
+    const img=recoilImage(z.a);
+    if(!img)return sprite;
+    const parts=recoilParts(img);
+    return (...args)=>sprite(...args)||parts(...args);
+  }
   function drawRig(c,z,opt={}) {
     c.save();c.translate(...z.origin);c.scale(z.worldScale,z.worldScale);
     c.lineCap='round';c.lineJoin='round';
-    const d=D.make(c,z,{sprite:opt.noParts?null:sprite});
+    const d=D.make(c,z,{sprite:opt.noParts?null:(opt.sprite??partsFor(z))});
     root.ValdiaHuman.render(d,root.ValdiaHorse.render);
     c.restore();
   }
@@ -158,8 +202,11 @@
     c.restore();
   }
   function contacts(z){
-    if(z.horse)return z.horse.legs.map(l=>({key:l.id,name:({FL:'左前',FR:'右前',HL:'左後',HR:'右後'})[l.id],on:l.step.contact,p:z.screen(l.toe)}));
-    return Object.entries(z.legs).map(([id,l])=>({key:id,name:id==='R'?'右足':'左足',on:l.contact&&l.error<.2,p:z.screen(l.ankle)}));
+    const hooves=z.horse?z.horse.legs.map(l=>({key:l.id,name:({FL:'左前',FR:'右前',HL:'左後',HR:'右後'})[l.id],on:l.step.contact,p:z.screen(l.toe)})):[];
+    if(z.horse&&z.b.fall==null)return hooves;
+    return hooves.concat(Object.entries(z.legs).map(([id,l])=>({key:id,
+      name:(id==='R'?'右':'左')+(l.kneeContact?'膝':'足'),
+      on:!!l.kneeContact||l.contact&&l.error<.2,p:z.screen(l.kneeContact?l.knee:l.ankle)})));
   }
   function guides(c,z,zoom) {
     const feet=contacts(z);
@@ -216,5 +263,5 @@
     return cv;
   }
   root.ValdiaRender={w,h,expression,canvas,load,images,prepare,prune,partKey,activeSheet,sheetFrame,
-    originalToScreen,art,scene,skeleton,guides,contacts,reference,bounds,checker,portrait,handleNames};
+    originalToScreen,art,scene,recoilParts,recoilImage,figureScale,skeleton,guides,contacts,reference,bounds,checker,portrait,handleNames};
 })(globalThis);

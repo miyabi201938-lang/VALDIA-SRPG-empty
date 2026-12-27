@@ -19,7 +19,7 @@
   const pose=(at=S.frame)=>R.solve(S.p,at);
   const sheet=()=>V.activeSheet(pose()),painted=()=>!!sheet()&&clip().showArt;
   const currentArt=()=>V.sheetFrame(pose());
-  const nameOf=(key=S.p.action)=>M.label(key,active().weapon);
+  const nameOf=(key=S.p.action)=>M.label(key,active().weapon,S.p.role);
   const partId=()=>V.partKey(S.slot,S.slot==='head'?S.p.angle+pose().headTurn:S.p.angle,S.slot==='head'?S.partExpr:'auto');
   const part=()=>active().parts[partId()];
   const pad=n=>String(n).padStart(2,'0');
@@ -336,7 +336,7 @@
     if(S.panel==='look')el.innerHTML=actorControls();
     else if(S.panel==='art')el.innerHTML=artistPanel();
     else if(painted())el.innerHTML=frameControls();
-    else el.innerHTML=anglePanel()+facePanel()+currentKeys()+
+    else el.innerHTML=anglePanel()+(S.p.action==='collapse'?fallControls():'')+facePanel()+currentKeys()+
       (S.p.role!=='foot'&&!painted()?mountPanel():'')+
       section('再生設定',row('コマ数',num('frames',clip().frames,2,16,1,'コマ数'))+row('全体を均等に','<div class="flex">'+num('ms',clip().ms,40,3000,1,'1コマの時間')+'<small>ms</small></div>')+row('キーの補間',select('ease',{smooth:'滑らか',linear:'直線',step:'保持'},clip().ease,'補間'))+btn('time','clock','再生設定','class="subtle full"','時間と命中を編集'));
     el.scrollTop=reset?0:before;
@@ -709,6 +709,15 @@
       V.portrait(cv.getContext('2d'),z,{angle:15*z.dir});
     });
   }
+  function fallControls(){
+    const n=clip().frames-1;
+    return section('倒れ込みのタイミング',
+      '<div class="segment">'+[['knee','膝をつく'],['weapon','武器落下'],['body','着地']].map(([key,title])=>
+        pill('fallMark',title,index()===Math.round(n*M.fall[key]/M.fall.last),'data-id="'+key+'"')).join('')+'</div>'+
+      row('選択中のコマ','<div class="flex">'+num('hold',M.atMs(clip(),index()),40,3000,1,'コマの表示時間')+'<small>ms</small></div>')+
+      '<div class="segment holds">'+[42,84,126,168].map((v,i)=>pill('hold',(i+1)+'コマ',M.atMs(clip(),index())===v,'data-id="'+v+'"')).join('')+'</div>'+
+      btn('time','clock','全コマの時間を調整','class="outline full"','タイミングを一覧で編集'));
+  }
   function setHold(ms){
     change(()=>{
       const c=clip(),times=I.range(S.p).map(i=>M.atMs(c,i));
@@ -755,7 +764,7 @@
     const valid=c.times.every(v=>Number.isInteger(v)&&v>=40&&v<=3000);
     $('exposure-total').textContent=c.frames+' 枚　'+(M.elapsed(c,c.frames)/1000).toFixed(3)+' 秒';
     const pack=valid&&M.bake(c);
-    $('exposure-pack').textContent=!valid?'40〜3000 の整数で指定':pack.exact?'バトル用　'+pack.order.length+' 枚 × '+pack.ms+' ms':'バトル用のみ均等化';
+    $('exposure-pack').textContent=!valid?'40〜3000 の整数で指定':pack.exact?'バトル用　'+pack.order.length+' 枚 × '+pack.ms+' ms':'バトル用　各コマの時間を保持';
     $$('#time-cels i').forEach((bar,i)=>{bar.style.width=M.clamp(c.times[i]*100/Math.max(...c.times,1),0,100)+'%';});
   }
   function timingPreset(id) {
@@ -846,8 +855,7 @@
       faces:'順番は表情一覧と同じです。承認原画とは別の、作画用ガイドです。'
     })[id]||($('out-scale').value==='native'?'元の画像寸法と足元を維持します。位置や刀身を変更していない原画はPNGのデータも維持します。':'接地・骨格ガイドと背景は除外します。見切れる場合は動作全体を同じ倍率で縮小します。');
     if(clip().times&&['archive','pack'].includes(id)){
-      const bake=M.bake(clip());
-      $('out-hint').textContent+=bake.exact?' バトル用は同じ絵を繰り返して時間を合わせます。':' バトル用は均等時間になります。個別時間は工房用・APNGで維持します。';
+      $('out-hint').textContent+=' 各コマの長さはバトルエディタで再現されます。旧版では均等な長さになる場合があります。';
     }
   }
   async function exportTo(kind,settings={}) {
@@ -860,7 +868,7 @@
       I.download(file.blob,file.name);
       if(modal.open&&S.modal==='export')closeDialog();
       const scale=file.checks?.camera?.scale||1;
-      note(file.name+(file.checks?.exposureExact===false?'　バトル用のみ均等化':'')+(scale<1?'　全コマを '+Math.round(scale*100)+'% に調整':''));
+      note(file.name+(scale<1?'　全コマを '+Math.round(scale*100)+'% に調整':''));
     }finally{if(go){go.disabled=false;go.textContent='書き出す'}}
   }
   function showBackdrop(){
@@ -886,6 +894,11 @@
     for(const item of $$('[data-channel]',$('panel'))){
       const k=item.dataset.channel;
       updateControl('key.'+k,Math.round(z.k[k]));
+    }
+    if(S.p.action==='collapse'){
+      updateControl('hold',M.atMs(z.c,index()));
+      $$('.holds [data-cmd=hold]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.id===M.atMs(z.c,index())));
+      $$('[data-cmd=fallMark]').forEach(el=>el.setAttribute('aria-pressed',index()===Math.round((z.c.frames-1)*M.fall[el.dataset.id]/M.fall.last)));
     }
     const row=V.sheetFrame(z);
     if(row&&z.c.showArt){
@@ -1173,7 +1186,7 @@
     switch(cmd) {
       case 'toBattle': {
         stop();S.uploadBusy=true;
-        try{note('表示している動作を検査中…');note(await Link.send(S.p));}
+        try{note('表示している動作を検査中…');note(await Link.send(S.p,index()));}
         finally{S.uploadBusy=false;}
         break;
       }
@@ -1277,6 +1290,7 @@
       case 'next':seek((index()+1)%clip().frames);break;
       case 'time':timeDialog();break;
       case 'timing':timingPreset(id);break;
+      case 'fallMark':seek(Math.round((clip().frames-1)*M.fall[id]/M.fall.last));break;
       case 'hold':setHold(+id);break;
       case 'cel':change(()=>{S.frame=M.editCel(S.p,index(),id);});syncFrame(true);break;
       case 'replaceCel':chooseFile('image/png',false,([file])=>replaceCel(file));break;
@@ -1423,7 +1437,8 @@
       try{
         Link.locate(S.p);
         const pose=Link.targetPose(S.p);
-        S.frame=clip().impact??(['hit','evade','guard','defeat'].includes(pose)?Math.floor(clip().frames/2):0);
+        S.frame=pose==='defeat'?Math.round(Link.fallPosition*(clip().frames-1)):
+          clip().impact??(['hit','evade','guard'].includes(pose)?Math.floor(clip().frames/2):0);
       }catch(e){note(e.message,true)}
     }
     if(media.matches)S.panel='library';

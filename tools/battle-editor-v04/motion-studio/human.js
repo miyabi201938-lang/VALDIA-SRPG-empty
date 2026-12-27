@@ -17,7 +17,8 @@
       const theta=Math.atan2(-delta[0],Math.max(4,delta[1]));
       const sideWidth=20+32*u+u*9*b.flow;
       const radius=(mix((41+35*u),sideWidth,yawAbs)*a.width)*(1+u*.05*cos(5*u+swing));
-      const offset=[radius*cos(theta),radius*sin(theta)];
+      const height=b.fall===undefined?radius:Math.min(radius,Math.max(2,-q[1]-5));
+      const offset=[radius*cos(theta),height*sin(theta)];
       const far=sub(q,offset),near=add(q,offset);
       far[1]+=3*sin(swing+5*u)*u;
       near[1]+=3*cos(swing*.7+5*u)*u;
@@ -60,7 +61,7 @@
     const view=sin(yaw)+s*.25*cos(yaw), face=view>=0?1:-1;
     const length=13+17*Math.abs(view);
     const base=tone(a.metal,far?-.24:0);
-    transform(ankle,face*(roll>0?Math.min(64,roll)*D:0),face,1);
+    transform(ankle,face*(roll>0?Math.min(d.pose.b.fall===undefined?64:101,roll)*D:0),face,1);
     shape('M-10 -6 L7 -5 Q12 3 '+(length-3)+' 6 L'+length+' 10  '+(length-1)+' 14 H-11Z',metal(base,13),ink,1.4);
     shape('M-11 10 H1 Q10 13 '+length+' 10 V15 H-11Z','#251e2b',ink,1);
     shape('M3 -2 Q11 4 '+(length-3)+' 5 L'+length+' 10 Q11 13 4 9Z',grad(6,1,6,12,tone(base,.62),base,tone(base,-.31)),ink,.85);
@@ -119,7 +120,7 @@
     transform(P(pose.body),.05*x,a.width*(.78+.22*Math.abs(z)),1);
     shape('M-33 -16 Q0 -22 35 -15 L36 13 Q27 25 0 27 Q-27 25 -35 14Z',metal(tone(a.metal,-.42),36),ink,1.34);
     if(front&&!pose.horse) {
-      const length=pose.b.run?53:72;
+      const length=pose.b.fall!==undefined?Math.min(72,-pose.body[1]-1):pose.b.run?53:72;
       transform([20*x,-5],-.12*x+.29*x*pose.b.flow,1,1);
       shape('M-16 1 L16 1 14 '+(length-9)+' 1 '+length+' -14 '+(length-7)+'Z',metal(tone(a.metal,-.26),15),ink,1.5);
       line('M-14 3 L-12 '+(length-9)+' L0 '+(length-3)+' 12 '+(length-10)+' 14 3',gold(16),1.9);
@@ -348,7 +349,7 @@
       }
     }
     restore();
-    fist(d,w.grip,ang,dir,true);
+    if(!(pose.b.fall>6.7))fist(d,w.grip,ang,dir,true);
   }
   // An unassigned sparring partner wears a closed field helmet.
   function helmet(d, pos, t) {
@@ -380,11 +381,13 @@
     const {pose,P,a,dir}=d;
     if(pose.p.role==='horse'){drawHorse(d);return;}
     const hasHorse=!!pose.horse;
+    const offSaddle=hasHorse&&pose.b.fall>1.5;
     const order=(fn)=>['R','L'].sort((x,y)=>fn(x)-fn(y));
     const [far,near]=order(i=>P(pose.legs[i].hip)[2]);
     const [farArm,nearArm]=order(i=>P(pose.arms[i].shoulder)[2]);
     const back=cos(pose.yaw)<-.35;
-    const grips=a.weapon==='bow'?'L':a.weapon==='none'?null:'R';
+    const released=pose.b.fall>6.7&&a.weapon!=='none';
+    const grips=a.weapon==='none'||released?null:a.weapon==='bow'?'L':'R';
     function upper(id,isFar){
       arm(d,id,isFar);
       if(id!==grips) {
@@ -392,23 +395,26 @@
         fist(d,pt,angle(P(arm.elbow),pt)-pi/2,dir,false);
       } else weapon(d);
     }
+    if(offSaddle)drawHorse(d);
+    if(released)weapon(d);
     if(!back)cape(d);
     if(!hasHorse||!back)scabbard(d);
     leg(d,far,true);
-    if(hasHorse)drawHorse(d);
+    if(hasHorse&&!offSaddle)drawHorse(d);
     const rightInFront=Math.abs(sin(pose.yaw))<.35&&!back;
     if(!rightInFront)upper(farArm,true);
     leg(d,near,false);
     torso(d);
     hips(d);
-    if(!back&&!a.visor)root.ValdiaFace.tail(d);
+    const tail=()=>{if(!a.visor&&!d.sprite('knot',P(pose.head),pose.nod*D*pose.dir,55))root.ValdiaFace.tail(d)};
+    if(!back)tail();
     if(rightInFront)upper(farArm,true);
     if(back)cape(d);
     collar(d);
     head(d);
-    if(back&&!a.visor)root.ValdiaFace.tail(d);
+    if(back)tail();
     upper(nearArm,false);
-    if(hasHorse){
+    if(hasHorse&&!offSaddle){
       if(cos(pose.yaw)>.8)root.ValdiaHorse.front(d);
       const {chain}=d;
       const hand=P(pose.arms.L.wrist), jaw=P(pose.horse.jaw);
