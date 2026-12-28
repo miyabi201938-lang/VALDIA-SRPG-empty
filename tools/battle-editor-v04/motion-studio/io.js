@@ -334,7 +334,11 @@
         for(const key of ['hip','knee','ankle'])joints[key+id]=project(z.legs[id][key]);
         for(const key of ['shoulder','elbow','wrist'])joints[key+id]=project(z.arms[id][key]);
       }
-      joints.tip=project(R.project(z.weapon.tip,-z.yaw));
+      joints.tip=project(R.project(z.weapon.axe?.contact??z.weapon.tip,-z.yaw));
+      if(z.weapon.axe){
+        for(const k of ['socket','poll','butt'])joints[k]=project(R.project(z.weapon.axe[k],-z.yaw));
+      }
+      if(z.shield)joints.shield=project(R.project(z.shield.center,-z.yaw));
     }
     if(z.horse) {
       for(const key of ['center','saddle','poll','jaw','rump'])joints[key]=project(z.horse[key]);
@@ -350,7 +354,12 @@
       '添付の原画で人物と装備を固定し、姿勢シートの各コマを左上から右へ、行ごとに描き起こしてください。',
       '正面を0度、画面右を90度とした '+p.angle+'度。'+cols+'列 × '+Math.ceil(c.frames/cols)+'行、計'+c.frames+'コマ。各セルは横3対縦2。背景は完全透過。文字、枠、影、発光は不要。余ったセルは空白。',
       '全コマ同じ縮尺、同じカメラ。接地位置と空中の高さは各ガイドを維持。足元基準は元の768×512座標で（'+z.origin[0].toFixed(1)+'、460）。',
-      p.role==='horse'?'':('配色は髪 '+a.hair+'、鎧 '+a.metal+'、縁 '+a.gold+'、布 '+a.cloth+'。顔の輪郭、目の間隔、前髪、肩板と肘当て、腰帯、握りを維持。武器は同じ形と長さで固定。'),
+      p.role==='horse'?'':('配色は髪 '+a.hair+'、金属 '+a.metal+'、縁 '+a.gold+'、布 '+a.cloth+'。顔の輪郭、目の間隔、前髪、腰帯、握りを維持。武器は同じ形と長さで固定。'),
+      p.role==='horse'?'':[(M.heights[a.id]||'')+(M.heights[a.id]?' cm。':''),M.hairstyles[a.style],M.outfits[M.outfitOf(a)],M.mantles[M.mantleOf(a)].name].join('　'),
+      p.role!=='horse'&&M.outfitOf(a)==='archer'?'深緑の上着と革の腕当て。鎧は両肩の小さな肩当てのみ。背に矢筒。':'',
+      p.role!=='horse'&&M.outfitOf(a)==='advisor'?'軍師の濃紺の長上着に銀の留め具。革の手袋と腰の文書袋。':'',
+      z.shield?'左腕に上辺が水平で下端が尖った無地の鉄の大盾。鋲、擦れ、浅い傷と黒ずみの位置を維持。':'',
+      p.role!=='horse'&&a.weapon==='axe'?'右手で柄の下方を握る。片刃の戦斧。まっすぐな柄と刃の中心軸は直角に固定。刃の反対側に短い角形の槌。':'',
       p.current==='mira'&&p.role!=='horse'?'ミラは178cmの長身。黒に近い短い結び髪、茶眼、暗紫灰の鎧、肩3枚の上段だけ金縁。肘当てと小手両端の革帯。花形留め具に黒いマントと暗赤の裏。右手の順手。剣は親指側が鍔、左腰に鞘。':'',
       p.role==='foot'?'':'騎乗時は鞍と腰を同期させ、前膝と飛節を区別し、前後左右4本の脚と手綱の接続を維持。馬は'+M.mountColors[a.horse]+'。',
       p.role==='horse'?'':'表情の順序　'+range(p).map(i=>M.expressions[R.solve(p,i).b.expr]).join(' → '),
@@ -443,7 +452,7 @@
       const points=all.map(i=>{
         const z=R.solve(p,i);
         const xy=pt=>[(cam.cx+pt[0]*z.worldScale*cam.scale)/768,(cam.cy+pt[1]*z.worldScale*cam.scale)/512];
-        return [...xy(z.weapon.grip),...xy(z.weapon.tip)];
+        return [...xy(z.weapon.grip),...xy(z.weapon.axe?.contact??z.weapon.tip)];
       });
       pack.weaponAxes=(pack.order||all).map(i=>points[i]);
     }

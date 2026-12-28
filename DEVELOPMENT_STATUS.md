@@ -1,3 +1,6 @@
+## 2026-12-28 第17小隊の8方向設定画、顔と身長の比較
+- [5人の顔比較](tools/battle-editor-v04/?take=duel&ally=gareth&book=faces) と [身長比較](tools/battle-editor-v04/?take=duel&ally=gareth&book=line) を演出プレビューに追加。作画工房では設定画を下絵に重ねられます。ガレスの鉄盾・片刃の戦斧、ジーナの肩までの短髪・弓兵の軽装、フェリックスの軍師の長上着を戦闘に反映しました。関連テスト69件が合格し、戦斧の直角と盾の接地を4,656姿勢で確認しました。原画はエディタ内の試案です。
+
 ## 2026-12-28 演出プレビューに人物の声とセレナのいななきを同梱
 - [ガレスの台詞](tools/battle-editor-v04/?take=duel&ally=gareth&ai=guard) と [セレナの勝利](tools/battle-editor-v04/?take=cavalry)・[敗北](tools/battle-editor-v04/?take=dismount) を再生バーの下で試聴できます。ガレス、ジーナ、フェリックスの各12本は話者・台詞の一致時のみ再生。手元の素材を優先し、同梱音声には外部API・ログイン不要。ローカルで36本の個別再生、3人×4場面の字幕照合、馬の2声と録画用音声を検査しました。iPhone実機は未確認です。
 

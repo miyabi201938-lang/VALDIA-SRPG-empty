@@ -9,7 +9,7 @@
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
   const empty=()=>({attackSta:0,defenseSta:0,openingMs:0,closingMs:0});
   const squad={
-    mira:['mobile-infantry','長剣'],gareth:['heavy-armor','戦斧'],lucas:['cavalry','騎槍'],
+    mira:['mobile-infantry','長剣'],gareth:['heavy-armor','戦斧・大盾'],lucas:['cavalry','騎槍'],
     gina:['archer','弓'],felix:['tactician','短剣']
   };
   // Only adapt known group calls from the published library. Never rewrite
@@ -432,6 +432,12 @@
     if(!a.tip||!a.hand)return;
     const reach=dir*a.tip.x;
     if(!Number.isFinite(reach)||reach<60)return;
+    if(outcome==='guard'&&b?.shield)return reach-dir*b.shield.x;
+    if(outcome==='guard'&&a.axe&&b?.tip&&b.hand){
+      const dy=b.tip.y-b.hand.y;
+      const u=Math.abs(dy)<.01?.5:clamp((a.tip.y-b.hand.y)/dy);
+      return reach-dir*(b.hand.x+u*(b.tip.x-b.hand.x));
+    }
     if(outcome==='guard'&&b?.tip&&b.hand){
       const low=Math.max(...[a,b].map(p=>Math.min(p.hand.y,p.tip.y)));
       const high=Math.min(...[a,b].map(p=>Math.max(p.hand.y,p.tip.y)));

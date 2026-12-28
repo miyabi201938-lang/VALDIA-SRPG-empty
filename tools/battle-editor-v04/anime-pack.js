@@ -171,7 +171,8 @@
       if(z.dir!==facing)return false;
       if(slot==='knot')return true;
       if(slot!=='head')return false;
-      c.save();c.translate(...pos.slice(0,2));c.rotate(angle);c.scale(part.ratio,part.ratio);
+      const k=part.ratio*M.headScale(z.a);
+      c.save();c.translate(...pos.slice(0,2));c.rotate(angle);c.scale(k,k);
       paint(c,part,1);c.restore();return true;
     };
   }
@@ -266,9 +267,11 @@
     if(action==='run')return at('knightTravel',ordinary?Math.floor(f/2)%6:Math.floor(f/3)%4)||rest;
     if(action==='slash'||action==='thrust'){
       const u=f/(z.c.impact||6);
+      const block=z.b.parry&&side==='enemy'&&scene.motion.sides.ally.character==='gareth';
       if(u<.16)return rest;
       if(u<.42)return ordinary?at('knightRelease',0)||rest:at('knightTravel',4)||rest;
       if(u<.78)return at('knightArt',1);
+      if(block&&u>=.985&&u<1.24)return at('knightArt',2);
       if(ordinary&&z.b.parry&&u<1.24)return at('knightRelease',1)||at('knightArt',2);
       if(u<.985)return ordinary?at('knightRelease',1)||at('knightArt',1):at('knightTravel',5)||at('knightArt',1);
       if(u<1.14)return at('knightArt',2);

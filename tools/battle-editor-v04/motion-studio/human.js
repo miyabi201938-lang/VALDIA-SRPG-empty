@@ -92,6 +92,7 @@
     restore();
   }
   function leg(d,id,far) {
+    if(d.light)return root.ValdiaLight.leg(d,id,far);
     const {P,pose,a,c,shape,ellipse,transform,restore,bone,metal,line,grad,gold,button}=d;
     const v=pose.legs[id],hip=P(v.hip),knee=P(v.knee),ankle=P(v.ankle),s=v.s;
     const base=tone(a.metal,far?-.31:.04), cloth=tone(a.metal,far?-.74:-.62);
@@ -135,6 +136,7 @@
     restore();
   }
   function hips(d) {
+    if(d.light)return root.ValdiaLight.hips(d);
     const {a,P,pose,c,shape,line,transform,restore,metal,gold,grad,button}=d;
     const u=pose.yaw+pose.b.pelvicYaw*D, x=sin(u), z=cos(u);
     const front=z>-.14;
@@ -170,6 +172,7 @@
     restore();
   }
   function torso(d) {
+    if(d.light)return root.ValdiaLight.torso(d);
     const {pose,a,P,c,shape,line,ellipse,grad,metal,gold,transform,restore,button,sprite}=d;
     const A=P(pose.body),B=P(pose.shoulders);
     const facing=pose.yaw+pose.b.twist*D,z=cos(facing),xx=sin(facing);
@@ -222,11 +225,12 @@
     const X=P(pose.shoulders),H=P(pose.head);
     const facing=pose.yaw+pose.b.twist*D;
     const front=cos(facing)>0, x=sin(facing), shift=x*21;
-    const base=a.metal, veil=tone(base,-.61);
+    const base=d.light?a.cloth:a.metal, veil=root.ValdiaModel.mantles[root.ValdiaModel.mantleOf(a)].outer??tone(base,-.61);
     const back=between(X,H,.55);
     chain([X,back],ink,26);chain([X,back],tone(a.skin,-.21),23);
     transform(X,pose.dir*pose.b.lean*.54*D,a.width*(.65+.35*Math.abs(cos(facing))),1);
-    shape('M-17 -14 Q0 -20 18 -14 L21 6 H-20Z',metal(tone(base,-.44),22),ink,1.25);
+    const neck=d.light?grad(-17,0,17,0,tone(base,-.5),base,tone(base,-.24)):metal(tone(base,-.44),22);
+    shape('M-17 -14 Q0 -20 18 -14 L21 6 H-20Z',neck,ink,1.25);
     line('M-17 -14 Q0 -20 18 -14',gold(18),1.83);
     if(front){
       transform([shift*.64,0],0,.88,1);
@@ -251,6 +255,7 @@
     restore();
   }
   function arm(d,id,far) {
+    if(d.light)return root.ValdiaLight.arm(d,id,far);
     const {P,a,pose,c,shape,grad,line,ellipse,bone,transform,restore,metal,gold,button,sprite}=d;
     const arm=pose.arms[id],s=arm.s,A=P(arm.shoulder),B=P(arm.elbow),C=P(arm.wrist);
     const base=tone(a.metal,far?-.26:.025), wide=a.width*(a.id==='gareth'||a.visor?1.12:1);
@@ -360,16 +365,8 @@
       line('M11 -17 L16 -5 20 0 16 5 11 17','#fff0ad',1.06);
       ellipse(15,0,3.24,3.54,tone(a.cloth,-.19),ink,.85);
     } else if(weapon==='spear')lance(d);
-    else if(weapon==='axe'){
-      const L=w.reach,end=-49;
-      shape('M'+end+' -3.8 H'+(L-15)+' V3.8 H'+end+'Z',grad(0,-4,0,4,'#48303b','#a16039','#563132'),ink,1.2);
-      line('M'+end+' -1.5 H'+(L-14),'#e6b185',.65);
-      shape('M'+end+' -5 h8 v10 h-8Z',gold(8),ink,.9);
-        shape('M118 -4 Q103 -25 124 -47 Q93 -52 70 -36 Q89 -16 87 -2 V6 L83 28 111 19 121 3Z',metal('#787588',35),ink,1.6);
-        shape('M70 -36 Q89 -54 124 -47 L117 -39 Q94 -43 76 -30Z',steel,ink,1);
-        shape('M92 -8 L111 -14 119 6 100 12Z',a.gold,ink,1.19);
-        ellipse(104,-1,6,6,'#382936',ink,1);
-    } else if(weapon==='bow') {
+    else if(weapon==='axe')warAxe(d);
+    else if(weapon==='bow') {
       const T=P(pose.arms.R.wrist),rel=sub(T,w.grip);
       const bx=(rel[0]*cos(ang)+rel[1]*sin(ang))*dir,by=rel[1]*cos(ang)-rel[0]*sin(ang);
       const draw=pose.b.q<.55&&['slash','thrust','charge'].includes(pose.p.action);
@@ -388,6 +385,83 @@
     }
     restore();
     if(!(pose.b.fall>6.7))fist(d,w.grip,ang,dir,true);
+  }
+  // One local transform for helve, square eye and single cutting edge.
+  // The mirrored facets share the same centre line through the eye.
+  function warAxe(d){
+    const {shape,grad,line,transform,restore,poly,ellipse}=d;
+    const {socket,edge,poll,butt,half,eye}=root.ValdiaModel.axe;
+    const bronze=grad(0,-7,0,7,'#482735','#ad6839','#ffe1a0','#c88948','#543131');
+    const wood=grad(0,-5,0,5,'#2a1720','#70402e','#a66b4a','#6c3a2c','#341e24');
+    const iron=grad(-9,-11,8,8,'#332f39','#827979','#564e52','#393440');
+    const forge=grad(-half,7,half,7,'#292733','#625d66','#787477',[.5,'#a39a91'],[.51,'#5b5359'],'#38333f','#5c575d');
+    const silver=grad(-half,edge-3,half,edge-3,'#d6d5db','#f8f8ff','#aba8ae','#f4eeea','#aca6b0');
+    shape('M-'+butt+' -4.7 H'+socket+' V4.7 H-'+butt+'Z',wood,ink,1.5);
+    line('M-24 -2 H93 M35 2 L70 2','#dea273',.65);
+    shape('M-21 -5 H25 V5 H-21Z',grad(0,-5,0,5,'#301d25','#70433a','#412329'),ink,.8);
+    for(let x=-19;x<=18;x+=4.5)line('M'+x+' -4 l4.5 8','#986254',.91);
+    for(const x of [-butt,23,81,87]){
+      transform([x,0]);shape('M0 -5.7 H4 V5.7 H0Z',bronze,ink,.85);restore();
+    }
+    transform([socket,0]);
+    poly([[-9,4],[-half,edge-6],[-half,edge],[half,edge],[half,edge-6],[9,4]],forge,ink,1.48);
+    poly([[-half,edge-6],[-half,edge],[half,edge],[half,edge-6]],silver,ink,.89);
+    line('M-'+(half-1)+' '+(edge-.85)+' h'+(2*half-2),'#fffdf0',.86);
+    line('M0 6 V'+(edge-6),'#282226',2.6);
+    line('M0 6 V'+(edge-6),'#efe7d5',1.11);
+    for(const sign of [-1,1]){
+      transform([0,0],0,sign,1);
+      line('M9 10 L'+(half-1)+' '+(edge-6.5),'#fff2d787',.92);
+      line('M7 15 L12 27 M13 29 L15 33','#b6a7a369',.66);restore();
+    }
+    shape('M-'+eye+' -'+poll+' H'+eye+' V7 H-'+eye+'Z',iron,ink,1.42);
+    line('M-9 6 V-11 H9','#d3c7b3',1.16);
+    line('M8 -10 V5 H-8','#312733',1.05);
+    ellipse(0,0,2.35,2.35,bronze,ink,.81);
+    restore();
+  }
+  function shield(d){
+    const {pose,shape,line,ellipse,grad,transform,restore,c,dir}=d;
+    const {center,width,tilt,front}=pose.shield;
+    transform(center,tilt,dir*width,1);
+    const border='M-42 -70 H42 L40 10 31 55 17 82 0 105 -17 82 -31 55 -40 10Z';
+    const panel='M-38 -66 H38 L36 9 27 54 14 80 0 98 -14 80 -27 54 -36 9Z';
+    const rim=grad(-37,-60,36,94,'#dad5c8','#6c6566','#383541','#a9a297','#342f36','#837566');
+    shape(border,rim,ink,2.15);
+    shape(panel,front?grad(-36,-48,46,-42,'#413d42','#746965','#968779','#726461','#594c48','#362f33'):
+      grad(-38,0,38,0,'#281d23','#644132','#34212a'),ink,1.1);
+    c.save();c.clip(new Path2D(panel));
+    if(front){
+      shape('M-41 -70 H41 V104 H-41Z',grad(0,-66,0,95,'#ece8e84a','#100d1d12','#5031234f','#201b2cb5'),null);
+      // Static marks in shield coordinates stay put while blocking or falling.
+      for(let i=0;i<78;i++){
+        const x=sin(i*127.37)*36,y=sin(i*.39+3)*73+6;
+        ellipse(x,y,1.5+2*sin(i*.46)**2,.8+(i%5),i%2?'#ab6b3d23':'#2c233224',null,0,i*.79);
+      }
+      for(const [x,y,len] of [[-35,14,63],[-31,17,22],[-26,-16,19],[9,-22,34],
+        [16,3,25],[-23,48,14],[-13,78,35],[22,41,16],[-31,-35,8]]){
+        const path='M'+x+' '+y+' l'+len+' '+(-.83*len);
+        line(path,'#302735ac',1.27);
+        line('M'+x+' '+(y+1)+' l'+len+' '+(-.83*len),'#e1d5bdba',.79);
+      }
+      line('M-34 -62 L-32 -13 M8 -65 L5 -40 M-13 2 L-16 45 M22 28 L18 49','#e4d2be35',.94);
+    }else{
+      for(let x=-28;x<=28;x+=14)line('M'+x+' -69 v166','#261821',1.4);
+      for(const y of [-44,0,46]){
+        shape('M-35 '+y+' h70 v9 h-70Z','#6b4635',ink,1.2);
+        for(const x of [-28,28])ellipse(x,y+4,2,2,rim,ink,.75);
+      }
+      shape('M-5 -21 H5 L7 18 H-7Z',rim,ink);
+      shape('M-5 -15 H5 V13 H-5Z','#593a32',ink,.93);
+    }
+    c.restore();
+    line('M-41 -69 H41 M-41 -68 L-39 8 -30 54 M30 54 L16 81','#e8d7c6',.95);
+    for(const [x,y] of [[0,-65],[18,-65],[-18,-65],...[1,-1].flatMap(s=>
+      [[37,-65],[36,-44],[36,-21],[35,4],[31,27],[26,50],[16,71],[6,88]].map(([x,y])=>[s*x,y]))]){
+      ellipse(x,y,1.95,1.95,'#696468','#292632',.95);
+      ellipse(x-.37,y-.64,1.21,.91,'#e3e0d8');
+    }
+    restore();
   }
   // An unassigned sparring partner wears a closed field helmet.
   function helmet(d, pos, t) {
@@ -416,12 +490,14 @@
     }
     if(d.a.visor){helmet(d,position,t);return;}
     if(!sprite('head',position,t,55,{yaw:yaw+pose.headTurn*D,expression:pose.b.expr})){
-      root.ValdiaFace.face(d,position,yaw+pose.headTurn*D,t,1);
+      root.ValdiaFace.face(d,position,yaw+pose.headTurn*D,t,root.ValdiaModel.headScale(d.a));
     }
   }
   function render(d,drawHorse) {
     const {pose,P,a,dir}=d;
     if(pose.p.role==='horse'){drawHorse(d);return;}
+    const outfit=root.ValdiaModel.outfitOf(a);
+    d.light=outfit==='plate'?null:outfit;
     const hasHorse=!!pose.horse;
     const offSaddle=hasHorse&&pose.b.fall>1.5;
     const order=(fn)=>['R','L'].sort((x,y)=>fn(x)-fn(y));
@@ -431,15 +507,19 @@
     const released=pose.b.fall>6.7&&a.weapon!=='none';
     const grips=a.weapon==='none'||released?null:a.weapon==='bow'?'L':'R';
     function upper(id,isFar){
+      const carries=id==='L'&&pose.shield;
+      if(carries&&!carries.front)shield(d);
       arm(d,id,isFar);
       if(id!==grips) {
         const arm=pose.arms[id],pt=P(arm.wrist);
         fist(d,pt,angle(P(arm.elbow),pt)-pi/2,dir,false);
       } else weapon(d);
+      if(carries&&carries.front)shield(d);
     }
     if(offSaddle)drawHorse(d);
-    if(released)weapon(d);
+    if(released&&!pose.weapon.axe)weapon(d);
     if(!back)cape(d);
+    if(!back&&d.light==='archer')root.ValdiaLight.quiver(d);
     if(!hasHorse||offSaddle)scabbard(d);
     leg(d,far,true);
     if(hasHorse&&!offSaddle)drawHorse(d);
@@ -453,11 +533,13 @@
     if(!back)tail();
     if(rightInFront)upper(farArm,true);
     if(back)cape(d);
+    if(back&&d.light==='archer')root.ValdiaLight.quiver(d);
     collar(d);
     root.ValdiaAttire?.clothing(d);
     head(d);
     if(back)tail();
     upper(nearArm,false);
+    if(released&&pose.weapon.axe)weapon(d);
     if(hasHorse&&!offSaddle){
       if(cos(pose.yaw)>.8)root.ValdiaHorse.front(d);
       const {chain}=d;
@@ -468,5 +550,5 @@
       d.line(path,ink,3.8);d.line(path,'#87583c',1.96);
     }
   }
-  root.ValdiaHuman={render,helmet,lance};
+  root.ValdiaHuman={render,helmet,lance,warAxe,shield};
 })(globalThis);

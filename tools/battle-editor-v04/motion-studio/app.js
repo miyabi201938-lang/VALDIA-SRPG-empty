@@ -15,6 +15,27 @@
   const stage=$('stage'),ctx=stage.getContext('2d'),modal=$('modal');
   const media=matchMedia('(max-width: 900px)');
   const active=()=>M.who(S.p), clip=()=>M.clip(S.p), spec=()=>M.spec(S.p);
+  // Distribution sheets are transient references. Only an explicitly
+  // imported replacement belongs in the project and its undo history.
+  const references=new Map();
+  const viewsFor=a=>a.views??references.get(a.id);
+  const canView=a=>!!a.views||(Link.hosted&&Object.hasOwn(M.people,a.id));
+  async function openViews(){
+    const actor=active();
+    if(!canView(actor))return;
+    stop();
+    if(!viewsFor(actor)){
+      note('8方向の設定画を読み込んでいます…');
+      const r=await fetch('../trial-art/views/'+actor.id+'.png?v=20261228-7');
+      if(!r.ok)throw Error('設定画を取得できません。もう一度開いてください。');
+      const rows=await I.viewSheet(await I.imageFile(await r.blob()));
+      references.set(actor.id,rows);
+      note('第17小隊の設定画を開きました。');
+    }
+    const items=viewsFor(actor);
+    await Promise.all(items.map(row=>V.load(row.png)));
+    if(active()===actor&&items===viewsFor(actor)&&S.p.role!=='horse')viewDialog();
+  }
   const index=()=>Math.min(M.last(S.p),Math.floor(S.frame+.000001));
   const pose=(at=S.frame)=>R.solve(S.p,at);
   const sheet=()=>V.activeSheet(pose()),painted=()=>!!sheet()&&clip().showArt;
@@ -52,7 +73,7 @@
     S.prev.push(snap);S.history=null;
     if(S.prev.length>35)S.prev.shift();
     S.next=[];historyUI();
-    V.prune([S.p,...S.prev.map(x=>x.p)]);
+    V.prune([S.p,...S.prev.map(x=>x.p)],references);
   }
   function change(fn,redraw=true){
     stop();finishEdit();const old=snapshot();
@@ -107,7 +128,7 @@
       if(!el.files.length)return;
       stop();S.uploadBusy=true;
       try{await handler(Array.from(el.files));}
-      catch(error){V.prune([S.p,...S.prev.map(x=>x.p),...S.next.map(x=>x.p)]);failed(error)}
+      catch(error){V.prune([S.p,...S.prev.map(x=>x.p),...S.next.map(x=>x.p)],references);failed(error)}
       finally{S.uploadBusy=false}
     };
     el.click();
@@ -122,6 +143,7 @@
   function actorImage(a){
     const src=root.VALDIA_EXAMPLES?.face||root.VALDIA_FRONT;
     if(a.id==='mira')return '<span class="actor-pic"><img class="front" alt="ミラ正面原画" src="'+(src?'data:image/png;base64,'+src:'../../../characters/mira/personality_reference/mira_front_bust_short_ponytail.png')+'"></span>';
+    if(Link.hosted&&Object.hasOwn(M.people,a.id))return '<span class="actor-pic"><img class="front" alt="" src="../trial-art/faces/'+a.id+'.webp?v=20261228-5"></span>';
     return '<span class="actor-pic"><canvas width="115" height="115" data-face-id="'+esc(a.id)+'"></canvas></span>';
   }
   function actorText(a) {
@@ -182,7 +204,7 @@
     book.querySelector('span').textContent=art?'原画帳':'ポーズ帳';
     const toggles=(exist?pill('artMode',icon('paint',14)+'作画',art,'title="保存した連番をそのまま表示"'):'')+
       pill('rig',icon('bones',14)+'骨格',!art,'title="関節を動かせる骨格描画"');
-    $('mode').innerHTML=toggles+(active().views&&S.p.role!=='horse'?btn('views','angles','作画の8方向を見る','class="views-button"','8方向'):'');
+    $('mode').innerHTML=toggles+(canView(active())&&S.p.role!=='horse'?btn('views','angles','設定画の8方向を見る','class="views-button"','8方向'):'');
     for(const [cmd,on] of Object.entries({bones:S.bones,onion:S.onion,path:S.path,loop:S.repeat,expand:document.body.classList.contains('cinema')})){
       const el=document.querySelector('[data-cmd="'+cmd+'"]');
       if(el)el.setAttribute('aria-pressed',on);
@@ -220,6 +242,9 @@
       row('兵科','<input type="text" data-field="who.job" value="'+esc(a.job)+'" maxlength="28" aria-label="兵科">')+
       row('武器',custom?select('who.weapon',M.weapons,a.weapon,'武器'):'<span>'+M.weapons[a.weapon]+'　固定</span>')+
       row('髪型',select('who.style',M.hairstyles,a.style,'髪型'))+
+      row('軍装',select('who.outfit',M.outfits,M.outfitOf(a),'軍装'))+
+      row('左腕の盾',select('who.shield',M.shields,M.shieldOf(a),'左腕の盾'))+
+      (M.shieldOf(a)!=='none'&&(['spear','bow'].includes(a.weapon)||S.p.role!=='foot')?hint('弓・槍・騎乗中は大盾を外します。'):'')+
       row('部隊のマント',select('who.mantle',Object.fromEntries(Object.entries(M.mantles).map(([k,m])=>[k,m.name])),M.mantleOf(a),'部隊のマント'))+
       (custom?sw('visor','兜をかぶる',!!a.visor):'')+
       sw('cape','マントを表示',a.cape)+hint('外見はこの人物の全動作で共通です。生成済みの絵は変わりません。'),
@@ -227,6 +252,8 @@
       section('配色','<div class="palette">'+Object.entries({hair:'髪',skin:'肌',metal:'鎧',gold:'金具',cloth:'軍装'}).map(([key,name])=>'<label><input type="color" data-field="who.'+key+'" value="'+esc(a[key])+'">'+name+'</label>').join('')+'</div>')+
       section('体格と揺れ',range('who.height','身長',Math.round(a.scale*M.heights.mira),143,213,'cm')+
        (!custom?hint('設定身長 '+M.heights[a.id]+' cm · バトルではシーンの身長を使用します。'):'')+
+       range('who.headSize','顔の大きさ',Math.round((a.headSize??1)*100),85,115,'%')+
+       hint('100% が人物ごとの基準です。骨格表示の頭部を調整します。設定画と読込済みのPNGは元の大きさを保ちます。')+
        range('who.width','肩幅・体格',a.width*100,75,135,'%')+range('who.flow','髪と布の揺れ',a.flow*100,0,180,'%'))+
       mountPanel()+
       section('原画と部品',btn('tab','layers','作画タブを開く','data-id="art" class="outline full"','PNGを取り込む')+
@@ -329,7 +356,7 @@
         (a.id==='mira'&&S.slot==='reference'&&(root.VALDIA_EXAMPLES?.face||root.VALDIA_FRONT)?btn('master','view','正面の基準原画を表示','class="full subtle"','正面原画と比較'):''),
         '<span class="count">'+Object.keys(a.parts).length+'点</span>');
     const views=section('向き見本',
-      (a.views?btn('views','angles','作画の8方向を見る','class="full outline gold"','8方向を見る'):'')+
+      (canView(a)&&S.p.role!=='horse'?btn('views','angles','設定画の8方向を見る','class="full outline gold"','8方向を見る'):'')+
       btn('importViews','upload','4列×2行の8方向の透過PNGを開く','class="full outline pose-link"','8方向のシートを開く')+
       hint('正面から右回りに45度刻みで、4列×2行。選択中の人物だけに登録します。'));
     return sequence+views+slots;
@@ -463,7 +490,7 @@
     const all=I.range(S.p).map(i=>pose(i));
     const tracks=[];
     if(S.p.role!=='horse'&&z.a.weapon!=='none'){
-      tracks.push([all.map(v=>v.screen(R.project(v.weapon.tip,-v.yaw))),'#eab767']);
+      tracks.push([all.map(v=>v.screen(R.project(v.weapon.axe?.contact??v.weapon.tip,-v.yaw))),'#eab767']);
     }
     if(z.horse){
       for(let i=0;i<4;i++)tracks.push([all.map(v=>v.screen(v.horse.legs[i].toe)),i%2?'#ff9074':'#92cbf6']);
@@ -502,8 +529,15 @@
     if(artNow&&currentArt()?.blade)poseLayer(z);
     else V.scene(ctx,z);
     if(S.reference)V.reference(ctx,z);
-    if(S.viewOverlay!=null&&active().views?.[S.viewOverlay]){
-      const row=active().views[S.viewOverlay];
+    if(S.viewOverlay!=null&&viewsFor(active())?.[S.viewOverlay]){
+      let row=viewsFor(active())[S.viewOverlay];
+      // Keep the reference upright on the ground. Measure once in neutral
+      // stance so that crouching never shortens the overlay.
+      if(!active().views&&S.p.role==='foot'){
+        const marks=M.viewMarks[active().id];
+        const scale=341*z.worldScale/(marks[1]-marks[0]);
+        row={...row,scale,y:z.origin[1]-256-(marks[S.viewOverlay+1]+1-256)*scale};
+      }
       ctx.save();ctx.globalAlpha=.38;ctx.translate(z.origin[0]-384,0);V.art(ctx,row);ctx.restore();
     }
     if(S.path)drawPaths(z);
@@ -583,17 +617,18 @@
     if(!/^[a-z][a-z0-9_-]{0,46}$/.test(id)||id in S.p.cast)throw Error('別の人物IDを指定してください。');
     const a={...copy(active()),id,name:$('new-name').value.trim(),job:$('new-job').value.trim(),weapon:$('new-weapon').value,parts:{}};
     delete a.views;delete a.stills;
+    a.outfit=M.outfitOf(active());a.shield=M.shieldOf(active());
     for(const c of Object.values(a.clips)){c.sheets={};c.showArt=false;}
     change(()=>{S.p.cast[id]=a;M.validate(S.p);S.p.current=id;},false);
     closeDialog();switchTo(id,S.p.role,S.p.action,true);setTab('look');
   }
   function viewDialog(){
-    if(!active().views)return;
+    const views=viewsFor(active());if(!views)return;
     const i=S.viewOverlay??M.sector(S.p.angle);
     dialog('views','向き見本',
       '<div class="view-room"><div class="view-large"><canvas id="large-view" width="480" height="640"></canvas><strong id="view-label"></strong></div>'+
       '<div><div class="view-grid">'+M.dirs.map((label,i)=>pill('setView','<img alt="'+label+'" src="data:image/png;base64,'+
-        active().views[i].png+'"><small>'+i*45+'°</small>',false,'data-id="'+i+'"')).join('')+'</div>'+
+        views[i].png+'"><small>'+i*45+'°</small>',false,'data-id="'+i+'"')).join('')+'</div>'+
       hint('人物の外見を確認するための独立した作画見本です。選んだ方向を下絵に重ねても出力画像には入りません。')+'</div></div>',
       btn('overView','onion','重ね表示を切替','id="toggle-view" class="outline"','重ねる')+'<div class="grow"></div>'+
       btn('viewSave','pic','選んだ方向のPNG','class="outline"','1枚保存')+btn('quickExport','export','向き見本の透過と確認画像','class="primary" data-id="views"','8方向 ZIP'),true);
@@ -601,7 +636,7 @@
   }
   function showView(i) {
     S.viewId=i;
-    const cv=$('large-view'),c=cv.getContext('2d'),img=V.images.get(active().views[i].png);
+    const cv=$('large-view'),c=cv.getContext('2d'),img=V.images.get(viewsFor(active())[i].png);
     const k=Math.min(cv.width/img.width,cv.height/img.height);
     c.clearRect(0,0,cv.width,cv.height);c.drawImage(img,(cv.width-k*img.width)/2,(cv.height-k*img.height)/2,k*img.width,k*img.height);
     $('view-label').textContent=M.dirs[i]+'　'+45*i+'°';
@@ -866,7 +901,8 @@
     const go=$('do-export');
     if(go){go.disabled=true;go.textContent='作成中…'}
     try{
-      const file=await I.produce(S.p,kind,{frame:index(),cols:Math.min(S.guideCols,clip().frames),...settings,
+      const source=kind==='views'?{...S.p,cast:{...S.p.cast,[S.p.current]:{...active(),views:viewsFor(active())}}}:S.p;
+      const file=await I.produce(source,kind,{frame:index(),cols:Math.min(S.guideCols,clip().frames),...settings,
         report:f=>{if(go)go.textContent='作成中 '+Math.round(100*f)+'%'}});
       I.download(file.blob,file.name);
       if(modal.open&&S.modal==='export')closeDialog();
@@ -968,7 +1004,7 @@
       case 'who':{
         const a=active();
         if(param==='height')a.scale=value/M.heights.mira;
-        else a[param]=['scale','width','flow'].includes(param)?value/100:typeof value==='string'?value.trim():value;
+        else a[param]=['scale','width','flow','headSize'].includes(param)?value/100:typeof value==='string'?value.trim():value;
         clip().showArt=false;break;
       }
       case 'angle':{
@@ -1238,10 +1274,10 @@
       case 'faces':compareFaces();break;
       case 'depth':change(()=>{clip().depth=!clip().depth;clip().showArt=false;});break;
       case 'book':if(painted())celBook();else if(S.p.role==='foot')bookDialog();break;
-      case 'views':viewDialog();break;
+      case 'views':await openViews();break;
       case 'setView':showView(+id);break;
       case 'overView':S.viewOverlay=S.viewOverlay===S.viewId?null:S.viewId;closeDialog();draw();note(S.viewOverlay==null?'向き見本を隠しました。':'見本を重ねました。「8方向」で解除できます。');break;
-      case 'viewSave':I.download(new Blob([I.bytes(active().views[S.viewId].png)],{type:'image/png'}),active().id+'-'+S.viewId*45+'deg.png');break;
+      case 'viewSave':I.download(new Blob([I.bytes(viewsFor(active())[S.viewId].png)],{type:'image/png'}),active().id+'-'+S.viewId*45+'deg.png');break;
       case 'importViews':chooseFile('image/png',false,async([f])=>{
         const list=await I.viewSheet(await I.imageFile(f),S.cut);
         change(()=>{active().views=list;});viewDialog();
@@ -1422,6 +1458,7 @@
   }
   async function init(){
     setup();
+    const profiles=Link.hosted?V.loadProfiles().catch(()=>false):null;
     $('to-battle').hidden=!Link.connected;
     let saved;
     try{
@@ -1446,6 +1483,7 @@
       }catch(e){note(e.message,true)}
     }
     if(media.matches)S.panel='library';
+    if(profiles&&await profiles===false)note('横顔の画像を取得できなかったため、工房の顔で表示します。');
     S.ready=true;refresh();$('loading').hidden=true;
     document.body.dataset.ready='true';
   }

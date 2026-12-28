@@ -7,13 +7,16 @@
   const roles = { foot:'徒歩', rider:'騎乗', horse:'馬のみ' };
   const {heights}=typeof module!=='undefined'?require('../../character-graphics-editor/motion-model'):root.ValdiaMotionModel;
   const lance=Object.freeze({reach:364,butt:152,riderScale:.759});
+  // Weapon coordinates are relative to the centre of the clenched hand.
+  // The cutting edge extends along the normal to the straight haft.
+  const axe=Object.freeze({socket:101,edge:42,poll:13,butt:29,half:22,eye:10});
   const weapons = {sword:'片手剣', axe:'戦斧', spear:'槍', bow:'弓', dagger:'短剣', none:'素手'};
   const people = {
     mira:   ['ミラ・ローゼン','指揮官','sword','tail','#39252b','#584051','#ae142d','#efac3d','#ffc098',1,1],
     lucas:  ['ルーカス・リッター','騎兵','spear','short','#a16436','#75859f','#285182','#ecc782','#f9bb90',heights.lucas/heights.mira,1.03],
     gareth: ['ガレス・グランツ','重装兵','axe','beard','#48312d','#566174','#652931','#c89759','#c08b6d',heights.gareth/heights.mira,1.24],
-    gina:   ['ジーナ・ヴォルフ','弓兵','bow','long','#803d29','#517366','#2a634f','#d0ad67','#efb084',heights.gina/heights.mira,.92],
-    felix:  ['フェリックス・アーレン','戦術兵','dagger','fringe','#273345','#505d74','#3b3761','#b9c9da','#f5c19b',heights.felix/heights.mira,.98]
+    gina:   ['ジーナ・ヴォルフ','弓兵','bow','bob','#96482d','#818695','#495732','#d0ad67','#efb084',heights.gina/heights.mira,.92],
+    felix:  ['フェリックス・アーレン','戦術兵','dagger','fringe','#273345','#505d74','#303956','#b9c9da','#f5c19b',heights.felix/heights.mira,.98]
   };
   const mantles={
     seventeenth:{name:'第17小隊 · 黒と深紅',outer:'#251e2a',lining:'#b71130',edge:'#eebb60'},
@@ -22,7 +25,20 @@
   // Old studio projects did not store a unit. Restrict the default to
   // the five original members; nobody inherits Mira's cape via guardModel.
   const mantleOf=a=>a.mantle??(Object.hasOwn(people,a.id)?'seventeenth':'personal');
-  const hairstyles = {tail:'短い結び髪',short:'短髪',beard:'短髪と髭',long:'長い結び髪',fringe:'流した前髪'};
+  const hairstyles = {tail:'短い結び髪',short:'短髪',beard:'短髪と髭',long:'長い結び髪',bob:'肩までのショート',fringe:'流した前髪'};
+  const outfits={plate:'全身鎧',archer:'弓兵の軽装',advisor:'軍師の長上着'};
+  const outfitOf=a=>a.outfit??(a.id==='gina'?'archer':a.id==='felix'?'advisor':'plate');
+  const shields={iron:'鉄の大盾',none:'なし'};
+  const shieldOf=a=>a.shield??(a.id==='gareth'?'iron':'none');
+  const headScale=a=>(a.headSize??1)*(a.id==='gareth'?1.02:a.id==='gina'?.95:a.id==='felix'?.98:1);
+  // Native 384 × 512 cells. One crown-to-sole scale for all eight angles.
+  const viewMarks={
+    gareth:[14,486,486,485,485,490,488,488,491],
+    lucas:[40,480,480,480,477,481,481,482,483],
+    mira:[39,475,475,474,473,477,475,477,478],
+    felix:[30,489,490,488,488,490,489,490,490],
+    gina:[36,490,490,489,489,490,489,489,490]
+  };
   const mountColors = {grey:'芦毛',bay:'鹿毛',black:'青毛',chestnut:'栗毛'};
   const make = (label,pose,frames,ms,loop=false,impact=null)=>({label,pose,frames,ms,loop,impact});
   // Key contacts of the one-shot collapse. Frame 0 is the frozen impact.
@@ -296,6 +312,9 @@
       need(num(a.scale,.8,1.2)&&num(a.width,.75,1.35)&&num(a.flow,0,1.8)&&typeof a.cape==='boolean','体格');
       need(a.visor===undefined||typeof a.visor==='boolean','兜');
       need(a.mantle===undefined||one(mantles,a.mantle),'部隊のマント');
+      need(a.outfit===undefined||one(outfits,a.outfit),'軍装');
+      need(a.shield===undefined||one(shields,a.shield),'盾');
+      need(a.headSize===undefined||num(a.headSize,.85,1.15),'顔の大きさ');
       need(object(a.parts)&&object(a.clips),'素材');
       if(a.views!==undefined){
         need(Array.isArray(a.views)&&a.views.length===8,'向き見本');
@@ -345,7 +364,7 @@
     return p;
   }
   const api={presentationMotion,fall,retreatSteps,guardModel,atMs,elapsed,positionAt,exposures,bake,editCel,purpose,capturePose,previewPose,bracket,people,roles,channels,expressions,weapons,hairstyles,mountColors,actions,dirs,slots,project,who,spec,label,clip,clipId,last,phase,period,select,read,stamp,withKeys,resize,validate,wrap,clamp,sector};
-  Object.assign(api,{mantles,mantleOf,heights,lance});
+  Object.assign(api,{mantles,mantleOf,heights,lance,axe,outfits,outfitOf,shields,shieldOf,headScale,viewMarks});
   if(typeof module!=='undefined')module.exports=api;
   root.ValdiaModel=api;
 })(globalThis);

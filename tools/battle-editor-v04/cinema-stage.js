@@ -359,14 +359,18 @@
     return k*V.figureScale(D.isRecoil(a.unit.motionFrame));
   }
   function bladeAxis(p,z,k){
-    if(!z.weapon.reach)return;
     const K=z.worldScale*k;
+    if(z.shield)p.shield={x:p.x+z.shield.block[0]*K,y:p.y+z.shield.block[1]*K,
+      top:p.y+(z.shield.center[1]-66)*K,bottom:p.y+(z.shield.center[1]+50)*K};
+    if(!z.weapon.reach)return;
     if(z.a.weapon==='bow'){
       p.arrow={x:p.x+(z.P(z.arms.R.wrist)[0]+133*z.dir)*K,
         y:p.y+(z.weapon.grip[1]-5)*K,scale:K};
       return;
     }
-    p.tip={x:p.x+z.weapon.tip[0]*K,y:p.y+z.weapon.tip[1]*K,angle:z.weapon.blade*pi/180};
+    const end=z.weapon.axe?.contact??z.weapon.tip;
+    if(z.weapon.axe)p.axe=true;
+    p.tip={x:p.x+end[0]*K,y:p.y+end[1]*K,angle:Math.atan2(end[1]-z.weapon.grip[1],(end[0]-z.weapon.grip[0])*z.dir)};
     p.hand={x:p.x+z.weapon.grip[0]*K,y:p.y+z.weapon.grip[1]*K};
   }
   function axes(sample,images,projects){
@@ -501,8 +505,9 @@
   }
   function contactPoint(s,pos){
     const p=pos[s.target],a=pos[s.actor],d=dir(s.actor),guard=s.outcome==='guard';
-    const hasTip=a.onHorse&&a.tip;
-    const bind=guard&&D.crossing(a,p);
+    const hasTip=(a.onHorse||a.axe)&&a.tip;
+    const bind=guard&&p.shield?{x:p.shield.x,y:clamp(a.tip?.y??p.shield.y,p.shield.top,p.shield.bottom)}:
+      guard&&!a.axe&&D.crossing(a,p);
     const x=bind?bind.x:hasTip?a.tip.x:a.tip&&a.hand?
       clamp(p.x-d*(guard?83:18),min(a.hand.x,a.tip.x),max(a.hand.x,a.tip.x)):p.x-d*(guard?78:14);
     const slope=a.tip&&a.hand?(a.tip.y-a.hand.y)/((a.tip.x-a.hand.x)||1):0;
@@ -514,7 +519,7 @@
     const {s,t,phase,crit,fx,frame}=v;
     if(!s||!v.live)return;
     const {x,y,a,d,guard}=contactPoint(s,contact??v.pos);
-    const blade=s.style==='melee',stab=s.attackKind==='followup'||a.onHorse,dodge=s.outcome==='miss';
+    const blade=s.style==='melee',stab=s.attackKind==='followup'&&!a.axe||a.onHorse,dodge=s.outcome==='miss';
     const attackAt=phase<0?phase:phase-min(phase,s.hitStopSeconds||0);
     const proj=frame.effect;
     if(proj?.kind==='projectile'&&s.style==='ranged'){

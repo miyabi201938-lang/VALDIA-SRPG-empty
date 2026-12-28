@@ -195,7 +195,7 @@
     }
     for(const b of document.querySelectorAll('#film [data-mood]'))b.onclick=()=>hint(api.set(side(),{mood:b.dataset.mood}));
     window.addEventListener('keydown',e=>{
-      if(!active||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,select,textarea,summary,[contenteditable=true]'))return;
+      if(!active||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('dialog,input,select,textarea,summary,[contenteditable=true]'))return;
       if(e.key==='Escape')$('filmView').classList.remove('is-expanded');
       if(e.key===' '&&!e.target.closest('button')){e.preventDefault();transport()}
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();shift(e.key==='ArrowRight'?1:-1)}

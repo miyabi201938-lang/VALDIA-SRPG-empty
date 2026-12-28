@@ -1173,7 +1173,7 @@ function finishTake(){
  // A deep link opens the sample once. Reload after adopting or returning restores the draft.
  const url=new URL(location.href);
  if(url.searchParams.has("take")){
-   for(const key of ["take","nation","ai","ally"])url.searchParams.delete(key);
+   for(const key of ["take","nation","ai","ally","book"])url.searchParams.delete(key);
    try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
  }
 }
@@ -1189,7 +1189,7 @@ function openStudio(side){
  if(!/^[a-z][a-z0-9_-]{0,46}$/.test(who)||Object.hasOwn(Object.prototype,who)){
    cinema.hint("この人物IDは工房の形式と異なります。詳細編集の仮登録から作画を指定できます。");return;
  }
- const address=new URL("motion-studio/?v=20261228-2",location.href);
+ const address=new URL("motion-studio/?v=20261228-7",location.href);
  address.searchParams.set("from","battle");address.searchParams.set("side",side);address.searchParams.set("actor",who);
  const shot=Director.studioShot(E,compiled,side,t);
  address.searchParams.set("role",shot.role);
@@ -1324,7 +1324,10 @@ restoreDraft(true).finally(()=>{
  if(!environmentFocus){
    const params=new URLSearchParams(location.search),take=params.get("take");
    if(Object.hasOwn(Director.takes,take))openTake(take,params);
-   loadForFilm(true);
+   loadForFilm(true).then(()=>{
+     const view=params.get("book");
+     if(["line","faces","sheet","one"].includes(view)&&cinema?.active())screening?.openBook(view);
+   });
  }else refreshSharedFaces();
 });
 })();

@@ -83,13 +83,25 @@
     let dir=sin(yaw)<0?-1:1, f=Math.abs(sin(yaw)), z=cos(yaw);
     const profile=smooth((f-.7)/.3);
     const hair=a.hair, skin=a.skin, dark=tone(hair,-.36), glint=tone(hair,.24);
-    const style=a.style, female=style==='tail'||style==='long';
+    const style=a.style,bob=style==='bob', tied=style==='tail'||style==='long',female=tied||bob;
     const e=emotion[pose.b.expr]||emotion.normal;
     transform(pos,tilt,dir*size,size);
     const fore=f*13.8;
     const hairBase=grad(-19,-19,10,17,glint,hair,dark);
     const chinX=f*10.4, jawX=17.25+f*.45;
     // Back hair, then the exposed face and one or both ears.
+    if(bob){
+      const lift=clamp(pose.b.flow,0,1),sway=-f*(4+lift*7)+1.2*sin(pose.t*tau-.6);
+      const edge=31-5*lift;
+      const back='M-21 -8 Q-25 15 '+(sway-23)+' '+(edge-2)+' Q'+(sway-14)+' '+(edge+3)+' '+(sway-8)+' '+edge+
+        ' L'+(sway-11)+' '+(edge-4)+' Q'+sway+' '+(edge+2)+' '+(sway+9)+' '+edge+' L'+(sway+7)+' '+(edge-3)+
+        ' Q'+(sway+17)+' '+(edge+2)+' '+(sway+22-8*f)+' '+(edge-2)+' Q20 5 20 -8 C19 -34 -14 -35 -21 -8Z';
+      shape(back,grad(-20,0,18,0,tone(hair,-.21),glint,hair,tone(hair,-.46)),ink,1.19);
+      for(let i=-2;i<=2;i++){
+        const x=8*i;
+        line('M'+x+' -5 Q'+(x-1)+' 14 '+(x+sway)+' '+(edge-1),i===-1?glint:dark,.72);
+      }
+    }
     shape('M-19 11 Q-27 -2 -19 -17 C-14 -30 8 -34 18 -19 Q25 -9 19 4 L17 15 14 11 12 20 7 16 1 20 -9 20 -11 15 -16 19Z',hairBase,ink,1.45);
     if(z>-.465){
       const chinY=female?23.75:24;
@@ -142,8 +154,8 @@
         const X=5.58*j-6*f-rim*.14;
         line('M'+(X*.62)+' -23 Q'+X+' -12 '+(X*.49-f*8)+' -9 Q'+X+' 3 '+(X*.85)+' 15',glint,.62);
       }
-      if(female)ellipse(-13*f,-12,6.2,5.6,hairBase,ink,1);
-      if(female)line('M'+(-13*f-4)+' -9 q4 2 8 -1',a.gold,1.14);
+      if(tied)ellipse(-13*f,-12,6.2,5.6,hairBase,ink,1);
+      if(tied)line('M'+(-13*f-4)+' -9 q4 2 8 -1',a.gold,1.14);
     } else {
       const fringe='M-19 4 Q-26 -10 -16 -20 Q-7 -30 5 -26 C17 -27 21 -17 22 -7 L26 -5 Q22 -3 17 -7 L20 3 Q15 0 '+part+' -13 Q'+(part-8)+' -9 '+(part-11)+' -3 L'+(part-9)+' -9 Q'+(-13+f*8)+' 1 '+(-14+f*7)+' 8 L'+(-14+f*4)+' -2 Q-17 -1 -19 4Z';
       shape(fringe,hairBase,ink,1);
@@ -164,6 +176,11 @@
         line('M'+(part-1)+' -14 Q'+(part-6)+' -12 '+(part-7)+' -7',glint,.78);
       }
       line('M-18 -18 Q-11 -27 3 -26',tone(hair,.47),.74);
+      if(bob){
+        const x=-12+f*9,tip=x-1-6*f*pose.b.flow;
+        shape('M'+part+' -19 Q-19 -18 '+(x-4)+' 1 Q'+(x-6)+' 17 '+tip+' 25 Q'+(x-3)+' 11 '+x+' 3 Q'+(x-1)+' -5 '+part+' -19Z',hairBase,ink,.73);
+        line('M'+(part-3)+' -18 Q'+(x-6)+' -14 '+(x-2)+' 7',glint,.89);
+      }
     }
     if(a.uniform&&z>-.25)root.ValdiaAttire?.headpiece(d);
     restore();

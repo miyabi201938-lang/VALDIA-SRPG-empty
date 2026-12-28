@@ -287,3 +287,50 @@ body:has(#film:not([hidden])) {background:#10141b}
   #film #voiceBar :is(button,select) {padding-inline:7px;font-size:12px;min-height:40px}
   #film #voiceNote {font-size:11px}
 }
+
+/* 第17小隊の設定画。比較は紙面の大きさに追従し、人物ごとの縦横比を保持。 */
+#castArtBar {margin:7px 0;color:var(--faint);font-size:12px;gap:4px;flex-wrap:wrap}
+#film #castBook {border:0;background:none;color:var(--gold);padding:3px 1px;min-height:32px}
+#castBook:before {content:'◇';font-size:16px}
+#castBook:after {content:'›';font:18px Georgia,serif}
+#castBookDialog {width:min(950px,96vw);max-width:none;max-height:94dvh;border:1px solid #635540;background:#151b25;border-radius:12px;padding:0;color:var(--ink);font:inherit;overflow:auto;overscroll-behavior:contain}
+#castBookDialog::backdrop {background:#06080dc9}
+#castBookDialog .book-head {position:sticky;top:0;z-index:1;background:#171c24;border-bottom:1px solid var(--edge);padding:9px 16px}
+#castBookTitle {font-size:16px;color:var(--gold);margin:0;letter-spacing:.1em}
+.book-body {padding:12px 16px 16px}
+#bookCast,#bookViews {display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}
+#bookViews {grid-template-columns:repeat(4,1fr);max-width:510px;margin-inline:auto}
+#bookGuide {color:#c4c9cf;font-size:12px;text-align:center;margin:10px auto}
+#film #bookViews button {background:none;border:none;border-bottom:2px solid transparent;border-radius:0;padding:5px}
+#film #bookViews button[aria-pressed="true"] {color:var(--gold);border-color:var(--gold)}
+#bookPaper {color:#28242a;background:linear-gradient(#dcd9d2,#f4ede1 70%,#ddd4c5);border-radius:5px;touch-action:pan-y pinch-zoom}
+#bookLine,#bookSheet {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:auto}
+#bookSheet {grid-template-columns:repeat(4,minmax(0,1fr));max-width:min(100%,84vh)}
+#bookLine {max-width:min(100%,154vh);padding-top:5px}
+#film #bookPaper button {display:flex;flex-direction:column;justify-content:end;gap:0;color:inherit;background:transparent;border:0;border-radius:0;padding:0 0 8px;width:100%;font-size:12px}
+#film #bookPaper button:hover,#film #bookPaper button[aria-pressed="true"] {background:#ad8b5230}
+#film #bookPaper button:focus-visible {outline-color:#7b441c;outline-offset:-2px}
+#bookPaper canvas {display:block;width:100%;height:auto;background:none;max-height:none}
+#bookPaper #bookOne {max-width:min(435px,45dvh);margin:auto}
+#bookLine canvas {border-bottom:1px solid #9b8d77}
+#bookLine strong {font-weight:700;margin-top:6px}
+#bookPaper span {font-variant-numeric:tabular-nums}
+#bookNav {max-width:272px;margin:12px auto 0}
+#bookNav select {flex:1;text-align:center}
+#film #bookNav button {font:23px/1 Georgia,serif;padding:4px 15px}
+#bookMeta {text-align:center;margin:10px auto;color:#f3dab0}
+#bookStatus {text-align:center;color:var(--faint)}
+.book-foot {flex-wrap:wrap;justify-content:center;gap:10px}
+#bookSave {text-decoration:underline;color:var(--gold);text-underline-offset:3px;line-height:36px}
+@media(max-width:590px){
+  .book-body {padding:9px 6px 12px}
+  #bookCast,.book-foot {gap:4px}
+  #film #bookCast button,#film .book-foot button {font-size:11px;padding-inline:3px;letter-spacing:0}
+  #film #bookCast button {min-height:38px;white-space:normal;line-height:1.2}
+  #film #bookPaper button {font-size:clamp(9px,2.5vw,12px)}
+  #bookLine strong {font-size:clamp(8px,2.35vw,12px);letter-spacing:0}
+  #bookMeta,.book-foot {font-size:11px}
+  #bookCast {grid-template-columns:1fr 1.08fr .86fr 1.44fr 1fr}
+  #castBookDialog .book-head {padding:8px}
+  #film #bookViews button {font-size:12px}
+}

@@ -168,7 +168,9 @@
     const mode=p.action, a=M.who(p), c=M.clip(p), w=t*tau;
     const run=mode==='run', walk=mode==='walk', go=run||walk;
     const drive=mode==='slash'||mode==='thrust'||mode==='charge';
-    const slash=mode==='slash'&&!['spear','bow'].includes(a.weapon);
+    const axe=a.weapon==='axe'&&!h;
+    const shielded=M.shieldOf(a)==='iron'&&!h&&!['bow','spear'].includes(a.weapon);
+    const slash=(mode==='slash'&&!['spear','bow'].includes(a.weapon))||(mode==='thrust'&&axe);
     const recover=mode==='recover', idle=mode==='idle';
     // Time warp the authored release so that the editable impact marker also moves the pose.
     const hitTime=clamp((c.impact??(c.frames-1)*.55)/(c.frames-1),.01,.99);
@@ -194,9 +196,17 @@
     const bladeCurve=slash?[[0,-36],[.24,-109],[.35,-120],[.46,-66],[.55,-12],[.67,16],[.79,21],[1,-36]]
       :[[0,-36],[.26,-16],[.56,-2],[.66,-3],[1,-36]];
     let blade=drive?curve(q,bladeCurve):recover?mix(20,-36,ease(t,0,1)):idle?49:run?27+5*sin(w):walk?40+5*sin(w):-36;
-    if(a.weapon==='axe'&&mode==='slash')blade=curve(q,[[0,-47],[.31,-121],[.55,6],[.69,42],[1,-47]]);
+    if(axe){
+      // Both blows lead with the cutting edge. The second cut travels a
+      // shorter arc. Parrying checks the swing at that same scored beat.
+      const follow=mode==='thrust',hit=options.parry?-37:follow?-20:-16;
+      blade=drive?curve(q,[[0,-73],[.29,follow?-102:-126],[.39,follow?-86:-106],
+        [.55,hit],[.69,options.parry?-48:follow?13:23],[.78,options.parry?-58:12],[1,-73]])
+        :recover?mix(18,-73,ease(t,0,1)):idle?-79:go?-69+6*sin(w):-73;
+      drop+=drive?7*over+3*coil:0;
+    }
     // The parried blade stops on the other sword and recoils out of the bind.
-    if(options.parry&&drive&&!h){
+    if(options.parry&&drive&&!h&&!axe){
       const contact=slash?-23:-5;
       if(q<.55)blade+=ease(q,.39,.55)*(contact-(slash?-12:-2));
       else blade=curve(q,[[.55,contact],[.61,contact-5],[.83,contact-18],[1,-36]]);
@@ -208,14 +218,14 @@
       blade=-20+2.3*sin(w);
       if(mode==='charge')blade+=33*pulse(q,.18,.55,.63,.95);
     }
-    blade+=-25*guard+13*dodge+55*hurt-win*46;
+    blade+=axe?-11*guard+10*dodge+34*hurt-18*win:-25*guard+13*dodge+55*hurt-win*46;
     const breath=(fk.rootY+818.66)*.12;
     const step=drive?pulse(q,.17,.5,.73,1):recover?1-ease(t,.17,.87):0;
     const tension=Math.max(attack,over*.8,coil*.5,guard,dodge,hurt,win);
     const forced=k.expr!=='auto'?k.expr:null;
     const expr=forced||(hurt>.1?'hurt':guard>.1?'guard':dodge>.1?'evade':win>.26?'victory':attack>.3||coil>.33||over>.32?'attack':'normal');
     const blink=!forced&&['idle','ready','stand'].includes(mode)?pulse(t,.715,.75,.768,.805):0;
-    return {q,go,run,walk,attack,coil,over,guard,dodge,hurt,win,step,low,backStep,slash,idle,
+    return {q,go,run,walk,attack,coil,over,guard,dodge,hurt,win,step,low,backStep,slash,idle,shielded,
       lean:lean+k.lean,twist:twist+k.twist,pelvicYaw,rootZ:rootZ+k.rootZ,drop:drop+k.rootY,blade:blade+k.blade,
       tension,expr,blink,breath,flow:clamp((flow+k.wind*.01)*a.flow,-.65,1.4)};
   }
@@ -276,10 +286,16 @@
       if(main) {
         rel=add(rel,[slash?-21*c+50*o+12*u:-5*c, -38*c-41*u+6*o-7*g-4*d+18*e-136*v,
           -80*c+43*u-(slash?31:4)*o+6*g-33*d-46*e-20*v]);
-        if(a.weapon==='axe')rel[1]-=55*c;
+        if(a.weapon==='axe'&&!h){
+          rel[1]+=-14*c+50*v+3*g;
+          rel[2]+=10-8*g;
+          if(go)rel=[-14,65+8*cos(w),61+9*sin(w)];
+        }
       } else {
         rel=add(rel,[-11*c+19*u,-19*c-8*u-15*g-22*d-12*e,26*c-93*u-21*o+3*g+22*d-62*e]);
         if(h)rel=[0,66,80];
+        if(b.shielded)rel=[13-18*g,58-30*g+7*e-7*c+(run?6*cos(w):0),
+          82+21*g-29*u-24*o+8*c-15*e+(run?7*sin(w):0)];
       }
       if(a.weapon==='bow'&&(p.action==='slash'||p.action==='thrust'||p.action==='charge')){
         const draw=pulse(b.q,.05,.30,.52,.64),aim=pulse(b.q,.02,.31,.69,.99);
@@ -363,6 +379,8 @@
     b.flow=value([0,.03],[2,.83],[5,.35],[7,.07],[10.5,.7],[13,.15],[15,0])+k.wind*.01;
     b.fall=f;
     b.blade=value([0,-36],[1.6,-32],[3,-9],[5.3,13],[6.6,15],[8,12],[9.25,-2],[10.5,2],[11.6,1.7])+k.blade;
+    if(a.weapon==='axe')b.blade=value([0,-73],[1.7,-57],[3,-43],[5,-22],[6.7,-24],
+      [8,-10],[9.25,-19],[10.2,-16],[11.6,-17])+k.blade;
     if(h)b.blade-=15*(1-ease(f,.7,3));
     const hand={
       R:[-14,value([0,72],[1.6,85],[5,109],[7,109],[8,102],[9.5,74],[11,32],[12,18],[15,20]),
@@ -396,13 +414,40 @@
     }
     return {legs,stride:0};
   }
+  // Camera-space coordinates match the draw transform, including mirrored
+  // poses. Face and poll always share a normal to the *projected* handle.
+  function axeAt(grip,v,dir){
+    const {socket,edge,poll,butt,half}=M.axe;
+    const axis=[v[0],v[1],0],n=Math.hypot(...axis);
+    const normal=n>1e-8?[dir*-v[1]/n,dir*v[0]/n,0]:[0,1,0];
+    const at=(x,y)=>add(add(grip,mul(axis,x)),mul(normal,y));
+    const centre=at(socket,0),contact=at(socket,edge);
+    return {socket:centre,contact,poll:at(socket,-poll),butt:at(-butt,0),normal,
+      corners:[at(socket-half,edge),at(socket+half,edge)]};
+  }
+  function shieldAt(P,arms,b,yaw,dir){
+    const grip=P(arms.L.wrist),drop=b.fall===undefined?0:ease(b.fall,5.5,11.3);
+    const turn=yaw-dir*(18+16*b.guard+10*b.coil-9*b.attack)*D;
+    const side=cos(turn),width=Math.max(.116,Math.abs(side))*(1-drop*.59);
+    const tilt=dir*mix((-7+5*b.guard-8*b.attack+7*b.hurt+5*b.flow)*D,-pi/2,drop);
+    const size=width*dir;
+    const floor=Math.max(...[[-42,-70],[42,-70],[40,10],[-40,10],[31,55],[-31,55],[17,82],[-17,82],[0,105]]
+      .map(([x,y])=>x*size*sin(tilt)+y*cos(tilt)));
+    const center=[grip[0]+dir*(6+12*drop),Math.min(grip[1]+6,-floor-2),grip[2]];
+    const front=side>=0;
+    const block=[center[0]+dir*width*42,center[1]-9,center[2]];
+    return {center,grip,width,tilt,front,block,drop};
+  }
   // Lowest point of the projected weapon, measured from the grip. The cross
   // guard, axe head and bow tips all touch down at different angles.
   function groundDepth(type,reach,v) {
     const s=v[1],c=Math.abs(v[0])/Math.max(.001,Math.hypot(v[0],v[1]));
     if(type==='bow')return -28*s+102*c+4;
     if(type==='spear')return Math.max(-M.lance.butt*s+5*c,reach*s,(reach-52)*s+13*c);
-    if(type==='axe')return Math.max(-49*s+5*c,83*s+28*c,111*s+19*c,121*s+3*c);
+    if(type==='axe'){
+      const {socket,edge,half,eye,poll,butt}=M.axe;
+      return Math.max(-butt*s+6*c,socket*s+Math.abs(s)*half+edge*c,socket*s+Math.abs(s)*eye+poll*c);
+    }
     return Math.max(-23*s+5.75,9*s+22*c,reach*s);
   }
   function solve(p,frame,angle=p.angle,options={}) {
@@ -461,8 +506,8 @@
     let blade=b.blade+(options.bladeOffset??0);
     if(falling&&a.weapon==='bow'){
       blade=curve(b.fall,[[0,25],[4,11],[6.7,-25],[8,-72],[9.35,-92],[10.2,-88],[11,-90]])+k.blade;
-    }else if(falling){
-      const rest=({sword:6.9,dagger:13.4,spear:.4,axe:-9})[a.weapon]??1.7;
+    }else if(falling&&a.weapon!=='axe'){
+      const rest=({sword:6.9,dagger:13.4,spear:.4})[a.weapon]??1.7;
       blade+=(rest-1.7)*ease(b.fall,9.25,11.6);
     }
     if(a.weapon==='bow'&&!custom)blade=(p.action==='slash'||p.action==='thrust'||p.action==='charge'?-4:25)+k.blade;
@@ -474,7 +519,7 @@
     const vector=projectWeapon?project([sin(azimuth)*cos(blade*D),sin(blade*D),cos(azimuth)*cos(blade*D)],yaw)
       :[dir*cos(blade*D),sin(blade*D),0];
     const projected=Math.hypot(vector[0],vector[1]);
-    const reach={sword:191,dagger:101,bow:21,axe:132,spear:M.lance.reach,none:0}[a.weapon];
+    const reach={sword:191,dagger:101,bow:21,axe:M.axe.socket+M.axe.eye,spear:M.lance.reach,none:0}[a.weapon];
     const grip=P(hand);
     if(falling&&reach){
       const released=ease(b.fall,6.7,8);
@@ -485,6 +530,8 @@
       grip[1]=mix(Math.min(grip[1],floor),floor-bounce,released**1.6);
     }
     const tip=add(grip,mul(vector,reach));
+    const axe=a.weapon==='axe'?axeAt(grip,vector,dir):null;
+    const shield=b.shielded?shieldAt(P,arms,b,yaw,dir):null;
     const sheath=add(body,turn([a.width*32,-1,-2],b.pelvicYaw));
     const sheathEnd=add(sheath,rotate([0,184,0],falling?Math.acos(clamp((-8-sheath[1])/184,0,1)):(b.run||h?1.22:.72)+b.attack*.4));
     // A single camera for the entire action, including recovery and airborne phases.
@@ -500,7 +547,7 @@
     }
     if(h)Object.assign(handles,{neck:h.poll,poll:h.jaw,tail:h.tail.at(-1)});
     const result={p,a,c,k,t,f,angle,yaw,dir,P,screen,origin,worldScale,b,body,legs,arms,head,neck,shoulders,headTurn,nod,tail,cape,
-      horse:h,weapon:{grip,tip,blade,vector,reach,projected,hand},sheath,sheathEnd,stride:h?h.gait.speed:stride,handles};
+      horse:h,weapon:{grip,tip,blade,vector,reach,projected,hand,axe},shield,sheath,sheathEnd,stride:h?h.gait.speed:stride,handles};
     return result;
   }
   const api={solve,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};

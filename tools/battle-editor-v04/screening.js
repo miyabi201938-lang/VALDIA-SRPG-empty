@@ -37,6 +37,7 @@
     let busy=false,latest=null,rendered='',ready=false,shown='',ticker=0,personal=false;
     const own=$('castVoice'),art=$('castArt');
     const M=root.ValdiaModel,ally=$('castAlly');
+    const book=root.ValdiaCastBook.mount(api);
     options(ally,[['','個別設定'],...Object.keys(D.squad).sort((a,b)=>M.heights[b]-M.heights[a]).map(id=>
       [id,M.people[id][0].split('・')[0]+'　'+M.heights[id]+' cm'])]);
     ally.firstElementChild.disabled=true;
@@ -309,6 +310,7 @@
       if(!c)return;
       exchange(c,frame.time,line);
       const id=c.scene.motion.sides.ally.character,unit=c.scene.units.ally;
+      book.label(id,unit.heightCm);
       ally.value=Object.hasOwn(D.squad,id)?id:'';
       $('castStature').disabled=!ally.value||unit.heightCm===M.heights[id];
       say('castHeight','表示身長　味方 '+unit.heightCm+' cm　敵 '+c.scene.units.enemy.heightCm+' cm');
@@ -480,7 +482,7 @@
         announce(error+'　同梱の作画で表示します。');
       }
     }
-    return {paint,restore,updateLines,voices,stopMeter};
+    return {paint,restore,updateLines,voices,stopMeter,openBook:book.open};
   }
   root.ValdiaScreening={mount};
 })(globalThis);

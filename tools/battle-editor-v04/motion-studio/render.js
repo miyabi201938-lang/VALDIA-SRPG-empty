@@ -45,8 +45,9 @@
     for(const png of next)await load(png);
     return p;
   }
-  function prune(projects) {
+  function prune(projects,references=new Map()) {
     const keep=new Set(projects.flatMap(p=>Array.from(used(p))));
+    for(const sheet of references.values())for(const row of sheet)keep.add(row.png);
     for(const png of images.keys())if(!keep.has(png))images.delete(png);
   }
   const partKey=(slot,angle,expr='auto')=>[slot,M.sector(angle),expr].join('/');
@@ -101,8 +102,38 @@
     return frames?.map(row=>images.get(row.png)).find(img=>recoilImages.has(img));
   }
   const figureScale=hasRecoil=>hasRecoil?1.226:1.17;
+  // The studio shares the three profile drawings used by the battle view.
+  // A colour, hair, expression or PNG edit always takes precedence.
+  const profiles=new Map();
+  async function loadProfiles(){
+    const base='../trial-art/',rev='?v=20261228-5',image=new Image();
+    image.src=base+'heads.webp'+rev;
+    const [manifest]=await Promise.all([fetch(base+'index.json'+rev).then(r=>r.json()),image.decode()]);
+    for(const id of ['gareth','gina','felix']){
+      const row=manifest.heads[id];
+      const [x,y,w,h]=row.box;
+      if(x>=0&&y>=0&&w>0&&h>0&&x+w<=image.width&&y+h<=image.height)
+        profiles.set(id,{...row,image});
+    }
+  }
+  function profileFor(z,angle){
+    const a=z.a,part=profiles.get(a.id);
+    if(!part||a.visor||angle<44||angle>110||z.k.expr!=='auto')return;
+    const source=M.people[a.id];
+    if(a.style!==source[3]||a.hair!==source[4]||a.skin!==source[8]||
+       Object.keys(a.parts).some(key=>key.startsWith('head/')))return;
+    return (c,z,slot,pos,rotation,size,opt)=>{
+      if(slot!=='head')return sprite(c,z,slot,pos,rotation,size,opt);
+      const {image,box,x,y}=part,k=part.ratio*M.headScale(a);
+      c.save();c.translate(pos[0],pos[1]);c.rotate(rotation);c.scale(k*z.dir,k);
+      c.drawImage(image,...box,-x,-y,box[2],box[3]);c.restore();
+      return true;
+    };
+  }
   function partsFor(z){
     const angle=Math.abs((z.angle+540)%360-180);
+    const profile=profileFor(z,Math.abs((z.angle+z.headTurn+540)%360-180));
+    if(profile)return profile;
     if(z.p.action!=='collapse'||angle<46||angle>94||z.k.expr!=='auto'||
        z.a.visor||Object.keys(z.a.parts).some(key=>key.startsWith('head/')))return sprite;
     const img=recoilImage(z.a);
@@ -186,17 +217,24 @@
     }
     if(z.p.role!=='horse'){
       line([body,shoulders,z.neck,head],colors[2],2.6);
-      line(z.tail,colors[2],1.15);
-      line([z.sheath,z.sheathEnd],colors[3],1.32);
+      if(['tail','long'].includes(z.a.style))line(z.tail,colors[2],1.15);
+      if(['sword','dagger'].includes(z.a.weapon))line([z.sheath,z.sheathEnd],colors[3],1.32);
       for(const id of ['L','R']){
         const col=colors[id==='R'?0:1],a=arms[id],l=legs[id];
         line([shoulders,a.shoulder,a.elbow,a.wrist],col,2.4);
         line([body,l.hip,l.knee,l.ankle],col,2.4);
         for(const p of [a.shoulder,a.elbow,l.hip,l.knee])dot(p,col,3.1);
       }
-      line([z.weapon.hand,R.project(z.weapon.tip,-z.yaw)],colors[3],2.3);
+      const local=point=>R.project(point,-z.yaw);
+      if(z.weapon.axe){
+        const {butt,poll,contact,corners}=z.weapon.axe;
+        for(const points of [[butt,z.weapon.tip],[poll,contact],corners])line(points.map(local),colors[3],2.3);
+        dot(local(contact),colors[3]);
+      }else line([z.weapon.hand,local(z.weapon.tip)],colors[3],2.3);
+      if(z.shield)line([arms.L.wrist,local(z.shield.center),local(z.shield.block)],colors[2],1.45);
       const [x,y]=S(head);
-      c.beginPath();c.ellipse(x,y,19*z.worldScale,24*z.worldScale,0,0,tau);c.lineWidth=1.35/zoom;c.strokeStyle=colors[2];c.stroke();
+      const headK=z.worldScale*M.headScale(z.a);
+      c.beginPath();c.ellipse(x,y,19*headK,24*headK,0,0,tau);c.lineWidth=1.35/zoom;c.strokeStyle=colors[2];c.stroke();
       line([head,add(head,R.turn([0,0,23],z.headTurn))],colors[2]);
     }
     for(const [id,point] of Object.entries(z.handles)){
@@ -246,9 +284,10 @@
     const yaw=(opts.angle??z.angle)*rad;
     const size=Math.min(c.canvas.width,c.canvas.height)/72;
     c.translate(c.canvas.width/2,c.canvas.height*.51);c.scale(size,size);
-    const coat=z.a.metal;
-    d.shape('M-46 52 Q-44 29 -14 23 L-10 17 H10 L14 23 Q42 27 48 52Z',d.metal(coat,38));
-    d.shape('M-16 21 Q0 18 16 21 L15 35 H-16Z',d.metal(coat,15));
+    const light=M.outfitOf(z.a)!=='plate',coat=light?z.a.cloth:z.a.metal;
+    const fabric=w=>light?d.grad(-w,0,w,0,D.tone(coat,-.5),D.tone(coat,.17),D.tone(coat,-.32)):d.metal(coat,w);
+    d.shape('M-46 52 Q-44 29 -14 23 L-10 17 H10 L14 23 Q42 27 48 52Z',fabric(38));
+    d.shape('M-16 21 Q0 18 16 21 L15 35 H-16Z',fabric(15));
     d.line('M-15 22 Q0 19 16 22',d.gold(16),1.65);
     if(z.a.uniform){
       const col=z.a.cloth;
@@ -278,6 +317,6 @@
     portrait(cv.getContext('2d'),fixed,{angle:15*z.dir,unmasked:true});
     return cv;
   }
-  root.ValdiaRender={w,h,expression,canvas,load,images,prepare,prune,partKey,activeSheet,sheetFrame,
+  root.ValdiaRender={w,h,expression,canvas,load,images,loadProfiles,prepare,prune,partKey,activeSheet,sheetFrame,
     originalToScreen,art,scene,recoilParts,recoilImage,figureScale,skeleton,guides,contacts,reference,bounds,checker,portrait,handleNames};
 })(globalThis);
