@@ -176,6 +176,32 @@ test('planted defenders and single measured reach work in both directions',()=>{
   const place=p=>({...p,x:p.x+reach});
   assert.ok(D.crossing(a,{hand:place(b.hand),tip:place(b.tip)}));
 });
+test('long shield parries reserve room across the exchange without a backwards lunge',()=>{
+  for(const key of ['duel','defense']){
+    const c=make(key,scene=>D.castAlly(scene,'gareth'));
+    const reach=s=>s.outcome==='guard'?503:348;
+    const spacing=D.clearances(c,reach);
+    assert.ok(spacing.every(n=>n===523));
+    for(const s of c.segments){
+      const at=t=>D.floor(c,s,E.evaluate(c,t),E.motionTime(s,t),{reach:reach(s),spacing});
+      const a=s.actor,b=s.target,dir=a==='ally'?1:-1,start=at(s.start);
+      let prev=start[a];
+      for(let i=1;i<=30;i++){
+        const f=at(s.start+(s.impact-s.start)*i/30);
+        near(f[b],start[b]);
+        assert.ok((f[a]-prev)*dir>=-.001);
+        prev=f[a];
+      }
+      near(Math.abs(at(s.impact)[b]-at(s.impact)[a]),reach(s));
+      if(s.index){
+        const prior=c.segments[s.index-1];
+        const end=D.floor(c,prior,E.evaluate(c,prior.end),E.motionTime(prior,prior.end),{reach:reach(prior),spacing});
+        near(start[a],end[a]);near(start[b],end[b]);
+      }
+    }
+  }
+  for(const key of ['cavalry','dismount'])assert.deepEqual(D.clearances(make(key),()=>700),[]);
+});
 test('the rigid lance, scabbard and saddle retain their length through mounted and grounded actions',async()=>{
   for(const [key,arr] of Object.entries(G.mounts))for(let i=0;i<arr.length;i++){
     const m=G.placement(key,i);near(Math.hypot(m.endX-m.x,m.endY-m.y),G.length);

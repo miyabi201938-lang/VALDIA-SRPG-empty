@@ -233,8 +233,34 @@
   // Fixed floor marks in the 1280px stage. The first attacker travels the
   // entire distance. Ripostes start at the last pair of planted footmarks.
   const floorPlans=new WeakMap();
-  function marks(c){
-    if(floorPlans.has(c))return floorPlans.get(c);
+  // Leave room for the next blade *before* a riposte starts. Measure a
+  // continuous exchange together. Ranged shots and mounted charges break it.
+  function clearances(c,reachOf){
+    const spacing=[];
+    let gap=0;
+    for(let i=c.segments.length-1;i>=0;i--){
+      const s=c.segments[i],p=s.positions;
+      if(s.style!=='melee'||!p||mounted(c.scene,'ally',s)||mounted(c.scene,'enemy',s)){
+        gap=0;continue;
+      }
+      if(p.contact.ally!==p.end.ally||p.contact.enemy!==p.end.enemy)gap=0;
+      const reach=reachOf(s);
+      gap=Math.max(gap,c.scene.motion.sides[s.actor].weapon==='spear'?568:383,
+        Number.isFinite(reach)?Math.min(665.6,reach+20):0);
+      spacing[i]=gap;
+    }
+    // Even the final attacker starts from the last planted mark. A shorter
+    // weapon closes the extra distance over the swing, never in one frame.
+    for(let i=1;i<spacing.length;i++){
+      const p=c.segments[i-1].positions;
+      if(spacing[i]&&spacing[i-1]&&p.contact.ally===p.end.ally&&p.contact.enemy===p.end.enemy)
+        spacing[i]=spacing[i-1];
+    }
+    return spacing;
+  }
+  function marks(c,spacing){
+    const cached=floorPlans.get(c);
+    if(cached&&cached.spacing===spacing)return cached.plan;
     const home={ally:307.2,enemy:972.8};
     let last=home;
     const plan=c.segments.map(s=>{
@@ -245,7 +271,7 @@
       // Keep a lane for the lance so the attacker never has to back up
       // during the last few frames just to put the tip on its target.
       const spear=c.scene.motion.sides[a].weapon==='spear';
-      const distance=riders===2?594:riders?(spear?561:431):spear?568:383;
+      const distance=spacing?.[s.index]??(riders===2?594:riders?(spear?561:431):spear?568:383);
       const meet={...start};
       if(s.style==='melee')meet[a]=start[b]-dir*distance;
       // A mixed melee / ranged exchange returns to the original lanes
@@ -254,13 +280,13 @@
       last=exit?home:meet;
       return {start,meet,end:last};
     });
-    floorPlans.set(c,plan);
+    floorPlans.set(c,{spacing,plan});
     return plan;
   }
-  function floor(c,s,frame,mt,{reach,brace=0,staging=0}={}){
+  function floor(c,s,frame,mt,{reach,brace=0,staging=0,spacing}={}){
     const u=frame.units,p=s?.positions;
     if(!s||!p||s.style!=='melee')return {ally:u.ally.x*1280,enemy:u.enemy.x*1280};
-    const {start,meet,end}=marks(c)[s.index];
+    const {start,meet,end}=marks(c,spacing)[s.index];
     const w=s.weaponMotion,a=s.actor,b=s.target,dir=a==='ally'?1:-1;
     const smooth=x=>clamp(x)**2*(3-2*clamp(x));
     const mix=(x,y,f)=>x+(y-x)*f;
@@ -398,11 +424,18 @@
     return {...lib,motions:lib.motions.map(M.presentationMotion)};
   }
   // Coordinates are normalized to the original cel. The editor mirrors the anchor first.
-  function placeAxis([gx,gy,tx,ty],pos,w,h,anchor) {
+  function placeAxis(axis,pos,w,h,anchor) {
     const xy=(x,y)=>({x:pos.x+((anchor.mirror?1-x:x)-anchor.anchorX)*w,y:pos.y+(y-anchor.anchorY)*h});
+    let shield;
+    if(anchor.shieldEdge){
+      const [x,y,top,bottom]=anchor.shieldEdge;
+      shield={...xy(x,y),top:xy(x,top).y,bottom:xy(x,bottom).y};
+    }
+    if(!axis)return {shield};
+    const [gx,gy,tx,ty]=axis;
     const hand=xy(gx,gy),tip=xy(tx,ty);
     tip.angle=Math.atan2(tip.y-hand.y,Math.abs(tip.x-hand.x));
-    return {hand,tip};
+    return shield?{hand,tip,shield}:{hand,tip};
   }
   // Grip and tip measured on the original 768×512 cels. An imported image
   // never inherits these coordinates just because it has the same name.
@@ -502,5 +535,5 @@
     const b=Speech.staBand(sta,maxSta);
     return h+' ・ '+({fresh:'余力あり',light:'軽い疲労',medium:'息切れ',heavy:'疲労限界'}[b]||'—');
   }
-  return {takes,squad,duelProfiles,readings17,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,floor};
+  return {takes,squad,duelProfiles,readings17,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor};
 });

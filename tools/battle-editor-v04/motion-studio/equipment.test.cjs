@@ -3,6 +3,30 @@ const M=require('./model'),R=require('./rig');
 const {dist,dot,sub,between}=R.math;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b);
 
+test('the iron shield rests at the left hip, braces in front and returns after one impact',()=>{
+  const p=M.project();
+  for(const action of ['idle','ready','walk','run','slash','thrust','hurt','dodge','win']){
+    M.select(p,'gareth','foot',action);
+    for(let f=0;f<=M.last(p);f+=.25){
+      const z=R.solve(p,f,0),a=z.arms.L,h=z.shield;
+      near(h.brace,0);
+      assert.ok(a.wrist[0]>a.shoulder[0]+18);
+      assert.ok(a.wrist[1]>a.shoulder[1]+75);
+      assert.ok(a.wrist[2]-a.shoulder[2]<28);
+      assert.ok(h.width<.49);
+    }
+  }
+  M.select(p,'gareth','foot','guard');
+  const z=f=>R.solve(p,f,0),held=z(3);
+  near(held.shield.brace,1);
+  assert.ok(held.shield.width>.92&&Math.abs(held.shield.center[0])<14);
+  assert.ok(held.shield.center[1]-70>held.head[1]);
+  assert.ok(held.arms.L.wrist[2]>held.arms.L.shoulder[2]+70);
+  assert.ok(z(4).arms.L.wrist[2]<held.arms.L.wrist[2]-7);
+  near(dist(z(0).shield.grip,z(9).shield.grip),0);
+  for(let f=.1;f<=9;f+=.1)assert.ok(dist(z(f).shield.grip,z(f-.1).shield.grip)<10);
+});
+
 test('the single axe edge stays centred and perpendicular to the projected shaft, even on release',()=>{
   const p=M.project(),g=M.axe;
   let samples=0;

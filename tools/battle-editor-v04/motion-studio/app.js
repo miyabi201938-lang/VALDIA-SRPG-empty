@@ -1483,7 +1483,7 @@
       }catch(e){note(e.message,true)}
     }
     if(media.matches)S.panel='library';
-    if(profiles&&await profiles===false)note('横顔の画像を取得できなかったため、工房の顔で表示します。');
+    if(profiles&&await profiles===false)note('頭部の設定画を取得できなかったため、工房の顔で表示します。');
     S.ready=true;refresh();$('loading').hidden=true;
     document.body.dataset.ready='true';
   }

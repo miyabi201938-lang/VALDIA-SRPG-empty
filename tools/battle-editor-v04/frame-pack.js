@@ -26,6 +26,13 @@ function timing(meta,count){
      Array.isArray(row)&&row.length===4&&row.every(x=>number(x,0,1))),'武器の座標が不正です');
    t.weaponAxes=axes.map(row=>[...row]);
  }
+ if(meta?.shieldEdges!==undefined){
+   const edges=meta.shieldEdges;
+   requireValue(Array.isArray(edges)&&edges.length===count&&edges.every(row=>
+     Array.isArray(row)&&row.length===4&&row.every(x=>number(x,0,1))&&row[2]<=row[1]&&row[1]<=row[3]),
+     '盾の接点が不正です');
+   t.shieldEdges=edges.map(row=>[...row]);
+ }
  if(meta?.impact!=null){
    requireValue(number(meta.impact,0,count-1,true),'命中コマが範囲外です');
    t.impact=meta.impact;

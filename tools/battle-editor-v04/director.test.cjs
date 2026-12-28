@@ -142,7 +142,7 @@ test('studio starts on the selected side and move, including contact and reactio
 
 test('weapon coordinates follow a mirrored cel, survive the image bundle and reject malformed tracks',async()=>{
  const pack=require('./production-bundle');
- const src={weaponAxes:[[.64,.35,.87,.52],[.63,.34,.88,.5]],impact:1};
+ const src={weaponAxes:[[.64,.35,.87,.52],[.63,.34,.88,.5]],shieldEdges:[[.72,.5,.33,.63],[.74,.45,.28,.6]],impact:1};
  const m=P.timing(src,2);
  assert.deepEqual(m,src);assert.notEqual(m.weaponAxes[0],src.weaponAxes[0]);
  const left=D.placeAxis(m.weaponAxes[0],{x:420,y:534},768,512,{mirror:false,anchorX:.49,anchorY:.9});
@@ -152,6 +152,12 @@ test('weapon coordinates follow a mirrored cel, survive the image bundle and rej
   assert.equal(left[part].y,right[part].y);
  }
  assert.ok(Math.abs(left.tip.angle-right.tip.angle)<1e-8);
+ const shield=mirror=>D.placeAxis(null,{x:mirror?860:420,y:534},768,512,
+   {mirror,anchorX:mirror?.51:.49,anchorY:.9,shieldEdge:m.shieldEdges[1]}).shield;
+ assert.ok(Math.abs(shield(true).x+shield(false).x-1280)<1e-8);
+ for(const k of ['top','bottom','y'])assert.equal(shield(true)[k],shield(false)[k]);
+ for(const bad of [[0,0],[.6,.25,.58,.95],[.6,.94,.75,.7],[.5,null,0,1],['.5',.5,.4,.6]])
+   assert.throws(()=>P.timing({shieldEdges:[bad]},1));
  assert.throws(()=>P.timing(src,1));
  for(const bad of [[.5,.5,.8],[-1,.5,.8,.5],[null,.1,.2,.3],[1.1,.1,.2,.3]])
    assert.throws(()=>P.timing({weaponAxes:[bad]},1));
@@ -164,6 +170,7 @@ test('weapon coordinates follow a mirrored cel, survive the image bundle and rej
  const data=await pack.write(scene,x,S.emptySpeech(),E.normalize,S.normalizeSpeech,P);
  const copy=await pack.read(JSON.parse(JSON.stringify(data)),E.normalize,S.normalizeSpeech,P,decode,file);
  assert.deepEqual(copy.images.poseMeta.ally.attack.weaponAxes,src.weaponAxes);
+ assert.deepEqual(copy.images.poseMeta.ally.attack.shieldEdges,src.shieldEdges);
 });
 
 test('only completely clear conditions can omit the three weather canvases',()=>{

@@ -530,10 +530,11 @@ function shotActor(frame,side,override=null){
   const trialIndex=trialPose?localPoses[side][trialPose].indexOf(art):-1;
   const weaponAxis=trialPose?localTransform.weaponAxes?.[trialIndex]:
     registered?Director.registeredAxis(mf):null;
+  const shieldEdge=trialPose==="guard"?localTransform.shieldEdges?.[trialIndex]:null;
   const collapse=v.pose==="defeat"&&!trialPose&&!a.poses.defeat&&(!registered||mf?.standby);
   const falling=collapse&&v.hp===0&&(!art||v.poseTime>=.135);
   const sheath=registered?window.ValdiaGear.registered(mf):fittings.get(localBlobs.get(art));
-  return {unit:{...v,motionFrame:mf},url:art,registered,mirror,anchorX:anchor,anchorY,scale,local:!!trialPose,weaponAxis,collapse,falling,trialPose,trialIndex,sheath};
+  return {unit:{...v,motionFrame:mf},url:art,registered,mirror,anchorX:anchor,anchorY,scale,local:!!trialPose,weaponAxis,shieldEdge,collapse,falling,trialPose,trialIndex,sheath};
 }
 function impactSample(segment){
   const frame=Director.present(compiled,E.evaluate(compiled,segment.impact));
@@ -1173,7 +1174,7 @@ function finishTake(){
  // A deep link opens the sample once. Reload after adopting or returning restores the draft.
  const url=new URL(location.href);
  if(url.searchParams.has("take")){
-   for(const key of ["take","nation","ai","ally","book"])url.searchParams.delete(key);
+   for(const key of ["take","nation","ai","ally","book","pair","angle","move"])url.searchParams.delete(key);
    try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
  }
 }
@@ -1326,7 +1327,7 @@ restoreDraft(true).finally(()=>{
    if(Object.hasOwn(Director.takes,take))openTake(take,params);
    loadForFilm(true).then(()=>{
      const view=params.get("book");
-     if(["line","faces","sheet","one"].includes(view)&&cinema?.active())screening?.openBook(view);
+     if(["line","faces","sheet","one","moves"].includes(view)&&cinema?.active())screening?.openBook(view);
    });
  }else refreshSharedFaces();
 });

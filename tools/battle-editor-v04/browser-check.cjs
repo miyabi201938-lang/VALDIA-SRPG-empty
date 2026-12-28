@@ -27,6 +27,23 @@ async function main(){
    const load=async key=>{await p.selectOption('#filmTake',key);await click('filmLoad');await ready()};
    await p.goto(address,{timeout:60000});
    await ready();
+   const before=await value('castAlly');
+   await click('castMotion');
+   const book=mode=>p.waitForFunction(m=>castBookDialog.open&&castBookDialog.dataset.view===m&&
+     castBookDialog.getAttribute('aria-busy')==='false',mode,{timeout:30000});
+   await book('moves');
+   await p.click('#bookCast [data-id="gareth"]');await book('moves');
+   assert.equal(await value('moveSeek'),'3');
+   await click('moveStage');await book('moves');assert.equal(await value('bookDir'),'stage');
+   const [still,block]=await p.evaluate(()=>[moveStill,moveFrame].map(cv=>cv.toDataURL().length));
+   assert.ok(still>50000&&block>50000&&still!==block);
+   await p.click('#bookViews [data-view="faces"]');await book('faces');
+   await click('bookTwo');await book('faces');
+   assert.deepEqual(await p.locator('#bookLine button').evaluateAll(els=>els.map(el=>el.dataset.id)),['gareth','gina']);
+   await p.selectOption('#bookRight','gareth');await book('faces');
+   assert.equal(await value('bookLeft'),'gina');
+   await click('bookClose');assert.equal(await value('castAlly'),before);
+   console.log('Studio pose inspection, two-person scale, selection safety OK');
    assert.match(await label('filmLibrary'),/顔 15/);
    assert.equal(await label('filmWords'),'退け。私の剣が届くぞ。');
    await out(p,'duel-initial');

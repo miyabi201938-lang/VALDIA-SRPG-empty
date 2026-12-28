@@ -1,3 +1,6 @@
+## 2026-12-29 ガレスの盾と第17小隊の動作比較
+- [正面から見る盾](tools/battle-editor-v04/?take=duel&ally=gareth&ai=guard&book=moves) は、左脇から胸の前に出して受け、左脇へ戻す構えです。動作比較では5人の徒歩7動作を8方向と戦闘角度で停止・再生し、比較PNGにできます。[ガレスとジーナ](tools/battle-editor-v04/?take=duel&ally=gareth&book=faces&pair=gareth,gina) のように2人を選んで顔と身長も比較できます。試写と作画工房に限った変更です。関連テスト71件、ローカルの左右反転と盾接点、320〜1360pxの画面を確認しました。
+
 ## 2026-12-28 第17小隊の8方向設定画、顔と身長の比較
 - [5人の顔比較](tools/battle-editor-v04/?take=duel&ally=gareth&book=faces) と [身長比較](tools/battle-editor-v04/?take=duel&ally=gareth&book=line) を演出プレビューに追加。作画工房では設定画を下絵に重ねられます。ガレスの鉄盾・片刃の戦斧、ジーナの肩までの短髪・弓兵の軽装、フェリックスの軍師の長上着を戦闘に反映しました。関連テスト69件が合格し、戦斧の直角と盾の接地を4,656姿勢で確認しました。原画はエディタ内の試案です。
 

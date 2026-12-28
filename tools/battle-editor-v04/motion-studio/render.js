@@ -105,10 +105,11 @@
   // The studio shares the three profile drawings used by the battle view.
   // A colour, hair, expression or PNG edit always takes precedence.
   const profiles=new Map();
-  async function loadProfiles(){
-    const base='../trial-art/',rev='?v=20261228-5',image=new Image();
+  async function loadProfiles(base='../trial-art/'){
+    if(profiles.size===3)return;
+    const rev='?v=20261228-5',image=new Image();
     image.src=base+'heads.webp'+rev;
-    const [manifest]=await Promise.all([fetch(base+'index.json'+rev).then(r=>r.json()),image.decode()]);
+    const [manifest]=await Promise.all([fetch(base+'index.json'+rev).then(r=>r.json()),image.decode(),root.ValdiaTurns?.load()]);
     for(const id of ['gareth','gina','felix']){
       const row=manifest.heads[id];
       const [x,y,w,h]=row.box;
@@ -118,7 +119,7 @@
   }
   function profileFor(z,angle){
     const a=z.a,part=profiles.get(a.id);
-    if(!part||a.visor||angle<44||angle>110||z.k.expr!=='auto')return;
+    if(!part||a.visor||a.views||angle<60||angle>110||z.k.expr!=='auto')return;
     const source=M.people[a.id];
     if(a.style!==source[3]||a.hair!==source[4]||a.skin!==source[8]||
        Object.keys(a.parts).some(key=>key.startsWith('head/')))return;
@@ -132,14 +133,12 @@
   }
   function partsFor(z){
     const angle=Math.abs((z.angle+540)%360-180);
-    const profile=profileFor(z,Math.abs((z.angle+z.headTurn+540)%360-180));
+    const profile=profileFor(z,Math.abs((z.angle+z.k.head+540)%360-180));
     if(profile)return profile;
-    if(z.p.action!=='collapse'||angle<46||angle>94||z.k.expr!=='auto'||
-       z.a.visor||Object.keys(z.a.parts).some(key=>key.startsWith('head/')))return sprite;
-    const img=recoilImage(z.a);
-    if(!img)return sprite;
-    const parts=recoilParts(img);
-    return (...args)=>sprite(...args)||parts(...args);
+    const img=z.p.action==='collapse'&&angle>=46&&angle<=94&&z.k.expr==='auto'&&
+      !z.a.visor&&!Object.keys(z.a.parts).some(key=>key.startsWith('head/'))&&recoilImage(z.a);
+    const parts=img?recoilParts(img):root.ValdiaTurns?.head(z);
+    return parts?(...args)=>sprite(...args)||parts(...args):sprite;
   }
   function drawRig(c,z,opt={}) {
     c.save();c.translate(...z.origin);c.scale(z.worldScale,z.worldScale);

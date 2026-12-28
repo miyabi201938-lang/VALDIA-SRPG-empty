@@ -43,15 +43,20 @@
   function mount(api){
     const book=$('castBookDialog'),one=$('bookOne'),line=$('bookLine'),sheet=$('bookSheet'),person=$('bookCast');
     const nav=$('bookDir'),status=$('bookStatus'),save=$('bookSave');
+    const selectors=[$('bookLeft'),$('bookRight')],cards=new Map();
+    const moves=root.ValdiaMotionBook.mount();
+    let battleAngle=false;
+    let pair=null;
     let actor='mira',view='line',i=0,rev=0;
     const mark=(el,on)=>el.setAttribute('aria-pressed',String(on));
     for(const id of squad){
       const btn=make('button',{type:'button',textContent:short(id)});btn.dataset.id=id;
-      btn.onclick=()=>choose(id,'sheet');person.append(btn);
+      btn.onclick=()=>choose(id,view==='moves'?'moves':'sheet');person.append(btn);
       const b=make('button',{type:'button'});b.dataset.id=id;
       b.append(make('canvas',{width:344,height:542}),make('strong',{textContent:short(id)}),
         make('span',{textContent:M.heights[id]+' cm'}));
-      b.onclick=()=>choose(id,'one');line.append(b);
+      b.onclick=()=>choose(id,'one');cards.set(id,b);
+      for(const el of selectors)el.add(new Option(short(id),id));
     }
     M.dirs.forEach((label,j)=>{
       const btn=make('button',{type:'button'});
@@ -60,16 +65,32 @@
       btn.onclick=()=>{i=j;choose(actor,'one')};sheet.append(btn);
       nav.add(new Option(label+'　'+j*45+'°',String(j)));
     });
-    async function choose(id,mode){
+    nav.add(new Option('戦闘角度　67°','stage'));
+    async function choose(id,mode,move){
+      const rig=mode==='moves',at=rig&&view===mode&&id===actor&&book.dataset.view==='moves'&&!move?moves.frame:undefined;
+      moves.stop();
       const stamp=++rev;actor=id;view=mode;
       const compare=mode==='line'||mode==='faces',heads=mode==='faces';
+      if(pair&&!pair.includes(id))pair[0]=id;
+      const ids=pair||squad;
+      $('bookScope').hidden=!compare;$('bookPair').hidden=!pair;
+      mark($('bookAll'),!pair);mark($('bookTwo'),!!pair);
+      if(pair)selectors.forEach((el,j)=>{el.value=pair[j]});
+      if(compare){
+        line.dataset.count=String(ids.length);
+        line.replaceChildren(...ids.map(key=>cards.get(key)));
+      }
       one.hidden=mode!=='one';line.hidden=!compare;sheet.hidden=mode!=='sheet';
+      $('bookMoves').hidden=$('moveControls').hidden=$('movePNG').hidden=!rig;
+      $('movePNG').disabled=rig;
+      nav.lastChild.hidden=nav.lastChild.disabled=!rig;
       $('bookCompare').hidden=!compare;$('bookCompare').disabled=true;
-      $('bookGuide').hidden=!heads;
-      $('bookGuide').textContent=i===4?'全身と同じ比率で、耳の高さを揃えています。':'全身と同じ比率で、目の高さを揃えています。';
-      line.setAttribute('aria-label',heads?'目の高さを揃えた5人':'設定身長で並べた5人');
+      $('bookGuide').hidden=!heads&&!rig;
+      $('bookGuide').textContent=rig?'作画工房の徒歩モデル。つまみで1コマずつ確認できます。':
+        i===4?'全身と同じ比率で、耳の高さを揃えています。':'全身と同じ比率で、目の高さを揃えています。';
+      line.setAttribute('aria-label',(heads?'目の高さを揃えた':'設定身長で並べた')+ids.length+'人');
       one.setAttribute('aria-label',short(id)+' '+M.dirs[i]);one.dataset.id=id;
-      $('bookNav').hidden=mode==='sheet';nav.value=String(i);
+      $('bookNav').hidden=mode==='sheet';nav.value=rig&&battleAngle?'stage':String(i);
       $('bookMeta').textContent=M.people[id][0]+'　'+M.heights[id]+' cm　'+kit[id];
       $('bookPlay').textContent=short(id)+'で試写';
       $('bookFrame').hidden=mode!=='one';$('bookFrame').disabled=true;
@@ -80,12 +101,17 @@
       status.textContent='';book.setAttribute('aria-busy','true');
       const timer=setTimeout(()=>{if(stamp===rev)status.textContent='設定画を読み込んでいます…'},300);
       try{
-        if(compare){
-          const images=await Promise.all(squad.map(image));
+        if(rig){
+          await root.ValdiaRender.loadProfiles('trial-art/');
+          if(stamp!==rev)return;
+          moves.show(id,battleAngle?67:i*45,move,at);
+          $('movePNG').disabled=false;
+        }else if(compare){
+          for(const b of line.children)b.firstChild.height=heads?408:542;
+          const images=await Promise.all(ids.map(image));
           if(stamp!==rev)return;
           Array.from(line.children).forEach((btn,index)=>{
             const key=btn.dataset.id,cv=btn.firstChild;
-            cv.height=heads?408:542;
             draw(cv,images[index],i,key,mode);
           });
           $('bookCompare').disabled=false;
@@ -108,17 +134,37 @@
     }
     function open(mode='line'){
       const id=api.scene().motion.sides.ally.character;
-      api.stop();i=0;
+      const params=new URLSearchParams(location.search);
+      api.stop();i=0;pair=null;battleAngle=false;
+      if(params.has('book')){
+        const keys=params.get('pair')?.split(','),index=Number(params.get('angle'))/45;
+        if(keys?.length===2&&keys[0]!==keys[1]&&keys.every(k=>squad.includes(k)))pair=keys;
+        if(Number.isInteger(index)&&index>=0&&index<8)i=index;
+        battleAngle=mode==='moves'&&params.get('angle')==='67';
+      }
       if(!book.open)book.showModal();
-      choose(squad.includes(id)?id:'mira',mode);
+      choose(pair?.[0]||(squad.includes(id)?id:'mira'),mode,mode==='moves'?params.get('move')||'guard':undefined);
     }
+    $('bookAll').onclick=()=>{pair=null;choose(actor,view)};
+    $('bookTwo').onclick=()=>{
+      pair??=[actor,actor==='gina'?'gareth':'gina'];
+      choose(actor,view);
+    };
+    selectors.forEach((el,j)=>{el.onchange=()=>{
+      if(!pair)return;
+      if(el.value===pair[1-j])pair.reverse();
+      else pair[j]=el.value;
+      choose(el.value,view);
+    }});
     $('castBook').onclick=()=>open();
+    $('castMotion').onclick=()=>open('moves');
+    $('moveStage').onclick=()=>{battleAngle=true;choose(actor,'moves')};
     $('bookClose').onclick=()=>book.close();
     book.onclose=()=>{
-      rev++;
+      rev++;moves.stop();
       const url=new URL(location.href);
       if(url.searchParams.has('book')){
-        url.searchParams.delete('book');
+        for(const k of ['book','pair','angle','move'])url.searchParams.delete(k);
         try{history.replaceState(history.state,'',url)}catch{}
       }
     };
@@ -134,7 +180,7 @@
     };
     $('bookCompare').onclick=()=>{
       const label=view==='faces'?'顔比較':'身長比較';
-      const h=line.firstChild.firstChild.height,cv=make('canvas',{width:1720,height:h+156});
+      const h=line.firstChild.firstChild.height,cv=make('canvas',{width:344*line.childElementCount,height:h+156});
       const c=cv.getContext('2d');
       c.fillStyle='#e8e2d9';c.fillRect(0,0,cv.width,cv.height);
       c.fillStyle='#1c212c';c.fillRect(0,0,cv.width,68);c.fillRect(0,68+h,cv.width,88);
@@ -147,14 +193,21 @@
         c.fillStyle='#fff9ee';c.font='bold 26px sans-serif';c.fillText(short(id),x+172,h+106);
         c.fillStyle='#edce97';c.font='22px sans-serif';c.fillText(M.heights[id]+' cm',x+172,h+137);
       }
-      make('a',{download:'第17小隊_'+label+'_'+M.dirs[i]+'.png',href:cv.toDataURL()}).click();
+      const names=pair?pair.map(short).join('・'):'第17小隊';
+      make('a',{download:names+'_'+label+'_'+M.dirs[i]+'.png',href:cv.toDataURL()}).click();
     };
-    const turn=step=>{i=(i+step+8)%8;choose(actor,view==='sheet'?'one':view)};
-    nav.onchange=()=>{i=Number(nav.value);choose(actor,view)};
+    const turn=step=>{
+      i=view==='moves'&&battleAngle?(step===1?2:1):(i+step+8)%8;
+      battleAngle=false;choose(actor,view==='sheet'?'one':view);
+    };
+    nav.onchange=()=>{
+      battleAngle=nav.value==='stage';if(!battleAngle)i=Number(nav.value);
+      choose(actor,view);
+    };
     for(const el of $('bookViews').children)el.onclick=()=>choose(actor,el.dataset.view);
     $('bookPrev').onclick=()=>turn(-1);$('bookNext').onclick=()=>turn(1);
     book.addEventListener('keydown',e=>{
-      if(e.target===nav||e.ctrlKey||e.altKey||e.metaKey)return;
+      if(e.target.matches('select,input')||e.ctrlKey||e.altKey||e.metaKey)return;
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}
     });
     let start,suppressClick=0;

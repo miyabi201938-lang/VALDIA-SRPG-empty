@@ -55,7 +55,7 @@
         if(box&&!box.hidden)box.textContent='試写原画　'+(++count)+' / '+total;
       }
     }
-    await Promise.all(Array.from({length:5},next));
+    await Promise.all([...Array.from({length:5},next),root.ValdiaTurns?.load().catch(()=>missing++)]);
     if(missing)throw Error('試写原画のうち'+missing+'組を読み込めませんでした。');
   }
   root.ValdiaTrialArt={load,verify};

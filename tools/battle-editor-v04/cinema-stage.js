@@ -269,7 +269,8 @@
     // Sampling the current (moving) hand here would make the feet slide.
     const reach=s?.style==='melee'&&v.reachFor?
       v.reachFor(s,role,foot,rider):undefined;
-    const feet=D.floor(compiled,s,frame,mt,{reach,brace,staging});
+    const spacing=!wide&&s?.style==='melee'?v.spacingFor(role,foot,rider):undefined;
+    const feet=D.floor(compiled,s,frame,mt,{reach,brace,staging,spacing});
     for(const side of sides){
       const a=v.actors[side],onHorse=cavalry(side);
       let x=feet[side];
@@ -301,7 +302,13 @@
     const continuing=!v.single&&s&&s.actor===side&&v.live&&v.mt>=D.windup(s)&&v.mt<D.returnAt(s)&&!point.onHorse&&s.style==='melee';
     const drawing=!v.single&&v.live&&s?.actor===side&&who.weapon==='bow'&&
       v.mt>=s.start&&v.mt<s.release;
-    const pose=continuing||drawing?(w?.attackPose??(s.attackKind==='followup'?'followup':'attack')):unit.pose,riding=point.onHorse;
+    // A strapped shield travels from the flank. Begin its lift during the
+    // opponent's wind-up. The shield is planted before the contact freeze.
+    const brace=!v.single&&v.live&&s?.target===side&&s.outcome==='guard'&&
+      !point.onHorse&&M.shieldOf(who)==='iron'&&!['bow','spear'].includes(who.weapon);
+    const liftAt=brace?max(s.start,s.impact-.248):0;
+    const bracing=brace&&v.mt>=liftAt&&v.mt<s.impact+.42;
+    const pose=bracing?'guard':continuing||drawing?(w?.attackPose??(s.attackKind==='followup'?'followup':'attack')):unit.pose,riding=point.onHorse;
     const move=pose==='move',attack=['attack','critical','followup'].includes(pose);
     const name=riding?(move?'gallop':attack?'charge':pose==='defeat'?'collapse':'stand'):
         ({idle:'ready',move:'run',ready:'ready',followup:'thrust',attack:'slash',critical:'slash',guard:'guard',
@@ -329,7 +336,11 @@
         f=v.mt<release?hit*clamp(before):lerp(hit,c.frames-1,clamp(after));
       }
     }else if(name==='collapse')f=unit.poseTime*1000/c.ms;
-    else if(['hurt','guard','dodge'].includes(name)&&s){
+    else if(bracing){
+      const q=v.mt<s.impact?.34*clamp((v.mt-liftAt)/max(.001,s.impact-liftAt)):
+        .34+.66*clamp((v.mt-s.impact)/.42);
+      f=(c.frames-1)*q;
+    }else if(['hurt','guard','dodge'].includes(name)&&s){
       const span=max(.1,(w?w.reaction/1000:s.settle-s.impact));
       f=(c.frames-1)*clamp((v.mt-s.impact+(w?.anticipation??0)/1000)/span);
     }
@@ -360,8 +371,10 @@
   }
   function bladeAxis(p,z,k){
     const K=z.worldScale*k;
-    if(z.shield)p.shield={x:p.x+z.shield.block[0]*K,y:p.y+z.shield.block[1]*K,
-      top:p.y+(z.shield.center[1]-66)*K,bottom:p.y+(z.shield.center[1]+50)*K};
+    if(z.shield&&z.shield.brace>0){
+      const [x,y,top,bottom]=z.shield.edge;
+      p.shield={x:p.x+x*K,y:p.y+y*K,top:p.y+top*K,bottom:p.y+bottom*K};
+    }
     if(!z.weapon.reach)return;
     if(z.a.weapon==='bow'){
       p.arrow={x:p.x+(z.P(z.arms.R.wrist)[0]+133*z.dir)*K,
@@ -377,7 +390,7 @@
     let ready=true;
     for(const side of sides){
       const a=sample.actors[side],p=sample.pos[side];
-      if(a.weaponAxis){
+      if(a.weaponAxis||a.shieldEdge){
         const img=images.get(a.url),mf=a.unit.motionFrame;
         if(!img&&!mf?.width)ready=false;
         const w=img?img.naturalWidth/img.naturalHeight:mf?.width/mf?.height||1.5;
@@ -435,7 +448,7 @@
     if(cell){
       Anime.axis(cell,p,k);
       p.cel=true;
-    }else if(z&&['attack','critical','followup','guard'].includes(u.pose))bladeAxis(p,z,k);
+    }else if(z&&(z.shield?.brace>0||['attack','critical','followup','guard'].includes(u.pose)))bladeAxis(p,z,k);
     const launch=p.onHorse&&u.pose==='move';
     const alpha=u.opacity;
     const spread=fallen?ease(elapsed,.42,1.13):0;
@@ -460,16 +473,14 @@
     if(img) {
       const height=k*512,width=height*img.naturalWidth/img.naturalHeight;
       const anchor=v.previous[side];
-      if(a.weaponAxis&&['attack','followup','critical','guard'].includes(u.pose)){
-        const axis=D.placeAxis(a.weaponAxis,p,width,height,anchor);
-        p.hand=axis.hand;p.tip=axis.tip;
-      }
+      if((a.weaponAxis||a.shieldEdge)&&['attack','followup','critical','guard'].includes(u.pose))
+        Object.assign(p,D.placeAxis(a.weaponAxis,p,width,height,a));
       painted(c,img,anchor,width,height);
     }else if(cell){
       Anime.draw(c,cell,k);
     }else if(z) {
       c.scale(k,k);c.translate(-z.origin[0],-z.origin[1]);
-      V.scene(c,z,{art:false,sprite:parts?V.recoilParts(parts):side==='ally'?Anime.head(null,identity):Anime.head(v.role)});
+      V.scene(c,z,{art:false,noParts:!Anime.active()&&!parts,sprite:parts?V.recoilParts(parts):side==='ally'?Anime.head(null,identity):Anime.head(v.role)});
     }
     c.restore();
     if(fallen&&v.s.fall&&!v.reduced&&v.showFx){
@@ -780,7 +791,7 @@
   function create(canvas,redraw) {
     const c=canvas.getContext('2d',{alpha:false}),images=pool(redraw),layers={};
     const projects={ally:M.project(),enemy:M.project()},previous={};
-    let contacts=new WeakMap(),spans=new WeakMap();
+    let contacts=new WeakMap(),spans=new WeakMap(),lanes=new WeakMap();
     function stage(raw){
       function reachFor(s,role,foot,rider){
         if(spans.has(s))return spans.get(s);
@@ -797,7 +808,19 @@
         if(ready)spans.set(s,d);
         return d;
       }
-      return compose({...raw,reachFor});
+      function spacingFor(role,foot,rider){
+        const c=raw.compiled;
+        if(lanes.has(c))return lanes.get(c);
+        let ready=true;
+        const spacing=D.clearances(c,s=>{
+          const reach=reachFor(s,role,foot,rider);
+          if(!spans.has(s))ready=false;
+          return reach;
+        });
+        if(ready)lanes.set(c,spacing);
+        return spacing;
+      }
+      return compose({...raw,reachFor,spacingFor});
     }
     // Keep recorded and paused frames at the master size. During playback there is
     // no benefit in rasterizing far more pixels than the actual viewport can show.
@@ -902,12 +925,12 @@
           const k=scaleFor(a,point,z.horse)/(.887*a.scale);
           ctx.scale(k,k);ctx.translate(-z.origin[0],-z.origin[1]);
           const identity=v.scene.motion.sides[side].character;
-          V.scene(ctx,z,{art:false,sprite:parts?V.recoilParts(parts):side==='ally'?Anime.head(null,identity):Anime.head(v.role)});
+          V.scene(ctx,z,{art:false,noParts:!Anime.active()&&!parts,sprite:parts?V.recoilParts(parts):side==='ally'?Anime.head(null,identity):Anime.head(v.role)});
         }
         ctx.restore();
       }
     }
-    return {render,figures,preload:images.get,trim(){images.trim();contacts=new WeakMap();spans=new WeakMap();delete previous.ally;delete previous.enemy}};
+    return {render,figures,preload:images.get,trim(){images.trim();contacts=new WeakMap();spans=new WeakMap();lanes=new WeakMap();delete previous.ally;delete previous.enemy}};
   }
   root.ValdiaCinemaStage={create};
 })(globalThis);

@@ -338,7 +338,10 @@
       if(z.weapon.axe){
         for(const k of ['socket','poll','butt'])joints[k]=project(R.project(z.weapon.axe[k],-z.yaw));
       }
-      if(z.shield)joints.shield=project(R.project(z.shield.center,-z.yaw));
+      if(z.shield){
+        joints.shield=project(R.project(z.shield.center,-z.yaw));
+        joints.shieldEdge=project(R.project(z.shield.block,-z.yaw));
+      }
     }
     if(z.horse) {
       for(const key of ['center','saddle','poll','jaw','rump'])joints[key]=project(z.horse[key]);
@@ -358,7 +361,7 @@
       p.role==='horse'?'':[(M.heights[a.id]||'')+(M.heights[a.id]?' cm。':''),M.hairstyles[a.style],M.outfits[M.outfitOf(a)],M.mantles[M.mantleOf(a)].name].join('　'),
       p.role!=='horse'&&M.outfitOf(a)==='archer'?'深緑の上着と革の腕当て。鎧は両肩の小さな肩当てのみ。背に矢筒。':'',
       p.role!=='horse'&&M.outfitOf(a)==='advisor'?'軍師の濃紺の長上着に銀の留め具。革の手袋と腰の文書袋。':'',
-      z.shield?'左腕に上辺が水平で下端が尖った無地の鉄の大盾。鋲、擦れ、浅い傷と黒ずみの位置を維持。':'',
+      z.shield?'左腕に上辺が水平で下端が尖った無地の鉄の大盾。鋲、擦れ、浅い傷と黒ずみの位置を維持。普段は左脇に下げ、移動中と斧を振るときも体の横に保つ。防御のときだけ左肘を曲げて胸の前に構え、衝撃を受けてから脇へ戻す。':'',
       p.role!=='horse'&&a.weapon==='axe'?'右手で柄の下方を握る。片刃の戦斧。まっすぐな柄と刃の中心軸は直角に固定。刃の反対側に短い角形の槌。':'',
       p.current==='mira'&&p.role!=='horse'?'ミラは178cmの長身。黒に近い短い結び髪、茶眼、暗紫灰の鎧、肩3枚の上段だけ金縁。肘当てと小手両端の革帯。花形留め具に黒いマントと暗赤の裏。右手の順手。剣は親指側が鍔、左腰に鞘。':'',
       p.role==='foot'?'':'騎乗時は鞍と腰を同期させ、前膝と飛節を区別し、前後左右4本の脚と手綱の接続を維持。馬は'+M.mountColors[a.horse]+'。',
@@ -455,6 +458,14 @@
         return [...xy(z.weapon.grip),...xy(z.weapon.axe?.contact??z.weapon.tip)];
       });
       pack.weaponAxes=(pack.order||all).map(i=>points[i]);
+    }
+    if(!art&&p.action==='guard'&&R.solve(p,0).shield){
+      const edges=all.map(i=>{
+        const z=R.solve(p,i),k=z.worldScale*cam.scale;
+        const [x,...ys]=z.shield.edge;
+        return [(cam.cx+x*k)/768,...ys.map(y=>(cam.cy+y*k)/512)];
+      });
+      pack.shieldEdges=(pack.order||all).map(i=>edges[i]);
     }
     checks.exposureExact=pack.exposureExact??true;
     await checkPack(pack);

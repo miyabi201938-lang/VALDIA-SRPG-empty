@@ -256,7 +256,7 @@ body:has(#film:not([hidden])) {background:#10141b}
   #film .cast-strip {grid-template-columns:repeat(8,1fr)}
   #film .cast-strip.regular button {flex-direction:column;gap:0;padding:1px 0 5px;font-size:11px}
   #film .cast-strip.regular img {width:85%}
-  #film .cast-rank {flex:1}
+  #film .cast-rank {flex:1 0 152px}
 }
 @media(max-width:640px){
   #film .cast-strip {grid-template-columns:repeat(5,1fr);gap:6px}
@@ -293,13 +293,26 @@ body:has(#film:not([hidden])) {background:#10141b}
 #film #castBook {border:0;background:none;color:var(--gold);padding:3px 1px;min-height:32px}
 #castBook:before {content:'◇';font-size:16px}
 #castBook:after {content:'›';font:18px Georgia,serif}
+#film #castMotion {min-height:32px;padding:3px 7px;color:var(--gold)}
 #castBookDialog {width:min(950px,96vw);max-width:none;max-height:94dvh;border:1px solid #635540;background:#151b25;border-radius:12px;padding:0;color:var(--ink);font:inherit;overflow:auto;overscroll-behavior:contain}
 #castBookDialog::backdrop {background:#06080dc9}
 #castBookDialog .book-head {position:sticky;top:0;z-index:1;background:#171c24;border-bottom:1px solid var(--edge);padding:9px 16px}
 #castBookTitle {font-size:16px;color:var(--gold);margin:0;letter-spacing:.1em}
 .book-body {padding:12px 16px 16px}
 #bookCast,#bookViews {display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}
-#bookViews {grid-template-columns:repeat(4,1fr);max-width:510px;margin-inline:auto}
+#bookViews {grid-template-columns:1.16fr 1fr 1.16fr .84fr .8fr;max-width:590px;margin-inline:auto}
+#bookMoves:not([hidden]) {display:grid;grid-template-columns:repeat(2,1fr);text-align:center;max-width:min(100%,99dvh);margin:auto}
+#bookMoves>div+div {border-left:1px solid #9b8d774d}
+#bookMoves strong {display:block;padding:4px 0 8px;border-top:1px solid #9b8d77}
+#moveControls {max-width:478px;margin:10px auto 0}
+#film #moveControls :is(select,input) {flex:auto}
+#film #moveControls button {flex:none}
+#moveSeek {accent-color:var(--gold);height:29px}
+#moveCount {min-width:50px;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+#bookScope:not([hidden]),#bookPair:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:5px}
+#bookScope {margin:0 auto 10px}
+#film #bookScope button {flex:none}
+#film #bookPair select {width:120px;padding-inline:6px;text-align:center}
 #bookGuide {color:#c4c9cf;font-size:12px;text-align:center;margin:10px auto}
 #film #bookViews button {background:none;border:none;border-bottom:2px solid transparent;border-radius:0;padding:5px}
 #film #bookViews button[aria-pressed="true"] {color:var(--gold);border-color:var(--gold)}
@@ -307,10 +320,11 @@ body:has(#film:not([hidden])) {background:#10141b}
 #bookLine,#bookSheet {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:auto}
 #bookSheet {grid-template-columns:repeat(4,minmax(0,1fr));max-width:min(100%,84vh)}
 #bookLine {max-width:min(100%,154vh);padding-top:5px}
+#bookLine[data-count="2"] {grid-template-columns:repeat(2,minmax(0,1fr));max-width:min(100%,62dvh,688px)}
 #film #bookPaper button {display:flex;flex-direction:column;justify-content:end;gap:0;color:inherit;background:transparent;border:0;border-radius:0;padding:0 0 8px;width:100%;font-size:12px}
 #film #bookPaper button:hover,#film #bookPaper button[aria-pressed="true"] {background:#ad8b5230}
 #film #bookPaper button:focus-visible {outline-color:#7b441c;outline-offset:-2px}
-#bookPaper canvas {display:block;width:100%;height:auto;background:none;max-height:none}
+#bookPaper canvas {display:block;width:100%;height:auto;background:none;max-height:none;image-rendering:auto}
 #bookPaper #bookOne {max-width:min(435px,45dvh);margin:auto}
 #bookLine canvas {border-bottom:1px solid #9b8d77}
 #bookLine strong {font-weight:700;margin-top:6px}
@@ -332,5 +346,13 @@ body:has(#film:not([hidden])) {background:#10141b}
   #bookMeta,.book-foot {font-size:11px}
   #bookCast {grid-template-columns:1fr 1.08fr .86fr 1.44fr 1fr}
   #castBookDialog .book-head {padding:8px}
-  #film #bookViews button {font-size:12px}
+  #film #bookViews button {font-size:12px;padding-inline:1px}
+  #film #bookViews {gap:2px}
+  #film #moveControls :is(button,select) {font-size:12px;min-height:38px;padding-inline:5px}
+  #moveControls .film-row {gap:4px}
+  #film #moveControls select {padding-inline:2px}
+  #castArtLabel {margin-left:auto}
+  #film #bookScope :is(button,select) {font-size:12px;min-height:38px;padding-inline:6px}
+  #film #bookPair select {padding-inline:2px}
+  #film #bookLine[data-count="2"] :is(strong,span) {font-size:12px}
 }

@@ -178,7 +178,8 @@
     const attack=drive?pulse(q,.255,.555,.635,.99):recover?1-ease(q,.04,.91):0;
     const coil=drive?pulse(q,0,.25,.26,.495):0;
     const over=drive?pulse(q,.46,.69,.71,.998):recover?1-ease(q,0,.78):0;
-    const guard=mode==='guard'?pulse(q,0,.23,.67,1):0;
+    const guard=mode==='guard'?pulse(q,0,shielded?.31:.23,shielded?.57:.67,1):0;
+    const check=mode==='guard'&&shielded?pulse(q,.34,.42,.44,.57):0;
     const dodge=mode==='dodge'?pulse(q,.015,.31,.44,.99):0;
     const hurt=mode==='hurt'?pulse(q,0,.2,.24,.98):0;
     const win=mode==='win'?ease(t,.1,.69):0;
@@ -225,7 +226,7 @@
     const forced=k.expr!=='auto'?k.expr:null;
     const expr=forced||(hurt>.1?'hurt':guard>.1?'guard':dodge>.1?'evade':win>.26?'victory':attack>.3||coil>.33||over>.32?'attack':'normal');
     const blink=!forced&&['idle','ready','stand'].includes(mode)?pulse(t,.715,.75,.768,.805):0;
-    return {q,go,run,walk,attack,coil,over,guard,dodge,hurt,win,step,low,backStep,slash,idle,shielded,
+    return {q,go,run,walk,attack,coil,over,guard,check,dodge,hurt,win,step,low,backStep,slash,idle,shielded,
       lean:lean+k.lean,twist:twist+k.twist,pelvicYaw,rootZ:rootZ+k.rootZ,drop:drop+k.rootY,blade:blade+k.blade,
       tension,expr,blink,breath,flow:clamp((flow+k.wind*.01)*a.flow,-.65,1.4)};
   }
@@ -287,15 +288,25 @@
         rel=add(rel,[slash?-21*c+50*o+12*u:-5*c, -38*c-41*u+6*o-7*g-4*d+18*e-136*v,
           -80*c+43*u-(slash?31:4)*o+6*g-33*d-46*e-20*v]);
         if(a.weapon==='axe'&&!h){
-          rel[1]+=-14*c+50*v+3*g;
-          rel[2]+=10-8*g;
+          rel[1]+=-14*c+50*v+14*g;
+          rel[2]+=10-32*g;
           if(go)rel=[-14,65+8*cos(w),61+9*sin(w)];
+          rel[0]-=9*(1-u);
+          // Rest the axe outboard of the right pauldron when the shield
+          // crosses the body. Keep its head away from the shield rim.
+          rel[1]+=9*g;rel[2]-=35*g;
         }
       } else {
         rel=add(rel,[-11*c+19*u,-19*c-8*u-15*g-22*d-12*e,26*c-93*u-21*o+3*g+22*d-62*e]);
         if(h)rel=[0,66,80];
-        if(b.shielded)rel=[13-18*g,58-30*g+7*e-7*c+(run?6*cos(w):0),
-          82+21*g-29*u-24*o+8*c-15*e+(run?7*sin(w):0)];
+        // Let the shield hang beside the left thigh. The elbow leads on
+        // guard, rotating the grip across the breastplate. Flex on contact.
+        if(b.shielded){
+          const carry=[24+5*u,94+5*e-6*c-9*u+(run?4*cos(w):0),
+            19+7*c-28*u-14*o-16*e+(go?8*sin(w)-11:0)];
+          rel=between(carry,[-33,38+4*b.check,78-11*b.check],g);
+          rel[2]+=18*sin(pi*g);
+        }
       }
       if(a.weapon==='bow'&&(p.action==='slash'||p.action==='thrust'||p.action==='charge')){
         const draw=pulse(b.q,.05,.30,.52,.64),aim=pulse(b.q,.02,.31,.69,.99);
@@ -309,6 +320,7 @@
       rel=add(rel,[k[low+'x'],k[low+'y'],k[low+'z']]);
       const settle=b.fall!==undefined?ease(b.fall,8.85,11.7):0;
       const pole=[s*(.42+settle*.37),.78-settle*1.6,-1.18+settle*.78];
+      if(b.shielded&&!main)pole[0]+=.36*g;
       const chain=ik(shoulder,add(shoulder,rel),pole,skeleton.upper,skeleton.lower);
       arms[id]={shoulder,elbow:chain.mid,wrist:chain.end,s,error:chain.error,goal:add(shoulder,rel)};
     }
@@ -321,7 +333,7 @@
     const get=item=>solve(M.previewPose(p,item),item.frame);
     const a=get(from),z=u===0||from===to?a:get(to);
     const blend=(x,y)=>mix(x,y,u), point=(x,y)=>between(x,y,u);
-    for(const field of ['lean','twist','pelvicYaw','flow','attack','coil','over','guard','dodge','hurt','win','tension','blink','q']){
+    for(const field of ['lean','twist','pelvicYaw','flow','attack','coil','over','guard','check','dodge','hurt','win','tension','blink','q']){
       b[field]=blend(a.b[field],z.b[field]);
     }
     b.lean+=k.lean;b.twist+=k.twist;
@@ -388,6 +400,7 @@
       L:[6,value([0,68],[1.8,99],[4,77],[5.2,68],[7,74],[9,88],[10.6,73],[12,14],[14,16]),
         value([0,57],[1.8,12],[4,54],[5.2,55],[7,49],[9,58],[10.6,71],[12,98],[14,85])]
     };
+    if(b.shielded)hand.L=between([24,94,19],hand.L,ease(f,0,3.8));
     return {f,hand,body:add(body,[0,k.rootY,k.rootZ]),shoulderY:{R:0,L:0},
       headTurn:k.head+value([0,0],[3,-5],[5,2],[10,-2],[12,-24],[15,-23]),
       nod:k.nod+value([0,3],[1.5,-19],[3,-5],[5.55,48],[6.85,28],[9.4,54],[11,65],[12,73],[15,66]),
@@ -427,16 +440,19 @@
   }
   function shieldAt(P,arms,b,yaw,dir){
     const grip=P(arms.L.wrist),drop=b.fall===undefined?0:ease(b.fall,5.5,11.3);
-    const turn=yaw-dir*(18+16*b.guard+10*b.coil-9*b.attack)*D;
+    // Local yaw, not a screen-space flip. Front view sees the edge when
+    // carried. In guard the face and hand turn towards the opponent.
+    const turn=yaw+mix(69+9*b.attack-6*b.coil,-16+4*b.check,b.guard)*D;
     const side=cos(turn),width=Math.max(.116,Math.abs(side))*(1-drop*.59);
-    const tilt=dir*mix((-7+5*b.guard-8*b.attack+7*b.hurt+5*b.flow)*D,-pi/2,drop);
+    const tilt=dir*mix((-5+3*b.guard-8*b.attack+7*b.hurt+5*b.flow-4*b.check)*D,-pi/2,drop);
     const size=width*dir;
     const floor=Math.max(...[[-42,-70],[42,-70],[40,10],[-40,10],[31,55],[-31,55],[17,82],[-17,82],[0,105]]
       .map(([x,y])=>x*size*sin(tilt)+y*cos(tilt)));
-    const center=[grip[0]+dir*(6+12*drop),Math.min(grip[1]+6,-floor-2),grip[2]];
+    const center=[grip[0]+mix(9*sin(turn),dir*18,drop),Math.min(grip[1]+6,-floor-2),grip[2]+9*side];
     const front=side>=0;
-    const block=[center[0]+dir*width*42,center[1]-9,center[2]];
-    return {center,grip,width,tilt,front,block,drop};
+    const block=[center[0]+dir*width*41*cos(tilt)+9*sin(tilt),center[1]-9,center[2]];
+    const edge=[block[0],block[1],center[1]-66,center[1]+50];
+    return {center,grip,width,tilt,front,block,edge,drop,turn,brace:b.guard};
   }
   // Lowest point of the projected weapon, measured from the grip. The cross
   // guard, axe head and bow tips all touch down at different angles.
@@ -512,6 +528,11 @@
     }
     if(a.weapon==='bow'&&!custom)blade=(p.action==='slash'||p.action==='thrust'||p.action==='charge'?-4:25)+k.blade;
     const dir=sin(yaw)<-1e-6?-1:1;
+    if(a.weapon==='axe'&&!falling&&!h&&!custom){
+      const rest=1-Math.max(b.attack,b.coil,b.over,b.hurt,b.dodge,b.win);
+      blade-=rest*(dir>0?26*(1-Math.abs(sin(yaw))):0);
+      blade-=34*b.guard*Math.abs(sin(yaw));
+    }
     // Screen-locked mode preserves the measured 2D weapon. A second mode
     // projects the unit axis of a world-space weapon into the camera.
     const projectWeapon=c.depth&&a.weapon!=='bow'&&a.weapon!=='none';
