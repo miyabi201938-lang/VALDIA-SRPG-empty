@@ -220,6 +220,26 @@ async function main(){
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
    assert.ok(await p.locator('#castFaces img').evaluateAll(rows=>rows.every(img=>img.complete&&img.naturalWidth>0)));
    console.log('Cast, 5 heights, general and elite portraits, stage file and eight order previews OK');
+   await p.goto(address+'?take=duel&ally=gareth&ai=guard');await ready();
+   await p.click('#castDuel summary');
+   const speech=p.locator('#castExchange button');
+   assert.equal(await speech.count(),7);
+   assert.equal(await speech.nth(1).locator('.words').textContent(),'傷は浅い。');
+   assert.equal(await speech.nth(2).locator('.words').textContent(),'一歩でも退くと思ったか！');
+   for(const i of [6,3,2,1,0]){
+     const row=speech.nth(i);
+     await row.click();await ready();
+     assert.equal(await label('filmWords'),await row.locator('.words').textContent());
+     assert.equal(await value('filmSide'),await row.getAttribute('data-side'));
+     assert.equal(await row.getAttribute('aria-current'),'time');
+   }
+   await p.selectOption('#castAI','wait');await ready();
+   assert.equal(await speech.nth(2).locator('.words').textContent(),'それを待ってた！');
+   await click('filmAuto');assert.equal(await speech.count(),0);
+   await click('filmAuto');await ready();assert.equal(await speech.count(),7);
+   await p.setViewportSize({width:320,height:700});
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+   console.log('Transcript, speaker jumps, order changes, automatic dialogue and 320px layout OK');
    assert.deepEqual(failures,[]);
  }finally{await b.close()}
 }

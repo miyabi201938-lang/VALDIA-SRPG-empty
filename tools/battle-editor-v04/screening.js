@@ -40,6 +40,7 @@
     ally.onchange=()=>{
       api.stop();
       if(D.castAlly(api.scene(),ally.value)){
+        speaker=ally.value;updateLines();
         $('filmSide').value='ally';api.change();
         api.hint(api.local('ally')?'端末の試作を優先中です。仮登録を外すと配役の作画が見られます。':'');
       }
@@ -172,15 +173,46 @@
     $('castTemper').onchange=()=>select(null);
     $('castAction').onchange=()=>{rendered='';api.redraw()};
     $('castJump').onclick=()=>{
-      const c=api.compiled();if(!c)return;
-      const entries=c.segments.flatMap(s=>[s.start,s.impact]);
-      for(const at of entries){
-        const line=api.lineAt(at+.001);
-        if(line?.side!=='enemy')continue;
-        $('filmSide').value='enemy';api.jump(Math.min(c.duration,at+.135));return;
-      }
+      const entry=Track.entries(api.compiled(),api.lineAt).find(v=>v.line.side==='enemy');
+      if(entry){jumpToLine(entry);return}
       api.hint('自動セリフを有効にするか、敵のセリフを指定してください。');
     };
+    const transcript=$('castExchange');
+    let lastTake,entries=[],current=-1;
+    function jumpToLine({line,time}){
+      $('filmSide').value=line.side;
+      api.jump(time+.000001);
+    }
+    function transcriptRow(entry){
+      const {line,time}=entry;
+      const button=document.createElement('button');
+      button.type='button';button.dataset.side=line.side;
+      button.onclick=()=>jumpToLine(entry);
+      const label=(tag,name,text)=>{
+        const el=document.createElement(tag);
+        el.className=name;el.textContent=text;
+        return el;
+      };
+      const person=label('strong','speaker',line.name);
+      if(Track.match(lastTake,line,Anime.get().voices))person.append(label('span','voice','音声あり'));
+      button.append(label('span','at',time.toFixed(2)+'秒'),person,label('span','words',line.text));
+      return button;
+    }
+    function exchange(c,time,line){
+      if(c!==lastTake){
+        lastTake=c;current=-1;
+        entries=Track.entries(c,api.lineAt);
+        say('castDuelCount',entries.length+'件');
+        say('castDuelHelp',entries.length?'台詞を選ぶとその場面に移動します。':'自動セリフを有効にするか、攻撃ごとに台詞を設定してください。');
+        transcript.replaceChildren(...entries.map(transcriptRow));
+      }
+      const index=line?entries.findLastIndex(v=>v.time<=time&&v.line.side===line.side&&
+        v.line.since===line.since&&v.line.text===line.text):-1;
+      if(index===current)return;
+      transcript.children[current]?.removeAttribute('aria-current');
+      transcript.children[index]?.setAttribute('aria-current','time');
+      current=index;
+    }
     let speaker='mira';
     const castName=id=>M.people[id][0].split('・')[0];
     const clipFor=(row,id=speaker)=>row&&Anime.get().voices.get(Track.key(id,row.text));
@@ -219,6 +251,7 @@
     }
     function paint(c,frame,stats,line,seed){
       if(!c)return;
+      exchange(c,frame.time,line);
       const id=c.scene.motion.sides.ally.character,unit=c.scene.units.ally;
       ally.value=Object.hasOwn(D.squad,id)?id:'';
       $('castStature').disabled=!ally.value||unit.heightCm===M.heights[id];

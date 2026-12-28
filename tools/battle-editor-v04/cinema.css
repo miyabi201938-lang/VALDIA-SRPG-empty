@@ -198,6 +198,27 @@ body:has(#film:not([hidden])) {background:#10141b}
 #film #castHeight,#film #castNeigh {color:#becddd;font-size:12px}
 #film #castSerena button:disabled,#film #castStature:disabled {opacity:.5}
 #film .cast-orders {margin-top:12px}
+#film #castDuel {margin-top:12px}
+#film #castDuel summary {color:var(--gold);font-size:14px;line-height:2}
+#castDuelCount,#castDuelHelp {font-size:12px;color:#b4c4d8;margin:3px 0 9px}
+#castDuelCount {margin-inline-start:6px}
+#castExchange {display:grid;gap:5px}
+#film #castExchange button {
+  display:grid;grid-template-columns:4.3em minmax(6em,22%) 1fr;gap:9px;
+  position:relative;min-height:44px;width:100%;text-align:left;white-space:normal;
+  line-height:1.6;padding:7px 10px;overflow-wrap:anywhere;border-left:3px solid var(--who)
+}
+#castExchange [data-side="ally"] {--who:#8ed6e2}
+#castExchange [data-side="enemy"] {--who:#efab94}
+#castExchange .at {font-size:12px;color:#b6c7dc;font-variant-numeric:tabular-nums}
+#castExchange strong {font-size:12px;color:var(--who)}
+#castExchange .words {font:600 15px/1.6 "Yu Mincho","Noto Serif CJK JP",serif}
+#castExchange .voice {color:#95e5c6;font-size:11px;margin-left:6px;white-space:nowrap}
+#film #castExchange button[aria-current="time"] {border-color:var(--gold);color:#fff1d6;background:#3e3427}
+@media (max-width:720px) {
+  #film #castExchange button {grid-template-columns:4.3em 1fr;row-gap:1px}
+  #castExchange .words {grid-column:1/-1}
+}
 #film .cast-orders .film-row {flex-wrap:wrap;margin:9px 0}
 #film #castMember {flex:1 1 255px;width:100%;min-width:0;max-width:100%}
 #film #castOrdersStatus {color:#b9c9d9}

@@ -18,16 +18,24 @@
     const first=c.segments[0];
     if(!first)return;
     const before=time<first.start;
-    const line=E.dialogueAt(c,before?first.start:time);
+    // The timeline has gaps between strikes, especially after a long voiced
+    // reply. Keep the user's reply in those gaps instead of switching to an
+    // unrelated automatic line as the recovery ends.
+    // During fit(), the following segment still has its original start. Find
+    // by the current end first so an extended windup cannot claim a later turn.
+    const active=c.segments.find(v=>time<v.end);
+    const s=before?first:!active?c.segments.at(-1):active.start>time?c.segments[active.index-1]:active;
+    const inGap=time>=s.end;
+    if(inGap&&s===c.segments.at(-1)&&time>=(s.fall?.victory??s.replyEnd??s.end))return;
+    const line=E.dialogueAt(c,before?first.start:inGap?s.impact:time);
     if(!line)return;
-    const s=before?first:c.segments.find(v=>time>=v.start&&time<v.end);
     const since=line.phase==='attack'?(s===first?0:s.start):s.impact;
     return {...line,since};
   }
   // Call exactly once on a fresh compile, before fall and closing marks are calculated.
   // Add only the missing pre-roll. Never stretch the swing, collision, or recovery.
   function fit(c,lineAt,voices,orders=false){
-    if(!(voices.size||orders)||!c.scene.motion.enabled)return;
+    if(!c.scene.motion.enabled)return;
     let delta=0;
     const first=c.segments[0],opening=lineAt(0);
     if(first&&first.start>0&&opening?.phase==='brace'){
@@ -38,7 +46,10 @@
       for(const k of ['start','launch','release','impact','settle','end'])s[k]+=delta;
       const w=s.weaponMotion,line=lineAt(s.start+.000001),clip=match(c,line,voices);
       const order=orders&&s.actor==='enemy'&&line?.ai;
-      if((clip||order)&&w&&!w.charge&&s.actor===line.side&&line.phase==='attack'){
+      // Short activated skills otherwise flash by in 0.35–0.43 s. Leave the
+      // motion intact and put the reading time into anticipation, before launch.
+      const skill=s.actor==='ally'&&line?.action==='critical'&&s.index>0;
+      if((clip||order||skill)&&w&&!w.charge&&s.actor===line.side&&line.phase==='attack'){
         const onset=line.since??s.start;
         const duration=clip?clip.duration+.04:Math.min(1.82,.72+.053*line.text.length);
         const hold=Math.min(3500,Math.ceil(1000*(duration-(s.impact-onset))));
@@ -62,19 +73,32 @@
     for(const cue of c.cues)if(cue.kind==='impact')cue.time=c.segments[cue.index].impact;
     c.duration+=delta;
   }
-  function plan(c,lineAt,voices){
-    if(!c||!voices.size)return [];
-    const marks=new Set([0,c.duration]);
+  // One ordered list drives the on-screen transcript and the audio schedule.
+  // The same line can span several motion cues. Only a new delivery gets a row.
+  function entries(c,lineAt){
+    if(!c)return [];
+    const marks=new Set([0]);
     for(const s of c.segments){
-      for(const v of [s.start,s.impact,s.end,s.fall?.victory])if(Number.isFinite(v))marks.add(v);
+      for(const v of [s.start,s.impact,s.end,s.replyEnd,s.fall?.victory])
+        if(Number.isFinite(v)&&v<c.duration)marks.add(v);
     }
-    const times=Array.from(marks).sort((a,b)=>a-b),list=[];
-    let prev=null,until=0;
-    for(let i=0;i<times.length-1;i++){
-      const time=times[i],line=lineAt(time+1e-6),clip=match(c,line,voices);
-      const key=line&&[line.side,line.text,line.since??''].join('|');
-      if(!clip||key===prev||time<until-.005){prev=key;continue}
-      prev=key;
+    const list=[];
+    let prior;
+    for(const time of [...marks].sort((a,b)=>a-b)){
+      const line=lineAt(time+1e-6);
+      if(line&&(line.side!==prior?.side||line.text!==prior.text||line.since!==prior.since))
+        list.push({time,line});
+      prior=line;
+    }
+    return list;
+  }
+  function plan(c,lineAt,voices){
+    if(!voices.size)return [];
+    const list=[];
+    let until=0;
+    for(const {time,line} of entries(c,lineAt)){
+      const clip=match(c,line,voices);
+      if(!clip||time<until-.005)continue;
       list.push({time,sound:'dialogue',clip,side:line.side,text:line.text});
       until=time+clip.duration;
     }
@@ -101,5 +125,5 @@
     if(!voices.size)return;
     for(const row of plan(c,lineAt,voices))c.duration=Math.max(c.duration,row.time+row.clip.duration+.17);
   }
-  return {key,match,scripted,fit,finish,plan,mix,horse};
+  return {key,match,scripted,entries,fit,finish,plan,mix,horse};
 });

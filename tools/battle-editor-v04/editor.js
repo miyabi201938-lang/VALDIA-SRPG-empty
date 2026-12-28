@@ -415,12 +415,12 @@ function initSpeech(){
  const expression=$("speechExpression").value;
  const row={action:$("speechAction").value,health:$("speechHealth").value,staBand:$("speechSta").value,rank:$("speechRank").value,opponentId:$("speechOpponent").value.trim(),text:$("speechText").value,portrait:expression==="manual"?$("speechPortrait").value.trim():"",...(Portraits.expressions.includes(expression)?{portraitExpression:expression}:{})};
  const index=speechEditing<0?rows.length:speechEditing;rows[index]=row;next.profiles[speechPerson]=rows;
- persistSpeech(next);speechEditing=index;renderSpeechList();speechNotice("端末保存済み："+speechPerson+" "+rows.length+"件");showTime();
+ persistSpeech(next);speechEditing=index;renderSpeechList();speechNotice("端末保存済み："+speechPerson+" "+rows.length+"件");refreshDialogue();
  }catch(e){speechNotice(e.message)}};
- $("speechDelete").onclick=()=>{if(speechEditing<0||speechLoadFailed||!confirm("選択中のセリフを削除しますか？"))return;try{const next=Speech.normalizeSpeech(speechLibrary);next.profiles[speechPerson].splice(speechEditing,1);persistSpeech(next);switchSpeechPerson(speechPerson);speechNotice("削除・端末保存済み");showTime()}catch(e){speechNotice(e.message)}};
+ $("speechDelete").onclick=()=>{if(speechEditing<0||speechLoadFailed||!confirm("選択中のセリフを削除しますか？"))return;try{const next=Speech.normalizeSpeech(speechLibrary);next.profiles[speechPerson].splice(speechEditing,1);persistSpeech(next);switchSpeechPerson(speechPerson);speechNotice("削除・端末保存済み");refreshDialogue()}catch(e){speechNotice(e.message)}};
  $("speechExport").onclick=()=>{if(speechLoadFailed)return;const url=URL.createObjectURL(new Blob([JSON.stringify(speechLibrary,null,2)+"\n"],{type:"application/json"})),link=el("a",{href:url,download:"valdia-character-battle-speech.json"});document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  $("speechImport").onclick=()=>$("speechFile").click();
- $("speechFile").onchange=async()=>{const file=$("speechFile").files[0];if(!file)return;try{if(file.size>5*1024*1024)throw Error("5MB以内のJSONを指定してください");const next=Speech.normalizeSpeech(JSON.parse(await file.text()));if(confirm("現在の端末セリフをこのJSONで置き換えますか？")){persistSpeech(next);switchSpeechPerson(speechPerson);speechNotice("読込・端末保存済み");showTime()}}catch(e){speechNotice(e.message)}finally{$("speechFile").value=""}};
+ $("speechFile").onchange=async()=>{const file=$("speechFile").files[0];if(!file)return;try{if(file.size>5*1024*1024)throw Error("5MB以内のJSONを指定してください");const next=Speech.normalizeSpeech(JSON.parse(await file.text()));if(confirm("現在の端末セリフをこのJSONで置き換えますか？")){persistSpeech(next);switchSpeechPerson(speechPerson);speechNotice("読込・端末保存済み");refreshDialogue()}}catch(e){speechNotice(e.message)}finally{$("speechFile").value=""}};
  for(const id of ["speechAuto","speechAllyLv","speechEnemyLv"])$(id).onchange=refreshDialogue;
  $("speechVariation").onclick=()=>{speechSeed++;refreshDialogue()};
  fetch("../character-encyclopedia/profiles.json").then(r=>{if(!r.ok)throw Error("人物辞典未取得");return r.json()}).then(v=>{for(const [id,p] of Object.entries(v.people??{}))$("speechCharacters").append(el("option",{value:id,text:p.name}))}).catch(()=>{});
@@ -447,8 +447,7 @@ function lineAt(time){
 }
 function refreshDialogue(){
  if(!compiled)return;
- if(screening?.voices().size||Cast.cast(scene)?.ai)rebuild();
- else showTime();
+ rebuild();
 }
 function battleScore(speed){
  const voiced=Track.plan(compiled,lineAt,screening?.voices()||new Map());

@@ -298,6 +298,7 @@
     function extra(u,other,action,index){
       if(!role||u.side!=='enemy')return null;
       const ctx=Speech.speechContext(u,other,u.hp,action);
+      ctx.riposte=(action==='critical'||action==='counter')&&segments[index-1]?.target===u.side;
       const line=O.say(role,ctx,seed+index);
       // A matching portrait registered for this specific class takes precedence.
       const portrait=Speech.faceURL(faces,role.id,action,base,line.portraitExpression,ctx);
@@ -325,7 +326,7 @@
       const attack=x.attackKind==='followup'?'followup':x.outcome==='critical'?'critical':kind?'counter':'attack';
       const reaction=x.after.hp[x.target]===0?'defeat':x.outcome==='miss'?'evade':x.outcome==='guard'?'guard':'hit';
       const generic=role&&x.actor==='enemy';
-      // Slot the defender's opening order ahead of a generic opponent's line.
+      // Let the defender challenge the attacker before the first move.
       // Do not split quick ripostes into two subtitles that are too brief to read.
       const since=x.index?x.start:generic&&scene.direction?.openingMs?x.start:0;
       return {attack:()=>{
@@ -343,6 +344,10 @@
     if(time>=s.end) {
       if(!scene.direction?.closingMs) return null;
       const loser=s.after.hp[s.target]===0;
+      // When Lucas falls, leave the reaction to Serena. An opponent's boast
+      // here would put a second portrait over the rider's last words.
+      if(s.serena?.kind==='grief'&&time>=victoryAt(s)&&role)
+        return time<s.serena.time+.55?current.reaction():null;
       if(loser && time>=victoryAt(s)){
         const u=make(s.actor,time,s.after.hp[s.actor]),v=make(s.target,time,0);
         const line=solo(u,v,'victory',victoryAt(s));

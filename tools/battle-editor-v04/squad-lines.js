@@ -51,6 +51,35 @@
     retreat:['邪魔だ、どけ！','振り切れないなら押し通る。','馬の前に立つな！','もう一歩追えば、射抜く。','ここで足止めされる気はない。'],
     commander:['正面から私に挑むか。','私が動けば満足か？','この間合いは私のものだ。','お前が射程に入るのを待っていた。','お前が切り札か。']
   };
+  // Give a fresh attacker a complete line in their own voice. Each row is
+  // addressed to the person on the other side of the screen.
+  const openers={
+    veteran:{
+      assault:'構えるのが遅いぞ。',wait:'あと一歩、余計だったな。',guard:'この先に用なら、まず俺を倒せ。',
+      cautious:'誘い方が若いな。',cooperate:'よそに気を取られたな。',support:'そいつには、もう十分だろう。',
+      retreat:'追い詰めたつもりかね。',commander:'その手は昔、俺も使ったよ。'
+    },
+    proud:{
+      assault:'正面から破ってみせよう！',wait:'よくぞ、ここまで来た！',guard:'私を越えてみせよ！',
+      cautious:'小細工は通じぬぞ。',cooperate:'私から目をそらすとはな。',support:'その刃、私に向けよ！',
+      retreat:'貴殿を倒して、ここを去ろう。',commander:'私が直々に相手をしよう。'
+    },
+    wily:{
+      assault:'ほら、もう追いついたよ。',wait:'やっと来たね。',guard:'ここを通る？　無理だよ。',
+      cautious:'その手には乗らないよ。',cooperate:'どっちを見てたの？',support:'あの子より、あたしと遊ぼうよ。',
+      retreat:'しつこいと嫌われるよ！',commander:'あんたの癖、もう覚えたよ。'
+    },
+    cool:{
+      assault:'逃げる時間は与えません。',wait:'そこなら届きます。',guard:'ここで引き返してください。',
+      cautious:'もう片方の手も見えています。',cooperate:'足元がお留守ですよ。',support:'これ以上は近づけません。',
+      retreat:'追跡はここまでです。',commander:'あなたの狙いは読めました。'
+    },
+    fierce:{
+      assault:'どけっ、押し通るぞ！',wait:'やっと来やがったな！',guard:'俺を倒してから行きやがれ！',
+      cautious:'その手に乗るかよ！',cooperate:'よそ見とは、いい度胸だ！',support:'そいつから離れろ！',
+      retreat:'邪魔すんな、ぶっ飛ばすぞ！',commander:'読めてるぞ、次はそこだ！'
+    }
+  };
   const voice={
     loyal:['悪く思うな。','まだだ。','傷は浅い。','腕が……','まだ立てる……','ふう……','はぁっ……','息が……'],
     veteran:['ふむ。','ほう。','かすり傷だ。','深いか。','先は短いな……','ひと息だ。','歳だな……','息を……継がせろ。'],
@@ -59,7 +88,7 @@
     cool:['なるほど。','やはり。','軽傷だ。','片腕でいく。','限界が近い……','ふっ……','少し息が上がった。','これが最後だ……'],
     fierce:['おらっ！','へっ！','効かねえ！','やるじゃねえか。','倒れるもんか！','ふんっ！','はぁ、くそっ！','ぜぇ、ぜぇ……']
   };
-  const dying={loyal:'すまない……',veteran:'参ったな。',proud:'無念だ。',wily:'あーあ。',cool:'失策だ……',fierce:'ちくしょう……'};
+  const dying={loyal:'くっ……',veteran:'参ったな。',proud:'無念だ。',wily:'あーあ。',cool:'失策だ……',fierce:'ちくしょう……'};
   const last={
     assault:'あと一歩……',wait:'早まったか……',guard:'まだ通さん。',cautious:'油断した……',
     cooperate:'よく見抜いたな。',support:'まだ俺がいる。',retreat:'逃がす気はないか。',commander:'私を見くびるな。'
@@ -75,12 +104,23 @@
     const v=voice[role.temper]||voice.loyal,alt=Math.abs(Math.trunc(seed))%2;
     const line=lines[id][n],challenge=challenges[id][role.base];
     if(a==='defeat')return (alt?dying[role.temper]:'')+line;
-    const main=alt&&(a==='attack'||a==='brace'||a==='critical')?challenge:line;
+    // The reaction already showed the wound. A riposte should answer the blow
+    // in a single breath, even if both turns are in the same health band.
+    if(a==='counter'||a==='victory')return line;
+    if(!h&&!t&&!alt&&a==='attack')return openers[role.temper]?.[id]??line;
+    const main=alt&&!ctx.riposte&&(a==='attack'||a==='brace'||a==='critical')?challenge:line;
+    if(ctx.riposte)return main;
+    if(a==='hit'){
+      if(h===3)return (t>=2?'はぁっ……':'')+last[id];
+      if(t>=2)return v[4+t];
+      if(h)return v[h+1];
+      return line;
+    }
     if(h||t){
       const warning=(t&&h?['','ふっ、','はぁっ、','ぜぇ、ぜぇ……'][t]:'')+(h?v[h+1]:v[4+t]);
-      return warning+'　'+(a==='hit'&&h===3?last[id]:main);
+      return warning+'　'+main;
     }
-    if(alt&&a!=='victory'&&a!=='hit'&&main!==challenge)return v[1]+'　'+main;
+    if(alt&&main!==challenge)return v[1]+'　'+main;
     if(id!=='commander'&&a==='critical'&&main!==challenge)return v[0]+'　'+main;
     return main;
   }

@@ -71,7 +71,9 @@ test('eight orders cover each action and every HP / stamina band independent of 
     const role=O.cast(E.normalize(JSON.parse(JSON.stringify(sc))));
     assert.equal(role.ai,k);
     orders.add(O.say(role,{action:'attack',health:'healthy',staBand:'fresh'}).text);
+    const openers=new Set();
     for(const temper of Object.keys(O.temperaments)){
+      openers.add(O.say({...role,temper},{action:'attack',health:'healthy',staBand:'fresh'}).text);
       const seen=new Set();
       for(const health of S.speechHp.slice(0,4))for(const staBand of S.speechSta)for(const action of AI.actions){
         const ctx={action,health,staBand},r={...role,temper};
@@ -83,6 +85,7 @@ test('eight orders cover each action and every HP / stamina band independent of 
       }
       assert.equal(seen.size,16,k+' '+temper);
     }
+    assert.equal(openers.size,6,k);
     const end=O.say(role,{action:'defeat',health:'defeated',staBand:'heavy'},1);
     assert.equal(end.portraitExpression,'defeat');
   }
@@ -204,9 +207,54 @@ test('Lucas and Serena get one post-contact sound, while a foot battle never pla
     const score=Track.horse([],c,calls);
     assert.equal(score.length,1);near(score[0].time,m.time);
     assert.ok(score[0].time+score[0].clip.duration<=c.duration);
+    if(kind==='grief'){
+      assert.match(D.cue(c,m.time,options(c)).text,/セレナ/);
+      assert.equal(D.cue(c,c.duration-.01,options(c)),null);
+    }
     assert.deepEqual(Track.horse([],c,new Map()),[]);
   }
   assert.deepEqual(Track.horse([],make('duel'),calls),[]);
+});
+test('duel rows follow the visible lines, the reply and the result without repeating the injury',()=>{
+  const sc=D.example(E,'duel',new URLSearchParams({ally:'gareth',ai:'guard'}));
+  const c=E.compile(sc),at=t=>D.cue(c,t,options(c));
+  Track.fit(c,at,new Map(),true);D.extend(c);
+  const entries=Track.entries(c,at);
+  assert.deepEqual(entries.map(v=>v.line.text),[
+    '俺をどかしてみろ。','傷は浅い。','一歩でも退くと思ったか！','効かんな。','まだ終わってないぞ。','お前を……止められなかった……','悪くない腕だ。'
+  ]);
+  for(const [i,row] of entries.entries()){
+    assert.ok(i===0?row.time===0:row.time>entries[i-1].time);
+    assert.deepEqual(at(row.time+.001),row.line);
+  }
+  assert.equal(entries.at(-1).time,c.segments.at(-1).fall.victory);
+  assert.deepEqual(Track.entries(c,()=>null),[]);
+});
+test('a scripted reaction remains visible to its last syllable in a gap and on the final fall',()=>{
+  const sc=D.example(E,'defense',new URLSearchParams({ally:'felix',ai:'guard'}));
+  sc.strikes=sc.strikes.slice(0,3);sc.strikes[2].damage=6;
+  sc.strikes[0].dialogue={reaction:{text:'少し、深いですね。'}};
+  sc.strikes[2].dialogue={reaction:{text:'見落としましたか……'}};
+  const c=E.compile(sc),at=t=>Track.scripted(E,c,t)||D.cue(c,t,options(c));
+  const voices=new Map(sc.strikes.filter(s=>s.dialogue).map(s=>[Track.key('felix',s.dialogue.reaction.text),{duration:2.5}]));
+  Track.fit(c,at,voices,true);D.extend(c);
+  const rows=Track.plan(c,at,voices);
+  assert.equal(rows.length,2);
+  for(const [i,n] of [0,2].entries()){
+    const s=c.segments[n],text=sc.strikes[n].dialogue.reaction.text;
+    assert.equal(at(s.end+.01).text,text);
+    assert.equal(at(s.impact+2.49).text,text);
+    assert.equal(rows[i].text,text);
+    assert.equal(rows[i].time,s.impact);
+  }
+  assert.equal(at(c.segments[2].fall.victory+.01).action,'victory');
+});
+test('a short lance finisher has a readable call without slowing the strike',()=>{
+  const c=E.compile(D.example(E,'cavalry')),last=c.segments.at(-1);
+  const span=last.impact-last.launch,first=c.segments[0].impact;
+  Track.fit(c,t=>D.cue(c,t,options(c)),new Map());
+  assert.ok(last.impact-last.start>=1);
+  near(last.impact-last.launch,span);near(c.segments[0].impact,first);
 });
 test('a screening import fails closed on wrong source, unknown asset, excessive frames or hash mismatch',async()=>{
   const raw={schema:A.schema,status:'unapproved-preview',voices:{},heads:{},faces:{lucas:'bogus'},figures:{}};
