@@ -142,7 +142,7 @@
       $('filmVariant').disabled=!$('filmAuto').checked;
       const quality=api.playing()&&$('filmRecording').hidden?$('filmQuality').value:'full';
       stage.render({...v,quality,dramatic:$('filmDrama').checked,showFx:$('filmVfx').checked,showHud:$('filmHud').checked,subtitles:$('filmSubs').checked});
-      if($('filmCanvas').dataset.illustrated.split(' ').includes(actor))put('filmAssets','試写パックの原画　'+v.E.templates[scene.motion.sides[actor].weapon].label);
+      if($('filmCanvas').dataset.illustrated.split(' ').includes(actor))put('filmAssets','戦闘原画　'+v.E.templates[scene.motion.sides[actor].weapon].label);
     }
     function issue(message){
       $('filmError').hidden=!message;put('filmError',message);

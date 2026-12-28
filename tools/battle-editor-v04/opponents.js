@@ -57,7 +57,7 @@
       portraitId:regular?'regular-'+country.id+'-'+group:id,
       temper:Object.hasOwn(temperaments,temper)?temper:unit.temper};
   }
-  const portraitIds=new Set(['lucas',...byId.keys(),...nations.flatMap(n=>category.map(k=>'regular-'+n.id+'-'+k))]);
+  const portraitIds=new Set(['lucas','gareth','gina','felix',...byId.keys(),...nations.flatMap(n=>category.map(k=>'regular-'+n.id+'-'+k))]);
   const temperaments={loyal:'忠実',veteran:'老練',proud:'誇り高い',wily:'不敵',cool:'冷静',fierce:'豪胆'};
   const weapons={sword:'剣',axe:'戦斧',spear:'騎槍',bow:'弓'};
   const garrison={'almeria-garrison-infantry':0,'almeria-garrison-archer':3,'almeria-garrison-captain':0};

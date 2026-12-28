@@ -1,0 +1,1622 @@
+{
+ "version": 1,
+ "faces": {
+  "mobile-infantry": "faces/mobile-infantry.webp",
+  "heavy-armor": "faces/heavy-armor.webp",
+  "cavalry": "faces/cavalry.webp",
+  "archer": "faces/archer.webp",
+  "tactician": "faces/tactician.webp",
+  "assault-infantry": "faces/assault-infantry.webp",
+  "scout-infantry": "faces/scout-infantry.webp",
+  "shield-guard": "faces/shield-guard.webp",
+  "assault-armor": "faces/assault-armor.webp",
+  "shock-cavalry": "faces/shock-cavalry.webp",
+  "scout-cavalry": "faces/scout-cavalry.webp",
+  "longbow-archer": "faces/longbow-archer.webp",
+  "mobile-archer": "faces/mobile-archer.webp",
+  "field-commander": "faces/field-commander.webp",
+  "signal-officer": "faces/signal-officer.webp",
+  "regular-valdia-foot": "faces/regular-valdia-foot.webp",
+  "regular-mirdia-foot": "faces/regular-mirdia-foot.webp",
+  "regular-nordland-foot": "faces/regular-nordland-foot.webp",
+  "regular-almeria-foot": "faces/regular-almeria-foot.webp",
+  "regular-eastern_coalition-foot": "faces/regular-eastern_coalition-foot.webp",
+  "regular-southern_lords-foot": "faces/regular-southern_lords-foot.webp",
+  "regular-valdia-heavy": "faces/regular-valdia-heavy.webp",
+  "regular-mirdia-heavy": "faces/regular-mirdia-heavy.webp",
+  "regular-nordland-heavy": "faces/regular-nordland-heavy.webp",
+  "regular-almeria-heavy": "faces/regular-almeria-heavy.webp",
+  "regular-eastern_coalition-heavy": "faces/regular-eastern_coalition-heavy.webp",
+  "regular-southern_lords-heavy": "faces/regular-southern_lords-heavy.webp",
+  "regular-valdia-rider": "faces/regular-valdia-rider.webp",
+  "regular-mirdia-rider": "faces/regular-mirdia-rider.webp",
+  "regular-nordland-rider": "faces/regular-nordland-rider.webp",
+  "regular-almeria-rider": "faces/regular-almeria-rider.webp",
+  "regular-eastern_coalition-rider": "faces/regular-eastern_coalition-rider.webp",
+  "regular-southern_lords-rider": "faces/regular-southern_lords-rider.webp",
+  "regular-valdia-archer": "faces/regular-valdia-archer.webp",
+  "regular-mirdia-archer": "faces/regular-mirdia-archer.webp",
+  "regular-nordland-archer": "faces/regular-nordland-archer.webp",
+  "regular-almeria-archer": "faces/regular-almeria-archer.webp",
+  "regular-eastern_coalition-archer": "faces/regular-eastern_coalition-archer.webp",
+  "regular-southern_lords-archer": "faces/regular-southern_lords-archer.webp",
+  "regular-valdia-staff": "faces/regular-valdia-staff.webp",
+  "regular-mirdia-staff": "faces/regular-mirdia-staff.webp",
+  "regular-nordland-staff": "faces/regular-nordland-staff.webp",
+  "regular-almeria-staff": "faces/regular-almeria-staff.webp",
+  "regular-eastern_coalition-staff": "faces/regular-eastern_coalition-staff.webp",
+  "regular-southern_lords-staff": "faces/regular-southern_lords-staff.webp",
+  "lucas": "faces/lucas.webp",
+  "gareth": "faces/gareth.webp",
+  "gina": "faces/gina.webp",
+  "felix": "faces/felix.webp"
+ },
+ "heads": {
+  "mobile-infantry": {
+   "x": 80.03131115459882,
+   "y": 98.0665362035225,
+   "ratio": 0.38325,
+   "box": [
+    4,
+    4,
+    192,
+    168
+   ]
+  },
+  "heavy-armor": {
+   "x": 88.78359908883827,
+   "y": 99.28018223234625,
+   "ratio": 0.31553125000000004,
+   "box": [
+    204,
+    4,
+    172,
+    192
+   ]
+  },
+  "cavalry": {
+   "x": 82.33776091081594,
+   "y": 91.4459203036053,
+   "ratio": 0.37054687500000005,
+   "box": [
+    404,
+    4,
+    192,
+    168
+   ]
+  },
+  "archer": {
+   "x": 92,
+   "y": 104.4,
+   "ratio": 0.36249999999999993,
+   "box": [
+    604,
+    4,
+    192,
+    186
+   ]
+  },
+  "tactician": {
+   "x": 85.69263157894737,
+   "y": 104.69052631578947,
+   "ratio": 0.3389322916666667,
+   "box": [
+    804,
+    4,
+    192,
+    185
+   ]
+  },
+  "assault-infantry": {
+   "x": 81.83025830258302,
+   "y": 92.81180811808117,
+   "ratio": 0.3754479166666667,
+   "box": [
+    1004,
+    4,
+    192,
+    158
+   ]
+  },
+  "scout-infantry": {
+   "x": 84.15748031496062,
+   "y": 103.30708661417323,
+   "ratio": 0.319484375,
+   "box": [
+    4,
+    204,
+    192,
+    181
+   ]
+  },
+  "shield-guard": {
+   "x": 71.81679389312977,
+   "y": 91.3587786259542,
+   "ratio": 0.32340625,
+   "box": [
+    204,
+    204,
+    192,
+    180
+   ]
+  },
+  "assault-armor": {
+   "x": 90.41551246537396,
+   "y": 104.77562326869807,
+   "ratio": 0.3177552083333333,
+   "box": [
+    404,
+    204,
+    192,
+    190
+   ]
+  },
+  "shock-cavalry": {
+   "x": 72.56692913385827,
+   "y": 104.81889763779527,
+   "ratio": 0.36115625,
+   "box": [
+    604,
+    204,
+    192,
+    179
+   ]
+  },
+  "scout-cavalry": {
+   "x": 78.66666666666666,
+   "y": 92.44444444444444,
+   "ratio": 0.34650000000000003,
+   "box": [
+    804,
+    204,
+    192,
+    163
+   ]
+  },
+  "longbow-archer": {
+   "x": 70.71219512195123,
+   "y": 96,
+   "ratio": 0.3245833333333333,
+   "box": [
+    1004,
+    204,
+    192,
+    173
+   ]
+  },
+  "mobile-archer": {
+   "x": 77.18114143920596,
+   "y": 98.1439205955335,
+   "ratio": 0.31904166666666667,
+   "box": [
+    4,
+    404,
+    192,
+    168
+   ]
+  },
+  "field-commander": {
+   "x": 73.2824427480916,
+   "y": 86.47328244274809,
+   "ratio": 0.317265625,
+   "box": [
+    204,
+    404,
+    192,
+    179
+   ]
+  },
+  "signal-officer": {
+   "x": 75.49514563106797,
+   "y": 92.73786407766991,
+   "ratio": 0.3433333333333333,
+   "box": [
+    404,
+    404,
+    192,
+    175
+   ]
+  },
+  "gareth": {
+   "x": 103.875,
+   "y": 96.375,
+   "ratio": 0.3626666666666667,
+   "box": [
+    604,
+    404,
+    192,
+    192
+   ]
+  },
+  "gina": {
+   "x": 100.875,
+   "y": 94.5,
+   "ratio": 0.36000000000000004,
+   "box": [
+    804,
+    404,
+    192,
+    192
+   ]
+  },
+  "felix": {
+   "x": 104.25,
+   "y": 97.5,
+   "ratio": 0.35733333333333334,
+   "box": [
+    1004,
+    404,
+    192,
+    192
+   ]
+  }
+ },
+ "figures": {
+  "knightArt": [
+   {
+    "x": 191,
+    "y": 406,
+    "ratio": 1,
+    "axis": [
+     122,
+     165,
+     -1,
+     10
+    ],
+    "box": [
+     4,
+     4,
+     417,
+     408
+    ]
+   },
+   {
+    "x": 178,
+    "y": 454,
+    "ratio": 1.04,
+    "axis": [
+     91,
+     81,
+     286,
+     0
+    ],
+    "box": [
+     633,
+     4,
+     353,
+     456
+    ]
+   },
+   {
+    "x": 403,
+    "y": 348,
+    "ratio": 1.04,
+    "axis": [
+     189,
+     89,
+     -3,
+     72
+    ],
+    "box": [
+     1262,
+     4,
+     621,
+     349
+    ]
+   },
+   {
+    "x": 342,
+    "y": 372,
+    "ratio": 1.015,
+    "axis": [
+     177,
+     236,
+     0,
+     370
+    ],
+    "box": [
+     4,
+     469,
+     509,
+     376
+    ]
+   },
+   {
+    "x": 211,
+    "y": 453,
+    "ratio": 1,
+    "axis": [
+     144,
+     212,
+     65,
+     -2
+    ],
+    "box": [
+     633,
+     469,
+     460,
+     457
+    ]
+   },
+   {
+    "x": 257,
+    "y": 407,
+    "ratio": 1,
+    "axis": [
+     158,
+     194,
+     0,
+     333
+    ],
+    "box": [
+     1262,
+     469,
+     513,
+     409
+    ]
+   }
+  ],
+  "knightTravel": [
+   {
+    "x": 234,
+    "y": 381,
+    "ratio": 1.02,
+    "axis": [
+     169,
+     176,
+     0,
+     263
+    ],
+    "box": [
+     4,
+     4,
+     484,
+     371
+    ]
+   },
+   {
+    "x": 138,
+    "y": 379,
+    "ratio": 1.035,
+    "axis": [
+     175,
+     162,
+     301,
+     284
+    ],
+    "box": [
+     499,
+     4,
+     358,
+     382
+    ]
+   },
+   {
+    "x": 229,
+    "y": 381,
+    "ratio": 1.02,
+    "axis": [
+     158,
+     183,
+     1,
+     284
+    ],
+    "box": [
+     994,
+     4,
+     473,
+     368
+    ]
+   },
+   {
+    "x": 241,
+    "y": 374,
+    "ratio": 1.035,
+    "axis": [
+     144,
+     197,
+     1,
+     306
+    ],
+    "box": [
+     4,
+     474,
+     487,
+     377
+    ]
+   },
+   {
+    "x": 178,
+    "y": 449,
+    "ratio": 1.015,
+    "axis": [
+     25,
+     197,
+     21,
+     1
+    ],
+    "box": [
+     499,
+     474,
+     398,
+     453
+    ]
+   },
+   {
+    "x": 264,
+    "y": 458,
+    "ratio": 1.02,
+    "axis": [
+     25,
+     186,
+     103,
+     0
+    ],
+    "box": [
+     994,
+     474,
+     440,
+     462
+    ]
+   }
+  ],
+  "knightFall": [
+   {
+    "x": 255,
+    "y": 435,
+    "ratio": 0.9,
+    "box": [
+     4,
+     4,
+     475,
+     442
+    ]
+   },
+   {
+    "x": 244,
+    "y": 397,
+    "ratio": 0.9,
+    "box": [
+     547,
+     4,
+     468,
+     402
+    ]
+   },
+   {
+    "x": 286,
+    "y": 355,
+    "ratio": 0.9,
+    "box": [
+     1090,
+     4,
+     521,
+     361
+    ]
+   },
+   {
+    "x": 295,
+    "y": 290,
+    "ratio": 0.9,
+    "box": [
+     4,
+     454,
+     488,
+     304
+    ]
+   },
+   {
+    "x": 279,
+    "y": 226,
+    "ratio": 0.9,
+    "box": [
+     547,
+     454,
+     481,
+     236
+    ]
+   },
+   {
+    "x": 379,
+    "y": 114,
+    "ratio": 0.9,
+    "box": [
+     1090,
+     454,
+     535,
+     124
+    ]
+   }
+  ],
+  "miraFall": [
+   {
+    "x": 210,
+    "y": 473,
+    "ratio": 0.87,
+    "box": [
+     4,
+     4,
+     486,
+     481
+    ]
+   },
+   {
+    "x": 226,
+    "y": 427,
+    "ratio": 0.87,
+    "box": [
+     536,
+     4,
+     408,
+     432
+    ]
+   },
+   {
+    "x": 229,
+    "y": 383,
+    "ratio": 0.87,
+    "box": [
+     1068,
+     4,
+     459,
+     392
+    ]
+   },
+   {
+    "x": 190,
+    "y": 331,
+    "ratio": 0.87,
+    "box": [
+     4,
+     493,
+     490,
+     355
+    ]
+   },
+   {
+    "x": 170,
+    "y": 239,
+    "ratio": 0.87,
+    "box": [
+     536,
+     493,
+     476,
+     261
+    ]
+   },
+   {
+    "x": 162,
+    "y": 128,
+    "ratio": 0.87,
+    "box": [
+     1068,
+     493,
+     524,
+     148
+    ]
+   }
+  ],
+  "lance": [
+   {
+    "x": 184,
+    "y": 391,
+    "ratio": 1.015,
+    "lance": [
+     250,
+     83,
+     -20,
+     0
+    ],
+    "box": [
+     4,
+     4,
+     394,
+     392
+    ]
+   },
+   {
+    "x": 281,
+    "y": 386,
+    "ratio": 1.015,
+    "lance": [
+     336,
+     89,
+     -15,
+     0
+    ],
+    "box": [
+     510,
+     4,
+     482,
+     386
+    ]
+   },
+   {
+    "x": 259,
+    "y": 363,
+    "ratio": 1.03,
+    "lance": [
+     283,
+     122,
+     -3,
+     0
+    ],
+    "box": [
+     1016,
+     4,
+     484,
+     323
+    ]
+   },
+   {
+    "x": 239,
+    "y": 350,
+    "ratio": 1.027,
+    "lance": [
+     403,
+     89,
+     10,
+     0
+    ],
+    "box": [
+     4,
+     404,
+     498,
+     343
+    ]
+   },
+   {
+    "x": 236,
+    "y": 353,
+    "ratio": 1.024,
+    "lance": [
+     351,
+     98,
+     2,
+     0
+    ],
+    "box": [
+     510,
+     404,
+     459,
+     356
+    ]
+   },
+   {
+    "x": 247,
+    "y": 370,
+    "ratio": 1.019,
+    "lance": [
+     306,
+     78,
+     -16,
+     0
+    ],
+    "box": [
+     1016,
+     404,
+     450,
+     375
+    ]
+   }
+  ],
+  "ride": [
+   {
+    "x": 201,
+    "y": 389,
+    "ratio": 0.998,
+    "lance": [
+     266,
+     97,
+     -21,
+     0
+    ],
+    "box": [
+     4,
+     4,
+     414,
+     373
+    ]
+   },
+   {
+    "x": 206,
+    "y": 384,
+    "ratio": 0.991,
+    "lance": [
+     302,
+     99,
+     -20,
+     0
+    ],
+    "box": [
+     543,
+     4,
+     454,
+     386
+    ]
+   },
+   {
+    "x": 248,
+    "y": 400,
+    "ratio": 0.987,
+    "lance": [
+     328,
+     102,
+     -17,
+     0
+    ],
+    "box": [
+     1082,
+     4,
+     531,
+     382
+    ]
+   },
+   {
+    "x": 234,
+    "y": 392,
+    "ratio": 0.99,
+    "lance": [
+     309,
+     113,
+     -18,
+     0
+    ],
+    "box": [
+     4,
+     409,
+     467,
+     396
+    ]
+   },
+   {
+    "x": 251,
+    "y": 395,
+    "ratio": 0.99,
+    "lance": [
+     306,
+     114,
+     -19,
+     0
+    ],
+    "box": [
+     543,
+     409,
+     460,
+     397
+    ]
+   },
+   {
+    "x": 237,
+    "y": 392,
+    "ratio": 0.995,
+    "lance": [
+     312,
+     124,
+     -21,
+     0
+    ],
+    "box": [
+     1082,
+     409,
+     471,
+     379
+    ]
+   }
+  ],
+  "horseStep": [
+   {
+    "x": 219,
+    "y": 407,
+    "ratio": 0.985,
+    "lance": [
+     255,
+     123,
+     -23,
+     0
+    ],
+    "box": [
+     4,
+     4,
+     441,
+     411
+    ]
+   },
+   {
+    "x": 201,
+    "y": 418,
+    "ratio": 0.983,
+    "lance": [
+     253,
+     123,
+     -24,
+     0
+    ],
+    "box": [
+     492,
+     4,
+     428,
+     422
+    ]
+   },
+   {
+    "x": 224,
+    "y": 404,
+    "ratio": 0.982,
+    "lance": [
+     270,
+     129,
+     -22,
+     0
+    ],
+    "box": [
+     980,
+     4,
+     461,
+     408
+    ]
+   },
+   {
+    "x": 233,
+    "y": 408,
+    "ratio": 0.985,
+    "lance": [
+     280,
+     125,
+     -22,
+     0
+    ],
+    "box": [
+     4,
+     437,
+     459,
+     412
+    ]
+   },
+   {
+    "x": 248,
+    "y": 409,
+    "ratio": 0.984,
+    "lance": [
+     291,
+     129,
+     -21,
+     0
+    ],
+    "box": [
+     492,
+     437,
+     480,
+     414
+    ]
+   },
+   {
+    "x": 226,
+    "y": 420,
+    "ratio": 0.984,
+    "lance": [
+     283,
+     134,
+     -19,
+     0
+    ],
+    "box": [
+     980,
+     437,
+     459,
+     425
+    ]
+   }
+  ],
+  "dismount": [
+   {
+    "x": 175,
+    "y": 401,
+    "ratio": 0.955,
+    "lance": [
+     234,
+     90,
+     -21,
+     0
+    ],
+    "box": [
+     4,
+     4,
+     404,
+     406
+    ]
+   },
+   {
+    "x": 180,
+    "y": 373,
+    "ratio": 0.955,
+    "lance": [
+     235,
+     156,
+     0,
+     0
+    ],
+    "box": [
+     501,
+     4,
+     420,
+     377
+    ]
+   },
+   {
+    "x": 170,
+    "y": 357,
+    "ratio": 0.955,
+    "lance": [
+     227,
+     220,
+     14,
+     0
+    ],
+    "box": [
+     998,
+     4,
+     413,
+     364
+    ]
+   },
+   {
+    "x": 182,
+    "y": 389,
+    "ratio": 0.952,
+    "lance": [
+     253,
+     299,
+     12,
+     0
+    ],
+    "box": [
+     4,
+     418,
+     394,
+     394
+    ]
+   },
+   {
+    "x": 180,
+    "y": 390,
+    "ratio": 0.952,
+    "lance": [
+     226,
+     374,
+     0,
+     1
+    ],
+    "box": [
+     501,
+     418,
+     393,
+     396
+    ]
+   },
+   {
+    "x": 167,
+    "y": 375,
+    "ratio": 0.95,
+    "lance": [
+     213,
+     359,
+     0,
+     1
+    ],
+    "box": [
+     998,
+     418,
+     489,
+     377
+    ]
+   }
+  ],
+  "serena": [
+   {
+    "x": 162,
+    "y": 339,
+    "ratio": 0.972,
+    "lance": [
+     207,
+     323,
+     0,
+     1
+    ],
+    "box": [
+     4,
+     4,
+     479,
+     344
+    ]
+   },
+   {
+    "x": 159,
+    "y": 316,
+    "ratio": 0.972,
+    "lance": [
+     204,
+     300,
+     0,
+     1
+    ],
+    "box": [
+     491,
+     4,
+     475,
+     322
+    ]
+   },
+   {
+    "x": 161,
+    "y": 316,
+    "ratio": 0.972,
+    "lance": [
+     206,
+     300,
+     0,
+     1
+    ],
+    "box": [
+     978,
+     4,
+     477,
+     320
+    ]
+   },
+   {
+    "x": 211,
+    "y": 463,
+    "ratio": 0.886,
+    "lance": [
+     273,
+     102,
+     -15,
+     0
+    ],
+    "box": [
+     4,
+     488,
+     453,
+     468
+    ]
+   },
+   {
+    "x": 215,
+    "y": 470,
+    "ratio": 0.886,
+    "lance": [
+     237,
+     103,
+     -16,
+     0
+    ],
+    "box": [
+     491,
+     488,
+     461,
+     476
+    ]
+   },
+   {
+    "x": 215,
+    "y": 466,
+    "ratio": 0.886,
+    "lance": [
+     262,
+     106,
+     -15,
+     0
+    ],
+    "box": [
+     978,
+     488,
+     460,
+     471
+    ]
+   }
+  ],
+  "footArt": [
+   {
+    "x": 202,
+    "y": 406,
+    "ratio": 1.01,
+    "axis": [
+     120,
+     155,
+     2,
+     2
+    ],
+    "box": [
+     4,
+     4,
+     385,
+     411
+    ]
+   },
+   {
+    "x": 157,
+    "y": 470,
+    "ratio": 1.035,
+    "axis": [
+     107,
+     74,
+     271,
+     2
+    ],
+    "box": [
+     632,
+     4,
+     307,
+     475
+    ]
+   },
+   {
+    "x": 406,
+    "y": 372,
+    "ratio": 1.018,
+    "axis": [
+     220,
+     97,
+     3,
+     96
+    ],
+    "box": [
+     1260,
+     4,
+     620,
+     376
+    ]
+   },
+   {
+    "x": 315,
+    "y": 373,
+    "ratio": 1.018,
+    "axis": [
+     156,
+     227,
+     2,
+     361
+    ],
+    "box": [
+     4,
+     489,
+     502,
+     378
+    ]
+   },
+   {
+    "x": 213,
+    "y": 472,
+    "ratio": 1.007,
+    "axis": [
+     132,
+     210,
+     45,
+     1
+    ],
+    "box": [
+     632,
+     489,
+     420,
+     477
+    ]
+   },
+   {
+    "x": 267,
+    "y": 430,
+    "ratio": 0.982,
+    "axis": [
+     166,
+     215,
+     1,
+     349
+    ],
+    "box": [
+     1260,
+     489,
+     518,
+     436
+    ]
+   }
+  ],
+  "footTravel": [
+   {
+    "x": 225,
+    "y": 363,
+    "ratio": 1.025,
+    "axis": [
+     160,
+     178,
+     1,
+     285
+    ],
+    "box": [
+     4,
+     4,
+     463,
+     367
+    ]
+   },
+   {
+    "x": 219,
+    "y": 369,
+    "ratio": 1.03,
+    "axis": [
+     155,
+     182,
+     2,
+     288
+    ],
+    "box": [
+     475,
+     4,
+     445,
+     373
+    ]
+   },
+   {
+    "x": 210,
+    "y": 375,
+    "ratio": 1.026,
+    "axis": [
+     155,
+     181,
+     1,
+     289
+    ],
+    "box": [
+     946,
+     4,
+     443,
+     357
+    ]
+   },
+   {
+    "x": 219,
+    "y": 369,
+    "ratio": 1.025,
+    "axis": [
+     156,
+     179,
+     3,
+     289
+    ],
+    "box": [
+     4,
+     387,
+     453,
+     371
+    ]
+   },
+   {
+    "x": 208,
+    "y": 372,
+    "ratio": 1.026,
+    "axis": [
+     149,
+     183,
+     3,
+     289
+    ],
+    "box": [
+     475,
+     387,
+     448,
+     375
+    ]
+   },
+   {
+    "x": 209,
+    "y": 375,
+    "ratio": 1.025,
+    "axis": [
+     149,
+     184,
+     1,
+     293
+    ],
+    "box": [
+     946,
+     387,
+     454,
+     347
+    ]
+   }
+  ],
+  "footFall": [
+   {
+    "x": 244,
+    "y": 396,
+    "ratio": 0.995,
+    "axis": [
+     139,
+     216,
+     1,
+     369
+    ],
+    "box": [
+     4,
+     4,
+     425,
+     400
+    ]
+   },
+   {
+    "x": 272,
+    "y": 362,
+    "ratio": 0.98,
+    "axis": [
+     134,
+     224,
+     1,
+     337
+    ],
+    "box": [
+     550,
+     4,
+     453,
+     365
+    ]
+   },
+   {
+    "x": 240,
+    "y": 316,
+    "ratio": 0.978,
+    "axis": [
+     146,
+     206,
+     2,
+     298
+    ],
+    "box": [
+     1096,
+     4,
+     467,
+     319
+    ]
+   },
+   {
+    "x": 255,
+    "y": 272,
+    "ratio": 0.98,
+    "box": [
+     4,
+     412,
+     433,
+     298
+    ]
+   },
+   {
+    "x": 257,
+    "y": 186,
+    "ratio": 0.98,
+    "box": [
+     550,
+     412,
+     448,
+     210
+    ]
+   },
+   {
+    "x": 257,
+    "y": 110,
+    "ratio": 0.98,
+    "box": [
+     1096,
+     412,
+     538,
+     134
+    ]
+   }
+  ],
+  "footWait": [
+   {
+    "x": 204,
+    "y": 421,
+    "ratio": 0.969,
+    "axis": [
+     119,
+     160,
+     2,
+     3
+    ],
+    "box": [
+     4,
+     4,
+     386,
+     425
+    ]
+   },
+   {
+    "x": 203,
+    "y": 425,
+    "ratio": 0.969,
+    "axis": [
+     118,
+     161,
+     1,
+     3
+    ],
+    "box": [
+     456,
+     4,
+     406,
+     430
+    ]
+   },
+   {
+    "x": 203,
+    "y": 425,
+    "ratio": 0.969,
+    "axis": [
+     118,
+     159,
+     1,
+     1
+    ],
+    "box": [
+     908,
+     4,
+     430,
+     429
+    ]
+   },
+   {
+    "x": 203,
+    "y": 426,
+    "ratio": 0.969,
+    "axis": [
+     118,
+     162,
+     1,
+     4
+    ],
+    "box": [
+     4,
+     442,
+     444,
+     430
+    ]
+   },
+   {
+    "x": 203,
+    "y": 422,
+    "ratio": 0.969,
+    "axis": [
+     118,
+     162,
+     1,
+     5
+    ],
+    "box": [
+     456,
+     442,
+     415,
+     426
+    ]
+   },
+   {
+    "x": 206,
+    "y": 420,
+    "ratio": 0.969,
+    "axis": [
+     121,
+     164,
+     4,
+     6
+    ],
+    "box": [
+     908,
+     442,
+     392,
+     424
+    ]
+   }
+  ],
+  "footRelease": [
+   {
+    "x": 155,
+    "y": 440,
+    "ratio": 1.012,
+    "axis": [
+     45,
+     201,
+     3,
+     1
+    ],
+    "box": [
+     4,
+     4,
+     355,
+     446
+    ]
+   },
+   {
+    "x": 326,
+    "y": 442,
+    "ratio": 1.024,
+    "axis": [
+     139,
+     123,
+     3,
+     2
+    ],
+    "box": [
+     555,
+     4,
+     543,
+     445
+    ]
+   },
+   {
+    "x": 276,
+    "y": 360,
+    "ratio": 1.023,
+    "axis": [
+     134,
+     204,
+     2,
+     339
+    ],
+    "box": [
+     1106,
+     4,
+     469,
+     365
+    ]
+   },
+   {
+    "x": 279,
+    "y": 370,
+    "ratio": 1.015,
+    "axis": [
+     177,
+     138,
+     1,
+     87
+    ],
+    "box": [
+     4,
+     458,
+     479,
+     374
+    ]
+   },
+   {
+    "x": 114,
+    "y": 433,
+    "ratio": 0.999,
+    "axis": [
+     120,
+     160,
+     2,
+     4
+    ],
+    "box": [
+     555,
+     458,
+     383,
+     437
+    ]
+   },
+   {
+    "x": 218,
+    "y": 404,
+    "ratio": 0.989,
+    "axis": [
+     176,
+     131,
+     3,
+     171
+    ],
+    "box": [
+     1106,
+     458,
+     489,
+     409
+    ]
+   }
+  ]
+ }
+}

@@ -465,7 +465,7 @@
       Anime.draw(c,cell,k);
     }else if(z) {
       c.scale(k,k);c.translate(-z.origin[0],-z.origin[1]);
-      V.scene(c,z,{art:false,sprite:parts?V.recoilParts(parts):side==='enemy'?Anime.head(v.role):null});
+      V.scene(c,z,{art:false,sprite:parts?V.recoilParts(parts):side==='ally'?Anime.head(null,identity):Anime.head(v.role)});
     }
     c.restore();
     if(fallen&&v.s.fall&&!v.reduced&&v.showFx){
@@ -896,7 +896,8 @@
         else{
           const k=scaleFor(a,point,z.horse)/(.887*a.scale);
           ctx.scale(k,k);ctx.translate(-z.origin[0],-z.origin[1]);
-          V.scene(ctx,z,{art:false,sprite:parts?V.recoilParts(parts):side==='enemy'?Anime.head(v.role):null});
+          const identity=v.scene.motion.sides[side].character;
+          V.scene(ctx,z,{art:false,sprite:parts?V.recoilParts(parts):side==='ally'?Anime.head(null,identity):Anime.head(v.role)});
         }
         ctx.restore();
       }

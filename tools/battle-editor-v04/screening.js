@@ -25,7 +25,7 @@
     }
   }
   function mount(api){
-    let busy=false,latest=null,rendered='',ready=false,shown='',ticker=0;
+    let busy=false,latest=null,rendered='',ready=false,shown='',ticker=0,personal=false;
     const own=$('castVoice'),art=$('castArt');
     const M=root.ValdiaModel,ally=$('castAlly');
     options(ally,[['','個別設定'],...Object.keys(D.squad).sort((a,b)=>M.heights[b]-M.heights[a]).map(id=>
@@ -243,7 +243,7 @@
       $('castLines').onchange();
       const total=Array.from(pack.shots.values()).reduce((n,rows)=>n+rows.length,0);
       const count=tabs.reduce((n,btn)=>n+api.rows(btn.dataset.person).filter(row=>clipFor(row,btn.dataset.person)).length,0);
-      say('castCount','追加の顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+'　音声 '+count+'本');
+      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+'　音声 '+count+'本');
       const source=rows.map(row=>clipFor(row)).find(Boolean)?.provider;
       $('castExplain').textContent=castName(speaker)+'　'+covered+'/'+rows.length+'本　'+(covered?
         (source==='sound'?'Sound':'Fish Audio')+'　収録済みの台詞を選んで試聴できます。戦闘と録画ではスピーカーをオンにしてください。倍速時は字幕のみです。':
@@ -353,6 +353,7 @@
       $('castJoy').disabled=!data.calls.has('joy');$('castGrief').disabled=!data.calls.has('grief');
       say('castNeigh',data.calls.size?'勝敗に合わせて自動再生':'試写パックに収録');
       art.disabled=!hasArt;art.checked=hasArt&&Anime.active();
+      $('castRemove').hidden=!personal;
       own.disabled=!data.voices.size||!ready;
       $('castControls').hidden=!hasArt&&!data.voices.size;
       faces();updateLines();
@@ -368,6 +369,7 @@
       try{
         announce(file?'作画と音声を照合しています…':'');
         const data=await Anime.use(file,decode);
+        personal=!!file;
         ready=!!data.voices.size;own.checked=ready;
         const id=api.scene().motion.sides.ally.character;
         speaker=Object.hasOwn(D.squad,id)&&api.rows(id).some(r=>clipFor(r,id))?id:data.voices.values().next().value?.person||'mira';
@@ -375,10 +377,12 @@
           try{await Anime.keep(file);announce(file?'この端末に保存しました。正式保管庫は変更しません。':'この端末の試写パックを解除しました。')}
           catch{announce(file?'この画面では有効です。再読込時にもう一度指定してください。':'端末の保存解除に失敗しました。')}
         }else announce(file?'端末専用の試写素材を使用中です。':'');
+        if(data.artIssue)announce(data.artIssue+'　ページを再読み込みしてください。');
         try{
-          if(!file)sessionStorage.removeItem('valdia-screening-art');
+          if(!file&&save)sessionStorage.removeItem('valdia-screening-art');
           if(!save&&sessionStorage.getItem('valdia-screening-art')==='off')Anime.show(false);
         }catch{}
+        return true;
       }catch(e){announce('読込を中止しました。'+(e instanceof SyntaxError?'JSONを確認してください。':e.message))}
       finally{
         busy=false;
@@ -405,8 +409,12 @@
       if(!file&&typeof root.valdiaPrivatePack==='function'){
         try{file=await root.valdiaPrivatePack()}catch{announce('同梱素材を開けません。試写パックを直接選択してください。')}
       }
-      if(file)await install(file);
-      else{faces();updateLines();api.redraw()}
+      if(await install(file))return;
+      if(file){
+        const error=$('castPackStatus').textContent;
+        await install(null);personal=true;$('castRemove').hidden=false;
+        announce(error+'　同梱の作画で表示します。');
+      }
     }
     return {paint,restore,updateLines,voices,stopMeter};
   }

@@ -75,6 +75,12 @@ async function main(){
    assert.match(await label('filmWords'),/俺を置いて/);
    assert.equal((await p.textContent('#mediaDetails')).match(/後ずさり｜/g)?.length,4);
    await load('cavalry');assert.equal(await label('filmWords'),'俺たちの速さ、見切れるか！');
+   assert.match(await label('castCount'),/顔 49.+横顔 18.+原画 84/);
+   const hasRider=async()=>String(await p.getAttribute('#filmCanvas','data-illustrated')).split(' ').includes('ally');
+   assert.ok(await hasRider());
+   assert.match(await p.locator('#filmFace').evaluate(i=>i.src),/trial-art\/faces\/lucas\.webp/);
+   await click('castArt');await ready();assert.ok(!await hasRider());
+   await click('castArt');await ready();assert.ok(await hasRider());
    const blur=async()=>Number(await p.getAttribute('#filmCanvas','data-gallop-blur'));
    await seek(.72);await ready();assert.ok(await blur()>.4);
    assert.match(await label('castHeight'),/187 cm/);

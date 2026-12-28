@@ -57,7 +57,9 @@ test('15 classes use 5 concealed silhouettes per country with a separate elite c
       assert.ok(!hero.regular);assert.equal(hero.portraitId,u.id);
     }
   }
-  assert.equal(mob.size,30);assert.equal(named.size,15);assert.equal(O.portraitIds.size,46);
+  assert.equal(mob.size,30);assert.equal(named.size,15);assert.equal(O.portraitIds.size,49);
+  for(const id of ['gareth','gina','felix','lucas'])assert.ok(O.portraitIds.has(id));
+  assert.ok(!O.portraitIds.has('mira'));
   assert.equal(O.uniform(scene,'unknown','regular'),false);
   scene.motion.sides.enemy.character='gina';
   assert.equal(O.cast(scene),null);

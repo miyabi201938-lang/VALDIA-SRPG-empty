@@ -162,14 +162,17 @@
   let current=media(),enabled=true;
   const get=()=>current;
   const portrait=(role,expr)=>enabled&&current.faces.get(role.portraitId||role.id)||drawn(role,expr);
-  function head(role){
-    const part=enabled&&current.heads.get(role?.portraitId||role?.id);
+  function head(role,ally=null){
+    const id=ally??role?.portraitId??role?.id;
+    const part=enabled&&current.heads.get(id);
     if(!part)return;
+    const facing=ally?1:-1;
     return (c,z,slot,pos,angle)=>{
+      if(z.dir!==facing)return false;
       if(slot==='knot')return true;
-      if(slot!=='head'||z.dir>0)return false;
+      if(slot!=='head')return false;
       c.save();c.translate(...pos.slice(0,2));c.rotate(angle);c.scale(part.ratio,part.ratio);
-      c.drawImage(part.image,-part.x,-part.y);c.restore();return true;
+      paint(c,part,1);c.restore();return true;
     };
   }
   async function use(file,prepare){
@@ -177,6 +180,8 @@
     try{
       if(file)await next.open(file);
       if(prepare)await prepare(next.voices,next.calls);
+      // Shipped art is never stored in IndexedDB with an imported file.
+      try{await root.ValdiaTrialArt?.load(next)}catch(e){next.artIssue=e.message}
     }catch(e){next.dispose();throw e}
     const prev=current;current=next;prev.dispose();enabled=true;
     return next;
@@ -189,10 +194,14 @@
     const hand={x:(x-row.x)*row.ratio*k,y:released?-15*k:(y-row.y)*row.ratio*k};
     return {hand,angle,released,tip:{x:hand.x+M.lance.reach*k*Math.cos(angle),y:hand.y+M.lance.reach*k*Math.sin(angle)}};
   }
+  function paint(c,row,r){
+    const {image,x,y,box=[0,0,image.width,image.height]}=row;
+    c.drawImage(image,...box,-r*x,-r*y,r*box[2],r*box[3]);
+  }
   function draw(c,row,k){
     const r=k*row.ratio;
     root.ValdiaGear.paint(c,root.ValdiaGear.placement(row.sheet,row.index),k);
-    c.drawImage(row.image,-r*row.x,-r*row.y,r*row.image.width,r*row.image.height);
+    paint(c,row,r);
     if(row.lance){
       const {hand,angle,released}=lancePose(row,k);
       c.save();c.translate(hand.x,hand.y);c.rotate(angle);c.scale(k,k);
