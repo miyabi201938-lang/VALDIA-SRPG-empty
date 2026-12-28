@@ -385,7 +385,9 @@ function persistSpeech(next){
 function refreshSharedFaces(){
  const read=async path=>{const res=await fetch(sharedBase+path,{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);return res.json()};
  const scripts=read("tools/battle-presentation-editor/speech-library.json").then(v=>{
-   sharedSpeech=Speech.normalizeSpeech(v);renderSharedLines();screening?.updateLines();libraryStatus();refreshDialogue()
+   sharedSpeech=Speech.normalizeSpeech(v);
+   sharedSpeech.profiles=Director.duelProfiles(sharedSpeech.profiles);
+   renderSharedLines();screening?.updateLines();libraryStatus();refreshDialogue()
  });
  const pictures=read(S.imagePath).then(async v=>{speechFaces=Portraits.sharedIndex(v);speechFaceOptions();refreshSpeechFacePreview();showTime();
   sharedEffectImages=Portraits.sharedIndex(v,"face_overlay").map(r=>{const image=new Image();image.onload=()=>{paintSpeechPortraitFx();paintBattlePortraitFx();refreshStill()};image.src=sharedBase+r.path.split("/").map(encodeURIComponent).join("/");return {...r,image}});updateOverlayControls();
@@ -709,7 +711,9 @@ function rebuild(){
  stop();const corrected=Q.normalizeOrder(scene.strikes);if(corrected.changed){scene.strikes=corrected.strikes;$text("quickStatus","攻撃順を修正しました。追撃は最初の攻撃には設定できません。");}
  try{const tracks=localTracks();compiled=E.compile(scene,Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].followup?.length*(localFrameMs[side].followup||120)])),Object.fromEntries(E.SIDES.map(side=>[side,localPoses[side].attack?.length*(localFrameMs[side].attack||120)])),Object.fromEntries(E.SIDES.map(side=>[side,Object.fromEntries(["hit","evade","guard"].map(p=>[p,localPoses[side][p]?.length*(localFrameMs[side][p]||120)]))])),tracks);
  if(screening)Track.fit(compiled,lineAt,screening.voices(),!!Cast.cast(scene)?.ai);
- Director.extend(compiled,tracks);scene=compiled.scene;rebuildMedia();cinema?.issue("");$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
+ Director.extend(compiled,tracks);
+ if(screening)Track.finish(compiled,lineAt,screening.voices());
+ scene=compiled.scene;rebuildMedia();cinema?.issue("");$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
  catch(err){cinema?.issue(err.message||String(err));compiled=null;stopAmbientAudio();mediaPlan=null;mediaCursor=null;actionSoundPlan=[];clearMediaNodes();$("reactionFlash").hidden=true;$text("error",err.message||String(err));$text("result","入力を修正すると再生できます。");$("timeline").replaceChildren();$("ruler").replaceChildren();}
  for(const id of ["play","pause","rewind","skip","seek","download","draftSave","posePreview"])$(id).disabled=!compiled;updateChargePreview();renderQuick();if(corrected.changed)renderStrikes();if(compiled)persistDraft();
 }
@@ -1057,8 +1061,8 @@ $("quickPlay").onclick=()=>{if(!compiled)return;seekTo(0);$("previewPanel").scro
 let frameExport=false;
 function refreshStill(){if(compiled&&!playing&&!poseMode)showTime()}
 function renderSharedLines(){
- const rows=sharedSpeech.profiles[speechPerson]??[];
- options($("filmLines"),[["",rows.length?"共通 "+rows.length+"件から選ぶ":"共通セリフなし"],
+ const rows=sharedSpeech.profiles[speechPerson]??Director.readings17[speechPerson]??[];
+ options($("filmLines"),[["",rows.length?"試写用 "+rows.length+"件から選ぶ":"試写用の台詞なし"],
   ...rows.map((v,i)=>[String(i),[speechLabels[v.action],speechHealthLabels[v.health],speechStaLabels[v.staBand],v.text].filter(Boolean).join(" ｜ ")])]);
  $("filmLines").disabled=!rows.length;
 }
@@ -1170,7 +1174,7 @@ function finishTake(){
  // A deep link opens the sample once. Reload after adopting or returning restores the draft.
  const url=new URL(location.href);
  if(url.searchParams.has("take")){
-   for(const key of ["take","nation","ai"])url.searchParams.delete(key);
+   for(const key of ["take","nation","ai","ally"])url.searchParams.delete(key);
    try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
  }
 }
@@ -1250,9 +1254,9 @@ window.addEventListener("message",async event=>{
 });
 function attachCinema(){
  $("filmLines").onchange=()=>{
-   const row=sharedSpeech.profiles[speechPerson]?.[$("filmLines").value];
+   const row=(sharedSpeech.profiles[speechPerson]??Director.readings17[speechPerson])?.[$("filmLines").value];
    if(!row)return;
-   speechEditing=-1;renderSpeechList();speechFields(row);speechNotice("共通のセリフを入力欄にコピーしました。");
+   speechEditing=-1;renderSpeechList();speechFields(row);speechNotice("試写用の台詞を入力欄にコピーしました。");
  };
  $("filmFace").addEventListener("load",()=>queueMicrotask(refreshStill));
  $("battleLinePortrait").addEventListener("load",()=>queueMicrotask(refreshStill));
@@ -1290,7 +1294,7 @@ function attachCinema(){
    speech(side){$("portraitFxSide").value=side;renderPortraitFxFields();switchSpeechPerson(scene.motion.sides[side].character)}
  });
  if(cinema)screening=window.ValdiaScreening.mount({
-   scene:()=>scene,compiled:()=>compiled,rows:()=>sharedSpeech.profiles.mira??[],actions:speechLabels,lineAt,
+   scene:()=>scene,compiled:()=>compiled,rows:id=>[...(sharedSpeech.profiles[id]??[]),...(Director.readings17[id]??[])],actions:speechLabels,lineAt,
    stop,redraw:refreshStill,local:(side="enemy")=>Object.keys(localPoses[side]).length>0,hint:cinema.hint,
    jump:at=>{seekTo(at);$("filmView").scrollIntoView({block:"center"})},
    change(){cinema.stage.trim();renderAll();warmShot()},

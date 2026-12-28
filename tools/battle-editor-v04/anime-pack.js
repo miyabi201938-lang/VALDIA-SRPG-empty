@@ -41,9 +41,11 @@
     throw Error('PNGが途中で切れています。');
   }
   function voiceInfo(v){
-    need(map(v)&&v.person==='mira'&&v.provider==='fish-audio'&&v.model==='s3-pro-free'&&
-      v.status==='unapproved-preview'&&/^[a-f0-9]{32}$/i.test(v.reference_id)&&/^[a-f0-9]{64}$/i.test(v.sha256)&&
-      typeof v.text==='string'&&v.text.trim()&&v.text.length<=300,'ミラの無料試聴ファイルを確認してください。');
+    need(map(v)&&v.status==='unapproved-preview'&&/^[a-f0-9]{64}$/.test(v.sha256)&&
+      typeof v.text==='string'&&v.text.trim()&&v.text.length<=300,'試聴ファイルを確認してください。');
+    if(v.provider==='sound')need(Object.hasOwn(M.heights,v.person),'話者を確認してください。');
+    else need(v.person==='mira'&&v.provider==='fish-audio'&&v.model==='s3-pro-free'&&
+      /^[a-f0-9]{32}$/i.test(v.reference_id),'ミラの無料試聴ファイルを確認してください。');
   }
   async function audio(v,horse){
     if(!horse)voiceInfo(v);
@@ -51,7 +53,7 @@
     const data=bytes(v.mp3,1024*1024);
     need((data[0]===73&&data[1]===68&&data[2]===51||data[0]===255&&(data[1]&224)===224)&&
       await hash(data)===v.sha256,'試聴ファイルのハッシュが一致しません。');
-    return horse?{horse,hash:v.sha256,data}:{text:v.text,hash:v.sha256,data};
+    return horse?{horse,hash:v.sha256,data}:{person:v.person,text:v.text,provider:v.provider,hash:v.sha256,data};
   }
   function shape(raw){
     need(raw?.schema===schema&&raw.status==='unapproved-preview'&&['faces','figures','heads','voices'].every(k=>map(raw[k])));
@@ -97,8 +99,9 @@
       try{
         for(const [k,call] of Object.entries(raw.serena??{}))calls.set(k,await audio(call,k));
         for(const row of Object.values(raw.voices)){
-          need(!voices.has(row.text),'同じセリフが重複しています。');
-          voices.set(row.text,await audio(row));
+          const id=Track.key(row.person,row.text);
+          need(!voices.has(id),'同じ人物のセリフが重複しています。');
+          voices.set(id,await audio(row));
         }
         const tasks=[];
         for(const [id,source] of Object.entries(raw.faces))tasks.push(async()=>faces.set(id,(await png(source)).url));
@@ -261,6 +264,7 @@
     if(action==='dodge'&&f>1&&f<7)return at('knightRelease',f<2||f>=5?4:5)||at('knightArt',5);
     return at('knightWait',Math.floor(f/2)%6)||rest;
   }
+  const Track=typeof module==='object'?require('./dialogue-track'):root.ValdiaDialogueTrack;
   return {schema,limit,bytes,hash,inspectPNG,voiceInfo,audio,shape,keep,media,use,get,drawn,portrait,
     cell,head,draw,axis,lancePose,active:()=>enabled,show:v=>{enabled=!!v}};
 });

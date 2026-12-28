@@ -5,9 +5,11 @@
   else root.ValdiaDialogueTrack=api;
 })(globalThis,function(){
   'use strict';
+  function key(person,text){return person+'\n'+text}
   function match(c,line,voices) {
-    if(!line||c.scene.motion.sides[line.side]?.character!=='mira')return;
-    return voices.get(line.text);
+    if(!line)return;
+    const id=c.scene.motion.sides[line.side]?.character;
+    return voices.get(key(id,line.text));
   }
   // The first order can already be visible before the first segment starts.
   // Reserve that same interval for an explicit line. Otherwise the automatic
@@ -27,19 +29,34 @@
   function fit(c,lineAt,voices,orders=false){
     if(!(voices.size||orders)||!c.scene.motion.enabled)return;
     let delta=0;
+    const first=c.segments[0],opening=lineAt(0);
+    if(first&&first.start>0&&opening?.phase==='brace'){
+      const clip=match(c,opening,voices);
+      if(clip)delta=Math.max(0,clip.duration+.055-first.start);
+    }
     for(const s of c.segments){
       for(const k of ['start','launch','release','impact','settle','end'])s[k]+=delta;
       const w=s.weaponMotion,line=lineAt(s.start+.000001),clip=match(c,line,voices);
       const order=orders&&s.actor==='enemy'&&line?.ai;
-      if(!(clip||order)||!w||w.charge||s.actor!==line.side||line.phase!=='attack')continue;
-      const onset=line.since??s.start;
-      const duration=order?Math.min(1.82,.72+.053*line.text.length):clip.duration+.04;
-      const hold=Math.min(3500,Math.ceil(1000*(duration-(s.impact-onset))));
-      if(hold<=0)continue;
-      for(const k of ['ready','attackStart','release','impact','recoverStart','end'])w[k]+=hold;
-      for(const k of ['launch','release','impact','settle','end'])s[k]+=hold/1000;
-      s.timing.windup+=hold/1000;
-      delta+=hold/1000;
+      if((clip||order)&&w&&!w.charge&&s.actor===line.side&&line.phase==='attack'){
+        const onset=line.since??s.start;
+        const duration=clip?clip.duration+.04:Math.min(1.82,.72+.053*line.text.length);
+        const hold=Math.min(3500,Math.ceil(1000*(duration-(s.impact-onset))));
+        if(hold>0){
+          for(const k of ['ready','attackStart','release','impact','recoverStart','end'])w[k]+=hold;
+          for(const k of ['launch','release','impact','settle','end'])s[k]+=hold/1000;
+          s.timing.windup+=hold/1000;
+          delta+=hold/1000;
+        }
+      }
+      // Give a voiced reaction its own beat before the next order or victory.
+      const reply=lineAt(s.impact+.000001);
+      const answer=reply?.side===s.target&&match(c,reply,voices);
+      if(answer){
+        s.replyEnd=s.impact+answer.duration+.055;
+        const next=c.segments[s.index+1];
+        if(next)delta+=Math.max(0,s.replyEnd-(next.start+delta));
+      }
     }
     if(!delta)return;
     for(const cue of c.cues)if(cue.kind==='impact')cue.time=c.segments[cue.index].impact;
@@ -80,5 +97,9 @@
     const cue={time:mark.time,sound:'horseCall',clip,side:'ally',gain:mark.kind==='joy'?.75:.67};
     return [...score,cue].sort((a,b)=>a.time-b.time);
   }
-  return {match,scripted,fit,plan,mix,horse};
+  function finish(c,lineAt,voices){
+    if(!voices.size)return;
+    for(const row of plan(c,lineAt,voices))c.duration=Math.max(c.duration,row.time+row.clip.duration+.17);
+  }
+  return {key,match,scripted,fit,finish,plan,mix,horse};
 });

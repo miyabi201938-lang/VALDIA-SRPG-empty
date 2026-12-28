@@ -211,6 +211,15 @@ body:has(#film:not([hidden])) {background:#10141b}
 #film #castControls {margin-top:10px;justify-content:start}
 #castControls button {margin-left:auto!important}
 #film #castListen {margin:11px 0 6px;gap:6px}
+#film #castTroupe {margin:12px 0 6px;gap:5px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#film #castTroupe button {display:flex;min-width:0;flex-direction:column;justify-content:center;gap:1px;min-height:58px;padding:6px 0;line-height:1.4;font-size:13px}
+#film #castTroupe button span {font-size:11px;color:#adc1d1;font-variant-numeric:tabular-nums}
+#film #castTroupe button[aria-pressed=true] {color:#ffe8b3;border-color:#cbab68;background:#4b3926}
+#film #castTroupe button[aria-pressed=true] span {color:#ebcc94}
+@media (max-width:480px) {
+  #film #castTroupe button {font-size:clamp(10px,2.75vw,13px)}
+  #film #castTroupe {gap:3px}
+}
 #film #castListen select {flex:1;font-size:12px;text-overflow:ellipsis}
 #castPackStatus:not(:empty){margin-top:9px;color:#b7dfd3}
 #castSoundStatus {margin-top:6px;border-top:1px solid #394251;padding-top:6px}

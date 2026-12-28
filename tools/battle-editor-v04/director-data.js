@@ -12,6 +12,88 @@
     mira:['mobile-infantry','長剣'],gareth:['heavy-armor','戦斧'],lucas:['cavalry','騎槍'],
     gina:['archer','弓'],felix:['tactician','短剣']
   };
+  // Only adapt known group calls from the published library. Never rewrite
+  // a custom line, a scene override, or the underlying story dialogue.
+  const oneOnOne={
+    mira:new Map([
+      ['私が前に出る。合図を待て。','退け。私の剣が届くぞ。'],
+      ['右を空けろ。私が斬り込む。','右が空いたな。'],
+      ['傷は浅い。隊列を崩すな。','かすっただけだ。次は私だ。'],
+      ['私の血だ。……前を見ろ。','私の血だ。……それがどうした。'],
+      ['先に行け。ここは私が持つ。','私を倒すなら、今しかないぞ。'],
+      ['……息を合わせろ。行くぞ。','……いい間合いだ。'],
+      ['はっ……次で、道を開く。','はっ……次で決める。'],
+      ['……一太刀だ。それで通す。','……お前には一太刀で足りる。'],
+      ['息を整えろ。……私もだ。','お互い、息が上がったな。'],
+      ['肩を貸すのは、後でいい。','よく粘る。……だが、ここまでだ。'],
+      ['庇うな。まだ剣は握れる。','片腕で十分だ。'],
+      ['息が……いや、今だ。行け！','息が……いや、そこだ！'],
+      ['ここを抜ければ、全員帰れる。','お前さえ、倒せば……！'],
+      ['……退路だけは確保する。','……お前も、退く気はないか。'],
+      ['刃を返す。下がれ。','今の一撃、返すぞ。'],
+      ['動くぞ。先に叩く。','先に動かせはしない。'],
+      ['下がれ。私が受ける。','その一撃は、私が受ける。'],
+      ['全隊、左右に開け！','逃げ場はないぞ。'],
+      ['全員、生きて帰るぞ！','お前には負けん！'],
+      ['私の命令だ……生きろッ！','私の命、そう安くはない！'],
+      ['くっ……位置を保て。','くっ……やるな。'],
+      ['……っ、持ち場を離れるな。','……っ、見切ったつもりだったが。'],
+      ['はっ……追撃に、備えろ。','はっ……次は、食らわん。'],
+      ['受けた。今だ、回れ！','受けたぞ。次はどうする？'],
+      ['私の後ろに、下がっていろ。','……まだ、抜かせん。'],
+      ['剣を……押し、返せ……！','重い……だが、押し返す！'],
+      ['あと少し……持ちこたえろ。','あと少し……まだ、耐えられる。'],
+      ['指揮を、引き継げ……。全員、撤退だ。','見事だ……私の負けだ。'],
+      ['……全員を、連れて帰れ……。','……お前の剣が、上だったか。'],
+      ['刃を収めろ。負傷者の確認を。','剣を引け。もう勝負はついた。'],
+      ['終わったか。……全員、いるな。','……いい腕だった。'],
+      ['先に、部下の手当てを頼む。','深く入ったな。……私の傷もだ。'],
+      ['全員無事か。……そうか。よかった。','先に倒れたのは、お前か。'],
+      ['……すまない。少し、肩を貸せ。','……立っているのが、やっとだ。'],
+      ['私が受ける。合図で回り込め。','来い。お前の腕を見せてみろ。'],
+      ['まだだ。あと半歩、引きつける。','あと半歩で、私の間合いだ。'],
+      ['傷は後だ。来るぞ。','この傷が、そんなに気になるか。'],
+      ['私をかばうな。左右に散れ。','とどめを刺しに来たか。'],
+      ['息を整えろ。私も、そうする。','ふっ……まだ続けるか？'],
+      ['はぁ……踏み込む足を、見ろ。','はぁ……踏み込みが浅いぞ。']
+    ]),
+    lucas:new Map([
+      ['行こう、セレナ！　風を追い越すぞ！','俺たちの速さ、見切れるか！'],
+      ['大丈夫だ、セレナ。俺を信じろ。','落馬を狙ってるな。そうはいくか！'],
+      ['息は合ってる。もう一駆けだ！','その間合い、ひと息で詰めるぞ！'],
+      ['あと、ひと駆け……頼む！','あと、ひと駆けで……届く！'],
+      ['もう一度だけ、頼む！','はぁ……まだ追いつける！'],
+      ['ははっ、さすがだ、セレナ！','ははっ、惜しかったな！'],
+      ['俺は平気だ。お前は……？','俺を狙うとは……やるな！'],
+      ['セレナ、合図で左だ！','こっちだ。俺が相手になる！'],
+      ['俺は動ける。合わせてくれ、セレナ！','俺が手綱を放すとでも思ったか？'],
+      ['はぁ……次の一歩、頼んだぞ。','はぁ……お前も、しぶといな。'],
+      ['もうひと息だ……一緒に帰ろう。','もうひと息だ……まだ、いける。']
+    ])
+  };
+  function duelProfiles(profiles){
+    const result={...profiles};
+    for(const [id,lines] of Object.entries(oneOnOne)){
+      if(profiles[id])result[id]=profiles[id].map(row=>lines.has(row.text)?{...row,text:lines.get(row.text)}:row);
+    }
+    return result;
+  }
+  // Trial dialogue stays in the director. Local and published scripts always win.
+  function readings(attack,counter,followup,critical,brace,hit,guard,evade,defeat,victory,low,empty){
+    const actions={attack,counter,followup,critical,brace,hit,guard,evade,defeat,victory};
+    return [...Object.entries(actions).map(([action,text])=>({action,text})),
+      {action:'attack',health:'critical',text:low,portraitExpression:'lowhp'},
+      {action:'attack',staBand:'heavy',text:empty,portraitExpression:'fatigueheavy'}];
+  }
+  const readings17={
+    gareth:readings('俺をどかしてみろ。','踏み込みが浅い。','まだ終わってないぞ。','ここで食い止める！','正面から来い。',
+      'ぐっ……浅い。','効かんな。','見えてるぞ。','お前の、勝ちだ……。','悪くない腕だ。','膝は、まだ動く。','息が……まだ、やれる。'),
+    gina:readings('あたしの獲物だ！','お返しだよ！','もう一本！','その隙、もらった！','あんた、やる気だね？',
+      'いったいねえ！','甘いよ！','こっちだよ！','あんた、強いね……。','あたしの勝ちだね！','まだ、弓は引ける！','はあ……腕が、重いね。'),
+    felix:readings('あなたの手は読めました。','読み通りです。','もう一手。','ここで、詰みです！','さて、どう来る。',
+      'これは、痛い。','想定内です。','おっと、失礼。','見落としが……ありましたね。','いい勝負でしたね。',
+      '帰り道は……確保しました。','お互い、息が切れましたね。')
+  };
   function castAlly(scene,id){
     if(!Object.hasOwn(squad,id))return false;
     const [classId,label]=squad[id],[name,,weapon]=M.people[id];
@@ -59,6 +141,7 @@
       s.strikes=[attack('ally','hit',12),attack('enemy','guard',3),attack('ally','critical',18,{spCost:2,attackKind:'followup',camera:1.2})];
     }
     if(params){
+      if(params.has('ally'))castAlly(s,params.get('ally'));
       if(params.has('nation'))O.uniform(s,params.get('nation'),'regular');
       if(params.has('ai')&&Object.hasOwn(Speech.aiProfiles,params.get('ai')))s.direction.enemyAI=params.get('ai');
     }
@@ -97,7 +180,8 @@
       if(mounted(compiled.scene,last.target,last)&&(track?.dismount||!duration))
         last.fall.hooves=M.retreatSteps.map(at);
       last.fall.victory=victoryAt(last);
-      compiled.duration=Math.max(compiled.duration,last.fall.end+.68,last.fall.body+1.04);
+      compiled.duration=Math.max(compiled.duration,last.fall.end+.68,last.fall.body+1.04,
+        last.replyEnd&&compiled.scene.direction?.closingMs?last.fall.victory+1.15:0);
       const rider=compiled.scene.motion.sides.ally;
       if(compiled.scene.motion.enabled&&rider.character==='lucas'&&mounted(compiled.scene,'ally',last)){
         const lost=last.target==='ally';
@@ -124,7 +208,7 @@
     frame.phase=t<f.knee?'決着':t<f.weapon?'膝をつく':t<f.body?'倒れ込み':t<f.end?'着地':s.target==='ally'?'敗北':'撃破';
     return frame;
   }
-  function victoryAt(s){return Math.max(s.end+.14,(s.fall?.body??0)+.26)}
+  function victoryAt(s){return Math.max(s.end+.14,(s.fall?.body??0)+.26,s.replyEnd??0)}
   // Exposure across the gallop only. Keep the last location of the set for
   // the following riposte. Position and blur are pure functions of time.
   function travel(c,s,mt,reduced=false){
@@ -222,12 +306,12 @@
     const choose=(event,phase,index)=>{
       const from=lib=>Speech.selectSpeech(event,lib,seed+index,faces,base)[phase];
       // A local character definition wins; absent situations still use published lines.
-      return from(profiles.local) || from(profiles.shared);
+      return from(profiles.local) || from(profiles.shared) || (options.opponents&&from(readings17));
     };
     function solo(u,other,action,since) {
       const ctx=Speech.speechContext(u,other,u.hp,action);
       const pick=lib=>Speech.pickSpeech(lib[u.characterId],ctx,seed+s.index);
-      const line=pick(profiles.local)||pick(profiles.shared);
+      const line=pick(profiles.local)||pick(profiles.shared)||(options.opponents&&pick(readings17));
       if(!line)return describe(extra(u,other,action,s.index),u.side,action,since,action);
       const portrait=line.portrait||Speech.faceURL(faces,u.characterId,action,base,line.portraitExpression,ctx);
       return describe({...line,portrait},u.side,action,since,action);
@@ -243,7 +327,7 @@
       const generic=role&&x.actor==='enemy';
       // Slot the defender's opening order ahead of a generic opponent's line.
       // Do not split quick ripostes into two subtitles that are too brief to read.
-      const since=x.index?x.start:generic?(scene.direction?.openingMs||0)/1000:0;
+      const since=x.index?x.start:generic&&scene.direction?.openingMs?x.start:0;
       return {attack:()=>{
           const line=choose(event,'attack',x.index);
           if(line)return describe(line,x.actor,'attack',x.index===0?0:x.start,attack);
@@ -407,5 +491,5 @@
     const b=Speech.staBand(sta,maxSta);
     return h+' ・ '+({fresh:'余力あり',light:'軽い疲労',medium:'息切れ',heavy:'疲労限界'}[b]||'—');
   }
-  return {takes,squad,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,floor};
+  return {takes,squad,duelProfiles,readings17,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,floor};
 });

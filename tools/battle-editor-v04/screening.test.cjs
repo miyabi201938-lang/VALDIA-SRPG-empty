@@ -217,3 +217,52 @@ test('a screening import fails closed on wrong source, unknown asset, excessive 
   await assert.rejects(A.audio({mp3:'SUQzWA==',sha256:'a'.repeat(64)},'joy'));
   const old=A.get();await assert.rejects(A.use(new Blob([JSON.stringify(raw)])));assert.equal(A.get(),old);
 });
+
+test('duel readings address the opponent and never alter imported dialogue, portraits or condition tags',()=>{
+  const snapshot=JSON.stringify(profiles),adapted=D.duelProfiles(profiles);
+  const calls=/隊長|お前たち|待機せよ|全員|左右に|全隊|撃て|放て|斉射|伝令を|追うな[。！]|担当を|交代を|引き継|構えろ|手当て|先頭は|我に続け|俺に続け|隊列|合図|味方|二列目|皆、|前列|押し返せ|離れるな|守りを固め|突撃の|報告せよ/;
+  assert.equal(adapted.mira[0].text,'退け。私の剣が届くぞ。');
+  assert.match(adapted.lucas.find(v=>v.action==='defeat').text,/セレナ/);
+  for(const [id,lines] of Object.entries({...adapted,...D.readings17})){
+    if(id in profiles)assert.deepEqual(lines.map(({text,...v})=>v),profiles[id].map(({text,...v})=>v));
+    for(const r of lines)assert.doesNotMatch(r.text,calls);
+  }
+  for(const item of O.units)for(const country of O.nations)for(const ai of [null,...Object.keys(AI.profiles)]){
+    for(const rank of ['elite','regular']){
+      const role={...O.roleFor(item.id,country.id,rank),ai};
+      for(const action of AI.actions)for(const seed of [0,1]){
+        const ctx={action,health:seed?'heavy':'healthy',staBand:seed?'medium':'fresh'};
+        assert.doesNotMatch(O.say(role,ctx,seed).text,calls);
+        if(seed)assert.doesNotMatch(O.say(role,{action},1).text,calls);
+      }
+    }
+  }
+  assert.equal(JSON.stringify(profiles),snapshot);
+});
+test('a new voice only plays for its own actor, honours local dialogue, avoids overlaps and keeps the final syllable',()=>{
+  for(const [id,rows] of Object.entries(D.readings17)){
+    const voices=new Map(rows.map(v=>[Track.key(id,v.text),{person:id,text:v.text,duration:2.35}]));
+    for(const key of ['duel','defense','evade','retreat']){
+      const sc=D.example(E,key,new URLSearchParams({ally:id}));
+      const c=E.compile(sc),baseline=structuredClone(c.final);
+      const at=t=>D.cue(c,t,options(c));
+      const mine={side:'ally',text:rows[0].text};
+      assert.equal(Track.match(c,mine,voices).person,id);
+      assert.equal(Track.match(c,{...mine,side:'enemy'},voices),undefined);
+      assert.equal(Track.match(c,{...mine,text:'別の台詞'},voices),undefined);
+      if(key==='duel'){
+        const local=D.cue(c,0,options(c,{[id]:[{action:'attack',text:'手入力のセリフ'}]}));
+        assert.equal(local.text,'手入力のセリフ');
+      }
+      Track.fit(c,at,voices);D.extend(c);Track.finish(c,at,voices);
+      const list=Track.plan(c,at,voices);
+      assert.equal(list.length,({duel:4,defense:5,evade:4,retreat:2})[key],id+' '+key);
+      for(const [i,line] of list.entries()){
+        assert.equal(at(line.time+.001).text,line.text);
+        assert.equal(at(line.time+line.clip.duration-.001).text,line.text);
+        assert.ok(line.time+line.clip.duration<=(list[i+1]?.time??c.duration));
+      }
+      assert.deepEqual(c.final,baseline);assert.deepEqual(Track.mix([],list,1,2),[]);
+    }
+  }
+});

@@ -1,4 +1,4 @@
-/* 端末への試写書き出し。キャンバスと標準効果音だけを記録する。 */
+/* 端末への試写書き出し。プレビューと同じ戦闘音・台詞を記録する。 */
 (function(root){
   'use strict';
   const $=id=>document.getElementById(id);
@@ -19,8 +19,8 @@
     const status=t=>msg.textContent=t;
     const name=()=>$('filmTitle').textContent.slice(0,72).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_');
     if(!supported){recButton.disabled=true;status('このブラウザではPNGを保存できます。')}
-    exact.onchange=()=>status(exact.checked?'1コマずつ処理します。スピーカーがオンのときは標準効果音も収録します。':
-      '動画は先頭から記録します。音を有効にすると標準効果音が入ります。');
+    exact.onchange=()=>status(exact.checked?'1コマずつ処理します。スピーカーをオンにすると戦闘音と有効な台詞音声も収録します。':
+      '動画は先頭から記録します。スピーカーをオンにすると戦闘音と有効な台詞音声が入ります。');
     function check(){
       if($('filmPlay').disabled)throw Error('シーン内のエラーを確認してください。');
       if(Number(canvas.dataset.pending)>0)throw Error('原画の読込中です。数秒後にもう一度お試しください。');
@@ -103,7 +103,7 @@
           });
           checkSession();
           save(file,name()+'_試写_30fps.webm');
-          status('30fpsの動画を保存しました。'+(include?'標準効果音付き':'無音'));
+          status('30fpsの動画を保存しました。'+(include?'戦闘音付き':'無音'));
           release(s);return;
         }
         s.stream=canvas.captureStream(30);
@@ -119,7 +119,7 @@
             if(!data.size){status('録画データを取得できませんでした。');return}
             const suffix=recorder.mimeType.includes('mp4')?'mp4':'webm';
             save(data,name()+'_試写.'+suffix);
-            status('動画を保存しました。'+(audio?'標準効果音付き':'無音'));
+            status('動画を保存しました。'+(audio?'戦闘音付き':'無音'));
           }finally{release(s)}
         };
         recorder.start(500);api.play();

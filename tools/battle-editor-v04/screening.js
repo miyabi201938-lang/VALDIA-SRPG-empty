@@ -181,20 +181,41 @@
       }
       api.hint('自動セリフを有効にするか、敵のセリフを指定してください。');
     };
+    let speaker='mira';
+    const castName=id=>M.people[id][0].split('・')[0];
+    const clipFor=(row,id=speaker)=>row&&Anime.get().voices.get(Track.key(id,row.text));
+    const tabs=Object.keys(D.squad).map(id=>{
+      const el=document.createElement('button');
+      el.type='button';el.dataset.person=id;
+      el.append(document.createTextNode(castName(id)),document.createElement('span'));
+      el.onclick=()=>{api.stop();speaker=id;updateLines()};
+      $('castTroupe').append(el);
+      return el;
+    });
     function updateLines(){
-      const rows=api.rows(),pack=Anime.get();
-      const items=rows.map((row,i)=>[String(i),[pack.voices.has(row.text)?'♪':'—',api.actions[row.action],row.text].join('　')])
-        .filter(([i])=>!pack.voices.size||pack.voices.has(rows[i].text));
+      const rows=api.rows(speaker),pack=Anime.get();
+      const covered=rows.filter(row=>clipFor(row)).length;
+      for(const btn of tabs){
+        const id=btn.dataset.person,lines=api.rows(id);
+        const count=lines.filter(row=>clipFor(row,id)).length;
+        btn.setAttribute('aria-pressed',String(id===speaker));
+        btn.lastChild.textContent=count?count+' / '+lines.length:'台本 '+lines.length;
+      }
+      const items=rows.map((row,i)=>[String(i),[clipFor(row)?'♪':'—',
+        row.health==='critical'?'瀕死':row.staBand==='heavy'?'息切れ':api.actions[row.action],row.text].join('　')])
+        .filter(([i])=>!covered||clipFor(rows[i]));
       options($('castLines'),items);
       $('castLines').disabled=!items.length;
-      $('castAll').disabled=!items.length||!ready;
+      $('castAll').disabled=!covered||!ready;
       $('castList').disabled=!rows.length;
       $('castLines').onchange();
-      const covered=rows.filter(row=>pack.voices.has(row.text)).length;
       const total=Array.from(pack.shots.values()).reduce((n,rows)=>n+rows.length,0);
-      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+'　音声 '+covered+'/'+rows.length);
-      $('castExplain').textContent=covered?'収録済みのセリフだけを表示しています。「試聴」は戦闘音がオフでも再生できます。戦闘中と録画ではスピーカーをオンにしてください。倍速は字幕のみです。':
-        '「試写パックを開く」で音声入りの試写用JSONを選んでください。台本は音声がなくても保存できます。';
+      const count=tabs.reduce((n,btn)=>n+api.rows(btn.dataset.person).filter(row=>clipFor(row,btn.dataset.person)).length,0);
+      say('castCount','追加の顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+'　音声 '+count+'本');
+      const source=rows.map(row=>clipFor(row)).find(Boolean)?.provider;
+      $('castExplain').textContent=castName(speaker)+'　'+covered+'/'+rows.length+'本　'+(covered?
+        (source==='sound'?'Sound':'Fish Audio')+'　収録済みの台詞を選んで試聴できます。戦闘と録画ではスピーカーをオンにしてください。倍速時は字幕のみです。':
+        'この人物は台本のみです。音声入りの試写パックを開くと、台詞を試聴できます。');
     }
     function paint(c,frame,stats,line,seed){
       if(!c)return;
@@ -232,13 +253,13 @@
         }else say('castState','固有人物');
       }
       latest=Track.match(c,line,Anime.get().voices);
-      const msg=latest?(!own.checked?'声オフ':Number($('speed').value)>1?'倍速・字幕のみ':!$('soundOn').checked?'戦闘音オフ':'♪ ミラ'):line?'字幕':'台本待機';
+      const msg=latest?(!own.checked?'声オフ':Number($('speed').value)>1?'倍速・字幕のみ':!$('soundOn').checked?'戦闘音オフ':'♪ '+castName(latest.person)):line?'字幕':'台本待機';
       say('castNow',msg);$('castNow').dataset.playable=String(!!latest);
       $('castQuick').hidden=!latest;
     }
     $('castLines').onchange=()=>{
-      const r=api.rows()[$('castLines').value];
-      $('castHear').disabled=busy||!ready||!Anime.get().voices.has(r?.text);
+      const r=api.rows(speaker)[$('castLines').value];
+      $('castHear').disabled=busy||!ready||!clipFor(r);
     };
     function stopMeter(){
       if(ticker)cancelAnimationFrame(ticker);
@@ -260,7 +281,9 @@
         const i=Math.max(0,starts.findLastIndex(x=>x<=t));
         if(index!==i){
           index=i;
-          const v=list[i],row=api.rows().findIndex(x=>x.text===v.text);
+          const v=list[i];
+          if(v.person&&speaker!==v.person){speaker=v.person;updateLines()}
+          const row=api.rows(speaker).findIndex(x=>x.text===v.text);
           if(row>=0){$('castLines').value=String(row);$('castLines').onchange()}
           say('castPlayed',(v.horse?'セレナ':(i+1)+' / '+list.length)+'　'+v.duration.toFixed(1)+'秒');
         }
@@ -269,26 +292,28 @@
       };
       frame();
     }
-    const selected=()=>Anime.get().voices.get(api.rows()[$('castLines').value]?.text);
+    const selected=()=>clipFor(api.rows(speaker)[$('castLines').value]);
     $('castLines').addEventListener('change',()=>{if(ticker)api.stop()});
     $('castStop').onclick=api.stop;
     $('castQuick').onclick=()=>{if(ticker)api.stop();else if(latest)listen([latest],true)};
     $('castHear').onclick=()=>{const v=selected();if(v)listen([v])};
-    $('castAll').onclick=()=>listen(api.rows().map(r=>Anime.get().voices.get(r.text)).filter(Boolean));
+    $('castAll').onclick=()=>listen(api.rows(speaker).map(r=>clipFor(r)).filter(Boolean));
     $('castList').onclick=()=>{
-      const data={character:'mira',lines:api.rows().map((r,i)=>({number:i+1,recorded:Anime.get().voices.has(r.text),...r}))};
+      const data={character:speaker,lines:api.rows(speaker).map((r,i)=>({number:i+1,recorded:!!clipFor(r),...r}))};
       const a=document.createElement('a');
-      a.download='ミラ_戦闘セリフと収録状況.json';
+      a.download=castName(speaker)+'_戦闘セリフと収録状況.json';
       a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     };
     $('castToPack').onclick=()=>{
+      const id=latest?.person||ally.value;
+      if(id&&id!==speaker){api.stop();speaker=id;updateLines()}
       if(latest){
-        $('castLines').value=String(api.rows().findIndex(v=>v.text===latest.text));
+        $('castLines').value=String(api.rows(speaker).findIndex(v=>v.text===latest.text));
         $('castLines').onchange();
       }
       $('castPackHeading').closest('section').scrollIntoView({block:'center'});
-      (ready?$('castHear'):$('castLoad')).focus({preventScroll:true});
+      ($('castHear').disabled?$('castLoad'):$('castHear')).focus({preventScroll:true});
     };
     function refresh(){
       const data=Anime.get(),hasArt=data.faces.size+data.shots.size+data.heads.size>0;
@@ -311,6 +336,8 @@
         announce(file?'作画と音声を照合しています…':'');
         const data=await Anime.use(file,decode);
         ready=!!data.voices.size;own.checked=ready;
+        const id=api.scene().motion.sides.ally.character;
+        speaker=Object.hasOwn(D.squad,id)&&api.rows(id).some(r=>clipFor(r,id))?id:data.voices.values().next().value?.person||'mira';
         if(save){
           try{await Anime.keep(file);announce(file?'この端末に保存しました。正式保管庫は変更しません。':'この端末の試写パックを解除しました。')}
           catch{announce(file?'この画面では有効です。再読込時にもう一度指定してください。':'端末の保存解除に失敗しました。')}
