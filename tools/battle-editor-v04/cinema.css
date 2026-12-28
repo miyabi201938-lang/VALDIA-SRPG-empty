@@ -274,3 +274,16 @@ body:has(#film:not([hidden])) {background:#10141b}
   #film #castControls {gap:6px}
   #film #castControls label {font-size:12px}
 }
+
+/* 試写用の音声を再生バーから試聴。 */
+#film #voiceBar {margin:12px 0 1px;flex-wrap:wrap;gap:6px}
+#film #voicePick {flex:1;width:0;min-height:38px;text-overflow:ellipsis}
+#film #voiceBar button {min-height:38px}
+#film #voiceBar [hidden] {display:none}
+#film #voiceNote {flex-basis:100%;font-size:12px;color:#b7c4d7;line-height:1.55}
+#film #voiceHere {color:var(--gold);border-color:#745c3a}
+#film #voiceAgain {color:#efc684}
+@media(max-width:420px){
+  #film #voiceBar :is(button,select) {padding-inline:7px;font-size:12px;min-height:40px}
+  #film #voiceNote {font-size:11px}
+}

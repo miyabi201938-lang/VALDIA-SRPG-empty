@@ -179,9 +179,17 @@
     const next=media();
     try{
       if(file)await next.open(file);
-      if(prepare)await prepare(next.voices,next.calls);
-      // Shipped art is never stored in IndexedDB with an imported file.
-      try{await root.ValdiaTrialArt?.load(next)}catch(e){next.artIssue=e.message}
+      // Shipped media never enters the user file or IndexedDB. A missing
+      // sound must not prevent the character art from being installed.
+      const results=await Promise.allSettled([
+        root.ValdiaTrialArt?.load(next),root.ValdiaTrialAudio?.load(next)
+      ]);
+      if(results[0].status==='rejected')next.artIssue=results[0].reason?.message;
+      if(results[1].status==='rejected')next.audioIssue='同梱の音声を一部読み込めませんでした。';
+      if(prepare){
+        const issue=await prepare(next.voices,next.calls);
+        if(issue)next.audioIssue=issue;
+      }
     }catch(e){next.dispose();throw e}
     const prev=current;current=next;prev.dispose();enabled=true;
     return next;

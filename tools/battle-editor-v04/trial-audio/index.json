@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "actors": {
+    "gareth": [
+      {
+        "text": "俺をどかしてみろ。",
+        "bytes": 33164,
+        "sha256": "1147b950f72eef911b28dc1a58e91d9d682edbdb9f0f5409d5370f41f8f9c7e1"
+      },
+      {
+        "text": "踏み込みが浅い。",
+        "bytes": 25004,
+        "sha256": "5d7b8b3ae61d2f6a104338bdca5ba0c377ee7cfd46a0974203f988b144cb453e"
+      },
+      {
+        "text": "まだ終わってないぞ。",
+        "bytes": 25964,
+        "sha256": "c8766e073bdece810343ff00fb2e5a403a1fac8c873f40f7ae9506484fa4c689"
+      },
+      {
+        "text": "ここで食い止める！",
+        "bytes": 23084,
+        "sha256": "004a7baacd6eba75988c3df154a4a0e94fc4f7fc8c5280bef47b633cb3d3f65a"
+      },
+      {
+        "text": "正面から来い。",
+        "bytes": 27884,
+        "sha256": "c06e1d006b8519a5001d3619677cffd3a2682492dfe91c0ad4513dbc7f842144"
+      },
+      {
+        "text": "ぐっ……浅い。",
+        "bytes": 27404,
+        "sha256": "d29fe70846edc53f27eb94f37fdbc87af38e24914981234f6cc37ef53e522ed1"
+      },
+      {
+        "text": "効かんな。",
+        "bytes": 16364,
+        "sha256": "70ca3419522994d07d37a0800e183d5a77e4f1de85b3e329c4fd6a14a8fff758"
+      },
+      {
+        "text": "見えてるぞ。",
+        "bytes": 17804,
+        "sha256": "c29f1017033d19afd915a4b84f83ffb1c84f083debc0fa2c5305d5ecd3188797"
+      },
+      {
+        "text": "お前の、勝ちだ……。",
+        "bytes": 42764,
+        "sha256": "00f0f456fb65923d110fc24bc0d484db71f3c142ba7784be860e1a7b5ac7c3ba"
+      },
+      {
+        "text": "悪くない腕だ。",
+        "bytes": 29324,
+        "sha256": "a117c2a2e171931afd0374a6746fb9e36b2f71ae2426697dd1d3cdd77e5216a1"
+      },
+      {
+        "text": "膝は、まだ動く。",
+        "bytes": 41324,
+        "sha256": "e0ca03027417b0f54a01223667e886b677e04fac64b5b9331fc6afa53633164d"
+      },
+      {
+        "text": "息が……まだ、やれる。",
+        "bytes": 44204,
+        "sha256": "8e74de3e89920bf57547fbc87997e078926a75c639cfc8f57bd39788a7987cc7"
+      }
+    ],
+    "gina": [
+      {
+        "text": "あたしの獲物だ！",
+        "bytes": 27884,
+        "sha256": "1437c364149c7069cae7ad348167199c1e55bba512b94f25d6b6c07c414d3073"
+      },
+      {
+        "text": "お返しだよ！",
+        "bytes": 26924,
+        "sha256": "7b93d9bdcb3bbaa3aea1c0d7cdd23adc58eac5236f699b20edc09791c083cecb"
+      },
+      {
+        "text": "もう一本！",
+        "bytes": 21644,
+        "sha256": "2cdcc3f76a259c5bbe780246eb5ee4e1d7720705d8bab8044facf59f49019c27"
+      },
+      {
+        "text": "その隙、もらった！",
+        "bytes": 27404,
+        "sha256": "b4bdef705537ccfe383fbfad06cf835554371a7439402d333759e1dc58ffa00b"
+      },
+      {
+        "text": "あんた、やる気だね？",
+        "bytes": 33644,
+        "sha256": "3d791eae6befd15985b5a665ca9083ed15cf006c8a4d947d73c989dedd26da63"
+      },
+      {
+        "text": "いったいねえ！",
+        "bytes": 25004,
+        "sha256": "a06c52849b599e5ffe7fb4e4698fdc68b15c71bf6fae687df6f31e008125c126"
+      },
+      {
+        "text": "甘いよ！",
+        "bytes": 21164,
+        "sha256": "010f0968ee72bdc7ed10991aa55e00162b7675d0ebeef5f2159425189b5b93a1"
+      },
+      {
+        "text": "こっちだよ！",
+        "bytes": 26444,
+        "sha256": "5cda8c8c33436a609553ec362a4737bd287ec639c9cf601a09b20dd2facbb123"
+      },
+      {
+        "text": "あんた、強いね……。",
+        "bytes": 36524,
+        "sha256": "9ac39acbfb3b6d297cfc82cbee8af33992a7481e16fb8da4a861c3245e6530a5"
+      },
+      {
+        "text": "あたしの勝ちだね！",
+        "bytes": 30764,
+        "sha256": "05ff4d88ea74f059eb011ca809e589e2f1e929c4be83457fb239e4872e1e6980"
+      },
+      {
+        "text": "まだ、弓は引ける！",
+        "bytes": 36524,
+        "sha256": "9eb7f49eb9fbae11773202e0c0e4a504d1228672753453685fcd6c5b05d7fa54"
+      },
+      {
+        "text": "はあ……腕が、重いね。",
+        "bytes": 52364,
+        "sha256": "8d28074661a17265e00a455664567ba5a253a52901ab13930ed11547b7f51b9c"
+      }
+    ],
+    "felix": [
+      {
+        "text": "あなたの手は読めました。",
+        "bytes": 45644,
+        "sha256": "3378c843e6d35af2d905ab0da9d211ddabd325828c728d3cf47d19bc41b83d77"
+      },
+      {
+        "text": "読み通りです。",
+        "bytes": 29324,
+        "sha256": "900adbffd6eb0fe71064800b10c7f346da9254e04cc3e31f173e48cb61b28409"
+      },
+      {
+        "text": "もう一手。",
+        "bytes": 23564,
+        "sha256": "705cbef83695ebdfe5e3d477c383fc38149e123359619b922ad2c238e4376ebe"
+      },
+      {
+        "text": "ここで、詰みです！",
+        "bytes": 32684,
+        "sha256": "6d44802531342dda669a5d8656f974f2e12826adf494a5e23a3af43890d98638"
+      },
+      {
+        "text": "さて、どう来る。",
+        "bytes": 25964,
+        "sha256": "85ccbcfd0caadd2994d5e105a0e2bc8ad331822adf48e2bc7eea187a4974de14"
+      },
+      {
+        "text": "これは、痛い。",
+        "bytes": 29804,
+        "sha256": "1e7662cda1b09699d36aa0520fed8bd5f2ec8f6747d169182078fbed0603141d"
+      },
+      {
+        "text": "想定内です。",
+        "bytes": 26924,
+        "sha256": "5545de27de0e6477484f0d2240e7fd56cdae118527d413fdacebc11556b3a9eb"
+      },
+      {
+        "text": "おっと、失礼。",
+        "bytes": 25004,
+        "sha256": "031d1dee52046390c68ab22f9ec34f137550191cbf63f43c7b72a17aae62ed50"
+      },
+      {
+        "text": "見落としが……ありましたね。",
+        "bytes": 54764,
+        "sha256": "2b8b9cbb3f577d4f38a7b6da7a4997acdf06c0e9b6a6a9d558288314ac3304de"
+      },
+      {
+        "text": "いい勝負でしたね。",
+        "bytes": 34124,
+        "sha256": "e824f2fa310c35434d73eaba56f62f9b87407a2e43b62bf79d909c1fb401cc42"
+      },
+      {
+        "text": "帰り道は……確保しました。",
+        "bytes": 49484,
+        "sha256": "a4672720dd689fc265f0fbb0247f65f2e4dd680bcc71decb4396b6e374eba083"
+      },
+      {
+        "text": "お互い、息が切れましたね。",
+        "bytes": 52844,
+        "sha256": "6f3a4c5d3362a9db761df1381cd6e065a606fc8a46bcac3bef28922318600ce0"
+      }
+    ],
+    "serena": [
+      {
+        "call": "joy",
+        "bytes": 24692,
+        "sha256": "5a75cbc8bbaadb8511478d1c963cff62e696c7a161b68c1e4a2dd5a6af4fc5b5"
+      },
+      {
+        "call": "grief",
+        "bytes": 27764,
+        "sha256": "bc20aee6d46906bf5e111df9781d30d1f25df799e300f88048790a3717c970de"
+      }
+    ]
+  }
+}

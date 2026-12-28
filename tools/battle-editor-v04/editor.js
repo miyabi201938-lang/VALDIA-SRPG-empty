@@ -1252,6 +1252,8 @@ window.addEventListener("message",async event=>{
  }catch(e){reply(false,e.message)}finally{receivingStudio=false}
 });
 function attachCinema(){
+ // No autoplay. Unlock the audio context on the first Play or Audition tap.
+ if(!environmentFocus)$("soundOn").checked=true;
  $("filmLines").onchange=()=>{
    const row=(sharedSpeech.profiles[speechPerson]??Director.readings17[speechPerson])?.[$("filmLines").value];
    if(!row)return;
@@ -1326,5 +1328,3 @@ restoreDraft(true).finally(()=>{
  }else refreshSharedFaces();
 });
 })();
-
-

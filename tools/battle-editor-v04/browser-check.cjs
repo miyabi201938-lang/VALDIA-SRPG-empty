@@ -61,6 +61,8 @@ async function main(){
    await click('filmFirst');await click('filmNext');assert.ok(Number(await value('filmSeek'))>0);
    await click('filmPrev');await click('filmFirst');
    console.log('Playback, scrubbing, HP, STA, expressions and automatic lines OK');
+   assert.equal(await p.getAttribute('#filmSound','aria-pressed'),'true');
+   await click('filmSound');
    assert.equal(await p.getAttribute('#filmSound','aria-pressed'),'false');
    await click('filmSound');
    await p.waitForFunction(()=>document.querySelector('#filmSound').dataset.bank==='ready');
@@ -76,6 +78,10 @@ async function main(){
    assert.equal((await p.textContent('#mediaDetails')).match(/後ずさり｜/g)?.length,4);
    await load('cavalry');assert.equal(await label('filmWords'),'俺たちの速さ、見切れるか！');
    assert.match(await label('castCount'),/顔 49.+横顔 18.+原画 84/);
+   assert.match(await label('castCount'),/音声 36本/);
+   assert.equal(await p.locator('#voicePick option').count(),38);
+   assert.equal(await p.isDisabled('#castJoy'),false);
+   assert.equal(await p.isDisabled('#castGrief'),false);
    const hasRider=async()=>String(await p.getAttribute('#filmCanvas','data-illustrated')).split(' ').includes('ally');
    assert.ok(await hasRider());
    assert.match(await p.locator('#filmFace').evaluate(i=>i.src),/trial-art\/faces\/lucas\.webp/);
