@@ -101,20 +101,21 @@
     });
     return {center:(pair[0]+pair[1])*.5,pair,height};
   }
-  function horseAt(action,time,a,k,brace=0) {
+  function horseAt(action,time,a,k,brace=0,ending) {
     const retreat=action==='collapse'?backSteps(time*M.fall.last):null;
     if(retreat){action='stand';brace=pulse(time,0,.24,.32,.89)*.66}
     const t=wrap(time),w=t*tau,g=gaitTiming(action,a.lead),fast=g.speed>500;
     const bob=fast?10*cos(w*2-.8)-6*cos(w+.6):action==='trot'?9*sin(2*w-.6):action==='pace'?4*sin(2*w):1.8*sin(w);
-    const weight=sin(pi*brace);
+    const joy=ending?.joy||0,grief=ending?.grief??(retreat?ease(time,.73,1):0);
+    const weight=Math.max(sin(pi*brace),joy*.95);
     const pitch=D*((fast?5.4*sin(w-1.75):action==='trot'?2*sin(2*w):1.2*sin(w))-weight*6);
     const center=[0,-219+bob-6*weight,-(retreat?.center??0)];
     const anchor=(x,y,z)=>add(center,rotate([x,y,z],pitch));
     const saddle=anchor(0,-66,-11), seat=add(saddle,[0,-11,0]);
     const neck=anchor(0,-29,90);
-    const slope=(fast?39+6.5*sin(w-1):action==='pace'?23+4*sin(2*w):22+2*sin(w))+k.neck-weight*12;
+    const slope=(fast?39+6.5*sin(w-1):action==='pace'?23+4*sin(2*w):22+2*sin(w))+k.neck-weight*12+grief*107;
     const poll=add(neck,[0,-125*cos(slope*D),125*sin(slope*D)]);
-    const headAngle=(fast?46:26)+3.5*sin(w-.62)+k.neck*.4+k.poll-weight*16;
+    const headAngle=(fast?46:26)+3.5*sin(w-.62)+k.neck*.4+k.poll-weight*16+joy*66-grief*35;
     const jaw=add(poll,[0,95*cos(headAngle*D),95*sin(headAngle*D)]);
     const legs=[];
     for(const id of ['HL','HR','FL','FR']) {
@@ -161,7 +162,7 @@
       const h=(tailAngle+(fast?10:3)*sin(w*2-.55*i)-2*i)*D;
       tail.push(add(tail.at(-1),[1.4*sin(w-i*.48),24*cos(h),-24*sin(h)]));
     }
-    return {center,legs,neck,poll,jaw,headAngle,saddle,seat,rump,tail,pitch,fast,bob,gait:g};
+    return {center,legs,neck,poll,jaw,headAngle,saddle,seat,rump,tail,pitch,fast,bob,gait:g,joy,grief};
   }
   function actionAt(p,t,k,fk,h,options) {
     const mode=p.action, a=M.who(p), c=M.clip(p), w=t*tau;
@@ -203,7 +204,10 @@
     if(h)blade=-51+4*sin(w)+attack*46;
     // Lower the lance from the rider's shoulder to a foot soldier's upper torso.
     // The editable contact marker drives this pose in both the studio and stage.
-    if(h&&mode==='charge'&&a.weapon==='spear')blade+=24*pulse(q,.32,.51,.63,.89);
+    if(h&&a.weapon==='spear'){
+      blade=-20+2.3*sin(w);
+      if(mode==='charge')blade+=33*pulse(q,.18,.55,.63,.95);
+    }
     blade+=-25*guard+13*dodge+55*hurt-win*46;
     const breath=(fk.rootY+818.66)*.12;
     const step=drive?pulse(q,.17,.5,.73,1):recover?1-ease(t,.17,.87):0;
@@ -223,7 +227,10 @@
       const near=id==='R', forward=near?-1:1, lower=id.toLowerCase();
       const step=b.go?strideAt(t+(near?.5:0),FK.gait[p.action].stance,stride,b.run?79:28,p.action):null;
       const hipLocal=turn([s*hips*a.width,0,0],b.pelvicYaw);
-      let z=forward*(b.idle?16:40)+(!near?b.step*58:0)-(near?b.dodge*57:0)+forward*b.guard*10;
+      // At three quarters the projected hip width closes much of the guard.
+      // Keep a planted rear boot visible under the field cloak.
+      const stance=b.idle?16:a.regiment?62:40;
+      let z=forward*stance+(!near?b.step*58:0)-(near?b.dodge*57:0)+forward*b.guard*10;
       let up=(!near?19*pulse(b.q,.17,.31,.32,.5)*+(p.action==='slash'||p.action==='thrust'):0);
       if(!near){
         // The leading foot returns through the air. While the foot is down
@@ -394,7 +401,7 @@
   function groundDepth(type,reach,v) {
     const s=v[1],c=Math.abs(v[0])/Math.max(.001,Math.hypot(v[0],v[1]));
     if(type==='bow')return -28*s+102*c+4;
-    if(type==='spear')return Math.max(-114*s+5*c,reach*s,174*s+13*c,92*s+23*c);
+    if(type==='spear')return Math.max(-M.lance.butt*s+5*c,reach*s,(reach-52)*s+13*c);
     if(type==='axe')return Math.max(-49*s+5*c,83*s+28*c,111*s+19*c,121*s+3*c);
     return Math.max(-23*s+5.75,9*s+22*c,reach*s);
   }
@@ -402,7 +409,7 @@
     const a=M.who(p), c=M.clip(p), f=clamp(frame,0,M.period(p)), t=M.phase(p,f);
     const k=M.read(p,f);
     const fk=fkAt(p.action==='walk'||p.action==='run'?p.action:'ready',t);
-    const h=p.role==='foot'?null:horseAt(options.stationary?'stand':p.action,options.gaitPhase??t,a,k,options.brace);
+    const h=p.role==='foot'?null:horseAt(options.stationary?'stand':p.action,options.gaitPhase??t,a,k,options.brace,options.ending);
     const b=actionAt(p,t,k,fk,h,options);
     const falling=p.action==='collapse';
     const custom=falling?collapse(p,t,k,b,h):p.action==='compose'?mixPoses(p,f,k,b):null;
@@ -434,7 +441,8 @@
       const u=i/10, lag=u*.9;
       const lagWind=(b.slash||p.action==='thrust')?.85*pulse(b.q-lag*.16,.14,.55,.63,1):0;
       const wind=mix(b.flow,lagWind*a.flow,b.slash||p.action==='thrust'?u*.66:0);
-      const angle=clamp((h?.fast?.32:h?.gait.speed?.48:h?.58:.17)+wind*(h?.86:1.04)
+      const breeze=a.regiment&&!h&&!falling?.115*(.8+sin(t*tau-u*2.4))*(1-wind)*u:0;
+      const angle=clamp((h?.fast?.32:h?.gait.speed?.48:h?.58:.17)+breeze+wind*(h?.86:1.04)
        +(.026+.105*Math.abs(wind))*sin(t*tau*(b.go?2:1)-lag*5)+.25*(1-u),-.05,1.77);
       const center=i===0?add(shoulders,rotate([0,-4,-17],falling?b.lean*D:0)):add(cape[i-1].center,[1.3*sin(t*tau-4*u),capeLen/10*cos(angle),-capeLen/10*sin(angle)]);
       if(falling&&i){
@@ -466,7 +474,7 @@
     const vector=projectWeapon?project([sin(azimuth)*cos(blade*D),sin(blade*D),cos(azimuth)*cos(blade*D)],yaw)
       :[dir*cos(blade*D),sin(blade*D),0];
     const projected=Math.hypot(vector[0],vector[1]);
-    const reach={sword:191,dagger:101,bow:21,axe:132,spear:226,none:0}[a.weapon];
+    const reach={sword:191,dagger:101,bow:21,axe:132,spear:M.lance.reach,none:0}[a.weapon];
     const grip=P(hand);
     if(falling&&reach){
       const released=ease(b.fall,6.7,8);
@@ -481,7 +489,7 @@
     const sheathEnd=add(sheath,rotate([0,184,0],falling?Math.acos(clamp((-8-sheath[1])/184,0,1)):(b.run||h?1.22:.72)+b.attack*.4));
     // A single camera for the entire action, including recovery and airborne phases.
     const safeScale=p.action==='win'?.807:a.weapon==='spear'?.91:1;
-    const worldScale=h?(p.role==='horse'?.95:(a.weapon==='spear'?.759:.825)*a.scale):a.scale*safeScale;
+    const worldScale=h?(p.role==='horse'?.95:M.lance.riderScale*a.scale):a.scale*safeScale;
     const centerX=384-(h?6:a.weapon==='spear'?62:44)*sin(yaw);
     const origin=[centerX,460];
     const screen=v=>{const [x,y,z]=P(v);return [origin[0]+x*worldScale,origin[1]+y*worldScale,z*worldScale]};

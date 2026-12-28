@@ -6,6 +6,7 @@
   const {pi,tau,D:rad,cos,sin,ease,between,sub,add,mul}=R.math;
   const images=new Map(), w=768, h=512;
   const recoilImages=new WeakSet();
+  const fittings=new WeakMap();
   function canvas(width=w,height=h) {
     const c=document.createElement('canvas');c.width=width;c.height=height;return c;
   }
@@ -16,13 +17,14 @@
     img.src=src;
     try{ await img.decode(); }catch{ throw Error('PNGを開けません。ファイル形式を確認してください。'); }
     if(!img.width||!img.height||img.width>4096||img.height>4096)throw Error('PNGの幅と高さは4096px以内です。');
-    // Match only the published Mira hit/02 cel, even in a local project that
-    // has replaced its sheet. A different drawing has different landmarks.
-    if(img.width===768&&img.height===512&&png.length===4*Math.ceil(210713/3)&&root.crypto?.subtle){
-      const data=Uint8Array.from(atob(png),ch=>ch.charCodeAt(0));
-      const hash=await root.crypto.subtle.digest('SHA-256',data);
-      if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')===
-         'e035bf618d47e93832dd9cdb077ef74dcec5801cf1076adb15ff54893d7113e5')recoilImages.add(img);
+    // Only exact published cels have measured landmarks.
+    const bytes=png.length/4*3-(png.endsWith('==')?2:png.endsWith('=')?1:0);
+    if(img.height===512&&root.ValdiaGear.possible(bytes)){
+      const mark=await root.ValdiaGear.identify(Uint8Array.from(atob(png),ch=>ch.charCodeAt(0)));
+      if(mark){
+        fittings.set(img,mark);
+        if(bytes===210713)recoilImages.add(img);
+      }
     }
     images.set(png,img);return img;
   }
@@ -135,6 +137,10 @@
     const s=sheetScale(img,row);
     c.save();c.translate(w/2+row.x,h/2+row.y);c.scale(s,s);
     c.translate(-img.width/2,-img.height/2);
+    if(fittings.has(img)){
+      c.save();c.translate(img.width*.512,img.height*.9);
+      root.ValdiaGear.paint(c,fittings.get(img));c.restore();
+    }
     c.drawImage(img,0,0);
     if(row.blade)paintBlade(c,row.blade,s);
     c.restore();
@@ -244,6 +250,16 @@
     d.shape('M-46 52 Q-44 29 -14 23 L-10 17 H10 L14 23 Q42 27 48 52Z',d.metal(coat,38));
     d.shape('M-16 21 Q0 18 16 21 L15 35 H-16Z',d.metal(coat,15));
     d.line('M-15 22 Q0 19 16 22',d.gold(16),1.65);
+    if(z.a.uniform){
+      const col=z.a.cloth;
+      d.shape('M-41 38 Q-28 18 -8 26 Q14 33 31 28 L47 44 H-46Z',d.grad(0,24,0,42,D.tone(col,.18),col,D.tone(col,-.66)));
+      d.line('M-32 32 Q-23 29 -2 34 Q18 38 29 31',d.gold(32),1.2);
+      d.button(13,32,3.84);
+    }
+    if(z.a.visor&&z.a.nation){
+      root.ValdiaAttire.soldier(d,[0,0],0,true);
+      c.restore();return;
+    }
     if(z.a.visor&&!opts.unmasked){
       c.scale(.79,.79);root.ValdiaHuman.helmet(d,[0,0],0);c.restore();return;
     }

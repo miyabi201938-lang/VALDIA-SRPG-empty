@@ -1,0 +1,354 @@
+/* Local trial assets, stage orders and the read-only character catalogue. */
+(function(root){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const Anime=root.ValdiaAnime,O=root.ValdiaOpponents,D=root.ValdiaDirectorData;
+  const Track=root.ValdiaDialogueTrack,Speech=root.ValdiaBattleMotion;
+  const AI=root.ValdiaSquadLines;
+  const say=(id,s)=>{const n=$(id);if(n.textContent!==s)n.textContent=s};
+  const options=(select,items)=>{
+    const current=select.value;
+    select.replaceChildren(...items.map(([k,v])=>new Option(v,k)));
+    if(items.some(([k])=>k===current))select.value=current;
+  };
+  async function decode(entries,calls){
+    if(!entries.size&&!calls.size)return;
+    const Offline=root.OfflineAudioContext||root.webkitOfflineAudioContext;
+    if(!Offline)throw Error('音声をデコードできない端末です。');
+    const context=new Offline(1,1000,48000);
+    let length=0;
+    for(const clip of [...entries.values(),...calls.values()]){
+      const data=await context.decodeAudioData(clip.data.slice().buffer);
+      length+=data.duration;
+      if(data.duration>(clip.horse?2.6:18)||length>480||data.numberOfChannels>2)throw Error('音声の長さが上限を超えています。');
+      clip.buffer=data;clip.duration=data.duration;
+    }
+  }
+  function mount(api){
+    let busy=false,latest=null,rendered='',ready=false,shown='',ticker=0;
+    const own=$('castVoice'),art=$('castArt');
+    const M=root.ValdiaModel,ally=$('castAlly');
+    options(ally,[['','個別設定'],...Object.keys(D.squad).sort((a,b)=>M.heights[b]-M.heights[a]).map(id=>
+      [id,M.people[id][0].split('・')[0]+'　'+M.heights[id]+' cm'])]);
+    ally.firstElementChild.disabled=true;
+    $('castScroll').onchange=()=>{
+      const cfg=api.scene().layout.charge;
+      api.stop();cfg.scroll=$('castScroll').checked;
+      if(cfg.scroll&&!cfg.speed)cfg.speed=100;
+      api.change();
+    };
+    ally.onchange=()=>{
+      api.stop();
+      if(D.castAlly(api.scene(),ally.value)){
+        $('filmSide').value='ally';api.change();
+        api.hint(api.local('ally')?'端末の試作を優先中です。仮登録を外すと配役の作画が見られます。':'');
+      }
+    };
+    $('castStature').onclick=()=>{
+      const scene=api.scene(),id=scene.motion.sides.ally.character;
+      if(!Object.hasOwn(D.squad,id))return;
+      api.stop();scene.units.ally.heightCm=M.heights[id];api.change();
+    };
+    $('castEnd').onclick=()=>{
+      const mark=api.compiled()?.segments.at(-1)?.serena;
+      if(mark)api.jump(Math.max(0,mark.start-.42));
+    };
+    for(const [button,k] of [['castJoy','joy'],['castGrief','grief']]){
+      $(button).onclick=()=>{
+        const v=Anime.get().calls.get(k);
+        if(v)listen([v]);
+      };
+    }
+    const announce=s=>say('castPackStatus',s);
+    const voices=()=>own.checked&&!own.disabled&&ready?Anime.get().voices:new Map();
+    const form=()=>[...document.querySelectorAll('#castEditor select,#castEditor button')];
+    const stripKey=role=>role.country.id+'/'+(role.regular?'regular':'elite');
+    function faces(role=O.cast(api.scene())){
+      if(!role)return;
+      shown=stripKey(role);
+      const rank=role.regular?'regular':'elite';
+      for(const el of $('castFlags').children)el.setAttribute('aria-pressed',String(role.country.id===el.dataset.nation));
+      for(const el of document.querySelectorAll('#castEditor [data-rank]'))el.setAttribute('aria-pressed',String(rank===el.dataset.rank));
+      const strip=$('castFaces');
+      strip.classList.toggle('regular',role.regular);
+      strip.replaceChildren();
+      for(const item of role.regular?O.units.slice(0,O.category.length):O.units){
+        const unit=O.roleFor(item.id,role.country.id,rank);
+        const el=document.createElement('button'),img=new Image();
+        el.type='button';el.title=unit.title;
+        el.setAttribute('aria-label',unit.name);el.dataset.unit=unit.id;
+        img.alt='';img.src=Anime.portrait(unit,'normal');
+        el.append(img);
+        if(role.regular)el.append(document.createTextNode(unit.name));
+        el.onclick=()=>select(unit.id);
+        strip.append(el);
+      }
+      rendered='';
+    }
+    function uniform(nation,rank){
+      const scene=api.scene(),role=O.cast(scene);
+      if(!role)return;
+      api.stop();
+      if(!O.uniform(scene,nation||role.country.id,rank||(role.regular?'regular':'elite')))return;
+      $('filmSide').value='enemy';
+      shown=rendered='';
+      api.change();
+    }
+    for(const nation of O.nations){
+      const btn=document.createElement('button'),img=new Image();
+      btn.dataset.nation=nation.id;
+      btn.type='button';btn.title=nation.name;btn.setAttribute('aria-label',nation.name);
+      img.alt='';img.src=nation.flag;
+      btn.append(img,document.createTextNode(nation.army));
+      btn.onclick=()=>uniform(nation.id);
+      $('castFlags').append(btn);
+    }
+    for(const btn of document.querySelectorAll('#castEditor [data-rank]'))btn.onclick=()=>uniform(null,btn.dataset.rank);
+    const tempos=[['auto','兵種に合わせる'],...Object.entries(O.temperaments)];
+    options($('castClass'),O.units.map(v=>[v.id,v.name]));
+    options($('castAI'),[['','個人/ステージ既定'],...Object.entries(AI.profiles)]);
+    $('castAI').onchange=()=>{
+      const scene=api.scene();
+      if(!O.cast(scene))return;
+      api.stop();AI.set(scene,$('castAI').value);api.change();
+    };
+    let candidates=[];
+    const member=$('castMember'),ordersFile=$('castOrdersFile');
+    $('castOrdersLoad').onclick=()=>ordersFile.click();
+    ordersFile.onchange=async()=>{
+      const f=ordersFile.files?.[0];ordersFile.value='';
+      if(!f)return;
+      const clear=()=>{candidates=[];member.replaceChildren();member.hidden=$('castApply').hidden=true};
+      clear();
+      $('castOrdersLoad').disabled=true;
+      try{
+        if(f.size>12*1024*1024)throw Error('ステージJSONは12MBまでです。');
+        const data=JSON.parse(await f.text());
+        let roster={};
+        if(typeof data?.designVersion==='string'){
+          // Only the bundled index is fetched. No path or content from this
+          // local file is ever sent to the server.
+          const lib=await fetch('../character-build-v2/design-library.json').then(r=>r.ok?r.json():null).catch(()=>null);
+          const entry=lib?.entries?.find(r=>r.id===data.designVersion);
+          roster=entry?.design?.characters??{};
+          if(!entry)throw Error('対応する人物制作版を取得できません。部隊AIを直接選んでください。');
+        }
+        candidates=AI.read(data,roster);
+        options(member,candidates.map(v=>[v.id,v.label]));
+        member.hidden=$('castApply').hidden=false;
+        say('castOrdersStatus',candidates.length+'名の敵兵を読み込みました。対象を選んで「命令を反映」を押してください。');
+      }catch(e){say('castOrdersStatus',e instanceof SyntaxError?'JSONの内容を確認してください。':e.message)}
+      finally{$('castOrdersLoad').disabled=false}
+    };
+    $('castApply').onclick=()=>{
+      const scene=api.scene(),item=candidates.find(x=>x.id===member.value);
+      if(!item||!O.cast(scene))return;
+      api.stop();AI.set(scene,'');scene.direction.enemyDefaultAI=item.profile;
+      say('castOrdersStatus',item.label+' の命令を反映しました。');
+      api.change();
+    };
+    $('castForget').onclick=()=>{
+      const scene=api.scene();if(!O.cast(scene))return;
+      api.stop();AI.set(scene,'');delete scene.direction.enemyDefaultAI;
+      say('castOrdersStatus','読込済みの命令を外しました。');
+      api.change();
+    };
+    options($('castTemper'),tempos);
+    options($('castAction'),['attack','counter','followup','critical','guard','hit','evade','brace','defeat','victory'].map(k=>[k,api.actions[k]]));
+    function select(id){
+      const scene=api.scene();
+      if(!scene||!O.generic(scene.motion.sides.enemy.character))return;
+      api.stop();
+      if(id){
+        O.assign(scene,id,$('castTemper').value);
+      }else O.setTemper(scene,$('castTemper').value);
+      $('filmSide').value='enemy';
+      api.change();
+      rendered='';
+      api.redraw();
+      api.hint(api.local()?'敵の端末作画を優先しています。配役に合わせた画像は仮登録を外すと表示されます。':'');
+    }
+    $('castClass').onchange=()=>select($('castClass').value);
+    $('castTemper').onchange=()=>select(null);
+    $('castAction').onchange=()=>{rendered='';api.redraw()};
+    $('castJump').onclick=()=>{
+      const c=api.compiled();if(!c)return;
+      const entries=c.segments.flatMap(s=>[s.start,s.impact]);
+      for(const at of entries){
+        const line=api.lineAt(at+.001);
+        if(line?.side!=='enemy')continue;
+        $('filmSide').value='enemy';api.jump(Math.min(c.duration,at+.135));return;
+      }
+      api.hint('自動セリフを有効にするか、敵のセリフを指定してください。');
+    };
+    function updateLines(){
+      const rows=api.rows(),pack=Anime.get();
+      const items=rows.map((row,i)=>[String(i),[pack.voices.has(row.text)?'♪':'—',api.actions[row.action],row.text].join('　')])
+        .filter(([i])=>!pack.voices.size||pack.voices.has(rows[i].text));
+      options($('castLines'),items);
+      $('castLines').disabled=!items.length;
+      $('castAll').disabled=!items.length||!ready;
+      $('castList').disabled=!rows.length;
+      $('castLines').onchange();
+      const covered=rows.filter(row=>pack.voices.has(row.text)).length;
+      const total=Array.from(pack.shots.values()).reduce((n,rows)=>n+rows.length,0);
+      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+'　音声 '+covered+'/'+rows.length);
+      $('castExplain').textContent=covered?'収録済みのセリフだけを表示しています。「試聴」は戦闘音がオフでも再生できます。戦闘中と録画ではスピーカーをオンにしてください。倍速は字幕のみです。':
+        '「試写パックを開く」で音声入りの試写用JSONを選んでください。台本は音声がなくても保存できます。';
+    }
+    function paint(c,frame,stats,line,seed){
+      if(!c)return;
+      const id=c.scene.motion.sides.ally.character,unit=c.scene.units.ally;
+      ally.value=Object.hasOwn(D.squad,id)?id:'';
+      $('castStature').disabled=!ally.value||unit.heightCm===M.heights[id];
+      say('castHeight','表示身長　味方 '+unit.heightCm+' cm　敵 '+c.scene.units.enemy.heightCm+' cm');
+      $('castEnd').hidden=!c.segments.at(-1)?.serena;
+      $('castScrollLabel').hidden=!c.segments.some(s=>s.approach==='charge'&&D.mounted(c.scene,s.actor,s));
+      $('castScroll').checked=c.scene.layout.charge.scroll&&c.scene.layout.charge.speed>0;
+      const role=O.cast(c.scene),v=frame.units.enemy,sta=stats.enemy;
+      if(role&&shown!==stripKey(role))faces(role);
+      const cfg=c.scene.direction;
+      const key=[role?.id,role?.portraitId,role?.temper,cfg?.enemyTemper,cfg?.enemyAI,cfg?.enemyDefaultAI,
+        v.hp,c.scene.units.enemy.maxHp,sta.sta,sta.maxSta,$('castAction').value,seed].join('/');
+      if(rendered!==key){
+        rendered=key;
+        for(const n of form())n.disabled=!role;
+        $('castJump').disabled=!role;
+        $('castEditor').hidden=!role;$('castLocked').hidden=!!role;
+        if(role){
+          $('castClass').value=role.id;
+          $('castAI').value=cfg?.enemyAI||'';
+          $('castAI').options[0].textContent=cfg?.enemyDefaultAI?'既定・'+AI.profiles[cfg.enemyDefaultAI]:'個人/ステージ既定';
+          $('castForget').hidden=!cfg?.enemyDefaultAI;
+          const override=c.scene.direction?.enemyTemper;
+          $('castTemper').value=Object.hasOwn(O.temperaments,override)?override:'auto';
+          const maxHp=c.scene.units.enemy.maxHp,action=$('castAction').value;
+          const order=role.ai?' ・ '+AI.profiles[role.ai]:'';
+          say('castState',role.name+order+' ・ '+O.temperaments[role.temper]+'　HP '+v.hp+'/'+maxHp+'　STA '+sta.sta+'/'+sta.maxSta);
+          const sample=Speech.speechContext({characterId:'enemy',maxHp,...sta},{characterId:c.scene.motion.sides.ally.character},
+            action==='defeat'?0:v.hp,action);
+          say('castName',role.title);say('castWords',O.say(role,sample,seed).text);
+          for(const el of $('castFaces').children)el.setAttribute('aria-pressed',String((role.regular?role.root:role.id)===el.dataset.unit));
+        }else say('castState','固有人物');
+      }
+      latest=Track.match(c,line,Anime.get().voices);
+      const msg=latest?(!own.checked?'声オフ':Number($('speed').value)>1?'倍速・字幕のみ':!$('soundOn').checked?'戦闘音オフ':'♪ ミラ'):line?'字幕':'台本待機';
+      say('castNow',msg);$('castNow').dataset.playable=String(!!latest);
+      $('castQuick').hidden=!latest;
+    }
+    $('castLines').onchange=()=>{
+      const r=api.rows()[$('castLines').value];
+      $('castHear').disabled=busy||!ready||!Anime.get().voices.has(r?.text);
+    };
+    function stopMeter(){
+      if(ticker)cancelAnimationFrame(ticker);
+      ticker=0;$('castPlayer').hidden=true;
+      $('castQuick').textContent='声を聞く';
+    }
+    async function listen(list,quick=false){
+      if(busy||!list.length||(!ready&&!list[0].horse))return;
+      const result=await api.audition(list);
+      if(!result)return;
+      if(result.error){announce(result.error);return}
+      const {clock,starts,duration}=result;
+      $('castPlayer').hidden=false;
+      if(quick)$('castQuick').textContent='停止';
+      let index=-1;
+      const frame=()=>{
+        const t=clock();
+        if(t>=duration||t===null){stopMeter();return}
+        const i=Math.max(0,starts.findLastIndex(x=>x<=t));
+        if(index!==i){
+          index=i;
+          const v=list[i],row=api.rows().findIndex(x=>x.text===v.text);
+          if(row>=0){$('castLines').value=String(row);$('castLines').onchange()}
+          say('castPlayed',(v.horse?'セレナ':(i+1)+' / '+list.length)+'　'+v.duration.toFixed(1)+'秒');
+        }
+        $('castProgress').value=t/duration;
+        ticker=requestAnimationFrame(frame);
+      };
+      frame();
+    }
+    const selected=()=>Anime.get().voices.get(api.rows()[$('castLines').value]?.text);
+    $('castLines').addEventListener('change',()=>{if(ticker)api.stop()});
+    $('castStop').onclick=api.stop;
+    $('castQuick').onclick=()=>{if(ticker)api.stop();else if(latest)listen([latest],true)};
+    $('castHear').onclick=()=>{const v=selected();if(v)listen([v])};
+    $('castAll').onclick=()=>listen(api.rows().map(r=>Anime.get().voices.get(r.text)).filter(Boolean));
+    $('castList').onclick=()=>{
+      const data={character:'mira',lines:api.rows().map((r,i)=>({number:i+1,recorded:Anime.get().voices.has(r.text),...r}))};
+      const a=document.createElement('a');
+      a.download='ミラ_戦闘セリフと収録状況.json';
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    };
+    $('castToPack').onclick=()=>{
+      if(latest){
+        $('castLines').value=String(api.rows().findIndex(v=>v.text===latest.text));
+        $('castLines').onchange();
+      }
+      $('castPackHeading').closest('section').scrollIntoView({block:'center'});
+      (ready?$('castHear'):$('castLoad')).focus({preventScroll:true});
+    };
+    function refresh(){
+      const data=Anime.get(),hasArt=data.faces.size+data.shots.size+data.heads.size>0;
+      $('castJoy').disabled=!data.calls.has('joy');$('castGrief').disabled=!data.calls.has('grief');
+      say('castNeigh',data.calls.size?'勝敗に合わせて自動再生':'試写パックに収録');
+      art.disabled=!hasArt;art.checked=hasArt&&Anime.active();
+      own.disabled=!data.voices.size||!ready;
+      $('castControls').hidden=!hasArt&&!data.voices.size;
+      faces();updateLines();
+      api.changed();
+    }
+    async function install(file,save=false){
+      if(busy)return;
+      busy=true;
+      api.stop();
+      $('castLoad').disabled=$('castRemove').disabled=true;
+      const panel=$('film');
+      const was=panel.inert;panel.inert=true;
+      try{
+        announce(file?'作画と音声を照合しています…':'');
+        const data=await Anime.use(file,decode);
+        ready=!!data.voices.size;own.checked=ready;
+        if(save){
+          try{await Anime.keep(file);announce(file?'この端末に保存しました。正式保管庫は変更しません。':'この端末の試写パックを解除しました。')}
+          catch{announce(file?'この画面では有効です。再読込時にもう一度指定してください。':'端末の保存解除に失敗しました。')}
+        }else announce(file?'端末専用の試写素材を使用中です。':'');
+        try{
+          if(!file)sessionStorage.removeItem('valdia-screening-art');
+          if(!save&&sessionStorage.getItem('valdia-screening-art')==='off')Anime.show(false);
+        }catch{}
+      }catch(e){announce('読込を中止しました。'+(e instanceof SyntaxError?'JSONを確認してください。':e.message))}
+      finally{
+        busy=false;
+        $('castLoad').disabled=$('castRemove').disabled=false;
+        panel.inert=was;
+        refresh();
+      }
+    }
+    $('castRemove').onclick=()=>{if(confirm('この端末の試写パックを外しますか？　下書きと工房の画像は残ります。'))install(null,true)};
+    art.onchange=()=>{
+      Anime.show(art.checked);
+      try{sessionStorage.setItem('valdia-screening-art',art.checked?'on':'off')}catch{}
+      faces();api.changed();
+    };
+    own.onchange=api.changed;
+    $('castLoad').onclick=()=>$('castInput').click();
+    $('castInput').onchange=()=>{
+      const file=$('castInput').files?.[0];$('castInput').value='';
+      if(file)install(file,true);
+    };
+    async function restore(){
+      let file;
+      try{file=await Anime.keep()}catch{}
+      if(!file&&typeof root.valdiaPrivatePack==='function'){
+        try{file=await root.valdiaPrivatePack()}catch{announce('同梱素材を開けません。試写パックを直接選択してください。')}
+      }
+      if(file)await install(file);
+      else{faces();updateLines();api.redraw()}
+    }
+    return {paint,restore,updateLines,voices,stopMeter};
+  }
+  root.ValdiaScreening={mount};
+})(globalThis);

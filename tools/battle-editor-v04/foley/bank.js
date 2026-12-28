@@ -98,6 +98,23 @@
      return playAt(ctx,bus,kind,speed,cue,anchor+Math.max(0,delay),active);
    }
    function playAt(ctx,bus,kind,speed,cue,t,active){
+     if(kind==='dialogue'||kind==='horseCall'){
+       const voice=cue.clip?.buffer;
+       if(!voice)return false;
+       const offset=Math.max(0,cue.offset??0);
+       if(offset>=voice.duration)return false;
+       const node=ctx.createBufferSource(),gain=ctx.createGain();
+       node.buffer=voice;
+       if(kind==='horseCall')node.playbackRate.value=Math.max(1,speed);
+       const volume=Math.max(0,Math.min(1,cue.gain??1));
+       gain.gain.setValueAtTime(0,t);
+       gain.gain.linearRampToValueAtTime(volume,t+.006);
+       node.connect(gain);gain.connect(bus);
+       active?.add(node);
+       node.onended=()=>{active?.delete(node);node.disconnect();gain.disconnect()};
+       node.start(t,offset);
+       return true;
+     }
      const params=voice({...cue,sound:kind});if(!params)return false;
      const node=ctx.createBufferSource(),gain=ctx.createGain();
      const stereo=ctx.createStereoPanner?.();

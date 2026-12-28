@@ -8,6 +8,14 @@ function settings(raw){
  for(const side of B.SIDES){const a=v.sides?.[side]??{},character=a.character??(side==="ally"?"mira":"enemy"),weapon=a.weapon??"sword",source=a.source??"auto",preferred={};if(!id(character)||!Object.hasOwn(W.templates,weapon)||!["auto","local","shared"].includes(source))throw Error("人物・武器・保管先が不正です");for(const p of Object.keys(M.poses)){const value=a.preferred?.[p];if(value!==undefined&&value!==""){if(!id(value))throw Error("モーションIDが不正です");preferred[p]=value}}const classId=a.classId??null,baseClassId=a.baseClassId??null;if(classId!==null&&!id(classId)||baseClassId!==null&&!id(baseClassId))throw Error("兵科IDが不正です");sides[side]={character,weapon,source,preferred,...(classId?{classId}:{}),...(baseClassId?{baseClassId}:{})}}
  return {enabled:v.enabled??false,range,sides}
 }
+// Presentation snapshots of the eight existing squad profiles. They never
+// choose a move or change an AI order on the map.
+const aiProfiles=Object.freeze({assault:'突撃',wait:'待機',guard:'防衛',cautious:'慎重',
+ cooperate:'連携',support:'支援',retreat:'撤退',commander:'指揮官'});
+function speechAI(mission={},individual={},stageProfile){
+ const profile=mission?.guardRadius!=null?'guard':individual?.profile??mission?.profile??stageProfile;
+ return Object.hasOwn(aiProfiles,profile)?profile:null;
+}
 // Preview pacing and stamina never consume SP or change a combat result.
 function direction(raw) {
  if (!raw || typeof raw!=="object" || Array.isArray(raw)) throw Error("試写設定が不正です");
@@ -16,6 +24,16 @@ function direction(raw) {
   const n=raw[k]??0;
   if(!Number.isInteger(n)||n<0||n>max)throw Error("試写のSTA消費量または時間が範囲外です");
   result[k]=n;
+ }
+ for(const key of ["enemyTemper","enemyNation","enemyRank"]){
+  if(raw[key]===undefined)continue;
+  if(!id(raw[key]))throw Error("敵役の設定IDが不正です");
+  result[key]=raw[key];
+ }
+ for(const key of ['enemyAI','enemyDefaultAI']){
+  if(raw[key]==null||raw[key]==='')continue;
+  if(typeof raw[key]!=='string'||!Object.hasOwn(aiProfiles,raw[key]))throw Error('部隊AIの種類が不正です');
+  result[key]=raw[key];
  }
  return result;
 }
@@ -31,6 +49,10 @@ function opening(c) {
  return c;
 }
 function normalize(input){const scene={...B.normalize(input),motion:settings(input.motion)};
+ if(scene.motion.enabled)for(const side of B.SIDES){
+  const id=scene.motion.sides[side].character;
+  if(input.units[side].heightCm==null&&Object.hasOwn(M.heights??{},id))scene.units[side].heightCm=M.heights[id];
+ }
  if(input.direction!==undefined)scene.direction=direction(input.direction);
  for(const [i,s] of scene.strikes.entries()){const a=input.strikes[i].approach;if(a!==undefined&&a!=="normal"&&a!=="charge")throw Error("攻撃の接近演出が不正");if(a==="charge"&&s.attackKind!=="followup")s.approach=a}return scene}
 
@@ -127,15 +149,20 @@ function environmentFromMap(raw){
  const weather=wet?(rain===3?"heavyRain":"rain"):icy?(snow===3?"blizzard":"snow"):fog?(fog===3?"denseFog":"fog"):thunder?"cloudy":"clear";
  return {weather,intensity:strength[wet?rain:icy?snow:fog||thunder],fogOverlay:wet||icy?strength[fog]:0,windDirection:"right",windSpeed:[0,35,85,150][wind],lightning:thunder>0,lightningInterval:[60,24,14,8][thunder],lightningStrength:[0,35,65,85][thunder],rainVolume:wet?strength[rain]:0,windVolume:strength[wind],thunderVolume:strength[thunder],rumbleVolume:[0,12,24,35][thunder]};
 }
-function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=null,night=false,dialogue,approach,kind,battleTerrain,mapWeather}){
+function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=null,night=false,dialogue,approach,kind,battleTerrain,mapWeather,enemyMission,stageProfile}){
  if(!attacker||!defender||attacker.side===defender.side||!B.SIDES.includes(attacker.side)||!B.SIDES.includes(defender.side))throw Error("戦闘参加者が不正です");
  terrain=battleTerrain??terrains?.[defender.side]??terrain;
  const scene={format:"valdia-battle-presentation",version:1,title:attacker.name+" → "+defender.name,terrain,night,...(mapWeather===undefined?{}:{environment:environmentFromMap(mapWeather)}),...(terrains?{layout:{sides:Object.fromEntries(B.SIDES.map(side=>[side,{terrain:terrains[side]??terrain}]))}}:{}),units:{},strikes:[],motion:{enabled:true,range,sides:{}}};
  const types={lance:"spear",dagger:"sword",crossbow:"bow"};
  for(const u of [attacker,defender]){
   const mapped=types[u.weaponType]??u.weaponType,weapon=Object.hasOwn(W.templates,mapped)?mapped:u.weaponType==null?"unarmed":"common";
-  scene.units[u.side]={name:u.name,weapon:W.templates[weapon].label,hp:u.hp,maxHp:u.maxHp,sp:u.sp??0,maxSp:u.maxSp??0,heightCm:u.heightCm??175};
+  scene.units[u.side]={name:u.name,weapon:W.templates[weapon].label,hp:u.hp,maxHp:u.maxHp,sp:u.sp??0,maxSp:u.maxSp??0,
+   heightCm:u.heightCm??(Object.hasOwn(M.heights??{},u.characterId)?M.heights[u.characterId]:175)};
   scene.motion.sides[u.side]={character:u.characterId,weapon,source:"auto",classId:u.classId,baseClassId:u.baseClassId};
+  if(u.side==='enemy'){
+    const profile=speechAI(enemyMission??u.mission,u.ai,stageProfile);
+    if(profile)scene.direction={enemyDefaultAI:profile};
+  }
  }
  if(!strike||!Number.isInteger(strike.hpAfter)||strike.hpAfter<0||strike.hpAfter>defender.hp||(!strike.hit&&strike.hpAfter!==defender.hp))throw Error("確定戦闘結果が不正です");
  scene.strikes.push({actor:attacker.side,outcome:!strike.hit?"miss":strike.critical?"critical":"hit",style:W.templates[scene.motion.sides[attacker.side].weapon].style,damage:defender.hp-strike.hpAfter,spCost:0,...(kind==="追撃："||strike.attackKind==="followup"?{attackKind:"followup"}:{}),...(approach==="charge"&&!kind&&strike.attackKind!=="followup"?{approach:"charge"}:{}),...(dialogue===undefined?{}:{dialogue})});
@@ -212,7 +239,7 @@ function create(){
  function choices(sideConfig,pose){const a=sideConfig,l=getLibrary(a);const choice=W.pick(l,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId,a.preferred?.attack);return l.motions.filter(m=>choice.alternatives.includes(m.id))}
  return {...B,normalize,compile,evaluate,layoutAt,setLibraries,choices,templates:W.templates,motionPoses:M.poses,settings}
 }
-return {create,settings,environmentFromMap,fromStrike,fromExchange,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank,speechSta,staBand,portraitExpressions,emptySpeech,normalizeSpeech,speechStorageKey,faceIndex,faceURL,speechProfiles}
+return {create,settings,environmentFromMap,fromStrike,fromExchange,aiProfiles,speechAI,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank,speechSta,staBand,portraitExpressions,emptySpeech,normalizeSpeech,speechStorageKey,faceIndex,faceURL,speechProfiles}
 });
 
 

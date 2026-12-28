@@ -75,7 +75,21 @@ async function main(){
    assert.match(await label('filmWords'),/俺を置いて/);
    assert.equal((await p.textContent('#mediaDetails')).match(/後ずさり｜/g)?.length,4);
    await load('cavalry');assert.match(await label('filmWords'),/セレナ/);
+   const blur=async()=>Number(await p.getAttribute('#filmCanvas','data-gallop-blur'));
+   await seek(.72);await ready();assert.ok(await blur()>.4);
+   assert.match(await label('castHeight'),/187 cm/);
+   await click('castScroll');await ready();assert.equal(await blur(),0);
+   await click('castScroll');await seek(1.44);await ready();assert.ok(await blur()>.4);
+   await p.emulateMedia({reducedMotion:'reduce'});await seek(1.45);assert.equal(await blur(),0);
+   await p.emulateMedia({reducedMotion:'no-preference'});await seek(1.45);assert.ok(await blur()>.4);
+   await click('classicMode');await seek(1.23);
+   assert.match(await p.locator('#allyBgImg').evaluate(i=>i.style.filter),/chargeStreak/);
+   assert.equal(await p.locator('#enemyBgImg').evaluate(i=>i.style.filter),'');
+   await click('cinemaMode');
    await seek(2.78);await out(p,'spear','#filmCanvas');
+   assert.equal(await blur(),0);await click('castEnd');
+   assert.ok(Number(await value('filmSeek'))>6);
+   console.log('Gallop, split masks, reduced motion, blades and return to focus OK');
    await load('retreat');await seek(4.8);assert.match(await label('filmSpeaker'),/撤退/);
    for(const [mark,stamp] of [['body',5.003],['weapon',4.643],['knee',4.373]]){
      await p.click('[data-fall="'+mark+'"]');await ready();
@@ -173,6 +187,39 @@ async function main(){
    assert.match(await label('filmTrace'),/着地.*作画 13/);
    assert.ok(Math.abs(Number(await value('filmSeek'))-5.391)<.001);
    console.log('Rider knee hold → weapon → landing with exact studio timings OK');
+   await p.goto(address+'?take=defense&ai=guard&nation=eastern_coalition',{timeout:60000});await ready();
+   assert.equal(await value('castAI'),'guard');
+   assert.equal(await p.getAttribute('[data-nation="eastern_coalition"]','aria-pressed'),'true');
+   assert.equal(await p.locator('#castFlags button').count(),6);
+   assert.equal(await p.locator('#castFaces button').count(),5);
+   await p.click('[data-rank="elite"]');assert.equal(await p.locator('#castFaces button').count(),15);
+   await p.click('[data-rank="regular"]');await ready();
+   await p.selectOption('#castClass','heavy-armor');await ready();
+   await p.selectOption('#castTemper','fierce');
+   const shouts=new Set();
+   for(const key of ['assault','wait','guard','cautious','cooperate','support','retreat','commander']){
+     await p.selectOption('#castAI',key);await ready();
+     shouts.add(await label('castWords'));
+   }
+   assert.equal(shouts.size,8);
+   await click('castJump');await ready();assert.match(await label('filmSpeaker'),/東方/);
+   await p.locator('.cast-orders summary').click();
+   const stage=require('node:path').resolve(__dirname,'../../stages/stage-01-night-forest-ambush/stage.json');
+   await p.locator('#castOrdersFile').setInputFiles(stage);
+   await p.waitForSelector('#castMember option',{state:'attached'});
+   assert.equal(await p.locator('#castMember option').count(),JSON.parse(fs.readFileSync(stage)).placements.filter(v=>v.side==='enemy').length);
+   await click('castApply');await ready();
+   assert.equal(await value('castAI'),'');assert.equal(await p.isVisible('#castForget'),true);
+   await click('castForget');assert.equal(await p.isVisible('#castForget'),false);
+   for(const [id,cm] of Object.entries({gareth:195,lucas:187,mira:178,felix:175,gina:168})){
+     await p.selectOption('#castAlly',id);await ready();
+     assert.ok((await label('castHeight')).includes(cm+' cm'));
+   }
+   await p.setViewportSize({width:390,height:844});
+   await p.locator('#castHeading').scrollIntoViewIfNeeded();
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
+   assert.ok(await p.locator('#castFaces img').evaluateAll(rows=>rows.every(img=>img.complete&&img.naturalWidth>0)));
+   console.log('Cast, 5 heights, general and elite portraits, stage file and eight order previews OK');
    assert.deepEqual(failures,[]);
  }finally{await b.close()}
 }

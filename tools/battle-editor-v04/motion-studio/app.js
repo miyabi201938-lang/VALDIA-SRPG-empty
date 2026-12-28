@@ -220,11 +220,14 @@
       row('兵科','<input type="text" data-field="who.job" value="'+esc(a.job)+'" maxlength="28" aria-label="兵科">')+
       row('武器',custom?select('who.weapon',M.weapons,a.weapon,'武器'):'<span>'+M.weapons[a.weapon]+'　固定</span>')+
       row('髪型',select('who.style',M.hairstyles,a.style,'髪型'))+
+      row('部隊のマント',select('who.mantle',Object.fromEntries(Object.entries(M.mantles).map(([k,m])=>[k,m.name])),M.mantleOf(a),'部隊のマント'))+
       (custom?sw('visor','兜をかぶる',!!a.visor):'')+
       sw('cape','マントを表示',a.cape)+hint('外見はこの人物の全動作で共通です。生成済みの絵は変わりません。'),
       btn('add','copy','人物を複製','class="subtle"','複製'))+
-      section('配色','<div class="palette">'+Object.entries({hair:'髪',skin:'肌',metal:'鎧',gold:'金具',cloth:'裏地'}).map(([key,name])=>'<label><input type="color" data-field="who.'+key+'" value="'+esc(a[key])+'">'+name+'</label>').join('')+'</div>')+
-      section('体格と揺れ',range('who.scale','大きさ',a.scale*100,80,120,'%')+range('who.width','肩幅・体格',a.width*100,75,135,'%')+range('who.flow','髪と布の揺れ',a.flow*100,0,180,'%'))+
+      section('配色','<div class="palette">'+Object.entries({hair:'髪',skin:'肌',metal:'鎧',gold:'金具',cloth:'軍装'}).map(([key,name])=>'<label><input type="color" data-field="who.'+key+'" value="'+esc(a[key])+'">'+name+'</label>').join('')+'</div>')+
+      section('体格と揺れ',range('who.height','身長',Math.round(a.scale*M.heights.mira),143,213,'cm')+
+       (!custom?hint('設定身長 '+M.heights[a.id]+' cm · バトルではシーンの身長を使用します。'):'')+
+       range('who.width','肩幅・体格',a.width*100,75,135,'%')+range('who.flow','髪と布の揺れ',a.flow*100,0,180,'%'))+
       mountPanel()+
       section('原画と部品',btn('tab','layers','作画タブを開く','data-id="art" class="outline full"','PNGを取り込む')+
        hint(custom?'現在の人物だけに登録します。':'体格・配色は作画用の試案です。初期5人の武器は設定に従い固定しています。'));
@@ -964,7 +967,8 @@
       case 'outputPose':clip().outputPose=value;break;
       case 'who':{
         const a=active();
-        a[param]=['scale','width','flow'].includes(param)?value/100:typeof value==='string'?value.trim():value;
+        if(param==='height')a.scale=value/M.heights.mira;
+        else a[param]=['scale','width','flow'].includes(param)?value/100:typeof value==='string'?value.trim():value;
         clip().showArt=false;break;
       }
       case 'angle':{

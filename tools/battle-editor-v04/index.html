@@ -29,7 +29,7 @@
 #previewPanel .preview-heading h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #phase{display:block;min-width:0;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .damage-label[hidden]{display:none}
-</style><link rel="stylesheet" href="cinema.css?v=20261227-5"></head><body>
+</style><link rel="stylesheet" href="cinema.css?v=20261228-2"></head><body>
 <div id="filmNav" hidden>
   <a class="film-brand" href="../" title="エディタ選択へ">
     <svg viewBox="0 0 42 42" width="35" height="35" fill="currentColor" aria-hidden="true"><path d="M21 39 2 9 13 16 21 34 29 16 40 9ZM21 3l3 7-3 14-3-14ZM8 4l8 6 2 12-7-8ZM34 4l-8 6-2 12 7-8Z"/></svg>VALDIA
@@ -45,6 +45,9 @@
 </div>
 <div id="filmTrial" hidden>試写中です。元の下書きは保持しています。 <button id="filmReturn">下書きに戻る</button> <button id="filmAdopt">下書きに採用</button></div>
 <div id="film" hidden>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <filter id="chargeStreak" color-interpolation-filters="sRGB"><feGaussianBlur id="chargeStreakWidth" stdDeviation="0 0" edgeMode="duplicate"/></filter>
+  </defs></svg>
   <div class="film-grid">
     <div class="film-maincol">
       <div class="film-row film-title">
@@ -59,6 +62,7 @@
           <canvas id="filmCanvas" width="1536" height="864" aria-label="戦闘プレビュー"></canvas>
           <button class="film-hitbox" id="filmHitbox" aria-label="再生と一時停止"></button>
           <div class="film-message" id="filmError" role="alert" hidden></div>
+          <div id="filmLoading" role="status" hidden>試写素材を読み込んでいます…</div>
         </div>
         <div class="film-transport">
           <div class="film-ruler"><div id="filmEvents"></div><input id="filmSeek" type="range" min="0" max="10" step=".001" value="0" aria-label="戦闘の再生位置"></div>
@@ -73,7 +77,7 @@
             <div class="film-actions">
               <select id="filmSpeed" aria-label="再生速度"><option value=".5">0.5×</option><option value="1" selected>1.0×</option><option value="2">2.0×</option><option value="4">4.0×</option></select>
               <button id="filmLoop" aria-label="くり返し" title="くり返し" aria-pressed="false"><i data-icon="loop"></i></button>
-              <button id="filmSound" aria-label="効果音" title="効果音" aria-pressed="false"><i data-icon="mute"></i></button>
+              <button id="filmSound" aria-label="効果音・ボイス" title="効果音・ボイス" aria-pressed="false"><i data-icon="mute"></i></button>
               <button id="filmFull" aria-label="全画面" title="全画面"><i data-icon="full"></i></button>
             </div>
           </div>
@@ -92,6 +96,82 @@
           <button type="button" data-fall="body">着地</button>
         </div>
       </div>
+      <section class="film-block" aria-labelledby="castSquad">
+        <div class="film-row squad-line">
+          <h2 id="castSquad">第17小隊</h2>
+          <select id="castAlly" aria-label="味方の配役"></select>
+          <button id="castStature">設定身長に戻す</button>
+          <span id="castHeight"></span>
+        </div>
+        <div class="film-row" id="castSerena">
+          <strong>セレナ</strong>
+          <label id="castScrollLabel" hidden><input type="checkbox" id="castScroll"> 疾走中の背景の流れ・ぼかし</label>
+          <button id="castJoy" disabled>勝利の声</button>
+          <button id="castGrief" disabled>敗北の声</button>
+          <button id="castEnd" hidden>決着後の様子へ</button>
+          <small id="castNeigh">試写パックに収録</small>
+        </div>
+      </section>
+      <section class="film-block casting" aria-labelledby="castHeading">
+        <div class="film-row"><h2 id="castHeading">敵の部隊</h2>
+          <span id="castState"></span><button id="castJump">敵の出番へ</button>
+        </div>
+        <div id="castEditor">
+          <div class="cast-army">
+            <div id="castFlags" role="group" aria-label="所属国"></div>
+            <div class="cast-rank" role="group" aria-label="兵士の描き分け">
+              <button data-rank="regular" aria-pressed="true">一般兵</button>
+              <button data-rank="elite" aria-pressed="false">精鋭</button>
+            </div>
+          </div>
+          <div class="cast-strip" id="castFaces" role="group" aria-label="敵のクラス"></div>
+          <div class="cast-fields">
+            <label>クラス<select id="castClass"></select></label>
+            <label>部隊AI<select id="castAI"></select></label>
+            <label>性格<select id="castTemper"></select></label>
+            <label>セリフ見本<select id="castAction"></select></label>
+          </div>
+          <div class="cast-line"><strong id="castName"></strong><span id="castWords"></span></div>
+          <details class="cast-orders">
+            <summary>ステージの部隊AIを使う</summary>
+            <p>敵を選ぶと、その兵士の命令を戦闘セリフに反映します。兵科と国は上で選びます。個別に入力したセリフを優先します。</p>
+            <div class="film-row">
+              <button id="castOrdersLoad">ステージ・部隊JSONを開く</button>
+              <input id="castOrdersFile" type="file" accept=".json,application/json" hidden>
+              <select id="castMember" aria-label="配置された敵兵" hidden></select>
+              <button id="castApply" hidden>命令を反映</button>
+              <button id="castForget" hidden>既定に戻す</button>
+            </div>
+            <small id="castOrdersStatus" role="status">試写専用です。ステージやAIの行動は変わりません。</small>
+          </details>
+        </div>
+        <p id="castLocked" hidden>固有の人物を使用中です。汎用敵の試写シーンで配役を変更できます。</p>
+      </section>
+      <section class="film-block screening" aria-labelledby="castPackHeading">
+        <div class="film-row"><h2 id="castPackHeading">作画とミラのボイス</h2><span id="castCount"></span>
+          <button id="castLoad">試写パックを開く</button>
+          <input id="castInput" type="file" accept=".json,application/json" hidden>
+        </div>
+        <div id="castPackStatus" role="status"></div>
+        <small>第17小隊・騎兵と部隊AI　12月28日版。追加原画と音声は「試写パックを開く」で読み込みます。下書きと正式保管庫はそのままです。</small>
+        <div class="film-row" id="castControls" hidden>
+          <label class="film-check"><input type="checkbox" id="castArt" checked>作画差し替え</label>
+          <label class="film-check"><input type="checkbox" id="castVoice" checked>ミラの声</label>
+          <button id="castRemove">端末から外す</button>
+        </div>
+        <div class="film-row" id="castListen">
+          <select id="castLines" aria-label="ミラのセリフを選んで試聴"></select>
+          <button id="castHear" class="film-main" disabled>試聴</button>
+          <button id="castAll" disabled>連続試聴</button>
+          <button id="castList">台本保存</button>
+        </div>
+        <div id="castPlayer" hidden>
+          <span id="castPlayed" role="status"></span>
+          <progress id="castProgress" max="1" value="0" aria-label="試聴の進み具合"></progress>
+          <button id="castStop">停止</button>
+        </div>
+        <small id="castExplain">試写用の素材はこの端末で使えます。画像・音声・台本の外部送信はありません。</small>
+      </section>
     </div>
     <div class="film-side">
       <div class="film-block">
@@ -125,6 +205,11 @@
         <div class="film-row film-space">
           <button id="filmVariant"><i data-icon="loop"></i>別候補</button>
           <button id="filmSpeech">セリフを編集 <i data-icon="open"></i></button>
+        </div>
+        <div class="film-row" id="castSoundStatus">
+          <button id="castQuick" hidden>声を聞く</button>
+          <span id="castNow"></span>
+          <button id="castToPack">ボイステスト</button>
         </div>
       </div>
       <div class="film-block">
@@ -193,19 +278,26 @@
 <section class="panel" id="assetPanel"><h2>⑥ 詳細：背景・キャラクター素材</h2><p class="guide-help">手元の画像を試す場所。画像倍率は表示サイズ、足元X・Yは画像内の立ち位置の基準です。正式素材の登録が済むまでは設定不要。</p><label class="field">背景画像の参照パス<input id="bgRef" placeholder="assets/forest.png"></label><label class="field">背景画像を端末から試す<input id="bgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="clearBg">仮背景を解除</button><div class="grid2" style="margin-top:8px"><label class="field">人物<select id="assetSide"><option value="ally">味方</option><option value="enemy">敵</option></select></label><label class="field">ポーズ<select id="assetPose"></select></label></div><div class="grid2"><label class="field">元画像の向き<select id="assetFacing"><option value="right">右向き</option><option value="left">左向き</option></select></label><label class="field">画像倍率<input id="assetScale" type="number" min=".2" max="3" step=".05"></label><label class="field">足元X（0〜1）<input id="anchorX" type="number" min="0" max="1" step=".01"></label><label class="field">足元Y（0〜1）<input id="anchorY" type="number" min="0" max="1" step=".01"></label></div><label class="field">ポーズ画像参照（1行1枚、最大16枚）<textarea id="poseRefs" rows="3" placeholder="assets/mira/idle-01.png"></textarea></label><label class="field">1枚の表示時間（ms）<input id="frameMs" type="number" min="40" max="3000" step="10"></label><button id="applyPose">素材設定を適用</button><label class="field" style="margin-top:8px">端末PNGを仮登録（複数選択・ファイル名順）<input id="poseFiles" type="file" accept="image/png" multiple></label><label class="field">フレームまとめJSON（画像入り）<input id="framePackFile" type="file" accept=".json,application/json"></label><p class="muted">1〜16枚・同寸法PNG。JSONは格納順で読み込みます。走行は武器別共通モーションで再生可能。仮素材は端末内だけに保存します。人物IDではなく味方／敵・動作枠に仮登録され、人物を変えても残ります。</p><div class="row"><button id="posePreview">ポーズ単体確認</button><button id="clearPose">仮画像を解除</button></div><p id="localAssetStatus" class="muted asset-note"></p></section></aside></div>
 <footer>戦闘計算は行わず、確定済みダメージ・SP消費を再生する独立MVP。モーション保管庫読取・武器別時間評価は試作接続済み。正式素材・ゲーム本体接続は別工程。</footer>
 </div>
-<script src="../../tools/character-graphics-editor/motion-model.js?v=20261221-followup"></script><script src="../../tools/character-graphics-editor/motion-storage.js"></script><script src="../../tools/battle-presentation-editor/engine.js?v=20261222-face-fx"></script><script src="../../tools/battle-presentation-editor/weapon-motion.js?v=20261227-5"></script><script src="../../tools/battle-presentation-editor/motion-integration.js?v=20261227-5"></script><script src="../../tools/battle-presentation-editor/motion-assets.js"></script><script src="../battle-media/catalog.js?v=20261222-action-se"></script><script src="../battle-media/composer.js?v=20261222-se-batch"></script><script src="environment.js?v=20261227-layers"></script><script src="../dialogue-editor/placeholders.js?v=20261215-custom-1"></script><script src="frame-pack.js?v=20261227-5"></script><script src="motion-id-picker.js?v=20261220-1"></script><script src="sprite-swap.js?v=20261221-image-safe"></script><script src="quick-motion.js?v=20261221-image-safe"></script><script src="foley/bank.js?v=20261227-5"></script><script src="reaction-fx.js?v=20261227-5"></script><script src="production-bundle.js?v=20261226-studio"></script><script src="draft-consistency.js?v=20261221-image-safe"></script><script src="speech-portraits.js?v=20261222-common-face"></script><script src="portrait-fx.js?v=20261223-live-sta"></script><script src="motion-studio/fk-data.js?v=20261226-1"></script>
-<script src="motion-studio/model.js?v=20261227-5"></script>
-<script src="motion-studio/rig.js?v=20261227-5"></script>
+<script src="../../tools/character-graphics-editor/motion-model.js?v=20261228-2"></script><script src="../../tools/character-graphics-editor/motion-storage.js"></script><script src="../../tools/battle-presentation-editor/engine.js?v=20261222-face-fx"></script><script src="../../tools/battle-presentation-editor/weapon-motion.js?v=20261228-2"></script><script src="../../tools/battle-presentation-editor/motion-integration.js?v=20261228-2"></script><script src="../../tools/battle-presentation-editor/motion-assets.js"></script><script src="../battle-media/catalog.js?v=20261222-action-se"></script><script src="../battle-media/composer.js?v=20261222-se-batch"></script><script src="environment.js?v=20261227-layers"></script><script src="../dialogue-editor/placeholders.js?v=20261215-custom-1"></script><script src="frame-pack.js?v=20261228-2"></script><script src="motion-id-picker.js?v=20261220-1"></script><script src="sprite-swap.js?v=20261221-image-safe"></script><script src="quick-motion.js?v=20261221-image-safe"></script><script src="foley/bank.js?v=20261228-2"></script><script src="reaction-fx.js?v=20261228-2"></script><script src="production-bundle.js?v=20261226-studio"></script><script src="draft-consistency.js?v=20261221-image-safe"></script><script src="speech-portraits.js?v=20261222-common-face"></script><script src="portrait-fx.js?v=20261223-live-sta"></script><script src="motion-studio/fk-data.js?v=20261226-1"></script>
+<script src="motion-studio/model.js?v=20261228-2"></script>
+<script src="motion-studio/rig.js?v=20261228-2"></script>
 <script src="motion-studio/draw.js?v=20261226-1"></script>
-<script src="motion-studio/face.js?v=20261226-1"></script>
-<script src="motion-studio/human.js?v=20261227-5"></script>
-<script src="motion-studio/horse.js?v=20261226-1"></script>
-<script src="motion-studio/render.js?v=20261227-5"></script>
-<script src="director-data.js?v=20261227-5"></script>
-<script src="cinema-stage.js?v=20261227-5"></script>
-<script src="film-frames.js?v=20261227-5"></script>
-<script src="cinema-output.js?v=20261227-5"></script>
-<script src="cinema-controls.js?v=20261227-5"></script>
-<script src="editor.js?v=20261227-5"></script></body></html>
+<script src="motion-studio/gear.js?v=20261228-2"></script>
+<script src="squad-lines.js?v=20261228-1"></script>
+<script src="opponents.js?v=20261228-2"></script>
+<script src="motion-studio/attire.js?v=20261228-2"></script>
+<script src="motion-studio/face.js?v=20261228-2"></script>
+<script src="motion-studio/human.js?v=20261228-2"></script>
+<script src="motion-studio/horse.js?v=20261228-2"></script>
+<script src="motion-studio/render.js?v=20261228-2"></script>
+<script src="director-data.js?v=20261228-2"></script>
+<script src="anime-pack.js?v=20261228-2"></script>
+<script src="dialogue-track.js?v=20261228-2"></script>
+<script src="screening.js?v=20261228-2"></script>
+<script src="cinema-stage.js?v=20261228-2"></script>
+<script src="film-frames.js?v=20261228-2"></script>
+<script src="cinema-output.js?v=20261228-2"></script>
+<script src="cinema-controls.js?v=20261228-2"></script>
+<script src="editor.js?v=20261228-2"></script></body></html>
 
 

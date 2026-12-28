@@ -5,14 +5,23 @@
   const expressions = { auto:'動きに合わせる', ...bridge.labels };
   const purpose = {idle:'待機',ready:'構え',move:'移動',attack:'攻撃',followup:'追撃',critical:'必殺',hit:'被弾',evade:'回避',guard:'防御',defeat:'撃破',recover:'復帰'};
   const roles = { foot:'徒歩', rider:'騎乗', horse:'馬のみ' };
+  const {heights}=typeof module!=='undefined'?require('../../character-graphics-editor/motion-model'):root.ValdiaMotionModel;
+  const lance=Object.freeze({reach:364,butt:152,riderScale:.759});
   const weapons = {sword:'片手剣', axe:'戦斧', spear:'槍', bow:'弓', dagger:'短剣', none:'素手'};
   const people = {
     mira:   ['ミラ・ローゼン','指揮官','sword','tail','#39252b','#584051','#ae142d','#efac3d','#ffc098',1,1],
-    lucas:  ['ルーカス・リッター','騎兵','spear','short','#a16436','#75859f','#285182','#ecc782','#f9bb90',1.02,1.03],
-    gareth: ['ガレス・グランツ','重装兵','axe','beard','#48312d','#566174','#652931','#c89759','#c08b6d',1.07,1.24],
-    gina:   ['ジーナ・ヴォルフ','弓兵','bow','long','#803d29','#517366','#2a634f','#d0ad67','#efb084',0.95,.92],
-    felix:  ['フェリックス・アーレン','戦術兵','dagger','fringe','#273345','#505d74','#3b3761','#b9c9da','#f5c19b',.99,.98]
+    lucas:  ['ルーカス・リッター','騎兵','spear','short','#a16436','#75859f','#285182','#ecc782','#f9bb90',heights.lucas/heights.mira,1.03],
+    gareth: ['ガレス・グランツ','重装兵','axe','beard','#48312d','#566174','#652931','#c89759','#c08b6d',heights.gareth/heights.mira,1.24],
+    gina:   ['ジーナ・ヴォルフ','弓兵','bow','long','#803d29','#517366','#2a634f','#d0ad67','#efb084',heights.gina/heights.mira,.92],
+    felix:  ['フェリックス・アーレン','戦術兵','dagger','fringe','#273345','#505d74','#3b3761','#b9c9da','#f5c19b',heights.felix/heights.mira,.98]
   };
+  const mantles={
+    seventeenth:{name:'第17小隊 · 黒と深紅',outer:'#251e2a',lining:'#b71130',edge:'#eebb60'},
+    personal:{name:'個別 · 鎧と軍装の色'}
+  };
+  // Old studio projects did not store a unit. Restrict the default to
+  // the five original members; nobody inherits Mira's cape via guardModel.
+  const mantleOf=a=>a.mantle??(Object.hasOwn(people,a.id)?'seventeenth':'personal');
   const hairstyles = {tail:'短い結び髪',short:'短髪',beard:'短髪と髭',long:'長い結び髪',fringe:'流した前髪'};
   const mountColors = {grey:'芦毛',bay:'鹿毛',black:'青毛',chestnut:'栗毛'};
   const make = (label,pose,frames,ms,loop=false,impact=null)=>({label,pose,frames,ms,loop,impact});
@@ -55,13 +64,13 @@
   function character(id) {
     const [name, job, weapon, style,hair,metal,cloth,gold,skin,scale,width]=people[id];
     return {id,name,job,weapon,style,hair,metal,cloth,gold,skin,scale,width,flow:1,cape:true,
-      horse:'grey',lead:'R',clips:{},parts:{}};
+      mantle:'seventeenth',horse:'grey',lead:'R',clips:{},parts:{}};
   }
   // Keep the anonymous opponent separate from named characters and their artwork.
   function guardModel(id,name,weapon) {
     const type=weapon==='cavalry'?'spear':weapon==='unarmed'?'none':weapon;
     return {...character('gareth'),id,name:name?.trim().slice(0,36)||'衛兵',job:'試写用',
-      weapon:Object.hasOwn(weapons,type)?type:'sword',visor:true,
+      weapon:Object.hasOwn(weapons,type)?type:'sword',visor:true,mantle:'personal',
       scale:1.04,width:1.11,metal:'#566077',cloth:'#792334',gold:'#c89151'};
   }
   function project() {
@@ -286,6 +295,7 @@
       need(['hair','metal','cloth','gold','skin'].every(k=>typeof a[k]==='string'&&/^#[\da-f]{6}$/i.test(a[k])),'色');
       need(num(a.scale,.8,1.2)&&num(a.width,.75,1.35)&&num(a.flow,0,1.8)&&typeof a.cape==='boolean','体格');
       need(a.visor===undefined||typeof a.visor==='boolean','兜');
+      need(a.mantle===undefined||one(mantles,a.mantle),'部隊のマント');
       need(object(a.parts)&&object(a.clips),'素材');
       if(a.views!==undefined){
         need(Array.isArray(a.views)&&a.views.length===8,'向き見本');
@@ -335,6 +345,7 @@
     return p;
   }
   const api={presentationMotion,fall,retreatSteps,guardModel,atMs,elapsed,positionAt,exposures,bake,editCel,purpose,capturePose,previewPose,bracket,people,roles,channels,expressions,weapons,hairstyles,mountColors,actions,dirs,slots,project,who,spec,label,clip,clipId,last,phase,period,select,read,stamp,withKeys,resize,validate,wrap,clamp,sector};
+  Object.assign(api,{mantles,mantleOf,heights,lance});
   if(typeof module!=='undefined')module.exports=api;
   root.ValdiaModel=api;
 })(globalThis);

@@ -69,10 +69,16 @@
         throw Error('人物IDまたは人数の上限を確認してください。');
       const name=new URLSearchParams(location.hash.slice(1)).get('name');
       p.cast[actor]=M.guardModel(actor,name,params.get('weapon'));
+      const role=root.ValdiaOpponents?.roleFor(params.get('class'),params.get('nation'),params.get('rank'));
+      if(role&&side==='enemy'&&root.ValdiaOpponents.generic(actor)){
+        root.ValdiaOpponents.dress(p.cast[actor],role);
+        p.cast[actor].scale=1;
+        if(name)p.cast[actor].name=name.slice(0,36);
+      }
     }
     M.select(p,actor,riding?'rider':'foot',linkedAction());
     const first=Object.values(M.clip(p).sheets)[0];
-    p.angle=first?.angle??(request==='defeat'?(side==='ally'?67:302):riding?67:64);
+    p.angle=first?.angle??(side==='enemy'?302:riding||request==='defeat'?67:64);
   }
   async function send(p,frame){
     if(!connected||!window.opener||window.opener.closed)throw Error('元の画面を開き直すか、書き出しから「バトル用JSON」をお使いください。');

@@ -93,7 +93,8 @@ test('mounted lance drops from shoulder height and holds reach on the chosen imp
    const at=R.solve(p,contact,angle),w=at.weapon;
    assert.ok(w.tip[1]>w.grip[1]+40);
    assert.equal(Math.sign(w.tip[0]-w.grip[0]),angle<180?1:-1);
-   near(dist(w.grip,w.tip),226);
+   near(dist(w.grip,w.tip),364);
+   assert.ok(w.reach+M.lance.butt>2.5*191);
    const before=R.solve(p,0,angle).weapon;
    assert.ok(before.tip[1]<before.grip[1]-70);
  }

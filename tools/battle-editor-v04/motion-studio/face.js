@@ -165,6 +165,7 @@
       }
       line('M-18 -18 Q-11 -27 3 -26',tone(hair,.47),.74);
     }
+    if(a.uniform&&z>-.25)root.ValdiaAttire?.headpiece(d);
     restore();
   }
   root.ValdiaFace={face,tail,emotion};

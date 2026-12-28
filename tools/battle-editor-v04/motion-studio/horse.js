@@ -89,7 +89,7 @@
     line('M72 -17 Q86 0 82 20',tone(body,.21),2.27);restore();
   }
   function neck(d,coat) {
-    const {pose,P,dir,yaw,transform,restore,shape,grad,line,ellipse,chain,metal,gold,button,sprite}=d;
+    const {pose,P,dir,yaw,transform,restore,shape,grad,line,ellipse,chain,metal,gold,button,sprite,a}=d;
     const [base,mane,shadow,dark]=coat,h=pose.horse;
     const A=P(h.neck),B=P(h.poll),C=P(h.jaw);
     const rot=angle(A,B)+pi/2, len=span(A,B);
@@ -106,6 +106,19 @@
     shape('M-22 -110 C-32 -61 -7 -6 31 13 Q29 31 25 43 Q-2 -5 -44 -7 Q-48 -57 -22 -110Z',shadow+'7f',null);
     line('M-5 -91 Q7 -51 28 -29',tone(base,.38),3.1);
     line('M17 -101 Q16 -75 29 -52',tone(base,.5),1.24);
+    // A crinet follows the neck; the chanfron below rotates with the head.
+    const steel=metal(a.metal,37),edge=gold(31);
+    for(let j=0;j<5;j++){
+      const w=22+j*4;
+      transform([0,-113+j*20],-.12);
+      shape('M-'+w+' -6 Q0 -13 '+(w-3)+' -3 L'+w+' 17 Q0 8 -'+(w+5)+' 19Z',steel);
+      line('M-'+(w+3)+' 16 Q0 5 '+w+' 14',edge,2.4);
+      button(12,-1,1.9);restore();
+    }
+    shape('M-35 -11 Q6 0 40 -17 L59 44 25 93 -12 67Z',steel);
+    line('M-31 -9 L-9 64 25 88 55 42 38 -12',edge,3.4);
+    shape('M-6 16 Q17 22 43 12 L47 42 24 74 3 54Z',grad(0,21,32,68,tone(a.cloth,.04),tone(a.cloth,-.68)),ink,1.4);
+    shape('M22 24 L26 36 38 40 26 44 22 59 18 44 7 40 18 36Z',edge,ink,1);
     line('M-39 -44 Q-33 -14 20 2 Q36 7 53 -4','#362238',12);
     line('M-39 -44 Q-33 -14 20 2 Q36 7 53 -4','#7d5040',7);
     line('M-39 -44 Q-33 -14 20 2 Q36 7 53 -4','#e3ac62',1.38);
@@ -116,7 +129,7 @@
     const profile=Math.abs(sin(yaw)), z=cos(yaw);
     transform(B,angle(B,C)-pi/2,dir,span(B,C)/95);
     for(const s of [-1,1]){
-      transform([s*14,-8],s*.26-.12);
+      transform([s*14,-8],s*.26-.12+h.grief*.89);
       shape('M-6 3 Q-11 -14 0 -33 Q11 -23 6 3Z',grad(-8,0,7,0,tone(shadow,-.14),base,shadow),ink,1.51);
       shape('M-3 -4 L0 -24 Q5 -17 3 -3Z',tone(dark,.13),null);
       restore();
@@ -136,7 +149,13 @@
       }
       ellipse(-6+profile*11,87,5.2,3.2,tone(dark,-.41),null,0,-.44);
       if(profile<.66)ellipse(9,87,4,3.27,dark);
-      line('M-15 94 Q-4 98 16 93',ink,1.8);
+      if(h.joy>.24)shape('M-14 91 Q3 87 18 94 Q1 '+(95+h.joy*14)+' -14 94Z','#662b34',ink,1.3);
+      else line('M-15 94 Q-4 98 16 93',ink,1.8);
+    }
+    if(z>-.55){
+      shape('M-25 10 Q-20 -8 -5 -9 L19 -4 23 8 Q9 18 11 32 L16 68 4 75 -7 71 -14 43 C-21 33 -10 9 -25 10Z',metal(a.metal,24));
+      line('M-18 10 Q9 9 10 31 L14 67 4 72 M-11 43 L-6 68',edge,2.05);
+      line('M18 6 L4 32 5 62',tone(a.metal,.6),2.2);
     }
     line('M-27 11 Q-2 4 23 7 M-20 74 Q3 78 19 71 M-21 8 L-21 40 -13 74',ink,8);
     line('M-27 11 Q-2 4 23 7 M-20 74 Q3 78 19 71 M-21 8 L-21 40 -13 74','#89543e',5.1);

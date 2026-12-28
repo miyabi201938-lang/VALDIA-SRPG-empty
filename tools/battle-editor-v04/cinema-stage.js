@@ -2,6 +2,7 @@
 (function(root){
   'use strict';
   const M=root.ValdiaModel,V=root.ValdiaRender,R=root.ValdiaRig,D=root.ValdiaDirectorData;
+  const Anime=root.ValdiaAnime, O=root.ValdiaOpponents;
   const {sin,cos,PI:pi,floor,max,min,abs}=Math;
   const W=1280,H=720,Y=534,skyURL='../../assets/title-screen/Valdia_Title_Background_Master.png';
   const sides=['ally','enemy'],dir=side=>side==='ally'?1:-1;
@@ -106,6 +107,8 @@
     const all=new Map();
     function get(url) {
       if(!url)return null;
+      const privateImage=Anime.get().images.get(url);
+      if(privateImage)return privateImage;
       let row=all.get(url);
       if(row){all.delete(url);all.set(url,row);return row.ready?row.img:null}
       const img=new Image();row={img,ready:false};all.set(url,row);
@@ -118,47 +121,96 @@
     function trim(){for(const [url] of all)if(url.startsWith('blob:'))all.delete(url)}
     return {get,trim,failed:url=>!!all.get(url)?.failed,pending:()=>Array.from(all.values()).filter(x=>!x.ready&&!x.failed).length};
   }
+  // A horizontal shutter only. Composite exposures with additive weights
+  // once per texture. No frame history, canvas reads or CSS filters on the HUD.
+  function smear(layers,name,source,span,ground=false){
+    if(layers[name]?.source===source)return layers[name].image;
+    const w=ground?source.width:Math.min(1540,source.width),h=ground?source.height:
+      Math.min(1230,Math.max(1,Math.round(source.height*w/source.width)));
+    const image=screen(w,h),c=image.getContext('2d');
+    const n=19;
+    c.globalCompositeOperation='lighter';
+    c.globalAlpha=1/n;
+    // Near flagstones have a much larger apparent velocity than the wall.
+    for(const [y,height,width] of ground?[[0,91,span*.4],[91,74,span*.68],[165,h-165,span]]:[[0,h,span*w/W]]){
+      for(let i=0;i<n;i++){
+        const off=(i/(n-1)-.5)*width;
+        if(!ground)c.drawImage(source,off,0,w,h);
+        else{
+          c.drawImage(source,0,y,w,height,off,y,w,height);
+          if(off>0)c.drawImage(source,w-off,y,off,height,0,y,off,height);
+          if(off<0)c.drawImage(source,0,y,-off,height,w+off,y,-off,height);
+        }
+      }
+    }
+    layers[name]={source,image};
+    return image;
+  }
+  function exposure(c,layers,name,source,blur,draw,span,ground=false){
+    if(!blur){draw(source);return}
+    const a=c.globalAlpha;
+    draw(source);
+    c.globalAlpha=a*Math.min(.99,blur*.96);
+    draw(smear(layers,name,source,span,ground));
+    c.globalAlpha=a;
+  }
+  function boundary(c,layout,side){
+    const l=layout.top*W*.01,b=layout.bottom*W*.01,edge=side==='ally'?0:W;
+    c.beginPath();c.moveTo(edge,0);c.lineTo(l,0);c.lineTo(b,H);c.lineTo(edge,H);c.clip();
+  }
   function background(c,pool,v,layers){
     const {scene,backgrounds,layout}=v;
     const terrain=scene.terrain;
     const manual=pool.get(backgrounds.common);
     const picture=manual||pool.get(skyURL);
-    const charge=v.s?.approach==='charge'&&!v.reduced;
-    const runTime=charge?clamp(v.mt-v.s.start,0,v.s.launch-v.s.start):0;
-    const follow=charge&&scene.layout.charge.scroll?scene.layout.charge.speed/100:0;
-    const flow=runTime*follow*(v.s?.weaponMotion?.moveRate??1);
-    const track=clamp((v.mid-.50)*120,-48,48)+flow*dir(v.s?.actor)*16;
+    const {track:flow,blur}=D.travel(v.compiled,v.s,v.mt,v.reduced);
+    v.shutter=blur;
+    const pan=distance=>clamp(distance*32,-83,93);
     const horizon=418;
     c.save();
     rect(c,-200,-130,1720,1000,shade(c,0,0,0,640,'#202039','#73505c','#efa66a','#2e2430'));
-    if(picture){
-      c.save();if(v.grade&&'filter' in c)c.filter=v.grade;
-      if(manual)cover(c,picture,-18,-12,W+36,H+24);
-      else cover(c,picture,-74-track,-95,W+170,H+56,.46,.55,1.04);
+    function landscape(distance,amount){
+      const track=pan(distance);
+      if(picture){
+        c.save();if(v.grade&&'filter' in c)c.filter=v.grade;
+        exposure(c,layers,'sky',picture,amount,source=>{
+          if(manual)cover(c,source,-18-track*.11,-12,W+36,H+24);
+          else cover(c,source,-74-track,-95,W+170,H+56,.46,.55,1.04);
+        },24);
+        c.restore();
+      }
+      if(!manual){
+        rect(c,-60,260,W+120,240,shade(c,0,258,0,496,'#e5925100','#eeb37538','#432a3699'));
+        if(layers.terrain!==terrain){layers.terrain=terrain;layers.plate=terrace(terrain)}
+        const delta=(-track*.54-distance*pairSpeed(v))%1792;
+        exposure(c,layers,'stone',layers.plate,amount,plate=>{
+          for(let i=-1;i<=1;i++)c.drawImage(plate,-256+delta+i*1792,horizon-32);
+        },82,true);
+        const light=glow(c,185-track,294,570,'#ffcf806d','#fab46b10','#e58d4100');
+        rect(c,-10,0,W+20,H,light);
+      }
+    }
+    landscape(flow,blur);
+    // Keep the defending half at the destination, even with the default
+    // background. Both halves reach this same camera position on contact.
+    if(layout.split&&layout.chargeTransition&&blur){
+      c.save();boundary(c,layout,v.s.target);
+      landscape(D.travel(v.compiled,v.s,v.s.launch,v.reduced).track,0);
       c.restore();
     }
-    if(!manual){
-      rect(c,-60,260,W+120,240,shade(c,0,258,0,496,'#e5925100','#eeb37538','#432a3699'));
-      if(layers.terrain!==terrain){layers.terrain=terrain;layers.plate=terrace(terrain)}
-      const speed=pairSpeed(v);
-      const delta=-track*.54-(flow*dir(v.s?.actor)*speed)%1792;
-      for(let i=-1;i<=1;i++)c.drawImage(layers.plate,-256+delta+i*1792,horizon-32);
-      const light=glow(c,185-track,294,570,'#ffcf806d','#fab46b10','#e58d4100');
-      rect(c,-10,0,W+20,H,light);
-    }
+    const track=pan(flow);
     if(layout.split||layout.chargeTransition){
       for(const side of sides){
         if(layout.chargeTransition&&side!==layout.chargeActor&&!layout.split)continue;
-        const mask=side==='ally'?[0,0,layout.top*.01,0,layout.bottom*.01,1,0,1]:
-          [layout.top*.01,0,1,0,1,1,layout.bottom*.01,1];
-        if(!mask)continue;
         const src=pool.get(backgrounds[side]),cfg=scene.layout.sides[side];
         c.save();c.globalAlpha=layout.splitOpacity??1;
-        c.beginPath();
-        for(let i=0;i<mask.length;i+=2)c.lineTo(mask[i]*W,mask[i+1]*H);
-        c.closePath();c.clip();
-        if(src)cover(c,src,0,0,W,H,cfg.x/100,cfg.y/100,cfg.zoom);
-        if(!src&&side==='enemy')rect(c,0,0,W,H,'#181b3861');
+        boundary(c,layout,side);
+        const moving=side===layout.chargeActor;
+        if(src)exposure(c,layers,side,src,moving?blur:0,img=>{
+          const pad=moving?Math.abs(track)+22:0;
+          cover(c,img,-pad-(moving?track:0),0,W+2*pad,H,cfg.x/100,cfg.y/100,cfg.zoom);
+        },36);
+        if(!src&&side===(layout.chargeActor?v.s.target:'enemy'))rect(c,0,0,W,H,'#181b3861');
         c.restore();
       }
       const divider=layout.divider?.match(/[-.0-9]+%/g)?.map(x=>parseFloat(x)*.01);
@@ -169,68 +221,87 @@
     }
     if(scene.night)rect(c,-30,-12,W+60,H+24,'#091939af');
     if(v.rear?.width)c.drawImage(v.rear,0,0,W,H);
+    if(blur>.01){
+      c.save();
+      if(layout.split)boundary(c,layout,layout.chargeActor);
+      for(let i=0;i<38;i++){
+        const y=142+rand(i+721)*435,depth=y<410?.31:1;
+        const phase=rand(i+515)*1800-flow*depth*(790+rand(i+304)*620);
+        const x=((phase%1800)+1800)%1800-240;
+        const length=(58+rand(i+417)*235)*depth*blur;
+        c.globalAlpha=(.065+rand(i+85)*.29)*depth*blur;
+        const edge=i%3===1?'#431f22':'#ffe9ba';
+        rect(c,x,y,length,1+depth*rand(i+13)*3,shade(c,x,y,x+length,y,edge+'00',edge,edge+'00'));
+      }
+      c.restore();
+    }
     rect(c,-10,-10,W+20,H+20,glow(c,670,390,790,'#1c172100','#211c2907','#17152888'));
     c.restore();
   }
   function pairSpeed(v){
-    const s=v.s,side=s?.actor;
+    const s=v.compiled.segments.findLast(x=>x.approach==='charge'&&x.index<=v.s?.index),side=s?.actor;
     if(!s||!v.pos[side].onHorse)return 565;
-    const scale=v.pos[side].scale*.759*1.02;
+    const scale=v.pos[side].scale*M.lance.riderScale;
     return R.gaitTiming('gallop','R').speed*scale*sin(67*pi/180)/.552;
   }
   function compose(v) {
     const {frame,compiled,reduced,layout}=v,t=frame.time;
     const s=compiled.segments.find(x=>x.end>t)??compiled.segments.at(-1);
-    const u=frame.units,mid=(u.ally.x+u.enemy.x)/2;
     const cavalry=side=>D.mounted(v.scene,side,s);
-    const pair=sides.some(cavalry);
-    const spread=u.enemy.x-u.ally.x;
-    const close=ease(.52-spread,0,.36);
     const staging=layout.chargeTransition?1-layout.chargeMerge:0;
-    const offset=(mid-.5)*W;
     const pos={};
     const phase=s?t-s.impact:0,live=s&&t>=s.start&&t<s.end;
     const crit=s?.outcome==='critical',mt=s?v.E.motionTime(s,t):t;
     const fx=!v.reduced&&v.dramatic&&live;
-    const zoom=fx?1+(.035+(crit?.064:0))*pulse(phase,-.65,-.1,.08,.37)*s.camera+
+    const wide=sides.some(cavalry);
+    const zoom=fx?1+(wide?.014:(.035+(crit?.064:0)))*pulse(phase,-.65,-.1,.08,.37)*s.camera+
         .42*(frame.camera.zoom-1):1;
     const shake=fx?frame.camera.shake*.64:0;
     const mountedDodge=live&&s.outcome==='miss'&&cavalry(s.target)&&s.style==='melee';
     const brace=mountedDodge?.5*ease(mt-s.impact,-.385,-.012)+.5*ease(mt-s.impact,.18,.697):0;
+    const role=O.cast(v.scene);
+    // Field of view is constant across both turns and the whole dismount.
+    // Camera framing is separate from the actor's physical height.
+    const foot=wide?.79:.887;
+    const rider=foot*V.figureScale(false)/M.lance.riderScale;
+    const factor=side=>(cavalry(side)?rider:foot)*v.actors[side].scale;
+    // One approach distance per strike, taken from the actual contact cel.
+    // Sampling the current (moving) hand here would make the feet slide.
+    const reach=s?.style==='melee'&&v.reachFor?
+      v.reachFor(s,role,foot,rider):undefined;
+    const feet=D.floor(compiled,s,frame,mt,{reach,brace,staging});
     for(const side of sides){
       const a=v.actors[side],onHorse=cavalry(side);
-      const check=live&&!v.actors[s.actor].url&&!pair&&s.style==='melee'?pulse(mt-s.impact,-.35,-.1,.15,.57):0;
-      const width=77+check*(s?.outcome==='guard'?33:s?.outcome==='miss'?67:27);
-      let space=width*close;
-      if(pair){
-        // A horse fills the space between the saddle and the swordsman.
-        // Clear its muzzle even at the furthest point of a missed cut.
-        const minSpan=337+251*sin(pi*brace);
-        const base=spread*W+56*close;
-        space=28*close+max(0,(minSpan-base)/2);
-      }
-      let x=u[side].x*W-offset-space*dir(side);
-      if(staging)x=lerp(x,u[side].x*W,staging);
+      let x=feet[side];
       if(s?.fall&&t>=s.impact){
         const actor=side===s.actor,elapsed=mt-s.impact;
         x-=dir(side)*(actor?ease(elapsed,.18,.8)*(onHorse?139:97):ease(elapsed,.02,.4)*61);
       }
+      // Keep the tail and the lance butt in frame as the victor recovers.
+      if(onHorse&&!staging)x=clamp(x,279,W-279);
       const y=Y+(side==='enemy'?-3:0);
-      const scale=(onHorse?1.16:.887)*a.scale;
-      pos[side]={x,y,onHorse,scale,brace:onHorse?brace:0};
+      const scale=factor(side);
+      pos[side]={x,y,onHorse,scale,brace:onHorse&&side===s?.target?brace:0};
     }
-    return {...v,s,t,mt,mid,live,crit,zoom,shake,pos,phase,fx};
+    return {...v,s,t,mt,live,crit,zoom,shake,pos,phase,fx,role};
   }
   function vector(p,side,v,unit,point) {
     const a=v.scene.motion.sides[side],other=!Object.hasOwn(p.cast,a.character);
     // The anonymous guard needs his own costume even if Gareth later enters this slot.
-    const id=other?'$guard':a.character;
-    if(other&&!p.cast[id])p.cast[id]=M.guardModel(id,null,a.weapon);
+    const role=side==='enemy'&&v.role;
+    const id=other?role?'$'+role.id+'-'+role.portraitId:'$guard':a.character;
+    if(other&&!p.cast[id])p.cast[id]=O.dress(M.guardModel(id,null,a.weapon),role);
     const who=p.cast[id];
-    who.weapon=({sword:'sword',spear:'spear',bow:'bow',axe:'axe',unarmed:'none',cavalry:'spear'})[a.weapon]||'sword';
+    // shotActor already applied heightCm. Do not also apply the studio's
+    // default stature, or the enemy's armour class, a second time.
+    who.scale=1;
+    who.weapon=a.character==='felix'&&a.weapon==='sword'?'dagger':
+      ({sword:'sword',spear:'spear',bow:'bow',axe:'axe',unarmed:'none',cavalry:'spear'})[a.weapon]||'sword';
     const s=v.s,w=s?.weaponMotion;
     const continuing=!v.single&&s&&s.actor===side&&v.live&&v.mt>=D.windup(s)&&v.mt<D.returnAt(s)&&!point.onHorse&&s.style==='melee';
-    const pose=continuing?(w?.attackPose??(s.attackKind==='followup'?'followup':'attack')):unit.pose,riding=point.onHorse;
+    const drawing=!v.single&&v.live&&s?.actor===side&&who.weapon==='bow'&&
+      v.mt>=s.start&&v.mt<s.release;
+    const pose=continuing||drawing?(w?.attackPose??(s.attackKind==='followup'?'followup':'attack')):unit.pose,riding=point.onHorse;
     const move=pose==='move',attack=['attack','critical','followup'].includes(pose);
     const name=riding?(move?'gallop':attack?'charge':pose==='defeat'?'collapse':'stand'):
         ({idle:'ready',move:'run',ready:'ready',followup:'thrust',attack:'slash',critical:'slash',guard:'guard',
@@ -239,13 +310,21 @@
     const c=M.clip(p);
     let f=v.mt*1000/c.ms;
     if(v.single)f=unit.poseTime*1000/c.ms;
-    else if(move)f=(v.mt-(s?.start||0)-(w?.ready||0)/1000)*(w?.moveRate??1)*1000/c.ms;
+    else if(move){
+      const start=(s?.start||0)+(w?.ready||0)/1000;
+      const span=s&&D.windup(s)-start;
+      // The lift starts before the attack clip. Fit the last two footfalls
+      // into the approach, without borrowing time from the blade swing.
+      f=!riding&&s?.actor===side&&s.style==='melee'&&span>0&&v.mt<start+span?
+        c.frames*clamp((v.mt-start)/span):(v.mt-start)*(w?.moveRate??1)*1000/c.ms;
+    }
     else if(attack&&s){
       const hit=c.impact??(c.frames-1)*.5;
       if(!riding&&s.style==='melee')f=D.swing(s,v.mt,hit,c.frames-1);
       else{
         const release=s.release??s.impact;
-        const before=(v.mt-s.launch)/max(.01,release-s.launch);
+        const lift=drawing?max(s.start,release-.52):s.launch;
+        const before=(v.mt-lift)/max(.01,release-lift);
         const after=(v.mt-release)/max(.01,(w?w.attack/1000:s.settle-s.launch)-(release-s.launch));
         f=v.mt<release?hit*clamp(before):lerp(hit,c.frames-1,clamp(after));
       }
@@ -261,26 +340,36 @@
       name==='collapse'?1-ease(f,0,1.5):['guard','dodge','hurt'].includes(name)?1-pulse(f,0,2,c.frames-3,c.frames-1):0;
     const bladeOffset=!riding&&who.weapon==='sword'?-15*atRest:0;
     const stationary=during&&s.approach!=='charge';
-    return R.solve(p,f,side==='ally'?67:302,{gaitPhase:mountedRun,parry:attack&&s?.outcome==='guard',
-      bladeOffset,brace:point.brace,stationary});
+    const parry=attack&&s?.outcome==='guard';
+    let ending;
+    if(!v.single&&riding&&side==='ally'&&s?.serena){
+      const elapsed=v.t-s.serena.start,kind=s.serena.kind;
+      ending={kind,elapsed,joy:kind==='joy'?pulse(elapsed,0,.39,.87,1.43):0,
+        grief:kind==='grief'?ease(elapsed,-.17,.72):0};
+    }
+    const z=R.solve(p,f,side==='ally'?67:302,{gaitPhase:mountedRun,parry,
+      bladeOffset,brace:point.brace,stationary,ending});
+    z.ending=ending;
+    z.b.parry=parry;z.b.brace=point.brace;
+    return z;
   }
   function scaleFor(a,p,rider) {
     if(rider)return p.scale;
-    const k=p.onHorse?p.scale*.887/1.16:p.scale;
+    const k=p.onHorse?p.scale*M.lance.riderScale/V.figureScale(false):p.scale;
     return k*V.figureScale(D.isRecoil(a.unit.motionFrame));
   }
   function bladeAxis(p,z,k){
-    if(!z.weapon.reach||z.a.weapon==='bow')return;
+    if(!z.weapon.reach)return;
     const K=z.worldScale*k;
+    if(z.a.weapon==='bow'){
+      p.arrow={x:p.x+(z.P(z.arms.R.wrist)[0]+133*z.dir)*K,
+        y:p.y+(z.weapon.grip[1]-5)*K,scale:K};
+      return;
+    }
     p.tip={x:p.x+z.weapon.tip[0]*K,y:p.y+z.weapon.tip[1]*K,angle:z.weapon.blade*pi/180};
     p.hand={x:p.x+z.weapon.grip[0]*K,y:p.y+z.weapon.grip[1]*K};
   }
-  // Evaluate from the scored instant even if the playhead skips the contact.
-  // Never follow a retracting sword or a recoiling target with the same spark.
-  function impactPositions(v,cache,images,projects){
-    const s=v.s;
-    if(cache.has(s))return cache.get(s);
-    const sample=compose({...v,...v.impactSample(s)});
+  function axes(sample,images,projects){
     let ready=true;
     for(const side of sides){
       const a=sample.actors[side],p=sample.pos[side];
@@ -291,11 +380,32 @@
         Object.assign(p,D.placeAxis(a.weaponAxis,p,512*p.scale*w,512*p.scale,a));
       }else if(!a.url||images.failed(a.url)){
         const z=vector(projects[side],side,sample,a.unit,p);
-        bladeAxis(p,z,scaleFor(a,p,z.horse));
+        const cell=Anime.cell(z,a,sample.role,side,sample.scene);
+        if(cell)Anime.axis(cell,p,p.scale*(cell.lance?M.lance.riderScale:1));
+        else bladeAxis(p,z,scaleFor(a,p,z.horse));
       }
     }
-    if(ready)cache.set(s,sample.pos);
+    return ready;
+  }
+  // Evaluate from the scored instant even if the playhead skips the contact.
+  // Never follow a retracting sword or a recoiling target with the same spark.
+  function impactPositions(v,cache,images,projects){
+    const s=v.s;
+    if(cache.has(s))return cache.get(s);
+    const sample=compose({...v,...v.impactSample(s)});
+    if(axes(sample,images,projects))cache.set(s,sample.pos);
     return sample.pos;
+  }
+  function painted(c,img,anchor,width,height){
+    c.save();
+    c.scale(anchor.mirror?-1:1,1);
+    const x=-width*(anchor.mirror?1-anchor.anchorX:anchor.anchorX),y=-height*anchor.anchorY;
+    if(anchor.sheath){
+      c.save();c.translate(x+.512*width,y+.9*height);
+      root.ValdiaGear.paint(c,anchor.sheath,height/512);c.restore();
+    }
+    c.drawImage(img,x,y,width,height);
+    c.restore();
   }
   function actor(c,pool,projects,v,side){
     const a=v.actors[side],p=v.pos[side],u=a.unit,mirror=a.mirror,sgn=dir(side);
@@ -303,7 +413,7 @@
     let img=pool.get(a.url);
     const slot=v.previous[side];
     const identity=v.scene.motion.sides[side].character;
-    if(img)v.previous[side]={identity,img,anchorX:a.anchorX,anchorY:a.anchorY,mirror};
+    if(img)v.previous[side]={identity,img,anchorX:a.anchorX,anchorY:a.anchorY,mirror,sheath:a.sheath};
     else if(a.url&&slot?.identity===identity){
       // Keep the last decoded image from *this* character until the next is ready.
       img=slot.img;
@@ -316,8 +426,12 @@
     const parts=useFall&&D.isRecoil(u.motionFrame)&&pool.get(a.url);
     if(useFall)img=null;
     const z=!img&&(useFall||!a.url||pool.failed(a.url))?vector(projects[side],side,v,u,p):null;
-    const k=z?scaleFor(a,p,z.horse):p.scale;
-    if(z&&['attack','critical','followup','guard'].includes(u.pose))bladeAxis(p,z,k);
+    const cell=Anime.cell(z,a,v.role,side,v.scene);
+    const k=z&&!cell?scaleFor(a,p,z.horse):p.scale*(cell?.lance?M.lance.riderScale:1);
+    if(cell){
+      Anime.axis(cell,p,k);
+      p.cel=true;
+    }else if(z&&['attack','critical','followup','guard'].includes(u.pose))bladeAxis(p,z,k);
     const launch=p.onHorse&&u.pose==='move';
     const alpha=u.opacity;
     const spread=fallen?ease(elapsed,.42,1.13):0;
@@ -346,12 +460,12 @@
         const axis=D.placeAxis(a.weaponAxis,p,width,height,anchor);
         p.hand=axis.hand;p.tip=axis.tip;
       }
-      c.scale(anchor.mirror?-1:1,1);
-      const x=-width*(anchor.mirror?1-anchor.anchorX:anchor.anchorX),y=-height*anchor.anchorY;
-      c.drawImage(img,x,y,width,height);
+      painted(c,img,anchor,width,height);
+    }else if(cell){
+      Anime.draw(c,cell,k);
     }else if(z) {
       c.scale(k,k);c.translate(-z.origin[0],-z.origin[1]);
-      V.scene(c,z,{art:false,sprite:parts?V.recoilParts(parts):null});
+      V.scene(c,z,{art:false,sprite:parts?V.recoilParts(parts):side==='enemy'?Anime.head(v.role):null});
     }
     c.restore();
     if(fallen&&v.s.fall&&!v.reduced&&v.showFx){
@@ -403,7 +517,34 @@
     const blade=s.style==='melee',stab=s.attackKind==='followup'||a.onHorse,dodge=s.outcome==='miss';
     const attackAt=phase<0?phase:phase-min(phase,s.hitStopSeconds||0);
     const proj=frame.effect;
-    if(proj?.kind==='projectile'){
+    if(proj?.kind==='projectile'&&s.style==='ranged'){
+      // Sample the nocked arrow once, at release. Its tip follows a parabola
+      // with its feathered shaft tangent to the flight path.
+      const weapon=v.scene.motion.sides[s.actor],actor=v.actors[s.actor];
+      const p=v.pos[s.actor];
+      let start={x:p.x+d*142,y:p.y-245,scale:p.scale};
+      if(!actor.url&&weapon.weapon==='bow'){
+        const origin={...p},z=vector(v.projects[s.actor],s.actor,{...v,mt:s.release},actor.unit,origin);
+        bladeAxis(origin,z,scaleFor(actor,origin,z.horse));
+        start=origin.arrow||start;
+      }
+      const target=guard&&v.pos[s.target].hand?v.pos[s.target].hand:{x,y};
+      const u=clamp((t-s.release)/max(.001,s.impact-s.release)),rise=27;
+      const tx=target.x+d*(guard?-17:0),ty=target.y-(guard?31:0);
+      const dx=lerp(start.x,tx,u),dy=lerp(start.y,ty,u)-4*rise*u*(1-u);
+      const theta=Math.atan2(ty-start.y-4*rise*(1-2*u),max(1,abs(tx-start.x)));
+      c.save();c.translate(dx,dy);c.scale(d,1);c.rotate(theta);c.scale(start.scale,start.scale);
+      if(v.showFx&&!v.reduced){
+        poly(c,[[-201,0],[-43,-4],[0,0],[-43,4]],shade(c,-201,0,0,0,'#ffe3b200','#fbd39952','#fffbebbd'));
+      }
+      line(c,[[-133,0],[-9,0]],'#1e1014',5.4);line(c,[[-133,0],[-9,0]],'#c38a49',2.7);
+      line(c,[[-115,-1],[-13,-1]],'#fff1c2',.94);
+      for(const sign of [1,-1])
+        poly(c,[[-129,0],[-136,7*sign],[-115,6*sign],[-103,0]],sign===1?'#ad9e89':'#ffedc8','#3e2430',.9);
+      poly(c,[[0,0],[-19,-6],[-16,0],[-19,6]],'#596480','#1b1427',1.5);
+      poly(c,[[0,0],[-19,-6],[-16,0]],'#fffde6');
+      c.restore();
+    }else if(proj?.kind==='projectile'){
       c.save();
       const progress=clamp((t-s.release)/(s.impact-s.release)),dx=lerp(a.x,x,progress);
       c.translate(dx,y-29*sin(progress*pi));c.scale(d,1);
@@ -482,7 +623,10 @@
     c.save();c.translate(x,21);
     if(v.compact)c.scale(1.07,1.10);
     c.shadowColor='#130f1f';c.shadowBlur=6;
-    text(c,v.compact?a.name.split('・')[0]:a.name,0,14,v.compact?32:27,'#fff9ee',align,serif,800,284);
+    const flag=!left&&v.role&&v.flag;
+    if(flag)c.drawImage(flag,-46,-7,49,37);
+    const label=v.compact?(v.role&&a.name===v.role.title?v.role.name:a.name.split('・')[0]):a.name;
+    text(c,label,flag?-51:0,14,v.compact?32:27,'#fff9ee',align,serif,800,flag?230:284);
     text(c,u.hp+' / '+a.maxHp,d*447,16,v.compact?31:24,'#fff',opp,'Georgia,serif',700,122);
     text(c,'HP',d*293,18,v.compact?22:17,gold,align,'Georgia,serif');
     c.shadowBlur=0;
@@ -598,10 +742,12 @@
   }
   function closeup(c,pool,v){
     const lineData=v.line;
-    if(!v.subtitles||!v.fx||!v.crit||!lineData?.portrait||v.s.actor!==lineData.side||v.phase>-.12||v.phase<-.82)return;
+    if(!v.subtitles||!v.fx||!v.crit||!lineData?.portrait||v.s.actor!==lineData.side)return;
+    const phase=v.s.style==='ranged'?v.t-v.s.release+.1:v.phase;
+    if(phase>-.12||phase<-.82)return;
     const face=pool.get(lineData.portrait);if(!face)return;
-    const strength=pulse(v.phase,-.82,-.69,-.29,-.12);
-    const slide=clamp((v.phase+.82)/.7);
+    const strength=pulse(phase,-.82,-.69,-.29,-.12);
+    const slide=clamp((phase+.82)/.7);
     c.save();
     c.globalAlpha=.52*strength;rect(c,0,0,W,H,'#080615');c.globalAlpha=strength;
     c.translate((1-strength)*-170,0);
@@ -614,17 +760,40 @@
     }
     const h=1004;
     const x=lerp(-44,26,slide);
+    if(lineData.side==='enemy'){
+      c.translate(W,0);c.scale(-1,1);
+    }
     c.drawImage(face,x,225-h*.546,h,h);
     if(v.overlay)c.drawImage(v.overlay,x,225-h*.546,h,h);
     c.restore();
     c.shadowColor='#230c0e';c.shadowBlur=12;
-    text(c,'必 殺',1045,193,87,'#ffe2a5','center',serif,900);
-    text(c,'C R I T I C A L',1045,256,21,'#ffde8e','center','Georgia,serif');
+    const tx=lineData.side==='enemy'?235:1045;
+    text(c,'必 殺',tx,193,87,'#ffe2a5','center',serif,900);
+    text(c,'C R I T I C A L',tx,256,21,'#ffde8e','center','Georgia,serif');
     c.restore();
   }
   function create(canvas,redraw) {
     const c=canvas.getContext('2d',{alpha:false}),images=pool(redraw),layers={};
-    const projects={ally:M.project(),enemy:M.project()},previous={},contacts=new WeakMap();
+    const projects={ally:M.project(),enemy:M.project()},previous={};
+    let contacts=new WeakMap(),spans=new WeakMap();
+    function stage(raw){
+      function reachFor(s,role,foot,rider){
+        if(spans.has(s))return spans.get(s);
+        const sample={...raw,...raw.impactSample(s),s,role,t:s.impact,mt:s.impact,live:true,pos:{}};
+        for(const side of sides){
+          const onHorse=D.mounted(sample.scene,side,s);
+          const scale=(onHorse?rider:foot)*sample.actors[side].scale;
+          const brace=onHorse&&side===s.target&&s.outcome==='miss'?.5:0;
+          sample.pos[side]={x:0,y:side==='enemy'?-3:0,scale,onHorse,brace};
+        }
+        const ready=axes(sample,images,projects),a=sample.pos[s.actor],b=sample.pos[s.target];
+        const measured=D.contactReach(a,b,s.actor,s.outcome);
+        const d=clamp(measured??(a.onHorse?455:b.onHorse?333:320),134,704);
+        if(ready)spans.set(s,d);
+        return d;
+      }
+      return compose({...raw,reachFor});
+    }
     // Keep recorded and paused frames at the master size. During playback there is
     // no benefit in rasterizing far more pixels than the actual viewport can show.
     let limit=1536,started=0,samples=0;
@@ -648,11 +817,14 @@
     function render(raw){
       const view=canvas.getBoundingClientRect(),width=previewResolution(raw.quality,view);
       if(canvas.width!==width){canvas.width=width;canvas.height=width*9/16}
-      const v=compose({...raw,previous,compact:view.width<590});
+      const v=stage({...raw,previous,compact:view.width<590});
+      v.projects=projects;
+      if(v.showHud&&v.role)v.flag=images.get(v.role.country.flag);
       c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
       c.lineJoin='round';c.lineCap='round';c.imageSmoothingEnabled=true;
       c.save();
-      c.translate(640+v.shake,365);c.scale(v.zoom,v.zoom);c.translate(-640,-365);
+      const pivot=v.s?.style==='melee'?v.pos[v.s.target]:{x:640,y:365};
+      c.translate(pivot.x+v.shake,pivot.y);c.scale(v.zoom,v.zoom);c.translate(-pivot.x,-pivot.y);
       background(c,images,v,layers);
       const first=v.s?.target??'enemy';
       for(const side of [first,first==='enemy'?'ally':'enemy'])actor(c,images,projects,v,side);
@@ -671,13 +843,15 @@
       if(v.subtitles)dialogue(c,images,v);
       rect(c,0,H-2,W,2,'#cda568');
       canvas.dataset.time=String(v.t);
+      canvas.dataset.gallopBlur=(v.shutter||0).toFixed(3);
       canvas.dataset.segment=String(v.s?.index??-1);
       canvas.dataset.pending=String(images.pending());
+      canvas.dataset.illustrated=sides.filter(side=>v.pos[side].cel).join(' ');
     }
     // The detailed editor keeps its DOM layout and source images.
     // Supply the very same figure for missing poses instead of a static dummy.
     function figures(raw){
-      const v=compose(raw);
+      const v=stage(raw);
       // In the detailed view an actor is 75% of the stage and a cel is
       // 78% of the actor. Apply that same scale to the distance between feet.
       const melee=!raw.preview&&v.scene.motion?.enabled&&v.s?.style==='melee'&&
@@ -698,7 +872,8 @@
           document.getElementById(side+'Actor').style.left=x+'%';
           document.getElementById(side+'Damage').style.left=clamp(x-9*dir(side),6,94)+'%';
         }
-        const show=a.falling||(!a.url&&v.scene.motion?.enabled)||(single&&a.collapse);
+        const img=a.sheath&&!a.falling&&!(single&&a.collapse)&&images.get(a.url);
+        const show=img||a.falling||(!a.url&&v.scene.motion?.enabled)||(single&&a.collapse);
         art.classList.toggle('has-rig',!!show);
         let cv=art.querySelector('.rig-frame');
         if(!show){if(cv)cv.hidden=true;continue}
@@ -706,18 +881,27 @@
           cv=screen(1152,588);cv.className='rig-frame';cv.setAttribute('aria-hidden','true');art.append(cv);
         }
         cv.hidden=false;cv.style.height=78*a.scale*cv.height/512+'%';
-        const z=vector(projects[side],side,{...v,single},a.unit,point);
-        const parts=D.isRecoil(a.unit.motionFrame)&&images.get(a.url);
         const ctx=cv.getContext('2d');
         ctx.clearRect(0,0,cv.width,cv.height);
         ctx.save();ctx.translate(cv.width/2,cv.height-3);
-        const k=scaleFor(a,point,z.horse)/(.887*a.scale);
-        ctx.scale(k,k);ctx.translate(-z.origin[0],-z.origin[1]);
-        V.scene(ctx,z,{art:false,sprite:parts?V.recoilParts(parts):null});
+        if(img){
+          const height=512*point.scale/(.887*a.scale);
+          painted(ctx,img,a,height*img.naturalWidth/img.naturalHeight,height);
+          ctx.restore();continue;
+        }
+        const z=vector(projects[side],side,{...v,single},a.unit,point);
+        const parts=D.isRecoil(a.unit.motionFrame)&&images.get(a.url);
+        const cell=Anime.cell(z,a,v.role,side,v.scene);
+        if(cell)Anime.draw(ctx,cell,point.scale*(cell.lance?M.lance.riderScale:1)/(.887*a.scale));
+        else{
+          const k=scaleFor(a,point,z.horse)/(.887*a.scale);
+          ctx.scale(k,k);ctx.translate(-z.origin[0],-z.origin[1]);
+          V.scene(ctx,z,{art:false,sprite:parts?V.recoilParts(parts):side==='enemy'?Anime.head(v.role):null});
+        }
         ctx.restore();
       }
     }
-    return {render,figures,preload:images.get,trim(){images.trim();delete previous.ally;delete previous.enemy}};
+    return {render,figures,preload:images.get,trim(){images.trim();contacts=new WeakMap();spans=new WeakMap();delete previous.ally;delete previous.enemy}};
   }
   root.ValdiaCinemaStage={create};
 })(globalThis);

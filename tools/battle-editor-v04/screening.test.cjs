@@ -1,0 +1,219 @@
+/* node --test tools/battle-editor-v04/screening.test.cjs */
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const D=require('./director-data'),S=require('../battle-presentation-editor/motion-integration');
+const M=require('./motion-studio/model'),R=require('./motion-studio/rig'),G=require('./motion-studio/gear');
+const O=require('./opponents'),AI=require('./squad-lines'),Track=require('./dialogue-track'),A=require('./anime-pack');
+const L=require('../character-graphics-editor/motion-storage');
+const people=require('../character-encyclopedia/profiles.json').people;
+const profiles=require('../battle-presentation-editor/speech-library.json').profiles;
+const classes=require('../class-equipment/catalog.json').classes;
+const E=S.create(),shared=require('../../assets/character-library/motion-index.json');
+const assets=L.imageIndex(require('../../assets/character-library/index.json'));
+E.setLibraries(null,D.presentationLibrary(L.asLibrary(L.normalize(shared),assets)));
+const near=(a,b,eps=.0001)=>assert.ok(Math.abs(a-b)<eps,a+' != '+b);
+const make=(name,edit=()=>{})=>{const sc=D.example(E,name);edit(sc);return D.extend(E.compile(sc))};
+const options=(c,local={})=>({opponents:true,profiles:{local,shared:profiles},levels:{},configs:c.scene.portraitFx,faces:[]});
+test('the five cast entries, studio scale and battle defaults agree with the current character profiles',()=>{
+  const p=M.project(),sc=D.example(E);
+  assert.deepEqual(M.heights,{mira:178,lucas:187,gareth:195,felix:175,gina:168});
+  for(const [id,cm] of Object.entries(M.heights)){
+    assert.equal(cm,parseInt(people[id].height,10));
+    const a=p.cast[id];assert.equal(M.mantleOf(a),'seventeenth');
+    near(a.scale,cm/178);
+    assert.ok(D.castAlly(sc,id));assert.equal(sc.units.ally.heightCm,cm);
+    delete sc.units.ally.heightCm;
+    assert.equal(E.normalize(sc).units.ally.heightCm,cm);
+    sc.units.ally.heightCm=181.5;
+    assert.equal(E.normalize(sc).units.ally.heightCm,181.5);
+  }
+  assert.equal(D.castAlly(sc,'__proto__'),false);
+  assert.equal(M.mantleOf(M.guardModel('enemy','衛兵','sword')),'personal');
+  const ally={side:'ally',name:'ルーカス',characterId:'lucas',weaponType:'lance',hp:12,maxHp:20};
+  const enemy={side:'enemy',name:'守備兵',characterId:'enemy',weaponType:'sword',hp:18,maxHp:25,ai:{profile:'support'}};
+  const input={attacker:ally,defender:enemy,strike:{hpAfter:13,hit:true},enemyMission:{profile:'retreat'}};
+  const s=S.fromStrike(input);
+  assert.equal(s.units.ally.heightCm,187);assert.equal(s.direction.enemyDefaultAI,'support');
+  const custom=S.fromStrike({...input,attacker:{...ally,heightCm:180},enemyMission:{profile:'guard',guardRadius:0}});
+  assert.equal(custom.direction.enemyDefaultAI,'guard');assert.equal(custom.units.ally.heightCm,180);
+});
+test('15 classes use 5 concealed silhouettes per country with a separate elite cast',()=>{
+  const scene=D.example(E,'defense');
+  assert.deepEqual(O.units.map(u=>u.id),classes.map(u=>u.id));
+  const mob=new Set(),named=new Set();
+  assert.equal(O.nations.length,6);
+  for(const nation of O.nations){
+    assert.ok(fs.existsSync(path.resolve(__dirname,nation.flag)));
+    for(const u of O.units){
+      assert.ok(O.assign(scene,u.id));
+      assert.ok(O.uniform(scene,nation.id,'regular'));
+      const r=O.cast(scene);mob.add(r.portraitId);
+      assert.ok(r.regular);assert.equal(r.country.id,nation.id);
+      assert.equal(scene.motion.sides.enemy.weapon,u.weapon);
+      const guard=O.dress(M.guardModel('enemy',r.title,r.weapon),r);
+      assert.equal(M.mantleOf(guard),'personal');
+      assert.ok(O.uniform(scene,nation.id,'elite'));
+      const hero=O.cast(scene);named.add(hero.portraitId);
+      assert.ok(!hero.regular);assert.equal(hero.portraitId,u.id);
+    }
+  }
+  assert.equal(mob.size,30);assert.equal(named.size,15);assert.equal(O.portraitIds.size,46);
+  assert.equal(O.uniform(scene,'unknown','regular'),false);
+  scene.motion.sides.enemy.character='gina';
+  assert.equal(O.cast(scene),null);
+  assert.equal(O.assign(scene,'heavy-armor'),false);
+});
+test('eight orders cover each action and every HP / stamina band independent of seek direction',()=>{
+  assert.deepEqual(Object.values(AI.profiles),['突撃','待機','防衛','慎重','連携','支援','撤退','指揮官']);
+  const sc=D.example(E,'defense'),orders=new Set();
+  for(const k of Object.keys(AI.profiles)){
+    assert.ok(AI.set(sc,k));
+    const role=O.cast(E.normalize(JSON.parse(JSON.stringify(sc))));
+    assert.equal(role.ai,k);
+    orders.add(O.say(role,{action:'attack',health:'healthy',staBand:'fresh'}).text);
+    for(const temper of Object.keys(O.temperaments)){
+      const seen=new Set();
+      for(const health of S.speechHp.slice(0,4))for(const staBand of S.speechSta)for(const action of AI.actions){
+        const ctx={action,health,staBand},r={...role,temper};
+        const line=O.say(r,ctx,1);
+        assert.ok(line.text.trim()&&!line.text.includes('undefined')&&line.text.length<=56);
+        assert.deepEqual(O.say(r,ctx,1),line);
+        if(action==='attack')seen.add(line.text);
+        assert.ok(S.portraitExpressions.includes(line.portraitExpression));
+      }
+      assert.equal(seen.size,16,k+' '+temper);
+    }
+    const end=O.say(role,{action:'defeat',health:'defeated',staBand:'heavy'},1);
+    assert.equal(end.portraitExpression,'defeat');
+  }
+  assert.equal(orders.size,8);
+  sc.direction.enemyDefaultAI='wait';
+  assert.equal(AI.set(sc,'__proto__'),false);
+  AI.set(sc,'');assert.equal(O.cast(sc).ai,'wait');
+  sc.direction.enemyAI='bogus';assert.throws(()=>E.normalize(sc),/部隊AI/);
+});
+test('stage and squad exports preserve actual unit, guard radius and mission precedence',()=>{
+  const input=require('../../workbench/enemy-ai/squad-example.json');
+  const ai=require('../../workbench/enemy-ai/squad').create(input);
+  const rows=AI.read(input);
+  for(const row of rows){
+    assert.equal(row.profile,ai.missionFor(row.id).profile??'assault');
+    const own={profile:'retreat'},mission=ai.missionFor(row.id);
+    assert.equal(S.speechAI(mission,own,'assault'),ai.missionFor(row.id,own).profile);
+  }
+  const stage=require('../../stages/stage-01-night-forest-ambush/stage.json');
+  const lib=require('../character-build-v2/design-library.json');
+  const roster=lib.entries.find(x=>x.id===stage.designVersion).design.characters;
+  const imported=AI.read(stage,roster);assert.equal(imported.length,stage.placements.filter(x=>x.side==='enemy').length);
+  const draft=structuredClone(stage),unit=draft.placements.find(u=>u.side==='enemy');
+  const group=draft.groups.find(g=>g.id===unit.group);
+  const select=()=>AI.read(draft,{[unit.characterId]:{ai:{profile:'cautious'}}}).find(r=>r.id===unit.id);
+  group.mission={profile:'cooperate'};assert.equal(select().profile,'cautious');
+  unit.ai={profile:'commander'};assert.equal(select().profile,'commander');
+  group.mission={profile:'guard',guardRadius:0};assert.equal(select().profile,'guard');
+  const bad=structuredClone(input);bad.groups.push(bad.groups[0]);assert.throws(()=>AI.read(bad));
+  assert.throws(()=>AI.read({groups:[]}));
+});
+test('an explicit line overrides orders and visiting a deep link only changes the sample',()=>{
+  const first=D.example(E,'defense');
+  const s=D.example(E,'defense',new URLSearchParams('nation=eastern_coalition&ai=support'));
+  const c=E.compile(s),role=O.cast(s);
+  assert.equal(role.country.id,'eastern_coalition');assert.equal(role.ai,'support');
+  assert.equal(O.cast(first).ai,null);
+  const time=c.segments[0].start+.01,id=s.motion.sides.enemy.character;
+  const auto=D.cue(c,time,options(c));assert.equal(auto.ai,'support');
+  const manual=D.cue(c,time,options(c,{[id]:[{action:'critical',text:'合図はまだだ。'}]}));
+  assert.equal(manual.text,'合図はまだだ。');
+  assert.equal(O.cast(D.example(E,'defense',new URLSearchParams('nation=invalid&ai=constructor'))).ai,null);
+  const before=c.segments.map(s=>[s.impact-s.launch,s.settle-s.impact]);
+  Track.fit(c,t=>D.cue(c,t,options(c)),new Map(),true);
+  assert.ok(c.segments[0].impact>E.compile(first).segments[0].impact);
+  for(const [i,s] of c.segments.entries()){
+    near(s.impact-s.launch,before[i][0]);near(s.settle-s.impact,before[i][1]);
+    near(s.impact,c.cues.find(q=>q.kind==='impact'&&q.index===i).time);
+  }
+  assert.deepEqual(c.final,E.compile(first).final);
+});
+test('charge moves the background towards the rear, brakes before impact and honours motion preferences',()=>{
+  for(const side of ['ally','enemy']){
+    const c=make('cavalry',sc=>{
+      if(side==='enemy'){
+        D.castAlly(sc,'mira');O.assign(sc,'cavalry');
+        Object.assign(sc.strikes[0],{actor:'enemy',approach:'charge',damage:3,spCost:0});
+      }
+    }),s=c.segments[0];
+    const at=u=>D.travel(c,s,s.start+(s.launch-s.start)*u);
+    near(at(0).blur,0);assert.ok(at(.44).blur>.5);
+    assert.ok(Math.sign(at(.5).track)===(side==='ally'?1:-1));
+    assert.ok(at(.9).blur<at(.73).blur);
+    near(at(1).blur,0);near(at(1).track,at(1.5).track);
+    near(D.travel(c,c.segments[1],c.segments[1].start).track,at(1).track);
+    assert.deepEqual(D.travel(c,s,(s.launch+s.start)/2,true),{track:0,blur:0});
+    const base=at(.4);c.scene.layout.charge.speed=50;near(at(.4).track,base.track/2);
+    c.scene.layout.charge.scroll=false;assert.deepEqual(at(.4),{track:0,blur:0});
+    c.scene.layout.charge.scroll=true;c.scene.layout.charge.speed=0;near(at(.5).blur,0);
+  }
+  const f=make('duel');near(D.travel(f,f.segments[0],.5).blur,0);
+});
+test('planted defenders and single measured reach work in both directions',()=>{
+  for(const name of ['duel','defense','cavalry']){
+    const c=make(name),s=c.segments[0],b=s.target,home=b==='ally'?307.2:972.8;
+    for(let i=0;i<=24;i++){
+      const t=s.start+(s.impact-s.start)*i/24;
+      const feet=D.floor(c,s,E.evaluate(c,t),E.motionTime(s,t),{reach:311});
+      near(feet[b],home);
+      if(i===24)near(Math.abs(feet.ally-feet.enemy),311);
+    }
+  }
+  const a={hand:{x:115,y:-180},tip:{x:283,y:-222}},b={hand:{x:-58,y:-160},tip:{x:-138,y:-300}};
+  near(D.contactReach(a,b,'ally','hit'),299);
+  const reach=D.contactReach(a,b,'ally','guard');
+  const place=p=>({...p,x:p.x+reach});
+  assert.ok(D.crossing(a,{hand:place(b.hand),tip:place(b.tip)}));
+});
+test('the rigid lance, scabbard and saddle retain their length through mounted and grounded actions',async()=>{
+  for(const [key,arr] of Object.entries(G.mounts))for(let i=0;i<arr.length;i++){
+    const m=G.placement(key,i);near(Math.hypot(m.endX-m.x,m.endY-m.y),G.length);
+    assert.ok(m.endY<0,key+' '+i+' tip under ground');
+  }
+  for(const {motion:m} of shared.entries)if(m.id.endsWith('20261226')&&m.character==='mira'){
+    for(const [frameIndex,f] of m.frames.entries()){
+      const mf={...f,sourcePose:m.pose,motionId:m.id,frameIndex,width:m.width,height:m.height};
+      const a=G.registered(mf);assert.ok(a);
+      const file=fs.readFileSync(path.resolve(__dirname,'../..',assets.get(f.assetId).path));
+      assert.deepEqual(await G.identify(file),a);
+      assert.equal(G.registered({...mf,source:'local'}),undefined);
+      assert.equal(await G.identify(Buffer.alloc(file.length)),undefined);
+    }
+  }
+  const p=M.project();M.select(p,'lucas','rider','collapse');
+  for(const f of [0,2,5,8,12,15]){
+    const z=R.solve(p,f,67);
+    near(R.math.dist(z.weapon.grip,z.weapon.tip),364);
+    near(z.worldScale,M.lance.riderScale*187/178);
+    const row={x:201,y:398,ratio:.97+f*.005,lance:[247,179,2*f-21,f>=8?1:0]};
+    const {hand,tip}=A.lancePose(row,.9);
+    near(Math.hypot(hand.x-tip.x,hand.y-tip.y),364*.9);
+  }
+});
+test('Lucas and Serena get one post-contact sound, while a foot battle never plays it',()=>{
+  const calls=new Map([['joy',{duration:1.96}],['grief',{duration:2.47}]]);
+  for(const [key,kind] of [['cavalry','joy'],['dismount','grief']]){
+    const c=make(key),last=c.segments.at(-1),m=last.serena;
+    assert.equal(m.kind,kind);assert.ok(m.start>=last.fall.body);
+    const score=Track.horse([],c,calls);
+    assert.equal(score.length,1);near(score[0].time,m.time);
+    assert.ok(score[0].time+score[0].clip.duration<=c.duration);
+    assert.deepEqual(Track.horse([],c,new Map()),[]);
+  }
+  assert.deepEqual(Track.horse([],make('duel'),calls),[]);
+});
+test('a screening import fails closed on wrong source, unknown asset, excessive frames or hash mismatch',async()=>{
+  const raw={schema:A.schema,status:'unapproved-preview',voices:{},heads:{},faces:{lucas:'bogus'},figures:{}};
+  assert.throws(()=>A.shape({...raw,faces:{unknown:1}}));
+  assert.throws(()=>A.shape({...raw,figures:{lance:[{}]}}));
+  assert.throws(()=>A.shape({...raw,voices:{a:{provider:'unknown'}}}));
+  assert.throws(()=>A.inspectPNG(new Uint8Array(32)));
+  await assert.rejects(A.audio({mp3:'SUQzWA==',sha256:'a'.repeat(64)},'joy'));
+  const old=A.get();await assert.rejects(A.use(new Blob([JSON.stringify(raw)])));assert.equal(A.get(),old);
+});

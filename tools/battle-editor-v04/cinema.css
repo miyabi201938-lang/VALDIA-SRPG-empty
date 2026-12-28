@@ -163,3 +163,84 @@ body:has(#film:not([hidden])) {background:#10141b}
 #filmRecording{position:fixed;z-index:100;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#131927;color:#f9e8cf;box-shadow:0 6px 30px #0007;border:1px solid #ab8654;padding:9px 15px;border-radius:10px;display:flex;align-items:center;gap:15px;white-space:nowrap;font:13px/1.5 system-ui,sans-serif}
 #filmRecording:before{content:"";background:#f58d6f;border-radius:50%;width:9px;height:9px}
 #filmRecording button{width:auto}
+/* 配役・端末内の原画とボイス */
+#film .casting,#film .screening {margin-top:13px}
+#film :is(.casting,.screening) .film-row {flex-wrap:wrap;gap:10px}
+#film :is(.casting,.screening) h2 {font-size:15px}
+#castCount,#castState,#castPackStatus,#castNow,#castExplain,.casting p {color:#acbacb;line-height:1.7;font-size:12px}
+#castState,#castCount {margin-right:auto}
+#film .cast-strip {display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin:12px 0}
+#film .cast-strip button {display:block;aspect-ratio:1/1;width:100%;min-height:0;background:radial-gradient(ellipse at bottom,#4b4050,#222433);border:1px solid #434455;padding:0;border-radius:5px;overflow:hidden}
+#film .cast-strip button[aria-pressed=true] {background:linear-gradient(#5c3f32,#906539);border-color:#ffcc74;box-shadow:0 0 0 1px #ffcc74}
+#film .cast-strip button:hover {border-color:#ffe6b0}
+#film .cast-strip img {display:block;width:100%;height:100%;transform:scaleX(-1);object-fit:contain}
+#film .cast-army {display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:14px}
+#film #castFlags {display:grid;grid-template-columns:repeat(6,1fr);gap:4px;flex:1 1 390px}
+#film #castFlags button {display:flex;flex-direction:column;gap:2px;padding:3px 1px 6px;font-size:11px;letter-spacing:0;white-space:nowrap}
+#castFlags img {width:49px;max-width:100%;height:38px;object-fit:contain}
+#film .cast-rank {display:flex;padding:3px;border-radius:6px;background:#10151d;gap:3px}
+#film .cast-rank button {flex:1;padding:6px 13px;white-space:nowrap}
+#film .cast-strip.regular {grid-template-columns:repeat(5,1fr)}
+#film .cast-strip.regular button {display:flex;aspect-ratio:auto;min-height:61px;align-items:center;justify-content:flex-start;gap:5px;white-space:nowrap}
+#film .cast-strip.regular img {width:55%;max-width:76px;height:auto}
+#film #castPlayer {display:flex;gap:12px;align-items:center;margin:10px 0}
+#film #castPlayed {color:#fbd995;min-width:5em;font-variant-numeric:tabular-nums}
+#film #castProgress {flex:1;accent-color:#76c5b0;height:7px}
+#film #castQuick {min-height:32px;font-size:12px;color:var(--gold);padding:4px 7px;white-space:nowrap}
+#film #castQuick[hidden],#film #castPlayer[hidden]{display:none}
+.cast-fields {display:grid;grid-template-columns:1fr 1.23fr 1fr 1fr;gap:9px;margin-bottom:10px}
+#film .cast-fields label {min-width:0}
+#film .squad-line,#film #castSerena {gap:9px;flex-wrap:wrap;justify-content:start}
+#film .squad-line select {flex:1 1 162px;min-width:0}
+#film #castSerena {margin-top:12px;padding-top:10px;border-top:1px solid #394251}
+#castSerena strong {color:var(--gold)}
+#film #castSerena button,#film .squad-line button {font-size:12px;padding:6px 10px}
+#film #castHeight,#film #castNeigh {color:#becddd;font-size:12px}
+#film #castSerena button:disabled,#film #castStature:disabled {opacity:.5}
+#film .cast-orders {margin-top:12px}
+#film .cast-orders .film-row {flex-wrap:wrap;margin:9px 0}
+#film #castMember {flex:1 1 255px;width:100%;min-width:0;max-width:100%}
+#film #castOrdersStatus {color:#b9c9d9}
+#film .cast-fields label {color:#bcc9dd;font-size:12px}
+#film .cast-fields select {display:block;width:100%;padding:7px 5px;margin-top:3px;color:#fff;font-size:13px}
+#film .cast-line {display:flex;align-items:center;gap:16px;padding:10px 13px;border-left:2px solid var(--gold);background:#10141e}
+#film .cast-line strong {color:var(--gold);font-size:13px;white-space:nowrap;min-width:max-content}
+#film .cast-line span {font:600 16px/1.6 "Yu Mincho","Noto Serif CJK JP",serif}
+#film .casting p {margin:9px 0 0}
+#film :is(.screening,.casting) button {font-size:12px}
+#film #castControls {margin-top:10px;justify-content:start}
+#castControls button {margin-left:auto!important}
+#film #castListen {margin:11px 0 6px;gap:6px}
+#film #castListen select {flex:1;font-size:12px;text-overflow:ellipsis}
+#castPackStatus:not(:empty){margin-top:9px;color:#b7dfd3}
+#castSoundStatus {margin-top:6px;border-top:1px solid #394251;padding-top:6px}
+#film #castToPack {border:none;background:none;color:var(--gold);font-size:12px;padding:0 1px}
+#castNow[data-playable="true"] {color:#8fe0c0}
+#film #castNow {font-size:11px}
+#film #castSoundStatus {flex-wrap:wrap;gap:6px}
+#film :is(#castControls,#castEditor,#castInput)[hidden]{display:none}
+#film .screening [disabled] {opacity:.52}
+#film #filmLoading:not([hidden]) {position:absolute;bottom:4%;left:50%;transform:translateX(-50%);border:1px solid #a88c5b;background:#111924ee;border-radius:6px;padding:7px 15px;color:#f7dfab;white-space:nowrap;font-size:13px}
+#film #castScrollLabel:not([hidden]) {color:#e7d9b8;display:inline-flex;align-items:center;gap:4px;font-size:12px;cursor:pointer}
+@media (max-width:1100px){
+  #film .cast-strip {grid-template-columns:repeat(8,1fr)}
+  #film .cast-strip.regular button {flex-direction:column;gap:0;padding:1px 0 5px;font-size:11px}
+  #film .cast-strip.regular img {width:85%}
+  #film .cast-rank {flex:1}
+}
+@media(max-width:640px){
+  #film .cast-strip {grid-template-columns:repeat(5,1fr);gap:6px}
+  #film .cast-army {gap:7px}
+  #film #castFlags {grid-template-columns:repeat(3,1fr)}
+  #film #castFlags button {display:flex;flex-direction:row;font-size:10px;gap:2px;min-height:42px;padding:2px}
+  #castFlags img {width:30%;height:28px}
+  #film .cast-strip.regular img {width:97%}
+  #film .cast-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #castCount,#castState {order:3;width:100%}
+  #film .cast-line {display:block}
+  #film .cast-line span {display:block;font-size:14px}
+  #film .cast-fields select {font-size:12px;padding:7px 2px}
+  #film #castListen select {width:100%;flex:1 0 100%}
+  #film #castControls {gap:6px}
+  #film #castControls label {font-size:12px}
+}
