@@ -12,7 +12,7 @@ async function write(scene,images,speech,normalizeScene,normalizeSpeech,pack){
  for(const side of sides){
   out.split[side]=await image(images.split?.[side],side+"-background.png");
   for(const [pose,files] of Object.entries(images.poses?.[side]||{})){
-   need(pack.poses.includes(pose)&&Array.isArray(files)&&files.length>=1&&files.length<=16,"動作画像が不正");
+   need(pack.poses.includes(pose)&&Array.isArray(files)&&files.length>=1&&files.length<=pack.MAX,"動作画像が不正");
    const m=images.poseMeta?.[side]?.[pose]??clean.assets[side],ms=images.frameMs?.[side]?.[pose]??120;
    pack.metadata({schema:pack.SCHEMA,version:1,pose,facing:m.facing,anchorX:m.anchorX,anchorY:m.anchorY,frameMs:ms,frames:files});
    out.frameMs[side][pose]=ms;out.poseMeta[side][pose]={facing:m.facing,anchorX:m.anchorX,anchorY:m.anchorY,...pack.timing(m,files.length)};out.poses[side][pose]=[];

@@ -16,7 +16,7 @@
     const catalog=await S.fetchCatalog(fetcher);
     const selected=S.asLibrary(catalog.shared,catalog.images,false).motions.filter(m=>
       m.character==='mira'&&m.classId==='mobile-infantry'&&m.weapon==='sword'&&
-      Object.hasOwn(I.sourceActions,m.pose)&&m.frames.length>=2&&m.frames.length<=16).map(M.presentationMotion);
+      Object.hasOwn(I.sourceActions,m.pose)&&m.frames.length>=2&&m.frames.length<=M.maxFrames).map(M.presentationMotion);
     if(!selected.length)throw Error('共通庫に使用可能な機動歩兵の原画がありません。');
     const packs={},cache=new Map();
     async function png(asset) {
@@ -55,6 +55,7 @@
   function linkedAction(){
     if(request==='defeat')return 'collapse';
     if(riding)return request==='move'?'gallop':request==='idle'?'stand':'charge';
+    if(params.get('shooting')==='snipe'&&params.get('weapon')==='bow')return 'snipe';
     return Object.hasOwn(I.sourceActions,request)?I.sourceActions[request]:'slash';
   }
   function targetPose(p){
@@ -78,7 +79,7 @@
     }
     M.select(p,actor,riding?'rider':'foot',linkedAction());
     const first=Object.values(M.clip(p).sheets)[0];
-    p.angle=first?.angle??(side==='enemy'?302:riding||request==='defeat'?67:64);
+    p.angle=first?.angle??(side==='enemy'?302:riding||request==='defeat'||p.action==='snipe'?67:64);
   }
   async function send(p,frame){
     if(!connected||!window.opener||window.opener.closed)throw Error('元の画面を開き直すか、書き出しから「バトル用JSON」をお使いください。');

@@ -103,6 +103,12 @@ body:has(#film:not([hidden])) {background:#10141b}
 .film-line {color:var(--faint);font-size:12px}
 #film #filmEvents i.fall {background:#7ecdbf;transform:translateX(-50%);border-radius:50%}
 #filmFall {font-size:12px;justify-content:flex-end;padding:6px 0 4px;border-top:1px solid var(--edge);gap:5px}
+#filmBow {border-top:1px solid var(--edge);gap:5px;padding:7px 0;font-size:12px}
+#filmBow[hidden] {display:none}
+#filmBow label {color:#9bdacc;margin:0;width:auto}
+#film #filmBow select {flex:1;min-width:0;font-size:12px;padding:4px 3px}
+#film #filmBow button {font-size:12px;padding:4px 8px;min-height:32px;white-space:nowrap}
+#film #filmBow button[aria-current=true] {color:#a6e8d9;background:#1a3739;border-color:#539f94}
 #filmFall[hidden],#film #filmFall button[hidden] {display:none}
 #filmFallName {flex:1;color:#9bdacc;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #film #filmFall button {font-size:12px;padding:4px 8px;min-height:30px}

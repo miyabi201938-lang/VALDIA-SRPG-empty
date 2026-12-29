@@ -5,7 +5,7 @@
   else root.ValdiaDirectorData=factory(root.ValdiaBattleMotion,root.ValdiaWeaponMotion,root.ValdiaModel,root.ValdiaOpponents);
 })(globalThis,function (Speech,Weapon,M,O) {
   'use strict';
-  const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退',dismount:'落馬と撤退'};
+  const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退',dismount:'落馬と撤退',snipe:'ジーナの狙撃'};
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
   const empty=()=>({attackSta:0,defenseSta:0,openingMs:0,closingMs:0});
   const squad={
@@ -119,7 +119,13 @@
     enemy.name=O.roleFor('mobile-infantry').title;
     Object.assign(s.motion.sides.ally,{classId:'mobile-infantry',baseClassId:'mobile-infantry'});
     const attack=(actor,outcome,damage,extra={})=>({actor,outcome,damage,style:'melee',spCost:0,...extra});
-    if (key==='cavalry'||key==='dismount') {
+    if(key==='snipe'){
+      castAlly(s,'gina');O.assign(s,'longbow-archer');
+      s.motion.range=3;
+      s.strikes=[attack('ally','hit',19,{style:'ranged',shooting:'snipe',camera:1.25}),
+        attack('enemy','miss',0,{style:'ranged'}),
+        attack('ally','critical',11,{style:'ranged',spCost:2,attackKind:'followup'})];
+    }else if (key==='cavalry'||key==='dismount') {
       castAlly(s,'lucas');
       s.layout.charge.duration=2.6;
       s.strikes=[attack('ally','hit',19,{approach:'charge',spCost:2}),attack('enemy','miss',0),attack('ally','critical',11,{spCost:2})];
@@ -423,6 +429,34 @@
   function presentationLibrary(lib) {
     return {...lib,motions:lib.motions.map(M.presentationMotion)};
   }
+  // Test at the scored instant. The defender may be raising the shield or
+  // changing cels throughout the flight, but the aim must never track them.
+  function arrowTarget(s,p){
+    const d=s.actor==='ally'?1:-1;
+    if(s.outcome==='guard'){
+      if(p.shield)return {x:p.shield.x,y:p.shield.y,block:'shield'};
+      if(p.hand&&p.tip){
+        const u=.28;
+        return {x:p.hand.x+(p.tip.x-p.hand.x)*u,y:p.hand.y+(p.tip.y-p.hand.y)*u,block:'weapon'};
+      }
+    }
+    const missed=s.outcome==='miss',high=p.onHorse;
+    return {x:p.x-d*(s.outcome==='guard'?78:14),y:p.y-(missed?(high?440:382):high?292:228)};
+  }
+  function arrowPath(start,target,d,u){
+    const dx=target.x-start.x,dy=target.y-start.y;
+    // Leave along the shaft. The last point and the hit spark use the
+    // same coordinates. Continue past that point for a clean miss.
+    const slope=Number.isFinite(start.theta)?Math.tan(clamp(start.theta,-1.25,1.25))*Math.abs(dx):dy-108;
+    const bend=dy-slope;
+    const x=start.x+u*dx,y=start.y+u*dy-bend*u*(1-u);
+    return {x,y,theta:Math.atan2(dy-bend*(1-2*u),d*dx)};
+  }
+  function placeArrow(pos,w,h,anchor){
+    const {tip,hand}=placeAxis(anchor.arrowRelease,pos,w,h,anchor);
+    const length=Math.hypot(tip.x-hand.x,tip.y-hand.y);
+    return {x:tip.x,y:tip.y,length,theta:tip.angle,scale:length/M.bow.arrow};
+  }
   // Coordinates are normalized to the original cel. The editor mirrors the anchor first.
   function placeAxis(axis,pos,w,h,anchor) {
     const xy=(x,y)=>({x:pos.x+((anchor.mirror?1-x:x)-anchor.anchorX)*w,y:pos.y+(y-anchor.anchorY)*h});
@@ -512,6 +546,16 @@
     const p=clamp((mt-finish)/Math.max(.001,end-finish));
     return mid+(last-mid)*p*(2-p);
   }
+  // One clock for the bow rig, seek controls and instant of release.
+  function shotWindow(s,rate=1){
+    const release=s.release??s.launch,snipe=s.shooting==='snipe';
+    const start=Math.max(s.start,release-(snipe?.96:.56)/rate);
+    const imported=s.weaponMotion?.customAttack;
+    const lift=imported?s.launch:start;
+    const aim=release-Math.min(.09,(release-lift)*.108);
+    const end=Math.min(s.end-(s.hitStopSeconds||0),release+Math.min(.94,(snipe?.7:.42)/rate));
+    return {start,aim,release,end};
+  }
   function studioShot(E,c,side,time) {
     if(!c)return {role:'foot',action:'attack'};
     const s=c.segments.find(x=>time<x.end)??c.segments.at(-1);
@@ -523,9 +567,11 @@
       action=s?.actor===side?s.weaponMotion?.attackPose:s?.weaponMotion?.reactionPose;
     }
     if(riding&&!['attack','move','critical','followup'].includes(action))action='idle';
-    return {role:riding?'rider':'foot',action:action||'attack'};
+    const sniping=s?.actor===side&&s.shooting==='snipe'&&!riding&&['attack','critical'].includes(action);
+    return {role:riding?'rider':'foot',action:action||'attack',...(sniping?{shooting:'snipe'}:{})};
   }
   function phaseName(s) {
+    if(s.shooting==='snipe')return '狙撃';
     return s.attackKind==='followup'?'追撃':s.approach==='charge'?'突撃':s.outcome==='critical'?'必殺':s.index?'反撃':'初撃';
   }
   function condition(hp,maxHp,sta,maxSta) {
@@ -535,5 +581,5 @@
     const b=Speech.staBand(sta,maxSta);
     return h+' ・ '+({fresh:'余力あり',light:'軽い疲労',medium:'息切れ',heavy:'疲労限界'}[b]||'—');
   }
-  return {takes,squad,duelProfiles,readings17,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor};
+  return {takes,squad,duelProfiles,readings17,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,arrowTarget,arrowPath,placeArrow};
 });

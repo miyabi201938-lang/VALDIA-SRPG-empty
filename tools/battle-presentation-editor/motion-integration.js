@@ -54,7 +54,17 @@ function normalize(input){const scene={...B.normalize(input),motion:settings(inp
   if(input.units[side].heightCm==null&&Object.hasOwn(M.heights??{},id))scene.units[side].heightCm=M.heights[id];
  }
  if(input.direction!==undefined)scene.direction=direction(input.direction);
- for(const [i,s] of scene.strikes.entries()){const a=input.strikes[i].approach;if(a!==undefined&&a!=="normal"&&a!=="charge")throw Error("攻撃の接近演出が不正");if(a==="charge"&&s.attackKind!=="followup")s.approach=a}return scene}
+ for(const [i,s] of scene.strikes.entries()){
+  const a=input.strikes[i].approach;
+  if(a!==undefined&&a!=="normal"&&a!=="charge")throw Error("攻撃の接近演出が不正");
+  if(a==="charge"&&s.attackKind!=="followup")s.approach=a;
+  const shot=input.strikes[i].shooting;
+  if(shot!==undefined&&shot!=="standing"&&shot!=="snipe")throw Error("射撃の構えが不正です");
+  if(shot==="snipe"&&s.attackKind!=="followup"&&scene.motion.sides[s.actor].weapon==="bow"&&
+    !/cavalry|knight-rider|horse/.test(scene.motion.sides[s.actor].classId??""))s.shooting=shot;
+ }
+ return scene;
+}
 
 // Optional character-owned dialogue rules. Specific matches override generic lines.
 const portraitExpressions=["normal","attack","guard","evade","hurt","lowhp","defeat","victory","surprise","anxiety","anger","roar","fatiguelight","fatiguemedium","fatigueheavy"];
@@ -149,11 +159,11 @@ function environmentFromMap(raw){
  const weather=wet?(rain===3?"heavyRain":"rain"):icy?(snow===3?"blizzard":"snow"):fog?(fog===3?"denseFog":"fog"):thunder?"cloudy":"clear";
  return {weather,intensity:strength[wet?rain:icy?snow:fog||thunder],fogOverlay:wet||icy?strength[fog]:0,windDirection:"right",windSpeed:[0,35,85,150][wind],lightning:thunder>0,lightningInterval:[60,24,14,8][thunder],lightningStrength:[0,35,65,85][thunder],rainVolume:wet?strength[rain]:0,windVolume:strength[wind],thunderVolume:strength[thunder],rumbleVolume:[0,12,24,35][thunder]};
 }
-function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=null,night=false,dialogue,approach,kind,battleTerrain,mapWeather,enemyMission,stageProfile}){
+function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=null,night=false,dialogue,approach,kind,battleTerrain,mapWeather,enemyMission,stageProfile,skillId}){
  if(!attacker||!defender||attacker.side===defender.side||!B.SIDES.includes(attacker.side)||!B.SIDES.includes(defender.side))throw Error("戦闘参加者が不正です");
  terrain=battleTerrain??terrains?.[defender.side]??terrain;
  const scene={format:"valdia-battle-presentation",version:1,title:attacker.name+" → "+defender.name,terrain,night,...(mapWeather===undefined?{}:{environment:environmentFromMap(mapWeather)}),...(terrains?{layout:{sides:Object.fromEntries(B.SIDES.map(side=>[side,{terrain:terrains[side]??terrain}]))}}:{}),units:{},strikes:[],motion:{enabled:true,range,sides:{}}};
- const types={lance:"spear",dagger:"sword",crossbow:"bow"};
+ const types={lance:"spear",dagger:"sword",crossbow:"bow",longbow:"bow"};
  for(const u of [attacker,defender]){
   const mapped=types[u.weaponType]??u.weaponType,weapon=Object.hasOwn(W.templates,mapped)?mapped:u.weaponType==null?"unarmed":"common";
   scene.units[u.side]={name:u.name,weapon:W.templates[weapon].label,hp:u.hp,maxHp:u.maxHp,sp:u.sp??0,maxSp:u.maxSp??0,
@@ -166,6 +176,14 @@ function fromStrike({attacker,defender,strike,range=1,terrain="plain",terrains=n
  }
  if(!strike||!Number.isInteger(strike.hpAfter)||strike.hpAfter<0||strike.hpAfter>defender.hp||(!strike.hit&&strike.hpAfter!==defender.hp))throw Error("確定戦闘結果が不正です");
  scene.strikes.push({actor:attacker.side,outcome:!strike.hit?"miss":strike.critical?"critical":"hit",style:W.templates[scene.motion.sides[attacker.side].weapon].style,damage:defender.hp-strike.hpAfter,spCost:0,...(kind==="追撃："||strike.attackKind==="followup"?{attackKind:"followup"}:{}),...(approach==="charge"&&!kind&&strike.attackKind!=="followup"?{approach:"charge"}:{}),...(dialogue===undefined?{}:{dialogue})});
+ // Read the confirmed primary attack only. Older map events carry the
+ // active passive IDs and movement on the unit, but omit passiveEffects.
+ const effects=strike.passiveEffects;
+ const snipe=Array.isArray(effects)?effects.some(e=>e?.side==="attacker"&&e.id==="snipe"):
+   Array.isArray(attacker.passiveIds)&&attacker.passiveIds.includes("snipe");
+ if(!kind&&(!strike.attackKind||strike.attackKind==="primary"||strike.attackKind==="normal")&&
+    !attacker.moved&&(attacker.movedSteps??0)===0&&(snipe||skillId==="snipe"))
+  scene.strikes[0].shooting="snipe";
  return normalize(scene);
 }
 
@@ -198,6 +216,15 @@ function create(){
   const first=scene.strikes[0],firstWeapon=first&&scene.motion.sides[first.actor].weapon;
   let cursor=first?.approach==="charge"&&W.templates[firstWeapon]?.style==="melee"?0:.35;const segments=[],cues=[];let previous=null;
   for(const s of c.segments){const a=scene.motion.sides[s.actor],b=scene.motion.sides[s.target],base=W.templates[a.weapon],next=scene.strikes[s.index+1],nextStyle=next?W.templates[scene.motion.sides[next.actor].weapon].style:null,positions=B.positionPlan(previous,s.actor,base.style,base.reach,nextStyle,scene.strikes[s.index].approach==="charge"),w=W.compile(getLibrary(a),{actor:s.actor,character:a.character,targetCharacter:b.character,weapon:a.weapon,targetWeapon:b.weapon,range:scene.motion.range,outcome:s.outcome,attackKind:s.attackKind,previewTracks:previewTracks[s.actor],targetTracks:previewTracks[s.target],previewFollowupMs:previewFollowupMs[s.actor],previewAttackMs:previewAttackMs[s.actor],previewReactionMs:previewReactionMs[s.target],motionSpeed:scene.motionSpeed,defeated:s.after.hp[s.target]===0,preferred:a.preferred,targetPreferred:b.preferred,targetLibrary:getLibrary(b),classId:a.classId,baseClassId:a.baseClassId,targetClassId:b.classId,targetBaseClassId:b.baseClassId,approach:scene.strikes[s.index].approach,positions,chargeDuration:scene.layout.charge.duration});
+   if(scene.strikes[s.index].shooting==="snipe"){
+    s.shooting="snipe";
+    // Extra anticipation belongs before the loose. Imported cels retain
+    // their own exposure timings, including a marked first frame.
+    if(!w.customAttack&&!w.actorSet[w.attackPose].motion&&!previewTracks[s.actor]?.ready){
+     const hold=Math.max(0,960/scene.motionSpeed.attack-w.release);
+     for(const key of ["ready","attackStart","release","impact","recoverStart","end"])w[key]+=hold;
+    }
+   }
    const start=cursor,launch=start+w.attackStart/1000,release=start+w.release/1000,impact=start+w.impact/1000,stop=B.hitStopSeconds(scene,s),settle=start+w.recoverStart/1000+stop,end=start+w.end/1000+stop;
    segments.push({...s,positions,...(w.charge?{approach:"charge"}:{}),style:w.base.style,start,launch,release,impact,hitStopSeconds:stop,settle,end,timing:{windup:launch-start,travel:impact-launch,impact:settle-impact-stop,recover:end-settle},weaponMotion:w});
    cues.push({time:impact,kind:"impact",index:s.index,actor:s.actor,target:s.target,outcome:s.outcome,damage:s.damage,sound:s.sound});previous=positions.end;cursor=end+(base.style==="melee"&&nextStyle==="melee"?.06:.18)

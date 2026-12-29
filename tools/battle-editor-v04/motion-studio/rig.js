@@ -167,14 +167,15 @@
   function actionAt(p,t,k,fk,h,options) {
     const mode=p.action, a=M.who(p), c=M.clip(p), w=t*tau;
     const run=mode==='run', walk=mode==='walk', go=run||walk;
-    const drive=mode==='slash'||mode==='thrust'||mode==='charge';
+    const snipe=mode==='snipe'&&a.weapon==='bow'&&!h;
+    const drive=mode==='slash'||mode==='thrust'||mode==='charge'||snipe;
     const axe=a.weapon==='axe'&&!h;
     const shielded=M.shieldOf(a)==='iron'&&!h&&!['bow','spear'].includes(a.weapon);
     const slash=(mode==='slash'&&!['spear','bow'].includes(a.weapon))||(mode==='thrust'&&axe);
     const recover=mode==='recover', idle=mode==='idle';
     // Time warp the authored release so that the editable impact marker also moves the pose.
-    const hitTime=clamp((c.impact??(c.frames-1)*.55)/(c.frames-1),.01,.99);
-    const q=drive?(t<hitTime?.55*t/hitTime:.55+.45*(t-hitTime)/(1-hitTime)):t;
+    const hitTime=(c.impact??(c.frames-1)*.55)/(c.frames-1);
+    const q=!drive?t:t===hitTime?.55:t<hitTime?.55*t/hitTime:.55+.45*(t-hitTime)/(1-hitTime);
     const attack=drive?pulse(q,.255,.555,.635,.99):recover?1-ease(q,.04,.91):0;
     const coil=drive?pulse(q,0,.25,.26,.495):0;
     const over=drive?pulse(q,.46,.69,.71,.998):recover?1-ease(q,0,.78):0;
@@ -226,9 +227,39 @@
     const forced=k.expr!=='auto'?k.expr:null;
     const expr=forced||(hurt>.1?'hurt':guard>.1?'guard':dodge>.1?'evade':win>.26?'victory':attack>.3||coil>.33||over>.32?'attack':'normal');
     const blink=!forced&&['idle','ready','stand'].includes(mode)?pulse(t,.715,.75,.768,.805):0;
-    return {q,go,run,walk,attack,coil,over,guard,check,dodge,hurt,win,step,low,backStep,slash,idle,shielded,
+    const state={q,go,run,walk,attack,coil,over,guard,check,dodge,hurt,win,step,low,backStep,slash,idle,shielded,
       lean:lean+k.lean,twist:twist+k.twist,pelvicYaw,rootZ:rootZ+k.rootZ,drop:drop+k.rootY,blade:blade+k.blade,
       tension,expr,blink,breath,flow:clamp((flow+k.wind*.01)*a.flow,-.65,1.4)};
+    if(a.weapon==='bow'&&drive){
+      // Raise both hands together, turn the shoulders and pause at anchor.
+      // q=.55 is exactly the editor's release marker even on a retimed clip.
+      const aim=pulse(q,snipe?.088:0,snipe?.407:.38,.69,1);
+      const follow=pulse(q,.55,.64,.71,.98);
+      const kneel=snipe?pulse(q,.005,.29,.709,.993):0;
+      const pitch=(options.highAim?10:0)+(snipe?5:0);
+      Object.assign(state,{aim,follow,step:0,attack:aim,coil:0,over:0,
+        kneel,snipe,pitch,blade:25-(29+pitch)*aim+k.blade,
+        flow:clamp((.015+.26*aim+.22*follow+.11*kneel+k.wind*.01)*a.flow,-.65,1.4)});
+      if(!h)Object.assign(state,{lean:fromRig*(1-kneel)+6-6*aim+2*kneel+k.lean,
+        twist:-13-52*aim-3*follow+k.twist,pelvicYaw:mix(-9-8*aim,-16,kneel),
+        drop:7-3*aim+k.rootY,rootZ:mix(2*aim,-27,kneel)+k.rootZ});
+    }
+    return state;
+  }
+  // Leave the lead sole fixed. The right heel rises, the toe steps back,
+  // then the trailing knee takes the weight. Derive pelvis height from
+  // the two leg lengths so the breathing loop cannot lift the knee.
+  function kneelingLeg(a,b,k,body,hipLocal){
+    const {thigh,shin}=skeleton,w=b.kneel;
+    const pivot=[-33*a.width,-31,-83];
+    const floor=M.outfitOf(a)==='archer'?-13:-16;
+    const knee=[pivot[0],floor,pivot[2]+Math.sqrt(shin**2-(floor-pivot[1])**2)];
+    const height=floor-Math.sqrt(thigh**2-(knee[0]-hipLocal[0])**2-(knee[2]+27-hipLocal[2])**2);
+    body[1]=mix(body[1],height+k.rootY,w);
+    const step=pulse(b.q,.005,.228,.766,.993);
+    const ankle=between([pivot[0],-16,-(a.regiment?62:40)],pivot,step);
+    ankle[1]-=17*sin(step*pi);
+    return {ankle,knee,roll:step*68};
   }
   function legsFor(p,t,k,b,fk,h,body,custom) {
     const a=M.who(p), {thigh,shin,hips}=skeleton;
@@ -242,17 +273,19 @@
       // Keep a planted rear boot visible under the field cloak.
       const stance=b.idle?16:a.regiment?62:40;
       let z=forward*stance+(!near?b.step*58:0)-(near?b.dodge*57:0)+forward*b.guard*10;
-      let up=(!near?19*pulse(b.q,.17,.31,.32,.5)*+(p.action==='slash'||p.action==='thrust'):0);
-      if(!near){
+      let up=0;
+      if(!near&&b.aim===undefined){
         // The leading foot returns through the air. While the foot is down
         // its horizontal position is constant, including the end of the cut.
         if(p.action==='recover')up=16*pulse(t,.17,.36,.53,.87);
-        else if(p.action==='slash'||p.action==='thrust')up+=13*pulse(b.q,.73,.825,.892,1);
+        else if(p.action==='slash'||p.action==='thrust')up=19*pulse(b.q,.17,.31,.32,.5)+13*pulse(b.q,.73,.825,.892,1);
       }
       if(step){z=step.z;up=step.lift;}
       const offset=k[lower+'Foot'];
       const lift=k[lower+'Lift'];
       let target=h?add(h.seat,[s*55,118-lift,22+offset]):[s*(b.go?18:(b.idle?24:33)*a.width),-16-up-lift,z+offset];
+      const fold=b.snipe&&near?kneelingLeg(a,b,k,body,hipLocal):null;
+      if(fold)target=add(fold.ankle,[0,-lift,offset]);
       if(custom)target=add(custom.foot[id],[0,-lift,offset]);
       if(!h) {
         const dx=target[0]-body[0]-hipLocal[0],dz=target[2]-body[2]-hipLocal[2];
@@ -260,12 +293,17 @@
         // Give both ankle targets priority over pelvis height, except for out-of-range edits.
         if(!lift&&Math.hypot(dx,dz)<thigh+shin-.45)body[1]=Math.max(body[1],target[1]-reach);
       }
-      legs[id]={target,hipLocal,s,roll:custom?custom.roll[id]:step?.roll||0,contact:!h&&!lift&&(custom?Math.abs(target[1]+16)<.001:step?step.contact:up<.001)};
+      legs[id]={target,hipLocal,s,roll:custom?custom.roll[id]:fold?.roll??step?.roll??0,contact:!h&&!lift&&(custom||fold?Math.abs(target[1]+16)<.001:step?step.contact:up<.001)};
+      if(fold)legs[id].fold=fold;
+      if(custom?.knee?.[id])legs[id].pole=custom.knee[id];
     }
     for(const leg of Object.values(legs)){
       leg.hip=add(body,leg.hipLocal);
-      const ikLeg=ik(leg.hip,leg.target,[leg.s*(h?.55:b.go?.048:.18),0,1],thigh,shin);
+      let pole=leg.pole??[leg.s*(h?.55:b.go?.048:.18),0,1];
+      if(leg.fold)pole=between(pole,unit(sub(leg.fold.knee,leg.hip)),ease(b.kneel,.15,1));
+      const ikLeg=ik(leg.hip,leg.target,pole,thigh,shin);
       leg.knee=ikLeg.mid;leg.ankle=ikLeg.end;leg.error=ikLeg.error;
+      if(leg.fold)leg.kneeContact=dist(leg.knee,leg.fold.knee)<.01;
     }
     return {legs,stride};
   }
@@ -325,9 +363,20 @@
           rel[2]+=18*sin(pi*g);
         }
       }
-      if(a.weapon==='bow'&&(p.action==='slash'||p.action==='thrust'||p.action==='charge')){
-        const draw=pulse(b.q,.05,.30,.52,.64),aim=pulse(b.q,.02,.31,.69,.99);
-        rel=between(rel,main?[26,4,72-66*draw]:[-12,4,111],aim);
+      if(a.weapon==='bow'&&!custom&&!h&&!go&&!b.idle&&b.aim===undefined){
+        rel=add(rel,mul(main?[35,-20,-2]:[-39,4,31],1-Math.max(g,d,e,v)));
+      }
+      if(b.aim!==undefined){
+        const {aim,follow}=b;
+        if(main){
+          // The string hand slides back past the cheek at release. Let the
+          // arm fall clear of the undrawn bow on the way back to rest.
+          const anchor=add(sub(shoulders,shoulder),[-21-4*follow,-12+3*follow,1-12*follow]);
+          const start=h?[-13,62,65]:[23,52,70];
+          const pull=pulse(b.q,b.snipe?.15:.055,b.snipe?.455:.435,.704,1);
+          rel=between(start,anchor,pull);
+          rel[1]-=80*(aim-pull)*(b.q<.55?1:.41);
+        }else rel=between(h?[0,66,80]:[-35,72,88],[-16,-12-2.4*b.pitch+2*follow,108-2*follow],aim);
       }
       // Ease into the reach limit ahead of IK. This leaves the elbow slightly
       // flexed at full extension and avoids a snap when the hand comes back.
@@ -338,7 +387,8 @@
       const settle=b.fall!==undefined?ease(b.fall,8.85,11.7):0;
       const pole=[s*(.42+settle*.37),.78-settle*1.6,-1.18+settle*.78];
       if(b.shielded&&!main)pole[0]+=.36*g;
-      const chain=ik(shoulder,add(shoulder,rel),swing?.pole??custom?.elbow?.[id]??pole,skeleton.upper,skeleton.lower);
+      const archeryPole=b.aim===undefined?null:between(pole,main?[-1,.27,-1.1]:[.5,1,-.82],b.aim);
+      const chain=ik(shoulder,add(shoulder,rel),swing?.pole??custom?.elbow?.[id]??archeryPole??pole,skeleton.upper,skeleton.lower);
       arms[id]={shoulder,elbow:chain.mid,wrist:chain.end,s,error:chain.error,goal:add(shoulder,rel)};
     }
     return arms;
@@ -359,7 +409,7 @@
     if(k.expr!=='auto')b.blink=0;
     const turn=z.weapon.blade-a.weapon.blade;
     b.blade=a.weapon.blade+Math.atan2(sin(turn*D),cos(turn*D))/D*u+k.blade;
-    const foot={},roll={},hand={},elbow={},shoulderY={};
+    const foot={},roll={},hand={},elbow={},knee={},shoulderY={};
     // Foot contacts are constraints, not a blend of two complete IK solutions.
     // If both contacts move, stagger swings to preserve a support leg.
     const shift=id=>Math.abs(a.legs[id].target[2]-z.legs[id].target[2]);
@@ -370,13 +420,17 @@
       foot[id]=between(a.legs[id].target,z.legs[id].target,v);
       if(plant)foot[id][1]-=Math.min(31,shift(id)*.31)*Math.pow(sin(v*pi),2);
       roll[id]=blend(a.legs[id].roll,z.legs[id].roll);
+      if(a.b.snipe||z.b.snipe)knee[id]=point(sub(a.legs[id].knee,a.legs[id].hip),sub(z.legs[id].knee,z.legs[id].hip));
       hand[id]=point(sub(a.arms[id].wrist,a.arms[id].shoulder),sub(z.arms[id].wrist,z.arms[id].shoulder));
-      if(id==='R'&&a.a.weapon==='axe'){
+      if((id==='R'&&a.a.weapon==='axe')||a.a.weapon==='bow'){
         elbow[id]=point(sub(a.arms[id].elbow,a.arms[id].shoulder),sub(z.arms[id].elbow,z.arms[id].shoulder));
       }
       shoulderY[id]=blend(a.arms[id].shoulder[1]-a.shoulders[1],z.arms[id].shoulder[1]-z.shoulders[1]);
     }
-    return {foot,roll,hand,elbow,shoulderY,headTurn:blend(a.headTurn,z.headTurn)+k.head,
+    if(a.a.weapon==='bow'&&(a.b.aim!==undefined||z.b.aim!==undefined)){
+      for(const field of ['aim','follow'])b[field]=blend(a.b[field]??0,z.b[field]??0);
+    }
+    return {foot,roll,hand,elbow,knee,shoulderY,headTurn:blend(a.headTurn,z.headTurn)+k.head,
       nod:blend(a.nod,z.nod)+k.nod,body:add(point(a.body,z.body),[0,k.rootY,k.rootZ])};
   }
   // A controlled fall over a planted knee. The rear knee becomes the pivot,
@@ -465,6 +519,43 @@
     return {socket:centre,contact,poll:at(socket,-poll),butt:at(-butt,0),normal,
       corners:[at(socket-half,edge),at(socket+half,edge)]};
   }
+  // All points share camera space with the grip. Keep the nock on the
+  // drawing fingers up to the authored release. Thereafter only the string
+  // returns to brace. The projectile takes over the same arrow.
+  function bowAt(grip,fingers,b,dir,blade,ready){
+    const B=M.bow,aim=b.aim!==undefined,dt=b.q-.55;
+    const angle=blade*D;
+    // Construct a vertical shooting plane through both hands. The apparent
+    // draw shortens in an end-on view without changing the length of the
+    // arrow or its string. Let the bow settle after the fingers let go.
+    const axis=sub(grip,fingers);
+    const side=aim||ready?[axis[0],0,axis[2]]:[dir,0,0];
+    const forward=length(side)<1e-6?[dir,0,0]:unit(side);
+    const bit=add(mul(forward,cos(angle)),[0,sin(angle),0]);
+    const limb=add(mul(forward,-sin(angle)),[0,cos(angle),0]);
+    const point=(x,y)=>add(grip,add(mul(bit,x),mul(limb,y)));
+    const rest=point(0,-B.rest),brace=point(-B.brace,-B.rest);
+    const nock=aim?fingers:brace;
+    // Use the same 3D arrow even when viewed end-on. Normalizing only
+    // the screen coordinates here would make it flip across the face.
+    const shaft=mul(unit(sub(rest,nock)),B.arrow);
+    const tip=add(nock,shaft);
+    const theta=Math.atan2(shaft[1],dir*shaft[0]);
+    const shake=aim&&dt>0?sin(dt*117)*Math.exp(-dt*22)*5:0;
+    const string=aim?between(nock,point(-B.brace+shake,-B.rest),ease(dt,0,.046)):brace;
+    const local=sub(string,grip),x=dot(local,bit),y=dot(local,limb);
+    const bend=clamp((-x-B.brace)/108);
+    // Intersect the two fixed-length segments with the flexed limb tips.
+    // The upper section is shorter by the arrow rest's offset.
+    const limit=B.half-B.rest-1;
+    const tipX=clamp(-B.brace-40*bend+shake*.43,x-limit,x+limit);
+    const ends=[-1,1].map(s=>{
+      const distance=B.half+s*B.rest;
+      const h=Math.sqrt(Math.max(0,distance**2-(x-tipX)**2));
+      return point(tipX,y+s*h);
+    });
+    return {ends,rest,nock,tip,theta,bend,string,brace,show:aim&&dt<0};
+  }
   function shieldAt(P,arms,b,yaw,dir){
     const grip=P(arms.L.wrist),drop=b.fall===undefined?0:ease(b.fall,5.5,11.3);
     // Local yaw, not a screen-space flip. Front view sees the edge when
@@ -485,7 +576,7 @@
   // guard, axe head and bow tips all touch down at different angles.
   function groundDepth(type,reach,v) {
     const s=v[1],c=Math.abs(v[0])/Math.max(.001,Math.hypot(v[0],v[1]));
-    if(type==='bow')return -28*s+102*c+4;
+    if(type==='bow')return -M.bow.brace*s+M.bow.half*c+4;
     if(type==='spear')return Math.max(-M.lance.butt*s+5*c,reach*s,(reach-52)*s+13*c);
     if(type==='axe'){
       const {socket,edge,half,eye,poll,butt}=M.axe;
@@ -533,8 +624,8 @@
       const angle=clamp((h?.fast?.32:h?.gait.speed?.48:h?.58:.17)+breeze+wind*(h?.86:1.04)
        +(.026+.105*Math.abs(wind))*sin(t*tau*(b.go?2:1)-lag*5)+.25*(1-u),-.05,1.77);
       const center=i===0?add(shoulders,rotate([0,-4,-17],falling?b.lean*D:0)):add(cape[i-1].center,[1.3*sin(t*tau-4*u),capeLen/10*cos(angle),-capeLen/10*sin(angle)]);
-      if(falling&&i){
-        const previous=cape[i-1].center,drift=ease(b.fall-u*1.4,6,11.9);
+      if((falling||b.kneel>0)&&i){
+        const previous=cape[i-1].center,drift=falling?ease(b.fall-u*1.4,6,11.9):0;
         const hang=mix(capeLen/10*cos(angle),-2+12*u,drift);
         const dy=Math.min(hang,Math.max(0,-9-previous[1]));
         center[1]=previous[1]+dy;
@@ -555,7 +646,7 @@
       const rest=({sword:6.9,dagger:13.4,spear:.4})[a.weapon]??1.7;
       blade+=(rest-1.7)*ease(b.fall,9.25,11.6);
     }
-    if(a.weapon==='bow'&&!custom)blade=(p.action==='slash'||p.action==='thrust'||p.action==='charge'?-4:25)+k.blade;
+    if(a.weapon==='bow'&&!custom&&b.aim===undefined)blade=25+k.blade;
     const dir=sin(yaw)<-1e-6?-1:1;
     if(a.weapon==='axe'&&!h&&(!custom||falling)){
       // Leave a clear eye line in the three-quarter stance. Bring the
@@ -584,6 +675,7 @@
     }
     const tip=add(grip,mul(vector,reach));
     const axe=a.weapon==='axe'?axeAt(grip,vector,dir):null;
+    const bow=a.weapon==='bow'?bowAt(grip,P(arms.R.wrist),b,dir,blade,p.action==='ready'):null;
     const shield=b.shielded?shieldAt(P,arms,b,yaw,dir):null;
     const sheath=add(body,turn([a.width*32,-1,-2],b.pelvicYaw));
     const sheathEnd=add(sheath,rotate([0,184,0],falling?Math.acos(clamp((-8-sheath[1])/184,0,1)):(b.run||h?1.22:.72)+b.attack*.4));
@@ -600,7 +692,7 @@
     }
     if(h)Object.assign(handles,{neck:h.poll,poll:h.jaw,tail:h.tail.at(-1)});
     const result={p,a,c,k,t,f,angle,yaw,dir,P,screen,origin,worldScale,b,body,legs,arms,head,neck,shoulders,headTurn,nod,tail,cape,
-      horse:h,weapon:{grip,tip,blade,vector,reach,projected,hand,axe,released},shield,sheath,sheathEnd,stride:h?h.gait.speed:stride,handles};
+      horse:h,weapon:{grip,tip,blade,vector,reach,projected,hand,axe,bow,released},shield,sheath,sheathEnd,stride:h?h.gait.speed:stride,handles};
     return result;
   }
   const api={solve,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};

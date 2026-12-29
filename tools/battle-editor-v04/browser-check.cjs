@@ -145,8 +145,8 @@ async function main(){
    await p.reload();await ready();
    assert.equal(await value('filmHp'),'6');assert.equal(await label('filmWords'),'試写の合図だ。');
    await p.click('[data-mood="full"]');await ready();
-   assert.equal(await p.locator('#filmTake option').count(),6);
-   console.log('Six scenes, temporary take restore, local rule, shared fallback, saved draft OK');
+   assert.equal(await p.locator('#filmTake option').count(),7);
+   console.log('Seven scenes, temporary take restore, local rule, shared fallback, saved draft OK');
    await click('filmContact');const contactBeforeStudio=Number(await value('filmSeek'));
    const opened=ctx.waitForEvent('page');await click('toStudio');const studio=await opened;
    await studio.waitForSelector('body[data-ready="true"]',{timeout:60000});
@@ -269,6 +269,34 @@ async function main(){
    await p.setViewportSize({width:320,height:700});
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
    console.log('Transcript, speaker jumps, order changes, automatic dialogue and 320px layout OK');
+   await p.goto(address+'?take=snipe');await ready();
+   assert.equal(await value('filmStance'),'snipe');
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+   await click('filmAim');await ready();const aim=Number(await value('filmSeek'));
+   await click('filmRelease');await ready();const release=Number(await value('filmSeek'));
+   await click('filmContact');await ready();
+   assert.ok(aim<release&&release<Number(await value('filmSeek')));
+   await p.selectOption('#filmStance','standing');await ready();
+   await click('filmRelease');assert.ok(Number(await value('filmSeek'))<release);
+   await p.selectOption('#filmStance','snipe');await ready();
+   await p.setViewportSize({width:1360,height:870});
+   const bowTab=ctx.waitForEvent('page');await click('toStudio');const bow=await bowTab;
+   await bow.waitForSelector('body[data-ready="true"]',{timeout:60000});
+   assert.equal(new URL(bow.url()).searchParams.get('shooting'),'snipe');
+   const count=bow.locator('[data-field="frames"]');
+   assert.equal(await count.inputValue(),'24');
+   await count.fill('32');await count.press('Tab');
+   await bow.click('#to-battle');
+   await bow.waitForFunction(()=>document.querySelector('#notice').textContent.includes('元のタブ'),null,{timeout:35000})
+     .catch(async e=>{console.warn(await bow.locator('#notice').textContent());throw e});
+   await p.bringToFront();await ready();
+   assert.match(await label('filmHint'),/32枚/);
+   await click('filmAim');await ready();
+   assert.match(await label('filmAssets'),/端末/);
+   await p.locator('#filmClips button').last().click();await ready();
+   assert.equal(await value('filmStance'),'standing');
+   assert.ok(await p.isDisabled('#filmStance'));
+   console.log('Kneeling shot, standing shot, hold, studio link, 32-frame direct handoff and followup OK');
    assert.deepEqual(failures,[]);
  }finally{await b.close()}
 }

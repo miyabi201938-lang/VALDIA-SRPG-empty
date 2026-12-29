@@ -157,7 +157,7 @@
   }
   function renderLeft(){
     const y=$('left').querySelector('.motion-list')?.scrollTop||0;
-    const a=active(),p=S.p,actions=M.actions(p.role),keys=Object.keys(actions);
+    const a=active(),p=S.p,actions=M.actions(p.role),keys=Object.keys(actions).filter(k=>k!=='snipe'||a.weapon==='bow');
     $('left').innerHTML='<div class="character">'+heading('キャラクター',btn('add','plus','現在の人物を複製して別人物を作る','class="subtle"'))+
       '<button id="actor" data-cmd="actor" title="人物を選択">'+actorText(a)+icon('down',15)+'</button>'+
       '<div class="segment">'+Object.entries(M.roles).map(([id,label])=>pill('role',label,id===p.role,'data-id="'+id+'"')).join('')+'</div></div>'+
@@ -186,7 +186,7 @@
       const act=M.clip(q),stored=Object.values(act.sheets)[0];
       if(stored&&act.showArt)q.angle=stored.angle;
       const at=act.impact??Math.round(({walk:.22,run:.26,win:1,gallop:.39,pace:.3,trot:.2,recover:0}[key]??.35)*(act.frames-1));
-      thumb(el.querySelector('canvas'),R.solve(q,at),true);
+      thumb(el.querySelector('canvas'),R.solve(q,active().weapon==='bow'&&act.impact!=null?Math.max(0,at-1):at),true);
     }
   }
   function renderMode(){
@@ -368,7 +368,7 @@
     else if(painted())el.innerHTML=frameControls();
     else el.innerHTML=anglePanel()+(S.p.action==='collapse'?fallControls():'')+facePanel()+currentKeys()+
       (S.p.role!=='foot'&&!painted()?mountPanel():'')+
-      section('再生設定',row('コマ数',num('frames',clip().frames,2,16,1,'コマ数'))+row('全体を均等に','<div class="flex">'+num('ms',clip().ms,40,3000,1,'1コマの時間')+'<small>ms</small></div>')+row('キーの補間',select('ease',{smooth:'滑らか',linear:'直線',step:'保持'},clip().ease,'補間'))+btn('time','clock','再生設定','class="subtle full"','時間と命中を編集'));
+      section('再生設定',row('コマ数',num('frames',clip().frames,2,M.maxFrames,1,'コマ数'))+row('全体を均等に','<div class="flex">'+num('ms',clip().ms,40,3000,1,'1コマの時間')+'<small>ms</small></div>')+row('キーの補間',select('ease',{smooth:'滑らか',linear:'直線',step:'保持'},clip().ease,'補間'))+btn('time','clock','再生設定','class="subtle full"','時間と命中を編集'));
     el.scrollTop=reset?0:before;
     if($('part-meta')&&part()){
       const png=part().png,slot=S.slot,target=$('part-meta'),img=V.images.get(png);
@@ -770,14 +770,14 @@
       '<div class="exposure-total"><span id="exposure-total"></span><span id="exposure-pack"></span></div><div id="time-cels"></div>'+
       '<div class="actions exposure-presets">'+[['flat','一律に設定'],['hold','タメと決め'],['flow','流れる動き'],['restore','元に戻す']].map(([id,t])=>btn('timing',null,t,'class="outline small" data-id="'+id+'"',t)).join('')+'</div>'+
       hint('単位はms。1コマ打ちを約42msとして、長く見せる絵に時間を配分します。原画は補間しません。')+
-      '<div class="timing-fields">'+row('枚数','<input type="number" id="time-count" value="'+c.frames+'" min="2" max="16" '+(locked?'disabled':'')+'>')+
+      '<div class="timing-fields">'+row('枚数','<input type="number" id="time-count" value="'+c.frames+'" min="2" max="'+M.maxFrames+'" '+(locked?'disabled':'')+'>')+
       row('一律の時間','<div class="flex"><input type="number" id="time-ms" value="'+c.ms+'" min="40" max="3000">ms</div>')+
       row('命中・決め','<select id="time-hit"></select>')+
       row('骨格の補間','<select id="time-ease">'+opts({smooth:'滑らか',linear:'直線',step:'保持'},c.ease)+'</select>')+'</div>'+
-      hint((locked?'枚数は調整パネルの複製・削除で変更します。':'2〜16枚。')+'表示時間は各40〜3000ms。バトル用JSONの命中処理はバトルエディタに従います。'),
+      hint((locked?'枚数は調整パネルの複製・削除で変更します。':'2〜'+M.maxFrames+'枚。')+'表示時間は各40〜3000ms。バトル用JSONの命中処理はバトルエディタに従います。'),
       btn('close',null,'閉じる','','キャンセル')+btn('setTime','check','適用','class="primary"','適用'),true);
     $('time-count').oninput=()=>{
-      const n=Number($('time-count').value);if(!Number.isInteger(n)||n<2||n>16)return;
+      const n=Number($('time-count').value);if(!Number.isInteger(n)||n<2||n>M.maxFrames)return;
       const old=S.time,scale=(old.frames-1)/(n-1);
       S.time={...old,frames:n,times:Array.from({length:n},(_,i)=>old.times[Math.round(i*scale)]),
         impact:old.impact==null?null:Math.round(old.impact/scale)};
@@ -819,7 +819,7 @@
   }
   function timeApply(){
     const n=+$('time-count').value,ease=$('time-ease').value;
-    if(!Number.isInteger(n)||n<2||n>16)throw Error('枚数の範囲を確認してください。');
+    if(!Number.isInteger(n)||n<2||n>M.maxFrames)throw Error('枚数の範囲を確認してください。');
     change(()=>{
       if(clip().frames!==n)M.resize(S.p,n);
       M.exposures(clip(),S.time.times);
@@ -1005,6 +1005,7 @@
         const a=active();
         if(param==='height')a.scale=value/M.heights.mira;
         else a[param]=['scale','width','flow','headSize'].includes(param)?value/100:typeof value==='string'?value.trim():value;
+        if(param==='weapon'&&value!=='bow'&&S.p.action==='snipe')M.select(S.p,S.p.current,'foot','slash');
         clip().showArt=false;break;
       }
       case 'angle':{
@@ -1479,6 +1480,7 @@
         Link.locate(S.p);
         const pose=Link.targetPose(S.p);
         S.frame=pose==='defeat'?Math.round(Link.fallPosition*(clip().frames-1)):
+          active().weapon==='bow'&&clip().impact!=null?Math.max(0,clip().impact-1):
           clip().impact??(['hit','evade','guard'].includes(pose)?Math.floor(clip().frames/2):0);
       }catch(e){note(e.message,true)}
     }

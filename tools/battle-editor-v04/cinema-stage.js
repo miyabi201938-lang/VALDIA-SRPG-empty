@@ -300,17 +300,21 @@
       ({sword:'sword',spear:'spear',bow:'bow',axe:'axe',unarmed:'none',cavalry:'spear'})[a.weapon]||'sword';
     const s=v.s,w=s?.weaponMotion;
     const continuing=!v.single&&s&&s.actor===side&&v.live&&v.mt>=D.windup(s)&&v.mt<D.returnAt(s)&&!point.onHorse&&s.style==='melee';
-    const drawing=!v.single&&v.live&&s?.actor===side&&who.weapon==='bow'&&
-      v.mt>=s.start&&v.mt<s.release;
+    const release=s?.release??s?.launch;
+    const shot=!v.single&&v.live&&s?.actor===side&&who.weapon==='bow'&&s.style==='ranged'?
+      D.shotWindow(s,v.scene.motionSpeed.attack):null;
+    const drawing=shot&&v.mt>=shot.start&&v.mt<shot.end;
     // A strapped shield travels from the flank. Begin its lift during the
     // opponent's wind-up. The shield is planted before the contact freeze.
     const brace=!v.single&&v.live&&s?.target===side&&s.outcome==='guard'&&
       !point.onHorse&&M.shieldOf(who)==='iron'&&!['bow','spear'].includes(who.weapon);
     const liftAt=brace?max(s.start,s.impact-.248):0;
     const bracing=brace&&v.mt>=liftAt&&v.mt<s.impact+.42;
-    const pose=bracing?'guard':continuing||drawing?(w?.attackPose??(s.attackKind==='followup'?'followup':'attack')):unit.pose,riding=point.onHorse;
+    const pose=bracing?'guard':continuing||drawing?(w?.attackPose??(s.attackKind==='followup'?'followup':'attack')):
+      shot?'ready':unit.pose,riding=point.onHorse;
     const move=pose==='move',attack=['attack','critical','followup'].includes(pose);
     const name=riding?(move?'gallop':attack?'charge':pose==='defeat'?'collapse':'stand'):
+        drawing&&s.shooting==='snipe'?'snipe':
         ({idle:'ready',move:'run',ready:'ready',followup:'thrust',attack:'slash',critical:'slash',guard:'guard',
           hit:'hurt',evade:'dodge',defeat:'collapse',recover:'ready'}[pose]??'ready');
     M.select(p,id,riding?'rider':'foot',name);
@@ -329,11 +333,11 @@
       const hit=c.impact??(c.frames-1)*.5;
       if(!riding&&s.style==='melee')f=D.swing(s,v.mt,hit,c.frames-1);
       else{
-        const release=s.release??s.impact;
-        const lift=drawing?max(s.start,release-.52):s.launch;
-        const before=(v.mt-lift)/max(.01,release-lift);
-        const after=(v.mt-release)/max(.01,(w?w.attack/1000:s.settle-s.launch)-(release-s.launch));
-        f=v.mt<release?hit*clamp(before):lerp(hit,c.frames-1,clamp(after));
+        const marker=drawing?release:s.release??s.impact;
+        const lift=drawing?shot.start:s.launch;
+        const before=(v.mt-lift)/max(.001,marker-lift);
+        const after=(v.mt-marker)/(drawing?max(.01,shot.end-marker):max(.01,(w?w.attack/1000:s.settle-s.launch)-(marker-s.launch)));
+        f=v.mt+1e-9<marker?hit*clamp(before):lerp(hit,c.frames-1,clamp(after));
       }
     }else if(name==='collapse')f=unit.poseTime*1000/c.ms;
     else if(bracing){
@@ -359,7 +363,8 @@
         grief:kind==='grief'?ease(elapsed,-.17,.72):0};
     }
     const z=R.solve(p,f,side==='ally'?67:302,{gaitPhase:mountedRun,parry,
-      bladeOffset,brace:point.brace,stationary,ending});
+      bladeOffset,brace:point.brace,stationary,ending,highAim:who.weapon==='bow'&&
+        (s?.outcome==='miss'||s&&D.mounted(v.scene,s.target,s))});
     z.ending=ending;
     z.b.parry=parry;z.b.brace=point.brace;
     return z;
@@ -376,9 +381,10 @@
       p.shield={x:p.x+x*K,y:p.y+y*K,top:p.y+top*K,bottom:p.y+bottom*K};
     }
     if(!z.weapon.reach)return;
-    if(z.a.weapon==='bow'){
-      p.arrow={x:p.x+(z.P(z.arms.R.wrist)[0]+133*z.dir)*K,
-        y:p.y+(z.weapon.grip[1]-5)*K,scale:K};
+    if(z.weapon.bow){
+      const {tip,nock,theta}=z.weapon.bow;
+      p.arrow={x:p.x+tip[0]*K,y:p.y+tip[1]*K,theta,scale:K,
+        length:Math.hypot(tip[0]-nock[0],tip[1]-nock[1])*K};
       return;
     }
     const end=z.weapon.axe?.contact??z.weapon.tip;
@@ -412,6 +418,30 @@
     const sample=compose({...v,...v.impactSample(s)});
     if(axes(sample,images,projects))cache.set(s,sample.pos);
     return sample.pos;
+  }
+  // The shooter may have returned to a different pose (or a different
+  // imported sheet) by the time the projectile reaches its target.
+  function releasePoint(v,cache,images,projects){
+    const {s}=v,side=s.actor,d=dir(side);
+    if(cache.has(s))return cache.get(s);
+    const at=s.release??s.launch;
+    const sample=v.impactSample?compose({...v,...v.impactSample(s,at)}):v;
+    const actor=sample.actors[side],p=sample.pos[side];
+    let start;
+    if(actor.arrowRelease){
+      const img=images.get(actor.url);
+      if(img){
+        const h=p.scale*512;
+        start=D.placeArrow(p,h*img.naturalWidth/img.naturalHeight,h,actor);
+      }
+    }else if(!actor.url&&v.scene.motion.sides[side].weapon==='bow'){
+      const origin={...p};
+      const z=vector(projects[side],side,{...sample,mt:at},actor.unit,p);
+      bladeAxis(origin,z,scaleFor(actor,p,z.horse));
+      start=origin.arrow;
+    }
+    if(start)cache.set(s,start);
+    return start||{x:p.x+d*142,y:p.y-245,scale:p.scale};
   }
   function painted(c,img,anchor,width,height){
     c.save();
@@ -448,7 +478,7 @@
     if(cell){
       Anime.axis(cell,p,k);
       p.cel=true;
-    }else if(z&&(z.shield?.brace>0||['attack','critical','followup','guard'].includes(u.pose)))bladeAxis(p,z,k);
+    }else if(z&&(z.shield?.brace>0||z.weapon.bow?.show||['attack','critical','followup','guard'].includes(u.pose)))bladeAxis(p,z,k);
     const launch=p.onHorse&&u.pose==='move';
     const alpha=u.opacity;
     const spread=fallen?ease(elapsed,.42,1.13):0;
@@ -516,6 +546,7 @@
   }
   function contactPoint(s,pos){
     const p=pos[s.target],a=pos[s.actor],d=dir(s.actor),guard=s.outcome==='guard';
+    if(s.style==='ranged')return {...D.arrowTarget(s,p),a,d,guard};
     const hasTip=(a.onHorse||a.axe)&&a.tip;
     const bind=guard&&p.shield?{x:p.shield.x,y:clamp(a.tip?.y??p.shield.y,p.shield.top,p.shield.bottom)}:
       guard&&!a.axe&&D.crossing(a,p);
@@ -533,34 +564,31 @@
     const blade=s.style==='melee',stab=s.attackKind==='followup'&&!a.axe||a.onHorse,dodge=s.outcome==='miss';
     const attackAt=phase<0?phase:phase-min(phase,s.hitStopSeconds||0);
     const proj=frame.effect;
-    if(proj?.kind==='projectile'&&s.style==='ranged'){
+    if(v.releasePoint){
       // Sample the nocked arrow once, at release. Its tip follows a parabola
       // with its feathered shaft tangent to the flight path.
-      const weapon=v.scene.motion.sides[s.actor],actor=v.actors[s.actor];
-      const p=v.pos[s.actor];
-      let start={x:p.x+d*142,y:p.y-245,scale:p.scale};
-      if(!actor.url&&weapon.weapon==='bow'){
-        const origin={...p},z=vector(v.projects[s.actor],s.actor,{...v,mt:s.release},actor.unit,origin);
-        bladeAxis(origin,z,scaleFor(actor,origin,z.horse));
-        start=origin.arrow||start;
+      const start=v.releasePoint,launch=s.release??s.launch;
+      const elapsed=(t-launch)/max(.001,s.impact-launch);
+      const path=D.arrowPath(start,{x,y},d,dodge?elapsed:clamp(elapsed));
+      c.save();
+      if(guard&&phase>=0){
+        const rebound=clamp(attackAt/.22);
+        if(v.pos[s.target].shield){
+          const shield=v.pos[s.target].shield;
+          path.x=shield.x;path.y=shield.y;
+        }else{
+          path.x-=d*rebound*98;path.y+=rebound**2*143;
+          path.theta-=rebound*1.2;
+        }
+        c.globalAlpha=1-ease(rebound,.56,1);
       }
-      const target=guard&&v.pos[s.target].hand?v.pos[s.target].hand:{x,y};
-      const u=clamp((t-s.release)/max(.001,s.impact-s.release)),rise=27;
-      const tx=target.x+d*(guard?-17:0),ty=target.y-(guard?31:0);
-      const dx=lerp(start.x,tx,u),dy=lerp(start.y,ty,u)-4*rise*u*(1-u);
-      const theta=Math.atan2(ty-start.y-4*rise*(1-2*u),max(1,abs(tx-start.x)));
-      c.save();c.translate(dx,dy);c.scale(d,1);c.rotate(theta);c.scale(start.scale,start.scale);
-      if(v.showFx&&!v.reduced){
+      c.translate(path.x,path.y);c.scale(d,1);c.rotate(path.theta);c.scale(start.scale,start.scale);
+      if(phase<0&&v.showFx&&!v.reduced){
         poly(c,[[-201,0],[-43,-4],[0,0],[-43,4]],shade(c,-201,0,0,0,'#ffe3b200','#fbd39952','#fffbebbd'));
       }
-      line(c,[[-133,0],[-9,0]],'#1e1014',5.4);line(c,[[-133,0],[-9,0]],'#c38a49',2.7);
-      line(c,[[-115,-1],[-13,-1]],'#fff1c2',.94);
-      for(const sign of [1,-1])
-        poly(c,[[-129,0],[-136,7*sign],[-115,6*sign],[-103,0]],sign===1?'#ad9e89':'#ffedc8','#3e2430',.9);
-      poly(c,[[0,0],[-19,-6],[-16,0],[-19,6]],'#596480','#1b1427',1.5);
-      poly(c,[[0,0],[-19,-6],[-16,0]],'#fffde6');
+      root.ValdiaHuman.arrow(c,start.length?start.length/start.scale:M.bow.arrow);
       c.restore();
-    }else if(proj?.kind==='projectile'){
+    }else if(proj?.kind==='projectile'&&s.style!=='ranged'){
       c.save();
       const progress=clamp((t-s.release)/(s.impact-s.release)),dx=lerp(a.x,x,progress);
       c.translate(dx,y-29*sin(progress*pi));c.scale(d,1);
@@ -791,7 +819,7 @@
   function create(canvas,redraw) {
     const c=canvas.getContext('2d',{alpha:false}),images=pool(redraw),layers={};
     const projects={ally:M.project(),enemy:M.project()},previous={};
-    let contacts=new WeakMap(),spans=new WeakMap(),lanes=new WeakMap();
+    let contacts=new WeakMap(),releases=new WeakMap(),spans=new WeakMap(),lanes=new WeakMap();
     function stage(raw){
       function reachFor(s,role,foot,rider){
         if(spans.has(s))return spans.get(s);
@@ -856,7 +884,12 @@
       background(c,images,v,layers);
       const first=v.s?.target??'enemy';
       for(const side of [first,first==='enemy'?'ally':'enemy'])actor(c,images,projects,v,side);
-      const contact=v.live&&v.phase>=0&&v.phase<=.63&&raw.impactSample?
+      const {s}=v;
+      if(v.live&&!v.single&&s.style==='ranged'&&v.t+1e-9>=(s.release??s.launch)&&
+        (v.phase<0||s.outcome==='miss'&&v.phase<.58||s.outcome==='guard'&&v.phase<.22+(s.hitStopSeconds||0))){
+        v.releasePoint=releasePoint(v,releases,images,projects);
+      }
+      const contact=v.live&&(v.phase>=0||v.releasePoint)&&v.phase<=.63&&raw.impactSample?
         impactPositions(v,contacts,images,projects):null;
       particles(c,v);actionFx(c,v,contact);
       for(const img of v.media)if(img.image?.naturalWidth){
@@ -930,7 +963,7 @@
         ctx.restore();
       }
     }
-    return {render,figures,preload:images.get,trim(){images.trim();contacts=new WeakMap();spans=new WeakMap();lanes=new WeakMap();delete previous.ally;delete previous.enemy}};
+    return {render,figures,preload:images.get,trim(){images.trim();contacts=new WeakMap();releases=new WeakMap();spans=new WeakMap();lanes=new WeakMap();delete previous.ally;delete previous.enemy}};
   }
   root.ValdiaCinemaStage={create};
 })(globalThis);

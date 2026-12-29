@@ -3,10 +3,12 @@
   'use strict';
   const bridge = typeof module !== 'undefined' ? require('../../../tools/battle-editor-v04/speech-portraits.js') : root.ValdiaSpeechPortraits;
   const expressions = { auto:'動きに合わせる', ...bridge.labels };
+  const maxFrames=(typeof module!=='undefined'?require('../frame-pack'):root.ValdiaPreviewFramePack)?.MAX??32;
   const purpose = {idle:'待機',ready:'構え',move:'移動',attack:'攻撃',followup:'追撃',critical:'必殺',hit:'被弾',evade:'回避',guard:'防御',defeat:'撃破',recover:'復帰'};
   const roles = { foot:'徒歩', rider:'騎乗', horse:'馬のみ' };
   const {heights}=typeof module!=='undefined'?require('../../character-graphics-editor/motion-model'):root.ValdiaMotionModel;
   const lance=Object.freeze({reach:364,butt:152,riderScale:.759});
+  const bow=Object.freeze({arrow:158,brace:30,half:107,rest:10});
   // Weapon coordinates are relative to the centre of the clenched hand.
   // The cutting edge extends along the normal to the straight haft.
   const axe=Object.freeze({socket:101,edge:42,poll:13,butt:29,half:22,eye:10,palm:12.5});
@@ -48,7 +50,8 @@
   const foot = {
     idle:make('待機','idle',12,145,true), ready:make('構え','ready',12,120,true),
     walk:make('歩行','move',12,90,true), run:make('疾走','move',12,50,true),
-    slash:make('水平斬り','attack',12,64,false,6), thrust:make('追撃・刺突','followup',10,60,false,5),
+    slash:make('水平斬り','attack',12,64,false,6), snipe:make('狙撃・しゃがみ撃ち','attack',24,66,false,14),
+    thrust:make('追撃・刺突','followup',10,60,false,5),
     guard:make('防御','guard',10,75,false,3), dodge:make('回避','evade',10,63,false,3), hurt:make('被弾','hit',8,72),
     collapse:make('膝をつき倒れる','defeat',fall.last+1,fall.ms),
     recover:make('復帰','recover',10,84), win:make('勝鬨','ready',12,85),
@@ -161,7 +164,7 @@
   }
   function stamp(p,f,props) {const c=clip(p); c.keys[f]={...c.keys[f],...props};}
   function resize(p,n) {
-    if(!Number.isInteger(n)||n<2||n>16)throw Error('コマ数は2〜16です。');
+    if(!Number.isInteger(n)||n<2||n>maxFrames)throw Error('コマ数は2〜'+maxFrames+'です。');
     const c=clip(p), scale=(n-1)/(c.frames-1);
     const map=i=>Math.round(i*scale);
     const keys={};
@@ -210,8 +213,8 @@
     else c.times=times.slice();
   }
   // Retime a cel without resampling drawings. Exact repeats for frame-pack v1
-  // are selected only where both its 16-frame cap and minimum hold permit.
-  function bake(c,limit=16){
+  // are selected only where both the frame limit and minimum hold permit.
+  function bake(c,limit=maxFrames){
     const original=Array.from({length:c.frames},(_,i)=>i),times=original.map(i=>atMs(c,i));
     const gcd=(a,b)=>b?gcd(b,a%b):a;
     const step=times.reduce(gcd),count=elapsed(c,c.frames)/step;
@@ -226,7 +229,7 @@
     const order=Array.from({length:n},(_,j)=>j);
     let dest=i;
     if(cmd==='repeat'){
-      if(n>=16)throw Error('1動作につき16枚までです。');
+      if(n>=maxFrames)throw Error('1動作につき'+maxFrames+'枚までです。');
       order.splice(i+1,0,i);dest++;
     }else if(cmd==='remove'){
       if(n<=2)throw Error('2枚以上残してください。');
@@ -251,7 +254,8 @@
   function select(p,id,role,action) {
     if(!Object.hasOwn(p.cast,id)||!Object.hasOwn(roles,role))throw Error('対象が不正です');
     p.current=id;p.role=role;
-    p.action=Object.hasOwn(actions(role),action)?action:role==='foot'?'ready':'gallop';
+    p.action=role==='foot'&&action==='snipe'&&who(p).weapon!=='bow'?'slash':
+      Object.hasOwn(actions(role),action)?action:role==='foot'?'ready':'gallop';
     clip(p);
   }
   const need=(ok,label)=>{if(!ok) throw Error('制作データを確認してください（'+label+'）')};
@@ -266,7 +270,7 @@
     need(Object.keys(people).every(k=>Object.hasOwn(p.cast,k)),'初期メンバー');
     function checkPose(item){
       need(object(item)&&checkText(item.name,32)&&one(p.cast,item.actor)&&one(foot,item.action)&&
-        item.action!=='compose'&&num(item.frames,2,16,true)&&num(item.frame,0,item.frames-1,true)&&
+        item.action!=='compose'&&num(item.frames,2,maxFrames,true)&&num(item.frame,0,item.frames-1,true)&&
         (item.impact===null||num(item.impact,0,item.frames-1,true))&&object(item.values)&&one(expressions,item.values.expr),'ポーズ帳');
       for(const [k,v] of Object.entries(item.values)){
         if(k!=='expr')need(one(channels,k)&&num(v,channels[k][1],channels[k][2]),'ポーズ帳の関節');
@@ -333,7 +337,7 @@
       for(const [name,c] of Object.entries(a.clips)){
         const [role,action]=name.split('-');
         need(one(roles,role)&&one(actions(role),action)&&name===role+'-'+action&&object(c),'動作');
-        need(num(c.frames,2,16,true)&&num(c.ms,40,3000,true)&&['smooth','linear','step'].includes(c.ease)&&
+        need(num(c.frames,2,maxFrames,true)&&num(c.ms,40,3000,true)&&['smooth','linear','step'].includes(c.ease)&&
           one(expressions,c.expr)&&(c.impact===null||num(c.impact,0,c.frames-1,true))&&typeof c.showArt==='boolean','時間');
         need(object(c.keys)&&object(c.sheets),'コマ');
         if(c.times!==undefined)need(Array.isArray(c.times)&&c.times.length===c.frames&&c.times.every(t=>num(t,40,3000,true)),'表示時間');
@@ -364,7 +368,7 @@
     return p;
   }
   const api={presentationMotion,fall,retreatSteps,guardModel,atMs,elapsed,positionAt,exposures,bake,editCel,purpose,capturePose,previewPose,bracket,people,roles,channels,expressions,weapons,hairstyles,mountColors,actions,dirs,slots,project,who,spec,label,clip,clipId,last,phase,period,select,read,stamp,withKeys,resize,validate,wrap,clamp,sector};
-  Object.assign(api,{mantles,mantleOf,heights,lance,axe,outfits,outfitOf,shields,shieldOf,headScale,viewMarks});
+  Object.assign(api,{maxFrames,mantles,mantleOf,heights,lance,axe,bow,outfits,outfitOf,shields,shieldOf,headScale,viewMarks});
   if(typeof module!=='undefined')module.exports=api;
   root.ValdiaModel=api;
 })(globalThis);

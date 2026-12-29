@@ -29,7 +29,7 @@
       const theta=Math.atan2(-delta[0],Math.max(4,delta[1]));
       const sideWidth=20+32*u+u*9*b.flow;
       const radius=(mix((41+35*u),sideWidth,yawAbs)*a.width)*(1+u*.05*cos(5*u+swing));
-      const height=b.fall===undefined?radius:Math.min(radius,Math.max(2,-q[1]-5));
+      const height=b.fall===undefined&&!b.kneel?radius:Math.min(radius,Math.max(2,-q[1]-6));
       const offset=[radius*cos(theta),height*sin(theta)];
       const far=sub(q,offset),near=add(q,offset);
       far[1]+=3*sin(swing+5*u)*u;
@@ -49,7 +49,7 @@
       const p=point(10,i/6),wave=(5+2*Math.abs(b.flow))*sin(i*2.7+swing*.4);
       p[1]+=wave*(1-.65*Math.abs(b.flow));
       p[0]-=wave*pose.dir*b.flow;
-      if(b.fall!==undefined)p[1]=Math.min(-2,p[1]);
+      if(b.fall!==undefined||b.kneel)p[1]=Math.min(-2,p[1]);
       hem.push(p);
     }
     const rim=[point(10,0),...hem,point(10,1)];
@@ -470,6 +470,91 @@
     for(let i=0;i<3;i++)line('M'+(-90-i*6)+' -5 V5',gold,3);
     c.restore();
   }
+  // Draw one arrow definition in both the studio and the flight pass.
+  // The origin is the point, positive X is the direction of travel.
+  function arrow(c,len){
+    const {arrow:L}=root.ValdiaModel.bow;
+    c.save();c.scale(Math.max(.02,len/L),1);
+    const stroke=(d,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.stroke(new Path2D(d))};
+    function part(path,fill,border=ink,width=1){
+      const p=new Path2D(path);
+      c.fillStyle=fill;c.fill(p);
+      if(border){c.strokeStyle=border;c.lineWidth=width;c.stroke(p)}
+    }
+    const shaft='M-'+L+' 0 H-10';
+    stroke(shaft,'#291927',4.25);stroke(shaft,'#c78944',2.38);
+    stroke('M-'+(L-9)+' -.45 H-10','#ffe2a2',.85);
+    const heads=c.createLinearGradient(-4,-5,-4,4);
+    heads.addColorStop(0,'#545c71');heads.addColorStop(.46,'#fff3db');
+    heads.addColorStop(.51,'#7a8197');heads.addColorStop(1,'#343449');
+    part('M0 0 L-17 -5 -13 -1 -13 1 -17 5Z',heads,ink,1.12);
+    stroke('M-13 -.35 H-3','#fffcf5',.67);
+    c.translate(-L,0);
+    for(const s of [1,-1]){
+      c.save();c.scale(1,s);
+      part('M11 1 L6 6 Q25 8 35 1Z',s>0?'#bcac98':'#f5ebd1',ink,.81);
+      stroke('M14 1 L12 5 M19 1 L17 5 M24 1 L22 4','#866958',.67);
+      c.restore();
+    }
+    stroke('M9 -1 V1 M34 -1 V1','#942c32',2.87);
+    c.restore();
+  }
+  function drawBow(d,w){
+    const {dir,shape,line,transform,restore,chain,grad}=d;
+    const b=w.bow;
+    const points=[b.ends[0],b.string,b.ends[1]];
+    chain(points,'#251828',2.68);chain(points,'#ffedc9',1.12);
+    transform(w.grip,0,dir,1);
+    // The two limb tips are also the string's end points. Bend both
+    // limbs toward the archer instead of stretching the entire bow.
+    for(const [i,s] of [[0,-1],[1,1]]){
+      const [x,y]=sub(b.ends[i],w.grip);
+      const X=x*dir,Y=y*s;
+      transform([0,0],0,1,s);
+      const a=w.blade*D*s;
+      const local=(x,y)=>[x*cos(a)-y*sin(a),x*sin(a)+y*cos(a)];
+      const A=local(0,12),B=local(17-13*b.bend,65),C=add([X,Y],local(-13,-21));
+      const path='M'+xy(A)+' C'+xy(B)+' '+xy(C)+' '+X+' '+Y;
+      line(path,ink,7.9);line(path,'#8a4527',5.97);line(path,'#cb864c',3.5);
+      line(path,'#ffdda6',1.12);
+      const seams='M'+xy(local(-3,17))+' L'+xy(local(5,16))+' M'+xy(add([X,Y],local(-4,-4)))+' L'+xy(add([X,Y],local(3,-6)));
+      line(seams,ink,4.92);line(seams,'#e0b562',2.85);
+      restore();
+    }
+    d.c.rotate(w.blade*D);
+    shape('M-4 -15 H4 V15 H-4Z',grad(-4,0,4,0,'#513135','#b9764d','#402131'),ink,1.1);
+    for(let y=-12;y<14;y+=5)line('M-3 '+y+' l6 -2','#331926',1.1);
+    restore();
+  }
+  function bowFingers(d){
+    const {dir,pose,transform,restore,shape,line,grad}=d;
+    const wrist=pose.P(pose.arms.R.wrist),b=pose.weapon.bow;
+    const letGo=pose.b.follow;
+    const base=pose.P(pose.arms.R.elbow);
+    const arm=Math.atan2(wrist[1]-base[1],(wrist[0]-base[0])*dir);
+    const pull=pose.b.aim??0;
+    transform(wrist,dir*mix(arm,b.show?clamp(b.theta,-.45,.45):letGo*.21,pull),dir,1);
+    const leather=grad(0,-8,0,7,'#e6b081','#99563d','#5d3029','#341c24');
+    shape('M-10 -6 L-3 -8 5 -6 6 5 1 8 -9 5Z',leather,ink,1);
+    shape('M-5 -6 Q0 -11 6 -6 L4 -3 -4 -2Z',leather,ink,.84);
+    for(const [i,y] of [-4,1.8,5.8].entries()){
+      const x=4+(i===2?-1:1);
+      transform([x-5,y],letGo*(.11+i*.16),.51+.49*letGo,.8);
+      shape('M-1 -2 Q6 -4 11 -2 L14 0 13 3 10 2 4 2 0 2Z',leather,ink,1.13);
+      line('M5 -2 L4 2 M11 -2 L9 1','#42202b',.86);restore();
+    }
+    line('M-7 -5 L-3 -7 1 -6','#ffc38f',.84);
+    restore();
+  }
+  function bowOverlay(d){
+    const {pose,dir,c}=d,b=pose.weapon.bow;
+    if(!b||pose.weapon.released)return;
+    if(b.show){
+      c.save();c.translate(b.tip[0],b.tip[1]);c.scale(dir,1);c.rotate(b.theta);
+      arrow(c,span(b.tip,b.nock));c.restore();
+    }
+    if(pose.b.aim!==undefined||pose.p.action==='ready')bowFingers(d);
+  }
   function weapon(d) {
     const {P,pose,a,c,grad,shape,transform,restore,metal,gold,line,button,ellipse,dir,sprite}=d;
     const {weapon:w}=pose,weapon=a.weapon;
@@ -477,7 +562,10 @@
     const ang=Math.atan2(w.vector[1]*dir,w.vector[0]*dir);
     const horizontal=dir*Math.max(.001,w.projected);
     // Grip, knuckles, crossguard and blade share a single rigid transform.
-    if(sprite('weapon',w.grip,ang,w.reach,{dir:horizontal}))return;
+    if(sprite('weapon',w.grip,ang,w.reach,{dir:horizontal})){
+      d.paintedWeapon=true;
+      return;
+    }
     const gauntlet=weapon==='axe'&&w.axe&&!w.released;
     if(gauntlet)axeCuff(d);
     transform(w.grip,ang,horizontal,1);
@@ -498,24 +586,8 @@
       ellipse(15,0,3.24,3.54,tone(a.cloth,-.19),ink,.85);
     } else if(weapon==='spear')lance(d);
     else if(weapon==='axe')warAxe(d);
-    else if(weapon==='bow') {
-      const T=P(pose.arms.R.wrist),rel=sub(T,w.grip);
-      const bx=(rel[0]*cos(ang)+rel[1]*sin(ang))*dir,by=rel[1]*cos(ang)-rel[0]*sin(ang);
-      const draw=pose.b.q<.55&&['slash','thrust','charge'].includes(pose.p.action);
-      line('M-28 -102 L'+(draw?bx:-28)+' '+(draw?by:0)+' L-28 102','#efd8a7',1.1);
-      const bow='M-28 -102 C-34 -81 12 -73 0 -8 V8 C12 73 -34 81 -28 102';
-      line(bow,ink,7.5);line(bow,'#864634',5.14);line(bow,'#ecad60',1.92);
-      for(const s of [-1,1]) {
-        line('M-6 '+(12*s)+' h12',a.gold,4);
-        line('M-14 '+(70*s)+' l9 '+(5*s),a.gold,3.63);
-      }
-      if(draw){
-        const end=bx+133;
-        line('M'+bx+' '+by+' L'+end+' -1',ink,3.2);line('M'+bx+' '+by+' L'+end+' -1','#c79355',1.75);
-        shape('M'+end+' -1 l-13 -4 2 4 -2 4Z','#cfdbe7',ink,.86);
-      }
-    }
     restore();
+    if(w.bow)drawBow(d,w);
     if(gauntlet)axeGrip(d,w,ang);
     else if(!w.released)fist(d,w.grip,ang,dir,true);
   }
@@ -650,6 +722,7 @@
       arm(d,id,isFar);
       if(id==='R'&&released&&pose.weapon.axe)openGauntlet(d);
       else if(carries&&pose.weapon.axe)shieldHand(d);
+      else if(id==='R'&&pose.weapon.bow&&!released&&(pose.b.aim!==undefined||pose.p.action==='ready'))return;
       else if(id!==grips) {
         const arm=pose.arms[id],pt=P(arm.wrist);
         fist(d,pt,angle(P(arm.elbow),pt)-pi/2,dir,false);
@@ -679,6 +752,8 @@
     head(d);
     if(back)tail();
     upper(nearArm,false);
+    if(pose.weapon.bow&&!d.paintedWeapon)bowOverlay(d);
+    else if(d.paintedWeapon&&pose.weapon.bow&&!released&&(pose.b.aim!==undefined||pose.p.action==='ready'))bowFingers(d);
     if(released&&pose.weapon.axe)weapon(d);
     if(hasHorse&&!offSaddle){
       if(cos(pose.yaw)>.8)root.ValdiaHorse.front(d);
@@ -690,5 +765,5 @@
       d.line(path,ink,3.8);d.line(path,'#87583c',1.96);
     }
   }
-  root.ValdiaHuman={render,helmet,lance,warAxe,shield};
+  root.ValdiaHuman={render,helmet,lance,warAxe,shield,arrow};
 })(globalThis);

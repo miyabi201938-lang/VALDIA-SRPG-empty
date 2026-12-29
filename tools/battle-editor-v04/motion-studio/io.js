@@ -301,7 +301,7 @@
     const pixels=native?native.width*native.height:768*512*factor*factor;
 
     const c=M.clip(p);
-    let hold=M.bake(c,Math.min(16,Math.floor(16*1024*1024/pixels)));
+    let hold=M.bake(c,Math.min(Pack.MAX,Math.floor(Pack.MAX_PIXELS/pixels)));
     if(hold.order.length>c.frames&&hold.order.reduce((sum,i)=>sum+frames[i].pngBase64.length*.75,0)>Pack.MAX_BYTES)
       hold=M.bake(c,c.frames);
     const expanded=hold.order.length>frames.length;
@@ -335,6 +335,14 @@
         for(const key of ['shoulder','elbow','wrist'])joints[key+id]=project(z.arms[id][key]);
       }
       joints.tip=project(R.project(z.weapon.axe?.contact??z.weapon.tip,-z.yaw));
+      if(z.weapon.bow){
+        const {ends,string,tip,nock,show}=z.weapon.bow;
+        const screen=pt=>project(R.project(pt,-z.yaw));
+        joints.bowTop=screen(ends[0]);joints.bowBottom=screen(ends[1]);joints.string=screen(string);
+        if(show||i===M.clip(p).impact&&z.b.aim!==undefined){
+          joints.nock=screen(nock);joints.arrowTip=screen(tip);
+        }
+      }
       if(z.weapon.axe){
         joints.grip=project(R.project(z.weapon.grip,-z.yaw));
         for(const k of ['socket','poll','butt'])joints[k]=project(R.project(z.weapon.axe[k],-z.yaw));
@@ -459,6 +467,15 @@
         return [...xy(z.weapon.grip),...xy(z.weapon.axe?.contact??z.weapon.tip)];
       });
       pack.weaponAxes=(pack.order||all).map(i=>points[i]);
+    }
+    if(!art&&['slash','snipe','thrust','charge'].includes(p.action)&&M.who(p).weapon==='bow'&&pack.impact!=null){
+      // The release pose has no painted arrow. Store the nock and tip in
+      // the same fitted cel space for playback, including mirrored imports.
+      const z=R.solve(p,M.clip(p).impact),k=z.worldScale*cam.scale;
+      const xy=pt=>[(cam.cx+pt[0]*k)/768,(cam.cy+pt[1]*k)/512];
+      const {nock,tip}=z.weapon.bow;
+      const axis=[...xy(nock),...xy(tip)];
+      if(axis.every(x=>x>=0&&x<=1))pack.arrowRelease=axis;
     }
     if(!art&&p.action==='guard'&&R.solve(p,0).shield){
       const edges=all.map(i=>{

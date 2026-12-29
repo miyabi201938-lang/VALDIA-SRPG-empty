@@ -230,6 +230,14 @@
         if(!z.weapon.released)line([arms.R.wrist,z.weapon.hand],colors[0],2.4);
         for(const points of [[butt,z.weapon.tip],[poll,contact],corners])line(points.map(local),colors[3],2.3);
         dot(local(contact),colors[3]);
+      }else if(z.weapon.bow){
+        const {ends,string,tip,nock,show}=z.weapon.bow;
+        line([ends[0],z.weapon.grip,ends[1]].map(local),colors[3],2.4);
+        line([ends[0],string,ends[1]].map(local),colors[3],1.25);
+        if(show){
+          line([nock,tip].map(local),colors[0],2.4);
+          dot(local(tip),colors[0]);
+        }
       }else line([z.weapon.hand,local(z.weapon.tip)],colors[3],2.3);
       if(z.shield)line([arms.L.wrist,local(z.shield.center),local(z.shield.block)],colors[2],1.45);
       const [x,y]=S(head);

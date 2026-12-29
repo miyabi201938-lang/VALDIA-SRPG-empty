@@ -124,7 +124,21 @@
       const drawing=a.falling&&cont?.fall?'　倒れ込み '+String(1+D.fallIndex(cont.fall,frame.time)).padStart(2,'0'):
         a.trialIndex>=0?'　作画 '+String(a.trialIndex+1).padStart(2,'0'):
         a.registered&&mf?'　原画 '+String(mf.frameIndex+1).padStart(2,'0'):'';
-      put('filmTrace',(frame.hitStopping?'停止中 ・ ':'')+frame.phase+'　'+v.actionLabel+drawing);
+      const mark=cont?.shooting==='snipe'&&frame.time>=cont.start&&frame.time<cont.release?'狙撃':frame.phase;
+      put('filmTrace',(frame.hitStopping?'停止中 ・ ':'')+mark+'　'+v.actionLabel+drawing);
+      $('filmBow').hidden=!cont||!scene.motion.enabled||cont.style!=='ranged'||
+        scene.motion.sides[cont.actor].weapon!=='bow'||D.mounted(scene,cont.actor,cont);
+      if(!$('filmBow').hidden){
+        const shot=D.shotWindow(cont,scene.motionSpeed.attack);
+        $('filmStance').value=cont.shooting??'standing';
+        $('filmStance').disabled=cont.attackKind==='followup'||cont.weaponMotion.customAttack;
+        $('filmStance').title=cont.weaponMotion.customAttack?'作画の仮登録を優先しています':
+          cont.attackKind==='followup'?'追撃は立ち撃ちです':'この攻撃の構え';
+        for(const [id,t] of [['filmAim',shot.aim],['filmRelease',shot.release]]){
+          $(id).title=scene.units[cont.actor].name+' ・ '+t.toFixed(3)+'秒';
+          $(id).setAttribute('aria-current',String(Math.abs(frame.time-t)<.001));
+        }
+      }
       for(const btn of $('filmFall').querySelectorAll('button')){
         const at=cont?.fall?.[btn.dataset.fall];
         btn.setAttribute('aria-current',String(Math.abs(frame.time-at)<.001));
@@ -146,7 +160,7 @@
     }
     function issue(message){
       $('filmError').hidden=!message;put('filmError',message);
-      if(message)$('filmFall').hidden=true;
+      if(message)$('filmFall').hidden=$('filmBow').hidden=true;
       for(const id of ['filmPrev','filmNext','filmPlay','filmFirst','filmContact','filmHitbox','filmSeek','sceneOut','filmStill'])$(id).disabled=!!message;
     }
     function transport(){if(api.playing())api.pause();else api.play()}
@@ -176,9 +190,12 @@
       try{await box.requestFullscreen()}catch{box.classList.add('is-expanded')}
     };
     $('filmRefresh').onclick=api.refresh;
-    $('filmContact').onclick=()=>{
-      const s=lastCompiled?.segments.find(x=>lastFrame.time<x.end)??lastCompiled?.segments.at(-1);
-      if(s)api.jump(s.index,s.impact);
+    const current=()=>lastCompiled?.segments.find(x=>lastFrame.time<x.end)??lastCompiled?.segments.at(-1);
+    $('filmContact').onclick=()=>{const s=current();if(s)api.jump(s.index,s.impact)};
+    $('filmStance').onchange=()=>{const s=current();if(s)api.shooting(s.index,$('filmStance').value)};
+    for(const [id,key] of [['filmAim','aim'],['filmRelease','release']])$(id).onclick=()=>{
+      const s=current();
+      if(s)api.jump(s.index,D.shotWindow(s,lastCompiled.scene.motionSpeed.attack)[key]);
     };
     $('filmSide').onchange=()=>{hint('');api.redraw()};
     for(const id of ['filmDrama','filmHud','filmSubs','filmVfx'])$(id).onchange=api.redraw;

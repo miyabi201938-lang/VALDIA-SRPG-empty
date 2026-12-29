@@ -142,7 +142,7 @@ test('studio starts on the selected side and move, including contact and reactio
 
 test('weapon coordinates follow a mirrored cel, survive the image bundle and reject malformed tracks',async()=>{
  const pack=require('./production-bundle');
- const src={weaponAxes:[[.64,.35,.87,.52],[.63,.34,.88,.5]],shieldEdges:[[.72,.5,.33,.63],[.74,.45,.28,.6]],impact:1};
+ const src={weaponAxes:[[.64,.35,.87,.52],[.63,.34,.88,.5]],shieldEdges:[[.72,.5,.33,.63],[.74,.45,.28,.6]],impact:1,arrowRelease:[.4,.31,.6,.29]};
  const m=P.timing(src,2);
  assert.deepEqual(m,src);assert.notEqual(m.weaponAxes[0],src.weaponAxes[0]);
  const left=D.placeAxis(m.weaponAxes[0],{x:420,y:534},768,512,{mirror:false,anchorX:.49,anchorY:.9});
@@ -171,6 +171,7 @@ test('weapon coordinates follow a mirrored cel, survive the image bundle and rej
  const copy=await pack.read(JSON.parse(JSON.stringify(data)),E.normalize,S.normalizeSpeech,P,decode,file);
  assert.deepEqual(copy.images.poseMeta.ally.attack.weaponAxes,src.weaponAxes);
  assert.deepEqual(copy.images.poseMeta.ally.attack.shieldEdges,src.shieldEdges);
+ assert.deepEqual(copy.images.poseMeta.ally.attack.arrowRelease,src.arrowRelease);
 });
 
 test('only completely clear conditions can omit the three weather canvases',()=>{

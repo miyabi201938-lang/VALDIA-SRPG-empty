@@ -54,14 +54,14 @@ function compile(raw,request){
  if(!Number.isFinite(moveRate)||moveRate<.5||moveRate>2||!Number.isFinite(attackRate)||attackRate<.5||attackRate>2)throw Error("Invalid motion speed");
  // Per-cel exposure sheets from the preview editor. Omitted by the gameplay bridge.
  const tracks=request.previewTracks;
- const override=(data,original)=>Number.isInteger(data?.duration)&&data.duration>=40&&data.duration<=48000?data.duration:original;
+ const override=(data,original)=>Number.isInteger(data?.duration)&&data.duration>=40&&data.duration<=96000?data.duration:original;
  const ready=charge?0:override(tracks?.ready,length(actorSet.ready,base.ready));
  const stride=override(tracks?.move,length(actorSet.move,base.move));
  const hitTrack=tracks?.[attackPose]??(attackPose==="critical"&&atk.motion?.pose!=="critical"?tracks?.attack:null);
  const rawMove=charge?clamp(Math.round((request.chargeDuration??2)*1000),1400,4000):base.flight?0:positions?positions.advance<.001?0:Math.max(80,Math.round(stride*Math.min(1,positions.advance/Math.max(.01,.52-base.reach)))):stride;
- const trialMs=override(hitTrack,attackPose==="followup"?request.previewFollowupMs:attackPose==="attack"?request.previewAttackMs:null),preview=Number.isInteger(trialMs)&&trialMs>=40&&trialMs<=48000?trialMs:null,rawAttack=preview??length(atk,base.attack),rawAt=preview!==null?(Number.isInteger(hitTrack?.contact)&&hitTrack.contact>=0&&hitTrack.contact<preview?hitTrack.contact:Math.round(preview*.5)):marker(atk,base.marker,rawAttack),
+ const trialMs=override(hitTrack,attackPose==="followup"?request.previewFollowupMs:attackPose==="attack"?request.previewAttackMs:null),preview=Number.isInteger(trialMs)&&trialMs>=40&&trialMs<=96000?trialMs:null,rawAttack=preview??length(atk,base.attack),rawAt=preview!==null?(Number.isInteger(hitTrack?.contact)&&hitTrack.contact>=0&&hitTrack.contact<preview?hitTrack.contact:Math.round(preview*.5)):marker(atk,base.marker,rawAttack),
    move=rawMove/moveRate,attack=rawAttack/attackRate,at=rawAt/attackRate,flight=base.flight?base.flight+Math.min(8,Math.max(0,range-2))*90:0;
- const attackStart=ready+move,release=attackStart+at,impact=release+flight,reactionTrial=override(request.targetTracks?.[reactionPose],["hit","guard","evade"].includes(reactionPose)?request.previewReactionMs?.[reactionPose]:null),reaction=Number.isInteger(reactionTrial)&&reactionTrial>=40&&reactionTrial<=48000?reactionTrial:length(targetSet[reactionPose],360);
+ const attackStart=ready+move,release=attackStart+at,impact=release+flight,reactionTrial=override(request.targetTracks?.[reactionPose],["hit","guard","evade"].includes(reactionPose)?request.previewReactionMs?.[reactionPose]:null),reaction=Number.isInteger(reactionTrial)&&reactionTrial>=40&&reactionTrial<=96000?reactionTrial:length(targetSet[reactionPose],360);
  // A reaction marker is the cel that must already be on screen at contact.
  // Unmarked imported drawings keep their original start-at-impact convention.
  const defensive=reactionPose==="guard"||reactionPose==="evade";

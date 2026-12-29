@@ -4,7 +4,7 @@
   'use strict';
   const M=root.ValdiaModel,R=root.ValdiaRig,V=root.ValdiaRender;
   const $=key=>document.getElementById(key);
-  const actions=['guard','slash','run','thrust','hurt','dodge','collapse'];
+  const actions=['guard','slash','snipe','run','thrust','hurt','dodge','collapse'];
   function mount(){
     const p=M.project(),stand=M.project(),still=$('moveStill'),moving=$('moveFrame');
     const select=$('moveType'),bar=$('moveSeek'),count=$('moveCount'),button=$('movePlay');
@@ -18,8 +18,9 @@
       if(detail){
         // Track the wrist, including after the weapon has left the hand.
         // A fixed magnification keeps individual fingers comparable.
-        const arm=z.arms[z.a.weapon==='bow'?'L':'R'];
-        const pt=z.screen(R.math.between(z.weapon.hand,arm.elbow,.18));
+        const arm=z.arms.R;
+        const at=z.a.weapon==='bow'?arm.wrist:z.weapon.hand;
+        const pt=z.screen(R.math.between(at,arm.elbow,.18));
         const zoom=target.width/(95*z.worldScale);
         c.translate(target.width/2,target.height/2);c.scale(zoom,zoom);c.translate(-pt[0],-pt[1]);
       }else{
@@ -52,7 +53,10 @@
         include(z.P(z.head),49);
         include(w.tip,w.axe?53:z.a.weapon==='bow'?124:16);
         if(z.a.weapon==='spear')include(R.math.sub(w.grip,R.math.mul(w.vector,M.lance.butt)),15);
-        if(z.a.weapon==='bow')include(w.grip,155);
+        if(w.bow){
+          for(const end of w.bow.ends)include(end,14);
+          if(w.bow.show)include(w.bow.tip,10);
+        }
         if(z.shield)include(z.shield.center,72);
         for(const row of z.cape)for(const pt of row.points)include(z.P(pt),13);
         for(const leg of Object.values(z.legs))include(z.P(leg.ankle),44);
@@ -66,14 +70,19 @@
     }
     function show(id,yaw,move=action,f,closeUp=detail){
       stop();actor=id;angle=yaw;action=actions.includes(move)?move:'guard';
+      const bow=p.cast[id].weapon==='bow';
+      if(action==='snipe'&&!bow)action='slash';
       detail=closeUp;
       hand.setAttribute('aria-pressed',String(detail));
       hand.setAttribute('aria-label',detail?'全身に戻す':'手元を拡大');
       M.select(p,id,'foot',action);M.select(stand,id,'foot','ready');
       select.value=action;
-      for(const option of select.options)option.text=M.label(option.value,M.who(p).weapon,'foot');
+      for(const option of select.options){
+        option.text=bow&&option.value==='slash'?'通常射撃・立ち撃ち':M.label(option.value,M.who(p).weapon,'foot');
+        option.hidden=option.disabled=option.value==='snipe'&&!bow;
+      }
       const name=select.selectedOptions[0].text;
-      const focus=detail?(M.who(p).weapon==='bow'?'左手':'右手'):'全身';
+      const focus=detail?(M.who(p).weapon==='bow'?'弦を引く右手':'右手'):'全身';
       for(const [canvas,label] of [[still,'待機'],[moving,name]]){
         canvas.setAttribute('aria-label',[M.people[id][0],label,angle+'度',focus].join(' '));
       }
@@ -83,6 +92,7 @@
       $('moveStage').setAttribute('aria-pressed',String(angle===67));
       const c=M.clip(p);
       beat=c.impact??({collapse:M.fall.knee,hurt:2,run:3}[action]??Math.floor(c.frames/2));
+      if(bow&&['slash','thrust','snipe'].includes(action))beat=Math.max(0,beat-1);
       bar.max=String(M.last(p));layout();display(f??beat);
     }
     select.onchange=()=>show(actor,angle,select.value);

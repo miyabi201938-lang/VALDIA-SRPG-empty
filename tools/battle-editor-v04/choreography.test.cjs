@@ -160,11 +160,21 @@ test('sound follows contacts once, respects assigned effects and omits the secon
     const c=make(key),score=R.soundPlan(c),s=c.segments.at(-1);
     assert.deepEqual(score,R.soundPlan(c));
     assert.ok(score.every((v,i)=>v.time>=0&&v.time<c.duration&&(!i||v.time>=score[i-1].time)&&F.voice(v)));
-    for(const [kind,contact] of [['knee','knee'],['drop','weapon'],['fall','body']])
-      assert.deepEqual(score.filter(v=>v.sound===kind).map(x=>x.time),s.fall?[s.fall[contact]]:[]);
+    for(const [kind,contact] of [['knee','knee'],['drop','weapon'],['fall','body']]){
+      const silent=kind==='drop'&&['unarmed','magic','bow'].includes(c.scene.motion.sides[s.target].weapon);
+      assert.deepEqual(score.filter(v=>v.sound===kind).map(x=>x.time),s.fall&&!silent?[s.fall[contact]]:[]);
+    }
     for(const x of c.segments){
       const parts=score.filter(y=>y.index===x.index);
-      assert.equal(parts.filter(y=>y.kind==='impact').length,x.outcome==='miss'?0:1);
+      const impacts=parts.filter(y=>y.kind==='impact');
+      assert.equal(impacts.length,x.outcome==='miss'&&x.style==='melee'?0:1);
+      if(x.style==='ranged'){
+        const loose=parts.filter(y=>y.sound==='bow');
+        assert.equal(loose.length,1);near(loose[0].time,x.release);
+        if(x.outcome==='miss'){
+          assert.equal(impacts[0].sound,'swing');near(impacts[0].time,x.impact);
+        }
+      }
       assert.equal(parts.filter(y=>['attack','followup'].includes(y.action)).length,1);
     }
     if(s.fall?.hooves)assert.deepEqual(score.filter(y=>y.index===s.index&&y.sound==='hoof').map(j=>j.time),s.fall.hooves);

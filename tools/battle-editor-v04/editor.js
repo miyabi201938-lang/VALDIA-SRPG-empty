@@ -531,13 +531,14 @@ function shotActor(frame,side,override=null){
   const weaponAxis=trialPose?localTransform.weaponAxes?.[trialIndex]:
     registered?Director.registeredAxis(mf):null;
   const shieldEdge=trialPose==="guard"?localTransform.shieldEdges?.[trialIndex]:null;
+  const arrowRelease=["attack","critical","followup"].includes(trialPose)?localTransform.arrowRelease:null;
   const collapse=v.pose==="defeat"&&!trialPose&&!a.poses.defeat&&(!registered||mf?.standby);
   const falling=collapse&&v.hp===0&&(!art||v.poseTime>=.135);
   const sheath=registered?window.ValdiaGear.registered(mf):fittings.get(localBlobs.get(art));
-  return {unit:{...v,motionFrame:mf},url:art,registered,mirror,anchorX:anchor,anchorY,scale,local:!!trialPose,weaponAxis,shieldEdge,collapse,falling,trialPose,trialIndex,sheath};
+  return {unit:{...v,motionFrame:mf},url:art,registered,mirror,anchorX:anchor,anchorY,scale,local:!!trialPose,weaponAxis,shieldEdge,arrowRelease,collapse,falling,trialPose,trialIndex,sheath};
 }
-function impactSample(segment){
-  const frame=Director.present(compiled,E.evaluate(compiled,segment.impact));
+function impactSample(segment,at=segment.impact){
+  const frame=Director.present(compiled,E.evaluate(compiled,at));
   return {frame,layout:frame.layout||E.layoutAt(compiled,frame.time),
     actors:{ally:shotActor(frame,"ally"),enemy:shotActor(frame,"enemy")}};
 }
@@ -722,6 +723,15 @@ function editUnit(side){
  function f(label,key,opts={}){field(g,label,u[key],opts,v=>{scene.units[side][key]=v;rebuild()})}
  f("名前","name",{maxLength:120});f("武器","weapon",{maxLength:120});f("開始HP","hp",{type:"number",min:1,max:9999});f("最大HP","maxHp",{type:"number",min:1,max:9999});f("開始SP","sp",{type:"number",min:0,max:9999});f("最大SP","maxSp",{type:"number",min:0,max:9999});f("身長(cm)","heightCm",{type:"number",min:50,max:500,step:.1});
 }
+function setShooting(i,stance){
+ const s=scene.strikes[i];
+ if(!s||s.attackKind==="followup"||!scene.motion.enabled||scene.motion.sides[s.actor].weapon!=="bow"||
+    Director.mounted(scene,s.actor,s))return;
+ if(stance==="snipe")s.shooting="snipe";else delete s.shooting;
+ selected=i;rebuild();renderStrikes();renderTimeline();
+ const segment=compiled?.segments[i];
+ if(segment)seekTo(Director.shotWindow(segment,scene.motionSpeed.attack).aim);
+}
 function renderStrikes(){
  const root=$("strikeList");root.replaceChildren();selected=clamp(selected,0,Math.max(0,scene.strikes.length-1));
  scene.strikes.forEach((s,i)=>{const b=el("button",{type:"button",class:i===selected?"selected":"",text:(i+1)+". "+sideLabel(s.actor)+"・"+Q.eventLabel(scene.strikes,i)+" ／ "+(scene.motion?.enabled?E.templates[scene.motion.sides[s.actor].weapon].label:labels[s.style])+"・"+labels[s.outcome]+(s.approach==="charge"?"・突撃":"")+" ／ "+s.damage+"ダメージ"});b.addEventListener("click",()=>{selected=i;renderStrikes();renderTimeline();if(compiled)seekTo(compiled.segments[i].start)});root.append(b)});
@@ -729,6 +739,9 @@ function renderStrikes(){
  $("removeStrike").disabled=!scene.strikes.length;$("upStrike").disabled=selected===0||!scene.strikes.length;$("downStrike").disabled=selected>=scene.strikes.length-1;$("addStrike").disabled=scene.strikes.length>=32;
  const form=$("strikeFields");form.replaceChildren();if(!scene.strikes.length)return;
  const s=scene.strikes[selected],g=el("div",{class:"grid2",style:{marginTop:"8px"}});form.append(g);
+ if(scene.motion?.enabled&&s.attackKind!=="followup"&&scene.motion.sides[s.actor].weapon==="bow"&&!Director.mounted(scene,s.actor,s)){
+  field(g,"射撃の構え",s.shooting??"standing",{items:[["standing","立ち撃ち"],["snipe","狙撃・しゃがみ撃ち"]]},v=>setShooting(selected,v));
+ }
  function f(label,key,opts={}){field(g,label,s[key],opts,v=>{const a=scene.strikes[selected];a[key]=v;if(key==="outcome"&&v==="miss")a.damage=0;rebuild();renderStrikes();const seg=compiled?.segments[selected];if(seg&&key==="outcome")seekTo(seg.impact+Math.min(.18,(seg.settle-seg.impact)*.5))})}
  f("攻撃側","actor",{items:E.SIDES.map(v=>[v,sideLabel(v)])});field(g,"攻撃種別",s.attackKind??"normal",{items:Q.canFollowup(scene.strikes,selected)?[["normal","通常・反撃"],["followup","追撃"]]:[["normal",selected===0?"初撃（通常攻撃）":"反撃（通常攻撃）"]]},v=>{if(v==="followup"&&Q.canFollowup(scene.strikes,selected)){scene.strikes[selected].attackKind=v;delete scene.strikes[selected].approach;}else delete scene.strikes[selected].attackKind;rebuild();renderStrikes()});f("攻撃方式","style",{items:E.STYLES.map(v=>[v,labels[v]])});f("判定結果","outcome",{items:E.OUTCOMES.map(v=>[v,labels[v]])});f("確定ダメージ","damage",{type:"number",min:0,max:9999});f("消費SP","spCost",{type:"number",min:0,max:9999});f("カメラ強度","camera",{type:"number",min:0,max:2,step:.1});
  field(g,"接近演出（共通方式・近接）",s.approach??"normal",{items:[["normal","通常"],["charge","騎兵突撃（走り込み）"]]},v=>{if(v==="charge"&&scene.strikes[selected].attackKind!=="followup")scene.strikes[selected].approach=v;else delete scene.strikes[selected].approach;rebuild();renderStrikes()});
@@ -1191,11 +1204,12 @@ function openStudio(side){
  if(!/^[a-z][a-z0-9_-]{0,46}$/.test(who)||Object.hasOwn(Object.prototype,who)){
    cinema.hint("この人物IDは工房の形式と異なります。詳細編集の仮登録から作画を指定できます。");return;
  }
- const address=new URL("motion-studio/?v=20261228-7",location.href);
+ const address=new URL("motion-studio/?v=20261229-3",location.href);
  address.searchParams.set("from","battle");address.searchParams.set("side",side);address.searchParams.set("actor",who);
  const shot=Director.studioShot(E,compiled,side,t);
  address.searchParams.set("role",shot.role);
  address.searchParams.set("action",shot.action);
+ if(shot.shooting)address.searchParams.set("shooting",shot.shooting);
  if(shot.action==="defeat"){
    const f=compiled.segments.at(-1)?.fall;
    if(f)address.searchParams.set("fall",String(Director.fallIndex(f,t)));
@@ -1245,7 +1259,7 @@ window.addEventListener("message",async event=>{
        const selected=event.data.fall;
        const fallTime=Number.isInteger(selected)?seg.fall?.frames[selected]:null;
        const time=({ready:seg.start,idle:0,move:seg.start+(seg.weaponMotion?.ready||0)/1000+.03,recover:seg.settle+.02,
-         defeat:fallTime??seg.fall?.knee})[data.pose]??seg.impact;
+         defeat:fallTime??seg.fall?.knee})[data.pose]??(data.arrowRelease?Director.shotWindow(seg,scene.motionSpeed.attack).aim:seg.impact);
        seekTo(time);
      }else seekTo(0);
      cinema.hint(msg+(seg?"":"この攻防に該当する動作はありません。詳細編集の単体再生で確認できます。"));
@@ -1293,6 +1307,7 @@ function attachCinema(){
    },
    environmentFocus,redraw:refreshStill,stop,playing:()=>playing,play,pause:()=>{stop();showTime()},seek:seekTo,
    jump(i,seconds){selected=i;renderStrikes();renderTimeline();seekTo(seconds)},
+   shooting:setShooting,
    save:download,take:openTake,set:setCondition,refresh:()=>loadForFilm(),studio:openStudio,
    speech(side){$("portraitFxSide").value=side;renderPortraitFxFields();switchSpeechPerson(scene.motion.sides[side].character)}
  });

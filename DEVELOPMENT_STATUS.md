@@ -1,3 +1,6 @@
+## 2026-12-29 ジーナの狙撃・弓の発射と32枚の作画
+- [狙撃の試写](tools/battle-editor-v04/?take=snipe&ai=cautious) は、ジーナが片膝をついて狙い、敵の反撃をかわして立ったまま追撃する例です。「攻防の流れ」の射撃欄で構えを切り替え、狙う瞬間と放つ瞬間へ移動できます。[24枚の狙撃を比較](tools/battle-editor-v04/?take=snipe&book=moves&move=snipe&angle=67)。作画工房とバトル用の連番は1動作32枚まで。戦闘結果や共通庫の原画は変更していません。
+
 ## 2026-12-29 ガレスの斧を握る右手
 - [戦闘角度での握り](tools/battle-editor-v04/?take=duel&ally=gareth&ai=guard&book=moves&move=slash&angle=67&detail=grip) を拡大できます。右手の甲・指・親指と左手の盾の持ち方を描き分けました。肘を先に送り、手首と柄を分けた構えから、落とした後に指を開くところまで試写と作画工房に反映しました。関連テスト73件、手元の比較PNG、動作の呼び戻しを確認しました。
 
