@@ -304,7 +304,17 @@ body:has(#film:not([hidden])) {background:#10141b}
 #film #voicePick {flex:1;width:0;min-height:38px;text-overflow:ellipsis}
 #film #voiceBar button {min-height:38px}
 #film #voiceBar [hidden] {display:none}
-#film #voiceNote {flex-basis:100%;font-size:12px;color:#b7c4d7;line-height:1.55}
+#film #voiceBar .voice-break {flex:0 0 100%;height:0;margin-bottom:-6px}
+#film #voiceNote {flex:1 0 60%;font-size:12px;color:#b7c4d7;line-height:1.55}
+#film #voiceStage {flex-basis:100%;display:flex;align-items:center;gap:14px;min-width:0;padding:0 12px 0 0;overflow:hidden;
+  border-top:1px solid #7d6547;border-bottom:1px solid #574733;background:linear-gradient(110deg,#51413b,#1f2433 36%,#131925)}
+#film #voicePortrait {width:84px;height:84px;display:block;flex:none}
+#film #voicePortrait[hidden] {display:none}
+#film #voiceStage div {min-width:0;flex:auto;display:grid;gap:3px}
+#film #voiceWho {font-size:12px;color:var(--gold);letter-spacing:.06em}
+#film #voiceWords {font-weight:700;font-family:serif;overflow-wrap:anywhere;font-size:15px;line-height:1.35;color:#fcf8ec}
+#film #voiceWave {width:100%;height:19px;max-width:480px}
+#film #voiceCompare {color:#a6e4da;border-color:#40706d;flex-shrink:0}
 #film #voiceHere {color:var(--gold);border-color:#745c3a}
 #film #voiceAgain {color:#efc684}
 @media(max-width:420px){

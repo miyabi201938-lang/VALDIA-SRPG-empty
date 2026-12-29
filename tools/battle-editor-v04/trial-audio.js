@@ -7,7 +7,7 @@
 })(globalThis,function(root){
   'use strict';
   const speakers=['gareth','gina','felix','serena'];
-  const revision='20261228-6';
+  const revision='20261229-5';
   const url=name=>new URL('trial-audio/'+name+'?v='+revision,document.baseURI);
   function check(ok){
     if(!ok)throw Error('同梱の試聴ファイルを確認できません。');
@@ -22,7 +22,7 @@
   }
   // The source files store complete MP3 streams consecutively. Using slices
   // keeps the decoder independent of adjacent ID3 headers and encoder delays.
-  async function group(pack,id,rows,read,A,track){
+  async function group(pack,id,rows,read,A,track,first=false){
     const horse=id==='serena',target=horse?pack.calls:pack.voices;
     check(speakers.includes(id)&&Array.isArray(rows)&&rows.length===(horse?2:12));
     const known=new Set();
@@ -39,7 +39,7 @@
       offset+=bytes;
     }
     if(!missing.length)return;
-    const file=await read(id+'.bin');
+    const file=await read(id+(first?'-first':'')+'.bin');
     check(file.length===offset);
     const decoded=await Promise.all(missing.map(async({key,text,call,offset,bytes,sha256})=>{
       const data=file.subarray(offset,offset+bytes);
@@ -50,8 +50,13 @@
     for(const [key,record] of decoded)target.set(key,record);
   }
   async function populate(pack,read,A,track){
-    const {version,actors}=await read('index.json',true);check(version===1&&actors);
+    const {version,actors,first}=await read('index.json',true);check(version===1&&actors);
     const jobs=await Promise.allSettled(speakers.map(id=>group(pack,id,actors[id],read,A,track)));
+    for(const [key,clip] of pack.voices){
+      if(!clip.builtin)continue;
+      const was=first?.[clip.person]?.find(r=>r.text===clip.text);
+      if(was&&was.sha256!==clip.hash)clip.alternate=true;
+    }
     const failures=jobs.filter(v=>v.status==='rejected');
     if(failures.length)throw Error('同梱音声のうち'+failures.length+'組を取得できませんでした。');
   }
@@ -59,5 +64,15 @@
     if(location.protocol==='file:')return;
     await populate(pack,get,root.ValdiaAnime,root.ValdiaDialogueTrack);
   }
-  return {load,populate};
+  // Only fetch a speaker's earlier takes when the user requests a comparison.
+  // These never enter the battle's voice index or a user's stored pack.
+  async function earlier(id,read=get,A=root.ValdiaAnime,track=root.ValdiaDialogueTrack){
+    check(speakers.includes(id)&&id!=='serena');
+    const {version,actors,first}=await read('index.json',true);
+    check(version===1&&first?.[id]?.every((row,i)=>row.text===actors[id][i]?.text));
+    const voices=new Map();
+    await group({voices},id,first[id],read,A,track,true);
+    return voices;
+  }
+  return {load,populate,earlier};
 });

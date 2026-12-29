@@ -5,7 +5,7 @@ const M=window.ValdiaMotionModel,S=window.ValdiaMotionStorage,A=window.ValdiaBat
 if(!E)throw Error("戦闘演出エンジンを読み込めません");
 const Director=window.ValdiaDirectorData;
 const Anime=window.ValdiaAnime,Cast=window.ValdiaOpponents,Track=window.ValdiaDialogueTrack;
-let screening=null,liveScore=[];
+let screening=null,liveScore=[],readings=[];
 const sharedBase=location.protocol==="file:"?S.base:new URL("../../",document.baseURI).href;
 const sharedURL=url=>url?.startsWith(S.base)?sharedBase+url.slice(S.base.length):url;
 let cinema=null,tryout=null,loadingCatalog=false;
@@ -450,8 +450,7 @@ function refreshDialogue(){
  rebuild();
 }
 function battleScore(speed){
- const voiced=Track.plan(compiled,lineAt,screening?.voices()||new Map());
- return Track.horse(Track.mix(score,voiced,1,speed),compiled,Anime.get().calls,speed);
+ return Track.horse(Track.mix(score,readings,1,speed),compiled,Anime.get().calls,speed);
 }
 
 const envFields={envWeather:["weather"],envSky:["sky"],envCloudCover:["cloudCover",0,100],envSkyHeight:["skyHeight",0,60],envIntensity:["intensity",0,100],envWindDirection:["windDirection"],envWindSpeed:["windSpeed",0,200],envVisibility:["visibility",0,100],envFogSpeed:["fogSpeed",0,200],envFogOverlay:["fogOverlay",0,100],envRainVolume:["rainVolume",0,100],envWindVolume:["windVolume",0,100],envParticleAmount:["particleAmount",0,300],envParticleSize:["particleSize",25,150],envParticleSpeed:["particleSpeed",25,250],envLightning:["lightning"],envLightningInterval:["lightningInterval",6,60],envLightningStrength:["lightningStrength",0,100],envLightningDuration:["lightningDuration",.4,1.5],envThunderDelay:["thunderDelay",.2,4],envThunderVolume:["thunderVolume",0,100],envRumbleVolume:["rumbleVolume",0,100],envFire:["fire.intensity",0,100],envFireSmoke:["fire.smoke",0,100],envFireWidth:["fire.width",5,100],envFireX:["fire.x",0,100],envFireY:["fire.y",15,90],envFireHeight:["fire.height",25,200],envFireSpread:["fire.spread",0,100],envFireCount:["fire.count",1,8],envFireFront:["fireFront.intensity",0,100],envFireFrontSmoke:["fireFront.smoke",0,100],envFireFrontWidth:["fireFront.width",5,100],envFireFrontX:["fireFront.x",0,100],envFireFrontY:["fireFront.y",15,100],envFireFrontHeight:["fireFront.height",25,200],envFireFrontSpread:["fireFront.spread",0,100],envFireFrontCount:["fireFront.count",1,8],envFireAtmosphereStrength:["fireAtmosphereStrength",0,100],envFireTint:["fireTint",0,100],envAmbientEmbers:["ambientEmbers",0,300],envEmberDirection:["emberDirection"],envEmberWindSpeed:["emberWindSpeed",0,200],envEmberRise:["emberRise",0,200],envEmberSize:["emberSize",25,200],envEmberWaver:["emberWaver",0,200],envGradeSaturation:["gradeSaturation",0,160],envGradeExposure:["gradeExposure",40,150],envGradeWarmth:["gradeWarmth",0,100],envLightMode:["lightMode"],envLightColor:["lightColor"],envLightColor2:["lightColor2"],envLightDirection:["lightDirection"],envLightStrength:["lightStrength",0,100],envBrightness:["brightness",30,150]};
@@ -719,6 +718,7 @@ function rebuild(){
  if(screening)Track.fit(compiled,lineAt,screening.voices(),!!Cast.cast(scene)?.ai);
  Director.extend(compiled,tracks);
  if(screening)Track.finish(compiled,lineAt,screening.voices());
+ readings=Track.plan(compiled,lineAt,screening?.voices()||new Map());
  scene=compiled.scene;rebuildMedia();cinema?.issue("");$text("error","");$("seek").max=String(compiled.duration);t=clamp(t,0,compiled.duration);const f=compiled.final;$text("result","確定結果（仮データ）：味方 HP "+f.hp.ally+" / SP "+f.sp.ally+"　敵 HP "+f.hp.enemy+" / SP "+f.sp.enemy);renderTimeline();showTime();}
  catch(err){cinema?.issue(err.message||String(err));compiled=null;stopAmbientAudio();mediaPlan=null;mediaCursor=null;actionSoundPlan=[];clearMediaNodes();$("reactionFlash").hidden=true;$text("error",err.message||String(err));$text("result","入力を修正すると再生できます。");$("timeline").replaceChildren();$("ruler").replaceChildren();}
  for(const id of ["play","pause","rewind","skip","seek","download","draftSave","posePreview"])$(id).disabled=!compiled;updateChargePreview();renderQuick();if(corrected.changed)renderStrikes();if(compiled)persistDraft();
@@ -1164,6 +1164,7 @@ function renderCinema(frame,actors,line,damage,layout,layers){
  }
  const src=id=>$(id).dataset.requested||"";
  cinema.render({E,scene,compiled,frame,layout,actors,line,damage,configs,stats,media,sourceLabel,impactSample,
+   speaking:Track.speaking(readings,line,frame.time,Number($("speed").value)||1),
    actionLabel:sideLabel(side)+" ・ "+poseLabel(actor.unit.pose),
    speechLabel:speechLabels[line?.action]||"個別指定",
    grade:Env.backgroundGrade(scene.environment),reaction:compiled.segments[frame.active]?reactionChoice(compiled.segments[frame.active]):null,
@@ -1337,11 +1338,18 @@ function attachCinema(){
    jump:at=>{seekTo(at);$("filmView").scrollIntoView({block:"center"})},
    change(){cinema.stage.trim();renderAll();warmShot()},
    changed(){stop();cinema.stage.trim();rebuild();warmShot()},
-   async audition(clips){
+   async audition(clips,prepare){
      stop();showTime();const ticket=playTicket;
      if(!Number($("filmVolume").value))return {error:"戦闘音・音量で音量を上げてください。"};
      if(!await soundReady())return {error:"このブラウザで音声を再生できません。"};
      if(ticket!==playTicket||document.hidden)return;
+     if(prepare){
+       try{await prepare()}catch{
+         if(ticket===playTicket)return {error:"初回版を読み込めませんでした。演技版は「試聴」で聴けます。"};
+         return;
+       }
+       if(ticket!==playTicket||document.hidden)return;
+     }
      const start=reactionAudio.now(),starts=[];
      let duration=0;
      for(const clip of clips){

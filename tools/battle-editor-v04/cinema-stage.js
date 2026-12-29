@@ -796,6 +796,13 @@
       c.restore();
     }
   }
+  function mouth(c,v,x,y,size){
+    const cue=v.speaking,act=root.ValdiaPerformance;
+    if(!cue||!act||v.reduced||!cue.clip.person)return;
+    const id=cue.clip.person;
+    if(v.line.portrait!==root.ValdiaTrialArt.face(id))return;
+    act.paint(c,id,act.cell(cue.clip,cue.offset),x,y,size);
+  }
   function dialogue(c,pool,v) {
     const lineData=v.line;
     if(!lineData)return;
@@ -822,6 +829,7 @@
       c.beginPath();c.moveTo(-10,-12);c.lineTo(261,-12);c.lineTo(196,253);c.lineTo(-10,253);c.closePath();c.clip();
       const r=span/max(img.width,img.height),w=img.width*r,h=img.height*r;
       c.drawImage(img,(span-w)*.5,(span-h)*.5,w,h);
+      mouth(c,v,0,0,span);
       if(v.overlay)c.drawImage(v.overlay,0,0,span,span);
       c.restore();
     }
@@ -875,6 +883,7 @@
     const eye=String(lineData.portrait).match(/trial-art\/faces\/(gareth|gina|felix|lucas)\.webp/);
     const top=225-h*({gareth:.456,gina:.468,felix:.508,lucas:.528}[eye?.[1]]??.546);
     c.drawImage(face,x,top,h,h);
+    mouth(c,v,x,top,h);
     if(v.overlay)c.drawImage(v.overlay,x,top,h,h);
     c.restore();
     c.shadowColor='#230c0e';c.shadowBlur=12;

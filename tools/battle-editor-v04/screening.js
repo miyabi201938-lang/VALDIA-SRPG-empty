@@ -3,7 +3,7 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const Anime=root.ValdiaAnime,O=root.ValdiaOpponents,D=root.ValdiaDirectorData;
-  const Track=root.ValdiaDialogueTrack,Speech=root.ValdiaBattleMotion;
+  const Track=root.ValdiaDialogueTrack,Speech=root.ValdiaBattleMotion,Act=root.ValdiaPerformance;
   const AI=root.ValdiaSquadLines;
   const say=(id,s)=>{const n=$(id);if(n.textContent!==s)n.textContent=s};
   const options=(select,items)=>{
@@ -26,6 +26,7 @@
           throw Error('音声の長さが上限を超えています。');
         length+=data.duration;
         clip.buffer=data;clip.duration=data.duration;
+        clip.performance=Act.analyse(data);
       }catch(e){
         if(!clip.builtin)throw e;
         collection.delete(key);failed++;
@@ -226,7 +227,10 @@
     let speaker='mira';
     const castName=id=>M.people[id][0].split('・')[0];
     const pick=$('voicePick'),test=$('voicePlay'),here=$('voiceHere');
-    let recent,library=[],selectedFile,trial;
+    const compare=$('voiceCompare'),originals=new Map(),portraits=new Map();
+    const faceCtx=$('voicePortrait').getContext('2d'),meter=$('voiceWave').getContext('2d');
+    const updateCompare=()=>{compare.hidden=!library[pick.value]?.alternate};
+    let recent,library=[],selectedFile,trial,previewReady=false;
     const horseTitle={joy:'セレナ　勝利のいななき',grief:'セレナ　敗北のいななき'};
     function buildMenu(data){
       library=[];
@@ -243,18 +247,21 @@
       }
       if(!library.length)pick.add(new Option('試聴できる音声がありません',''));
       pick.disabled=test.disabled=!library.length;
+      updateCompare();
       $('voiceAgain').hidden=!data.audioIssue;
-      recent=null;
+      recent=null;previewReady=false;
     }
     function previewLine(c,id,line){
       const mark=c.segments.at(-1)?.serena;
       // Follow changes of cast, never chase the moving playhead with the
       // audition selector while the user is choosing an alternate reading.
       const focus=id+'/'+(mark?.kind??'');
-      if(recent!==focus){
+      if(recent!==focus||(!previewReady&&latest)){
         recent=focus;
+        previewReady=!!latest;
         const v=latest||Anime.get().calls.get(mark?.kind)||library.find(v=>v.person===id)||library.find(v=>v.person);
         if(v)pick.value=String(library.indexOf(v));
+        updateCompare();
       }
       here.hidden=!latest;
       if(ticker||busy)return;
@@ -269,8 +276,13 @@
       say('voiceNote',status);
     }
     test.onclick=()=>{if(ticker)api.stop();else if(library[pick.value])listen([library[pick.value]])};
-    pick.onchange=()=>{if(ticker)api.stop()};
+    pick.onchange=()=>{previewReady=true;if(ticker||compare.disabled)api.stop();updateCompare()};
     here.onclick=()=>{if(latest)listen([latest],true)};
+    compare.onclick=()=>{
+      if(ticker){api.stop();return}
+      const clip=library[pick.value];
+      if(clip?.alternate)listen([clip],false,true);
+    };
     $('voiceAgain').onclick=()=>install(selectedFile);
     const clipFor=(row,id=speaker)=>row&&Anime.get().voices.get(Track.key(id,row.text));
     const tabs=Object.keys(D.squad).map(id=>{
@@ -356,18 +368,53 @@
     function stopMeter(){
       if(ticker)cancelAnimationFrame(ticker);
       ticker=0;$('castPlayer').hidden=true;
+      $('voiceStage').hidden=true;
       $('castQuick').textContent='声を聞く';
       test.textContent='試聴';
+      compare.textContent='聞き比べ';updateCompare();
       if(trial)previewLine(...trial);
     }
-    async function listen(list,quick=false){
+    async function previous(clip){
+      const id=clip.person;
+      if(!originals.has(id)){
+        const group=await root.ValdiaTrialAudio.earlier(id);
+        if(await decode(group,new Map()))throw Error();
+        originals.set(id,group);
+      }
+      const earlier=originals.get(id).get(Track.key(id,clip.text));
+      if(!earlier||earlier.hash===clip.hash)throw Error();
+      return earlier;
+    }
+    function paintVoice(v,t){
+      Act.meter(meter,v,t);
+      const url=v.person&&Anime.get().faces.get(v.person);
+      $('voicePortrait').hidden=!url;
+      if(!url)return;
+      if(!portraits.has(url)){
+        const f=new Image();f.src=url;portraits.set(url,f);
+      }
+      const img=portraits.get(url);
+      faceCtx.clearRect(0,0,272,272);
+      if(!img.naturalWidth)return;
+      const r=272/Math.max(img.naturalWidth,img.naturalHeight);
+      const w=img.naturalWidth*r,h=img.naturalHeight*r;
+      faceCtx.drawImage(img,(272-w)/2,(272-h)/2,w,h);
+      if(url===root.ValdiaTrialArt.face(v.person))Act.paint(faceCtx,v.person,Act.cell(v,t));
+    }
+    async function listen(list,quick=false,pair=false){
       if(busy||!list.length||(!ready&&!list[0].horse))return;
-      const result=await api.audition(list);
+      // AudioContext must be unlocked on the tap, before the optional download.
+      const result=await api.audition(list,pair?async()=>{
+        compare.disabled=true;compare.textContent='読込中…';
+        try{list.unshift(await previous(list[0]))}
+        finally{compare.disabled=false;compare.textContent='聞き比べ'}
+      }:null);
       if(!result)return;
       if(result.error){announce(result.error);say('voiceNote',result.error);return}
       const {clock,starts,duration}=result;
-      $('castPlayer').hidden=false;
+      $('castPlayer').hidden=$('voiceStage').hidden=false;
       test.textContent='停止';
+      if(pair)compare.textContent='比較を停止';
       if(quick)$('castQuick').textContent='停止';
       let index=-1;
       const frame=()=>{
@@ -377,13 +424,19 @@
         if(index!==i){
           index=i;
           const v=list[i];
-          pick.value=String(library.indexOf(v));
-          say('voiceNote','試聴中　'+(v.horse?horseTitle[v.horse]:castName(v.person)+'　'+v.text));
+          const title=v.horse?'セレナ':castName(v.person);
+          const version=pair?['① 初回版','② 演技版'][i]:v.alternate?'演技版':'試聴';
+          pick.value=String(library.indexOf(pair?list[1]:v));
+          updateCompare();
+          say('voiceNote',pair?'初回版 → 演技版　'+version+'を再生中':'試聴中　'+(v.horse?horseTitle[v.horse]:title+'　'+v.text));
+          say('voiceWho',title+'　'+version);
+          say('voiceWords',v.horse?horseTitle[v.horse].split('　')[1]:v.text);
           if(v.person&&speaker!==v.person){speaker=v.person;updateLines()}
           const row=api.rows(speaker).findIndex(x=>x.text===v.text);
           if(row>=0){$('castLines').value=String(row);$('castLines').onchange()}
           say('castPlayed',(v.horse?'セレナ':(i+1)+' / '+list.length)+'　'+v.duration.toFixed(1)+'秒');
         }
+        paintVoice(list[i],t-starts[i]);
         $('castProgress').value=t/duration;
         ticker=requestAnimationFrame(frame);
       };
@@ -414,6 +467,7 @@
     };
     function refresh(){
       const data=Anime.get(),hasArt=data.faces.size+data.shots.size+data.heads.size>0;
+      portraits.clear();
       buildMenu(data);
       $('castJoy').disabled=!data.calls.has('joy');$('castGrief').disabled=!data.calls.has('grief');
       say('castNeigh',data.calls.size?'勝敗に合わせて自動再生':'音声を読み込めませんでした');

@@ -29,7 +29,7 @@
 #previewPanel .preview-heading h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #phase{display:block;min-width:0;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .damage-label[hidden]{display:none}
-</style><link rel="stylesheet" href="cinema.css?v=20261229-4"></head><body>
+</style><link rel="stylesheet" href="cinema.css?v=20261229-5"></head><body>
 <div id="filmNav" hidden>
   <a class="film-brand" href="../" title="エディタ選択へ">
     <svg viewBox="0 0 42 42" width="35" height="35" fill="currentColor" aria-hidden="true"><path d="M21 39 2 9 13 16 21 34 29 16 40 9ZM21 3l3 7-3 14-3-14ZM8 4l8 6 2 12-7-8ZM34 4l-8 6-2 12 7-8Z"/></svg>VALDIA
@@ -89,6 +89,14 @@
         <button id="voicePlay" class="film-main" disabled>試聴</button>
         <button id="voiceHere" hidden>この台詞</button>
         <button id="voiceAgain" hidden>音声を再読込</button>
+        <span class="voice-break" aria-hidden="true"></span>
+        <div id="voiceStage" hidden>
+          <canvas id="voicePortrait" width="272" height="272" aria-hidden="true"></canvas>
+          <div><strong id="voiceWho"></strong><span id="voiceWords"></span>
+            <canvas id="voiceWave" width="560" height="38" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <button id="voiceCompare" hidden title="選んだ台詞を初回版、演技版の順に試聴">聞き比べ</button>
         <small id="voiceNote" role="status"></small>
       </div>
       <div class="film-row" id="castArtBar">
@@ -248,7 +256,7 @@
           <input id="castInput" type="file" accept=".json,application/json" hidden>
         </div>
         <div id="castPackStatus" role="status"></div>
-        <small>ガレス・ジーナ・フェリックスの台詞各12本と、セレナの勝利・敗北の声を同梱しています。ほかの作画や音声は「試写パックを開く」で追加できます。話者と台詞が一致した声だけを再生します。</small>
+        <small>ガレス・ジーナ・フェリックスの台詞各12本と、セレナの勝利・敗北の声を同梱。録り直した台詞は「聞き比べ」で初回版と演技版を順に再生します。戦闘中は話者と台詞が一致する声だけが流れます。</small>
         <div class="film-row" id="castControls" hidden>
           <label class="film-check"><input type="checkbox" id="castArt" checked>作画差し替え</label>
           <label class="film-check"><input type="checkbox" id="castVoice" checked>戦闘中の声</label>
@@ -390,15 +398,16 @@
 <script src="motion-studio/turns.js?v=20261229-1"></script>
 <script src="motion-studio/render.js?v=20261229-4"></script>
 <script src="director-data.js?v=20261229-4"></script>
-<script src="dialogue-track.js?v=20261229-1"></script>
+<script src="dialogue-track.js?v=20261229-5"></script>
+<script src="portrait-performance.js?v=20261229-5"></script>
 <script src="anime-pack.js?v=20261229-4"></script>
-<script src="trial-art.js?v=20261229-1"></script>
-<script src="trial-audio.js?v=20261229-1"></script>
+<script src="trial-art.js?v=20261229-5"></script>
+<script src="trial-audio.js?v=20261229-5"></script>
 <script src="motion-book.js?v=20261229-4"></script>
 <script src="cast-book.js?v=20261229-4"></script>
-<script src="screening.js?v=20261229-4"></script>
-<script src="cinema-stage.js?v=20261229-4"></script>
+<script src="screening.js?v=20261229-5"></script>
+<script src="cinema-stage.js?v=20261229-5"></script>
 <script src="film-frames.js?v=20261229-1"></script>
 <script src="cinema-output.js?v=20261229-1"></script>
 <script src="cinema-controls.js?v=20261229-4"></script>
-<script src="editor.js?v=20261229-4"></script></body></html>
+<script src="editor.js?v=20261229-5"></script></body></html>
