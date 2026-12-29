@@ -145,8 +145,8 @@ async function main(){
    await p.reload();await ready();
    assert.equal(await value('filmHp'),'6');assert.equal(await label('filmWords'),'試写の合図だ。');
    await p.click('[data-mood="full"]');await ready();
-   assert.equal(await p.locator('#filmTake option').count(),7);
-   console.log('Seven scenes, temporary take restore, local rule, shared fallback, saved draft OK');
+   assert.equal(await p.locator('#filmTake option').count(),8);
+   console.log('Eight scenes, temporary take restore, local rule, shared fallback, saved draft OK');
    await click('filmContact');const contactBeforeStudio=Number(await value('filmSeek'));
    const opened=ctx.waitForEvent('page');await click('toStudio');const studio=await opened;
    await studio.waitForSelector('body[data-ready="true"]',{timeout:60000});
@@ -297,6 +297,34 @@ async function main(){
    assert.equal(await value('filmStance'),'standing');
    assert.ok(await p.isDisabled('#filmStance'));
    console.log('Kneeling shot, standing shot, hold, studio link, 32-frame direct handoff and followup OK');
+   await bow.close();
+   await p.setViewportSize({width:320,height:760});
+   await p.goto(address+'?take=showcase&ally=gareth');await ready();
+   for(const [actor,move,frames] of [['gareth','breaker',32],['lucas','couch',24],['mira','cleave',28],['gina','snipe',24],['felix','lunge',24]]){
+     await p.click('#filmSquad [data-id='+actor+']');await ready();
+     assert.equal(await value('castAlly'),actor);
+     const bowShot=move==='snipe';
+     assert.equal(await value(bowShot?'filmStance':'filmTechnique'),move);
+     await click(bowShot?'filmAim':'filmPrepare');await ready();
+     const wind=Number(await value('filmSeek'));
+     await click('filmContact');await ready();const hit=Number(await value('filmSeek'));
+     assert.ok(hit>wind);
+     if(!bowShot){
+       assert.ok((await label('filmTrace')).includes(' / '+frames));
+       await click('filmFollow');await ready();
+       assert.ok(Number(await value('filmSeek'))>hit);
+     }
+     await click('castMotion');await book('moves');
+     assert.equal(await value('moveType'),move);
+     assert.equal(await p.locator('#moveSeek').getAttribute('max'),String(frames-1));
+     await click('bookClose');
+     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+   }
+   await p.selectOption('#filmTechnique','normal');await ready();
+   assert.equal(await value('filmTechnique'),'normal');assert.ok(await p.isHidden('#filmFollow'));
+   await p.selectOption('#filmTechnique','lunge');await ready();
+   assert.equal(await value('filmTechnique'),'lunge');
+   console.log('Five 17th squad cuts, markers, pose books and 320px quick switching OK');
    assert.deepEqual(failures,[]);
  }finally{await b.close()}
 }

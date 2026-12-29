@@ -433,7 +433,7 @@
       const was=panel.inert;panel.inert=true;
       try{
         announce(file?'作画と音声を照合しています…':'');
-        const data=await Anime.use(file,decode);
+        const [data]=await Promise.all([Anime.use(file,decode),root.ValdiaTurns.load().catch(()=>{})]);
         personal=!!file;selectedFile=file;
         ready=!!data.voices.size;own.checked=ready;
         const id=api.scene().motion.sides.ally.character;

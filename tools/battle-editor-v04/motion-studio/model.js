@@ -6,7 +6,7 @@
   const maxFrames=(typeof module!=='undefined'?require('../frame-pack'):root.ValdiaPreviewFramePack)?.MAX??32;
   const purpose = {idle:'待機',ready:'構え',move:'移動',attack:'攻撃',followup:'追撃',critical:'必殺',hit:'被弾',evade:'回避',guard:'防御',defeat:'撃破',recover:'復帰'};
   const roles = { foot:'徒歩', rider:'騎乗', horse:'馬のみ' };
-  const {heights}=typeof module!=='undefined'?require('../../character-graphics-editor/motion-model'):root.ValdiaMotionModel;
+  const {heights,techniques}=typeof module!=='undefined'?require('../../character-graphics-editor/motion-model'):root.ValdiaMotionModel;
   const lance=Object.freeze({reach:364,butt:152,riderScale:.759});
   const bow=Object.freeze({arrow:158,brace:30,half:107,rest:10});
   // Weapon coordinates are relative to the centre of the clenched hand.
@@ -47,10 +47,19 @@
   const fall=Object.freeze({ms:90,last:15,knee:5,weapon:8,body:12});
   // Diagonal pairs landing as a riderless horse backs away, in fall frames.
   const retreatSteps=Object.freeze([3,6,10,14]);
+  // Animation timing belongs to the drawing. The battle score consumes
+  // these same exposures and contact marks, even at a different speed.
+  const specials=Object.fromEntries(Object.entries(techniques).map(([key,s])=>
+    [key,{...s,pose:'attack',loop:false}]));
+  const signature=(weapon,role)=>role==='rider'&&weapon==='spear'?'couch':role==='foot'?
+    ({sword:'cleave',axe:'breaker',dagger:'lunge',bow:'snipe'})[weapon]:undefined;
+  const accepts=(action,weapon)=>action==='snipe'?weapon==='bow':
+    !Object.hasOwn(specials,action)||specials[action].weapon===weapon;
   const foot = {
     idle:make('待機','idle',12,145,true), ready:make('構え','ready',12,120,true),
     walk:make('歩行','move',12,90,true), run:make('疾走','move',12,50,true),
     slash:make('水平斬り','attack',12,64,false,6), snipe:make('狙撃・しゃがみ撃ち','attack',24,66,false,14),
+    cleave:specials.cleave,breaker:specials.breaker,lunge:specials.lunge,
     thrust:make('追撃・刺突','followup',10,60,false,5),
     guard:make('防御','guard',10,75,false,3), dodge:make('回避','evade',10,63,false,3), hurt:make('被弾','hit',8,72),
     collapse:make('膝をつき倒れる','defeat',fall.last+1,fall.ms),
@@ -61,10 +70,11 @@
     stand:make('駐立','idle',12,150,true), pace:make('常歩','move',16,74,true),
     trot:make('速歩','move',12,62,true), gallop:make('襲歩','move',12,46,true),
     charge:make('騎乗攻撃','attack',12,57,false,6),
+    couch:specials.couch,
     collapse:make('落馬して倒れる','defeat',fall.last+1,fall.ms)
   };
   const actions = role=>role==='foot'?foot:role==='rider'?riding:horse;
-  const horse = Object.fromEntries(Object.entries(riding).filter(([k])=>!['charge','collapse'].includes(k)));
+  const horse = Object.fromEntries(Object.entries(riding).filter(([k])=>!['charge','couch','collapse'].includes(k)));
   const label = (action,weapon,role)=> role==='rider'&&action==='collapse'?riding.collapse.label:action==='slash' ? ({spear:'突き',axe:'振り下ろし',bow:'射撃',dagger:'斬り払い',none:'打撃'}[weapon]||'水平斬り')
     : action==='thrust' && ['bow','axe','none'].includes(weapon) ? '追撃' : (foot[action]||riding[action]).label;
   const channels = {
@@ -254,7 +264,7 @@
   function select(p,id,role,action) {
     if(!Object.hasOwn(p.cast,id)||!Object.hasOwn(roles,role))throw Error('対象が不正です');
     p.current=id;p.role=role;
-    p.action=role==='foot'&&action==='snipe'&&who(p).weapon!=='bow'?'slash':
+    p.action=!accepts(action,who(p).weapon)?(role==='foot'?'slash':role==='rider'?'charge':'gallop'):
       Object.hasOwn(actions(role),action)?action:role==='foot'?'ready':'gallop';
     clip(p);
   }
@@ -368,7 +378,7 @@
     return p;
   }
   const api={presentationMotion,fall,retreatSteps,guardModel,atMs,elapsed,positionAt,exposures,bake,editCel,purpose,capturePose,previewPose,bracket,people,roles,channels,expressions,weapons,hairstyles,mountColors,actions,dirs,slots,project,who,spec,label,clip,clipId,last,phase,period,select,read,stamp,withKeys,resize,validate,wrap,clamp,sector};
-  Object.assign(api,{maxFrames,mantles,mantleOf,heights,lance,axe,bow,outfits,outfitOf,shields,shieldOf,headScale,viewMarks});
+  Object.assign(api,{maxFrames,specials,signature,accepts,mantles,mantleOf,heights,lance,axe,bow,outfits,outfitOf,shields,shieldOf,headScale,viewMarks});
   if(typeof module!=='undefined')module.exports=api;
   root.ValdiaModel=api;
 })(globalThis);

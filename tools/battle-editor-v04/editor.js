@@ -516,11 +516,16 @@ $("envThunderTest").onclick=async()=>{
 function shotActor(frame,side,override=null){
   const u=scene.units[side],units=frame.units,a=scene.assets[side];
   const v=override?.side===side?{...units[side],pose:override.pose,poseTime:override.seconds,motionFrame:override.motionFrame}:{...units[side]};
+  const cut=compiled.segments.find(s=>frame.time<s.end)??compiled.segments.at(-1);
+  // In the selected cut keep the same drawing throughout the approach
+  // and the return. Manual and imported poses still have first refusal.
+  const gesture=!override&&cut?.actor===side&&cut.technique&&!scene.motion.sides[side].preferred[v.pose];
+  if(gesture)v.motionFrame=null;
   const dedicatedSource=["followup","critical"].includes(v.pose)&&!localPoses[side][v.pose]?.length&&v.motionFrame?.sourcePose===v.pose?sharedURL(motionAssets?.resolve(v.motionFrame))||"":"";
   const trialPose=window.ValdiaSpriteSwap.localPose(localPoses[side],v.pose,!dedicatedSource&&!a.poses[v.pose]),localTrial=!!trialPose;
    if(localTrial&&!override&&scene.motion?.enabled){const seg=compiled.segments.find(s=>frame.time>=s.start&&frame.time<s.end),w=seg?.weaponMotion;if(w&&seg.actor===side){let offset=v.pose==="move"?w.ready:v.pose==="attack"||v.pose==="followup"||v.pose==="critical"?w.attackStart:v.pose==="recover"?w.recoverStart:null;if(offset!==null)v.poseTime=Math.max(0,E.motionTime(seg,frame.time)-seg.start-offset/1000)*(v.pose==="move"?(w.moveRate??1):["attack","followup","critical"].includes(v.pose)?(w.attackRate??1):1)}}
    const keepManual=a.poses[v.pose]||(["followup","critical"].includes(v.pose)&&a.poses.attack);
-   const resolved=override||keepManual||window.ValdiaSpriteSwap.standbyPose(localPoses[side])?v.motionFrame:Director.frameOrStandby(compiled,frame,side,v);
+   const resolved=gesture||override||keepManual||window.ValdiaSpriteSwap.standbyPose(localPoses[side])?v.motionFrame:Director.frameOrStandby(compiled,frame,side,v);
    const mf=localTrial||a.poses[v.pose]||(["followup","critical"].includes(v.pose)&&a.poses.attack&&v.motionFrame?.sourcePose!==v.pose)?null:resolved;
    const source=dedicatedSource||sharedURL(motionAssets?.resolve(mf?{...mf,character:scene.motion.sides[side].character}:null))||"",registered=!!source;
   const localTransform=localMeta[side][trialPose]||(!registered&&!trialPose&&!a.poses[v.pose]&&!(["followup","critical"].includes(v.pose)&&a.poses.attack)?localMeta[side][window.ValdiaSpriteSwap.standbyPose(localPoses[side])]:null)||a;
@@ -535,7 +540,7 @@ function shotActor(frame,side,override=null){
   const collapse=v.pose==="defeat"&&!trialPose&&!a.poses.defeat&&(!registered||mf?.standby);
   const falling=collapse&&v.hp===0&&(!art||v.poseTime>=.135);
   const sheath=registered?window.ValdiaGear.registered(mf):fittings.get(localBlobs.get(art));
-  return {unit:{...v,motionFrame:mf},url:art,registered,mirror,anchorX:anchor,anchorY,scale,local:!!trialPose,weaponAxis,shieldEdge,arrowRelease,collapse,falling,trialPose,trialIndex,sheath};
+  return {unit:{...v,motionFrame:mf},url:art,registered,mirror,anchorX:anchor,anchorY,scale,local:!!trialPose,weaponAxis,shieldEdge,arrowRelease,collapse,falling,trialPose,trialIndex,sheath,gesture};
 }
 function impactSample(segment,at=segment.impact){
   const frame=Director.present(compiled,E.evaluate(compiled,at));
@@ -605,7 +610,7 @@ function renderFrame(frame,override=null){
 function showTime(){
  if(!compiled)return;
  t=clamp(t,0,compiled.duration);
- const frame=Director.present(compiled,E.evaluate(compiled,t));renderFrame(frame);
+ const frame=Director.present(compiled,E.evaluate(compiled,t));t=frame.time;renderFrame(frame);
  $("seek").value=String(t);$text("clock",t.toFixed(2)+" / "+compiled.duration.toFixed(2)+" 秒");
  $("timeline").querySelectorAll(".playhead").forEach(p=>p.style.left=(t/compiled.duration*100)+"%");
 }
@@ -723,6 +728,15 @@ function editUnit(side){
  function f(label,key,opts={}){field(g,label,u[key],opts,v=>{scene.units[side][key]=v;rebuild()})}
  f("名前","name",{maxLength:120});f("武器","weapon",{maxLength:120});f("開始HP","hp",{type:"number",min:1,max:9999});f("最大HP","maxHp",{type:"number",min:1,max:9999});f("開始SP","sp",{type:"number",min:0,max:9999});f("最大SP","maxSp",{type:"number",min:0,max:9999});f("身長(cm)","heightCm",{type:"number",min:50,max:500,step:.1});
 }
+function setTechnique(i,action){
+ const s=scene.strikes[i];
+ if(!s||!scene.motion.enabled)return;
+ const allowed=Speech.techniqueFor(scene.motion.sides[s.actor],s);
+ if(allowed&&action===allowed)s.technique=allowed;else delete s.technique;
+ selected=i;rebuild();renderStrikes();renderTimeline();
+ const seg=compiled?.segments[i];
+ if(seg)seekTo(seg.technique?Director.techniqueWindow(seg).wind:seg.impact);
+}
 function setShooting(i,stance){
  const s=scene.strikes[i];
  if(!s||s.attackKind==="followup"||!scene.motion.enabled||scene.motion.sides[s.actor].weapon!=="bow"||
@@ -739,6 +753,10 @@ function renderStrikes(){
  $("removeStrike").disabled=!scene.strikes.length;$("upStrike").disabled=selected===0||!scene.strikes.length;$("downStrike").disabled=selected>=scene.strikes.length-1;$("addStrike").disabled=scene.strikes.length>=32;
  const form=$("strikeFields");form.replaceChildren();if(!scene.strikes.length)return;
  const s=scene.strikes[selected],g=el("div",{class:"grid2",style:{marginTop:"8px"}});form.append(g);
+ const move=scene.motion?.enabled&&Speech.techniqueFor(scene.motion.sides[s.actor],s);
+ if(move){
+   field(g,"攻撃動作",s.technique??"normal",{items:[["normal","標準"],[move,M.techniques[move].label]]},v=>setTechnique(selected,v));
+ }
  if(scene.motion?.enabled&&s.attackKind!=="followup"&&scene.motion.sides[s.actor].weapon==="bow"&&!Director.mounted(scene,s.actor,s)){
   field(g,"射撃の構え",s.shooting??"standing",{items:[["standing","立ち撃ち"],["snipe","狙撃・しゃがみ撃ち"]]},v=>setShooting(selected,v));
  }
@@ -1138,7 +1156,7 @@ function renderCinema(frame,actors,line,damage,layout,layers){
  $("filmUseArt").hidden=a.character!=="mira"||(scene.motion.enabled&&a.weapon==="sword"&&a.classId==="mobile-infantry"&&a.source!=="local");
  PortraitFX.paint($("filmFaceFx"),$("filmFace"),portraitFxValue(side,frame.time),effectAssets(a.character),!!role);
  screening?.paint(compiled,frame,stats,line,speechSeed);
- const sourceLabel=actor.falling?"工房の倒れ込み":actor.registered?"保管庫の原画":actor.local?"端末の作画":actor.url?"指定画像":"試作作画";
+ const sourceLabel=actor.falling?"工房の倒れ込み":actor.registered?"保管庫の原画":actor.local?"端末の作画":actor.url?"指定画像":actor.gesture?"工房の動作":"試作作画";
  const media=[];
  for(const n of mediaNodes.values())if(!n.hidden&&n.naturalWidth){
    const width=Math.min(.36,n.naturalWidth/1280);
@@ -1204,12 +1222,13 @@ function openStudio(side){
  if(!/^[a-z][a-z0-9_-]{0,46}$/.test(who)||Object.hasOwn(Object.prototype,who)){
    cinema.hint("この人物IDは工房の形式と異なります。詳細編集の仮登録から作画を指定できます。");return;
  }
- const address=new URL("motion-studio/?v=20261229-3",location.href);
+ const address=new URL("motion-studio/?v=20261229-4",location.href);
  address.searchParams.set("from","battle");address.searchParams.set("side",side);address.searchParams.set("actor",who);
  const shot=Director.studioShot(E,compiled,side,t);
  address.searchParams.set("role",shot.role);
  address.searchParams.set("action",shot.action);
  if(shot.shooting)address.searchParams.set("shooting",shot.shooting);
+ if(shot.technique)address.searchParams.set("technique",shot.technique);
  if(shot.action==="defeat"){
    const f=compiled.segments.at(-1)?.fall;
    if(f)address.searchParams.set("fall",String(Director.fallIndex(f,t)));
@@ -1307,13 +1326,14 @@ function attachCinema(){
    },
    environmentFocus,redraw:refreshStill,stop,playing:()=>playing,play,pause:()=>{stop();showTime()},seek:seekTo,
    jump(i,seconds){selected=i;renderStrikes();renderTimeline();seekTo(seconds)},
-   shooting:setShooting,
+   shooting:setShooting,technique:setTechnique,
    save:download,take:openTake,set:setCondition,refresh:()=>loadForFilm(),studio:openStudio,
    speech(side){$("portraitFxSide").value=side;renderPortraitFxFields();switchSpeechPerson(scene.motion.sides[side].character)}
  });
  if(cinema)screening=window.ValdiaScreening.mount({
    scene:()=>scene,compiled:()=>compiled,rows:id=>[...(sharedSpeech.profiles[id]??[]),...(Director.readings17[id]??[])],actions:speechLabels,lineAt,
    stop,redraw:refreshStill,local:(side="enemy")=>Object.keys(localPoses[side]).length>0,hint:cinema.hint,
+   showcase:id=>openTake('showcase',new URLSearchParams({ally:id})),
    jump:at=>{seekTo(at);$("filmView").scrollIntoView({block:"center"})},
    change(){cinema.stage.trim();renderAll();warmShot()},
    changed(){stop();cinema.stage.trim();rebuild();warmShot()},

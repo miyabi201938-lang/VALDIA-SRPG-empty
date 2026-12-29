@@ -195,7 +195,7 @@
     // background. Both halves reach this same camera position on contact.
     if(layout.split&&layout.chargeTransition&&blur){
       c.save();boundary(c,layout,v.s.target);
-      landscape(D.travel(v.compiled,v.s,v.s.launch,v.reduced).track,0);
+      landscape(D.travel(v.compiled,v.s,v.s.technique==='couch'?v.s.impact:v.s.launch,v.reduced).track,0);
       c.restore();
     }
     const track=pan(flow);
@@ -254,15 +254,19 @@
     const crit=s?.outcome==='critical',mt=s?v.E.motionTime(s,t):t;
     const fx=!v.reduced&&v.dramatic&&live;
     const wide=sides.some(cavalry);
-    const zoom=fx?1+(wide?.014:(.035+(crit?.064:0)))*pulse(phase,-.65,-.1,.08,.37)*s.camera+
-        .42*(frame.camera.zoom-1):1;
+    // With a high guard, delay the push-in until the blade clears the HUD.
+    const high=s?.technique==='breaker'||s?.technique==='cleave'||s?.technique==='couch';
+    const motionZoom=high?ease(mt-s.impact,-.117/(s.weaponMotion?.attackRate??1),0):1;
+    const zoom=fx?1+motionZoom*((wide?.014:(.035+(crit?.064:0)))*pulse(phase,-.65,-.1,.08,.37)*s.camera+
+        .42*(frame.camera.zoom-1)):1;
     const shake=fx?frame.camera.shake*.64:0;
     const mountedDodge=live&&s.outcome==='miss'&&cavalry(s.target)&&s.style==='melee';
     const brace=mountedDodge?.5*ease(mt-s.impact,-.385,-.012)+.5*ease(mt-s.impact,.18,.697):0;
     const role=O.cast(v.scene);
     // Field of view is constant across both turns and the whole dismount.
     // Camera framing is separate from the actor's physical height.
-    const foot=wide?.79:.887;
+    const limits={breaker:.73,couch:.694,cleave:.808};
+    const foot=compiled.segments.reduce((k,cut)=>min(k,limits[cut.technique]??k),wide?.79:.887);
     const rider=foot*V.figureScale(false)/M.lance.riderScale;
     const factor=side=>(cavalry(side)?rider:foot)*v.actors[side].scale;
     // One approach distance per strike, taken from the actual contact cel.
@@ -276,7 +280,8 @@
       let x=feet[side];
       if(s?.fall&&t>=s.impact){
         const actor=side===s.actor,elapsed=mt-s.impact;
-        x-=dir(side)*(actor?ease(elapsed,.18,.8)*(onHorse?139:97):ease(elapsed,.02,.4)*61);
+        if(!actor||!s.technique&&s.shooting!=='snipe')
+          x-=dir(side)*(actor?ease(elapsed,.18,.8)*(onHorse?139:97):ease(elapsed,.02,.4)*61);
       }
       // Keep the tail and the lance butt in frame as the victor recovers.
       if(onHorse&&!staging)x=clamp(x,279,W-279);
@@ -299,7 +304,9 @@
     who.weapon=a.character==='felix'&&a.weapon==='sword'?'dagger':
       ({sword:'sword',spear:'spear',bow:'bow',axe:'axe',unarmed:'none',cavalry:'spear'})[a.weapon]||'sword';
     const s=v.s,w=s?.weaponMotion;
-    const continuing=!v.single&&s&&s.actor===side&&v.live&&v.mt>=D.windup(s)&&v.mt<D.returnAt(s)&&!point.onHorse&&s.style==='melee';
+    const performing=!v.single&&s?.actor===side&&v.live&&s.technique;
+    const gesture=performing&&v.mt+1e-8>=s.launch&&v.mt<D.techniqueWindow(s).end?s.technique:null;
+    const continuing=!performing&&!v.single&&s&&s.actor===side&&v.live&&v.mt>=D.windup(s)&&v.mt<D.returnAt(s)&&!point.onHorse&&s.style==='melee';
     const release=s?.release??s?.launch;
     const shot=!v.single&&v.live&&s?.actor===side&&who.weapon==='bow'&&s.style==='ranged'?
       D.shotWindow(s,v.scene.motionSpeed.attack):null;
@@ -310,17 +317,18 @@
       !point.onHorse&&M.shieldOf(who)==='iron'&&!['bow','spear'].includes(who.weapon);
     const liftAt=brace?max(s.start,s.impact-.248):0;
     const bracing=brace&&v.mt>=liftAt&&v.mt<s.impact+.42;
-    const pose=bracing?'guard':continuing||drawing?(w?.attackPose??(s.attackKind==='followup'?'followup':'attack')):
-      shot?'ready':unit.pose,riding=point.onHorse;
+    const pose=bracing?'guard':gesture||continuing||drawing?(w?.attackPose??(s.attackKind==='followup'?'followup':'attack')):
+      shot||performing&&v.mt>=s.launch?'ready':unit.pose,riding=point.onHorse;
     const move=pose==='move',attack=['attack','critical','followup'].includes(pose);
-    const name=riding?(move?'gallop':attack?'charge':pose==='defeat'?'collapse':'stand'):
+    const name=gesture??(riding?(move?'gallop':attack?'charge':pose==='defeat'?'collapse':'stand'):
         drawing&&s.shooting==='snipe'?'snipe':
         ({idle:'ready',move:'run',ready:'ready',followup:'thrust',attack:'slash',critical:'slash',guard:'guard',
-          hit:'hurt',evade:'dodge',defeat:'collapse',recover:'ready'}[pose]??'ready');
+          hit:'hurt',evade:'dodge',defeat:'collapse',recover:'ready'}[pose]??'ready'));
     M.select(p,id,riding?'rider':'foot',name);
     const c=M.clip(p);
     let f=v.mt*1000/c.ms;
     if(v.single)f=unit.poseTime*1000/c.ms;
+    else if(gesture)f=D.techniqueFrame(s,v.mt);
     else if(move){
       const start=(s?.start||0)+(w?.ready||0)/1000;
       const span=s&&D.windup(s)-start;
@@ -350,10 +358,11 @@
     }
     f=M.spec(p).loop?((f%c.frames)+c.frames)%c.frames:clamp(f,0,c.frames-1);
     const during=riding&&attack&&s?.actor===side;
-    const mountedRun=during&&s.approach==='charge'?(v.mt-s.start)*(w?.moveRate??1)/.552:undefined;
+    const mountedRun=during&&s.approach==='charge'?
+      gesture==='couch'?(w.move*w.moveRate/552+2*f/c.frames):(v.mt-s.start)*(w?.moveRate??1)/.552:undefined;
     const atRest=name==='ready'?1:attack?1-pulse(f,0,2,c.frames-3,c.frames-1):
       name==='collapse'?1-ease(f,0,1.5):['guard','dodge','hurt'].includes(name)?1-pulse(f,0,2,c.frames-3,c.frames-1):0;
-    const bladeOffset=!riding&&who.weapon==='sword'?-15*atRest:0;
+    const bladeOffset=!riding&&who.weapon==='sword'&&!v.actors[side].gesture?-15*atRest:0;
     const stationary=during&&s.approach!=='charge';
     const parry=attack&&s?.outcome==='guard';
     let ending;
@@ -454,6 +463,55 @@
     c.drawImage(img,x,y,width,height);
     c.restore();
   }
+  // The arc joins the *actual* cutting-edge samples. Draw it behind the
+  // figure. No frame history: a paused cut looks the same after a seek.
+  function gestureFx(c,z,k,v){
+    const spec=M.specials[z.p.action],K=k*z.worldScale;
+    const h=z.f-spec.impact;
+    if(spec.plant!==undefined){
+      const q=(z.f-spec.plant)*spec.ms/313;
+      if(q>=0&&q<1){
+        const boot=z.P(z.legs.L.ankle);
+        c.save();c.translate(boot[0]*K,0);c.scale(z.dir,1);
+        for(let i=0;i<15;i++){
+          const d=rand(i+45)-.7,w=8+18*rand(27+i);
+          c.globalAlpha=(1-q)**2*.38;
+          oval(c,d*(54+q*181),-8*q-q*(1-q)*53*rand(i+9),w*(.63+q),w*.35,'#ffdb9b');
+        }
+        c.restore();
+      }
+    }
+    const axe=z.p.action==='breaker';
+    if(!axe&&z.p.action!=='cleave')return false;
+    const guard=v.s.outcome==='guard';
+    const strength=pulse(h,-2.45,-.75,.3,guard?1.24:2.64);
+    if(!strength)return true;
+    const width=axe?1.58:1.31,N=11,points=[];
+    for(let i=0;i<=N;i++){
+      const u=i/N;
+      const {weapon}=i===N?z:R.solve(z.p,z.f-width*(1-u),z.angle,{parry:guard});
+      const grip=weapon.grip,edge=weapon.axe?.contact??weapon.tip;
+      points.push({grip,edge,u});
+    }
+    const at=(p,r)=>[lerp(p.grip[0],p.edge[0],r)*K,lerp(p.grip[1],p.edge[1],r)*K];
+    const edge=guard?'#8cdcff':axe?'#ffa349':'#ffbe72';
+    const hot=guard?'#e1ffff':'#fff6c9';
+    c.save();
+    c.globalCompositeOperation='lighter';
+    c.globalAlpha=strength*(v.crit?.83:.55);
+    const trail=(radius,gap)=>points.map(p=>at(p,radius-gap*p.u));
+    const skin=trail(1,0),tail=skin[0],tip=skin.at(-1);
+    const light=shade(c,...tail,...tip,edge+'00',edge+'47',edge+'a6',hot+'fb');
+    poly(c,skin.concat(trail(1,axe?.36:.62).reverse()),shade(c,...tail,...tip,edge+'00',edge+'2a',edge+'6a'));
+    poly(c,skin.concat(trail(1,axe?.105:.19).reverse()),light);
+    c.shadowBlur=13;c.shadowColor=edge;
+    line(c,skin,shade(c,...tail,...tip,hot+'00',hot+'bf','#fffdf0'),3.1);
+    c.shadowBlur=0;
+    for(const [r,w] of [[1.038,1.6],[.92,1.1],[.85,.85]])
+      line(c,trail(r,.036),light,w);
+    c.restore();
+    return true;
+  }
   function actor(c,pool,projects,v,side){
     const a=v.actors[side],p=v.pos[side],u=a.unit,mirror=a.mirror,sgn=dir(side);
     if(u.opacity<=0)return;
@@ -478,7 +536,7 @@
     if(cell){
       Anime.axis(cell,p,k);
       p.cel=true;
-    }else if(z&&(z.shield?.brace>0||z.weapon.bow?.show||['attack','critical','followup','guard'].includes(u.pose)))bladeAxis(p,z,k);
+    }else if(z&&(z.b.pose||z.shield?.brace>0||z.weapon.bow?.show||['attack','critical','followup','guard'].includes(u.pose)))bladeAxis(p,z,k);
     const launch=p.onHorse&&u.pose==='move';
     const alpha=u.opacity;
     const spread=fallen?ease(elapsed,.42,1.13):0;
@@ -500,6 +558,9 @@
       }
     }
     c.globalAlpha=alpha;
+    if(z?.b.pose&&!cell&&v.fx&&v.showFx&&!['none','shared'].includes(v.reaction?.effect)){
+      p.ribbon=gestureFx(c,z,k,v);
+    }
     if(img) {
       const height=k*512,width=height*img.naturalWidth/img.naturalHeight;
       const anchor=v.previous[side];
@@ -561,7 +622,7 @@
     const {s,t,phase,crit,fx,frame}=v;
     if(!s||!v.live)return;
     const {x,y,a,d,guard}=contactPoint(s,contact??v.pos);
-    const blade=s.style==='melee',stab=s.attackKind==='followup'&&!a.axe||a.onHorse,dodge=s.outcome==='miss';
+    const blade=s.style==='melee',stab=s.technique==='lunge'||s.attackKind==='followup'&&!a.axe||a.onHorse,dodge=s.outcome==='miss';
     const attackAt=phase<0?phase:phase-min(phase,s.hitStopSeconds||0);
     const proj=frame.effect;
     if(v.releasePoint){
@@ -597,7 +658,7 @@
       c.restore();
     }
     if(!v.showFx||v.reaction?.effect==='none'||v.reaction?.effect==='shared')return;
-    if(fx&&blade&&attackAt>-.056&&attackAt<.125&&(!guard||attackAt<0)){
+    if(fx&&blade&&!v.pos[s.actor].ribbon&&attackAt>-.056&&attackAt<.125&&(!guard||attackAt<0)){
       const q=ease(attackAt,-.056,.125);
       const weapon=v.pos[s.actor],tip=weapon.tip,hand=weapon.hand;
       c.save();
@@ -787,7 +848,10 @@
   function closeup(c,pool,v){
     const lineData=v.line;
     if(!v.subtitles||!v.fx||!v.crit||!lineData?.portrait||v.s.actor!==lineData.side)return;
-    const phase=v.s.style==='ranged'?v.t-v.s.release+.1:v.phase;
+    // Leave the preparation, release and follow-through visible.
+    const phase=v.s.shooting==='snipe'?v.t-v.s.release+.42:
+      v.s.technique?v.phase+min(.65,.58*(v.s.impact-v.s.launch)):
+      v.s.style==='ranged'?v.t-v.s.release+.1:v.phase;
     if(phase>-.12||phase<-.82)return;
     const face=pool.get(lineData.portrait);if(!face)return;
     const strength=pulse(phase,-.82,-.69,-.29,-.12);
@@ -807,8 +871,11 @@
     if(lineData.side==='enemy'){
       c.translate(W,0);c.scale(-1,1);
     }
-    c.drawImage(face,x,225-h*.546,h,h);
-    if(v.overlay)c.drawImage(v.overlay,x,225-h*.546,h,h);
+    // Crops in the trial portrait set use different eye lines.
+    const eye=String(lineData.portrait).match(/trial-art\/faces\/(gareth|gina|felix|lucas)\.webp/);
+    const top=225-h*({gareth:.456,gina:.468,felix:.508,lucas:.528}[eye?.[1]]??.546);
+    c.drawImage(face,x,top,h,h);
+    if(v.overlay)c.drawImage(v.overlay,x,top,h,h);
     c.restore();
     c.shadowColor='#230c0e';c.shadowBlur=12;
     const tx=lineData.side==='enemy'?235:1045;

@@ -48,6 +48,12 @@ function opening(c) {
  c.duration+=seconds;
  return c;
 }
+function techniqueFor(config,strike){
+ const riding=/cavalry|knight-rider|horse/.test(config.classId??'')||strike.approach==='charge';
+ if(riding)return config.weapon==='spear'?'couch':undefined;
+ if(config.weapon==='sword')return config.character==='felix'?'lunge':'cleave';
+ if(config.weapon==='axe')return 'breaker';
+}
 function normalize(input){const scene={...B.normalize(input),motion:settings(input.motion)};
  if(scene.motion.enabled)for(const side of B.SIDES){
   const id=scene.motion.sides[side].character;
@@ -58,6 +64,11 @@ function normalize(input){const scene={...B.normalize(input),motion:settings(inp
   const a=input.strikes[i].approach;
   if(a!==undefined&&a!=="normal"&&a!=="charge")throw Error("攻撃の接近演出が不正");
   if(a==="charge"&&s.attackKind!=="followup")s.approach=a;
+  const move=input.strikes[i].technique;
+  if(move!=null){
+   if(typeof move!=='string'||!Object.hasOwn(M.techniques??{},move))throw Error('攻撃動作が不正です');
+   if(move===techniqueFor(scene.motion.sides[s.actor],s))s.technique=move;
+  }
   const shot=input.strikes[i].shooting;
   if(shot!==undefined&&shot!=="standing"&&shot!=="snipe")throw Error("射撃の構えが不正です");
   if(shot==="snipe"&&s.attackKind!=="followup"&&scene.motion.sides[s.actor].weapon==="bow"&&
@@ -215,7 +226,9 @@ function create(){
   const scene=normalize(input),c=B.compile(scene);c.scene=scene;if(!scene.motion.enabled)return opening(c);
   const first=scene.strikes[0],firstWeapon=first&&scene.motion.sides[first.actor].weapon;
   let cursor=first?.approach==="charge"&&W.templates[firstWeapon]?.style==="melee"?0:.35;const segments=[],cues=[];let previous=null;
-  for(const s of c.segments){const a=scene.motion.sides[s.actor],b=scene.motion.sides[s.target],base=W.templates[a.weapon],next=scene.strikes[s.index+1],nextStyle=next?W.templates[scene.motion.sides[next.actor].weapon].style:null,positions=B.positionPlan(previous,s.actor,base.style,base.reach,nextStyle,scene.strikes[s.index].approach==="charge"),w=W.compile(getLibrary(a),{actor:s.actor,character:a.character,targetCharacter:b.character,weapon:a.weapon,targetWeapon:b.weapon,range:scene.motion.range,outcome:s.outcome,attackKind:s.attackKind,previewTracks:previewTracks[s.actor],targetTracks:previewTracks[s.target],previewFollowupMs:previewFollowupMs[s.actor],previewAttackMs:previewAttackMs[s.actor],previewReactionMs:previewReactionMs[s.target],motionSpeed:scene.motionSpeed,defeated:s.after.hp[s.target]===0,preferred:a.preferred,targetPreferred:b.preferred,targetLibrary:getLibrary(b),classId:a.classId,baseClassId:a.baseClassId,targetClassId:b.classId,targetBaseClassId:b.baseClassId,approach:scene.strikes[s.index].approach,positions,chargeDuration:scene.layout.charge.duration});
+  for(const s of c.segments){const a=scene.motion.sides[s.actor],b=scene.motion.sides[s.target],base=W.templates[a.weapon],next=scene.strikes[s.index+1],nextStyle=next?W.templates[scene.motion.sides[next.actor].weapon].style:null,positions=B.positionPlan(previous,s.actor,base.style,base.reach,nextStyle,scene.strikes[s.index].approach==="charge"),w=W.compile(getLibrary(a),{actor:s.actor,character:a.character,targetCharacter:b.character,weapon:a.weapon,targetWeapon:b.weapon,range:scene.motion.range,outcome:s.outcome,attackKind:s.attackKind,previewTracks:previewTracks[s.actor],targetTracks:previewTracks[s.target],previewFollowupMs:previewFollowupMs[s.actor],previewAttackMs:previewAttackMs[s.actor],previewReactionMs:previewReactionMs[s.target],motionSpeed:scene.motionSpeed,defeated:s.after.hp[s.target]===0,preferred:a.preferred,targetPreferred:b.preferred,targetLibrary:getLibrary(b),classId:a.classId,baseClassId:a.baseClassId,targetClassId:b.classId,targetBaseClassId:b.baseClassId,approach:scene.strikes[s.index].approach,positions,chargeDuration:scene.layout.charge.duration,
+     technique:scene.strikes[s.index].technique,poses:scene.assets[s.actor].poses});
+   if(w.technique)s.technique=w.technique;
    if(scene.strikes[s.index].shooting==="snipe"){
     s.shooting="snipe";
     // Extra anticipation belongs before the loose. Imported cels retain
@@ -244,13 +257,21 @@ function create(){
   return {split:l.mode!=="shared"&&!!w?.split,splitOpacity:1,...geometry}
  }
  function evaluate(c,t){
+  // A seek control yields 1.95 for a computed cue of 1.9500000000000002.
+  // Quantize that round-off once, before HP, drawing and hit stop diverge.
+  const at=Number.isFinite(t)&&segmentAt(c,t)?.impact;
+  if(Number.isFinite(at)&&Math.abs(t-at)<1e-9)t=at;
   const f=B.evaluate(c,t);if(!c.scene.motion?.enabled)return f;
   const s=segmentAt(c,f.time);f.layout=layoutAt(c,f.time);
   if(!s)return f;
   const w=s.weaponMotion;let motion;
   if(f.time<s.start){
    motion={units:{}};for(const side of B.SIDES){const isActor=side===s.actor;motion.units[side]={...W.sample((isActor?w.actorSet:w.targetSet).idle,"idle",f.time*1000,side),x:s.positions.start[side],y:.8}}
-  }else motion=W.evaluate(w,Math.min(w.end,(B.motionTime(s,f.time)-s.start)*1000+1e-7));
+  }else{
+   const ms=(B.motionTime(s,f.time)-s.start)*1000;
+   // Frame boundary compensation must never anticipate a lethal hit.
+   motion=W.evaluate(w,f.time<s.impact?Math.min(w.impact-1e-9,ms+1e-7):Math.min(w.end,Math.max(w.impact,ms+1e-7)));
+  }
   for(const side of B.SIDES){const u=motion.units[side];f.units[side]={...f.units[side],x:u.x,y:u.y,pose:u.pose,poseTime:u.reactionTime??f.units[side].poseTime,motionFrame:{...u,character:c.scene.motion.sides[side].character}}}
   if(f.layout.chargeTransition){
    const l=f.layout,a=f.units[s.actor],b=f.units[s.target],dir=s.actor==="ally"?1:-1,solo=.5-dir*.04,sideX=.5-dir*.25,staged=solo+(sideX-solo)*l.chargeReveal;
@@ -266,7 +287,7 @@ function create(){
  function choices(sideConfig,pose){const a=sideConfig,l=getLibrary(a);const choice=W.pick(l,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId,a.preferred?.attack);return l.motions.filter(m=>choice.alternatives.includes(m.id))}
  return {...B,normalize,compile,evaluate,layoutAt,setLibraries,choices,templates:W.templates,motionPoses:M.poses,settings}
 }
-return {create,settings,environmentFromMap,fromStrike,fromExchange,aiProfiles,speechAI,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank,speechSta,staBand,portraitExpressions,emptySpeech,normalizeSpeech,speechStorageKey,faceIndex,faceURL,speechProfiles}
+return {create,settings,techniqueFor,environmentFromMap,fromStrike,fromExchange,aiProfiles,speechAI,selectSpeech,pickSpeech,speechContext,speechActions,speechHp,speechRank,speechSta,staBand,portraitExpressions,emptySpeech,normalizeSpeech,speechStorageKey,faceIndex,faceURL,speechProfiles}
 });
 
 

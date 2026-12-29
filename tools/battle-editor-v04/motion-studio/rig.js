@@ -4,6 +4,7 @@
   'use strict';
   if(typeof module!=='undefined'){require('./fk-data.js');require('./model.js');}
   const M=root.ValdiaModel, FK=root.ValdiaFK;
+  const techniques=typeof module!=='undefined'?require('./techniques'):root.ValdiaTechniques;
   const {wrap,clamp}=M, pi=Math.PI, tau=2*pi, D=pi/180, sin=Math.sin, cos=Math.cos;
   const add=(a,b)=>a.map((x,i)=>x+b[i]), sub=(a,b)=>a.map((x,i)=>x-b[i]);
   const mul=(a,n)=>a.map(x=>x*n), dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
@@ -76,6 +77,7 @@
     return {z:forward,lift:height,phase:t,contact,roll:w*w*(isRun?32:fore?52:rear?33:17)*(1+cos(pi*u))};
   }
   function gaitTiming(action,lead) {
+    if(action==='couch')action='gallop';
     const left=lead==='L';
     const schedule={
       stand: [0,1,0,[0,0,0,0]],
@@ -101,26 +103,34 @@
     });
     return {center:(pair[0]+pair[1])*.5,pair,height};
   }
-  function horseAt(action,time,a,k,brace=0,ending) {
+  function horseAt(action,time,a,k,brace=0,ending,brake=0) {
     const retreat=action==='collapse'?backSteps(time*M.fall.last):null;
     if(retreat){action='stand';brace=pulse(time,0,.24,.32,.89)*.66}
     const t=wrap(time),w=t*tau,g=gaitTiming(action,a.lead),fast=g.speed>500;
-    const bob=fast?10*cos(w*2-.8)-6*cos(w+.6):action==='trot'?9*sin(2*w-.6):action==='pace'?4*sin(2*w):1.8*sin(w);
+    // Decelerate into the last pair of contacts. Solve the legs *after*
+    // the stride has shortened so bones never shrink as the rider sits up.
+    const speed=fast?1-brake:0;
+    const bob=fast?mix(0,10*cos(w*2-.8)-6*cos(w+.6),speed)+5.3*sin(pi*brake):action==='trot'?9*sin(2*w-.6):action==='pace'?4*sin(2*w):1.8*sin(w);
     const joy=ending?.joy||0,grief=ending?.grief??(retreat?ease(time,.73,1):0);
     const weight=Math.max(sin(pi*brace),joy*.95);
-    const pitch=D*((fast?5.4*sin(w-1.75):action==='trot'?2*sin(2*w):1.2*sin(w))-weight*6);
+    const pitch=D*((fast?speed*5.4*sin(w-1.75)+2.6*sin(pi*brake):action==='trot'?2*sin(2*w):1.2*sin(w))-weight*6);
     const center=[0,-219+bob-6*weight,-(retreat?.center??0)];
     const anchor=(x,y,z)=>add(center,rotate([x,y,z],pitch));
     const saddle=anchor(0,-66,-11), seat=add(saddle,[0,-11,0]);
     const neck=anchor(0,-29,90);
-    const slope=(fast?39+6.5*sin(w-1):action==='pace'?23+4*sin(2*w):22+2*sin(w))+k.neck-weight*12+grief*107;
+    const slope=(fast?mix(22,39+6.5*sin(w-1),speed):action==='pace'?23+4*sin(2*w):22+2*sin(w))+k.neck-weight*12+grief*107;
     const poll=add(neck,[0,-125*cos(slope*D),125*sin(slope*D)]);
-    const headAngle=(fast?46:26)+3.5*sin(w-.62)+k.neck*.4+k.poll-weight*16+joy*66-grief*35;
+    const headAngle=26+20*speed+3.5*mix(sin(w-.62),sin(-.62),brake)+k.neck*.4+k.poll-weight*16+joy*66-grief*35;
     const jaw=add(poll,[0,95*cos(headAngle*D),95*sin(headAngle*D)]);
     const legs=[];
     for(const id of ['HL','HR','FL','FR']) {
       const front=id[0]==='F',side=id[1]==='R'?-1:1;
       const step=strideAt(t-g.starts[id],g.stance,g.speed,g.lift*(front?1:.82),front?'fore':'hind');
+      if(brake){
+        step.z*=speed;
+        step.lift*=speed;step.roll*=speed;
+        step.contact=step.lift<.001;
+      }
       if(retreat){
         const pair=front===(side===1)?0:1;
         step.lift=retreat.height[pair];step.contact=step.lift<.001;
@@ -135,7 +145,7 @@
       }
       // During suspension the front feet fold back and the hinds recover below the belly.
       const home=front?105:-114;
-      const toe=[side*24,-1-step.lift,center[2]+home+step.z+(g.speed?0:side*(front?11:-12))];
+      const toe=[side*24,-1-step.lift,center[2]+home+step.z+(g.speed?brake:1)*side*(front?11:-12)];
       const small=clamp(step.roll,0,78)-14;
       const fetlock=add(toe,[0,-26*cos(small*D),26*sin(small*D)]);
       const upper=anchor(side*27,front?-6:-8,(front?96:-102)+step.z*(front?.14:.12));
@@ -156,19 +166,20 @@
       legs.push({id,front,side,upper,elbow,knee:solved.mid,fetlock:solved.end,toe,step,l0,l1,l2});
     }
     const rump=anchor(0,-25,-129);
-    const tailAngle=(fast?68:action==='trot'?43:19)+k.tail;
+    const tailAngle=(fast?mix(19,68,speed):action==='trot'?43:19)+k.tail;
     const tail=[rump];
     for(let i=1;i<=8;i++){
-      const h=(tailAngle+(fast?10:3)*sin(w*2-.55*i)-2*i)*D;
+      const h=(tailAngle+(3+7*speed)*sin(w*2*(1-brake)-.55*i)-2*i)*D;
       tail.push(add(tail.at(-1),[1.4*sin(w-i*.48),24*cos(h),-24*sin(h)]));
     }
-    return {center,legs,neck,poll,jaw,headAngle,saddle,seat,rump,tail,pitch,fast,bob,gait:g,joy,grief};
+    return {center,legs,neck,poll,jaw,headAngle,saddle,seat,rump,tail,pitch,fast,speed,bob,gait:brake?{...g,speed:g.speed*speed}:g,joy,grief};
   }
   function actionAt(p,t,k,fk,h,options) {
     const mode=p.action, a=M.who(p), c=M.clip(p), w=t*tau;
     const run=mode==='run', walk=mode==='walk', go=run||walk;
     const snipe=mode==='snipe'&&a.weapon==='bow'&&!h;
-    const drive=mode==='slash'||mode==='thrust'||mode==='charge'||snipe;
+    const special=Object.hasOwn(M.specials,mode)&&M.accepts(mode,a.weapon);
+    const drive=mode==='slash'||mode==='thrust'||mode==='charge'||snipe||special;
     const axe=a.weapon==='axe'&&!h;
     const shielded=M.shieldOf(a)==='iron'&&!h&&!['bow','spear'].includes(a.weapon);
     const slash=(mode==='slash'&&!['spear','bow'].includes(a.weapon))||(mode==='thrust'&&axe);
@@ -244,6 +255,14 @@
         twist:-13-52*aim-3*follow+k.twist,pelvicYaw:mix(-9-8*aim,-16,kneel),
         drop:7-3*aim+k.rootY,rootZ:mix(2*aim,-27,kneel)+k.rootZ});
     }
+    if(special){
+      const pose=techniques.pose(mode,q,M.specials[mode],options.parry);
+      const swing=mode!=='couch';
+      Object.assign(state,{pose,slash:swing,step:0,
+        lean:pose.lean+k.lean,twist:pose.twist+k.twist,pelvicYaw:pose.pelvis,
+        drop:pose.sink+k.rootY,rootZ:pose.travel+k.rootZ,blade:pose.arm[4]+k.blade,
+        flow:clamp((pose.wind+k.wind*.01)*a.flow,-.65,1.4)});
+    }
     return state;
   }
   // Leave the lead sole fixed. The right heel rises, the toe steps back,
@@ -281,6 +300,7 @@
         else if(p.action==='slash'||p.action==='thrust')up=19*pulse(b.q,.17,.31,.32,.5)+13*pulse(b.q,.73,.825,.892,1);
       }
       if(step){z=step.z;up=step.lift;}
+      if(!near&&b.pose){z+=b.pose.foot;up=b.pose.lift}
       const offset=k[lower+'Foot'];
       const lift=k[lower+'Lift'];
       let target=h?add(h.seat,[s*55,118-lift,22+offset]):[s*(b.go?18:(b.idle?24:33)*a.width),-16-up-lift,z+offset];
@@ -310,9 +330,13 @@
   // The elbow moves ahead of the axe. Pitch is measured down from forward.
   // Specify the direction of each link instead of extending the wrist and
   // then rolling a fist through the handle. IK still accepts authored edits.
+  function armChain(upper,fore,out,across){
+    const reach=(pitch,out,n)=>mul([-sin(out*D),sin(pitch*D)*cos(out*D),cos(pitch*D)*cos(out*D)],n);
+    const pole=reach(upper,out,skeleton.upper);
+    return {pole,rel:add(pole,reach(fore,across,skeleton.lower))};
+  }
   function axeArm(mode,b,w,parry){
     const {q,guard:g,hurt:e,dodge:d,win:v}=b;
-    const reach=(pitch,out,n)=>mul([-sin(out*D),sin(pitch*D)*cos(out*D),cos(pitch*D)*cos(out*D)],n);
     let upper=75+55*g+27*e+16*d-86*v,fore=8+34*g+25*e-7*d-34*v;
     let out=16+9*g+8*e,across=3+6*g;
     if(b.idle){upper=91;fore=27}
@@ -326,8 +350,7 @@
       out=curve(t,[[0,16],[.32,31],[.5,16],[.72,11],[1,16]]);
       across=curve(t,[[0,3],[.27,3],[.54,-7],[.74,-13],[1,3]]);
     }
-    const pole=reach(upper,out,skeleton.upper);
-    return {pole,rel:add(pole,reach(fore,across,skeleton.lower))};
+    return armChain(upper,fore,out,across);
   }
   function armsFor(p,t,k,b,fk,h,shoulders,custom,options) {
     const a=M.who(p), w=t*tau, arms={};
@@ -362,6 +385,10 @@
           rel=between(carry,[-33,38+4*b.check,78-11*b.check],g);
           rel[2]+=18*sin(pi*g);
         }
+      }
+      if(b.pose){
+        if(main){swing=armChain(...b.pose.arm);rel=swing.rel}
+        else if(b.pose.offhand&&!b.shielded)rel=b.pose.offhand;
       }
       if(a.weapon==='bow'&&!custom&&!h&&!go&&!b.idle&&b.aim===undefined){
         rel=add(rel,mul(main?[35,-20,-2]:[-39,4,31],1-Math.max(g,d,e,v)));
@@ -422,7 +449,7 @@
       roll[id]=blend(a.legs[id].roll,z.legs[id].roll);
       if(a.b.snipe||z.b.snipe)knee[id]=point(sub(a.legs[id].knee,a.legs[id].hip),sub(z.legs[id].knee,z.legs[id].hip));
       hand[id]=point(sub(a.arms[id].wrist,a.arms[id].shoulder),sub(z.arms[id].wrist,z.arms[id].shoulder));
-      if((id==='R'&&a.a.weapon==='axe')||a.a.weapon==='bow'){
+      if((id==='R'&&(a.a.weapon==='axe'||a.b.pose||z.b.pose))||a.a.weapon==='bow'){
         elbow[id]=point(sub(a.arms[id].elbow,a.arms[id].shoulder),sub(z.arms[id].elbow,z.arms[id].shoulder));
       }
       shoulderY[id]=blend(a.arms[id].shoulder[1]-a.shoulders[1],z.arms[id].shoulder[1]-z.shoulders[1]);
@@ -588,11 +615,14 @@
     const a=M.who(p), c=M.clip(p), f=clamp(frame,0,M.period(p)), t=M.phase(p,f);
     const k=M.read(p,f);
     const fk=fkAt(p.action==='walk'||p.action==='run'?p.action:'ready',t);
-    const h=p.role==='foot'?null:horseAt(options.stationary?'stand':p.action,options.gaitPhase??t,a,k,options.brace,options.ending);
+    const gait=options.gaitPhase??(p.action==='couch'?2*f/c.frames:t);
+    const brake=p.action==='couch'&&!options.stationary?
+      ease(f,Math.min(c.impact??(c.frames-1)*.55,c.frames-2),c.frames-1):0;
+    const h=p.role==='foot'?null:horseAt(options.stationary?'stand':p.action,gait,a,k,options.brace,options.ending,brake);
     const b=actionAt(p,t,k,fk,h,options);
     const falling=p.action==='collapse';
     const custom=falling?collapse(p,t,k,b,h):p.action==='compose'?mixPoses(p,f,k,b,angle):null;
-    const body=custom?custom.body:h?add(h.seat,[0,k.rootY*.36-(h.fast?3+2*cos(2*tau*t):0),k.rootZ*.46])
+    const body=custom?custom.body:h?add(h.seat,[0,k.rootY*.36-h.speed*(3+2*cos(2*tau*gait)),k.rootZ*.46])
       :[b.go?fk['pelvis'][0]+3.2*sin(t*tau):0,
         b.go?-175+(fk.rootY+830)*.135+b.drop-7:-180+b.drop+b.breath*.47,b.rootZ];
     const {legs,stride}=falling?collapseLegs(p,b,k,custom):legsFor(p,t,k,b,fk,h,body,custom);
@@ -601,7 +631,7 @@
     const neck=add(shoulders,rotate([0,-12,1],b.lean*(falling?.98:.55)*D));
     const head=add(neck,rotate([0,-24,3],b.lean*(falling?.98:.31)*D));
     const headTurn=custom?custom.headTurn:k.head+clamp(b.twist*.125,-6,6);
-    const nod=custom?custom.nod:k.nod+b.lean*.22-8*b.win+3*b.coil-b.hurt*12;
+    const nod=custom?custom.nod:k.nod+(b.pose?.gaze??(b.lean*.22-8*b.win+3*b.coil-b.hurt*12));
     const arms=armsFor(p,t,k,b,fk,h,shoulders,custom,options);
     const knot=add(head,turn(rotate([0,-20,-20],nod*D),headTurn));
     const strand=[knot], ntail=a.style==='long'?10:6;
@@ -618,10 +648,10 @@
     const capeLen=h?163:226;
     for(let i=0;i<=10;i++) {
       const u=i/10, lag=u*.9;
-      const lagWind=(b.slash||p.action==='thrust')?.85*pulse(b.q-lag*.16,.14,.55,.63,1):0;
+      const lagWind=(b.slash||p.action==='thrust')?(b.pose?1.31:.85)*pulse(b.q-lag*.16,.14,.55,.63,1):0;
       const wind=mix(b.flow,lagWind*a.flow,b.slash||p.action==='thrust'?u*.66:0);
       const breeze=a.regiment&&!h&&!falling?.115*(.8+sin(t*tau-u*2.4))*(1-wind)*u:0;
-      const angle=clamp((h?.fast?.32:h?.gait.speed?.48:h?.58:.17)+breeze+wind*(h?.86:1.04)
+      const angle=clamp((h?.fast?.58-.26*h.speed:h?.gait.speed?.48:h?.58:.17)+breeze+wind*(h?.86:1.04)
        +(.026+.105*Math.abs(wind))*sin(t*tau*(b.go?2:1)-lag*5)+.25*(1-u),-.05,1.77);
       const center=i===0?add(shoulders,rotate([0,-4,-17],falling?b.lean*D:0)):add(cape[i-1].center,[1.3*sin(t*tau-4*u),capeLen/10*cos(angle),-capeLen/10*sin(angle)]);
       if((falling||b.kneel>0)&&i){

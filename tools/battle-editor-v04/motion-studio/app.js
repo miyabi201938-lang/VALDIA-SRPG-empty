@@ -157,7 +157,7 @@
   }
   function renderLeft(){
     const y=$('left').querySelector('.motion-list')?.scrollTop||0;
-    const a=active(),p=S.p,actions=M.actions(p.role),keys=Object.keys(actions).filter(k=>k!=='snipe'||a.weapon==='bow');
+    const a=active(),p=S.p,actions=M.actions(p.role),keys=Object.keys(actions).filter(k=>M.accepts(k,a.weapon));
     $('left').innerHTML='<div class="character">'+heading('キャラクター',btn('add','plus','現在の人物を複製して別人物を作る','class="subtle"'))+
       '<button id="actor" data-cmd="actor" title="人物を選択">'+actorText(a)+icon('down',15)+'</button>'+
       '<div class="segment">'+Object.entries(M.roles).map(([id,label])=>pill('role',label,id===p.role,'data-id="'+id+'"')).join('')+'</div></div>'+
@@ -1005,7 +1005,7 @@
         const a=active();
         if(param==='height')a.scale=value/M.heights.mira;
         else a[param]=['scale','width','flow','headSize'].includes(param)?value/100:typeof value==='string'?value.trim():value;
-        if(param==='weapon'&&value!=='bow'&&S.p.action==='snipe')M.select(S.p,S.p.current,'foot','slash');
+        if(param==='weapon'&&!M.accepts(S.p.action,value))M.select(S.p,S.p.current,S.p.role,S.p.action);
         clip().showArt=false;break;
       }
       case 'angle':{

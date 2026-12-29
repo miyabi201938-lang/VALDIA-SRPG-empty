@@ -5,7 +5,7 @@
   else root.ValdiaDirectorData=factory(root.ValdiaBattleMotion,root.ValdiaWeaponMotion,root.ValdiaModel,root.ValdiaOpponents);
 })(globalThis,function (Speech,Weapon,M,O) {
   'use strict';
-  const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退',dismount:'落馬と撤退',snipe:'ジーナの狙撃'};
+  const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退',dismount:'落馬と撤退',snipe:'ジーナの狙撃',showcase:'第17小隊の一撃'};
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
   const empty=()=>({attackSta:0,defenseSta:0,openingMs:0,closingMs:0});
   const squad={
@@ -101,7 +101,18 @@
     Object.assign(scene.motion.sides.ally,{character:id,classId,baseClassId:classId,
       weapon:weapon==='dagger'?'sword':weapon,preferred:{}});
     scene.motion.enabled=true;
-    if(id!=='lucas')for(const s of scene.strikes)if(s.actor==='ally')delete s.approach;
+    for(const s of scene.strikes)if(s.actor==='ally'){
+      if(id!=='lucas')delete s.approach;
+      if(s.technique||s.shooting==='snipe'){
+        delete s.technique;delete s.shooting;
+        if(id==='gina'){
+          if(s.attackKind!=='followup')s.shooting='snipe';
+        }else{
+          if(id==='lucas'&&s.attackKind!=='followup')s.approach='charge';
+          s.technique=Speech.techniqueFor(scene.motion.sides.ally,s);
+        }
+      }
+    }
     return true;
   }
   function example(E,key='duel',params=null) {
@@ -119,7 +130,13 @@
     enemy.name=O.roleFor('mobile-infantry').title;
     Object.assign(s.motion.sides.ally,{classId:'mobile-infantry',baseClassId:'mobile-infantry'});
     const attack=(actor,outcome,damage,extra={})=>({actor,outcome,damage,style:'melee',spCost:0,...extra});
-    if(key==='snipe'){
+    if(key==='showcase'){
+      s.strikes=[attack('ally','critical',enemy.hp,{technique:'cleave',camera:1.08,spCost:2})];
+      const id=params?.get('ally')??'mira';
+      castAlly(s,id);
+      if(id==='gina')s.motion.range=3;
+      if(id==='lucas')s.layout.charge.duration=2.76;
+    }else if(key==='snipe'){
       castAlly(s,'gina');O.assign(s,'longbow-archer');
       s.motion.range=3;
       s.strikes=[attack('ally','hit',19,{style:'ranged',shooting:'snipe',camera:1.25}),
@@ -147,7 +164,7 @@
       s.strikes=[attack('ally','hit',12),attack('enemy','guard',3),attack('ally','critical',18,{spCost:2,attackKind:'followup',camera:1.2})];
     }
     if(params){
-      if(params.has('ally'))castAlly(s,params.get('ally'));
+      if(key!=='showcase'&&params.has('ally'))castAlly(s,params.get('ally'));
       if(params.has('nation'))O.uniform(s,params.get('nation'),'regular');
       if(params.has('ai')&&Object.hasOwn(Speech.aiProfiles,params.get('ai')))s.direction.enemyAI=params.get('ai');
     }
@@ -225,7 +242,7 @@
     for(const cut of c.segments){
       if(cut.index>s.index)break;
       if(cut.approach!=='charge'||!mounted(c.scene,cut.actor,cut))continue;
-      const len=Math.max(.01,cut.launch-cut.start);
+      const len=Math.max(.01,(cut.technique==='couch'?cut.impact:cut.launch)-cut.start);
       const t=clamp((mt-cut.start)/len),sign=cut.actor==='ally'?1:-1;
       const ramp=n=>{const u=clamp(n);return u*u*(3-2*u)};
       const rate=cfg.speed/100*(cut.weaponMotion?.moveRate??1);
@@ -299,12 +316,23 @@
     const raw=u[a].motionFrame?.x??u[a].x;
     const fraction=p.advance>1e-5?clamp(dir*(raw-p.start[a])/p.advance):0;
     const recovery=w?s.start+w.recoverStart/1000:s.settle-(s.hitStopSeconds||0);
-    const exit=smooth((mt-recovery)/Math.max(.001,returnAt(s)-recovery));
+    const stay=s.technique&&s.fall&&s.index===c.segments.length-1;
+    const exit=stay?0:smooth((mt-recovery)/Math.max(.001,returnAt(s)-recovery));
     const move=mt>=(w?s.launch:s.impact)?1:fraction;
     const x=mix(start[a],meet[a],move);
-    const hold=smooth((mt-windup(s))/Math.max(.03,s.impact-windup(s)))*
-      (1-smooth((mt-s.impact-.13)/Math.max(.1,returnAt(s)-s.impact-.14)));
-    const thrust=(Math.abs(meet[b]-meet[a])-(reach??320))*hold;
+    const marker=s.technique&&techniqueWindow(s);
+    // Complete the approach before the lead boot plants. Hold that mark
+    // while the hips travel and only give ground as the foot is lifted.
+    // Transfer the last part of the approach into the running steps.
+    // Both soles already carry weight on the opening drawing of a swing.
+    const footCut=marker&&s.technique!=='couch'&&w.move>0;
+    const plant=footCut?s.launch:marker?.plant??s.impact;
+    const startAt=marker&&s.technique!=='couch'?s.start+w.ready/1000:windup(s);
+    const back=marker?.back??s.impact+.13;
+    const hold=smooth((mt-startAt)/Math.max(.03,plant-startAt))*
+      (stay?1:1-smooth((mt-back)/Math.max(.1,returnAt(s)-back-.01)));
+    const settle=stay&&s.technique==='couch'&&w.charge?34*smooth((mt-s.impact)/Math.max(.01,marker.end-s.impact)):0;
+    const thrust=(Math.abs(meet[b]-meet[a])-(reach??320))*hold+settle;
     const retreat=p.contact[b]===p.end[b]?0:smooth((mt-recovery)/Math.max(.001,returnAt(s)-recovery));
     const recoil=clamp(dir*(u[b].x-mix(p.start[b],p.end[b],retreat))*1280,0,105);
     const sidestep=brace?Math.min(223,Math.max(0,(dir===1?1280-meet[b]:meet[b])-172))*Math.sin(Math.PI*brace):0;
@@ -523,6 +551,7 @@
   // The stand-alone recovery clip starts at full extension, so starting
   // that clip again here would read as a second, unscored blow.
   function windup(s){
+    if(s.technique)return s.launch;
     const ready=s.start??s.launch;
     const lead=.268/(s.weaponMotion?.attackRate??1);
     return Math.max(ready,Math.min(s.launch,(s.release??s.impact)-lead));
@@ -530,6 +559,29 @@
   function returnAt(s){
     const w=s.weaponMotion;
     return w?s.start+(w.recoverStart+w.recover)/1000:s.end-(s.hitStopSeconds||0);
+  }
+  function techniqueWindow(s){
+    const spec=M.specials[s.technique],ms=spec.ms/(s.weaponMotion?.attackRate??1);
+    const end=s.launch+s.weaponMotion.attack/1000;
+    const at=f=>f<=spec.impact?s.launch+(s.impact-s.launch)*f/spec.impact:
+      s.impact+(end-s.impact)*(f-spec.impact)/(spec.frames-spec.impact);
+    const tell={breaker:12,cleave:9,lunge:7,couch:8}[s.technique];
+    return {ms,plant:at(spec.plant??spec.impact),wind:at(tell),hit:s.impact,
+      follow:at(spec.impact+(s.technique==='lunge'?1:3))+(s.hitStopSeconds||0),
+      back:at({breaker:24,cleave:20,lunge:15,couch:16}[s.technique]),end};
+  }
+  function techniqueFrame(s,mt){
+    const times=s.weaponMotion.exposures;
+    if(times){
+      let at=(mt-s.launch)*1000*s.weaponMotion.attackRate+1e-7;
+      for(let i=0;i<times.length;i++){
+        if(at<times[i])return i;
+        at-=times[i];
+      }
+      return times.length-1;
+    }
+    const {ms}=techniqueWindow(s),spec=M.specials[s.technique];
+    return clamp(spec.impact+(mt-s.impact)*1000/ms,0,spec.frames-1);
   }
   function swing(s,mt,hit,last) {
     const release=s.release??s.impact;
@@ -562,6 +614,8 @@
     const riding=mounted(c.scene,side,s);
     const pose=present(c,E.evaluate(c,time)).units[side].pose;
     if(pose==='defeat')return {role:riding?'rider':'foot',action:'defeat'};
+    if(s?.actor===side&&s.technique)return {role:riding?'rider':'foot',
+      action:s.weaponMotion.attackPose,technique:s.technique};
     let action=pose;
     if(pose==='idle'||pose==='ready'){
       action=s?.actor===side?s.weaponMotion?.attackPose:s?.weaponMotion?.reactionPose;
@@ -571,6 +625,7 @@
     return {role:riding?'rider':'foot',action:action||'attack',...(sniping?{shooting:'snipe'}:{})};
   }
   function phaseName(s) {
+    if(s.technique)return M.specials[s.technique].label;
     if(s.shooting==='snipe')return '狙撃';
     return s.attackKind==='followup'?'追撃':s.approach==='charge'?'突撃':s.outcome==='critical'?'必殺':s.index?'反撃':'初撃';
   }
@@ -581,5 +636,5 @@
     const b=Speech.staBand(sta,maxSta);
     return h+' ・ '+({fresh:'余力あり',light:'軽い疲労',medium:'息切れ',heavy:'疲労限界'}[b]||'—');
   }
-  return {takes,squad,duelProfiles,readings17,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,arrowTarget,arrowPath,placeArrow};
+  return {takes,squad,duelProfiles,readings17,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,arrowTarget,arrowPath,placeArrow};
 });

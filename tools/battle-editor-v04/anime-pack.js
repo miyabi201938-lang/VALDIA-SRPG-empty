@@ -230,7 +230,7 @@
     p.tip={x:p.x+(tx-row.x)*r,y:p.y+(ty-row.y)*r,angle:Math.atan2(ty-gy,Math.abs(tx-gx))};
   }
   function cell(z,a,role,side,scene){
-    if(!enabled||!scene.motion?.enabled||!z||a.local||a.url&&!a.collapse)return;
+    if(!enabled||!scene.motion?.enabled||!z||a.local||a.gesture||a.url&&!a.collapse)return;
     const config=scene.motion.sides[side],action=z.p.action,f=z.f;
     if(config.source==='local')return;
     const ordinary=role?.regular;

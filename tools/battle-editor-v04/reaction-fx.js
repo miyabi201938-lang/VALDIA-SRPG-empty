@@ -11,11 +11,11 @@ function resolve(outcome,settings={},shared=null,manual=""){
  url:se==="auto"?manual||shared?.sound||"":""};
 }
 const actions={attack:"通常攻撃",followup:"追撃",move:"走行・踏み込み",ready:"構え",defeat:"撃破・倒れる"};
-function actionDefault(action,{weapon="common",terrain="plain",style="melee",mounted=false}={}){
+function actionDefault(action,{weapon="common",terrain="plain",style="melee",mounted=false,technique}={}){
  if(action==="ready")return ["sword","axe","spear","cavalry"].includes(weapon)?"armor":"none";
  if(action==="defeat")return "fall";
  if(action==="move")return mounted||weapon==="cavalry"?"hoof":terrain==="water"?"stepWater":["city","fort","road"].includes(terrain)?"stepStone":"stepDirt";
- if(action==="followup"&&weapon==="sword")return "thrust";
+ if(technique==="lunge"||action==="followup"&&weapon==="sword")return "thrust";
  return ({sword:"sword",spear:"thrust",axe:"axe",bow:"bow",magic:"magic",cavalry:"thrust",unarmed:"punch"})[weapon]||(style==="ranged"?"bow":style==="magic"?"magic":"sword")
 }
 function resolveAction(action,settings={},context={},shared=null){
@@ -27,6 +27,7 @@ function actionCues(compiled){
  const w=s.weaponMotion,weapon=compiled.scene.motion?.enabled?compiled.scene.motion.sides[s.actor].weapon:"common",terrain=compiled.scene.layout?.sides?.[s.actor]?.terrain,context={weapon,style:s.style,terrain:terrain&&terrain!=="inherit"?terrain:compiled.scene.terrain};
  const rider=w?.charge||compiled.scene.motion?.sides?.[s.actor]?.classId==="cavalry";
  if(rider)context.mounted=true;
+ if(s.technique)context.technique=s.technique;
  const add=(action,time,sharedKind=null)=>a.push({action,time,index:s.index,context,sharedKind});
  if(!w||w.ready>0)add("ready",s.start+.001,"ready");
  let moveStart=w?s.start+w.ready/1000:s.launch,moveEnd=w?s.launch:s.impact;
@@ -39,7 +40,7 @@ function actionCues(compiled){
   }
  }else{
    const motion=w?.actorSet?.move?.motion,rate=w?.moveRate??1;
-   if(!w?.customMove&&motion?.id==="mira-mobile-infantry-sword-move-20261226"&&motion.frames.length===6){
+   if(!s.technique&&!w?.customMove&&motion?.id==="mira-mobile-infantry-sword-move-20261226"&&motion.frames.length===6){
      // The running sheet lands on cels 1 and 4. The forward boot then
      // plants on the lunge in the next sheet, before the blade connects.
      const at=i=>motion.frames.slice(0,i).reduce((t,f)=>t+f.ms,0);
@@ -52,12 +53,30 @@ function actionCues(compiled){
        const t=s.launch+next.frames[0].ms/(w.attackRate??1)/1000;
        if(t<s.impact)add("move",t);
      }
+   }else if(s.technique&&!w?.customMove){
+     // Two successive soles in the single run cycle preceding the lift.
+     for(const u of [.02,.52])add("move",moveStart+u*(moveEnd-moveStart));
    }else{
      const interval=.19/rate;
      const count=Math.max(1,Math.ceil((moveEnd-moveStart)/interval));
      for(let i=0;i<count;i++)add("move",moveStart+(i+.35)*(moveEnd-moveStart)/count);
    }
  }
+ }
+ if(w?.technique&&Number.isFinite(w.plant)){
+  if(!rider)add("move",s.start+w.plant/1000);
+  else if(w.charge){
+   // Continue the same gallop phase while lowering the lance. Account for
+   // independently retimed approach and attack and the frozen impact.
+   const phase=w.move*w.moveRate/552,cycle=.552/w.attackRate;
+   for(let step=Math.floor(phase);step<=phase+2;step++)for(const beat of [0,.15,.39,.54]){
+    const u=step+beat-phase;
+    if(u>=-1e-8&&u<1.64){
+     const at=s.launch+Math.max(0,u)*cycle+.001;
+     add("move",at+(at>=s.impact?s.hitStopSeconds||0:0));
+    }
+   }
+  }
  }
  // Centre the passing blade just ahead of contact, after the wind-up.
  const action=s.attackKind==="followup"?"followup":"attack";

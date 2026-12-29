@@ -91,7 +91,7 @@
       line.setAttribute('aria-label',(heads?'目の高さを揃えた':'設定身長で並べた')+ids.length+'人');
       one.setAttribute('aria-label',short(id)+' '+M.dirs[i]);one.dataset.id=id;
       $('bookNav').hidden=mode==='sheet';nav.value=rig&&battleAngle?'stage':String(i);
-      $('bookMeta').textContent=M.people[id][0]+'　'+M.heights[id]+' cm　'+kit[id];
+      $('bookMeta').textContent=M.people[id][0]+'　'+M.heights[id]+' cm　'+(rig&&id==='lucas'?'騎兵　騎槍':kit[id]);
       $('bookPlay').textContent=short(id)+'で試写';
       $('bookFrame').hidden=mode!=='one';$('bookFrame').disabled=true;
       save.href=source(id);save.download=M.people[id][0]+'_8方向_透過.png';
@@ -135,7 +135,8 @@
     function open(mode='line'){
       const id=api.scene().motion.sides.ally.character;
       const params=new URLSearchParams(location.search);
-      api.stop();i=0;pair=null;battleAngle=false;
+      const move=api.compiled()?.segments.find(s=>s.actor==='ally'&&(s.technique||s.shooting));
+      api.stop();i=0;pair=null;battleAngle=mode==='moves'&&!!move;
       if(params.has('book')){
         const keys=params.get('pair')?.split(','),index=Number(params.get('angle'))/45;
         if(keys?.length===2&&keys[0]!==keys[1]&&keys.every(k=>squad.includes(k)))pair=keys;
@@ -143,7 +144,7 @@
         battleAngle=mode==='moves'&&params.get('angle')==='67';
       }
       if(!book.open)book.showModal();
-      choose(pair?.[0]||(squad.includes(id)?id:'mira'),mode,mode==='moves'?params.get('move')||'guard':undefined,
+      choose(pair?.[0]||(squad.includes(id)?id:'mira'),mode,mode==='moves'?params.get('move')||move?.technique||move?.shooting||'guard':undefined,
         params.get('detail')==='grip');
     }
     $('bookAll').onclick=()=>{pair=null;choose(actor,view)};
@@ -172,6 +173,9 @@
     };
     $('bookPlay').onclick=()=>{
       book.close();
+      if(view==='moves'&&($('moveType').value==='snipe'||Object.hasOwn(M.specials,$('moveType').value))){
+        api.showcase(actor);$('filmView').scrollIntoView({block:'center'});return;
+      }
       const el=$('castAlly');
       if(el.value!==actor){el.value=actor;el.dispatchEvent(new Event('change'))}
       $('filmView').scrollIntoView({block:'center'});

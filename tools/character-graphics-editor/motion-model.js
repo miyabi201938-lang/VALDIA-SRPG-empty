@@ -4,6 +4,14 @@
 const schema="valdia-character-motion-library",version=1;
 // Drawing scale in centimetres. Cross-checked against the character catalogue.
 const heights=Object.freeze({mira:178,gareth:195,lucas:187,gina:168,felix:175});
+// A marked attack in the battle editor uses the studio's exact exposures.
+// These are presentation choices. They have no effect on combat rules.
+const techniques=Object.freeze({
+ cleave:Object.freeze({label:'踏み込み斬り',frames:28,ms:46,impact:14,plant:12,weapon:'sword'}),
+ breaker:Object.freeze({label:'兜割り',frames:32,ms:54,impact:17,plant:14,weapon:'axe'}),
+ lunge:Object.freeze({label:'潜り突き',frames:24,ms:42,impact:11,plant:10,weapon:'dagger'}),
+ couch:Object.freeze({label:'騎槍突撃',frames:24,ms:46,impact:13,weapon:'spear'})
+});
 const weapons={common:"共通",sword:"剣",axe:"斧",spear:"槍",bow:"弓",magic:"魔法",cavalry:"騎兵",unarmed:"素手"};
 const poses={idle:"待機・呼吸",ready:"構え",move:"走行・突撃",attack:"通常攻撃",followup:"追撃",critical:"必殺攻撃",guard:"防御",evade:"回避",hit:"被弾",defeat:"撃破",recover:"復帰"};
 const sourceTypes=["pending","local","github"];
@@ -31,6 +39,6 @@ function move(m,index,delta){const target=index+delta;if(index<0||index>=m.frame
 function remove(m,index){if(index<0||index>=m.frames.length)return false;const [f]=m.frames.splice(index,1);if(f.id===m.impactFrameId)m.impactFrameId=null;return true}
 function candidates(character,local,shared){return [...local.filter(a=>a.character===character&&["battle","animation"].includes(a.category)&&a.mime==="image/png").map(a=>({source:"local",id:a.id,name:a.name||a.fileName||a.id,width:a.width,height:a.height,hasAlpha:a.hasAlpha,blob:a.blob})),...shared.filter(a=>a.character===character&&["battle","animation"].includes(a.category)&&typeof a.path==="string"&&/\.png$/i.test(a.path)&&!a.path.includes("..")&&a.path.startsWith("characters/")).map(a=>({source:"github",id:a.id,name:a.name||a.id,width:a.width,height:a.height,hasAlpha:a.hasAlpha,path:a.path}))].filter(a=>key(a.id))}
 function checkFrame(m,f,assets){if(f.source==="pending")return {ok:false,label:"画像未登録"};const a=assets.find(x=>x.source===f.source&&x.id===f.assetId);if(!a)return {ok:false,label:"参照素材なし"};if(a.width!==m.width||a.height!==m.height)return {ok:false,label:a.width&&a.height?"寸法不一致":"寸法未検査"};if(a.hasAlpha!==true)return {ok:false,label:a.hasAlpha===false?"透過なし":"透過未検査"};return {ok:true,label:"寸法・透過一致"}}
-return {schema,version,heights,weapons,poses,blank,frame,uid,normalizeMotion,normalize,empty,merge,duration,frameAt,impactTime,move,remove,candidates,checkFrame}
+return {schema,version,heights,techniques,weapons,poses,blank,frame,uid,normalizeMotion,normalize,empty,merge,duration,frameAt,impactTime,move,remove,candidates,checkFrame}
 });
 

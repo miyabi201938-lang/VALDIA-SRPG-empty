@@ -450,16 +450,17 @@
     if(kind==='sheet')return {name:prefix+'_連番シート_透過.png',blob:await frameBlob(grid(frames,cols)),checks};
     const pack=params.direct?{schema:Pack.SCHEMA,version:1,...timings(p,native),
       ...(params.targetPose?{pose:params.targetPose}:{}),source:'valdia-motion-studio',frames:packFrames}:meta(p,packFrames,native,factor);
+    if(!art&&Object.hasOwn(M.specials,p.action))pack.technique=p.action;
     // Cancel the sheet's fit margin at the very same foot anchor in battle.
     if(!art&&p.role!=='horse'){
       // The editor already applies cm/178 at the planted foot. Remove that
       // factor from the baked pose once, retaining custom studio adjustments.
       const base=Object.hasOwn(M.heights,p.current)?M.heights[p.current]/M.heights.mira:1;
-      const scale=p.role==='rider'?1:V.figureScale(!!V.recoilImage(M.who(p)));
+      const scale=p.role==='rider'?1:V.figureScale(p.action==='collapse'&&!!V.recoilImage(M.who(p)));
       pack.figureScale=Math.min(2,scale/(cam.scale*base));
       if(p.role==='rider'&&p.action==='collapse')pack.dismount=true;
     }
-    if(!art&&['charge','slash','thrust','guard'].includes(p.action)&&['spear','sword','axe','dagger'].includes(M.who(p).weapon)){
+    if(!art&&(Object.hasOwn(M.specials,p.action)||['charge','slash','thrust','guard'].includes(p.action))&&['spear','sword','axe','dagger'].includes(M.who(p).weapon)){
       // Keep a measured blade axis on each cel, including held copies.
       const points=all.map(i=>{
         const z=R.solve(p,i);

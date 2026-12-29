@@ -55,12 +55,24 @@ function compile(raw,request){
  // Per-cel exposure sheets from the preview editor. Omitted by the gameplay bridge.
  const tracks=request.previewTracks;
  const override=(data,original)=>Number.isInteger(data?.duration)&&data.duration>=40&&data.duration<=96000?data.duration:original;
- const ready=charge?0:override(tracks?.ready,length(actorSet.ready,base.ready));
- const stride=override(tracks?.move,length(actorSet.move,base.move));
  const hitTrack=tracks?.[attackPose]??(attackPose==="critical"&&atk.motion?.pose!=="critical"?tracks?.attack:null);
+ // A selected gesture takes the place of automatic art. Assigned frames,
+ // explicit motion IDs and local preview timing still have priority.
+ const specific=request.poses?.[attackPose]||request.preferred?.[attackPose]||
+   (attackPose!=='attack'&&(request.poses?.attack||request.preferred?.attack));
+ const gesture=!specific&&Object.hasOwn(M.techniques??{},request.technique)?M.techniques[request.technique]:null;
+ // The procedural approach has its own cadence. Do not inherit a long
+ // hold or unrelated footstep markers from an automatically matched atlas.
+ const approach=(pose,fallback)=>override(tracks?.[pose],gesture&&!request.preferred?.[pose]&&!request.poses?.[pose]?
+   fallback:length(actorSet[pose],fallback));
+ const ready=charge?0:approach('ready',base.ready),stride=approach('move',base.move);
  const rawMove=charge?clamp(Math.round((request.chargeDuration??2)*1000),1400,4000):base.flight?0:positions?positions.advance<.001?0:Math.max(80,Math.round(stride*Math.min(1,positions.advance/Math.max(.01,.52-base.reach)))):stride;
- const trialMs=override(hitTrack,attackPose==="followup"?request.previewFollowupMs:attackPose==="attack"?request.previewAttackMs:null),preview=Number.isInteger(trialMs)&&trialMs>=40&&trialMs<=96000?trialMs:null,rawAttack=preview??length(atk,base.attack),rawAt=preview!==null?(Number.isInteger(hitTrack?.contact)&&hitTrack.contact>=0&&hitTrack.contact<preview?hitTrack.contact:Math.round(preview*.5)):marker(atk,base.marker,rawAttack),
+ const trialMs=override(hitTrack,attackPose==="followup"?request.previewFollowupMs:attackPose==="attack"?request.previewAttackMs:null),preview=Number.isInteger(trialMs)&&trialMs>=40&&trialMs<=96000?trialMs:null,useGesture=gesture&&preview===null,
+   rawAttack=preview??(useGesture?gesture.frames*gesture.ms:length(atk,base.attack)),
+   rawAt=useGesture?gesture.impact*gesture.ms:preview!==null?(Number.isInteger(hitTrack?.contact)&&hitTrack.contact>=0&&hitTrack.contact<preview?hitTrack.contact:Math.round(preview*.5)):marker(atk,base.marker,rawAttack),
    move=rawMove/moveRate,attack=rawAttack/attackRate,at=rawAt/attackRate,flight=base.flight?base.flight+Math.min(8,Math.max(0,range-2))*90:0;
+ const linked=gesture&&hitTrack?.technique===request.technique&&preview!==null&&
+   Array.isArray(hitTrack.exposures)&&hitTrack.exposures.reduce((t,n)=>t+n,0)===preview;
  const attackStart=ready+move,release=attackStart+at,impact=release+flight,reactionTrial=override(request.targetTracks?.[reactionPose],["hit","guard","evade"].includes(reactionPose)?request.previewReactionMs?.[reactionPose]:null),reaction=Number.isInteger(reactionTrial)&&reactionTrial>=40&&reactionTrial<=96000?reactionTrial:length(targetSet[reactionPose],360);
  // A reaction marker is the cel that must already be on screen at contact.
  // Unmarked imported drawings keep their original start-at-impact convention.
@@ -77,9 +89,15 @@ function compile(raw,request){
  const response=reactionPose==="defeat"?Math.min(360,reaction):reaction;
  const original=Math.max(attackStart+attack,impact+response);
  const recoverStart=tracks?.recover||actorSet.recover.motion?original:Math.max(attackStart+attack,impact+response-anticipation);
- const recover=override(tracks?.recover,length(actorSet.recover,base.recover))+(original-recoverStart);
+ const recover=approach("recover",base.recover)+(original-recoverStart);
  const actorEnd=recoverStart+recover,end=reactionPose==="defeat"?Math.max(actorEnd,impact+reaction):actorEnd;
- return {weapon,actor,outcome,range,base,charge,positions,actorSet,targetSet,customMove:!!tracks?.move,customAttack:preview!==null,attackPose,reactionPose,reaction,anticipation,lead,ready,move,attack,moveRate,attackRate,attackStart,release,impact,flight,recoverStart,recover,end,split:base.style!=="melee"&&range>1};
+ const info={};
+ if(linked||useGesture){
+  info.technique=request.technique;
+  if(linked)info.exposures=hitTrack.exposures;
+  info.plant=attackStart+at*(gesture.plant??gesture.impact)/gesture.impact;
+ }
+ return {...info,weapon,actor,outcome,range,base,charge,positions,actorSet,targetSet,customMove:!!tracks?.move,customAttack:preview!==null,attackPose,reactionPose,reaction,anticipation,lead,ready,move,attack,moveRate,attackRate,attackStart,release,impact,flight,recoverStart,recover,end,split:base.style!=="melee"&&range>1};
 }
 function sample(choice,pose,ms,side,hold=false,forceLoop=false){
  const m=choice.motion,frame=m?M.frameAt(hold?{...m,loop:false}:forceLoop?{...m,loop:true}:m,ms):-1,f=frame>=0?m.frames[frame]:null;

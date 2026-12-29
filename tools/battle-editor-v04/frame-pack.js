@@ -8,6 +8,10 @@ function ordered(files){return Array.from(files).sort((a,b)=>a.name.localeCompar
 function timing(meta,count){
  const t={};
  if(meta?.dismount===true)t.dismount=true;
+ if(meta?.technique!==undefined){
+   requireValue(['cleave','breaker','lunge','couch'].includes(meta.technique),'攻撃動作が不正です');
+   t.technique=meta.technique;
+ }
  if(meta?.figureScale!==undefined){
    requireValue(number(meta.figureScale,.5,2),'人物の表示倍率が範囲外です');
    t.figureScale=meta.figureScale;
@@ -50,7 +54,7 @@ function track(frames,ms,meta){
  const times=meta?.durations??frames.map(()=>ms);
  const duration=times.reduce((sum,n)=>sum+n,0);
  const contact=meta?.impact==null?null:times.slice(0,meta.impact).reduce((sum,n)=>sum+n,0);
- return {duration,contact};
+ return {duration,contact,...(meta?.technique?{technique:meta.technique,exposures:[...times]}:{})};
 }
 function at(frames,pose,seconds,ms,meta){
  if(!frames?.length)return '';

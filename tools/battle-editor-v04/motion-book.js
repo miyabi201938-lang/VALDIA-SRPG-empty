@@ -4,7 +4,7 @@
   'use strict';
   const M=root.ValdiaModel,R=root.ValdiaRig,V=root.ValdiaRender;
   const $=key=>document.getElementById(key);
-  const actions=['guard','slash','snipe','run','thrust','hurt','dodge','collapse'];
+  const actions=['guard','slash','snipe',...Object.keys(M.specials),'run','thrust','hurt','dodge','collapse'];
   function mount(){
     const p=M.project(),stand=M.project(),still=$('moveStill'),moving=$('moveFrame');
     const select=$('moveType'),bar=$('moveSeek'),count=$('moveCount'),button=$('movePlay');
@@ -58,6 +58,10 @@
           if(w.bow.show)include(w.bow.tip,10);
         }
         if(z.shield)include(z.shield.center,72);
+        if(z.horse){
+          for(const pt of [z.horse.jaw,z.horse.poll,...z.horse.tail])include(z.P(pt),58);
+          for(const leg of z.horse.legs)include(z.P(leg.toe),24);
+        }
         for(const row of z.cape)for(const pt of row.points)include(z.P(pt),13);
         for(const leg of Object.values(z.legs))include(z.P(leg.ankle),44);
       }
@@ -70,16 +74,17 @@
     }
     function show(id,yaw,move=action,f,closeUp=detail){
       stop();actor=id;angle=yaw;action=actions.includes(move)?move:'guard';
-      const bow=p.cast[id].weapon==='bow';
-      if(action==='snipe'&&!bow)action='slash';
+      const weapon=p.cast[id].weapon,bow=weapon==='bow';
+      if(!M.accepts(action,weapon))action=M.signature(weapon,id==='lucas'?'rider':'foot')||'slash';
+      const riding=action==='couch',role=riding?'rider':'foot';
       detail=closeUp;
       hand.setAttribute('aria-pressed',String(detail));
       hand.setAttribute('aria-label',detail?'全身に戻す':'手元を拡大');
-      M.select(p,id,'foot',action);M.select(stand,id,'foot','ready');
+      M.select(p,id,role,action);M.select(stand,id,role,riding?'stand':'ready');
       select.value=action;
       for(const option of select.options){
-        option.text=bow&&option.value==='slash'?'通常射撃・立ち撃ち':M.label(option.value,M.who(p).weapon,'foot');
-        option.hidden=option.disabled=option.value==='snipe'&&!bow;
+        option.text=bow&&option.value==='slash'?'通常射撃・立ち撃ち':M.label(option.value,weapon,role);
+        option.hidden=option.disabled=!M.accepts(option.value,weapon);
       }
       const name=select.selectedOptions[0].text;
       const focus=detail?(M.who(p).weapon==='bow'?'弦を引く右手':'右手'):'全身';
@@ -87,7 +92,7 @@
         canvas.setAttribute('aria-label',[M.people[id][0],label,angle+'度',focus].join(' '));
       }
       $('bookGuide').textContent=detail?focus+'を拡大中。「手元」で全身に戻ります。':
-        '作画工房の徒歩モデル。「手元」で握りを拡大できます。';
+        (riding?'ルーカスとセレナの騎乗モデル。':'作画工房の徒歩モデル。')+'「手元」で握りを拡大できます。';
       $('moveLabel').textContent=name;
       $('moveStage').setAttribute('aria-pressed',String(angle===67));
       const c=M.clip(p);

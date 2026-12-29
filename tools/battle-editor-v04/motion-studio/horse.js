@@ -96,8 +96,8 @@
     transform(A,rot,dir,len/125);
     for(let i=0;i<10;i++){
       const u=i/9, ripple=sin(pose.t*tau*(h.fast?2:1)-u*5);
-      transform([-13-18*u,-123+u*100],-rot*dir+(h.fast?.13:-.53)+.15*ripple,Math.max(.46,Math.abs(sin(yaw))),1);
-      const tip=-36-21*(1-u)+(h.fast?-27:8)+ripple*11;
+      transform([-13-18*u,-123+u*100],-rot*dir+(-.53+.66*h.speed)+.15*ripple,Math.max(.46,Math.abs(sin(yaw))),1);
+      const tip=-36-21*(1-u)+(8-35*h.speed)+ripple*11;
       shape('M12 -8 C-24 -12 -32 31 '+tip+' 23 Q-47 35 -28 25 L-32 32 Q-15 31 6 19Z',grad(1,-6,-55,23,tone(mane,-.26),mane,tone(mane,-.11)),tone(dark,-.05),1);
       line('M-8 1 Q-38 28 '+(tip+10)+' 25',tone(mane,.3),1.4);
       restore();
@@ -185,14 +185,14 @@
     const coat=coats[pose.a.horse];
     const legs=h.legs.slice().sort((a,b)=>P(a.upper)[2]-P(b.upper)[2]);
     const rear=cos(yaw)<-.36;
-    if(!rear)tuft(d,h.tail.map(p=>P(p).slice(0,2)),coat[1],16,h.fast?2.3:.6);
+    if(!rear)tuft(d,h.tail.map(p=>P(p).slice(0,2)),coat[1],16,.6+1.7*h.speed);
     for(const l of legs.slice(0,2))leg(d,l,true,coat);
     if(rear)neck(d,coat);
     trunk(d,coat);
     for(const l of legs.slice(2))leg(d,l,false,coat);
     if(rear||Math.abs(sin(yaw))>.44)tack(d,coat);
     if(!rear)neck(d,coat);
-    if(rear)tuft(d,h.tail.map(p=>P(p).slice(0,2)),coat[1],16,h.fast?2.3:.6);
+    if(rear)tuft(d,h.tail.map(p=>P(p).slice(0,2)),coat[1],16,.6+1.7*h.speed);
   }
   root.ValdiaHorse={render,coats,front:d=>neck(d,coats[d.a.horse])};
 })(globalThis);

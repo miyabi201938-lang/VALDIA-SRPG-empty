@@ -54,6 +54,8 @@
   const fallPosition=M.clamp((Number(params.get('fall'))||0)/M.fall.last);
   function linkedAction(){
     if(request==='defeat')return 'collapse';
+    const key=params.get('technique');
+    if(Object.hasOwn(M.specials,key)&&Object.hasOwn(M.actions(riding?'rider':'foot'),key))return key;
     if(riding)return request==='move'?'gallop':request==='idle'?'stand':'charge';
     if(params.get('shooting')==='snipe'&&params.get('weapon')==='bow')return 'snipe';
     return Object.hasOwn(I.sourceActions,request)?I.sourceActions[request]:'slash';
@@ -79,7 +81,7 @@
     }
     M.select(p,actor,riding?'rider':'foot',linkedAction());
     const first=Object.values(M.clip(p).sheets)[0];
-    p.angle=first?.angle??(side==='enemy'?302:riding||request==='defeat'||p.action==='snipe'?67:64);
+    p.angle=first?.angle??(side==='enemy'?302:riding||request==='defeat'||p.action==='snipe'||Object.hasOwn(M.specials,p.action)?67:64);
   }
   async function send(p,frame){
     if(!connected||!window.opener||window.opener.closed)throw Error('元の画面を開き直すか、書き出しから「バトル用JSON」をお使いください。');

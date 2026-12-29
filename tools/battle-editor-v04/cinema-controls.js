@@ -34,6 +34,27 @@
     document.querySelectorAll('#filmNav i,#film i').forEach(n=>icon(n,n.dataset.icon));
     $('filmNav').hidden=false;
     for(const [key,title] of Object.entries(D.takes))$('filmTake').add(new Option(title,key));
+    const M=root.ValdiaModel;
+    function showcase(id){
+      hint('');$('filmSide').value='ally';
+      const params=new URLSearchParams({ally:id});
+      const d=lastCompiled?.scene.direction;
+      if(d?.enemyAI)params.set('ai',d.enemyAI);
+      if(d?.enemyNation)params.set('nation',d.enemyNation);
+      api.take('showcase',params);
+    }
+    for(const id of ['mira','gareth','lucas','gina','felix']){
+      const [name,,weapon]=M.people[id],key=M.signature(weapon,id==='lucas'?'rider':'foot');
+      const label=M.label(key,weapon,id==='lucas'?'rider':'foot');
+      const btn=document.createElement('button'),pic=new Image(),title=document.createElement('span'),desc=document.createElement('small');
+      btn.type='button';btn.dataset.id=id;btn.title=name+'　'+label;
+      btn.setAttribute('aria-label',name+'の'+label+'を開く');
+      pic.alt='';pic.loading='lazy';pic.src=id==='mira'?'../../characters/mira/personality_reference/mira_front_bust_short_ponytail.png':'trial-art/faces/'+id+'.webp';
+      title.textContent=name.split('・')[0];desc.textContent=id==='gina'?'狙撃':label;
+      const face=document.createElement('span');face.className='squad-face';face.append(pic);
+      title.append(desc);btn.append(face,title);btn.onclick=()=>showcase(id);$('filmSquad').append(btn);
+    }
+    $('castShowcase').onclick=()=>showcase(lastCompiled?.scene.motion.sides.ally.character??'mira');
     function mode(value,id){
       if(active!==value)api.stop();
       active=value;
@@ -100,6 +121,9 @@
       $('filmSpeed').value=$('speed').value;
       const key=Object.keys(D.takes).find(k=>D.takes[k]===scene.title);
       if(key)$('filmTake').value=key;
+      const series=key==='showcase'&&!$('filmTrial').hidden;
+      $('filmSquad').hidden=!series;$('castShowcase').hidden=series;
+      for(const b of $('filmSquad').children)b.setAttribute('aria-pressed',String(b.dataset.id===scene.motion.sides.ally.character));
       lastCompiled=compiled;
     }
     const fields=[['filmHp','hp','maxHp'],['filmSta','sta','maxSta']];
@@ -126,6 +150,28 @@
         a.registered&&mf?'　原画 '+String(mf.frameIndex+1).padStart(2,'0'):'';
       const mark=cont?.shooting==='snipe'&&frame.time>=cont.start&&frame.time<cont.release?'狙撃':frame.phase;
       put('filmTrace',(frame.hitStopping?'停止中 ・ ':'')+mark+'　'+v.actionLabel+drawing);
+      const action=cont&&scene.motion.enabled&&root.ValdiaBattleMotion.techniqueFor(scene.motion.sides[cont.actor],scene.strikes[i]);
+      $('filmGesture').hidden=!action;
+      if(action){
+        const el=$('filmTechnique'),option=el.options[1],spec=M.specials[action];
+        if(option.value!==action){option.value=action;option.text=spec.label+'・'+spec.frames+'枚'}
+        el.value=cont.technique??'normal';
+        const source=scene.motion.sides[cont.actor],pose=cont.weaponMotion.attackPose,art=scene.assets[cont.actor].poses;
+        el.disabled=!!(cont.weaponMotion.customAttack||source.preferred[pose]||art[pose]||
+          (pose!=='attack'&&(source.preferred.attack||art.attack)));
+        el.title=el.disabled?'指定の作画を優先しています':'この一撃に使う動作';
+        const window=cont.technique&&D.techniqueWindow(cont);
+        if(window&&frame.time>=cont.launch&&frame.time<window.end+cont.hitStopSeconds){
+          const f=D.techniqueFrame(cont,v.E.motionTime(cont,frame.time));
+          const count=cont.weaponMotion.exposures?.length??spec.frames;
+          put('filmTrace',(frame.hitStopping?'停止中 ・ ':'')+spec.label+'　'+(1+Math.floor(f+1e-7))+' / '+count);
+        }
+        for(const [id,key] of [['filmPrepare','wind'],['filmFollow','follow']]){
+          const b=$(id);b.hidden=!window;
+          if(window)b.setAttribute('aria-current',String(Math.abs(frame.time-window[key])<.001));
+        }
+        put('filmFollow',action==='couch'||action==='lunge'?'引き戻し':'振り抜き');
+      }
       $('filmBow').hidden=!cont||!scene.motion.enabled||cont.style!=='ranged'||
         scene.motion.sides[cont.actor].weapon!=='bow'||D.mounted(scene,cont.actor,cont);
       if(!$('filmBow').hidden){
@@ -160,7 +206,7 @@
     }
     function issue(message){
       $('filmError').hidden=!message;put('filmError',message);
-      if(message)$('filmFall').hidden=$('filmBow').hidden=true;
+      if(message)$('filmFall').hidden=$('filmBow').hidden=$('filmGesture').hidden=true;
       for(const id of ['filmPrev','filmNext','filmPlay','filmFirst','filmContact','filmHitbox','filmSeek','sceneOut','filmStill'])$(id).disabled=!!message;
     }
     function transport(){if(api.playing())api.pause();else api.play()}
@@ -193,6 +239,10 @@
     const current=()=>lastCompiled?.segments.find(x=>lastFrame.time<x.end)??lastCompiled?.segments.at(-1);
     $('filmContact').onclick=()=>{const s=current();if(s)api.jump(s.index,s.impact)};
     $('filmStance').onchange=()=>{const s=current();if(s)api.shooting(s.index,$('filmStance').value)};
+    $('filmTechnique').onchange=()=>{const s=current();if(s)api.technique(s.index,$('filmTechnique').value)};
+    for(const [id,key] of [['filmPrepare','wind'],['filmFollow','follow']])$(id).onclick=()=>{
+      const s=current();if(s?.technique)api.jump(s.index,D.techniqueWindow(s)[key]);
+    };
     for(const [id,key] of [['filmAim','aim'],['filmRelease','release']])$(id).onclick=()=>{
       const s=current();
       if(s)api.jump(s.index,D.shotWindow(s,lastCompiled.scene.motionSpeed.attack)[key]);
