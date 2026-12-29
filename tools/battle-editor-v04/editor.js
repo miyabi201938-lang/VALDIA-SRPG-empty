@@ -518,7 +518,12 @@ function shotActor(frame,side,override=null){
   const cut=compiled.segments.find(s=>frame.time<s.end)??compiled.segments.at(-1);
   // In the selected cut keep the same drawing throughout the approach
   // and the return. Manual and imported poses still have first refusal.
-  const gesture=!override&&cut?.actor===side&&cut.technique&&!scene.motion.sides[side].preferred[v.pose];
+  const config=scene.motion.sides[side];
+  // In a counter sequence, use the same model while receiving as
+  // while attacking. Keep a dedicated defeat drawing and hand-picked poses.
+  const series=side==='ally'&&config.source==='auto'&&v.pose!=='defeat'&&
+    compiled.segments.some(s=>s.actor===side&&s.technique&&!s.weaponMotion?.customAttack);
+  const gesture=!override&&(series||cut?.actor===side&&cut.technique)&&!config.preferred[v.pose];
   if(gesture)v.motionFrame=null;
   const dedicatedSource=["followup","critical"].includes(v.pose)&&!localPoses[side][v.pose]?.length&&v.motionFrame?.sourcePose===v.pose?sharedURL(motionAssets?.resolve(v.motionFrame))||"":"";
   const trialPose=window.ValdiaSpriteSwap.localPose(localPoses[side],v.pose,!dedicatedSource&&!a.poses[v.pose]),localTrial=!!trialPose;

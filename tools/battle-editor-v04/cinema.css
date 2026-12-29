@@ -122,7 +122,10 @@ body:has(#film:not([hidden])) {background:#10141b}
 #film #filmEvents i.fall {background:#7ecdbf;transform:translateX(-50%);border-radius:50%}
 #filmFall {font-size:12px;justify-content:flex-end;padding:6px 0 4px;border-top:1px solid var(--edge);gap:5px}
 :is(#filmBow,#filmGesture) {border-top:1px solid var(--edge);gap:5px;padding:7px 0;font-size:12px}
-:is(#filmBow,#filmGesture)[hidden] {display:none}
+:is(#filmBow,#filmGesture,#filmFootwork)[hidden] {display:none}
+#filmFootwork {gap:6px;padding-bottom:6px;font-size:12px;color:#9bdacc}
+#film #filmFootwork button {flex:1;min-height:32px;padding:4px 2px;font-size:12px;white-space:nowrap}
+#film #filmFootwork button[aria-current=true] {color:#a6e8d9;background:#1a3739;border-color:#539f94}
 :is(#filmBow,#filmGesture) label {color:#9bdacc;margin:0;width:auto}
 #film :is(#filmBow,#filmGesture) select {flex:1;min-width:0;font-size:12px;padding:4px 3px}
 #film :is(#filmBow,#filmGesture) button {font-size:12px;padding:4px 8px;min-height:32px;white-space:nowrap}

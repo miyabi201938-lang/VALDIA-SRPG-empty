@@ -35,13 +35,13 @@
     $('filmNav').hidden=false;
     for(const [key,title] of Object.entries(D.takes))$('filmTake').add(new Option(title,key));
     const M=root.ValdiaModel;
-    function showcase(id){
+    function showcase(id,series='showcase'){
       hint('');$('filmSide').value='ally';
       const params=new URLSearchParams({ally:id});
       const d=lastCompiled?.scene.direction;
       if(d?.enemyAI)params.set('ai',d.enemyAI);
       if(d?.enemyNation)params.set('nation',d.enemyNation);
-      api.take('showcase',params);
+      api.take(series,params);
     }
     for(const id of ['mira','gareth','lucas','gina','felix']){
       const [name,,weapon]=M.people[id],key=M.signature(weapon,id==='lucas'?'rider':'foot');
@@ -52,7 +52,9 @@
       pic.alt='';pic.loading='lazy';pic.src=id==='mira'?'../../characters/mira/personality_reference/mira_front_bust_short_ponytail.png':'trial-art/faces/'+id+'.webp';
       title.textContent=name.split('・')[0];desc.textContent=id==='gina'?'狙撃':label;
       const face=document.createElement('span');face.className='squad-face';face.append(pic);
-      title.append(desc);btn.append(face,title);btn.onclick=()=>showcase(id);$('filmSquad').append(btn);
+      title.append(desc);btn.append(face,title);
+      btn.onclick=()=>showcase(id,lastCompiled?.scene.title===D.takes.riposte?'riposte':'showcase');
+      $('filmSquad').append(btn);
     }
     $('castShowcase').onclick=()=>showcase(lastCompiled?.scene.motion.sides.ally.character??'mira');
     function mode(value,id){
@@ -121,7 +123,8 @@
       $('filmSpeed').value=$('speed').value;
       const key=Object.keys(D.takes).find(k=>D.takes[k]===scene.title);
       if(key)$('filmTake').value=key;
-      const series=key==='showcase'&&!$('filmTrial').hidden;
+      const series=['showcase','riposte'].includes(key)&&!$('filmTrial').hidden;
+      $('filmSquad').setAttribute('aria-label',scene.title+'を試写');
       $('filmSquad').hidden=!series;$('castShowcase').hidden=series;
       for(const b of $('filmSquad').children)b.setAttribute('aria-pressed',String(b.dataset.id===scene.motion.sides.ally.character));
       lastCompiled=compiled;
@@ -152,6 +155,15 @@
       put('filmTrace',(frame.hitStopping?'停止中 ・ ':'')+mark+'　'+v.actionLabel+drawing);
       const action=cont&&scene.motion.enabled&&root.ValdiaBattleMotion.techniqueFor(scene.motion.sides[cont.actor],scene.strikes[i]);
       $('filmGesture').hidden=!action;
+      $('filmFootwork').hidden=!cont?.runIn;
+      if(cont?.runIn){
+        const stamps=cont.footfalls;
+        for(const b of $('filmFootwork').querySelectorAll('button')){
+          const time=stamps[b.dataset.step];
+          b.title=time.toFixed(3)+'秒';
+          b.setAttribute('aria-current',String(Math.abs(frame.time-time)<.001));
+        }
+      }
       if(action){
         const el=$('filmTechnique'),option=el.options[1],spec=M.specials[action];
         if(option.value!==action){option.value=action;option.text=spec.label+'・'+spec.frames+'枚'}
@@ -218,7 +230,11 @@
     $('sceneOut').onclick=api.save;
     $('toStudio').onclick=()=>api.studio(side());
     $('filmSpeech').onclick=()=>{api.speech(side());mode(false,'speechPanel')};
-    $('filmLoad').onclick=()=>{hint('');api.take($('filmTake').value)};
+    $('filmLoad').onclick=()=>{
+      const key=$('filmTake').value,id=lastCompiled?.scene.motion.sides.ally.character;
+      if(['showcase','riposte'].includes(key)&&Object.hasOwn(D.squad,id))showcase(id,key);
+      else{hint('');api.take(key)}
+    };
     $('filmPlay').onclick=transport;$('filmHitbox').onclick=transport;
     $('filmFirst').onclick=first;$('filmPrev').onclick=()=>shift(-1);$('filmNext').onclick=()=>shift(1);
     $('filmSeek').oninput=()=>api.seek(Number($('filmSeek').value));
@@ -240,6 +256,9 @@
     $('filmContact').onclick=()=>{const s=current();if(s)api.jump(s.index,s.impact)};
     $('filmStance').onchange=()=>{const s=current();if(s)api.shooting(s.index,$('filmStance').value)};
     $('filmTechnique').onchange=()=>{const s=current();if(s)api.technique(s.index,$('filmTechnique').value)};
+    for(const b of $('filmFootwork').querySelectorAll('button'))b.onclick=()=>{
+      const s=current();if(s?.runIn)api.jump(s.index,s.footfalls[b.dataset.step]);
+    };
     for(const [id,key] of [['filmPrepare','wind'],['filmFollow','follow']])$(id).onclick=()=>{
       const s=current();if(s?.technique)api.jump(s.index,D.techniqueWindow(s)[key]);
     };

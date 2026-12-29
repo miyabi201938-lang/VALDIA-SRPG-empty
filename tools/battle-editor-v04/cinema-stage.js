@@ -288,6 +288,15 @@
       const y=Y+(side==='enemy'?-3:0);
       const scale=factor(side);
       pos[side]={x,y,onHorse,scale,brace:onHorse&&side===s?.target?brace:0};
+      if(!v.single&&live&&s.runIn&&side===s.actor&&a.gesture&&!onHorse&&mt<s.launch){
+        const start=s.start+s.weaponMotion.ready/1000;
+        const distance=D.approachDistance(compiled,s,reach,spacing);
+        if(mt>=start&&distance>0&&s.launch>start){
+          const forward=sin((side==='ally'?67:58)*pi/180);
+          pos[side].runIn={technique:s.technique,phase:clamp((mt-start)/(s.launch-start)),
+            distance:distance/(scaleFor(a,pos[side],false)*forward)};
+        }
+      }
     }
     return {...v,s,t,mt,live,crit,zoom,shake,pos,phase,fx,role};
   }
@@ -320,7 +329,7 @@
     const pose=bracing?'guard':gesture||continuing||drawing?(w?.attackPose??(s.attackKind==='followup'?'followup':'attack')):
       shot||performing&&v.mt>=s.launch?'ready':unit.pose,riding=point.onHorse;
     const move=pose==='move',attack=['attack','critical','followup'].includes(pose);
-    const name=gesture??(riding?(move?'gallop':attack?'charge':pose==='defeat'?'collapse':'stand'):
+    const name=point.runIn?'ready':gesture??(riding?(move?'gallop':attack?'charge':pose==='defeat'?'collapse':'stand'):
         drawing&&s.shooting==='snipe'?'snipe':
         ({idle:'ready',move:'run',ready:'ready',followup:'thrust',attack:'slash',critical:'slash',guard:'guard',
           hit:'hurt',evade:'dodge',defeat:'collapse',recover:'ready'}[pose]??'ready'));
@@ -328,7 +337,12 @@
     const c=M.clip(p);
     let f=v.mt*1000/c.ms;
     if(v.single)f=unit.poseTime*1000/c.ms;
+    else if(point.runIn)f=point.runIn.phase*c.frames;
     else if(gesture)f=D.techniqueFrame(s,v.mt);
+    else if(name==='ready'&&v.actors[side].gesture&&s?.technique){
+      const at=v.mt<s.launch?(s.runIn?s.start+w.ready/1000:s.launch):D.techniqueWindow(s).end;
+      f=(v.mt-at)*1000/c.ms;
+    }
     else if(move){
       const start=(s?.start||0)+(w?.ready||0)/1000;
       const span=s&&D.windup(s)-start;
@@ -371,7 +385,7 @@
       ending={kind,elapsed,joy:kind==='joy'?pulse(elapsed,0,.39,.87,1.43):0,
         grief:kind==='grief'?ease(elapsed,-.17,.72):0};
     }
-    const z=R.solve(p,f,side==='ally'?67:302,{gaitPhase:mountedRun,parry,
+    const z=R.solve(p,f,side==='ally'?67:302,{gaitPhase:mountedRun,parry,runIn:point.runIn,
       bladeOffset,brace:point.brace,stationary,ending,highAim:who.weapon==='bow'&&
         (s?.outcome==='miss'||s&&D.mounted(v.scene,s.target,s))});
     z.ending=ending;
@@ -857,9 +871,14 @@
   }
   function closeup(c,pool,v){
     const lineData=v.line;
-    if(!v.subtitles||!v.fx||!v.crit||!lineData?.portrait||v.s.actor!==lineData.side)return;
+    const early=!v.single&&v.s?.runIn&&v.s.index===0&&!v.reduced&&v.dramatic;
+    if(!v.subtitles||(!v.fx&&!early)||!v.crit||!lineData?.portrait||v.s.actor!==lineData.side)return;
     // Leave the preparation, release and follow-through visible.
-    const phase=v.s.shooting==='snipe'?v.t-v.s.release+.42:
+    // Bring the cut-in forward into the call. The actual stride and the
+    // planted feet remain readable even for a short three-quarter attack.
+    const end=early?v.s.start+v.s.weaponMotion.ready/1000:0;
+    const phase=early?-.12+.7*(v.t-end)/max(.18,min(.64,end-.038)):
+      v.s.shooting==='snipe'?v.t-v.s.release+.42:
       v.s.technique?v.phase+min(.65,.58*(v.s.impact-v.s.launch)):
       v.s.style==='ranged'?v.t-v.s.release+.1:v.phase;
     if(phase>-.12||phase<-.82)return;

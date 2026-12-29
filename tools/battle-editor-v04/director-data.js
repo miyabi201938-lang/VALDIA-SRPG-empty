@@ -5,7 +5,7 @@
   else root.ValdiaDirectorData=factory(root.ValdiaBattleMotion,root.ValdiaWeaponMotion,root.ValdiaModel,root.ValdiaOpponents);
 })(globalThis,function (Speech,Weapon,M,O) {
   'use strict';
-  const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退',dismount:'落馬と撤退',snipe:'ジーナの狙撃',showcase:'第17小隊の一撃'};
+  const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退',dismount:'落馬と撤退',snipe:'ジーナの狙撃',showcase:'第17小隊の一撃',riposte:'第17小隊の反撃'};
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
   const empty=()=>({attackSta:0,defenseSta:0,openingMs:0,closingMs:0});
   const squad={
@@ -136,6 +136,27 @@
       castAlly(s,id);
       if(id==='gina')s.motion.range=3;
       if(id==='lucas')s.layout.charge.duration=2.76;
+    }else if(key==='riposte'){
+      const id=Object.hasOwn(squad,params?.get('ally'))?params.get('ally'):'gareth';
+      const bow=id==='gina',horse=id==='lucas',shield=id==='gareth',parry=shield||id==='mira';
+      s.direction.openingMs=1050;
+      s.direction.enemyAI='assault';
+      if(bow||horse){
+        O.assign(s,'longbow-archer');
+        s.motion.range=3;
+        if(horse)s.layout.charge.duration=2.21;
+      }
+      const enemyStyle=bow||horse?'ranged':'melee';
+      const allyStyle=bow?'ranged':'melee';
+      // The first counter is a quick check. Keep the long gesture for
+      // last attack, after the second exchange changes their footing.
+      s.strikes=[
+        attack('enemy',parry?'guard':'hit',shield?2:4,{style:enemyStyle}),
+        attack('ally','hit',11,{style:allyStyle,spCost:1}),
+        attack('enemy',shield?'hit':'miss',shield?4:0,{style:enemyStyle}),
+        attack('ally','critical',enemy.hp-11,{style:allyStyle,technique:'cleave',camera:1.08,spCost:2})
+      ];
+      castAlly(s,id);
     }else if(key==='snipe'){
       castAlly(s,'gina');O.assign(s,'longbow-archer');
       s.motion.range=3;
@@ -164,7 +185,7 @@
       s.strikes=[attack('ally','hit',12),attack('enemy','guard',3),attack('ally','critical',18,{spCost:2,attackKind:'followup',camera:1.2})];
     }
     if(params){
-      if(key!=='showcase'&&params.has('ally'))castAlly(s,params.get('ally'));
+      if(key!=='showcase'&&key!=='riposte'&&params.has('ally'))castAlly(s,params.get('ally'));
       if(params.has('nation'))O.uniform(s,params.get('nation'),'regular');
       if(params.has('ai')&&Object.hasOwn(Speech.aiProfiles,params.get('ai')))s.direction.enemyAI=params.get('ai');
     }
@@ -187,6 +208,14 @@
       (s?.approach==='charge'&&s.actor===side);
   }
   function extend(compiled,tracks={}) {
+    for(const s of compiled.segments){
+      const w=s.weaponMotion;
+      if(s.technique&&s.technique!=='couch'&&w?.move>0&&!w.customMove&&!w.customAttack&&
+          !compiled.scene.motion.sides[s.actor].preferred?.move&&!compiled.scene.assets[s.actor].poses.move){
+        s.runIn=M.runIn;
+        s.footfalls=footfalls(s);
+      }
+    }
     const last=compiled.segments.at(-1);
     if(last&&last.after.hp[last.target]===0){
       const f=M.fall,start=last.impact+last.hitStopSeconds;
@@ -305,6 +334,13 @@
     });
     floorPlans.set(c,{spacing,plan});
     return plan;
+  }
+  // The origin follows the same easing as the feet. Use the measured
+  // gap at impact, which changes with both weapons and the opponent.
+  function approachDistance(c,s,reach,spacing){
+    const {start,meet}=marks(c,spacing)[s.index];
+    const dir=s.actor==='ally'?1:-1;
+    return dir*(meet[s.actor]-start[s.actor])+Math.abs(meet[s.target]-meet[s.actor])-(reach??320);
   }
   function floor(c,s,frame,mt,{reach,brace=0,staging=0,spacing}={}){
     const u=frame.units,p=s?.positions;
@@ -560,6 +596,11 @@
     const w=s.weaponMotion;
     return w?s.start+(w.recoverStart+w.recover)/1000:s.end-(s.hitStopSeconds||0);
   }
+  function footfalls(s){
+    const start=s.start+s.weaponMotion.ready/1000;
+    const at=k=>start+k*(s.launch-start);
+    return {right:at(s.runIn.right),left:at(s.runIn.left),plant:techniqueWindow(s).plant};
+  }
   function techniqueWindow(s){
     const spec=M.specials[s.technique],ms=spec.ms/(s.weaponMotion?.attackRate??1);
     const end=s.launch+s.weaponMotion.attack/1000;
@@ -636,5 +677,5 @@
     const b=Speech.staBand(sta,maxSta);
     return h+' ・ '+({fresh:'余力あり',light:'軽い疲労',medium:'息切れ',heavy:'疲労限界'}[b]||'—');
   }
-  return {takes,squad,duelProfiles,readings17,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,arrowTarget,arrowPath,placeArrow};
+  return {takes,squad,duelProfiles,readings17,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,approachDistance,arrowTarget,arrowPath,placeArrow};
 });

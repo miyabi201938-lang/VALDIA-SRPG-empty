@@ -53,9 +53,8 @@ function actionCues(compiled){
        const t=s.launch+next.frames[0].ms/(w.attackRate??1)/1000;
        if(t<s.impact)add("move",t);
      }
-   }else if(s.technique&&!w?.customMove){
-     // Two successive soles in the single run cycle preceding the lift.
-     for(const u of [.02,.52])add("move",moveStart+u*(moveEnd-moveStart));
+   }else if(s.footfalls){
+     add("move",s.footfalls.right);add("move",s.footfalls.left);
    }else{
      const interval=.19/rate;
      const count=Math.max(1,Math.ceil((moveEnd-moveStart)/interval));

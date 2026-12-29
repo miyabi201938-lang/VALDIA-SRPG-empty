@@ -2,6 +2,20 @@
 
 [エディタ](../tools/battle-editor-v04/index.html) の「演出プレビュー」と「詳細編集」は同じシーンを操作します。実際の動作には HTTP 配信が必要です。GitHub Pages か、リポジトリ直下で `python3 -m http.server 4173 --bind 127.0.0.1` を起動して [ローカルで開く](http://127.0.0.1:4173/tools/battle-editor-v04/) 方法が使えます。
 
+## 攻撃をしのいで反撃する
+
+[第17小隊の反撃](../tools/battle-editor-v04/?take=riposte&ally=gareth&ai=assault) は、新しい動きを実戦に近い四手で見るための試写です。上の顔を押すと、選んだ人物の攻防に切り替わります。「攻防の流れ」で各手へ移動できます。別の試写からは上の選択欄で「第17小隊の反撃」を選び、「開く」を押してください。
+
+| 主役 | 攻防の見どころ |
+| --- | --- |
+| [ミラ](../tools/battle-editor-v04/?take=riposte&ally=mira) | 剣を合わせて返し、身を引いてから踏み込み斬り |
+| [ガレス](../tools/battle-editor-v04/?take=riposte&ally=gareth) | 左の盾を前に出して斬撃を受け、脇へ戻してから片刃の戦斧で兜割り |
+| [フェリックス](../tools/battle-editor-v04/?take=riposte&ally=felix) | 初撃を受け、次の剣をかわして低く潜り込む |
+| [ジーナ](../tools/battle-editor-v04/?take=riposte&ally=gina) | 長弓兵を相手に立ち撃ちから片膝の狙撃へ |
+| [ルーカス](../tools/battle-editor-v04/?take=riposte&ally=lucas) | 矢をかいくぐり、セレナと距離を詰めて騎槍突撃 |
+
+走り出しの足運びは [第17小隊の一撃](../tools/battle-editor-v04/?take=showcase&ally=mira) のミラ・ガレス・フェリックスで確認できます。「右足」「左足」「踏み込み」を押すと接地の瞬間へ移動します。足音は同じ時刻に鳴ります。移動や攻撃を専用の連番に差し替えた場合は、その作画を優先します。
+
 ## 剣と鞘を見比べる
 
 [ミラの長剣](../tools/battle-editor-v04/?take=showcase&ally=mira&book=moves&move=cleave&angle=67&detail=sheath) または [フェリックスの短剣](../tools/battle-editor-v04/?take=showcase&ally=felix&book=moves&move=lunge&angle=67&detail=sheath) で「納める」「抜く」を押すと、剣が鞘の中を動きます。スライダーで途中で止め、「鞘の内側を表示」を切り替えると、鞘口から切っ先の余裕まで確認できます。「装備PNG」は上下に並べた一対と、現在の抜き具合を一枚に書き出します。

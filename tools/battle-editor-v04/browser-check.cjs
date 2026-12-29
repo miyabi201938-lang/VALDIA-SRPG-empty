@@ -145,8 +145,8 @@ async function main(){
    await p.reload();await ready();
    assert.equal(await value('filmHp'),'6');assert.equal(await label('filmWords'),'試写の合図だ。');
    await p.click('[data-mood="full"]');await ready();
-   assert.equal(await p.locator('#filmTake option').count(),8);
-   console.log('Eight scenes, temporary take restore, local rule, shared fallback, saved draft OK');
+   assert.equal(await p.locator('#filmTake option').count(),9);
+   console.log('Nine scenes, temporary take restore, local rule, shared fallback, saved draft OK');
    await click('filmContact');const contactBeforeStudio=Number(await value('filmSeek'));
    const opened=ctx.waitForEvent('page');await click('toStudio');const studio=await opened;
    await studio.waitForSelector('body[data-ready="true"]',{timeout:60000});
@@ -309,6 +309,21 @@ async function main(){
      const wind=Number(await value('filmSeek'));
      await click('filmContact');await ready();const hit=Number(await value('filmSeek'));
      assert.ok(hit>wind);
+     const running=!bowShot&&actor!=='lucas';
+     assert.equal(await p.isVisible('#filmFootwork'),running);
+     if(running){
+       let at=0;
+       for(const key of ['right','left','plant']){
+         const b=p.locator('#filmFootwork [data-step='+key+']');
+         await b.click();await ready();
+         assert.equal(await b.getAttribute('aria-current'),'true');
+         const now=Number(await value('filmSeek'));
+         assert.ok(now>at&&now<hit);
+         assert.equal(now>wind,key==='plant');
+         at=now;
+       }
+       await click('filmContact');await ready();
+     }
      if(!bowShot){
        assert.ok((await label('filmTrace')).includes(' / '+frames));
        await click('filmFollow');await ready();
@@ -325,6 +340,21 @@ async function main(){
    await p.selectOption('#filmTechnique','lunge');await ready();
    assert.equal(await value('filmTechnique'),'lunge');
    console.log('Five 17th squad cuts, markers, pose books and 320px quick switching OK');
+   await p.selectOption('#filmTake','riposte');await click('filmLoad');await ready();
+   assert.equal(await value('castAlly'),'felix');
+   for(const actor of ['mira','gareth','gina','lucas','felix']){
+     await p.click('#filmSquad [data-id='+actor+']');await ready();
+     assert.equal(await value('filmTake'),'riposte');
+     assert.equal(await value('castAlly'),actor);
+     const clips=p.locator('#filmClips button');
+     assert.equal(await clips.count(),4);
+     await clips.last().click();await ready();
+     assert.equal(await value(actor==='gina'?'filmStance':'filmTechnique'),
+       {mira:'cleave',gareth:'breaker',gina:'snipe',lucas:'couch',felix:'lunge'}[actor]);
+     await click('filmContact');await ready();
+     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+   }
+   console.log('Ripostes switch as four complete exchanges, all five finishers OK');
    assert.deepEqual(failures,[]);
  }finally{await b.close()}
 }

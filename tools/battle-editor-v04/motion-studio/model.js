@@ -63,6 +63,9 @@
   const fall=Object.freeze({ms:90,last:15,knee:5,weapon:8,body:12});
   // Diagonal pairs landing as a riderless horse backs away, in fall frames.
   const retreatSteps=Object.freeze([3,6,10,14]);
+  // First support on the right, braking step on the left. A short
+  // trailing heel set-down completes the stance without a third stomp.
+  const runIn=Object.freeze({push:.256,right:.39,drive:.57,left:.813,heel:.962});
   // Animation timing belongs to the drawing. The battle score consumes
   // these same exposures and contact marks, even at a different speed.
   const specials=Object.fromEntries(Object.entries(techniques).map(([key,s])=>
@@ -394,7 +397,7 @@
     return p;
   }
   const api={presentationMotion,fall,retreatSteps,guardModel,atMs,elapsed,positionAt,exposures,bake,editCel,purpose,capturePose,previewPose,bracket,people,roles,channels,expressions,weapons,hairstyles,mountColors,actions,dirs,slots,project,who,spec,label,clip,clipId,last,phase,period,select,read,stamp,withKeys,resize,validate,wrap,clamp,sector};
-  Object.assign(api,{maxFrames,specials,signature,accepts,mantles,mantleOf,heights,lance,axe,bow,blades,outfits,outfitOf,shields,shieldOf,headScale,viewMarks});
+  Object.assign(api,{maxFrames,specials,signature,accepts,mantles,mantleOf,heights,lance,axe,bow,blades,runIn,outfits,outfitOf,shields,shieldOf,headScale,viewMarks});
   if(typeof module!=='undefined')module.exports=api;
   root.ValdiaModel=api;
 })(globalThis);

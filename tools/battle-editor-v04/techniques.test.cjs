@@ -10,6 +10,73 @@ const near=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' / '+b);
 function project(id){
  const p=M.project();M.select(p,id,role(id),ids[id]);return p;
 }
+test('right foot and braking step hold their marks on the floor through the run into the swing',()=>{
+ for(const [id,reach] of [['mira',382],['felix',352],['gareth',275]]){
+   for(const speed of [.5,1,2]){
+     const s=sceneFor(id);s.motionSpeed.move=speed;
+     const c=D.extend(E.compile(s)),cut=c.segments[0],w=cut.weaponMotion;
+     const p=project(id),spec=M.spec(p),rush=cut.runIn;
+     const step=F.actionCues(c).filter(a=>a.action==='move');
+     const start=cut.start+w.ready/1000,span=cut.launch-start;
+     assert.equal(step.length,3);
+     near(step[0].time,start+rush.right*span);
+     near(step[1].time,start+rush.left*span);
+     near(step[2].time,D.techniqueWindow(cut).plant);
+     const hit=R.solve(p,0,67),k=({mira:.808,gareth:.73,felix:.887})[id]*1.17*M.who(p).scale;
+     const distance=D.approachDistance(c,cut,reach)/(k*Math.sin(67*Math.PI/180));
+     near(D.approachDistance(c,cut,reach),665.6-reach);
+     M.select(p,id,'foot','ready');
+     let last;
+     for(let i=0;i<=200;i++){
+       const phase=i/200,t=start+span*phase;
+       const z=R.solve(p,phase*M.period(p),67,{runIn:{technique:ids[id],phase,distance}});
+       const x=D.floor(c,cut,E.evaluate(c,t),t,{reach});
+       near(x.enemy,972.8);
+       const soles={};
+       for(const side of ['L','R']){
+         const leg=z.legs[side];
+         near(dist(leg.knee,leg.ankle),R.skeleton.shin);
+         near(dist(leg.knee,leg.hip),R.skeleton.thigh);
+         if(leg.contact){
+           soles[side]=x.ally+k*z.P(leg.ankle)[0];
+           near(leg.ankle[1],-16);
+           if(last?.soles[side])near(soles[side],last.soles[side],.001);
+         }
+       }
+       if(last){
+         assert.ok(dist(z.weapon.tip,last.z.weapon.tip)<11);
+         assert.ok(dist(z.cape.at(-1).center,last.z.cape.at(-1).center)<8);
+       }
+       if(z.weapon.axe){
+         near(dot(z.weapon.vector,z.weapon.axe.normal),0);near(z.shield.brace,0);
+       }
+       last={z,soles};
+     }
+     assert.ok(spec.plant<spec.impact);
+     near(dist(last.z.weapon.tip,hit.weapon.tip),0,.01);
+     near(dist(last.z.sheathEnd,hit.sheathEnd),0,.01);
+     assert.ok(dist(last.z.cape.at(-1).center,hit.cape.at(-1).center)<2);
+   }
+ }
+});
+test('ripostes exchange four blows, end on the selected weapon and never change the receiver into an attacker early',()=>{
+ for(const [id,action] of Object.entries({...ids,gina:'snipe'})){
+   const s=D.example(E,'riposte',new URLSearchParams({ally:id,ai:'cautious',nation:'nordland'}));
+   const c=D.extend(E.compile(s)),finish=c.segments[3];
+   assert.equal(s.direction.enemyAI,'cautious');assert.equal(s.direction.enemyNation,'nordland');
+   assert.deepEqual(c.segments.map(x=>x.actor),['enemy','ally','enemy','ally']);
+   assert.notEqual(c.segments[0].outcome,c.segments[2].outcome);
+   assert.equal(finish.technique??finish.shooting,action);
+   assert.equal(c.final.hp.enemy,0);assert.ok(c.final.hp.ally>0);
+   assert.equal(E.evaluate(c,finish.impact-.001).units.enemy.hp,19);
+   assert.equal(E.evaluate(c,finish.impact).units.enemy.hp,0);
+   assert.equal(finish.serena?.kind,id==='lucas'?'joy':undefined);
+   const first=c.segments[0],home=D.floor(c,first,E.evaluate(c,first.start),first.start);
+   const before=first.impact-.15;
+   near(D.floor(c,first,E.evaluate(c,before),before).ally,home.ally);
+   assert.equal(F.soundPlan(c).filter(v=>v.sound==='fall').length,1);
+ }
+});
 test('five scored showcase cuts preserve results, studio selection and the exact impact frame at every rate',()=>{
  for(const [id,move] of Object.entries({...ids,gina:'snipe'})){
   const s=sceneFor(id),normal=structuredClone(s);

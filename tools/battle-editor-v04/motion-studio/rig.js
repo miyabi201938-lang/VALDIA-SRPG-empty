@@ -263,6 +263,13 @@
         drop:pose.sink+k.rootY,rootZ:pose.travel+k.rootZ,blade:pose.arm[4]+k.blade,
         flow:clamp((pose.wind+k.wind*.01)*a.flow,-.65,1.4)});
     }
+    if(options.runIn&&!h&&mode==='ready'){
+      const {phase,technique}=options.runIn;
+      const rush=techniques.approach(technique,phase);
+      Object.assign(state,{rush:{...options.runIn,...rush},
+        lean:rush.lean,twist:rush.twist,pelvicYaw:rush.pelvicYaw,
+        drop:rush.drop,breath:0,blade:rush.blade,flow:rush.flow*a.flow,blink:0});
+    }
     return state;
   }
   // Leave the lead sole fixed. The right heel rises, the toe steps back,
@@ -279,6 +286,19 @@
     const ankle=between([pivot[0],-16,-(a.regiment?62:40)],pivot,step);
     ankle[1]-=17*sin(step*pi);
     return {ankle,knee,roll:step*68};
+  }
+  // Compute contacts in the ground plane. Subtracting the travelling
+  // origin here keeps the toe still on screen until its next push-off.
+  function runFoot(rush,rear,stance){
+    const {phase:q,distance:d}=rush,{push,right,drive,left,heel}=M.runIn;
+    const swing=(a,b)=>sin(pi*clamp((q-a)/(b-a)))**2;
+    const first=swing(0,right),last=swing(drive,heel),front=swing(push,left);
+    const mid=.47*d+stance+9;
+    const world=rear?-stance+mid*ease(q,0,right)+(d-mid)*ease(q,drive,heel):
+      stance+d*ease(q,push,left);
+    const weight=ease(d,0,190);
+    return {z:world-d*smooth(q),lift:weight*(rear?61*first+38*last:74*front),
+      roll:weight*(rear?26*first+31*last:41*front)};
   }
   function legsFor(p,t,k,b,fk,h,body,custom) {
     const a=M.who(p), {thigh,shin,hips}=skeleton;
@@ -300,6 +320,8 @@
         else if(p.action==='slash'||p.action==='thrust')up=19*pulse(b.q,.17,.31,.32,.5)+13*pulse(b.q,.73,.825,.892,1);
       }
       if(step){z=step.z;up=step.lift;}
+      const rush=b.rush&&runFoot(b.rush,near,stance);
+      if(rush){z=rush.z;up=rush.lift}
       if(!near&&b.pose){z+=b.pose.foot;up=b.pose.lift}
       const offset=k[lower+'Foot'];
       const lift=k[lower+'Lift'];
@@ -313,7 +335,8 @@
         // Give both ankle targets priority over pelvis height, except for out-of-range edits.
         if(!lift&&Math.hypot(dx,dz)<thigh+shin-.45)body[1]=Math.max(body[1],target[1]-reach);
       }
-      legs[id]={target,hipLocal,s,roll:custom?custom.roll[id]:fold?.roll??step?.roll??0,contact:!h&&!lift&&(custom||fold?Math.abs(target[1]+16)<.001:step?step.contact:up<.001)};
+      legs[id]={target,hipLocal,s,roll:custom?custom.roll[id]:fold?.roll??rush?.roll??step?.roll??0,
+        contact:!h&&!lift&&(custom||fold?Math.abs(target[1]+16)<.001:step?step.contact:up<1e-8)};
       if(fold)legs[id].fold=fold;
       if(custom?.knee?.[id])legs[id].pole=custom.knee[id];
     }
@@ -389,6 +412,11 @@
       if(b.pose){
         if(main){swing=armChain(...b.pose.arm);rel=swing.rel}
         else if(b.pose.offhand&&!b.shielded)rel=b.pose.offhand;
+      }
+      if(b.rush){
+        if(main){swing=armChain(...b.rush.arm);rel=swing.rel}
+        else if(!b.shielded)rel=b.rush.offhand;
+        else rel=add(rel,[0,3*sin(b.rush.phase*tau),10*sin(b.rush.phase*tau)]);
       }
       if(a.weapon==='bow'&&!custom&&!h&&!go&&!b.idle&&b.aim===undefined){
         rel=add(rel,mul(main?[35,-20,-2]:[-39,4,31],1-Math.max(g,d,e,v)));
@@ -623,7 +651,7 @@
     const falling=p.action==='collapse';
     const custom=falling?collapse(p,t,k,b,h):p.action==='compose'?mixPoses(p,f,k,b,angle):null;
     const body=custom?custom.body:h?add(h.seat,[0,k.rootY*.36-h.speed*(3+2*cos(2*tau*gait)),k.rootZ*.46])
-      :[b.go?fk['pelvis'][0]+3.2*sin(t*tau):0,
+      :[b.go?fk['pelvis'][0]+3.2*sin(t*tau):b.rush?.sway??0,
         b.go?-175+(fk.rootY+830)*.135+b.drop-7:-180+b.drop+b.breath*.47,b.rootZ];
     const {legs,stride}=falling?collapseLegs(p,b,k,custom):legsFor(p,t,k,b,fk,h,body,custom);
     const spine=rotate([0,-skeleton.spine,0],b.lean*D);
@@ -648,7 +676,9 @@
     const capeLen=h?163:226;
     for(let i=0;i<=10;i++) {
       const u=i/10, lag=u*.9;
-      const lagWind=(b.slash||p.action==='thrust')?(b.pose?1.31:.85)*pulse(b.q-lag*.16,.14,.55,.63,1):0;
+      // The cape settles into the same phase as the return to guard.
+      const drag=b.pose?lag*.16*(1-ease(b.q,.79,1)):lag*.16;
+      const lagWind=(b.slash||p.action==='thrust')?(b.pose?1.31:.85)*pulse(b.q-drag,.14,.55,.63,1):0;
       const wind=mix(b.flow,lagWind*a.flow,b.slash||p.action==='thrust'?u*.66:0);
       const breeze=a.regiment&&!h&&!falling?.115*(.8+sin(t*tau-u*2.4))*(1-wind)*u:0;
       const angle=clamp((h?.fast?.58-.26*h.speed:h?.gait.speed?.48:h?.58:.17)+breeze+wind*(h?.86:1.04)
@@ -711,7 +741,8 @@
     const sheath=add(body,turn([a.width*32,-1,-2],b.pelvicYaw));
     const lengthOfCase=pair?.length??0;
     const restAngle=a.id==='mira'?.23:.72;
-    const lift=b.run||h?1.22:restAngle+(1.15-restAngle)*Math.max(b.attack,.55*b.coil,.83*b.over,.4*b.dodge);
+    const lift=b.run||h?1.22:restAngle+(1.15-restAngle)*Math.max(b.attack,.55*b.coil,.83*b.over,.4*b.dodge,
+      b.rush?pulse(b.rush.phase,0,.47,.61,1):0);
     const groundAngle=Math.acos(clamp((-8-sheath[1])/Math.max(1,lengthOfCase),0,1));
     const sheathEnd=add(sheath,rotate([0,lengthOfCase,0],falling?groundAngle:Math.max(lift,groundAngle)));
     // A single camera for the entire action, including recovery and airborne phases.

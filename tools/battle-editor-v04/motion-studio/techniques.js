@@ -127,7 +127,33 @@
     }
     return {frame,travel,sink,lean,twist,pelvis,gaze,wind,arm,offhand,foot,lift};
   }
-  const api={pose};
+  // Short run from a fighting stance. Match each last pose at the hip,
+  // shoulder and wrist. A heavy weapon travels in a tighter arc.
+  const approachKeys={
+    cleave:[
+      [0,69,19,14,-2,-36],[.18,95,24,20,6,-19],[.36,121,25,25,6,-24],
+      [.56,96,12,22,6,-38],[.78,54,3,10,-5,-43],[1,69,19,14,-2,-36]],
+    lunge:[
+      [0,69,19,14,-2,-36],[.2,108,26,21,5,-19],[.37,132,22,23,4,-13],
+      [.56,96,18,21,5,-16],[.79,64,8,13,-1,-28],[1,69,19,14,-2,-36]],
+    breaker:[
+      [0,75,8,16,3,-82],[.23,91,13,19,1,-68],[.4,97,11,22,4,-72],
+      [.62,84,8,17,2,-78],[.8,68,-2,14,1,-89],[1,75,8,16,3,-82]]
+  };
+  const torso=[
+    // phase, lean, twist, pelvic yaw, sink, lateral sway, cape drag
+    [0,5.3,-13,-9,7,0,.015],[.135,19,-15,1,21,2,.22],
+    [.31,28,-27,11,6,-1,.69],[.44,24,-24,15,25,-6,.86],
+    [.64,20,6,-3,3,0,1.04],[.82,14,4,-16,27,4,.53],
+    [.92,8,-8,-13,17,2,.14],[1,5.3,-13,-9,7,0,.015]
+  ];
+  const offhand=[[0,4,68,57],[.36,-9,29,81],[.58,6,65,8],[.76,12,68,-54],[1,4,68,57]];
+  function approach(name,t){
+    const [lean,twist,pelvicYaw,drop,sway,flow]=sample(torso,t);
+    const arm=sample(approachKeys[name],t);
+    return {lean,twist,pelvicYaw,drop,sway,flow,arm,blade:arm[4],offhand:sample(offhand,t)};
+  }
+  const api={pose,approach};
   if(typeof module!=='undefined')module.exports=api;
   else root.ValdiaTechniques=api;
 })(globalThis);
