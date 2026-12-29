@@ -2,7 +2,7 @@
  * パーサーに URL を渡さず、配布した同一オリジンの連番だけを参照する。 */
 (function(root){
   'use strict';
-  const revision='20261228-5';
+  const revision='20261229-6';
   const url=key=>new URL('trial-art/'+key+'?v='+revision,document.baseURI).href;
   const requireArt=ok=>{if(!ok)throw Error('試写原画の一覧が正しくありません。')};
   function verify(manifest){
@@ -25,6 +25,13 @@
     }).then(verify).catch(e=>{catalogue=null;throw e});
     return catalogue;
   }
+  async function original(sheet,i,bytes,x,y,ratio){
+    if(!root.crypto?.subtle||location.protocol==='file:'||!Object.hasOwn(root.ValdiaGear.mounts,sheet))return false;
+    const row=(await index().catch(()=>null))?.figures[sheet]?.[i];
+    if(!row?.bareSHA256||row.x!==x||row.y!==y||row.ratio!==ratio)return false;
+    const digest=await root.crypto.subtle.digest('SHA-256',bytes);
+    return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')===row.bareSHA256;
+  }
   async function load(pack){
     if(location.protocol==='file:')return;
     const {faces,heads,figures}=await index();
@@ -34,7 +41,7 @@
     const tasks=[];
     for(const [sheet,rows] of Object.entries(figures)){
       if(pack.shots.has(sheet))continue;
-      tasks.push([sheet,rows,image=>pack.shots.set(sheet,rows.map((row,index)=>({...row,index,sheet,image})))]);
+      tasks.push([sheet,rows,image=>pack.shots.set(sheet,rows.map((row,index)=>({...row,index,sheet,image,bare:!!row.bareSHA256})))]);
     }
     if(Object.keys(heads).some(id=>!pack.heads.has(id))){
       tasks.unshift(['heads',Object.values(heads),image=>{
@@ -59,5 +66,5 @@
     if(missing)throw Error('試写原画のうち'+missing+'組を読み込めませんでした。');
   }
   const face=id=>url('faces/'+id+'.webp');
-  root.ValdiaTrialArt={load,verify,face};
+  root.ValdiaTrialArt={load,verify,face,original};
 })(globalThis);

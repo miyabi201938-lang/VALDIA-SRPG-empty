@@ -456,11 +456,13 @@
     c.save();
     c.scale(anchor.mirror?-1:1,1);
     const x=-width*(anchor.mirror?1-anchor.anchorX:anchor.anchorX),y=-height*anchor.anchorY;
-    if(anchor.sheath){
+    const sheath=front=>{
       c.save();c.translate(x+.512*width,y+.9*height);
-      root.ValdiaGear.paint(c,anchor.sheath,height/512);c.restore();
-    }
+      root.ValdiaGear.paint(c,anchor.sheath,height/512,front);c.restore();
+    };
+    if(anchor.sheath&&!anchor.sheath.window)sheath(false);
     c.drawImage(img,x,y,width,height);
+    if(anchor.sheath?.window)sheath(true);
     c.restore();
   }
   // The arc joins the *actual* cutting-edge samples. Draw it behind the

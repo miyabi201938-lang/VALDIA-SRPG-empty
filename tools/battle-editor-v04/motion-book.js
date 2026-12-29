@@ -9,6 +9,8 @@
     const p=M.project(),stand=M.project(),still=$('moveStill'),moving=$('moveFrame');
     const select=$('moveType'),bar=$('moveSeek'),count=$('moveCount'),button=$('movePlay');
     const hand=$('moveHand');
+    const pairPanel=$('movePair'),draw=$('pairDraw'),cut=$('pairCut');
+    let fitting=0;
     let raf=0,angle=67,scale=1,shift=0,beat=0,action='guard',actor='gareth',detail=false;
     for(const key of actions)select.add(new Option(key,key));
     function frame(target,z){
@@ -38,8 +40,96 @@
     }
     function stop(){
       cancelAnimationFrame(raf);raf=0;
+      cancelAnimationFrame(fitting);fitting=0;
       button.textContent='再生';button.setAttribute('aria-label','動作を再生');
     }
+    // Same art, guard position, length and bevels as the battle renderer.
+    // Slide a rigid blade along its scabbard's centre line without scaling it.
+    function fitView(cv,amount,inside,compare=false){
+      const a=p.cast[actor],pair=M.blades[a.weapon];
+      if(!pair)return;
+      const c=cv.getContext('2d'),w=cv.width,h=cv.height;
+      c.save();
+      c.fillStyle='#212a39';c.fillRect(0,0,w,h);
+      c.lineJoin='round';c.lineCap='round';
+      const span=compare?pair.length+65:pair.reach+pair.length+54;
+      const k=Math.min((w-54)/span,(h-14)/(compare?95:49));
+      const travel=compare?0:(pair.blade+10)*amount;
+      // Hold the midpoint between the pommel and the chape as the hands
+      // separate. The scale does not change while the blade slides.
+      const origin=w/2+(43+travel-pair.length)/2*k;
+      const blade=distance=>{
+        c.save();c.translate(-pair.guard-distance,0);
+        root.ValdiaHuman.sword(d);c.restore();
+      };
+      const d=root.ValdiaDraw.make(c,{a});
+      c.translate(origin,h/2);c.scale(k,k);
+      c.save();c.setLineDash([2,2]);
+      d.line('M0 -48V48 M'+pair.blade+' -48V48','#929da4',.43);
+      const from=-43-travel;
+      d.line('M'+from+' 0H'+(pair.length+7),'#8392a4',.3);
+      c.restore();
+      if(compare){
+        c.translate(0,24);c.save();c.translate(0,-40);
+        blade(0);c.restore();
+      }else blade(travel);
+      c.save();c.rotate(-Math.PI/2);
+      root.ValdiaGear.casework(d,pair,actor==='mira');
+      c.restore();
+      if(!compare){
+        if(inside){
+          // Looking through the shell shows both a small lateral clearance
+          // and an intact cap beyond the actual point.
+          const half=pair.cavity;
+          c.save();c.beginPath();c.moveTo(0,-half[0][1]);
+          for(const [x,y] of half)c.lineTo(x,-y);
+          for(const [x,y] of half.slice().reverse())c.lineTo(x,y);
+          c.closePath();c.clip();
+          c.fillStyle='#163240';c.fillRect(-1,-10,pair.blade+2,20);
+          c.globalAlpha=.86;blade(travel);c.restore();
+        }
+        c.save();c.translate(-pair.guard-travel,0);
+        root.ValdiaHuman.sword(d,true);c.restore();
+      }
+      c.restore();
+    }
+    function drawPair(){
+      const value=Number(draw.value);
+      draw.setAttribute('aria-valuetext',value===0?'納刀':value===100?'抜刀':value+'%');
+      $('pairFit').setAttribute('aria-label',$('pairTitle').textContent+'、'+draw.getAttribute('aria-valuetext')+'、'+(cut.checked?'鞘の内側':'外観'));
+      fitView($('pairFit'),value/100,cut.checked);
+    }
+    function slidePair(target){
+      stop();
+      const start=Number(draw.value),from=performance.now();
+      const span=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.max(200,Math.abs(target-start)*11);
+      const tick=now=>{
+        const k=M.clamp((now-from)/span,0,1);
+        draw.value=String(Math.round(start+(target-start)*k*k*(3-2*k)));
+        drawPair();
+        fitting=k<1?requestAnimationFrame(tick):0;
+      };
+      fitting=requestAnimationFrame(tick);
+    }
+    $('pairIn').onclick=()=>slidePair(0);
+    $('pairOut').onclick=()=>slidePair(100);
+    draw.oninput=()=>{cancelAnimationFrame(fitting);fitting=0;drawPair()};
+    cut.onchange=drawPair;
+    pairPanel.ontoggle=()=>{if(!pairPanel.open)cancelAnimationFrame(fitting)};
+    $('pairPNG').onclick=()=>{
+      const cv=V.canvas(1696,960),c=cv.getContext('2d'),line=V.canvas(1536,375);
+      const title=M.people[actor][0].split('・')[0]+'　'+$('pairTitle').textContent;
+      c.fillStyle='#151b25';c.fillRect(0,0,cv.width,cv.height);
+      c.fillStyle='#ebc785';c.font='bold 49px serif';c.fillText('第17小隊　／　'+title,80,87);
+      c.fillStyle='#eee6db';c.font='bold 36px sans-serif';
+      fitView(line,0,false,true);c.drawImage(line,80,132);
+      const row=V.canvas(1536,223);
+      fitView(row,Number(draw.value)/100,cut.checked);c.drawImage(row,80,616);
+      c.fillText('剣身と鞘　／　同一縮尺',80,582);
+      c.fillText((cut.checked?'鞘の内側':'外観')+'　／　'+draw.getAttribute('aria-valuetext'),80,913);
+      const link=document.createElement('a');link.href=cv.toDataURL('image/png');
+      link.download=title+'_'+draw.value+'.png';link.click();
+    };
     // The two views share one fixed camera throughout the motion. Include
     // the full shaft of the lance and the trailing cloak in the frame.
     function layout(){
@@ -50,6 +140,7 @@
           lo=Math.min(lo,x-r);hi=Math.max(hi,x+r);top=Math.min(top,y-r);
         };
         const w=z.weapon;
+        if(M.blades[z.a.weapon])include(z.P(z.sheathEnd),11);
         include(z.P(z.head),49);
         include(w.tip,w.axe?53:z.a.weapon==='bow'?124:16);
         if(z.a.weapon==='spear')include(R.math.sub(w.grip,R.math.mul(w.vector,M.lance.butt)),15);
@@ -75,6 +166,11 @@
     function show(id,yaw,move=action,f,closeUp=detail){
       stop();actor=id;angle=yaw;action=actions.includes(move)?move:'guard';
       const weapon=p.cast[id].weapon,bow=weapon==='bow';
+      pairPanel.hidden=!M.blades[weapon];
+      if(!pairPanel.hidden){
+        $('pairTitle').textContent=weapon==='sword'?'長剣と鞘':'短剣と鞘';
+        drawPair();
+      }else pairPanel.open=false;
       if(!M.accepts(action,weapon))action=M.signature(weapon,id==='lucas'?'rider':'foot')||'slash';
       const riding=action==='couch',role=riding?'rider':'foot';
       detail=closeUp;
@@ -134,7 +230,7 @@
       a.download=who+'_待機と'+what+'_'+angle+'度_'+(1+Math.floor(Number(bar.value)))+label+'.png';
       a.href=cv.toDataURL();a.click();
     };
-    return {show,stop,get frame(){return Number(bar.value)}};
+    return {show,stop,fit(){if(!pairPanel.hidden)pairPanel.open=true},get frame(){return Number(bar.value)}};
   }
   root.ValdiaMotionBook={mount};
 })(globalThis);

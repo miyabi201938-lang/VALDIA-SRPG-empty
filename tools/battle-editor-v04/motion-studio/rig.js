@@ -693,7 +693,8 @@
     const vector=projectWeapon?project([sin(azimuth)*cos(blade*D),sin(blade*D),cos(azimuth)*cos(blade*D)],yaw)
       :[dir*cos(blade*D),sin(blade*D),0];
     const projected=Math.hypot(vector[0],vector[1]);
-    const reach={sword:191,dagger:101,bow:21,axe:M.axe.socket+M.axe.eye,spear:M.lance.reach,none:0}[a.weapon];
+    const pair=M.blades[a.weapon];
+    const reach=pair?.reach??{bow:21,axe:M.axe.socket+M.axe.eye,spear:M.lance.reach,none:0}[a.weapon];
     const grip=P(hand),released=falling&&reach>0&&b.fall>6.7;
     if(falling&&reach){
       const fallProgress=ease(b.fall,6.7,8);
@@ -708,7 +709,11 @@
     const bow=a.weapon==='bow'?bowAt(grip,P(arms.R.wrist),b,dir,blade,p.action==='ready'):null;
     const shield=b.shielded?shieldAt(P,arms,b,yaw,dir):null;
     const sheath=add(body,turn([a.width*32,-1,-2],b.pelvicYaw));
-    const sheathEnd=add(sheath,rotate([0,184,0],falling?Math.acos(clamp((-8-sheath[1])/184,0,1)):(b.run||h?1.22:.72)+b.attack*.4));
+    const lengthOfCase=pair?.length??0;
+    const restAngle=a.id==='mira'?.23:.72;
+    const lift=b.run||h?1.22:restAngle+(1.15-restAngle)*Math.max(b.attack,.55*b.coil,.83*b.over,.4*b.dodge);
+    const groundAngle=Math.acos(clamp((-8-sheath[1])/Math.max(1,lengthOfCase),0,1));
+    const sheathEnd=add(sheath,rotate([0,lengthOfCase,0],falling?groundAngle:Math.max(lift,groundAngle)));
     // A single camera for the entire action, including recovery and airborne phases.
     const safeScale=p.action==='win'?.807:a.weapon==='spear'?.91:1;
     const worldScale=h?(p.role==='horse'?.95:M.lance.riderScale*a.scale):a.scale*safeScale;

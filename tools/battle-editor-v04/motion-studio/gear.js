@@ -5,16 +5,17 @@
   else root.ValdiaGear=api;
 })(globalThis,function(root){
   'use strict';
+  const M=typeof module==='object'?require('./model'):root.ValdiaModel;
   // Belt marks relative to the planted foot in the 512-high drawing space.
   // Positive inclination points towards the rear. Grounded cases lie flat.
   const mounts={
-    ready:[[-5,-223,52],[-5,-224,52],[-5,-225,51],[-5,-224,51],[-5,-223,52],[-5,-222,53]],
+    ready:[[-3,-236,6],[-3,-237,6],[-3,-238,6],[-3,-237,6],[-3,-236,6],[-3,-235,6]],
     move:[[-15,-200,64],[-7,-210,68],[-13,-223,70],[-17,-197,64],[-6,-215,68],[-14,-223,70]],
-    attack:[[-12,-220,52],[10,-194,62],[9,-186,66],[1,-182,67],[-4,-196,62],[-9,-220,55]],
-    followup:[[-11,-222,53],[-45,-205,57],[-48,-185,61],[1,-189,67],[-17,-184,63],[-14,-217,56]],
-    guard:[[-3,-226,52],[-3,-223,52],[-22,-212,56],[-20,-210,58],[-16,-216,55],[-7,-224,52]],
-    evade:[[-4,-222,52],[-17,-215,55],[-38,-192,61],[-44,-168,65],[-30,-199,60],[-5,-221,54]],
-    hit:[[-5,-222,52],[-37,-196,59],[-20,-205,55],[-6,-222,52]],
+    attack:[[-9,-240,6],[10,-194,60],[9,-186,66],[1,-182,67],[-4,-196,62],[-4,-240,3]],
+    followup:[[-4,-240,5],[-45,-205,57],[-48,-185,61],[1,-189,67],[-17,-184,63],[-7,-238,6]],
+    guard:[[8,-239,8],[9,-237,8],[15,-235,8],[22,-230,9],[14,-235,8],[8,-239,8]],
+    evade:[[22,-236,6],[14,-232,8],[-38,-198,51],[-12,-183,65],[-30,-199,57],[-10,-234,7]],
+    hit:[[7,-238,8],[-37,-196,55],[11,-230,12],[7,-236,8]],
     miraFall:[[-2,-175,58],[-15,-150,67],[-21,-121,72],[-2,-102,76],[-14,-78,80],[-13,-35,89]],
     footWait:[[17,-217,48],[17,-218,48],[17,-217,49],[17,-216,50],[17,-215,49],[17,-216,48]],
     footArt:[[16,-217,49],[-23,-185,58],[-13,-165,63],[-17,-163,65],[-17,-167,61],[-8,-209,55]],
@@ -26,13 +27,17 @@
     knightFall:[[-3,-202,52],[14,-145,63],[4,-104,73],[8,-90,77],[8,-59,82],[-18,-31,88]]
   };
   const right=new Set(['ready','move','attack','followup','guard','evade','hit','miraFall']);
-  const length=206;
   function placement(sheet,index){
     const data=Object.hasOwn(mounts,sheet)&&mounts[sheet][index];
     if(!data)return;
     const [x,y,degrees]=data,dir=right.has(sheet)?1:-1;
     const angle=dir*degrees*Math.PI/180;
-    return {x,y,angle,endX:x-length*Math.sin(angle),endY:y+length*Math.cos(angle)};
+    const type=right.has(sheet)?'sword':'service',length=M.blades[type].length;
+    // The six idle and ready frames share the same files. Both swings return
+    // to an already painted scabbard at their first and last frame.
+    const embedded=sheet==='ready'||(['attack','followup'].includes(sheet)&&(index===0||index===5));
+    return {x,y,angle,type,endX:x-length*Math.sin(angle),endY:y+length*Math.cos(angle),
+      embedded,silver:right.has(sheet),window:windows[sheet]?.[index]};
   }
   function registered(mf){
     if(mf?.source!=='github'||mf.height!==512)return;
@@ -42,24 +47,58 @@
     if(mf.motionId!==id(pose)||mf.assetId!==id(key)+'-'+String(index+1).padStart(2,'0'))return;
     return placement(key,index);
   }
-  function paint(c,mark,k=1){
-    if(!mark)return;
-    const {x,y,angle}=mark;
-    c.save();c.scale(k,k);c.translate(x,y);c.rotate(angle);
-    const d=root.ValdiaDraw.make(c,{}),{shape,line,grad}=d;
-    const gold=grad(-8,0,8,0,'#362233','#906038','#ffdf9a','#ca8950','#58352f');
-    const hide=grad(-6,0,7,0,'#170f1b','#61404a','#281c28','#130f19');
+  // For these poses the near leg and the red cape were painted on one
+  // layer. Only the gap under the fauld can show the scabbard in front.
+  const opening=(x,y,left,right)=>[x,y,x+3,y,right,-36,left,-36];
+  const windows={
+    // The mantle is above the rear leg in some running and swinging cels.
+    // Clip to its visible side so the tip can pass behind the boot and belt.
+    move:[null,null,null,null,null,[-224,-231,-39,-224,-41,-212,-45,-206,-42,-202,-49,-109,-224,-100]],
+    attack:[null,null,null,[-215,-212,-54,-182,-51,-176,-59,-160,-64,-145,-70,-130,-146,-90,-215,-71],
+      [-216,-199,-81,-180,-69,-170,-62,-161,-60,-151,-62,-142,-85,-110,-136,-55,-216,-52],null],
+    followup:[null,[-252,-201,-94,-198,-88,-190,-82,-181,-74,-167,-72,-156,-87,-140,-99,-115,-143,-62,-252,-62],
+      [-254,-199,-86,-192,-81,-184,-79,-175,-77,-166,-75,-159,-80,-148,-87,-135,-142,-97,-254,-63],null,null,null],
+    guard:[opening(5,-190,-47,38),opening(6,-190,-44,42),
+      opening(10,-190,-38,56),opening(16,-189,-36,58),
+      opening(8,-189,-40,53),opening(5,-190,-47,38)],
+    evade:[opening(19,-190,-37,51),opening(5,-172,-28,42),
+      [-243,-200,-89,-182,-79,-173,-76,-160,-74,-152,-78,-143,-98,-128,-172,-81,-242,-61],
+      [-256,-195,-35,-199,-30,-192,-29,-181,-27,-173,-23,-162,-47,-141,-87,-124,-176,-71,-256,-38],
+      [-225,-198,-67,-191,-59,-189,-51,-170,-47,-161,-53,-155,-118,-114,-162,-88,-226,-67],opening(-17,-185,-65,34)],
+    hit:[opening(3,-190,-47,38),[-239,-198,-75,-190,-64,-177,-59,-167,-55,-156,-56,-149,-87,-131,-158,-73,-241,-43],opening(5,-191,-62,52),opening(3,-190,-47,38)]
+  };
+  function casework(d,pair,silver=false){
+    const {c,grad,shape,line,poly}=d;
+    const L=pair.length,w=pair.shell[0][1],end=pair.shell[1][0];
+    const metal=silver?grad(-10,0,10,0,'#362433','#c5b9c1','#fff7ef','#72636e','#ded7de','#44333d'):
+      grad(-10,0,10,0,'#362233','#906038','#ffdf9a','#ca8950','#58352f');
+    const leather=grad(-w,0,w,0,'#17131c','#382b36','#201a26','#110f18');
     c.lineJoin='round';
-    shape('M-7 0 H7 L5 198 L0 206 L-5 198 Z',hide,'#120f19',1.8);
-    line('M-4 9 L-2 190','#b38a64',1.25);
-    line('M5 10 L3 191','#75473b',1.25);
-    for(const y of [0,38,124,175]) {
-      c.save();c.translate(0,y);c.scale(1-y*.0014,y?.56:1);
-      shape('M-8 0 H8 V7 L0 10 L-8 7Z',gold,'#211427',1.35);
-      c.restore();
+    const half=pair.shell.map(([l,r])=>[r,l]);
+    poly(half.concat(half.slice(0,-1).reverse().map(([r,l])=>[-r,l])),leather,'#110f19',1.4);
+    line('M-5 8 L-4 '+end,silver?'#675662':'#986551',1);
+    shape('M-9 0 H9 V7 L0 10 L-9 7Z',metal,'#211427',1.3);
+    if(!silver)for(const y of [L*.21,L*.66]){
+      c.save();c.translate(0,y);
+      shape('M-8 0 H8 V4 L0 6 L-8 4Z',metal,'#211427',1.15);c.restore();
     }
-    shape('M-6 184 L0 190 L6 184 V199 L0 206 L-6 199Z',gold,'#201222',1.45);
-    line('M-2 191 L-2 199 0 202','#ffe8b9',1.4);
+    c.save();c.translate(0,L);
+    shape('M-8 -28 L0 -19 8 -28 8 -18 10 -13 0 0 -10 -13 -8 -18Z',metal,'#201222',1.25);
+    shape('M-8 -20 L0 -13 8 -20 0 -8Z',silver?'#806c79':'#925a37',null);
+    line('M-8 -18 L0 -11 8 -18 M0 -11 V-2',silver?'#fff5fc':'#ffebbc',1.15);
+    c.restore();
+  }
+  function paint(c,mark,k=1,front=false){
+    if(!mark||mark.embedded||!!mark.window!==front)return;
+    const {x,y,angle,window:gap}=mark;
+    c.save();c.scale(k,k);
+    if(gap){
+      c.beginPath();c.moveTo(gap[0],gap[1]);
+      for(let i=2;i<gap.length;i+=2)c.lineTo(gap[i],gap[i+1]);
+      c.closePath();c.clip();
+    }
+    c.translate(x,y);c.rotate(angle);
+    casework(root.ValdiaDraw.make(c,{}),M.blades[mark.type],mark.silver);
     c.restore();
   }
   // Recognise exact originals returning from the studio, including repeated
@@ -114,5 +153,5 @@
     if(Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')===digest)
       return placement(sheet,index);
   }
-  return {mounts,length,placement,registered,paint,possible,identify};
+  return {mounts,placement,registered,casework,paint,possible,identify};
 });

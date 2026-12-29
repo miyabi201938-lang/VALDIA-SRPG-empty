@@ -105,6 +105,7 @@
           await root.ValdiaRender.loadProfiles('trial-art/');
           if(stamp!==rev)return;
           moves.show(id,battleAngle?67:i*45,move,at,detail);
+          if(new URLSearchParams(location.search).get('detail')==='sheath')moves.fit();
           $('movePNG').disabled=false;
         }else if(compare){
           for(const b of line.children)b.firstChild.height=heads?408:542;
@@ -167,7 +168,7 @@
       const url=new URL(location.href);
       if(url.searchParams.has('book')){
         for(const k of ['book','pair','angle','move'])url.searchParams.delete(k);
-        if(url.searchParams.get('detail')==='grip')url.searchParams.delete('detail');
+        if(['grip','sheath'].includes(url.searchParams.get('detail')))url.searchParams.delete('detail');
         try{history.replaceState(history.state,'',url)}catch{}
       }
     };

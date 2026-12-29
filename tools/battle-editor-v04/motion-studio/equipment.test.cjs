@@ -3,6 +3,49 @@ const M=require('./model'),R=require('./rig');
 const {dist,dot,sub,between}=R.math;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b);
 
+test('blade, point and mouth stay paired throughout sheathing',()=>{
+  const width=(profile,x)=>{
+    const i=profile.findIndex(([u])=>u>=x);
+    if(!i)return profile[0][1];
+    const [l,w]=profile[i-1],[r,v]=profile[i];
+    return w+(v-w)*(x-l)/(r-l);
+  };
+  for(const key of ['sword','dagger','service']){
+    const p=M.blades[key];
+    near(p.blade+p.guard,p.reach);
+    near(p.length,p.blade+p.cap);
+    near(p.edge.at(-1)[1],0);
+    near(p.shell.at(-1)[0],p.length);
+    for(let x=0;x<=p.blade;x++){
+      near(width(p.cavity,x)-width(p.edge,x),.9);
+      near(width(p.shell,x)-width(p.cavity,x),2.1);
+      // A blade withdrawn by d exposes section x+d at scabbard depth x.
+      for(let d=0;d<=p.blade-x;d++){
+        assert.ok(width(p.edge,x+d)<width(p.cavity,x));
+      }
+    }
+  }
+});
+
+test('the belt stays on the pelvis with a rigid case when the sword is dropped',()=>{
+  const p=M.project();
+  for(const id of ['mira','felix']){
+    const actor=p.cast[id],pair=M.blades[actor.weapon];
+    for(const action of Object.keys(M.actions('foot'))){
+      if(!M.accepts(action,actor.weapon))continue;
+      M.select(p,id,'foot',action);
+      for(let yaw=0;yaw<360;yaw+=45)for(let f=0;f<=M.last(p);f+=.5){
+        const {body,weapon,sheath,sheathEnd}=R.solve(p,f,yaw);
+        near(dist(sheath,sheathEnd),pair.length);
+        near(dist(body,sheath),Math.hypot(actor.width*32,1,2));
+        near(weapon.reach,pair.reach);
+        near(dist(weapon.grip,weapon.tip),weapon.projected*pair.reach);
+        assert.ok(sheathEnd[1]<=-8+1e-6);
+      }
+    }
+  }
+});
+
 test('the iron shield rests at the left hip, braces in front and returns after one impact',()=>{
   const p=M.project();
   for(const action of ['idle','ready','walk','run','slash','thrust','hurt','dodge','win']){

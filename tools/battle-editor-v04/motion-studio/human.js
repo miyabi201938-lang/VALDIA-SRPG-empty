@@ -126,13 +126,11 @@
     shoe(d,ankle,s,v.roll,far);
   }
   function scabbard(d) {
-    const {a,P,pose,shape,line,bone,restore,gold}=d;
-    if(!['sword','dagger'].includes(a.weapon))return;
-    const l=bone(P(pose.sheath),P(pose.sheathEnd))*(a.weapon==='dagger'?.49:1);
-    shape('M-6 0 L-4 '+(l-4)+' L0 '+l+' L4 '+(l-4)+' L6 0Z','#442d30',ink,1.6);
-    line('M-2 6 L-1 '+(l-8),'#986551',1.2);
-    shape('M-4 '+(l-18)+' L-5 '+(l-4)+' 0 '+l+' 5 '+(l-4)+' 4 '+(l-18)+'Z',gold(5),ink,1);
-    shape('M-7 -2 H7 V6 H-7Z',gold(7),ink,1);
+    const {a,P,pose,c,bone,restore}=d,pair=root.ValdiaModel.blades[a.weapon];
+    if(!pair)return;
+    const visible=bone(P(pose.sheath),P(pose.sheathEnd));
+    c.scale(1,visible/pair.length);
+    root.ValdiaGear.casework(d,pair,a.id==='mira');
     restore();
   }
   function hips(d) {
@@ -555,6 +553,28 @@
     }
     if(pose.b.aim!==undefined||pose.p.action==='ready')bowFingers(d);
   }
+  function sword(d,hiltOnly=false){
+    const {a,grad,shape,gold,line,ellipse}=d,weapon=a.weapon;
+    const steel=grad(0,-6,0,6,'#f6fbff','#a3b7d3','#fff','#c0d2e8','#7c8da9','#ecf8ff');
+    const pair=root.ValdiaModel.blades[weapon],L=pair.reach,end=L-pair.point;
+    if(!hiltOnly){
+      const stock=pair.edge.map(([x,y])=>[x+pair.guard,-y]);
+      d.poly(stock.concat(stock.slice(0,-1).reverse().map(([x,y])=>[x,-y])),steel,'#262439',1.39);
+      shape('M18 0 L'+(L-.85)+' 0 '+(end+1)+' 3.1 18 4.45Z','#7383a3',null);
+      line('M23 -.35 L'+(L-7)+' -.05','#f9fcff',1.19);
+      shape('M19 0 L29 -2 '+(L-60)+' -.15 29 2Z','#485274',null);
+      line('M27 -4.55 L'+(end-2)+' -3.4','#ffffff',1.1);
+    }
+    shape('M-23 -3.25 H14 V3.25 H-23Z','#623932',ink,1.25);
+    for(let i=-19;i<14;i+=3.8)line('M'+i+' -2.6 l-2 5.2','#ae7657',.72);
+    const silver=a.id==='mira',mount=silver?grad(9,-19,18,22,'#3e313e','#fff7f0','#a89eaf','#65586a','#e6dce0'):
+      grad(9,-19,18,22,'#a25829','#ffe488',a.gold,'#9c592a','#ffda75');
+    ellipse(-23,0,5.73,5.3,silver?steel:gold(5),ink,1.13);
+    shape('M11 -5 Q11 -11 7 -18 L9 -22 Q17 -17 19 -7 L24 0 19 7 Q17 17 9 22 L7 18 Q11 11 11 5Z',
+      mount,ink,1.32);
+    line('M11 -17 L16 -5 20 0 16 5 11 17',silver?'#fff7f0':'#fff0ad',1.06);
+    ellipse(15,0,3.24,3.54,tone(a.cloth,-.19),ink,.85);
+  }
   function weapon(d) {
     const {P,pose,a,c,grad,shape,transform,restore,metal,gold,line,button,ellipse,dir,sprite}=d;
     const {weapon:w}=pose,weapon=a.weapon;
@@ -569,22 +589,8 @@
     const gauntlet=weapon==='axe'&&w.axe&&!w.released;
     if(gauntlet)axeCuff(d);
     transform(w.grip,ang,horizontal,1);
-    const steel=grad(0,-6,0,6,'#f6fbff','#a3b7d3','#fff','#c0d2e8','#7c8da9','#ecf8ff');
-    if(weapon==='sword'||weapon==='dagger') {
-      const L=w.reach;
-      shape('M14 -5.6 L'+(L-31)+' -4.25 '+L+' 0 '+(L-31)+' 4.25 14 5.6Z',steel,'#262439',1.39);
-      shape('M18 0 L'+(L-.85)+' 0 '+(L-30)+' 3.26 18 4.7Z','#7383a3',null);
-      line('M23 -.35 L'+(L-7)+' -.05','#f9fcff',1.19);
-      shape('M19 0 L29 -2 '+(L-60)+' -.15 29 2Z','#485274',null);
-      line('M27 -4.68 L'+(L-33)+' -3.7','#ffffff',1.1);
-      shape('M-23 -3.25 H14 V3.25 H-23Z','#623932',ink,1.25);
-      for(let i=-19;i<14;i+=3.8)line('M'+i+' -2.6 l-2 5.2','#ae7657',.72);
-      ellipse(-23,0,5.73,5.3,gold(5),ink,1.13);
-      shape('M11 -5 Q11 -11 7 -18 L9 -22 Q17 -17 19 -7 L24 0 19 7 Q17 17 9 22 L7 18 Q11 11 11 5Z',
-        grad(9,-19,18,22,'#a25829','#ffe488',a.gold,'#9c592a','#ffda75'),ink,1.32);
-      line('M11 -17 L16 -5 20 0 16 5 11 17','#fff0ad',1.06);
-      ellipse(15,0,3.24,3.54,tone(a.cloth,-.19),ink,.85);
-    } else if(weapon==='spear')lance(d);
+    if(weapon==='sword'||weapon==='dagger')sword(d);
+    else if(weapon==='spear')lance(d);
     else if(weapon==='axe')warAxe(d);
     restore();
     if(w.bow)drawBow(d,w);
@@ -765,5 +771,5 @@
       d.line(path,ink,3.8);d.line(path,'#87583c',1.96);
     }
   }
-  root.ValdiaHuman={render,helmet,lance,warAxe,shield,arrow};
+  root.ValdiaHuman={render,helmet,sword,lance,warAxe,shield,arrow};
 })(globalThis);

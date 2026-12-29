@@ -204,13 +204,21 @@ test('long shield parries reserve room across the exchange without a backwards l
 });
 test('the rigid lance, scabbard and saddle retain their length through mounted and grounded actions',async()=>{
   for(const [key,arr] of Object.entries(G.mounts))for(let i=0;i<arr.length;i++){
-    const m=G.placement(key,i);near(Math.hypot(m.endX-m.x,m.endY-m.y),G.length);
+    const m=G.placement(key,i),type=/^(knight|foot)/.test(key)?'service':'sword';
+    assert.equal(m.type,type);
+    near(Math.hypot(m.endX-m.x,m.endY-m.y),M.blades[type].length);
     assert.ok(m.endY<0,key+' '+i+' tip under ground');
   }
   for(const {motion:m} of shared.entries)if(m.id.endsWith('20261226')&&m.character==='mira'){
     for(const [frameIndex,f] of m.frames.entries()){
       const mf={...f,sourcePose:m.pose,motionId:m.id,frameIndex,width:m.width,height:m.height};
       const a=G.registered(mf);assert.ok(a);
+      const painted=['ready','idle'].includes(m.pose)||
+        ['attack','followup'].includes(m.pose)&&[0,5].includes(frameIndex);
+      assert.equal(a.embedded,painted,m.pose+' '+frameIndex);
+      assert.equal(a.type,'sword');
+      assert.equal(G.registered({...mf,assetId:'original-copy'}),undefined);
+      assert.equal(G.registered({...mf,frameIndex:frameIndex+1}),undefined);
       const file=fs.readFileSync(path.resolve(__dirname,'../..',assets.get(f.assetId).path));
       assert.deepEqual(await G.identify(file),a);
       assert.equal(G.registered({...mf,source:'local'}),undefined);

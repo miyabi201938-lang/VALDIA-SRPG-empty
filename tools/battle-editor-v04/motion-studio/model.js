@@ -12,6 +12,22 @@
   // Weapon coordinates are relative to the centre of the clenched hand.
   // The cutting edge extends along the normal to the straight haft.
   const axe=Object.freeze({socket:101,edge:42,poll:13,butt:29,half:22,eye:10,palm:12.5});
+  // Distances from guard to point, in the same units as the rig. The cavity
+  // follows both bevels. Only the grip and crossguard remain outside the mouth.
+  function edgedWeapon(reach,base,shoulder,point){
+    const guard=14,blade=reach-guard,wall=2.1,clearance=.9,cap=6;
+    const profile=(x,w)=>Object.freeze([x,w]);
+    const edge=Object.freeze([profile(0,base),profile(blade-point,shoulder),profile(blade,0)]);
+    const cavity=Object.freeze(edge.map(([x,w])=>profile(x,w+clearance)));
+    const shell=Object.freeze([...cavity.map(([x,w])=>profile(x,w+wall)),profile(blade+cap,0)]);
+    return Object.freeze({reach,guard,blade,point,edge,cavity,shell,length:blade+cap,cap});
+  }
+  // The painted Almerian longsword shows its full length in the extended
+  // attack frame. Keep the same fit when other views foreshorten the blade.
+  const blades=Object.freeze({
+    sword:edgedWeapon(191,5.6,4.25,31),dagger:edgedWeapon(101,5.1,3.8,21),
+    service:edgedWeapon(228,6,4.5,37)
+  });
   const weapons = {sword:'片手剣', axe:'戦斧', spear:'槍', bow:'弓', dagger:'短剣', none:'素手'};
   const people = {
     mira:   ['ミラ・ローゼン','指揮官','sword','tail','#39252b','#584051','#ae142d','#efac3d','#ffc098',1,1],
@@ -378,7 +394,7 @@
     return p;
   }
   const api={presentationMotion,fall,retreatSteps,guardModel,atMs,elapsed,positionAt,exposures,bake,editCel,purpose,capturePose,previewPose,bracket,people,roles,channels,expressions,weapons,hairstyles,mountColors,actions,dirs,slots,project,who,spec,label,clip,clipId,last,phase,period,select,read,stamp,withKeys,resize,validate,wrap,clamp,sector};
-  Object.assign(api,{maxFrames,specials,signature,accepts,mantles,mantleOf,heights,lance,axe,bow,outfits,outfitOf,shields,shieldOf,headScale,viewMarks});
+  Object.assign(api,{maxFrames,specials,signature,accepts,mantles,mantleOf,heights,lance,axe,bow,blades,outfits,outfitOf,shields,shieldOf,headScale,viewMarks});
   if(typeof module!=='undefined')module.exports=api;
   root.ValdiaModel=api;
 })(globalThis);

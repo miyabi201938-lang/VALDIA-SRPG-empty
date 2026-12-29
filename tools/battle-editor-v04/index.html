@@ -29,7 +29,7 @@
 #previewPanel .preview-heading h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #phase{display:block;min-width:0;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .damage-label[hidden]{display:none}
-</style><link rel="stylesheet" href="cinema.css?v=20261229-5"></head><body>
+</style><link rel="stylesheet" href="cinema.css?v=20261229-6"></head><body>
 <div id="filmNav" hidden>
   <a class="film-brand" href="../" title="エディタ選択へ">
     <svg viewBox="0 0 42 42" width="35" height="35" fill="currentColor" aria-hidden="true"><path d="M21 39 2 9 13 16 21 34 29 16 40 9ZM21 3l3 7-3 14-3-14ZM8 4l8 6 2 12-7-8ZM34 4l-8 6-2 12 7-8Z"/></svg>VALDIA
@@ -148,6 +148,19 @@
               <input type="range" min="0" max="9" value="3" step=".05" id="moveSeek" aria-label="動作のコマを選ぶ">
               <output id="moveCount" for="moveSeek"></output>
             </div>
+            <details id="movePair" hidden>
+              <summary><span id="pairTitle">剣と鞘</span>　抜き差しを確認</summary>
+              <canvas width="1320" height="224" id="pairFit" role="img" aria-label="腰の鞘と剣身の重なり"></canvas>
+              <div class="film-row">
+                <button id="pairIn">納める</button>
+                <input id="pairDraw" type="range" min="0" max="100" value="0" aria-label="剣を抜く割合">
+                <button id="pairOut">抜く</button>
+              </div>
+              <div class="film-row">
+                <label class="film-check"><input type="checkbox" id="pairCut" checked>鞘の内側を表示</label>
+                <button id="pairPNG">装備PNG</button>
+              </div>
+            </details>
           </div>
           <div id="bookGuide" hidden>全身と同じ比率で、目の高さを揃えています。</div>
           <div id="bookNav" class="film-row">
@@ -383,31 +396,31 @@
 <footer>戦闘計算は行わず、確定済みダメージ・SP消費を再生する独立MVP。モーション保管庫読取・武器別時間評価は試作接続済み。正式素材・ゲーム本体接続は別工程。</footer>
 </div>
 <script src="../../tools/character-graphics-editor/motion-model.js?v=20261229-4"></script><script src="../../tools/character-graphics-editor/motion-storage.js"></script><script src="../../tools/battle-presentation-editor/engine.js?v=20261229-4"></script><script src="../../tools/battle-presentation-editor/weapon-motion.js?v=20261229-4"></script><script src="../../tools/battle-presentation-editor/motion-integration.js?v=20261229-4"></script><script src="../../tools/battle-presentation-editor/motion-assets.js"></script><script src="../battle-media/catalog.js?v=20261222-action-se"></script><script src="../battle-media/composer.js?v=20261222-se-batch"></script><script src="environment.js?v=20261227-layers"></script><script src="../dialogue-editor/placeholders.js?v=20261215-custom-1"></script><script src="frame-pack.js?v=20261229-4"></script><script src="motion-id-picker.js?v=20261220-1"></script><script src="sprite-swap.js?v=20261221-image-safe"></script><script src="quick-motion.js?v=20261221-image-safe"></script><script src="foley/bank.js?v=20261229-4"></script><script src="reaction-fx.js?v=20261229-4"></script><script src="production-bundle.js?v=20261229-4"></script><script src="draft-consistency.js?v=20261221-image-safe"></script><script src="speech-portraits.js?v=20261222-common-face"></script><script src="portrait-fx.js?v=20261223-live-sta"></script><script src="motion-studio/fk-data.js?v=20261229-4"></script>
-<script src="motion-studio/model.js?v=20261229-4"></script>
+<script src="motion-studio/model.js?v=20261229-6"></script>
 <script src="motion-studio/techniques.js?v=20261229-4"></script>
-<script src="motion-studio/rig.js?v=20261229-4"></script>
+<script src="motion-studio/rig.js?v=20261229-6"></script>
 <script src="motion-studio/draw.js?v=20261226-1"></script>
-<script src="motion-studio/gear.js?v=20261229-1"></script>
+<script src="motion-studio/gear.js?v=20261229-6"></script>
 <script src="squad-lines.js?v=20261229-1"></script>
 <script src="opponents.js?v=20261229-1"></script>
 <script src="motion-studio/attire.js?v=20261229-1"></script>
 <script src="motion-studio/face.js?v=20261229-1"></script>
 <script src="motion-studio/light-clothes.js?v=20261229-1"></script>
-<script src="motion-studio/human.js?v=20261229-4"></script>
+<script src="motion-studio/human.js?v=20261229-6"></script>
 <script src="motion-studio/horse.js?v=20261229-4"></script>
 <script src="motion-studio/turns.js?v=20261229-1"></script>
-<script src="motion-studio/render.js?v=20261229-4"></script>
+<script src="motion-studio/render.js?v=20261229-6"></script>
 <script src="director-data.js?v=20261229-4"></script>
 <script src="dialogue-track.js?v=20261229-5"></script>
 <script src="portrait-performance.js?v=20261229-5"></script>
-<script src="anime-pack.js?v=20261229-4"></script>
-<script src="trial-art.js?v=20261229-5"></script>
+<script src="anime-pack.js?v=20261229-6"></script>
+<script src="trial-art.js?v=20261229-6"></script>
 <script src="trial-audio.js?v=20261229-5"></script>
-<script src="motion-book.js?v=20261229-4"></script>
-<script src="cast-book.js?v=20261229-4"></script>
+<script src="motion-book.js?v=20261229-6"></script>
+<script src="cast-book.js?v=20261229-6"></script>
 <script src="screening.js?v=20261229-5"></script>
-<script src="cinema-stage.js?v=20261229-5"></script>
+<script src="cinema-stage.js?v=20261229-6"></script>
 <script src="film-frames.js?v=20261229-1"></script>
 <script src="cinema-output.js?v=20261229-1"></script>
 <script src="cinema-controls.js?v=20261229-4"></script>
-<script src="editor.js?v=20261229-5"></script></body></html>
+<script src="editor.js?v=20261229-6"></script></body></html>

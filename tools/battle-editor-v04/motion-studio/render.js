@@ -167,11 +167,14 @@
     const s=sheetScale(img,row);
     c.save();c.translate(w/2+row.x,h/2+row.y);c.scale(s,s);
     c.translate(-img.width/2,-img.height/2);
-    if(fittings.has(img)){
+    const mark=fittings.get(img);
+    const sheath=front=>{
       c.save();c.translate(img.width*.512,img.height*.9);
-      root.ValdiaGear.paint(c,fittings.get(img));c.restore();
-    }
+      root.ValdiaGear.paint(c,mark,1,front);c.restore();
+    };
+    if(mark&&!mark.window)sheath(false);
     c.drawImage(img,0,0);
+    if(mark?.window)sheath(true);
     if(row.blade)paintBlade(c,row.blade,s);
     c.restore();
   }

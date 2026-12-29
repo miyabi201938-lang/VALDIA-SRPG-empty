@@ -84,11 +84,14 @@
       need(pixels<=30000000,'展開時の画像容量が大きすぎます。');
       const url=URL.createObjectURL(new Blob([data],{type:'image/png'}));urls.push(url);
       const image=new Image();image.src=url;await image.decode();
-      images.set(url,image);return {url,image};
+      images.set(url,image);return {url,image,data};
     }
-    async function item({png:source,x,y,axis,ratio,lance}){
-      const {image,url}=await png(source);
-      return {image,url,x,y,axis,ratio,lance};
+    async function item({png:source,x,y,axis,ratio,lance},sheet,index){
+      const {image,url,data}=await png(source);
+      // Never add a second scabbard to a personal drawing. A previous
+      // unadorned trial PNG must match the art AND its registration.
+      const bare=sheet&&await root.ValdiaTrialArt?.original(sheet,index,data,x,y,ratio);
+      return {image,url,x,y,axis,ratio,lance,bare};
     }
     async function open(file){
       need(file.size<=limit,'76MB以内の作画パックを指定してください。');
@@ -108,7 +111,7 @@
         for(const [id,part] of Object.entries(raw.heads))tasks.push(async()=>heads.set(id,await item(part)));
         for(const [name,rows] of Object.entries(raw.figures)){
           const list=[];
-          rows.forEach((row,index)=>tasks.push(async()=>{list[index]={...await item(row),sheet:name,index}}));
+          rows.forEach((row,index)=>tasks.push(async()=>{list[index]={...await item(row,name,index),sheet:name,index}}));
           shots.set(name,list);
         }
         // Finish in-flight decodes before disposing URLs on failure.
@@ -209,8 +212,10 @@
   }
   function draw(c,row,k){
     const r=k*row.ratio;
-    root.ValdiaGear.paint(c,root.ValdiaGear.placement(row.sheet,row.index),k);
+    const gear=root.ValdiaGear,mark=row.bare&&gear.placement(row.sheet,row.index);
+    if(mark&&!mark.window)gear.paint(c,mark,k);
     paint(c,row,r);
+    if(mark?.window)gear.paint(c,mark,k,true);
     if(row.lance){
       const {hand,angle,released}=lancePose(row,k);
       c.save();c.translate(hand.x,hand.y);c.rotate(angle);c.scale(k,k);

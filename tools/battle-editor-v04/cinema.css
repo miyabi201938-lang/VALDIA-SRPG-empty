@@ -343,6 +343,13 @@ body:has(#film:not([hidden])) {background:#10141b}
 #film #moveControls button {flex:none}
 #moveSeek {accent-color:var(--gold);height:29px}
 #moveCount {min-width:50px;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+#movePair {margin-top:6px;border-block:1px solid #65543e}
+#movePair summary {display:list-item;padding:9px 4px;cursor:pointer;color:#d7dce5;font-size:13px}
+#pairTitle {color:var(--gold);font-weight:bold}
+#movePair .film-row {margin:6px 0}
+#film #pairFit {display:block;width:100%;height:auto;border-radius:4px;background:#30394b}
+#film #movePair label {font-size:13px}
+#film #movePair #pairDraw {min-width:0;width:0;height:36px;accent-color:var(--gold)}
 #bookScope:not([hidden]),#bookPair:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:5px}
 #bookScope {margin:0 auto 10px}
 #film #bookScope button {flex:none}
