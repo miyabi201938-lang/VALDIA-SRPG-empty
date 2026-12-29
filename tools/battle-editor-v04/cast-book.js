@@ -66,7 +66,7 @@
       nav.add(new Option(label+'　'+j*45+'°',String(j)));
     });
     nav.add(new Option('戦闘角度　67°','stage'));
-    async function choose(id,mode,move){
+    async function choose(id,mode,move,detail){
       const rig=mode==='moves',at=rig&&view===mode&&id===actor&&book.dataset.view==='moves'&&!move?moves.frame:undefined;
       moves.stop();
       const stamp=++rev;actor=id;view=mode;
@@ -86,7 +86,7 @@
       nav.lastChild.hidden=nav.lastChild.disabled=!rig;
       $('bookCompare').hidden=!compare;$('bookCompare').disabled=true;
       $('bookGuide').hidden=!heads&&!rig;
-      $('bookGuide').textContent=rig?'作画工房の徒歩モデル。つまみで1コマずつ確認できます。':
+      $('bookGuide').textContent=rig?'':
         i===4?'全身と同じ比率で、耳の高さを揃えています。':'全身と同じ比率で、目の高さを揃えています。';
       line.setAttribute('aria-label',(heads?'目の高さを揃えた':'設定身長で並べた')+ids.length+'人');
       one.setAttribute('aria-label',short(id)+' '+M.dirs[i]);one.dataset.id=id;
@@ -104,7 +104,7 @@
         if(rig){
           await root.ValdiaRender.loadProfiles('trial-art/');
           if(stamp!==rev)return;
-          moves.show(id,battleAngle?67:i*45,move,at);
+          moves.show(id,battleAngle?67:i*45,move,at,detail);
           $('movePNG').disabled=false;
         }else if(compare){
           for(const b of line.children)b.firstChild.height=heads?408:542;
@@ -143,7 +143,8 @@
         battleAngle=mode==='moves'&&params.get('angle')==='67';
       }
       if(!book.open)book.showModal();
-      choose(pair?.[0]||(squad.includes(id)?id:'mira'),mode,mode==='moves'?params.get('move')||'guard':undefined);
+      choose(pair?.[0]||(squad.includes(id)?id:'mira'),mode,mode==='moves'?params.get('move')||'guard':undefined,
+        params.get('detail')==='grip');
     }
     $('bookAll').onclick=()=>{pair=null;choose(actor,view)};
     $('bookTwo').onclick=()=>{
@@ -165,6 +166,7 @@
       const url=new URL(location.href);
       if(url.searchParams.has('book')){
         for(const k of ['book','pair','angle','move'])url.searchParams.delete(k);
+        if(url.searchParams.get('detail')==='grip')url.searchParams.delete('detail');
         try{history.replaceState(history.state,'',url)}catch{}
       }
     };

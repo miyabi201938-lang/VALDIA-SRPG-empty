@@ -8,12 +8,23 @@
   function mount(){
     const p=M.project(),stand=M.project(),still=$('moveStill'),moving=$('moveFrame');
     const select=$('moveType'),bar=$('moveSeek'),count=$('moveCount'),button=$('movePlay');
-    let raf=0,angle=67,scale=1,shift=0,beat=0,action='guard',actor='gareth';
+    const hand=$('moveHand');
+    let raf=0,angle=67,scale=1,shift=0,beat=0,action='guard',actor='gareth',detail=false;
     for(const key of actions)select.add(new Option(key,key));
     function frame(target,z){
       const c=target.getContext('2d');
       c.clearRect(0,0,target.width,target.height);
-      c.save();c.translate(target.width/2+shift,978);c.scale(scale,scale);c.translate(-z.origin[0],-z.origin[1]);
+      c.save();
+      if(detail){
+        // Track the wrist, including after the weapon has left the hand.
+        // A fixed magnification keeps individual fingers comparable.
+        const arm=z.arms[z.a.weapon==='bow'?'L':'R'];
+        const pt=z.screen(R.math.between(z.weapon.hand,arm.elbow,.18));
+        const zoom=target.width/(95*z.worldScale);
+        c.translate(target.width/2,target.height/2);c.scale(zoom,zoom);c.translate(-pt[0],-pt[1]);
+      }else{
+        c.translate(target.width/2+shift,978);c.scale(scale,scale);c.translate(-z.origin[0],-z.origin[1]);
+      }
       c.lineJoin='round';c.imageSmoothingQuality='high';
       V.scene(c,z,{art:false});
       c.restore();
@@ -53,13 +64,21 @@
       shift=M.clamp(-.2*(hi+lo)*scale,-492-lo*scale,492-hi*scale);
       frame(still,base);
     }
-    function show(id,yaw,move=action,f){
+    function show(id,yaw,move=action,f,closeUp=detail){
       stop();actor=id;angle=yaw;action=actions.includes(move)?move:'guard';
+      detail=closeUp;
+      hand.setAttribute('aria-pressed',String(detail));
+      hand.setAttribute('aria-label',detail?'全身に戻す':'手元を拡大');
       M.select(p,id,'foot',action);M.select(stand,id,'foot','ready');
       select.value=action;
       for(const option of select.options)option.text=M.label(option.value,M.who(p).weapon,'foot');
       const name=select.selectedOptions[0].text;
-      moving.setAttribute('aria-label',M.people[id][0]+' '+name+' '+angle+'度');
+      const focus=detail?(M.who(p).weapon==='bow'?'左手':'右手'):'全身';
+      for(const [canvas,label] of [[still,'待機'],[moving,name]]){
+        canvas.setAttribute('aria-label',[M.people[id][0],label,angle+'度',focus].join(' '));
+      }
+      $('bookGuide').textContent=detail?focus+'を拡大中。「手元」で全身に戻ります。':
+        '作画工房の徒歩モデル。「手元」で握りを拡大できます。';
       $('moveLabel').textContent=name;
       $('moveStage').setAttribute('aria-pressed',String(angle===67));
       const c=M.clip(p);
@@ -67,6 +86,7 @@
       bar.max=String(M.last(p));layout();display(f??beat);
     }
     select.onchange=()=>show(actor,angle,select.value);
+    hand.onclick=()=>show(actor,angle,action,Number(bar.value),!detail);
     bar.oninput=()=>{stop();display(Number(bar.value))};
     $('moveHit').onclick=()=>{stop();display(beat)};
     button.onclick=()=>{
@@ -90,12 +110,13 @@
       c.fillStyle='#ede7dd';c.fillRect(0,0,2048,1280);
       c.fillStyle='#1c212c';c.fillRect(0,0,2048,120);c.fillRect(0,1160,2048,120);
       c.fillStyle='#edce97';c.font='bold 51px sans-serif';
-      c.fillText('第17小隊　／　'+who+'　'+M.heights[actor]+' cm　　'+angle+'°',60,78);
+      const label=detail?'　手元':'';
+      c.fillText('第17小隊　／　'+who+'　'+M.heights[actor]+' cm　　'+angle+'°'+label,60,78);
       c.drawImage(still,0,120);c.drawImage(moving,1024,120);
       c.textAlign='center';c.fillStyle='#fff8ea';
       c.fillText('待機',512,1237);c.fillText(what+'　'+count.textContent,1536,1237);
       const a=document.createElement('a');
-      a.download=who+'_待機と'+what+'_'+angle+'度_'+(1+Math.floor(Number(bar.value)))+'.png';
+      a.download=who+'_待機と'+what+'_'+angle+'度_'+(1+Math.floor(Number(bar.value)))+label+'.png';
       a.href=cv.toDataURL();a.click();
     };
     return {show,stop,get frame(){return Number(bar.value)}};

@@ -9,7 +9,7 @@
   const lance=Object.freeze({reach:364,butt:152,riderScale:.759});
   // Weapon coordinates are relative to the centre of the clenched hand.
   // The cutting edge extends along the normal to the straight haft.
-  const axe=Object.freeze({socket:101,edge:42,poll:13,butt:29,half:22,eye:10});
+  const axe=Object.freeze({socket:101,edge:42,poll:13,butt:29,half:22,eye:10,palm:12.5});
   const weapons = {sword:'片手剣', axe:'戦斧', spear:'槍', bow:'弓', dagger:'短剣', none:'素手'};
   const people = {
     mira:   ['ミラ・ローゼン','指揮官','sword','tail','#39252b','#584051','#ae142d','#efac3d','#ffc098',1,1],

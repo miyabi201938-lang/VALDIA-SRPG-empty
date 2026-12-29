@@ -200,10 +200,10 @@
     if(axe){
       // Both blows lead with the cutting edge. The second cut travels a
       // shorter arc. Parrying checks the swing at that same scored beat.
-      const follow=mode==='thrust',hit=options.parry?-37:follow?-20:-16;
-      blade=drive?curve(q,[[0,-73],[.29,follow?-102:-126],[.39,follow?-86:-106],
-        [.55,hit],[.69,options.parry?-48:follow?13:23],[.78,options.parry?-58:12],[1,-73]])
-        :recover?mix(18,-73,ease(t,0,1)):idle?-79:go?-69+6*sin(w):-73;
+      const follow=mode==='thrust',hit=options.parry?-40:follow?-24:-22;
+      blade=drive?curve(q,[[0,-82],[.29,follow?-104:-128],[.39,follow?-90:-109],
+        [.55,hit],[.69,options.parry?-48:follow?9:15],[.78,options.parry?-58:7],[1,-82]])
+        :recover?mix(15,-82,ease(t,0,1)):idle?-74:go?-74+6*sin(w):-82;
       drop+=drive?7*over+3*coil:0;
     }
     // The parried blade stops on the other sword and recoils out of the bind.
@@ -219,7 +219,7 @@
       blade=-20+2.3*sin(w);
       if(mode==='charge')blade+=33*pulse(q,.18,.55,.63,.95);
     }
-    blade+=axe?-11*guard+10*dodge+34*hurt-18*win:-25*guard+13*dodge+55*hurt-win*46;
+    blade+=axe?34*guard+11*dodge+36*hurt-26*win:-25*guard+13*dodge+55*hurt-win*46;
     const breath=(fk.rootY+818.66)*.12;
     const step=drive?pulse(q,.17,.5,.73,1):recover?1-ease(t,.17,.87):0;
     const tension=Math.max(attack,over*.8,coil*.5,guard,dodge,hurt,win);
@@ -269,13 +269,35 @@
     }
     return {legs,stride};
   }
-  function armsFor(p,t,k,b,fk,h,shoulders,custom) {
+  // The elbow moves ahead of the axe. Pitch is measured down from forward.
+  // Specify the direction of each link instead of extending the wrist and
+  // then rolling a fist through the handle. IK still accepts authored edits.
+  function axeArm(mode,b,w,parry){
+    const {q,guard:g,hurt:e,dodge:d,win:v}=b;
+    const reach=(pitch,out,n)=>mul([-sin(out*D),sin(pitch*D)*cos(out*D),cos(pitch*D)*cos(out*D)],n);
+    let upper=75+55*g+27*e+16*d-86*v,fore=8+34*g+25*e-7*d-34*v;
+    let out=16+9*g+8*e,across=3+6*g;
+    if(b.idle){upper=91;fore=27}
+    if(b.go){upper=91+9*cos(w);fore=9+5*sin(w);out=19;across=1}
+    if(mode==='slash'||mode==='thrust'||mode==='recover'){
+      const t=mode==='recover'?.69+.31*q:q,quick=mode==='thrust';
+      upper=curve(t,[[0,75],[.24,quick?103:110],[.32,quick?69:80],[.47,17],
+        [.55,parry?35:51],[.72,parry?47:83],[.87,73],[1,75]]);
+      fore=curve(t,[[0,8],[.25,quick?-18:-35],[.34,quick?-14:-24],[.47,3],
+        [.55,parry?16:29],[.69,parry?16:64],[.78,parry?11:59],[.93,17],[1,8]]);
+      out=curve(t,[[0,16],[.32,31],[.5,16],[.72,11],[1,16]]);
+      across=curve(t,[[0,3],[.27,3],[.54,-7],[.74,-13],[1,3]]);
+    }
+    const pole=reach(upper,out,skeleton.upper);
+    return {pole,rel:add(pole,reach(fore,across,skeleton.lower))};
+  }
+  function armsFor(p,t,k,b,fk,h,shoulders,custom,options) {
     const a=M.who(p), w=t*tau, arms={};
     const {attack:u,coil:c,over:o,twist,guard:g,dodge:d,hurt:e,win:v,go,run,slash}=b;
     for(const [id,s] of [['R',-1],['L',1]]) {
       const main=id==='R', low=id.toLowerCase();
       const shoulder=add(shoulders,turn([s*skeleton.half*a.width,custom?custom.shoulderY[id]:(go?fk['humerus.'+id][1]-fk['humerus.'+(main?'L':'R')][1]:0)*.075,0],twist));
-      let rel=main?[-12,72,72]:[4,68,57];
+      let rel=main?[-12,72,72]:[4,68,57],swing;
       if(b.idle)rel=[s*10,106,main?31:13];
       if(go){
         const v=mul(sub(fk['wrist.'+id],fk['humerus.'+id]),.21);
@@ -287,14 +309,9 @@
       if(main) {
         rel=add(rel,[slash?-21*c+50*o+12*u:-5*c, -38*c-41*u+6*o-7*g-4*d+18*e-136*v,
           -80*c+43*u-(slash?31:4)*o+6*g-33*d-46*e-20*v]);
-        if(a.weapon==='axe'&&!h){
-          rel[1]+=-14*c+50*v+14*g;
-          rel[2]+=10-32*g;
-          if(go)rel=[-14,65+8*cos(w),61+9*sin(w)];
-          rel[0]-=9*(1-u);
-          // Rest the axe outboard of the right pauldron when the shield
-          // crosses the body. Keep its head away from the shield rim.
-          rel[1]+=9*g;rel[2]-=35*g;
+        if(a.weapon==='axe'&&!h&&!custom){
+          swing=axeArm(p.action,b,w,options.parry);
+          rel=swing.rel;
         }
       } else {
         rel=add(rel,[-11*c+19*u,-19*c-8*u-15*g-22*d-12*e,26*c-93*u-21*o+3*g+22*d-62*e]);
@@ -315,22 +332,22 @@
       // Ease into the reach limit ahead of IK. This leaves the elbow slightly
       // flexed at full extension and avoids a snap when the hand comes back.
       const reach=length(rel), end=skeleton.upper+skeleton.lower-.8, bend=run?19:6;
-      if(reach>end-bend)rel=mul(rel,(end-bend*Math.exp(-(reach-end+bend)/bend))/reach);
+      if(!swing&&reach>end-bend)rel=mul(rel,(end-bend*Math.exp(-(reach-end+bend)/bend))/reach);
       if(custom)rel=custom.hand[id];
       rel=add(rel,[k[low+'x'],k[low+'y'],k[low+'z']]);
       const settle=b.fall!==undefined?ease(b.fall,8.85,11.7):0;
       const pole=[s*(.42+settle*.37),.78-settle*1.6,-1.18+settle*.78];
       if(b.shielded&&!main)pole[0]+=.36*g;
-      const chain=ik(shoulder,add(shoulder,rel),pole,skeleton.upper,skeleton.lower);
+      const chain=ik(shoulder,add(shoulder,rel),swing?.pole??custom?.elbow?.[id]??pole,skeleton.upper,skeleton.lower);
       arms[id]={shoulder,elbow:chain.mid,wrist:chain.end,s,error:chain.error,goal:add(shoulder,rel)};
     }
     return arms;
   }
-  function mixPoses(p,f,k,b) {
+  function mixPoses(p,f,k,b,angle) {
     const pair=M.bracket(p,f);
     if(!pair)return null;
     const {from,to,u}=pair;
-    const get=item=>solve(M.previewPose(p,item),item.frame);
+    const get=item=>solve(M.previewPose(p,item),item.frame,angle);
     const a=get(from),z=u===0||from===to?a:get(to);
     const blend=(x,y)=>mix(x,y,u), point=(x,y)=>between(x,y,u);
     for(const field of ['lean','twist','pelvicYaw','flow','attack','coil','over','guard','check','dodge','hurt','win','tension','blink','q']){
@@ -342,7 +359,7 @@
     if(k.expr!=='auto')b.blink=0;
     const turn=z.weapon.blade-a.weapon.blade;
     b.blade=a.weapon.blade+Math.atan2(sin(turn*D),cos(turn*D))/D*u+k.blade;
-    const foot={},roll={},hand={},shoulderY={};
+    const foot={},roll={},hand={},elbow={},shoulderY={};
     // Foot contacts are constraints, not a blend of two complete IK solutions.
     // If both contacts move, stagger swings to preserve a support leg.
     const shift=id=>Math.abs(a.legs[id].target[2]-z.legs[id].target[2]);
@@ -354,9 +371,12 @@
       if(plant)foot[id][1]-=Math.min(31,shift(id)*.31)*Math.pow(sin(v*pi),2);
       roll[id]=blend(a.legs[id].roll,z.legs[id].roll);
       hand[id]=point(sub(a.arms[id].wrist,a.arms[id].shoulder),sub(z.arms[id].wrist,z.arms[id].shoulder));
+      if(id==='R'&&a.a.weapon==='axe'){
+        elbow[id]=point(sub(a.arms[id].elbow,a.arms[id].shoulder),sub(z.arms[id].elbow,z.arms[id].shoulder));
+      }
       shoulderY[id]=blend(a.arms[id].shoulder[1]-a.shoulders[1],z.arms[id].shoulder[1]-z.shoulders[1]);
     }
-    return {foot,roll,hand,shoulderY,headTurn:blend(a.headTurn,z.headTurn)+k.head,
+    return {foot,roll,hand,elbow,shoulderY,headTurn:blend(a.headTurn,z.headTurn)+k.head,
       nod:blend(a.nod,z.nod)+k.nod,body:add(point(a.body,z.body),[0,k.rootY,k.rootZ])};
   }
   // A controlled fall over a planted knee. The rear knee becomes the pivot,
@@ -391,7 +411,7 @@
     b.flow=value([0,.03],[2,.83],[5,.35],[7,.07],[10.5,.7],[13,.15],[15,0])+k.wind*.01;
     b.fall=f;
     b.blade=value([0,-36],[1.6,-32],[3,-9],[5.3,13],[6.6,15],[8,12],[9.25,-2],[10.5,2],[11.6,1.7])+k.blade;
-    if(a.weapon==='axe')b.blade=value([0,-73],[1.7,-57],[3,-43],[5,-22],[6.7,-24],
+    if(a.weapon==='axe')b.blade=value([0,-82],[1.7,-57],[3,-43],[5,-22],[6.7,-24],
       [8,-10],[9.25,-19],[10.2,-16],[11.6,-17])+k.blade;
     if(h)b.blade-=15*(1-ease(f,.7,3));
     const hand={
@@ -401,7 +421,14 @@
         value([0,57],[1.8,12],[4,54],[5.2,55],[7,49],[9,58],[10.6,71],[12,98],[14,85])]
     };
     if(b.shielded)hand.L=between([24,94,19],hand.L,ease(f,0,3.8));
-    return {f,hand,body:add(body,[0,k.rootY,k.rootZ]),shoulderY:{R:0,L:0},
+    const elbow={};
+    if(a.weapon==='axe'&&!h&&f<1.6){
+      const start=axeArm('ready',{guard:0,dodge:0,hurt:0,win:0},0);
+      const u=ease(f,0,1.6);
+      hand.R=between(start.rel,hand.R,u);
+      elbow.R=between(unit(start.pole),[-.42,.78,-1.18],u);
+    }
+    return {f,hand,elbow,body:add(body,[0,k.rootY,k.rootZ]),shoulderY:{R:0,L:0},
       headTurn:k.head+value([0,0],[3,-5],[5,2],[10,-2],[12,-24],[15,-23]),
       nod:k.nod+value([0,3],[1.5,-19],[3,-5],[5.55,48],[6.85,28],[9.4,54],[11,65],[12,73],[15,66]),
       hips,shin,saddle:h?.seat};
@@ -473,7 +500,7 @@
     const h=p.role==='foot'?null:horseAt(options.stationary?'stand':p.action,options.gaitPhase??t,a,k,options.brace,options.ending);
     const b=actionAt(p,t,k,fk,h,options);
     const falling=p.action==='collapse';
-    const custom=falling?collapse(p,t,k,b,h):p.action==='compose'?mixPoses(p,f,k,b):null;
+    const custom=falling?collapse(p,t,k,b,h):p.action==='compose'?mixPoses(p,f,k,b,angle):null;
     const body=custom?custom.body:h?add(h.seat,[0,k.rootY*.36-(h.fast?3+2*cos(2*tau*t):0),k.rootZ*.46])
       :[b.go?fk['pelvis'][0]+3.2*sin(t*tau):0,
         b.go?-175+(fk.rootY+830)*.135+b.drop-7:-180+b.drop+b.breath*.47,b.rootZ];
@@ -484,7 +511,7 @@
     const head=add(neck,rotate([0,-24,3],b.lean*(falling?.98:.31)*D));
     const headTurn=custom?custom.headTurn:k.head+clamp(b.twist*.125,-6,6);
     const nod=custom?custom.nod:k.nod+b.lean*.22-8*b.win+3*b.coil-b.hurt*12;
-    const arms=armsFor(p,t,k,b,fk,h,shoulders,custom);
+    const arms=armsFor(p,t,k,b,fk,h,shoulders,custom,options);
     const knot=add(head,turn(rotate([0,-20,-20],nod*D),headTurn));
     const strand=[knot], ntail=a.style==='long'?10:6;
     // Position samples depend only on phase, including the lag. Reverse scrubbing
@@ -518,7 +545,9 @@
       cape.push({center,points});
     }
     const yaw=angle*D, P=v=>project(v,yaw);
-    const hand=a.weapon==='bow'?arms.L.wrist:arms.R.wrist;
+    const forearm=unit(sub(arms.R.wrist,arms.R.elbow));
+    const hand=a.weapon==='bow'?arms.L.wrist:a.weapon==='axe'?
+      add(arms.R.wrist,mul(forearm,M.axe.palm)):arms.R.wrist;
     let blade=b.blade+(options.bladeOffset??0);
     if(falling&&a.weapon==='bow'){
       blade=curve(b.fall,[[0,25],[4,11],[6.7,-25],[8,-72],[9.35,-92],[10.2,-88],[11,-90]])+k.blade;
@@ -528,10 +557,13 @@
     }
     if(a.weapon==='bow'&&!custom)blade=(p.action==='slash'||p.action==='thrust'||p.action==='charge'?-4:25)+k.blade;
     const dir=sin(yaw)<-1e-6?-1:1;
-    if(a.weapon==='axe'&&!falling&&!h&&!custom){
-      const rest=1-Math.max(b.attack,b.coil,b.over,b.hurt,b.dodge,b.win);
-      blade-=rest*(dir>0?26*(1-Math.abs(sin(yaw))):0);
-      blade-=34*b.guard*Math.abs(sin(yaw));
+    if(a.weapon==='axe'&&!h&&(!custom||falling)){
+      // Leave a clear eye line in the three-quarter stance. Bring the
+      // weapon in before the shield covers the chest.
+      const rest=falling?1-ease(b.fall,0,1.6):1-Math.max(b.attack,b.coil,b.over,b.hurt,b.dodge,b.win);
+      const az=wrap(angle/360)*360;
+      const front=1-ease(Math.min(az,360-az),0,42),quarter=pulse(az,8,43,48,67);
+      blade+=rest*(-front*(16+26*b.guard)+quarter*(20-27*b.guard));
     }
     // Screen-locked mode preserves the measured 2D weapon. A second mode
     // projects the unit axis of a world-space weapon into the camera.
@@ -541,14 +573,14 @@
       :[dir*cos(blade*D),sin(blade*D),0];
     const projected=Math.hypot(vector[0],vector[1]);
     const reach={sword:191,dagger:101,bow:21,axe:M.axe.socket+M.axe.eye,spear:M.lance.reach,none:0}[a.weapon];
-    const grip=P(hand);
+    const grip=P(hand),released=falling&&reach>0&&b.fall>6.7;
     if(falling&&reach){
-      const released=ease(b.fall,6.7,8);
+      const fallProgress=ease(b.fall,6.7,8);
       const slide=curve(b.fall,[[6.7,0],[9.25,23],[10.2,25],[11.4,26]]);
-      grip[0]=mix(grip[0],project([-44,-19,82+slide],yaw)[0],released);
+      grip[0]=mix(grip[0],project([-44,-19,82+slide],yaw)[0],fallProgress);
       const bounce=curve(b.fall,[[8,0],[8.36,3],[9.25,0],[9.63,1.4],[10,0]]);
       const floor=-1-groundDepth(a.weapon,reach,vector);
-      grip[1]=mix(Math.min(grip[1],floor),floor-bounce,released**1.6);
+      grip[1]=mix(Math.min(grip[1],floor),floor-bounce,fallProgress**1.6);
     }
     const tip=add(grip,mul(vector,reach));
     const axe=a.weapon==='axe'?axeAt(grip,vector,dir):null;
@@ -568,7 +600,7 @@
     }
     if(h)Object.assign(handles,{neck:h.poll,poll:h.jaw,tail:h.tail.at(-1)});
     const result={p,a,c,k,t,f,angle,yaw,dir,P,screen,origin,worldScale,b,body,legs,arms,head,neck,shoulders,headTurn,nod,tail,cape,
-      horse:h,weapon:{grip,tip,blade,vector,reach,projected,hand,axe},shield,sheath,sheathEnd,stride:h?h.gait.speed:stride,handles};
+      horse:h,weapon:{grip,tip,blade,vector,reach,projected,hand,axe,released},shield,sheath,sheathEnd,stride:h?h.gait.speed:stride,handles};
     return result;
   }
   const api={solve,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};

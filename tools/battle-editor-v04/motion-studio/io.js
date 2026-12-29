@@ -336,6 +336,7 @@
       }
       joints.tip=project(R.project(z.weapon.axe?.contact??z.weapon.tip,-z.yaw));
       if(z.weapon.axe){
+        joints.grip=project(R.project(z.weapon.grip,-z.yaw));
         for(const k of ['socket','poll','butt'])joints[k]=project(R.project(z.weapon.axe[k],-z.yaw));
       }
       if(z.shield){

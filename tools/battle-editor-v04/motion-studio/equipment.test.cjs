@@ -45,7 +45,11 @@ test('the single axe edge stays centred and perpendicular to the projected shaft
           near(dist(contact,poll),g.edge+g.poll);near(dist(contact,socket),g.edge);
           near(dist(lo,hi),2*g.half*projected);near(dist(between(lo,hi,.5),contact),0);
           if(action==='collapse')assert.ok([grip,lo,hi,poll,butt].every(v=>v[1]<=0));
-          else near(dist(grip,z.P(z.arms.R.wrist)),0);
+          else{
+            near(dist(grip,z.P(z.weapon.hand)),0);
+            near(dist(z.weapon.hand,z.arms.R.wrist),g.palm);
+            near(dist(z.weapon.hand,z.arms.R.elbow),g.palm+R.skeleton.lower);
+          }
           const {grip:left,width,tilt,center}=z.shield;
           near(dist(left,z.P(z.arms.L.wrist)),0);
           for(const [x,y] of [[42,-70],[40,10],[31,55],[17,82],[0,105]]){
@@ -58,6 +62,54 @@ test('the single axe edge stays centred and perpendicular to the projected shaft
   }
   assert.ok(samples>=4200);assert.ok(g.socket>3*g.butt);
 });
+test('the right forearm leads the grip without elbow reversal, including parries and release',()=>{
+  const p=M.project();
+  for(const action of Object.keys(M.actions('foot'))){
+    M.select(p,'gareth','foot',action);
+    for(const parry of ['slash','thrust'].includes(action)?[false,true]:[false]){
+      for(const yaw of [67,90,302]){
+        let previous;
+        for(let j=0;j<=20*M.period(p);j++){
+          const z=R.solve(p,j/20,yaw,{parry}),{weapon:w,P,dir}=z;
+          const {shoulder,elbow,wrist}=z.arms.R;
+          near(dist(shoulder,elbow),R.skeleton.upper);
+          near(dist(elbow,wrist),R.skeleton.lower);
+          near(dist(wrist,w.hand),M.axe.palm);
+          assert.equal(w.released,action==='collapse'&&j>134);
+          if(w.released){
+            if(j>=160)assert.ok(dist(w.grip,P(w.hand))>20);
+            continue;
+          }
+          near(dist(w.grip,P(w.hand)),0);
+          const pitch=([x,y])=>Math.atan2(y,x*dir)/R.math.D;
+          const arm=pitch(sub(P(wrist),P(elbow))),shaft=pitch(w.vector);
+          const bend=pitch(sub(P(elbow),P(shoulder)))-arm;
+          assert.ok(arm-shaft>44&&arm-shaft<110,action+' wrist '+(arm-shaft));
+          assert.ok(bend>0&&bend<160,action+' elbow '+bend);
+          if(previous)assert.ok(dist(previous,w.hand)<8,action+' step');
+          previous=w.hand;
+        }
+      }
+    }
+  }
+});
+
+test('an authored Gareth pose keeps the same wrist, elbow and cutting edge when recalled',()=>{
+  const p=M.project();
+  for(const [action,f] of [['ready',0],['guard',3],['slash',3],['slash',6],['slash',8],['thrust',5]]){
+    for(const angle of [0,45,67,90,135,180,225,270,302,315]){
+      M.select(p,'gareth','foot',action);
+      const z=R.solve(p,f,angle),base=M.capturePose(p,f,'斧');
+      M.select(p,'gareth','foot','compose');
+      M.stamp(p,0,{base});
+      const key=R.solve(p,0,angle);
+      for(const joint of ['shoulder','elbow','wrist'])near(dist(z.arms.R[joint],key.arms.R[joint]),0);
+      near(dist(z.weapon.grip,key.weapon.grip),0);
+      near(dist(z.weapon.axe.contact,key.weapon.axe.contact),0);
+    }
+  }
+});
+
 test('all reference sheets retain their PNG alpha, matching scale and mobile profile defaults',()=>{
   const p=M.project(),{gareth,gina,felix}=p.cast;
   const chin={gareth:81,lucas:102,mira:100,felix:95,gina:100};

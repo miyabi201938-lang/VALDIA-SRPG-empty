@@ -227,6 +227,7 @@
       const local=point=>R.project(point,-z.yaw);
       if(z.weapon.axe){
         const {butt,poll,contact,corners}=z.weapon.axe;
+        if(!z.weapon.released)line([arms.R.wrist,z.weapon.hand],colors[0],2.4);
         for(const points of [[butt,z.weapon.tip],[poll,contact],corners])line(points.map(local),colors[3],2.3);
         dot(local(contact),colors[3]);
       }else line([z.weapon.hand,local(z.weapon.tip)],colors[3],2.3);

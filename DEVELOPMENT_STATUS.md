@@ -1,3 +1,6 @@
+## 2026-12-29 ガレスの斧を握る右手
+- [戦闘角度での握り](tools/battle-editor-v04/?take=duel&ally=gareth&ai=guard&book=moves&move=slash&angle=67&detail=grip) を拡大できます。右手の甲・指・親指と左手の盾の持ち方を描き分けました。肘を先に送り、手首と柄を分けた構えから、落とした後に指を開くところまで試写と作画工房に反映しました。関連テスト73件、手元の比較PNG、動作の呼び戻しを確認しました。
+
 ## 2026-12-29 ガレスの盾と第17小隊の動作比較
 - [正面から見る盾](tools/battle-editor-v04/?take=duel&ally=gareth&ai=guard&book=moves) は、左脇から胸の前に出して受け、左脇へ戻す構えです。動作比較では5人の徒歩7動作を8方向と戦闘角度で停止・再生し、比較PNGにできます。[ガレスとジーナ](tools/battle-editor-v04/?take=duel&ally=gareth&book=faces&pair=gareth,gina) のように2人を選んで顔と身長も比較できます。試写と作画工房に限った変更です。関連テスト71件、ローカルの左右反転と盾接点、320〜1360pxの画面を確認しました。
 

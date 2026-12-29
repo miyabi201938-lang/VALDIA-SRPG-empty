@@ -8,6 +8,12 @@
 
 左右にスワイプするか、矢印で向きを切り替えられます。「比較PNG」は同じ向きの5人、または選んだ2人を並べた画像を保存します。[ガレスとジーナの顔](../tools/battle-editor-v04/?take=duel&ally=gareth&book=faces&pair=gareth,gina) から「身長比較」へ移ると、同じ2人を全身で見比べられます。左右で同じ人物を選ぶと入れ替わります。人物名から8方向を開き、1枚を選んで拡大し、透過PNGを保存できます。閲覧中は編集中の配役を変えません。「試写」でその人物を戦闘に呼び出します。
 
+### 斧を握る右手を確認する
+
+[右手の甲](../tools/battle-editor-v04/?take=duel&ally=gareth&ai=guard&book=moves&angle=67&move=slash&detail=grip) と [親指側](../tools/battle-editor-v04/?take=duel&ally=gareth&ai=guard&book=moves&angle=315&move=slash&detail=grip) を同じコマで確認できます。動作比較の「手元」で全身と拡大を切り替えます。向きや表示倍率を変えてもコマ位置は維持されます。「動作PNG」は現在の倍率で保存します。
+
+「膝をつき倒れる」では柄を離した後も手元を追います。作画工房の右手の操作点は手首で、斧の中心は前腕を延ばした先にあります。座標の書き出しでは、柄の中心が `grip`、刃の接点が `tip` です。
+
 ### 待機から防御への移り変わり
 
 [ガレスの正面](../tools/battle-editor-v04/?take=duel&ally=gareth&ai=guard&book=moves) または [戦闘角度](../tools/battle-editor-v04/?take=duel&ally=gareth&ai=guard&book=moves&angle=67) を開くと、左の待機と右の動作を同じカメラで見比べられます。「再生」は確認用にゆっくり1回だけ再生し、「見せ場」は盾が上がるコマに戻します。つまみで途中に止め、向きを変えると、同じ姿勢を別の角度から確認できます。「動作PNG」は表示中の2枚をまとめて保存します。上の名前で人物、下の選択欄で動作を変えられます。

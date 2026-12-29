@@ -1175,6 +1175,7 @@ function finishTake(){
  const url=new URL(location.href);
  if(url.searchParams.has("take")){
    for(const key of ["take","nation","ai","ally","book","pair","angle","move"])url.searchParams.delete(key);
+   if(url.searchParams.get("detail")==="grip")url.searchParams.delete("detail");
    try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
  }
 }

@@ -316,6 +316,136 @@
     shape('M-1 -8 Q5 -12 9 -6 L11 -.5 Q10 3 6 1 L3 -3 -2 -3Z',grips?'#9c6547':'#84563f',ink,.91);
     line('M1 -7 L7 -6 8 -4','#d89b68',.71);restore();
   }
+  // The shield has a separate left grip. Its leather lining and thumb
+  // face the carrier. Draw them behind the plate when seen from outside.
+  function shieldHand(d){
+    const {pose,P,shape,line,grad,transform,restore,button}=d;
+    const {grip,tilt,width,turn}=pose.shield;
+    const elbow=P(pose.arms.L.elbow);
+    const steel=grad(-11,0,11,0,'#4a4355','#ac9c9d','#f1e4d9','#877e86','#39354a');
+    transform(grip,angle(elbow,grip));
+    shape('M-17 -12 Q-13 -2 -17 11 L-4 10 5 5 6 -6 -4 -11Z',
+      grad(0,-12,0,11,'#3b354b','#776f80','#eee6df','#857a83','#292536'),ink,1.23);
+    line('M-14 -11 Q-11 0 -14 10','#ce995a',1.53);
+    button(-9,6,1.1);restore();
+    transform(grip,tilt,sin(turn)>=0?1:-1,1);
+    shape('M-11 -5 Q-6 -12 6 -10 L11 -6 10 6 Q6 12 -5 10 L-10 5Z','#543539',ink);
+    const x=9*Math.abs(sin(turn));
+    transform([x,0],0,Math.max(.54,width),1);
+    shape('M-5 -15 H5 V15 H-5Z',grad(-5,0,5,0,'#37222d','#a45c38','#482830'),ink,1);
+    restore();
+    for(let j=0;j<4;j++){
+      transform([1,-7.2+j*4.9],.06*(j-1),j===3?.86:1,1);
+      shape('M-4 -2 Q1 -3 9 -2 Q12 .7 8 2 L-4 2 Q-7 0 -4 -2Z',steel,ink,.96);
+      line('M4 -2 Q5 0 4 2','#40354a',.8);
+      restore();
+    }
+    shape('M-8 -3 Q-5 -13 1 -11 L5 -5 Q4 -2 1 -3 L-2 -6 -5 -2Z',steel,ink,.97);
+    line('M-2 -6 L2 -8','#604e58',.94);
+    restore();
+  }
+  // The cuff terminates at the wrist, not at the centre of the helve.
+  // A leather palm behind the wood and four overlapping finger lames in
+  // front give the grip depth. Local +X always points to the axe head.
+  function axeCuff(d){
+    const {P,pose,shape,line,ellipse,transform,restore,grad,button,a}=d;
+    const arm=pose.arms.R,wrist=P(arm.wrist),elbow=P(arm.elbow);
+    const reach=span(wrist,P(pose.weapon.hand));
+    transform(wrist,angle(elbow,wrist));
+    shape('M-9 -10 L3 -9 12 -7 15 6 1 10 -8 10Z',
+      grad(0,-10,0,10,'#211827','#775044','#39262d','#1e1420'),ink,1.1);
+    const plate=grad(0,-13,0,13,'#35323d','#948998','#fef3e6','#ada7aa',a.metal,'#302e40','#777583');
+    shape('M-13 -12 Q-7 -11 -3 -12 L5 -10 Q9 0 4 10 L-12 12 Q-9 1 -13 -12Z',plate,ink,1.26);
+    line('M-10 -11 Q-6 1 -10 11',ink,3.3);
+    line('M-10 -11 Q-6 1 -10 11',grad(0,-11,0,11,'#906334','#ffeeb1',a.gold,'#805530'),2.1);
+    line('M-8 -6 L3 -5 M3 -9 Q6 -3 5 2','#fff8ec',.79);
+    button(-3,6,1.32);
+    if(!pose.weapon.released)ellipse(reach,0,10.8,10.3,'#37262c',ink,1.25);
+    restore();
+  }
+  // The gauntlet belongs to the anatomical right hand. Work in a local
+  // frame with the bit above us and the leading edge to the right. A
+  // reverse view exposes the palm; mirroring a set of knuckles would put
+  // the thumb on the wrong side of the haft.
+  function axeGrip(d,w,ang){
+    const {pose,dir,shape,line,grad,transform,restore,button}=d;
+    const facing=sin(pose.yaw),back=facing>.32,palm=facing<-.32;
+    const front=!back&&!palm&&cos(pose.yaw)>=0;
+    transform(w.grip,ang+dir*pi/2,dir,1);
+    const leather=grad(-10,0,11,0,'#261b25','#996144','#734232','#34202b');
+    const shell=grad(-5,-11,-2,11,'#43394b','#a59899','#fff5e4','#b4a5a2','#786975','#41374a');
+    const trim=grad(-7,-9,-7,10,'#ad7b43','#f7da97','#a66c3b','#513039');
+    shape('M-12 -6 Q-10 -11 -5 -11 L5 -11 Q12 -11 11 -4 L10 6 Q10 11 4 11 L-5 10 Q-13 9 -12 -6Z',leather,ink,1.18);
+    if(back){
+      // A single metacarpal plate runs from the cuff to the roots of
+      // the fingers. Only the web of the thumb peeks over the index.
+      shape('M-5 -8 Q-5 -14 0 -13 L4 -12 5 -8Z',shell,ink,1);
+      line('M-3 -11 L0 -12 3 -11','#eee5dd',.84);
+      shape('M-13 -8 L-5 -11 3 -10 7 -7 6 8 1 10 -9 9 -13 6 Q-10 2 -13 -8Z',shell,ink,1.12);
+      line('M-11 -7 L-4 -9 2 -8 M-9 -4 L0 -5 M-9 0 L1 0 M-8 4 L0 5','#fff9eb',.77);
+      line('M-11 -7 Q-9 0 -11 6',trim,1.18);
+      button(-7,6,1.03);
+    }else if(palm){
+      shape('M-12 -7 Q-5 -14 4 -9 L1 10 Q-5 12 -10 8 Q-14 5 -12 -7Z',leather,ink,1);
+      line('M-9 5 Q-5 3 -5 -3 M-6 6 L-3 7','#bc7956',.84);
+    }
+    // Index to little finger. Foreshorten the tips on the far side of
+    // the pole, taper the little finger and stagger the four knuckles.
+    for(const [y,x,tilt,len] of [[-8,9.6,-.08,1],[-2.55,11,-.03,1.07],[2.94,10.5,.04,1],[7.94,8.4,.09,.82]]){
+      transform([x,y],tilt,1,len);
+      const left=back?-8.4:palm?-11:-18.6;
+      const steel=grad(left,-1,1,0,'#665e70','#c6bdbe','#fff2df','#b5a5a3','#675c6b','#392f40');
+      shape('M'+left+' -1.5 Q'+(left+.8)+' -3.4 '+(left+4)+' -2.9 L-2.6 -2.8 Q1.7 -1.4 0 1.5 Q-1 3 -3.9 2.76 L'+(left+1.2)+' 2.35 Q'+(left-.65)+' 1.2 '+left+' -1.5Z',steel,ink,.86);
+      const hinge=front?-7.4:-3.1;
+      line('M'+hinge+' -2.48 q2 2.44 -.02 4.91','#4a3f4d',.82);
+      line('M'+(left+1.57)+' -.9 q.86 -1.06 3.82 -1.09 M'+(hinge+.92)+' -1.6 l.34 1.2','#fff5e6',.76);
+      restore();
+    }
+    if(!back){
+      if(palm){
+        // The thumb opposes the fingers across the palm. Its tip lies
+        // over the bent index, never over the little finger.
+        shape('M-11 -5 Q-10 -12 -5 -12 Q1 -13 4 -8 L7 -4 Q7 -.4 3 -.7 L0 -3 -4 -5 -8 -2Z',shell,ink,1.15);
+        line('M-3 -5 Q-3 -9 1 -10 M0 -3 Q.4 -7 4 -7','#554652',.95);
+        line('M-9 -7 L-6 -10 -3 -10 M1 -6 Q3 -7 4 -6','#fff6e4',.9);
+      }else if(front){
+        shape('M5 -10 Q12 -11 12 -6 L9 -3 4 -.4 Q.9 -.6 1 -4 L4 -7Z',shell,ink,1.1);
+        line('M4 -7 Q7 -6 8 -3 M6 -8 L9 -9','#483747',.81);
+        line('M3 -5 L4 -6 M7 -9 L10 -8','#fff3e8',.96);
+      }else{
+        shape('M-9 -8 Q1 -13 10 -8 L9 8 Q2 12 -10 8Z',shell,ink,1.08);
+        line('M-7 -6 Q0 -10 7 -6 M-7 6 L5 6','#fff7ea',.88);
+      }
+    }
+    restore();
+  }
+  // Keep the same armour after the haft falls. Uncurl the fingers in
+  // succession and trail the arm as the weight shifts to the ground.
+  function openGauntlet(d){
+    const {P,pose,shape,line,grad,transform,restore,button}=d;
+    const arm=pose.arms.R,wrist=P(arm.wrist),elbow=P(arm.elbow);
+    const release=pose.b.fall-6.7,face=pose.dir;
+    const floor=smooth((pose.b.fall-10)/2);
+    const rad=angle(elbow,wrist);
+    const rot=Math.atan2(sin(rad)*face,cos(rad)*face);
+    axeCuff(d);
+    transform(wrist,mix(rot,-face*.12,floor),face,1);
+    const steel=grad(0,-10,0,10,'#625567','#fbf2e4','#a39596','#473d52');
+    shape('M3 -7 L12 -10 17 -8 20 -3 17 8 8 9 4 6Z',steel,ink,1.1);
+    line('M6 -5 L14 -7 M8 -1 L15 -2 M7 3 L14 3','#fffae8',.72);
+    button(8,6,1.03);
+    for(let i=0;i<4;i++){
+      const t=smooth((release-(3-i)*.087)/.86);
+      transform([14+(i===1?1:0),-7+4.65*i],.65*(1-t)+t*(.11*i-.07)+.34*(1-floor)*t);
+      transform([0,0],0,(.51+.49*t)*[1,1.08,.98,.8][i],1);
+      shape('M-1 -1.9 L5 -2.4 10 -1.5 13 1 Q14 4 10 3 L6 2 0 2.4Z',
+        grad(0,-2,0,3,'#cec3bf','#fff9ea','#776c77','#3d3544'),ink,.85);
+      line('M5 -2 L4 2 M10 -1 L8 2','#55424d',.84);
+      restore();restore();
+    }
+    shape('M4 -7 Q7 -12 12 -12 L19 -10 18 -7 11 -8 7 -5Z',steel,ink,.91);
+    restore();
+  }
   // One rigid weapon, in grip-local coordinates. Leave the painted glove
   // visible when a cel provides the hand. Both renderers use the same tip.
   function lance(d,paintedGrip=false){
@@ -348,6 +478,8 @@
     const horizontal=dir*Math.max(.001,w.projected);
     // Grip, knuckles, crossguard and blade share a single rigid transform.
     if(sprite('weapon',w.grip,ang,w.reach,{dir:horizontal}))return;
+    const gauntlet=weapon==='axe'&&w.axe&&!w.released;
+    if(gauntlet)axeCuff(d);
     transform(w.grip,ang,horizontal,1);
     const steel=grad(0,-6,0,6,'#f6fbff','#a3b7d3','#fff','#c0d2e8','#7c8da9','#ecf8ff');
     if(weapon==='sword'||weapon==='dagger') {
@@ -384,7 +516,8 @@
       }
     }
     restore();
-    if(!(pose.b.fall>6.7))fist(d,w.grip,ang,dir,true);
+    if(gauntlet)axeGrip(d,w,ang);
+    else if(!w.released)fist(d,w.grip,ang,dir,true);
   }
   // One local transform for helve, square eye and single cutting edge.
   // The mirrored facets share the same centre line through the eye.
@@ -502,15 +635,22 @@
     const offSaddle=hasHorse&&pose.b.fall>1.5;
     const order=(fn)=>['R','L'].sort((x,y)=>fn(x)-fn(y));
     const [far,near]=order(i=>P(pose.legs[i].hip)[2]);
-    const [farArm,nearArm]=order(i=>P(pose.arms[i].shoulder)[2]);
+    const [farArm,nearArm]=order(i=>{
+      const arm=pose.arms[i];
+      // The axe hand can pass the shoulder as the chest turns. Keep it
+      // visible throughout the wind-up instead of popping behind the cape.
+      return pose.weapon.axe?P(between(arm.shoulder,arm.wrist,.45))[2]:P(arm.shoulder)[2];
+    });
     const back=cos(pose.yaw)<-.35;
-    const released=pose.b.fall>6.7&&a.weapon!=='none';
+    const released=pose.weapon.released;
     const grips=a.weapon==='none'||released?null:a.weapon==='bow'?'L':'R';
     function upper(id,isFar){
       const carries=id==='L'&&pose.shield;
       if(carries&&!carries.front)shield(d);
       arm(d,id,isFar);
-      if(id!==grips) {
+      if(id==='R'&&released&&pose.weapon.axe)openGauntlet(d);
+      else if(carries&&pose.weapon.axe)shieldHand(d);
+      else if(id!==grips) {
         const arm=pose.arms[id],pt=P(arm.wrist);
         fist(d,pt,angle(P(arm.elbow),pt)-pi/2,dir,false);
       } else weapon(d);
