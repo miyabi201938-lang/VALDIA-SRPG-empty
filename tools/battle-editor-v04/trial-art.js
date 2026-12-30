@@ -62,7 +62,8 @@
         if(box&&!box.hidden)box.textContent='試写原画　'+(++count)+' / '+total;
       }
     }
-    await Promise.all([...Array.from({length:5},next),root.ValdiaTurns?.load().catch(()=>missing++)]);
+    await Promise.all([...Array.from({length:5},next),root.ValdiaTurns?.load().catch(()=>missing++),
+      root.ValdiaActing?.load().catch(()=>missing++)]);
     if(missing)throw Error('試写原画のうち'+missing+'組を読み込めませんでした。');
   }
   const face=id=>url('faces/'+id+'.webp');

@@ -4,11 +4,11 @@
   'use strict';
   const M=root.ValdiaModel,R=root.ValdiaRig,V=root.ValdiaRender;
   const $=key=>document.getElementById(key);
-  const actions=['guard','slash','snipe',...Object.keys(M.specials),'sheathe','draw','run','thrust','hurt','dodge','collapse'];
+  const actions=['guard','slash','snipe',...Object.keys(M.specials),'sheathe','draw','run','thrust','hurt','dodge','collapse','win'];
   function mount(){
     const p=M.project(),stand=M.project(),still=$('moveStill'),moving=$('moveFrame');
     const select=$('moveType'),bar=$('moveSeek'),count=$('moveCount'),button=$('movePlay');
-    const hand=$('moveHand');
+    const hand=$('moveHand'),face=$('moveFace');
     const compare=$('matchBlades'),left=$('moveLeft'),right=$('moveLabel');
     const short=id=>M.people[id][0].split('・')[0];
     const bladeName=id=>id==='mira'?'長剣':'短剣';
@@ -22,7 +22,10 @@
       const c=target.getContext('2d');
       c.clearRect(0,0,target.width,target.height);
       c.save();
-      if(detail){
+      if(detail==='face'){
+        const pt=z.screen(z.head),zoom=target.width/(92*z.worldScale);
+        c.translate(target.width/2,target.height*.455);c.scale(zoom,zoom);c.translate(-pt[0],-pt[1]);
+      }else if(detail){
         // Track the wrist, including after the weapon has left the hand.
         // A fixed magnification keeps individual fingers comparable.
         const arm=z.arms.R;
@@ -220,8 +223,10 @@
       $('moveStow').querySelector('[data-stow=brace]').textContent=action==='draw'?'支え手':'鞘を支える';
       const riding=action==='couch',role=riding?'rider':'foot';
       detail=closeUp;
-      hand.setAttribute('aria-pressed',String(detail));
-      hand.setAttribute('aria-label',detail?'全身に戻す':'手元を拡大');
+      hand.setAttribute('aria-pressed',String(detail===true));
+      face.setAttribute('aria-pressed',String(detail==='face'));
+      face.setAttribute('aria-label',detail==='face'?'全身に戻す':'表情を拡大');
+      hand.setAttribute('aria-label',detail===true?'全身に戻す':'手元を拡大');
       M.select(p,id,role,action);
       if(matching)M.select(stand,id==='mira'?'felix':'mira','foot',action);
       else M.select(stand,id,role,riding?'stand':'ready');
@@ -231,11 +236,12 @@
         option.hidden=option.disabled=!M.accepts(option.value,weapon);
       }
       const name=select.selectedOptions[0].text;
-      const focus=detail?(paired()?'両手と鞘口':M.who(p).weapon==='bow'?'弦を引く右手':'右手'):'全身';
+      const focus=detail==='face'?'表情':detail?(paired()?'両手と鞘口':M.who(p).weapon==='bow'?'弦を引く右手':'右手'):'全身';
       for(const [canvas,label,who] of [[still,matching?name:'待機',stand.current],[moving,name,id]]){
         canvas.setAttribute('aria-label',[M.people[who][0],label,angle+'度',focus].join(' '));
       }
-      $('bookGuide').textContent=matching?'2人の同じコマを並べています。右の人物の速さで再生します。鞘の図も右の人物用です。':
+      $('bookGuide').textContent=detail==='face'?
+        '首を追って表情を拡大しています。「戦闘角度」で原画を確認できます。':matching?'2人の同じコマを並べています。右の人物の速さで再生します。鞘の図も右の人物用です。':
         paired()?'「剣先」で鞘口、「鍔」で納刀の位置を確認できます。「手元」で両手を拡大します。':
         detail?focus+'を拡大中。「手元」で全身に戻ります。':
         (riding?'ルーカスとセレナの騎乗モデル。':'作画工房の徒歩モデル。')+'「手元」で握りを拡大できます。';
@@ -257,7 +263,8 @@
     }
     $('moveBack').onclick=()=>step(-1);
     $('moveNext').onclick=()=>step(1);
-    hand.onclick=()=>show(actor,angle,action,Number(bar.value),!detail);
+    hand.onclick=()=>show(actor,angle,action,Number(bar.value),detail!==true);
+    face.onclick=()=>show(actor,angle,action,Number(bar.value),detail==='face'?false:'face');
     bar.oninput=()=>{stop();display(Number(bar.value))};
     $('moveHit').onclick=()=>{stop();display(beat)};
     for(const b of $('moveStow').querySelectorAll('button'))b.onclick=()=>{
@@ -284,7 +291,7 @@
       c.fillStyle='#ede7dd';c.fillRect(0,0,2048,1280);
       c.fillStyle='#1c212c';c.fillRect(0,0,2048,120);c.fillRect(0,1160,2048,120);
       c.fillStyle='#edce97';c.font='bold 51px sans-serif';
-      const label=detail?'　手元':'';
+      const label=detail==='face'?'　表情':detail?'　手元':'';
       const title=matching?who+'　'+what:who+'　'+M.heights[actor]+' cm';
       c.fillText('第17小隊　／　'+title+'　　'+angle+'°'+label,60,78);
       c.drawImage(still,0,120);c.drawImage(moving,1024,120);

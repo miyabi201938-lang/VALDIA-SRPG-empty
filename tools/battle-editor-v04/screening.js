@@ -312,7 +312,7 @@
       $('castLines').onchange();
       const total=Array.from(pack.shots.values()).reduce((n,rows)=>n+rows.length,0);
       const count=tabs.reduce((n,btn)=>n+api.rows(btn.dataset.person).filter(row=>clipFor(row,btn.dataset.person)).length,0);
-      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+'　音声 '+count+'本');
+      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+(root.ValdiaActing?.ready()?'　表情 30':'')+'　音声 '+count+'本');
       const source=rows.map(row=>clipFor(row)).find(Boolean)?.provider;
       $('castExplain').textContent=castName(speaker)+'　'+covered+'/'+rows.length+'本　'+(covered?
         (source==='sound'?'Sound':'Fish Audio')+'　収録済みの台詞を選んで試聴できます。戦闘と録画ではスピーカーをオンにしてください。倍速時は字幕のみです。':

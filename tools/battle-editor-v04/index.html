@@ -29,7 +29,7 @@
 #previewPanel .preview-heading h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #phase{display:block;min-width:0;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .damage-label[hidden]{display:none}
-</style><link rel="stylesheet" href="cinema.css?v=20261230-2"></head><body>
+</style><link rel="stylesheet" href="cinema.css?v=20261230-3"></head><body>
 <div id="filmNav" hidden>
   <a class="film-brand" href="../" title="エディタ選択へ">
     <svg viewBox="0 0 42 42" width="35" height="35" fill="currentColor" aria-hidden="true"><path d="M21 39 2 9 13 16 21 34 29 16 40 9ZM21 3l3 7-3 14-3-14ZM8 4l8 6 2 12-7-8ZM34 4l-8 6-2 12 7-8Z"/></svg>VALDIA
@@ -144,6 +144,7 @@
               <button id="moveStage">戦闘角度</button>
             </div>
             <div class="film-row">
+              <button id="moveFace" aria-pressed="false" aria-label="表情を拡大">表情</button>
               <button id="moveHand" aria-pressed="false" aria-label="手元を拡大">手元</button>
               <input type="range" min="0" max="9" value="3" step=".05" id="moveSeek" aria-label="動作のコマを選ぶ">
               <output id="moveCount" for="moveSeek"></output>
@@ -433,18 +434,19 @@
 <script src="motion-studio/light-clothes.js?v=20261229-1"></script>
 <script src="motion-studio/human.js?v=20261230-2"></script>
 <script src="motion-studio/horse.js?v=20261229-4"></script>
+<script src="motion-studio/acting.js?v=20261230-3"></script>
 <script src="motion-studio/turns.js?v=20261229-1"></script>
-<script src="motion-studio/render.js?v=20261229-6"></script>
+<script src="motion-studio/render.js?v=20261230-3"></script>
 <script src="director-data.js?v=20261230-1"></script>
 <script src="dialogue-track.js?v=20261229-5"></script>
 <script src="portrait-performance.js?v=20261229-5"></script>
 <script src="anime-pack.js?v=20261229-6"></script>
-<script src="trial-art.js?v=20261229-6"></script>
+<script src="trial-art.js?v=20261230-3"></script>
 <script src="trial-audio.js?v=20261229-5"></script>
-<script src="motion-book.js?v=20261230-2"></script>
-<script src="cast-book.js?v=20261230-2"></script>
-<script src="screening.js?v=20261229-5"></script>
-<script src="cinema-stage.js?v=20261230-1"></script>
+<script src="motion-book.js?v=20261230-3"></script>
+<script src="cast-book.js?v=20261230-3"></script>
+<script src="screening.js?v=20261230-3"></script>
+<script src="cinema-stage.js?v=20261230-3"></script>
 <script src="film-frames.js?v=20261229-1"></script>
 <script src="cinema-output.js?v=20261229-1"></script>
 <script src="cinema-controls.js?v=20261230-1"></script>

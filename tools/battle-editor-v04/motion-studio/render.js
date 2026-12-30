@@ -109,7 +109,8 @@
     if(profiles.size===3)return;
     const rev='?v=20261228-5',image=new Image();
     image.src=base+'heads.webp'+rev;
-    const [manifest]=await Promise.all([fetch(base+'index.json'+rev).then(r=>r.json()),image.decode(),root.ValdiaTurns?.load()]);
+    const [manifest]=await Promise.all([fetch(base+'index.json'+rev).then(r=>r.json()),image.decode(),root.ValdiaTurns?.load(),
+      root.ValdiaActing?.load().catch(()=>{})]);
     for(const id of ['gareth','gina','felix']){
       const row=manifest.heads[id];
       const [x,y,w,h]=row.box;
@@ -133,6 +134,8 @@
   }
   function partsFor(z){
     const angle=Math.abs((z.angle+540)%360-180);
+    const acting=root.ValdiaActing?.head(z);
+    if(acting)return (...args)=>sprite(...args)||acting(...args);
     const profile=profileFor(z,Math.abs((z.angle+z.k.head+540)%360-180));
     if(profile)return profile;
     const img=z.p.action==='collapse'&&angle>=46&&angle<=94&&z.k.expr==='auto'&&

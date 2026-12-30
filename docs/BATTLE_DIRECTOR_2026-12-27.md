@@ -2,6 +2,12 @@
 
 [エディタ](../tools/battle-editor-v04/index.html) の「演出プレビュー」と「詳細編集」は同じシーンを操作します。実際の動作には HTTP 配信が必要です。GitHub Pages か、リポジトリ直下で `python3 -m http.server 4173 --bind 127.0.0.1` を起動して [ローカルで開く](http://127.0.0.1:4173/tools/battle-editor-v04/) 方法が使えます。
 
+## 表情を追って動作を見る
+
+「第17小隊　設定画」→「動作比較」→「戦闘角度」→「表情」で、左の待機と右の動作を同じ倍率で確認できます。もう一度「表情」を押すと全身に戻ります。[狙撃](../tools/battle-editor-v04/?take=showcase&ally=gina&book=moves&move=snipe&angle=67&detail=face)では狙いを定め、射た後に口を開けます。[騎槍突撃](../tools/battle-editor-v04/?take=showcase&ally=lucas&book=moves&move=couch&angle=67&detail=face)では槍先が相手に届くタイミングに合わせて叫びます。
+
+各人の構え・集中・気合・痛み・息切れ・安堵を、首の位置と向きに合わせて取り替えます。視点が正面から左右40〜105度のときに使用します。通常の構えでHPが40%以下またはSTAが30%以下なら息切れに変わります。手描きの差し替えや明示した表情キーを優先します。
+
 ## 決着後に剣を収める
 
 [長剣と短剣を並べる](../tools/battle-editor-v04/?take=showcase&ally=mira&book=moves&move=sheathe&angle=67&pair=mira,felix&detail=sheath) と、2人の同じコマを同じ縮尺で確認できます。右側が選択中の人物です。ミラとフェリックスの名前を切り替えると、選択中のコマを保って左右が入れ替わります。再生の速さ、鞘の図、「試写に使う」の対象は右側に合わせます。

@@ -391,6 +391,9 @@
       bladeOffset,brace:point.brace,stationary,ending,highAim:who.weapon==='bow'&&
         (s?.outcome==='miss'||s&&D.mounted(v.scene,s.target,s))});
     z.ending=ending;
+    const state=v.stats?.[side];
+    z.tired=unit.hp<=.4*v.scene.units[side].maxHp||state?.sta<=.3*state?.maxSta;
+    z.relief=!!(name==='ready'&&s?.fall&&side===s.actor&&v.t>=D.victoryAt(s));
     z.b.parry=parry;z.b.brace=point.brace;
     return z;
   }
@@ -530,6 +533,15 @@
     c.restore();
     return true;
   }
+  function faceParts(side,id,z,role){
+    if(side!=='ally')return Anime.head(role);
+    // Only a private PNG has a blob URL. Keep that registration authoritative.
+    if(Anime.active()&&!Anime.get().heads.get(id)?.url){
+      const art=root.ValdiaActing?.head(z);
+      if(art)return art;
+    }
+    return Anime.head(null,id);
+  }
   function actor(c,pool,projects,v,side){
     const a=v.actors[side],p=v.pos[side],u=a.unit,mirror=a.mirror,sgn=dir(side);
     if(u.opacity<=0)return;
@@ -589,7 +601,7 @@
       Anime.draw(c,cell,k);
     }else if(z) {
       c.scale(k,k);c.translate(-z.origin[0],-z.origin[1]);
-      V.scene(c,z,{art:false,noParts:!Anime.active()&&!parts,sprite:parts?V.recoilParts(parts):side==='ally'?Anime.head(null,identity):Anime.head(v.role)});
+      V.scene(c,z,{art:false,noParts:!Anime.active()&&!parts,sprite:parts?V.recoilParts(parts):faceParts(side,identity,z,v.role)});
     }
     c.restore();
     if(fallen&&v.s.fall&&!v.reduced&&v.showFx){
@@ -905,9 +917,15 @@
     // Crops in the trial portrait set use different eye lines.
     const eye=String(lineData.portrait).match(/trial-art\/faces\/(gareth|gina|felix|lucas)\.webp/);
     const top=225-h*({gareth:.456,gina:.468,felix:.508,lucas:.528}[eye?.[1]]??.546);
-    c.drawImage(face,x,top,h,h);
-    mouth(c,v,x,top,h);
-    if(v.overlay)c.drawImage(v.overlay,x,top,h,h);
+    const id=v.scene.motion.sides.ally.character;
+    const ownArt=lineData.side==='ally'&&Anime.active()&&
+      (lineData.portrait===root.ValdiaTrialArt.face(id)||id==='mira'&&
+       String(lineData.portrait).startsWith(new URL('../../characters/mira/battle/portraits/face/',document.baseURI).href));
+    if(!ownArt||!root.ValdiaActing?.cut(c,id,slide,x)){
+      c.drawImage(face,x,top,h,h);
+      mouth(c,v,x,top,h);
+      if(v.overlay)c.drawImage(v.overlay,x,top,h,h);
+    }
     c.restore();
     c.shadowColor='#230c0e';c.shadowBlur=12;
     const tx=lineData.side==='enemy'?235:1045;
@@ -1057,7 +1075,7 @@
           const k=scaleFor(a,point,z.horse)/(.887*a.scale);
           ctx.scale(k,k);ctx.translate(-z.origin[0],-z.origin[1]);
           const identity=v.scene.motion.sides[side].character;
-          V.scene(ctx,z,{art:false,noParts:!Anime.active()&&!parts,sprite:parts?V.recoilParts(parts):side==='ally'?Anime.head(null,identity):Anime.head(v.role)});
+          V.scene(ctx,z,{art:false,noParts:!Anime.active()&&!parts,sprite:parts?V.recoilParts(parts):faceParts(side,identity,z,v.role)});
         }
         ctx.restore();
       }

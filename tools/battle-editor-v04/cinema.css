@@ -358,6 +358,8 @@ body:has(#film:not([hidden])) {background:#10141b}
 #bookMoves[data-match] strong {font-size:clamp(11px,3.05vw,16px)}
 #film #moveStow button {flex:1;white-space:nowrap}
 #film #moveStow button[aria-current=true] {color:#cce2ff;border-color:#789ecc;background:#24354e}
+#film #moveControls #moveSeek {min-width:34px;width:80px;flex:1}
+#film #moveControls #moveFace[aria-pressed=true] {background:#463727;border-color:var(--gold);color:#ffe8b5}
 #moveCount {min-width:50px;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
 #movePair {margin-top:6px;border-block:1px solid #65543e}
 #movePair summary {display:list-item;padding:9px 4px;cursor:pointer;color:#d7dce5;font-size:13px}
