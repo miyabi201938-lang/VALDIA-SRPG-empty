@@ -120,6 +120,12 @@ body:has(#film:not([hidden])) {background:#10141b}
 #film #filmClips button small {font-size:11px;color:#a5b0c2;overflow:hidden;text-overflow:ellipsis}
 .film-line {color:var(--faint);font-size:12px}
 #film #filmEvents i.fall {background:#7ecdbf;transform:translateX(-50%);border-radius:50%}
+#film #filmEvents i.stow {background:#a8c7ff;transform:translateX(-50%);border-radius:1px}
+#filmStow {gap:5px;padding:4px 0;font-size:12px;color:#b9d3fe}
+#filmStowName {flex:1;min-width:0;line-height:1.4}
+#film #filmStow button {font-size:12px;padding:4px 7px;min-height:32px;white-space:nowrap}
+#film #filmStow button[aria-current=true] {color:#cce2ff;border-color:#789ecc;background:#24354e}
+#filmStow[hidden] {display:none}
 #filmFall {font-size:12px;justify-content:flex-end;padding:6px 0 4px;border-top:1px solid var(--edge);gap:5px}
 :is(#filmBow,#filmGesture) {border-top:1px solid var(--edge);gap:5px;padding:7px 0;font-size:12px}
 :is(#filmBow,#filmGesture,#filmFootwork)[hidden] {display:none}
@@ -345,6 +351,9 @@ body:has(#film:not([hidden])) {background:#10141b}
 #film #moveControls :is(select,input) {flex:auto}
 #film #moveControls button {flex:none}
 #moveSeek {accent-color:var(--gold);height:29px}
+#moveStow[hidden] {display:none}
+#film #moveStow button {flex:1;white-space:nowrap}
+#film #moveStow button[aria-current=true] {color:#cce2ff;border-color:#789ecc;background:#24354e}
 #moveCount {min-width:50px;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
 #movePair {margin-top:6px;border-block:1px solid #65543e}
 #movePair summary {display:list-item;padding:9px 4px;cursor:pointer;color:#d7dce5;font-size:13px}

@@ -174,7 +174,7 @@
     };
     $('bookPlay').onclick=()=>{
       book.close();
-      if(view==='moves'&&($('moveType').value==='snipe'||Object.hasOwn(M.specials,$('moveType').value))){
+      if(view==='moves'&&(['snipe','sheathe','draw'].includes($('moveType').value)||Object.hasOwn(M.specials,$('moveType').value))){
         api.showcase(actor);$('filmView').scrollIntoView({block:'center'});return;
       }
       const el=$('castAlly');

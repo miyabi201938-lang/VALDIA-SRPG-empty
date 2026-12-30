@@ -4,7 +4,7 @@
   'use strict';
   const M=root.ValdiaModel,R=root.ValdiaRig,V=root.ValdiaRender;
   const $=key=>document.getElementById(key);
-  const actions=['guard','slash','snipe',...Object.keys(M.specials),'run','thrust','hurt','dodge','collapse'];
+  const actions=['guard','slash','snipe',...Object.keys(M.specials),'sheathe','draw','run','thrust','hurt','dodge','collapse'];
   function mount(){
     const p=M.project(),stand=M.project(),still=$('moveStill'),moving=$('moveFrame');
     const select=$('moveType'),bar=$('moveSeek'),count=$('moveCount'),button=$('movePlay');
@@ -21,9 +21,10 @@
         // Track the wrist, including after the weapon has left the hand.
         // A fixed magnification keeps individual fingers comparable.
         const arm=z.arms.R;
+        const stow=z.weapon.stow;
         const at=z.a.weapon==='bow'?arm.wrist:z.weapon.hand;
-        const pt=z.screen(R.math.between(at,arm.elbow,.18));
-        const zoom=target.width/(95*z.worldScale);
+        const pt=z.screen(stow?R.math.between(z.sheath,at,.38):R.math.between(at,arm.elbow,.18));
+        const zoom=target.width/((stow?185:95)*z.worldScale);
         c.translate(target.width/2,target.height/2);c.scale(zoom,zoom);c.translate(-pt[0],-pt[1]);
       }else{
         c.translate(target.width/2+shift,978);c.scale(scale,scale);c.translate(-z.origin[0],-z.origin[1]);
@@ -32,11 +33,30 @@
       V.scene(c,z,{art:false});
       c.restore();
     }
-    function display(at){
+    const paired=()=>action==='sheathe'||action==='draw';
+    function display(at,fromPair=false){
       const n=M.last(p),f=M.clamp(at,0,n);
       bar.value=String(f);
       count.textContent=(Math.floor(f)+1)+' / '+(n+1);
-      frame(moving,R.solve(p,f,angle));
+      const current=R.solve(p,f,angle);
+      frame(moving,current);
+      const stow=current.weapon.stow;
+      if(stow){
+        if(!fromPair)draw.value=String(Math.round(100*stow.travel/M.blades[current.a.weapon].blade));
+        for(const b of $('moveStow').querySelectorAll('button')){
+          b.setAttribute('aria-current',String(Math.abs(stow.f-M.stow[b.dataset.stow])<.01));
+        }
+        drawPair();
+      }
+    }
+    // Both sliders address the same pose. Invert the grip's smoothstep
+    // in the range from first contact to the guard seating.
+    function linkPair(){
+      if(!paired())return drawPair();
+      const value=Number(draw.value)/100;
+      const t=.5-Math.sin(Math.asin(2*value-1)/3);
+      const at=M.stow.mouth+t*(M.stow.seat-M.stow.mouth);
+      display(action==='sheathe'?at:M.stow.last-at,true);
     }
     function stop(){
       cancelAnimationFrame(raf);raf=0;
@@ -54,7 +74,7 @@
       c.lineJoin='round';c.lineCap='round';
       const span=compare?pair.length+65:pair.reach+pair.length+54;
       const k=Math.min((w-54)/span,(h-14)/(compare?95:49));
-      const travel=compare?0:(pair.blade+10)*amount;
+      const travel=compare?0:(pair.blade+(paired()?0:10))*amount;
       // Hold the midpoint between the pommel and the chape as the hands
       // separate. The scale does not change while the blade slides.
       const origin=w/2+(43+travel-pair.length)/2*k;
@@ -106,14 +126,14 @@
       const tick=now=>{
         const k=M.clamp((now-from)/span,0,1);
         draw.value=String(Math.round(start+(target-start)*k*k*(3-2*k)));
-        drawPair();
+        linkPair();
         fitting=k<1?requestAnimationFrame(tick):0;
       };
       fitting=requestAnimationFrame(tick);
     }
     $('pairIn').onclick=()=>slidePair(0);
     $('pairOut').onclick=()=>slidePair(100);
-    draw.oninput=()=>{cancelAnimationFrame(fitting);fitting=0;drawPair()};
+    draw.oninput=()=>{stop();linkPair()};
     cut.onchange=drawPair;
     pairPanel.ontoggle=()=>{if(!pairPanel.open)cancelAnimationFrame(fitting)};
     $('pairPNG').onclick=()=>{
@@ -172,6 +192,7 @@
         drawPair();
       }else pairPanel.open=false;
       if(!M.accepts(action,weapon))action=M.signature(weapon,id==='lucas'?'rider':'foot')||'slash';
+      $('moveStow').hidden=!paired();
       const riding=action==='couch',role=riding?'rider':'foot';
       detail=closeUp;
       hand.setAttribute('aria-pressed',String(detail));
@@ -183,16 +204,18 @@
         option.hidden=option.disabled=!M.accepts(option.value,weapon);
       }
       const name=select.selectedOptions[0].text;
-      const focus=detail?(M.who(p).weapon==='bow'?'弦を引く右手':'右手'):'全身';
+      const focus=detail?(paired()?'両手と鞘口':M.who(p).weapon==='bow'?'弦を引く右手':'右手'):'全身';
       for(const [canvas,label] of [[still,'待機'],[moving,name]]){
         canvas.setAttribute('aria-label',[M.people[id][0],label,angle+'度',focus].join(' '));
       }
-      $('bookGuide').textContent=detail?focus+'を拡大中。「手元」で全身に戻ります。':
+      $('bookGuide').textContent=paired()?'「剣先」で鞘口、「鍔」で納刀の位置を確認できます。「手元」で両手を拡大します。':
+        detail?focus+'を拡大中。「手元」で全身に戻ります。':
         (riding?'ルーカスとセレナの騎乗モデル。':'作画工房の徒歩モデル。')+'「手元」で握りを拡大できます。';
       $('moveLabel').textContent=name;
       $('moveStage').setAttribute('aria-pressed',String(angle===67));
       const c=M.clip(p);
-      beat=c.impact??({collapse:M.fall.knee,hurt:2,run:3}[action]??Math.floor(c.frames/2));
+      beat=c.impact??({collapse:M.fall.knee,hurt:2,run:3,sheathe:M.stow.mouth,
+        draw:M.stow.last-M.stow.mouth}[action]??Math.floor(c.frames/2));
       if(bow&&['slash','thrust','snipe'].includes(action))beat=Math.max(0,beat-1);
       bar.max=String(M.last(p));layout();display(f??beat);
     }
@@ -200,6 +223,9 @@
     hand.onclick=()=>show(actor,angle,action,Number(bar.value),!detail);
     bar.oninput=()=>{stop();display(Number(bar.value))};
     $('moveHit').onclick=()=>{stop();display(beat)};
+    for(const b of $('moveStow').querySelectorAll('button'))b.onclick=()=>{
+      stop();const f=M.stow[b.dataset.stow];display(action==='sheathe'?f:M.stow.last-f);
+    };
     button.onclick=()=>{
       if(raf){stop();return}
       const clip=M.clip(p),start=Number(bar.value);

@@ -235,6 +235,21 @@
       compiled.duration=Math.max(compiled.duration,last.fall.end+.68,last.fall.body+1.04,
         last.replyEnd&&compiled.scene.direction?.closingMs?last.fall.victory+1.15:0);
       const rider=compiled.scene.motion.sides.ally;
+      // Let the victor finish the gesture before closing. Only the paired
+      // sword rigs can lock both hands to the belt. Imported performances,
+      // a disabled outro and a nonlethal hit keep their original timings.
+      const artOnEnd=['ready','idle','recover'].some(pose=>
+        tracks.ally?.[pose]||compiled.scene.assets.ally.poses[pose]||rider.preferred?.[pose]);
+      if(compiled.scene.motion.enabled&&compiled.scene.direction?.closingMs&&
+          last.actor==='ally'&&last.after.hp.ally>0&&rider.source==='auto'&&
+          rider.weapon==='sword'&&!artOnEnd&&!last.weaponMotion?.customAttack&&
+          ((last.technique==='cleave'&&rider.character==='mira')||
+           (last.technique==='lunge'&&rider.character==='felix'))){
+        const start=last.fall.victory+.068,step=(rider.character==='felix'?M.stow.shortMs:M.stow.ms)/1000;
+        const at=f=>start+f*step;
+        last.stow={start,step,mouth:at(M.stow.mouth),seat:at(M.stow.seat),end:at(M.stow.last)};
+        compiled.duration=Math.max(compiled.duration,last.stow.end+.39);
+      }
       if(compiled.scene.motion.enabled&&rider.character==='lucas'&&mounted(compiled.scene,'ally',last)){
         const lost=last.target==='ally';
         const start=lost?last.fall.body+.24:last.fall.victory;

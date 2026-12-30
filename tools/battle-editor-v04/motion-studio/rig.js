@@ -270,6 +270,20 @@
         lean:rush.lean,twist:rush.twist,pelvicYaw:rush.pelvicYaw,
         drop:rush.drop,breath:0,blade:rush.blade,flow:rush.flow*a.flow,blink:0});
     }
+    if((mode==='sheathe'||mode==='draw')&&M.blades[a.weapon]&&!h){
+      const f=(mode==='draw'?1-t:t)*M.stow.last,short=a.weapon==='dagger';
+      // Let the right shoulder lead. The small glance lines up the point
+      // before the sword moves through the left hand, then returns level.
+      const turn=pulse(f,0,12,14,24),relax=ease(f,17,30);
+      state.stow=f;
+      state.twist+=(short?24:48)*turn+15*relax;
+      state.lean+=(short?1.8:6.2)*turn-5.8*relax;
+      state.drop+=2.4*turn-3.4*relax;
+      state.flow+=a.flow*(short?.19:.33)*pulse(f,3,12,14,29);
+      state.glance=pulse(f,1,9,17,25);
+      state.blink=pulse(f,20,21,21.5,22.5);
+      if(mode==='sheathe'&&relax>.64&&!forced)state.expr='victory';
+    }
     return state;
   }
   // Leave the lead sole fixed. The right heel rises, the toe steps back,
@@ -639,6 +653,36 @@
     }
     return Math.max(-23*s+5.75,9*s+22*c,reach*s);
   }
+  // The belt is a pivot. For a sheathed weapon the body, tip, both palms and
+  // chape are solved in world space; the camera only projects the result.
+  function returnSword(a,b,arms,mouth,rest){
+    const f=b.stow, pair=M.blades[a.weapon], short=a.weapon==='dagger';
+    const key=M.stow,extension=1-ease(f,key.mouth,key.seat);
+    const travel=pair.blade*extension, distance=travel+pair.guard;
+    const align=ease(f,0,key.mouth),guide=ease(f,0,key.brace),relax=ease(f,key.release,key.last);
+    const swing=pulse(f,1,key.mouth,15,28);
+    // Swing the chape back as the left palm steadies the locket.
+    const pitch=mix(rest,short?.89:.83,swing);
+    const az=(short?.54:.48)*swing;
+    const axis=[sin(pitch)*sin(az),cos(pitch),-sin(pitch)*cos(az)];
+    const right=arms.R,left=arms.L;
+    const hilt=sub(mouth,mul(axis,distance));
+    const ready=add(right.wrist,[-8,-24,14]);
+    const released=add(right.shoulder,[-13,105,4]);
+    const support=add(mouth,mul(axis,11));
+    function set(arm,target,pole){
+      const chain=ik(arm.shoulder,target,pole,skeleton.upper,skeleton.lower);
+      Object.assign(arm,{wrist:chain.end,elbow:chain.mid,error:chain.error,goal:target});
+    }
+    const lift=pulse(f,0,6,7,key.mouth);
+    const toHilt=between(between(right.wrist,ready,lift),hilt,align);
+    const toSide=between(toHilt,released,relax);
+    toSide[2]+=34*sin(pi*relax);
+    set(right,toSide,[-.42,.78,-1.18+1.38*align+.48*pulse(f,16,22,24,29)]);
+    set(left,between(left.wrist,support,guide),[.42,.78,-1.18+.73*guide]);
+    return {f,axis,travel,inserted:pair.blade-travel,align,guide,relax,
+      seated:f>=key.seat,engaged:f>=key.mouth,grip:f>=key.mouth?hilt:right.wrist};
+  }
   function solve(p,frame,angle=p.angle,options={}) {
     const a=M.who(p), c=M.clip(p), f=clamp(frame,0,M.period(p)), t=M.phase(p,f);
     const k=M.read(p,f);
@@ -658,9 +702,25 @@
     const shoulders=add(body,spine);
     const neck=add(shoulders,rotate([0,-12,1],b.lean*(falling?.98:.55)*D));
     const head=add(neck,rotate([0,-24,3],b.lean*(falling?.98:.31)*D));
-    const headTurn=custom?custom.headTurn:k.head+clamp(b.twist*.125,-6,6);
-    const nod=custom?custom.nod:k.nod+(b.pose?.gaze??(b.lean*.22-8*b.win+3*b.coil-b.hurt*12));
+    const headTurn=custom?custom.headTurn:k.head+clamp(b.twist*.125,-6,6)+9*(b.glance??0);
+    const nod=custom?custom.nod:k.nod+(b.pose?.gaze??(b.lean*.22-8*b.win+3*b.coil-b.hurt*12+14*(b.glance??0)));
     const arms=armsFor(p,t,k,b,fk,h,shoulders,custom,options);
+    const pair=M.blades[a.weapon];
+    let belt=[a.width*32,-1,-2];
+    if(b.stow!==undefined){
+      const hold=ease(b.stow,0,M.stow.brace);
+      const liftBelt=hold*(10+(8+Math.max(0,a.width-1.12)*35)*pulse(b.stow,15,21,25,31));
+      belt=mul(unit([belt[0],-1-liftBelt,-2+hold*21]),length(belt));
+    }
+    const sheath=add(body,turn(belt,b.pelvicYaw));
+    const lengthOfCase=pair?.length??0;
+    const restAngle=a.id==='mira'?.23:.72;
+    const lift=b.run||h?1.22:restAngle+(1.15-restAngle)*Math.max(b.attack,.55*b.coil,.83*b.over,.4*b.dodge,
+      b.rush?pulse(b.rush.phase,0,.47,.61,1):0);
+    const groundAngle=Math.acos(clamp((-8-sheath[1])/Math.max(1,lengthOfCase),0,1));
+    const pitch=falling?groundAngle:Math.max(lift,groundAngle);
+    const stow=b.stow!==undefined?returnSword(a,b,arms,sheath,pitch):null;
+    const sheathEnd=add(sheath,stow?mul(stow.axis,lengthOfCase):rotate([0,lengthOfCase,0],pitch));
     const knot=add(head,turn(rotate([0,-20,-20],nod*D),headTurn));
     const strand=[knot], ntail=a.style==='long'?10:6;
     // Position samples depend only on phase, including the lag. Reverse scrubbing
@@ -720,12 +780,25 @@
     // projects the unit axis of a world-space weapon into the camera.
     const projectWeapon=c.depth&&a.weapon!=='bow'&&a.weapon!=='none';
     const azimuth=(-12-b.coil*42+b.attack*7+b.over*29)*D;
-    const vector=projectWeapon?project([sin(azimuth)*cos(blade*D),sin(blade*D),cos(azimuth)*cos(blade*D)],yaw)
+    let vector=projectWeapon?project([sin(azimuth)*cos(blade*D),sin(blade*D),cos(azimuth)*cos(blade*D)],yaw)
       :[dir*cos(blade*D),sin(blade*D),0];
+    if(stow){
+      // Rotate the point under the right hand and back into the locket.
+      // Preserve a unit vector in 3D even as it foreshortens on screen.
+      const end=P(stow.axis),up=[0,1,0],middle=8;
+      const arc=(from,to,k)=>{
+        const angle=Math.acos(clamp(dot(from,to),-1,1));
+        if(angle<1e-5)return from;
+        const step=k*k*(2-k);
+        return unit(add(mul(from,sin(angle*(1-step))),mul(to,sin(angle*step))));
+      };
+      vector=stow.engaged?end:stow.f<middle?arc(vector,up,stow.f/middle)
+        :arc(end,up,(M.stow.mouth-stow.f)/(M.stow.mouth-middle));
+      blade=Math.atan2(vector[1],dir*vector[0])/D;
+    }
     const projected=Math.hypot(vector[0],vector[1]);
-    const pair=M.blades[a.weapon];
     const reach=pair?.reach??{bow:21,axe:M.axe.socket+M.axe.eye,spear:M.lance.reach,none:0}[a.weapon];
-    const grip=P(hand),released=falling&&reach>0&&b.fall>6.7;
+    const grip=P(stow?.grip??hand),released=falling&&reach>0&&b.fall>6.7;
     if(falling&&reach){
       const fallProgress=ease(b.fall,6.7,8);
       const slide=curve(b.fall,[[6.7,0],[9.25,23],[10.2,25],[11.4,26]]);
@@ -738,13 +811,6 @@
     const axe=a.weapon==='axe'?axeAt(grip,vector,dir):null;
     const bow=a.weapon==='bow'?bowAt(grip,P(arms.R.wrist),b,dir,blade,p.action==='ready'):null;
     const shield=b.shielded?shieldAt(P,arms,b,yaw,dir):null;
-    const sheath=add(body,turn([a.width*32,-1,-2],b.pelvicYaw));
-    const lengthOfCase=pair?.length??0;
-    const restAngle=a.id==='mira'?.23:.72;
-    const lift=b.run||h?1.22:restAngle+(1.15-restAngle)*Math.max(b.attack,.55*b.coil,.83*b.over,.4*b.dodge,
-      b.rush?pulse(b.rush.phase,0,.47,.61,1):0);
-    const groundAngle=Math.acos(clamp((-8-sheath[1])/Math.max(1,lengthOfCase),0,1));
-    const sheathEnd=add(sheath,rotate([0,lengthOfCase,0],falling?groundAngle:Math.max(lift,groundAngle)));
     // A single camera for the entire action, including recovery and airborne phases.
     const safeScale=p.action==='win'?.807:a.weapon==='spear'?.91:1;
     const worldScale=h?(p.role==='horse'?.95:M.lance.riderScale*a.scale):a.scale*safeScale;
@@ -758,7 +824,7 @@
     }
     if(h)Object.assign(handles,{neck:h.poll,poll:h.jaw,tail:h.tail.at(-1)});
     const result={p,a,c,k,t,f,angle,yaw,dir,P,screen,origin,worldScale,b,body,legs,arms,head,neck,shoulders,headTurn,nod,tail,cape,
-      horse:h,weapon:{grip,tip,blade,vector,reach,projected,hand,axe,bow,released},shield,sheath,sheathEnd,stride:h?h.gait.speed:stride,handles};
+      horse:h,weapon:{grip,tip,blade,vector,reach,projected,hand,axe,bow,released,stow},shield,sheath,sheathEnd,stride:h?h.gait.speed:stride,handles};
     return result;
   }
   const api={solve,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};

@@ -335,6 +335,12 @@
         for(const key of ['shoulder','elbow','wrist'])joints[key+id]=project(z.arms[id][key]);
       }
       joints.tip=project(R.project(z.weapon.axe?.contact??z.weapon.tip,-z.yaw));
+      if(z.weapon.stow){
+        const pair=M.blades[z.a.weapon];
+        const {grip,vector}=z.weapon;
+        joints.grip=project(R.project(grip,-z.yaw));
+        joints.guard=project(R.project(R.math.add(grip,R.math.mul(vector,pair.guard)),-z.yaw));
+      }
       if(z.weapon.bow){
         const {ends,string,tip,nock,show}=z.weapon.bow;
         const screen=pt=>project(R.project(pt,-z.yaw));

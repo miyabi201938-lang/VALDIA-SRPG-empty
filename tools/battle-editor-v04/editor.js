@@ -1328,6 +1328,10 @@ function attachCinema(){
        const f=window.ValdiaModel.fall;
        for(const [key,i] of [["knee",f.knee],["drop",f.weapon],["fall",f.body]])
          reactionAudio.play(key,1,{},(i-f.knee)*f.ms/1000);
+     }else if(kind==="sheathe"||kind==="sheatheShort"){
+       const variant=kind==="sheatheShort"?1:0,f=window.ValdiaModel.stow;
+       reactionAudio.play("slide",1,{variant});
+       reactionAudio.play("latch",1,{variant},(f.seat-f.mouth)*(variant?f.shortMs:f.ms)/1000);
      }else reactionAudio.play(kind,1);
    },
    environmentFocus,redraw:refreshStill,stop,playing:()=>playing,play,pause:()=>{stop();showTime()},seek:seekTo,

@@ -66,6 +66,9 @@
   // First support on the right, braking step on the left. A short
   // trailing heel set-down completes the stance without a third stomp.
   const runIn=Object.freeze({push:.256,right:.39,drive:.57,left:.813,heel:.962});
+  // Contact keys are in the authored 32-cel strip. Retiming a strip
+  // preserves these marks in the same order (reversed when drawing).
+  const stow=Object.freeze({last:31,ms:56,shortMs:49,brace:7,mouth:13,seat:23,release:25});
   // Animation timing belongs to the drawing. The battle score consumes
   // these same exposures and contact marks, even at a different speed.
   const specials=Object.fromEntries(Object.entries(techniques).map(([key,s])=>
@@ -73,6 +76,7 @@
   const signature=(weapon,role)=>role==='rider'&&weapon==='spear'?'couch':role==='foot'?
     ({sword:'cleave',axe:'breaker',dagger:'lunge',bow:'snipe'})[weapon]:undefined;
   const accepts=(action,weapon)=>action==='snipe'?weapon==='bow':
+    action==='sheathe'||action==='draw'?weapon==='sword'||weapon==='dagger':
     !Object.hasOwn(specials,action)||specials[action].weapon===weapon;
   const foot = {
     idle:make('待機','idle',12,145,true), ready:make('構え','ready',12,120,true),
@@ -83,6 +87,8 @@
     guard:make('防御','guard',10,75,false,3), dodge:make('回避','evade',10,63,false,3), hurt:make('被弾','hit',8,72),
     collapse:make('膝をつき倒れる','defeat',fall.last+1,fall.ms),
     recover:make('復帰','recover',10,84), win:make('勝鬨','ready',12,85),
+    sheathe:make('納刀','recover',stow.last+1,stow.ms),
+    draw:make('抜刀','ready',stow.last+1,stow.ms),
     compose:make('自由演技','attack',12,70)
   };
   const riding = {
@@ -397,7 +403,7 @@
     return p;
   }
   const api={presentationMotion,fall,retreatSteps,guardModel,atMs,elapsed,positionAt,exposures,bake,editCel,purpose,capturePose,previewPose,bracket,people,roles,channels,expressions,weapons,hairstyles,mountColors,actions,dirs,slots,project,who,spec,label,clip,clipId,last,phase,period,select,read,stamp,withKeys,resize,validate,wrap,clamp,sector};
-  Object.assign(api,{maxFrames,specials,signature,accepts,mantles,mantleOf,heights,lance,axe,bow,blades,runIn,outfits,outfitOf,shields,shieldOf,headScale,viewMarks});
+  Object.assign(api,{maxFrames,specials,signature,accepts,mantles,mantleOf,heights,lance,axe,bow,blades,runIn,stow,outfits,outfitOf,shields,shieldOf,headScale,viewMarks});
   if(typeof module!=='undefined')module.exports=api;
   root.ValdiaModel=api;
 })(globalThis);

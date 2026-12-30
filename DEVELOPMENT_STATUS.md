@@ -1,3 +1,7 @@
+## 2026-12-30 剣と鞘を合わせる動作
+- [ミラの踏み込み斬り](tools/battle-editor-v04/?take=showcase&ally=mira) と [フェリックスの反撃](tools/battle-editor-v04/?take=riposte&ally=felix&ai=commander) に、勝利後の納刀を追加。左手で鞘口を押さえ、右手で剣を収めてから柄を離す。終幕の余韻を0にすると省略できる。
+- [動作比較](tools/battle-editor-v04/?take=showcase&ally=mira&book=moves&move=sheathe&angle=67&detail=sheath) と作画工房で、長剣と短剣の抜刀・納刀を各32枚で確認できる。決着後の試写では剣先と鍔に合わせて擦過音と留め音を再生。ゲーム本体・正式保管庫は変更していない。
+
 ## 2026-12-29 第17小隊の反撃と足運び
 - [第17小隊の反撃](tools/battle-editor-v04/?take=riposte&ally=gareth&ai=assault) を追加。初撃を受け、素早く返し、次の一撃をしのいで大技につなげる。5人の顔から配役を切り替え可能。ガレス・ジーナ・フェリックスはそれぞれ異なる6台詞と口形、ルーカスの決着にはセレナの声を使用。
 - [第17小隊の一撃](tools/battle-editor-v04/?take=showcase&ally=mira) のミラ、ガレス、フェリックスは助走から構えまでを連続化。右足と左足の接地、最終踏み込みと効果音を合わせ、3か所への移動ボタンを追加。必殺の目元のカットは走り出す前に移した。試写用で、勝敗やゲーム本編には変更なし。

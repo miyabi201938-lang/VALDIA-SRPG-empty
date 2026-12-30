@@ -26,7 +26,9 @@
   "armor":[[1108621,35520],[1144717,29280],[1174573,28992],[1204141,34080]],
   "knee":[[1238797,33120],[1355725,27360]],
   "drop":[[1272493,34080],[1383661,31200]],
-  "fall":[[1307149,48000],[1415437,46560]]};
+  "fall":[[1307149,48000],[1415437,46560]],
+  "slide":[[1462573,26400],[1489549,21463]],
+  "latch":[[1511588,25920],[1538084,25920]]};
  const duration=Math.max(...Object.values(clips).flat().map(([start,n])=>start+n))/rate;
  function select(kind,variant=0){
    if(!Object.hasOwn(clips,kind))return null;
@@ -48,7 +50,7 @@
    let ctx=null,tap=null,bus=null,buffer=null,loading=null,raw=null,mode='idle',volume=1;
    let clock=null;
    const active=new Set();
-   const path=new URL('foley/courtyard.wav?v=20261227-5',document.baseURI).href;
+   const path=new URL('foley/courtyard.wav?v=20261230-1',document.baseURI).href;
    function prepare(){
      if(raw)return raw;
      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
@@ -121,7 +123,7 @@
      if(buffer)node.buffer=buffer;
      else {
        // Only used if the bank is unavailable. Never layer this over the clips.
-       const alias={knee:'stepArmor',drop:'metal'};
+       const alias={knee:'stepArmor',drop:'metal',slide:'swing',latch:'armor'};
        const data=fallback(alias[kind]||kind,ctx.sampleRate);
        node.buffer=ctx.createBuffer(1,data.length,ctx.sampleRate);
        node.buffer.getChannelData(0).set(data);

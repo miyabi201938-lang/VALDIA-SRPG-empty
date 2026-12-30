@@ -352,9 +352,25 @@ async function main(){
      assert.equal(await value(actor==='gina'?'filmStance':'filmTechnique'),
        {mira:'cleave',gareth:'breaker',gina:'snipe',lucas:'couch',felix:'lunge'}[actor]);
      await click('filmContact');await ready();
+     const paired=actor==='mira'||actor==='felix';
+     assert.equal(await p.locator('#filmStow').isVisible(),paired);
+     if(paired){
+       for(const [k,n] of [['mouth',14],['seat',24],['end',32],['mouth',14]]){
+         await p.click('#filmStow [data-stow='+k+']');await ready();
+         assert.ok((await label('filmTrace')).includes('納刀 '+n+' / 32'));
+       }
+     }
      assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
    }
    console.log('Ripostes switch as four complete exchanges, all five finishers OK');
+   await click('castMotion');await p.waitForFunction(()=>castBookDialog.getAttribute('aria-busy')==='false');
+   await p.selectOption('#moveType','sheathe');
+   await p.click('#moveStow [data-stow=seat]');
+   assert.equal(await value('moveSeek'),'23');assert.equal(await value('pairDraw'),'0');
+   await p.selectOption('#moveType','draw');
+   await p.click('#moveStow [data-stow=mouth]');
+   assert.equal(await value('moveSeek'),'18');assert.equal(await value('pairDraw'),'100');
+   await click('bookClose');console.log('Both sword endings, sheath / draw and release markers OK');
    assert.deepEqual(failures,[]);
  }finally{await b.close()}
 }

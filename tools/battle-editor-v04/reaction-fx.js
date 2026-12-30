@@ -116,6 +116,13 @@ function soundPlan(compiled,resolveAct,resolveHit,actions=actionCues(compiled)){
      c.action==="ready"&&choice.sound==="armor"?{variant:c.context.mounted?3:side==="enemy"?1:s.index?2:0}:{};
    add(c,choice,side,{pan,label:fall?"倒れる":null,...variation});
  }
+ const final=compiled.segments.at(-1);
+ if(final?.stow&&(compiled.scene.reactionMedia?.ready?.sound??"auto")==="auto"){
+   const variant=final.technique==="lunge"?1:0;
+   const cue={index:final.index,action:"ready",pan:-.16,variant};
+   add(cue,{sound:"slide"},final.actor,{variant,time:final.stow.mouth,label:"鞘を滑る刃"});
+   add(cue,{sound:"latch"},final.actor,{variant,time:final.stow.seat,label:"鍔が収まる音"});
+ }
  for(const c of compiled.cues){
    if(c.kind!=="impact")continue;
    const s=compiled.segments[c.index],settings=compiled.scene.reactionMedia?.[s.outcome];

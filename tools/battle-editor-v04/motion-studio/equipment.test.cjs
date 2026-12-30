@@ -39,7 +39,10 @@ test('the belt stays on the pelvis with a rigid case when the sword is dropped',
         near(dist(sheath,sheathEnd),pair.length);
         near(dist(body,sheath),Math.hypot(actor.width*32,1,2));
         near(weapon.reach,pair.reach);
-        near(dist(weapon.grip,weapon.tip),weapon.projected*pair.reach);
+        // The third component is camera depth. During insertion the
+        // scabbard fixes it, even with the ordinary 2D weapon setting.
+        near(dist(weapon.grip.slice(0,2),weapon.tip.slice(0,2)),weapon.projected*pair.reach);
+        near(dist(weapon.grip,weapon.tip),pair.reach);
         assert.ok(sheathEnd[1]<=-8+1e-6);
       }
     }

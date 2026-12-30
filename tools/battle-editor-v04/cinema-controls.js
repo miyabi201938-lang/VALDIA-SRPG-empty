@@ -102,6 +102,20 @@
         mark.style.left=(s.impact/duration*100)+'%';$('filmEvents').append(mark);
       });
       const last=segments.at(-1);
+      $('filmStow').hidden=!last?.stow;
+      if(last?.stow){
+        const who=scene.units[last.actor].name.split('・')[0];
+        put('filmStowName',who+'の納刀');
+        for(const btn of $('filmStow').querySelectorAll('button')){
+          const key=btn.dataset.stow,time=last.stow[key];
+          btn.title=who+' ・ '+time.toFixed(3)+'秒';
+          btn.onclick=()=>{$('filmSide').value=last.actor;hint('');api.jump(last.index,time)};
+          if(key==='mouth'||key==='seat'){
+            const mark=document.createElement('i');
+            mark.className='stow';mark.style.left=(time/duration*100)+'%';$('filmEvents').append(mark);
+          }
+        }
+      }
       $('filmFall').hidden=!last?.fall;
       if(last?.fall){
         const who=scene.units[last.target].name.split('・')[0];
@@ -151,7 +165,9 @@
       const drawing=a.falling&&cont?.fall?'　倒れ込み '+String(1+D.fallIndex(cont.fall,frame.time)).padStart(2,'0'):
         a.trialIndex>=0?'　作画 '+String(a.trialIndex+1).padStart(2,'0'):
         a.registered&&mf?'　原画 '+String(mf.frameIndex+1).padStart(2,'0'):'';
-      const mark=cont?.shooting==='snipe'&&frame.time>=cont.start&&frame.time<cont.release?'狙撃':frame.phase;
+      const closing=cont?.stow&&frame.time>=cont.stow.start;
+      const mark=closing?'納刀 '+(1+Math.min(M.stow.last,Math.floor(.000001+(frame.time-cont.stow.start)/cont.stow.step)))+' / '+(1+M.stow.last):
+        cont?.shooting==='snipe'&&frame.time>=cont.start&&frame.time<cont.release?'狙撃':frame.phase;
       put('filmTrace',(frame.hitStopping?'停止中 ・ ':'')+mark+'　'+v.actionLabel+drawing);
       const action=cont&&scene.motion.enabled&&root.ValdiaBattleMotion.techniqueFor(scene.motion.sides[cont.actor],scene.strikes[i]);
       $('filmGesture').hidden=!action;
@@ -201,6 +217,10 @@
         const at=cont?.fall?.[btn.dataset.fall];
         btn.setAttribute('aria-current',String(Math.abs(frame.time-at)<.001));
       }
+      for(const btn of $('filmStow').querySelectorAll('button')){
+        const at=cont?.stow?.[btn.dataset.stow];
+        btn.setAttribute('aria-current',String(Math.abs(frame.time-at)<.001));
+      }
       const words=line?.text??($('speechAuto').checked?'この場面に該当するセリフはありません。':'自動セリフはオフです。');
       put('filmSpeaker',line?line.name+' ・ '+v.speechLabel:'セリフなし');
       put('filmWords',words);
@@ -218,7 +238,7 @@
     }
     function issue(message){
       $('filmError').hidden=!message;put('filmError',message);
-      if(message)$('filmFall').hidden=$('filmBow').hidden=$('filmGesture').hidden=true;
+      if(message)$('filmStow').hidden=$('filmFall').hidden=$('filmBow').hidden=$('filmGesture').hidden=true;
       for(const id of ['filmPrev','filmNext','filmPlay','filmFirst','filmContact','filmHitbox','filmSeek','sceneOut','filmStill'])$(id).disabled=!!message;
     }
     function transport(){if(api.playing())api.pause();else api.play()}

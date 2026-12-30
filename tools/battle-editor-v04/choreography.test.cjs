@@ -25,7 +25,7 @@ test('48 kHz mono PCM covers all standard cues and every variation stays inside 
   assert.equal(raw.readUInt16LE(34),16);assert.equal(raw.toString('ascii',36,40),'data');
   assert.equal(raw.readUInt32LE(40)+44,raw.length);
   const ids=R.sounds.map(([k])=>k).filter(k=>!['auto','none'].includes(k));
-  assert.deepEqual(Object.keys(F.clips).sort(),[...ids,'knee','drop'].sort());
+  assert.deepEqual(Object.keys(F.clips).sort(),[...ids,'knee','drop','slide','latch'].sort());
   const ranges=[];
   for(const [sound,variations] of Object.entries(F.clips)){
     for(const [variant,[offset,size]] of variations.entries()){
@@ -47,7 +47,7 @@ test('48 kHz mono PCM covers all standard cues and every variation stays inside 
   }
   assert.equal((end+576)*2+44,raw.length);
   assert.ok(raw.subarray(end*2+44).every(b=>b===0));
-  assert.equal(ranges.length,43);
+  assert.equal(ranges.length,47);
   assert.equal(F.select('none'),null);assert.equal(F.voice({sound:'constructor'}),null);
 });
 

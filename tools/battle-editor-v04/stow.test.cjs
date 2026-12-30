@@ -1,0 +1,97 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const M=require('./motion-studio/model'),R=require('./motion-studio/rig');
+const D=require('./director-data'),E=require('../battle-presentation-editor/motion-integration').create();
+const sound=require('./reaction-fx');
+const {dist,mul,add}=R.math;
+const near=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<eps,a+' vs '+b);
+
+test('two hands and a single rigid blade meet the throat, stop at the guard and release in every view',()=>{
+  const p=M.project(),K=M.stow;
+  for(const id of ['mira','felix']){
+    const pair=M.blades[p.cast[id].weapon];
+    for(const motion of ['sheathe','draw']){
+      M.select(p,id,'foot',motion);
+      assert.equal(p.action,motion);assert.equal(M.last(p),K.last);
+      for(const a of [0,45,67,90,135,180,225,270,315]){
+        let prior;
+        for(let i=0;i<=K.last*2;i++){
+          const f=i/2,t=motion==='draw'?K.last-f:f;
+          const z=R.solve(p,t,a),w=z.weapon,st=w.stow;
+          near(st.f,f);
+          near(dist(z.sheath,z.sheathEnd),pair.length);
+          near(dist(w.grip,w.tip),pair.reach);
+          if(f<=K.release)near(dist(w.grip,z.P(z.arms.R.wrist)),0);
+          if(f>=K.brace)near(dist(add(z.sheath,mul(st.axis,11)),z.arms.L.wrist),0);
+          if(f>=K.mouth){
+            near(dist(w.tip,z.P(add(z.sheath,mul(st.axis,st.inserted)))),0);
+            near(dist(z.P(z.sheathEnd),w.tip),st.travel+pair.cap);
+            assert.ok(st.inserted>=(prior?.weapon.stow.inserted??0)-1e-6);
+          }
+          if(f>=K.seat){
+            assert.equal(st.seated,true);
+            near(dist(add(w.grip,mul(w.vector,pair.guard)),z.P(z.sheath)),0);
+          }
+          assert.ok(!w.released&&w.tip[1]<0&&z.sheathEnd[1]<=-8+1e-6);
+          for(const arm of Object.values(z.arms))near(arm.error,0);
+          if(prior){
+            for(const k of ['R','L'])near(dist(prior.legs[k].ankle,z.legs[k].ankle),0);
+            assert.ok(dist(prior.weapon.tip,w.tip)<38);
+            assert.ok(dist(prior.arms.R.wrist,z.arms.R.wrist)<15);
+          }
+          prior=z;
+        }
+        const end=prior;
+        assert.ok(dist(end.weapon.grip,end.P(end.arms.R.wrist))>49);
+      }
+    }
+  }
+});
+test('sheathing adapts to strip length and body width, and picking an incompatible weapon cancels the gesture',()=>{
+  const p=M.project();
+  for(const id of ['mira','felix']){
+    M.select(p,id,'foot','sheathe');
+    for(const width of [.75,1,1.35]){
+      M.who(p).width=width;
+      for(const n of [12,24,32]){
+        M.resize(p,n);
+        for(let i=0;i<=M.stow.last;i++){
+          const z=R.solve(p,M.last(p)*i/M.stow.last,67);
+          near(z.weapon.stow.f,i);
+          near(z.arms.R.error,0);near(z.arms.L.error,0);
+        }
+      }
+    }
+  }
+  for(const id of ['gina','lucas','gareth']){
+    M.select(p,id,'foot','sheathe');assert.equal(p.action,'slash');
+    M.select(p,id,'foot','draw');assert.equal(p.action,'slash');
+  }
+});
+test('victory cues follow the blade and leave all HP, timing, prepared artwork and silent options intact',()=>{
+  const take=(ally,series='showcase')=>D.example(E,series,new URLSearchParams({ally}));
+  const compile=(s,t={})=>D.extend(E.compile(s,{},{},{},t),t);
+  const cues=c=>sound.soundPlan(c).filter(z=>['slide','latch'].includes(z.sound));
+  for(const ally of ['mira','felix']){
+    for(const series of ['showcase','riposte']){
+      const s=take(ally,series),before=E.compile(s),c=compile(s),z=c.segments.at(-1),f=z.stow;
+      assert.deepEqual(before.final,c.final);
+      assert.deepEqual(before.cues,c.cues);
+      assert.deepEqual(before.segments.map(v=>v.end),c.segments.map(v=>v.end));
+      assert.ok(f.start>z.fall.victory&&f.end<c.duration);
+      assert.deepEqual(cues(c).map(v=>v.time),[f.mouth,f.seat]);
+      assert.deepEqual(cues(c).map(v=>v.variant),ally==='mira'?[0,0]:[1,1]);
+      near(f.seat-f.mouth,ally==='mira'?.56:.49);
+      assert.equal(c.segments.filter(v=>v.stow).length,1);
+      s.reactionMedia.ready.sound='none';assert.equal(cues(compile(s)).length,0);
+    }
+    for(const pose of ['idle','recover','ready']){
+      const c=compile(take(ally),{ally:{[pose]:{duration:920}}});
+      assert.equal(c.segments.at(-1).stow,undefined);
+    }
+    for(const edit of [s=>s.direction.closingMs=0,s=>s.strikes[0].damage=1,s=>delete s.strikes[0].technique]){
+      const s=take(ally);edit(s);
+      assert.equal(compile(s).segments.at(-1).stow,undefined);
+    }
+  }
+  for(const id of ['gina','lucas','gareth'])assert.equal(cues(compile(take(id))).length,0);
+});

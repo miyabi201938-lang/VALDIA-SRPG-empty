@@ -558,12 +558,20 @@
     const steel=grad(0,-6,0,6,'#f6fbff','#a3b7d3','#fff','#c0d2e8','#7c8da9','#ecf8ff');
     const pair=root.ValdiaModel.blades[weapon],L=pair.reach,end=L-pair.point;
     if(!hiltOnly){
+      const inCase=d.pose?.weapon?.stow;
+      if(inCase?.engaged){
+        // Only the part of the blade outside the mouth is visible. Never
+        // squash the point against the guard or draw over the case wall.
+        d.c.save();d.c.beginPath();
+        d.c.rect(0,-10,pair.guard+inCase.travel,20);d.c.clip();
+      }
       const stock=pair.edge.map(([x,y])=>[x+pair.guard,-y]);
       d.poly(stock.concat(stock.slice(0,-1).reverse().map(([x,y])=>[x,-y])),steel,'#262439',1.39);
       shape('M18 0 L'+(L-.85)+' 0 '+(end+1)+' 3.1 18 4.45Z','#7383a3',null);
       line('M23 -.35 L'+(L-7)+' -.05','#f9fcff',1.19);
       shape('M19 0 L29 -2 '+(L-60)+' -.15 29 2Z','#485274',null);
       line('M27 -4.55 L'+(end-2)+' -3.4','#ffffff',1.1);
+      if(inCase?.engaged)d.c.restore();
     }
     shape('M-23 -3.25 H14 V3.25 H-23Z','#623932',ink,1.25);
     for(let i=-19;i<14;i+=3.8)line('M'+i+' -2.6 l-2 5.2','#ae7657',.72);
@@ -582,20 +590,20 @@
     const ang=Math.atan2(w.vector[1]*dir,w.vector[0]*dir);
     const horizontal=dir*Math.max(.001,w.projected);
     // Grip, knuckles, crossguard and blade share a single rigid transform.
-    if(sprite('weapon',w.grip,ang,w.reach,{dir:horizontal})){
+    if(!w.stow&&sprite('weapon',w.grip,ang,w.reach,{dir:horizontal})){
       d.paintedWeapon=true;
       return;
     }
     const gauntlet=weapon==='axe'&&w.axe&&!w.released;
     if(gauntlet)axeCuff(d);
     transform(w.grip,ang,horizontal,1);
-    if(weapon==='sword'||weapon==='dagger')sword(d);
+    if(weapon==='sword'||weapon==='dagger')sword(d,w.stow?.seated);
     else if(weapon==='spear')lance(d);
     else if(weapon==='axe')warAxe(d);
     restore();
     if(w.bow)drawBow(d,w);
     if(gauntlet)axeGrip(d,w,ang);
-    else if(!w.released)fist(d,w.grip,ang,dir,true);
+    else if(!w.released&&!(w.stow?.relax>0))fist(d,w.grip,ang,dir,true);
   }
   // One local transform for helve, square eye and single cutting edge.
   // The mirrored facets share the same centre line through the eye.
@@ -721,6 +729,8 @@
     });
     const back=cos(pose.yaw)<-.35;
     const released=pose.weapon.released;
+    const stow=pose.weapon.stow;
+    const handling=stow&&stow.guide>.24;
     const grips=a.weapon==='none'||released?null:a.weapon==='bow'?'L':'R';
     function upper(id,isFar){
       const carries=id==='L'&&pose.shield;
@@ -732,32 +742,47 @@
       else if(id!==grips) {
         const arm=pose.arms[id],pt=P(arm.wrist);
         fist(d,pt,angle(P(arm.elbow),pt)-pi/2,dir,false);
-      } else weapon(d);
+      } else if(!stow)weapon(d);
+      else if(stow.relax>0) {
+        const wrist=P(pose.arms.R.wrist);
+        fist(d,wrist,angle(P(pose.arms.R.elbow),wrist)-pi/2,dir,false);
+      }
       if(carries&&carries.front)shield(d);
     }
     if(offSaddle)drawHorse(d);
     if(released&&!pose.weapon.axe)weapon(d);
     if(!back)cape(d);
     if(!back&&d.light==='archer')root.ValdiaLight.quiver(d);
-    if(!hasHorse||offSaddle)scabbard(d);
+    if((!hasHorse||offSaddle)&&!handling)scabbard(d);
     leg(d,far,true);
     if(hasHorse&&!offSaddle)drawHorse(d);
     if(hasHorse&&!offSaddle)scabbard(d);
     const rightInFront=Math.abs(sin(pose.yaw))<.35&&!back;
-    if(!rightInFront)upper(farArm,true);
+    if(!rightInFront&&!handling)upper(farArm,true);
     leg(d,near,false);
     torso(d);
     hips(d);
     const tail=()=>{if(!a.visor&&!d.sprite('knot',P(pose.head),pose.nod*D*pose.dir,55))root.ValdiaFace.tail(d)};
     if(!back)tail();
-    if(rightInFront)upper(farArm,true);
+    if(rightInFront&&!handling)upper(farArm,true);
+    if(handling){
+      scabbard(d);
+      upper('L',farArm==='L');
+      if(stow.relax>0)weapon(d);
+    }
+    // A sword on the far side of a rear view must disappear under the
+    // cloak, right sleeve and hilt included.
+    if(back&&handling)upper('R',false);
+    if(back&&stow&&stow.relax===0)weapon(d);
     if(back)cape(d);
     if(back&&d.light==='archer')root.ValdiaLight.quiver(d);
     collar(d);
     root.ValdiaAttire?.clothing(d);
     head(d);
     if(back)tail();
-    upper(nearArm,false);
+    if(!handling)upper(nearArm,false);
+    else if(!back)upper('R',false);
+    if(!back&&stow&&stow.relax===0)weapon(d);
     if(pose.weapon.bow&&!d.paintedWeapon)bowOverlay(d);
     else if(d.paintedWeapon&&pose.weapon.bow&&!released&&(pose.b.aim!==undefined||pose.p.action==='ready'))bowFingers(d);
     if(released&&pose.weapon.axe)weapon(d);

@@ -329,7 +329,8 @@
     const pose=bracing?'guard':gesture||continuing||drawing?(w?.attackPose??(s.attackKind==='followup'?'followup':'attack')):
       shot||performing&&v.mt>=s.launch?'ready':unit.pose,riding=point.onHorse;
     const move=pose==='move',attack=['attack','critical','followup'].includes(pose);
-    const name=point.runIn?'ready':gesture??(riding?(move?'gallop':attack?'charge':pose==='defeat'?'collapse':'stand'):
+    const closing=!v.single&&side===s?.actor&&s.stow&&v.t>=s.stow.start&&!riding&&v.actors[side].gesture;
+    const name=closing?'sheathe':point.runIn?'ready':gesture??(riding?(move?'gallop':attack?'charge':pose==='defeat'?'collapse':'stand'):
         drawing&&s.shooting==='snipe'?'snipe':
         ({idle:'ready',move:'run',ready:'ready',followup:'thrust',attack:'slash',critical:'slash',guard:'guard',
           hit:'hurt',evade:'dodge',defeat:'collapse',recover:'ready'}[pose]??'ready'));
@@ -337,6 +338,7 @@
     const c=M.clip(p);
     let f=v.mt*1000/c.ms;
     if(v.single)f=unit.poseTime*1000/c.ms;
+    else if(closing)f=(v.t-s.stow.start)/s.stow.step;
     else if(point.runIn)f=point.runIn.phase*c.frames;
     else if(gesture)f=D.techniqueFrame(s,v.mt);
     else if(name==='ready'&&v.actors[side].gesture&&s?.technique){
