@@ -1097,9 +1097,9 @@ $("quickPlay").onclick=()=>{if(!compiled)return;seekTo(0);$("previewPanel").scro
 let frameExport=false;
 function refreshStill(){if(compiled&&!playing&&!poseMode)showTime()}
 function renderSharedLines(){
- const rows=sharedSpeech.profiles[speechPerson]??Director.readings17[speechPerson]??[];
+ const rows=Director.library(speechPerson,sharedSpeech.profiles);
  options($("filmLines"),[["",rows.length?"試写用 "+rows.length+"件から選ぶ":"試写用の台詞なし"],
-  ...rows.map((v,i)=>[String(i),[speechLabels[v.action],speechHealthLabels[v.health],speechStaLabels[v.staBand],v.text].filter(Boolean).join(" ｜ ")])]);
+  ...rows.map((v,i)=>[String(i),[Director.newReading(speechPerson,v.text)?'対決':'標準',speechLabels[v.action],speechHealthLabels[v.health],speechStaLabels[v.staBand],v.text].filter(Boolean).join(" ｜ ")])]);
  $("filmLines").disabled=!rows.length;
 }
 function libraryStatus(message=""){
@@ -1211,8 +1211,8 @@ function finishTake(){
  // A deep link opens the sample once. Reload after adopting or returning restores the draft.
  const url=new URL(location.href);
  if(url.searchParams.has("take")){
-   for(const key of ["take","nation","ai","ally","book","pair","angle","move"])url.searchParams.delete(key);
-   if(["grip","sheath"].includes(url.searchParams.get("detail")))url.searchParams.delete("detail");
+   for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition"])url.searchParams.delete(key);
+   if(["grip","face","sheath"].includes(url.searchParams.get("detail")))url.searchParams.delete("detail");
    try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
  }
 }
@@ -1296,7 +1296,7 @@ function attachCinema(){
  // No autoplay. Unlock the audio context on the first Play or Audition tap.
  if(!environmentFocus)$("soundOn").checked=true;
  $("filmLines").onchange=()=>{
-   const row=(sharedSpeech.profiles[speechPerson]??Director.readings17[speechPerson])?.[$("filmLines").value];
+   const row=Director.library(speechPerson,sharedSpeech.profiles)[$("filmLines").value];
    if(!row)return;
    speechEditing=-1;renderSpeechList();speechFields(row);speechNotice("試写用の台詞を入力欄にコピーしました。");
  };
@@ -1341,11 +1341,28 @@ function attachCinema(){
    speech(side){$("portraitFxSide").value=side;renderPortraitFxFields();switchSpeechPerson(scene.motion.sides[side].character)}
  });
  if(cinema)screening=window.ValdiaScreening.mount({
-   scene:()=>scene,compiled:()=>compiled,rows:id=>[...(sharedSpeech.profiles[id]??[]),...(Director.readings17[id]??[])],actions:speechLabels,lineAt,
+   scene:()=>scene,compiled:()=>compiled,rows:id=>Director.library(id,sharedSpeech.profiles),actions:speechLabels,lineAt,
    stop,redraw:refreshStill,local:(side="enemy")=>Object.keys(localPoses[side]).length>0,hint:cinema.hint,
    showcase:id=>openTake('showcase',new URLSearchParams({ally:id})),
    jump:at=>{seekTo(at);$("filmView").scrollIntoView({block:"center"})},
    change(){cinema.stage.trim();renderAll();warmShot()},
+   setLines(key){
+     const before=compiled?.segments.find(s=>t<s.end)??compiled?.segments.at(-1);
+     // Dialogue playback can move the opening, impact and closing independently.
+     const marks=c=>[0,...(c?.segments??[]).flatMap(s=>[s.start,s.impact,s.end]),
+       c?.segments.at(-1)?.fall?.victory??c?.duration,
+       c?.segments.at(-1)?.stow?.start??c?.duration,c?.duration];
+     const from=marks(compiled);
+     const index=from.findLastIndex(mark=>mark<=t);
+     const offset=t-from[index];
+     scene.direction={...(scene.direction??Director.empty()),lineSet:key};
+     stop();rebuild();
+     if(before&&compiled){
+       const to=marks(compiled);
+       seekTo(Math.max(to[index],Math.min(to[index]+offset,(to[index+1]??compiled.duration)-.001)));
+     }
+     warmShot();
+   },
    changed(){stop();cinema.stage.trim();rebuild();warmShot()},
    async audition(clips,prepare){
      stop();showTime();const ticket=playTicket;

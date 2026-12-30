@@ -2,6 +2,12 @@
 
 [エディタ](../tools/battle-editor-v04/index.html) の「演出プレビュー」と「詳細編集」は同じシーンを操作します。実際の動作には HTTP 配信が必要です。GitHub Pages か、リポジトリ直下で `python3 -m http.server 4173 --bind 127.0.0.1` を起動して [ローカルで開く](http://127.0.0.1:4173/tools/battle-editor-v04/) 方法が使えます。
 
+## 5人の「対決」台詞を聞く
+
+[ジーナの反撃](../tools/battle-editor-v04/?take=riposte&ally=gina&lines=acted)で画面下の「演じ分け」を押すと、迎撃前、必殺、勝利、瀕死、疲労限界の順に試聴できます。「この台詞」は画面上の字幕と一致する音声だけを再生します。「台本を見る」で人物と絞り込みを選び、「連続試聴」で順番に聞くこともできます。音声はガレス・ジーナ・フェリックス各28本とセレナの2本です。ミラとルーカスは字幕で、読み込んだ個人の試写パックに該当する音源があれば使用します。
+
+「対決」では1人につき基本10場面と負傷・疲労の各3段階を用意しています。[疲労で指が震えるジーナ](../tools/battle-editor-v04/?take=duel&ally=gina&lines=acted&condition=spent)と[瀕死でも立ち塞がるガレス](../tools/battle-editor-v04/?take=duel&ally=gareth&lines=acted&condition=critical)の冒頭で状態の違いを確認できます。反撃、必殺、狙撃の試写で「対決」が初期選択されます。既存の保存シーンは設定がなければ「標準」を維持します。指定した台本と人物ごとの個別設定を優先します。戦闘中の音声はスピーカーをオンにして等速で確認してください。
+
 ## 表情を追って動作を見る
 
 「第17小隊　設定画」→「動作比較」→「戦闘角度」→「表情」で、左の待機と右の動作を同じ倍率で確認できます。もう一度「表情」を押すと全身に戻ります。[狙撃](../tools/battle-editor-v04/?take=showcase&ally=gina&book=moves&move=snipe&angle=67&detail=face)では狙いを定め、射た後に口を開けます。[騎槍突撃](../tools/battle-editor-v04/?take=showcase&ally=lucas&book=moves&move=couch&angle=67&detail=face)では槍先が相手に届くタイミングに合わせて叫びます。

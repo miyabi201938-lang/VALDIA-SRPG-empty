@@ -272,7 +272,9 @@ body:has(#film:not([hidden])) {background:#10141b}
 #film #castTroupe button[aria-pressed=true] span {color:#ebcc94}
 @media (max-width:480px) {
   #film #castTroupe button {font-size:clamp(10px,2.75vw,13px)}
-  #film #castTroupe {gap:3px}
+  #film #castTroupe {gap:3px;grid-template-columns:minmax(0,.86fr) minmax(0,.95fr) minmax(0,1fr) minmax(0,.95fr) minmax(0,1.36fr)}
+  #film #castTroupe button {white-space:normal;line-height:1.32;overflow-wrap:anywhere}
+  #film #castTroupe button span {font-size:10px;letter-spacing:-.03em}
 }
 #film #castListen select {flex:1;font-size:12px;text-overflow:ellipsis}
 #castPackStatus:not(:empty){margin-top:9px;color:#b7dfd3}
@@ -309,7 +311,19 @@ body:has(#film:not([hidden])) {background:#10141b}
 }
 
 /* 試写用の音声を再生バーから試聴。 */
-#film #voiceBar {margin:12px 0 1px;flex-wrap:wrap;gap:6px}
+#film #lineSetBar {margin:10px 0 6px;gap:6px;flex-wrap:wrap}
+#film :is(#lineSetBar,#castFilters) label {font-size:12px;color:var(--gold)}
+#film #lineSetBar :is(select,button) {min-height:38px;padding-inline:10px;font-size:13px}
+#film #lineSet {min-width:70px}
+#film #castSampler {color:#a6e4da;border-color:#40706d}
+#film #castSampler[aria-pressed=true] {background:#245b52;color:#effffa}
+#film #castFilters {gap:10px;margin-top:10px}
+#film #castFilters select {min-width:112px;font-size:13px}
+@media(max-width:410px){
+  #film #lineSetBar :is(select,button) {font-size:12px;padding-inline:5px}
+  #film #lineSetBar {gap:5px}
+}
+#film #voiceBar {margin:5px 0 1px;flex-wrap:wrap;gap:6px}
 #film #voicePick {flex:1;width:0;min-height:38px;text-overflow:ellipsis}
 #film #voiceBar button {min-height:38px}
 #film #voiceBar [hidden] {display:none}

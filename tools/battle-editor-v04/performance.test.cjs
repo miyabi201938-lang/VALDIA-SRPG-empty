@@ -52,7 +52,7 @@ test('voiced windup preserves boot, blade and arrow markers and never changes th
     const c=E.compile(scene),baseline=structuredClone(c.final);
     const lineAt=t=>D.cue(c,t,{opponents:true,profiles:{local:{},shared:{}},levels:{},configs:c.scene.portraitFx,faces:[]});
     const w=c.segments[0].weaponMotion,dt=w.plant-w.attackStart;
-    const voices=new Map(D.readings17[id].map(l=>[T.key(id,l.text),{duration:2.28,builtin:true}]));
+    const voices=new Map(D.library(id,{}).map(l=>[T.key(id,l.text),{duration:2.28,builtin:true}]));
     T.fit(c,lineAt,voices,true);D.extend(c);T.finish(c,lineAt,voices);
     if(Number.isFinite(dt))assert.ok(Math.abs(w.plant-w.attackStart-dt)<1e-6);
     const plan=T.plan(c,lineAt,voices);

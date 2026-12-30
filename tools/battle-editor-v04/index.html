@@ -29,7 +29,7 @@
 #previewPanel .preview-heading h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #phase{display:block;min-width:0;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .damage-label[hidden]{display:none}
-</style><link rel="stylesheet" href="cinema.css?v=20261230-3"></head><body>
+</style><link rel="stylesheet" href="cinema.css?v=20261230-4"></head><body>
 <div id="filmNav" hidden>
   <a class="film-brand" href="../" title="エディタ選択へ">
     <svg viewBox="0 0 42 42" width="35" height="35" fill="currentColor" aria-hidden="true"><path d="M21 39 2 9 13 16 21 34 29 16 40 9ZM21 3l3 7-3 14-3-14ZM8 4l8 6 2 12-7-8ZM34 4l-8 6-2 12 7-8Z"/></svg>VALDIA
@@ -83,6 +83,14 @@
             </div>
           </div>
         </div>
+      </div>
+      <div class="film-row" id="lineSetBar" role="group" aria-label="味方の自動台詞">
+        <label for="lineSet">台詞</label>
+        <select id="lineSet" aria-label="味方の台詞集">
+          <option value="standard">標準</option><option value="acted">対決</option>
+        </select>
+        <button type="button" id="castSampler" aria-pressed="false" disabled>演じ分け</button>
+        <button type="button" id="lineIndex">台本を見る</button>
       </div>
       <div class="film-row" id="voiceBar" role="group" aria-label="台詞とセレナの試聴">
         <select id="voicePick" aria-label="試聴する音声" disabled><option>音声を読み込んでいます…</option></select>
@@ -294,13 +302,17 @@
           <input id="castInput" type="file" accept=".json,application/json" hidden>
         </div>
         <div id="castPackStatus" role="status"></div>
-        <small>ガレス・ジーナ・フェリックスの台詞各12本と、セレナの勝利・敗北の声を同梱。録り直した台詞は「聞き比べ」で初回版と演技版を順に再生します。戦闘中は話者と台詞が一致する声だけが流れます。</small>
+        <small>ガレス・ジーナ・フェリックスに各28本、セレナに勝利・敗北の声を収録。「対決」は5人各16本の新しい台詞です。ミラとルーカスは同梱版では字幕のみです。録り直した台詞は「聞き比べ」で初回版と演技版を順に再生します。戦闘中は話者と台詞が一致する声だけが流れます。</small>
         <div class="film-row" id="castControls" hidden>
           <label class="film-check"><input type="checkbox" id="castArt" checked>作画差し替え</label>
           <label class="film-check"><input type="checkbox" id="castVoice" checked>戦闘中の声</label>
           <button id="castRemove">端末から外す</button>
         </div>
         <div class="film-row" id="castTroupe" role="group" aria-label="試聴する人物"></div>
+        <div class="film-row" id="castFilters">
+          <label for="castSet">試聴する台詞</label>
+          <select id="castSet"><option value="all">すべて</option><option value="acted">対決</option><option value="standard">標準</option><option value="condition">HP・STA別</option></select>
+        </div>
         <div class="film-row" id="castListen">
           <select id="castLines" aria-label="セリフを選んで試聴"></select>
           <button id="castHear" class="film-main" disabled>試聴</button>
@@ -421,7 +433,7 @@
 <section class="panel" id="assetPanel"><h2>⑥ 詳細：背景・キャラクター素材</h2><p class="guide-help">手元の画像を試す場所。画像倍率は表示サイズ、足元X・Yは画像内の立ち位置の基準です。正式素材の登録が済むまでは設定不要。</p><label class="field">背景画像の参照パス<input id="bgRef" placeholder="assets/forest.png"></label><label class="field">背景画像を端末から試す<input id="bgFile" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="clearBg">仮背景を解除</button><div class="grid2" style="margin-top:8px"><label class="field">人物<select id="assetSide"><option value="ally">味方</option><option value="enemy">敵</option></select></label><label class="field">ポーズ<select id="assetPose"></select></label></div><div class="grid2"><label class="field">元画像の向き<select id="assetFacing"><option value="right">右向き</option><option value="left">左向き</option></select></label><label class="field">画像倍率<input id="assetScale" type="number" min=".2" max="3" step=".05"></label><label class="field">足元X（0〜1）<input id="anchorX" type="number" min="0" max="1" step=".01"></label><label class="field">足元Y（0〜1）<input id="anchorY" type="number" min="0" max="1" step=".01"></label></div><label class="field">ポーズ画像参照（1行1枚、最大32枚）<textarea id="poseRefs" rows="3" placeholder="assets/mira/idle-01.png"></textarea></label><label class="field">1枚の表示時間（ms）<input id="frameMs" type="number" min="40" max="3000" step="10"></label><button id="applyPose">素材設定を適用</button><label class="field" style="margin-top:8px">端末PNGを仮登録（複数選択・ファイル名順）<input id="poseFiles" type="file" accept="image/png" multiple></label><label class="field">フレームまとめJSON（画像入り）<input id="framePackFile" type="file" accept=".json,application/json"></label><p class="muted">1〜32枚・同寸法PNG。JSONは格納順で読み込みます。走行は武器別共通モーションで再生可能。仮素材は端末内だけに保存します。人物IDではなく味方／敵・動作枠に仮登録され、人物を変えても残ります。</p><div class="row"><button id="posePreview">ポーズ単体確認</button><button id="clearPose">仮画像を解除</button></div><p id="localAssetStatus" class="muted asset-note"></p></section></aside></div>
 <footer>戦闘計算は行わず、確定済みダメージ・SP消費を再生する独立MVP。モーション保管庫読取・武器別時間評価は試作接続済み。正式素材・ゲーム本体接続は別工程。</footer>
 </div>
-<script src="../../tools/character-graphics-editor/motion-model.js?v=20261229-4"></script><script src="../../tools/character-graphics-editor/motion-storage.js"></script><script src="../../tools/battle-presentation-editor/engine.js?v=20261229-4"></script><script src="../../tools/battle-presentation-editor/weapon-motion.js?v=20261229-4"></script><script src="../../tools/battle-presentation-editor/motion-integration.js?v=20261229-4"></script><script src="../../tools/battle-presentation-editor/motion-assets.js"></script><script src="../battle-media/catalog.js?v=20261222-action-se"></script><script src="../battle-media/composer.js?v=20261222-se-batch"></script><script src="environment.js?v=20261227-layers"></script><script src="../dialogue-editor/placeholders.js?v=20261215-custom-1"></script><script src="frame-pack.js?v=20261229-4"></script><script src="motion-id-picker.js?v=20261220-1"></script><script src="sprite-swap.js?v=20261221-image-safe"></script><script src="quick-motion.js?v=20261221-image-safe"></script><script src="foley/bank.js?v=20261230-1"></script><script src="reaction-fx.js?v=20261230-1"></script><script src="production-bundle.js?v=20261229-4"></script><script src="draft-consistency.js?v=20261221-image-safe"></script><script src="speech-portraits.js?v=20261222-common-face"></script><script src="portrait-fx.js?v=20261223-live-sta"></script><script src="motion-studio/fk-data.js?v=20261229-4"></script>
+<script src="../../tools/character-graphics-editor/motion-model.js?v=20261229-4"></script><script src="../../tools/character-graphics-editor/motion-storage.js"></script><script src="../../tools/battle-presentation-editor/engine.js?v=20261229-4"></script><script src="../../tools/battle-presentation-editor/weapon-motion.js?v=20261229-4"></script><script src="../../tools/battle-presentation-editor/motion-integration.js?v=20261230-4"></script><script src="../../tools/battle-presentation-editor/motion-assets.js"></script><script src="../battle-media/catalog.js?v=20261222-action-se"></script><script src="../battle-media/composer.js?v=20261222-se-batch"></script><script src="environment.js?v=20261227-layers"></script><script src="../dialogue-editor/placeholders.js?v=20261215-custom-1"></script><script src="frame-pack.js?v=20261229-4"></script><script src="motion-id-picker.js?v=20261220-1"></script><script src="sprite-swap.js?v=20261221-image-safe"></script><script src="quick-motion.js?v=20261221-image-safe"></script><script src="foley/bank.js?v=20261230-1"></script><script src="reaction-fx.js?v=20261230-1"></script><script src="production-bundle.js?v=20261229-4"></script><script src="draft-consistency.js?v=20261221-image-safe"></script><script src="speech-portraits.js?v=20261222-common-face"></script><script src="portrait-fx.js?v=20261223-live-sta"></script><script src="motion-studio/fk-data.js?v=20261229-4"></script>
 <script src="motion-studio/model.js?v=20261230-2"></script>
 <script src="motion-studio/techniques.js?v=20261229-7"></script>
 <script src="motion-studio/rig.js?v=20261230-1"></script>
@@ -437,17 +449,17 @@
 <script src="motion-studio/acting.js?v=20261230-3"></script>
 <script src="motion-studio/turns.js?v=20261229-1"></script>
 <script src="motion-studio/render.js?v=20261230-3"></script>
-<script src="director-data.js?v=20261230-1"></script>
+<script src="director-data.js?v=20261230-4"></script>
 <script src="dialogue-track.js?v=20261229-5"></script>
 <script src="portrait-performance.js?v=20261229-5"></script>
 <script src="anime-pack.js?v=20261229-6"></script>
 <script src="trial-art.js?v=20261230-3"></script>
-<script src="trial-audio.js?v=20261229-5"></script>
+<script src="trial-audio.js?v=20261230-4"></script>
 <script src="motion-book.js?v=20261230-3"></script>
 <script src="cast-book.js?v=20261230-3"></script>
-<script src="screening.js?v=20261230-3"></script>
+<script src="screening.js?v=20261230-4"></script>
 <script src="cinema-stage.js?v=20261230-3"></script>
 <script src="film-frames.js?v=20261229-1"></script>
 <script src="cinema-output.js?v=20261229-1"></script>
-<script src="cinema-controls.js?v=20261230-1"></script>
-<script src="editor.js?v=20261230-1"></script></body></html>
+<script src="cinema-controls.js?v=20261230-4"></script>
+<script src="editor.js?v=20261230-4"></script></body></html>

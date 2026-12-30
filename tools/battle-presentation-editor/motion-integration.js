@@ -30,6 +30,10 @@ function direction(raw) {
   if(!id(raw[key]))throw Error("敵役の設定IDが不正です");
   result[key]=raw[key];
  }
+ if(raw.lineSet!=null){
+  if(!['acted','standard'].includes(raw.lineSet))throw Error('戦闘の台詞集が不正です');
+  result.lineSet=raw.lineSet;
+ }
  for(const key of ['enemyAI','enemyDefaultAI']){
   if(raw[key]==null||raw[key]==='')continue;
   if(typeof raw[key]!=='string'||!Object.hasOwn(aiProfiles,raw[key]))throw Error('部隊AIの種類が不正です');

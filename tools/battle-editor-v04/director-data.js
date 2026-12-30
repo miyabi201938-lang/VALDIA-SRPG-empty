@@ -94,6 +94,54 @@
       'これは、痛い。','想定内です。','おっと、失礼。','見落としが……ありましたね。','いい勝負でしたね。',
       '帰り道は……確保しました。','お互い、息が切れましたね。')
   };
+  // 「対決」の順番は収録台本と共通。HPとSTAの条件は既存のセリフ選択器で判定する。
+  function exchanges(lines){
+    const actions=['brace','guard','counter','evade','critical','victory','attack','hit','followup','defeat'];
+    const expressions=['normal','guard','attack','evade','roar','victory','attack','hurt','attack','defeat'];
+    const result=actions.map((action,i)=>({action,text:lines[i===9?15:i],portraitExpression:expressions[i]}));
+    for(const [i,health] of ['wounded','heavy','critical'].entries())
+      result.push({action:'attack',health,text:lines[i+9],portraitExpression:i?'lowhp':'hurt'});
+    for(const [i,staBand] of ['light','medium','heavy'].entries())
+      result.push({action:'attack',staBand,text:lines[i+12],portraitExpression:'fatigue'+staBand});
+    return result;
+  }
+  const duel17={
+    felix:exchanges([
+      'おや、私からですか。','残念でした。','そこ、空いてますよ。','おっと、危ない。',
+      'ここは、踏み込む！','いい手でしたよ。','少し、試しましょうか。','くっ、深いな。',
+      '逃がしませんよ！','お返しは、しますよ。','よく、見てますね。','あと、一手だけ……。',
+      '先を急ぎますか。','手短に、いきます。','息が……続かない。','ああ……そう来たか。'
+    ]),
+    gina:exchanges([
+      'あたしと勝負かい？','甘いってば！','次は、あたしの番！','どこ見てんのさ！',
+      'そこだ、逃がすか！','あんた、惜しかったね。','隠れても無駄だよ。','くっ、やるねえ。',
+      'もう一本、いくよ！','かすっただけさ！','痛いとこ、突くねえ。','まだ、狙えるよ……！',
+      '追いかけっこかい？','あんた、すばしっこいね。','指が……震えてる。','まいったね……あんたには。'
+    ]),
+    gareth:exchanges([
+      'その一撃、受けよう。','通さん。','足が止まったな。','力みすぎだ。',
+      'これを、受けてみろ！','あんた、強かったよ。','そこをどいてくれ。','ぐっ、効いたぞ。',
+      'もう一度だ！','浅い傷だ。','腕は、まだ上がる。','俺は……ここを退かん。',
+      'よく動くな。','長引いたな。','盾が……重い。','すまん……ここまでだ。'
+    ]),
+    mira:exchanges([
+      '剣を抜いたな。','その程度か。','今度はこちらから行く。','目が先に動いたぞ。',
+      'その構え、斬り崩す！','……いい剣だった。','退くなら、今だ。','……やるな。',
+      'まだ間合いの内だ。','この傷で止まると思うか。','片腕でも、剣は振れる。','お前を、ここで止める……！',
+      '長くはかけん。','……一太刀で済ませる。','せめて……相打ちに。','……私の、負けだ。'
+    ]),
+    lucas:exchanges([
+      '俺に追いつけるか？','危ないところだったぜ！','戻ってくるとは思わなかったろ？','そこじゃ、もう届かないぜ！',
+      '一気に、貫く！','へへっ、さっきは肝を冷やしたよ。','この距離なら、俺の勝ちだ！','くそっ、届くのかよ！',
+      '振り向くのが遅いぜ！','俺の心配ならいらないぜ。','落ちるもんか……！','まだだ……勝った顔するなよ。',
+      'まだ逃げる気かい？','はぁ……いい足してるな。','次のひと駆けで……決める！','セレナ……もう、行っていいよ。'
+    ])
+  };
+  const newReading=(id,text)=>Object.hasOwn(duel17,id)&&duel17[id].some(r=>r.text===text);
+  function library(id,shared){
+    return [...(Object.hasOwn(shared,id)?shared[id]:[]),
+      ...(Object.hasOwn(readings17,id)?readings17[id]:[]),...(Object.hasOwn(duel17,id)?duel17[id]:[])];
+  }
   function castAlly(scene,id){
     if(!Object.hasOwn(squad,id))return false;
     const [classId,label]=squad[id],[name,,weapon]=M.people[id];
@@ -183,6 +231,18 @@
       s.strikes=[attack('ally','guard',4),attack('enemy','hit',6)];
     } else {
       s.strikes=[attack('ally','hit',12),attack('enemy','guard',3),attack('ally','critical',18,{spCost:2,attackKind:'followup',camera:1.2})];
+    }
+    const asked=params?.get('lines');
+    if(asked==='standard'||asked==='acted')s.direction.lineSet=asked;
+    else if(['showcase','riposte','snipe'].includes(key))s.direction.lineSet='acted';
+    if(key==='duel'&&asked==='acted'){
+      const band=params.get('condition');
+      const hp={wounded:.6,heavy:.37,critical:.2},sta={tired:.5,winded:.3,spent:.1};
+      if(Object.hasOwn(hp,band))ally.hp=Math.max(4,Math.floor(ally.maxHp*hp[band]));
+      if(Object.hasOwn(sta,band)){
+        const cfg=s.portraitFx.ally;
+        cfg.sta=Math.floor(cfg.maxSta*sta[band]);
+      }
     }
     if(params){
       if(key!=='showcase'&&key!=='riposte'&&params.has('ally'))castAlly(s,params.get('ally'));
@@ -415,15 +475,16 @@
       const portrait=Speech.faceURL(faces,role.id,action,base,line.portraitExpression,ctx);
       return {...line,portrait:portrait||options.portrait?.(role,line.portraitExpression)||''};
     }
+    const acted=scene.direction?.lineSet==='acted'&&options.opponents;
     const choose=(event,phase,index)=>{
       const from=lib=>Speech.selectSpeech(event,lib,seed+index,faces,base)[phase];
       // A local character definition wins; absent situations still use published lines.
-      return from(profiles.local) || from(profiles.shared) || (options.opponents&&from(readings17));
+      return from(profiles.local) || (acted&&from(duel17)) || from(profiles.shared) || (options.opponents&&from(readings17));
     };
     function solo(u,other,action,since) {
       const ctx=Speech.speechContext(u,other,u.hp,action);
       const pick=lib=>Speech.pickSpeech(lib[u.characterId],ctx,seed+s.index);
-      const line=pick(profiles.local)||pick(profiles.shared)||(options.opponents&&pick(readings17));
+      const line=pick(profiles.local)||(acted&&pick(duel17))||pick(profiles.shared)||(options.opponents&&pick(readings17));
       if(!line)return describe(extra(u,other,action,s.index),u.side,action,since,action);
       const portrait=line.portrait||Speech.faceURL(faces,u.characterId,action,base,line.portraitExpression,ctx);
       return describe({...line,portrait},u.side,action,since,action);
@@ -692,5 +753,5 @@
     const b=Speech.staBand(sta,maxSta);
     return h+' ・ '+({fresh:'余力あり',light:'軽い疲労',medium:'息切れ',heavy:'疲労限界'}[b]||'—');
   }
-  return {takes,squad,duelProfiles,readings17,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,approachDistance,arrowTarget,arrowPath,placeArrow};
+  return {takes,squad,duelProfiles,readings17,duel17,newReading,library,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,approachDistance,arrowTarget,arrowPath,placeArrow};
 });

@@ -240,7 +240,7 @@
         if(!list.length)continue;
         const group=document.createElement('optgroup');group.label=name;
         for(const v of list){
-          group.append(new Option(v.horse?horseTitle[v.horse]:name+'　'+v.text,String(library.length)));
+          group.append(new Option(v.horse?horseTitle[v.horse]:name+(D.newReading(v.person,v.text)?'・対決　':'　')+v.text,String(library.length)));
           library.push(v);
         }
         pick.append(group);
@@ -255,11 +255,13 @@
       const mark=c.segments.at(-1)?.serena;
       // Follow changes of cast, never chase the moving playhead with the
       // audition selector while the user is choosing an alternate reading.
-      const focus=id+'/'+(mark?.kind??'');
+      const focus=id+'/'+(mark?.kind??'')+'/'+(c.scene.direction?.lineSet??'standard');
       if(recent!==focus||(!previewReady&&latest)){
         recent=focus;
         previewReady=!!latest;
-        const v=latest||Anime.get().calls.get(mark?.kind)||library.find(v=>v.person===id)||library.find(v=>v.person);
+        const v=latest||Anime.get().calls.get(mark?.kind)||
+          library.find(v=>v.person===id&&D.newReading(id,v.text)===(c.scene.direction?.lineSet==='acted'))||
+          library.find(v=>v.person===id)||library.find(v=>v.person);
         if(v)pick.value=String(library.indexOf(v));
         updateCompare();
       }
@@ -293,7 +295,40 @@
       $('castTroupe').append(el);
       return el;
     });
+    const set=$('lineSet'),filter=$('castSet'),sampler=$('castSampler');
+    let lastGroup,sampling=false;
+    const suits=(row,id=speaker)=>{
+      if(filter.value==='condition')return !!(row.health||row.staBand);
+      if(filter.value==='all')return true;
+      return D.newReading(id,row.text)===(filter.value==='acted');
+    };
+    const stateName=row=>({wounded:'軽傷',heavy:'重傷',critical:'瀕死'}[row.health]||
+      {light:'疲労',medium:'息切れ',heavy:'疲労限界'}[row.staBand]||api.actions[row.action]);
+    const exchanges=id=>Object.hasOwn(D.duel17,id)?D.duel17[id]:[];
+    const sampleList=id=>exchanges(id).filter(r=>['brace','critical','victory'].includes(r.action)||
+      r.staBand==='heavy'||r.health==='critical').map(r=>clipFor(r,id)).filter(Boolean);
+    filter.onchange=()=>{api.stop();updateLines()};
+    set.onchange=()=>api.setLines(set.value);
+    $('lineIndex').onclick=()=>{
+      api.stop();
+      const id=api.scene().motion.sides.ally.character;
+      if(Object.hasOwn(D.squad,id))speaker=id;
+      filter.value=set.value;updateLines();
+      $('castPackHeading').closest('section').scrollIntoView({block:'center'});
+      $('castLines').focus({preventScroll:true});
+    };
+    sampler.onclick=()=>{
+      if(sampling){api.stop();return}
+      const list=sampleList(api.scene().motion.sides.ally.character);
+      if(list.length)listen(list,false,false,true);
+    };
+    function syncSampler(id){
+      sampler.hidden=!Object.hasOwn(D.duel17,id);
+      sampler.disabled=!ready||!sampleList(id).length;
+      sampler.title=sampler.disabled?'同梱の声がありません':'構え・必殺・勝利・瀕死・疲労の声を続けて聞く';
+    }
     function updateLines(){
+      syncSampler(api.scene().motion.sides.ally.character);
       const rows=api.rows(speaker),pack=Anime.get();
       const covered=rows.filter(row=>clipFor(row)).length;
       for(const btn of tabs){
@@ -302,12 +337,12 @@
         btn.setAttribute('aria-pressed',String(id===speaker));
         btn.lastChild.textContent=count?count+' / '+lines.length:'台本 '+lines.length;
       }
-      const items=rows.map((row,i)=>[String(i),[clipFor(row)?'♪':'—',
-        row.health==='critical'?'瀕死':row.staBand==='heavy'?'息切れ':api.actions[row.action],row.text].join('　')])
-        .filter(([i])=>!covered||clipFor(rows[i]));
+      const items=rows.map((row,i)=>[String(i),[clipFor(row)?'♪':'字幕',
+        D.newReading(speaker,row.text)?'対決':'標準',stateName(row),row.text].join('　')])
+        .filter(([i])=>suits(rows[i]));
       options($('castLines'),items);
       $('castLines').disabled=!items.length;
-      $('castAll').disabled=!covered||!ready;
+      $('castAll').disabled=!items.some(([i])=>clipFor(rows[i]))||!ready;
       $('castList').disabled=!rows.length;
       $('castLines').onchange();
       const total=Array.from(pack.shots.values()).reduce((n,rows)=>n+rows.length,0);
@@ -315,7 +350,7 @@
       say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+(root.ValdiaActing?.ready()?'　表情 30':'')+'　音声 '+count+'本');
       const source=rows.map(row=>clipFor(row)).find(Boolean)?.provider;
       $('castExplain').textContent=castName(speaker)+'　'+covered+'/'+rows.length+'本　'+(covered?
-        (source==='sound'?'Sound':'Fish Audio')+'　収録済みの台詞を選んで試聴できます。戦闘と録画ではスピーカーをオンにしてください。倍速時は字幕のみです。':
+        (source==='sound'?'Sound':'Fish Audio')+'　♪の台詞を試聴できます。戦闘と録画ではスピーカーをオンにしてください。倍速時は字幕のみです。':
         'この人物は台本のみです。音声入りの試写パックを開くと、台詞を試聴できます。');
     }
     function paint(c,frame,stats,line,seed){
@@ -323,6 +358,12 @@
       exchange(c,frame.time,line);
       const id=c.scene.motion.sides.ally.character,unit=c.scene.units.ally;
       book.label(id,unit.heightCm);
+      const group=id+'/'+(c.scene.direction?.lineSet??'standard');
+      if(lastGroup!==group){
+        lastGroup=group;set.value=c.scene.direction?.lineSet??'standard';
+        if(Object.hasOwn(D.squad,id)&&speaker!==id){speaker=id;updateLines()}
+        else syncSampler(id);
+      }
       ally.value=Object.hasOwn(D.squad,id)?id:'';
       $('castStature').disabled=!ally.value||unit.heightCm===M.heights[id];
       say('castHeight','表示身長　味方 '+unit.heightCm+' cm　敵 '+c.scene.units.enemy.heightCm+' cm');
@@ -367,7 +408,7 @@
     };
     function stopMeter(){
       if(ticker)cancelAnimationFrame(ticker);
-      ticker=0;$('castPlayer').hidden=true;
+      ticker=0;sampling=false;sampler.setAttribute('aria-pressed','false');sampler.textContent='演じ分け';$('castPlayer').hidden=true;
       $('voiceStage').hidden=true;
       $('castQuick').textContent='声を聞く';
       test.textContent='試聴';
@@ -401,7 +442,7 @@
       faceCtx.drawImage(img,(272-w)/2,(272-h)/2,w,h);
       if(url===root.ValdiaTrialArt.face(v.person))Act.paint(faceCtx,v.person,Act.cell(v,t));
     }
-    async function listen(list,quick=false,pair=false){
+    async function listen(list,quick=false,pair=false,examples=false){
       if(busy||!list.length||(!ready&&!list[0].horse))return;
       // AudioContext must be unlocked on the tap, before the optional download.
       const result=await api.audition(list,pair?async()=>{
@@ -412,6 +453,7 @@
       if(!result)return;
       if(result.error){announce(result.error);say('voiceNote',result.error);return}
       const {clock,starts,duration}=result;
+      if(examples){sampling=true;sampler.setAttribute('aria-pressed','true');sampler.textContent='停止'}
       $('castPlayer').hidden=$('voiceStage').hidden=false;
       test.textContent='停止';
       if(pair)compare.textContent='比較を停止';
@@ -425,7 +467,8 @@
           index=i;
           const v=list[i];
           const title=v.horse?'セレナ':castName(v.person);
-          const version=pair?['① 初回版','② 演技版'][i]:v.alternate?'演技版':'試聴';
+          const rowType=exchanges(v.person).find(r=>r.text===v.text);
+          const version=pair?['① 初回版','② 演技版'][i]:rowType?'対決 ・ '+stateName(rowType):v.alternate?'演技版':'試聴';
           pick.value=String(library.indexOf(pair?list[1]:v));
           updateCompare();
           say('voiceNote',pair?'初回版 → 演技版　'+version+'を再生中':'試聴中　'+(v.horse?horseTitle[v.horse]:title+'　'+v.text));
@@ -433,7 +476,7 @@
           say('voiceWords',v.horse?horseTitle[v.horse].split('　')[1]:v.text);
           if(v.person&&speaker!==v.person){speaker=v.person;updateLines()}
           const row=api.rows(speaker).findIndex(x=>x.text===v.text);
-          if(row>=0){$('castLines').value=String(row);$('castLines').onchange()}
+          if(row>=0&&suits(api.rows(speaker)[row])){$('castLines').value=String(row);$('castLines').onchange()}
           say('castPlayed',(v.horse?'セレナ':(i+1)+' / '+list.length)+'　'+v.duration.toFixed(1)+'秒');
         }
         paintVoice(list[i],t-starts[i]);
@@ -447,7 +490,7 @@
     $('castStop').onclick=api.stop;
     $('castQuick').onclick=()=>{if(ticker)api.stop();else if(latest)listen([latest],true)};
     $('castHear').onclick=()=>{const v=selected();if(v)listen([v])};
-    $('castAll').onclick=()=>listen(api.rows(speaker).map(r=>clipFor(r)).filter(Boolean));
+    $('castAll').onclick=()=>listen(api.rows(speaker).filter(r=>suits(r)).map(r=>clipFor(r)).filter(Boolean));
     $('castList').onclick=()=>{
       const data={character:speaker,lines:api.rows(speaker).map((r,i)=>({number:i+1,recorded:!!clipFor(r),...r}))};
       const a=document.createElement('a');
@@ -459,6 +502,7 @@
       const id=latest?.person||library[pick.value]?.person||speaker;
       if(id&&id!==speaker){api.stop();speaker=id;updateLines()}
       if(latest){
+        if(!suits(api.rows(speaker).find(v=>v.text===latest.text)??{})){filter.value='all';updateLines()}
         $('castLines').value=String(api.rows(speaker).findIndex(v=>v.text===latest.text));
         $('castLines').onchange();
       }
