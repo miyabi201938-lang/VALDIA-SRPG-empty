@@ -66,8 +66,9 @@
       nav.add(new Option(label+'　'+j*45+'°',String(j)));
     });
     nav.add(new Option('戦闘角度　67°','stage'));
-    async function choose(id,mode,move,detail){
-      const rig=mode==='moves',at=rig&&view===mode&&id===actor&&book.dataset.view==='moves'&&!move?moves.frame:undefined;
+    async function choose(id,mode,move,detail,match){
+      const rig=mode==='moves',samePair=moves.comparing&&['mira','felix'].includes(id);
+      const at=rig&&view===mode&&(id===actor||samePair)&&book.dataset.view==='moves'&&!move?moves.frame:undefined;
       moves.stop();
       const stamp=++rev;actor=id;view=mode;
       const compare=mode==='line'||mode==='faces',heads=mode==='faces';
@@ -104,7 +105,7 @@
         if(rig){
           await root.ValdiaRender.loadProfiles('trial-art/');
           if(stamp!==rev)return;
-          moves.show(id,battleAngle?67:i*45,move,at,detail);
+          moves.show(id,battleAngle?67:i*45,move,at,detail,match);
           if(new URLSearchParams(location.search).get('detail')==='sheath')moves.fit();
           $('movePNG').disabled=false;
         }else if(compare){
@@ -146,7 +147,7 @@
       }
       if(!book.open)book.showModal();
       choose(pair?.[0]||(squad.includes(id)?id:'mira'),mode,mode==='moves'?params.get('move')||move?.technique||move?.shooting||'guard':undefined,
-        params.get('detail')==='grip');
+        params.get('detail')==='grip',!!pair&&pair.includes('mira')&&pair.includes('felix'));
     }
     $('bookAll').onclick=()=>{pair=null;choose(actor,view)};
     $('bookTwo').onclick=()=>{

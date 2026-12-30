@@ -16,12 +16,12 @@
     }
     return path;
   }
-  function cape(d) {
-    const {P,a,pose,yaw,c,shape,grad,line}=d;
-    if(!a.cape)return;
-    const {b}=pose, swing=pose.t*tau*(b.go?2:1);
+  // Use the projected cloth edges for framing, too. The rig's two fabric
+  // anchors can coincide in profile even when the rolled hem is fully visible.
+  function capeRows(pose) {
+    const {P,a,yaw,b}=pose, swing=pose.t*tau*(b.go?2:1);
     const center=pose.cape.map(row=>P(row.center));
-    const rows=center.map((q,i)=>{
+    return center.map((q,i)=>{
       const u=i/10, yawAbs=Math.abs(sin(yaw));
       const delta=sub(center[Math.min(10,i+1)], center[Math.max(0,i-1)]);
       // Construct the projected rim orthogonal to the centerline so side views
@@ -36,6 +36,12 @@
       near[1]+=3*cos(swing*.7+5*u)*u;
       return [far,near];
     });
+  }
+  function cape(d) {
+    const {P,a,pose,yaw,c,shape,grad,line}=d;
+    if(!a.cape)return;
+    const {b}=pose, swing=pose.t*tau*(b.go?2:1);
+    const rows=capeRows(pose);
     const point=(i,x)=>between(rows[i][0],rows[i][1],x);
     const mid=P(pose.shoulders),back=cos(yaw)<0;
     const uniform=root.ValdiaModel.mantles[root.ValdiaModel.mantleOf(a)];
@@ -796,5 +802,5 @@
       d.line(path,ink,3.8);d.line(path,'#87583c',1.96);
     }
   }
-  root.ValdiaHuman={render,helmet,sword,lance,warAxe,shield,arrow};
+  root.ValdiaHuman={render,capeRows,helmet,sword,lance,warAxe,shield,arrow};
 })(globalThis);

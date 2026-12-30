@@ -365,11 +365,25 @@ async function main(){
    console.log('Ripostes switch as four complete exchanges, all five finishers OK');
    await click('castMotion');await p.waitForFunction(()=>castBookDialog.getAttribute('aria-busy')==='false');
    await p.selectOption('#moveType','sheathe');
+   await click('matchBlades');
+   assert.match(await label('moveLeft'),/ミラ.*長剣/);
+   assert.match(await label('moveLabel'),/フェリックス.*短剣/);
+   await p.click('#moveStow [data-stow=mouth]');
+   const hands=()=>p.evaluate(()=>[moveStill,moveFrame].map(c=>c.toDataURL().length));
+   const aligned=await hands();
+   await click('moveNext');assert.equal(await value('moveSeek'),'14');
+   assert.ok((await hands()).every((n,i)=>n!==aligned[i]));
+   await click('moveBack');assert.deepEqual(await hands(),aligned);
+   assert.equal(await p.evaluate(()=>moveMatch.scrollWidth-moveMatch.clientWidth),0);
    await p.click('#moveStow [data-stow=seat]');
    assert.equal(await value('moveSeek'),'23');assert.equal(await value('pairDraw'),'0');
    await p.selectOption('#moveType','draw');
    await p.click('#moveStow [data-stow=mouth]');
    assert.equal(await value('moveSeek'),'18');assert.equal(await value('pairDraw'),'100');
+   await p.click('#moveStow [data-stow=last]');
+   assert.equal(await value('moveSeek'),'31');assert.equal(await value('pairDraw'),'100');
+   await click('matchBlades');assert.equal(await label('moveLeft'),'待機');
+   console.log('One-frame steps and paired sword/knife motion comparison OK');
    await click('bookClose');console.log('Both sword endings, sheath / draw and release markers OK');
    assert.deepEqual(failures,[]);
  }finally{await b.close()}

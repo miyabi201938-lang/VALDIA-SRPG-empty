@@ -1,3 +1,7 @@
+## 2026-12-30 ミラとフェリックスの手元を比較
+- [長剣と短剣の納刀](tools/battle-editor-v04/?take=showcase&ally=mira&book=moves&move=sheathe&angle=67&pair=mira,felix&detail=sheath) で2人を同じコマにそろえ、「手元」「−1」「＋1」で剣先から鍔までを確認できます。両者の位置を入れ替えてもコマを保持します。
+- 真横で広がるマントの縁と、柄を持ち上げた手まで含めて表示範囲を決定。工房で新規作成する短剣の抜き差しは戦闘と同じ49ミリ秒／コマに合わせ、保存済みの速度を保持します。
+
 ## 2026-12-30 剣と鞘を合わせる動作
 - [ミラの踏み込み斬り](tools/battle-editor-v04/?take=showcase&ally=mira) と [フェリックスの反撃](tools/battle-editor-v04/?take=riposte&ally=felix&ai=commander) に、勝利後の納刀を追加。左手で鞘口を押さえ、右手で剣を収めてから柄を離す。終幕の余韻を0にすると省略できる。
 - [動作比較](tools/battle-editor-v04/?take=showcase&ally=mira&book=moves&move=sheathe&angle=67&detail=sheath) と作画工房で、長剣と短剣の抜刀・納刀を各32枚で確認できる。決着後の試写では剣先と鍔に合わせて擦過音と留め音を再生。ゲーム本体・正式保管庫は変更していない。

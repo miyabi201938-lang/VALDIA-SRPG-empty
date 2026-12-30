@@ -29,7 +29,7 @@
 #previewPanel .preview-heading h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #phase{display:block;min-width:0;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .damage-label[hidden]{display:none}
-</style><link rel="stylesheet" href="cinema.css?v=20261230-1"></head><body>
+</style><link rel="stylesheet" href="cinema.css?v=20261230-2"></head><body>
 <div id="filmNav" hidden>
   <a class="film-brand" href="../" title="エディタ選択へ">
     <svg viewBox="0 0 42 42" width="35" height="35" fill="currentColor" aria-hidden="true"><path d="M21 39 2 9 13 16 21 34 29 16 40 9ZM21 3l3 7-3 14-3-14ZM8 4l8 6 2 12-7-8ZM34 4l-8 6-2 12 7-8Z"/></svg>VALDIA
@@ -130,7 +130,7 @@
           <div id="bookPaper">
             <div id="bookLine" role="group" aria-label="設定身長で並べた5人"></div>
             <div id="bookMoves" hidden>
-              <div><canvas id="moveStill" width="1024" height="1040" aria-label="待機中の姿勢"></canvas><strong>待機</strong></div>
+              <div><canvas id="moveStill" width="1024" height="1040" aria-label="待機中の姿勢"></canvas><strong id="moveLeft">待機</strong></div>
               <div><canvas id="moveFrame" width="1024" height="1040" aria-label="動作中の姿勢"></canvas><strong id="moveLabel"></strong></div>
             </div>
             <div id="bookSheet" hidden role="group" aria-label="拡大する方向を選ぶ"></div>
@@ -152,6 +152,12 @@
               <button type="button" data-stow="brace">鞘を支える</button>
               <button type="button" data-stow="mouth">剣先</button>
               <button type="button" data-stow="seat">鍔</button>
+              <button type="button" data-stow="last">手を離す</button>
+            </div>
+            <div class="film-row" id="moveMatch" hidden>
+              <button type="button" id="matchBlades" aria-pressed="false">長剣と短剣を並べる</button>
+              <button type="button" id="moveBack" aria-label="1コマ戻る">−1</button>
+              <button type="button" id="moveNext" aria-label="1コマ進む">＋1</button>
             </div>
             <details id="movePair" hidden>
               <summary><span id="pairTitle">剣と鞘</span>　抜き差しを確認</summary>
@@ -415,7 +421,7 @@
 <footer>戦闘計算は行わず、確定済みダメージ・SP消費を再生する独立MVP。モーション保管庫読取・武器別時間評価は試作接続済み。正式素材・ゲーム本体接続は別工程。</footer>
 </div>
 <script src="../../tools/character-graphics-editor/motion-model.js?v=20261229-4"></script><script src="../../tools/character-graphics-editor/motion-storage.js"></script><script src="../../tools/battle-presentation-editor/engine.js?v=20261229-4"></script><script src="../../tools/battle-presentation-editor/weapon-motion.js?v=20261229-4"></script><script src="../../tools/battle-presentation-editor/motion-integration.js?v=20261229-4"></script><script src="../../tools/battle-presentation-editor/motion-assets.js"></script><script src="../battle-media/catalog.js?v=20261222-action-se"></script><script src="../battle-media/composer.js?v=20261222-se-batch"></script><script src="environment.js?v=20261227-layers"></script><script src="../dialogue-editor/placeholders.js?v=20261215-custom-1"></script><script src="frame-pack.js?v=20261229-4"></script><script src="motion-id-picker.js?v=20261220-1"></script><script src="sprite-swap.js?v=20261221-image-safe"></script><script src="quick-motion.js?v=20261221-image-safe"></script><script src="foley/bank.js?v=20261230-1"></script><script src="reaction-fx.js?v=20261230-1"></script><script src="production-bundle.js?v=20261229-4"></script><script src="draft-consistency.js?v=20261221-image-safe"></script><script src="speech-portraits.js?v=20261222-common-face"></script><script src="portrait-fx.js?v=20261223-live-sta"></script><script src="motion-studio/fk-data.js?v=20261229-4"></script>
-<script src="motion-studio/model.js?v=20261230-1"></script>
+<script src="motion-studio/model.js?v=20261230-2"></script>
 <script src="motion-studio/techniques.js?v=20261229-7"></script>
 <script src="motion-studio/rig.js?v=20261230-1"></script>
 <script src="motion-studio/draw.js?v=20261226-1"></script>
@@ -425,7 +431,7 @@
 <script src="motion-studio/attire.js?v=20261229-1"></script>
 <script src="motion-studio/face.js?v=20261229-1"></script>
 <script src="motion-studio/light-clothes.js?v=20261229-1"></script>
-<script src="motion-studio/human.js?v=20261230-1"></script>
+<script src="motion-studio/human.js?v=20261230-2"></script>
 <script src="motion-studio/horse.js?v=20261229-4"></script>
 <script src="motion-studio/turns.js?v=20261229-1"></script>
 <script src="motion-studio/render.js?v=20261229-6"></script>
@@ -435,8 +441,8 @@
 <script src="anime-pack.js?v=20261229-6"></script>
 <script src="trial-art.js?v=20261229-6"></script>
 <script src="trial-audio.js?v=20261229-5"></script>
-<script src="motion-book.js?v=20261230-1"></script>
-<script src="cast-book.js?v=20261230-1"></script>
+<script src="motion-book.js?v=20261230-2"></script>
+<script src="cast-book.js?v=20261230-2"></script>
 <script src="screening.js?v=20261229-5"></script>
 <script src="cinema-stage.js?v=20261230-1"></script>
 <script src="film-frames.js?v=20261229-1"></script>

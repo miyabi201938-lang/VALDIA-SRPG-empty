@@ -5,6 +5,24 @@ const sound=require('./reaction-fx');
 const {dist,mul,add}=R.math;
 const near=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<eps,a+' vs '+b);
 
+test('new blade clips use battle timing and preserve authored exposures after switching',()=>{
+  for(const action of ['sheathe','draw']){
+    const p=M.project();
+    for(const id of ['mira','felix']){
+      M.select(p,id,'foot',action);
+      const step=id==='mira'?56:49,c=M.clip(p);
+      assert.equal(M.spec(p).ms,step);
+      assert.equal(c.ms,step);
+      near(M.elapsed(c,M.stow.seat)-M.elapsed(c,M.stow.mouth),10*step);
+      c.ms=71;
+    }
+    for(const id of ['mira','felix']){
+      M.select(p,id,'foot',action);
+      assert.equal(M.clip(p).ms,71);
+    }
+  }
+});
+
 test('two hands and a single rigid blade meet the throat, stop at the guard and release in every view',()=>{
   const p=M.project(),K=M.stow;
   for(const id of ['mira','felix']){

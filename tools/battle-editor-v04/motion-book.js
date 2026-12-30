@@ -9,6 +9,11 @@
     const p=M.project(),stand=M.project(),still=$('moveStill'),moving=$('moveFrame');
     const select=$('moveType'),bar=$('moveSeek'),count=$('moveCount'),button=$('movePlay');
     const hand=$('moveHand');
+    const compare=$('matchBlades'),left=$('moveLeft'),right=$('moveLabel');
+    const short=id=>M.people[id][0].split('・')[0];
+    const bladeName=id=>id==='mira'?'長剣':'短剣';
+    const bladeLabel=id=>short(id)+'　'+bladeName(id);
+    let matching=false,handSpan=0;
     const pairPanel=$('movePair'),draw=$('pairDraw'),cut=$('pairCut');
     let fitting=0;
     let raf=0,angle=67,scale=1,shift=0,beat=0,action='guard',actor='gareth',detail=false;
@@ -23,8 +28,8 @@
         const arm=z.arms.R;
         const stow=z.weapon.stow;
         const at=z.a.weapon==='bow'?arm.wrist:z.weapon.hand;
-        const pt=z.screen(stow?R.math.between(z.sheath,at,.38):R.math.between(at,arm.elbow,.18));
-        const zoom=target.width/((stow?185:95)*z.worldScale);
+        const pt=z.screen(stow?R.math.between(z.sheath,at,.5):R.math.between(at,arm.elbow,.18));
+        const zoom=target.width/(stow?handSpan:95*z.worldScale);
         c.translate(target.width/2,target.height/2);c.scale(zoom,zoom);c.translate(-pt[0],-pt[1]);
       }else{
         c.translate(target.width/2+shift,978);c.scale(scale,scale);c.translate(-z.origin[0],-z.origin[1]);
@@ -34,17 +39,23 @@
       c.restore();
     }
     const paired=()=>action==='sheathe'||action==='draw';
+    function marker(btn){
+      const key=btn.dataset.stow;
+      if(key==='last')return M.stow.last;
+      return action==='sheathe'?M.stow[key]:M.stow.last-M.stow[key];
+    }
     function display(at,fromPair=false){
       const n=M.last(p),f=M.clamp(at,0,n);
       bar.value=String(f);
       count.textContent=(Math.floor(f)+1)+' / '+(n+1);
       const current=R.solve(p,f,angle);
+      if(matching)frame(still,R.solve(stand,f,angle));
       frame(moving,current);
       const stow=current.weapon.stow;
       if(stow){
         if(!fromPair)draw.value=String(Math.round(100*stow.travel/M.blades[current.a.weapon].blade));
         for(const b of $('moveStow').querySelectorAll('button')){
-          b.setAttribute('aria-current',String(Math.abs(stow.f-M.stow[b.dataset.stow])<.01));
+          b.setAttribute('aria-current',String(Math.abs(f-marker(b))<.01));
         }
         drawPair();
       }
@@ -154,12 +165,18 @@
     // the full shaft of the lance and the trailing cloak in the frame.
     function layout(){
       let lo=-100,hi=100,top=-355;
+      handSpan=185;
       function fit(z){
         const include=(pt,r)=>{
           const x=pt[0]*z.worldScale,y=pt[1]*z.worldScale;
           lo=Math.min(lo,x-r);hi=Math.max(hi,x+r);top=Math.min(top,y-r);
         };
         const w=z.weapon;
+        if(w.stow){
+          const [x,y]=R.math.sub(z.P(z.sheath),z.P(w.hand));
+          handSpan=Math.max(handSpan,(Math.max(Math.abs(x),Math.abs(y))+92)*z.worldScale);
+          include(w.grip,40);
+        }
         if(M.blades[z.a.weapon])include(z.P(z.sheathEnd),11);
         include(z.P(z.head),49);
         include(w.tip,w.axe?53:z.a.weapon==='bow'?124:16);
@@ -174,16 +191,18 @@
           for(const leg of z.horse.legs)include(z.P(leg.toe),24);
         }
         for(const row of z.cape)for(const pt of row.points)include(z.P(pt),13);
+        if(z.a.cape)for(const row of root.ValdiaHuman.capeRows(z))for(const edge of row)include(edge,12);
         for(const leg of Object.values(z.legs))include(z.P(leg.ankle),44);
       }
-      const base=R.solve(stand,0,angle);
-      fit(base);
-      for(let f=0;f<=M.last(p);f+=.5)fit(R.solve(p,f,angle));
+      for(let f=0;f<=M.last(p);f+=.5){
+        fit(R.solve(p,f,angle));
+        if(matching||f===0)fit(R.solve(stand,f,angle));
+      }
       scale=Math.min(2.32,938/-top,973/(hi-lo));
       shift=M.clamp(-.2*(hi+lo)*scale,-492-lo*scale,492-hi*scale);
-      frame(still,base);
+      if(!matching)frame(still,R.solve(stand,0,angle));
     }
-    function show(id,yaw,move=action,f,closeUp=detail){
+    function show(id,yaw,move=action,f,closeUp=detail,match=matching){
       stop();actor=id;angle=yaw;action=actions.includes(move)?move:'guard';
       const weapon=p.cast[id].weapon,bow=weapon==='bow';
       pairPanel.hidden=!M.blades[weapon];
@@ -192,12 +211,20 @@
         drawPair();
       }else pairPanel.open=false;
       if(!M.accepts(action,weapon))action=M.signature(weapon,id==='lucas'?'rider':'foot')||'slash';
-      $('moveStow').hidden=!paired();
+      $('moveStow').hidden=$('moveMatch').hidden=!paired();
+      matching=paired()&&match;
+      $('bookMoves').toggleAttribute('data-match',matching);
+      compare.setAttribute('aria-pressed',String(matching));
+      compare.textContent=matching?'待機と並べる':'長剣と短剣を並べる';
+      $('moveStow').querySelector('[data-stow=last]').textContent=action==='draw'?'構え':'手を離す';
+      $('moveStow').querySelector('[data-stow=brace]').textContent=action==='draw'?'支え手':'鞘を支える';
       const riding=action==='couch',role=riding?'rider':'foot';
       detail=closeUp;
       hand.setAttribute('aria-pressed',String(detail));
       hand.setAttribute('aria-label',detail?'全身に戻す':'手元を拡大');
-      M.select(p,id,role,action);M.select(stand,id,role,riding?'stand':'ready');
+      M.select(p,id,role,action);
+      if(matching)M.select(stand,id==='mira'?'felix':'mira','foot',action);
+      else M.select(stand,id,role,riding?'stand':'ready');
       select.value=action;
       for(const option of select.options){
         option.text=bow&&option.value==='slash'?'通常射撃・立ち撃ち':M.label(option.value,weapon,role);
@@ -205,13 +232,15 @@
       }
       const name=select.selectedOptions[0].text;
       const focus=detail?(paired()?'両手と鞘口':M.who(p).weapon==='bow'?'弦を引く右手':'右手'):'全身';
-      for(const [canvas,label] of [[still,'待機'],[moving,name]]){
-        canvas.setAttribute('aria-label',[M.people[id][0],label,angle+'度',focus].join(' '));
+      for(const [canvas,label,who] of [[still,matching?name:'待機',stand.current],[moving,name,id]]){
+        canvas.setAttribute('aria-label',[M.people[who][0],label,angle+'度',focus].join(' '));
       }
-      $('bookGuide').textContent=paired()?'「剣先」で鞘口、「鍔」で納刀の位置を確認できます。「手元」で両手を拡大します。':
+      $('bookGuide').textContent=matching?'2人の同じコマを並べています。右の人物の速さで再生します。鞘の図も右の人物用です。':
+        paired()?'「剣先」で鞘口、「鍔」で納刀の位置を確認できます。「手元」で両手を拡大します。':
         detail?focus+'を拡大中。「手元」で全身に戻ります。':
         (riding?'ルーカスとセレナの騎乗モデル。':'作画工房の徒歩モデル。')+'「手元」で握りを拡大できます。';
-      $('moveLabel').textContent=name;
+      left.textContent=matching?bladeLabel(stand.current):'待機';
+      right.textContent=matching?bladeLabel(id):name;
       $('moveStage').setAttribute('aria-pressed',String(angle===67));
       const c=M.clip(p);
       beat=c.impact??({collapse:M.fall.knee,hurt:2,run:3,sheathe:M.stow.mouth,
@@ -220,11 +249,19 @@
       bar.max=String(M.last(p));layout();display(f??beat);
     }
     select.onchange=()=>show(actor,angle,select.value);
+    compare.onclick=()=>show(actor,angle,action,Number(bar.value),detail,!matching);
+    function step(dir){
+      stop();
+      const at=Number(bar.value);
+      display(dir>0?Math.floor(at)+1:Math.ceil(at)-1);
+    }
+    $('moveBack').onclick=()=>step(-1);
+    $('moveNext').onclick=()=>step(1);
     hand.onclick=()=>show(actor,angle,action,Number(bar.value),!detail);
     bar.oninput=()=>{stop();display(Number(bar.value))};
     $('moveHit').onclick=()=>{stop();display(beat)};
     for(const b of $('moveStow').querySelectorAll('button'))b.onclick=()=>{
-      stop();const f=M.stow[b.dataset.stow];display(action==='sheathe'?f:M.stow.last-f);
+      stop();display(marker(b));
     };
     button.onclick=()=>{
       if(raf){stop();return}
@@ -243,20 +280,22 @@
     };
     $('movePNG').onclick=()=>{
       const cv=V.canvas(2048,1280),c=cv.getContext('2d');
-      const who=M.people[actor][0].split('・')[0],what=$('moveLabel').textContent;
+      const who=matching?short(stand.current)+'・'+short(actor):short(actor),what=select.selectedOptions[0].text;
       c.fillStyle='#ede7dd';c.fillRect(0,0,2048,1280);
       c.fillStyle='#1c212c';c.fillRect(0,0,2048,120);c.fillRect(0,1160,2048,120);
       c.fillStyle='#edce97';c.font='bold 51px sans-serif';
       const label=detail?'　手元':'';
-      c.fillText('第17小隊　／　'+who+'　'+M.heights[actor]+' cm　　'+angle+'°'+label,60,78);
+      const title=matching?who+'　'+what:who+'　'+M.heights[actor]+' cm';
+      c.fillText('第17小隊　／　'+title+'　　'+angle+'°'+label,60,78);
       c.drawImage(still,0,120);c.drawImage(moving,1024,120);
       c.textAlign='center';c.fillStyle='#fff8ea';
-      c.fillText('待機',512,1237);c.fillText(what+'　'+count.textContent,1536,1237);
+      c.fillText(left.textContent,512,1237);c.fillText(right.textContent+'　'+count.textContent,1536,1237);
       const a=document.createElement('a');
-      a.download=who+'_待機と'+what+'_'+angle+'度_'+(1+Math.floor(Number(bar.value)))+label+'.png';
+      a.download=who+(matching?'_':'_待機と')+what+'_'+angle+'度_'+(1+Math.floor(Number(bar.value)))+label+'.png';
       a.href=cv.toDataURL();a.click();
     };
-    return {show,stop,fit(){if(!pairPanel.hidden)pairPanel.open=true},get frame(){return Number(bar.value)}};
+    return {show,stop,fit(){if(!pairPanel.hidden)pairPanel.open=true},
+      get frame(){return Number(bar.value)},get comparing(){return matching}};
   }
   root.ValdiaMotionBook={mount};
 })(globalThis);

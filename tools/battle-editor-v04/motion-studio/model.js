@@ -134,6 +134,9 @@
   const who = p=>p.cast[p.current];
   function spec(p){
     const s=actions(p.role)[p.action];
+    // Authored clips keep their own exposure. New dagger clips follow the
+    // same shorter slide as the sound cues and the end of a battle.
+    if((p.action==='draw'||p.action==='sheathe')&&who(p).weapon==='dagger')return {...s,ms:stow.shortMs};
     if(p.action!=='compose')return s;
     const pose=who(p).clips['foot-compose']?.outputPose||s.pose;
     return {...s,pose,loop:['idle','move','ready'].includes(pose)};
