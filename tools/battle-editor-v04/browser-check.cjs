@@ -95,7 +95,7 @@ async function main(){
    assert.equal((await p.textContent('#mediaDetails')).match(/後ずさり｜/g)?.length,4);
    await load('cavalry');assert.equal(await label('filmWords'),'俺たちの速さ、見切れるか！');
    assert.match(await label('castCount'),/顔 49.+横顔 18.+原画 84/);
-   assert.match(await label('castCount'),/音声 84本/);
+   assert.match(await label('castCount'),/表情 30.+装備 30.+音声 84本/);
    assert.equal(await p.locator('#voicePick option').count(),86);
    assert.equal(await p.isDisabled('#castJoy'),false);
    assert.equal(await p.isDisabled('#castGrief'),false);
@@ -332,6 +332,16 @@ async function main(){
      await click('castMotion');await book('moves');
      assert.equal(await value('moveType'),move);
      assert.equal(await p.locator('#moveSeek').getAttribute('max'),String(frames-1));
+     await click('moveKit');
+     assert.equal(await label('moveLeft'),'骨格');
+     const kitStill=()=>p.evaluate(()=>[moveStill,moveFrame].map(c=>c.toDataURL().length));
+     const pair=await kitStill();
+     assert.notEqual(pair[0],pair[1]);
+     await click('moveNext');assert.ok((await kitStill()).every((n,i)=>n!==pair[i]));
+     await click('moveBack');assert.deepEqual(await kitStill(),pair);
+     await click('moveFull');assert.equal(await label('moveFull'),'上半身を拡大');
+     assert.equal(await p.evaluate(()=>moveControls.scrollWidth-moveControls.clientWidth),0);
+     await click('moveKit');assert.equal(await label('moveLeft'),'待機');
      await click('bookClose');
      assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
    }

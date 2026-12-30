@@ -111,6 +111,10 @@
     line('M-12 '+(.48*l)+' l7 -1',tone(a.gold,-.24),1);
     shape('M-13 '+(.63*l)+' Q-3 '+(.65*l)+' 13 '+(.55*l)+' L7 '+(.75*l)+' -12 '+(.85*l)+'Z',tone(cloth,-.26),null);
     restore();
+    if(d.kit?.limb(d,5,knee,ankle,far)){
+      shoe(d,ankle,s,v.roll,far);
+      return;
+    }
     l=bone(knee,ankle);
     c.scale(.97*a.width,1);
     const dark=tone(base,-.37);
@@ -184,6 +188,10 @@
     const front=z>-.27;
     const base=a.metal;
     const w=a.width*(.78+.22*Math.abs(z));
+    if(d.kit){
+      if(sprite('chest',between(B,A,.36),theta,97))return;
+      if(d.kit.torso(d,B,h,theta))return;
+    }
     const buckle=xx*30;
     transform(A,theta,w,1);
     // Woven underlayer closes the gap between the rigid breastplate and waist.
@@ -194,7 +202,7 @@
       line('M-30 '+(y+9)+' Q0 '+(y+2)+' 30 '+(y+9),tone(base,.56),.85);
     }
     restore();
-    if(sprite('chest',between(B,A,.36),theta,97))return;
+    if(!d.kit&&sprite('chest',between(B,A,.36),theta,97))return;
     transform(B,theta,w,1);
     const left=45-xx*5,right=45+xx*5;
     const chest='M-35 -1 Q0 -10 36 -3 Q'+(right+3)+' 16 '+right+' 32 Q'+(right-1)+' 51 32 69 Q4 56 -31 69 Q-'+(left+2)+' 47 -'+left+' 29 Q-'+left+' 8 -35 -1Z';
@@ -276,7 +284,7 @@
       button(11,4,1.22);restore();
     }
     restore();
-    if(!sprite('shoulder'+id,A,(angle(A,B)-pi/2)*.63,45)){
+    if(!sprite('shoulder'+id,A,(angle(A,B)-pi/2)*.63,45)&&!d.kit?.shoulder(d,A,B,far)){
       transform(A,(angle(A,B)-pi/2)*.63,wide,1);
       shape('M-22 15 Q-24 -2 -15 -12 Q2 -24 17 -11 Q24 -3 21 14 L10 11 Q-6 6 -22 15Z',metal(base,22),ink,1.66);
       shape('M-21 6 Q-18 -11 1 -15 Q-15 -9 -15 8Z',tone(base,.28),null);
@@ -287,6 +295,7 @@
       root.ValdiaAttire?.trim(d);
       restore();
     }
+    if(d.kit?.limb(d,4,B,C,far))return;
     l=bone(B,C);
     c.scale(wide,1);
     shape('M-11 0 H12 L8 '+(l-2)+' L-9 '+l+'Z','#543238',ink,1.42);

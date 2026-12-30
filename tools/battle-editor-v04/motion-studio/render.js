@@ -110,7 +110,7 @@
     const rev='?v=20261228-5',image=new Image();
     image.src=base+'heads.webp'+rev;
     const [manifest]=await Promise.all([fetch(base+'index.json'+rev).then(r=>r.json()),image.decode(),root.ValdiaTurns?.load(),
-      root.ValdiaActing?.load().catch(()=>{})]);
+      root.ValdiaActing?.load().catch(()=>{}),root.ValdiaKit?.load().catch(()=>{})]);
     for(const id of ['gareth','gina','felix']){
       const row=manifest.heads[id];
       const [x,y,w,h]=row.box;
@@ -147,6 +147,7 @@
     c.save();c.translate(...z.origin);c.scale(z.worldScale,z.worldScale);
     c.lineCap='round';c.lineJoin='round';
     const d=D.make(c,z,{sprite:opt.noParts?null:(opt.sprite??partsFor(z))});
+    if(!opt.noParts&&!opt.noKit)d.kit=root.ValdiaKit?.forActor(z.a);
     root.ValdiaHuman.render(d,root.ValdiaHorse.render);
     c.restore();
   }

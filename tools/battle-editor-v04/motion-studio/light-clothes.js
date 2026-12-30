@@ -27,6 +27,13 @@
     ellipse(0,0,12.6,12,textile(d,pants,12),ink,1.03);
     shape('M-13 -4 Q-11 -9 11 -7 L12 '+l*.45+' H-12Z',textile(d,pants,13),ink,1.15);
     line('M-12 3 Q-4 9 9 7 M-6 2 L8 5',tone(pants,.19),1.1);
+    restore();
+    if(!d.kit?.limb(d,5,knee,ankle,far))bootShaft(d,knee,ankle,width,far);
+    foot(d,ankle,v,s,yaw,far);
+  }
+  function bootShaft(d,knee,ankle,width,far){
+    const {bone,c,shape,line,transform,restore}=d;
+    const l=bone(knee,ankle);c.scale(width,1);
     const bootStart=Math.max(1,l*(d.light==='archer'?.17:.21));
     const boot=leather(d,14,far);
     shape('M-14 '+bootStart+' H14 Q14 '+(.42*l)+' 10 '+(.67*l)+' L9 '+l+' H-10 Q-9 '+(.74*l)+' -14 '+bootStart+'Z',boot,ink,1.38);
@@ -39,6 +46,9 @@
       if(!far)d.button(6,2,1.31);restore();
     }
     restore();
+  }
+  function foot(d,ankle,v,s,yaw,far){
+    const {pose,transform,restore,shape,line}=d;
     const view=sin(yaw)+s*.25*cos(yaw),face=view>=0?1:-1;
     const length=12+16*Math.abs(view);
     transform(ankle,face*clamp(v.roll,0,pose.b.fall==null?68:100)*D,face,1);
@@ -51,7 +61,7 @@
     const {P,a,pose,shape,line,transform,restore,sprite,grad,button}=d;
     const A=P(pose.body),B=P(pose.shoulders),h=span(A,B);
     const theta=angle(A,B)+pi/2;
-    if(sprite('chest',between(B,A,.36),theta,97))return;
+    if(sprite('chest',between(B,A,.36),theta,97)||d.kit?.torso(d,B,h,theta))return;
     const dir=pose.yaw+pose.b.twist*D,z=cos(dir),x=sin(dir),wide=a.width*(.74+.26*Math.abs(z));
     const base=a.cloth,fastener=x*27;
     transform(B,theta,wide,1);
@@ -144,7 +154,7 @@
     line('M-9 8 L-6 '+len*.72,tone(base,.26),1.02);
     line('M-9 '+len*.78+' Q-3 '+len*.89+' 8 '+len*.81,tone(base,-.46),1.38);
     restore();
-    if(!sprite('shoulder'+id,A,theta*.52,42)&&archer){
+    if(!sprite('shoulder'+id,A,theta*.52,42)&&!d.kit?.shoulder(d,A,B,far)&&archer){
       transform(A,theta*.52,width,1);
       const steel=tone(a.metal,far?-.2:0);
       shape('M-19 13 Q-22 -13 -4 -15 Q18 -18 20 11 Q2 6 -19 13Z',d.metal(steel,20),ink,1.55);
@@ -152,6 +162,7 @@
       line('M-16 4 Q-11 -15 4 -13',tone(steel,.65),1.24);
       button(-12,6,1.48);button(13,5,1.45);restore();
     }
+    if(d.kit?.limb(d,4,B,C,far))return;
     len=bone(B,C);d.c.scale(width,1);
     ellipse(0,0,11.38,10.4,textile(d,base,11),ink,1.2);
     shape('M-11 0 H11 L8 '+len+' H-9Z',archer?leather(d,11,far):textile(d,base,12),ink,1.26);

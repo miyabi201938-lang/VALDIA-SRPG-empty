@@ -63,7 +63,7 @@
       }
     }
     await Promise.all([...Array.from({length:5},next),root.ValdiaTurns?.load().catch(()=>missing++),
-      root.ValdiaActing?.load().catch(()=>missing++)]);
+      root.ValdiaActing?.load().catch(()=>missing++),root.ValdiaKit?.load().catch(()=>missing++)]);
     if(missing)throw Error('試写原画のうち'+missing+'組を読み込めませんでした。');
   }
   const face=id=>url('faces/'+id+'.webp');
