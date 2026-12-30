@@ -1,3 +1,7 @@
+## 2026-12-31 台詞に合わせて目元と口元を動かす
+- [ガレスの防御](tools/battle-editor-v04/?take=reading&ally=gareth&cue=guard)・[ジーナの疲労](tools/battle-editor-v04/?take=reading&ally=gina&cue=spent)・[フェリックスの勝利](tools/battle-editor-v04/?take=reading&ally=felix&cue=victory)・[ルーカスの敗北](tools/battle-editor-v04/?take=reading&ally=lucas&cue=defeat)。試写用の4人に4表情ずつ。眉・目と口を分けて、台詞の状態と音声の強弱を別々に反映。追加画像は試写用 WebP 63,930 B。
+- 16表情の照合、発声中の閉口、負傷からの回復、動きの抑制、人物別の画像を差し替えた場合の対象外判定を確認。ミラの専用表情と正式な共有素材は変更なし。
+
 ## 2026-12-31 台本の一言から場面を開く
 - [ジーナの疲労限界](tools/battle-editor-v04/?take=reading&ally=gina&cue=spent)。「台本を見る」→「戦闘で試す」で話者と台詞、HP、STA、相手の攻撃を合わせて試写。「前の台詞」「次の台詞」や人物変更、再生、下書き復帰に対応。
 - 標準136行と対決80行の全216行で表示を照合。同梱音声84行とセレナの2声を確認。端末の個別設定を優先し、同じ条件の台詞が複数ある場合も選択した行をシーンJSONに保存する。試写中の下書きは明示的に採用するまで保持する。

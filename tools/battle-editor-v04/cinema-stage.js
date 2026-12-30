@@ -828,7 +828,10 @@
   }
   function mouth(c,v,x,y,size){
     const cue=v.speaking,act=root.ValdiaPerformance;
-    if(!cue||!act||v.reduced||!cue.clip.person)return;
+    const faces=root.ValdiaDialogueFace;
+    const person=v.scene.motion.sides[v.line.side].character;
+    if(faces?.draw(c,faces.frame(person,v.line,v.t,cue,v.reduced),x,y,size))return;
+    if(!cue||!act||v.reduced||!cue.clip.person||person!==cue.clip.person)return;
     const id=cue.clip.person;
     if(v.line.portrait!==root.ValdiaTrialArt.face(id))return;
     act.paint(c,id,act.cell(cue.clip,cue.offset),x,y,size);

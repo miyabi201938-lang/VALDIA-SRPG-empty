@@ -175,7 +175,13 @@ function setImage(img,src,fallback){
  if(!src){img.removeAttribute("src");img.hidden=true;img.style.display="none";if(fallback)fallback.hidden=false;img.dataset.requested="";return}
  if(img.dataset.requested===src)return;
  img.dataset.requested=src;img.hidden=true;img.style.display="none";if(fallback)fallback.hidden=false;
- img.onload=()=>{if(img.dataset.requested!==src)return;img.hidden=false;img.style.display="block";if(fallback)fallback.hidden=true};
+ img.onload=()=>{
+   if(img.dataset.requested!==src)return;
+   img.hidden=false;img.style.display="block";if(fallback)fallback.hidden=true;
+   // Layout can finish between two load handlers. Redraw the cels only once
+   // setImage has actually revealed the matching portrait.
+   if(img.id==="battleLinePortrait"||img.id==="filmFace")queueMicrotask(refreshStill);
+ };
  img.onerror=()=>{if(img.dataset.requested!==src)return;img.hidden=true;img.style.display="none";if(fallback)fallback.hidden=false};
  img.src=src;
 }
@@ -605,9 +611,13 @@ function renderFrame(frame,override=null){
   const line=override?null:lineAt(frame.time);
  $("battleLine").hidden=!line;
  if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);battleFaceFx=portraitFxValue(line.side,frame.time);battleFaceCharacter=scene.motion.sides[line.side].character;setImage($("battleLinePortrait"),line.portrait||"",$("battleLinePlaceholder"))}else{battleFaceFx=null;battleFaceCharacter="";setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
+ const face=window.ValdiaDialogueFace;
+ const speaking=Track.speaking(readings,line,frame.time,Number($("speed").value)||1);
+ const pose=face.frame(battleFaceCharacter,line,frame.time,speaking,reducedFlashes());
+ face.layer($("battleLineFacePose"),$("battleLinePortrait"),pose);
  paintBattlePortraitFx();if($("portraitFxPanel").open)paintSpeechPortraitFx();
  drawMedia(frame,override);drawReaction(frame,override);
- if(cinema?.active())renderCinema(frame,shotActors,line,damage,layout,layers);
+ if(cinema?.active())renderCinema(frame,shotActors,line,damage,layout,layers,speaking,pose);
  else cinema?.stage?.figures({E,scene,compiled,frame,layout,actors:shotActors,impactSample,preview:override?.side});
  $text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.hitStopping?"（ヒットストップ）":"")+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
 }
@@ -1164,7 +1174,7 @@ async function loadForFilm(initial=false){
    $("film").dataset.ready="true";
  }
 }
-function renderCinema(frame,actors,line,damage,layout,layers){
+function renderCinema(frame,actors,line,damage,layout,layers,speaking,pose){
  const configs={ally:portraitFxConfig("ally"),enemy:portraitFxConfig("enemy")};
  const stats={ally:liveConfig("ally",frame.time),enemy:liveConfig("enemy",frame.time)};
  const side=cinema.side(),a=scene.motion.sides[side],actor=actors[side];
@@ -1172,6 +1182,7 @@ function renderCinema(frame,actors,line,damage,layout,layers){
  const portrait=line?.side===side&&line.portrait||Speech.faceURL(combinedSpeechFaces(),a.character,"attack",sharedBase,"normal")||
    (role?Anime.portrait(role,"normal"):Object.hasOwn(M.heights,a.character)?Anime.active()&&Anime.get().faces.get(a.character)||Anime.drawn(null,"normal",a.character):"");
  setImage($("filmFace"),portrait||"");
+ window.ValdiaDialogueFace.layer($("filmFacePose"),$("filmFace"),line?.side===side?pose:null);
  $("filmUseArt").hidden=a.character!=="mira"||(scene.motion.enabled&&a.weapon==="sword"&&a.classId==="mobile-infantry"&&a.source!=="local");
  PortraitFX.paint($("filmFaceFx"),$("filmFace"),portraitFxValue(side,frame.time),effectAssets(a.character),!!role);
  screening?.paint(compiled,frame,stats,line,speechSeed);
@@ -1183,7 +1194,7 @@ function renderCinema(frame,actors,line,damage,layout,layers){
  }
  const src=id=>$(id).dataset.requested||"";
  cinema.render({E,scene,compiled,frame,layout,actors,line,damage,configs,stats,media,sourceLabel,impactSample,
-   speaking:Track.speaking(readings,line,frame.time,Number($("speed").value)||1),
+   speaking,
    actionLabel:sideLabel(side)+" ・ "+poseLabel(actor.unit.pose),
    speechLabel:speechLabels[line?.action]||"個別指定",
    grade:Env.backgroundGrade(scene.environment),reaction:compiled.segments[frame.active]?reactionChoice(compiled.segments[frame.active]):null,
@@ -1326,8 +1337,6 @@ function attachCinema(){
    if(!row)return;
    speechEditing=-1;renderSpeechList();speechFields(row);speechNotice("試写用の台詞を入力欄にコピーしました。");
  };
- $("filmFace").addEventListener("load",()=>queueMicrotask(refreshStill));
- $("battleLinePortrait").addEventListener("load",()=>queueMicrotask(refreshStill));
  $("filmUseArt").onclick=()=>{
    const side=cinema.side(),config=scene.motion.sides[side];
    if(config.character!=="mira")return;

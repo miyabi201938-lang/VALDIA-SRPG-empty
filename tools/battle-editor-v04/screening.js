@@ -430,7 +430,7 @@
       $('castLines').onchange();
       const total=Array.from(pack.shots.values()).reduce((n,rows)=>n+rows.length,0);
       const count=tabs.reduce((n,btn)=>n+api.rows(btn.dataset.person).filter(row=>clipFor(row,btn.dataset.person)).length,0);
-      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+(root.ValdiaActing?.ready()?'　表情 30':'')+(root.ValdiaKit?.ready()?'　装備 30':'')+'　音声 '+count+'本');
+      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+(root.ValdiaActing?.ready()?'　表情 30':'')+(root.ValdiaDialogueFace.ready()?'　台詞表情 16':'')+(root.ValdiaKit?.ready()?'　装備 30':'')+'　音声 '+count+'本');
       const source=rows.map(row=>clipFor(row)).find(Boolean)?.provider;
       $('castExplain').textContent=castName(speaker)+'　'+covered+'/'+rows.length+'本　'+(covered?
         (source==='sound'?'Sound':'Fish Audio')+'　♪の台詞を試聴できます。戦闘と録画ではスピーカーをオンにしてください。倍速時は字幕のみです。':
@@ -528,7 +528,10 @@
       const r=272/Math.max(img.naturalWidth,img.naturalHeight);
       const w=img.naturalWidth*r,h=img.naturalHeight*r;
       faceCtx.drawImage(img,(272-w)/2,(272-h)/2,w,h);
-      if(url===root.ValdiaTrialArt.face(v.person))Act.paint(faceCtx,v.person,Act.cell(v,t));
+      if(url!==root.ValdiaTrialArt.face(v.person))return;
+      const row=api.rows(v.person).find(r=>r.text===v.text);
+      const face=root.ValdiaDialogueFace,line={...row,side:'ally',portrait:url};
+      if(!face.draw(faceCtx,face.frame(v.person,line,t,{clip:v,offset:t})))Act.paint(faceCtx,v.person,Act.cell(v,t));
     }
     async function listen(list,quick=false,pair=false,examples=false){
       if(busy||!list.length||(!ready&&!list[0].horse))return;
@@ -619,7 +622,7 @@
       const was=panel.inert;panel.inert=true;
       try{
         announce(file?'作画と音声を照合しています…':'');
-        const [data]=await Promise.all([Anime.use(file,decode),root.ValdiaTurns.load().catch(()=>{})]);
+        const [data]=await Promise.all([Anime.use(file,decode),root.ValdiaTurns.load().catch(()=>{}),root.ValdiaDialogueFace.load().catch(()=>{})]);
         personal=!!file;selectedFile=file;
         ready=!!data.voices.size;own.checked=ready;
         const id=api.scene().motion.sides.ally.character;
