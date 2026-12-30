@@ -263,7 +263,7 @@
     $('filmSpeech').onclick=()=>{api.speech(side());mode(false,'speechPanel')};
     $('filmLoad').onclick=()=>{
       const key=$('filmTake').value,id=lastCompiled?.scene.motion.sides.ally.character;
-      if(['showcase','riposte'].includes(key)&&Object.hasOwn(D.squad,id))showcase(id,key);
+      if(['showcase','riposte','reading'].includes(key)&&Object.hasOwn(D.squad,id))showcase(id,key);
       else{hint('');api.take(key)}
     };
     $('filmPlay').onclick=transport;$('filmHitbox').onclick=transport;

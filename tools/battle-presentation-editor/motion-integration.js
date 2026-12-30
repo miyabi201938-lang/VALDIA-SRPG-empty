@@ -34,6 +34,20 @@ function direction(raw) {
   if(!['acted','standard'].includes(raw.lineSet))throw Error('戦闘の台詞集が不正です');
   result.lineSet=raw.lineSet;
  }
+ // An explicitly auditioned script line is scoped to one speaker and one
+ // situation. Keep its conditions on save and accept no URLs here.
+ if(raw.reading!==undefined){
+  const r=raw.reading;
+  if(!r||typeof r!=='object'||Array.isArray(r)||!id(r.actor)||
+     !Object.hasOwn(M.heights??{},r.actor)||!speechActions.includes(r.action)||
+     typeof r.text!=='string'||!r.text.trim()||r.text.length>240||
+     (r.health!=null&&!speechHp.includes(r.health))||
+     (r.staBand!=null&&!speechSta.includes(r.staBand))||
+     (r.portraitExpression!=null&&!portraitExpressions.includes(r.portraitExpression)))
+    throw Error('試写する台詞と条件を確認してください');
+  result.reading={actor:r.actor,action:r.action,text:r.text.trim()};
+  for(const k of ['health','staBand','portraitExpression'])if(r[k])result.reading[k]=r[k];
+ }
  for(const key of ['enemyAI','enemyDefaultAI']){
   if(raw[key]==null||raw[key]==='')continue;
   if(typeof raw[key]!=='string'||!Object.hasOwn(aiProfiles,raw[key]))throw Error('部隊AIの種類が不正です');

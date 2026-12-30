@@ -68,7 +68,8 @@
       const order=orders&&s.actor==='enemy'&&line?.ai;
       // Short activated skills otherwise flash by in 0.35–0.43 s. Leave the
       // motion intact and put the reading time into anticipation, before launch.
-      const skill=s.actor==='ally'&&line?.action==='critical'&&s.index>0;
+      const skill=s.actor==='ally'&&line&&(line.action==='critical'&&s.index>0||
+        c.scene.direction?.reading?.text===line.text);
       if((clip||order||skill)&&w&&!w.charge&&s.actor===line.side&&line.phase==='attack'){
         const onset=line.since??s.start;
         const flight=clip?.builtin&&s.style==='ranged'?Math.max(0,s.impact-s.release-looseTail(s)-.04):0;

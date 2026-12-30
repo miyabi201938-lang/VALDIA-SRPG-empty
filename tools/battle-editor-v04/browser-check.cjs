@@ -145,8 +145,8 @@ async function main(){
    await p.reload();await ready();
    assert.equal(await value('filmHp'),'6');assert.equal(await label('filmWords'),'試写の合図だ。');
    await p.click('[data-mood="full"]');await ready();
-   assert.equal(await p.locator('#filmTake option').count(),9);
-   console.log('Nine scenes, temporary take restore, local rule, shared fallback, saved draft OK');
+   assert.equal(await p.locator('#filmTake option').count(),10);
+   console.log('Ten scenes, temporary take restore, local rule, shared fallback, saved draft OK');
    await click('filmContact');const contactBeforeStudio=Number(await value('filmSeek'));
    const opened=ctx.waitForEvent('page');await click('toStudio');const studio=await opened;
    await studio.waitForSelector('body[data-ready="true"]',{timeout:60000});
@@ -398,6 +398,22 @@ async function main(){
    await click('matchBlades');assert.equal(await label('moveLeft'),'待機');
    console.log('One-frame steps and paired sword/knife motion comparison OK');
    await click('bookClose');console.log('Both sword endings, sheath / draw and release markers OK');
+   await click('lineIndex');
+   await p.click('#castTroupe [data-person=gina]');
+   await p.selectOption('#castSet','acted');
+   await p.selectOption('#castLines',{index:15});await click('castScene');await ready();
+   assert.equal(await label('filmWords'),'指が……震えてる。');
+   assert.match(await label('filmVitals'),/STA 1\/10/);
+   await click('readingNext');await ready();assert.match(await label('filmSpeaker'),/迎撃前/);
+   await click('readingBack');await ready();assert.equal(await label('filmWords'),'指が……震えてる。');
+   await p.selectOption('#readingActor','lucas');await ready();
+   assert.match(await label('filmSpeaker'),/ルーカス/);
+   assert.equal(await value('voicePick'),'');
+   assert.equal(await p.isDisabled('#voicePlay'),true);
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+   await click('filmReturn');await ready();
+   assert.equal(await p.isHidden('#readingBar'),true);
+   console.log('Rehearsal, fatigue, stepping, cast, subtitle fallback and draft restore OK');
    assert.deepEqual(failures,[]);
  }finally{await b.close()}
 }

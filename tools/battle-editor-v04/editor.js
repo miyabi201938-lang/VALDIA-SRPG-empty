@@ -1212,20 +1212,29 @@ function setCondition(side,params){
  return note;
 }
 // Trial takes have no access to the committed draft until the user explicitly adopts a take.
-function openTake(key,params=null){
+function openTake(key,params=null,selection=null){
  if(!draftReady||draftBusy||draftBlocked||!compiled){
-   cinema.hint("下書きの復元または入力の確認を先に行ってください。");return;
+   cinema.hint("下書きの復元または入力の確認を先に行ってください。");return false;
  }
- if(!tryout)tryout={scene:structuredClone(scene),images:draftImages(),version:draftAssetVersion,t,selected};
+ let next;
+ if(key==="reading"){
+   const r=selection??Director.readingFrom(params,sharedSpeech.profiles);
+   if(!r){cinema.hint("台詞を読み込めませんでした。台本を選び直してください。");return false}
+   next=Director.rehearsal(E,r.actor,r.row,params);
+ }else next=Director.example(E,key,params);
+ if(!tryout)tryout={scene:structuredClone(scene),images:draftImages(),version:draftAssetVersion,t,selected,side:$("filmSide").value};
  $("filmTrial").hidden=false;cinema.stage.trim();
- acceptScene(Director.example(E,key,params));warmShot();
+ if(key==="reading")$("filmSide").value="ally";
+ cinema.hint("");acceptScene(next);warmShot();
+ if(key==="reading")screening?.focusReading();
+ return !!compiled;
 }
 function finishTake(){
  tryout=null;$("filmTrial").hidden=true;
  // A deep link opens the sample once. Reload after adopting or returning restores the draft.
  const url=new URL(location.href);
  if(url.searchParams.has("take")){
-   for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition"])url.searchParams.delete(key);
+   for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition","row","cue"])url.searchParams.delete(key);
    if(["grip","face","sheath","kit"].includes(url.searchParams.get("detail")))url.searchParams.delete("detail");
    try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
  }
@@ -1234,7 +1243,7 @@ function returnTake(){
  if(!tryout)return;
  const saved=tryout;
  stop();revokeLocal();finishTake();scene=saved.scene;installDraftImages(saved.images);draftAssetVersion=saved.version;
- t=saved.t;selected=saved.selected;renderAll();warmShot();
+ t=saved.t;selected=saved.selected;$("filmSide").value=saved.side;cinema.hint("");renderAll();warmShot();
 }
 let studioWindow=null;
 function openStudio(side){
@@ -1370,6 +1379,13 @@ function attachCinema(){
    scene:()=>scene,compiled:()=>compiled,rows:id=>Director.library(id,sharedSpeech.profiles),actions:speechLabels,lineAt,
    stop,redraw:refreshStill,local:(side="enemy")=>Object.keys(localPoses[side]).length>0,hint:cinema.hint,
    showcase:id=>openTake('showcase',new URLSearchParams({ally:id})),
+   rehearse(actor,row){
+     const d=scene.direction,params=new URLSearchParams();
+     if(d?.enemyNation)params.set('nation',d.enemyNation);
+     if(d?.enemyAI)params.set('ai',d.enemyAI);
+     return openTake('reading',params,{actor,row});
+   },
+   at:seekTo,play,
    jump:at=>{seekTo(at);$("filmView").scrollIntoView({block:"center"})},
    change(){cinema.stage.trim();renderAll();warmShot()},
    setLines(key){
@@ -1382,6 +1398,7 @@ function attachCinema(){
      const index=from.findLastIndex(mark=>mark<=t);
      const offset=t-from[index];
      scene.direction={...(scene.direction??Director.empty()),lineSet:key};
+     delete scene.direction.reading;
      stop();rebuild();
      if(before&&compiled){
        const to=marks(compiled);
@@ -1420,8 +1437,11 @@ restoreDraft(true).finally(()=>{
  loadMedia();if(E.setLibraries&&window.ValdiaMotionIdPicker)loadMotionPickers();if(location.hash)revealTarget();
  if(!environmentFocus){
    const params=new URLSearchParams(location.search),take=params.get("take");
-   if(Object.hasOwn(Director.takes,take))openTake(take,params);
+   if(take!=="reading"&&Object.hasOwn(Director.takes,take))openTake(take,params);
    loadForFilm(true).then(()=>{
+     // A standard row needs the shared script, and its frame needs final
+     // (decoded) line durations. Wait for both before choosing a marker.
+     if(take==="reading")openTake(take,params);
      const view=params.get("book");
      if(["line","faces","sheet","one","moves"].includes(view)&&cinema?.active())screening?.openBook(view);
    });

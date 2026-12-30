@@ -5,7 +5,7 @@
   else root.ValdiaDirectorData=factory(root.ValdiaBattleMotion,root.ValdiaWeaponMotion,root.ValdiaModel,root.ValdiaOpponents);
 })(globalThis,function (Speech,Weapon,M,O) {
   'use strict';
-  const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退',dismount:'落馬と撤退',snipe:'ジーナの狙撃',showcase:'第17小隊の一撃',riposte:'第17小隊の反撃'};
+  const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退',dismount:'落馬と撤退',snipe:'ジーナの狙撃',showcase:'第17小隊の一撃',riposte:'第17小隊の反撃',reading:'台本の試写'};
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
   const empty=()=>({attackSta:0,defenseSta:0,openingMs:0,closingMs:0});
   const squad={
@@ -144,6 +144,7 @@
   }
   function castAlly(scene,id){
     if(!Object.hasOwn(squad,id))return false;
+    if(scene.direction?.reading?.actor!==id&&scene.direction)delete scene.direction.reading;
     const [classId,label]=squad[id],[name,,weapon]=M.people[id];
     Object.assign(scene.units.ally,{name,weapon:label,heightCm:M.heights[id]});
     Object.assign(scene.motion.sides.ally,{character:id,classId,baseClassId:classId,
@@ -163,8 +164,76 @@
     }
     return true;
   }
+  // Stable short codes for the sixteen readings. Existing scripts can have
+  // several alternatives for the same action, so keep their ordinal separate.
+  function readingCode(row){
+    return row.health||row.staBand?
+      row.health==='critical'?'low':row.health||({light:'tired',medium:'winded',heavy:'spent'})[row.staBand]:
+      row.action;
+  }
+  function readingFrom(params,shared={}){
+    const actor=Object.hasOwn(squad,params?.get('ally'))?params.get('ally'):'gina';
+    const standard=params?.get('lines')==='standard',code=params?.get('cue');
+    const rows=standard?library(actor,shared).filter(r=>!newReading(actor,r.text)):duel17[actor];
+    const index=Number(params?.get('row'));
+    const row=standard&&Number.isInteger(index)&&index>0?rows[index-1]:
+      rows.find(r=>readingCode(r)===code)||rows.find(r=>r.action==='attack'&&!r.staBand&&!r.health);
+    return row?{actor,row}:null;
+  }
+  function rehearsal(E,actor,row,params){
+    if(!Object.hasOwn(squad,actor)||!row||!Speech.speechActions.includes(row.action))throw Error('試写する台詞がありません。');
+    const action=row.action,archer=actor==='gina',mounted=actor==='lucas';
+    const state=new URLSearchParams({ally:actor,lines:newReading(actor,row.text)?'acted':'standard'});
+    for(const k of ['nation','ai'])if(params?.has(k))state.set(k,params.get(k));
+    const finish=action==='critical'||action==='victory';
+    const s=example(E,finish?'showcase':'duel',state);
+    const u=s.units.ally,cfg=s.portraitFx.ally,d=s.direction;
+    s.title=takes.reading;
+    d.reading={actor,action,text:row.text};
+    for(const k of ['health','staBand','portraitExpression'])if(row[k])d.reading[k]=row[k];
+    d.openingMs=action==='brace'?1650:0;
+    const duel=archer||mounted;
+    if(duel){
+      O.assign(s,'longbow-archer');
+      s.motion.range=3;
+    }
+    const strike=(who,outcome,damage,extra={})=>({
+      actor:who,outcome,damage,style:(who==='ally'?archer:duel)?'ranged':'melee',spCost:0,...extra
+    });
+    // Set the state at delivery, undoing any earlier impact costs once.
+    // Reactions use post-contact HP/STA, attacks read the pre-contact state.
+    const cap=u.maxHp,staminaCap=cfg.maxSta;
+    u.hp=Math.round(cap*({wounded:.6,heavy:.37,critical:.2}[row.health]??1));
+    cfg.sta=Math.floor(staminaCap*({light:.5,medium:.3,heavy:.1}[row.staBand]??1));
+    const paid=n=>{cfg.sta=Math.min(staminaCap,cfg.sta+n)};
+    if(finish){
+      if(action==='victory')paid(d.attackSta);
+    }else if(action==='followup'){
+      paid(d.attackSta);
+      s.strikes=[strike('ally','hit',11),strike('ally','hit',12,{attackKind:'followup'})];
+    }else if(action==='counter'){
+      paid(d.defenseSta);
+      s.strikes=[strike('enemy','miss',0),strike('ally','hit',13)];
+    }else if(['hit','guard','evade','defeat','brace'].includes(action)){
+      const dying=action==='defeat',avoid=action==='evade',guard=action==='guard'||action==='brace';
+      const damage=dying?9:avoid?0:guard?2:8;
+      if(dying)u.hp=damage;
+      else if(action!=='brace')u.hp=Math.min(cap,u.hp+damage);
+      if(action!=='brace')paid(d.defenseSta);
+      s.strikes=[strike('enemy',avoid?'miss':guard?'guard':'hit',damage)];
+    }else{
+      // Pre-emption, cover and area lines audition against one opponent.
+      // No new combat rule or extra target is introduced by a reading.
+      s.strikes=[strike('ally','hit',13,mounted?{approach:'charge'}:{})];
+    }
+    return E.normalize(s);
+  }
   function example(E,key='duel',params=null) {
     if (!Object.hasOwn(takes,key)) throw Error('試写シーンがありません');
+    if(key==='reading'){
+      const r=readingFrom(params)??readingFrom(null);
+      return rehearsal(E,r.actor,r.row,params);
+    }
     const s=E.normalize(E.example());
     s.title=takes[key];
     s.terrain='fort';
@@ -489,26 +558,29 @@
       return {...line,portrait:portrait||options.portrait?.(role,line.portraitExpression)||''};
     }
     const acted=scene.direction?.lineSet==='acted'&&options.opponents;
+    const r=scene.direction?.reading;
+    const reading=r&&r.actor===scene.motion.sides.ally.character?{[r.actor]:[r]}:null;
     const choose=(event,phase,index)=>{
       const from=lib=>Speech.selectSpeech(event,lib,seed+index,faces,base)[phase];
       // A local character definition wins; absent situations still use published lines.
-      return from(profiles.local) || (acted&&from(duel17)) || from(profiles.shared) || (options.opponents&&from(readings17));
+      return from(profiles.local) || (reading&&from(reading)) || (acted&&from(duel17)) || from(profiles.shared) || (options.opponents&&from(readings17));
     };
     function solo(u,other,action,since) {
       const ctx=Speech.speechContext(u,other,u.hp,action);
       const pick=lib=>Speech.pickSpeech(lib[u.characterId],ctx,seed+s.index);
-      const line=pick(profiles.local)||(acted&&pick(duel17))||pick(profiles.shared)||(options.opponents&&pick(readings17));
+      const line=pick(profiles.local)||(reading&&pick(reading))||(acted&&pick(duel17))||pick(profiles.shared)||(options.opponents&&pick(readings17));
       if(!line)return describe(extra(u,other,action,s.index),u.side,action,since,action);
       const portrait=line.portrait||Speech.faceURL(faces,u.characterId,action,base,line.portraitExpression,ctx);
       return describe({...line,portrait},u.side,action,since,action);
     }
     function lines(x) {
       const previous=segments[x.index-1];
-      const kind=x.attackKind==='followup'?'追撃：':previous&&previous.actor!==x.actor?'反撃：':'';
+      const special=reading&&x.actor==='ally'&&!x.index&&({cover:'援護：',area:'範囲：',preemptive:'先制反撃：'})[r.action];
+      const kind=special||(x.attackKind==='followup'?'追撃：':previous&&previous.actor!==x.actor?'反撃：':'');
       const event={attacker:make(x.actor,x.start,x.before.hp[x.actor]),defender:make(x.target,x.start,x.before.hp[x.target]),kind,
         strike:{hpAfter:x.after.hp[x.target],hit:x.outcome!=='miss',critical:x.outcome==='critical',
           reason:x.outcome==='guard'?'guard':'',extraFatigue:scene.direction?.defenseSta??0}};
-      const attack=x.attackKind==='followup'?'followup':x.outcome==='critical'?'critical':kind?'counter':'attack';
+      const attack=special?r.action:x.attackKind==='followup'?'followup':x.outcome==='critical'?'critical':kind?'counter':'attack';
       const reaction=x.after.hp[x.target]===0?'defeat':x.outcome==='miss'?'evade':x.outcome==='guard'?'guard':'hit';
       const generic=role&&x.actor==='enemy';
       // Let the defender challenge the attacker before the first move.
@@ -770,5 +842,5 @@
     const b=Speech.staBand(sta,maxSta);
     return h+' ・ '+({fresh:'余力あり',light:'軽い疲労',medium:'息切れ',heavy:'疲労限界'}[b]||'—');
   }
-  return {takes,squad,duelProfiles,readings17,duel17,newReading,library,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,approachDistance,arrowTarget,arrowPath,placeArrow};
+  return {takes,squad,duelProfiles,readings17,duel17,newReading,readingCode,readingFrom,rehearsal,library,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,approachDistance,arrowTarget,arrowPath,placeArrow};
 });

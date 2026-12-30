@@ -2,6 +2,17 @@
 
 [エディタ](../tools/battle-editor-v04/index.html) の「演出プレビュー」と「詳細編集」は同じシーンを操作します。実際の動作には HTTP 配信が必要です。GitHub Pages か、リポジトリ直下で `python3 -m http.server 4173 --bind 127.0.0.1` を起動して [ローカルで開く](http://127.0.0.1:4173/tools/battle-editor-v04/) 方法が使えます。
 
+## 台本の一言から戦闘を試す
+
+「台本を見る」で人物、台詞集、台詞を選びます。「試聴」で声だけを聞き、「戦闘で試す」で台詞の最初のコマに移ります。画面下の「台詞から再生」を押すと同じ一言を再生できます。被弾や防御のときは直前の一振りから再生します。再生中に画面をタップすると一時停止します。音声はスピーカーをオンにして1倍速で確認します。
+
+- [ガレスの防御](../tools/battle-editor-v04/?take=reading&ally=gareth&cue=guard) ／ [ジーナの疲労限界](../tools/battle-editor-v04/?take=reading&ally=gina&cue=spent) ／ [フェリックスの反撃](../tools/battle-editor-v04/?take=reading&ally=felix&cue=counter)
+- [ミラの重傷](../tools/battle-editor-v04/?take=reading&ally=mira&cue=heavy) ／ [ルーカスの敗北とセレナ](../tools/battle-editor-v04/?take=reading&ally=lucas&cue=defeat)
+
+「前の台詞」「次の台詞」は選んだ人物と台詞集の中を移動します。人物を切り替えると、同じ場面・負傷・疲労の候補を優先します。「通常攻撃」と「瀕死の通常攻撃」は別々に試せます。被弾時は着弾後のHP、勝利時は攻撃後のSTAを使います。先制反撃・援護・範囲攻撃の台詞は一対一の演技確認用です。
+
+個別の台詞や明示した台本が優先される場合、または試写後に条件を変えた場合は、選んだ行を再生できない理由を画面に表示します。台詞集や配役を変更すると、この行の指定が外れます。試写に元の下書きの仮画像は持ち込みません。確認後は「下書きに戻る」を押してください。「下書きに採用」またはシーンJSONの保存には対象の一行と条件を含めます。登録済み台詞や保管庫は変わりません。
+
 ## 納刀の一拍を調整する
 
 [ミラ](../tools/battle-editor-v04/?take=showcase&ally=mira) または [フェリックス](../tools/battle-editor-v04/?take=riposte&ally=felix) の「剣先」「鍔」「手を離す」から確認します。「納刀を工房で編集」を押すと、そのコマを別タブに開きます。納刀前なら剣先が鞘に触れるコマです。
