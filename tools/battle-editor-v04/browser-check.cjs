@@ -364,6 +364,9 @@ async function main(){
      await click('filmContact');await ready();
      const paired=actor==='mira'||actor==='felix';
      assert.equal(await p.locator('#filmStow').isVisible(),paired);
+     assert.equal(await p.locator('#filmStowStudio').isVisible(),paired);
+     assert.equal(await p.locator('#filmStowReset').isVisible(),false);
+     if(paired)assert.match(await label('filmStowSource'),/標準.*32枚/);
      if(paired){
        for(const [k,n] of [['mouth',14],['seat',24],['end',32],['mouth',14]]){
          await p.click('#filmStow [data-stow='+k+']');await ready();

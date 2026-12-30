@@ -366,7 +366,7 @@
     if(S.panel==='look')el.innerHTML=actorControls();
     else if(S.panel==='art')el.innerHTML=artistPanel();
     else if(painted())el.innerHTML=frameControls();
-    else el.innerHTML=anglePanel()+(S.p.action==='collapse'?fallControls():'')+facePanel()+currentKeys()+
+    else el.innerHTML=anglePanel()+cueControls()+facePanel()+currentKeys()+
       (S.p.role!=='foot'&&!painted()?mountPanel():'')+
       section('再生設定',row('コマ数',num('frames',clip().frames,2,M.maxFrames,1,'コマ数'))+row('全体を均等に','<div class="flex">'+num('ms',clip().ms,40,3000,1,'1コマの時間')+'<small>ms</small></div>')+row('キーの補間',select('ease',{smooth:'滑らか',linear:'直線',step:'保持'},clip().ease,'補間'))+btn('time','clock','再生設定','class="subtle full"','時間と命中を編集'));
     el.scrollTop=reset?0:before;
@@ -427,9 +427,10 @@
     renderLeft();tabBar();renderMode();renderPanel(reset);renderTimeline();historyUI();
     if(Link.connected){
       const btn=$('to-battle'),pose=Link.targetPose(S.p);
+      const label=pose==='sheathe'?'納刀':M.purpose[pose];
       btn.disabled=S.p.current!==Link.actor||S.p.role==='horse';
-      btn.querySelector('span').textContent=pose===spec().pose?'バトルに反映':M.purpose[pose]+'に反映';
-      btn.title=btn.disabled?'元タブの人物を選び、徒歩か騎乗にしてください。':active().name+'の'+M.purpose[pose]+'に反映';
+      btn.querySelector('span').textContent=pose===spec().pose?'バトルに反映':label+'に反映';
+      btn.title=btn.disabled?'元タブの人物を選び、徒歩か騎乗にしてください。':active().name+'の'+label+'に反映';
       btn.setAttribute('aria-label',btn.title);
     }
     $('left').querySelector('.motion-list').scrollTop=reset?0:y;
@@ -747,11 +748,20 @@
       V.portrait(cv.getContext('2d'),z,{angle:15*z.dir});
     });
   }
-  function fallControls(){
-    const n=clip().frames-1;
-    return section('倒れ込みのタイミング',
-      '<div class="segment">'+[['knee','膝をつく'],['weapon','武器落下'],['body','着地']].map(([key,title])=>
-        pill('fallMark',title,index()===Math.round(n*M.fall[key]/M.fall.last),'data-id="'+key+'"')).join('')+'</div>'+
+  function cueFrame(key){
+    const f=S.p.action==='collapse'?M.fall:M.stow;
+    const pos=S.p.action==='draw'?f.last-f[key]:f[key];
+    return Math.round((clip().frames-1)*pos/f.last);
+  }
+  function cueControls(){
+    const fall=S.p.action==='collapse',draw=S.p.action==='draw';
+    if(!fall&&!draw&&S.p.action!=='sheathe')return '';
+    const marks=fall?[['knee','膝をつく'],['weapon','武器落下'],['body','着地']]:
+      draw?[['release','握る'],['seat','鍔を切る'],['mouth','抜き切る']]:
+      [['mouth','剣先'],['seat','鍔'],['release','手を放す']];
+    return section((fall?'倒れ込み':draw?'抜刀':'納刀')+'のタイミング',
+      '<div class="segment">'+marks.map(([key,title])=>
+        pill(fall?'fallMark':'bladeMark',title,index()===cueFrame(key),'data-id="'+key+'"')).join('')+'</div>'+
       row('選択中のコマ','<div class="flex">'+num('hold',M.atMs(clip(),index()),40,3000,1,'コマの表示時間')+'<small>ms</small></div>')+
       '<div class="segment holds">'+[42,84,126,168].map((v,i)=>pill('hold',(i+1)+'コマ',M.atMs(clip(),index())===v,'data-id="'+v+'"')).join('')+'</div>'+
       btn('time','clock','全コマの時間を調整','class="outline full"','タイミングを一覧で編集'));
@@ -934,10 +944,10 @@
       const k=item.dataset.channel;
       updateControl('key.'+k,Math.round(z.k[k]));
     }
-    if(S.p.action==='collapse'){
+    if(['collapse','sheathe','draw'].includes(S.p.action)){
       updateControl('hold',M.atMs(z.c,index()));
       $$('.holds [data-cmd=hold]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.id===M.atMs(z.c,index())));
-      $$('[data-cmd=fallMark]').forEach(el=>el.setAttribute('aria-pressed',index()===Math.round((z.c.frames-1)*M.fall[el.dataset.id]/M.fall.last)));
+      $$('[data-cmd=fallMark], [data-cmd=bladeMark]').forEach(el=>el.setAttribute('aria-pressed',index()===cueFrame(el.dataset.id)));
     }
     const row=V.sheetFrame(z);
     if(row&&z.c.showArt){
@@ -1331,7 +1341,7 @@
       case 'next':seek((index()+1)%clip().frames);break;
       case 'time':timeDialog();break;
       case 'timing':timingPreset(id);break;
-      case 'fallMark':seek(Math.round((clip().frames-1)*M.fall[id]/M.fall.last));break;
+      case 'bladeMark':case 'fallMark':seek(cueFrame(id));break;
       case 'hold':setHold(+id);break;
       case 'cel':change(()=>{S.frame=M.editCel(S.p,index(),id);});syncFrame(true);break;
       case 'replaceCel':chooseFile('image/png',false,([file])=>replaceCel(file));break;
@@ -1479,12 +1489,13 @@
       try{
         Link.locate(S.p);
         const pose=Link.targetPose(S.p);
-        S.frame=pose==='defeat'?Math.round(Link.fallPosition*(clip().frames-1)):
+        S.frame=pose==='sheathe'?Math.round(Link.stowPosition*(clip().frames-1)):
+          pose==='defeat'?Math.round(Link.fallPosition*(clip().frames-1)):
           active().weapon==='bow'&&clip().impact!=null?Math.max(0,clip().impact-1):
           clip().impact??(['hit','evade','guard'].includes(pose)?Math.floor(clip().frames/2):0);
       }catch(e){note(e.message,true)}
     }
-    if(media.matches)S.panel='library';
+    if(media.matches)S.panel=Link.connected&&S.p.action==='sheathe'?'motion':'library';
     if(profiles&&await profiles===false)note('頭部の設定画を取得できなかったため、工房の顔で表示します。');
     S.ready=true;refresh();$('loading').hidden=true;
     document.body.dataset.ready='true';

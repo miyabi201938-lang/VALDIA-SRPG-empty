@@ -100,7 +100,7 @@
   async function readTransport(data,p) {
     const pack=await checkPack(data);
     if(data.character&&data.character!==p.current)throw Error('別人物の画像です。先に対象の人物を選んでください。');
-    if(pack.pose!==M.spec(p).pose)throw Error('動作が違います。対象の動作を選んでください。');
+    if(pack.pose!==M.spec(p).pose&&!(pack.pose==='sheathe'&&p.action==='sheathe'&&pack.stowActor===p.current))throw Error('動作が違います。対象の動作を選んでください。');
     if(pack.files.length<2)throw Error('連番には2コマ以上が必要です。');
     if(data.action&&data.action!==p.action)throw Error('動作の種類が異なります。'+data.action+' の連番です。');
     const facing=Math.sin(p.angle*Math.PI/180)<-1e-6?'left':'right';
@@ -456,6 +456,12 @@
     if(kind==='sheet')return {name:prefix+'_連番シート_透過.png',blob:await frameBlob(grid(frames,cols)),checks};
     const pack=params.direct?{schema:Pack.SCHEMA,version:1,...timings(p,native),
       ...(params.targetPose?{pose:params.targetPose}:{}),source:'valdia-motion-studio',frames:packFrames}:meta(p,packFrames,native,factor);
+    // A victory sheathing is a separate local track, not the generic
+    // recovery between two attacks. Keep the original cel durations.
+    if(p.action==='sheathe'&&p.role==='foot'&&['mira','felix'].includes(p.current)){
+      Object.assign(pack,timings(p,native),{pose:'sheathe',stowActor:p.current,frames:packFrames});
+      delete pack.order;
+    }
     if(!art&&Object.hasOwn(M.specials,p.action))pack.technique=p.action;
     // Cancel the sheet's fit margin at the very same foot anchor in battle.
     if(!art&&p.role!=='horse'){

@@ -300,15 +300,24 @@
       // a disabled outro and a nonlethal hit keep their original timings.
       const artOnEnd=['ready','idle','recover'].some(pose=>
         tracks.ally?.[pose]||compiled.scene.assets.ally.poses[pose]||rider.preferred?.[pose]);
+      const stored=tracks.ally?.sheathe;
+      const override=stored?.stowActor===rider.character&&stored.exposures?.length>=2;
       if(compiled.scene.motion.enabled&&compiled.scene.direction?.closingMs&&
           last.actor==='ally'&&last.after.hp.ally>0&&rider.source==='auto'&&
-          rider.weapon==='sword'&&!artOnEnd&&!last.weaponMotion?.customAttack&&
+          rider.weapon==='sword'&&(override||(!artOnEnd&&!last.weaponMotion?.customAttack))&&
           ((last.technique==='cleave'&&rider.character==='mira')||
            (last.technique==='lunge'&&rider.character==='felix'))){
         const start=last.fall.victory+.068,step=(rider.character==='felix'?M.stow.shortMs:M.stow.ms)/1000;
-        const at=f=>start+f*step;
-        last.stow={start,step,mouth:at(M.stow.mouth),seat:at(M.stow.seat),end:at(M.stow.last)};
-        compiled.duration=Math.max(compiled.duration,last.stow.end+.39);
+        let total=0;
+        // Use cumulative exposure in milliseconds. The two sounds, the pose
+        // editor and the preview seek to the start of the exact same cel.
+        const frames=override?stored.exposures.map(ms=>{
+          const t=start+total/1000;total+=ms;return t;
+        }):Array.from({length:M.stow.last+1},(_,i)=>start+i*step);
+        const at=f=>frames[Math.round((frames.length-1)*f/M.stow.last)];
+        const end=frames.at(-1);
+        last.stow={start,step,frames,local:!!override,mouth:at(M.stow.mouth),seat:at(M.stow.seat),end};
+        compiled.duration=Math.max(compiled.duration,end+.39,start+total/1000);
       }
       if(compiled.scene.motion.enabled&&rider.character==='lucas'&&mounted(compiled.scene,'ally',last)){
         const lost=last.target==='ally';
@@ -332,6 +341,10 @@
     if(!s?.fall||frame.time<s.impact)return frame;
     const t=frame.time,f=s.fall,u=frame.units[s.target];
     u.opacity=1;u.pose='defeat';u.poseTime=Math.max(0,t-f.start);
+    if(s.stow?.local&&t>=s.stow.start){
+      const winner=frame.units[s.actor];
+      winner.pose='sheathe';winner.poseTime=t-s.stow.start;winner.motionFrame=null;
+    }
     frame.phase=t<f.knee?'決着':t<f.weapon?'膝をつく':t<f.body?'倒れ込み':t<f.end?'着地':s.target==='ally'?'敗北':'撃破';
     return frame;
   }
@@ -731,6 +744,10 @@
     const riding=mounted(c.scene,side,s);
     const pose=present(c,E.evaluate(c,time)).units[side].pose;
     if(pose==='defeat')return {role:riding?'rider':'foot',action:'defeat'};
+    if(s?.actor===side&&s.stow&&time>=s.stow.start){
+      const i=fallIndex(s.stow,time);
+      return {role:'foot',action:'sheathe',stow:M.stow.last*i/(s.stow.frames.length-1)};
+    }
     if(s?.actor===side&&s.technique)return {role:riding?'rider':'foot',
       action:s.weaponMotion.attackPose,technique:s.technique};
     let action=pose;

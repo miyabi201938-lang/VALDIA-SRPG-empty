@@ -125,7 +125,10 @@ body:has(#film:not([hidden])) {background:#10141b}
 #filmStowName {flex:1;min-width:0;line-height:1.4}
 #film #filmStow button {font-size:12px;padding:4px 7px;min-height:32px;white-space:nowrap}
 #film #filmStow button[aria-current=true] {color:#cce2ff;border-color:#789ecc;background:#24354e}
-#filmStow[hidden] {display:none}
+#filmStowEdit {flex-wrap:wrap;gap:5px;color:var(--faint);font-size:11px;margin:0 0 5px}
+#filmStowSource {flex:1;min-width:68px}
+#film #filmStowEdit button {min-height:34px;padding:5px 8px;font-size:12px;white-space:nowrap}
+#filmStow[hidden],#filmStowEdit[hidden],#film #filmStowReset[hidden] {display:none}
 #filmFall {font-size:12px;justify-content:flex-end;padding:6px 0 4px;border-top:1px solid var(--edge);gap:5px}
 :is(#filmBow,#filmGesture) {border-top:1px solid var(--edge);gap:5px;padding:7px 0;font-size:12px}
 :is(#filmBow,#filmGesture,#filmFootwork)[hidden] {display:none}

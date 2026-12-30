@@ -113,3 +113,46 @@ test('victory cues follow the blade and leave all HP, timing, prepared artwork a
   }
   for(const id of ['gina','lucas','gareth'])assert.equal(cues(compile(take(id))).length,0);
 });
+
+test('A held sheathing cel retimes only the outro and its own two sounds',()=>{
+  const P=require('./frame-pack');
+  for(const ally of ['mira','felix']){
+    const s=D.example(E,'riposte',new URLSearchParams({ally}));
+    const before=D.extend(E.compile(s)),base=before.segments.at(-1).stow;
+    const step=ally==='mira'?56:49;
+    for(const count of [16,26,32]){
+      const files=Array.from({length:count},(_,i)=>i);
+      const exposures=files.map(()=>step),to=f=>Math.round(f*(count-1)/M.stow.last);
+      exposures[to(13)]=168;
+      const track=id=>P.track(files,step,P.timing({pose:'sheathe',stowActor:id,durations:exposures},count));
+      const compile=id=>{
+        const tracks={ally:{sheathe:track(id)}};
+        return D.extend(E.compile(s,{},{},{},tracks),tracks);
+      };
+      const c=compile(ally),z=c.segments.at(-1),f=z.stow;
+      assert.deepEqual(c.final,before.final);
+      assert.deepEqual(c.segments.map(v=>v.impact),before.segments.map(v=>v.impact));
+      near(f.start,base.start);
+      near(f.seat-f.mouth,(step*(to(23)-to(13)-1)+168)/1000);
+      const sounds=sound.soundPlan(c).filter(x=>['slide','latch'].includes(x.sound));
+      assert.deepEqual(sounds.map(x=>x.time),[f.mouth,f.seat]);
+      assert.equal(f.local,true);
+      assert.equal(D.studioShot(E,c,'ally',f.start-.001).action,z.weaponMotion.attackPose);
+      assert.equal(D.studioShot(E,c,'enemy',f.start).action,'defeat');
+      for(const [i,t] of f.frames.entries()){
+        assert.equal(D.fallIndex(f,t),i);
+        const shot=D.studioShot(E,c,'ally',t);
+        assert.equal(shot.action,'sheathe');assert.equal(to(shot.stow),i);
+        const u=D.present(c,E.evaluate(c,t)).units.ally;
+        assert.equal(u.pose,'sheathe');
+        assert.equal(P.at(files,u.pose,u.poseTime,step,{durations:exposures}),i);
+      }
+      const other=compile(ally==='mira'?'felix':'mira');
+      assert.deepEqual(other.segments.at(-1).stow,base);
+    }
+  }
+  assert.throws(()=>P.timing({pose:'sheathe',stowActor:'mira',character:'felix'},32));
+  assert.throws(()=>P.timing({pose:'attack',stowActor:'mira'},32));
+  assert.throws(()=>P.timing({pose:'sheathe',stowActor:'gina'},32));
+  assert.throws(()=>P.timing({pose:'sheathe',stowActor:'mira'},1));
+});

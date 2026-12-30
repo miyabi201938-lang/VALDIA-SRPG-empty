@@ -1,13 +1,19 @@
 /* Local animation preview transport. Not a shared asset index or scene save. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ValdiaPreviewFramePack=api})(globalThis,function(){
 'use strict';
-const SCHEMA='valdia-battle-preview-frames',MAX=32,MAX_BYTES=16*1024*1024,MAX_PIXELS=16*1024*1024,poses=['idle','ready','move','attack','followup','critical','hit','evade','guard','defeat','recover'];
+const SCHEMA='valdia-battle-preview-frames',MAX=32,MAX_BYTES=16*1024*1024,MAX_PIXELS=16*1024*1024,poses=['idle','ready','move','attack','followup','critical','hit','evade','guard','defeat','recover','sheathe'];
 const requireValue=(v,msg)=>{if(!v)throw Error(msg)};
 function ordered(files){return Array.from(files).sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true,sensitivity:'base'}))}
 // Optional cel timing for the direct studio link. Plain old uniform packs are unchanged.
 function timing(meta,count){
  const t={};
  if(meta?.dismount===true)t.dismount=true;
+ if(meta?.stowActor!==undefined||meta?.pose==='sheathe'){
+   const actor=meta.stowActor??meta.character;
+   requireValue(['mira','felix'].includes(actor)&&(!meta.character||meta.character===actor)&&
+     (meta.pose==null||meta.pose==='sheathe')&&count>=2,'納刀にはミラかフェリックスの連番が必要です');
+   t.stowActor=actor;
+ }
  if(meta?.technique!==undefined){
    requireValue(['cleave','breaker','lunge','couch'].includes(meta.technique),'攻撃動作が不正です');
    t.technique=meta.technique;
@@ -54,7 +60,8 @@ function track(frames,ms,meta){
  const times=meta?.durations??frames.map(()=>ms);
  const duration=times.reduce((sum,n)=>sum+n,0);
  const contact=meta?.impact==null?null:times.slice(0,meta.impact).reduce((sum,n)=>sum+n,0);
- return {duration,contact,...(meta?.technique?{technique:meta.technique,exposures:[...times]}:{})};
+ return {duration,contact,...(meta?.technique?{technique:meta.technique,exposures:[...times]}:{}),
+   ...(meta?.stowActor?{stowActor:meta.stowActor,exposures:[...times]}:{})};
 }
 function at(frames,pose,seconds,ms,meta){
  if(!frames?.length)return '';

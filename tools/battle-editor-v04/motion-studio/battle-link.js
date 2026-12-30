@@ -52,7 +52,9 @@
   const riding=params.get('role')==='rider';
   const request=params.get('action');
   const fallPosition=M.clamp((Number(params.get('fall'))||0)/M.fall.last);
+  const stowPosition=M.clamp((Number(params.get('stow'))||0)/M.stow.last);
   function linkedAction(){
+    if(!riding&&request==='sheathe'&&['mira','felix'].includes(actor))return 'sheathe';
     if(request==='defeat')return 'collapse';
     const key=params.get('technique');
     if(Object.hasOwn(M.specials,key)&&Object.hasOwn(M.actions(riding?'rider':'foot'),key))return key;
@@ -61,6 +63,7 @@
     return Object.hasOwn(I.sourceActions,request)?I.sourceActions[request]:'slash';
   }
   function targetPose(p){
+    if(p.action==='sheathe'&&p.role==='foot'&&['mira','felix'].includes(p.current))return 'sheathe';
     const own=M.spec(p).pose;
     if(p.role!==(riding?'rider':'foot')||p.action!==linkedAction())return own;
     return ['critical','followup','defeat'].includes(request)?request:own;
@@ -81,7 +84,7 @@
     }
     M.select(p,actor,riding?'rider':'foot',linkedAction());
     const first=Object.values(M.clip(p).sheets)[0];
-    p.angle=first?.angle??(side==='enemy'?302:riding||request==='defeat'||p.action==='snipe'||Object.hasOwn(M.specials,p.action)?67:64);
+    p.angle=first?.angle??(side==='enemy'?302:riding||request==='sheathe'||request==='defeat'||p.action==='snipe'||Object.hasOwn(M.specials,p.action)?67:64);
   }
   async function send(p,frame){
     if(!connected||!window.opener||window.opener.closed)throw Error('元の画面を開き直すか、書き出しから「バトル用JSON」をお使いください。');
@@ -98,8 +101,9 @@
       window.addEventListener('message',result);
       const timer=setTimeout(()=>{finish();reject(Error('応答がありません。元のタブの確認画面をご覧ください。'))},90000);
       const fall=p.action==='collapse'?Math.round(frame*M.fall.last/Math.max(1,M.last(p))):null;
-      window.opener.postMessage({type:channel,ticket,actor,side,blob,fall},location.origin);
+      const stow=p.action==='sheathe'?M.clamp(Math.round(frame),0,M.last(p)):null;
+      window.opener.postMessage({type:channel,ticket,actor,side,blob,fall,stow},location.origin);
     });
   }
-  root.ValdiaStudioLink={shared,connected,locate,send,hosted,actor,targetPose,side,fallPosition};
+  root.ValdiaStudioLink={shared,connected,locate,send,hosted,actor,targetPose,side,fallPosition,stowPosition};
 })(globalThis);

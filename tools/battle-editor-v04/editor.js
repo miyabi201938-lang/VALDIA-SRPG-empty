@@ -10,8 +10,8 @@ const sharedBase=location.protocol==="file:"?S.base:new URL("../../",document.ba
 const sharedURL=url=>url?.startsWith(S.base)?sharedBase+url.slice(S.base.length):url;
 let cinema=null,tryout=null,loadingCatalog=false;
 const Q=window.ValdiaQuickMotion,W=window.ValdiaWeaponMotion,R=window.ValdiaReactionFX,reactionAudio=R.createAudio();
-const spriteSwap=window.ValdiaSpriteSwap.create(), P=window.ValdiaPreviewFramePack,previewPoses=[...new Set([...E.POSES,"move","critical","recover"])];
-const labels={move:"走行",recover:"構え直し",ally:"味方",enemy:"敵",hit:"命中",miss:"回避",guard:"防御",critical:"必殺",melee:"近接",ranged:"遠距離",magic:"魔法",idle:"待機",ready:"構え",attack:"攻撃",followup:"追撃",evade:"回避",defeat:"撃破"};
+const spriteSwap=window.ValdiaSpriteSwap.create(), P=window.ValdiaPreviewFramePack,previewPoses=[...new Set([...E.POSES,"move","critical","recover","sheathe"])];
+const labels={move:"走行",recover:"構え直し",sheathe:"納刀",ally:"味方",enemy:"敵",hit:"命中",miss:"回避",guard:"防御",critical:"必殺",melee:"近接",ranged:"遠距離",magic:"魔法",idle:"待機",ready:"構え",attack:"攻撃",followup:"追撃",evade:"回避",defeat:"撃破"};
 const timingLabels={windup:"構え",travel:"突撃／発射",impact:"命中・反応",recover:"復帰"};
 const sideLabel=s=>labels[s]||s, poseLabel=p=>p==="hit"?"被弾":(labels[p]||p), $text=(id,t)=>{$(id).textContent=t};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -852,7 +852,13 @@ function applyAsset(){
 }
 function clearLocalPose(side,pose){for(const u of localPoses[side][pose]||[])releaseURL(u);delete localPoses[side][pose];delete localFrameMs[side][pose];delete localMeta[side][pose]}
 function startPosePreview(side,pose){
- if(!compiled)return;stop();const base=E.evaluate(compiled,0),choice=quickChoice(side,pose);
+ if(!compiled)return;
+ if(pose==="sheathe"&&(side!=="ally"||!localPoses.ally.sheathe?.length||
+   localMeta.ally.sheathe?.stowActor!==scene.motion.sides.ally.character)){
+   const msg="納刀はこの人物用の連番を登録後に再生できます。標準の動きは演出プレビューの「動作比較」で確認できます。";
+   $text("quickStatus",msg);$text("localAssetStatus",msg);return;
+ }
+ stop();const base=E.evaluate(compiled,0),choice=quickChoice(side,pose);
  poseMode={side,pose,start:performance.now()};
  function draw(stamp){if(!poseMode)return;const seconds=Math.max(0,(stamp-poseMode.start)/1000),motionFrame=choice&&W?W.sample(choice,pose,seconds*1000,side,!["idle","ready","move"].includes(pose),pose==="move"):null;renderFrame(base,{side,pose,seconds,motionFrame});raf=requestAnimationFrame(draw)}raf=requestAnimationFrame(draw)
 }
@@ -937,12 +943,20 @@ async function importPreviewFrames(input,isPack,quick=false){
  if(isPack){const f=files[0];if(f.size>24*1024*1024)throw Error("JSONは24MB以内");data=await P.readPack(JSON.parse(await f.text()),decodePreviewPNG)}
  else{const sorted=P.ordered(files);data={files:sorted,pose,frameMs:clamp(Math.round(Number($("frameMs").value)||120),40,3000),...await P.validate(sorted,decodePreviewPNG)}}
  if(token!==previewImportSerial||scene!==original||draftAssetVersion!==draftVersion||draftBusy||$("assetSide").value!==side||$("assetPose").value!==pose){if(quick&&token===previewImportSerial)$text("quickStatus","設定が変わったため読み込みを中止しました。もう一度試してください。");return;}
+ if(data.pose==="sheathe"){
+   const owner=scene.motion?.sides[side]?.character;
+   if(side!=="ally"||!["mira","felix"].includes(owner)||data.stowActor&&data.stowActor!==owner)
+     throw Error("納刀は作画に合うミラまたはフェリックスの味方側で読み込んでください。");
+   if(data.files.length<2)throw Error("納刀には2枚以上の連番が必要です。");
+   data.stowActor=owner;
+ }
  const known=Q.knownFramePose(data.files.map(f=>f.name));if(known&&data.pose!==known)throw Error("この画像は"+poseLabel(known)+"用です。正しい動作の欄で読み込んでください。");
  if(quick&&isPack&&data.pose!==pose)throw Error("選んだ動作は"+poseLabel(pose)+"ですが、JSONは"+poseLabel(data.pose)+"用です。正しい行から読み込んでください。");
  if(localPoses[side][data.pose]?.length&&!confirm(sideLabel(side)+"・"+poseLabel(data.pose)+"の端末仮フレームを置き換えますか？")){renderAssetFields();if(quick)$text("quickStatus","置き換えを中止しました。");return}
  const previousMeta=localMeta[side][data.pose]||Q.metadata(scene.assets[side]);const urls=[];try{for(const f of data.files)urls.push(localURL(f))}catch(e){for(const u of urls)releaseURL(u);throw e}
  stop();clearLocalPose(side,data.pose);localPoses[side][data.pose]=urls;localFrameMs[side][data.pose]=data.frameMs;
  localMeta[side][data.pose]=isPack?{...Q.metadata(data),...P.timing(data,data.files.length)}:Q.metadata(previousMeta);
+ if(data.pose==="sheathe")localMeta[side][data.pose].stowActor=data.stowActor;
  if(quick&&scene.motion)scene.motion.enabled=true;assetVersion();$("assetPose").value=data.pose;renderAssetFields();renderMotionFields();rebuild();
  if(quick)$text("quickStatus",sideLabel(side)+"・"+poseLabel(data.pose)+"に"+data.files.length+"枚を登録しました。");
  $text("localAssetStatus",data.files.length+"枚／"+data.width+"×"+data.height+"／"+data.frameMs+"ms。単体再生、または戦闘再生で確認できます。")
@@ -992,7 +1006,7 @@ if(E.setLibraries&&M&&S){
 // Simple controls operate on the same scene, draft and frame importer as the advanced editor.
 let quickTarget=null;
 function quickChoice(side,pose){
- if(!W||!M||!scene.motion)return null;
+ if(!W||!M||!scene.motion||pose==="sheathe")return null;
  const a=scene.motion.sides[side],lib=a.source==="local"?localLibrary:a.source==="shared"?sharedLibrary:M.merge(localLibrary,sharedLibrary).data;
  return W.pick(lib,a.character,a.weapon,pose,a.preferred?.[pose],a.classId,a.baseClassId,a.preferred?.attack);
 }
@@ -1212,7 +1226,7 @@ function finishTake(){
  const url=new URL(location.href);
  if(url.searchParams.has("take")){
    for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition"])url.searchParams.delete(key);
-   if(["grip","face","sheath"].includes(url.searchParams.get("detail")))url.searchParams.delete("detail");
+   if(["grip","face","sheath","kit"].includes(url.searchParams.get("detail")))url.searchParams.delete("detail");
    try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
  }
 }
@@ -1228,13 +1242,14 @@ function openStudio(side){
  if(!/^[a-z][a-z0-9_-]{0,46}$/.test(who)||Object.hasOwn(Object.prototype,who)){
    cinema.hint("この人物IDは工房の形式と異なります。詳細編集の仮登録から作画を指定できます。");return;
  }
- const address=new URL("motion-studio/?v=20261229-4",location.href);
+ const address=new URL("motion-studio/?v=20261230-6",location.href);
  address.searchParams.set("from","battle");address.searchParams.set("side",side);address.searchParams.set("actor",who);
  const shot=Director.studioShot(E,compiled,side,t);
  address.searchParams.set("role",shot.role);
  address.searchParams.set("action",shot.action);
  if(shot.shooting)address.searchParams.set("shooting",shot.shooting);
  if(shot.technique)address.searchParams.set("technique",shot.technique);
+ if(shot.action==="sheathe")address.searchParams.set("stow",String(shot.stow));
  if(shot.action==="defeat"){
    const f=compiled.segments.at(-1)?.fall;
    if(f)address.searchParams.set("fall",String(Director.fallIndex(f,t)));
@@ -1277,6 +1292,7 @@ window.addEventListener("message",async event=>{
    if(cinema){
      $("filmSide").value=side;cinema.mode(true);
      const seg=compiled?.segments.find(s=>
+       s.actor===side&&data.pose==="sheathe"&&s.stow?.local||
        s.actor===side&&(["ready","idle","move","recover"].includes(data.pose)||s.weaponMotion?.attackPose===data.pose)||
        s.target===side&&s.weaponMotion?.reactionPose===data.pose);
      for(const url of localPoses[side][data.pose])cinema.stage.preload(url);
@@ -1284,6 +1300,7 @@ window.addEventListener("message",async event=>{
        const selected=event.data.fall;
        const fallTime=Number.isInteger(selected)?seg.fall?.frames[selected]:null;
        const time=({ready:seg.start,idle:0,move:seg.start+(seg.weaponMotion?.ready||0)/1000+.03,recover:seg.settle+.02,
+         sheathe:seg.stow?.frames[event.data.stow]??seg.stow?.mouth,
          defeat:fallTime??seg.fall?.knee})[data.pose]??(data.arrowRelease?Director.shotWindow(seg,scene.motionSpeed.attack).aim:seg.impact);
        seekTo(time);
      }else seekTo(0);
@@ -1336,6 +1353,15 @@ function attachCinema(){
    },
    environmentFocus,redraw:refreshStill,stop,playing:()=>playing,play,pause:()=>{stop();showTime()},seek:seekTo,
    jump(i,seconds){selected=i;renderStrikes();renderTimeline();seekTo(seconds)},
+   resetStow(){
+     const before=compiled?.segments.at(-1)?.stow;
+     if(!before?.local||!confirm("端末の納刀の作画を外しますか？　工房のデータと他の動作は残ります。"))return;
+     const fraction=t<before.start?null:Director.fallIndex(before,t)/(before.frames.length-1);
+     stop();clearLocalPose("ally","sheathe");assetVersion();renderAssetFields();rebuild();
+     const stow=compiled?.segments.at(-1)?.stow;
+     if(stow&&fraction!=null)seekTo(stow.frames[Math.round(fraction*(stow.frames.length-1))]);
+     cinema.hint(stow?"納刀を標準の動きに戻しました。":"納刀の作画を外しました。登録済みの構えを優先します。");
+   },
    shooting:setShooting,technique:setTechnique,
    save:download,take:openTake,set:setCondition,refresh:()=>loadForFilm(),studio:openStudio,
    speech(side){$("portraitFxSide").value=side;renderPortraitFxFields();switchSpeechPerson(scene.motion.sides[side].character)}
