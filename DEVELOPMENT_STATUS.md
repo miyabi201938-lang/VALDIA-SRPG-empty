@@ -1,3 +1,7 @@
+## 2026-12-31 足の接地とマントの追従を比較
+- [ジーナの片膝射撃](tools/battle-editor-v04/?take=showcase&ally=gina&book=moves&move=snipe&angle=67&detail=feet)・[ミラのマント](tools/battle-editor-v04/?take=showcase&ally=mira&book=moves&move=cleave&angle=67&detail=cape)。「装備」で上半身、足元、マント、全身を比較。比較画像も同じ範囲で保存。
+- 踵とつま先を連動させ、革靴・鉄靴・鐙を描き分け。肩から裾までの長さを保ち、走りと騎乗の周期に合わせて布のひだと縁取りを動かす。新規の配布画像なし。試写用の足元・マント各5点の書き出しと、112件のテストを確認。
+
 ## 2026-12-31 台詞に合わせて目元と口元を動かす
 - [ガレスの防御](tools/battle-editor-v04/?take=reading&ally=gareth&cue=guard)・[ジーナの疲労](tools/battle-editor-v04/?take=reading&ally=gina&cue=spent)・[フェリックスの勝利](tools/battle-editor-v04/?take=reading&ally=felix&cue=victory)・[ルーカスの敗北](tools/battle-editor-v04/?take=reading&ally=lucas&cue=defeat)。試写用の4人に4表情ずつ。眉・目と口を分けて、台詞の状態と音声の強弱を別々に反映。追加画像は試写用 WebP 63,930 B。
 - 16表情の照合、発声中の閉口、負傷からの回復、動きの抑制、人物別の画像を差し替えた場合の対象外判定を確認。ミラの専用表情と正式な共有素材は変更なし。

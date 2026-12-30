@@ -2,6 +2,12 @@
 
 [エディタ](../tools/battle-editor-v04/index.html) の「演出プレビュー」と「詳細編集」は同じシーンを操作します。実際の動作には HTTP 配信が必要です。GitHub Pages か、リポジトリ直下で `python3 -m http.server 4173 --bind 127.0.0.1` を起動して [ローカルで開く](http://127.0.0.1:4173/tools/battle-editor-v04/) 方法が使えます。
 
+## 足元とマントをコマごとに比べる
+
+「設定画」→「動作比較」→「装備」で、同じコマの骨格と完成画を並べます。「足元」は膝からつま先までを固定した画角で追います。[ジーナの狙撃](../tools/battle-editor-v04/?take=showcase&ally=gina&book=moves&move=snipe&angle=67&detail=feet)では赤い線が右膝、青い線が踏ん張る左足の位置です。[ルーカスの騎槍突撃](../tools/battle-editor-v04/?take=showcase&ally=lucas&book=moves&move=couch&angle=67&detail=feet)では鐙と足首を確認できます。
+
+[ミラの踏み込み](../tools/battle-editor-v04/?take=showcase&ally=mira&book=moves&move=cleave&angle=67&detail=cape)の「マント」では金の線が布の中心です。「−1」「＋1」で前後のコマへ移り、「動作PNG」で表示中の比較を保存できます。「装備」をもう一度押すと待機姿勢との比較に戻ります。
+
 ## 台詞欄の表情を見る
 
 [ジーナの疲労限界](../tools/battle-editor-v04/?take=reading&ally=gina&cue=spent)を開き、「台詞から再生」を押します。ガレス、ジーナ、フェリックス、ルーカスの試写用顔グラでは、気迫・安堵・疲労・苦痛を使い分けます。被弾時は一瞬目を閉じてから薄目に戻ります。敗北時は目を閉じたままです。声がある台詞は音の強弱で口が開き、息継ぎで閉じます。「試聴」と戦闘画面で同じ口形を使います。

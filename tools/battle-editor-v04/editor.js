@@ -1246,7 +1246,7 @@ function finishTake(){
  const url=new URL(location.href);
  if(url.searchParams.has("take")){
    for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition","row","cue"])url.searchParams.delete(key);
-   if(["grip","face","sheath","kit"].includes(url.searchParams.get("detail")))url.searchParams.delete("detail");
+   if(["grip","face","sheath","kit","feet","cape"].includes(url.searchParams.get("detail")))url.searchParams.delete("detail");
    try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
  }
 }

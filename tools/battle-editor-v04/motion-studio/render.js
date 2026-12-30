@@ -225,13 +225,22 @@
       line([body,shoulders,z.neck,head],colors[2],2.6);
       if(['tail','long'].includes(z.a.style))line(z.tail,colors[2],1.15);
       if(['sword','dagger'].includes(z.a.weapon))line([z.sheath,z.sheathEnd],colors[3],1.32);
+      const local=point=>R.project(point,-z.yaw);
+      if(guide&&z.a.cape){
+        const track=z.cape.map(row=>row.center);
+        line(track,colors[3],1.52);
+        for(let i=2;i<track.length;i+=2)dot(track[i],colors[3],2.25);
+      }
       for(const id of ['L','R']){
         const col=colors[id==='R'?0:1],a=arms[id],l=legs[id];
         line([shoulders,a.shoulder,a.elbow,a.wrist],col,2.4);
+        const joints=R.shoePose(z,l).joints.map(local);
         line([body,l.hip,l.knee,l.ankle],col,2.4);
+        line(joints,col,1.95);
+        dot(joints[1],col,2.4);
+        dot(joints[2],col,2,l.contact||l.kneeContact);
         for(const p of [a.shoulder,a.elbow,l.hip,l.knee])dot(p,col,3.1);
       }
-      const local=point=>R.project(point,-z.yaw);
       if(z.weapon.axe){
         const {butt,poll,contact,corners}=z.weapon.axe;
         if(!z.weapon.released)line([arms.R.wrist,z.weapon.hand],colors[0],2.4);

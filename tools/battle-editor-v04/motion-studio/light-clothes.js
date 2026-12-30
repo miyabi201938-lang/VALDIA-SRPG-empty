@@ -12,8 +12,8 @@
     return textile(d,far?tone(b,-.23):b,w);
   }
   function leg(d,id,far){
-    const {P,pose,a,c,shape,ellipse,transform,restore,bone,line,yaw}=d;
-    const v=pose.legs[id],hip=P(v.hip),knee=P(v.knee),ankle=P(v.ankle),s=v.s;
+    const {P,pose,a,c,shape,ellipse,transform,restore,bone,line}=d;
+    const v=pose.legs[id],hip=P(v.hip),knee=P(v.knee),ankle=P(v.ankle);
     const base=d.light==='archer'?'#43333a':'#343240',pants=tone(base,far?-.25:0);
     const width=a.width;
     let l=bone(hip,knee);
@@ -29,7 +29,7 @@
     line('M-12 3 Q-4 9 9 7 M-6 2 L8 5',tone(pants,.19),1.1);
     restore();
     if(!d.kit?.limb(d,5,knee,ankle,far))bootShaft(d,knee,ankle,width,far);
-    foot(d,ankle,v,s,yaw,far);
+    root.ValdiaHuman.shoe(d,v,far);
   }
   function bootShaft(d,knee,ankle,width,far){
     const {bone,c,shape,line,transform,restore}=d;
@@ -45,16 +45,6 @@
       line('M-'+(w-1)+' 0 H'+(w-1),'#e6bb827c',1.1);
       if(!far)d.button(6,2,1.31);restore();
     }
-    restore();
-  }
-  function foot(d,ankle,v,s,yaw,far){
-    const {pose,transform,restore,shape,line}=d;
-    const view=sin(yaw)+s*.25*cos(yaw),face=view>=0?1:-1;
-    const length=12+16*Math.abs(view);
-    transform(ankle,face*clamp(v.roll,0,pose.b.fall==null?68:100)*D,face,1);
-    shape('M-10 -5 L8 -6 Q10 2 '+(length-4)+' 5 Q'+(length+2)+' 6 '+length+' 13 H-11Z',leather(d,17,far),ink,1.35);
-    shape('M-11 10 Q2 13 '+length+' 10 V15 H-11Z','#241b29',ink,1.24);
-    line('M-6 -2 Q0 1 10 -1 M10 4 Q16 5 '+(length-3)+' 8','#dc9d6c8e',.88);
     restore();
   }
   function torso(d){

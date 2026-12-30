@@ -16,91 +16,178 @@
     }
     return path;
   }
-  // Use the projected cloth edges for framing, too. The rig's two fabric
-  // anchors can coincide in profile even when the rolled hem is fully visible.
-  function capeRows(pose) {
-    const {P,a,yaw,b}=pose, swing=pose.t*tau*(b.go?2:1);
+  // Advect low-frequency folds from the shoulder seam to the hem. Everything
+  // is sampled at the requested frame, including backward scrubbing and export.
+  function drape(z){
+    const {a,t,b,horse:h}=z;
+    const strength=clamp(Math.abs(b.flow));
+    const cycles=b.go||h?.fast?2:1;
+    const wind=t*tau*cycles;
+    const rest=b.fall==null?0:smooth((b.fall-9)/6);
+    const gust=(.24+.76*strength)*a.flow*(1-rest);
+    const sway=(b.twist+13)*D;
+    const phase=u=>wind-5.6*u+.44*sin(t*tau-2*u);
+    return {gust,phase,sway};
+  }
+  // Both borders use the projected tangents between cloth bones. In profile
+  // even a narrow overlap should reveal the inner folds.
+  function capeRows(pose,f=drape(pose)) {
+    const {P,a,yaw,b}=pose;
     const center=pose.cape.map(row=>P(row.center));
+    const yawAbs=Math.abs(sin(yaw));
     return center.map((q,i)=>{
-      const u=i/10, yawAbs=Math.abs(sin(yaw));
-      const delta=sub(center[Math.min(10,i+1)], center[Math.max(0,i-1)]);
-      // Construct the projected rim orthogonal to the centerline so side views
-      // retain the rolled underside of the cloth, even at the fast wind limit.
+      const u=i/10,w=f.phase(u);
+      const delta=sub(center[Math.min(10,i+1)],center[Math.max(0,i-1)]);
       const theta=Math.atan2(-delta[0],Math.max(4,delta[1]));
-      const sideWidth=20+32*u+u*9*b.flow;
-      const radius=(mix((41+35*u),sideWidth,yawAbs)*a.width)*(1+u*.05*cos(5*u+swing));
-      const height=b.fall===undefined&&!b.kneel?radius:Math.min(radius,Math.max(2,-q[1]-6));
-      const offset=[radius*cos(theta),height*sin(theta)];
-      const far=sub(q,offset),near=add(q,offset);
-      far[1]+=3*sin(swing+5*u)*u;
-      near[1]+=3*cos(swing*.7+5*u)*u;
-      return [far,near];
+      const rho=20+32*u+u*8*b.flow;
+      const radius=mix(41+35*u,rho,yawAbs)*a.width;
+      const cross=[cos(theta),sin(theta)],along=[-sin(theta),cos(theta)];
+      const drop=clamp((-q[1]-5)/(radius+.1));
+      const spread=(.07*sin(w)+.049*sin(2*w+.52))*f.gust*u;
+      const drift=u*(.075*sin(w+1.45)*f.gust+.10*f.sway*cos(2*u));
+      const rim=(side)=>{
+        const edge=radius*(side*(1+spread)+drift+.035*u*sin(w-1.7*side)*f.gust);
+        const billow=u*(2.2*side+f.gust*(4.1*cos(w+side*.72)+1.15*sin(2*w)));
+        const y=q[1]+(edge*cross[1]+billow*along[1])*drop;
+        return [q[0]+edge*cross[0]+billow*along[0],Math.min(-2.6,y)];
+      };
+      return [rim(-1),rim(1)];
     });
   }
   function cape(d) {
     const {P,a,pose,yaw,c,shape,grad,line}=d;
     if(!a.cape)return;
-    const {b}=pose, swing=pose.t*tau*(b.go?2:1);
-    const rows=capeRows(pose);
-    const point=(i,x)=>between(rows[i][0],rows[i][1],x);
+    const f=drape(pose),rows=capeRows(pose,f);
     const mid=P(pose.shoulders),back=cos(yaw)<0;
     const uniform=root.ValdiaModel.mantles[root.ValdiaModel.mantleOf(a)];
     const outer=uniform.outer||tone(a.metal,-.68),lining=uniform.lining||tone(a.cloth,.06);
     const gold=uniform.edge||a.gold;
+    const point=(i,s)=>between(rows[i][0],rows[i][1],s);
     const top=point(0,.5),bottom=point(10,.5);
-    const fabric=grad(top[0],top[1],bottom[0],bottom[1],tone(outer,-.1),back?outer:tone(lining,-.39),back?tone(outer,.1):lining);
-    const stem=rows.map(r=>r[0]), edge=rows.map(r=>r[1]).reverse();
-    const hem=[];
-    for(let i=1;i<=5;i++){
-      const p=point(10,i/6),wave=(5+2*Math.abs(b.flow))*sin(i*2.7+swing*.4);
-      p[1]+=wave*(1-.65*Math.abs(b.flow));
-      p[0]-=wave*pose.dir*b.flow;
-      if(b.fall!==undefined||b.kneel)p[1]=Math.min(-2,p[1]);
-      hem.push(p);
-    }
-    const rim=[point(10,0),...hem,point(10,1)];
-    const mask=seam(stem);
-    seam(rim,mask,false);seam(edge,mask,false);mask.closePath();
-    shape(mask,fabric,ink,1.8);
-    c.save();c.clip(mask);
-    const fold=(u,v,w)=>rows.map((r,i)=>point(i,u+(v-u)*i/10+w*sin(swing*.64-i*.49)*(i/10)));
-    const strip=(a1,a2,x1,x2,w,col)=>{
-      const path=seam(fold(a1,x1,w));
-      seam(fold(a2,x2,w).reverse(),path,false);path.closePath();shape(path,col,null);
+    const dye=(...colors)=>grad(top[0],top[1],bottom[0],bottom[1],...colors);
+    const tint=back?outer:lining;
+    const fabric=dye(tone(outer,-.26),tone(tint,-.40),tone(tint,.035),tone(tint,-.17));
+    const axis=sub(bottom,point(9,.5)),len=Math.hypot(...axis)||1;
+    // Fray-free, rolled binding. The gold thread follows the bottom edge,
+    // including when the cloak flies almost horizontally behind a rider.
+    const hem=(s,inset=0)=>{
+      const p=point(10,s),phase=f.phase(1);
+      const wave=sin(pi*s)*(4.6*sin(6*pi*s-.64)+f.gust*(3.4*cos(4*pi*s+phase)+2.4*sin(7*pi*s-phase)));
+      const v=mul(axis,(wave-inset)/len);
+      return [p[0]+v[0],Math.min(-2.2,p[1]+v[1])];
     };
+    const rim=inset=>Array.from({length:19},(_,i)=>hem(i/18,inset));
+    const mask=seam(rows.map(r=>r[0]));
+    seam(rim(0),mask,false);seam(rows.map(r=>r[1]).reverse(),mask,false);mask.closePath();
+    shape(mask,fabric,ink,1.75);
+    c.save();c.clip(mask);
+    // All ridges use the same moving coordinate field. That keeps the thin
+    // highlights nested on their shadows through changing wind and turns.
+    const pleat=(l,r,curve=0)=>rows.map((row,i)=>{
+      const u=i/10,w=f.phase(u);
+      const x=mix(l,r,smooth(.76*u+.24*u*u))+curve*sin(pi*u);
+      const s=x+sin(pi*x)*(.041*u*sin(w+2*x)*f.gust+.032*f.sway*sin(u*pi));
+      return i===10?hem(s,-1.1):point(i,s);
+    });
+    function fold(a1,a2,x1,x2,curve,col){
+      const path=seam(pleat(a1,x1,curve));
+      seam(pleat(a2,x2,curve).reverse(),path,false);path.closePath();shape(path,col,null);
+    }
     const near=sin(yaw)>0;
-    strip(0,.34,0,back?1:near?.36:.13,.035,outer);
-    strip(.87,1,back?.69:near?.91:.65,1,-.03,outer);
-    strip(.22,.42,.06,.19,.035,'#100d21ab');
-    strip(.18,.21,.07,.10,.035,tone(outer,.24));
-    strip(.62,.89,.51,.73,.052,back?'#1412259f':'#380d28a2');
-    strip(.27,.49,.33,.39,.04,back?'#a298b01f':'#f973701f');
-    strip(.85,.95,.69,.81,-.042,'#0f0c223d');
-    strip(.85,.88,.68,.72,-.042,back?'#96849c38':'#ffe8b520');
-    line(seam(fold(.04,.024,.008)),tone(gold,-.22),1.45);
-    line(seam(fold(.964,.978,.008)),tone(gold,-.18),1.35);
-    line(seam(rim.map(v=>[v[0],v[1]-3])),gold,1.8);
+    const left=back?.155:near?.273:.10,right=back?.829:near?.91:.727;
+    const welt=dye(tone(outer,-.31),tone(outer,.055),outer,tone(outer,-.32));
+    fold(-.1,.29,-.1,left,.027,welt);
+    fold(.78,1.1,right,1.1,-.03,welt);
+    const interior=(x)=>mix(left,right,x);
+    const shadow=dye('#09091f80','#14091ab0','#1c0b1d9c','#0a071c84');
+    const shine=dye('#fff9e400','#ffcdc72a','#ffada92f','#ffeabc05');
+    const dark=back?'#0c0a1b98':'#20091f8f';
+    // Wider creases open downward from a few close pleats under the collar.
+    fold(.097,.22,.05,left-.021,.004,dye('#090b2089','#13111f46','#07091999'));
+    fold(.125,.159,.043,left*.54,-.012,shine);
+    fold(.29,.41,interior(.01),interior(.13),-.014,shadow);
+    fold(.37,.414,interior(.14),interior(.165),-.018,shine);
+    fold(.43,.47,interior(.16),interior(.39),.025,dye('#ffeee202','#ffa79212','#ffc39e25','#fee0bc02'));
+    fold(.49,.55,interior(.545),interior(.72),-.023,shadow);
+    fold(.535,.55,interior(.63),interior(.71),-.023,dark);
+    fold(.545,.565,interior(.72),interior(.77),-.013,shine);
+    fold(.65,.76,interior(.92),right,.032,dye('#08041c7b','#0d092041','#08052075'));
+    fold(.82,.90,right+.023,.963,-.04,'#0b071875');
+    fold(.864,.872,right+.013,right+.041,-.04,shine);
+    const lightThread=dye(tone(gold,-.4),gold,tone(gold,-.25),tone(gold,.16));
+    for(const s of [-1,1]){
+      const along=s===-1?pleat(.034,.026):pleat(.965,.974);
+      line(seam(along),ink,2.65);line(seam(along),lightThread,1.35);
+    }
+    line(seam(rim(3.35)),ink,3.65);
+    line(seam(rim(3.35)),lightThread,1.82);
+    line(seam(rim(5.4)),tone(gold,-.28),.65);
     c.restore();
     return {rows,mid};
   }
-  function shoe(d,ankle,s,roll,far) {
-    const {a,yaw,shape,transform,restore,grad,line,metal,gold}=d;
-    const view=sin(yaw)+s*.25*cos(yaw), face=view>=0?1:-1;
-    const length=13+17*Math.abs(view);
-    const base=tone(a.metal,far?-.24:0);
-    transform(ankle,face*(roll>0?Math.min(d.pose.b.fall===undefined?64:101,roll)*D:0),face,1);
-    shape('M-10 -6 L7 -5 Q12 3 '+(length-3)+' 6 L'+length+' 10  '+(length-1)+' 14 H-11Z',metal(base,13),ink,1.4);
-    shape('M-11 10 H1 Q10 13 '+length+' 10 V15 H-11Z','#251e2b',ink,1);
-    shape('M3 -2 Q11 4 '+(length-3)+' 5 L'+length+' 10 Q11 13 4 9Z',grad(6,1,6,12,tone(base,.62),base,tone(base,-.31)),ink,.85);
-    line('M-8 -5 L1 1 9 -5',a.gold,1.65);
-    line('M10 5 L11 9 M15 6 L16 10',ink,.7);
-    line('M-8 11 H-2',tone(base,.45),.63);
+  function shoe(d,v,far) {
+    const {a,pose,P,c,shape,ellipse,line,grad,metal,button,transform,restore}=d;
+    const {side,pitch,fore,ball,tip,width,riding}=root.ValdiaRig.shoePose(pose,v);
+    const ankle=P(v.ankle),plate=!d.light;
+    const base=tone(plate?a.metal:d.light==='archer'?'#794433':'#553b39',far?-.27:0);
+    const welt=tone(base,plate?.12:.02),sole='#241a23';
+    const glint=tone(base,far?.21:plate?.68:.34),edge=tone(a.gold,far?-.4:-.04);
+    // The width of the cuff stays constant at a frontal angle. The front
+    // section is foreshortened after the two rotations so it still meets the floor.
+    transform(ankle,0,side,1);
+    c.scale(width,1);
+    c.rotate(pitch);
+    const heel=(10.3+(a.width-1)*6)/width,neck=9.75/width;
+    const seam=ball+.4;
+    const leather=grad(-heel,0,neck,0,tone(base,-.5),tone(base,.06),base,tone(base,-.33));
+    const flank=plate?metal(base,heel,far?.18:.06):leather;
+    // Heel and flexible waist leave a little daylight below the arch.
+    shape('M-'+heel+' 8 Q-3 10 '+seam+' 9 L'+seam+' 15 H11 Q7 11 -1 12 L-2 15 H-'+(heel-.7)+' Q-'+(heel+1)+' 13 -'+heel+' 8Z',sole,ink,1.05);
+    shape('M-'+(heel-.3)+' -7 Q-3 -4 '+neck+' -7 Q'+(neck+.4)+' -1 '+(seam+.1)+' 3 L'+seam+' 11 Q9 10 5 9 Q-3 11 -'+heel+' 10 Q-'+(heel+1)+' 4 -'+(heel-.3)+' -7Z',flank,ink,1.26);
+    line('M-'+(heel-1)+' 11.9 L-2 11.8 M10 12 L'+seam+' 12',welt,.85);
+    line('M-'+(heel-1)+' 7 Q-6 6 -5 3 L-5 -2',tone(base,-.6),1.06);
+    line('M-'+(heel-1)+' 8 Q-6 7 -4 5',glint,.62);
+    // Front sole turns about the ball. The overlapping tongue covers the joint.
+    transform([ball,15],fore);
+    const toe=tip+.15;
+    shape('M-3 -3 Q6 -2 '+(toe-.1)+' -5 Q'+(toe+1.3)+' -2 '+(toe-1)+' -1 Q9 .35 -1 0Z',sole,ink,.96);
+    shape('M-6 -15 Q1 -13 '+(toe-5)+' -11 Q'+(toe+.7)+' -10 '+toe+' -5 Q7 -2 -4 -4 Q-7 -9 -6 -15Z',
+      grad(0,-15,0,-3,glint,tone(base,.11),base,tone(base,-.54)),ink,1.12);
+    line('M-1 -3 Q9 -2.5 '+(toe-.7)+' -4.6',welt,.95);
+    line('M3 -12 Q9 -11.7 '+(toe-2.3)+' -9.5',glint,.92);
+    line('M6 -11 Q10 -9 8 -5',tone(base,-.61),.97);
+    if(plate){
+      line('M3 -12 Q7 -9 5 -5 M-1 -13 Q2 -10 1 -5',ink,1);
+      line('M4 -12 Q8 -9 6 -5 M0 -13 Q3 -10 2 -5',glint,.81);
+    }else line('M7 -11 Q11 -8 9 -6',tone(base,.18),.73);
+    restore();
+    if(plate){
+      shape('M-'+heel+' -7 Q0 -2 '+neck+' -7 L'+(neck+.3)+' -2 Q2 4 -2 6 Q-6 0 -'+heel+' -2Z',metal(base,neck),ink,1.03);
+      line('M-'+heel+' -3 Q-6 -1 -2 5 Q0 3 '+neck+' -3',edge,1.65);
+      ellipse(-1,-.1,1.5,1.4,edge,ink,.66);
+      line('M8 -2 Q12 1 11 9 M11 1 Q16 4 14 10',ink,.9);
+      line('M9 -1 Q13 2 12 8 M12 2 Q17 5 15 9',glint,.82);
+    }else{
+      shape('M-'+heel+' -6 Q-2 -4 '+neck+' -7 L'+(neck+.2)+' -3 Q-1 1 -'+heel+' -2Z',tone(base,-.4),ink,1);
+      line('M-'+(heel-1)+' -5 Q-2 -3 '+neck+' -6',glint,.78);
+      shape('M-3 -6 L2 -6 L2 -2 H-3Z',tone(base,-.5),edge,1);
+      line('M-2 -4 H1',edge,.65);
+      line('M2 .5 Q6 3 9 2 M6 6 L13 4 M9 8 L14 7',tone(base,-.45),1.04);
+      line('M4 2 L9 3 M7 7 L13 5',tone(base,.22),.76);
+    }
+    if(riding){
+      // Boot in the iron, visible from either side of the saddle.
+      line('M6 15 L9 17 H23 L26 14 M9 16 Q5 9 13 -7 Q17 -9 21 -3 L25 15',ink,3);
+      line('M7 15 L10 17 H23 L26 14 M9 16 Q5 9 13 -7 Q17 -9 21 -3 L25 15',edge,1.55);
+      button(14,-6,1.65);
+    }
     restore();
   }
+
   function leg(d,id,far) {
     if(d.light)return root.ValdiaLight.leg(d,id,far);
     const {P,pose,a,c,shape,ellipse,transform,restore,bone,metal,line,grad,gold,button}=d;
-    const v=pose.legs[id],hip=P(v.hip),knee=P(v.knee),ankle=P(v.ankle),s=v.s;
+    const v=pose.legs[id],hip=P(v.hip),knee=P(v.knee),ankle=P(v.ankle);
     const base=tone(a.metal,far?-.31:.04), cloth=tone(a.metal,far?-.74:-.62);
     let l=bone(hip,knee);
     c.scale(a.width,1);
@@ -112,7 +199,7 @@
     shape('M-13 '+(.63*l)+' Q-3 '+(.65*l)+' 13 '+(.55*l)+' L7 '+(.75*l)+' -12 '+(.85*l)+'Z',tone(cloth,-.26),null);
     restore();
     if(d.kit?.limb(d,5,knee,ankle,far)){
-      shoe(d,ankle,s,v.roll,far);
+      shoe(d,v,far);
       return;
     }
     l=bone(knee,ankle);
@@ -133,7 +220,7 @@
     line('M1 -9 L1 11',tone(base,.58),1);
     button(-11,2,1.35);button(11,1,1.22);
     restore();
-    shoe(d,ankle,s,v.roll,far);
+    shoe(d,v,far);
   }
   function scabbard(d) {
     const {a,P,pose,c,bone,restore}=d,pair=root.ValdiaModel.blades[a.weapon];
@@ -811,5 +898,5 @@
       d.line(path,ink,3.8);d.line(path,'#87583c',1.96);
     }
   }
-  root.ValdiaHuman={render,capeRows,helmet,sword,lance,warAxe,shield,arrow};
+  root.ValdiaHuman={render,shoe,capeRows,helmet,sword,lance,warAxe,shield,arrow};
 })(globalThis);

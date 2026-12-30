@@ -734,22 +734,31 @@
     const tail=FK.preserveTailLengths(strand,[2.8*sin(t*tau)*b.flow, -7.5*b.flow*cos(t*tau*2),-31*b.flow]);
     const cape=[];
     const capeLen=h?163:226;
+    const segment=capeLen/10;
+    // A stride pumps the hem twice. The outer edge of the cloth trails
+    // changes of direction while the clasp stays at the shoulder.
+    const ripple=t*tau*(b.go||h?.fast?2:1);
+    const relax=falling?1-ease(b.fall,8,14):1;
     for(let i=0;i<=10;i++) {
       const u=i/10, lag=u*.9;
       // The cape settles into the same phase as the return to guard.
       const drag=b.pose?lag*.16*(1-ease(b.q,.79,1)):lag*.16;
       const lagWind=(b.slash||p.action==='thrust')?(b.pose?1.31:.85)*pulse(b.q-drag,.14,.55,.63,1):0;
       const wind=mix(b.flow,lagWind*a.flow,b.slash||p.action==='thrust'?u*.66:0);
-      const breeze=a.regiment&&!h&&!falling?.115*(.8+sin(t*tau-u*2.4))*(1-wind)*u:0;
+      const flutter=a.flow*relax*(.032+.11*Math.abs(wind))*sin(ripple-5*lag);
+      const breeze=(a.regiment?.115:.085)*a.flow*(.8+sin(t*tau-u*2.4))*(1-clamp(wind))*u*relax;
       const angle=clamp((h?.fast?.58-.26*h.speed:h?.gait.speed?.48:h?.58:.17)+breeze+wind*(h?.86:1.04)
-       +(.026+.105*Math.abs(wind))*sin(t*tau*(b.go?2:1)-lag*5)+.25*(1-u),-.05,1.77);
-      const center=i===0?add(shoulders,rotate([0,-4,-17],falling?b.lean*D:0)):add(cape[i-1].center,[1.3*sin(t*tau-4*u),capeLen/10*cos(angle),-capeLen/10*sin(angle)]);
-      if((falling||b.kneel>0)&&i){
+        +flutter+.25*(1-u),-.05,1.77);
+      let center;
+      if(!i)center=add(shoulders,rotate([0,-4,-17],falling?b.lean*D:0));
+      else{
         const previous=cape[i-1].center,drift=falling?ease(b.fall-u*1.4,6,11.9):0;
-        const hang=mix(capeLen/10*cos(angle),-2+12*u,drift);
+        const dx=relax*(1.3*a.flow*sin(t*tau-4*u)-2.8*sin((b.twist+13)*D)*u);
+        const reach=Math.sqrt(segment*segment-dx*dx);
+        const hang=mix(reach*cos(angle),-2+12*u,drift);
         const dy=Math.min(hang,Math.max(0,-9-previous[1]));
-        center[1]=previous[1]+dy;
-        center[2]=previous[2]-Math.sqrt(Math.max(0,(capeLen/10)**2-dy*dy));
+        const dz=-Math.sqrt(Math.max(0,reach*reach-dy*dy));
+        center=add(previous,[dx,dy,dz]);
       }
       const half=(40+33*u)*a.width;
       const points=[-1,1].map(s=>add(center,turn([s*half,4*u*sin(u*6+s),s*u*8],b.twist*(1-u))));
@@ -827,7 +836,44 @@
       horse:h,weapon:{grip,tip,blade,vector,reach,projected,hand,axe,bow,released,stow},shield,sheath,sheathEnd,stride:h?h.gait.speed:stride,handles};
     return result;
   }
-  const api={solve,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};
+  // Rear foot and toe have separate pitch. Keep the heel pinned to the
+  // authored ankle. In a kneel the ball of the foot unfolds to the floor.
+  function shoePose(pose,leg){
+    const {a,yaw,b,horse}=pose,plate=M.outfitOf(a)==='plate';
+    const turn=sin(yaw)+leg.s*.235*cos(yaw);
+    const side=turn>=0?1:-1,profile=clamp(Math.abs(turn));
+    const toeOut=plate?32.9:32;
+    const ball=toeOut*.45,tip=toeOut-ball;
+    const riding=!!horse&&(b.fall===undefined||b.fall<1.5);
+    const ground=-leg.ankle[1]-.85;
+    const stride=clamp((ground-15)/26);
+    // An extended shin brings the heel down first. Keep the original
+    // lift and flex for authored kneels, a dismount and edited key poses.
+    const forward=clamp((leg.ankle[2]-leg.knee[2])/44,-1,1);
+    let pitch=leg.roll;
+    if(!pitch&&!leg.contact&&!riding&&!leg.fold&&b.fall===undefined)
+      pitch-=stride*(17*forward-1.5);
+    if(pitch>0&&pitch<55&&forward>0&&b.go)pitch-=stride*forward*15;
+    if(riding)pitch=-7-3*horse.speed*cos(pose.t*tau*2);
+    pitch=clamp(pitch,-21,b.fall===undefined?71:98)*D;
+    const down=ball*sin(pitch)+15*cos(pitch);
+    const flex=ease(pitch,5*D,37*D)*(plate?.24:.40);
+    const limit=Math.asin(clamp((ground-down)/tip,-1,1));
+    // Foreshortening changes the projected horizontal extent, not foot height.
+    // Project both sole joints from full length before narrowing the toe.
+    const stance=leg.contact||riding;
+    const anchor=leg.kneeContact&&ground<33&&limit>0;
+    const tilt=stance?pitch:anchor?limit:Math.min(limit,pitch*(1-flex));
+    const fore=tilt-pitch;
+    const width=.47+.53*profile;
+    const ankle=pose.P(leg.ankle);
+    const x=ball*cos(pitch)-15*sin(pitch),depth=down+tip*sin(tilt);
+    const point=(u,v)=>[ankle[0]+width*side*u,ankle[1]+v,ankle[2]];
+    const joints=[ankle,point(x,down),point(x+tip*cos(tilt),depth)];
+    return {side,profile,pitch,fore,ball,tip,width,riding,joints};
+  }
+
+  const api={solve,shoePose,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};
   root.ValdiaRig=api;
   if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

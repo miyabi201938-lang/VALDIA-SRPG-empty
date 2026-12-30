@@ -339,6 +339,16 @@ async function main(){
      assert.notEqual(pair[0],pair[1]);
      await click('moveNext');assert.ok((await kitStill()).every((n,i)=>n!==pair[i]));
      await click('moveBack');assert.deepEqual(await kitStill(),pair);
+     for(const [key,title] of [['moveSole','足元'],['moveMantle','マント']]){
+       await click(key);
+       assert.equal(await p.locator('#'+key).getAttribute('aria-pressed'),'true');
+       assert.ok((await p.locator('#moveFrame').getAttribute('aria-label')).endsWith(title));
+       const detail=await kitStill();
+       assert.notDeepEqual(detail,pair);assert.notEqual(detail[0],detail[1]);
+       await click('moveNext');await click('moveBack');assert.deepEqual(await kitStill(),detail);
+       assert.equal(await p.evaluate(()=>moveLens.scrollWidth-moveLens.clientWidth),0);
+     }
+     await click('moveTorso');assert.deepEqual(await kitStill(),pair);
      await click('moveFull');assert.equal(await label('moveFull'),'上半身を拡大');
      assert.equal(await p.evaluate(()=>moveControls.scrollWidth-moveControls.clientWidth),0);
      await click('moveKit');assert.equal(await label('moveLeft'),'待機');

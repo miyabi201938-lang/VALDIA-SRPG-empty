@@ -147,7 +147,7 @@
       }
       if(!book.open)book.showModal();
       choose(pair?.[0]||(squad.includes(id)?id:'mira'),mode,mode==='moves'?params.get('move')||move?.technique||move?.shooting||'guard':undefined,
-        ['kit','face'].includes(params.get('detail'))?params.get('detail'):params.get('detail')==='grip',!!pair&&pair.includes('mira')&&pair.includes('felix'));
+        ['kit','face','feet','cape'].includes(params.get('detail'))?params.get('detail'):params.get('detail')==='grip',!!pair&&pair.includes('mira')&&pair.includes('felix'));
     }
     $('bookAll').onclick=()=>{pair=null;choose(actor,view)};
     $('bookTwo').onclick=()=>{
@@ -169,7 +169,7 @@
       const url=new URL(location.href);
       if(url.searchParams.has('book')){
         for(const k of ['book','pair','angle','move'])url.searchParams.delete(k);
-        if(['grip','face','sheath','kit'].includes(url.searchParams.get('detail')))url.searchParams.delete('detail');
+        if(['grip','face','sheath','kit','feet','cape'].includes(url.searchParams.get('detail')))url.searchParams.delete('detail');
         try{history.replaceState(history.state,'',url)}catch{}
       }
     };

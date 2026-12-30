@@ -390,7 +390,9 @@ body:has(#film:not([hidden])) {background:#10141b}
 #film #moveControls :is(select,input) {flex:auto}
 #film #moveControls button {flex:none}
 #moveSeek {accent-color:var(--gold);height:29px}
-#moveStow[hidden],#moveMatch[hidden] {display:none}
+#moveStow[hidden],#moveMatch[hidden],#moveLens[hidden] {display:none}
+#film #moveLens button {flex:1;min-width:0;white-space:nowrap}
+#film #moveLens button[aria-pressed=true] {background:#463727;border-color:var(--gold);color:#ffe8b5}
 #film #moveMatch :is(#matchBlades,#moveFull) {flex:1;min-width:0}
 #film #moveMatch button[hidden] {display:none}
 #film #moveMatch {justify-content:flex-end}

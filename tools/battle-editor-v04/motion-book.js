@@ -9,7 +9,9 @@
     const p=M.project(),stand=M.project(),still=$('moveStill'),moving=$('moveFrame');
     const select=$('moveType'),bar=$('moveSeek'),count=$('moveCount'),button=$('movePlay');
     const hand=$('moveHand'),face=$('moveFace'),kit=$('moveKit'),full=$('moveFull');
-    const equipment=()=>detail==='kit';
+    const lenses=new Map([['kit',$('moveTorso')],['feet',$('moveSole')],['cape',$('moveMantle')]]);
+    const equipment=()=>lenses.has(detail);
+    let focusRect;
     let seeFeet=false;
     const compare=$('matchBlades'),left=$('moveLeft'),right=$('moveLabel');
     const short=id=>M.people[id][0].split('・')[0];
@@ -25,7 +27,10 @@
       c.clearRect(0,0,target.width,target.height);
       c.save();
       const guide=equipment()&&target===still;
-      if(equipment()&&!seeFeet){
+      if(equipment()&&focusRect){
+        const {cx,cy,zoom}=focusRect;
+        c.translate(target.width/2,target.height/2);c.scale(zoom,zoom);c.translate(-cx,-cy);
+      }else if(equipment()&&!seeFeet){
         const pt=z.screen(R.math.between(z.shoulders,z.body,.34));
         const zoom=target.width/(214*z.worldScale);
         c.translate(target.width/2,target.height/2);c.scale(zoom,zoom);c.translate(-pt[0],-pt[1]);
@@ -43,6 +48,20 @@
         c.translate(target.width/2,target.height/2);c.scale(zoom,zoom);c.translate(-pt[0],-pt[1]);
       }else{
         c.translate(target.width/2+shift,978);c.scale(scale,scale);c.translate(-z.origin[0],-z.origin[1]);
+      }
+      if(detail==='feet'&&!z.horse){
+        const ground=z.origin[1];
+        c.beginPath();c.moveTo(-400,ground);c.lineTo(1200,ground);
+        c.strokeStyle='#8e7758';c.lineWidth=2.8/c.getTransform().a;c.stroke();
+        for(const v of Object.values(z.legs)){
+          const foot=R.shoePose(z,v);
+          const active=v.contact||v.kneeContact;
+          if(!active)continue;
+          const x=v.kneeContact?z.screen(v.knee)[0]:z.origin[0]+R.math.mix(foot.joints[0][0],foot.joints[2][0],.45)*z.worldScale;
+          const r=(v.kneeContact?11:18)*z.worldScale;
+          c.beginPath();c.moveTo(x-r,ground);c.lineTo(x+r,ground);
+          c.strokeStyle=v.s<0?'#bb482e':'#377bbb';c.lineWidth=7/c.getTransform().a;c.stroke();
+        }
       }
       c.lineJoin='round';c.imageSmoothingQuality='high';
       if(guide)c.globalAlpha=.43;
@@ -182,7 +201,25 @@
     function layout(){
       let lo=-100,hi=100,top=-355;
       handSpan=185;
-      function fit(z){
+      focusRect=null;
+      const bounds=[Infinity,Infinity,-Infinity,-Infinity];
+      function bound(z,v,pad){
+        const x=z.origin[0]+v[0]*z.worldScale,y=z.origin[1]+v[1]*z.worldScale,r=pad*z.worldScale;
+        bounds[0]=Math.min(bounds[0],x-r);bounds[1]=Math.min(bounds[1],y-r);
+        bounds[2]=Math.max(bounds[2],x+r);bounds[3]=Math.max(bounds[3],y+r);
+      }
+      function fit(z,active=true){
+        if(active&&!seeFeet){
+          if(detail==='feet'){
+            for(const leg of Object.values(z.legs)){
+              for(const pt of R.shoePose(z,leg).joints)bound(z,pt,22);
+              bound(z,z.P(leg.knee),26);
+            }
+          }
+          if(detail==='cape'){
+            for(const edge of root.ValdiaHuman.capeRows(z))for(const pt of edge)bound(z,pt,19);
+          }
+        }
         const include=(pt,r)=>{
           const x=pt[0]*z.worldScale,y=pt[1]*z.worldScale;
           lo=Math.min(lo,x-r);hi=Math.max(hi,x+r);top=Math.min(top,y-r);
@@ -212,11 +249,15 @@
       }
       for(let f=0;f<=M.last(p);f+=.5){
         fit(R.solve(p,f,angle));
-        if(matching||f===0)fit(R.solve(stand,f,angle));
+        if(matching||f===0)fit(R.solve(stand,f,angle),false);
       }
       scale=Math.min(2.32,938/-top,973/(hi-lo));
       shift=M.clamp(-.2*(hi+lo)*scale,-492-lo*scale,492-hi*scale);
-      if(!matching)frame(still,R.solve(stand,0,angle));
+      if(Number.isFinite(bounds[0])){
+        const [x1,y1,x2,y2]=bounds;
+        focusRect={cx:(x1+x2)*.5,cy:(y1+y2)*.5,zoom:Math.min(998/(x2-x1),1016/(y2-y1))};
+      }
+      if(!matching&&!equipment())frame(still,R.solve(stand,0,angle));
     }
     function show(id,yaw,move=action,f,closeUp=detail,match=matching){
       stop();actor=id;angle=yaw;action=actions.includes(move)?move:'guard';
@@ -228,12 +269,14 @@
       }else pairPanel.open=false;
       if(!M.accepts(action,weapon))action=M.signature(weapon,id==='lucas'?'rider':'foot')||'slash';
       detail=closeUp;
-      if(!equipment())seeFeet=false;
+      if(detail!=='kit')seeFeet=false;
+      $('moveLens').hidden=!equipment();
+      for(const [key,btn] of lenses)btn.setAttribute('aria-pressed',String(!seeFeet&&detail===key));
       $('moveStow').hidden=!paired();
       $('moveMatch').hidden=!paired()&&!equipment();
       compare.hidden=!paired()||equipment();full.hidden=!equipment();
       full.setAttribute('aria-pressed',String(seeFeet));
-      full.textContent=seeFeet?'上半身を拡大':'足元まで表示';
+      full.textContent=seeFeet?'上半身を拡大':detail==='kit'?'足元まで表示':'全身を表示';
       matching=paired()&&match&&!equipment();
       $('bookMoves').toggleAttribute('data-match',matching);
       compare.setAttribute('aria-pressed',String(matching));
@@ -256,11 +299,13 @@
         option.hidden=option.disabled=!M.accepts(option.value,weapon);
       }
       const name=select.selectedOptions[0].text;
-      const focus=equipment()?'骨格と装備':detail==='face'?'表情':detail?(paired()?'両手と鞘口':M.who(p).weapon==='bow'?'弦を引く右手':'右手'):'全身';
+      const focus=equipment()?'骨格と装備 ・ '+(seeFeet?'全身':lenses.get(detail).textContent):detail==='face'?'表情':detail?(paired()?'両手と鞘口':M.who(p).weapon==='bow'?'弦を引く右手':'右手'):'全身';
       for(const [canvas,label,who] of [[still,equipment()?'骨格':matching?name:'待機',stand.current],[moving,name,id]]){
         canvas.setAttribute('aria-label',[M.people[who][0],label,angle+'度',focus].join(' '));
       }
-      $('bookGuide').textContent=equipment()?
+      $('bookGuide').textContent=detail==='feet'?
+        (riding?'鐙にかけた両足を追います。':'朱は右脚、青は左脚。地面の色線が体を支える足と膝の位置です。'):
+        detail==='cape'?'金色の線は肩から裾までの骨格です。「＋1」で裏地と縁取りの動きを追えます。':equipment()?
         (root.ValdiaKit?.ready()?'同じコマの骨格と作画です。朱が右、青が左。':'装備原画を読み込めないため、線画で表示しています。')+'「装備」で待機との比較に戻ります。':detail==='face'?
         '首を追って表情を拡大しています。「戦闘角度」で原画を確認できます。':matching?'2人の同じコマを並べています。右の人物の速さで再生します。鞘の図も右の人物用です。':
         paired()?'「剣先」で鞘口、「鍔」で納刀の位置を確認できます。「手元」で両手を拡大します。':
@@ -284,6 +329,10 @@
     }
     $('moveBack').onclick=()=>step(-1);
     $('moveNext').onclick=()=>step(1);
+    for(const [key,btn] of lenses)btn.onclick=()=>{
+      seeFeet=false;
+      show(actor,angle,action,Number(bar.value),key);
+    };
     kit.onclick=()=>show(actor,angle,action,Number(bar.value),equipment()?false:'kit');
     full.onclick=()=>{seeFeet=!seeFeet;show(actor,angle,action,Number(bar.value),'kit')};
     hand.onclick=()=>show(actor,angle,action,Number(bar.value),detail!==true);
@@ -314,7 +363,7 @@
       c.fillStyle='#ede7dd';c.fillRect(0,0,2048,1280);
       c.fillStyle='#1c212c';c.fillRect(0,0,2048,120);c.fillRect(0,1160,2048,120);
       c.fillStyle='#edce97';c.font='bold 51px sans-serif';
-      const label=equipment()?'　骨格と装備'+(seeFeet?'・全身':'・上半身'):detail==='face'?'　表情':detail?'　手元':'';
+      const label=equipment()?'　骨格と装備'+(seeFeet?'・全身':'・'+lenses.get(detail).textContent):detail==='face'?'　表情':detail?'　手元':'';
       const title=matching?who+'　'+what:who+'　'+M.heights[actor]+' cm';
       c.fillText('第17小隊　／　'+title+'　　'+angle+'°'+label,60,78);
       c.drawImage(still,0,120);c.drawImage(moving,1024,120);
