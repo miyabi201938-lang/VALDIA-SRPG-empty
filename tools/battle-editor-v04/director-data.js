@@ -585,10 +585,11 @@
       const generic=role&&x.actor==='enemy';
       // Let the defender challenge the attacker before the first move.
       // Do not split quick ripostes into two subtitles that are too brief to read.
-      const since=x.index?x.start:generic&&scene.direction?.openingMs?x.start:0;
+      const begin=x.speechStart??x.start;
+      const since=x.index?begin:generic&&scene.direction?.openingMs?begin:0;
       return {attack:()=>{
           const line=choose(event,'attack',x.index);
-          if(line)return describe(line,x.actor,'attack',x.index===0?0:x.start,attack);
+          if(line)return describe(line,x.actor,'attack',x.index===0?0:begin,attack);
           if(!generic||time<since)return null;
           if(!role.ai&&x.index&&x.impact-since<.65&&previous.target===x.actor&&time-previous.impact<1.7)return null;
           return describe(extra(event.attacker,event.defender,attack,x.index),x.actor,'attack',since,attack);
@@ -612,7 +613,7 @@
       }
       return current.reaction()||(!loser&&time<s.end+.36?current.attack():null);
     }
-    if (time<s.start&&prior) return lines(prior).reaction()||null;
+    if (time<(s.speechStart??s.start)&&prior) return lines(prior).reaction()||null;
     if (time<s.impact) {
       const attack=current.attack();
       if(attack)return attack;

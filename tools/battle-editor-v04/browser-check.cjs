@@ -420,6 +420,12 @@ async function main(){
    assert.match(await label('filmSpeaker'),/ルーカス/);
    assert.equal(await value('voicePick'),'');
    assert.equal(await p.isDisabled('#voicePlay'),true);
+   await click('readingVoice');await p.waitForSelector('#takeDialog[open]');
+   assert.equal(await label('takeWords'),await label('filmWords'));
+   assert.equal(await label('takeKind'),'字幕のみ');
+   assert.equal(await p.isDisabled('#takeSave'),true);
+   assert.equal(await p.evaluate(()=>takeDialog.scrollWidth<=takeDialog.clientWidth),true);
+   await click('takeQuit');
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
    await click('filmReturn');await ready();
    assert.equal(await p.isHidden('#readingBar'),true);

@@ -243,7 +243,7 @@
         if(!list.length)continue;
         const group=document.createElement('optgroup');group.label=name;
         for(const v of list){
-          group.append(new Option(v.horse?horseTitle[v.horse]:name+(D.newReading(v.person,v.text)?'・対決　':'　')+v.text,String(library.length)));
+          group.append(new Option(v.horse?horseTitle[v.horse]:(v.provider==='local'?'端末　':'')+name+(D.newReading(v.person,v.text)?'・対決　':'　')+v.text,String(library.length)));
           library.push(v);
         }
         pick.append(group);
@@ -318,6 +318,7 @@
     const stateName=row=>describe(row).join('・');
     const panel=$('readingBar'),people=$('readingActor'),read=$('readingRow'),lines=$('castLines');
     options(people,Object.keys(D.squad).map(id=>[id,castName(id)]));
+    const takeTitle=v=>v?.provider==='local'?'端末の声を編集':v?'声を差し替え':'声を追加';
     const label=(id,r)=>(clipFor(r,id)?'♪ ':'字幕 ')+stateName(r)+'　'+r.text;
     const rowsFor=(actor,set)=>api.rows(actor).filter(r=>D.newReading(actor,r.text)===(set==='acted'));
     const currentReading=()=>api.scene().direction?.reading;
@@ -331,6 +332,8 @@
       people.value=id;options(read,rows.map((row,i)=>[String(i),label(id,row)]));
       read.value=String(n);
       const here=readingEntry(r);
+      $('readingVoice').disabled=n<0||busy;
+      $('readingVoice').textContent=takeTitle(clipFor(r,id));
       $('readingPlay').disabled=!here;
       $('readingBack').disabled=$('readingNext').disabled=rows.length<2;
       read.disabled=!rows.length;
@@ -387,7 +390,7 @@
       r.staBand==='heavy'||r.health==='critical').map(r=>clipFor(r,id)).filter(Boolean);
     filter.onchange=()=>{api.stop();updateLines()};
     set.onchange=()=>api.setLines(set.value);
-    $('lineIndex').onclick=()=>{
+    function selectForReading(){
       api.stop();
       const id=api.scene().motion.sides.ally.character;
       if(Object.hasOwn(D.squad,id))speaker=id;
@@ -397,6 +400,13 @@
         const i=api.rows(speaker).findIndex(q=>q.text===r.text&&q.action===r.action);
         if(i>=0){lines.value=String(i);lines.onchange()}
       }
+    }
+    $('readingVoice').onclick=()=>{
+      selectForReading();
+      if(api.rows(speaker)[lines.value]?.text===currentReading()?.text)$('castRecord').click();
+    };
+    $('lineIndex').onclick=()=>{
+      selectForReading();
       $('castPackHeading').closest('section').scrollIntoView({block:'center'});
       $('castLines').focus({preventScroll:true});
     };
@@ -410,6 +420,23 @@
       sampler.disabled=!ready||!sampleList(id).length;
       sampler.title=sampler.disabled?'同梱の声がありません':'構え・必殺・勝利・瀕死・疲労の声を続けて聞く';
     }
+    const takes=root.ValdiaLineTakes.mount({
+      stop:api.stop,audition:api.audition,voices:()=>Anime.get().voices,
+      selection(){
+        const i=Number(lines.value),row=api.rows(speaker)[i];
+        return !busy&&lines.value!==''&&row?
+          {person:speaker,text:row.text,name:castName(speaker),number:i+1,label:stateName(row)}:null;
+      },
+      changed(current){
+        const data=Anime.get();
+        if(!ready&&data.voices.size)own.checked=true;
+        ready=!!data.voices.size;
+        latest=null;
+        refresh();
+        const r=currentReading();
+        if(r?.actor===current.person&&r.text===current.text)focusReading();
+      }
+    });
     function updateLines(){
       syncSampler(api.scene().motion.sides.ally.character);
       const rows=api.rows(speaker),pack=Anime.get();
@@ -431,10 +458,11 @@
       const total=Array.from(pack.shots.values()).reduce((n,rows)=>n+rows.length,0);
       const count=tabs.reduce((n,btn)=>n+api.rows(btn.dataset.person).filter(row=>clipFor(row,btn.dataset.person)).length,0);
       say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+(root.ValdiaActing?.ready()?'　表情 30':'')+(root.ValdiaDialogueFace.ready()?'　台詞表情 16':'')+(root.ValdiaKit?.ready()?'　装備 30':'')+'　音声 '+count+'本');
-      const source=rows.map(row=>clipFor(row)).find(Boolean)?.provider;
+      const providers=rows.map(row=>clipFor(row)?.provider).filter(Boolean);
+      const source=[...new Set(providers.map(p=>p==='local'?'端末':p==='sound'?'Sound':'Fish Audio'))].join('・');
       $('castExplain').textContent=castName(speaker)+'　'+covered+'/'+rows.length+'本　'+(covered?
-        (source==='sound'?'Sound':'Fish Audio')+'　♪の台詞を試聴できます。戦闘と録画ではスピーカーをオンにしてください。倍速時は字幕のみです。':
-        'この人物は台本のみです。音声入りの試写パックを開くと、台詞を試聴できます。');
+        source+'　♪の台詞を試聴できます。戦闘と録画ではスピーカーをオンにしてください。倍速時は字幕のみです。':
+        '「声を追加」で台詞を録音したり、音声ファイルを選んだりできます。');
     }
     function paint(c,frame,stats,line,seed){
       if(!c)return;
@@ -491,6 +519,12 @@
       const r=api.rows(speaker)[$('castLines').value];
       $('castHear').disabled=busy||!ready||!clipFor(r);
       $('castScene').disabled=!r;
+      const v=clipFor(r),local=v?.provider==='local';
+      $('castRecord').disabled=busy||!r;
+      $('castRecord').textContent=takeTitle(v);
+      $('takeSource').dataset.local=String(local);
+      const origin=local?'端末に保存':v?.builtin?'同梱音声':'試写パック';
+      say('takeSource',!r?'':v?origin+'　'+v.duration.toFixed(2)+' 秒':'字幕のみ');
       say('castCue',r?stateName(r)+'\n'+r.text:'この条件の台詞はありません。');
       say('castScriptStatus','');
     };
@@ -623,6 +657,7 @@
       try{
         announce(file?'作画と音声を照合しています…':'');
         const [data]=await Promise.all([Anime.use(file,decode),root.ValdiaTurns.load().catch(()=>{}),root.ValdiaDialogueFace.load().catch(()=>{})]);
+        const takeIssue=await takes.attach(data.voices,(id,text)=>api.rows(id).some(q=>q.text===text));
         personal=!!file;selectedFile=file;
         ready=!!data.voices.size;own.checked=ready;
         const id=api.scene().motion.sides.ally.character;
@@ -632,6 +667,7 @@
           catch{announce(file?'この画面では有効です。再読込時にもう一度指定してください。':'端末の保存解除に失敗しました。')}
         }else announce(file?'端末専用の試写素材を使用中です。':'');
         if(data.artIssue)announce(data.artIssue+'　ページを再読み込みしてください。');
+        if(takeIssue)announce(takeIssue);
         if(data.audioIssue)announce(data.audioIssue+'　「音声を再読込」で再試行できます。');
         try{
           if(!file&&save)sessionStorage.removeItem('valdia-screening-art');

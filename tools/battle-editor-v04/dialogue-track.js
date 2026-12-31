@@ -6,6 +6,8 @@
 })(globalThis,function(){
   'use strict';
   function key(person,text){return person+'\n'+text}
+  const timed=clip=>clip?.builtin||clip?.provider==='local';
+  const openingOf=s=>s.speechStart??s.start;
   function match(c,line,voices) {
     if(!line)return;
     const id=c.scene.motion.sides[line.side]?.character;
@@ -17,32 +19,32 @@
   function scripted(E,c,time){
     const first=c.segments[0];
     if(!first)return;
-    const before=time<first.start;
+    const before=time<openingOf(first);
     // The timeline has gaps between strikes, especially after a long voiced
     // reply. Keep the user's reply in those gaps instead of switching to an
     // unrelated automatic line as the recovery ends.
     // During fit(), the following segment still has its original start. Find
     // by the current end first so an extended windup cannot claim a later turn.
     const active=c.segments.find(v=>time<v.end);
-    const s=before?first:!active?c.segments.at(-1):active.start>time?c.segments[active.index-1]:active;
+    const s=before?first:!active?c.segments.at(-1):openingOf(active)>time?c.segments[active.index-1]:active;
     const inGap=time>=s.end;
     if(inGap&&s===c.segments.at(-1)&&time>=(s.fall?.victory??s.replyEnd??s.end))return;
-    const line=E.dialogueAt(c,before?first.start:inGap?s.impact:time);
+    const line=E.dialogueAt(c,inGap?s.impact:Math.max(time,s.start));
     if(!line)return;
-    const since=line.phase==='attack'?(s===first?0:s.start):s.impact;
+    const since=line.phase==='attack'?(s===first?0:openingOf(s)):s.impact;
     return {...line,since};
   }
   // Leave the first transient of steel, armour or an arrow audible. A losing
   // character catches their breath as the knee starts to buckle.
   function replyPause(line,clip){
-    if(!clip?.builtin)return 0;
+    if(!timed(clip))return 0;
     return ({defeat:.18,hit:.048,guard:.097,evade:.065,victory:.135})[line.action]??0;
   }
   // A standing shot snaps out during the vowel. On one knee the archer holds
   // her aim through the vowel and releases on the breath after it.
   function looseTail(s){return s.shooting==='snipe'?.18:.32}
   function onset(c,line,clip,time){
-    if(!clip.builtin)return time;
+    if(!timed(clip))return time;
     if(line.phase!=='attack')return time+replyPause(line,clip);
     const s=c.segments.find(v=>v.actor===line.side&&time<=v.impact&&time<=v.start+.001);
     if(!s)return time;
@@ -70,11 +72,21 @@
       // motion intact and put the reading time into anticipation, before launch.
       const skill=s.actor==='ally'&&line&&(line.action==='critical'&&s.index>0||
         c.scene.direction?.reading?.text===line.text);
-      if((clip||order||skill)&&w&&!w.charge&&s.actor===line.side&&line.phase==='attack'){
+      if((clip||order||skill)&&w&&(!w.charge||clip?.provider==='local')&&s.actor===line.side&&line.phase==='attack'){
         const onset=line.since??s.start;
-        const flight=clip?.builtin&&s.style==='ranged'?Math.max(0,s.impact-s.release-looseTail(s)-.04):0;
+        const flight=timed(clip)&&s.style==='ranged'?Math.max(0,s.impact-s.release-looseTail(s)-.04):0;
         const duration=clip?clip.duration+.04+flight:Math.min(1.82,.72+.053*line.text.length);
-        const hold=Math.min(3500,Math.ceil(1000*(duration-(s.impact-onset))));
+        const missing=Math.ceil(1000*(duration-(s.impact-onset)));
+        const local=clip?.provider==='local';
+        const hold=Math.min(local?(w.charge?0:650):3500,missing);
+        // Let a long reading start on an idle pose. Slide the entire attack,
+        // preserving the run cycle, camera transition, attack rate and contact.
+        if(local&&missing>hold){
+          s.speechStart=s.start;
+          const lead=(missing-hold)/1000;
+          for(const k of ['start','launch','release','impact','settle','end'])s[k]+=lead;
+          delta+=lead;
+        }
         if(hold>0){
           for(const k of ['ready','attackStart','release','impact','recoverStart','end'])w[k]+=hold;
           if(Number.isFinite(w.plant))w.plant+=hold;
@@ -102,7 +114,7 @@
     if(!c)return [];
     const marks=new Set([0]);
     for(const s of c.segments){
-      for(const v of [s.start,s.impact,s.end,s.replyEnd,s.fall?.victory])
+      for(const v of [s.speechStart,s.start,s.impact,s.end,s.replyEnd,s.fall?.victory])
         if(Number.isFinite(v)&&v<c.duration)marks.add(v);
     }
     const list=[];
@@ -153,7 +165,18 @@
   }
   function finish(c,lineAt,voices){
     if(!voices.size)return;
-    for(const row of plan(c,lineAt,voices))c.duration=Math.max(c.duration,row.time+row.clip.duration+.17);
+    const last=c.segments.at(-1),horse=last?.serena;
+    for(const row of plan(c,lineAt,voices)){
+      const end=row.time+row.clip.duration;
+      c.duration=Math.max(c.duration,end+.17);
+      // Keep the head movement and the whinny together, after the rider's
+      // last syllable. The fall, the hoof strikes and HP stay on their marks.
+      if(horse&&row.clip.provider==='local'&&row.side==='ally'&&row.time>=last.impact&&end+.14>horse.start){
+        horse.time+=end+.14-horse.start;
+        horse.start=end+.14;
+        c.duration=Math.max(c.duration,horse.start+(horse.kind==='grief'?2.95:2.43));
+      }
+    }
   }
   return {key,match,scripted,entries,fit,finish,plan,speaking,mix,horse};
 });

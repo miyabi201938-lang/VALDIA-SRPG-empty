@@ -1,3 +1,7 @@
+## 2026-12-31 台詞を一つずつ録音・試聴
+- [ジーナの防御](tools/battle-editor-v04/?take=reading&ally=gina&cue=guard)で「声を差し替え」、[ルーカスの敗北](tools/battle-editor-v04/?take=reading&ally=lucas&cue=defeat)で「声を追加」。5人の台詞216本が対象。ファイル選択、マイク録音、聞き比べ、WAV保存、同梱音声・字幕への復帰に対応。録音先はこのブラウザの IndexedDB。
+- 長い台詞は待機中に話し始め、命中をずらして突撃の速度を維持。騎手の声が長い場合はセレナの動きと声を一緒に後ろへ送る。全216本で長い音声の字幕・戦闘結果・命中を照合。Chromium の仮想入力、端末保存と復帰を確認。実機のマイクと iPhone は未確認。個人の声は公開ファイル・正式庫に追加していない。
+
 ## 2026-12-31 足の接地とマントの追従を比較
 - [ジーナの片膝射撃](tools/battle-editor-v04/?take=showcase&ally=gina&book=moves&move=snipe&angle=67&detail=feet)・[ミラのマント](tools/battle-editor-v04/?take=showcase&ally=mira&book=moves&move=cleave&angle=67&detail=cape)。「装備」で上半身、足元、マント、全身を比較。比較画像も同じ範囲で保存。
 - 踵とつま先を連動させ、革靴・鉄靴・鐙を描き分け。肩から裾までの長さを保ち、走りと騎乗の周期に合わせて布のひだと縁取りを動かす。新規の配布画像なし。試写用の足元・マント各5点の書き出しと、112件のテストを確認。

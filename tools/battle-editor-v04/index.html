@@ -29,7 +29,7 @@
 #previewPanel .preview-heading h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #phase{display:block;min-width:0;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .damage-label[hidden]{display:none}
-</style><link rel="stylesheet" href="cinema.css?v=20261231-4"></head><body>
+</style><link rel="stylesheet" href="cinema.css?v=20261231-5"></head><body>
 <div id="filmNav" hidden>
   <a class="film-brand" href="../" title="エディタ選択へ">
     <svg viewBox="0 0 42 42" width="35" height="35" fill="currentColor" aria-hidden="true"><path d="M21 39 2 9 13 16 21 34 29 16 40 9ZM21 3l3 7-3 14-3-14ZM8 4l8 6 2 12-7-8ZM34 4l-8 6-2 12 7-8Z"/></svg>VALDIA
@@ -94,7 +94,10 @@
           <button type="button" id="readingPlay" class="film-main">台詞から再生</button>
           <button type="button" id="readingNext">次の台詞</button>
         </div>
-        <div id="readingNote" role="status"></div>
+        <div class="film-row reading-take">
+          <div id="readingNote" role="status"></div>
+          <button type="button" id="readingVoice" aria-haspopup="dialog" aria-controls="takeDialog">声を追加</button>
+        </div>
       </section>
       <div class="film-row" id="lineSetBar" role="group" aria-label="味方の自動台詞">
         <label for="lineSet">台詞</label>
@@ -348,6 +351,40 @@
           <button type="button" id="castScene">戦闘で試す</button>
         </div>
         <small id="castScriptStatus" role="status"></small>
+        <div id="takeRow" class="film-row">
+          <span id="takeSource"></span>
+          <button type="button" id="castRecord" aria-haspopup="dialog" aria-controls="takeDialog">声を追加</button>
+        </div>
+        <dialog id="takeDialog" aria-labelledby="takeCaption" aria-describedby="takeWords">
+          <div class="film-row">
+            <h2 id="takeCaption">台詞に声を付ける</h2>
+            <button type="button" id="takeQuit">閉じる</button>
+          </div>
+          <p id="takePerson"></p>
+          <blockquote id="takeWords"></blockquote>
+          <div id="takeListen">
+            <div class="film-row"><span id="takeKind"></span><span id="takeTime"></span></div>
+            <canvas id="takeWave" width="800" height="86" aria-hidden="true"></canvas>
+            <div class="film-row">
+              <button type="button" id="takeHear">試聴</button>
+              <button type="button" id="takePair" hidden>聞き比べ</button>
+            </div>
+          </div>
+          <div id="takeStatus" role="status"></div>
+          <div class="film-row">
+            <button type="button" id="takePick">音声を選ぶ</button>
+            <input type="file" id="takeFile" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" hidden>
+            <button type="button" id="takeRecord" aria-pressed="false">録音する</button>
+          </div>
+          <p class="take-note">MP3・WAVなど、4 MB・12秒以内。前後の無音と音量を自動調整します。</p>
+          <p class="take-note">音声はこのブラウザに保存します。外部に送信しません。録画には声も入ります。残したい声はWAVで保存してください。</p>
+          <div class="film-row">
+            <button type="button" id="takeDownload">WAV保存</button>
+            <button type="button" id="takeClear" hidden>候補を外す</button>
+            <button type="button" id="takeRemove" hidden>元に戻す</button>
+          </div>
+          <button type="button" class="film-main" id="takeSave" disabled>この台詞に使う</button>
+        </dialog>
         <div id="castPlayer" hidden>
           <span id="castPlayed" role="status"></span>
           <progress id="castProgress" max="1" value="0" aria-label="試聴の進み具合"></progress>
@@ -479,8 +516,8 @@
 <script src="motion-studio/acting.js?v=20261230-3"></script>
 <script src="motion-studio/turns.js?v=20261229-1"></script>
 <script src="motion-studio/render.js?v=20261231-4"></script>
-<script src="director-data.js?v=20261231-1"></script>
-<script src="dialogue-track.js?v=20261231-1"></script>
+<script src="director-data.js?v=20261231-5"></script>
+<script src="dialogue-track.js?v=20261231-5"></script>
 <script src="portrait-performance.js?v=20261229-5"></script>
 <script src="dialogue-face.js?v=20261231-3"></script>
 <script src="anime-pack.js?v=20261229-6"></script>
@@ -488,7 +525,8 @@
 <script src="trial-audio.js?v=20261230-4"></script>
 <script src="motion-book.js?v=20261231-4"></script>
 <script src="cast-book.js?v=20261231-4"></script>
-<script src="screening.js?v=20261231-3"></script>
+<script src="line-takes.js?v=20261231-5"></script>
+<script src="screening.js?v=20261231-5"></script>
 <script src="cinema-stage.js?v=20261231-3"></script>
 <script src="film-frames.js?v=20261229-1"></script>
 <script src="cinema-output.js?v=20261229-1"></script>
