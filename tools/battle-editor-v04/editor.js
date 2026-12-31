@@ -618,7 +618,8 @@ function renderFrame(frame,override=null){
  paintBattlePortraitFx();if($("portraitFxPanel").open)paintSpeechPortraitFx();
  drawMedia(frame,override);drawReaction(frame,override);
  if(cinema?.active())renderCinema(frame,shotActors,line,damage,layout,layers,speaking,pose);
- else cinema?.stage?.figures({E,scene,compiled,frame,layout,actors:shotActors,impactSample,preview:override?.side});
+ else cinema?.stage?.figures({E,scene,compiled,frame,layout,actors:shotActors,impactSample,preview:override?.side,
+   line,speaking,reduced:reducedFlashes(),stats:{ally:liveConfig("ally",frame.time),enemy:liveConfig("enemy",frame.time)}});
  $text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.hitStopping?"（ヒットストップ）":"")+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
 }
 function showTime(){

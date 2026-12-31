@@ -44,7 +44,7 @@
     const book=$('castBookDialog'),one=$('bookOne'),line=$('bookLine'),sheet=$('bookSheet'),person=$('bookCast');
     const nav=$('bookDir'),status=$('bookStatus'),save=$('bookSave');
     const selectors=[$('bookLeft'),$('bookRight')],cards=new Map();
-    const moves=root.ValdiaMotionBook.mount();
+    const moves=root.ValdiaMotionBook.mount(api);
     let battleAngle=false;
     let pair=null;
     let actor='mira',view='line',i=0,rev=0;
@@ -70,6 +70,7 @@
       const rig=mode==='moves',samePair=moves.comparing&&['mira','felix'].includes(id);
       const at=rig&&view===mode&&(id===actor||samePair)&&book.dataset.view==='moves'&&!move?moves.frame:undefined;
       moves.stop();
+      if(!rig)moves.leave();
       const stamp=++rev;actor=id;view=mode;
       const compare=mode==='line'||mode==='faces',heads=mode==='faces';
       if(pair&&!pair.includes(id))pair[0]=id;
@@ -162,10 +163,17 @@
     }});
     $('castBook').onclick=()=>open();
     $('castMotion').onclick=()=>open('moves');
+    $('readingFace').onclick=()=>{
+      const r=api.scene().direction?.reading;
+      if(!r||!squad.includes(r.actor))return;
+      api.stop();i=0;pair=null;battleAngle=true;
+      if(!book.open)book.showModal();
+      choose(r.actor,'moves','ready','face');
+    };
     $('moveStage').onclick=()=>{battleAngle=true;choose(actor,'moves')};
     $('bookClose').onclick=()=>book.close();
     book.onclose=()=>{
-      rev++;moves.stop();
+      rev++;moves.stop();moves.leave();
       const url=new URL(location.href);
       if(url.searchParams.has('book')){
         for(const k of ['book','pair','angle','move'])url.searchParams.delete(k);

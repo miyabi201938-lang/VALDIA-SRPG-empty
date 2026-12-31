@@ -4,8 +4,8 @@
   'use strict';
   const M=root.ValdiaModel,R=root.ValdiaRig,V=root.ValdiaRender;
   const $=key=>document.getElementById(key);
-  const actions=['guard','slash','snipe',...Object.keys(M.specials),'sheathe','draw','run','thrust','hurt','dodge','collapse','win'];
-  function mount(){
+  const actions=['guard','slash','snipe',...Object.keys(M.specials),'sheathe','draw','run','thrust','hurt','dodge','collapse','win','ready'];
+  function mount(api){
     const p=M.project(),stand=M.project(),still=$('moveStill'),moving=$('moveFrame');
     const select=$('moveType'),bar=$('moveSeek'),count=$('moveCount'),button=$('movePlay');
     const hand=$('moveHand'),face=$('moveFace'),kit=$('moveKit'),full=$('moveFull');
@@ -21,6 +21,14 @@
     const pairPanel=$('movePair'),draw=$('pairDraw'),cut=$('pairCut');
     let fitting=0;
     let raf=0,angle=67,scale=1,shift=0,beat=0,action='guard',actor='gareth',detail=false;
+    const rehearsal=root.ValdiaFaceRehearsal.mount(api,{
+      stop,redraw:()=>display(Number(bar.value)),
+      sync(seconds){
+        const c=M.clip(p),ms=seconds*1000;
+        const time=M.spec(p).loop?ms%M.elapsed(c,c.frames):ms;
+        display(M.positionAt(c,time));
+      }
+    });
     for(const key of actions)select.add(new Option(key,key));
     function frame(target,z){
       const c=target.getContext('2d');
@@ -82,7 +90,10 @@
       const n=M.last(p),f=M.clamp(at,0,n);
       bar.value=String(f);
       count.textContent=(Math.floor(f)+1)+' / '+(n+1);
-      const current=R.solve(p,f,angle);
+      // Hold the last labelled cel, but sample the remaining fraction of
+      // a breathing / running loop through to the next downbeat.
+      const current=R.solve(p,detail==='face'&&M.spec(p).loop?M.clamp(at,0,n+1):f,angle);
+      if(detail==='face')rehearsal.pose(current);
       if(equipment())frame(still,current);
       else if(matching)frame(still,R.solve(stand,f,angle));
       frame(moving,current);
@@ -105,6 +116,7 @@
       display(action==='sheathe'?at:M.stow.last-at,true);
     }
     function stop(){
+      rehearsal.stop();
       cancelAnimationFrame(raf);raf=0;
       cancelAnimationFrame(fitting);fitting=0;
       button.textContent='再生';button.setAttribute('aria-label','動作を再生');
@@ -269,11 +281,12 @@
       }else pairPanel.open=false;
       if(!M.accepts(action,weapon))action=M.signature(weapon,id==='lucas'?'rider':'foot')||'slash';
       detail=closeUp;
+      rehearsal.select(actor,detail==='face');
       if(detail!=='kit')seeFeet=false;
       $('moveLens').hidden=!equipment();
       for(const [key,btn] of lenses)btn.setAttribute('aria-pressed',String(!seeFeet&&detail===key));
       $('moveStow').hidden=!paired();
-      $('moveMatch').hidden=!paired()&&!equipment();
+      $('moveMatch').hidden=!paired()&&!equipment()&&detail!=='face';
       compare.hidden=!paired()||equipment();full.hidden=!equipment();
       full.setAttribute('aria-pressed',String(seeFeet));
       full.textContent=seeFeet?'上半身を拡大':detail==='kit'?'足元まで表示':'全身を表示';
@@ -315,7 +328,7 @@
       right.textContent=matching?bladeLabel(id):name;
       $('moveStage').setAttribute('aria-pressed',String(angle===67));
       const c=M.clip(p);
-      beat=c.impact??({collapse:M.fall.knee,hurt:2,run:3,sheathe:M.stow.mouth,
+      beat=c.impact??({ready:0,collapse:M.fall.knee,hurt:2,run:3,sheathe:M.stow.mouth,
         draw:M.stow.last-M.stow.mouth}[action]??Math.floor(c.frames/2));
       if(bow&&['slash','thrust','snipe'].includes(action))beat=Math.max(0,beat-1);
       bar.max=String(M.last(p));layout();display(f??beat);
@@ -373,7 +386,7 @@
       a.download=who+(matching||equipment()?'_':'_待機と')+what+'_'+angle+'度_'+(1+Math.floor(Number(bar.value)))+label+'.png';
       a.href=cv.toDataURL();a.click();
     };
-    return {show,stop,fit(){if(!pairPanel.hidden)pairPanel.open=true},
+    return {show,stop,leave:()=>rehearsal.select(null,false),fit(){if(!pairPanel.hidden)pairPanel.open=true},
       get frame(){return Number(bar.value)},get comparing(){return matching}};
   }
   root.ValdiaMotionBook={mount};

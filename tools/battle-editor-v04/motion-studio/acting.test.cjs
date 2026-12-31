@@ -26,3 +26,37 @@ for(const [id,action] of Object.entries({mira:'cleave',gareth:'breaker',felix:'l
     assert.equal(A.beat(pose(10)),3);
   });
 }
+
+for(const id of Object.keys(M.heights)){
+  test('髪の連続性と発声中のまばたき '+id,()=>{
+    const p=M.project();
+    for(const angle of [67,293]){
+      for(const action of ['ready','run']){
+        M.select(p,id,'foot',action);
+        const period=M.period(p),z=f=>R.solve(p,f,angle);
+        assert.ok(Math.abs(A.sweep(z(0))-A.sweep(z(period)))<1e-6);
+        for(let f=0;f<period;f+=.25){
+          const pose=z(f);
+          assert.ok(Math.abs(A.sweep(pose))<1);
+          assert.equal(A.sweep({...pose,reduced:true}),0);
+          assert.equal(A.sweep({...pose,a:{...pose.a,flow:0}}),0);
+          assert.equal(A.sweep({...pose,angle:180}),0);
+        }
+        if(action==='run')assert.ok(A.sweep(z(0))>.25);
+        else{
+          const v=z(.75*period);
+          for(const vowel of [0,1,2,3]){
+            for(const n of [0,1,4,5]){
+              assert.deepEqual(A.expression({...v,vowel},n),{lid:2,jaw:vowel});
+              assert.deepEqual(A.expression({...v,vowel,b:{...v.b,blink:.43}},n),{lid:1,jaw:vowel});
+            }
+            for(const n of [2,3])assert.deepEqual(A.expression({...v,vowel},n),{lid:0,jaw:null});
+            assert.deepEqual(A.expression({...v,vowel,reduced:true}),{lid:0,jaw:null});
+          }
+          assert.deepEqual(A.expression(v),{lid:2,jaw:null});
+          assert.equal(A.expression({...v,vowel:4}).jaw,null);
+        }
+      }
+    }
+  });
+}
