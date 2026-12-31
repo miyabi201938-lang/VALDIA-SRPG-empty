@@ -7,12 +7,12 @@ const E=S.create();
 const scene=(ally,key,condition='')=>D.example(E,key,new URLSearchParams({ally,lines:'acted',condition}));
 const cue=(c,local={})=>time=>D.cue(c,time,{opponents:true,profiles:{local,shared},levels:{},configs:c.scene.portraitFx,faces:[]});
 
-test('Each actor has 10 situations and 6 distinct HP / stamina readings. Local lines take priority.',()=>{
+test('Each actor has 10 actions, 6 attack variants and 10 conditional responses. Local lines take priority.',()=>{
   for(const id of Object.keys(D.squad)){
     const rows=D.duel17[id];
-    assert.equal(new Set(rows.map(r=>r.text)).size,16);
+    assert.equal(new Set(rows.map(r=>r.text)).size,26);
     assert.equal(new Set(rows.map(r=>r.action)).size,10);
-    const lookup=rows.filter(r=>r.action==='attack');
+    const lookup=rows.filter(r=>r.action==='attack'&&!r.cue);
     assert.deepEqual(lookup.map(r=>r.health||r.staBand||''),['','wounded','heavy','critical','light','medium','heavy']);
     const library=D.library(id,shared);
     for(const r of rows)assert.equal(library.filter(q=>q.text===r.text).length,1);
@@ -43,7 +43,7 @@ test('Packed voices follow the active subtitle through the last syllable and nev
   for(const clip of pack.voices.values())clip.duration=clip.data.byteLength/20000;
   for(const id of ['gina','gareth','felix']){
     for(const row of D.duel17[id])assert.ok(pack.voices.get(T.key(id,row.text))?.duration>.2);
-    for(const key of ['showcase','riposte','duel','defense','evade','retreat']){
+    for(const key of ['showcase','riposte','clutch','duel','defense','evade','retreat']){
       const s=scene(id,key),c=E.compile(s),at=cue(c),v=pack.voices;
       const baseline=JSON.parse(JSON.stringify(c.final));
       T.fit(c,at,v,true);D.extend(c);T.finish(c,at,v);
@@ -101,12 +101,12 @@ test('Rehearse every script row at its own HP and stamina, including the ten act
     }
   }
   assert.deepEqual([...ran].sort(),[...S.speechActions].sort());
-  assert.equal(n,216);
-  assert.equal(recordings,84);
+  assert.equal(n,266);
+  assert.equal(recordings,114);
 });
 
 test('No reading can force a different speaker, unverified URL or changed condition',()=>{
-  const row=D.duel17.gina.at(-1),trial=D.rehearsal(E,'gina',row);
+  const row=D.duel17.gina.find(r=>D.readingCode(r)==='spent'),trial=D.rehearsal(E,'gina',row);
   const fresh=()=>D.extend(E.compile(trial));
   assert.equal(cue(fresh())(0).text,row.text);
   assert.equal(cue(fresh(),{gina:[{action:'attack',text:'端末の台本'}]})(0).text,'端末の台本');
@@ -121,4 +121,39 @@ test('No reading can force a different speaker, unverified URL or changed condit
   assert.notEqual(cue(fresh())(0).text,row.text);
   D.castAlly(trial,'mira');
   assert.equal(trial.direction.reading,undefined);
+});
+
+test('Pressure replies follow current HP and STA in either direction, with an ordinary script fallback',()=>{
+  for(const actor of Object.keys(D.squad)){
+    const rows=D.duel17[actor];
+    assert.equal(new Set(rows.map(D.readingCode)).size,rows.length);
+    const s=scene(actor,'clutch');
+    assert.equal(s.direction.reading,undefined);
+    const c=D.extend(E.compile(s)),at=cue(c);
+    const matches=T.entries(c,at).filter(q=>q.line.side==='ally');
+    const expected=['mark','resist','answer','wince','last','relief'];
+    const source=line=>rows.find(r=>r.text===line.text);
+    assert.deepEqual(matches.map(q=>source(q.line).cue),expected);
+    for(const q of [...matches].reverse()){
+      assert.equal(at(q.time+.001).text,q.line.text);
+    }
+    assert.equal(c.final.hp.ally,6);
+    assert.equal(D.stamina(c,'ally',c.duration,6),0);
+    const healthy=structuredClone(s);
+    healthy.units.ally.hp=healthy.units.ally.maxHp;
+    healthy.portraitFx.ally.sta=healthy.portraitFx.ally.maxSta;
+    const other=D.extend(E.compile(healthy)),standard=structuredClone(s);
+    standard.direction.lineSet='standard';
+    const original=D.extend(E.compile(standard));
+    for(const take of [other,original])
+      assert.ok(!T.entries(take,cue(take)).some(q=>source(q.line)?.cue));
+    assert.deepEqual(c.final,original.final);
+    // Combining both conditions beats either single condition, without
+    // pinning that choice when a scene is edited or a saved draft reopens.
+    const first=scene(actor,'duel','critical');
+    first.portraitFx.ally.sta=1;
+    assert.equal(source(cue(E.compile(first))(0)).cue,'risk');
+    first.portraitFx.ally.sta=2;
+    assert.equal(D.readingCode(source(cue(E.compile(first))(0))),'low');
+  }
 });

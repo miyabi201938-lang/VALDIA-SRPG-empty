@@ -141,6 +141,56 @@
         "text": "すまん……ここまでだ。",
         "bytes": 37964,
         "sha256": "b37a6cd969a768df4630deecaf5af4a4aff3ff75e5c638a1560bdb9a9fa572ab"
+      },
+      {
+        "text": "俺の傷が、気になるか。",
+        "bytes": 41324,
+        "sha256": "0e5053852f20703febdb272e90abae608c083fb39ded84b467ff12c23046a762"
+      },
+      {
+        "text": "まだ割れちゃいない！",
+        "bytes": 23564,
+        "sha256": "4409058ca6541aa16ba6ada0fd29b8c32d7119133320f1caf940f140ad8d0dd9"
+      },
+      {
+        "text": "今の重さ、返すぞ！",
+        "bytes": 32684,
+        "sha256": "f1f7feb56c9cf825bd5949f681f5e2b7366ef6633da6f35bd97e7396226a2c15"
+      },
+      {
+        "text": "ぐっ……膝が……。",
+        "bytes": 29804,
+        "sha256": "61dced8a1419d9c3b9da8ae89809a3598f482c7b391bd08b259458d81149296a"
+      },
+      {
+        "text": "これで、押し切る！",
+        "bytes": 30284,
+        "sha256": "9079302cb9903b5744e06aec962b3c96402820080ea9c4092d4ec02ae1292ddb"
+      },
+      {
+        "text": "はぁ……やっと、止まったか。",
+        "bytes": 42764,
+        "sha256": "700d4a5e2a342ba0e937e9640edfe101d4b53d06b130a94695a24bf791ec8ec6"
+      },
+      {
+        "text": "ふっ、狙いが甘いぞ。",
+        "bytes": 37484,
+        "sha256": "ee99a3f2b89a75a61b74cdef0789cc393cf6508f51eee21b34525da910f0fd62"
+      },
+      {
+        "text": "もう一歩……踏み込む！",
+        "bytes": 39884,
+        "sha256": "099cf589aac1b1800d5e6740f870a6724b625fad3223a138cea62308b14adb94"
+      },
+      {
+        "text": "片手で、足りる。",
+        "bytes": 34124,
+        "sha256": "bd0690fb8c03d8a503a5762f2c57b0f7fecb4732f62e9791b62e29c7b3c9a1e8"
+      },
+      {
+        "text": "あんたは……強かったよ。",
+        "bytes": 43724,
+        "sha256": "f404b3ac51ad956071ef76e0696a731d5e107842beedd2779b36927138f1b624"
       }
     ],
     "gina": [
@@ -283,6 +333,56 @@
         "text": "まいったね……あんたには。",
         "bytes": 49484,
         "sha256": "97d16f63bdb2682a8279923bbae644f771adb8287b9fc7134d5eaf90f522dcf7"
+      },
+      {
+        "text": "そこから、あたしが狙える？",
+        "bytes": 42284,
+        "sha256": "9478d4f38f9ebf40055816a8aae64e7b2dd9397b7b0ddc21046cf8bbd153d168"
+      },
+      {
+        "text": "浅いよ、そんなの。",
+        "bytes": 35564,
+        "sha256": "08d3e25c89b292fc2a0f50e31f292478f6ff4c26dda4dc2fc2b1473805b54e91"
+      },
+      {
+        "text": "ほら、脇が甘い！",
+        "bytes": 31244,
+        "sha256": "e304f8f69c58aed151889ba4728e9199495e1b639bcba418c74329e6f110beb1"
+      },
+      {
+        "text": "あっ……！",
+        "bytes": 14444,
+        "sha256": "1b28c90ec0f937eca916391636cffb446203a9b3ec4e5fe68f23c2ad921d26b6"
+      },
+      {
+        "text": "この一本で、決める！",
+        "bytes": 38444,
+        "sha256": "ca04975182df7ec987db2beaec20987e3b5068d96471fda0d2c0c9424f0e6c4f"
+      },
+      {
+        "text": "はぁ……惜しかったね。",
+        "bytes": 33644,
+        "sha256": "a9ca25ceab9902d7ed16c3922c7050d0835573ea4fde41f2106e6b96b8eefb53"
+      },
+      {
+        "text": "ふぅっ、危ないねえ！",
+        "bytes": 29804,
+        "sha256": "71e0fd6609de15aec989d6db90b8b6eb43016c9804bab665bf3dad540074ee47"
+      },
+      {
+        "text": "逃げても……当てるよ！",
+        "bytes": 33644,
+        "sha256": "e1a487d82007fe7086f65719a4c5ade0ffed654279ad079f4faa1fb9c281fa86"
+      },
+      {
+        "text": "まだ……引ける！",
+        "bytes": 26444,
+        "sha256": "3fc9308fab6590ebfd40f447fe7da314d17236295ee9f42df96f14791da88794"
+      },
+      {
+        "text": "最後の矢……外しちゃった。",
+        "bytes": 47084,
+        "sha256": "90e8b88592ae5096b2b64aae8faabad7040b5a35d35a98644db14c1c3ceb4599"
       }
     ],
     "felix": [
@@ -425,6 +525,56 @@
         "text": "ああ……そう来たか。",
         "bytes": 33164,
         "sha256": "cefa3a07870ca0588e2f694a54fa204dfb1493005b2e44300732ee27024a619f"
+      },
+      {
+        "text": "おや……そう来たか。",
+        "bytes": 34124,
+        "sha256": "8ed545148fa9f6e18b91a9f04f07f4b0fe91ae634f5038d8d1e194459f39a32a"
+      },
+      {
+        "text": "そこ、読めました。",
+        "bytes": 35084,
+        "sha256": "d912ae1b2de954f93a38240beeaf3f10f6f846d7c001270991e11d60481deec6"
+      },
+      {
+        "text": "一手、先に。",
+        "bytes": 29804,
+        "sha256": "295bbc0c388bcf786084780bb312504b5d643fd7ffd316110acf8ee01ec6252f"
+      },
+      {
+        "text": "ああっ……深いな。",
+        "bytes": 33164,
+        "sha256": "0d21a35f48ff3b87984a54f69308838879ab378ae987455648ab5d6b912f04ac"
+      },
+      {
+        "text": "ここは、詰みです！",
+        "bytes": 30284,
+        "sha256": "71a697f2c99ab5f1e073c2a6c4ed5e676f5eb1bc1a07efdfc9df9674d2226487"
+      },
+      {
+        "text": "はぁ……賭けでしたよ。",
+        "bytes": 37484,
+        "sha256": "59fcf54c5e7459f97db5dcf3a9f93a31d134963806fa662068b2396808e4a343"
+      },
+      {
+        "text": "おっと、そこですか。",
+        "bytes": 36524,
+        "sha256": "41efebad809b5fe29653be2cd063e4e5f8f1f29e573494b1db71b677abee3104"
+      },
+      {
+        "text": "もう一手。逃がしませんよ！",
+        "bytes": 47564,
+        "sha256": "44d60fcf5bb29e25e1253f616b7d7ae4afa56c43c5d07981bdd57a35db370fe8"
+      },
+      {
+        "text": "まだ……手はあります。",
+        "bytes": 37964,
+        "sha256": "03dc9e74ab4854316a804287f79b1829fb1760c18f81a4b49e16a3a8f86d2b5b"
+      },
+      {
+        "text": "そこまで……読んでいましたか。",
+        "bytes": 51404,
+        "sha256": "e1aadb8c5e72606dfb74f39d397fe4ff8cf0ce002d114459ca975c9a3422bf7f"
       }
     ],
     "serena": [

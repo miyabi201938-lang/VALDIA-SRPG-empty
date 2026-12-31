@@ -8,10 +8,10 @@ const read=async(name,json)=>{
 test('the shipped readings match full lines, both horse endings and all MP3 boundaries',async()=>{
   const pack=A.media();
   await bundle.populate(pack,read,A,T);
-  assert.equal(pack.voices.size,84);
+  assert.equal(pack.voices.size,114);
   for(const id of ['gareth','gina','felix']){
     const rows=D.library(id,{});
-    assert.equal(rows.length,28);
+    assert.equal(rows.length,38);
     for(const row of rows){
       const clip=pack.voices.get(T.key(id,row.text));
       assert.equal(clip.person,id);assert.equal(clip.provider,'sound');
@@ -20,7 +20,7 @@ test('the shipped readings match full lines, both horse endings and all MP3 boun
   }
   assert.deepEqual([...pack.calls.keys()],['joy','grief']);
   const files=[...pack.voices.values(),...pack.calls.values()];
-  assert.equal(new Set(files.map(v=>v.hash)).size,86);
+  assert.equal(new Set(files.map(v=>v.hash)).size,116);
   for(const clip of files){
     assert.equal(clip.builtin,true);
     assert.ok(Buffer.from(clip.data.subarray(0,3)).toString()==='ID3'||clip.data[0]===255);
@@ -34,9 +34,9 @@ test('one failed download keeps other speakers and a personal voice intact',asyn
     if(name==='felix.bin')bytes[bytes.length-1]^=1;
     return bytes;
   },A,T),/1組/);
-  assert.equal(pack.voices.size,56);assert.equal(pack.calls.size,2);
+  assert.equal(pack.voices.size,76);assert.equal(pack.calls.size,2);
   assert.equal(pack.voices.get(key),mine);
   assert.equal([...pack.voices.values()].some(v=>v.person==='felix'),false);
   await bundle.populate(pack,read,A,T);
-  assert.equal(pack.voices.size,84);assert.equal(pack.voices.get(key),mine);
+  assert.equal(pack.voices.size,114);assert.equal(pack.voices.get(key),mine);
 });

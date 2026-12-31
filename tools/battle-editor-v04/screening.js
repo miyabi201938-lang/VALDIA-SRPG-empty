@@ -308,14 +308,12 @@
     const set=$('lineSet'),filter=$('castSet'),sampler=$('castSampler');
     let lastGroup,sampling=false;
     const suits=(row,id=speaker)=>{
+      if(filter.value==='pressure')return !!row.cue;
       if(filter.value==='condition')return !!(row.health||row.staBand);
       if(filter.value==='all')return true;
       return D.newReading(id,row.text)===(filter.value==='acted');
     };
-    const describe=row=>[api.actions[row.action],
-      {wounded:'軽傷',heavy:'重傷',critical:'瀕死'}[row.health],
-      {light:'疲労',medium:'息切れ',heavy:'疲労限界'}[row.staBand]].filter(Boolean);
-    const stateName=row=>describe(row).join('・');
+    const stateName=row=>D.lineLabel(row,api.actions);
     const panel=$('readingBar'),people=$('readingActor'),read=$('readingRow'),lines=$('castLines');
     options(people,Object.keys(D.squad).map(id=>[id,castName(id)]));
     const takeTitle=v=>v?.provider==='local'?'端末の声を編集':v?'声を差し替え':'声を追加';
@@ -386,16 +384,19 @@
       tryRow(id,find(rows)||find(api.rows(id))||rows.find(same)||api.rows(id).find(same)||rows[0]||exchanges(id)[0]);
     };
     const exchanges=id=>Object.hasOwn(D.duel17,id)?D.duel17[id]:[];
-    const sampleList=id=>exchanges(id).filter(r=>['brace','critical','victory'].includes(r.action)||
-      r.staBand==='heavy'||r.health==='critical').map(r=>clipFor(r,id)).filter(Boolean);
+    const inClutch=()=>api.scene().title===D.takes.clutch&&set.value==='acted';
+    const sampleList=id=>exchanges(id).filter(r=>inClutch()?!!r.cue:!r.cue&&(
+      ['brace','critical','victory'].includes(r.action)||r.staBand==='heavy'||r.health==='critical'
+    )).map(r=>clipFor(r,id)).filter(Boolean);
     filter.onchange=()=>{api.stop();updateLines()};
     set.onchange=()=>api.setLines(set.value);
     function selectForReading(){
       api.stop();
       const id=api.scene().motion.sides.ally.character;
       if(Object.hasOwn(D.squad,id))speaker=id;
-      filter.value=set.value;updateLines();
       const r=currentReading();
+      filter.value=inClutch()||r&&exchanges(id).some(q=>q.cue&&q.text===r.text)?'pressure':set.value;
+      updateLines();
       if(r?.actor===speaker){
         const i=api.rows(speaker).findIndex(q=>q.text===r.text&&q.action===r.action);
         if(i>=0){lines.value=String(i);lines.onchange()}
@@ -418,7 +419,7 @@
     function syncSampler(id){
       sampler.hidden=!Object.hasOwn(D.duel17,id);
       sampler.disabled=!ready||!sampleList(id).length;
-      sampler.title=sampler.disabled?'同梱の声がありません':'構え・必殺・勝利・瀕死・疲労の声を続けて聞く';
+      sampler.title=sampler.disabled?'同梱の声がありません':inClutch()?'窮地の声を順に聞く':'構え・必殺・勝利・瀕死・疲労の声を続けて聞く';
     }
     const takes=root.ValdiaLineTakes.mount({
       stop:api.stop,audition:api.audition,voices:()=>Anime.get().voices,
@@ -470,7 +471,7 @@
       exchange(c,frame.time,line);
       const id=c.scene.motion.sides.ally.character,unit=c.scene.units.ally;
       book.label(id,unit.heightCm);
-      const group=id+'/'+(c.scene.direction?.lineSet??'standard');
+      const group=id+'/'+(c.scene.direction?.lineSet??'standard')+'/'+(c.scene.title===D.takes.clutch);
       if(lastGroup!==group){
         lastGroup=group;set.value=c.scene.direction?.lineSet??'standard';
         if(Object.hasOwn(D.squad,id)&&speaker!==id){speaker=id;updateLines()}

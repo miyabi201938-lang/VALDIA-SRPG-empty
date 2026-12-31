@@ -5,7 +5,7 @@
   else root.ValdiaDirectorData=factory(root.ValdiaBattleMotion,root.ValdiaWeaponMotion,root.ValdiaModel,root.ValdiaOpponents);
 })(globalThis,function (Speech,Weapon,M,O) {
   'use strict';
-  const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退',dismount:'落馬と撤退',snipe:'ジーナの狙撃',showcase:'第17小隊の一撃',riposte:'第17小隊の反撃',reading:'台本の試写'};
+  const takes={duel:'斬り込みと追撃',defense:'窮地からの反撃',evade:'見切りと必殺',cavalry:'セレナの突撃',retreat:'殿の撤退',dismount:'落馬と撤退',snipe:'ジーナの狙撃',showcase:'第17小隊の一撃',riposte:'第17小隊の反撃',clutch:'第17小隊の窮地',reading:'台本の試写'};
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
   const empty=()=>({attackSta:0,defenseSta:0,openingMs:0,closingMs:0});
   const squad={
@@ -137,6 +137,50 @@
       'まだ逃げる気かい？','はぁ……いい足してるな。','次のひと駆けで……決める！','セレナ……もう、行っていいよ。'
     ])
   };
+  // A cue is a durable link to a rehearsal. During a duel the normal
+  // action, HP and STA selector chooses the line, even after editing the scene.
+  const pressure=[
+    ['mark','brace','wounded','','hurt'],
+    ['resist','guard','heavy','','guard'],
+    ['answer','counter','heavy','','attack'],
+    ['wince','hit','critical','','hurt'],
+    ['last','critical','critical','','roar'],
+    ['relief','victory','','heavy','victory'],
+    ['slip','evade','','medium','evade'],
+    ['again','followup','','medium','fatiguemedium'],
+    ['risk','attack','critical','heavy','fatigueheavy'],
+    ['end','defeat','','heavy','defeat']
+  ];
+  const replies={
+    gareth:[
+      '俺の傷が、気になるか。','まだ割れちゃいない！','今の重さ、返すぞ！','ぐっ……膝が……。','これで、押し切る！',
+      'はぁ……やっと、止まったか。','ふっ、狙いが甘いぞ。','もう一歩……踏み込む！','片手で、足りる。','あんたは……強かったよ。'
+    ],
+    gina:[
+      'そこから、あたしが狙える？','浅いよ、そんなの。','ほら、脇が甘い！','あっ……！','この一本で、決める！',
+      'はぁ……惜しかったね。','ふぅっ、危ないねえ！','逃げても……当てるよ！','まだ……引ける！','最後の矢……外しちゃった。'
+    ],
+    felix:[
+      'おや……そう来たか。','そこ、読めました。','一手、先に。','ああっ……深いな。','ここは、詰みです！',
+      'はぁ……賭けでしたよ。','おっと、そこですか。','もう一手。逃がしませんよ！','まだ……手はあります。','そこまで……読んでいましたか。'
+    ],
+    mira:[
+      '血を見て、気が緩んだか。','刃が鈍ったな。','脇を空けたな！','くっ……指に、力が……。','ここで、断つ！',
+      '……手強かった。','息を読むのが早すぎたな。','逃がしは、しない！','一歩だけ……それで届く。','……私の隙を、よく見ていた。'
+    ],
+    lucas:[
+      'この傷で、俺が止まるって？','残念、鞍は譲れないな。','次は、こっちの間合いだ！','くっ……手綱が……。','駆け抜けるぞ！',
+      'はぁ……危うく落ちるとこだった。','はっ、すれ違いだな！','もうひと駆け……追いつく！','槍先は……まだぶれちゃいない。','ごめんな……セレナ。'
+    ]
+  };
+  for(const [id,lines] of Object.entries(replies)){
+    for(const [i,[cue,action,health,staBand,portraitExpression]] of pressure.entries())
+      duel17[id].push({cue,action,text:lines[i],portraitExpression,...(health?{health}:{}),...(staBand?{staBand}:{})});
+  }
+  function lineLabel(row,actions){
+    return [actions[row.action],{wounded:'軽傷',heavy:'重傷',critical:'瀕死'}[row.health],
+      {light:'疲労',medium:'息切れ',heavy:'疲労限界'}[row.staBand]].filter(Boolean).join('・');
+  }
   const newReading=(id,text)=>Object.hasOwn(duel17,id)&&duel17[id].some(r=>r.text===text);
   function library(id,shared){
     return [...(Object.hasOwn(shared,id)?shared[id]:[]),
@@ -164,9 +208,10 @@
     }
     return true;
   }
-  // Stable short codes for the sixteen readings. Existing scripts can have
+  // Stable short codes for the acted readings. Existing scripts can have
   // several alternatives for the same action, so keep their ordinal separate.
   function readingCode(row){
+    if(row.cue)return row.cue;
     return row.health||row.staBand?
       row.health==='critical'?'low':row.health||({light:'tired',medium:'winded',heavy:'spent'})[row.staBand]:
       row.action;
@@ -253,10 +298,16 @@
       castAlly(s,id);
       if(id==='gina')s.motion.range=3;
       if(id==='lucas')s.layout.charge.duration=2.76;
-    }else if(key==='riposte'){
+    }else if(key==='riposte'||key==='clutch'){
+      const clutch=key==='clutch';
       const id=Object.hasOwn(squad,params?.get('ally'))?params.get('ally'):'gareth';
       const bow=id==='gina',horse=id==='lucas',shield=id==='gareth',parry=shield||id==='mira';
-      s.direction.openingMs=1050;
+      s.direction.openingMs=clutch?1960:1050;
+      if(clutch){
+        // 14→11→6 HP. The last swing uses up the remaining 2 STA.
+        ally.hp=14;
+        s.portraitFx.ally.sta=6;
+      }
       s.direction.enemyAI='assault';
       if(bow||horse){
         O.assign(s,'longbow-archer');
@@ -268,9 +319,9 @@
       // The first counter is a quick check. Keep the long gesture for
       // last attack, after the second exchange changes their footing.
       s.strikes=[
-        attack('enemy',parry?'guard':'hit',shield?2:4,{style:enemyStyle}),
+        attack('enemy',clutch||parry?'guard':'hit',clutch?3:shield?2:4,{style:enemyStyle}),
         attack('ally','hit',11,{style:allyStyle,spCost:1}),
-        attack('enemy',shield?'hit':'miss',shield?4:0,{style:enemyStyle}),
+        attack('enemy',clutch||shield?'hit':'miss',clutch?5:shield?4:0,{style:enemyStyle}),
         attack('ally','critical',enemy.hp-11,{style:allyStyle,technique:'cleave',camera:1.08,spCost:2})
       ];
       castAlly(s,id);
@@ -303,7 +354,7 @@
     }
     const asked=params?.get('lines');
     if(asked==='standard'||asked==='acted')s.direction.lineSet=asked;
-    else if(['showcase','riposte','snipe'].includes(key))s.direction.lineSet='acted';
+    else if(['showcase','riposte','clutch','snipe'].includes(key))s.direction.lineSet='acted';
     if(key==='duel'&&asked==='acted'){
       const band=params.get('condition');
       const hp={wounded:.6,heavy:.37,critical:.2},sta={tired:.5,winded:.3,spent:.1};
@@ -314,7 +365,7 @@
       }
     }
     if(params){
-      if(key!=='showcase'&&key!=='riposte'&&params.has('ally'))castAlly(s,params.get('ally'));
+      if(!['showcase','riposte','clutch'].includes(key)&&params.has('ally'))castAlly(s,params.get('ally'));
       if(params.has('nation'))O.uniform(s,params.get('nation'),'regular');
       if(params.has('ai')&&Object.hasOwn(Speech.aiProfiles,params.get('ai')))s.direction.enemyAI=params.get('ai');
     }
@@ -843,5 +894,5 @@
     const b=Speech.staBand(sta,maxSta);
     return h+' ・ '+({fresh:'余力あり',light:'軽い疲労',medium:'息切れ',heavy:'疲労限界'}[b]||'—');
   }
-  return {takes,squad,duelProfiles,readings17,duel17,newReading,readingCode,readingFrom,rehearsal,library,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,approachDistance,arrowTarget,arrowPath,placeArrow};
+  return {takes,squad,duelProfiles,readings17,duel17,newReading,lineLabel,readingCode,readingFrom,rehearsal,library,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,approachDistance,arrowTarget,arrowPath,placeArrow};
 });

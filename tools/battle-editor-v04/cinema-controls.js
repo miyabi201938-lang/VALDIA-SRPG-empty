@@ -39,7 +39,8 @@
       hint('');$('filmSide').value='ally';
       const params=new URLSearchParams({ally:id});
       const d=lastCompiled?.scene.direction;
-      if(d?.lineSet)params.set('lines',d.lineSet);
+      if(series==='clutch'&&lastCompiled?.scene.title!==D.takes.clutch)params.set('lines','acted');
+      else if(d?.lineSet)params.set('lines',d.lineSet);
       if(d?.enemyAI)params.set('ai',d.enemyAI);
       if(d?.enemyNation)params.set('nation',d.enemyNation);
       api.take(series,params);
@@ -54,7 +55,7 @@
       title.textContent=name.split('・')[0];desc.textContent=id==='gina'?'狙撃':label;
       const face=document.createElement('span');face.className='squad-face';face.append(pic);
       title.append(desc);btn.append(face,title);
-      btn.onclick=()=>showcase(id,lastCompiled?.scene.title===D.takes.riposte?'riposte':'showcase');
+      btn.onclick=()=>showcase(id,['riposte','clutch'].find(k=>lastCompiled?.scene.title===D.takes[k])||'showcase');
       $('filmSquad').append(btn);
     }
     $('castShowcase').onclick=()=>showcase(lastCompiled?.scene.motion.sides.ally.character??'mira');
@@ -147,7 +148,7 @@
       $('filmSpeed').value=$('speed').value;
       const key=Object.keys(D.takes).find(k=>D.takes[k]===scene.title);
       if(key)$('filmTake').value=key;
-      const series=['showcase','riposte'].includes(key)&&!$('filmTrial').hidden;
+      const series=['showcase','riposte','clutch'].includes(key)&&!$('filmTrial').hidden;
       $('filmSquad').setAttribute('aria-label',scene.title+'を試写');
       $('filmSquad').hidden=!series;$('castShowcase').hidden=series;
       for(const b of $('filmSquad').children)b.setAttribute('aria-pressed',String(b.dataset.id===scene.motion.sides.ally.character));
@@ -263,7 +264,7 @@
     $('filmSpeech').onclick=()=>{api.speech(side());mode(false,'speechPanel')};
     $('filmLoad').onclick=()=>{
       const key=$('filmTake').value,id=lastCompiled?.scene.motion.sides.ally.character;
-      if(['showcase','riposte','reading'].includes(key)&&Object.hasOwn(D.squad,id))showcase(id,key);
+      if(['showcase','riposte','clutch','reading'].includes(key)&&Object.hasOwn(D.squad,id))showcase(id,key);
       else{hint('');api.take(key)}
     };
     $('filmPlay').onclick=transport;$('filmHitbox').onclick=transport;

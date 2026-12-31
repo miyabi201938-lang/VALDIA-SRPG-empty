@@ -95,8 +95,8 @@ async function main(){
    assert.equal((await p.textContent('#mediaDetails')).match(/後ずさり｜/g)?.length,4);
    await load('cavalry');assert.equal(await label('filmWords'),'俺たちの速さ、見切れるか！');
    assert.match(await label('castCount'),/顔 49.+横顔 18.+原画 84/);
-   assert.match(await label('castCount'),/表情 30.+装備 30.+音声 84本/);
-   assert.equal(await p.locator('#voicePick option').count(),86);
+   assert.match(await label('castCount'),/表情 30.+装備 30.+音声 114本/);
+   assert.equal(await p.locator('#voicePick option').count(),116);
    assert.equal(await p.isDisabled('#castJoy'),false);
    assert.equal(await p.isDisabled('#castGrief'),false);
    const hasRider=async()=>String(await p.getAttribute('#filmCanvas','data-illustrated')).split(' ').includes('ally');
@@ -135,7 +135,7 @@ async function main(){
    await click('filmReturn');
    assert.equal(await value('filmHp'),'6');assert.equal(await value('filmSta'),'1');
    await click('filmSpeech');
-   assert.equal(await p.locator('#filmLines option').count(),require('../battle-presentation-editor/speech-library.json').profiles.mira.length+16+1);
+   assert.equal(await p.locator('#filmLines option').count(),require('../battle-presentation-editor/speech-library.json').profiles.mira.length+26+1);
    await p.selectOption('#filmLines','0');assert.equal(await value('speechText'),'退け。私の剣が届くぞ。');
    await p.fill('#speechText','試写の合図だ。');await click('speechSave');await click('cinemaMode');
    assert.equal(await label('filmWords'),'試写の合図だ。');
@@ -145,8 +145,8 @@ async function main(){
    await p.reload();await ready();
    assert.equal(await value('filmHp'),'6');assert.equal(await label('filmWords'),'試写の合図だ。');
    await p.click('[data-mood="full"]');await ready();
-   assert.equal(await p.locator('#filmTake option').count(),10);
-   console.log('Ten scenes, temporary take restore, local rule, shared fallback, saved draft OK');
+   assert.equal(await p.locator('#filmTake option').count(),11);
+   console.log('Eleven scenes, temporary take restore, local rule, shared fallback, saved draft OK');
    await click('filmContact');const contactBeforeStudio=Number(await value('filmSeek'));
    const opened=ctx.waitForEvent('page');await click('toStudio');const studio=await opened;
    await studio.waitForSelector('body[data-ready="true"]',{timeout:60000});

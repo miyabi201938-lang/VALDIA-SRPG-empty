@@ -54,9 +54,7 @@
         const recommended=rows.findIndex(({row,clip})=>clip&&D.newReading(id,row.text));
         const voiced=rows.findIndex(q=>q.clip);
         lines.replaceChildren(...rows.map(({row,clip},i)=>{
-          const condition={wounded:'軽傷',heavy:'重傷',critical:'瀕死'}[row.health]||
-            {light:'疲労',medium:'息切れ',heavy:'疲労限界'}[row.staBand];
-          return new Option((clip?'♪ ':'字幕 ')+(condition||api.actions[row.action]||'')+'　'+row.text,String(i));
+          return new Option((clip?'♪ ':'字幕 ')+D.lineLabel(row,api.actions)+'　'+row.text,String(i));
         }));
         lines.selectedIndex=[requested,recommended,voiced,0].find(i=>i>=0);
       }
