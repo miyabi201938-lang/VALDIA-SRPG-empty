@@ -392,8 +392,11 @@
         (s?.outcome==='miss'||s&&D.mounted(v.scene,s.target,s))});
     z.ending=ending;
     z.reduced=v.reduced;
-    if(!v.single&&side==='ally'&&v.line?.side===side&&v.speaking?.clip.person===id)
-      z.vowel=root.ValdiaPerformance.cell(v.speaking.clip,v.speaking.offset);
+    if(!v.single&&side==='ally'&&v.line?.side===side&&v.speaking?.clip.person===id){
+      const {clip,offset}=v.speaking;
+      z.vowel=root.ValdiaPerformance.cell(clip,offset);
+      R.speak(z,root.ValdiaPerformance.delivery(clip,offset));
+    }
     const state=v.stats?.[side];
     z.tired=unit.hp<=.4*v.scene.units[side].maxHp||state?.sta<=.3*state?.maxSta;
     z.relief=!!(name==='ready'&&s?.fall&&side===s.actor&&v.t>=D.victoryAt(s));

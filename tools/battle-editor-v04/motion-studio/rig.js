@@ -873,7 +873,30 @@
     return {side,profile,pitch,fore,ball,tip,width,riding,joints};
   }
 
-  const api={solve,shoePose,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};
+  // Apply once to a fresh solved frame. Keep both grips, the saddle,
+  // feet, belt and weapon axis fixed. Limit lift at full arm extension.
+  function speak(z,voice){
+    if(!voice||z.reduced||z.p.action==='collapse')return;
+    const {lift,accent,jaw}=voice;
+    const weight=({mira:.86,gareth:1.12,gina:1.04,felix:.72,lucas:1.08})[z.a.id]??1;
+    const amplitude=weight*(z.weapon.stow||z.b.pose||z.weapon.bow?.show ? .42 : 1);
+    const rise=amplitude*(3.8*lift+1.25*accent);
+    const delta=[0,-rise,amplitude*accent*1.65];
+    for(const arm of Object.values(z.arms)){
+      const pole=sub(arm.elbow,arm.shoulder);
+      const proposed=add(arm.shoulder,add(delta,[0,-arm.s*accent*amplitude,0]));
+      const axis=sub(proposed,arm.wrist);
+      const len=Math.min(length(axis),skeleton.upper+skeleton.lower-.0001);
+      arm.shoulder=add(arm.wrist,mul(unit(axis),len));
+      arm.elbow=ik(arm.shoulder,arm.wrist,pole,skeleton.upper,skeleton.lower).mid;
+    }
+    for(const pt of [z.shoulders,z.neck,z.head]){
+      pt[1]+=delta[1];pt[2]+=delta[2];
+    }
+    z.nod+=amplitude*(2.65*accent-1.45*lift)+jaw*1.25;
+    z.jawDrop=jaw*weight;
+  }
+  const api={speak,solve,shoePose,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};
   root.ValdiaRig=api;
   if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

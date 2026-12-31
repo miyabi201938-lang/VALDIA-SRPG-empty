@@ -222,11 +222,16 @@
     restore();
     shoe(d,v,far);
   }
-  function scabbard(d) {
+  function scabbard(d,opening=0) {
     const {a,P,pose,c,bone,restore}=d,pair=root.ValdiaModel.blades[a.weapon];
     if(!pair)return;
     const visible=bone(P(pose.sheath),P(pose.sheathEnd));
     c.scale(1,visible/pair.length);
+    // Keep the long body behind the legs. Only the locket clears the
+    // belt as the guiding hand rotates it out towards the blade.
+    if(opening){
+      c.beginPath();c.rect(-13,-2,26,2+opening*24);c.clip();
+    }
     root.ValdiaGear.casework(d,pair,a.id==='mira');
     restore();
   }
@@ -832,7 +837,7 @@
     const back=cos(pose.yaw)<-.35;
     const released=pose.weapon.released;
     const stow=pose.weapon.stow;
-    const handling=stow&&stow.guide>.24;
+    const handling=!!stow;
     const grips=a.weapon==='none'||released?null:a.weapon==='bow'?'L':'R';
     function upper(id,isFar){
       const carries=id==='L'&&pose.shield;
@@ -855,7 +860,7 @@
     if(released&&!pose.weapon.axe)weapon(d);
     if(!back)cape(d);
     if(!back&&d.light==='archer')root.ValdiaLight.quiver(d);
-    if((!hasHorse||offSaddle)&&!handling)scabbard(d);
+    if(!hasHorse||offSaddle)scabbard(d);
     leg(d,far,true);
     if(hasHorse&&!offSaddle)drawHorse(d);
     if(hasHorse&&!offSaddle)scabbard(d);
@@ -868,7 +873,7 @@
     if(!back)tail();
     if(rightInFront&&!handling)upper(farArm,true);
     if(handling){
-      scabbard(d);
+      if(stow.guide>0)scabbard(d,stow.guide);
       upper('L',farArm==='L');
       if(stow.relax>0)weapon(d);
     }

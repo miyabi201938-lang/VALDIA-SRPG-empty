@@ -119,5 +119,22 @@
       c.fillRect(Math.floor(w*i/n),Math.round((h-a)*.5),Math.max(2,Math.floor(w/n)-2),a);
     }
   }
-  return {analyse,cell,paint,meter,fps};
+  // Sample the vowel envelope at three different time scales. No state
+  // carries over between frames, so a scrub and a live take agree.
+  function delivery(clip,offset){
+    if(!clip?.performance||offset<0||offset>=clip.duration)return null;
+    const keys=clip.performance.keys,t=offset*fps;
+    function level(center,radius){
+      let sum=0;
+      for(let i=Math.floor(center)-radius;i<=Math.ceil(center)+radius;i++){
+        const weight=Math.max(0,radius-Math.abs(i+.5-center));
+        sum+=weight*(keys[i]||0);
+      }
+      return sum/(3*radius*radius);
+    }
+    const fade=clamp(offset/.065)*clamp((clip.duration-offset)/.12);
+    const breath=level(t+1.1,4),stress=level(t-.65,3);
+    return {jaw:fade*level(t,1),lift:fade*breath,accent:fade*(stress-level(t-3,4))};
+  }
+  return {analyse,cell,delivery,paint,meter,fps};
 });

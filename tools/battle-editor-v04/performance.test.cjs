@@ -71,3 +71,25 @@ test('voiced windup preserves boot, blade and arrow markers and never changes th
   assert.ok(knee.release>standing.release+.12);
   assert.ok(Math.abs((knee.impact-knee.release)-(standing.impact-standing.release))<1e-6);
 });
+
+test('speech moves the chest and shoulders without shifting weapons, belt or feet',()=>{
+  const R=require('./motion-studio/rig'),M=require('./motion-studio/model');
+  const clip={duration:1,performance:{keys:Uint8Array.from([0,0,0,1,2,3,3,2,1,0,0,0,0,0,0,0])}};
+  const emphasis=Act.delivery(clip,.39);
+  assert.ok(emphasis.lift>.5&&emphasis.jaw>.8);
+  assert.equal(Act.delivery(clip,1),null);
+  for(const id of Object.keys(D.squad)){
+    const p=M.project();
+    M.select(p,id,id==='lucas'?'rider':'foot',id==='lucas'?'stand':'ready');
+    const z=R.solve(p,1,67);
+    const fixed=()=>JSON.stringify([z.legs,z.weapon,z.sheath,z.arms.L.wrist,z.arms.R.wrist]);
+    const before=fixed(),y=z.shoulders[1],left=z.arms.L.shoulder[1];
+    z.reduced=true;R.speak(z,emphasis);assert.equal(z.shoulders[1],y);
+    z.reduced=false;R.speak(z,emphasis);
+    assert.ok(z.shoulders[1]<y&&z.arms.L.shoulder[1]<left&&z.jawDrop>0,id);
+    assert.equal(fixed(),before);
+    for(const arm of Object.values(z.arms)){
+      assert.ok(Math.abs(R.math.dist(arm.wrist,arm.elbow)-R.skeleton.lower)<.001);
+    }
+  }
+});

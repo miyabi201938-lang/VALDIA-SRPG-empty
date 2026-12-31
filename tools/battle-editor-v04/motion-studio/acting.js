@@ -13,7 +13,13 @@
   const W=384,H=320;
   const url=typeof document==='object'&&document.currentScript?
     new URL('../trial-art/acting.webp?v=20261230-3',document.currentScript.src):null;
-  let sheet,request;
+  let sheet,request,critical;
+  async function loadCritical(){
+    const img=new Image();
+    img.src=new URL('critical.webp?v=1',url);
+    await img.decode();
+    if(img.naturalWidth===img.naturalHeight)critical=img;
+  }
   function load(){
     return request??=(async()=>{
       const img=new Image();img.src=url;
@@ -21,6 +27,7 @@
       if(img.naturalWidth!==W*names.length||img.naturalHeight!==H*ids.length)
         throw Error('戦闘用の表情原画のサイズが違います。');
       sheet=img;
+      await loadCritical().catch(()=>{});
     })().catch(e=>{request=null;throw e});
   }
   // Per-character start and recovery of the vocal effort relative to
@@ -104,7 +111,7 @@
     c.quadraticCurveTo(w*.5,down+1.6,-1.3,.2);c.fill();
     c.restore();
   }
-  function lips(c,at,shape,n,colors){
+  function lips(c,at,shape,n,colors,drop=0){
     const [x,y,w,a]=at;
     c.save();c.translate(x,y);c.rotate(a);
     if(n===4){
@@ -112,7 +119,7 @@
       c.fillStyle=colors[0];
       c.beginPath();c.ellipse(-.3,0,w*.55,4.8,0,0,Math.PI*2);c.fill();
     }
-    const h=[0,3.5,8.5,14.8][shape];
+    const h=[0,3.5,8.5,14.8][shape]+(shape?drop*2.8:0);
     c.lineWidth=1.55;c.strokeStyle=colors[2];c.fillStyle='#572127';
     c.beginPath();c.moveTo(-w*.48,.45);
     c.quadraticCurveTo(.08*w,-h*.43,.49*w,-.9);
@@ -150,7 +157,7 @@
       eyelid(c,marks,lid===2,palette);
       eyelid(c,marks[5],lid===2,palette);
     }
-    if(jaw!==null&&(jaw||n===4))lips(c,marks[6],jaw,n,palette);
+    if(jaw!==null&&(jaw||n===4))lips(c,marks[6],jaw,n,palette,z.jawDrop);
   }
   // Rear locks pivot independently at the knot or behind the ear. The
   // back edge of the skull matches the sweep of each hand-registered cel.
@@ -232,6 +239,14 @@
   function cut(c,id,slide,x){
     const i=ids.indexOf(id);
     if(!sheet||i<0)return false;
+    // Lead with the rig's focused eyes. Cut on the anticipation beat,
+    // then clear the panel before the weapon starts its contact arc.
+    const row=['gareth','gina','felix'].indexOf(id);
+    if(critical&&row>=0&&slide>=.28){
+      const w=critical.naturalWidth,h=w/3;
+      c.drawImage(critical,0,row*h+3,w,h-6,-40,3,1344,442);
+      return true;
+    }
     const n=slide<.37?0:slide<.84||id==='gina'?1:2;
     const [ex,ey]=eye[i][n],k=(id==='mira'?4.19:4.04)*(1+.056*slide);
     c.save();c.translate(x+558,221);c.scale(k,k);

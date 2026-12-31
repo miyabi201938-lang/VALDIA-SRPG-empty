@@ -74,6 +74,7 @@
         z.reduced=true;
       }else if(offset!==undefined){
         z.vowel=voice.cell(entry.clip,offset);
+        root.ValdiaRig.speak(z,voice.delivery(entry.clip,offset));
       }
       if(manual)z.vowel=Number(lips.value);
       if(eyes.getAttribute('aria-pressed')==='true')z.b.blink=1;
