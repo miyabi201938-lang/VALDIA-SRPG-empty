@@ -17,7 +17,27 @@
     felix: [[.48,.23,.60,.94],[.49,.10,.55,.94],[.50,.06,.47,.96]],
     lucas: [[.53,.34,.33,.86],[.54,.22,.43,.95],[.55,.19,.41,.94]]
   };
-  let sheet,shadow,request;
+  // Crops in the 1086 × 1448 transparent original. Each item is drawn in
+  // its parent bone's local frame. The rig still owns every contact point.
+  const pieces={
+    axe:['gareth',6,76,351,346],front:['gareth',408,12,271,453],back:['gareth',772,14,268,451],
+    quiver:['gina',80,484,218,467],green:['gina',378,487,284,464],glove:['gina',720,570,358,259],
+    dagger:['felix',94,962,174,477],blue:['felix',378,965,292,477],case:['felix',845,969,119,473]
+  };
+  let sheet,shadow,request,armory;
+  async function loadProps(){
+    const img=new Image();
+    img.src=new URL('armory.webp?v=20270101-1',source);
+    await img.decode();
+    if(img.naturalWidth===1086&&img.naturalHeight===1448)armory=img;
+  }
+  function prop(d,key,x,y,w,h){
+    if(!armory||!Object.hasOwn(pieces,key))return false;
+    const [id,sx,sy,sw,sh]=pieces[key];
+    if(d.a.id!==id||d.a.weapon!==M.people[id][2])return false;
+    d.c.drawImage(armory,sx,sy,sw,sh,x,y,w,h);
+    return true;
+  }
   function load(){
     if(!source)return Promise.resolve();
     return request??=(async()=>{
@@ -28,6 +48,7 @@
       const c=far.getContext('2d');c.drawImage(img,0,0);
       c.globalCompositeOperation='source-atop';c.fillStyle='#110e284a';c.fillRect(0,0,far.width,far.height);
       shadow=far;sheet=img;
+      await loadProps().catch(()=>{});
     })().catch(e=>{request=null;throw e});
   }
   function supports(a){
@@ -103,8 +124,8 @@
     }
     return true;
   }
-  const parts={torso,shoulder,limb};
-  const api={load,ready:()=>!!sheet,supports,view,fit,pins,forActor:a=>sheet&&supports(a)?parts:null};
+  const parts={torso,shoulder,limb,prop};
+  const api={load,propCount:()=>armory?Object.keys(pieces).length:0,ready:()=>!!sheet,supports,view,fit,pins,forActor:a=>sheet&&supports(a)?parts:null};
   root.ValdiaKit=api;
   if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

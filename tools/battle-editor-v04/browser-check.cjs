@@ -103,7 +103,22 @@ async function main(){
    assert.equal((await p.textContent('#mediaDetails')).match(/後ずさり｜/g)?.length,4);
    await load('cavalry');assert.equal(await label('filmWords'),'俺たちの速さ、見切れるか！');
    assert.match(await label('castCount'),/顔 49.+横顔 18.+原画 84/);
-   assert.match(await label('castCount'),/表情 30.+装備 30.+音声 286本/);
+   assert.match(await label('castCount'),/表情 30.+装備 39.+音声 286本/);
+   // Exercise both faces of the shield, both uniforms, and all 5 accessories.
+   assert.equal(await p.evaluate(()=>{
+     const ctx=document.createElement('canvas').getContext('2d');
+     const seen=new Set(),draw=ctx.drawImage;
+     ctx.drawImage=function(img,...args){
+       if(img.src?.includes('armory.webp'))seen.add(args.slice(0,4).join(','));
+       return draw.call(ctx,img,...args);
+     };
+     const project=ValdiaModel.project();
+     for(const [id,action,angle] of [['gareth','breaker',67],['gareth','guard',27],['gina','snipe',67],['felix','sheathe',67]]){
+       ValdiaModel.select(project,id,'foot',action);
+       for(const f of [0,3,13,18,23])ValdiaRender.scene(ctx,ValdiaRig.solve(project,f,angle),{art:false});
+     }
+     return seen.size;
+   }),9);
    assert.equal(await p.locator('#voicePick option').count(),288);
    assert.equal(await p.isDisabled('#castJoy'),false);
    assert.equal(await p.isDisabled('#castGrief'),false);

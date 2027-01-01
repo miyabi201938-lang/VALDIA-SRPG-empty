@@ -23,9 +23,16 @@ async function run(){
       };
     });
     const ready=()=>page.waitForFunction(()=>film.dataset.ready==='true'&&filmCanvas.dataset.pending==='0',null,{timeout:90000});
-    await page.goto(url+'?take=clutch&ally=mira',{timeout:90000});await ready();
+    await page.goto(url+'?take=clutch&ally=mira&v='+Date.now(),{timeout:90000});await ready();
     const summary=await page.evaluate(()=>{
       const data=ValdiaAnime.get(),byPerson={};
+      // Observe the cels actually used on the live battle portrait.
+      const draw=ValdiaDialogueFace.draw;
+      ValdiaDialogueFace.draw=function(ctx,pose,...args){
+        const rendered=draw(ctx,pose,...args);
+        if(rendered&&window.cels)window.cels.add(pose.row+'/'+pose.lips);
+        return rendered;
+      };
       for(const entry of data.voices.values()){
         if(!entry.buffer||entry.duration<.16||!entry.performance.keys.some(x=>x))throw Error('Empty audio '+entry.text);
         byPerson[entry.person]=(byPerson[entry.person]||0)+1;
@@ -38,11 +45,14 @@ async function run(){
     for(const person of ['mira','lucas','gareth','gina','felix']){
       await page.click('#filmSquad [data-id='+person+']');await ready();
       await page.click('#filmFirst');
-      await page.evaluate(()=>{window.spoken=[]});
+      await page.evaluate(()=>{window.spoken=[];window.cels=new Set()});
       await page.click('#filmPlay');
       await page.waitForFunction(()=>Number(filmSeek.value)>=Number(filmSeek.max)-.001,null,{timeout:60000});
       const events=await page.evaluate(()=>window.spoken);
-      console.log(person,events.map(q=>q[1]));
+      const cels=await page.evaluate(()=>Array.from(window.cels));
+      console.log(person,events.map(q=>q[1]),cels);
+      const row={gareth:0,gina:1,felix:2,lucas:3,mira:4}[person];
+      assert.ok(cels.filter(cell=>cell.startsWith(row+'/')).length>=2,person+' should move the mouth');
       assert.equal(events.filter(e=>e[0]===person).length,6);
       assert.equal(events.length,person==='lucas'?7:6);
       assert.equal(new Set(events.map(e=>e[1])).size,events.length);

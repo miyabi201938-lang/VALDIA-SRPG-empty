@@ -26,3 +26,14 @@ test('a speech rest differs from a subtitle with no keys and never changes eyebr
   assert.deepEqual([0,1,2,3].map(s=>Face.cells(line,.1,s).eyes),[2,2,2,2]);
   assert.deepEqual(Face.cells({action:'victory'},.95,0),{eyes:1,lips:1});
 });
+
+test('Mira only borrows mouth cels from the registered expression set',()=>{
+  const base='https://example.org/characters/mira/battle/portraits/face/';
+  const lip=(name,n)=>Face.miraCell({portrait:base+name+'.png'},n,base);
+  for(const n of [0,1,2,3])assert.equal(lip('attack',n).lips,n);
+  assert.equal(lip('victory',0).lips,4);
+  assert.equal(lip('defeat',3).lips,2);
+  for(const shape of [null,-1,4])assert.equal(lip('attack',shape),null);
+  for(const path of ['blob:test',base+'other.png',base+'attack.png?private=1'])
+    assert.equal(Face.miraCell({portrait:path},2,base),null);
+});

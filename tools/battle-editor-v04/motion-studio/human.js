@@ -232,7 +232,8 @@
     if(opening){
       c.beginPath();c.rect(-13,-2,26,2+opening*24);c.clip();
     }
-    root.ValdiaGear.casework(d,pair,a.id==='mira');
+    if(!d.kit?.prop(d,'case',-10,-2,20,pair.length+3))
+      root.ValdiaGear.casework(d,pair,a.id==='mira');
     restore();
   }
   function hips(d) {
@@ -410,6 +411,13 @@
   }
   function fist(d,pt,theta,dir,grips) {
     const {transform,restore,shape,line,grad,ellipse}=d;
+    if(grips&&d.kit&&d.a.id==='gina'&&d.a.weapon==='bow'){
+      const base=d.P(d.pose.arms.L.elbow);
+      transform(pt,angle(base,pt)+(dir<0?pi:0),dir,1);
+      const glove=d.kit.prop(d,'glove',-19,-10,29,21);
+      restore();
+      if(glove)return;
+    }
     transform(pt,theta,dir,1);
     shape('M-10 -5 Q-7 -11 0 -10 L7 -8 Q11 -5 9 3 L6 9 Q3 12 -7 8 L-10 4Z',
       grad(0,-10,1,10,'#986149','#593935','#39212b'),ink,1.32);
@@ -664,6 +672,20 @@
     const {a,grad,shape,gold,line,ellipse}=d,weapon=a.weapon;
     const steel=grad(0,-6,0,6,'#f6fbff','#a3b7d3','#fff','#c0d2e8','#7c8da9','#ecf8ff');
     const pair=root.ValdiaModel.blades[weapon],L=pair.reach,end=L-pair.point;
+    if(weapon==='dagger'&&d.kit){
+      const stow=d.pose.weapon.stow;
+      d.c.save();
+      if(stow?.engaged){
+        // Slide a rigid blade into the case. Preserve the guard's tips.
+        d.c.beginPath();
+        d.c.rect(-34,-28,34+pair.guard+Math.max(7,stow.travel),56);
+        d.c.clip();
+      }
+      d.c.rotate(-pi/2);
+      const painted=d.kit.prop(d,'dagger',-22,-28,44,L+29);
+      d.c.restore();
+      if(painted)return;
+    }
     if(!hiltOnly){
       const inCase=d.pose?.weapon?.stow;
       if(inCase?.engaged){
@@ -730,6 +752,7 @@
       transform([x,0]);shape('M0 -5.7 H4 V5.7 H0Z',bronze,ink,.85);restore();
     }
     transform([socket,0]);
+    if(d.kit?.prop(d,'axe',-half,-poll,2*half,edge+poll+1)){restore();return}
     poly([[-9,4],[-half,edge-6],[-half,edge],[half,edge],[half,edge-6],[9,4]],forge,ink,1.48);
     poly([[-half,edge-6],[-half,edge],[half,edge],[half,edge-6]],silver,ink,.89);
     line('M-'+(half-1)+' '+(edge-.85)+' h'+(2*half-2),'#fffdf0',.86);
@@ -750,6 +773,7 @@
     const {pose,shape,line,ellipse,grad,transform,restore,c,dir}=d;
     const {center,width,tilt,front}=pose.shield;
     transform(center,tilt,dir*width,1);
+    if(d.kit?.prop(d,front?'front':'back',-43,-72,86,178)){restore();return}
     const border='M-42 -70 H42 L40 10 31 55 17 82 0 105 -17 82 -31 55 -40 10Z';
     const panel='M-38 -66 H38 L36 9 27 54 14 80 0 98 -14 80 -27 54 -36 9Z';
     const rim=grad(-37,-60,36,94,'#dad5c8','#6c6566','#383541','#a9a297','#342f36','#837566');
@@ -838,6 +862,9 @@
     const released=pose.weapon.released;
     const stow=pose.weapon.stow;
     const handling=!!stow;
+    // A short sidearm hangs on the outside of the long coat. Keep that
+    // same depth through ready, draw, attack and return, including frame 0.
+    const onCoat=a.weapon==='dagger'&&a.id==='felix'&&!hasHorse&&!back;
     const grips=a.weapon==='none'||released?null:a.weapon==='bow'?'L':'R';
     function upper(id,isFar){
       const carries=id==='L'&&pose.shield;
@@ -860,7 +887,7 @@
     if(released&&!pose.weapon.axe)weapon(d);
     if(!back)cape(d);
     if(!back&&d.light==='archer')root.ValdiaLight.quiver(d);
-    if(!hasHorse||offSaddle)scabbard(d);
+    if(!onCoat&&(!hasHorse||offSaddle))scabbard(d);
     leg(d,far,true);
     if(hasHorse&&!offSaddle)drawHorse(d);
     if(hasHorse&&!offSaddle)scabbard(d);
@@ -869,11 +896,12 @@
     leg(d,near,false);
     torso(d);
     hips(d);
+    if(onCoat)scabbard(d);
     const tail=()=>{if(!a.visor&&!d.sprite('knot',P(pose.head),pose.nod*D*pose.dir,55))root.ValdiaFace.tail(d)};
     if(!back)tail();
     if(rightInFront&&!handling)upper(farArm,true);
     if(handling){
-      if(stow.guide>0)scabbard(d,stow.guide);
+      if(!onCoat&&stow.guide>0)scabbard(d,stow.guide);
       upper('L',farArm==='L');
       if(stow.relax>0)weapon(d);
     }

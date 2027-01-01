@@ -459,7 +459,7 @@
       $('castLines').onchange();
       const total=Array.from(pack.shots.values()).reduce((n,rows)=>n+rows.length,0);
       const count=tabs.reduce((n,btn)=>n+api.rows(btn.dataset.person).filter(row=>clipFor(row,btn.dataset.person)).length,0);
-      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+(root.ValdiaActing?.ready()?'　表情 30':'')+(root.ValdiaDialogueFace.ready()?'　台詞表情 16':'')+(root.ValdiaKit?.ready()?'　装備 30':'')+'　音声 '+count+'本');
+      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+(root.ValdiaActing?.ready()?'　表情 30':'')+(root.ValdiaDialogueFace.ready()?'　台詞表情 16':'')+(root.ValdiaKit?.ready()?'　装備 '+(30+root.ValdiaKit.propCount()):'')+'　音声 '+count+'本');
       const providers=rows.map(row=>clipFor(row)?.provider).filter(Boolean);
       const source=[...new Set(providers.map(p=>p==='local'?'端末':p==='sound'?'Sound':'Fish Audio'))].join('・');
       $('castExplain').textContent=castName(speaker)+'　'+covered+'/'+rows.length+'本　'+(covered?
@@ -552,7 +552,8 @@
     }
     function paintVoice(v,t){
       Act.meter(meter,v,t);
-      const url=v.person&&Anime.get().faces.get(v.person);
+      const url=v.person&&(Anime.get().faces.get(v.person)||
+        (v.person==='mira'?root.ValdiaDialogueFace.defaultMira():''));
       $('voicePortrait').hidden=!url;
       if(!url)return;
       if(!portraits.has(url)){
@@ -564,7 +565,7 @@
       const r=272/Math.max(img.naturalWidth,img.naturalHeight);
       const w=img.naturalWidth*r,h=img.naturalHeight*r;
       faceCtx.drawImage(img,(272-w)/2,(272-h)/2,w,h);
-      if(url!==root.ValdiaTrialArt.face(v.person))return;
+      if(url!==root.ValdiaTrialArt.face(v.person)&&url!==root.ValdiaDialogueFace.defaultMira())return;
       const row=api.rows(v.person).find(r=>r.text===v.text);
       const face=root.ValdiaDialogueFace,line={...row,side:'ally',portrait:url};
       if(!face.draw(faceCtx,face.frame(v.person,line,t,{clip:v,offset:t})))Act.paint(faceCtx,v.person,Act.cell(v,t));

@@ -105,6 +105,14 @@
       const spread=Math.abs(sin(rotation));
       const r=Math.max(5,Math.min(reach,(-top[1]-spread*24*w-2)/Math.max(.06,cos(rotation))));
       transform(top,rotation,w,1);
+      // The two coat panels overlap at the belt and separate as the
+      // knees move. Mirror the trim to keep it on the outside seam.
+      if(d.kit){
+        d.c.save();d.c.scale(leg.s,1);
+        const painted=d.kit.prop(d,advisor?'blue':'green',-29,-12,55,r+13);
+        d.c.restore();
+        if(painted){restore();continue}
+      }
       const fabric=textile(d,base,23);
       shape('M-20 -13 H21 L23 '+(r-4)+' Q0 '+(r+2)+' -24 '+(r-2)+'Z',fabric,ink,1.27);
       line('M-23 '+(r-5)+' Q0 '+(r-2)+' 22 '+(r-7),tone(a.gold,-.19),advisor?1.82:1.12);
@@ -173,6 +181,7 @@
     const tilt=dir*mix(-.32+.09*pose.b.flow,1.49,k);
     const floor=-87*cos(tilt)-14*Math.abs(sin(tilt))-1;
     transform([anchor[0]+mix(shift,dir*6,k),Math.min(anchor[1]-9-12*k,floor)],tilt,dir,1);
+    if(d.kit?.prop(d,'quiver',-21,-36,42,123)){restore();return}
     for(let i=-2;i<=2;i++){
       const x=4.5*i;
       transform([x,0],i*.054);
