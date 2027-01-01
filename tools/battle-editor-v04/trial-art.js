@@ -50,13 +50,22 @@
     }
     let count=0,missing=0;
     const total=tasks.length;
+    let cloth;
+    if(tasks.some(([sheet])=>root.ValdiaTack.supports(sheet))){
+      const texture=new Image();texture.src=url('saddle-cloth.webp');
+      cloth=texture.decode().then(()=>texture).catch(()=>null);
+    }
     async function next(){
       while(tasks.length){
         const [sheet,rows,put]=tasks.shift();
         try{
           const img=new Image();img.src=url(sheet+'.webp');await img.decode();
           for(const {box:[x,y,w,h]} of rows)requireArt(x+w<=img.naturalWidth&&y+h<=img.naturalHeight);
-          put(img);
+          if(root.ValdiaTack.supports(sheet)){
+            const texture=await cloth;
+            requireArt(texture);
+            put(root.ValdiaTack.mount(sheet,img,texture));
+          }else put(img);
         }catch{missing++}
         const box=document.getElementById('filmLoading');
         if(box&&!box.hidden)box.textContent='試写原画　'+(++count)+' / '+total;
