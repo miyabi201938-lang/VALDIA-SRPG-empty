@@ -299,6 +299,24 @@ async function main(){
    await click('filmRelease');await ready();const release=Number(await value('filmSeek'));
    await click('filmContact');await ready();
    assert.ok(aim<release&&release<Number(await value('filmSeek')));
+   const contact=Number(await value('filmSeek'));
+   await click('classicMode');
+   const arrowPixels=async u=>{
+     await seek(release+(contact-release)*u);
+     return p.evaluate(()=>{
+       const cv=document.getElementById('rangeFlight');
+       if(!cv||cv.hidden)return [0,0];
+       const pixels=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+       const count=[0,0];
+       for(let j=3;j<pixels.length;j+=4)if(pixels[j]>10)count[(j>>2)%cv.width<cv.width/2?0:1]++;
+       return count;
+     });
+   };
+   const outArrow=await arrowPixels(.06),blind=await arrowPixels(.5),incoming=await arrowPixels(.91);
+   assert.ok(outArrow[0]>0&&outArrow[1]===0);
+   assert.deepEqual(blind,[0,0]);assert.ok(incoming[1]>0&&incoming[0]===0);
+   assert.deepEqual(await arrowPixels(.06),outArrow);
+   await click('cinemaMode');await ready();
    await p.selectOption('#filmStance','standing');await ready();
    await click('filmRelease');assert.ok(Number(await value('filmSeek'))<release);
    await p.selectOption('#filmStance','snipe');await ready();

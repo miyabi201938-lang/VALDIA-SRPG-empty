@@ -154,8 +154,8 @@
     draw(smear(layers,name,source,span,ground));
     c.globalAlpha=a;
   }
-  function boundary(c,layout,side){
-    const l=layout.top*W*.01,b=layout.bottom*W*.01,edge=side==='ally'?0:W;
+  function boundary(c,layout,side,inset=0){
+    const l=layout.top*W*.01-dir(side)*inset,b=layout.bottom*W*.01-dir(side)*inset,edge=side==='ally'?0:W;
     c.beginPath();c.moveTo(edge,0);c.lineTo(l,0);c.lineTo(b,H);c.lineTo(edge,H);c.clip();
   }
   function background(c,pool,v,layers){
@@ -210,12 +210,20 @@
           const pad=moving?Math.abs(track)+22:0;
           cover(c,img,-pad-(moving?track:0),0,W+2*pad,H,cfg.x/100,cfg.y/100,cfg.zoom);
         },36);
-        if(!src&&side===(layout.chargeActor?v.s.target:'enemy'))rect(c,0,0,W,H,'#181b3861');
+        if(!src&&side===(layout.chargeActor?v.s.target:'enemy')){
+          // A second camera sees a different stretch of rampart. Never
+          // pan a scene supplied by the editor or dim one half of a bow duel.
+          if(v.s?.style==='ranged'){
+            if(!manual)landscape(flow+1.73,0);
+          }else rect(c,0,0,W,H,'#181b3861');
+        }
         c.restore();
       }
-      const divider=layout.divider?.match(/[-.0-9]+%/g)?.map(x=>parseFloat(x)*.01);
-      if(divider&&layout.split){
-        const points=[];for(let i=0;i<divider.length;i+=2)points.push([divider[i]*W,divider[i+1]*H]);
+      if(layout.split){
+        // Share the exact two endpoints of the background masks. CSS
+        // serializes a zero without a percent unit, so never parse it back.
+        const t=layout.top*W*.01,b=layout.bottom*W*.01,h=scene.layout.width*W*.005;
+        const points=[[t-h,0],[t+h,0],[b+h,H],[b-h,H]];
         c.save();c.globalAlpha=layout.splitOpacity??1;poly(c,points,scene.layout.color,'#f1c57a',1.4);c.restore();
       }
     }
@@ -455,6 +463,7 @@
     const s=v.s;
     if(cache.has(s))return cache.get(s);
     const sample=compose({...v,...v.impactSample(s)});
+    sample.pos[s.target].footY=sample.frame.units[s.target].y*H;
     if(axes(sample,images,projects))cache.set(s,sample.pos);
     return sample.pos;
   }
@@ -479,8 +488,10 @@
       bladeAxis(origin,z,scaleFor(actor,p,z.horse));
       start=origin.arrow;
     }
-    if(start)cache.set(s,start);
-    return start||{x:p.x+d*142,y:p.y-245,scale:p.scale};
+    const release={...(start||{x:p.x+d*142,y:p.y-245,scale:p.scale}),
+      footX:p.x,footY:sample.frame.units[side].y*H};
+    if(start)cache.set(s,release);
+    return release;
   }
   function painted(c,img,anchor,width,height){
     c.save();
@@ -684,6 +695,57 @@
     const y=bind?bind.y:hasTip?a.tip.y:clamp(swordHeight,p.y-288,p.y-172);
     return {x,y,a,d,guard};
   }
+  function flying(v){
+    const {s,phase}=v;
+    return v.live&&!v.single&&!v.preview&&s.style==='ranged'&&v.t+1e-9>=(s.release??s.launch)&&
+      (phase<0||s.outcome==='miss'&&phase<.58||s.outcome==='guard'&&phase<.22+(s.hitStopSeconds||0));
+  }
+  function drawArrow(c,v,{x,y,d,guard}){
+    const {s,t,phase,fx}=v,dodge=s.outcome==='miss';
+    const attackAt=phase<0?phase:phase-min(phase,s.hitStopSeconds||0);
+    // Sample the nocked arrow once, at release. Its tip follows a parabola
+    // with its feathered shaft tangent to the flight path.
+    const start=v.releasePoint,launch=s.release??s.launch;
+    const elapsed=(t-launch)/max(.001,s.impact-launch);
+    const flight=D.arrowFlight(start,{x,y},d,dodge?elapsed:clamp(elapsed),v.layout,W,H);
+    const path=flight.path;
+    c.save();
+    if(flight.side)boundary(c,v.layout,flight.side,v.scene.layout.width*W*.005+1);
+    if(guard&&phase>=0){
+      const rebound=clamp(attackAt/.22);
+      if(v.pos[s.target].shield){
+        const shield=v.pos[s.target].shield;
+        path.x=shield.x;path.y=shield.y;
+      }else{
+        path.x-=d*rebound*98;path.y+=rebound**2*143;
+        path.theta-=rebound*1.2;
+      }
+      c.globalAlpha=1-ease(rebound,.56,1);
+    }
+    // Two fine wakes follow the actual flight arc. Start at the bow,
+    // taper into the point and vanish on impact, even on a blocked shot.
+    const wake=s.shooting==='snipe'&&fx&&v.showFx&&phase<0&&elapsed>0&&
+      !s.weaponMotion?.customAttack&&!['none','shared'].includes(v.reaction?.effect);
+    if(wake){
+      const trail=Array.from({length:11},(_,i)=>{
+        const u=i/10,p=flight.sample(elapsed-min(flight.trail,elapsed)*(1-u));
+        return [p.x,p.y,u];
+      });
+      const [u,v0]=trail[0],tint=shade(c,u,v0,path.x,path.y,'#65b89100','#92edbe80','#fff7c9');
+      c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=ease(elapsed,0,.19)*.88;
+      for(const side of [1,-1]){
+        const streak=trail.map(([px,py,f])=>[px,py+side*sin(f*pi)*(12-8*f)]);
+        line(c,streak,tint,side>0?1.8:1.2);
+      }
+      c.restore();
+    }
+    c.translate(path.x,path.y);c.scale(d,1);c.rotate(path.theta);c.scale(start.scale,start.scale);
+    if(phase<0&&v.showFx&&!v.reduced&&!['none','shared'].includes(v.reaction?.effect)){
+      poly(c,[[-201,0],[-43,-4],[0,0],[-43,4]],shade(c,-201,0,0,0,'#ffe3b200','#fbd39952','#fffbebbd'));
+    }
+    root.ValdiaHuman.arrow(c,start.length?start.length/start.scale:M.bow.arrow);
+    c.restore();
+  }
   function actionFx(c,v,contact){
     const {s,t,phase,crit,fx,frame}=v;
     if(!s||!v.live)return;
@@ -692,46 +754,7 @@
     const attackAt=phase<0?phase:phase-min(phase,s.hitStopSeconds||0);
     const proj=frame.effect;
     if(v.releasePoint){
-      // Sample the nocked arrow once, at release. Its tip follows a parabola
-      // with its feathered shaft tangent to the flight path.
-      const start=v.releasePoint,launch=s.release??s.launch;
-      const elapsed=(t-launch)/max(.001,s.impact-launch);
-      const path=D.arrowPath(start,{x,y},d,dodge?elapsed:clamp(elapsed));
-      c.save();
-      if(guard&&phase>=0){
-        const rebound=clamp(attackAt/.22);
-        if(v.pos[s.target].shield){
-          const shield=v.pos[s.target].shield;
-          path.x=shield.x;path.y=shield.y;
-        }else{
-          path.x-=d*rebound*98;path.y+=rebound**2*143;
-          path.theta-=rebound*1.2;
-        }
-        c.globalAlpha=1-ease(rebound,.56,1);
-      }
-      // Two fine wakes follow the actual flight arc. Start at the bow,
-      // taper into the point and vanish on impact, even on a blocked shot.
-      const wake=s.shooting==='snipe'&&fx&&v.showFx&&phase<0&&elapsed>0&&
-        !s.weaponMotion?.customAttack&&!['none','shared'].includes(v.reaction?.effect);
-      if(wake){
-        const trail=Array.from({length:11},(_,i)=>{
-          const u=i/10,p=D.arrowPath(start,{x,y},d,elapsed-min(.44,elapsed)*(1-u));
-          return [p.x,p.y,u];
-        });
-        const [u,v0]=trail[0],tint=shade(c,u,v0,path.x,path.y,'#65b89100','#92edbe80','#fff7c9');
-        c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=ease(elapsed,0,.19)*.88;
-        for(const side of [1,-1]){
-          const streak=trail.map(([px,py,f])=>[px,py+side*sin(f*pi)*(12-8*f)]);
-          line(c,streak,tint,side>0?1.8:1.2);
-        }
-        c.restore();
-      }
-      c.translate(path.x,path.y);c.scale(d,1);c.rotate(path.theta);c.scale(start.scale,start.scale);
-      if(phase<0&&v.showFx&&!v.reduced&&!['none','shared'].includes(v.reaction?.effect)){
-        poly(c,[[-201,0],[-43,-4],[0,0],[-43,4]],shade(c,-201,0,0,0,'#ffe3b200','#fbd39952','#fffbebbd'));
-      }
-      root.ValdiaHuman.arrow(c,start.length?start.length/start.scale:M.bow.arrow);
-      c.restore();
+      drawArrow(c,v,{x,y,d,guard});
     }else if(proj?.kind==='projectile'&&s.style!=='ranged'){
       c.save();
       const progress=clamp((t-s.release)/(s.impact-s.release)),dx=lerp(a.x,x,progress);
@@ -1060,8 +1083,7 @@
       const first=v.s?.target??'enemy';
       for(const side of [first,first==='enemy'?'ally':'enemy'])actor(c,images,projects,v,side);
       const {s}=v;
-      if(v.live&&!v.single&&s.style==='ranged'&&v.t+1e-9>=(s.release??s.launch)&&
-        (v.phase<0||s.outcome==='miss'&&v.phase<.58||s.outcome==='guard'&&v.phase<.22+(s.hitStopSeconds||0))){
+      if(flying(v)){
         v.releasePoint=releasePoint(v,releases,images,projects);
       }
       const contact=v.live&&(v.phase>=0||v.releasePoint)&&v.phase<=.63&&raw.impactSample?
@@ -1096,6 +1118,33 @@
       const ratio=.75*.78*H/(512*.887);
       const left=x=>50+(x/W-.5)*100*ratio;
       const flash=document.getElementById('reactionFlash');
+      // The classic view positions each foot in DOM percentages. Rebase the
+      // same bow and target around those feet, without moving the separator.
+      const effect=document.getElementById('effect');
+      let arrow=document.getElementById('rangeFlight');
+      if(arrow)arrow.hidden=true;
+      const ranged=!v.preview&&v.live&&v.s.style==='ranged'&&v.scene.motion?.enabled;
+      if(ranged&&(flying(v)||!flash.hidden)){
+        const {s}=v,impact=impactPositions(v,contacts,images,projects);
+        const end=contactPoint(s,impact),pos=impact[s.target];
+        const x=pos.x+(end.x-pos.x)*ratio,y=pos.footY+(end.y-pos.y)*ratio;
+        if(!flash.hidden){flash.style.left=x*100/W+'%';flash.style.top=y*100/H+'%'}
+        if(flying(v)){
+          if(!arrow){
+            arrow=screen(W,H);arrow.id='rangeFlight';arrow.setAttribute('aria-hidden','true');
+            arrow.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3';
+            effect.after(arrow);
+          }
+          const start=releasePoint(v,releases,images,projects);
+          const release={...start,x:start.footX+(start.x-start.footX)*ratio,
+            y:start.footY+(start.y-v.pos[s.actor].y)*ratio,scale:start.scale*ratio,
+            length:start.length&&start.length*ratio};
+          const ctx=arrow.getContext('2d');
+          ctx.clearRect(0,0,W,H);
+          effect.style.display='none';arrow.hidden=false;
+          drawArrow(ctx,{...v,releasePoint:release,showFx:false},{...end,x,y});
+        }
+      }
       if(melee&&v.live&&!flash.hidden){
         const {x,y}=contactPoint(v.s,impactPositions(v,contacts,images,projects));
         flash.style.left=left(x)+'%';

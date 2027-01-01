@@ -738,6 +738,24 @@
     const x=start.x+u*dx,y=start.y+u*dy-bend*u*(1-u);
     return {x,y,theta:Math.atan2(dy-bend*(1-2*u),d*dx)};
   }
+  // Two camera windows separated by terrain outside the frame. Keep
+  // release time, flight time and the scored target in the same world.
+  // Change cameras only once the fletching has cleared the first window.
+  function arrowFlight(start,target,d,u,layout,width,height){
+    const gap=layout?.split?Math.max(width*.42,2.45*(start.length||0)):0;
+    const far={x:target.x+d*gap,y:target.y};
+    const tip=arrowPath(start,far,d,u);
+    const edge=gap?width*.01*(layout.top+(layout.bottom-layout.top)*tip.y/height):0;
+    const incoming=gap&&d*(tip.x-edge)>gap*.61;
+    const origin=incoming?d*gap:0;
+    const side=gap?((incoming?-d:d)>0?'ally':'enemy'):null;
+    const sample=t=>{
+      const p=arrowPath(start,far,d,t);
+      p.x-=origin;return p;
+    };
+    const trail=gap?Math.min(.44,gap*.34/Math.max(1,Math.abs(far.x-start.x))):.44;
+    return {path:{...tip,x:tip.x-origin},side,sample,trail};
+  }
   function placeArrow(pos,w,h,anchor){
     const {tip,hand}=placeAxis(anchor.arrowRelease,pos,w,h,anchor);
     const length=Math.hypot(tip.x-hand.x,tip.y-hand.y);
@@ -924,5 +942,5 @@
     const b=Speech.staBand(sta,maxSta);
     return h+' ・ '+({fresh:'余力あり',light:'軽い疲労',medium:'息切れ',heavy:'疲労限界'}[b]||'—');
   }
-  return {takes,squad,duelProfiles,readings17,duel17,newReading,lineLabel,readingCode,readingFrom,rehearsal,library,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,shotRecovery,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,approachDistance,arrowTarget,arrowPath,placeArrow};
+  return {takes,squad,duelProfiles,readings17,duel17,newReading,lineLabel,readingCode,readingFrom,rehearsal,library,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,shotRecovery,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,approachDistance,arrowTarget,arrowPath,arrowFlight,placeArrow};
 });

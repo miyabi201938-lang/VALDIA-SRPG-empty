@@ -96,6 +96,37 @@ test('the scored release extrapolates through a miss, hits the shield or weapon 
   assert.ok(Number.isFinite(D.arrowPath({...p,theta:undefined},end,d,.6).theta));
  }
 });
+test('separated bow cameras hide an interval of flight in both directions at every divider angle',()=>{
+ for(const d of [-1,1])for(const angle of [-30,0,15,30]){
+  const layout={split:true,...E.splitGeometry({angle,width:1.2})};
+  const start={x:640-d*195,y:289,length:132,theta:-.13},end={x:640+d*308,y:317};
+  const flight=(f,view=layout)=>D.arrowFlight(start,end,d,f,view,1280,720);
+  const first=flight(0),last=flight(1);
+  assert.equal(first.side,d===1?'ally':'enemy');
+  assert.notEqual(first.side,last.side);
+  near(first.path.x,start.x);near(first.path.y,start.y);near(first.path.theta,start.theta);
+  near(last.path.x,end.x);near(last.path.y,end.y);
+  assert.ok(d*(flight(1.1).path.x-end.x)>0);
+  let gap=0,view=0;
+  for(let f=0;f<=100;f++){
+   const u=f/100,{path,side,sample,trail}=flight(u);
+   const border=y=>12.8*(layout.top+(layout.bottom-layout.top)*y/720);
+   const inside=(x,y)=>(side==='ally'?1:-1)*(border(y)-x)>0;
+   const tail=sample(Math.max(0,u-trail));
+   const seen=inside(path.x,path.y)||inside(tail.x,tail.y)||
+    inside(path.x-d*start.length*Math.cos(path.theta),path.y-start.length*Math.sin(path.theta));
+   if(seen){
+    assert.ok(view<2||side===last.side);
+    if(side===last.side)view=2;
+    else{assert.equal(gap,0);view=1}
+   }else gap++;
+   const plain=flight(u,{split:false});
+   assert.equal(plain.side,null);
+   assert.deepEqual(plain.path,D.arrowPath(start,end,d,u));
+  }
+  assert.ok(gap>=23&&gap<40);
+ }
+});
 test('snipe skill is read only for stationary primary bow attacks, independent of hit or miss',()=>{
  const archer={id:'gina',side:'ally',name:'ジーナ',characterId:'gina',classId:'archer',weaponType:'bow',passiveIds:['snipe'],hp:30,maxHp:30};
  const guard={id:'enemy',side:'enemy',name:'弓兵',characterId:'enemy',classId:'archer',weaponType:'longbow',hp:30,maxHp:30};
