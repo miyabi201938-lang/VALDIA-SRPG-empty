@@ -229,10 +229,11 @@
       if(guide&&z.a.cape){
         const track=z.cape.map(row=>row.center);
         const rows=root.ValdiaHuman.capeRows(z);
-        for(const j of [0,1])line(rows.map(row=>local([...row[j],0])),colors[3],.9);
-        for(let i=0;i<rows.length;i+=2)line(rows[i].map(q=>local([...q,0])),colors[3],.72);
-        line(track,colors[3],1.52);
-        for(let i=2;i<track.length;i+=2)dot(track[i],colors[3],2.25);
+        const cloth="#81ded9";
+        for(const j of [0,1])line(rows.map(row=>local([...row[j],0])),cloth,.9);
+        for(let i=0;i<rows.length;i+=2)line(rows[i].map(q=>local([...q,0])),cloth,.72);
+        line(track,cloth,1.52);
+        for(let i=2;i<track.length;i+=2)dot(track[i],cloth,2.25);
       }
       for(const id of ['L','R']){
         const col=colors[id==='R'?0:1],a=arms[id],l=legs[id];

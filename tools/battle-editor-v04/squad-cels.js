@@ -147,7 +147,8 @@
         img.src=new URL('trial-art/'+id+suffix+'.webp?v=1',source);
         await img.decode();
         if(img.naturalWidth!==1536||img.naturalHeight!==1024)throw Error('全身原画の寸法が違います。');
-        images.set(id+sheet,img);
+        const boxes=pages[id].slice(sheet*6,sheet*6+6).map(([x,y,r,b])=>[x,y,r-x+1,b-y+1]);
+        images.set(id+sheet,root.ValdiaMantle.dress(id+suffix,img,boxes));
       })
     )).catch(e=>{job=null;throw e});
   }

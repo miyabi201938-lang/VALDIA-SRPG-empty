@@ -19,7 +19,9 @@
 
 第17小隊のマントはミラの構えと斬撃の原画が基準です。表は黒に近い暗紫、裏は深紅。襟の金具と鎧の装飾は残し、マントの裾や両端には金の縁取りを入れません。骨格表示の線は検査用です。
 
-[フェリックスの踏み込み](../tools/battle-editor-v04/?take=showcase&ally=felix&book=moves&angle=67&move=lunge&detail=cape)を開き、「＋1」で肩から裾への力の伝わり方を確認します。金色の線が骨格の中心と両端です。布の寸法は人物の体格で決まり、騎乗時は鞍にかからない短い丈です。ひだや体の陰、地面にたまった部分は、同じ布でも見える面積が変わります。
+ガレス、ジーナ、フェリックスの全身原画84コマと、ルーカスとセレナの騎乗・落馬など30コマには、読み込み時に布専用の配色を適用します。同梱の試写原画だけが対象です。原画を更新するときは `mantle-art.js` の指定範囲と、膝をついたジーナの脚や落馬したルーカスの肩当てに布が重なるコマを確認してください。
+
+[フェリックスの踏み込み](../tools/battle-editor-v04/?take=showcase&ally=felix&book=moves&angle=67&move=lunge&detail=cape)を開き、「＋1」で肩から裾への力の伝わり方を確認します。青緑の補助線が骨格の中心と両端です。布の寸法は人物の体格で決まり、騎乗時は鞍にかからない短い丈です。ひだや体の陰、地面にたまった部分は、同じ布でも見える面積が変わります。
 
 ## 一枚の風景で弓と騎馬を追う
 
@@ -88,7 +90,7 @@
 
 「設定画」→「動作比較」→「装備」で、同じコマの骨格と完成画を並べます。「足元」は膝からつま先までを固定した画角で追います。[ジーナの狙撃](../tools/battle-editor-v04/?take=showcase&ally=gina&book=moves&move=snipe&angle=67&detail=feet)では赤い線が右膝、青い線が踏ん張る左足の位置です。[ルーカスの騎槍突撃](../tools/battle-editor-v04/?take=showcase&ally=lucas&book=moves&move=couch&angle=67&detail=feet)では鐙と足首を確認できます。
 
-[ミラの踏み込み](../tools/battle-editor-v04/?take=showcase&ally=mira&book=moves&move=cleave&angle=67&detail=cape)の「マント」では金の線が布の中心です。「−1」「＋1」で前後のコマへ移り、「動作PNG」で表示中の比較を保存できます。「装備」をもう一度押すと待機姿勢との比較に戻ります。
+[ミラの踏み込み](../tools/battle-editor-v04/?take=showcase&ally=mira&book=moves&move=cleave&angle=67&detail=cape)の「マント」では青緑の補助線が布の中心です。「−1」「＋1」で前後のコマへ移り、「動作PNG」で表示中の比較を保存できます。「装備」をもう一度押すと待機姿勢との比較に戻ります。
 
 ## 台詞欄の表情を見る
 

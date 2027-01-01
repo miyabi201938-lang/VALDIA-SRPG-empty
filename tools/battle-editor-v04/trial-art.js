@@ -64,7 +64,8 @@
           if(root.ValdiaTack.supports(sheet)){
             const texture=await cloth;
             requireArt(texture);
-            put(root.ValdiaTack.mount(sheet,img,texture));
+            const dressed=root.ValdiaMantle.dress(sheet,img,rows.map(row=>row.box));
+            put(root.ValdiaTack.mount(sheet,dressed,texture));
           }else put(img);
         }catch{missing++}
         const box=document.getElementById('filmLoading');
