@@ -61,6 +61,40 @@ test('sole registration and rigid weapon geometry survive reverse scrubbing and 
     }
   }
 });
+test('standing shots and both cuts follow the impact marker, with no weapon reset on a follow-up',()=>{
+  for(const id of Object.keys(actions))for(const action of ['slash','thrust']){
+    const p=actor(id,action),clip=M.clip(p);
+    const seen=new Set();
+    for(let i=0;i<=80;i++){
+      const f=(clip.frames-1)*i/80;
+      const z=painting(R.solve(p,f,67)),w=z.weapon;
+      seen.add(z.drawing.n);
+      near(R.math.dist(w.grip,w.tip),w.reach);
+      if(w.bow){
+        assert.equal(w.bow.show,f<clip.impact);
+        near(R.math.dist(w.bow.nock,w.bow.tip),M.bow.arrow);
+        for(const [k,pt] of w.bow.ends.entries())
+          near(R.math.dist(w.bow.string,pt),M.bow.half+(k?1:-1)*M.bow.rest);
+      }
+      if(id==='gareth'&&z.drawing.n===24)assert.ok(w.axe.poll[0]>32);
+      if(id==='felix'&&z.drawing.n===25)assert.ok(w.tip[0]<0);
+    }
+    assert.equal(seen.size,7);
+    for(const marker of [clip.impact,clip.impact-1,clip.impact+1]){
+      clip.impact=marker;
+      const hit=painting(R.solve(p,marker,67));
+      if(id==='gina'){
+        const before=painting(R.solve(p,marker-.00001,67));
+        near(R.math.dist(before.weapon.bow.tip,hit.weapon.bow.tip),0,.001);
+        assert.equal(hit.drawing.n,21);
+      }else{
+        const [x,y]=hit.weapon.axe?.contact??hit.weapon.tip;
+        assert.ok(x>265&&x<283&&y< -160&&y> -248);
+        assert.equal(hit.drawing.n,27);
+      }
+    }
+  }
+});
 test('the original rig still owns other views and weapons, the painted ready pose follows speech',()=>{
   for(const id of Object.keys(actions)){
     const p=actor(id,'ready'),z=R.solve(p,1,67),rest=painting(z);

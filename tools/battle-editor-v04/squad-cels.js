@@ -30,7 +30,14 @@
       [1056,14,1455,499,1311,495,.652,1393,106],
       [10,514,463,1013,301,1009,.656,410,598],
       [523,544,958,1013,773,1009,.665,937,637],
-      [996,533,1532,1013,1386,1009,.662,1413,630]
+      [996,533,1532,1013,1386,1009,.662,1413,630],
+
+      [42,6,375,503,244,499,.68,335,189,273,165],
+      [552,6,953,503,756,499,.68,934,116,746,144],
+      [1031,6,1479,503,1268,499,.68,1460,103,1265,96],
+      [8,519,456,1015,244,1011,.68,437,616,239,608],
+      [516,520,970,1015,756,1011,.68,950,616,752,608],
+      [1050,519,1400,1015,1268,1011,.68,1369,680]
     ],
     gareth:[
       [45,16,373,488,256,484,.735,276,185],
@@ -59,7 +66,14 @@
       [1030,7,1518,463,1335,459,.716,1229,188],
       [9,506,458,998,308,994,.685,133,721],
       [495,529,935,999,786,995,.691,774,703],
-      [955,545,1520,998,1366,994,.717,1218,699]
+      [955,545,1520,998,1366,994,.717,1218,699],
+
+      [35,14,397,503,260,499,.712,276,188],
+      [511,19,908,502,752,498,.702,709,112],
+      [1010,39,1490,503,1262,499,.702,1467,129],
+      [4,577,468,1005,207,1001,.686,444,750],
+      [507,600,951,1004,696,1000,.685,900,861],
+      [1028,533,1475,1006,1239,1002,.702,1348,779]
     ],
     felix:[
       [46,11,338,511,217,507,.697,260,212],
@@ -88,7 +102,14 @@
       [1052,18,1464,508,1317,504,.66,1301,154],
       [9,532,441,1014,290,1010,.7,192,764],
       [512,554,906,1014,779,1010,.686,682,797],
-      [1005,554,1535,1009,1414,1005,.644,1241,774]
+      [1005,554,1535,1009,1414,1005,.644,1241,774],
+
+      [36,7,360,518,230,514,.674,267,212],
+      [515,11,939,517,740,513,.67,696,108],
+      [1024,27,1522,518,1276,514,.661,1496,136],
+      [8,587,501,1015,212,1011,.679,478,692],
+      [514,622,1003,1011,723,1007,.661,980,763],
+      [1045,547,1503,1014,1260,1010,.68,1416,742]
     ]
   };
   // Exposures are on the technique clock. Hold the most extended pose
@@ -103,6 +124,11 @@
   };
   const action={gina:'snipe',gareth:'breaker',felix:'lunge'};
   const recoil={gina:12,felix:18,gareth:18};
+  // The same exchange can be a normal attack or a quicker follow-up.
+  // In rig time the blade touches (or the bow releases) at exactly .55
+  // in either case. Hold the drawn fingers through the release marker.
+  const swing=[.058,.166,.382,.514,.627,.776,.937];
+  const shot=[0,.138,.28,.396,.567,.804,.948];
   const reaction={
     guard:[[0,-1],[.82,0],[2.15,1],[3.83,2],[5.3,0],[7.76,-1]],
     hurt:[[0,-1],[.22,3],[2.79,4],[5.73,0],[6.64,-1]],
@@ -135,6 +161,11 @@
     }
     if(z.b.rush)return -1;
     if(z.p.action==='ready')return 0;
+    if(z.p.action==='slash'||z.p.action==='thrust'){
+      const at=id==='gina'?shot:swing;
+      const key=at.findLastIndex(q=>z.b.q>=q);
+      return key<0||key===6?0:recoil[id]+6+key;
+    }
     if(Object.hasOwn(reaction,z.p.action)){
       const key=reaction[z.p.action].findLast(([at])=>z.f>=at)[1];
       return key<0?0:recoil[id]+key;
@@ -167,7 +198,7 @@
       return z.b.rush?blade*.55+16:blade-16;
     }
     if(id==='gareth'){
-      if(!n)return Math.max(-65,blade);
+      if(!n||n===24)return Math.max(-65,blade);
       // As the left arm takes the impact, lower the axe out of the way.
       // On a sidestep the haft trails the shoulder instead.
       if(n===18||n===19)return -23+(blade+52)*.32;
@@ -176,6 +207,9 @@
       if(n===23)return -117;
     }
     if(id==='felix'&&n===19)return -31;
+    // The shorter second thrust chambers at cheek height. Keep the
+    // point outside the cheek until the fist passes the shoulder.
+    if(id==='felix'&&n===25&&z.p.action==='thrust')return -97;
   }
   function fit(z,n){
     const id=z.a.id,row=pages[id][n];
@@ -202,7 +236,7 @@
     if(id==='gina'){
       // Once the fingers fly back, the string moves by itself from the
       // release anchor. Never tie it to the hand reaching for another arrow.
-      fingers=n<6?point(u,v):[grip[0]-141.37,grip[1]+12.73,0];
+      fingers=u!=null?point(u,v):[grip[0]-141.37,grip[1]+12.73,0];
     }
     // The painted gauntlet is closer to the centre of his chest. Open the
     // helve away from the eyes at rest, then join the original swing.

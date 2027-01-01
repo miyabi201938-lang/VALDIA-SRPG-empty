@@ -869,10 +869,11 @@
     const lift=imported?s.launch:start;
     const aim=release-Math.min(.09,(release-lift)*.108);
     const limit=s.end-(s.hitStopSeconds||0);
-    if(snipe&&!imported&&s.impact>release&&limit>s.impact){
-      // The flight clock does not scale with draw speed. Keep the knee
-      // planted until contact and spend only the remaining time standing up.
-      const end=Math.min(limit,s.impact+clamp(.6/rate,.4,.71));
+    if(!imported&&s.impact>release&&limit>s.impact){
+      // Flight does not scale with draw speed. Track the arrow with the
+      // leading arm and take a little longer to rise from a kneeling shot.
+      const recovery=snipe?clamp(.6/rate,.4,.71):clamp(.32/rate,.19,.44);
+      const end=Math.min(limit,s.impact+recovery);
       return {start,aim,release,end,impact:s.impact};
     }
     const end=Math.min(limit,release+Math.min(.94,(snipe?.7:.42)/rate));

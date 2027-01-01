@@ -173,10 +173,12 @@ test('kneeling shot holds through flight at every draw speed, then releases the 
    assert.ok(landing.legs.R.kneeContact&&landing.b.follow>.99);
    assert.ok(landing.weapon.bow.bend<.03);
    assert.ok(landing.weapon.blade>start.weapon.blade+4);
-   for(const cut of [{...s,shooting:'standing'},{...s,weaponMotion:{...s.weaponMotion,customAttack:true}}]){
-    const b=D.shotWindow(cut,rate);
-    near(D.shotRecovery(b,(b.end+b.release)*.5),.5);
-   }
+   const standing=D.shotWindow({...s,shooting:'standing'},rate);
+   near(standing.impact,s.impact);
+   assert.ok(standing.end<=w.end);
+   near(D.shotRecovery(standing,s.impact),.296);
+   const custom=D.shotWindow({...s,weaponMotion:{...s.weaponMotion,customAttack:true}},rate);
+   near(D.shotRecovery(custom,(custom.end+custom.release)*.5),.5);
   }
  }
 });
