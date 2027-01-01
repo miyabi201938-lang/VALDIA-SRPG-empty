@@ -37,7 +37,7 @@
     felix:  ['フェリックス・アーレン','戦術兵','dagger','fringe','#273345','#505d74','#303956','#b9c9da','#f5c19b',heights.felix/heights.mira,.98]
   };
   const mantles={
-    seventeenth:{name:'第17小隊 · 黒と深紅',outer:'#251e2a',lining:'#b71130',edge:'#eebb60'},
+    seventeenth:{name:'第17小隊 · 黒と深紅',outer:'#2e2430',lining:'#aa1835'},
     personal:{name:'個別 · 鎧と軍装の色'}
   };
   // Old studio projects did not store a unit. Restrict the default to

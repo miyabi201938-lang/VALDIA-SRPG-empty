@@ -4,6 +4,15 @@ require('./draw');
 require('./human');
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b);
 const actors=['mira','gina','felix','gareth','lucas'];
+test('the squad uses the untrimmed dark fabric and red lining of Mira’s ready pose',()=>{
+  const p=M.project();
+  for(const id of actors){
+    const cloth=M.mantles[M.mantleOf(p.cast[id])];
+    assert.equal(cloth.outer,'#2e2430');
+    assert.equal(cloth.lining,'#aa1835');
+    assert.equal(cloth.edge,undefined);
+  }
+});
 test('one pattern per build, with a stable spread at the battle camera angle',()=>{
   const p=M.project(),areas={};
   for(const id of actors){

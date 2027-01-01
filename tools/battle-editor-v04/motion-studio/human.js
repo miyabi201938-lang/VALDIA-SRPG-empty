@@ -53,7 +53,7 @@
       const radius=.5*mix(neck,hem,u);
       const cross=[cos(theta),sin(theta)],along=[-sin(theta),cos(theta)];
       const drop=clamp((-q[1]-5)/(radius+.1));
-      const drift=u*((.117*sin(w+1.45)+.037*sin(2*w))*f.gust+.10*f.sway*cos(2*u));
+      const drift=u*((.192*sin(w+1.45)+.047*sin(2*w))*f.gust+.10*f.sway*cos(2*u));
       const rim=(side)=>{
         const edge=radius*(side+drift+.021*u*sin(w-1.7*side)*f.gust);
         const billow=u*(2.2*side+f.gust*(4.1*cos(w+side*.72)+1.15*sin(2*w)));
@@ -82,22 +82,24 @@
     const mid=P(pose.shoulders),back=cos(yaw)<0;
     const uniform=root.ValdiaModel.mantles[root.ValdiaModel.mantleOf(a)];
     const outer=uniform.outer||tone(a.metal,-.68),lining=uniform.lining||tone(a.cloth,.06);
-    const gold=uniform.edge||a.gold;
     const point=(i,s)=>between(rows[i][0],rows[i][1],s);
     const top=point(0,.5),bottom=point(10,.5);
     const dye=(...colors)=>grad(top[0],top[1],bottom[0],bottom[1],...colors);
     const tint=back?outer:lining;
     const fabric=dye(tone(outer,-.26),tone(tint,-.40),tone(tint,.035),tone(tint,-.17));
     const axis=sub(bottom,point(9,.5)),len=Math.hypot(...axis)||1;
-    // Fray-free, rolled binding. The gold thread follows the bottom edge,
-    // including when the cloak flies almost horizontally behind a rider.
+    // Plain folded cloth, as in Mira's ready and swing paintings.
+    const loose=clamp((-bottom[1]-6)/46);
+    const roll=.032*sin(f.phase(1)-.75)*f.gust;
     const hem=(s,inset=0)=>{
-      const p=point(10,s),phase=f.phase(1);
-      const wave=sin(pi*s)*(4.6*sin(6*pi*s-.64)+f.gust*(3.4*cos(4*pi*s+phase)+2.4*sin(7*pi*s-phase)));
+      const p=point(10,s);
+      const billow=sin(pi*s),rib=2*pi*(s-roll*billow);
+      const wave=loose*billow*((6.4+5.2*f.gust)*sin(2.52*rib-.67)+
+        2.7*sin(5.04*rib-.3)+4.4*f.gust*cos(rib+f.phase(1)));
       const v=mul(axis,(wave-inset)/len);
       return [p[0]+v[0],Math.min(-2.2,p[1]+v[1])];
     };
-    const rim=inset=>Array.from({length:19},(_,i)=>hem(i/18,inset));
+    const rim=inset=>Array.from({length:37},(_,i)=>hem(i/36,inset));
     const mask=seam(rows.map(r=>r[0]));
     seam(rim(0),mask,false);seam(rows.map(r=>r[1]).reverse(),mask,false);mask.closePath();
     shape(mask,fabric,ink,1.75);
@@ -107,7 +109,7 @@
     const pleat=(l,r,curve=0)=>rows.map((row,i)=>{
       const u=i/10,w=f.phase(u);
       const x=mix(l,r,smooth(.76*u+.24*u*u))+curve*sin(pi*u);
-      const s=x+sin(pi*x)*(.041*u*sin(w+2*x)*f.gust+.032*f.sway*sin(u*pi));
+      const s=x+sin(pi*x)*(.082*u*sin(w+2*x)*f.gust+.043*f.sway*sin(u*pi));
       return i===10?hem(s,-1.1):point(i,s);
     });
     function fold(a1,a2,x1,x2,curve,col){
@@ -115,7 +117,8 @@
       seam(pleat(a2,x2,curve).reverse(),path,false);path.closePath();shape(path,col,null);
     }
     const near=sin(yaw)>0;
-    const left=back?.155:near?.273:.10,right=back?.829:near?.91:.727;
+    const turnOver=.053*(1+.78*f.gust*sin(f.phase(.75)));
+    const left=back?.155:near?.283+turnOver:.10,right=back?.829:near?.91:.717-turnOver;
     const welt=dye(tone(outer,-.31),tone(outer,.055),outer,tone(outer,-.32));
     fold(-.1,.29,-.1,left,.027,welt);
     fold(.78,1.1,right,1.1,-.03,welt);
@@ -135,14 +138,34 @@
     fold(.65,.76,interior(.92),right,.032,dye('#08041c7b','#0d092041','#08052075'));
     fold(.82,.90,right+.023,.963,-.04,'#0b071875');
     fold(.864,.872,right+.013,right+.041,-.04,shine);
-    const lightThread=dye(tone(gold,-.4),gold,tone(gold,-.25),tone(gold,.16));
-    for(const s of [-1,1]){
-      const along=s===-1?pleat(.034,.026):pleat(.965,.974);
-      line(seam(along),ink,2.65);line(seam(along),lightThread,1.35);
+    // The dark outer cloth turns over the red lining. A broad reflection
+    // rolls off each ridge, with a fine cold edge just above its shadow.
+    const lit=dye('#5d475400','#bda5a72d','#d1acac58','#b89c9826');
+    const gleam=dye('#f4ded700','#ffebd968','#ffc4ac72','#fff4db09');
+    const rib=dye('#08081845','#10071ebe','#14081ddb','#1b091d87');
+    fold(.04,.18,.035,left*.49,.03,lit);
+    fold(.041,.064,.08,left*.28,.032,gleam);
+    fold(.09,.16,.13,left*.71,.053,dye('#0b0b1000','#0a071444','#0b071b97','#170a2174'));
+    fold(.20,.30,left*.70,left+.038,-.042,rib);
+    fold(.2,.225,left*.66,left*.77,-.042,lit);
+    fold(.211,.216,left*.705,left*.74,-.041,gleam);
+    fold(.31,.51,interior(.15),interior(.48),.021,dye('#49051412','#f91a3829','#ff4b514f','#650b201c'));
+    fold(.35,.38,interior(.12),interior(.31),.031,dye('#ffe4d200','#ffe3d000','#ff786652','#ffe4d200'));
+    fold(.41,.47,interior(.29),interior(.545),.018,dye('#22051617','#4900121b','#3a041597','#110819cb'));
+    fold(.48,.497,interior(.49),interior(.549),.013,rib);
+    fold(.51,.58,interior(.53),interior(.81),-.012,dye('#28001200','#ff143824','#fa49546d','#fb635024'));
+    fold(.52,.538,interior(.54),interior(.60),-.012,gleam);
+    fold(.61,.734,interior(.82),right+.04,-.012,rib);
+    fold(.79,.86,right-.019,right+.013,-.019,lit);
+    // The hem curls back under the outer two ridges.
+    for(const [at,width] of [[.295,.131],[.681,.122]]){
+      const s=at+roll*sin(pi*at);
+      const tab=Array.from({length:13},(_,i)=>hem(s+width*(i/6-1),-1));
+      const foldEnd=hem(s,(14+f.gust*9)*loose);
+      const lip=seam(tab);lip.quadraticCurveTo(...foldEnd,...tab[0]);
+      shape(lip,dye('#321422','#130916','#260c1ad9'),null);
     }
-    line(seam(rim(3.35)),ink,3.65);
-    line(seam(rim(3.35)),lightThread,1.82);
-    line(seam(rim(5.4)),tone(gold,-.28),.65);
+    line(seam(rim(.75)),'#2712209e',1.35);
     c.restore();
     return {rows,mid};
   }
