@@ -23,7 +23,14 @@
       [1027,41,1498,456,1306,452,.67,1479,132],
       [17,550,474,988,282,984,.65,455,645],
       [516,537,985,996,787,992,.66,966,633],
-      [1020,484,1491,1006,1287,1002,.67,1470,569]
+      [1020,484,1491,1006,1287,1002,.67,1470,569],
+
+      [20,13,443,504,273,500,.66,405,118],
+      [517,37,992,499,782,495,.677,973,111],
+      [1056,14,1455,499,1311,495,.652,1393,106],
+      [10,514,463,1013,301,1009,.656,410,598],
+      [523,544,958,1013,773,1009,.665,937,637],
+      [996,533,1532,1013,1386,1009,.662,1413,630]
     ],
     gareth:[
       [45,16,373,488,256,484,.735,276,185],
@@ -45,7 +52,14 @@
       [1025,49,1498,504,1324,500,.718,1363,236],
       [8,553,452,996,286,992,.721,335,722],
       [479,565,1035,1003,791,999,.735,849,746],
-      [1011,542,1491,1009,1337,1005,.705,1386,725]
+      [1011,542,1491,1009,1337,1005,.705,1386,725],
+
+      [19,33,409,465,250,461,.755,253,202],
+      [489,36,956,463,767,459,.739,743,215],
+      [1030,7,1518,463,1335,459,.716,1229,188],
+      [9,506,458,998,308,994,.685,133,721],
+      [495,529,935,999,786,995,.691,774,703],
+      [955,545,1520,998,1366,994,.717,1218,699]
     ],
     felix:[
       [46,11,338,511,217,507,.697,260,212],
@@ -67,7 +81,14 @@
       [1042,28,1496,506,1333,502,.679,1337,222],
       [16,552,473,978,284,974,.715,319,731],
       [513,563,1051,1011,799,1007,.698,818,746],
-      [1054,547,1480,1011,1315,1007,.687,1320,747]
+      [1054,547,1480,1011,1315,1007,.687,1320,747],
+
+      [30,30,397,508,241,504,.671,285,225],
+      [522,35,950,506,727,502,.668,813,188],
+      [1052,18,1464,508,1317,504,.66,1301,154],
+      [9,532,441,1014,290,1010,.7,192,764],
+      [512,554,906,1014,779,1010,.686,682,797],
+      [1005,554,1535,1009,1414,1005,.644,1241,774]
     ]
   };
   // Exposures are on the technique clock. Hold the most extended pose
@@ -81,6 +102,12 @@
       [10.68,7],[11.8,8],[13.84,9],[15.45,10],[18.16,11],[20.1,1],[21.93,0]]
   };
   const action={gina:'snipe',gareth:'breaker',felix:'lunge'};
+  const recoil={gina:12,felix:18,gareth:18};
+  const reaction={
+    guard:[[0,-1],[.82,0],[2.15,1],[3.83,2],[5.3,0],[7.76,-1]],
+    hurt:[[0,-1],[.22,3],[2.79,4],[5.73,0],[6.64,-1]],
+    dodge:[[0,-1],[.96,0],[2.12,5],[5.54,2],[6.98,0],[8.1,-1]]
+  };
   const images=new Map(),names=Object.keys(pages);
   const source=typeof document==='object'&&document.currentScript?.src;
   let job;
@@ -108,6 +135,10 @@
     }
     if(z.b.rush)return -1;
     if(z.p.action==='ready')return 0;
+    if(Object.hasOwn(reaction,z.p.action)){
+      const key=reaction[z.p.action].findLast(([at])=>z.f>=at)[1];
+      return key<0?0:recoil[id]+key;
+    }
     if(z.p.action!==action[id])return -1;
     return timing[id].findLast(([t])=>z.f>=t)?.[1]??0;
   }
@@ -127,11 +158,31 @@
     // this offset during stance instead of snapping his torso backwards.
     felix:[[271,'L'],[701,'L'],[1428,'R',68],null,null,[1414,'L']]
   };
+  function wrist(z,n,running){
+    const {id}=z.a,blade=z.weapon.blade;
+    if(id==='gina')return;
+    if(running){
+      if(id==='gareth')return -53+(blade+74)*.5;
+      // Carry the knife below the free arm, lifting on braking.
+      return z.b.rush?blade*.55+16:blade-16;
+    }
+    if(id==='gareth'){
+      if(!n)return Math.max(-65,blade);
+      // As the left arm takes the impact, lower the axe out of the way.
+      // On a sidestep the haft trails the shoulder instead.
+      if(n===18||n===19)return -23+(blade+52)*.32;
+      if(n===20)return -41;
+      if(n===22)return -11+(blade+70)*.55;
+      if(n===23)return -117;
+    }
+    if(id==='felix'&&n===19)return -31;
+  }
   function fit(z,n){
     const id=z.a.id,row=pages[id][n];
     const [left,top,right,bottom,origin,floor,scale,x,y,u,v]=row;
     let ox=origin,oy=floor;
-    if(n>=12&&n<18){
+    const running=id!=='gina'&&n>=12&&n<18;
+    if(running){
       const step=steps[id][n-12],q=z.b.rush?.phase??z.f/z.c.frames;
       if(step&&z.b.rush)ox=step[0]-(z.P(z.legs[step[1]].ankle)[0]+(step[2]??0))/scale;
       if(q>.48&&q<.789)oy+=Math.sin(Math.PI*(q-.48)/.309)*18;
@@ -155,13 +206,17 @@
     }
     // The painted gauntlet is closer to the centre of his chest. Open the
     // helve away from the eyes at rest, then join the original swing.
-    const running=n>=12&&n<18;
-    if(id==='gareth'&&!n&&z.weapon.blade< -65||running){
-      // Carry the knife below the free arm, with a slight lift on braking.
-      const blade=!running?-65:id==='gareth'?-53+(z.weapon.blade+74)*.5:
-        z.b.rush?z.weapon.blade*.55+16:z.weapon.blade-16;
+    const blade=wrist(z,n,running);
+    if(blade!=null){
       const vector=[Math.cos(blade*D),Math.sin(blade*D),0];
       z={...z,weapon:{...z.weapon,blade,vector,projected:1}};
+    }
+    if(id==='gareth'&&z.p.action==='guard'&&n>=18){
+      // Leading rim, point of pressure and the exposed vertical span in
+      // the bracing, impact and recoil cels. The hit pass uses this too.
+      const [rim,at,high,low]=[[393,179,101,251],[942,157,68,245],[1392,134,60,184]][n-18];
+      const [ex,ey]=point(rim,at);
+      z={...z,shield:{...z.shield,edge:[ex,ey,(high-oy)*scale,(low-oy)*scale]}};
     }
     return {...z,drawing:art,weapon:R.regrip(z,grip,fingers)};
   }

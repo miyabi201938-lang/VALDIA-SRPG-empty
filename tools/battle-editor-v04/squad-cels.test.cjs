@@ -96,3 +96,23 @@ test('a planted boot holds the floor through both approach beats over different 
     }
   }
 });
+
+test('all 18 reaction poses play, including a measured point on the bare shield rim',()=>{
+  for(const id of Object.keys(actions)){
+    const seen=new Set();
+    for(const action of ['guard','hurt','dodge']){
+      const p=actor(id,action);
+      for(let f=0;f<M.clip(p).frames;f++){
+        const z=painting(R.solve(p,f,67));
+        seen.add(z.drawing.n);
+        if(id==='gina')assert.equal(z.weapon.bow.show,false);
+        if(id==='gareth'&&action==='guard'&&f===3){
+          const [x,y,top,bottom]=z.shield.edge;
+          assert.ok(x>120&&x<136&&y< -200&&top<y&&y<bottom);
+          assert.ok(z.weapon.axe.contact[0]<x);
+        }
+      }
+    }
+    assert.equal(seen.size,7);
+  }
+});
