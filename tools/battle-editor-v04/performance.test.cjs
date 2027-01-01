@@ -93,3 +93,44 @@ test('speech moves the chest and shoulders without shifting weapons, belt or fee
     }
   }
 });
+
+test('a voiced subtitle keeps closed lips outside the audio, without an active voice cue',()=>{
+  const clip={duration:1,performance:{keys:[3,2,1]}};
+  const line={side:'ally',text:'今だ！'};
+  const plan=[{...line,clip,time:.2}];
+  for(const t of [0,.185,1.2,2]){
+    assert.equal(T.speaking(plan,line,t),undefined);
+    const {clip:reading,offset}=T.portraitCue(plan,line,t);
+    assert.equal(Act.cell(reading,offset),0);
+    assert.equal(Act.delivery(reading,offset),null);
+  }
+  assert.deepEqual(T.portraitCue(plan,line,.2),{clip,offset:0});
+  assert.equal(T.portraitCue(plan,line,.2,2),undefined);
+  assert.equal(T.portraitCue(plan,{...line,side:'enemy'},.3),undefined);
+  assert.equal(T.portraitCue([],line,.1),undefined);
+});
+test('speech keeps the hair and cape pinned while the hands stay on the weapon',()=>{
+  const R=require('./motion-studio/rig'),M=require('./motion-studio/model');
+  const {dist,sub,add,D}=R.math;
+  const p=M.project();
+  for(const [id,move] of Object.entries({mira:'sheathe',felix:'draw',gina:'snipe',gareth:'breaker',lucas:'couch'})){
+    M.select(p,id,id==='lucas'?'rider':'foot',move);
+    for(const frac of [0,.25,.48,.65,1]){
+      const z=R.solve(p,M.last(p)*frac,67),{arms,tail,cape}=z;
+      const before=JSON.stringify([z.head,z.shoulders,arms,tail,cape,z.nod]);
+      R.speak(z,{lift:0,accent:0,jaw:0});
+      assert.equal(JSON.stringify([z.head,z.shoulders,arms,tail,cape,z.nod]),before);
+      const anchors=()=>JSON.stringify([arms.R.wrist,arms.L.wrist,z.weapon,z.shield,z.sheath,z.horse,z.legs]);
+      const fixed=anchors(),mount=sub(cape[0].center,z.shoulders);
+      R.speak(z,{lift:.86,accent:.33,jaw:.65});
+      assert.equal(anchors(),fixed);
+      assert.ok(dist(mount,sub(cape[0].center,z.shoulders))<1e-6);
+      const knot=add(z.head,R.turn(R.rotate([0,-20,-20],z.nod*D),z.headTurn));
+      assert.ok(dist(knot,z.tail[0])<1e-6);
+      for(const arm of Object.values(arms)){
+        assert.ok(Math.abs(dist(arm.wrist,arm.elbow)-R.skeleton.lower)<.001);
+        assert.ok(Math.abs(dist(arm.shoulder,arm.elbow)-R.skeleton.upper)<.001);
+      }
+    }
+  }
+});

@@ -68,7 +68,7 @@ test('sheathing adapts to strip length and body width, and picking an incompatib
   const p=M.project();
   for(const id of ['mira','felix']){
     M.select(p,id,'foot','sheathe');
-    for(const width of [.75,1,1.35]){
+    for(const width of [.75,.8,.86,1,1.35]){
       M.who(p).width=width;
       for(const n of [12,24,32]){
         M.resize(p,n);
@@ -155,4 +155,27 @@ test('A held sheathing cel retimes only the outro and its own two sounds',()=>{
   assert.throws(()=>P.timing({pose:'attack',stowActor:'mira'},32));
   assert.throws(()=>P.timing({pose:'sheathe',stowActor:'gina'},32));
   assert.throws(()=>P.timing({pose:'sheathe',stowActor:'mira'},1));
+});
+
+test('the chape stays behind the wearer and clear of the floor in both directions',()=>{
+  const p=M.project();
+  for(const id of ['mira','felix']){
+    M.select(p,id,'foot','ready');
+    const ready=R.solve(p,0,67);
+    for(const action of ['sheathe','draw']){
+      M.select(p,id,'foot',action);
+      let previous;
+      for(let f=0;f<=M.stow.last;f+=.25){
+        const z=R.solve(p,action==='draw'?M.stow.last-f:f,67);
+        const chape=z.P(z.sheathEnd);
+        if(!previous){
+          near(dist(ready.sheathEnd,z.sheathEnd),0);
+          near(dist(ready.weapon.tip,z.weapon.tip),0);
+        }else assert.ok(dist(previous,chape)<2);
+        assert.ok(chape[0]< (id==='mira'?-65:-24));
+        assert.ok(chape[1]<-28);
+        previous=chape;
+      }
+    }
+  }
 });

@@ -148,6 +148,15 @@
     const cue=spoken.find(v=>v.side===line.side&&v.text===line.text&&time>=v.time&&time<v.time+v.clip.duration*speed);
     if(cue)return {clip:cue.clip,offset:(time-cue.time)/speed};
   }
+  // A voiced subtitle can start before the performance or linger after
+  // it. Supply a rest cel there without claiming any sound is playing.
+  function portraitCue(spoken,line,time,speed=1){
+    if(!line||speed>1||speed<=0)return;
+    const active=speaking(spoken,line,time,speed);
+    if(active)return active;
+    const row=spoken.find(v=>v.side===line.side&&v.text===line.text&&v.clip.performance);
+    if(row)return {clip:row.clip,offset:-1};
+  }
   function mix(score,spoken,level=1,speed=1){
     if(!spoken.length||level<=0||speed>1)return score;
     const speech=spoken.map(row=>({...row,gain:level}));
@@ -180,5 +189,5 @@
       }
     }
   }
-  return {key,match,scripted,entries,fit,finish,plan,speaking,mix,horse};
+  return {key,match,scripted,entries,fit,finish,plan,speaking,portraitCue,mix,horse};
 });

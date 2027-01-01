@@ -663,7 +663,9 @@
     const swing=pulse(f,1,key.mouth,15,28);
     // Swing the chape back as the left palm steadies the locket.
     const pitch=mix(rest,short?.89:.83,swing);
-    const az=(short?.54:.48)*swing;
+    // Keep the point behind the wearer as the guard comes down. Swing
+    // in the plane of the hip, without aiming the chape at the camera.
+    const az=(short?.32:.34+Math.max(0,.94-a.width)*.39)*swing;
     const axis=[sin(pitch)*sin(az),cos(pitch),-sin(pitch)*cos(az)];
     const right=arms.R,left=arms.L;
     const hilt=sub(mouth,mul(axis,distance));
@@ -714,7 +716,8 @@
     }
     const sheath=add(body,turn(belt,b.pelvicYaw));
     const lengthOfCase=pair?.length??0;
-    const restAngle=a.id==='mira'?.23:.72;
+    // A slung scabbard clears the rear calf, including after release.
+    const restAngle=a.id==='mira'?.69:a.id==='felix'?.81:.72;
     const lift=b.run||h?1.22:restAngle+(1.15-restAngle)*Math.max(b.attack,.55*b.coil,.83*b.over,.4*b.dodge,
       b.rush?pulse(b.rush.phase,0,.47,.61,1):0);
     const groundAngle=Math.acos(clamp((-8-sheath[1])/Math.max(1,lengthOfCase),0,1));
@@ -878,6 +881,7 @@
   function speak(z,voice){
     if(!voice||z.reduced||z.p.action==='collapse')return;
     const {lift,accent,jaw}=voice;
+    if(!lift&&!accent&&!jaw)return;
     const weight=({mira:.86,gareth:1.12,gina:1.04,felix:.72,lucas:1.08})[z.a.id]??1;
     const amplitude=weight*(z.weapon.stow||z.b.pose||z.weapon.bow?.show ? .42 : 1);
     const rise=amplitude*(3.8*lift+1.25*accent);
@@ -893,7 +897,18 @@
     for(const pt of [z.shoulders,z.neck,z.head]){
       pt[1]+=delta[1];pt[2]+=delta[2];
     }
-    z.nod+=amplitude*(2.65*accent-1.45*lift)+jaw*1.25;
+    // Move the collar and hair root with the chest and neck. The rigid
+    // translation preserves cloth segment lengths and the hem's clearance.
+    for(const row of z.cape){
+      for(const pt of [row.center,...row.points]){
+        pt[1]+=delta[1];pt[2]+=delta[2];
+      }
+    }
+    const nod=amplitude*(2.65*accent-1.45*lift)+jaw*1.25;
+    z.nod+=nod;
+    const knot=add(z.head,turn(rotate([0,-20,-20],z.nod*D),z.headTurn));
+    const drift=sub(knot,z.tail[0]);
+    z.tail=z.tail.map(pt=>add(pt,drift));
     z.jawDrop=jaw*weight;
   }
   const api={speak,solve,shoePose,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};

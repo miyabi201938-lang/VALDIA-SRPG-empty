@@ -862,6 +862,10 @@
     const released=pose.weapon.released;
     const stow=pose.weapon.stow;
     const handling=!!stow;
+    const rightInFront=Math.abs(sin(pose.yaw))<.35&&!back;
+    // The guiding arm starts on the same side of the cuirass as in
+    // ready. Only its glove passes in front of the locket.
+    const farGuide=handling&&farArm==='L'&&!rightInFront;
     // A short sidearm hangs on the outside of the long coat. Keep that
     // same depth through ready, draw, attack and return, including frame 0.
     const onCoat=a.weapon==='dagger'&&a.id==='felix'&&!hasHorse&&!back;
@@ -891,8 +895,7 @@
     leg(d,far,true);
     if(hasHorse&&!offSaddle)drawHorse(d);
     if(hasHorse&&!offSaddle)scabbard(d);
-    const rightInFront=Math.abs(sin(pose.yaw))<.35&&!back;
-    if(!rightInFront&&!handling)upper(farArm,true);
+    if(!rightInFront&&(!handling||farGuide))upper(farArm,true);
     leg(d,near,false);
     torso(d);
     hips(d);
@@ -902,7 +905,13 @@
     if(rightInFront&&!handling)upper(farArm,true);
     if(handling){
       if(!onCoat&&stow.guide>0)scabbard(d,stow.guide);
-      upper('L',farArm==='L');
+      if(!farGuide)upper('L',farArm==='L');
+      else if(stow.guide>0){
+        const {wrist,elbow}=pose.arms.L,hand=P(wrist);
+        d.c.save();d.c.globalAlpha*=stow.guide;
+        fist(d,hand,angle(P(elbow),hand)-pi/2,dir,false);
+        d.c.restore();
+      }
       if(stow.relax>0)weapon(d);
     }
     // A sword on the far side of a rear view must disappear under the

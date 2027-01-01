@@ -612,7 +612,7 @@ function renderFrame(frame,override=null){
  $("battleLine").hidden=!line;
  if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);battleFaceFx=portraitFxValue(line.side,frame.time);battleFaceCharacter=scene.motion.sides[line.side].character;setImage($("battleLinePortrait"),line.portrait||"",$("battleLinePlaceholder"))}else{battleFaceFx=null;battleFaceCharacter="";setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
  const face=window.ValdiaDialogueFace;
- const speaking=Track.speaking(readings,line,frame.time,Number($("speed").value)||1);
+ const speaking=Track.portraitCue(readings,line,frame.time,Number($("speed").value)||1);
  const pose=face.frame(battleFaceCharacter,line,frame.time,speaking,reducedFlashes());
  face.layer($("battleLineFacePose"),$("battleLinePortrait"),pose);
  paintBattlePortraitFx();if($("portraitFxPanel").open)paintSpeechPortraitFx();
