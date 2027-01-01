@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   const M=root.ValdiaModel,V=root.ValdiaRender,R=root.ValdiaRig,D=root.ValdiaDirectorData;
-  const Anime=root.ValdiaAnime, O=root.ValdiaOpponents;
+  const Anime=root.ValdiaAnime, O=root.ValdiaOpponents,Pan=root.ValdiaPanorama;
   const {sin,cos,PI:pi,floor,max,min,abs}=Math;
   const W=1280,H=720,Y=534,skyURL='../../assets/title-screen/Valdia_Title_Background_Master.png';
   const farWallURL='trial-art/far-wall.webp?v=1';
@@ -159,7 +159,27 @@
     const l=layout.top*W*.01-dir(side)*inset,b=layout.bottom*W*.01-dir(side)*inset,edge=side==='ally'?0:W;
     c.beginPath();c.moveTo(edge,0);c.lineTo(l,0);c.lineTo(b,H);c.lineTo(edge,H);c.clip();
   }
+  function divider(c,layout,scene){
+    // Use the exact two endpoints of the background masks. CSS serializes
+    // a zero without a percent unit, so never parse it back.
+    const t=layout.top*W*.01,b=layout.bottom*W*.01,h=scene.layout.width*W*.005;
+    const points=[[t-h,0],[t+h,0],[b+h,H],[b-h,H]];
+    c.save();c.globalAlpha=layout.splitOpacity??1;poly(c,points,scene.layout.color,'#f1c57a',1.4);c.restore();
+  }
   function background(c,pool,v,layers,drawRule=true){
+    if(v.pan){
+      if(v.pan.kind==='split'){
+        for(const side of sides){
+          c.save();boundary(c,v.layout,side);
+          Pan.draw(c,{...v.pan,x:side==='ally'?0:Pan.span},v.grade);c.restore();
+        }
+        if(drawRule)divider(c,v.layout,v.scene);
+      }else Pan.draw(c,v.pan,v.grade);
+      v.shutter=v.pan.blur;
+      if(v.scene.night)rect(c,-30,-12,W+60,H+24,'#091939af');
+      if(v.rear?.width)c.drawImage(v.rear,0,0,W,H);
+      return;
+    }
     const {scene,backgrounds,layout}=v;
     const terrain=scene.terrain;
     const manual=pool.get(backgrounds.common);
@@ -237,13 +257,7 @@
         }
         c.restore();
       }
-      if(drawRule&&layout.split){
-        // Share the exact two endpoints of the background masks. CSS
-        // serializes a zero without a percent unit, so never parse it back.
-        const t=layout.top*W*.01,b=layout.bottom*W*.01,h=scene.layout.width*W*.005;
-        const points=[[t-h,0],[t+h,0],[b+h,H],[b-h,H]];
-        c.save();c.globalAlpha=layout.splitOpacity??1;poly(c,points,scene.layout.color,'#f1c57a',1.4);c.restore();
-      }
+      if(drawRule&&layout.split)divider(c,layout,scene);
     }
     if(scene.night)rect(c,-30,-12,W+60,H+24,'#091939af');
     if(v.rear?.width)c.drawImage(v.rear,0,0,W,H);
@@ -604,6 +618,35 @@
     }
     return Anime.head(null,id);
   }
+  // Water follows the contact point in the world, not the screen or the
+  // identity of the rider. Let the last wake fall behind the moving hoof.
+  function ford(c,v,side,p,z,k,cell,moving,wet){
+    const d=dir(side),h=p.onHorse,now=v.reduced?0:v.mt;
+    const width=h?142:82;
+    c.save();c.translate(p.x,p.y);
+    c.globalAlpha=wet*.52;
+    oval(c,0,-1,width*1.17,5,shade(c,-width,0,width,0,'#53778700','#57909e','#2d5663','#54808c00'));
+    const feet=z&&!cell?(h?z.horse.legs.map(l=>l.toe):Object.values(z.legs).map(l=>l.ankle))
+      .map(pt=>z.P(pt).map(val=>val*k*z.worldScale)).filter(a=>a[1]>(h?-7:-36)).map(pt=>pt[0])
+      :[-width*.64,width*.64];
+    for(const [j,at] of feet.entries()){
+      for(let n=0;n<3;n++){
+        const f=(now*(moving?2.4:.86)+n/3+.48*j)%1,r=(h?17:14)+f*(moving?67:46);
+        c.globalAlpha=wet*(1-f)*.8;
+        c.beginPath();c.ellipse(at-(moving?f*68*d:0),0,r,1+r*.085,0,.08,pi*.91);
+        c.strokeStyle='#d5faff';c.lineWidth=1.2;c.stroke();
+      }
+    }
+    if(moving&&!v.reduced&&v.showFx){
+      for(let i=1;i<=44;i++){
+        const f=(now*3.7+rand(13*i))%1,j=rand(71*i),x=(i%2?1:-1)*width*.63-d*f*(35+119*j);
+        const y=2-4*f*(1-f)*(8+rand(i)*32)*(h?1.4:1);
+        c.globalAlpha=wet*(1-f)**1.4;
+        oval(c,x,y,(1+j*3)*(1+f),1.8+.8*j,i%4?'#e7ffff':'#96d7ea');
+      }
+    }
+    c.restore();
+  }
   function actor(c,pool,projects,v,side){
     const a=v.actors[side],p=v.pos[side],u=a.unit,mirror=a.mirror,sgn=dir(side);
     if(u.opacity<=0)return;
@@ -630,7 +673,7 @@
       p.cel=true;
     }else if(z&&(z.b.pose||z.shield?.brace>0||z.weapon.bow?.show||['attack','critical','followup','guard'].includes(u.pose)))bladeAxis(p,z,k);
     const launch=p.onHorse&&u.pose==='move';
-    const alpha=u.opacity;
+    const alpha=u.opacity,wet=Pan.waterAt(v.pan,p.x+(v.pan?.shift[side]??0));
     const spread=fallen?ease(elapsed,.42,1.13):0;
     c.save();
     c.translate(p.x,p.y);
@@ -641,11 +684,11 @@
     c.restore();
     c.save();c.transform(1,0,-1,-.087,0,1);
     oval(c,-5,0,shadow*.57,23,'#160c18af');c.restore();
-    if(launch||u.pose==='move'){
+    if((launch||u.pose==='move')&&wet<1){
       for(let i=0;i<17;i++){
         const r=(v.mt*2+rand(i+7))%1,y=-12-28*r*rand(i);
         const x=-sgn*((launch?122:38)+r*112);
-        c.globalAlpha=alpha*.38*(1-r);
+        c.globalAlpha=alpha*.38*(1-r)*(1-wet);
         oval(c,x,y,14+22*r,5+11*r,'#edc488');
       }
     }
@@ -669,6 +712,7 @@
       }else V.scene(c,z,{art:false,noParts:!Anime.active()&&!parts,sprite:parts?V.recoilParts(parts):faceParts(side,identity,z,v.role)});
     }
     c.restore();
+    if(wet)ford(c,v,side,p,z,k,cell,u.pose==='move'||v.pan.blur>.1&&side===v.s.actor,wet*alpha);
     if(fallen&&v.s.fall&&!v.reduced&&v.showFx){
       for(const [start,offset,scale] of [[v.s.fall.knee,10,.58],[v.s.fall.body,152,1]]){
         const q=(v.t-start)/.44;
@@ -678,7 +722,7 @@
           const x=p.x+sgn*offset*k+(rand(i)-.46)*(45+210*q)*scale;
           const y=p.y-4-47*(1-(1-q)**2)*rand(9*i)*scale;
           c.globalAlpha=(1-q)**2*.31;
-          oval(c,x,y,(8+25*q)*scale,(6+18*q)*scale,'#e8bd90');
+          oval(c,x,y,(8+25*q)*scale,(6+18*q)*scale,wet>.5?'#c5edff':'#e8bd90');
         }
         c.restore();
       }
@@ -723,7 +767,10 @@
     const attackAt=phase<0?phase:phase-min(phase,s.hitStopSeconds||0);
     // Sample the nocked arrow once, at release. Its tip follows a parabola
     // with its feathered shaft tangent to the flight path.
-    const start=v.releasePoint,launch=s.release??s.launch;
+    const shift=v.pan?.kind==='arrow'&&v.pan.shift;
+    const start=shift?{...v.releasePoint,x:v.releasePoint.x+shift[s.actor]}:v.releasePoint;
+    if(shift)x+=shift[s.target];
+    const launch=s.release??s.launch;
     const elapsed=(t-launch)/max(.001,s.impact-launch);
     const flight=D.arrowFlight(start,{x,y},d,dodge?elapsed:clamp(elapsed),v.layout,W,H);
     const path=flight.path;
@@ -1064,7 +1111,23 @@
         if(ready)lanes.set(c,spacing);
         return spacing;
       }
-      return compose({...raw,reachFor,spacingFor});
+      const moving=raw.layout.chargeTransition&&Pan.accepts(raw.scene,raw.backgrounds);
+      // In a continuous view the defender does not fade in and the horse
+      // does not jump to the centre of the old split camera.
+      const layout=moving?{...raw.layout,chargeTransition:false}:raw.layout;
+      const v=compose({...raw,layout,reachFor,spacingFor});
+      v.pan=Pan.prepare(images,layers,v);
+      if(!v.pan&&layout!==raw.layout)return compose({...raw,reachFor,spacingFor});
+      if(v.pan&&v.pan.kind!=='split'){
+        // Base combat still reports positions for the split preview. In
+        // tracking mode the distant defender waits beyond the viewport.
+        if(raw.layout.chargeTransition){
+          const id=v.s.target,a=v.actors[id];
+          v.actors={...v.actors,[id]:{...a,unit:{...a.unit,opacity:1}}};
+        }
+        v.layout={...v.layout,split:false,chargeTransition:false,tracking:v.pan.kind==='arrow'};
+      }
+      return v;
     }
     // Keep recorded and paused frames at the master size. During playback there is
     // no benefit in rasterizing far more pixels than the actual viewport can show.
@@ -1099,7 +1162,10 @@
       c.translate(pivot.x+v.shake,pivot.y);c.scale(v.zoom,v.zoom);c.translate(-pivot.x,-pivot.y);
       background(c,images,v,layers);
       const first=v.s?.target??'enemy';
-      for(const side of [first,first==='enemy'?'ally':'enemy'])actor(c,images,projects,v,side);
+      for(const side of [first,first==='enemy'?'ally':'enemy']){
+        c.save();c.translate(v.pan?.shift[side]??0,0);
+        actor(c,images,projects,v,side);c.restore();
+      }
       const {s}=v;
       if(flying(v)){
         v.releasePoint=releasePoint(v,releases,images,projects);
@@ -1124,18 +1190,23 @@
       canvas.dataset.pending=String(images.pending());
       canvas.dataset.illustrated=sides.filter(side=>v.pos[side].cel).join(' ');
       canvas.dataset.drawing=v.pos.ally.drawing||'';
+      canvas.dataset.camera=v.pan?.kind??(v.layout.split?'split':'fixed');
+      canvas.dataset.ground=v.pan?.key??'';
+      canvas.dataset.pan=(v.pan?.x??0).toFixed(2);
     }
     // The detailed editor keeps its DOM layout and source images.
     // Supply the very same figure for missing poses instead of a static dummy.
     function figures(raw){
-      const v=stage(raw);
+      const src=id=>document.getElementById(id).dataset.requested||'';
+      const v=stage({...raw,backgrounds:{common:src('bgImg'),ally:src('allyBgImg'),enemy:src('enemyBgImg')}});
       // Keep the DOM divider, terrain tools and user-supplied backgrounds.
       // Fill blank fort backdrops with the same two views used by the film.
       let plate=document.getElementById('rangePlate');
-      const builtIn=v.layout.split&&v.s?.style==='ranged'&&['city','fort'].includes(v.scene.terrain)&&
+      const builtIn=!!v.pan||v.layout.split&&v.s?.style==='ranged'&&['city','fort'].includes(v.scene.terrain)&&
         ['bgImg','allyBgImg','enemyBgImg'].every(id=>!document.getElementById(id).dataset.requested)&&
         sides.every(side=>v.scene.layout.sides[side].terrain==='inherit');
       if(plate)plate.hidden=!builtIn;
+      if(v.pan&&v.pan.kind!=='split')document.getElementById('splitDivider').hidden=true;
       if(builtIn){
         if(!plate){
           plate=screen(W,H);plate.id='rangePlate';plate.setAttribute('aria-hidden','true');
@@ -1187,7 +1258,13 @@
       for(const side of sides){
         const a=v.actors[side],art=document.querySelector('#'+side+'Actor .art');
         const single=raw.preview===side,point=v.pos[side];
-        if(melee){
+        if(v.pan&&['charge','arrow'].includes(v.pan.kind)){
+          const el=document.getElementById(side+'Actor');
+          const x=(point.x+v.pan.shift[side])*100/W;
+          el.style.left=x+'%';el.style.opacity=String(a.unit.opacity);
+          document.getElementById(side+'Hud').style.opacity='1';
+          document.getElementById(side+'Damage').style.left=clamp(x-9*dir(side),6,94)+'%';
+        }else if(melee){
           const x=left(point.x);
           document.getElementById(side+'Actor').style.left=x+'%';
           document.getElementById(side+'Damage').style.left=clamp(x-9*dir(side),6,94)+'%';

@@ -43,6 +43,11 @@
       else if(d?.lineSet)params.set('lines',d.lineSet);
       if(d?.enemyAI)params.set('ai',d.enemyAI);
       if(d?.enemyNation)params.set('nation',d.enemyNation);
+      if(lastCompiled?.scene.title===D.takes[series]){
+        const {layout,terrain}=lastCompiled.scene;
+        params.set('camera',layout.mode);params.set('ground',terrain);
+        params.set('left',layout.sides.ally.terrain);params.set('right',layout.sides.enemy.terrain);
+      }
       api.take(series,params);
     }
     for(const id of ['mira','gareth','lucas','gina','felix']){
@@ -246,6 +251,12 @@
       $('lineSet').disabled=!$('filmAuto').checked||!Object.hasOwn(D.squad,scene.motion.sides.ally.character);
       const quality=api.playing()&&$('filmRecording').hidden?$('filmQuality').value:'full';
       stage.render({...v,quality,dramatic:$('filmDrama').checked,showFx:$('filmVfx').checked,showHud:$('filmHud').checked,subtitles:$('filmSubs').checked});
+      const camera=$('filmCanvas').dataset.camera;
+      const motion={arrow:'矢を追って移動',charge:'騎馬に並走',still:'固定撮影',split:'左右に分割'};
+      const supplied=Object.values(v.backgrounds).some(Boolean);
+      const [left,right]=root.ValdiaPanorama.terrains(scene);
+      put('filmLocation',supplied?'登録した背景を優先しています':(motion[camera]||'固定撮影')+
+        (camera==='split'?'':left===right?' ・ 一枚の風景':' ・ 二つの地形を接続'));
       if($('filmCanvas').dataset.illustrated.split(' ').includes(actor))put('filmAssets','戦闘原画　'+v.E.templates[scene.motion.sides[actor].weapon].label);
     }
     function issue(message){

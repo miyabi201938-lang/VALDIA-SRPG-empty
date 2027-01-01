@@ -683,6 +683,9 @@ function play(){
 function renderTimeline(){
  const root=$("timeline");root.replaceChildren();$("ruler").replaceChildren();
  if(!compiled)return;
+ const [left,right]=window.ValdiaPanorama.terrains(scene);
+ $("filmLeft").value=left;$("filmRight").value=right;$("filmCamera").value=scene.layout.mode;
+ $("filmMatch").disabled=left===right&&scene.terrain===left&&E.SIDES.every(id=>scene.layout.sides[id].terrain==="inherit");
  for(let i=0;i<=5;i++)$("ruler").append(el("span",{text:(compiled.duration*i/5).toFixed(1)+"s"}));
  const tracks=[["ally","味方"],["enemy","敵"],["fx","効果"],["stop","停止"],["camera","カメラ"],["sound","効果音"],["hp","HP/SP"]];
  const lanes={};
@@ -878,6 +881,20 @@ function previewPose(){
  startPosePreview($("assetSide").value,$("assetPose").value)
 }
 options($("splitTerrain"),[["inherit","共通地形と同じ"],...Object.entries(E.terrainNames)]);
+for(const [id,side] of [["filmLeft","ally"],["filmRight","enemy"]]){
+ options($(id),Object.entries(E.terrainNames));
+ $(id).onchange=()=>{scene.layout.sides[side].terrain=$(id).value===scene.terrain?"inherit":$(id).value;changeLandscape()};
+}
+function changeLandscape(){
+ $("terrain").value=scene.terrain;
+ renderSplitFields();rebuild();warmShot();
+}
+$("filmCamera").onchange=()=>{scene.layout.mode=$("filmCamera").value;changeLandscape()};
+$("filmMatch").onclick=()=>{
+ scene.terrain=$("filmLeft").value;
+ for(const side of E.SIDES)scene.layout.sides[side].terrain="inherit";
+ changeLandscape();
+};
 for(const [id,key,num] of [["layoutMode","mode",false],["splitAngle","angle",true],["splitWidth","width",true],["splitColor","color",false]])$(id).addEventListener("change",()=>{scene.layout[key]=num?Number($(id).value):$(id).value;rebuild()});
 $("splitSide").addEventListener("change",renderSplitFields);
 for(const [id,key,num] of [["splitTerrain","terrain",false],["splitRef","background",false],["splitZoom","zoom",true],["splitX","x",true],["splitY","y",true]])$(id).addEventListener("change",()=>{scene.layout.sides[$("splitSide").value||"ally"][key]=num?Number($(id).value):$(id).value.trim();rebuild()});
@@ -1234,6 +1251,7 @@ function openTake(key,params=null,selection=null){
    if(!r){cinema.hint("台詞を読み込めませんでした。台本を選び直してください。");return false}
    next=Director.rehearsal(E,r.actor,r.row,params);
  }else next=Director.example(E,key,params);
+ window.ValdiaPanorama.fromQuery(next,params);
  if(!tryout)tryout={scene:structuredClone(scene),images:draftImages(),version:draftAssetVersion,t,selected,side:$("filmSide").value};
  $("filmTrial").hidden=false;cinema.stage.trim();
  if(key==="reading")$("filmSide").value="ally";
@@ -1246,7 +1264,7 @@ function finishTake(){
  // A deep link opens the sample once. Reload after adopting or returning restores the draft.
  const url=new URL(location.href);
  if(url.searchParams.has("take")){
-   for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition","row","cue"])url.searchParams.delete(key);
+   for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition","row","cue","ground","left","right","camera"])url.searchParams.delete(key);
    if(["grip","face","sheath","kit","feet","cape"].includes(url.searchParams.get("detail")))url.searchParams.delete("detail");
    try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
  }

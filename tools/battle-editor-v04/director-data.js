@@ -744,13 +744,25 @@
   function arrowFlight(start,target,d,u,layout,width,height){
     const gap=layout?.split?Math.max(width*.42,2.45*(start.length||0)):0;
     const far={x:target.x+d*gap,y:target.y};
-    const tip=arrowPath(start,far,d,u);
+    const flight=t=>{
+      const p=arrowPath(start,far,d,t);
+      // A long, upward shot can otherwise vanish behind the status panel.
+      // Ease down the crest only, keeping both endpoints and tangents.
+      const high=Math.min(151,start.y,far.y);
+      if(layout?.tracking&&p.y<high){
+        const k=1/(1+(high-p.y)/38);
+        p.y=high-38*(1-k);
+        p.theta=Math.atan(Math.tan(p.theta)*k*k);
+      }
+      return p;
+    };
+    const tip=flight(u);
     const edge=gap?width*.01*(layout.top+(layout.bottom-layout.top)*tip.y/height):0;
     const incoming=gap&&d*(tip.x-edge)>gap*.61;
     const origin=incoming?d*gap:0;
     const side=gap?((incoming?-d:d)>0?'ally':'enemy'):null;
     const sample=t=>{
-      const p=arrowPath(start,far,d,t);
+      const p=flight(t);
       p.x-=origin;return p;
     };
     const trail=gap?Math.min(.44,gap*.34/Math.max(1,Math.abs(far.x-start.x))):.44;

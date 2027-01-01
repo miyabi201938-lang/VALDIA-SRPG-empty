@@ -21,9 +21,19 @@
 
 [フェリックスの踏み込み](../tools/battle-editor-v04/?take=showcase&ally=felix&book=moves&angle=67&move=lunge&detail=cape)を開き、「＋1」で肩から裾への力の伝わり方を確認します。金色の線が骨格の中心と両端です。布の寸法は人物の体格で決まり、騎乗時は鞍にかからない短い丈です。ひだや体の陰、地面にたまった部分は、同じ布でも見える面積が変わります。
 
-## 弓の距離と画面の境目
+## 一枚の風景で弓と騎馬を追う
 
-城塞と市街の標準背景では、左に夕日の谷、右に対岸の石橋と城門が見えます。胸壁の高さと敷石の消失点も別です。登録済みの背景、個別に設定した背景はそのまま使います。
+プレビューの再生ボタンの下で「味方の地形」「敵の地形」「撮影」を選びます。両側の地形が同じなら、横長の原画を一枚使います。「左右を揃える」で味方の地形を共通設定にできます。別々にしたときは遠景を広く、足元を狭くつないだ背景を先に作り、その上でカメラを動かします。変わるのは映像だけです。命中・回避や地形補正の値は変更しません。登録した背景があるときはその画像を優先します。
+
+- [森林から河川へ](../tools/battle-editor-v04/?take=snipe&left=forest&right=water) は「放つ」から0.5倍速で試写します。狙撃を追うカメラが対岸で止まり、反撃ではその場から森へ戻ります。浅瀬の波紋は水面でだけ出ます。
+- [平地から森林へ](../tools/battle-editor-v04/?take=showcase&ally=lucas&left=plain&right=forest) はルーカスの突撃と一緒に草地を抜け、槍が届く直前でカメラが減速します。そのままジーナを選ぶと同じ場所で狙撃を比べられます。
+- [秋の街道](../tools/battle-editor-v04/?take=cavalry&ground=road)、[都市の広場](../tools/battle-editor-v04/?take=showcase&ally=felix&ground=city)、[夕暮れの野営地](../tools/battle-editor-v04/?take=clutch&ally=mira&ground=camp)、[城塞の長弓戦](../tools/battle-editor-v04/?take=snipe&ground=fort)も試せます。
+
+「固定」と端末の「動きを減らす」では背景を移動しません。試写URLの `ground` は両側、`left` と `right` は左右の個別指定です。地形名は `plain`、`forest`、`road`、`water`、`city`、`fort`、`camp`。撮影は `camera=auto`、`camera=shared`、`camera=split` です。
+
+## 分割撮影で弓の距離を比べる
+
+[城塞の分割撮影](../tools/battle-editor-v04/?take=snipe&camera=split)では、左に夕日の谷、右に対岸の石橋と城門が見えます。胸壁の高さと敷石の消失点も別です。登録済みの背景、個別に設定した背景はそのまま使います。
 
 [ジーナの狙撃と敵からの反撃](../tools/battle-editor-v04/?take=snipe) で「放つ」からゆっくり送ります。分割時は一本の斜線が二つの視点の境目です。矢羽が射手側から消え、画面に映らない距離を飛んだ後、相手側から矢じりが入ります。矢と光跡は同じ境目で切ります。左右の視点を一つにする「共通画面のみ」の設定では一本の放物線を連続して追えます。どちらも発射と着弾の時刻、ダメージ、防御の判定は同じです。
 
