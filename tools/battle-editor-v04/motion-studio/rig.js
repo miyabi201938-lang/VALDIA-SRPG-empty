@@ -17,6 +17,12 @@
   const project=(v,yaw)=>[v[0]*cos(yaw)+v[2]*sin(yaw),v[1],v[2]*cos(yaw)-v[0]*sin(yaw)];
   const turn=(v,d)=>project(v,d*D);
   const rotate=(v,a)=>[v[0],v[1]*cos(a)+v[2]*sin(a),v[2]*cos(a)-v[1]*sin(a)];
+  // One cut per build, measured before the actor's overall height scale.
+  // The riding coat clears the saddle. Nothing here depends on wind or pose.
+  function capeCut(a,riding){
+    const length=riding?163:226,neck=80*a.width,hem=146*a.width;
+    return {length,neck,hem,area:(neck+hem)*.5*length};
+  }
   function curve(t,table) {
     if(t<=table[0][0])return table[0][1];
     for(let i=1;i<table.length;i++){
@@ -744,8 +750,8 @@
     }
     const tail=FK.preserveTailLengths(strand,[2.8*sin(t*tau)*b.flow, -7.5*b.flow*cos(t*tau*2),-31*b.flow]);
     const cape=[];
-    const capeLen=h?163:226;
-    const segment=capeLen/10;
+    const cut=capeCut(a,h);
+    const segment=cut.length/10;
     // A stride pumps the hem twice. The outer edge of the cloth trails
     // changes of direction while the clasp stays at the shoulder.
     const ripple=t*tau*(b.go||h?.fast?2:1);
@@ -771,7 +777,7 @@
         const dz=-Math.sqrt(Math.max(0,reach*reach-dy*dy));
         center=add(previous,[dx,dy,dz]);
       }
-      const half=(40+33*u)*a.width;
+      const half=.5*mix(cut.neck,cut.hem,u);
       const points=[-1,1].map(s=>add(center,turn([s*half,4*u*sin(u*6+s),s*u*8],b.twist*(1-u))));
       cape.push({center,points});
     }
@@ -927,7 +933,7 @@
       axe:w.axe&&axeAt(grip,w.vector,z.dir),
       bow:w.bow&&bowAt(grip,fingers,z.b,z.dir,w.blade,z.p.action==='ready')};
   }
-  const api={speak,regrip,solve,shoePose,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};
+  const api={speak,regrip,capeCut,solve,shoePose,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};
   root.ValdiaRig=api;
   if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

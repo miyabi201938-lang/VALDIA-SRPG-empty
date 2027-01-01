@@ -4,6 +4,30 @@ require('./draw');
 require('./human');
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b);
 const actors=['mira','gina','felix','gareth','lucas'];
+test('one pattern per build, with a stable spread at the battle camera angle',()=>{
+  const p=M.project(),areas={};
+  for(const id of actors){
+    const rider=id==='lucas',a=p.cast[id];
+    const cut=R.capeCut(a,rider);
+    areas[id]=cut.area*a.scale**2;
+    const moves=rider?['stand','gallop','charge','couch']:
+      ['ready','run','guard','slash','thrust',M.signature(a.weapon,'foot')];
+    const sizes=[];
+    for(const move of moves){
+      M.select(p,id,rider?'rider':'foot',move);
+      for(let f=0;f<M.period(p);f+=.25){
+        const z=R.solve(p,f,67),rows=ValdiaHuman.capeRows(z);
+        sizes.push(ValdiaHuman.capeArea(rows));
+        let span=0;
+        for(let i=1;i<z.cape.length;i++)span+=dist(z.cape[i].center,z.cape[i-1].center);
+        near(span,cut.length);
+      }
+    }
+    assert.ok(Math.max(...sizes)<1.045*Math.min(...sizes),id+' mantle changes size');
+  }
+  assert.ok(areas.gareth>areas.mira&&areas.mira>areas.felix&&areas.felix>areas.gina);
+  assert.ok(areas.lucas<R.capeCut(p.cast.lucas,false).area*p.cast.lucas.scale**2);
+});
 test('each clasp and hem stay connected by ten fixed lengths, in every camera direction',()=>{
   const p=M.project();
   for(const id of actors)for(const move of ['ready','collapse','run',M.signature(p.cast[id].weapon,id==='lucas'?'rider':'foot')]){

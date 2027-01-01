@@ -29,30 +29,51 @@
     const phase=u=>wind-5.6*u+.44*sin(t*tau-2*u);
     return {gust,phase,sway};
   }
-  // Both borders use the projected tangents between cloth bones. In profile
-  // even a narrow overlap should reveal the inner folds.
+  function capeArea(rows){
+    // Signed area of the ten strips before the body covers part of them.
+    let area=0;
+    for(let i=1;i<rows.length;i++){
+      const [a,b]=rows[i-1],[d,c]=rows[i];
+      area+=(c[0]-a[0])*(d[1]-b[1])-(d[0]-b[0])*(c[1]-a[1]);
+    }
+    return Math.abs(area)*.5;
+  }
+  // Both borders follow projected cloth bones. At a constant angle the
+  // cut sets the width, while wind travels down the folds, not the pattern.
   function capeRows(pose,f=drape(pose)) {
-    const {P,a,yaw,b}=pose;
+    const {P,a,yaw}=pose;
     const center=pose.cape.map(row=>P(row.center));
     const yawAbs=Math.abs(sin(yaw));
-    return center.map((q,i)=>{
+    const cut=root.ValdiaRig.capeCut(a,pose.horse);
+    const neck=cut.neck*mix(1,.54,yawAbs),hem=cut.hem*mix(1,.748,yawAbs);
+    const rows=center.map((q,i)=>{
       const u=i/10,w=f.phase(u);
       const delta=sub(center[Math.min(10,i+1)],center[Math.max(0,i-1)]);
       const theta=Math.atan2(-delta[0],Math.max(4,delta[1]));
-      const rho=20+32*u+u*8*b.flow;
-      const radius=mix(41+35*u,rho,yawAbs)*a.width;
+      const radius=.5*mix(neck,hem,u);
       const cross=[cos(theta),sin(theta)],along=[-sin(theta),cos(theta)];
       const drop=clamp((-q[1]-5)/(radius+.1));
-      const spread=(.07*sin(w)+.049*sin(2*w+.52))*f.gust*u;
-      const drift=u*(.075*sin(w+1.45)*f.gust+.10*f.sway*cos(2*u));
+      const drift=u*((.117*sin(w+1.45)+.037*sin(2*w))*f.gust+.10*f.sway*cos(2*u));
       const rim=(side)=>{
-        const edge=radius*(side*(1+spread)+drift+.035*u*sin(w-1.7*side)*f.gust);
+        const edge=radius*(side+drift+.021*u*sin(w-1.7*side)*f.gust);
         const billow=u*(2.2*side+f.gust*(4.1*cos(w+side*.72)+1.15*sin(2*w)));
         const y=q[1]+(edge*cross[1]+billow*along[1])*drop;
         return [q[0]+edge*cross[0]+billow*along[0],Math.min(-2.6,y)];
       };
       return [rim(-1),rim(1)];
     });
+    // A raised mantle at three-quarter yaw exposes slightly deeper pleats.
+    // Limit this to the area lost to perspective. Allow genuine foreshortening
+    // in end-on views and when the cloth piles up on the floor.
+    const target=.5*(neck+hem)*cut.length;
+    const exposure=smooth((yawAbs-.54)/.36)*smooth((-center.at(-1)[1]-9)/37);
+    const open=mix(1,clamp(target/Math.max(1,capeArea(rows)),.94,1.09),exposure);
+    for(const [left,right] of rows){
+      const dx=.5*(right[0]-left[0])*(open-1),dy=.5*(right[1]-left[1])*(open-1);
+      left[0]-=dx;left[1]=Math.min(-2.6,left[1]-dy);
+      right[0]+=dx;right[1]=Math.min(-2.6,right[1]+dy);
+    }
+    return rows;
   }
   function cape(d) {
     const {P,a,pose,yaw,c,shape,grad,line}=d;
@@ -961,5 +982,5 @@
       arrow(c,span(tip,nock));c.restore();
     }
   }
-  root.ValdiaHuman={render,shoe,capeRows,helmet,sword,lance,warAxe,shield,arrow,handProp};
+  root.ValdiaHuman={render,shoe,cape,capeRows,capeArea,helmet,sword,lance,warAxe,shield,arrow,handProp};
 })(globalThis);
