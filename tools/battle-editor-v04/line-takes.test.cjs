@@ -53,7 +53,7 @@ test('Every individual reading can take a long recording without losing the line
       count++;
     }
   }
-  assert.equal(count,266);
+  assert.equal(count,286);
 });
 
 test('Long takes in consecutive attacks and replies share a clock with subtitles and explicit lines',()=>{

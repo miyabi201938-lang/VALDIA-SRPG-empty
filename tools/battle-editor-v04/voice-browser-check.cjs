@@ -1,0 +1,54 @@
+// Chromium smoke test for the actual decoded Web Audio buffers and combat playback.
+// Start the editor on localhost and run node voice-browser-check.cjs [editor URL].
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const url=process.argv[2]||'http://127.0.0.1:4173/tools/battle-editor-v04/';
+async function run(){
+  const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+  try{
+    const page=await b.newPage({locale:'ja-JP',viewport:{width:1280,height:800}});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('response',r=>{if(r.status()>=400&&r.url().includes('/trial-'))errors.push(r.url())});
+    await page.addInitScript(()=>{
+      window.spoken=[];
+      const proto=AudioBufferSourceNode.prototype,start=proto.start;
+      proto.start=function(...args){
+        const pack=window.ValdiaAnime?.get();
+        if(pack){
+          const found=[...pack.voices.values(),...pack.calls.values()].find(q=>q.buffer===this.buffer);
+          if(found)window.spoken.push([found.person||'serena',found.text||found.horse,args[0]]);
+        }
+        return start.apply(this,args);
+      };
+    });
+    const ready=()=>page.waitForFunction(()=>film.dataset.ready==='true'&&filmCanvas.dataset.pending==='0',null,{timeout:90000});
+    await page.goto(url+'?take=clutch&ally=mira',{timeout:90000});await ready();
+    const summary=await page.evaluate(()=>{
+      const data=ValdiaAnime.get(),byPerson={};
+      for(const entry of data.voices.values()){
+        if(!entry.buffer||entry.duration<.16||!entry.performance.keys.some(x=>x))throw Error('Empty audio '+entry.text);
+        byPerson[entry.person]=(byPerson[entry.person]||0)+1;
+      }
+      return {...byPerson,serena:data.calls.size};
+    });
+    console.log(summary);
+    assert.deepEqual(summary,{mira:107,lucas:53,gareth:42,gina:42,felix:42,serena:2});
+    if(await page.getAttribute('#filmSound','aria-pressed')!=='true')await page.click('#filmSound');
+    for(const person of ['mira','lucas','gareth','gina','felix']){
+      await page.click('#filmSquad [data-id='+person+']');await ready();
+      await page.click('#filmFirst');
+      await page.evaluate(()=>{window.spoken=[]});
+      await page.click('#filmPlay');
+      await page.waitForFunction(()=>Number(filmSeek.value)>=Number(filmSeek.max)-.001,null,{timeout:60000});
+      const events=await page.evaluate(()=>window.spoken);
+      console.log(person,events.map(q=>q[1]));
+      assert.equal(events.filter(e=>e[0]===person).length,6);
+      assert.equal(events.length,person==='lucas'?7:6);
+      assert.equal(new Set(events.map(e=>e[1])).size,events.length);
+      if(person==='lucas')assert.equal(events.at(-1)[1],'joy');
+    }
+    assert.deepEqual(errors,[]);
+  }finally{await b.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1});

@@ -14,7 +14,8 @@
   async function decode(entries,calls){
     if(!entries.size&&!calls.size)return;
     const Offline=root.OfflineAudioContext||root.webkitOfflineAudioContext;
-    let context,length=0,failed=0;
+    // Keep the import budget independent of the shipped performances.
+    let context,imported=0,bundled=0,failed=0;
     try{context=new Offline(1,1000,48000)}catch{
       entries.clear();calls.clear();
       return 'このブラウザでは音声を展開できません。';
@@ -22,9 +23,9 @@
     for(const collection of [entries,calls])for(const [key,clip] of collection){
       try{
         const data=await context.decodeAudioData(clip.data.slice().buffer);
-        if(data.duration>(clip.horse?2.6:18)||length+data.duration>480||data.numberOfChannels>2)
+        if(data.duration>(clip.horse?2.6:18)||(clip.builtin?bundled+data.duration>900:imported+data.duration>480)||data.numberOfChannels>2)
           throw Error('音声の長さが上限を超えています。');
-        length+=data.duration;
+        if(clip.builtin)bundled+=data.duration;else imported+=data.duration;
         clip.buffer=data;clip.duration=data.duration;
         clip.performance=Act.analyse(data);
       }catch(e){

@@ -6,7 +6,7 @@ const read=async(name,json)=>{
   if(json)return JSON.parse(data.toString('utf8'));
   return new Uint8Array(data);
 };
-test('27 retakes have an independently verified earlier version. The performance is unchanged by comparison.',async()=>{
+test('36 retakes have an independently verified earlier version. The performance is unchanged by comparison.',async()=>{
   const pack=A.media();
   await audio.populate(pack,read,A,T);
   const before=[...pack.voices.values()];
@@ -22,7 +22,7 @@ test('27 retakes have an independently verified earlier version. The performance
       if(clip.alternate)alternates++;
     }
   }
-  assert.equal(alternates,27);
+  assert.equal(alternates,36);
   assert.deepEqual(before,[...pack.voices.values()]);
   await assert.rejects(audio.earlier('serena',read,A,T));
   await assert.rejects(audio.earlier('gina',async(name,json)=>{

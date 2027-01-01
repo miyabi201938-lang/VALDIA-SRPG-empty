@@ -6,8 +6,10 @@
   else root.ValdiaTrialAudio=api;
 })(globalThis,function(root){
   'use strict';
-  const speakers=['gareth','gina','felix','serena'];
-  const revision='20261231-7';
+  // Complete preview libraries, including the existing shared readings.
+  const counts={mira:107,lucas:53,gareth:42,gina:42,felix:42,serena:2};
+  const speakers=Object.keys(counts);
+  const revision='20270101-1';
   const url=name=>new URL('trial-audio/'+name+'?v='+revision,document.baseURI);
   function check(ok){
     if(!ok)throw Error('同梱の試聴ファイルを確認できません。');
@@ -24,7 +26,7 @@
   // keeps the decoder independent of adjacent ID3 headers and encoder delays.
   async function group(pack,id,rows,read,A,track,first=false){
     const horse=id==='serena',target=horse?pack.calls:pack.voices;
-    check(speakers.includes(id)&&Array.isArray(rows)&&rows.length===(horse?2:first?12:38));
+    check(speakers.includes(id)&&Array.isArray(rows)&&rows.length===(first?12:counts[id]));
     const known=new Set();
     let offset=0;
     const missing=[];

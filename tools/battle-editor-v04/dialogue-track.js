@@ -72,16 +72,18 @@
       // motion intact and put the reading time into anticipation, before launch.
       const skill=s.actor==='ally'&&line&&(line.action==='critical'&&s.index>0||
         c.scene.direction?.reading?.text===line.text);
-      if((clip||order||skill)&&w&&(!w.charge||clip?.provider==='local')&&s.actor===line.side&&line.phase==='attack'){
+      if((clip||order||skill)&&w&&(!w.charge||timed(clip))&&s.actor===line.side&&line.phase==='attack'){
         const onset=line.since??s.start;
         const flight=timed(clip)&&s.style==='ranged'?Math.max(0,s.impact-s.release-looseTail(s)-.04):0;
         const duration=clip?clip.duration+.04+flight:Math.min(1.82,.72+.053*line.text.length);
         const missing=Math.ceil(1000*(duration-(s.impact-onset)));
-        const local=clip?.provider==='local';
-        const hold=Math.min(local?(w.charge?0:650):3500,missing);
+        // A mounted charge cannot absorb an extra hold in its gallop.
+        // Keep the call on the standing horse, then ride the original path.
+        const leadIn=clip?.provider==='local'||w.charge&&timed(clip);
+        const hold=Math.min(leadIn?(w.charge?0:650):3500,missing);
         // Let a long reading start on an idle pose. Slide the entire attack,
         // preserving the run cycle, camera transition, attack rate and contact.
-        if(local&&missing>hold){
+        if(leadIn&&missing>hold){
           s.speechStart=s.start;
           const lead=(missing-hold)/1000;
           for(const k of ['start','launch','release','impact','settle','end'])s[k]+=lead;
@@ -171,7 +173,7 @@
       c.duration=Math.max(c.duration,end+.17);
       // Keep the head movement and the whinny together, after the rider's
       // last syllable. The fall, the hoof strikes and HP stay on their marks.
-      if(horse&&row.clip.provider==='local'&&row.side==='ally'&&row.time>=last.impact&&end+.14>horse.start){
+      if(horse&&timed(row.clip)&&row.side==='ally'&&row.time>=last.impact&&end+.14>horse.start){
         horse.time+=end+.14-horse.start;
         horse.start=end+.14;
         c.duration=Math.max(c.duration,horse.start+(horse.kind==='grief'?2.95:2.43));

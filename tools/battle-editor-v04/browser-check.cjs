@@ -47,7 +47,15 @@ async function main(){
    assert.match(await label('filmLibrary'),/顔 15/);
    assert.equal(await label('filmWords'),'退け。私の剣が届くぞ。');
    await out(p,'duel-initial');
+   // Spoken lead-ins are variable. First check the voiced take, then
+   // inspect fixed animation markers with voice timing deliberately off.
+   assert.ok(await p.isChecked('#castVoice'));
+   assert.ok(await p.evaluate(()=>!!ValdiaAnime.get().voices.get('mira\n'+filmWords.innerText)?.buffer));
+   const voiced=Number(await p.getAttribute('#filmSeek','max'));
+   const off=async()=>{await p.uncheck('#castVoice');await ready()};
+   await off();
    const dur=await p.locator('#filmSeek').getAttribute('max');
+   assert.ok(voiced>Number(dur));
    const lines=[];
    for(const key of ['full','wound','fatigue','last']){
      await p.click('[data-mood="'+key+'"]');
@@ -95,8 +103,8 @@ async function main(){
    assert.equal((await p.textContent('#mediaDetails')).match(/後ずさり｜/g)?.length,4);
    await load('cavalry');assert.equal(await label('filmWords'),'俺たちの速さ、見切れるか！');
    assert.match(await label('castCount'),/顔 49.+横顔 18.+原画 84/);
-   assert.match(await label('castCount'),/表情 30.+装備 30.+音声 114本/);
-   assert.equal(await p.locator('#voicePick option').count(),116);
+   assert.match(await label('castCount'),/表情 30.+装備 30.+音声 286本/);
+   assert.equal(await p.locator('#voicePick option').count(),288);
    assert.equal(await p.isDisabled('#castJoy'),false);
    assert.equal(await p.isDisabled('#castGrief'),false);
    const hasRider=async()=>String(await p.getAttribute('#filmCanvas','data-illustrated')).split(' ').includes('ally');
@@ -135,14 +143,14 @@ async function main(){
    await click('filmReturn');
    assert.equal(await value('filmHp'),'6');assert.equal(await value('filmSta'),'1');
    await click('filmSpeech');
-   assert.equal(await p.locator('#filmLines option').count(),require('../battle-presentation-editor/speech-library.json').profiles.mira.length+26+1);
+   assert.equal(await p.locator('#filmLines option').count(),require('../battle-presentation-editor/speech-library.json').profiles.mira.length+30+1);
    await p.selectOption('#filmLines','0');assert.equal(await value('speechText'),'退け。私の剣が届くぞ。');
    await p.fill('#speechText','試写の合図だ。');await click('speechSave');await click('cinemaMode');
    assert.equal(await label('filmWords'),'試写の合図だ。');
    await seek(3.99);assert.match(await label('filmSpeaker'),/防御/);
    await click('filmFirst');
    await p.waitForFunction(()=>document.querySelector('#draftStatus').textContent.includes('保存済み'));
-   await p.reload();await ready();
+   await p.reload();await ready();await off();
    assert.equal(await value('filmHp'),'6');assert.equal(await label('filmWords'),'試写の合図だ。');
    await p.click('[data-mood="full"]');await ready();
    assert.equal(await p.locator('#filmTake option').count(),11);
@@ -168,7 +176,7 @@ async function main(){
    assert.deepEqual(timing.durations,[105,138,168,85,79,61]);assert.equal(timing.impact,2);
    const handoffAt=Number(await value('filmSeek'));
    assert.equal(handoffAt,contactBeforeStudio);
-   await p.reload();await ready();await click('filmContact');
+   await p.reload();await ready();await off();await click('filmContact');
    assert.equal(Number(await value('filmSeek')),handoffAt);assert.match(await label('filmAssets'),/端末/);
    await out(p,'handoff');
    console.log('Studio shared artwork → 168 ms hold → direct handoff → IndexedDB reload OK');
@@ -184,19 +192,19 @@ async function main(){
    const env=await ctx.newPage();await env.goto(address+'?view=environment');
    await env.waitForSelector('#environmentFocusBar');assert.equal(await env.locator('#film').isVisible(),false);
    console.log('Production bundle, 320–1360 widths and existing environment view OK');
-   await p.goto(address+'?take=cavalry&origin=check');await ready();
+   await p.goto(address+'?take=cavalry&origin=check');await ready();await off();
    assert.match(await label('filmTitle'),/セレナ/);await click('filmReturn');
    assert.equal(new URL(p.url()).search,'?origin=check');
    await click('filmContact');assert.match(await label('filmAssets'),/端末/);
    assert.equal(Number(await value('filmSeek')),handoffAt);
-   await p.goto(address+'?take=defense');await ready();
+   await p.goto(address+'?take=defense');await ready();await off();
    await p.click('#filmPacing summary');assert.equal(await value('filmIntro'),'1100');
    await p.fill('#filmIntro','850');await p.press('#filmIntro','Tab');await ready();
    await click('filmContact');assert.ok(Math.abs(Number(await value('filmSeek'))-1.91)<.001);
    await click('filmAdopt');
    await p.waitForFunction(()=>document.querySelector('#draftStatus').textContent.includes('保存済み'));
    assert.equal(new URL(p.url()).search,'');
-   await p.reload();await ready();
+   await p.reload();await ready();await off();
    assert.equal(await value('filmIntro'),'850');
    assert.match(await label('filmTitle'),/窮地/);assert.equal(await p.locator('#filmTrial').isVisible(),false);
    console.log('Sample links restore the adopted or previous draft on reload OK');
@@ -428,21 +436,21 @@ async function main(){
    await p.selectOption('#readingActor','lucas');await ready();
    assert.match(await label('filmSpeaker'),/ルーカス/);
    await click('readingFace');await book('moves');
-   assert.equal(await p.isVisible('#moveAudio'),false);
+   assert.equal(await p.isVisible('#moveAudio'),true);
    assert.equal(await label('moveWords'),await label('filmWords'));
    await click('bookClose');
-   assert.equal(await value('voicePick'),'');
-   assert.equal(await p.isDisabled('#voicePlay'),true);
+   assert.notEqual(await value('voicePick'),'');
+   assert.equal(await p.isDisabled('#voicePlay'),false);
    await click('readingVoice');await p.waitForSelector('#takeDialog[open]');
    assert.equal(await label('takeWords'),await label('filmWords'));
-   assert.equal(await label('takeKind'),'字幕のみ');
+   assert.equal(await label('takeKind'),'元の声');
    assert.equal(await p.isDisabled('#takeSave'),true);
    assert.equal(await p.evaluate(()=>takeDialog.scrollWidth<=takeDialog.clientWidth),true);
    await click('takeQuit');
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
    await click('filmReturn');await ready();
    assert.equal(await p.isHidden('#readingBar'),true);
-   console.log('Rehearsal, fatigue, stepping, cast, subtitle fallback and draft restore OK');
+   console.log('Rehearsal, fatigue, stepping, cast, voiced Lucas and draft restore OK');
    assert.deepEqual(failures,[]);
  }finally{await b.close()}
 }

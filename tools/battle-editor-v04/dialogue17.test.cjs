@@ -7,10 +7,10 @@ const E=S.create();
 const scene=(ally,key,condition='')=>D.example(E,key,new URLSearchParams({ally,lines:'acted',condition}));
 const cue=(c,local={})=>time=>D.cue(c,time,{opponents:true,profiles:{local,shared},levels:{},configs:c.scene.portraitFx,faces:[]});
 
-test('Each actor has 10 actions, 6 attack variants and 10 conditional responses. Local lines take priority.',()=>{
+test('Each actor has 10 actions, 6 attack variants and 14 conditional responses. Local lines take priority.',()=>{
   for(const id of Object.keys(D.squad)){
     const rows=D.duel17[id];
-    assert.equal(new Set(rows.map(r=>r.text)).size,26);
+    assert.equal(new Set(rows.map(r=>r.text)).size,30);
     assert.equal(new Set(rows.map(r=>r.action)).size,10);
     const lookup=rows.filter(r=>r.action==='attack'&&!r.cue);
     assert.deepEqual(lookup.map(r=>r.health||r.staBand||''),['','wounded','heavy','critical','light','medium','heavy']);
@@ -41,7 +41,7 @@ test('Packed voices follow the active subtitle through the last syllable and nev
   // A conservative bound for the bundled constant 160 kb/s MP3s, including
   // padding. Playback in the browser uses AudioBuffer.duration.
   for(const clip of pack.voices.values())clip.duration=clip.data.byteLength/20000;
-  for(const id of ['gina','gareth','felix']){
+  for(const id of Object.keys(D.squad)){
     for(const row of D.duel17[id])assert.ok(pack.voices.get(T.key(id,row.text))?.duration>.2);
     for(const key of ['showcase','riposte','clutch','duel','defense','evade','retreat']){
       const s=scene(id,key),c=E.compile(s),at=cue(c),v=pack.voices;
@@ -101,8 +101,8 @@ test('Rehearse every script row at its own HP and stamina, including the ten act
     }
   }
   assert.deepEqual([...ran].sort(),[...S.speechActions].sort());
-  assert.equal(n,266);
-  assert.equal(recordings,114);
+  assert.equal(n,286);
+  assert.equal(recordings,n);
 });
 
 test('No reading can force a different speaker, unverified URL or changed condition',()=>{
@@ -145,8 +145,10 @@ test('Pressure replies follow current HP and STA in either direction, with an or
     const other=D.extend(E.compile(healthy)),standard=structuredClone(s);
     standard.direction.lineSet='standard';
     const original=D.extend(E.compile(standard));
-    for(const take of [other,original])
-      assert.ok(!T.entries(take,cue(take)).some(q=>source(q.line)?.cue));
+    // The two hits leave even a full-health actor wounded at the end.
+    const selected=take=>T.entries(take,cue(take)).map(q=>source(q.line)?.cue).filter(Boolean);
+    assert.deepEqual(selected(other),['clear']);
+    assert.deepEqual(selected(original),[]);
     assert.deepEqual(c.final,original.final);
     // Combining both conditions beats either single condition, without
     // pinning that choice when a scene is edited or a saved draft reopens.
