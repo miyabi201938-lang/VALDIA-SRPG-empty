@@ -193,3 +193,26 @@ test('custom exposures drive impact and display, unrelated imported drawings sti
  scene.strikes[0].technique='cleave';assert.equal(E.normalize(scene).strikes[0].technique,undefined);
  scene.strikes[0].technique='invalid';assert.throws(()=>E.normalize(scene));
 });
+
+test('Gareth covers his ribs before the downswing, then strikes the helm or recoils off a shield',()=>{
+  const p=project('gareth'),hit=M.spec(p).impact;
+  for(const yaw of [67,302]){
+    const sample=(f,parry=false)=>R.solve(p,f,yaw,{parry});
+    const guard=sample(11),swing=sample(hit),stop=sample(hit,true);
+    const below=z=>z.arms.L.wrist[1]-z.arms.L.shoulder[1];
+    assert.ok(below(guard)+24<below(swing));
+    assert.equal(guard.b.cover,1);
+    assert.equal(swing.b.cover,0);
+    const edge=z=>z.weapon.axe.contact;
+    assert.ok(edge(swing)[1]<-294&&edge(swing)[1]>-325);
+    assert.ok(edge(stop)[1]>-273&&edge(stop)[1]<-239);
+    assert.ok(edge(sample(hit+2))[1]>edge(swing)[1]+110);
+    assert.ok(edge(sample(hit+2,true))[1]<edge(stop)[1]-20);
+    for(let f=hit;f<=hit+7;f+=.125){
+      const z=sample(f,true);
+      assert.ok(Math.abs(edge(z)[0])<Math.abs(edge(stop)[0])+2);
+      near(dist(z.shield.grip,z.P(z.arms.L.wrist)),0);
+    }
+    near(dist(edge(sample(25)),edge(sample(25,true))),0);
+  }
+});

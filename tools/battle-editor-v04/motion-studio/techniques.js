@@ -59,11 +59,22 @@
       arm:[
         [0,75,8,16,3,-82],[4,119,18,21,1,-52],[7,106,-31,24,7,-116],
         [10,-33,-94,42,25,-175],[13,-59,-99,39,20,-178],
-        [14,-51,-89,40,19,-171],[15,-19,-46,24,3,-127],
-        [16,12,-8,17,-2,-73],[17,48,28,14,-5,-25],
-        [18,67,46,11,-9,-6],[20,87,64,9,-13,12],
+        // The edge meets a foot soldier's helm on frame 17. Let the
+        // shoulder carry the swing down only after the contact hold.
+        [14,-51,-89,40,19,-171],[15,-32,-65,32,10,-145],
+        [16,-11,-41,22,4,-109],[17,12,-10,16,-2,-65],
+        [18,49,5,20,10,-50],[19,70,27,20,11,-27],[20,87,62,10,-8,9],
         [22,99,60,12,-14,9],[25,104,42,23,-7,-19],
         [28,89,12,19,0,-68],[30,74,5,16,3,-86],[31,75,8,16,3,-82]
+      ],
+      // A shield stops the swing at its top edge. As the hips continue
+      // forward, fold the elbow, let the haft kick up and recover the axe.
+      blocked:[
+        [14,-51,-89,40,19,-171],[15,-32,-65,32,10,-145],
+        [16,-2,-26,19,4,-95],[17,47,1,16,3,-55],
+        [18,77,-18,20,10,-75],[19,95,-29,22,15,-90],
+        [21,99,-12,23,10,-70],[24,110,24,16,-2,-35],
+        [25,104,42,23,-7,-19],[28,89,12,19,0,-68]
       ],
       step:[8,14,24,30,69,36]
     },
@@ -108,7 +119,8 @@
     const table=keys[name],hit=clip.impact,last=clip.frames-1;
     const frame=q<.55?q*hit/.55:hit+(q-.55)*(last-hit)/.45;
     const [travel,sink,lean,twist,pelvis,gaze,wind]=sample(table.body,frame);
-    const arm=sample(table.arm,frame);
+    const redirect=parry&&table.blocked&&frame>=table.blocked[1][0]&&frame<table.blocked.at(-2)[0];
+    const arm=sample(redirect?table.blocked:table.arm,frame);
     const offhand=table.offhand&&sample(table.offhand,frame);
     const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
     let foot=0,lift=0;
@@ -120,7 +132,7 @@
     }
     // Check the cut on a successful defence. Freeze one frame before it
     // would travel through the guard and recoil towards the carrying side.
-    if(parry){
+    if(parry&&!table.blocked){
       const check=smooth((frame-hit+2)/2)*(1-smooth((frame-hit-1)/(last-hit-1)));
       const rebound=sample(table.arm,hit-(name==='couch'?.42:.57));
       for(let i=0;i<arm.length;i++)arm[i]+=(rebound[i]-arm[i])*check;

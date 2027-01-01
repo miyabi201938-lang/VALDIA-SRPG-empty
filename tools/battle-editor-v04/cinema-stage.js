@@ -360,7 +360,8 @@
         const marker=drawing?release:s.release??s.impact;
         const lift=drawing?shot.start:s.launch;
         const before=(v.mt-lift)/max(.001,marker-lift);
-        const after=(v.mt-marker)/(drawing?max(.01,shot.end-marker):max(.01,(w?w.attack/1000:s.settle-s.launch)-(marker-s.launch)));
+        const after=drawing?D.shotRecovery(shot,v.mt):
+          (v.mt-marker)/max(.01,(w?w.attack/1000:s.settle-s.launch)-(marker-s.launch));
         f=v.mt+1e-9<marker?hit*clamp(before):lerp(hit,c.frames-1,clamp(after));
       }
     }else if(name==='collapse')f=unit.poseTime*1000/c.ms;
@@ -508,12 +509,13 @@
         c.restore();
       }
     }
-    const axe=z.p.action==='breaker';
-    if(!axe&&z.p.action!=='cleave')return false;
+    const axe=z.p.action==='breaker',thrust=z.p.action==='lunge';
+    if(!axe&&!thrust&&z.p.action!=='cleave')return false;
     const guard=v.s.outcome==='guard';
-    const strength=pulse(h,-2.45,-.75,.3,guard?1.24:2.64);
+    const strength=thrust?pulse(h,-2.18,-.86,-.1,guard?.42:1.15):
+      pulse(h,-2.45,-.75,.3,guard?1.24:2.64);
     if(!strength)return true;
-    const width=axe?1.58:1.31,N=11,points=[];
+    const width=thrust?1.85:axe?1.58:1.31,N=11,points=[];
     for(let i=0;i<=N;i++){
       const u=i/N;
       const {weapon}=i===N?z:R.solve(z.p,z.f-width*(1-u),z.angle,{parry:guard});
@@ -521,6 +523,26 @@
       points.push({grip,edge,u});
     }
     const at=(p,r)=>[lerp(p.grip[0],p.edge[0],r)*K,lerp(p.grip[1],p.edge[1],r)*K];
+    // The dagger needs a narrow trace following the rising point.
+    // A circular slash reads as a cut instead of an underhand thrust.
+    if(thrust){
+      const spine=points.map(p=>at(p,1)),start=spine[0],end=spine.at(-1);
+      c.save();c.globalCompositeOperation='lighter';
+      c.globalAlpha*=strength*(v.crit?.87:.65);
+      const ice=shade(c,...start,...end,'#66a6ff00','#689dffa1','#cefaff');
+      const strip=(side,width)=>points.map((p,i)=>{
+        const prev=spine[max(0,i-1)],next=spine[min(N,i+1)];
+        const x=next[0]-prev[0],y=next[1]-prev[1];
+        const offset=side*width*sin(p.u*pi)/max(1,Math.hypot(x,y));
+        return [spine[i][0]-offset*y,spine[i][1]+offset*x];
+      });
+      c.shadowBlur=9;c.shadowColor='#5b94ff';
+      poly(c,strip(1,5).concat(strip(-1,7).reverse()),ice);
+      line(c,spine,shade(c,...start,...end,'#fff0','#c7f2ff','#ffffff'),2.4);
+      line(c,strip(-1,13),ice,1.3);
+      c.restore();
+      return true;
+    }
     const edge=guard?'#8cdcff':axe?'#ffa349':'#ffbe72';
     const hot=guard?'#e1ffff':'#fff6c9';
     c.save();
@@ -679,8 +701,25 @@
         }
         c.globalAlpha=1-ease(rebound,.56,1);
       }
+      // Two fine wakes follow the actual flight arc. Start at the bow,
+      // taper into the point and vanish on impact, even on a blocked shot.
+      const wake=s.shooting==='snipe'&&fx&&v.showFx&&phase<0&&elapsed>0&&
+        !s.weaponMotion?.customAttack&&!['none','shared'].includes(v.reaction?.effect);
+      if(wake){
+        const trail=Array.from({length:11},(_,i)=>{
+          const u=i/10,p=D.arrowPath(start,{x,y},d,elapsed-min(.44,elapsed)*(1-u));
+          return [p.x,p.y,u];
+        });
+        const [u,v0]=trail[0],tint=shade(c,u,v0,path.x,path.y,'#65b89100','#92edbe80','#fff7c9');
+        c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=ease(elapsed,0,.19)*.88;
+        for(const side of [1,-1]){
+          const streak=trail.map(([px,py,f])=>[px,py+side*sin(f*pi)*(12-8*f)]);
+          line(c,streak,tint,side>0?1.8:1.2);
+        }
+        c.restore();
+      }
       c.translate(path.x,path.y);c.scale(d,1);c.rotate(path.theta);c.scale(start.scale,start.scale);
-      if(phase<0&&v.showFx&&!v.reduced){
+      if(phase<0&&v.showFx&&!v.reduced&&!['none','shared'].includes(v.reaction?.effect)){
         poly(c,[[-201,0],[-43,-4],[0,0],[-43,4]],shade(c,-201,0,0,0,'#ffe3b200','#fbd39952','#fffbebbd'));
       }
       root.ValdiaHuman.arrow(c,start.length?start.length/start.scale:M.bow.arrow);
@@ -729,17 +768,19 @@
       for(let i=0;i<4;i++)line(c,[[-72,-174+i*29],[53,-128+i*36],[138,-103+i*34]],'#d9f5ff',1+i*.4);
       c.restore();return;
     }
-    const edge=guard||v.reaction?.effect==='ring'?'#8adeff':crit?'#ff9636':'#ffd479';
+    const pierce=s.technique==='lunge'||s.shooting==='snipe';
+    const edge=guard||v.reaction?.effect==='ring'?'#8adeff':
+      s.technique==='lunge'?'#9acaff':s.shooting==='snipe'?'#bcebab':crit?'#ff9636':'#ffd479';
     c.globalCompositeOperation='lighter';
     c.globalAlpha=(1-ease(q,.04,.88))*(v.reduced?.32:.77);
-    const rr=guard?76:crit?111:88;
-    oval(c,0,0,rr,rr,glow(c,0,0,rr,'#fff9e4','#ffb44a3f','#ec621100'));
+    const rr=guard?76:pierce?70:crit?111:88;
+    oval(c,0,0,rr,rr,glow(c,0,0,rr,'#fff9e4',pierce?edge+'47':'#ffb44a3f','#ec621100'));
     if(guard||v.reaction?.effect==='ring'){c.beginPath();c.ellipse(0,0,38+q*20,93+q*40,-.12,0,pi*2);c.strokeStyle=edge;c.lineWidth=5*(1-q);c.stroke()}
     if(!v.reduced){
-      const n=crit?48:24;
+      const n=pierce&&crit?30:crit?48:24;
       for(let i=0;i<n;i++){
         const r=(rand(i+5)*2-.96)*pi;
-        const len=(.36+rand(i)*1.24)*(crit?158:98);
+        const len=(.36+rand(i)*1.24)*(crit?(pierce?110:158):98);
         const a=4+len*(1-(1-q)**2),b=a+(1-q)*len*rand(i+12)*.72;
         const offset=59*q*q;
         const x1=cos(r)*a,y1=sin(r)*a+offset,x2=cos(r)*b,y2=sin(r)*b+offset;

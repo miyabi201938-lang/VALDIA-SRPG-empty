@@ -248,8 +248,12 @@
       const follow=pulse(q,.55,.64,.71,.98);
       const kneel=snipe?pulse(q,.005,.29,.709,.993):0;
       const pitch=(options.highAim?10:0)+(snipe?5:0);
+      // A relaxed bow grip rolls forward after the arrow clears the rest.
+      // The string oscillates separately in bowAt(). Neither displaces the
+      // nocked arrow or changes the two lengths of the string.
+      const roll=snipe?6.8*pulse(q,.566,.647,.68,.96)-2.1*pulse(q,.55,.578,.582,.635):0;
       Object.assign(state,{aim,follow,step:0,attack:aim,coil:0,over:0,
-        kneel,snipe,pitch,blade:25-(29+pitch)*aim+k.blade,
+        kneel,snipe,pitch,blade:25-(29+pitch)*aim+roll+k.blade,
         flow:clamp((.015+.26*aim+.22*follow+.11*kneel+k.wind*.01)*a.flow,-.65,1.4)});
       if(!h)Object.assign(state,{lean:fromRig*(1-kneel)+6-6*aim+2*kneel+k.lean,
         twist:-13-52*aim-3*follow+k.twist,pelvicYaw:mix(-9-8*aim,-16,kneel),
@@ -258,7 +262,10 @@
     if(special){
       const pose=techniques.pose(mode,q,M.specials[mode],options.parry);
       const swing=mode!=='couch';
-      Object.assign(state,{pose,slash:swing,step:0,
+      // Bring the rim up over the ribs before raising the axe. Fold the
+      // shield out of the haft's path just as the right elbow comes down.
+      const cover=mode==='breaker'?pulse(pose.frame,1,9,12.6,17):0;
+      Object.assign(state,{pose,cover,slash:swing,step:0,
         lean:pose.lean+k.lean,twist:pose.twist+k.twist,pelvicYaw:pose.pelvis,
         drop:pose.sink+k.rootY,rootZ:pose.travel+k.rootZ,blade:pose.arm[4]+k.blade,
         flow:clamp((pose.wind+k.wind*.01)*a.flow,-.65,1.4)});
@@ -419,7 +426,8 @@
         if(b.shielded){
           const carry=[24+5*u,94+5*e-6*c-9*u+(run?4*cos(w):0),
             19+7*c-28*u-14*o-16*e+(go?8*sin(w)-11:0)];
-          rel=between(carry,[-33,38+4*b.check,78-11*b.check],g);
+          if(b.cover)rel=between(carry,[11,53,45],b.cover);
+          else rel=between(carry,[-33,38+4*b.check,78-11*b.check],g);
           rel[2]+=18*sin(pi*g);
         }
       }
@@ -629,9 +637,9 @@
     const grip=P(arms.L.wrist),drop=b.fall===undefined?0:ease(b.fall,5.5,11.3);
     // Local yaw, not a screen-space flip. Front view sees the edge when
     // carried. In guard the face and hand turn towards the opponent.
-    const turn=yaw+mix(69+9*b.attack-6*b.coil,-16+4*b.check,b.guard)*D;
+    const turn=yaw+mix(69+9*b.attack-6*b.coil-23*(b.cover||0),-16+4*b.check,b.guard)*D;
     const side=cos(turn),width=Math.max(.116,Math.abs(side))*(1-drop*.59);
-    const tilt=dir*mix((-5+3*b.guard-8*b.attack+7*b.hurt+5*b.flow-4*b.check)*D,-pi/2,drop);
+    const tilt=dir*mix((-5+3*b.guard-8*b.attack+7*b.hurt+5*b.flow-4*b.check+13*(b.cover||0))*D,-pi/2,drop);
     const size=width*dir;
     const floor=Math.max(...[[-42,-70],[42,-70],[40,10],[-40,10],[31,55],[-31,55],[17,82],[-17,82],[0,105]]
       .map(([x,y])=>x*size*sin(tilt)+y*cos(tilt)));

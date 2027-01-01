@@ -143,3 +143,40 @@ test('the saved snipe cut, variable attack speed and long imported exposures ret
  const pack={schema:Pack.SCHEMA,version:1,pose:'attack',facing:'right',frameMs:60,anchorX:.5,anchorY:.93,frames};
  Pack.metadata(pack);assert.throws(()=>Pack.metadata({...pack,frames:frames.concat('32')}));
 });
+
+test('kneeling shot holds through flight at every draw speed, then releases the knee',()=>{
+ const p=shot(),clip=M.clip(p);
+ const pose=(w,t)=>R.solve(p,clip.impact+D.shotRecovery(w,t)*(M.last(p)-clip.impact),67);
+ for(const take of ['snipe','showcase','riposte','clutch']){
+  const scene=D.example(E,take,new URLSearchParams({ally:'gina'}));
+  for(const rate of [.5,1,2]){
+   scene.motionSpeed.attack=rate;
+   const c=D.extend(E.compile(scene)),s=c.segments.find(s=>s.shooting==='snipe');
+   const w=D.shotWindow(s,rate);
+   near(w.release,s.release);near(w.impact,s.impact);
+   assert.ok(w.end<=s.end-(s.hitStopSeconds||0));
+   const start=pose(w,w.release),finish=pose(w,w.end);
+   assert.ok(start.legs.R.kneeContact&&!finish.legs.R.kneeContact);
+   near(D.shotRecovery(w,w.end),1);
+   let prev=-1;
+   for(let i=0;i<=48;i++){
+    const t=w.release+(w.end-w.release)*i/48;
+    const z=pose(w,t),f=D.shotRecovery(w,t);
+    assert.ok(f>=prev&&f<=1);prev=f;
+    assert.equal(z.weapon.bow.show,false);
+    if(t<=s.impact){
+     assert.ok(z.b.aim>.99&&z.legs.R.kneeContact);
+     near(dist(z.legs.R.knee,start.legs.R.knee),0);
+    }
+   }
+   const landing=pose(w,s.impact);
+   assert.ok(landing.legs.R.kneeContact&&landing.b.follow>.99);
+   assert.ok(landing.weapon.bow.bend<.03);
+   assert.ok(landing.weapon.blade>start.weapon.blade+4);
+   for(const cut of [{...s,shooting:'standing'},{...s,weaponMotion:{...s.weaponMotion,customAttack:true}}]){
+    const b=D.shotWindow(cut,rate);
+    near(D.shotRecovery(b,(b.end+b.release)*.5),.5);
+   }
+  }
+ }
+});

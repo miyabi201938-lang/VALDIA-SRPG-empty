@@ -868,8 +868,28 @@
     const imported=s.weaponMotion?.customAttack;
     const lift=imported?s.launch:start;
     const aim=release-Math.min(.09,(release-lift)*.108);
-    const end=Math.min(s.end-(s.hitStopSeconds||0),release+Math.min(.94,(snipe?.7:.42)/rate));
+    const limit=s.end-(s.hitStopSeconds||0);
+    if(snipe&&!imported&&s.impact>release&&limit>s.impact){
+      // The flight clock does not scale with draw speed. Keep the knee
+      // planted until contact and spend only the remaining time standing up.
+      const end=Math.min(limit,s.impact+clamp(.6/rate,.4,.71));
+      return {start,aim,release,end,impact:s.impact};
+    }
+    const end=Math.min(limit,release+Math.min(.94,(snipe?.7:.42)/rate));
     return {start,aim,release,end};
+  }
+  function shotRecovery({release,impact,end},time){
+    if(!impact)return clamp((time-release)/Math.max(.01,end-release));
+    // Release the fingers briskly. Follow the arrow with the extended arm
+    // before easing back into guard. Both joins are at rest.
+    const recoil=release+Math.min(.132,(impact-release)*.43);
+    const ramp=(a,b)=>{
+      const u=clamp((time-a)/(b-a));
+      return u*u*(3-2*u);
+    };
+    if(time<=recoil)return .2*(1-(1-clamp((time-release)/(recoil-release)))**2);
+    if(time<impact)return .2+.096*ramp(recoil,impact);
+    return .296+.704*ramp(impact,end);
   }
   function studioShot(E,c,side,time) {
     if(!c)return {role:'foot',action:'attack'};
@@ -903,5 +923,5 @@
     const b=Speech.staBand(sta,maxSta);
     return h+' ・ '+({fresh:'余力あり',light:'軽い疲労',medium:'息切れ',heavy:'疲労限界'}[b]||'—');
   }
-  return {takes,squad,duelProfiles,readings17,duel17,newReading,lineLabel,readingCode,readingFrom,rehearsal,library,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,approachDistance,arrowTarget,arrowPath,placeArrow};
+  return {takes,squad,duelProfiles,readings17,duel17,newReading,lineLabel,readingCode,readingFrom,rehearsal,library,castAlly,mounted,empty,example,stamina,extend,fallIndex,present,victoryAt,travel,cue,frameOrStandby,presentationLibrary,phaseName,condition,studioShot,shotWindow,shotRecovery,techniqueFrame,techniqueWindow,placeAxis,registeredAxis,crossing,contactReach,swing,windup,returnAt,isRecoil,clearances,floor,approachDistance,arrowTarget,arrowPath,placeArrow};
 });

@@ -112,7 +112,7 @@ test('the right forearm leads the grip without elbow reversal, including parries
   const p=M.project();
   for(const action of Object.keys(M.actions('foot'))){
     M.select(p,'gareth','foot',action);
-    for(const parry of ['slash','thrust'].includes(action)?[false,true]:[false]){
+    for(const parry of ['slash','thrust','breaker'].includes(action)?[false,true]:[false]){
       for(const yaw of [67,90,302]){
         let previous;
         for(let j=0;j<=20*M.period(p);j++){
