@@ -1,0 +1,173 @@
+/* 第17小隊の全身原画。骨格と同じ時刻で送り、武器は手元から毎回解く。
+ * エディタの試写専用。端末の差し替えや個人の制作データには含めない。 */
+(function(root){
+  'use strict';
+  const R=typeof module==='object'?require('./motion-studio/rig'):root.ValdiaRig;
+  const M=root.ValdiaModel;
+  const {D}=R.math;
+  const {clamp}=M;
+  // Each row: inclusive crop bounds, floor origin, units per pixel,
+  // grip centre and (for the bow) fingertips. Coordinates are on the
+  // unscaled page. A different crop never changes the length of a blade.
+  const pages={
+    gina:[
+      [6,17,353,518,225,514,.7,304,196,277,182],
+      [504,43,852,515,714,511,.684,824,223,793,214],
+      [1002,100,1423,514,1260,510,.69,1404,244,1304,242],
+      [9,594,440,999,275,995,.687,420,712,250,703],
+      [498,593,955,1000,772,996,.684,935,684,753,682],
+      [994,586,1491,1002,1279,998,.67,1469,657,1258,676],
+
+      [16,41,465,457,280,453,.67,449,115],
+      [513,39,987,457,793,453,.67,967,132],
+      [1027,41,1498,456,1306,452,.67,1479,132],
+      [17,550,474,988,282,984,.65,455,645],
+      [516,537,985,996,787,992,.66,966,633],
+      [1020,484,1491,1006,1287,1002,.67,1470,569]
+    ],
+    gareth:[
+      [45,16,373,488,256,484,.735,276,185],
+      [538,21,904,488,753,484,.704,720,215],
+      [1037,43,1432,487,1270,483,.742,1244,158],
+      [18,558,427,1016,258,1012,.733,218,577],
+      [527,522,962,1017,776,1013,.79,691,544],
+      [1010,519,1520,1016,1256,1012,.746,1258,543],
+
+      [10,10,427,509,195,505,.71,342,34],
+      [508,68,1000,508,690,504,.691,976,160],
+      [1029,91,1507,507,1187,503,.679,1482,238],
+      [9,588,434,1002,186,998,.676,391,812],
+      [508,601,947,1002,680,998,.698,862,887],
+      [1009,560,1483,1002,1223,998,.694,1336,776]
+    ],
+    felix:[
+      [46,11,338,511,217,507,.697,260,212],
+      [532,12,864,511,724,507,.673,757,190],
+      [1019,16,1461,509,1256,505,.626,1257,215],
+      [10,591,479,1003,207,999,.661,222,758],
+      [480,622,981,1001,703,997,.7,729,790],
+      [991,609,1528,1003,1182,999,.685,1298,796],
+
+      [8,103,423,482,137,478,.716,344,261],
+      [477,103,972,481,616,477,.72,954,184],
+      [1004,105,1523,482,1143,478,.728,1504,188],
+      [14,588,420,993,129,989,.694,371,691],
+      [490,545,1005,998,664,994,.646,776,734],
+      [1065,510,1500,1001,1269,997,.68,1301,695]
+    ]
+  };
+  // Exposures are on the technique clock. Hold the most extended pose
+  // through contact. Keep the knee down through the archer's follow-through.
+  const timing={
+    gina:[[0,0],[1.85,1],[4,2],[6,3],[8,4],[10.75,5],[14.32,6],[15.1,7],
+      [16.45,8],[18,9],[19.76,10],[21.25,11],[22.62,0]],
+    gareth:[[0,0],[2.15,1],[5.85,2],[8.3,3],[10.6,4],[14.15,5],[15.62,6],
+      [16.76,7],[17.66,8],[18.65,9],[20.18,10],[23.64,11],[26.8,1],[29.15,0]],
+    felix:[[0,0],[1.85,1],[4.35,2],[6.22,3],[7.55,4],[8.75,5],[9.57,6],
+      [10.68,7],[11.8,8],[13.84,9],[15.45,10],[18.16,11],[20.1,1],[21.93,0]]
+  };
+  const action={gina:'snipe',gareth:'breaker',felix:'lunge'};
+  const images=new Map(),names=Object.keys(pages);
+  const source=typeof document==='object'&&document.currentScript?.src;
+  let job;
+  async function load(){
+    if(!source)return;
+    return job??=Promise.all(names.map(async id=>{
+      const pair=await Promise.all(['A','B'].map(async suffix=>{
+        const img=new Image();
+        img.src=new URL('trial-art/'+id+suffix+'.webp?v=1',source);
+        await img.decode();
+        if(img.naturalWidth!==1536||img.naturalHeight!==1024)throw Error('全身原画の寸法が違います。');
+        return img;
+      }));
+      images.set(id,pair);
+    })).catch(e=>{job=null;throw e});
+  }
+  function index(z){
+    const id=z.a.id;
+    if(!Object.hasOwn(action,id)||z.horse||z.angle!==67||z.b.rush||z.a.weapon!==M.people[id][2])return -1;
+    if(z.p.action==='ready')return 0;
+    if(z.p.action!==action[id])return -1;
+    return timing[id].findLast(([t])=>z.f>=t)?.[1]??0;
+  }
+  // At rest a joint at the belt carries the cuirass and hands. The neck
+  // has its own pivot. Soles, skirt and the lower cape stay planted.
+  const joints={
+    gina:{waist:[216,240],neck:[209,99],lip:[233,82],eye:[226,64],cut:166},
+    gareth:{waist:[256,236],neck:[259,98],lip:[278,77],eye:[273,61],cut:210},
+    felix:{waist:[217,242],neck:[223,93],lip:[246,78],eye:[241,60],cut:178}
+  };
+  function fit(z,n){
+    const id=z.a.id,row=pages[id][n];
+    const [left,top,right,bottom,ox,oy,scale,x,y,u,v]=row;
+    const point=(x,y)=>[(x-ox)*scale,(y-oy)*scale,0];
+    let grip=point(x,y),fingers;
+    const art={id,n,left,top,width:right-left+1,height:bottom-top+1,ox,oy,scale};
+    if(!n&&z.p.action==='ready'&&!z.reduced){
+      const {waist}=joints[id];
+      const [sx,sy]=z.P(z.shoulders);
+      const yaw=clamp((sx-8.92)/123,-.025,.035),dy=clamp(sy+277.43,-6,3);
+      const co=Math.cos(yaw),si=Math.sin(yaw);
+      const dx=x-waist[0],dh=y-waist[1];
+      art.rise={yaw,dy:dy/scale,nod:(z.nod-1.17)*D};
+      grip=point(waist[0]+dx*co-dh*si,waist[1]+dh*co+dx*si+art.rise.dy);
+    }
+    if(id==='gina'){
+      // Once the fingers fly back, the string moves by itself from the
+      // release anchor. Never tie it to the hand reaching for another arrow.
+      fingers=n<6?point(u,v):[grip[0]-141.37,grip[1]+12.73,0];
+    }
+    // The painted gauntlet is closer to the centre of his chest. Open the
+    // helve away from the eyes at rest, then join the original swing.
+    if(id==='gareth'&&n===0&&z.weapon.blade< -65){
+      const blade=-65,vector=[Math.cos(blade*D),Math.sin(blade*D),0];
+      z={...z,weapon:{...z.weapon,blade,vector,projected:1}};
+    }
+    return {...z,drawing:art,weapon:R.regrip(z,grip,fingers)};
+  }
+  function pose(z){
+    const n=index(z);
+    return n>=0&&images.has(z.a.id)?fit(z,n):z;
+  }
+  function idle(c,z,stamp){
+    const a=z.drawing,{waist:[wx,wy],neck:[nx,ny],lip,eye,cut}=joints[a.id];
+    const {dy,yaw,nod}=a.rise;
+    const rectangle=(x,y,w,h)=>{c.beginPath();c.rect(x,y,w,h);c.clip()};
+    // Both cuts run inside opaque clothing. Overlap stays inside the belt
+    // and collar as the chest lifts, so no seam opens onto the scenery.
+    c.save();rectangle(0,wy-5,512,520-wy);stamp();c.restore();
+    c.translate(wx,wy+dy);c.rotate(yaw);c.translate(-wx,-wy);
+    c.save();rectangle(0,0,512,wy+7);
+    c.beginPath();c.rect(0,0,512,520);c.rect(cut,0,384-cut,ny);c.clip('evenodd');
+    stamp();c.restore();
+    c.translate(nx,ny);c.rotate(nod);c.translate(-nx,-ny);
+    c.save();rectangle(cut,0,384-cut,ny+4);stamp();c.restore();
+    if(z.jawDrop>.08){
+      const [x,y]=lip;
+      c.beginPath();c.ellipse(x,y+1,3.6,.65+z.jawDrop*2.6,-.13,0,2*Math.PI);
+      c.fillStyle='#532634';c.fill();
+    }
+    if(z.b.blink>.5){
+      c.fillStyle=a.id==='gareth'?'#c88a61':'#efb28c';
+      c.beginPath();c.ellipse(...eye,4.3,2.7,.1,0,2*Math.PI);c.fill();
+      c.beginPath();c.moveTo(eye[0]-4,eye[1]);c.quadraticCurveTo(eye[0],eye[1]+3,eye[0]+4,eye[1]);
+      c.lineWidth=1.25;c.strokeStyle='#2a1724';c.stroke();
+    }
+  }
+  function draw(c,z){
+    const a=z.drawing,img=images.get(a.id)[Math.floor(a.n/6)];
+    c.save();c.translate(...z.origin);c.scale(z.worldScale,z.worldScale);
+    c.lineCap=c.lineJoin='round';c.imageSmoothingEnabled=true;
+    c.save();c.scale(a.scale,a.scale);c.translate(-a.ox,-a.oy);
+    const stamp=()=>c.drawImage(img,a.left,a.top,a.width,a.height,a.left,a.top,a.width,a.height);
+    if(a.rise)idle(c,z,stamp);else stamp();
+    c.restore();
+    const d=root.ValdiaDraw.make(c,z);
+    d.kit=root.ValdiaKit?.forActor(z.a);
+    root.ValdiaHuman.handProp(d,a.id==='gareth'?11.5:a.id==='felix'?8.5:7);
+    c.restore();
+  }
+  const api={load,pose,draw,count:()=>images.size*12};
+  if(typeof module==='object')module.exports={...api,pages,timing,index,fit};
+  root.ValdiaSquadCels=api;
+})(globalThis);

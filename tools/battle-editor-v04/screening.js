@@ -459,7 +459,8 @@
       $('castLines').onchange();
       const total=Array.from(pack.shots.values()).reduce((n,rows)=>n+rows.length,0);
       const count=tabs.reduce((n,btn)=>n+api.rows(btn.dataset.person).filter(row=>clipFor(row,btn.dataset.person)).length,0);
-      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+(root.ValdiaActing?.ready()?'　表情 30':'')+(root.ValdiaDialogueFace.ready()?'　台詞表情 16':'')+(root.ValdiaKit?.ready()?'　装備 '+(30+root.ValdiaKit.propCount()):'')+'　音声 '+count+'本');
+      const cels=root.ValdiaSquadCels.count();
+      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+(cels?'　全身原画 '+cels:'')+(root.ValdiaActing?.ready()?'　表情 30':'')+(root.ValdiaDialogueFace.ready()?'　台詞表情 16':'')+(root.ValdiaKit?.ready()?'　装備 '+(30+root.ValdiaKit.propCount()):'')+'　音声 '+count+'本');
       const providers=rows.map(row=>clipFor(row)?.provider).filter(Boolean);
       const source=[...new Set(providers.map(p=>p==='local'?'端末':p==='sound'?'Sound':'Fish Audio'))].join('・');
       $('castExplain').textContent=castName(speaker)+'　'+covered+'/'+rows.length+'本　'+(covered?

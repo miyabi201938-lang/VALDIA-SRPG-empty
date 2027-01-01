@@ -919,7 +919,15 @@
     z.tail=z.tail.map(pt=>add(pt,drift));
     z.jawDrop=jaw*weight;
   }
-  const api={speak,solve,shoePose,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};
+  // An illustrated hand supplies the projected grip. Keep the authored blade
+  // angle, the cutting edge and the arrow identical in the drawing and hit pass.
+  function regrip(z,grip,fingers){
+    const w=z.weapon;
+    return {...w,grip,tip:add(grip,mul(w.vector,w.reach)),
+      axe:w.axe&&axeAt(grip,w.vector,z.dir),
+      bow:w.bow&&bowAt(grip,fingers,z.b,z.dir,w.blade,z.p.action==='ready')};
+  }
+  const api={speak,regrip,solve,shoePose,strideAt,ik,fkAt,horseAt,gaitTiming,project,rotate,turn,skeleton,math:{pi,tau,D,sin,cos,sub,add,dot,mul,unit,dist,mix,between,length,smooth,ease,pulse}};
   root.ValdiaRig=api;
   if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

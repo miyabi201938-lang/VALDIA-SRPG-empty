@@ -940,5 +940,26 @@
       d.line(path,ink,3.8);d.line(path,'#87583c',1.96);
     }
   }
-  root.ValdiaHuman={render,shoe,capeRows,helmet,sword,lance,warAxe,shield,arrow};
+  // Painted knuckles occlude the same handle as the articulated fist. Leave
+  // the rest of the weapon, including the moving string, in camera space.
+  function handProp(d,r){
+    const {pose:z,c}=d,w=z.weapon;
+    const [x,y]=w.grip;
+    c.save();
+    c.beginPath();c.rect(-1024,-1024,2048,2048);
+    c.moveTo(x+r,y);c.arc(x,y,r,0,2*pi);c.clip('evenodd');
+    if(w.bow)drawBow(d,w);
+    else{
+      c.translate(x,y);c.rotate(Math.atan2(w.vector[1],w.vector[0]));
+      c.scale(w.projected,1);
+      if(w.axe)warAxe(d);else sword(d);
+    }
+    c.restore();
+    if(w.bow?.show){
+      const {tip,nock,theta}=w.bow;
+      c.save();c.translate(tip[0],tip[1]);c.rotate(theta);
+      arrow(c,span(tip,nock));c.restore();
+    }
+  }
+  root.ValdiaHuman={render,shoe,capeRows,helmet,sword,lance,warAxe,shield,arrow,handProp};
 })(globalThis);

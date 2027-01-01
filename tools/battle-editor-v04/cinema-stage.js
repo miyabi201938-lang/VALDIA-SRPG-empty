@@ -402,6 +402,10 @@
     z.tired=unit.hp<=.4*v.scene.units[side].maxHp||state?.sta<=.3*state?.maxSta;
     z.relief=!!(name==='ready'&&s?.fall&&side===s.actor&&v.t>=D.victoryAt(s));
     z.b.parry=parry;z.b.brace=point.brace;
+    const actor=v.actors[side];
+    if(side==='ally'&&Anime.active()&&v.scene.motion.enabled&&a.source!=='local'&&
+        !actor.local&&!actor.url&&!Anime.get().heads.get(id)?.url)
+      return root.ValdiaSquadCels.pose(z);
     return z;
   }
   function scaleFor(a,p,rider) {
@@ -518,7 +522,8 @@
     const width=thrust?1.85:axe?1.58:1.31,N=11,points=[];
     for(let i=0;i<=N;i++){
       const u=i/N;
-      const {weapon}=i===N?z:R.solve(z.p,z.f-width*(1-u),z.angle,{parry:guard});
+      const sample=i===N?z:R.solve(z.p,z.f-width*(1-u),z.angle,{parry:guard});
+      const {weapon}=z.drawing&&i!==N?root.ValdiaSquadCels.pose(sample):sample;
       const grip=weapon.grip,edge=weapon.axe?.contact??weapon.tip;
       points.push({grip,edge,u});
     }
@@ -629,7 +634,10 @@
       Anime.draw(c,cell,k);
     }else if(z) {
       c.scale(k,k);c.translate(-z.origin[0],-z.origin[1]);
-      V.scene(c,z,{art:false,noParts:!Anime.active()&&!parts,sprite:parts?V.recoilParts(parts):faceParts(side,identity,z,v.role)});
+      if(z.drawing){
+        root.ValdiaSquadCels.draw(c,z);
+        p.cel=true;p.drawing=z.drawing.id+'-'+z.drawing.n;
+      }else V.scene(c,z,{art:false,noParts:!Anime.active()&&!parts,sprite:parts?V.recoilParts(parts):faceParts(side,identity,z,v.role)});
     }
     c.restore();
     if(fallen&&v.s.fall&&!v.reduced&&v.showFx){
@@ -1075,6 +1083,7 @@
       canvas.dataset.segment=String(v.s?.index??-1);
       canvas.dataset.pending=String(images.pending());
       canvas.dataset.illustrated=sides.filter(side=>v.pos[side].cel).join(' ');
+      canvas.dataset.drawing=v.pos.ally.drawing||'';
     }
     // The detailed editor keeps its DOM layout and source images.
     // Supply the very same figure for missing poses instead of a static dummy.
@@ -1125,7 +1134,8 @@
           const k=scaleFor(a,point,z.horse)/(.887*a.scale);
           ctx.scale(k,k);ctx.translate(-z.origin[0],-z.origin[1]);
           const identity=v.scene.motion.sides[side].character;
-          V.scene(ctx,z,{art:false,noParts:!Anime.active()&&!parts,sprite:parts?V.recoilParts(parts):faceParts(side,identity,z,v.role)});
+          if(z.drawing)root.ValdiaSquadCels.draw(ctx,z);
+          else V.scene(ctx,z,{art:false,noParts:!Anime.active()&&!parts,sprite:parts?V.recoilParts(parts):faceParts(side,identity,z,v.role)});
         }
         ctx.restore();
       }

@@ -73,7 +73,10 @@
       }
       c.lineJoin='round';c.imageSmoothingQuality='high';
       if(guide)c.globalAlpha=.43;
-      V.scene(c,z,{art:false,noParts:guide});
+      const finished=!guide&&detail!=='face'&&detail!==true&&root.ValdiaAnime.active()?
+        root.ValdiaSquadCels.pose(z):z;
+      if(finished.drawing)root.ValdiaSquadCels.draw(c,finished);
+      else V.scene(c,z,{art:false,noParts:guide});
       if(guide){
         c.globalAlpha=1;
         V.skeleton(c,z,{zoom:c.getTransform().a/2,guide:true});
