@@ -38,7 +38,14 @@
       [1029,91,1507,507,1187,503,.679,1482,238],
       [9,588,434,1002,186,998,.676,391,812],
       [508,601,947,1002,680,998,.698,862,887],
-      [1009,560,1483,1002,1223,998,.694,1336,776]
+      [1009,560,1483,1002,1223,998,.694,1336,776],
+
+      [16,18,404,505,242,501,.69,293,217],
+      [499,24,933,506,750,502,.702,779,220],
+      [1025,49,1498,504,1324,500,.718,1363,236],
+      [8,553,452,996,286,992,.721,335,722],
+      [479,565,1035,1003,791,999,.735,849,746],
+      [1011,542,1491,1009,1337,1005,.705,1386,725]
     ],
     felix:[
       [46,11,338,511,217,507,.697,260,212],
@@ -53,7 +60,14 @@
       [1004,105,1523,482,1143,478,.728,1504,188],
       [14,588,420,993,129,989,.694,371,691],
       [490,545,1005,998,664,994,.646,776,734],
-      [1065,510,1500,1001,1269,997,.68,1301,695]
+      [1065,510,1500,1001,1269,997,.68,1301,695],
+
+      [53,21,367,508,228,504,.685,280,216],
+      [510,16,936,508,750,504,.673,796,204],
+      [1042,28,1496,506,1333,502,.679,1337,222],
+      [16,552,473,978,284,974,.715,319,731],
+      [513,563,1051,1011,799,1007,.698,818,746],
+      [1054,547,1480,1011,1315,1007,.687,1320,747]
     ]
   };
   // Exposures are on the technique clock. Hold the most extended pose
@@ -61,7 +75,7 @@
   const timing={
     gina:[[0,0],[1.85,1],[4,2],[6,3],[8,4],[10.75,5],[14.32,6],[15.1,7],
       [16.45,8],[18,9],[19.76,10],[21.25,11],[22.62,0]],
-    gareth:[[0,0],[2.15,1],[5.85,2],[8.3,3],[10.6,4],[14.15,5],[15.62,6],
+    gareth:[[0,0],[2.15,1],[5.85,2],[8.3,3],[10.6,4],[13.95,5],[15.62,6],
       [16.76,7],[17.66,8],[18.65,9],[20.18,10],[23.64,11],[26.8,1],[29.15,0]],
     felix:[[0,0],[1.85,1],[4.35,2],[6.22,3],[7.55,4],[8.75,5],[9.57,6],
       [10.68,7],[11.8,8],[13.84,9],[15.45,10],[18.16,11],[20.1,1],[21.93,0]]
@@ -72,20 +86,27 @@
   let job;
   async function load(){
     if(!source)return;
-    return job??=Promise.all(names.map(async id=>{
-      const pair=await Promise.all(['A','B'].map(async suffix=>{
+    return job??=Promise.all(names.flatMap(id=>
+      Array.from({length:pages[id].length/6},async(_,sheet)=>{
+        const suffix=String.fromCharCode(65+sheet);
+        if(images.has(id+sheet))return;
         const img=new Image();
         img.src=new URL('trial-art/'+id+suffix+'.webp?v=1',source);
         await img.decode();
         if(img.naturalWidth!==1536||img.naturalHeight!==1024)throw Error('全身原画の寸法が違います。');
-        return img;
-      }));
-      images.set(id,pair);
-    })).catch(e=>{job=null;throw e});
+        images.set(id+sheet,img);
+      })
+    )).catch(e=>{job=null;throw e});
   }
   function index(z){
     const id=z.a.id;
-    if(!Object.hasOwn(action,id)||z.horse||z.angle!==67||z.b.rush||z.a.weapon!==M.people[id][2])return -1;
+    if(!Object.hasOwn(action,id)||z.horse||z.angle!==67||z.a.weapon!==M.people[id][2])return -1;
+    if(id!=='gina'&&(z.b.rush||z.p.action==='run')){
+      const q=z.b.rush?.phase??z.f/z.c.frames;
+      if(z.b.rush&&(q<.055||q>=.964))return 0;
+      return q<.21?12:q<.337?13:q<.48?14:q<.635?15:q<.789?16:17;
+    }
+    if(z.b.rush)return -1;
     if(z.p.action==='ready')return 0;
     if(z.p.action!==action[id])return -1;
     return timing[id].findLast(([t])=>z.f>=t)?.[1]??0;
@@ -97,13 +118,28 @@
     gareth:{waist:[256,236],neck:[259,98],lip:[278,77],eye:[273,61],cut:210},
     felix:{waist:[217,242],neck:[223,93],lip:[246,78],eye:[241,60],cut:178}
   };
+  // The leading boot stays in place on departure and landing. The right
+  // boot takes over between them. Follow the solved ankle even when the
+  // approach length changes for a different target or a shorter weapon.
+  const steps={
+    gareth:[[244,'L'],[720,'L'],[1359,'R'],null,null,[1418,'L']],
+    // Felix plants his foot further out in front on the long step. Retain
+    // this offset during stance instead of snapping his torso backwards.
+    felix:[[271,'L'],[701,'L'],[1428,'R',68],null,null,[1414,'L']]
+  };
   function fit(z,n){
     const id=z.a.id,row=pages[id][n];
-    const [left,top,right,bottom,ox,oy,scale,x,y,u,v]=row;
+    const [left,top,right,bottom,origin,floor,scale,x,y,u,v]=row;
+    let ox=origin,oy=floor;
+    if(n>=12&&n<18){
+      const step=steps[id][n-12],q=z.b.rush?.phase??z.f/z.c.frames;
+      if(step&&z.b.rush)ox=step[0]-(z.P(z.legs[step[1]].ankle)[0]+(step[2]??0))/scale;
+      if(q>.48&&q<.789)oy+=Math.sin(Math.PI*(q-.48)/.309)*18;
+    }
     const point=(x,y)=>[(x-ox)*scale,(y-oy)*scale,0];
     let grip=point(x,y),fingers;
     const art={id,n,left,top,width:right-left+1,height:bottom-top+1,ox,oy,scale};
-    if(!n&&z.p.action==='ready'&&!z.reduced){
+    if(!n&&z.p.action==='ready'&&!z.b.rush&&!z.reduced){
       const {waist}=joints[id];
       const [sx,sy]=z.P(z.shoulders);
       const yaw=clamp((sx-8.92)/123,-.025,.035),dy=clamp(sy+277.43,-6,3);
@@ -119,15 +155,19 @@
     }
     // The painted gauntlet is closer to the centre of his chest. Open the
     // helve away from the eyes at rest, then join the original swing.
-    if(id==='gareth'&&n===0&&z.weapon.blade< -65){
-      const blade=-65,vector=[Math.cos(blade*D),Math.sin(blade*D),0];
+    const running=n>=12&&n<18;
+    if(id==='gareth'&&!n&&z.weapon.blade< -65||running){
+      // Carry the knife below the free arm, with a slight lift on braking.
+      const blade=!running?-65:id==='gareth'?-53+(z.weapon.blade+74)*.5:
+        z.b.rush?z.weapon.blade*.55+16:z.weapon.blade-16;
+      const vector=[Math.cos(blade*D),Math.sin(blade*D),0];
       z={...z,weapon:{...z.weapon,blade,vector,projected:1}};
     }
     return {...z,drawing:art,weapon:R.regrip(z,grip,fingers)};
   }
   function pose(z){
     const n=index(z);
-    return n>=0&&images.has(z.a.id)?fit(z,n):z;
+    return n>=0&&images.has(z.a.id+Math.floor(n/6))?fit(z,n):z;
   }
   function idle(c,z,stamp){
     const a=z.drawing,{waist:[wx,wy],neck:[nx,ny],lip,eye,cut}=joints[a.id];
@@ -155,10 +195,17 @@
     }
   }
   function draw(c,z){
-    const a=z.drawing,img=images.get(a.id)[Math.floor(a.n/6)];
+    const a=z.drawing,img=images.get(a.id+Math.floor(a.n/6));
     c.save();c.translate(...z.origin);c.scale(z.worldScale,z.worldScale);
     c.lineCap=c.lineJoin='round';c.imageSmoothingEnabled=true;
     c.save();c.scale(a.scale,a.scale);c.translate(-a.ox,-a.oy);
+    // The airborne boot and the next cape share a narrow column of page C.
+    if(a.id==='gareth'&&(a.n===16||a.n===17)){
+      c.beginPath();c.rect(0,0,1536,1024);
+      if(a.n===16)c.rect(1006,512,64,388);
+      else c.rect(1006,900,64,124);
+      c.clip('evenodd');
+    }
     const stamp=()=>c.drawImage(img,a.left,a.top,a.width,a.height,a.left,a.top,a.width,a.height);
     if(a.rise)idle(c,z,stamp);else stamp();
     c.restore();
@@ -167,7 +214,7 @@
     root.ValdiaHuman.handProp(d,a.id==='gareth'?11.5:a.id==='felix'?8.5:7);
     c.restore();
   }
-  const api={load,pose,draw,count:()=>images.size*12};
+  const api={load,pose,draw,count:()=>images.size*6};
   if(typeof module==='object')module.exports={...api,pages,timing,index,fit};
   root.ValdiaSquadCels=api;
 })(globalThis);

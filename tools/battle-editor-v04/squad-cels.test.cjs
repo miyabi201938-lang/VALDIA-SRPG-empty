@@ -77,3 +77,22 @@ test('the original rig still owns other views and weapons, the painted ready pos
   assert.equal(C.index(R.solve(actor('felix','sheathe'),13,67)),-1);
   assert.equal(C.index(R.solve(actor('mira','ready'),0,67)),-1);
 });
+
+test('a planted boot holds the floor through both approach beats over different distances',()=>{
+  for(const id of ['gareth','felix']){
+    const p=actor(id,'ready'),technique=actions[id];
+    const run=(phase,distance)=>painting(R.solve(p,phase*12,67,{runIn:{phase,distance,technique}}));
+    for(const distance of [130,250,332]){
+      const seen=new Set(Array.from({length:51},(_,i)=>run(i/50,distance).drawing.n));
+      assert.deepEqual([...seen],[0,12,13,14,15,16,17]);
+      for(const [start,end,n] of [[.095,.18,12],[.395,.466,14],[.827,.935,17]]){
+        const boot=t=>{
+          const {drawing:a,yaw}=run(t,distance);
+          assert.equal(a.n,n);
+          return distance*R.math.smooth(t)*Math.sin(yaw)-a.ox*a.scale;
+        };
+        near(boot(start),boot(end),.025);
+      }
+    }
+  }
+});

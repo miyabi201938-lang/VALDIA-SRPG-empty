@@ -326,11 +326,15 @@ async function main(){
    for(const [actor,move,frames] of [['gareth','breaker',32],['lucas','couch',24],['mira','cleave',28],['gina','snipe',24],['felix','lunge',24]]){
      await p.click('#filmSquad [data-id='+actor+']');await ready();
      assert.equal(await value('castAlly'),actor);
+     const drawing=()=>p.getAttribute('#filmCanvas','data-drawing');
+     const fullBody=['gareth','gina','felix'].includes(actor);
+     if(fullBody)assert.equal(await drawing(),actor+'-0');
      const bowShot=move==='snipe';
      assert.equal(await value(bowShot?'filmStance':'filmTechnique'),move);
      await click(bowShot?'filmAim':'filmPrepare');await ready();
      const wind=Number(await value('filmSeek'));
      await click('filmContact');await ready();const hit=Number(await value('filmSeek'));
+     if(fullBody)assert.equal(await drawing(),actor+(bowShot?'-8':'-7'));
      assert.ok(hit>wind);
      const running=!bowShot&&actor!=='lucas';
      assert.equal(await p.isVisible('#filmFootwork'),running);
@@ -340,6 +344,10 @@ async function main(){
          const b=p.locator('#filmFootwork [data-step='+key+']');
          await b.click();await ready();
          assert.equal(await b.getAttribute('aria-current'),'true');
+         if(fullBody){
+           const frame={right:14,left:17,plant:actor==='gareth'?5:6}[key];
+           assert.equal(await drawing(),actor+'-'+frame);
+         }
          const now=Number(await value('filmSeek'));
          assert.ok(now>at&&now<hit);
          assert.equal(now>wind,key==='plant');
