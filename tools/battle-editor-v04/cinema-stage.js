@@ -5,6 +5,7 @@
   const Anime=root.ValdiaAnime, O=root.ValdiaOpponents;
   const {sin,cos,PI:pi,floor,max,min,abs}=Math;
   const W=1280,H=720,Y=534,skyURL='../../assets/title-screen/Valdia_Title_Background_Master.png';
+  const farWallURL='trial-art/far-wall.webp?v=1';
   const sides=['ally','enemy'],dir=side=>side==='ally'?1:-1;
   const clamp=(x,a=0,b=1)=>max(a,min(b,x));
   const lerp=(a,b,u)=>a+(b-a)*u;
@@ -158,33 +159,50 @@
     const l=layout.top*W*.01-dir(side)*inset,b=layout.bottom*W*.01-dir(side)*inset,edge=side==='ally'?0:W;
     c.beginPath();c.moveTo(edge,0);c.lineTo(l,0);c.lineTo(b,H);c.lineTo(edge,H);c.clip();
   }
-  function background(c,pool,v,layers){
+  function background(c,pool,v,layers,drawRule=true){
     const {scene,backgrounds,layout}=v;
     const terrain=scene.terrain;
     const manual=pool.get(backgrounds.common);
     const picture=manual||pool.get(skyURL);
+    const across=layout.split&&v.s?.style==='ranged'&&!backgrounds.enemy&&!backgrounds.common;
+    const remote=scene.layout.sides.enemy.terrain;
+    const farWall=across&&['fort','city'].includes(remote==='inherit'?terrain:remote)&&pool.get(farWallURL);
     const {track:flow,blur}=D.travel(v.compiled,v.s,v.mt,v.reduced);
     v.shutter=blur;
     const pan=distance=>clamp(distance*32,-83,93);
     const horizon=418;
     c.save();
     rect(c,-200,-130,1720,1000,shade(c,0,0,0,640,'#202039','#73505c','#efa66a','#2e2430'));
-    function landscape(distance,amount){
+    function landscape(distance,amount,far=false){
       const track=pan(distance);
-      if(picture){
+      if(picture||far&&farWall){
         c.save();if(v.grade&&'filter' in c)c.filter=v.grade;
-        exposure(c,layers,'sky',picture,amount,source=>{
+        if(far&&farWall){
+          // The opposite rampart faces the aqueduct, with the keep close
+          // behind it. Leave room for the full +/-30 degree divider sweep.
+          cover(c,farWall,382,-259,W-354,943,.5,.5,1);
+        }else if(far&&!manual){
+          cover(c,picture,-220,-172,W+274,H+127,.77,.56,1.24);
+        }else exposure(c,layers,'sky',picture,amount,source=>{
           if(manual)cover(c,source,-18-track*.11,-12,W+36,H+24);
           else cover(c,source,-74-track,-95,W+170,H+56,.46,.55,1.04);
         },24);
         c.restore();
       }
       if(!manual){
-        rect(c,-60,260,W+120,240,shade(c,0,258,0,496,'#e5925100','#eeb37538','#432a3699'));
+        if(far)rect(c,0,74,W,405,shade(c,0,74,0,479,'#30335612','#7e83a032','#292038a8'));
+        else rect(c,-60,260,W+120,240,shade(c,0,258,0,496,'#e5925100','#eeb37538','#432a3699'));
         if(layers.terrain!==terrain){layers.terrain=terrain;layers.plate=terrace(terrain)}
         const delta=(-track*.54-distance*pairSpeed(v))%1792;
         exposure(c,layers,'stone',layers.plate,amount,plate=>{
-          for(let i=-1;i<=1;i++)c.drawImage(plate,-256+delta+i*1792,horizon-32);
+          c.save();
+          if(far){
+            // Keep the boots at the same baseline. The wall behind them
+            // recedes in the opposite direction and at a different height.
+            c.translate(W+40,horizon-111);c.scale(-1.18,1.39);
+          }else c.translate(0,horizon-32);
+          for(let i=-1;i<=1;i++)c.drawImage(plate,-256+delta+i*1792,0);
+          c.restore();
         },82,true);
         const light=glow(c,185-track,294,570,'#ffcf806d','#fab46b10','#e58d4100');
         rect(c,-10,0,W+20,H,light);
@@ -214,12 +232,12 @@
           // A second camera sees a different stretch of rampart. Never
           // pan a scene supplied by the editor or dim one half of a bow duel.
           if(v.s?.style==='ranged'){
-            if(!manual)landscape(flow+1.73,0);
+            if(across)landscape(flow+1.73,0,true);
           }else rect(c,0,0,W,H,'#181b3861');
         }
         c.restore();
       }
-      if(layout.split){
+      if(drawRule&&layout.split){
         // Share the exact two endpoints of the background masks. CSS
         // serializes a zero without a percent unit, so never parse it back.
         const t=layout.top*W*.01,b=layout.bottom*W*.01,h=scene.layout.width*W*.005;
@@ -1111,6 +1129,22 @@
     // Supply the very same figure for missing poses instead of a static dummy.
     function figures(raw){
       const v=stage(raw);
+      // Keep the DOM divider, terrain tools and user-supplied backgrounds.
+      // Fill blank fort backdrops with the same two views used by the film.
+      let plate=document.getElementById('rangePlate');
+      const builtIn=v.layout.split&&v.s?.style==='ranged'&&['city','fort'].includes(v.scene.terrain)&&
+        ['bgImg','allyBgImg','enemyBgImg'].every(id=>!document.getElementById(id).dataset.requested)&&
+        sides.every(side=>v.scene.layout.sides[side].terrain==='inherit');
+      if(plate)plate.hidden=!builtIn;
+      if(builtIn){
+        if(!plate){
+          plate=screen(W,H);plate.id='rangePlate';plate.setAttribute('aria-hidden','true');
+          plate.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+          document.getElementById('environmentRear').before(plate);
+        }
+        const grade=root.ValdiaBattleEnvironment.backgroundGrade(v.scene.environment);
+        background(plate.getContext('2d'),images,{...v,grade,backgrounds:{}},layers,false);
+      }
       // In the detailed view an actor is 75% of the stage and a cel is
       // 78% of the actor. Apply that same scale to the distance between feet.
       const melee=!raw.preview&&v.scene.motion?.enabled&&v.s?.style==='melee'&&

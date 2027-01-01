@@ -316,6 +316,8 @@ async function main(){
    assert.ok(outArrow[0]>0&&outArrow[1]===0);
    assert.deepEqual(blind,[0,0]);assert.ok(incoming[1]>0&&incoming[0]===0);
    assert.deepEqual(await arrowPixels(.06),outArrow);
+   assert.ok(await p.isVisible('#rangePlate'));
+   assert.ok(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('far-wall.webp'))));
    await click('cinemaMode');await ready();
    await p.selectOption('#filmStance','standing');await ready();
    await click('filmRelease');assert.ok(Number(await value('filmSeek'))<release);
