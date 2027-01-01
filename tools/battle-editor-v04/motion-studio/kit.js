@@ -6,7 +6,7 @@
   const ids=['mira','gareth','gina','felix','lucas'];
   const cells=[[1,254,318],[257,254,318],[513,254,318],[769,228,254],[999,136,310],[1137,134,310]];
   const source=typeof document==='object'&&document.currentScript?
-    new URL('../trial-art/kit.webp?v=20261230-5',document.currentScript.src):null;
+    new URL('../trial-art/kit.webp?v=20270101-8',document.currentScript.src):null;
   const rad=Math.PI/180;
   // Centres of rotation in each sprite, relative to its transparent gutter.
   // Upper / lower pins lie inside the joint, not on the pointed silhouette.
@@ -27,7 +27,7 @@
   let sheet,shadow,request,armory;
   async function loadProps(){
     const img=new Image();
-    img.src=new URL('armory.webp?v=20270101-1',source);
+    img.src=new URL('armory.webp?v=20270101-8',source);
     await img.decode();
     if(img.naturalWidth===1086&&img.naturalHeight===1448)armory=img;
   }
@@ -119,9 +119,6 @@
     const turn=-Math.atan2(dx,Math.max(dy,8));
     const rotation=turn*.74+Math.atan2((tip-u)*w*side,h*.60);
     draw(d,3,A[0],A[1],rotation,w*side,h,u,v,far);
-    if(a.id==='mira'){
-      d.transform(A,rotation,side,1);root.ValdiaAttire?.trim(d);d.restore();
-    }
     return true;
   }
   const parts={torso,shoulder,limb,prop};

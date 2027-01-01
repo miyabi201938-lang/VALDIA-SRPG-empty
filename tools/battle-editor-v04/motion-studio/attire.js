@@ -203,21 +203,12 @@
   }
   function trim(d){
     const {a,shape,line,gold,button}=d;
-    if(!a.uniform&&a.id!=='lucas'&&a.id!=='mira')return;
-    const heavy=['iron','gorget','wings'].includes(a.uniform);
-    if(heavy){
-      shape('M-24 10 Q-23 -13 0 -17 Q21 -12 24 9 L20 13 Q2 4 -22 15Z',d.metal(a.metal,26),ink,1.5);
-      line('M-21 10 Q0 -28 22 8',gold(20),2.48);
-      button(0,-9,2.1);
-    }
-    const base=a.cloth;
-    shape('M-9 -5 Q0 -9 9 -5 L7 3 0 7 -7 3Z',gold(9),ink,.63);
-    shape('M-7 -4 Q0 -7 7 -4 L5 2 0 5 -5 2Z',tone(base,-.19),null);
-    if(a.nation){
-      button(0,-1,2.55);
-    }else if(['helm','wings','cap'].includes(a.uniform)){
-      shape('M0 4 L-6 -4 -1 -1 0 -5 1 -1 6 -4Z',gold(5),null);
-    }else shape('M-4 0 L-1 -1 0 -5 1 -2 5 -1 1 0 0 4 -1 0Z',gold(6),null);
+    // A pauldron belongs to the class. Changing factions must never leave
+    // a painted crest on the armour.
+    if(!['iron','gorget','wings'].includes(a.uniform))return;
+    shape('M-24 10 Q-23 -13 0 -17 Q21 -12 24 9 L20 13 Q2 4 -22 15Z',d.metal(a.metal,26),ink,1.5);
+    line('M-21 10 Q0 -28 22 8',gold(20),2.48);
+    button(0,-9,2.1);
   }
   root.ValdiaAttire={headpiece,clothing,trim,soldier};
 })(globalThis);
