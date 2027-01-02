@@ -9,7 +9,7 @@
   // Complete preview libraries, including the existing shared readings.
   const counts={mira:107,lucas:53,gareth:42,gina:42,felix:42,serena:2};
   const speakers=Object.keys(counts);
-  const revision='20270101-19';
+  const revision='20270102-2';
   const url=name=>new URL('trial-audio/'+name+'?v='+revision,document.baseURI);
   function check(ok){
     if(!ok)throw Error('同梱の試聴ファイルを確認できません。');
