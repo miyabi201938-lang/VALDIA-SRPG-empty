@@ -9,7 +9,7 @@
   // Complete preview libraries, including the existing shared readings.
   const counts={mira:107,lucas:53,gareth:42,gina:42,felix:42,serena:2};
   const speakers=Object.keys(counts);
-  const revision='20270101-1';
+  const revision='20270101-19';
   const url=name=>new URL('trial-audio/'+name+'?v='+revision,document.baseURI);
   function check(ok){
     if(!ok)throw Error('同梱の試聴ファイルを確認できません。');
@@ -62,9 +62,29 @@
     const failures=jobs.filter(v=>v.status==='rejected');
     if(failures.length)throw Error('同梱音声のうち'+failures.length+'組を取得できませんでした。');
   }
+  async function efforts(pack,read,A,track){
+    const [{version,clips},file]=await Promise.all([read('efforts.json',true),read('efforts.bin')]);
+    const categories=Object.keys(track.effortNames);
+    check(version===1&&Array.isArray(clips)&&clips.length===(speakers.length-1)*categories.length);
+    let cursor=0;
+    const rows=new Map();
+    for(const {person,effort,text,accent,bytes,sha256} of clips){
+      const key=track.effortKey(person,effort);
+      check(person!=='serena'&&speakers.includes(person)&&categories.includes(effort)&&!rows.has(key));
+      check(typeof text==='string'&&text.length>0&&text.length<=16&&Number.isFinite(accent)&&accent>=0&&accent<1);
+      check(Number.isInteger(bytes)&&bytes>0&&bytes<=65536&&cursor+bytes<=file.length);
+      const data=file.subarray(cursor,cursor+bytes);
+      cursor+=bytes;
+      rows.set(key,{person,effort,text,accent,data,hash:sha256,builtin:true,provider:'sound'});
+    }
+    check(cursor===file.length);
+    await Promise.all(Array.from(rows.values(),async v=>check(await A.hash(v.data)===v.hash)));
+    pack.efforts=rows;
+  }
   async function load(pack){
     if(location.protocol==='file:')return;
-    await populate(pack,get,root.ValdiaAnime,root.ValdiaDialogueTrack);
+    const jobs=await Promise.allSettled([populate,efforts].map(task=>task(pack,get,root.ValdiaAnime,root.ValdiaDialogueTrack)));
+    for(const r of jobs)if(r.status==='rejected')throw r.reason;
   }
   // Only fetch a speaker's earlier takes when the user requests a comparison.
   // These never enter the battle's voice index or a user's stored pack.
@@ -76,5 +96,5 @@
     await group({voices},id,first[id],read,A,track,true);
     return voices;
   }
-  return {load,populate,earlier};
+  return {load,populate,efforts,earlier};
 });

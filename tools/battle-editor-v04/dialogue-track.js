@@ -6,12 +6,24 @@
 })(globalThis,function(){
   'use strict';
   function key(person,text){return person+'\n'+text}
+  // Kept apart from user recordings and the exact subtitle text.
+  const effortNames={strike:'攻撃',quick:'反撃・追撃',critical:'必殺',evade:'構え・回避',
+    guard:'防御',hit:'被弾',defeat:'敗北',breath:'勝利'};
+  const effortKey=(person,slot)=>person+':'+slot;
+  function effortSlot(line){
+    const action=line.action;
+    if(action==='brace')return 'evade';
+    if(action==='victory')return 'breath';
+    if(['counter','followup','preemptive'].includes(action))return 'quick';
+    if(Object.hasOwn(effortNames,action))return action;
+    return line.phase==='attack'?'strike':null;
+  }
   const timed=clip=>clip?.builtin||clip?.provider==='local';
   const openingOf=s=>s.speechStart??s.start;
   function match(c,line,voices) {
     if(!line)return;
     const id=c.scene.motion.sides[line.side]?.character;
-    return voices.get(key(id,line.text));
+    return voices.get(key(id,line.text))??voices.get(effortKey(id,effortSlot(line)));
   }
   // The first order can already be visible before the first segment starts.
   // Reserve that same interval for an explicit line. Otherwise the automatic
@@ -38,6 +50,7 @@
   // character catches their breath as the knee starts to buckle.
   function replyPause(line,clip){
     if(!timed(clip))return 0;
+    if(clip.effort)return ({defeat:.07,hit:.015,guard:.032,evade:0,victory:.18})[line.action]??0;
     return ({defeat:.18,hit:.048,guard:.097,evade:.065,victory:.135})[line.action]??0;
   }
   // A standing shot snaps out during the vowel. On one knee the archer holds
@@ -48,6 +61,12 @@
     if(line.phase!=='attack')return time+replyPause(line,clip);
     const s=c.segments.find(v=>v.actor===line.side&&time<=v.impact&&time<=v.start+.001);
     if(!s)return time;
+    if(clip.effort){
+      // Put the first strong vowel at release, or just before the blow.
+      // A longer two-beat cry starts during the lift of the weapon.
+      const cue=s.style==='ranged'?s.release:s.impact-Math.max(.077,clip.duration-.43);
+      return Math.max(time,cue-clip.accent);
+    }
     // The string leaves the fingers on the final syllable. A melee line
     // clears the impact; longer readings have already been given windup room.
     const end=s.style==='ranged'?Math.min(s.impact-.04,s.release+looseTail(s)):s.impact-.04;
@@ -189,5 +208,5 @@
       }
     }
   }
-  return {key,match,scripted,entries,fit,finish,plan,speaking,portraitCue,mix,horse};
+  return {key,effortNames,effortKey,effortSlot,match,scripted,entries,fit,finish,plan,speaking,portraitCue,mix,horse};
 });

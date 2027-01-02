@@ -73,7 +73,7 @@
     need(Object.keys(raw.voices).length+Object.keys(raw.faces).length+Object.keys(raw.figures).length+Object.keys(raw.heads).length>0);
   }
   function media(){
-    const urls=[],shots=new Map(),faces=new Map(),heads=new Map(),voices=new Map(),images=new Map(),calls=new Map();
+    const urls=[],shots=new Map(),faces=new Map(),heads=new Map(),voices=new Map(),images=new Map(),calls=new Map(),efforts=new Map();
     let pixels=0;
     const dispose=()=>{for(const url of urls)URL.revokeObjectURL(url);urls.length=0;images.clear()};
     let bundled=null;
@@ -125,7 +125,7 @@
         if(problem)throw problem;
       }catch(e){dispose();throw e}finally{bundled=null}
     }
-    return {open,dispose,shots,voices,heads,faces,images,calls};
+    return {open,dispose,shots,voices,heads,faces,images,calls,efforts};
   }
   // A private file is never serialized into the scene JSON, regular draft, store or index.
   async function keep(file){
@@ -191,7 +191,7 @@
       if(results[0].status==='rejected')next.artIssue=results[0].reason?.message;
       if(results[1].status==='rejected')next.audioIssue='同梱の音声を一部読み込めませんでした。';
       if(prepare){
-        const issue=await prepare(next.voices,next.calls);
+        const issue=await prepare(next.voices,next.calls,next.efforts);
         if(issue)next.audioIssue=issue;
       }
     }catch(e){next.dispose();throw e}

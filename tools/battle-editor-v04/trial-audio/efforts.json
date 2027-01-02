@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "person": "mira",
+      "effort": "strike",
+      "text": "はっ！",
+      "accent": 0.105,
+      "bytes": 7244,
+      "sha256": "91ca46e7dba9ac432f8348c3ff81c29b2826c90ddd37e1808c545da1a80b288a"
+    },
+    {
+      "person": "mira",
+      "effort": "quick",
+      "text": "やっ！",
+      "accent": 0.065,
+      "bytes": 6764,
+      "sha256": "411b1d3a17f62383007b46bd0d92e1a9087ed4f80c3171aaa95c83513d44c3bc"
+    },
+    {
+      "person": "mira",
+      "effort": "critical",
+      "text": "せいっ！",
+      "accent": 0.165,
+      "bytes": 9164,
+      "sha256": "14b47165025ad40f897058f64c029e1f42ee1fed886cd73ec65b37d757557476"
+    },
+    {
+      "person": "mira",
+      "effort": "evade",
+      "text": "ふっ！",
+      "accent": 0.095,
+      "bytes": 7244,
+      "sha256": "3f147437f0d421f4f36c92cd192c163e1cfe1483d81faf41e23dc26cab81e2f6"
+    },
+    {
+      "person": "mira",
+      "effort": "guard",
+      "text": "くっ！",
+      "accent": 0.09,
+      "bytes": 6764,
+      "sha256": "e6366381ee76040a4cb8977145e83c7499b52988b08ced4ad9077ef71fa729b3"
+    },
+    {
+      "person": "mira",
+      "effort": "hit",
+      "text": "ぐっ！",
+      "accent": 0.08,
+      "bytes": 7244,
+      "sha256": "53871c4b587b334b83e38626eecd85cb6c27ebee6419d38e12905a44d10ae5d7"
+    },
+    {
+      "person": "mira",
+      "effort": "defeat",
+      "text": "ふぅっ……",
+      "accent": 0.135,
+      "bytes": 12524,
+      "sha256": "f81941b2c321d5820aff0c130fb5ea71a9d5433ac59725bcc4215ff465c8683d"
+    },
+    {
+      "person": "mira",
+      "effort": "breath",
+      "text": "はぁ……",
+      "accent": 0.1,
+      "bytes": 13964,
+      "sha256": "c443c3d0b5153187bb60269fb78c11b83a97c9fd140683520eafeac49c625bb3"
+    },
+    {
+      "person": "lucas",
+      "effort": "strike",
+      "text": "はっ！",
+      "accent": 0.15,
+      "bytes": 7724,
+      "sha256": "e3b0a52d005d83184dc8bd9c5439e99bb8472a61b6a8210e9da5fd422fcf98dd"
+    },
+    {
+      "person": "lucas",
+      "effort": "quick",
+      "text": "やっ！",
+      "accent": 0.085,
+      "bytes": 6764,
+      "sha256": "ea0de0f08cb1daa8e1b7ec7171c741460a51919793c5f6ef21567ba8de17ad5e"
+    },
+    {
+      "person": "lucas",
+      "effort": "critical",
+      "text": "おりゃっ！",
+      "accent": 0.08,
+      "bytes": 9164,
+      "sha256": "9dc7a40b484dbd7c1e94f24400997f7166ac3f2ba93f8d38c7270ba2146b250e"
+    },
+    {
+      "person": "lucas",
+      "effort": "evade",
+      "text": "ふっ！",
+      "accent": 0.11,
+      "bytes": 8684,
+      "sha256": "20238c86ca22d9c63fb173d3f5bad751b3acbac3beaf4ba924995f34c00b6126"
+    },
+    {
+      "person": "lucas",
+      "effort": "guard",
+      "text": "くっ！",
+      "accent": 0.16,
+      "bytes": 7724,
+      "sha256": "a4e1d5983c352496348fc74d115d832012008e75899205eaac51935258770792"
+    },
+    {
+      "person": "lucas",
+      "effort": "hit",
+      "text": "うっ！",
+      "accent": 0.105,
+      "bytes": 9164,
+      "sha256": "9f6c6880061dca36dc92eed3649590ec451ee5a6cf4c79185b64447bd18dcd52"
+    },
+    {
+      "person": "lucas",
+      "effort": "defeat",
+      "text": "ぐっ！",
+      "accent": 0.11,
+      "bytes": 7724,
+      "sha256": "cfd924f392992e84e3e89ad61082a3c86c52937cdfa0ad4cad7bd56903de60ce"
+    },
+    {
+      "person": "lucas",
+      "effort": "breath",
+      "text": "はぁっ！",
+      "accent": 0.105,
+      "bytes": 13004,
+      "sha256": "cb3c976920003d947bb3d624c6b7749ad7e6d9e9d8d49d34149d284a01005c06"
+    },
+    {
+      "person": "gina",
+      "effort": "strike",
+      "text": "はっ！",
+      "accent": 0.095,
+      "bytes": 7724,
+      "sha256": "49dedda4a641ad6765afc4997221e06cebb93f70da327c1789cf5c09c20a4ee1"
+    },
+    {
+      "person": "gina",
+      "effort": "quick",
+      "text": "やっ！",
+      "accent": 0.08,
+      "bytes": 10124,
+      "sha256": "f3be3d8881d83beb61e2321a008586294a98f3349ad439ae9ce9251763ff1db6"
+    },
+    {
+      "person": "gina",
+      "effort": "critical",
+      "text": "せいっ！",
+      "accent": 0.165,
+      "bytes": 9644,
+      "sha256": "045bd7148356c83feedbd8496c0fb59272a9a00d1c7eab35ff6c3e79c94f3d4b"
+    },
+    {
+      "person": "gina",
+      "effort": "evade",
+      "text": "ふっ！",
+      "accent": 0.07,
+      "bytes": 7724,
+      "sha256": "a0dba8c12d170c75bb55f17f219919402b7bf51d7af26e2f37a1a70dcc5de9db"
+    },
+    {
+      "person": "gina",
+      "effort": "guard",
+      "text": "くっ！",
+      "accent": 0.085,
+      "bytes": 6764,
+      "sha256": "97a0a9f621f68832e06d52bbbd3d6bcdf4fcdc11f81bdb43f79d3f496523407c"
+    },
+    {
+      "person": "gina",
+      "effort": "hit",
+      "text": "うっ！",
+      "accent": 0.06,
+      "bytes": 11084,
+      "sha256": "eb08482417184c2da68cdb0391aea8de3fb88e7758b51c590969b2d2c81728a1"
+    },
+    {
+      "person": "gina",
+      "effort": "defeat",
+      "text": "くっ……",
+      "accent": 0.085,
+      "bytes": 7244,
+      "sha256": "8578ed0fb29b251f0a68bb963daa9b8abb862e9c86d0d5228ce5439e03f99488"
+    },
+    {
+      "person": "gina",
+      "effort": "breath",
+      "text": "はぁ……",
+      "accent": 0.08,
+      "bytes": 9164,
+      "sha256": "b2b0b493a3d01c73356acbd2c711d3ce1ea22e84e5db0bc5a43f6b1ae176606f"
+    },
+    {
+      "person": "gareth",
+      "effort": "strike",
+      "text": "はっ！",
+      "accent": 0.115,
+      "bytes": 8684,
+      "sha256": "65190a0e2e6c0c29cc3dd2a817ef2a9db69aee6c28dd3ef36d1ecbe58a9644b0"
+    },
+    {
+      "person": "gareth",
+      "effort": "quick",
+      "text": "せいっ！",
+      "accent": 0.21,
+      "bytes": 10124,
+      "sha256": "c773181b2dd04d4509788e3ca390fc5ca6a2d155ad96a44d8163c0f098ad614c"
+    },
+    {
+      "person": "gareth",
+      "effort": "critical",
+      "text": "どりゃあっ！",
+      "accent": 0.095,
+      "bytes": 17804,
+      "sha256": "595a9333d0619527e9b923b2d0ee1372edf194c4df37068ae95ed97461a78265"
+    },
+    {
+      "person": "gareth",
+      "effort": "evade",
+      "text": "ふんっ！",
+      "accent": 0.105,
+      "bytes": 8204,
+      "sha256": "1273be44a8caeb6f31068e14a9783ffc358cfe391a0528b3e4c6c627c6dc6915"
+    },
+    {
+      "person": "gareth",
+      "effort": "guard",
+      "text": "ぐっ！",
+      "accent": 0.095,
+      "bytes": 7244,
+      "sha256": "22cf531278e849cbd2b0402b3c18e6ea8b186404416c4f607a24b7990cfeaffc"
+    },
+    {
+      "person": "gareth",
+      "effort": "hit",
+      "text": "うっ！",
+      "accent": 0.07,
+      "bytes": 7244,
+      "sha256": "6702a8c0b9db539062f9efbb6706a4ca9c101f15d95363a75f45ca6173a01397"
+    },
+    {
+      "person": "gareth",
+      "effort": "defeat",
+      "text": "がっ！",
+      "accent": 0.135,
+      "bytes": 13004,
+      "sha256": "fa99c7cd063cd9da606a79c36613caaa1635f8ae786bdfc66d15af93e129f697"
+    },
+    {
+      "person": "gareth",
+      "effort": "breath",
+      "text": "はぁっ！",
+      "accent": 0.18,
+      "bytes": 14924,
+      "sha256": "b9c843aa9084bc5139c9ab9660bb9d9f3c4d925b8ce253a4d2947cf573428453"
+    },
+    {
+      "person": "felix",
+      "effort": "strike",
+      "text": "はっ！",
+      "accent": 0.155,
+      "bytes": 8204,
+      "sha256": "b58fe6781dc5c3eead641fc181df74e2175ebc68612e9f15b25aa1707ab30383"
+    },
+    {
+      "person": "felix",
+      "effort": "quick",
+      "text": "たっ！",
+      "accent": 0.125,
+      "bytes": 6764,
+      "sha256": "0c9a645e93017355598f5a9742e859998f9e25da6f7f4881169c824747e0c689"
+    },
+    {
+      "person": "felix",
+      "effort": "critical",
+      "text": "やっ！",
+      "accent": 0.09,
+      "bytes": 10604,
+      "sha256": "1f29d49f9c98d29c85e427fb21c727621591a9b1742661ffbf4bc474086abf49"
+    },
+    {
+      "person": "felix",
+      "effort": "evade",
+      "text": "ふっ！",
+      "accent": 0.145,
+      "bytes": 8204,
+      "sha256": "d0d454ba516cd058a57861d6c4c2fceb37d478f42acfdc7b2f73b8a0c3049434"
+    },
+    {
+      "person": "felix",
+      "effort": "guard",
+      "text": "くっ！",
+      "accent": 0.125,
+      "bytes": 7724,
+      "sha256": "e0b844e1c12437a3e5abeabd38596bff0eb077a379dc8acf887be2f8e7745a07"
+    },
+    {
+      "person": "felix",
+      "effort": "hit",
+      "text": "うっ！",
+      "accent": 0.07,
+      "bytes": 8684,
+      "sha256": "33fe27639216ca1476eff5fa64c571709fcf6d8dff6887cd5b9f5cb75fd5f500"
+    },
+    {
+      "person": "felix",
+      "effort": "defeat",
+      "text": "ぐっ！",
+      "accent": 0.065,
+      "bytes": 6764,
+      "sha256": "1ad6212be54b60679434d9cbcbf2a3dbbdf900501a02032b79f35a7d66348046"
+    },
+    {
+      "person": "felix",
+      "effort": "breath",
+      "text": "くぅっ……",
+      "accent": 0.12,
+      "bytes": 11084,
+      "sha256": "ebbf46b491d6f1a704b26e980460168edd23109a5e359ffca74f79ce7af720da"
+    }
+  ]
+}

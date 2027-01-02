@@ -1264,7 +1264,7 @@ function finishTake(){
  // A deep link opens the sample once. Reload after adopting or returning restores the draft.
  const url=new URL(location.href);
  if(url.searchParams.has("take")){
-   for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition","row","cue","ground","left","right","camera"])url.searchParams.delete(key);
+   for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition","row","cue","ground","left","right","camera","voice"])url.searchParams.delete(key);
    if(["grip","face","sheath","kit","feet","cape"].includes(url.searchParams.get("detail")))url.searchParams.delete("detail");
    try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
  }
@@ -1425,8 +1425,10 @@ function attachCinema(){
      const from=marks(compiled);
      const index=from.findLastIndex(mark=>mark<=t);
      const offset=t-from[index];
-     scene.direction={...(scene.direction??Director.empty()),lineSet:key};
-     delete scene.direction.reading;
+     if(key!==undefined){
+       scene.direction={...(scene.direction??Director.empty()),lineSet:key};
+       delete scene.direction.reading;
+     }
      stop();rebuild();
      if(before&&compiled){
        const to=marks(compiled);

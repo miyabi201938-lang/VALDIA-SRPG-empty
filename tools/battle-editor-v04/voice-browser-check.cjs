@@ -3,6 +3,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const url=process.argv[2]||'http://127.0.0.1:4173/tools/battle-editor-v04/';
+const short=process.env.VOICE==='short';
 async function run(){
   const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   try{
@@ -16,14 +17,14 @@ async function run(){
       proto.start=function(...args){
         const pack=window.ValdiaAnime?.get();
         if(pack){
-          const found=[...pack.voices.values(),...pack.calls.values()].find(q=>q.buffer===this.buffer);
-          if(found)window.spoken.push([found.person||'serena',found.text||found.horse,args[0]]);
+          const found=[...pack.voices.values(),...pack.efforts.values(),...pack.calls.values()].find(q=>q.buffer===this.buffer);
+          if(found)window.spoken.push([found.person||'serena',found.effort||found.text||found.horse,args[0]]);
         }
         return start.apply(this,args);
       };
     });
     const ready=()=>page.waitForFunction(()=>film.dataset.ready==='true'&&filmCanvas.dataset.pending==='0',null,{timeout:90000});
-    await page.goto(url+'?take=clutch&ally=mira&v='+Date.now(),{timeout:90000});await ready();
+    await page.goto(url+'?take=clutch&ally=mira&voice='+(short?'short':'lines')+'&v='+Date.now(),{timeout:90000});await ready();
     const summary=await page.evaluate(()=>{
       const data=ValdiaAnime.get(),byPerson={};
       // Observe the cels actually used on the live battle portrait.
@@ -37,10 +38,16 @@ async function run(){
         if(!entry.buffer||entry.duration<.16||!entry.performance.keys.some(x=>x))throw Error('Empty audio '+entry.text);
         byPerson[entry.person]=(byPerson[entry.person]||0)+1;
       }
-      return {...byPerson,serena:data.calls.size};
+      for(const entry of data.efforts.values()){
+        if(!entry.buffer||entry.duration<.16||entry.duration<=entry.accent||!entry.performance.keys.some(x=>x))
+          throw Error('Empty effort '+entry.person+'/'+entry.effort);
+      }
+      return {...byPerson,serena:data.calls.size,efforts:data.efforts.size};
     });
     console.log(summary);
-    assert.deepEqual(summary,{mira:107,lucas:53,gareth:42,gina:42,felix:42,serena:2});
+    assert.deepEqual(summary,{mira:107,lucas:53,gareth:42,gina:42,felix:42,serena:2,efforts:40});
+    assert.equal(await page.inputValue('#filmVoiceStyle'),short?'short':'lines');
+    assert.equal(await page.locator('#voicePick option').count(),short?42:288);
     if(await page.getAttribute('#filmSound','aria-pressed')!=='true')await page.click('#filmSound');
     for(const person of ['mira','lucas','gareth','gina','felix']){
       await page.click('#filmSquad [data-id='+person+']');await ready();
@@ -56,8 +63,14 @@ async function run(){
       assert.equal(events.filter(e=>e[0]===person).length,6);
       assert.equal(events.length,person==='lucas'?7:6);
       assert.equal(new Set(events.map(e=>e[1])).size,events.length);
+      if(short)assert.deepEqual(events.slice(0,6).map(e=>e[1]),['evade','guard','quick','hit','critical','breath']);
       if(person==='lucas')assert.equal(events.at(-1)[1],'joy');
     }
+    await page.click('#filmFirst');await page.click('#filmContact');await ready();
+    const before=await page.locator('#result').textContent();
+    await page.selectOption('#filmVoiceStyle',short?'lines':'short');await ready();
+    assert.equal(await page.locator('#voicePick option').count(),short?288:42);
+    assert.equal(await page.locator('#result').textContent(),before);
     assert.deepEqual(errors,[]);
   }finally{await b.close()}
 }

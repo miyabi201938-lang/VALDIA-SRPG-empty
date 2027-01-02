@@ -11,19 +11,20 @@
     select.replaceChildren(...items.map(([k,v])=>new Option(v,k)));
     if(items.some(([k])=>k===current))select.value=current;
   };
-  async function decode(entries,calls){
-    if(!entries.size&&!calls.size)return;
+  async function decode(entries,calls,efforts=new Map()){
+    if(!entries.size&&!calls.size&&!efforts.size)return;
     const Offline=root.OfflineAudioContext||root.webkitOfflineAudioContext;
     // Keep the import budget independent of the shipped performances.
     let context,imported=0,bundled=0,failed=0;
     try{context=new Offline(1,1000,48000)}catch{
-      entries.clear();calls.clear();
+      entries.clear();calls.clear();efforts.clear();
       return 'このブラウザでは音声を展開できません。';
     }
-    for(const collection of [entries,calls])for(const [key,clip] of collection){
+    for(const collection of [entries,calls,efforts])for(const [key,clip] of collection){
       try{
         const data=await context.decodeAudioData(clip.data.slice().buffer);
-        if(data.duration>(clip.horse?2.6:18)||(clip.builtin?bundled+data.duration>900:imported+data.duration>480)||data.numberOfChannels>2)
+        if(data.duration>(clip.horse?2.6:clip.effort?1.5:18)||clip.accent>=data.duration||
+          (clip.builtin?bundled+data.duration>900:imported+data.duration>480)||data.numberOfChannels>2)
           throw Error('音声の長さが上限を超えています。');
         if(clip.builtin)bundled+=data.duration;else imported+=data.duration;
         clip.buffer=data;clip.duration=data.duration;
@@ -73,7 +74,12 @@
       };
     }
     const announce=s=>say('castPackStatus',s);
-    const voices=()=>own.checked&&!own.disabled&&ready?Anime.get().voices:new Map();
+    const style=$('filmVoiceStyle');
+    const short=()=>style.value==='short';
+    const bank=()=>short()?Anime.get().efforts:Anime.get().voices;
+    const voices=()=>own.checked&&!own.disabled&&ready?bank():new Map();
+    const requested=new URLSearchParams(location.search).get('voice');
+    if(requested==='short')style.value='short';
     const form=()=>[...document.querySelectorAll('#castEditor select,#castEditor button')];
     const stripKey=role=>role.country.id+'/'+(role.regular?'regular':'elite');
     function faces(role=O.cast(api.scene())){
@@ -206,7 +212,7 @@
         return el;
       };
       const person=label('strong','speaker',line.name);
-      if(Track.match(lastTake,line,Anime.get().voices))person.append(label('span','voice','音声あり'));
+      if(Track.match(lastTake,line,bank()))person.append(label('span','voice',short()?'掛け声':'音声あり'));
       button.append(label('span','at',time.toFixed(2)+'秒'),person,label('span','words',line.text));
       return button;
     }
@@ -237,14 +243,17 @@
     let recent,library=[],selectedFile,trial,previewReady=false;
     const horseTitle={joy:'セレナ　勝利のいななき',grief:'セレナ　敗北のいななき'};
     function buildMenu(data){
+      const speaking=short()?data.efforts:data.voices;
+      here.textContent=short()?'この掛け声':'この台詞';
       library=[];
       pick.replaceChildren();
       for(const [name,list] of [['セレナ',Array.from(data.calls.values())],...Object.keys(D.squad).map(id=>
-        [castName(id),Array.from(data.voices.values()).filter(v=>v.person===id)])]){
+        [castName(id),Array.from(speaking.values()).filter(v=>v.person===id)])]){
         if(!list.length)continue;
         const group=document.createElement('optgroup');group.label=name;
         for(const v of list){
-          group.append(new Option(v.horse?horseTitle[v.horse]:(v.provider==='local'?'端末　':'')+name+(D.newReading(v.person,v.text)?'・対決　':'　')+v.text,String(library.length)));
+          const suffix=v.effort?'・'+Track.effortNames[v.effort]+'　':D.newReading(v.person,v.text)?'・対決　':'　';
+          group.append(new Option(v.horse?horseTitle[v.horse]:(v.provider==='local'?'端末　':'')+name+suffix+v.text,String(library.length)));
           library.push(v);
         }
         pick.append(group);
@@ -266,7 +275,7 @@
         previewReady=!!latest;
         pick.querySelector('[data-silent]')?.remove();
         const call=Anime.get().calls.get(mark?.kind);
-        const v=selected?clipFor(selected,id)||call:latest||call||
+        const v=selected&&!short()?clipFor(selected,id)||call:latest||call||
           library.find(v=>v.person===id&&D.newReading(id,v.text)===(c.scene.direction?.lineSet==='acted'))||
           library.find(v=>v.person===id)||library.find(v=>v.person);
         if(v)pick.value=String(library.indexOf(v));
@@ -283,6 +292,7 @@
         !$('soundOn').checked?'戦闘は消音中です。試聴はできます。':
         !own.checked&&ready?'戦闘中の台詞音声はオフです。':
         Number($('speed').value)>1?'倍速時の台詞は字幕のみです。':
+        short()?'字幕は台詞のまま、動きに合わせて掛け声が流れます。':
         latest?'♪ '+castName(latest.person)+'　この台詞は戦闘中にも流れます。':
         mark&&Anime.get().calls.has(mark.kind)?'決着後に'+horseTitle[mark.kind]+'が流れます。':
         line?'今の台詞は字幕のみです。収録済みの声を選んで試聴できます。':'収録済みの声を選んで試聴できます。';
@@ -386,11 +396,14 @@
     };
     const exchanges=id=>Object.hasOwn(D.duel17,id)?D.duel17[id]:[];
     const inClutch=()=>api.scene().title===D.takes.clutch&&set.value==='acted';
-    const sampleList=id=>exchanges(id).filter(r=>inClutch()?!!r.cue:!r.cue&&(
+    const sampleList=id=>short()?[...bank().values()].filter(v=>v.person===id):exchanges(id).filter(r=>inClutch()?!!r.cue:!r.cue&&(
       ['brace','critical','victory'].includes(r.action)||r.staBand==='heavy'||r.health==='critical'
     )).map(r=>clipFor(r,id)).filter(Boolean);
     filter.onchange=()=>{api.stop();updateLines()};
     set.onchange=()=>api.setLines(set.value);
+    style.onchange=()=>{
+      api.stop();buildMenu(Anime.get());api.setLines();
+    };
     function selectForReading(){
       api.stop();
       const id=api.scene().motion.sides.ally.character;
@@ -420,7 +433,7 @@
     function syncSampler(id){
       sampler.hidden=!Object.hasOwn(D.duel17,id);
       sampler.disabled=!ready||!sampleList(id).length;
-      sampler.title=sampler.disabled?'同梱の声がありません':inClutch()?'窮地の声を順に聞く':'構え・必殺・勝利・瀕死・疲労の声を続けて聞く';
+      sampler.title=sampler.disabled?'同梱の声がありません':short()?'8種類の掛け声を順に聞く':inClutch()?'窮地の声を順に聞く':'構え・必殺・勝利・瀕死・疲労の声を続けて聞く';
     }
     const takes=root.ValdiaLineTakes.mount({
       stop:api.stop,audition:api.audition,voices:()=>Anime.get().voices,
@@ -460,7 +473,7 @@
       const total=Array.from(pack.shots.values()).reduce((n,rows)=>n+rows.length,0);
       const count=tabs.reduce((n,btn)=>n+api.rows(btn.dataset.person).filter(row=>clipFor(row,btn.dataset.person)).length,0);
       const cels=root.ValdiaSquadCels.count();
-      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+(cels?'　全身原画 '+cels:'')+(root.ValdiaActing?.ready()?'　表情 30':'')+(root.ValdiaDialogueFace.ready()?'　台詞表情 16':'')+(root.ValdiaKit?.ready()?'　装備 '+(30+root.ValdiaKit.propCount()):'')+'　音声 '+count+'本');
+      say('castCount','顔 '+pack.faces.size+'　横顔 '+pack.heads.size+'　原画 '+total+(cels?'　全身原画 '+cels:'')+(root.ValdiaActing?.ready()?'　表情 30':'')+(root.ValdiaDialogueFace.ready()?'　台詞表情 16':'')+(root.ValdiaKit?.ready()?'　装備 '+(30+root.ValdiaKit.propCount()):'')+'　音声 '+count+'本'+(pack.efforts.size?'　掛け声 '+pack.efforts.size+'本':''));
       const providers=rows.map(row=>clipFor(row)?.provider).filter(Boolean);
       const source=[...new Set(providers.map(p=>p==='local'?'端末':p==='sound'?'Sound':'Fish Audio'))].join('・');
       $('castExplain').textContent=castName(speaker)+'　'+covered+'/'+rows.length+'本　'+(covered?
@@ -512,7 +525,7 @@
           for(const el of $('castFaces').children)el.setAttribute('aria-pressed',String((role.regular?role.root:role.id)===el.dataset.unit));
         }else say('castState','固有人物');
       }
-      latest=Track.match(c,line,Anime.get().voices);
+      latest=Track.match(c,line,bank());
       trial=[c,id,line];previewLine(c,id,line);
       const msg=latest?(!own.checked?'声オフ':Number($('speed').value)>1?'倍速・字幕のみ':!$('soundOn').checked?'戦闘音オフ':'♪ '+castName(latest.person)):line?'字幕':'台本待機';
       say('castNow',msg);$('castNow').dataset.playable=String(!!latest);
@@ -597,8 +610,9 @@
           const v=list[i];
           const title=v.horse?'セレナ':castName(v.person);
           const rowType=exchanges(v.person).find(r=>r.text===v.text);
-          const version=pair?['① 初回版','② 演技版'][i]:rowType?'対決 ・ '+stateName(rowType):v.alternate?'演技版':'試聴';
-          pick.value=String(library.indexOf(pair?list[1]:v));
+          const version=pair?['① 初回版','② 演技版'][i]:v.effort?Track.effortNames[v.effort]:rowType?'対決 ・ '+stateName(rowType):v.alternate?'演技版':'試聴';
+          const slot=library.indexOf(pair?list[1]:v);
+          if(slot>=0)pick.value=String(slot);
           updateCompare();
           say('voiceNote',pair?'初回版 → 演技版　'+version+'を再生中':'試聴中　'+(v.horse?horseTitle[v.horse]:title+'　'+v.text));
           say('voiceWho',title+'　'+version);
@@ -630,7 +644,7 @@
     $('castToPack').onclick=()=>{
       const id=latest?.person||library[pick.value]?.person||speaker;
       if(id&&id!==speaker){api.stop();speaker=id;updateLines()}
-      if(latest){
+      if(latest&&!latest.effort){
         if(!suits(api.rows(speaker).find(v=>v.text===latest.text)??{})){filter.value='all';updateLines()}
         $('castLines').value=String(api.rows(speaker).findIndex(v=>v.text===latest.text));
         $('castLines').onchange();
@@ -640,6 +654,8 @@
     };
     function refresh(){
       const data=Anime.get(),hasArt=data.faces.size+data.shots.size+data.heads.size>0;
+      style.options[1].disabled=!data.efforts.size;
+      if(short()&&style.options[1].disabled)style.value='lines';
       portraits.clear();
       buildMenu(data);
       $('castJoy').disabled=!data.calls.has('joy');$('castGrief').disabled=!data.calls.has('grief');

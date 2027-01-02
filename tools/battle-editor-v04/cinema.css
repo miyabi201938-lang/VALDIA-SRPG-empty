@@ -329,6 +329,8 @@ body:has(#film:not([hidden])) {background:#10141b}
 #film :is(#lineSetBar,#castFilters) label {font-size:12px;color:var(--gold)}
 #film #lineSetBar :is(select,button) {min-height:38px;padding-inline:10px;font-size:13px}
 #film #lineSet {min-width:70px}
+#lineSetBar .voice-style {display:inline-flex;gap:6px;align-items:center}
+#film #filmVoiceStyle {color:var(--ink)}
 #film #castSampler {color:#a6e4da;border-color:#40706d}
 #film #castSampler[aria-pressed=true] {background:#245b52;color:#effffa}
 #film #castFilters {gap:10px;margin-top:10px}

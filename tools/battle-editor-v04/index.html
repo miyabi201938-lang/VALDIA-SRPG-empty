@@ -29,7 +29,7 @@
 #previewPanel .preview-heading h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #phase{display:block;min-width:0;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .damage-label[hidden]{display:none}
-</style><link rel="stylesheet" href="cinema.css?v=20270101-17"></head><body>
+</style><link rel="stylesheet" href="cinema.css?v=20270101-19"></head><body>
 <div id="filmNav" hidden>
   <a class="film-brand" href="../" title="エディタ選択へ">
     <svg viewBox="0 0 42 42" width="35" height="35" fill="currentColor" aria-hidden="true"><path d="M21 39 2 9 13 16 21 34 29 16 40 9ZM21 3l3 7-3 14-3-14ZM8 4l8 6 2 12-7-8ZM34 4l-8 6-2 12 7-8Z"/></svg>VALDIA
@@ -112,6 +112,10 @@
         <select id="lineSet" aria-label="味方の台詞集">
           <option value="standard">標準</option><option value="acted">対決</option>
         </select>
+        <label class="voice-style">声<select id="filmVoiceStyle" aria-label="戦闘中の声の種類">
+          <option value="lines">台詞</option>
+          <option value="short" disabled>掛け声</option>
+        </select></label>
         <button type="button" id="castSampler" aria-pressed="false" disabled>演じ分け</button>
         <button type="button" id="lineIndex">台本を見る</button>
       </div>
@@ -552,23 +556,23 @@
 <script src="motion-studio/turns.js?v=20261229-1"></script>
 <script src="motion-studio/render.js?v=20270101-18"></script>
 <script src="director-data.js?v=20270101-17"></script>
-<script src="dialogue-track.js?v=20270101-4"></script>
+<script src="dialogue-track.js?v=20270101-19"></script>
 <script src="portrait-performance.js?v=20261231-8"></script>
 <script src="dialogue-face.js?v=20270101-3"></script>
-<script src="anime-pack.js?v=20261229-6"></script>
+<script src="anime-pack.js?v=20270101-19"></script>
 <script src="mantle-art.js?v=20270101-18"></script>
 <script src="squad-cels.js?v=20270101-18"></script>
 <script src="tack.js?v=20270101-9"></script>
 <script src="trial-art.js?v=20270101-18"></script>
-<script src="trial-audio.js?v=20270101-1"></script>
+<script src="trial-audio.js?v=20270101-19"></script>
 <script src="face-rehearsal.js?v=20261231-8"></script>
 <script src="motion-book.js?v=20270101-15"></script>
 <script src="cast-book.js?v=20261231-6"></script>
 <script src="line-takes.js?v=20261231-5"></script>
-<script src="screening.js?v=20270101-6"></script>
+<script src="screening.js?v=20270101-19"></script>
 <script src="panorama.js?v=20270101-17"></script>
 <script src="cinema-stage.js?v=20270101-17"></script>
 <script src="film-frames.js?v=20261229-1"></script>
 <script src="cinema-output.js?v=20261229-1"></script>
 <script src="cinema-controls.js?v=20270101-17"></script>
-<script src="editor.js?v=20270101-17"></script></body></html>
+<script src="editor.js?v=20270101-19"></script></body></html>
