@@ -156,9 +156,8 @@
       const direction=s.actor==='ally'?1:-1,to=bank(s.target);
       const p=clamp((mt-s.start)/Math.max(.01,s.launch-s.start));
       const fromArrow=prior?.style==='ranged'&&prior.target===s.actor;
-      // A fresh gallop starts wide. A mounted archer's opponent is already
-      // in frame after a shot, so keep that window open through the turn.
-      const reveal=fromArrow?1:ease((p-.36)/.18);
+      // Both banks are visible from the first stride. The rider advances
+      // inside the near window while the defender stays on the far bank.
       const remaining=Math.abs(to-view.x);
       const x=lerp(to,view.x,ease(remaining/185));
       const shift={...view.shift};
@@ -168,12 +167,12 @@
       // relative to their ground. Preserve the selected divider angle.
       const entry=fromArrow?ease(p/.3):1;
       const end=1-ease((p-.7)/.29);
-      if(!prior||fromArrow)shift[s.actor]+=direction*lerp(206,-88,reveal)*end*entry;
+      if(!prior||fromArrow)shift[s.actor]-=direction*88*end*entry;
       const tip=clamp(.48+direction*Math.tan(scene.layout.angle*Math.PI/180)*.81);
-      const center=50+direction*lerp(66,tip*14*entry,reveal);
+      const center=50+direction*tip*14*entry;
       const opacity=ease(Math.abs(to-x)/124);
       // The two exposures must be identical by the time the line is gone.
-      return {...split(lens,shift,opacity,reveal),center,blur:view.blur*opacity};
+      return {...split(lens,shift,opacity),center,blur:view.blur*opacity};
     }
     const {ally,enemy}=view.shift;
     if(Math.abs(enemy-ally)<1e-7)return view;

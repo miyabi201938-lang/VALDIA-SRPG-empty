@@ -29,6 +29,13 @@ async function test(){
  const cc=E.compile(charge),first=cc.segments[0],frame0=E.evaluate(cc,0);
  eq(first.start,0,"charge starts at screen entry");eq(frame0.units.ally.pose,"move","charge starts running");ok(first.positions.start.ally<.24,"charge starts behind default position");
  eq(frame0.layout.chargeStage,"solo","solo camera starts on rider");
+ const pair=E.compile({...charge,layout:{...charge.layout,mode:'split'}});
+ const opening=E.evaluate(pair,0);
+ eq(opening.layout.chargeStage,"split","split charge starts on both units");
+ eq(opening.units.enemy.opacity,1,"defender is visible immediately");
+ eq(opening.units.ally.x,.25,"rider starts on own bank");
+ eq(E.evaluate(pair,first.launch).layout.split,false,"charge merges before impact");
+ eq(pair.final,cc.final,"framing keeps the same results");
  eq(frame0.units.ally.x,.46,"rider framed for solo");eq(frame0.units.enemy.opacity,0,"target not visible until reveal");
  ok(E.evaluate(cc,first.launch-.01).units.ally.x>frame0.units.ally.x,"charge approaches");eq(E.evaluate(cc,first.launch).units.ally.pose,"attack","charge joins attack");
  eq(cc.final,B.compile(B.example()).final,"charge final unchanged");eq(cc.segments[1].weaponMotion.charge,false,"normal counter unchanged");eq(E.compile(JSON.parse(JSON.stringify(cc.scene))).segments[0].approach,"charge","charge round trip");

@@ -1,3 +1,6 @@
+## 2027-01-02 騎兵の突撃は両者を映して開始
+- [浅瀬から街道へ](tools/battle-editor-v04/?take=cavalry&left=water&right=road&weather=snow) と [ルーカスの騎槍突撃](tools/battle-editor-v04/?take=showcase&ally=lucas&left=plain&right=forest) は、斜め分割で敵の待つ位置も最初のコマに表示。騎馬が近づくにつれて二つの画角がそろい、接敵時は一画面。全行程を追う「一枚絵パン」と固定撮影も選べる。
+
 ## 2027-01-02 騎馬の接地と地形の境目
 - [浅瀬から雪の街道へ](tools/battle-editor-v04/?take=cavalry&left=water&right=road&weather=snow) は蹄が着いた路面で水しぶき、粉雪、土煙を選ぶ。浮いている蹄から新しい波紋は出さず、接地で生じた水しぶきは川の同じ位置で消える。巻き戻し時も着地した時刻から計算する。
 - [森から川へ](tools/battle-editor-v04/?take=showcase&ally=lucas&left=forest&right=water) のように岸をまたぐときは前脚と後脚を別々に判定。歩兵も足ごとの位置を使う。雪と雨では晴天用の光の粒を消す。

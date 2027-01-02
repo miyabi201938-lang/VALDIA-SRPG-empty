@@ -205,7 +205,14 @@ test('the rider passes the bank while the defender holds position, then the two 
     const s=c.segments.find(s=>s.approach==='charge');
     const frame=u=>panels(c,s,s.start+u*(s.launch-s.start));
     const begin=frame(0),middle=frame(.58);
-    near(begin.reveal,key==='clutch'?1:0);
+    near(begin.reveal,1);near(begin.opacity,1);
+    near(begin.lens.enemy+begin.shift.enemy,P.span);
+    assert.ok(begin.center>=50&&begin.center<66);
+    for(let i=0;i<=60;i++){
+      const p=frame(i/100);
+      near(p.opacity,1);near(p.reveal,1);
+      near(p.lens.enemy+p.shift.enemy,P.span);
+    }
     if(key==='clutch'){
       const prev=c.segments[s.index-1],last=panels(c,prev,prev.impact);
       for(const side of ['ally','enemy']){

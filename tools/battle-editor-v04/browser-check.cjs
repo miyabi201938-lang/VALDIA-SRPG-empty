@@ -123,6 +123,12 @@ async function main(){
    assert.equal(await p.isDisabled('#castJoy'),false);
    assert.equal(await p.isDisabled('#castGrief'),false);
    const hasRider=async()=>String(await p.getAttribute('#filmCanvas','data-illustrated')).split(' ').includes('ally');
+   await click('filmFirst');await ready();
+   assert.equal(await p.getAttribute('#filmCanvas','data-camera'),'split');
+   assert.ok(Number(await p.getAttribute('#filmCanvas','data-right-pan'))>880);
+   await click('filmContact');await ready();
+   assert.equal(await p.getAttribute('#filmCanvas','data-camera'),'charge');
+   await click('filmFirst');await ready();
    assert.ok(await hasRider());
    assert.match(await p.locator('#filmFace').evaluate(i=>i.src),/trial-art\/faces\/lucas\.webp/);
    await click('castArt');await ready();assert.ok(!await hasRider());
