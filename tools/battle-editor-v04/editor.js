@@ -612,14 +612,16 @@ function renderFrame(frame,override=null){
  $("battleLine").hidden=!line;
  if(line){$text("battleLineName",line.name);$text("battleLineText",line.text);battleFaceFx=portraitFxValue(line.side,frame.time);battleFaceCharacter=scene.motion.sides[line.side].character;setImage($("battleLinePortrait"),line.portrait||"",$("battleLinePlaceholder"))}else{battleFaceFx=null;battleFaceCharacter="";setImage($("battleLinePortrait"),"",$("battleLinePlaceholder"))}
  const face=window.ValdiaDialogueFace;
- const speaking=Track.portraitCue(readings,line,frame.time,Number($("speed").value)||1);
+ const performanceRate=Number($("speed").value)||1;
+ const speaking=Track.portraitCue(readings,line,frame.time,performanceRate);
+ const bodyVoice=override||reducedFlashes()?null:Track.bodyCue(readings,'ally',frame.time,performanceRate);
  const pose=face.frame(battleFaceCharacter,line,frame.time,speaking,reducedFlashes());
  face.layer($("battleLineFacePose"),$("battleLinePortrait"),pose);
  paintBattlePortraitFx();if($("portraitFxPanel").open)paintSpeechPortraitFx();
  drawMedia(frame,override);drawReaction(frame,override);
- if(cinema?.active())renderCinema(frame,shotActors,line,damage,layout,layers,speaking,pose);
+ if(cinema?.active())renderCinema(frame,shotActors,line,damage,layout,layers,speaking,pose,bodyVoice);
  else cinema?.stage?.figures({E,scene,compiled,frame,layout,actors:shotActors,impactSample,preview:override?.side,
-   line,speaking,reduced:reducedFlashes(),stats:{ally:liveConfig("ally",frame.time),enemy:liveConfig("enemy",frame.time)}});
+   line,speaking,bodyVoice,reduced:reducedFlashes(),stats:{ally:liveConfig("ally",frame.time),enemy:liveConfig("enemy",frame.time)}});
  $text("phase",override?"ポーズ確認： "+sideLabel(override.side)+" "+poseLabel(override.pose):frame.phase+(frame.hitStopping?"（ヒットストップ）":"")+(frame.active>=0?" ／ "+(frame.active+1)+"件目":""));
 }
 function showTime(){
@@ -1192,7 +1194,7 @@ async function loadForFilm(initial=false){
    $("film").dataset.ready="true";
  }
 }
-function renderCinema(frame,actors,line,damage,layout,layers,speaking,pose){
+function renderCinema(frame,actors,line,damage,layout,layers,speaking,pose,bodyVoice){
  const configs={ally:portraitFxConfig("ally"),enemy:portraitFxConfig("enemy")};
  const stats={ally:liveConfig("ally",frame.time),enemy:liveConfig("enemy",frame.time)};
  const side=cinema.side(),a=scene.motion.sides[side],actor=actors[side];
@@ -1212,7 +1214,7 @@ function renderCinema(frame,actors,line,damage,layout,layers,speaking,pose){
  }
  const src=id=>$(id).dataset.requested||"";
  cinema.render({E,scene,compiled,frame,layout,actors,line,damage,configs,stats,media,sourceLabel,impactSample,
-   speaking,
+   speaking,bodyVoice,
    actionLabel:sideLabel(side)+" ・ "+poseLabel(actor.unit.pose),
    speechLabel:speechLabels[line?.action]||"個別指定",
    grade:Env.backgroundGrade(scene.environment),reaction:compiled.segments[frame.active]?reactionChoice(compiled.segments[frame.active]):null,

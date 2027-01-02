@@ -71,6 +71,45 @@ async function run(){
     await page.selectOption('#filmVoiceStyle',short?'lines':'short');await ready();
     assert.equal(await page.locator('#voicePick option').count(),short?288:42);
     assert.equal(await page.locator('#result').textContent(),before);
+    if(!short){
+      // Check the two painted ready poses separately from the portrait.
+      // A/B at the same time: the head and upper body must change, while
+      // the lower body and ground must remain bit-identical.
+      await page.selectOption('#filmVoiceStyle','lines');
+      await page.selectOption('#filmTake','duel');await page.click('#filmLoad');await ready();
+      for(const id of ['mira','lucas']){
+        await page.selectOption('#castAlly',id);await ready();
+        const check=await page.evaluate(person=>{
+          const fn=person==='mira'?'mira':'rider',api=ValdiaPerformanceCels,real=api[fn];
+          let active=0;
+          const frame=()=>{
+            filmSeek.value=person==='mira'?'.89':'1.27';
+            filmSeek.dispatchEvent(new Event('input'));
+            const {width:w,height:h}=filmCanvas;
+            return filmCanvas.getContext('2d').getImageData(0,Math.round(h*.15),Math.round(w*.45),Math.round(h*.51));
+          };
+          try{
+            api[fn]=(...args)=>fn==='mira'?null:args[0];
+            const still=frame();
+            api[fn]=(...args)=>{
+              const result=real(...args);
+              if(fn==='mira'?result:result?.breath)active++;
+              return result;
+            };
+            const live=frame(),replay=frame(),counts=[0,0,0];
+            for(let i=0;i<still.data.length;i+=4){
+              const lower=i/(4*still.width*still.height)>.72;
+              if(live.data[i]!==still.data[i])counts[+lower]++;
+              if(live.data[i]!==replay.data[i])counts[2]++;
+            }
+            return [active,...counts];
+          }finally{api[fn]=real}
+        },id);
+        console.log('upper-body performance',id,check);
+        assert.ok(check[0]>=2&&check[1]>150,id+' should speak in the painted stance');
+        assert.deepEqual(check.slice(2),[0,0]);
+      }
+    }
     assert.deepEqual(errors,[]);
   }finally{await b.close()}
 }

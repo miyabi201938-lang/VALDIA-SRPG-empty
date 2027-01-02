@@ -136,5 +136,17 @@
     const breath=level(t+1.1,4),stress=level(t-.65,3);
     return {jaw:fade*level(t,1),lift:fade*breath,accent:fade*(stress-level(t-3,4))};
   }
-  return {analyse,cell,delivery,paint,meter,fps};
+  // Draw breath during the free lead-in. The jaw stays closed until the
+  // voice starts, and no anticipation is added to a hit or a block.
+  function gesture(cue){
+    if(!cue)return;
+    const {clip,offset,breath}=cue;
+    const voice=delivery(clip,offset);
+    if(!breath||offset< -breath||offset>.115)return voice;
+    const u=clamp((offset+breath)/(breath+.115));
+    const inhale=Math.min(1,breath/.12)*.44*Math.sin(Math.PI*u)**2;
+    const {lift=0,accent=0,jaw=0}=voice||{};
+    return {lift:lift+inhale*(1-lift),accent:accent-inhale*.38,jaw};
+  }
+  return {analyse,cell,delivery,gesture,paint,meter,fps};
 });

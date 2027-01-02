@@ -109,6 +109,55 @@ test('a voiced subtitle keeps closed lips outside the audio, without an active v
   assert.equal(T.portraitCue(plan,{...line,side:'enemy'},.3),undefined);
   assert.equal(T.portraitCue([],line,.1),undefined);
 });
+test('the body breathes before an attack and finishes the cry after a subtitle change',()=>{
+  const clip={duration:.65,effort:'strike',person:'mira',performance:{keys:new Uint8Array(12).fill(3)}};
+  const row={time:1,side:'ally',text:'そこだ！',clip,breath:.14};
+  const spoken=[row],cue=(t,speed)=>T.bodyCue(spoken,'ally',t,speed);
+  const intake=Act.gesture(cue(.94));
+  assert.ok(intake.lift>.1);assert.equal(intake.jaw,0);
+  assert.equal(Act.cell(clip,cue(.94).offset),0);
+  assert.equal(cue(.83),undefined);
+  assert.equal(T.bodyCue([{...row,breath:0}],'ally',.94),undefined);
+  assert.equal(T.portraitCue(spoken,{side:'enemy',text:'ぐっ！'},1.2),undefined);
+  assert.equal(Act.gesture(cue(1.2)).jaw,1);
+  assert.equal(T.bodyCue(spoken,'enemy',1.2),undefined);
+  assert.equal(cue(1.2,2),undefined);assert.equal(cue(1.2,0),undefined);
+  assert.equal(cue(1.7),undefined);assert.equal(cue(1.5,.5),undefined);
+  assert.ok(Math.abs(cue(1.1,.5).offset-.2)<1e-6);
+});
+test('only the original six Mira ready drawings use registered shoulder, neck and lip joints',()=>{
+  const C=require('./performance-cels'),gear=require('./motion-studio/gear');
+  const img={naturalWidth:512,naturalHeight:512},voice={lift:.65,accent:.6,jaw:.8};
+  for(const sourcePose of ['ready','idle'])for(let frameIndex=0;frameIndex<6;frameIndex++){
+    const id=k=>'mira-mobile-infantry-sword-'+k+'-20261226';
+    const f={motionId:id(sourcePose),sourcePose,frameIndex,assetId:id('ready')+'-0'+(frameIndex+1),source:'github',height:512};
+    const a={registered:true,unit:{motionFrame:f},sheath:gear.registered(f)};
+    const rig=C.mira(a,img,voice);
+    assert.ok(rig.dy<0&&rig.nod>0&&rig.lean>0);
+    assert.ok(rig.lip[1]<rig.neck[1]&&rig.neck[1]<rig.root[1]);
+    assert.equal(C.mira({...a,local:true},img,voice),undefined);
+    assert.equal(C.mira({...a,registered:false},img,voice),undefined);
+    assert.equal(C.mira(a,img,null),undefined);
+    f.assetId='custom';assert.equal(C.mira(a,img,voice),undefined);
+  }
+});
+test('the grip and lance share a rigid rotation, without mutating saddle or override data',()=>{
+  const C=require('./performance-cels'),voice={lift:.8,accent:.72,jaw:.9};
+  const src=require('./trial-art/index.json').figures.lance[0];
+  const row=Object.freeze({...src,bundled:true,sheet:'lance',index:0});
+  const result=C.rider(row,voice),before=A.lancePose(row,.94),after=A.lancePose(result,.94);
+  const length=p=>Math.hypot(p.tip.x-p.hand.x,p.tip.y-p.hand.y);
+  assert.ok(after.hand.y<before.hand.y);
+  assert.ok(Math.abs(length(before)-length(after))<1e-6);
+  assert.ok(Math.abs((after.angle-before.angle)-result.breath.lean)<1e-6);
+  assert.deepEqual([row.x,row.y,row.box],[result.x,result.y,result.box]);
+  assert.equal(row.lance,src.lance);assert.equal(row.breath,undefined);
+  for(const extra of [{index:1},{bundled:false},{sheet:'dismount'},{lance:[0,0,0,1]}]){
+    const other={...row,...extra};
+    assert.equal(C.rider(other,voice),other);
+  }
+  assert.equal(C.rider(row,null),row);
+});
 test('speech keeps the hair and cape pinned while the hands stay on the weapon',()=>{
   const R=require('./motion-studio/rig'),M=require('./motion-studio/model');
   const {dist,sub,add,D}=R.math;

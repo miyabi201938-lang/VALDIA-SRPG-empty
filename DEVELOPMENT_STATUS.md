@@ -1,3 +1,7 @@
+## 2027-01-02 構えの発声と息継ぎ
+- [ミラの斬り込み](tools/battle-editor-v04/?take=duel&ally=mira)は構えの原画6枚に胸と首の支点を置き、剣・鞘・足を固定。[ルーカスの構え](tools/battle-editor-v04/?take=duel&ally=lucas)は鞍と手綱を固定して、利き手と槍だけを上体に追従させた。両者とも声の母音に合わせて口が開く。
+- 5人の攻撃前の間に短く息を吸う動きを追加。命中で字幕が相手に移っても掛け声の末尾まで発声側の体を動かす。被弾前に身構える予告は加えない。端末の「動きを減らす」や個人の差し替え原画は対象外。
+
 ## 2027-01-02 斜め分割の奥でパン
 - 新規の試写は「撮影」で「斜め分割」が初期値。[森から浅瀬への狙撃](tools/battle-editor-v04/?take=snipe&left=forest&right=water)では両者が立つ地形を維持し、矢が分割の外を飛ぶ間も左右の背景を少しずつ送る。分割中に画面から隠れた距離を矢の軌道に含める。
 - [浅瀬から都市に突撃](tools/battle-editor-v04/?take=cavalry&left=water&right=city)では、走り出しは騎馬、続いて斜め分割で相手の位置を見せる。接敵すると同じ地面に合流する。[弓と騎馬の交戦](tools/battle-editor-v04/?take=clutch&ally=lucas&left=plain&right=forest&voice=short)では射撃と接近に応じて分割が閉じたり開いたりする。

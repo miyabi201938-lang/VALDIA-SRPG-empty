@@ -157,7 +157,8 @@
       if(!clip)continue;
       const time=onset(c,line,clip,since);
       if(time<until-.005)continue;
-      list.push({time,sound:'dialogue',clip,side:line.side,text:line.text});
+      const breath=line.phase==='attack'?Math.min(.145,Math.max(0,time-until)):0;
+      list.push({time,sound:'dialogue',clip,side:line.side,text:line.text,breath});
       until=time+clip.duration;
     }
     return list;
@@ -166,6 +167,16 @@
     if(!line||speed>1||speed<=0)return;
     const cue=spoken.find(v=>v.side===line.side&&v.text===line.text&&time>=v.time&&time<v.time+v.clip.duration*speed);
     if(cue)return {clip:cue.clip,offset:(time-cue.time)/speed};
+  }
+  // A cry can end after the subtitle has switched to the defender.
+  // The body follows the performer, the portrait follows the displayed line.
+  function bodyCue(spoken,side,time,speed=1){
+    if(speed>1||speed<=0)return;
+    for(const {time:start,clip,side:who,breath=0} of spoken){
+      if(who!==side||!clip.performance)continue;
+      const offset=(time-start)/speed;
+      if(offset>=-breath&&offset<clip.duration)return {clip,offset,breath};
+    }
   }
   // A voiced subtitle can start before the performance or linger after
   // it. Supply a rest cel there without claiming any sound is playing.
@@ -208,5 +219,5 @@
       }
     }
   }
-  return {key,effortNames,effortKey,effortSlot,match,scripted,entries,fit,finish,plan,speaking,portraitCue,mix,horse};
+  return {key,effortNames,effortKey,effortSlot,match,scripted,entries,fit,finish,plan,speaking,bodyCue,portraitCue,mix,horse};
 });

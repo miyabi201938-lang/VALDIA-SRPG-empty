@@ -41,7 +41,7 @@
     const tasks=[];
     for(const [sheet,rows] of Object.entries(figures)){
       if(pack.shots.has(sheet))continue;
-      tasks.push([sheet,rows,image=>pack.shots.set(sheet,rows.map((row,index)=>({...row,index,sheet,image,bare:!!row.bareSHA256})))]);
+      tasks.push([sheet,rows,image=>pack.shots.set(sheet,rows.map((row,index)=>({...row,index,sheet,image,bundled:true,bare:!!row.bareSHA256})))]);
     }
     if(Object.keys(heads).some(id=>!pack.heads.has(id))){
       tasks.unshift(['heads',Object.values(heads),image=>{

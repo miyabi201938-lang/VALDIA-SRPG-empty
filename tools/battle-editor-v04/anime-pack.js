@@ -8,6 +8,7 @@
   const M=root.ValdiaModel??(typeof module==='object'?require('./motion-studio/model'):null);
   const schema='valdia-battle-screening-v1',limit=76*1024*1024;
   const O=root.ValdiaOpponents??(typeof module==='object'?require('./opponents'):null);
+  const Acting=root.ValdiaPerformanceCels??(typeof module==='object'?require('./performance-cels'):null);
   const sheets={knightArt:6,knightTravel:6,knightFall:6,miraFall:6,ride:6,lance:6,dismount:6,horseStep:6,
     footArt:6,footTravel:6,footFall:6,footWait:6,footRelease:6,serena:6};
   const need=(v,msg)=>{if(!v)throw Error(msg||'作画パックの形式が違います。')};
@@ -208,6 +209,11 @@
   }
   function paint(c,row,r){
     const {image,x,y,box=[0,0,image.width,image.height]}=row;
+    if(row.breath){
+      c.save();c.scale(r,r);c.translate(-x,-y);
+      Acting.paint(c,row.breath,()=>c.drawImage(image,...box,0,0,box[2],box[3]));
+      c.restore();return;
+    }
     c.drawImage(image,...box,-r*x,-r*y,r*box[2],r*box[3]);
   }
   function draw(c,row,k){
@@ -262,7 +268,7 @@
       if(action==='stand'){
         const t=z.b.brace;
         if(t>0&&t<1)return at('horseStep',t<.16?0:t<.52?1:t<.68?2:t<.8?3:t<.96?4:5)||at('lance',0);
-        return at('lance',0);
+        return Acting.rider(at('lance',0),z.delivery);
       }
       if(action==='charge')return at('lance',f<1?0:f<3?1:f<5.5?2:f<7?3:f<8.7?4:f<10?5:0);
     }

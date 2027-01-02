@@ -439,10 +439,11 @@
         (s?.outcome==='miss'||s&&D.mounted(v.scene,s.target,s))});
     z.ending=ending;
     z.reduced=v.reduced;
-    if(!v.single&&side==='ally'&&v.line?.side===side&&v.speaking?.clip.person===id){
-      const {clip,offset}=v.speaking;
+    if(!v.single&&!v.reduced&&side==='ally'&&v.bodyVoice?.clip.person===id){
+      const {clip,offset}=v.bodyVoice;
       z.vowel=root.ValdiaPerformance.cell(clip,offset);
-      R.speak(z,root.ValdiaPerformance.delivery(clip,offset));
+      z.delivery=root.ValdiaPerformance.gesture(v.bodyVoice);
+      R.speak(z,z.delivery);
     }
     const state=v.stats?.[side];
     z.tired=unit.hp<=.4*v.scene.units[side].maxHp||state?.sta<=.3*state?.maxSta;
@@ -531,7 +532,7 @@
     if(start)cache.set(s,release);
     return release;
   }
-  function painted(c,img,anchor,width,height){
+  function painted(c,img,anchor,width,height,rig){
     c.save();
     c.scale(anchor.mirror?-1:1,1);
     const x=-width*(anchor.mirror?1-anchor.anchorX:anchor.anchorX),y=-height*anchor.anchorY;
@@ -540,9 +541,17 @@
       root.ValdiaGear.paint(c,anchor.sheath,height/512,front);c.restore();
     };
     if(anchor.sheath&&!anchor.sheath.window)sheath(false);
-    c.drawImage(img,x,y,width,height);
+    if(rig){
+      c.save();c.translate(x,y);c.scale(width/512,height/512);
+      root.ValdiaPerformanceCels.paint(c,rig,()=>c.drawImage(img,0,0));
+      c.restore();
+    }else c.drawImage(img,x,y,width,height);
     if(anchor.sheath?.window)sheath(true);
     c.restore();
+  }
+  function readyVoice(v,side,a,img){
+    if(side!=='ally'||v.single||v.reduced||v.bodyVoice?.clip.person!=='mira'||img.src!==a.url)return;
+    return root.ValdiaPerformanceCels.mira(a,img,root.ValdiaPerformance.gesture(v.bodyVoice));
   }
   // The arc joins the *actual* cutting-edge samples. Draw it behind the
   // figure. No frame history: a paused cut looks the same after a seek.
@@ -707,7 +716,7 @@
       const anchor=v.previous[side];
       if((a.weaponAxis||a.shieldEdge)&&['attack','followup','critical','guard'].includes(u.pose))
         Object.assign(p,D.placeAxis(a.weaponAxis,p,width,height,a));
-      painted(c,img,anchor,width,height);
+      painted(c,img,anchor,width,height,readyVoice(v,side,a,img));
     }else if(cell){
       Anime.draw(c,cell,k);
     }else if(z) {
@@ -1303,7 +1312,7 @@
         ctx.save();ctx.translate(cv.width/2,cv.height-3);
         if(img){
           const height=512*point.scale/(.887*a.scale);
-          painted(ctx,img,a,height*img.naturalWidth/img.naturalHeight,height);
+          painted(ctx,img,a,height*img.naturalWidth/img.naturalHeight,height,readyVoice(v,side,a,img));
           ctx.restore();continue;
         }
         const z=vector(projects[side],side,{...v,single},a.unit,point);
