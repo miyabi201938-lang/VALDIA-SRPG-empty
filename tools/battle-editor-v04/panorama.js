@@ -5,7 +5,10 @@
   // Rear edge of the fighting surface in each full painting. The common
   // ground plane starts behind the boots. Never crop the sky to match a floor.
   const floors={fort:.804,plain:.669,forest:.629,road:.661,city:.656,water:.644,camp:.661};
-  const art=key=>'trial-art/scenery/'+key+'.webp?v=1';
+  const snowFloors={fort:.714,plain:.660,forest:.660,road:.662,city:.679,water:.655,camp:.676};
+  const weather=['clear','cloudy','rain','heavyRain','fog','denseFog','snow','blizzard','sandstorm'];
+  const winter=scene=>['snow','blizzard'].includes(scene.environment?.weather);
+  const art=(key,snow=false)=>'trial-art/scenery/'+(snow?'snow-':'')+key+'.webp?v=1';
   const clamp=x=>Math.max(0,Math.min(1,x));
   const ease=x=>(x=clamp(x),x*x*(3-2*x));
   const lerp=(a,b,t)=>a+(b-a)*t;
@@ -31,6 +34,7 @@
       if(Object.hasOwn(floors,get(key)))scene.layout.sides[side].terrain=get(key);
     }
     if(['auto','split','shared'].includes(get('camera')))scene.layout.mode=get('camera');
+    if(weather.includes(get('weather')))scene.environment.weather=get('weather');
   }
   // A short acceleration ramp at either end, with constant speed through
   // the middle. The tip stays inside the frame until it meets the target.
@@ -181,52 +185,63 @@
     const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
     return canvas;
   }
-  function paint(c,img,key){
-    const floor=Math.round(floors[key]*img.naturalHeight);
+  function paint(c,img,key,snow){
+    const floor=Math.round((snow?snowFloors:floors)[key]*img.naturalHeight);
     const edge=450+pad,cw=width+2*pad;
     const lip=key==='water'?3:0;
     c.drawImage(img,0,0,img.naturalWidth,floor-lip,0,0,cw,edge);
     c.drawImage(img,0,floor+lip,img.naturalWidth,img.naturalHeight-floor-lip,0,edge,cw,H+2*pad-edge);
   }
-  function join(left,right,a,b){
+  function edgeAt(y){
+    const h=H+pad*2;
+    const center=width*.5+pad+(y-h*.62)*.18+16*Math.sin(y*.026)+5*Math.cos(y*.065)+2*Math.sin(y*.17);
+    return {center,radius:75+(1-ease((y-170)/320))*167};
+  }
+  function join(left,right,a,b,snow){
     const w=width+pad*2,h=H+pad*2,cv=surface(w,h);
     const c=cv.getContext('2d');
-    paint(c,left,a);
+    paint(c,left,a,snow);
     if(a===b)return cv;
     // Join the two paintings in *world* space only once. A broad atmospheric
     // transition high in the distance narrows to a soft bank on the ground.
     const mask=surface(w,h),ink=mask.getContext('2d');
     for(let y=0;y<h;y+=2){
-      const sky=1-ease((y-170)/320);
-      const center=w*.5+(y-h*.62)*.18+16*Math.sin(y*.026)+5*Math.cos(y*.065)+2*Math.sin(y*.17);
-      const radius=75+sky*167;
+      const {center,radius}=edgeAt(y);
       const g=ink.createLinearGradient(center-radius,0,center+radius,0);
       g.addColorStop(0,'#0000');g.addColorStop(.22,'#0001');
       g.addColorStop(.78,'#000e');g.addColorStop(1,'#000');
       ink.fillStyle=g;ink.fillRect(0,y,w,2);
     }
     const tile=surface(w,h),layer=tile.getContext('2d');
-    paint(layer,right,b);
+    paint(layer,right,b,snow);
     layer.globalCompositeOperation='destination-in';
     layer.drawImage(mask,0,0);
     c.drawImage(tile,0,0);return cv;
   }
   function prepare(pool,layers,v){
     if(!accepts(v.scene,v.backgrounds))return null;
-    const [a,b]=terrains(v.scene),left=pool.get(art(a)),right=pool.get(art(b));
+    const [a,b]=terrains(v.scene);
+    let snow=winter(v.scene)&&[a,b].every(k=>Object.hasOwn(snowFloors,k));
+    let left=pool.get(art(a,snow)),right=pool.get(art(b,snow));
+    // A missing winter plate should not blank the stage or leave only
+    // one bank in summer. Keep the same two terrain IDs in the fallback.
+    if(snow&&(pool.failed(art(a,true))||pool.failed(art(b,true)))){
+      snow=false;left=pool.get(art(a));right=pool.get(art(b));
+    }
     if(!left||!right)return null;
     if(layers.left!==left||layers.right!==right){
-      layers.scenery=join(left,right,a,b);
+      layers.scenery=join(left,right,a,b,snow);
       layers.left=left;layers.right=right;
     }
     const settings=panels(v,track(v));
-    return {...settings,plate:layers.scenery,key:a+'-'+b,grounds:[a,b]};
+    return {...settings,plate:layers.scenery,key:a+'-'+b,grounds:[a,b],snow};
   }
-  function waterAt(view,x,side){
+  function waterAt(view,x,side,y=534){
     if(!view)return 0;
     const [a,b]=view.grounds;
     const lens=view.lens?.[side??(x<W/2?'ally':'enemy')]??view.x;
-    return lerp(+(a==='water'),+(b==='water'),ease((x+lens-width/2+57)/128));
+    const {center,radius}=edgeAt(y+pad);
+    return lerp(+(a==='water'),+(b==='water'),ease(.5+(x+lens+pad-center)/(radius*1.4)));
   }
   function draw(c,view,grade){
     const x=-pad-view.x;
@@ -247,7 +262,7 @@
     fade.addColorStop(1,'#090f22cc');
     c.fillStyle=fade;c.fillRect(-pad,-pad,W+pad*2,H+pad*2);c.restore();
   }
-  const api={floors,art,terrains,accepts,fromQuery,follow,track,panels,prepare,waterAt,draw,span};
+  const api={floors,snowFloors,winter,art,terrains,accepts,fromQuery,follow,track,panels,prepare,waterAt,draw,span};
   if(typeof module==='object')module.exports=api;
   root.ValdiaPanorama=api;
 })(globalThis);

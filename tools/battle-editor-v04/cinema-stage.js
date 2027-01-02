@@ -688,7 +688,7 @@
       p.cel=true;
     }else if(z&&(z.b.pose||z.shield?.brace>0||z.weapon.bow?.show||['attack','critical','followup','guard'].includes(u.pose)))bladeAxis(p,z,k);
     const launch=p.onHorse&&u.pose==='move';
-    const alpha=u.opacity,wet=Pan.waterAt(v.pan,p.x+(v.pan?.shift[side]??0),side);
+    const alpha=u.opacity,wet=Pan.waterAt(v.pan,p.x+(v.pan?.shift[side]??0),side,p.y);
     const spread=fallen?ease(elapsed,.42,1.13):0;
     c.save();
     c.translate(p.x,p.y);
@@ -704,7 +704,7 @@
         const r=(v.mt*2+rand(i+7))%1,y=-12-28*r*rand(i);
         const x=-sgn*((launch?122:38)+r*112);
         c.globalAlpha=alpha*.38*(1-r)*(1-wet);
-        oval(c,x,y,14+22*r,5+11*r,'#edc488');
+        oval(c,x,y,14+22*r,5+11*r,v.pan?.snow?'#c7dcf8':'#edc488');
       }
     }
     c.globalAlpha=alpha;
@@ -1213,6 +1213,7 @@
       canvas.dataset.drawing=v.pos.ally.drawing||'';
       canvas.dataset.camera=v.layout.split?'split':v.pan?.kind??'fixed';
       canvas.dataset.ground=v.pan?.key??'';
+      canvas.dataset.snow=v.pan?.snow?'true':'false';
       canvas.dataset.pan=(v.pan?.x??0).toFixed(2);
       canvas.dataset.leftPan=(v.pan?.lens?.ally??v.pan?.x??0).toFixed(2);
       canvas.dataset.rightPan=(v.pan?.lens?.enemy??v.pan?.x??0).toFixed(2);

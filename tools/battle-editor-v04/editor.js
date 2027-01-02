@@ -687,6 +687,7 @@ function renderTimeline(){
  if(!compiled)return;
  const [left,right]=window.ValdiaPanorama.terrains(scene);
  $("filmLeft").value=left;$("filmRight").value=right;$("filmCamera").value=scene.layout.mode;
+ $("filmWeather").value=scene.environment.weather;
  $("filmMatch").disabled=left===right&&scene.terrain===left&&E.SIDES.every(id=>scene.layout.sides[id].terrain==="inherit");
  for(let i=0;i<=5;i++)$("ruler").append(el("span",{text:(compiled.duration*i/5).toFixed(1)+"s"}));
  const tracks=[["ally","味方"],["enemy","敵"],["fx","効果"],["stop","停止"],["camera","カメラ"],["sound","効果音"],["hp","HP/SP"]];
@@ -892,6 +893,11 @@ function changeLandscape(){
  renderSplitFields();rebuild();warmShot();
 }
 $("filmCamera").onchange=()=>{scene.layout.mode=$("filmCamera").value;changeLandscape()};
+options($("filmWeather"),Array.from($("envWeather").options,o=>[o.value,o.text]));
+$("filmWeather").onchange=()=>{
+ $("envWeather").value=$("filmWeather").value;
+ $("envWeather").dispatchEvent(new Event("change"));
+};
 $("filmMatch").onclick=()=>{
  scene.terrain=$("filmLeft").value;
  for(const side of E.SIDES)scene.layout.sides[side].terrain="inherit";
@@ -1268,7 +1274,7 @@ function finishTake(){
  // A deep link opens the sample once. Reload after adopting or returning restores the draft.
  const url=new URL(location.href);
  if(url.searchParams.has("take")){
-   for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition","row","cue","ground","left","right","camera","voice"])url.searchParams.delete(key);
+   for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition","row","cue","ground","left","right","camera","voice","weather"])url.searchParams.delete(key);
    if(["grip","face","sheath","kit","feet","cape"].includes(url.searchParams.get("detail")))url.searchParams.delete("detail");
    try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
  }

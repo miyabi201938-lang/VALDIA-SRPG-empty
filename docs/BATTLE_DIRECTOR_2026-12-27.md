@@ -34,6 +34,11 @@
 - [一枚絵で弓と騎馬の攻防](../tools/battle-editor-v04/?take=clutch&ally=lucas&left=plain&right=forest&camera=auto&voice=short) は、射撃を防いだ位置から反撃。引き際に弓兵を映し、次の矢を受けた地点から最後の突撃につなぎます。
 - [秋の街道](../tools/battle-editor-v04/?take=cavalry&ground=road)、[都市の広場](../tools/battle-editor-v04/?take=showcase&ally=felix&ground=city)、[夕暮れの野営地](../tools/battle-editor-v04/?take=clutch&ally=mira&ground=camp)、[城塞の長弓戦](../tools/battle-editor-v04/?take=snipe&ground=fort)も試せます。
 
+「天候」は詳細編集と共通です。「雪」と「吹雪」では7地形が冬の原画に替わります。左右の足場は別々に指定でき、空模様は両側で共通です。雪上を駆けると粉雪が舞い、浅瀬では水が跳ねます。地形の判定は元のままです。
+
+- [雪の森と浅瀬](../tools/battle-editor-v04/?take=snipe&left=forest&right=water&weather=snow) の射撃では、同じ時間で「晴天」に切り替えると積雪の有無を比べられます。
+- [雪の峠から城門へ](../tools/battle-editor-v04/?take=showcase&ally=lucas&left=road&right=fort&weather=blizzard) では、ルーカスの突撃後にジーナを選ぶと、同じ吹雪の中で狙撃します。[冬の野営地](../tools/battle-editor-v04/?take=duel&ally=mira&ground=camp&weather=snow) では焚き火のそばでミラが戦います。
+
 「固定」と端末の「動きを減らす」では背景を移動しません。試写URLの `ground` は両側、`left` と `right` は左右の個別指定です。地形名は `plain`、`forest`、`road`、`water`、`city`、`fort`、`camp`。撮影は斜め分割が `camera=split`、一枚絵パンが `camera=auto`、固定が `camera=shared` です。
 
 ## 分割撮影で弓の距離を比べる

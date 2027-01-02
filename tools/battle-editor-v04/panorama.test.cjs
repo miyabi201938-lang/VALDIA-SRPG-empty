@@ -29,6 +29,43 @@ test('seven landscapes cover all valid terrain names, preserve authored backgrou
   }
 });
 
+test('winter art covers both banks without changing terrain, camera, strike times or results',()=>{
+  assert.deepEqual(Object.keys(P.snowFloors).sort(),Object.keys(P.floors).sort());
+  const base=make('snipe','gina',{camera:'split'});
+  const timing=c=>c.segments.map(s=>[s.release,s.impact,s.end]);
+  for(const key of Object.keys(P.snowFloors)){
+    const url=P.art(key,true).split('?')[0],buf=fs.readFileSync(path.join(__dirname,url));
+    assert.equal(buf.toString('utf8',0,4),'RIFF');
+    assert.equal(buf.toString('utf8',8,12),'WEBP');
+    assert.notEqual(url,P.art(key).split('?')[0]);
+    for(const weather of ['snow','blizzard','rain']){
+      const c=make('snipe','gina',{left:key,right:'forest',weather,camera:'split'});
+      assert.equal(c.scene.environment.weather,weather);
+      assert.equal(P.winter(c.scene),weather!=='rain');
+      assert.deepEqual(P.terrains(c.scene),[key,'forest']);
+      assert.deepEqual(c.final,base.final);assert.deepEqual(timing(c),timing(base));
+      const s=c.segments[0],t=(s.release+s.impact)*.5;
+      assert.deepEqual(panels(c,s,t),panels(base,base.segments[0],t));
+      P.fromQuery(c.scene,new URLSearchParams('weather=__proto__'));
+      assert.equal(c.scene.environment.weather,weather);
+    }
+  }
+});
+test('a failed winter image falls back to the ordinary pair, never mixing seasons',()=>{
+  const compiled=make('snipe','gina',{left:'forest',right:'water',weather:'snow'});
+  const scene=compiled.scene,s=compiled.segments[0],t=s.release;
+  const v={scene,compiled,s,t,mt:E.motionTime(s,t),layout:E.layoutAt(compiled,t),pos:{ally:{x:307},enemy:{x:973}}};
+  const left={},right={},layers={left,right,scenery:{}};
+  const items=new Map([[P.art('forest'),left],[P.art('water'),right],[P.art('forest',true),{}]]);
+  const pool={get:id=>items.get(id),failed:id=>id===P.art('water',true)};
+  const r=P.prepare(pool,layers,v);
+  assert.equal(r.snow,false);assert.deepEqual(r.grounds,['forest','water']);
+  assert.equal(r.plate,layers.scenery);
+  assert.equal(P.prepare(pool,layers,{...v,backgrounds:{enemy:'custom.jpg'}}),null);
+  pool.failed=()=>false;
+  assert.equal(P.prepare(pool,layers,v),null);
+});
+
 test('the target becomes the next shooter without a camera reset, and rewind is repeatable',()=>{
   const c=make('snipe','gina',{left:'forest',right:'water'});
   assert.deepEqual(P.terrains(c.scene),['forest','water']);

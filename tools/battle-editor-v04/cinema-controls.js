@@ -44,8 +44,9 @@
       if(d?.enemyAI)params.set('ai',d.enemyAI);
       if(d?.enemyNation)params.set('nation',d.enemyNation);
       if(lastCompiled?.scene.title===D.takes[series]){
-        const {layout,terrain}=lastCompiled.scene;
+        const {layout,terrain,environment}=lastCompiled.scene;
         params.set('camera',layout.mode);params.set('ground',terrain);
+        params.set('weather',environment.weather);
         params.set('left',layout.sides.ally.terrain);params.set('right',layout.sides.enemy.terrain);
       }
       api.take(series,params);
@@ -255,8 +256,9 @@
       const motion={arrow:'矢を追って移動',charge:'騎馬に並走',still:'固定撮影',split:'左右に分割'};
       const supplied=Object.values(v.backgrounds).some(Boolean);
       const [left,right]=root.ValdiaPanorama.terrains(scene);
-      put('filmLocation',supplied?'登録した背景を優先しています':(motion[camera]||'固定撮影')+
-        (camera==='split'?'':left===right?' ・ 一枚の風景':' ・ 二つの地形を接続'));
+      const snow=$('filmCanvas').dataset.snow==='true';
+      put('filmLocation',supplied?'登録した背景を優先しています':(snow?'雪景色 ・ ':'')+
+        (motion[camera]||'固定撮影')+(camera==='split'?'':left===right?' ・ 一枚の風景':' ・ 二つの地形を接続'));
       if($('filmCanvas').dataset.illustrated.split(' ').includes(actor))put('filmAssets','戦闘原画　'+v.E.templates[scene.motion.sides[actor].weapon].label);
     }
     function issue(message){

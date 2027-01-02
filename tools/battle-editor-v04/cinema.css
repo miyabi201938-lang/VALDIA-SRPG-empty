@@ -60,11 +60,12 @@ body:has(#film:not([hidden])) {background:#10141b}
 #film #filmLandscape select {padding:5px 6px}
 #filmLocation {font-size:12px;color:#aab9ce;flex:1 1 194px}
 @media(max-width:900px) {
-  #filmLandscape {display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:6px}
-  #filmLandscape label {flex-direction:column;align-items:stretch;gap:2px;font-size:12px}
+  #filmLandscape {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:6px}
+  #filmLandscape label {flex-direction:column;align-items:stretch;gap:2px;font-size:12px;min-width:0}
   #film #filmLandscape :is(select,button) {width:100%;font-size:13px;padding:4px}
   #film #filmLandscape button {font-size:11px}
-  #filmLocation {grid-column:span 2;line-height:1.4}
+  #film #filmLandscape #filmMatch {grid-column:span 2;align-self:end}
+  #filmLocation {grid-column:1/-1;line-height:1.4}
 }
 #filmView:fullscreen,#filmView.is-expanded {background:#080a0d;display:flex;flex-direction:column;justify-content:center}
 #filmView.is-expanded {position:fixed;inset:0;z-index:80;border-radius:0}
