@@ -384,7 +384,7 @@ async function main(){
    assert.deepEqual(await arrowPixels(.06),outArrow);
    assert.ok(await p.isVisible('#rangePlate'));
    assert.ok(await p.isVisible('#splitDivider'));
-   assert.ok(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('scenery/fort.webp'))));
+   assert.ok(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('scenery/day-fort.webp'))));
    await click('cinemaMode');await ready();
    await p.selectOption('#filmStance','standing');await ready();
    await click('filmRelease');assert.ok(Number(await value('filmSeek'))<release);

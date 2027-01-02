@@ -34,16 +34,19 @@ console.log("Cancellation, shared index, static terrain and existing connection 
 
 const firefly=require("../../tools/object-asset-editor/firefly-layout.js");
 const node=new N("image"),a=V.frameRecord(node,tiles.get("tree"),1,2,25);
-assert.equal(a.ms,800);assert.equal(a.phase,695);
-assert.equal(V.frameAt(a,105,false),a.first);
-assert.equal(V.frameAt(a,105,true),a.second);
-assert.equal(V.frameAt(a,105,true,false),a.first);
-assert.equal(V.frameRecord(node,{...tiles.get("tree"),type:"water"},3,4,60).phase,0);
+const animation=require('../../tools/hex-map-editor/animation-phase.js');
+assert.equal(a.ms,800);assert.equal(a.phase,animation.phase(tiles.get("tree"),1,2,1600,25));
+const next=a.ms-a.phase+.01;
+assert.equal(V.frameAt(a,next,false),a.first);
+assert.equal(V.frameAt(a,next,true),a.second);
+assert.equal(V.frameAt(a,next,true,false),a.first);
+assert.equal(V.frameRecord(node,{...tiles.get("tree"),type:"water"},3,4).phase,0);
+assert.equal(V.frameRecord(node,{...tiles.get("tree"),type:"water"},3,4,60).phase,960);
 assert.equal(V.frameRecord(node,{...tiles.get("tree"),connection:{}},0,0),null);
 let now=0,visible=true,active=0,loads=0;
 const anim=V.createAnimator({now:()=>now,visible:()=>visible,loadImage:()=>{loads++;return {complete:true,naturalWidth:100}},setTimer:()=>++active,clearTimer:()=>active--});
 anim.replace([a]);assert.equal(active,1);assert.equal(loads,1);
-now=105;anim.tick();assert.equal(node.attrs.href,a.second);
+now=next;anim.tick();assert.equal(node.attrs.href,a.second);
 anim.toggle(false);assert.equal(node.attrs.href,a.first);assert.equal(active,0);
 anim.toggle(true);assert.equal(active,1);
 visible=false;anim.refresh();assert.equal(active,0);

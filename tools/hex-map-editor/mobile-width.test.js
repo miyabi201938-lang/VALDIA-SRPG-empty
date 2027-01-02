@@ -3,7 +3,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{chromium}=require("playwright");
 const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");
-(async()=>{const browser=await chromium.launch();try{
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME});try{
  for(const width of [320,390,430]){
   const page=await browser.newPage({viewport:{width,height:844},isMobile:true,hasTouch:true});
   await page.setContent(html);

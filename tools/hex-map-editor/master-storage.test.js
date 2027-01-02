@@ -19,11 +19,12 @@ assert.equal(archived.index.archivedTiles[0].image,plan.record.image);
 assert.equal(archived.index.archivedTiles[0].animation.frame2Image,plan.record.animation.frame2Image);
 assert.ok(!archived.index.tiles.some(t=>t.id===tile.id));
 assert.throws(()=>storage.savePlan(archived.index,tile,png,png,"def"),/登録済み/);
-assert.throws(()=>storage.archivePlan(index,"road-engine","now"),/開発手順/);
+assert.throws(()=>storage.archivePlan(index,"road-engine","now"),/基本・未対応接続素材は保護/);
 const flame=storage.savePlan(index,{...tile,id:"test-flame",type:"light",lightSource:true,glowColor:"#ff9900"},png,png,"flame");
-const mixed=storage.savePlan(flame.index,{...tile,id:"test-burning-tree",animation:undefined,compositeParts:[{id:"test-flame",x:0,y:0,w:.5,h:1},{id:"test-flame",x:.5,y:0,w:.5,h:1}]},png,null,"mixed");
+const mixed=storage.savePlan(flame.index,{...tile,id:"test-burning-tree",animation:undefined,compositeParts:[{id:"test-flame",x:0,y:0,w:.5,h:1,phase:0},{id:"test-flame",x:.5,y:0,w:.5,h:1,phase:0}]},png,null,"mixed");
 assert.equal(mixed.record.compositeParts.length,2);
-assert.equal(mixed.files.length,1);
+assert.equal(mixed.files.length,0,"identical PNG reuses the published source");
+assert.equal(mixed.record.image,flame.record.image);
 const light=require("../object-asset-editor/composite-light.js");
 require("../object-asset-editor/firefly-layout.js");
 const doc={createElementNS(ns,tag){return {tag,attrs:{},children:[],setAttribute(k,v){this.attrs[k]=String(v)},append(n){this.children.push(n)}}}};
@@ -53,16 +54,18 @@ assert.ok(html.includes("#objectEditor[style*=\"display: none\"]"),"empty select
 assert.ok(html.includes("viewport.scrollLeft=scrollLeft;viewport.scrollTop=scrollTop;"),"board rebuild retains scroll position");
 const script=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 new vm.Script(script,{filename:"editor-inline.js"});
-const animationCode=script.slice(script.indexOf("function imageSource(t)"),script.indexOf("function key(c,r)"));
+const animationCode=script.slice(script.indexOf("function imageSource(t)"),script.indexOf("function destroyedSource(t)"))+
+ script.slice(script.indexOf("let objectScaleEdit="),script.indexOf("async function readSecondFrame("));
 let now=0,button={setAttribute(){},textContent:""},mockBoard={querySelectorAll:()=>[]};
-const animationContext={Date:{now:()=>now},document:{hidden:false},matchMedia:()=>({matches:false}),Image:class{constructor(){this.complete=true;this.naturalWidth=100}},$:id=>id==="board"?mockBoard:button,setInterval:()=>1,clearInterval:()=>{},console};
+const animationContext={state:{night:false},panSession:null,editorRouteCache:null,animatedGpu:null,syncWeather(){},
+ ValdiaAnimationPhase:require('./animation-phase'),Date:{now:()=>now},document:{hidden:false},matchMedia:()=>({matches:false}),Image:class{constructor(){this.complete=true;this.naturalWidth=100}},$:id=>id==="board"?mockBoard:button,setInterval:()=>1,clearInterval:()=>{},console};
 vm.createContext(animationContext);
 vm.runInContext(animationCode,animationContext);
-const node={href:"first.png",setAttribute(k,v){if(k==="href")this.href=v}};
+const node={href:"first.png",hasAttribute(){return false},getAttribute(k){return this[k]},setAttribute(k,v){if(k==="href")this.href=v}};
 const staticNode={href:"static.png",setAttribute(k,v){if(k==="href")this.href=v}};
 animationContext.node=node;animationContext.staticNode=staticNode;
 vm.runInContext('trackAnimation(node,{src:"first.png",type:"tree",animation:{frame2Src:"second.png",frameMs:800}},0,0);trackAnimation(staticNode,{src:"static.png"},0,0)',animationContext);
-now=900;vm.runInContext("tickAnimation()",animationContext);
+now=900-vm.runInContext("animatedNodes[0].phase",animationContext)+1600;vm.runInContext("tickAnimation()",animationContext);
 assert.equal(node.href,"second.png");assert.equal(staticNode.href,"static.png");
 button.onclick();assert.equal(node.href,"first.png");
 async function testClient(){
