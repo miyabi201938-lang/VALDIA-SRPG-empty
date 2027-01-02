@@ -45,17 +45,46 @@
     if(t>1-r)return 1-(1-t)**2/(2*r*(1-r));
     return (t-r*.5)/(1-r);
   }
+  const bank=side=>side==='enemy'?span:0;
+  const still=(x=span*.5)=>({x,shift:{ally:0,enemy:0},kind:'still',blur:0});
+  const distant=x=>({x,shift:{ally:-x,enemy:span-x},kind:'arrow',blur:0});
+  const rides=(s,cfg)=>s.approach==='charge'&&cfg.scroll&&cfg.speed>0;
+  // A turn boundary is a time marker, not a camera cut. Compute both ends
+  // from the score so that stepping backwards has the same result as playback.
+  function between(from,to,t){
+    const u=ease(t),mix=(a,b)=>lerp(a,b,u);
+    return {...to,x:mix(from.x,to.x),shift:{
+      ally:mix(from.shift.ally,to.shift.ally),enemy:mix(from.shift.enemy,to.shift.enemy)
+    }};
+  }
+  function resting(segments,i,cfg){
+    for(;i>=0;i--){
+      const prev=segments[i];
+      if(prev.style==='ranged')break;
+      if(rides(prev,cfg))return still(bank(prev.target));
+    }
+    return still();
+  }
+  // Make room for the next bow during the withdrawal, after hit-stop.
+  // This interval straddles two segments. Use battle time on both sides.
+  function openDistance(near,far,blade,shot,time){
+    const start=Math.min(blade.end,Math.max(blade.impact+(blade.hitStopSeconds||0)+.29,blade.settle,blade.end-.39));
+    const end=Math.min((shot.release??shot.launch)-.055,blade.end+.52);
+    return between(near,far,(time-start)/Math.max(.001,end-start));
+  }
   function track(v){
     const {compiled,s,mt,scene,reduced}=v;
     const cfg=scene.layout.charge;
     const auto=scene.layout.mode==='auto'&&!reduced&&!v.single&&!v.preview;
-    const fixed={x:span*.5,shift:{ally:0,enemy:0},kind:'still',blur:0};
-    if(!auto||!s)return fixed;
-    const prior=compiled.segments[s.index-1];
+    if(!auto||!s)return still();
+    const cuts=compiled.segments,prior=cuts[s.index-1],next=cuts[s.index+1];
+    const time=v.t??mt;
     const right=s.actor==='enemy';
     const at=right?span:0,to=span-at;
     if(s.style==='ranged'){
       const release=s.release??s.launch;
+      if(prior?.style==='melee'&&mt<release)
+        return openDistance(resting(cuts,prior.index,cfg),distant(at),prior,s,time);
       const u=clamp((mt-release)/Math.max(.001,s.impact-release));
       let x=lerp(at,to,follow(u));
       // A same-side follow-up must pick the archer back up first.
@@ -63,11 +92,19 @@
         const duration=Math.max(.001,release-s.start);
         x=lerp(to,at,ease((mt-s.start)/(.8*duration)));
       }
-      return {x,shift:{ally:-x,enemy:span-x},kind:'arrow',blur:0};
+      return distant(x);
     }
-    if(s.approach==='charge'&&cfg.scroll&&cfg.speed>0){
+    const rest=resting(cuts,s.index,cfg);
+    if(s.style==='melee'&&next?.style==='ranged'&&mt>=s.impact){
+      const view=openDistance(rest,distant(bank(next.actor)),s,next,time);
+      view.kind=rides(s,cfg)?'charge':'still';
+      return view;
+    }
+    if(rides(s,cfg)){
       const end=s.technique==='couch'?s.impact:s.launch;
       const u=clamp((mt-s.start)/Math.max(.01,end-s.start));
+      const start=prior?.style==='ranged'?distant(bank(prior.target)):
+        prior?resting(cuts,prior.index,cfg):distant(at);
       // Track the gallop, ease off as the leading hoof brakes, and let the
       // rider move across the remaining distance to the authored contact.
       const ramp=.72,tail=clamp((u-ramp)/(1-ramp));
@@ -77,20 +114,27 @@
       const path=travel+Math.max(0,cfg.speed/100-1)*travel*(1-travel);
       // A slower take also starts over the correct terrain. Cover more of
       // the remaining distance in the middle, before the final deceleration.
-      const x=lerp(at,to,lerp(path*path,path,clamp(cfg.speed/100)));
+      const fraction=lerp(path*path,path,clamp(cfg.speed/100));
+      const x=lerp(start.x,to,fraction);
       const release=ease((u-.68)/.32);
       const rider=right?W-383:383;
-      const shift={[s.actor]:(rider-v.pos[s.actor].x)*(1-release),[s.target]:to-x};
+      // After a shot the mount is already visible. Follow the first stride
+      // into the gallop instead of teleporting the horse to the tracking mark.
+      const enter=prior?ease(u/.22):1;
+      const shift={[s.actor]:lerp(start.shift[s.actor],rider-v.pos[s.actor].x,enter)*(1-release),
+        [s.target]:lerp(start.shift[s.target],0,fraction)};
       const blur=(cfg.speed/100)*ease(u/.13)*(1-ease((u-.72)/.26));
       return {x,shift,kind:'charge',blur};
     }
-    // During melee at the end of a charge the camera stays on the destination.
-    for(let i=s.index-1;i>=0;i--){
-      const prev=compiled.segments[i];
-      if(prev.style==='ranged')break;
-      if(prev.approach==='charge'&&cfg.scroll&&cfg.speed)return {...fixed,x:prev.target==='ally'?0:span};
+    if(s.style==='melee'&&prior?.style==='ranged'&&mt<s.impact){
+      // Hold the receiver through their line. Only close the gap as the
+      // counter actually starts moving, regardless of the recording length.
+      const firstStep=s.launch-(s.weaponMotion?.move??0)/1000;
+      const start=Math.max(prior.end,Math.min(firstStep-.078,s.impact-.46));
+      const end=Math.max(start+.001,s.impact-.055);
+      return between(distant(bank(prior.target)),rest,(mt-start)/(end-start));
     }
-    return fixed;
+    return rest;
   }
   function surface(w,h){
     const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;

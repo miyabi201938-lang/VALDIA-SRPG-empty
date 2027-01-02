@@ -29,6 +29,7 @@
 
 - [森林から河川へ](../tools/battle-editor-v04/?take=snipe&left=forest&right=water) は「放つ」から0.5倍速で試写します。狙撃を追うカメラが対岸で止まり、反撃ではその場から森へ戻ります。浅瀬の波紋は水面でだけ出ます。
 - [平地から森林へ](../tools/battle-editor-v04/?take=showcase&ally=lucas&left=plain&right=forest) はルーカスの突撃と一緒に草地を抜け、槍が届く直前でカメラが減速します。そのままジーナを選ぶと同じ場所で狙撃を比べられます。
+- [一枚絵で弓と騎馬の攻防](../tools/battle-editor-v04/?take=clutch&ally=lucas&left=plain&right=forest&camera=auto&voice=short) は、射撃を防いだ位置から反撃。引き際に弓兵を映し、次の矢を受けた地点から最後の突撃につなぎます。
 - [秋の街道](../tools/battle-editor-v04/?take=cavalry&ground=road)、[都市の広場](../tools/battle-editor-v04/?take=showcase&ally=felix&ground=city)、[夕暮れの野営地](../tools/battle-editor-v04/?take=clutch&ally=mira&ground=camp)、[城塞の長弓戦](../tools/battle-editor-v04/?take=snipe&ground=fort)も試せます。
 
 「固定」と端末の「動きを減らす」では背景を移動しません。試写URLの `ground` は両側、`left` と `right` は左右の個別指定です。地形名は `plain`、`forest`、`road`、`water`、`city`、`fort`、`camp`。撮影は `camera=auto`、`camera=shared`、`camera=split` です。

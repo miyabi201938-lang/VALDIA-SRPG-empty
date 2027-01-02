@@ -90,3 +90,38 @@ test('water line is in world space and ripples stay on the wet side',()=>{
   near(P.waterAt(view,1100),P.waterAt({...view,x:660},440));
   assert.equal(P.waterAt(null,111),0);
 });
+
+test('bow → close counter → bow → charge keeps both riders and terrain continuous across cuts',()=>{
+  for(const key of ['clutch','riposte']){
+    const c=make(key,'lucas',{left:'road',right:'water'});
+    const [arrow,check,second,ride]=c.segments;
+    const sample=(s,t)=>at(c,s,E.motionTime(s,t),{t});
+    const xyz=view=>[view.x,view.shift.ally,view.shift.enemy];
+    for(const [i,s] of c.segments.entries()){
+      const prior=c.segments[i-1];
+      if(prior){
+        const from=xyz(sample(prior,prior.end)),to=xyz(sample(s,prior.end));
+        from.forEach((x,j)=>near(x,to[j]));
+      }
+      // Seeking to any strike must leave both actors on their authored marks.
+      const v=sample(s,s.impact);
+      near(v.shift[s.target],0);
+      if(s.style==='melee')near(v.shift[s.actor],0);
+      assert.deepEqual(xyz(sample(s,s.impact+s.hitStopSeconds)),xyz(v));
+    }
+    near(sample(check,check.start).x,sample(arrow,arrow.impact).x);
+    near(sample(check,check.impact).x,P.span/2);
+    near(sample(second,second.release).x,P.span);
+    near(sample(ride,ride.start).shift.ally,0);
+    near(sample(ride,ride.start).x,sample(second,second.impact).x);
+    let previous;
+    const readings=[];
+    for(let t=arrow.impact;t<ride.impact;t+=1/60){
+      const s=c.segments.find(q=>q.end>t),view=xyz(sample(s,t));
+      if(previous)for(const [i,x] of view.entries())
+        assert.ok(Math.abs(x-previous[i])<66,key+' '+t+' component '+i);
+      previous=view;readings.push({t,s,view});
+    }
+    for(const {s,t,view} of readings.reverse())assert.deepEqual(xyz(sample(s,t)),view);
+  }
+});
