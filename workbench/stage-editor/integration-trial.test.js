@@ -56,6 +56,7 @@ const tests=async function tests(I,rules){
  ck(vg.snapshot().busy&&vg.snapshot().result===null,"busy until presentation ends");
  ck(captured.length===1&&captured[0].strike.hpAfter===0,"lethal result preserved");
  ck(captured[0].night===true&&captured[0].terrain==="forest"&&captured[0].terrains.ally==="plain"&&captured[0].terrains.enemy==="forest","map night and each side terrain");
+ ck(captured[0].timeOfDay==="night","legacy map night becomes a night battle");
  releaseMotion();await vp;
  ck(order.join(",")==="beforeBattle,motion,hpBelow,defeated,victory","post-strike and outcome notice order");
  ck(vg.snapshot().result==="victory"&&!vg.snapshot().busy,"victory after playback");

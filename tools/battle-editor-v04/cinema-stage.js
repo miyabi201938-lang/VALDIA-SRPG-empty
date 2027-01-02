@@ -1243,6 +1243,7 @@
       canvas.dataset.camera=v.layout.split?'split':v.pan?.kind??'fixed';
       canvas.dataset.ground=v.pan?.key??'';
       canvas.dataset.snow=v.pan?.snow?'true':'false';
+      canvas.dataset.timeOfDay=v.scene.night?'night':v.scene.timeOfDay??'day';
       canvas.dataset.pan=(v.pan?.x??0).toFixed(2);
       canvas.dataset.leftPan=(v.pan?.lens?.ally??v.pan?.x??0).toFixed(2);
       canvas.dataset.rightPan=(v.pan?.lens?.enemy??v.pan?.x??0).toFixed(2);

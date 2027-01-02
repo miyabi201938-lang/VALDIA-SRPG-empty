@@ -242,7 +242,8 @@ function ambientWeatherShade(e,sky=skyState(e)){
  return Math.min(.30,Math.max(base*(.55+.9*intensity),sky.cover*(sky.mode==="storm"?.20:.10)));
 }
 // A clear scene can skip all three offscreen layers. Grade and sky art live in the stage.
-function hasLayers(e){
+function hasLayers(e,period){
+ if(period&&period!=="day")return true;
  return e.weather!=="clear"||skyState(e).cover>0||visibilityState(e).obscurity>0||
    e.lightStrength>0||(e.brightness??100)!==100||!!e.lightning||
    fireLayerState(e.fire).siteStrength>0||fireLayerState(e.fireFront).siteStrength>0||
@@ -269,7 +270,7 @@ function create(rear,light,front){
   let cache=flameCache.get(variant);if(!cache){const canvas=rear.ownerDocument.createElement("canvas");canvas.width=112;canvas.height=96;cache={canvas,ctx:canvas.getContext("2d"),key:""};flameCache.set(variant,cache)}
   if(!cache.ctx)return null;const frame=Math.floor(t*24),key=frame+":"+wind;if(cache.key!==key){const im=cache.ctx.createImageData(112,96);im.data.set(fireField(112,96,frame/24+variant*2.13,1,wind));cache.ctx.putImageData(im,0,0);cache.key=key}return cache.canvas;
  }
- function draw(e,time,night=false,reduced=false,ambientTime=time,idle=false,output=null){
+ function draw(e,time,night=false,reduced=false,ambientTime=time,idle=false,output=null,period){
   if(!e||contexts.some(c=>!c))return;
   const W=640,H=360,t=Number.isFinite(ambientTime)?ambientTime:(Number.isFinite(time)?time:0),driftTime=t,a=e.intensity/100,ws=weatherState(e),vs=visibilityState(e),wind=ws.wind,motion=windMotionState(wind);
   for(const [i,c] of canvases.entries()){const rect=output||c.getBoundingClientRect(),w=Math.max(1,Math.min(1280,Math.round(rect.width))),h=Math.max(1,Math.min(720,Math.round(rect.height)));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const ctx=contexts[i];ctx.setTransform(w/W,0,0,h/H,0,0);ctx.clearRect(0,0,W,H)}
@@ -278,6 +279,14 @@ function create(rear,light,front){
   function haze(ctx,x,y,rx,ry,col,opacity){if(opacity<=0)return;ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(1,"transparent");ctx.globalAlpha=opacity;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()}
   const weather=e.weather;
   const sky=skyState(e);
+  // The same ambient light falls on both combatants, including in a
+  // stage battle. Keep the gauges, portraits and lettering outside it.
+  if(period==="morning"||period==="evening"||period==="night"){
+   const g=l.createLinearGradient(0,0,0,H);
+   const colors=period==="morning"?["#ffdda532","#ffd89512","#456ab52d"]:
+    period==="evening"?["#ffd3913d","#f9894226","#52245147"]:["#1a357243","#26437948","#0616345e"];
+   colors.forEach((col,i)=>g.addColorStop(i*.5,col));fill(l,g);
+  }
   if(sky.cover>0){
    const storm=sky.mode==="storm",cover=sky.cover,depth=H*sky.height;
    if(depth>0){

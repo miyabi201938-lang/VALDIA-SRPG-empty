@@ -1,3 +1,8 @@
+## 2027-01-02 マップと戦闘の時間帯・天候
+- [マップエディタ](tools/hex-map-editor/) の「時間帯・天候」で朝・昼・夕方・夜を選べる。試写ボタンで設定中の時刻と雨・雪・霧・風・雷の強さ（各0〜3）をバトルエディタに渡す。マップへ反映・保存する操作は「適用して閉じる」。以前の昼・夜のマップも読める。
+- [街道と城塞の昼](tools/battle-editor-v04/?take=cavalry&left=road&right=fort&time=day) と [夕方](tools/battle-editor-v04/?take=cavalry&left=road&right=fort&time=evening)。城塞と野営地に昼用の背景原画を追加。マップの時間帯は左右共通。ステージの確定済み攻防にも時間帯を渡す。
+- 戦闘の再生欄から「マップから読込」で端末のマップJSONかマップ内蔵のステージJSONを選ぶと、時間帯と環境だけを反映。左右の地形、台詞、技、戦闘結果を維持する。
+
 ## 2027-01-02 騎兵の突撃は両者を映して開始
 - [浅瀬から街道へ](tools/battle-editor-v04/?take=cavalry&left=water&right=road&weather=snow) と [ルーカスの騎槍突撃](tools/battle-editor-v04/?take=showcase&ally=lucas&left=plain&right=forest) は、斜め分割で敵の待つ位置も最初のコマに表示。騎馬が近づくにつれて二つの画角がそろい、接敵時は一画面。全行程を追う「一枚絵パン」と固定撮影も選べる。
 

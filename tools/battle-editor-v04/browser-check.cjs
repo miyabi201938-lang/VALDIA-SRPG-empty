@@ -340,13 +340,23 @@ async function main(){
    assert.deepEqual(await lens(),['still','forest-forest',512]);
    assert.equal(await label('result'),beforeLandscape);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
-   await p.goto(address+'?take=showcase&ally=lucas&left=road&right=city&camera=auto&weather=blizzard');await ready();
+   await p.goto(address+'?take=showcase&ally=lucas&left=road&right=city&camera=auto&time=evening&mapWeather=03132');await ready();
+   assert.equal(await value('filmPeriod'),'evening');assert.equal(await value('envWindSpeed'),'150');
    assert.equal(await sky(),'true');assert.equal(await value('filmWeather'),'blizzard');
    assert.deepEqual(await lens(),['charge','road-city',0]);
    await click('filmContact');await ready();assert.deepEqual(await lens(),['charge','road-city',1024]);
    await p.click('#filmSquad [data-id="gina"]');await ready();
    assert.deepEqual(await lens(),['arrow','road-city',0]);
    assert.equal(await sky(),'true');assert.equal(await value('envWeather'),'blizzard');
+   assert.equal(await value('filmPeriod'),'evening');assert.equal(await value('night'),'evening');
+   assert.equal(await value('envWindSpeed'),'150');assert.equal(await value('envFogOverlay'),'35');
+   await p.selectOption('#filmPeriod','morning');await ready();
+   assert.equal(await value('night'),'morning');
+   await p.setInputFiles('#filmMapFile',{name:'legacy.json',mimeType:'application/json',
+     buffer:Buffer.from(JSON.stringify({format:'valdia-hex-map',view:{night:true}}))});
+   await p.waitForFunction(()=>filmPeriod.value==='night');await ready();
+   assert.equal(await value('night'),'true');assert.equal(await value('filmWeather'),'clear');
+   assert.deepEqual(await lens(),['arrow','road-city',0]);
    console.log('Terrain selection, charge, shared camera, arrow tracking and editor sync OK');
    await p.goto(address+'?take=snipe&camera=split');await ready();
    assert.equal(await value('filmStance'),'snipe');

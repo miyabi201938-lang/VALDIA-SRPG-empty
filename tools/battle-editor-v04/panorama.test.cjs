@@ -55,7 +55,7 @@ test('a failed winter image falls back to the ordinary pair, never mixing season
   const compiled=make('snipe','gina',{left:'forest',right:'water',weather:'snow'});
   const scene=compiled.scene,s=compiled.segments[0],t=s.release;
   const v={scene,compiled,s,t,mt:E.motionTime(s,t),layout:E.layoutAt(compiled,t),pos:{ally:{x:307},enemy:{x:973}}};
-  const left={},right={},layers={left,right,scenery:{}};
+  const left={},right={},layers={left,right,scenery:{},time:'day'};
   const items=new Map([[P.art('forest'),left],[P.art('water'),right],[P.art('forest',true),{}]]);
   const pool={get:id=>items.get(id),failed:id=>id===P.art('water',true)};
   const r=P.prepare(pool,layers,v);

@@ -49,7 +49,7 @@
         params.set('weather',environment.weather);
         params.set('left',layout.sides.ally.terrain);params.set('right',layout.sides.enemy.terrain);
       }
-      api.take(series,params);
+      api.take(series,params,null,lastCompiled?.scene.title===D.takes[series]?lastCompiled.scene:null);
     }
     for(const id of ['mira','gareth','lucas','gina','felix']){
       const [name,,weapon]=M.people[id],key=M.signature(weapon,id==='lucas'?'rider':'foot');

@@ -4,11 +4,13 @@
   const W=1280,H=720,span=1024,width=W+span,pad=20;
   // Rear edge of the fighting surface in each full painting. The common
   // ground plane starts behind the boots. Never crop the sky to match a floor.
-  const floors={fort:.804,plain:.669,forest:.629,road:.661,city:.656,water:.644,camp:.661};
+  const floors={fort:.788,plain:.669,forest:.629,road:.661,city:.656,water:.644,camp:.661};
+  const eveningFloors={fort:.804,camp:.661};
   const snowFloors={fort:.714,plain:.660,forest:.660,road:.662,city:.679,water:.655,camp:.676};
   const weather=['clear','cloudy','rain','heavyRain','fog','denseFog','snow','blizzard','sandstorm'];
   const winter=scene=>['snow','blizzard'].includes(scene.environment?.weather);
-  const art=(key,snow=false)=>'trial-art/scenery/'+(snow?'snow-':'')+key+'.webp?v=1';
+  const art=(key,snow=false,time='day')=>'trial-art/scenery/'+(snow?'snow-':
+    time!=='evening'&&Object.hasOwn(eveningFloors,key)?'day-':'')+key+'.webp?v=1';
   const clamp=x=>Math.max(0,Math.min(1,x));
   const ease=x=>(x=clamp(x),x*x*(3-2*x));
   const lerp=(a,b,t)=>a+(b-a)*t;
@@ -184,22 +186,43 @@
     const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
     return canvas;
   }
-  function paint(c,img,key,snow){
-    const floor=Math.round((snow?snowFloors:floors)[key]*img.naturalHeight);
+  function paint(c,img,key,snow,time){
+    const sunset=time==='evening'&&!snow&&Object.hasOwn(eveningFloors,key);
+    const floor=Math.round((snow?snowFloors[key]:sunset?eveningFloors[key]:floors[key])*img.naturalHeight);
     const edge=450+pad,cw=width+2*pad;
     const lip=key==='water'?3:0;
     c.drawImage(img,0,0,img.naturalWidth,floor-lip,0,0,cw,edge);
     c.drawImage(img,0,floor+lip,img.naturalWidth,img.naturalHeight-floor-lip,0,edge,cw,H+2*pad-edge);
+    // Colour the full painting at load time. Light stays in world space
+    // when the windows slide, so the sky does not change at the divider.
+    if(time==='day')return;
+    const h=H+2*pad;
+    const wash=(mode,colors)=>{
+      const g=c.createLinearGradient(0,0,0,h);
+      colors.forEach(([at,col])=>g.addColorStop(at,col));
+      c.globalCompositeOperation=mode;c.fillStyle=g;c.fillRect(0,0,cw,h);
+    };
+    c.save();
+    if(time==='morning'){
+      wash('multiply',[[0,'#a5bae9'],[.42,'#ffeddf'],[1,'#a3b8de']]);
+      wash('screen',[[0,'#33263a'],[.39,'#f49d5677'],[.65,'#aa999936'],[1,'#31466611']]);
+    }else if(time==='evening'&&!sunset){
+      wash('multiply',[[0,'#8a609a'],[.38,'#ff8b51'],[.61,'#da7952'],[1,'#774664']]);
+      wash('screen',[[0,'#44233b'],[.34,'#f07138ad'],[.55,'#ba503868'],[1,'#3d1d4355']]);
+    }else if(time==='night'){
+      wash('multiply',[[0,'#637fb5'],[.48,'#9aaed8'],[1,'#8096bd']]);
+    }
+    c.restore();
   }
   function edgeAt(y){
     const h=H+pad*2;
     const center=width*.5+pad+(y-h*.62)*.18+16*Math.sin(y*.026)+5*Math.cos(y*.065)+2*Math.sin(y*.17);
     return {center,radius:75+(1-ease((y-170)/320))*167};
   }
-  function join(left,right,a,b,snow){
+  function join(left,right,a,b,snow,time){
     const w=width+pad*2,h=H+pad*2,cv=surface(w,h);
     const c=cv.getContext('2d');
-    paint(c,left,a,snow);
+    paint(c,left,a,snow,time);
     if(a===b)return cv;
     // Join the two paintings in *world* space only once. A broad atmospheric
     // transition high in the distance narrows to a soft bank on the ground.
@@ -212,7 +235,7 @@
       ink.fillStyle=g;ink.fillRect(0,y,w,2);
     }
     const tile=surface(w,h),layer=tile.getContext('2d');
-    paint(layer,right,b,snow);
+    paint(layer,right,b,snow,time);
     layer.globalCompositeOperation='destination-in';
     layer.drawImage(mask,0,0);
     c.drawImage(tile,0,0);return cv;
@@ -220,20 +243,21 @@
   function prepare(pool,layers,v){
     if(!accepts(v.scene,v.backgrounds))return null;
     const [a,b]=terrains(v.scene);
+    const time=v.scene.night?'night':v.scene.timeOfDay??'day';
     let snow=winter(v.scene)&&[a,b].every(k=>Object.hasOwn(snowFloors,k));
-    let left=pool.get(art(a,snow)),right=pool.get(art(b,snow));
+    let left=pool.get(art(a,snow,time)),right=pool.get(art(b,snow,time));
     // A missing winter plate should not blank the stage or leave only
     // one bank in summer. Keep the same two terrain IDs in the fallback.
     if(snow&&(pool.failed(art(a,true))||pool.failed(art(b,true)))){
-      snow=false;left=pool.get(art(a));right=pool.get(art(b));
+      snow=false;left=pool.get(art(a,false,time));right=pool.get(art(b,false,time));
     }
     if(!left||!right)return null;
-    if(layers.left!==left||layers.right!==right){
-      layers.scenery=join(left,right,a,b,snow);
-      layers.left=left;layers.right=right;
+    if(layers.left!==left||layers.right!==right||layers.time!==time){
+      layers.scenery=join(left,right,a,b,snow,time);
+      layers.left=left;layers.right=right;layers.time=time;
     }
     const settings=panels(v,track(v));
-    return {...settings,plate:layers.scenery,key:a+'-'+b,grounds:[a,b],snow};
+    return {...settings,plate:layers.scenery,key:a+'-'+b,grounds:[a,b],snow,time};
   }
   function waterAt(view,x,side,y=534){
     if(!view)return 0;

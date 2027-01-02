@@ -117,7 +117,7 @@ function play(scene,h,confirmedEvents=[]){
   const line=E.dialogueAt(c,t);$("qaSpeech").hidden=!line;
   if(line){const segment=c.segments.find(v=>t>=v.start&&t<v.end),event=segment&&confirmedEvents[segment.index];$("qaSpeechName").textContent=line.name;$("qaSpeechText").textContent=line.text;setImage($("qaSpeechPortrait"),event?.transientPortraits?.[line.phase]||line.portrait||"",$("qaSpeechDummy"))}else setImage($("qaSpeechPortrait"),"",$("qaSpeechDummy"));
   drawPortrait(line);
-  drawMedia(f);if(environmentRenderer&&Math.abs(t-envLast)>=1/30){try{environmentRenderer.draw(c.scene.environment,t,c.scene.night,reduced,t);envLast=t}catch(e){for(const cv of envLayers)cv.remove();environmentRenderer=null;console.warn("環境演出描画失敗",e)}}$("qaTime").textContent=t.toFixed(2)+" / "+c.duration.toFixed(2)+" 秒";
+  drawMedia(f);if(environmentRenderer&&Math.abs(t-envLast)>=1/30){try{environmentRenderer.draw(c.scene.environment,t,c.scene.night,reduced,t,false,null,c.scene.timeOfDay);envLast=t}catch(e){for(const cv of envLayers)cv.remove();environmentRenderer=null;console.warn("環境演出描画失敗",e)}}$("qaTime").textContent=t.toFixed(2)+" / "+c.duration.toFixed(2)+" 秒";
  }
  const state={stop,draw,handle:h,sounds:new Set()};running=state;
  if($("qaMediaSelection"))$("qaMediaSelection").textContent=plan?"背景 "+Object.values(plan.backgrounds).filter(Boolean).map(x=>x.id).filter((x,i,a)=>a.indexOf(x)===i).join(" / ")+" ｜ SE "+new Set(plan.events.filter(e=>e.sound).map(e=>e.sound)).size+"種 ｜ エフェクト "+new Set(plan.events.filter(e=>e.effectId).map(e=>e.effectId)).size+"種":"素材索引なし";

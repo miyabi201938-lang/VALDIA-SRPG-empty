@@ -513,7 +513,9 @@ function create(input,{dialogue=async()=>true,movie=null,onChange=()=>{},spawn=n
  }
  function presentationContext(a,b){
   const sides=a.side===b.side&&factions?{ally:presentationTerrain(a.cell),enemy:presentationTerrain(b.cell)}:{[a.side]:presentationTerrain(a.cell),[b.side]:presentationTerrain(b.cell)};
-  return {terrain:presentationTerrain(b.cell),terrains:sides,night:stage.map.view?.night===true,mapWeather:clone(stage.map.view?.weather??{})};
+  const view=stage.map.view??{};
+  const timeOfDay=["morning","day","evening","night"].includes(view.timeOfDay)?view.timeOfDay:(view.night?"night":"day");
+  return {terrain:presentationTerrain(b.cell),terrains:sides,timeOfDay,night:timeOfDay==="night",mapWeather:clone(view.weather??{})};
  }
  function goalProtects(g,cell){return g?.type==="reachCell"?g.cell===cell:g?.type==="reachZone"?stage.zones.some(z=>z.id===g.zoneId&&z.cells.includes(cell)):g?.goals?.some(x=>goalProtects(x,cell))??false}
  function outcomeNow(){return R.outcome({...stage,...goals},{units,completedRounds,defeatedCharacterIds:defeated,pendingEnemyReinforcement:pendingEnemyReinforcement(),...(factions?{factions,pendingFactions:pendingFactions()}: {})})}

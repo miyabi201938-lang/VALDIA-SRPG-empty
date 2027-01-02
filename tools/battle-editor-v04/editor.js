@@ -4,6 +4,8 @@
 const M=window.ValdiaMotionModel,S=window.ValdiaMotionStorage,A=window.ValdiaBattleMotionAssets,E=window.ValdiaBattleMotion?.create()||window.ValdiaBattlePresentation,$=id=>document.getElementById(id);
 if(!E)throw Error("戦闘演出エンジンを読み込めません");
 const Director=window.ValdiaDirectorData;
+const FieldView=window.ValdiaFieldView;
+const periodValue=view=>({day:"false",night:"true"})[FieldView.period(view)]??FieldView.period(view);
 const Anime=window.ValdiaAnime,Cast=window.ValdiaOpponents,Track=window.ValdiaDialogueTrack;
 let screening=null,liveScore=[],readings=[];
 const sharedBase=location.protocol==="file:"?S.base:new URL("../../",document.baseURI).href;
@@ -501,7 +503,7 @@ function canAmbientPreview(){
 function scheduleAmbientPreview(){
  stopAmbientPreview();if(!canAmbientPreview())return;
  ambientTimer=setTimeout(()=>{ambientTimer=0;if(!canAmbientPreview())return;
-  const seconds=ambientNow();environmentRenderer.draw(scene.environment,t,scene.night,reducedFlashes(),seconds,true);tickAmbientAudio(seconds);scheduleAmbientPreview();
+  const seconds=ambientNow();environmentRenderer.draw(scene.environment,t,scene.night,reducedFlashes(),seconds,true,null,FieldView.period(scene));tickAmbientAudio(seconds);scheduleAmbientPreview();
  },window.matchMedia("(pointer:coarse), (max-width:760px)").matches?125:65);
 }
 $("ambientPreview").addEventListener("change",()=>{if(!playing&&!poseMode)showTime();if(audioAllowed())syncRumble();else stopAmbientAudio();scheduleAmbientPreview()});
@@ -559,8 +561,8 @@ function impactSample(segment,at=segment.impact){
 }
 function renderFrame(frame,override=null){
  scheduleAmbientPreview();const seconds=frameExport?frame.time:ambientNow();if(ambientAudioReady&&audioAllowed())startAmbientAudioTimer();
- const layers=!cinema?.active()||Env.hasLayers(scene.environment);
- if(layers)environmentRenderer.draw(scene.environment,override?.seconds??frame.time,scene.night,reducedFlashes(),$("ambientPreview").checked||playing||poseMode?seconds:frame.time,false,cinema?.active()?{width:960,height:540}:null);
+ const layers=!cinema?.active()||Env.hasLayers(scene.environment,FieldView.period(scene));
+ if(layers)environmentRenderer.draw(scene.environment,override?.seconds??frame.time,scene.night,reducedFlashes(),$("ambientPreview").checked||playing||poseMode?seconds:frame.time,false,cinema?.active()?{width:960,height:540}:null,FieldView.period(scene));
  tickAmbientAudio(seconds);
  const units=frame.units,shotActors={};
  $("preview").classList.toggle("night",scene.night);
@@ -688,6 +690,7 @@ function renderTimeline(){
  const [left,right]=window.ValdiaPanorama.terrains(scene);
  $("filmLeft").value=left;$("filmRight").value=right;$("filmCamera").value=scene.layout.mode;
  $("filmWeather").value=scene.environment.weather;
+ $("filmPeriod").value=FieldView.period(scene);$("night").value=periodValue(scene);
  $("filmMatch").disabled=left===right&&scene.terrain===left&&E.SIDES.every(id=>scene.layout.sides[id].terrain==="inherit");
  for(let i=0;i<=5;i++)$("ruler").append(el("span",{text:(compiled.duration*i/5).toFixed(1)+"s"}));
  const tracks=[["ally","味方"],["enemy","敵"],["fx","効果"],["stop","停止"],["camera","カメラ"],["sound","効果音"],["hp","HP/SP"]];
@@ -808,7 +811,7 @@ function renderSplitFields(){
 }
 function renderAll(){
  renderSplitFields();renderMotionFields();renderEnvironmentFields();renderPortraitFxFields();
- $("title").value=scene.title;$("terrain").value=scene.terrain;$("night").value=String(scene.night);
+ $("title").value=scene.title;$("terrain").value=scene.terrain;$("night").value=periodValue(scene);
  for(const side of E.SIDES)editUnit(side);
  renderStrikes();renderAssetFields();rebuild()
 }
@@ -894,6 +897,25 @@ function changeLandscape(){
 }
 $("filmCamera").onchange=()=>{scene.layout.mode=$("filmCamera").value;changeLandscape()};
 options($("filmWeather"),Array.from($("envWeather").options,o=>[o.value,o.text]));
+options($("filmPeriod"),Object.entries(FieldView.times));
+$("filmPeriod").onchange=()=>{FieldView.setTime(scene,$("filmPeriod").value);rebuild()};
+function mapLighting(target,view){
+ FieldView.setTime(target,view.timeOfDay);
+ if(view.weather)Object.assign(target.environment,window.ValdiaBattleMotion.environmentFromMap(view.weather));
+}
+$("filmMapLoad").onclick=()=>$("filmMapFile").click();
+$("filmMapFile").onchange=async()=>{
+ const input=$("filmMapFile"),file=input.files?.[0];input.value="";
+ if(!file)return;
+ const before=scene;
+ try{
+   if(file.size>12*1024*1024)throw Error("マップ・ステージJSONは12MBまでです。");
+   const view=FieldView.read(JSON.parse(await file.text()));
+   if(before!==scene)return;
+   mapLighting(scene,view);renderEnvironmentFields();rebuild();
+   cinema.hint("マップの時間帯と天候を反映しました。左右の地形はそのままです。");
+ }catch(e){cinema.hint(e instanceof SyntaxError?"マップ・ステージJSONの内容を確認してください。":e.message)}
+};
 $("filmWeather").onchange=()=>{
  $("envWeather").value=$("filmWeather").value;
  $("envWeather").dispatchEvent(new Event("change"));
@@ -957,7 +979,7 @@ $("chargeExample").onclick=()=>{
 };
 $("rangedExample").onclick=()=>{if(!confirm("編集中のシーンを遠距離の例に置き換えますか？"))return;const x=E.example();x.title="弓による遠距離戦闘（仮）";x.units.ally.name="味方弓兵";x.units.ally.weapon="弓";x.strikes=[{actor:"ally",outcome:"hit",style:"ranged",damage:12,spCost:0,timing:{...E.defaults,travel:.7}}];x.layout={mode:"auto",angle:15,sides:{ally:{terrain:"forest"},enemy:{terrain:"plain"}}};acceptScene(x);status("遠距離戦闘の例を読み込みました。")};
 options($("terrain"),Object.entries(E.terrainNames));options($("assetPose"),previewPoses.map(p=>[p,poseLabel(p)]));
-$("title").addEventListener("change",()=>{scene.title=$("title").value;rebuild()});$("terrain").addEventListener("change",()=>{scene.terrain=$("terrain").value;rebuild()});$("night").addEventListener("change",()=>{scene.night=$("night").value==="true";rebuild()});
+$("title").addEventListener("change",()=>{scene.title=$("title").value;rebuild()});$("terrain").addEventListener("change",()=>{scene.terrain=$("terrain").value;rebuild()});$("night").addEventListener("change",()=>{const n=$("night").value;FieldView.setTime(scene,n==="true"?"night":n==="false"?"day":n);rebuild()});
 $("play").onclick=play;$("pause").onclick=()=>{stop();showTime()};$("rewind").onclick=()=>seekTo(0);$("skip").onclick=()=>{if(compiled)seekTo(compiled.duration)};
 $("seek").addEventListener("input",e=>seekTo(e.target.value));$("soundOn").addEventListener("change",()=>{if(!$("soundOn").checked){stopAudio();$text("ambientAudioStatus","消音中")}else syncRumble()});
 $("download").onclick=download;$("importButton").onclick=()=>$("importFile").click();$("importFile").addEventListener("change",async e=>{await importFile(e.target.files[0]);e.target.value=""});
@@ -1249,7 +1271,7 @@ function setCondition(side,params){
  return note;
 }
 // Trial takes have no access to the committed draft until the user explicitly adopts a take.
-function openTake(key,params=null,selection=null){
+function openTake(key,params=null,selection=null,source=null){
  if(!draftReady||draftBusy||draftBlocked||!compiled){
    cinema.hint("下書きの復元または入力の確認を先に行ってください。");return false;
  }
@@ -1261,6 +1283,12 @@ function openTake(key,params=null,selection=null){
  }else next=Director.example(E,key,params);
  // Only new sample takes get the two-window camera. Preserve existing drafts.
  if(next.layout.mode==="auto")next.layout.mode="split";
+ if(source){
+   next.environment=structuredClone(source.environment);
+   FieldView.setTime(next,FieldView.period(source));
+ }
+ const mapWeather=FieldView.fromQuery(params);
+ mapLighting(next,{timeOfDay:params?.get("time"),weather:mapWeather});
  window.ValdiaPanorama.fromQuery(next,params);
  if(!tryout)tryout={scene:structuredClone(scene),images:draftImages(),version:draftAssetVersion,t,selected,side:$("filmSide").value};
  $("filmTrial").hidden=false;cinema.stage.trim();
@@ -1274,7 +1302,7 @@ function finishTake(){
  // A deep link opens the sample once. Reload after adopting or returning restores the draft.
  const url=new URL(location.href);
  if(url.searchParams.has("take")){
-   for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition","row","cue","ground","left","right","camera","voice","weather"])url.searchParams.delete(key);
+   for(const key of ["take","nation","ai","ally","book","pair","angle","move","lines","condition","row","cue","ground","left","right","camera","voice","weather","time","mapWeather"])url.searchParams.delete(key);
    if(["grip","face","sheath","kit","feet","cape"].includes(url.searchParams.get("detail")))url.searchParams.delete("detail");
    try{history.replaceState(history.state,"",url)}catch{/* Retain the draft on restricted browser origins. */}
  }
