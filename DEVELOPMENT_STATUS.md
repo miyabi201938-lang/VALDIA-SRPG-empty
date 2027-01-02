@@ -1,3 +1,7 @@
+## 2027-01-02 騎馬の接地と地形の境目
+- [浅瀬から雪の街道へ](tools/battle-editor-v04/?take=cavalry&left=water&right=road&weather=snow) は蹄が着いた路面で水しぶき、粉雪、土煙を選ぶ。浮いている蹄から新しい波紋は出さず、接地で生じた水しぶきは川の同じ位置で消える。巻き戻し時も着地した時刻から計算する。
+- [森から川へ](tools/battle-editor-v04/?take=showcase&ally=lucas&left=forest&right=water) のように岸をまたぐときは前脚と後脚を別々に判定。歩兵も足ごとの位置を使う。雪と雨では晴天用の光の粒を消す。
+
 ## 2027-01-02 天候と冬の背景
 - 再生欄の「天候」で詳細編集と同じ9種類を選択。平地・森林・河川・街道・都市・城塞・野営地に冬の横長原画を各1枚追加。雪と吹雪で積雪した背景になり、同じ試写内で隊員を交代しても地形、撮影、天候を維持する。
 - [雪の森から川への狙撃](tools/battle-editor-v04/?take=snipe&left=forest&right=water&weather=snow) と [峠から城塞への突撃](tools/battle-editor-v04/?take=showcase&ally=lucas&left=road&right=fort&weather=blizzard) で確認。地面の境界に水しぶきと粉雪の位置を合わせる。天候や撮影の選択で戦闘結果は変えない。登録した背景は優先する。

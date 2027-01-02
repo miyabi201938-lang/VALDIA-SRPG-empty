@@ -128,6 +128,39 @@ test('water line is in world space and ripples stay on the wet side',()=>{
   assert.equal(P.waterAt(null,111),0);
 });
 
+test('the two banks meet between the horse’s front and hind hooves even in split view',()=>{
+  const pan={x:0,lens:{ally:790,enemy:1010},shift:{ally:-18,enemy:0},grounds:['water','road']};
+  const v={pos:{ally:{x:400,y:534,onHorse:true}},pan};
+  const stand={bundled:true,sheet:'lance',ratio:1,index:0};
+  const {surface,feet}=P.footing(v,'ally',null,1,stand);
+  assert.deepEqual(feet.map(surface),[1,1,0,0]);
+  assert.deepEqual(P.footing(v,'ally',null,1,{...stand,sheet:'ride',index:2}).feet,[]);
+  const z={P:p=>p,worldScale:.5,horse:{legs:[{toe:[41,0],step:{contact:true}},{toe:[-75,-24],step:{contact:false}}]}};
+  assert.deepEqual(P.footing(v,'ally',z,2,{...stand,bundled:false}).feet,[41]);
+  assert.deepEqual(P.footing(v,'ally',z,2,null).feet,[41]);
+});
+
+test('a galloping hoof leaves its wake fixed on the ground even while all legs are airborne',()=>{
+  const cell={sheet:'ride',index:1,ratio:1,bundled:true};
+  for(const camera of ['split','auto']){
+    const compiled=make('cavalry','lucas',{left:'water',right:'city',camera});
+    const s=compiled.segments[0],scene=compiled.scene;
+    const touch=(s.launch-s.start)*.29+s.start;
+    function plume(dt){
+      const t=touch+dt;
+      const v={pos:{ally:{x:380,y:534}},scene,compiled,t,mt:t,s,layout:E.layoutAt(compiled,t)};
+      v.pan=P.panels(v,P.track(v));
+      const z={f:2+dt*(s.weaponMotion?.moveRate||1)/.046,c:{ms:46}};
+      assert.equal(P.hoofbeats({...v,reduced:true},'ally',z,1,cell),null);
+      assert.equal(P.hoofbeats(v,'ally',z,1,{...cell,bundled:false}),null);
+      const beat=P.hoofbeats(v,'ally',z,1,cell).find(b=>b.id===2);
+      return beat&&beat.x+v.pan.shift.ally+(v.pan.lens?.ally??v.pan.x);
+    }
+    const at=plume(0);assert.ok(Number.isFinite(at));
+    for(const age of [.18,.126,.061,.01,.18,0])near(plume(age),at);
+  }
+});
+
 function panels(c,s,t,extra={}){
   const v={compiled:c,scene:c.scene,s,t,mt:E.motionTime(s,t),layout:E.layoutAt(c,t),
     pos:{ally:{x:307},enemy:{x:973}},...extra};

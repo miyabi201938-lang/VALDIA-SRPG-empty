@@ -633,30 +633,55 @@
     }
     return Anime.head(null,id);
   }
-  // Water follows the contact point in the world, not the screen or the
-  // identity of the rider. Let the last wake fall behind the moving hoof.
-  function ford(c,v,side,p,z,k,cell,moving,wet){
+  // Landing, suspension and wake are separate. A departing hoof leaves
+  // its ring in the river even after the forelegs have reached dry land.
+  function ford(c,v,side,p,ground,beats,moving,alpha){
     const d=dir(side),h=p.onHorse,now=v.reduced?0:v.mt;
-    const width=h?142:82;
+    const {feet,surface}=ground;
     c.save();c.translate(p.x,p.y);
-    c.globalAlpha=wet*.52;
-    oval(c,0,-1,width*1.17,5,shade(c,-width,0,width,0,'#53778700','#57909e','#2d5663','#54808c00'));
-    const feet=z&&!cell?(h?z.horse.legs.map(l=>l.toe):Object.values(z.legs).map(l=>l.ankle))
-      .map(pt=>z.P(pt).map(val=>val*k*z.worldScale)).filter(a=>a[1]>(h?-7:-36)).map(pt=>pt[0])
-      :[-width*.64,width*.64];
+    function ring(x,r,opacity){
+      c.globalAlpha=alpha*opacity;
+      c.beginPath();c.ellipse(x,0,r,1+r*.085,0,.08,pi*.91);
+      c.strokeStyle='#d5faff';c.lineWidth=1.2;c.stroke();
+    }
     for(const [j,at] of feet.entries()){
+      const wet=surface(at);
+      if(!wet)continue;
+      c.globalAlpha=alpha*wet*.54;
+      oval(c,at,-1,47,4,shade(c,at-47,0,at+47,0,'#53778700','#57909e','#2d5663','#54808c00'));
+      if(beats)continue;
       for(let n=0;n<3;n++){
         const f=(now*(moving?2.4:.86)+n/3+.48*j)%1,r=(h?17:14)+f*(moving?67:46);
-        c.globalAlpha=wet*(1-f)*.8;
-        c.beginPath();c.ellipse(at-(moving?f*68*d:0),0,r,1+r*.085,0,.08,pi*.91);
-        c.strokeStyle='#d5faff';c.lineWidth=1.2;c.stroke();
+        const x=at-(moving?f*68*d:0);
+        ring(x,r,min(wet,surface(x))*(1-f)*.8);
       }
     }
-    if(moving&&!v.reduced&&v.showFx){
+    if(beats&&v.showFx){
+      for(const {x,age,id} of beats){
+        const wet=surface(x);
+        if(wet)ring(x,11+age*66,wet*(1-age));
+        for(let n=0;n<14;n++){
+          const i=29*id+n,f=age*(1+rand(i)*.65);
+          if(f>=1)continue;
+          const dx=rand(i+8)*19-9-d*f*(13+rand(i+16)*74);
+          const y=-4*f*(1-f)*(11+rand(i+33)*34)-rand(i+6)*3;
+          if(wet){
+            c.globalAlpha=alpha*wet*(1-f)*(.45+.55*ease(f,0,.13));
+            oval(c,x+dx,y,1+rand(i)*2,1+rand(i+1)*2,n%4?'#e7ffff':'#96d7ea');
+          }
+          if(wet<1){
+            c.globalAlpha=alpha*(1-wet)*(1-f)*.25;
+            oval(c,x+dx,y*.64,4+f*14,3+f*7,v.pan.snow?'#e4efff':'#edc488');
+          }
+        }
+      }
+    }else if(moving&&!v.reduced&&v.showFx&&feet.length){
       for(let i=1;i<=44;i++){
-        const f=(now*3.7+rand(13*i))%1,j=rand(71*i),x=(i%2?1:-1)*width*.63-d*f*(35+119*j);
+        const at=feet[i%feet.length],wet=surface(at);
+        if(!wet)continue;
+        const f=(now*3.7+rand(13*i))%1,j=rand(71*i),x=at-d*f*(35+119*j);
         const y=2-4*f*(1-f)*(8+rand(i)*32)*(h?1.4:1);
-        c.globalAlpha=wet*(1-f)**1.4;
+        c.globalAlpha=alpha*min(wet,surface(x))*(1-f)**1.4;
         oval(c,x,y,(1+j*3)*(1+f),1.8+.8*j,i%4?'#e7ffff':'#96d7ea');
       }
     }
@@ -688,7 +713,8 @@
       p.cel=true;
     }else if(z&&(z.b.pose||z.shield?.brace>0||z.weapon.bow?.show||['attack','critical','followup','guard'].includes(u.pose)))bladeAxis(p,z,k);
     const launch=p.onHorse&&u.pose==='move';
-    const alpha=u.opacity,wet=Pan.waterAt(v.pan,p.x+(v.pan?.shift[side]??0),side,p.y);
+    const alpha=u.opacity,ground=Pan.footing(v,side,z,k,cell);
+    const beats=Pan.hoofbeats(v,side,z,k,cell);
     const spread=fallen?ease(elapsed,.42,1.13):0;
     c.save();
     c.translate(p.x,p.y);
@@ -699,11 +725,11 @@
     c.restore();
     c.save();c.transform(1,0,-1,-.087,0,1);
     oval(c,-5,0,shadow*.57,23,'#160c18af');c.restore();
-    if((launch||u.pose==='move')&&wet<1){
+    if(!beats&&u.pose==='move'&&v.showFx&&!v.reduced){
       for(let i=0;i<17;i++){
         const r=(v.mt*2+rand(i+7))%1,y=-12-28*r*rand(i);
         const x=-sgn*((launch?122:38)+r*112);
-        c.globalAlpha=alpha*.38*(1-r)*(1-wet);
+        c.globalAlpha=alpha*.38*(1-r)*(1-ground.surface(x));
         oval(c,x,y,14+22*r,5+11*r,v.pan?.snow?'#c7dcf8':'#edc488');
       }
     }
@@ -727,7 +753,8 @@
       }else V.scene(c,z,{art:false,noParts:!Anime.active()&&!parts,sprite:parts?V.recoilParts(parts):faceParts(side,identity,z,v.role)});
     }
     c.restore();
-    if(wet)ford(c,v,side,p,z,k,cell,u.pose==='move'||v.pan.blur>.1&&side===v.s.actor,wet*alpha);
+    if(beats||v.pan?.grounds.includes('water'))
+      ford(c,v,side,p,ground,beats,u.pose==='move'||v.pan.blur>.1&&side===v.s?.actor,alpha);
     if(fallen&&v.s.fall&&!v.reduced&&v.showFx){
       for(const [start,offset,scale] of [[v.s.fall.knee,10,.58],[v.s.fall.body,152,1]]){
         const q=(v.t-start)/.44;
@@ -737,14 +764,16 @@
           const x=p.x+sgn*offset*k+(rand(i)-.46)*(45+210*q)*scale;
           const y=p.y-4-47*(1-(1-q)**2)*rand(9*i)*scale;
           c.globalAlpha=(1-q)**2*.31;
-          oval(c,x,y,(8+25*q)*scale,(6+18*q)*scale,wet>.5?'#c5edff':'#e8bd90');
+          oval(c,x,y,(8+25*q)*scale,(6+18*q)*scale,ground.surface(x-p.x)>.5?'#c5edff':v.pan?.snow?'#d9eaff':'#e8bd90');
         }
         c.restore();
       }
     }
   }
   function particles(c,v){
-    if(v.reduced)return;
+    // The weather renderer supplies rain and snow. Keep airborne sparks
+    // there tied to actual fires instead of also adding fair-weather motes.
+    if(v.reduced||v.pan?.snow||['rain','heavyRain'].includes(v.scene.environment.weather))return;
     c.save();
     const fire=v.scene.environment.ambientEmbers;
     const total=fire?12:29;

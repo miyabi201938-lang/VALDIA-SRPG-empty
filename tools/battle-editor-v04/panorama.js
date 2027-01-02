@@ -239,9 +239,51 @@
   function waterAt(view,x,side,y=534){
     if(!view)return 0;
     const [a,b]=view.grounds;
+    if(a===b||a!=='water'&&b!=='water')return +(a==='water');
     const lens=view.lens?.[side??(x<W/2?'ally':'enemy')]??view.x;
     const {center,radius}=edgeAt(y+pad);
     return lerp(+(a==='water'),+(b==='water'),ease(.5+(x+lens+pad-center)/(radius*1.4)));
+  }
+  // Offsets from Serena's cel origin. Only planted hooves break the surface.
+  // Empty entries are suspension frames. A personal sheet uses its own rig.
+  const hooves={
+    ride:[[],[-131,-38],[],[124,184],[30],[]],
+    lance:[[-95,-61,66,98],[-162,-33],[],[-152,165],[18,150],[-154,-50,48]],
+    horseStep:[[-43,112],[-32,15],[-65,-22,153],[-66,90],[-160,40,191],[-107,-59,81,120]],
+    serena:[[-98,80],[-98,80],[-98,80],[-103,-62,91,130],[-30,16],[-99,-27,121]]
+  };
+  function footing(v,side,z,k,cell){
+    const p=v.pos[side],view=v.pan;
+    const center=p.x+(view?.shift?.[side]??0);
+    const surface=x=>waterAt(view,center+x,side,p.y);
+    let feet;
+    const marks=cell?.bundled&&hooves[cell.sheet]?.[cell.index];
+    if(marks)feet=marks.map(x=>x*k*cell.ratio);
+    else if(z&&(!cell||p.onHorse)){
+      const points=p.onHorse&&z.horse?z.horse.legs.filter(l=>l.step.contact).map(l=>l.toe):
+        Object.values(z.legs).map(l=>l.ankle).filter(pt=>z.P(pt)[1]*k*z.worldScale>-36);
+      feet=points.map(pt=>z.P(pt)[0]*k*z.worldScale);
+    }else feet=p.onHorse?[-91,91]:[-52,52];
+    return {feet,surface};
+  }
+  // Each hoof leaves a short-lived plume at impact. Reconstruct it from
+  // the motion clock, including during suspension and backwards scrubbing.
+  function hoofbeats(v,side,z,k,cell){
+    if(!cell?.bundled||cell.sheet!=='ride'||!v.pan||v.reduced||v.single||v.preview||
+      !v.s||v.s.actor!==side||v.pan.kind!=='charge')return null;
+    const dt=z.c.ms*2/1000/(v.s.weaponMotion?.moveRate||1),beats=[];
+    const offset=q=>q.shift[side]+(q.lens?.[side]??q.x);
+    const now=offset(v.pan);
+    for(const index of [1,3]){
+      for(const [j,x] of hooves.ride[index].entries()){
+        const age=((z.f*.5-index-j*.17+6)%6)*dt;
+        if(age>.26||age>v.mt-v.s.start)continue;
+        const then={...v,t:v.t-age,mt:v.mt-age};
+        const origin=x*k*cell.ratio+offset(panels(then,track(then)))-now;
+        beats.push({x:origin,age:age/.26,id:index*2+j});
+      }
+    }
+    return beats;
   }
   function draw(c,view,grade){
     const x=-pad-view.x;
@@ -262,7 +304,7 @@
     fade.addColorStop(1,'#090f22cc');
     c.fillStyle=fade;c.fillRect(-pad,-pad,W+pad*2,H+pad*2);c.restore();
   }
-  const api={floors,snowFloors,winter,art,terrains,accepts,fromQuery,follow,track,panels,prepare,waterAt,draw,span};
+  const api={floors,snowFloors,winter,art,terrains,accepts,fromQuery,follow,track,panels,prepare,waterAt,footing,hoofbeats,draw,span};
   if(typeof module==='object')module.exports=api;
   root.ValdiaPanorama=api;
 })(globalThis);
