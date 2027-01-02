@@ -156,8 +156,9 @@
     c.globalAlpha=a;
   }
   function boundary(c,layout,side,inset=0){
-    const l=layout.top*W*.01-dir(side)*inset,b=layout.bottom*W*.01-dir(side)*inset,edge=side==='ally'?0:W;
-    c.beginPath();c.moveTo(edge,0);c.lineTo(l,0);c.lineTo(b,H);c.lineTo(edge,H);c.clip();
+    const l=layout.top*W*.01-dir(side)*inset,b=layout.bottom*W*.01-dir(side)*inset,edge=side==='ally'?-26:W+26;
+    const over=26*(b-l)/H;
+    c.beginPath();c.moveTo(edge,-26);c.lineTo(l-over,-26);c.lineTo(b+over,H+26);c.lineTo(edge,H+26);c.clip();
   }
   function divider(c,layout,scene){
     // Use the exact two endpoints of the background masks. CSS serializes
@@ -168,12 +169,17 @@
   }
   function background(c,pool,v,layers,drawRule=true){
     if(v.pan){
-      if(v.pan.kind==='split'){
-        for(const side of sides){
-          c.save();boundary(c,v.layout,side);
-          Pan.draw(c,{...v.pan,x:side==='ally'?0:Pan.span},v.grade);c.restore();
+      if(v.pan.lens){
+        const riding=v.pan.kind==='charge',first=riding?v.s.actor:'ally';
+        const second=first==='ally'?'enemy':'ally';
+        // Draw one unbroken base, then cut in the other view. Adjacent
+        // antialiased masks would expose a second hairline at the join.
+        Pan.draw(c,{...v.pan,x:v.pan.lens[first]},v.grade);
+        if(v.layout.split){
+          c.save();boundary(c,v.layout,second);
+          Pan.draw(c,{...v.pan,x:v.pan.lens[second],blur:0},v.grade);c.restore();
+          if(drawRule)divider(c,v.layout,v.scene);
         }
-        if(drawRule)divider(c,v.layout,v.scene);
       }else Pan.draw(c,v.pan,v.grade);
       v.shutter=v.pan.blur;
       if(v.scene.night)rect(c,-30,-12,W+60,H+24,'#091939af');
@@ -673,7 +679,7 @@
       p.cel=true;
     }else if(z&&(z.b.pose||z.shield?.brace>0||z.weapon.bow?.show||['attack','critical','followup','guard'].includes(u.pose)))bladeAxis(p,z,k);
     const launch=p.onHorse&&u.pose==='move';
-    const alpha=u.opacity,wet=Pan.waterAt(v.pan,p.x+(v.pan?.shift[side]??0));
+    const alpha=u.opacity,wet=Pan.waterAt(v.pan,p.x+(v.pan?.shift[side]??0),side);
     const spread=fallen?ease(elapsed,.42,1.13):0;
     c.save();
     c.translate(p.x,p.y);
@@ -957,7 +963,7 @@
       const miss=item.kind==='miss',crit=item.kind==='critical',guard=item.kind==='guard';
       const label=miss?'MISS':String(item.damage),tone=miss||guard?'#99e6ff':crit?'#ffb663':'#fff2bc';
       c.save();c.globalAlpha=item.opacity;
-      c.translate(clamp(p.x-dir(side)*(miss?211:crit?197:167),118,1162),max(172,p.y-263-(v.reduced?0:65*ease(t,0,.28))));
+      c.translate(clamp(p.x+(v.pan?.shift[side]??0)-dir(side)*(miss?211:crit?197:167),118,1162),max(172,p.y-263-(v.reduced?0:65*ease(t,0,.28))));
       c.rotate(-.09);c.scale(k,k);
       c.font='italic 900 '+(crit?90:miss?50:69)+'px Georgia,serif';c.textAlign='center';c.textBaseline='middle';
       c.shadowColor='#1d1019';c.shadowBlur=7;c.shadowOffsetY=4;c.strokeStyle='#2a1720';c.lineWidth=7;c.lineJoin='round';c.strokeText(label,0,0);
@@ -1118,14 +1124,15 @@
       const v=compose({...raw,layout,reachFor,spacingFor});
       v.pan=Pan.prepare(images,layers,v);
       if(!v.pan&&layout!==raw.layout)return compose({...raw,reachFor,spacingFor});
-      if(v.pan&&v.pan.kind!=='split'){
-        // Base combat still reports positions for the split preview. In
-        // tracking mode the distant defender waits beyond the viewport.
+      if(v.pan){
         if(raw.layout.chargeTransition){
           const id=v.s.target,a=v.actors[id];
           v.actors={...v.actors,[id]:{...a,unit:{...a.unit,opacity:1}}};
         }
-        v.layout={...v.layout,split:false,chargeTransition:false,tracking:v.pan.kind==='arrow'};
+        const {lens,opacity,reveal,gap}=v.pan;
+        const cuts=lens?raw.E.splitGeometry(v.scene.layout,v.pan.center):{};
+        v.layout={...v.layout,...cuts,split:!!lens&&opacity>0&&reveal>0,splitOpacity:opacity,gap,
+          chargeTransition:false,tracking:v.pan.kind==='arrow'};
       }
       return v;
     }
@@ -1163,7 +1170,12 @@
       background(c,images,v,layers);
       const first=v.s?.target??'enemy';
       for(const side of [first,first==='enemy'?'ally':'enemy']){
-        c.save();c.translate(v.pan?.shift[side]??0,0);
+        c.save();
+        if(v.pan?.lens&&v.pan.kind==='charge'&&side===first){
+          if(v.pan.reveal===0){c.restore();continue}
+          if(v.layout.split)boundary(c,v.layout,side);
+        }
+        c.translate(v.pan?.shift[side]??0,0);
         actor(c,images,projects,v,side);c.restore();
       }
       const {s}=v;
@@ -1190,9 +1202,11 @@
       canvas.dataset.pending=String(images.pending());
       canvas.dataset.illustrated=sides.filter(side=>v.pos[side].cel).join(' ');
       canvas.dataset.drawing=v.pos.ally.drawing||'';
-      canvas.dataset.camera=v.pan?.kind??(v.layout.split?'split':'fixed');
+      canvas.dataset.camera=v.layout.split?'split':v.pan?.kind??'fixed';
       canvas.dataset.ground=v.pan?.key??'';
       canvas.dataset.pan=(v.pan?.x??0).toFixed(2);
+      canvas.dataset.leftPan=(v.pan?.lens?.ally??v.pan?.x??0).toFixed(2);
+      canvas.dataset.rightPan=(v.pan?.lens?.enemy??v.pan?.x??0).toFixed(2);
     }
     // The detailed editor keeps its DOM layout and source images.
     // Supply the very same figure for missing poses instead of a static dummy.
@@ -1206,7 +1220,12 @@
         ['bgImg','allyBgImg','enemyBgImg'].every(id=>!document.getElementById(id).dataset.requested)&&
         sides.every(side=>v.scene.layout.sides[side].terrain==='inherit');
       if(plate)plate.hidden=!builtIn;
-      if(v.pan&&v.pan.kind!=='split')document.getElementById('splitDivider').hidden=true;
+      if(v.pan){
+        const bar=document.getElementById('splitDivider');
+        bar.hidden=!v.layout.split;
+        bar.style.opacity=String(v.layout.splitOpacity??1);
+        bar.style.clipPath=v.layout.divider;
+      }
       if(builtIn){
         if(!plate){
           plate=screen(W,H);plate.id='rangePlate';plate.setAttribute('aria-hidden','true');
@@ -1219,7 +1238,7 @@
       // In the detailed view an actor is 75% of the stage and a cel is
       // 78% of the actor. Apply that same scale to the distance between feet.
       const melee=!raw.preview&&v.scene.motion?.enabled&&v.s?.style==='melee'&&
-        !v.layout.split&&!v.layout.chargeTransition&&v.scene.layout.mode==='auto';
+        !v.layout.split&&!v.layout.chargeTransition&&v.scene.layout.mode!=='shared';
       const ratio=.75*.78*H/(512*.887);
       const left=x=>50+(x/W-.5)*100*ratio;
       const flash=document.getElementById('reactionFlash');
@@ -1258,11 +1277,12 @@
       for(const side of sides){
         const a=v.actors[side],art=document.querySelector('#'+side+'Actor .art');
         const single=raw.preview===side,point=v.pos[side];
-        if(v.pan&&['charge','arrow'].includes(v.pan.kind)){
+        if(v.pan&&(v.pan.lens||['charge','arrow'].includes(v.pan.kind))){
           const el=document.getElementById(side+'Actor');
           const x=(point.x+v.pan.shift[side])*100/W;
-          el.style.left=x+'%';el.style.opacity=String(a.unit.opacity);
-          document.getElementById(side+'Hud').style.opacity='1';
+          const reveal=v.pan.kind==='charge'&&side===v.s.target?v.pan.reveal??1:1;
+          el.style.left=x+'%';el.style.opacity=String(a.unit.opacity*reveal);
+          document.getElementById(side+'Hud').style.opacity=String(reveal);
           document.getElementById(side+'Damage').style.left=clamp(x-9*dir(side),6,94)+'%';
         }else if(melee){
           const x=left(point.x);

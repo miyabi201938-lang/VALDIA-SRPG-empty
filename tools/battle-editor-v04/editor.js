@@ -1251,6 +1251,8 @@ function openTake(key,params=null,selection=null){
    if(!r){cinema.hint("台詞を読み込めませんでした。台本を選び直してください。");return false}
    next=Director.rehearsal(E,r.actor,r.row,params);
  }else next=Director.example(E,key,params);
+ // Only new sample takes get the two-window camera. Preserve existing drafts.
+ if(next.layout.mode==="auto")next.layout.mode="split";
  window.ValdiaPanorama.fromQuery(next,params);
  if(!tryout)tryout={scene:structuredClone(scene),images:draftImages(),version:draftAssetVersion,t,selected,side:$("filmSide").value};
  $("filmTrial").hidden=false;cinema.stage.trim();

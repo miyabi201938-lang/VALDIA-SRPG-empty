@@ -25,7 +25,7 @@ test('seven landscapes cover all valid terrain names, preserve authored backgrou
     assert.ok(P.accepts(s));
     for(const id of ['ally','enemy','common'])assert.ok(!P.accepts(s,{[id]:'custom.png'}));
     P.fromQuery(s,new URLSearchParams('camera=split&ground=invalid&left=prototype&right=constructor'));
-    assert.ok(!P.accepts(s));assert.deepEqual(P.terrains(s),[k,k]);
+    assert.equal(s.layout.mode,'split');assert.ok(P.accepts(s));assert.deepEqual(P.terrains(s),[k,k]);
   }
 });
 
@@ -89,6 +89,71 @@ test('water line is in world space and ripples stay on the wet side',()=>{
   near(P.waterAt({...view,x:P.span},380),0);
   near(P.waterAt(view,1100),P.waterAt({...view,x:660},440));
   assert.equal(P.waterAt(null,111),0);
+});
+
+function panels(c,s,t,extra={}){
+  const v={compiled:c,scene:c.scene,s,t,mt:E.motionTime(s,t),layout:E.layoutAt(c,t),
+    pos:{ally:{x:307},enemy:{x:973}},...extra};
+  return P.panels(v,P.track(v));
+}
+
+test('split shots pan both windows on the same painting and keep feet planted on each bank',()=>{
+  for(const [left,right] of [['forest','water'],['water','city'],['fort','fort']]){
+    const c=make('snipe','gina',{left,right,camera:'split'});
+    let prior;
+    for(const s of c.segments){
+      const first=panels(c,s,s.release),last=panels(c,s,s.impact);
+      near(first.shift[s.actor],0);near(last.shift[s.target],0);
+      if(prior)assert.deepEqual(first.lens,prior.lens);
+      for(const side of ['ally','enemy']){
+        const d=s.actor==='ally'?1:-1;
+        assert.ok(d*(last.lens[side]-first.lens[side])>50);
+      }
+      for(let i=0;i<=32;i++){
+        const u=i/32,v=panels(c,s,s.release+u*(s.impact-s.release));
+        const {lens,shift}=v;
+        near(lens.ally+shift.ally,0);near(lens.enemy+shift.enemy,P.span);
+        near(v.gap,lens.enemy-lens.ally);near(v.opacity,1);
+        assert.ok(lens.ally>=0&&lens.enemy<=P.span);
+        const view={...v,grounds:[left,right]};
+        near(P.waterAt(view,307+shift.ally,'ally'),+(left==='water'));
+        near(P.waterAt(view,973+shift.enemy,'enemy'),+(right==='water'));
+        // The concealed distance accounts for the rest of the physical span.
+        near(shift.enemy-shift.ally+v.gap,P.span);
+      }
+      prior=last;
+      const fixed=t=>panels(c,s,t,{reduced:true});
+      assert.deepEqual(fixed(s.release).lens,fixed(s.impact).lens);
+      near(fixed(s.impact).blur,0);
+    }
+  }
+});
+
+test('the rider passes the bank while the defender holds position, then the two views reunite',()=>{
+  for(const key of ['cavalry','showcase','clutch']){
+    const c=make(key,'lucas',{left:'water',right:'forest',camera:'split'});
+    const s=c.segments.find(s=>s.approach==='charge');
+    const frame=u=>panels(c,s,s.start+u*(s.launch-s.start));
+    const begin=frame(0),middle=frame(.58);
+    near(begin.reveal,key==='clutch'?1:0);
+    if(key==='clutch'){
+      const prev=c.segments[s.index-1],last=panels(c,prev,prev.impact);
+      for(const side of ['ally','enemy']){
+        near(begin.shift[side],last.shift[side]);
+        near(begin.lens[side],last.lens[side]);
+      }
+    }
+    near(middle.reveal,1);
+    assert.ok(middle.lens.ally>begin.lens.ally);
+    near(middle.lens.enemy+middle.shift.enemy,P.span);
+    assert.ok(middle.center>50&&middle.center<66);
+    const hit=panels(c,s,s.impact);
+    assert.ok(!hit.lens);near(hit.x,P.span);
+    near(hit.shift.ally,0);near(hit.shift.enemy,0);
+    const end=s.technique==='couch'?s.impact:s.launch;
+    const merging=panels(c,s,end-.015);
+    assert.ok(merging.opacity<.01&&merging.blur<.01);
+  }
 });
 
 test('bow → close counter → bow → charge keeps both riders and terrain continuous across cuts',()=>{

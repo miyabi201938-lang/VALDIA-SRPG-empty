@@ -16,13 +16,9 @@
     };
     return [at('ally'),at('enemy')];
   }
-  // Free camera movement in the editor only. Keep manual backgrounds and
-  // the selected split layout on their own existing two-camera path.
-  function builtIn(scene,backgrounds={}){
+  // Local and imported images keep their own framing and scale.
+  function accepts(scene,backgrounds={}){
     return !backgrounds.common&&!backgrounds.ally&&!backgrounds.enemy&&terrains(scene).every(k=>Object.hasOwn(floors,k));
-  }
-  function accepts(scene,backgrounds){
-    return scene.layout.mode!=='split'&&builtIn(scene,backgrounds);
   }
   function fromQuery(scene,params){
     if(!params)return;
@@ -75,7 +71,7 @@
   function track(v){
     const {compiled,s,mt,scene,reduced}=v;
     const cfg=scene.layout.charge;
-    const auto=scene.layout.mode==='auto'&&!reduced&&!v.single&&!v.preview;
+    const auto=scene.layout.mode!=='shared'&&!reduced&&!v.single&&!v.preview;
     if(!auto||!s)return still();
     const cuts=compiled.segments,prior=cuts[s.index-1],next=cuts[s.index+1];
     const time=v.t??mt;
@@ -136,6 +132,51 @@
     }
     return rest;
   }
+  // Two windows on the same painting. The part of the pan hidden behind
+  // the diagonal is also the distance the arrow travels out of sight.
+  // Divide camera displacement and actor displacement, never the clock.
+  const drift=.075;
+  function panels(v,view){
+    const {s,scene,compiled,mt}=v;
+    if(!s||v.single||v.preview||scene.layout.mode==='shared')return view;
+    const magic=v.layout.split&&s.style==='magic';
+    if(scene.layout.mode!=='split'&&!magic)return view;
+    const prior=compiled.segments[s.index-1];
+    const split=(lens,shift,opacity=1,reveal=1)=>({
+      ...view,lens,shift,opacity,reveal,gap:Math.abs(lens.enemy-lens.ally)
+    });
+    if(magic||v.reduced){
+      return v.layout.split&&s.style!=='melee'?split({ally:0,enemy:span},view.shift):view;
+    }
+    if(view.kind==='charge'&&mt<(s.technique==='couch'?s.impact:s.launch)){
+      const direction=s.actor==='ally'?1:-1,to=bank(s.target);
+      const p=clamp((mt-s.start)/Math.max(.01,s.launch-s.start));
+      const fromArrow=prior?.style==='ranged'&&prior.target===s.actor;
+      // A fresh gallop starts wide. A mounted archer's opponent is already
+      // in frame after a shot, so keep that window open through the turn.
+      const reveal=fromArrow?1:ease((p-.36)/.18);
+      const remaining=Math.abs(to-view.x);
+      const x=lerp(to,view.x,ease(remaining/185));
+      const shift={...view.shift};
+      shift[s.target]=direction*span*drift*ease(Math.abs(to-x)/215);
+      const lens={[s.actor]:x,[s.target]:to-shift[s.target]};
+      // Give the raised lance room without moving the defender's feet
+      // relative to their ground. Preserve the selected divider angle.
+      const entry=fromArrow?ease(p/.3):1;
+      const end=1-ease((p-.7)/.29);
+      if(!prior||fromArrow)shift[s.actor]+=direction*lerp(206,-88,reveal)*end*entry;
+      const tip=clamp(.48+direction*Math.tan(scene.layout.angle*Math.PI/180)*.81);
+      const center=50+direction*lerp(66,tip*14*entry,reveal);
+      const opacity=ease(Math.abs(to-x)/124);
+      // The two exposures must be identical by the time the line is gone.
+      return {...split(lens,shift,opacity,reveal),center,blur:view.blur*opacity};
+    }
+    const {ally,enemy}=view.shift;
+    if(Math.abs(enemy-ally)<1e-7)return view;
+    const shift={ally:ally*drift,enemy:enemy*drift};
+    const lens={ally:view.x+ally-shift.ally,enemy:view.x+enemy-shift.enemy};
+    return split(lens,shift,ease(Math.abs(lens.enemy-lens.ally)/145));
+  }
   function surface(w,h){
     const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
     return canvas;
@@ -171,24 +212,20 @@
     c.drawImage(tile,0,0);return cv;
   }
   function prepare(pool,layers,v){
-    if(!builtIn(v.scene,v.backgrounds))return null;
-    const split=v.scene.layout.mode==='split'||v.layout.split&&v.s?.style==='magic';
-    // Preserve the special reverse view of the gate in the two-camera fort.
-    if(split&&(terrains(v.scene).every(k=>k==='fort')||v.s?.approach==='charge'))return null;
+    if(!accepts(v.scene,v.backgrounds))return null;
     const [a,b]=terrains(v.scene),left=pool.get(art(a)),right=pool.get(art(b));
     if(!left||!right)return null;
     if(layers.left!==left||layers.right!==right){
       layers.scenery=join(left,right,a,b);
       layers.left=left;layers.right=right;
     }
-    const settings=track(v);
-    if(split&&v.layout.split)settings.kind='split';
+    const settings=panels(v,track(v));
     return {...settings,plate:layers.scenery,key:a+'-'+b,grounds:[a,b]};
   }
-  function waterAt(view,x){
+  function waterAt(view,x,side){
     if(!view)return 0;
     const [a,b]=view.grounds;
-    const lens=view.kind==='split'?(x<W/2?0:span):view.x;
+    const lens=view.lens?.[side??(x<W/2?'ally':'enemy')]??view.x;
     return lerp(+(a==='water'),+(b==='water'),ease((x+lens-width/2+57)/128));
   }
   function draw(c,view,grade){
@@ -210,7 +247,7 @@
     fade.addColorStop(1,'#090f22cc');
     c.fillStyle=fade;c.fillRect(-pad,-pad,W+pad*2,H+pad*2);c.restore();
   }
-  const api={floors,art,terrains,accepts,fromQuery,follow,track,prepare,waterAt,draw,span};
+  const api={floors,art,terrains,accepts,fromQuery,follow,track,panels,prepare,waterAt,draw,span};
   if(typeof module==='object')module.exports=api;
   root.ValdiaPanorama=api;
 })(globalThis);

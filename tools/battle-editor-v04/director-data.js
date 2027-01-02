@@ -742,7 +742,7 @@
   // release time, flight time and the scored target in the same world.
   // Change cameras only once the fletching has cleared the first window.
   function arrowFlight(start,target,d,u,layout,width,height){
-    const gap=layout?.split?Math.max(width*.42,2.45*(start.length||0)):0;
+    const gap=layout?.split?(layout.gap??Math.max(width*.42,2.45*(start.length||0))):0;
     const far={x:target.x+d*gap,y:target.y};
     const flight=t=>{
       const p=arrowPath(start,far,d,t);

@@ -1,3 +1,8 @@
+## 2027-01-02 斜め分割の奥でパン
+- 新規の試写は「撮影」で「斜め分割」が初期値。[森から浅瀬への狙撃](tools/battle-editor-v04/?take=snipe&left=forest&right=water)では両者が立つ地形を維持し、矢が分割の外を飛ぶ間も左右の背景を少しずつ送る。分割中に画面から隠れた距離を矢の軌道に含める。
+- [浅瀬から都市に突撃](tools/battle-editor-v04/?take=cavalry&left=water&right=city)では、走り出しは騎馬、続いて斜め分割で相手の位置を見せる。接敵すると同じ地面に合流する。[弓と騎馬の交戦](tools/battle-editor-v04/?take=clutch&ally=lucas&left=plain&right=forest&voice=short)では射撃と接近に応じて分割が閉じたり開いたりする。
+- 「一枚絵パン」で分割を外して全行程を追う。「固定」では移動撮影を止める。既存の下書きと端末の背景はそのまま使える。
+
 ## 2027-01-02 弓から騎馬へのカメラの引き継ぎ
 - [弓と騎馬の攻防を一枚絵で再生](tools/battle-editor-v04/?take=clutch&ally=lucas&left=plain&right=forest&camera=auto&voice=short)。射撃と反撃が切り替わる瞬間に背景が512ピクセル飛ぶ現象を修正。防御後の最初の一歩、反撃から引く瞬間、最後の走り出しに合わせて移動。逆送りでも同じ画角に戻る。
 
@@ -10,7 +15,7 @@
 - 人物ごとに攻撃、追撃、必殺、回避、防御、被弾、敗北、息を整える声を用意。5人で40本。既定の「台詞」286本とセレナのいななき2本も引き続き試聴できる。いずれもエディタの試写用。
 
 ## 2027-01-01 戦場のパノラマ撮影
-- [森から浅瀬へ放つ矢](tools/battle-editor-v04/?take=snipe&left=forest&right=water)と[平地から森への突撃](tools/battle-editor-v04/?take=showcase&ally=lucas&left=plain&right=forest)は、標準の「自動パン」で射手から標的、騎兵から接敵位置まで一続きの背景を移動。反撃は逆方向に追う。カメラを動かさず試すときは「固定」を選ぶ。
+- [森から浅瀬へ放つ矢](tools/battle-editor-v04/?take=snipe&left=forest&right=water&camera=auto)と[平地から森への突撃](tools/battle-editor-v04/?take=showcase&ally=lucas&left=plain&right=forest&camera=auto)は「一枚絵パン」で射手から標的、騎兵から接敵位置まで一続きの背景を移動。反撃は逆方向に追う。カメラを動かさず試すときは「固定」を選ぶ。
 - 平地、森林、街道、河川、都市、城塞、野営地に横長の試写原画を追加。左右の地形が違うときは遠景と足元でつなぎ幅を変え、水に入ると土煙を波紋としぶきに切り替える。撮影設定は演出専用。ユニットの地形効果、HP、命中時刻、本編と正式保管庫は変更していない。
 
 ## 2027-01-01 第17小隊の全身原画と音声

@@ -294,6 +294,16 @@ async function main(){
    console.log('Transcript, speaker jumps, order changes, automatic dialogue and 320px layout OK');
    await p.goto(address+'?take=snipe&left=forest&right=water');await ready();
    const lens=()=>p.locator('#filmCanvas').evaluate(el=>[el.dataset.camera,el.dataset.ground,Math.round(el.dataset.pan)]);
+   const windows=()=>p.locator('#filmCanvas').evaluate(el=>[Number(el.dataset.leftPan),Number(el.dataset.rightPan)]);
+   assert.deepEqual(await lens(),['split','forest-water',0]);
+   assert.equal(await value('filmCamera'),'split');
+   const startWindows=await windows();
+   await click('filmContact');await ready();
+   const stopWindows=await windows();
+   assert.ok(stopWindows.every((x,i)=>x>startWindows[i]+50));
+   await click('filmFirst');await ready();
+   assert.deepEqual(await windows(),startWindows);
+   await p.selectOption('#filmCamera','auto');await ready();
    assert.deepEqual(await lens(),['arrow','forest-water',0]);
    const beforeLandscape=await label('result');
    await click('filmRelease');const fired=Number(await value('filmSeek'));
@@ -313,7 +323,7 @@ async function main(){
    assert.deepEqual(await lens(),['still','forest-forest',512]);
    assert.equal(await label('result'),beforeLandscape);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
-   await p.goto(address+'?take=showcase&ally=lucas&left=road&right=city');await ready();
+   await p.goto(address+'?take=showcase&ally=lucas&left=road&right=city&camera=auto');await ready();
    assert.deepEqual(await lens(),['charge','road-city',0]);
    await click('filmContact');await ready();assert.deepEqual(await lens(),['charge','road-city',1024]);
    await p.click('#filmSquad [data-id="gina"]');await ready();
@@ -344,7 +354,8 @@ async function main(){
    assert.deepEqual(blind,[0,0]);assert.ok(incoming[1]>0&&incoming[0]===0);
    assert.deepEqual(await arrowPixels(.06),outArrow);
    assert.ok(await p.isVisible('#rangePlate'));
-   assert.ok(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('far-wall.webp'))));
+   assert.ok(await p.isVisible('#splitDivider'));
+   assert.ok(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('scenery/fort.webp'))));
    await click('cinemaMode');await ready();
    await p.selectOption('#filmStance','standing');await ready();
    await click('filmRelease');assert.ok(Number(await value('filmSeek'))<release);

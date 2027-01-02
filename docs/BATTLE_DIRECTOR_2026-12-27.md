@@ -23,16 +23,18 @@
 
 [フェリックスの踏み込み](../tools/battle-editor-v04/?take=showcase&ally=felix&book=moves&angle=67&move=lunge&detail=cape)を開き、「＋1」で肩から裾への力の伝わり方を確認します。青緑の補助線が骨格の中心と両端です。布の寸法は人物の体格で決まり、騎乗時は鞍にかからない短い丈です。ひだや体の陰、地面にたまった部分は、同じ布でも見える面積が変わります。
 
-## 一枚の風景で弓と騎馬を追う
+## 斜め分割と一枚絵パンで弓と騎馬を追う
 
 プレビューの再生ボタンの下で「味方の地形」「敵の地形」「撮影」を選びます。両側の地形が同じなら、横長の原画を一枚使います。「左右を揃える」で味方の地形を共通設定にできます。別々にしたときは遠景を広く、足元を狭くつないだ背景を先に作り、その上でカメラを動かします。変わるのは映像だけです。命中・回避や地形補正の値は変更しません。登録した背景があるときはその画像を優先します。
 
-- [森林から河川へ](../tools/battle-editor-v04/?take=snipe&left=forest&right=water) は「放つ」から0.5倍速で試写します。狙撃を追うカメラが対岸で止まり、反撃ではその場から森へ戻ります。浅瀬の波紋は水面でだけ出ます。
+- 新規の試写は「斜め分割」が初期設定です。[森林から河川へ](../tools/battle-editor-v04/?take=snipe&left=forest&right=water) は「放つ」から0.5倍速で試写します。射手と標的の位置を同時に映し、間の景色は隠れます。矢は森の画面を出たあと、浅瀬の画面に現れます。水面だけに波紋が出ます。
+- [浅瀬から都市へ](../tools/battle-editor-v04/?take=cavalry&left=water&right=city) では騎馬の側を移動撮影し、相手は都市の路面で待ちます。距離が縮まると二つの画角が重なり、分割線が消えます。地形が違っても敵の立つ側で接敵します。
+- 「一枚絵パン」では分割線を外して、矢や馬と一緒に途中の風景を見せます。[同じ狙撃を一枚絵で確認](../tools/battle-editor-v04/?take=snipe&left=forest&right=water&camera=auto) できます。
 - [平地から森林へ](../tools/battle-editor-v04/?take=showcase&ally=lucas&left=plain&right=forest) はルーカスの突撃と一緒に草地を抜け、槍が届く直前でカメラが減速します。そのままジーナを選ぶと同じ場所で狙撃を比べられます。
 - [一枚絵で弓と騎馬の攻防](../tools/battle-editor-v04/?take=clutch&ally=lucas&left=plain&right=forest&camera=auto&voice=short) は、射撃を防いだ位置から反撃。引き際に弓兵を映し、次の矢を受けた地点から最後の突撃につなぎます。
 - [秋の街道](../tools/battle-editor-v04/?take=cavalry&ground=road)、[都市の広場](../tools/battle-editor-v04/?take=showcase&ally=felix&ground=city)、[夕暮れの野営地](../tools/battle-editor-v04/?take=clutch&ally=mira&ground=camp)、[城塞の長弓戦](../tools/battle-editor-v04/?take=snipe&ground=fort)も試せます。
 
-「固定」と端末の「動きを減らす」では背景を移動しません。試写URLの `ground` は両側、`left` と `right` は左右の個別指定です。地形名は `plain`、`forest`、`road`、`water`、`city`、`fort`、`camp`。撮影は `camera=auto`、`camera=shared`、`camera=split` です。
+「固定」と端末の「動きを減らす」では背景を移動しません。試写URLの `ground` は両側、`left` と `right` は左右の個別指定です。地形名は `plain`、`forest`、`road`、`water`、`city`、`fort`、`camp`。撮影は斜め分割が `camera=split`、一枚絵パンが `camera=auto`、固定が `camera=shared` です。
 
 ## 分割撮影で弓の距離を比べる
 
