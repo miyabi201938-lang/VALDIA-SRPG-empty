@@ -319,15 +319,14 @@
     // Sampling the current (moving) hand here would make the feet slide.
     const reach=s?.style==='melee'&&v.reachFor?
       v.reachFor(s,role,foot,rider):undefined;
-    const spacing=!wide&&s?.style==='melee'?v.spacingFor(role,foot,rider):undefined;
+    const spacing=s?.style==='melee'?v.spacingFor(role,foot,rider):undefined;
     const feet=D.floor(compiled,s,frame,mt,{reach,brace,staging,spacing});
     for(const side of sides){
       const a=v.actors[side],onHorse=cavalry(side);
       let x=feet[side];
       if(s?.fall&&t>=s.impact){
         const actor=side===s.actor,elapsed=mt-s.impact;
-        if(!actor||!s.technique&&s.shooting!=='snipe')
-          x-=dir(side)*(actor?ease(elapsed,.18,.8)*(onHorse?139:97):ease(elapsed,.02,.4)*61);
+        if(!actor)x-=dir(side)*ease(elapsed,.02,.4)*61;
       }
       // Keep the tail and the lance butt in frame as the victor recovers.
       if(onHorse&&!staging)x=clamp(x,279,W-279);

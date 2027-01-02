@@ -1,3 +1,6 @@
+## 2027-01-02 突撃から追撃まで
+- [セレナの突撃](tools/battle-editor-v04/?take=cavalry&left=road&right=fort&time=day) は槍が届いた地点で止まり、敵の反撃を前脚を上げてかわす。追撃後も接敵位置で勝利を迎える。マップの配置は変えない。
+
 ## 2027-01-02 マップと戦闘の時間帯・天候
 - [マップエディタ](tools/hex-map-editor/) の「時間帯・天候」で朝・昼・夕方・夜を選べる。試写ボタンで設定中の時刻と雨・雪・霧・風・雷の強さ（各0〜3）をバトルエディタに渡す。マップへ反映・保存する操作は「適用して閉じる」。以前の昼・夜のマップも読める。
 - [街道と城塞の昼](tools/battle-editor-v04/?take=cavalry&left=road&right=fort&time=day) と [夕方](tools/battle-editor-v04/?take=cavalry&left=road&right=fort&time=evening)。城塞と野営地に昼用の背景原画を追加。マップの時間帯は左右共通。ステージの確定済み攻防にも時間帯を渡す。

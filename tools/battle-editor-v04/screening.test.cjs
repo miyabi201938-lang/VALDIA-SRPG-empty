@@ -200,7 +200,27 @@ test('long shield parries reserve room across the exchange without a backwards l
       }
     }
   }
-  for(const key of ['cavalry','dismount'])assert.deepEqual(D.clearances(make(key),()=>700),[]);
+});
+test('both sides fight at the landed lance until the exchange ends, including a missed riposte',()=>{
+  for(const name of ['cavalry','dismount']){
+    const c=make(name),reach=s=>s.actor==='ally'?511:334;
+    const spacing=D.clearances(c,reach);
+    assert.deepEqual(spacing,c.segments.map(()=>511));
+    const at=(s,t,brace=0)=>D.floor(c,s,E.evaluate(c,t),E.motionTime(s,t),{reach:reach(s),spacing,brace});
+    const rest=at(c.segments[0],c.segments[0].impact);
+    near(rest.ally,972.8-511);
+    for(const s of c.segments){
+      const t0=s.index?s.start:s.impact;
+      for(let j=0;j<=60;j++){
+        const feet=at(s,t0+(s.end-t0)*j/60);
+        if(s.outcome!=='miss'||s.actor==='ally')near(feet.ally,rest.ally);
+      }
+      const end=at(s,s.end);
+      near(end.ally,rest.ally);near(end.enemy,rest.enemy);
+      if(s.outcome==='miss')near(at(s,s.impact,.5).ally,rest.ally-39);
+    }
+    near(at(c.segments.at(-1),c.duration).ally,rest.ally);
+  }
 });
 test('the rigid lance, scabbard and saddle retain their length through mounted and grounded actions',async()=>{
   for(const [key,arr] of Object.entries(G.mounts))for(let i=0;i<arr.length;i++){

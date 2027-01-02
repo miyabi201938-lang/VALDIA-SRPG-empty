@@ -525,6 +525,20 @@
       if(spacing[i]&&spacing[i-1]&&p.contact.ally===p.end.ally&&p.contact.enemy===p.end.enemy)
         spacing[i]=spacing[i-1];
     }
+    // Once a charge has landed, the lance tip fixes the interval for both
+    // combatants. A shorter weapon reaches across it on the counter. Never
+    // rebuild that interval from the counter's class or the next idle pose.
+    let contact;
+    for(const s of c.segments){
+      const p=s.positions;
+      if(!p||s.style!=='melee'){contact=undefined;continue}
+      if(contact==null&&s.approach==='charge'&&mounted(c.scene,s.actor,s)){
+        const reach=reachOf(s);
+        if(Number.isFinite(reach))contact=reach;
+      }
+      if(contact!=null)spacing[s.index]=contact;
+      if(p.contact.ally!==p.end.ally||p.contact.enemy!==p.end.enemy)contact=undefined;
+    }
     return spacing;
   }
   function marks(c,spacing){
@@ -588,10 +602,12 @@
     const thrust=(Math.abs(meet[b]-meet[a])-(reach??320))*hold+settle;
     const retreat=p.contact[b]===p.end[b]?0:smooth((mt-recovery)/Math.max(.001,returnAt(s)-recovery));
     const recoil=clamp(dir*(u[b].x-mix(p.start[b],p.end[b],retreat))*1280,0,105);
-    const sidestep=brace?Math.min(223,Math.max(0,(dir===1?1280-meet[b]:meet[b])-172))*Math.sin(Math.PI*brace):0;
+    // A rearing mount rocks over its hind feet. Its forequarters do the
+    // dodging, not a whole body-length slide along the ground.
+    const sidestep=brace?Math.min(39,Math.max(0,(dir===1?1280-meet[b]:meet[b])-279))*Math.sin(Math.PI*brace):0;
     const feet={
       [a]:mix(x+dir*thrust,end[a],exit),
-      [b]:mix(start[b],end[b],exit)+dir*Math.max(sidestep,recoil)
+      [b]:mix(start[b],end[b],exit)+dir*(brace?sidestep:recoil)
     };
     if(staging)feet[a]=mix(feet[a],u[a].x*1280,staging);
     return feet;
@@ -832,7 +848,7 @@
         if(bind>=reach-55&&bind<=reach+130)return bind;
       }
     }
-    const gap=outcome==='miss'?(b?.brace?0:66):outcome==='guard'?54:a.onHorse?0:16;
+    const gap=outcome==='miss'?(b?.brace?158:66):outcome==='guard'?54:a.onHorse?0:16;
     return reach+gap;
   }
   // Use one continuous cut across attack, hit-stop, hold and recovery.
